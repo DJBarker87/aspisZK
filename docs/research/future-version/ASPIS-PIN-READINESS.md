@@ -17,6 +17,7 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 |---|---|---|
 | Round gate (`fv_round_checks.sh`) on the head | zk-73 | PASSED on 0e08c52c3ca (NX7, record `evidence/aspis-extraction-20261112/rounds/0e08c52c3ca/`): every check as at d78cbfaa403; worst-case proofs, post-states and variant results equal the frozen gate's. NX8 on a2e8a2a9e20 running |
 | Differential tests for every rewritten function (X8) | zk-db (lane 3) | done: 16 tests (the earlier 17 was a miscount) on aspis-next a2e8a2a9e20 after the lead's review; all pass; suites and outcome lists unchanged; ELFs identical with and without (`evidence/aspis-extraction-20261112/sc-x8tests-20261114/`) |
+| Independent review of every rewrite round (2a to 2e) by reading and standalone tests | zk-db | done (`evidence/aspis-extraction-20261112/sc-r2[a-e]review-20261114/`): no input found whose on-chain outcome changes in any round; findings acted on (shift-cast table completed, reads after calls added to 2f, write-order reference to include calls, trace confined to the binaries that read it); 2b's only non-equivalence is the failure code of a transaction that rejects either way, with the heap exhausted. Test gaps: verifier side being filled (Stream C), Pool side after 2f |
 | Privacy harness (300 cases) | zk-72 | 300/300 identical on 8ba85f1946b and 4e8dec876c7 |
 | Compute of the rounds | zk-73 | heaviest 1,263,741 at 0e08c52c3ca (frozen 1,262,410; +0.105 % cumulative); round 2d's range checks add 112 to 161 per payment; 125,562 under 1,400,000 with the allowance |
 
