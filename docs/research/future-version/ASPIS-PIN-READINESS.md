@@ -15,10 +15,10 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 
 | Item | Owner | State on 14 November |
 |---|---|---|
-| Round gate (`fv_round_checks.sh`) on the head | zk-73 | NX6 on 4e8dec876c7: everything passed except the worst-case tool's build (it called `trace::take`, which 2e put behind the `trace` feature). Fixed in 0e08c52c3ca; NX7 on 0e08c52c3ca running |
+| Round gate (`fv_round_checks.sh`) on the head | zk-73 | PASSED on 0e08c52c3ca (NX7, record `evidence/aspis-extraction-20261112/rounds/0e08c52c3ca/`): every check as at d78cbfaa403; worst-case proofs, post-states and variant results equal the frozen gate's. To rerun once X8's tests are on the branch |
 | Differential tests for every rewritten function (X8) | zk-db (lane 3) | 16 or 17 tests pass on 4dceeaab48e, ELFs identical with and without; to be applied to the head |
 | Privacy harness (300 cases) | zk-72 | 300/300 identical on 8ba85f1946b and 4e8dec876c7 |
-| Compute of the rounds | zk-73 | heaviest 1,263,609 (+0.09 %) at d78cbfaa403; the head's worst case comes from NX7 |
+| Compute of the rounds | zk-73 | heaviest 1,263,741 at 0e08c52c3ca (frozen 1,262,410; +0.105 % cumulative); round 2d's range checks add 112 to 161 per payment; 125,562 under 1,400,000 with the allowance |
 
 ## Emission of the two on-chain programs (ASPIS-PIN-RULES section 3)
 
