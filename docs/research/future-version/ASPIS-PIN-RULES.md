@@ -107,6 +107,21 @@ All of the following, for each of the three programs, on the candidate commit:
   exposes a value for mutation (`set`, `replace`, `replace_with`, `swap`, `take`, `get_mut`,
   `as_ptr`, the `borrow_mut` family, `UnsafeCell::get`, `core::ptr` writes), except the
   write-boundary functions within their grammar.
+- Two further checks, proposed by the soundness lead on 14 November and adopted by the lead, because a
+  list of Rust shapes only catches the shapes already found:
+  - (ix) No dropped back function. Every write lost so far leaves the same footprint in the emitted
+    Lean: a call whose result carries a backward function (the give-back of a mutable borrow) that
+    the caller drops. In each emitted `Funs.lean`, every back function returned by a call is used
+    afterwards, or the borrowed value and every value it was projected from are dead afterwards.
+    No exception by function name. Shown first to fire on the five shapes above, the reversed
+    `IterMut` and the box copy.
+  - (x) Library writes, tested positively. For each translator-library definition that the
+    emissions reach and that takes or yields a mutable borrow (`IterMut`, `ChunksExactMut`, `Zip`
+    or `Enumerate` over them, `step_by`, `take`, `skip`, mutable indexing and the like), one small
+    Rust function writes through it the way the Aspis code does. It is emitted with the same pair
+    and run in Lean on a concrete input, and the write must be in the result, equal to the Rust's.
+    These are runs, not proofs, with no `native_decide` kept. A known write-losing shape serves as
+    the negative control.
 - Every site where the Solana build compiles different Aspis code from the translated host build
   is a runtime-boundary call, the allocator, the entry point, or test code unreachable at the
   deployed features. No arithmetic, parsing, transcript or Merkle code differs by target.
