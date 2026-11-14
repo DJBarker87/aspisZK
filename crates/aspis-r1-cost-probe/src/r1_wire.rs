@@ -1069,3 +1069,182 @@ mod ok_or_explicit_match {
         assert!(seen[0] > 500 && seen[1] > 500);
     }
 }
+
+/// Differential test of `ValidatedRecord::decode_k` against the frozen bodies of both of its copies
+/// (r1_wire.rs at 2c4e41d232e: pinned copy 238-264, `validated-decode` copy 271-302). Round 2b changed only the
+/// `validated-decode` copy (`.ok_or(..)?` to explicit `match`/`let else`); the pinned copy is unchanged text and is
+/// covered here as a regression check. The live `decode_k` is whichever copy the feature selects; it is compared with
+/// the frozen copy of that same feature configuration. Renames: `decode_k` to `frozen_pinned_decode_k` /
+/// `frozen_validated_decode_k`, free functions taking `&ValidatedRecord` instead of `&self`.
+#[cfg(test)]
+mod differential_decode_k {
+    extern crate std;
+    use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    fn frozen_pinned_decode_k<const N: usize>(this: &ValidatedRecord<'_>, offset_values: usize) -> Result<[QM31; N], Error> {
+        if this.row < 14 {
+            return Err(Error::InvalidRow);
+        }
+        let byte_offset = offset_values
+            .checked_mul(32)
+            .ok_or(Error::Length { row: this.row })?;
+        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: this.row })?;
+        let end = byte_offset
+            .checked_add(byte_len)
+            .ok_or(Error::Length { row: this.row })?;
+        let bytes = this
+            .payload()
+            .get(byte_offset..end)
+            .ok_or(Error::Length { row: this.row })?;
+        let mut out = [QM31::ZERO; N];
+        for (value, part) in bytes.chunks_exact(32).enumerate() {
+            out[value] = QM31::from_le_bytes(&part[..16]).ok_or(Error::NonCanonical {
+                row: this.row,
+                value: offset_values + value,
+            })?;
+        }
+        Ok(out)
+    }
+    fn frozen_validated_decode_k<const N: usize>(this: &ValidatedRecord<'_>, offset_values: usize) -> Result<[QM31; N], Error> {
+        if this.row < 14 {
+            return Err(Error::InvalidRow);
+        }
+        let byte_offset = offset_values
+            .checked_mul(32)
+            .ok_or(Error::Length { row: this.row })?;
+        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: this.row })?;
+        let end = byte_offset
+            .checked_add(byte_len)
+            .ok_or(Error::Length { row: this.row })?;
+        let bytes = this
+            .payload()
+            .get(byte_offset..end)
+            .ok_or(Error::Length { row: this.row })?;
+        let mut out = [QM31::ZERO; N];
+        {
+            out = validated_values::<N>(bytes);
+        }
+        Ok(out)
+    }
+
+    type Out<const N: usize> = Result<Result<[QM31; N], Error>, ()>;
+    fn run<const N: usize>(f: impl FnOnce() -> Result<[QM31; N], Error>) -> Out<N> {
+        catch_unwind(AssertUnwindSafe(f)).map_err(|_| ())
+    }
+
+    #[derive(Default)]
+    struct Count { cases: usize, ok: usize, invalid_row: usize, length: usize, noncanon: usize, panics: usize, canon_cross: usize }
+
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+
+    fn live<const N: usize>(r: &ValidatedRecord<'_>, off: usize) -> Out<N> { run(|| r.decode_k::<N>(off)) }
+    fn frozen_same_feature<const N: usize>(r: &ValidatedRecord<'_>, off: usize) -> Out<N> {
+        #[cfg(feature = "validated-decode")]
+        { run(|| frozen_validated_decode_k::<N>(r, off)) }
+        #[cfg(not(feature = "validated-decode"))]
+        { run(|| frozen_pinned_decode_k::<N>(r, off)) }
+    }
+
+    fn canonical_value(s: &mut u64, v: &mut std::vec::Vec<u8>) {
+        for k in 0..4 {
+            let limb = match next(s) % 16 { 0 => 0, 1 => 0x7fff_fffe, _ => (next(s) as u32) % 0x7fff_ffff };
+            let _ = k;
+            v.extend_from_slice(&limb.to_le_bytes());
+        }
+        v.extend_from_slice(&[0u8; 16]);
+    }
+
+    fn check<const N: usize>(c: &mut Count, row: u8, framed: &[u8], off: usize, canonical_low: bool) {
+        let rec = ValidatedRecord { row, framed };
+        let a = live::<N>(&rec, off);
+        let b = frozen_same_feature::<N>(&rec, off);
+        assert_eq!(a, b, "N={N} row={row} len={} off={off}", framed.len());
+        c.cases += 1;
+        match a {
+            Ok(Ok(_)) => c.ok += 1,
+            Ok(Err(Error::InvalidRow)) => c.invalid_row += 1,
+            Ok(Err(Error::Length { .. })) => c.length += 1,
+            Ok(Err(Error::NonCanonical { .. })) => c.noncanon += 1,
+            Ok(Err(e)) => panic!("unexpected error {e:?}"),
+            Err(()) => c.panics += 1,
+        }
+        // On a record whose low halves are canonical the two frozen copies must also agree with each other
+        // (the "equality with the pinned function is owed" claim), and with the live copy at feature on.
+        if canonical_low {
+            let p = run(|| frozen_pinned_decode_k::<N>(&rec, off));
+            let v = run(|| frozen_validated_decode_k::<N>(&rec, off));
+            assert_eq!(p, v, "pinned vs validated N={N} row={row} len={} off={off}", framed.len());
+            assert_eq!(a, p);
+            c.canon_cross += 1;
+        }
+    }
+
+    fn sweep<const N: usize>(c: &mut Count) {
+        let mut s = 0x5eed_0000 + N as u64;
+        // 1. every framed length from 0 to past the maximum, canonical payloads, offsets around the edges.
+        let max_values = 31usize; // payload values at most 31 in the sweep; decode_k::<N> offsets up to max+2
+        for len in 0..(5 + 32 * (max_values + N) + 3) {
+            for row in [0u8, 13, 14, 25, 29] {
+                let mut framed = std::vec![0u8; 5];
+                let mut payload = std::vec::Vec::new();
+                while payload.len() < len.saturating_sub(5) { canonical_value(&mut s, &mut payload); }
+                payload.truncate(len.saturating_sub(5));
+                framed.extend_from_slice(&payload);
+                framed.truncate(len);
+                if len < 5 { framed.resize(len, 0); }
+                let nvals = payload.len() / 32;
+                for off in 0..=(nvals + 2) {
+                    check::<N>(c, row, &framed, off, true);
+                }
+                for off in [usize::MAX, usize::MAX / 32, usize::MAX / 32 + 1, usize::MAX - 31, (usize::MAX / 32).wrapping_sub(N), 1 << 59, (1 << 59) - 1] {
+                    check::<N>(c, row, &framed, off, true);
+                }
+            }
+        }
+        // 2. single-byte values at each payload position, base payload of N+1 canonical values, all offsets 0..=1.
+        let mut base = std::vec![0u8; 5];
+        for _ in 0..=N { canonical_value(&mut s, &mut base); }
+        for pos in 5..base.len() {
+            for v in 0..=255u8 {
+                let mut framed = base.clone();
+                framed[pos] = v;
+                for off in 0..=1 {
+                    // canonical_low iff the low 16 bytes of every value are canonical (limbs < 2^31-1)
+                    let ok = framed[5..].chunks_exact(32).all(|p| QM31::from_le_bytes(&p[..16]).is_some());
+                    check::<N>(c, 20, &framed, off, ok);
+                }
+            }
+        }
+        // 3. random strings: random bytes with biased limb edges, random lengths and offsets.
+        for _ in 0..20_000 {
+            let len = (next(&mut s) % (5 + 32 * (N as u64 + 4))) as usize;
+            let mut framed: std::vec::Vec<u8> = (0..len).map(|_| match next(&mut s) % 4 { 0 => 0, 1 => 0xff, 2 => 0x7f, _ => next(&mut s) as u8 }).collect();
+            if len > 0 && next(&mut s) % 3 == 0 { framed[0] = 0; }
+            let row = (next(&mut s) % 30) as u8;
+            let off = (next(&mut s) % 6) as usize;
+            let ok = len >= 5 && framed[5..].chunks_exact(32).all(|p| QM31::from_le_bytes(&p[..16]).is_some());
+            check::<N>(c, row, &framed, off, ok);
+        }
+    }
+
+    #[test]
+    fn same_result_and_panics() {
+        let mut total = Count::default();
+        let hook = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        macro_rules! go { ($($n:literal),*) => { $( {
+            let mut c = Count::default();
+            sweep::<$n>(&mut c);
+            std::println!("decode_k N={} cases={} ok={} invalid_row={} length={} noncanonical={} panics={} canon_cross={}",
+                $n, c.cases, c.ok, c.invalid_row, c.length, c.noncanon, c.panics, c.canon_cross);
+            total.cases += c.cases; total.ok += c.ok; total.invalid_row += c.invalid_row; total.length += c.length;
+            total.noncanon += c.noncanon; total.panics += c.panics; total.canon_cross += c.canon_cross;
+        } )* } }
+        go!(1, 2, 3, 28, 29);
+        std::panic::set_hook(hook);
+        std::println!("decode_k feature validated-decode={} TOTAL cases={} ok={} invalid_row={} length={} noncanonical={} panics={} canon_cross={}",
+            cfg!(feature = "validated-decode"), total.cases, total.ok, total.invalid_row, total.length, total.noncanon, total.panics, total.canon_cross);
+        assert!(total.ok > 1000 && total.invalid_row > 100 && total.length > 1000 && total.panics > 100);
+    }
+}
