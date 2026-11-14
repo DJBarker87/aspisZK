@@ -43,21 +43,26 @@ class A:
     pass
 
 
-def run_gate(raw_dir, funs, lib):
+def run_gate(raw_dir, funs, lib, llbc=None):
     a = A()
     a.funs = str(funs)
     a.funs_external = [str(raw_dir / 'FunsExternal_Template.lean')] if (raw_dir / 'FunsExternal_Template.lean').exists() else []
     a.types = [str(raw_dir / 'Types.lean')] if (raw_dir / 'Types.lean').exists() else []
     a.types_external = [str(raw_dir / 'TypesExternal_Template.lean')] if (raw_dir / 'TypesExternal_Template.lean').exists() else []
     a.lib_types = lib
+    a.llbc = llbc
     env = gate.Env(a)
-    return gate.analyse(env, a.funs)
+    R = gate.analyse(env, a.funs)
+    R['llbc'] = ('%d; %d' % (env.llbc_stats.get('Lean declarations matched to their LLBC function', 0), len(env.llbc_report))
+                 if env.llbc is not None else 'no LLBC')
+    return R
 
 
 def main():
     run, lib, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
-    print('mutant\tbase control\texpected rule\tedit applied\tgate hits (rule:function:line)\tresult\tdescription')
+    print('mutant\tbase control\texpected rule\tedit applied\tgate hits (rule:function:line)\tresult\tdescription\t'
+          'LLBC (matched; disagreements)')
     for mid, base, rule, desc, edits in MUTANTS:
         raw = run / 'crate' / base / 'raw' / 'Y1P'
         text = (raw / 'Funs.lean').read_text()
@@ -78,12 +83,14 @@ def main():
         if not ok:
             print('%s\t%s\t%s\tNO\t-\tEDIT DID NOT APPLY\t%s' % (mid, base, rule, desc))
             continue
-        R = run_gate(d, d / 'Funs.lean', lib)
+        llbc = run / 'crate' / base / 'out.llbc'
+        R = run_gate(d, d / 'Funs.lean', lib, str(llbc) if llbc.exists() else None)
         hits = ['%s:%s:%s' % (h[0], h[1], h[2]) for h in R['hits']]
         fired = any(h[0] == rule for h in R['hits'])
         clean = not R['parse_fail'] and not R['unresolved']
-        print('%s\t%s\t%s\tyes\t%s\t%s\t%s' % (mid, base, rule, ' '.join(hits) or '-',
-                                              ('FIRES' if fired else 'MISSED') + ('' if clean else ' (parse self-check failed)'), desc))
+        print('%s\t%s\t%s\tyes\t%s\t%s\t%s\t%s' % (mid, base, rule, ' '.join(hits) or '-',
+                                                  ('FIRES' if fired else 'MISSED') + ('' if clean else ' (parse self-check failed)'),
+                                                  desc, R['llbc']))
         with open(d / 'gate-hits.tsv', 'w') as f:
             for h in R['hits']:
                 f.write('\t'.join(str(x) for x in h) + '\n')

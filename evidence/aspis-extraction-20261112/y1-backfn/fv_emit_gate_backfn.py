@@ -20,8 +20,19 @@ the library signatures dumped by Lean itself, y1_meta.lean T lines):
      one) is bound to `_`, or bound to a name that is not used on every path of its scope that returns `ok`.
      Also: a parameter of function type (a backward function handed to a loop body or a function) that is not
      used on every `ok` path.
-  B  dropped updated value. A component whose type equals the declared type of one of the callee's explicit
-     parameters (so it may be that parameter's updated value) is dropped in the same sense.
+  B  dropped updated value. With --llbc (Charon's LLBC of the emission), exact: the callee's Lean declaration is
+     matched to its LLBC function through the docstring Aeneas writes before it (Rust name and source span; for a
+     macro-generated item the macro body's span and the invocation site), and a dropped component counts only if it
+     is the give-back of a parameter that holds a mutable borrow (`&mut` anywhere in its type, or an ADT instantiated
+     with a region: an over-approximation) and sits in a give-back position of the result (every position when the
+     Rust function returns unit; otherwise every position after the first, unless the Lean result is the return
+     value alone). Its targets are those parameters whose Lean type it carries. A component in the return position,
+     or of a callee with no such parameter, is a returned value: it cannot carry a lost write. Where the LLBC and the
+     Lean disagree (a give-back position whose type no such parameter has, a backward function with no such
+     parameter, an unmatched declaration, fewer Lean parameters than LLBC inputs) the case is written to
+     PREFIX.llbc.tsv and the fail-closed choice is kept. Without --llbc, or for a callee with no LLBC function (loop
+     functions, library definitions, Aeneas primitives such as Array.update), the type rule applies: a dropped
+     component whose type equals the declared type of an explicit parameter.
   U  untyped drop. A dropped component whose type cannot be established (unknown callee, a pattern that does not
      align with the callee's result type, an argument count that does not match): it cannot be shown not to be a
      give-back.
@@ -48,7 +59,7 @@ the library signatures dumped by Lean itself, y1_meta.lean T lines):
 No exception is made by function name. The boundary list given with --boundary only splits the report.
 
 usage: fv_emit_gate_backfn.py --funs Funs.lean [--funs-external F] [--types T] [--types-external TE]
-                              --lib-types libtypes.tsv [--boundary n1,n2] [--label L] [--out PREFIX]
+                              --lib-types libtypes.tsv [--llbc out.llbc] [--boundary n1,n2] [--label L] [--out PREFIX]
 Writes PREFIX.hits.tsv (A, B, U), PREFIX.listed.tsv (C, D), PREFIX.excused.tsv, PREFIX.summary.txt; prints the
 summary; the last line is `gate (ix) <label>: pass|FAIL ...` (FAIL iff an A, B or U hit lies outside the boundary
 list, or the parse self-check fails). Exit 0 always (the gate line carries the verdict); 2 on a usage error.
@@ -348,10 +359,11 @@ def tnorm(ty):
 
 class Sig:
     """A callee signature: explicit parameter types, the result type, whether it has a Lean body."""
-    __slots__ = ('name', 'params', 'implicit', 'result', 'bodiless', 'src', 'tvars')
+    __slots__ = ('name', 'params', 'implicit', 'result', 'bodiless', 'src', 'tvars', 'llbc')
 
     def __init__(self, name, ty, bodiless, src):
         self.name, self.bodiless, self.src = name, bodiless, src
+        self.llbc = None   # set from the LLBC: dict(mut, ref_mut, ret_unit, rust), or 'loop'
         self.params, self.implicit, self.tvars = [], 0, set()
         while ty is not None and ty[0] == 'arrow':
             if len(ty) > 4 and ty[1] is not None and (ty[1][0] == 'sort' or (ty[1][0] == 'app' and ty[1][1] == '<expr>'
@@ -475,6 +487,7 @@ def split_decls(toks):
     chunks, cur = [], None
     i = 0
     after_attr = False
+    attr_start = 0
     while i < len(toks):
         t = toks[i]
         if after_attr and not t.bol:
@@ -485,13 +498,14 @@ def split_decls(toks):
                 i += 1
                 t = toks[i]
             if t.k == 'kw' and t.v in DECL_START:
-                cur = [t.v, []]
+                cur = [t.v, [], t.start]
                 chunks.append(cur)
                 i += 1
                 continue
         after_attr = False
         if t.bol and t.col == 0:
             if t.v == '@[':
+                attr_start = t.start
                 depth, j = 1, i + 1
                 while depth:
                     depth += toks[j].v in ('[', '@[', '#[')
@@ -510,10 +524,11 @@ def split_decls(toks):
                 continue
             if t.k == 'kw' and t.v in ('noncomputable', 'private', 'partial', 'public') and i + 1 < len(toks) \
                     and toks[i + 1].v in DECL_START:
+                attr_start = t.start
                 i += 1
                 continue
             if t.k == 'kw' and t.v in DECL_START:
-                cur = [t.v, []]
+                cur = [t.v, [], t.start]
                 chunks.append(cur)
                 i += 1
                 continue
@@ -523,7 +538,7 @@ def split_decls(toks):
                 j = i + 1
                 while j < len(toks) and not (toks[j].bol and toks[j].col == 0):
                     j += 1
-                chunks.append(['meta', toks[i:j]])
+                chunks.append(['meta', toks[i:j], toks[i].start])
                 i = j
                 continue
         if cur is not None:
@@ -1009,6 +1024,162 @@ class Parser:
         return ('if', cond, th, el, it.line)
 
 
+# ============================================================================ LLBC signatures (exact give-backs, rule B)
+# Charon 454586e9 hash-conses types, spans and other values in separate tables with overlapping ids. A type id is
+# resolved through the table of payloads whose single key is a type constructor (the method of X7's
+# fv_emit_gate_types.py); function spans in this LLBC are untagged values.
+LLBC_TY_KEYS = {'Adt', 'TypeVar', 'Literal', 'Never', 'Ref', 'RawPtr', 'TraitType', 'DynTrait', 'FnPtr', 'FnDef',
+                'PtrMetadata', 'Array', 'Slice', 'Error'}
+
+
+class LLBCSigs:
+    """For every function of the LLBC: its source span, the last identifier of its name, which inputs hold a
+    mutable borrow, and whether its output is unit. A parameter `holds a mutable borrow` when its type contains
+    `&mut` anywhere, or an ADT instantiated with a region (e.g. IterMut<'a, T>, AccountInfo<'a>, Ref<'b, T>): the
+    second is an over-approximation, so that no give-back of a borrow hidden in a type is missed."""
+
+    def __init__(self, path):
+        import json
+        doc = json.load(open(path))
+        tr = doc.get('translated', doc)
+        self.TY = {}
+        stack = [doc]
+        while stack:
+            v = stack.pop()
+            if isinstance(v, dict):
+                for k, w in v.items():
+                    if k in ('HashConsedValue', 'Value') and isinstance(w, list) and len(w) == 2 and isinstance(w[0], int):
+                        pl = w[1]
+                        if isinstance(pl, dict) and len(pl) == 1 and next(iter(pl)) in LLBC_TY_KEYS:
+                            self.TY.setdefault(w[0], pl)
+                    stack.append(w)
+            elif isinstance(v, list):
+                stack.extend(v)
+        files = {}
+        for f in tr.get('files', []):
+            n = f['name']
+            files[f['id']] = n.get('Local') or n.get('Virtual') or str(n)
+        self.by_key = defaultdict(list)
+        self.count = 0
+        for f in tr.get('fun_decls', []):
+            if not f:
+                continue
+            self.count += 1
+            meta = f['item_meta']
+            sp = meta.get('span', {})
+            sp = sp.get('Untagged', sp)
+            data = sp.get('data', {}) if isinstance(sp, dict) else {}
+            if 'file_id' not in data:
+                continue
+            last = meta['name'][-1].get('Ident', [None])[0] if meta['name'] else None
+            key = (files.get(data['file_id']), data['beg']['line'], data['beg']['col'], data['end']['line'],
+                   data['end']['col'], last)
+            gen = sp.get('generated_from_span') if isinstance(sp, dict) else None
+            if isinstance(gen, dict) and 'file_id' in gen:
+                # a macro-generated item: Aeneas prints the macro body's span as `Source` and this item's own span as
+                # the invocation site
+                key = (files.get(gen['file_id']), gen['beg']['line'], gen['beg']['col'], gen['end']['line'],
+                       gen['end']['col'], last) + key[:5]
+            sig = f['signature']
+            ins = sig.get('inputs', [])
+            self.by_key[key].append(dict(
+                name=meta['name'], n_inputs=len(ins),
+                mut=[i for i, t in enumerate(ins) if self.holds_mut(t)],
+                ref_mut=[i for i, t in enumerate(ins) if self.holds_mut(t, adt_regions=False)],
+                ret_unit=self.is_unit(sig.get('output')), ret_tuple=self.tuple_arity(sig.get('output'))))
+
+    def res(self, t):
+        seen = 0
+        while isinstance(t, dict) and seen < 1000:
+            seen += 1
+            if 'Deduplicated' in t and len(t) == 1:
+                t = self.TY.get(t['Deduplicated'])
+            elif 'Value' in t and len(t) == 1 and isinstance(t['Value'], list):
+                t = t['Value'][1]
+            elif 'HashConsedValue' in t and len(t) == 1:
+                t = t['HashConsedValue'][1]
+            else:
+                return t
+        return t
+
+    def holds_mut(self, t, adt_regions=True, depth=0):
+        t = self.res(t)
+        if not isinstance(t, dict) or depth > 200:
+            return False
+        if 'Ref' in t:
+            r = t['Ref']
+            return r[2] == 'Mut' or self.holds_mut(r[1], adt_regions, depth + 1)
+        if 'Adt' in t:
+            g = t['Adt'].get('generics', {})
+            if adt_regions and any(r != 'Erased' and r != {'Erased': None} for r in g.get('regions', [])):
+                return True
+            return any(self.holds_mut(x, adt_regions, depth + 1) for x in g.get('types', []))
+        if 'Array' in t:
+            a = t['Array']
+            return self.holds_mut(a[0] if isinstance(a, list) else a, adt_regions, depth + 1)
+        if 'Slice' in t:
+            a = t['Slice']
+            return self.holds_mut(a[0] if isinstance(a, list) else a, adt_regions, depth + 1)
+        if 'RawPtr' in t:
+            return False
+        return False
+
+    @staticmethod
+    def _is_tuple(a):
+        return a.get('builtin') == 'Tuple' or a.get('id') == 'Tuple' or a.get('id') == {'Tuple': None}
+
+    def tuple_arity(self, t):
+        t = self.res(t)
+        if isinstance(t, dict) and 'Adt' in t and self._is_tuple(t['Adt']):
+            return len(t['Adt'].get('generics', {}).get('types', []))
+        return None
+
+    def is_unit(self, t):
+        t = self.res(t)
+        if isinstance(t, dict) and 'Adt' in t:
+            a = t['Adt']
+            return self._is_tuple(a) and not a.get('generics', {}).get('types')
+        return False
+
+    def lookup(self, key):
+        return self.by_key.get(key, [])
+
+
+DOC_RE = re.compile(r"/--\s*(?:Trait implementation: )?\[(?P<rust>.*?)\]:?(?P<kind>[^\n]*)\n(?P<rest>.*?)-/", re.S)
+SRC_RE = re.compile(r"Source: '(?P<file>[^']*)', lines (?P<a>\d+):(?P<b>\d+)-(?P<c>\d+):(?P<d>\d+)")
+GEN_RE = re.compile(r"generated from a macro invocation at: '(?P<file>[^']*)', lines (?P<a>\d+):(?P<b>\d+)-(?P<c>\d+):(?P<d>\d+)")
+
+
+def rust_last_ident(rust):
+    """The last `::` segment of a printed Rust name, outside braces and angle brackets."""
+    depth, cur, segs, i = 0, '', [], 0
+    while i < len(rust):
+        ch = rust[i]
+        if ch in '{<([':
+            depth += 1
+        elif ch in '}>)]':
+            depth -= 1
+        if depth == 0 and rust.startswith('::', i):
+            segs.append(cur); cur = ''; i += 2; continue
+        cur += ch
+        i += 1
+    segs.append(cur)
+    return segs[-1]
+
+
+def docstring_before(text, start):
+    """The `/-- .. -/` block that ends right before the declaration keyword at `start`, with only whitespace,
+    attribute blocks `@[..]` and modifiers between, or None."""
+    j = text.rfind('-/', 0, start)
+    if j < 0:
+        return None
+    between = re.sub(r'"(?:\\.|[^"\\])*"', '""', text[j + 2:start])
+    if not re.fullmatch(r'\s*(?:@\[[^\]]*\]\s*)*(?:(?:noncomputable|private|partial|public)\s+)*', between):
+        return None
+    i = text.rfind('/--', 0, j)
+    return text[i:j + 2] if i >= 0 else None
+
+
 # ============================================================================ environment of callee signatures
 class Env:
     def __init__(self, args):
@@ -1023,6 +1194,9 @@ class Env:
         self.globals = set()
         self.ns = None
         self.parse_errors = []
+        self.llbc = LLBCSigs(args.llbc) if getattr(args, 'llbc', None) else None
+        self.llbc_report = []       # (kind, Lean name, detail): LLBC and Lean disagree, or no LLBC function found
+        self.llbc_stats = defaultdict(int)
         self.load_lib(args.lib_types)
         for f in (args.types_external or []):
             self.load_types(f, external=True)
@@ -1074,7 +1248,7 @@ class Env:
     def load_types(self, path, external):
         text = open(path, encoding='utf-8').read()
         toks = tokenize(text)
-        for kind, ctoks in split_decls(toks):
+        for kind, ctoks, cstart in split_decls(toks):
             if kind == 'meta' or not ctoks:
                 continue
             name = ctoks[0].v
@@ -1149,7 +1323,7 @@ class Env:
         text = open(path, encoding='utf-8').read()
         toks = tokenize(text)
         decls = []
-        for kind, ctoks in split_decls(toks):
+        for kind, ctoks, cstart in split_decls(toks):
             if kind == 'meta':
                 if ctoks and ctoks[0].v == 'namespace' and len(ctoks) > 1:
                     self.ns = ctoks[1].v
@@ -1165,8 +1339,61 @@ class Env:
             self.globals.add(nm)
             if ty is not None:
                 self.sigs[nm] = Sig(nm, ty, kind in ('axiom', 'opaque'), ('external' if external else 'funs') + ':' + kind)
+                self.attach_llbc(self.sigs[nm], text, cstart, nm)
             decls.append((kind, nm, parts, ty, body, ctoks[0].line))
         return decls
+
+    def attach_llbc(self, sig, text, cstart, nm):
+        """Find the callee's LLBC function through the docstring Aeneas writes before every definition and axiom
+        (Rust name and source span), and record which explicit Lean parameters hold a mutable borrow."""
+        if self.llbc is None or sig is None:
+            return
+        doc = docstring_before(text, cstart)
+        if doc is None:
+            self.llbc_stats['Lean declarations without a docstring'] += 1
+            return
+        i = doc.find('[')
+        depth, j = 0, i
+        while j < len(doc):
+            depth += doc[j] == '['
+            depth -= doc[j] == ']'
+            if depth == 0:
+                break
+            j += 1
+        rust = doc[i + 1:j]
+        if doc[3:i].strip().startswith('Trait implementation'):
+            self.llbc_stats['trait implementation blocks (instances, not functions)'] += 1
+            return
+        nl = doc.find('\n', j)
+        head = doc[j + 1:nl if nl >= 0 else len(doc)]
+        if 'loop' in head:
+            sig.llbc = 'loop'
+            self.llbc_stats['Lean loop functions (no LLBC function: the type rule applies)'] += 1
+            return
+        m = SRC_RE.search(doc)
+        if not m:
+            self.llbc_report.append(('no source span in the docstring', nm, rust))
+            return
+        key = (m.group('file'), int(m.group('a')), int(m.group('b')), int(m.group('c')), int(m.group('d')),
+               rust_last_ident(rust))
+        mg = GEN_RE.search(doc)
+        if mg:
+            key = key + (mg.group('file'), int(mg.group('a')), int(mg.group('b')), int(mg.group('c')), int(mg.group('d')))
+        cands = self.llbc.lookup(key)
+        if len(cands) != 1:
+            self.llbc_report.append(('%d LLBC functions at the docstring span and name' % len(cands), nm,
+                                     '%s @ %s %s:%s-%s:%s' % ((rust,) + key[:5])))
+            return
+        f = cands[0]
+        k, n = f['n_inputs'], len(sig.params)
+        if n < k:
+            self.llbc_report.append(('the Lean definition has fewer explicit parameters (%d) than the LLBC inputs '
+                                     '(%d)' % (n, k), nm, rust))
+            return
+        off = n - k
+        sig.llbc = dict(mut=set(off + x for x in f['mut']), ref_mut=set(off + x for x in f['ref_mut']),
+                        ret_unit=f['ret_unit'], ret_tuple=f['ret_tuple'], rust=rust)
+        self.llbc_stats['Lean declarations matched to their LLBC function'] += 1
 
     def is_ctor(self, name):
         """A pattern identifier is a constructor only if it names one; otherwise it binds a variable."""
@@ -1868,9 +2095,65 @@ class Analyzer:
                 cls = 'VALUE'
             comps.append((p, ty, path, un, cls))
 
-        def targets_of(cls, ty):
+        # Exact give-backs from the LLBC signature (rule B): a component is a give-back only if the callee has a
+        # parameter holding a mutable borrow and the component is in a give-back position of the result (every
+        # component when the Rust function returns unit; otherwise every component after the first). Its targets
+        # are the parameters holding a mutable borrow whose Lean type it carries. A component in the return
+        # position, or of a callee without such a parameter, is a returned value and cannot carry a lost write.
+        L = sig.llbc if (real_call and sig is not None and isinstance(sig.llbc, dict)) else None
+        ovr = {}
+        if L is not None:
+            mutp = set(i for i in L['mut'] if i < len(ptypes))
+            # which top-level positions of the Lean result are give-backs: all when the Rust function returns
+            # unit; otherwise none when the result is the return value alone (not a product, or exactly the
+            # Rust return tuple), else every position after the first
+            Rr = self.env.expand(rty)
+            if not mutp:
+                gb_from = None
+            elif L['ret_unit']:
+                gb_from = 1
+            elif Rr is None or Rr[0] != 'prod':
+                gb_from = None
+            elif L['ret_tuple'] is not None and len(prod_leaves(Rr)) == L['ret_tuple'] and not (
+                    self.env.expand(Rr[1]) is not None and self.env.expand(Rr[1])[0] == 'prod'):
+                gb_from = None
+            else:
+                gb_from = 2
+            new = []
+            for p, ty, path, un, cls in comps:
+                if cls in ('PARAMTYPE', 'VALUE'):
+                    top = path.split('.')[1] if path != '.' else ''
+                    pos = int(top) if top.isdigit() else None
+                    is_gb = gb_from is not None and (pos is None or pos >= gb_from)
+                    if is_gb:
+                        leaves_t = set(tnorm(self.env.expand(x)) for x in prod_leaves(self.env.expand(ty)))
+                        leaves_t.add(tnorm(self.env.expand(ty)))
+                        tg = sorted(i for i in mutp if ptypes[i] in leaves_t and i < len(argfv))
+                        if not tg:
+                            self.env.llbc_report.append(('a give-back position of the result has no parameter '
+                                                         'holding a mutable borrow of its type', self.decl,
+                                                         'line %d %s component %s : %s' % (line, callee, path, tstr(ty))))
+                            tg = sorted(i for i in mutp if i < len(argfv))
+                        ovr[id(p)] = tg
+                        cls = 'PARAMTYPE'
+                        self.stats['components classified by the LLBC: give-back of a mutable-borrow parameter'] += 1
+                    else:
+                        if cls == 'PARAMTYPE':
+                            self.stats['components of a parameter type that the LLBC shows are returned values'] += 1
+                        cls = 'VALUE'
+                elif cls == 'FUN' and not mutp:
+                    self.env.llbc_report.append(('a backward function in the result, but no parameter holds a '
+                                                 'mutable borrow', self.decl, 'line %d %s component %s' % (line, callee, path)))
+                new.append((p, ty, path, un, cls))
+            comps = new
+        elif real_call and any(c[4] == 'PARAMTYPE' for c in comps):
+            self.stats['call sites typed by the type rule only (no LLBC function: loop, library or primitive)'] += 1
+
+        def targets_of(cls, ty, p=None):
             if not real_call:
                 return []
+            if p is not None and id(p) in ovr:
+                return ovr[id(p)]
             if cls == 'PARAMTYPE':
                 return [i for i, pt in enumerate(ptypes) if pt == tnorm(self.env.expand(ty)) and i < len(argfv)]
             if cls == 'FUN':
@@ -1882,6 +2165,11 @@ class Analyzer:
                         for i, pt in enumerate(ptypes):
                             if i < len(argfv) and pt == tnorm(self.env.expand(c)):
                                 tg.add(i)
+                if L is not None and tg and not (tg & L['mut']):
+                    self.env.llbc_report.append(('a backward function gives back into a parameter that holds no '
+                                                 'mutable borrow', self.decl, 'line %d %s' % (line, callee)))
+                elif L is not None:
+                    tg &= L['mut']
                 return sorted(tg)
             return []
 
@@ -1890,7 +2178,7 @@ class Analyzer:
         fun_targets = set()
         for c in comps:
             if c[4] == 'FUN':
-                fun_targets |= set(targets_of('FUN', c[1]))
+                fun_targets |= set(targets_of('FUN', c[1], c[0]))
         # the forward borrows of a call that returns backward functions (its non-function components), for the
         # escape test of a dropped backward function
         site_fwd = set(self._pat_bid[id(c[0])] for c in comps if id(c[0]) in self._pat_bid and c[4] != 'FUN') \
@@ -1904,17 +2192,17 @@ class Analyzer:
             elif borrow_call:
                 self.link(bid, set().union(*[argfv[i] for i in fun_targets]) if fun_targets else all_args)
             elif cls == 'PARAMTYPE':
-                tg = targets_of('PARAMTYPE', ty)
+                tg = targets_of('PARAMTYPE', ty, p)
                 self.link(bid, set().union(*[argfv[i] for i in tg]) if tg else set())
         # calls that give back into their arguments
         if real_call and not self.not_a_call(callee):
             for c in comps:
                 if c[4] == 'PARAMTYPE':
                     kind = 'value-opaque' if self.env.contains_opaque(self.env.expand(c[1])) else 'value'
-                    for i in targets_of('PARAMTYPE', c[1]):
+                    for i in targets_of('PARAMTYPE', c[1], c[0]):
                         self.writes.append((site_order, set(argfv[i]), kind))
                 elif c[4] == 'FUN':
-                    tg = targets_of('FUN', c[1])
+                    tg = targets_of('FUN', c[1], c[0])
                     gb = set()
                     for i in (tg if tg else range(len(argfv))):
                         gb |= argfv[i]
@@ -1958,8 +2246,11 @@ class Analyzer:
                         dropped=self._pat_bid.get(id(p)),
                         targets=None, scope=(items, k, final), rty=rty, un=un, call=call is not None,
                         sig=sig is not None)
+            if cls == 'PARAMTYPE':
+                self.stats['B candidates decided by the LLBC' if L is not None else
+                           'B candidates decided by the type rule (no LLBC function: loop, library or primitive)'] += 1
             if cls in ('FUN', 'PARAMTYPE'):
-                tg = targets_of(cls, ty)
+                tg = targets_of(cls, ty, p)
                 cand['targets'] = set().union(*[argfv[i] for i in tg]) if tg else set()
                 cand['tg_found'] = bool(tg)
                 # the other give-backs of this call into the same arguments (new versions of the target)
@@ -1968,7 +2259,7 @@ class Analyzer:
                     b2 = self._pat_bid.get(id(c2[0]))
                     if b2 is None or c2[0] is p or c2[4] not in ('FUN', 'PARAMTYPE'):
                         continue
-                    if set(targets_of(c2[4], c2[1])) & set(tg):
+                    if set(targets_of(c2[4], c2[1], c2[0])) & set(tg):
                         sib.add(b2)   # another backward function, or (no backward function in the call) updated value
                 cand['siblings'] = sib
                 # F0: the call's other give-backs into the same arguments (new versions of the target) and, for a
@@ -2176,7 +2467,7 @@ def analyse(env, path):
     chunks = split_decls(toks)
     R = dict(hits=[], listed=[], excused=[], unresolved=[], stats=defaultdict(int), parse_fail=[], defs=0, ns=None)
     decls = []
-    for kind, ctoks in chunks:
+    for kind, ctoks, cstart in chunks:
         if kind == 'meta':
             if ctoks and ctoks[0].v == 'namespace' and len(ctoks) > 1:
                 R['ns'] = ctoks[1].v
@@ -2191,6 +2482,7 @@ def analyse(env, path):
             continue
         env.globals.add(nm)
         env.sigs[nm] = Sig(nm, ty, kind in ('axiom', 'opaque'), 'funs:' + kind)
+        env.attach_llbc(env.sigs[nm], text, cstart, nm)
         decls.append((kind, nm, parts, ty, body, ctoks[0].line))
     for kind, nm, parts, ty, body, line in decls:
         if kind not in ('def', 'abbrev') or not body:
@@ -2242,6 +2534,7 @@ def main():
     ap.add_argument('--boundary', default='')
     ap.add_argument('--label', default='')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--llbc', default=None, help="Charon's LLBC of the emission: exact give-backs for rule B")
     args = ap.parse_args()
     env = Env(args)
     R = analyse(env, args.funs)
@@ -2253,7 +2546,7 @@ def main():
 
     inputs = [('funs', args.funs)] + [('funs-external', f) for f in args.funs_external or []] + \
         [('types', f) for f in args.types or []] + [('types-external', f) for f in args.types_external or []] + \
-        [('lib-types', args.lib_types)]
+        [('lib-types', args.lib_types)] + ([('llbc', args.llbc)] if args.llbc else [])
     hits_out = [h for h in R['hits'] if not in_boundary(h[1], h[3])]
     hits_in = [h for h in R['hits'] if in_boundary(h[1], h[3])]
     lines = []
@@ -2277,6 +2570,10 @@ def main():
     lines.append('listed C %d sites (%d callees), D %d sites (%d callees)' % (
         lc['C'], len(set(x[3] for x in R['listed'] if x[0] == 'C')), lc['D'],
         len(set(x[3] for x in R['listed'] if x[0] == 'D'))))
+    if env.llbc is not None:
+        lines.append('LLBC: %d functions; %s; LLBC/Lean disagreements and unmatched declarations %d' % (
+            env.llbc.count, '; '.join('%s %d' % (k, v) for k, v in sorted(env.llbc_stats.items())),
+            len(env.llbc_report)))
     for nm, line, msg in R['parse_fail'][:50]:
         lines.append('PARSE FAILURE %s line %d: %s' % (nm, line, msg[:300]))
     for u in R['unresolved'][:50]:
@@ -2300,6 +2597,11 @@ def main():
             f.write('rule\tfunction\tline\tcallee\twhat\twhy\n')
             for h in sorted(R['listed'], key=lambda h: (h[0], h[3], h[1], h[2])):
                 f.write('\t'.join(str(x) for x in h) + '\n')
+        if env.llbc is not None:
+            with open(args.out + '.llbc.tsv', 'w') as f:
+                f.write('kind\tLean name\tdetail\n')
+                for r in env.llbc_report:
+                    f.write('\t'.join(str(x) for x in r) + '\n')
         with open(args.out + '.summary.txt', 'w') as f:
             f.write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
