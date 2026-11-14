@@ -6,7 +6,7 @@
 -- semantics of the item at the source cited in its doc comment (Rust 1.94.1 library sources and the cargo
 -- registry crates of the host build). The emitted `Funs.lean` imports this module by name and is compiled
 -- unedited against it. Each realisation is tested against the Rust item (F1.SelfTest and the Rust harness
--- f1_host). Runtime items record what they observe into `F1.Env` (log, return data, writes, digests).
+-- f1_host). Runtime items record what they observe through `F1.Env` (log, return data, writes, digests).
 -- Where the Solana build and the host build of an item differ, the doc comment says which one is realised.
 -- Never imported by a proof; not part of the emission.
 module
@@ -98,6 +98,22 @@ def bpfLoaderUpgradeable : List Nat :=
    0x00, 0xc2, 0xb9, 0x3d, 0x16, 0xc1, 0x24, 0xd2, 0xc0, 0x53, 0x7a, 0x10, 0x04, 0x80, 0x00, 0x00]
 
 def keyBytes (k : solana_pubkey.Pubkey) : ByteArray := F1.bytesOfArray k.bytes
+
+/-- The byte contract of `write_lamports` (PIN-RULES section 5): the result and the write it makes (none when
+    the lamports handle is borrowed). -/
+def writeLamportsContract (a : solana_account_info.AccountInfo) (v : Std.U64) :
+    core.result.Result Unit solana_program_error.ProgramError × F1.WriteEvent :=
+  let failed := a.lamports.value.borrow != 0
+  ((if failed then .Err .AccountBorrowFailed else .Ok ()),
+   { key := keyBytes a.key, kind := "lamports", value := v.val, ok := !failed })
+
+/-- The byte contract of `write_zero_data`: the result and the write it makes (every data byte 0; none when the
+    data handle is borrowed). -/
+def writeZeroContract (a : solana_account_info.AccountInfo) :
+    core.result.Result Unit solana_program_error.ProgramError × F1.WriteEvent :=
+  let failed := a.data.value.borrow != 0
+  ((if failed then .Err .AccountBorrowFailed else .Ok ()),
+   { key := keyBytes a.key, kind := "zero-data", value := a.data.value.value.val.length, ok := !failed })
 
 end F1.Ext
 
@@ -430,7 +446,7 @@ def solana_hash.Hash.to_bytes
 /-- [solana_msg::sol_log]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-msg-2.2.1/src/lib.rs', lines 41:0-41:29
     Rust (lines 41-49): the `sol_log_` syscall on Solana (a "Program log: <message>" line), `println!` on the
-    host. Realised: the message is appended to `F1.logRef`; returns `()`. -/
+    host. Realised: the message is recorded (`F1.recordLog`, an `F1REC log` line); returns `()`. -/
 @[rust_fun "solana_msg::sol_log"]
 def solana_msg.sol_log : Str → Result Unit :=
   fun s => if F1.recordLog (F1.textOfBytes (F1.bytesOfSlice s)) then ok () else fail .panic
@@ -438,8 +454,8 @@ def solana_msg.sol_log : Str → Result Unit :=
 /-- [solana_program::program::set_return_data]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-2.3.0/src/program.rs', lines 106:0-106:35
     Rust (lines 106-114): `solana_cpi::set_return_data` (the `sol_set_return_data` syscall) on Solana, the
-    syscall stub on the host. Realised: the bytes are appended to `F1.returnRef` (the last entry is the
-    instruction's return data; the runtime's 1024-byte limit is checked by the driver). -/
+    syscall stub on the host. Realised: the bytes are recorded (`F1.recordReturn`; the last one is the
+    instruction's return data; the runtime's 1024-byte limit is checked by the comparator). -/
 @[rust_fun "solana_program::program::set_return_data"]
 def solana_program.program.set_return_data : Slice Std.U8 → Result Unit :=
   fun s => if F1.recordReturn (F1.bytesOfSlice s) then ok () else fail .panic
@@ -547,8 +563,8 @@ def solana_sdk_ids.bpf_loader_upgradeable.id : Result solana_pubkey.Pubkey :=
 /-- [solana_sha256_hasher::hashv]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-sha256-hasher-2.3.0/src/lib.rs', lines 32:0-32:36
     Rust (lines 32-50): SHA-256 of the concatenation of `vals`: the `sha2` crate on the host, the `sol_sha256`
-    syscall on Solana. Realised by `F1.Sha256.hash`; when `F1.digestOnRef` is set the parts and the digest are
-    appended to `F1.digestRef` (the intermediate-value run). -/
+    syscall on Solana. Realised by `F1.Sha256.hash`; with `F1_DIGESTS` set the parts and the digest are recorded
+    (`F1.recordDigest`, the intermediate-value run). -/
 @[rust_fun "solana_sha256_hasher::hashv"]
 def solana_sha256_hasher.hashv
   : Slice (Slice Std.U8) → Result solana_hash.Hash :=
@@ -578,31 +594,25 @@ def solana_clock.Clock.Insts.Solana_sysvarSysvar.get
     Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1102:0-1106:1
     Account write boundary (ASPIS-PIN-RULES section 5), executed by its byte contract: if the lamports
     handle is borrowed, `AccountBorrowFailed` and nothing changes; otherwise the account's lamports become
-    `lamports` and nothing else changes. Realised: the borrow check and the write event appended to
-    `F1.writeRef` (the emitted signature returns no account). -/
+    `lamports` and nothing else changes. Realised: `F1.Ext.writeLamportsContract` and the write recorded
+    (`F1.recordWrite`; the emitted signature returns no account). -/
 def r1_pool_adapter.write_lamports
   :
   solana_account_info.AccountInfo → Std.U64 → Result (core.result.Result
     Unit solana_program_error.ProgramError) :=
   fun a v =>
-    let failed := a.lamports.value.borrow != 0
-    let e : F1.WriteEvent := { key := F1.Ext.keyBytes a.key, kind := "lamports", value := v.val, ok := !failed }
-    if F1.recordWrite e then
-      (if failed then ok (.Err .AccountBorrowFailed) else ok (.Ok ()))
-    else fail .panic
+    let (r, e) := F1.Ext.writeLamportsContract a v
+    if F1.recordWrite e then ok r else fail .panic
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::write_zero_data]:
     Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1093:0-1097:1
     Account write boundary (ASPIS-PIN-RULES section 5), executed by its byte contract: if the data handle is
     borrowed, `AccountBorrowFailed` and nothing changes; otherwise every data byte becomes 0 and nothing else
-    changes. Realised: the borrow check and the write event (data length) appended to `F1.writeRef`. -/
+    changes. Realised: `F1.Ext.writeZeroContract` and the write recorded (`F1.recordWrite`). -/
 def r1_pool_adapter.write_zero_data
   :
   solana_account_info.AccountInfo → Result (core.result.Result Unit
     solana_program_error.ProgramError) :=
   fun a =>
-    let failed := a.data.value.borrow != 0
-    let e : F1.WriteEvent := { key := F1.Ext.keyBytes a.key, kind := "zero-data", value := a.data.value.value.val.length, ok := !failed }
-    if F1.recordWrite e then
-      (if failed then ok (.Err .AccountBorrowFailed) else ok (.Ok ()))
-    else fail .panic
+    let (r, e) := F1.Ext.writeZeroContract a
+    if F1.recordWrite e then ok r else fail .panic

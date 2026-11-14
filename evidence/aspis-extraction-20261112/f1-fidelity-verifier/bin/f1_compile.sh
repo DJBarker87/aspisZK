@@ -26,7 +26,7 @@ for f in Types.lean Funs.lean; do
 done
 LP=$D/out:$B/.lake/build/lib/lean
 for p in $B/.lake/packages/*; do LP=$LP:$p/.lake/build/lib/lean; done
-ALL="F1.Sha256 F1.Ed25519 F1.Env F1.Bytes AspisX1.TypesExternal AspisX1.Types AspisX1.FunsExternal F1.Fixture F1.Print F1.SelfTest AspisX1.Funs F1.Main"
+ALL="F1.Sha256 F1.Ed25519 F1.Env F1.Bytes AspisX1.TypesExternal AspisX1.Types AspisX1.FunsExternal F1.Fixture F1.Print F1.SelfTest AspisX1.Funs F1.Trace F1.Main"
 [ "$1" = all ] && set -- $ALL
 for M in "$@"; do
   P=${M//.//}

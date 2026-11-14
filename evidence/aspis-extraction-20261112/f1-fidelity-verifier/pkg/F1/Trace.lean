@@ -13,7 +13,7 @@ public import Aeneas
 public import AspisX1.Funs
 public import F1.Print
 @[expose] public section
-open Aeneas Aeneas.Std AspisX1
+open Aeneas Aeneas.Std Result AspisX1
 
 namespace F1.Trace
 

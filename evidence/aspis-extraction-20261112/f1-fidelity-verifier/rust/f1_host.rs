@@ -180,6 +180,7 @@ fn selftest(out: &str) {
             wz = format!("{:?}", write_zero_data(&a));
         }
         o.push(format!("write\t{lb}\t{db}\t{wl}\t{wz}\t{lamports}\t{}", hex(&data)));
+        o.push(format!("write-realisation\t{lb}\t{db}\t{wl}\t{wz}"));
     }
     for n in [0usize, 10, 1000000, 9223372036854775808, 18446744073709551615] {
         let mut v: Vec<u8> = Vec::new();
@@ -296,9 +297,11 @@ fn program(out: &str, path: &str) {
         if a.lamports != l { writes.push(format!("{{\"key\":\"{}\",\"kind\":\"lamports\",\"value\":{}}}", hex(&a.key.to_bytes()), a.lamports)); }
         if a.data != d { writes.push(format!("{{\"key\":\"{}\",\"kind\":\"data\",\"sha256\":\"{}\",\"zero\":{}}}", hex(&a.key.to_bytes()), hex(&hashv(&[&a.data]).to_bytes()), a.data.iter().all(|&x| x == 0))); }
     }
+    let after: Vec<String> = accs.iter().map(|a| format!("{{\"key\":\"{}\",\"lamports\":{},\"data_sha256\":\"{}\",\"zero\":{}}}",
+        hex(&a.key.to_bytes()), a.lamports, hex(&hashv(&[&a.data]).to_bytes()), a.data.iter().all(|&x| x == 0))).collect();
     let ret = rets.last().map(|r| format!("\"{}\"", hex(r))).unwrap_or("null".into());
-    let line = format!("{{\"fixture\":\"{}\",\"mode\":\"program\",\"result\":\"{:?}\",\"return_data\":{},\"return_data_sets\":{},\"writes\":[{}],\"ms\":{}}}\n",
-        path.rsplit('/').next().unwrap(), res, ret, rets.len(), writes.join(","), ms);
+    let line = format!("{{\"fixture\":\"{}\",\"mode\":\"program\",\"result\":\"{:?}\",\"return_data\":{},\"return_data_sets\":{},\"writes\":[{}],\"after\":[{}],\"ms\":{}}}\n",
+        path.rsplit('/').next().unwrap(), res, ret, rets.len(), writes.join(","), after.join(","), ms);
     fs::write(out, line).unwrap();
 }
 

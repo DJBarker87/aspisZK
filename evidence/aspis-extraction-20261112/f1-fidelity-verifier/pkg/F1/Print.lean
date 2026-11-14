@@ -60,9 +60,9 @@ def aeneasError : Aeneas.Std.Error → String
 
 /-- The outcome of an emitted function: `ok:<value>`, `fail:<Aeneas error>` (a Rust panic or a failed
     checked operation), or `div` (non-termination, never expected here). -/
-def outcome {α} (r : Result α) (show : α → String) : String :=
+def outcome {α} (r : Result α) (f : α → String) : String :=
   match r.match with
-  | .ok a => show a
+  | .ok a => f a
   | .div => "div"
   | .vis (.fail e) _ => s!"fail:{aeneasError e}"
 

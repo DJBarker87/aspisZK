@@ -116,6 +116,22 @@ with the verifier crate's `prover` feature, for `one_tx::pack`) writes the verif
   Semantic. The corpus proofs are the PIN2 payments (Pool 37hdATMk) re-packed; the emission carries the devnet
   ids, so these run at `one_tx::verify_unobserved`, the function the deployed program calls, not at the entry.
 
+### Deployment ids in play (checked 14 November after the lead's note on F3's finding)
+
+- The emission: `W/x7/runs/4dceeaab48e/constants.json` and the emitted definitions themselves
+  (`r1_pool_adapter.AUDIT_POOL_PROGRAM`, Funs.lean line ~35240, calls the emitted base58 decoder on the string
+  `"4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1"`; `AUDIT_REGISTRY_PROGRAM` on `"9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q"`):
+  Pool 3710c11e1e66920cf6a12837d1b2394cd43a05fde46a4d91b85b375af040fa4e, registry
+  8309a3c9992d23debd688be0b9604887e2586a440a9c3c48521c3531e392e8ab. In the Lean run the decoder executes at run time.
+- The program-level fixtures: the Aspis devnet run of 12 November, verifier 8EEVxFAX..., Pool 4hxEyoU8...,
+  registry 9pWwAcBg..., the same ids. No PIN2 transaction is fed to the program entry.
+- The host Rust reference (`f1_host`): built with `ASPIS_R1_POOL_PROGRAM_ID=4hxEyoU8...` and
+  `ASPIS_R1_REGISTRY_PROGRAM_ID=9pWwAcBg...` (`bin/f1_rust_build.sh`), the emission's ids, not the gate's measurement
+  ids (37hdATMk...).
+- The verify-level fixtures (mutant corpus) are the PIN2 payments (statements with Pool 37hdATMk... inside the
+  payment public) re-packed; they run at `one_tx::verify_unobserved`, which compares no program id. Their results
+  are labelled "PIN2 statements, verify level". F3's digest table (37hdATMk builds) is not used as a reference here.
+
 ### Build plan
 
 Lake is not used: a Lake build would write objects into the shared library tree under `W/x3`. `bin/f1_compile.sh`
@@ -123,6 +139,53 @@ compiles each module with the pinned `lean` and `-c`; `bin/f1_link.sh` compiles 
 closure (`bin/closure.py`) with `leanc` (library objects cached in `W/f1/objlib`) and links `f1run`.
 
 ## S1. Native executable, one accepted payment
+
+First compiles (build directory `W/f1/b1`, receipts `W/receipts/F1-c1`, `F1-c2`):
+
+| module | exit | peak RSS kB | wall |
+|---|---|---|---|
+| F1.Sha256 | 0 | 304,216 | 0:00.96 |
+| F1.Ed25519 | 0 | 307,292 | 0:00.68 |
+| F1.Env | 1 in F1-c1 (`String.trim` absent in 4.36), 0 in F1-c2 | 323,500 | 0:00.44 |
+| F1.Bytes | 0 | 1,503,272 | 0:01.79 |
+| AspisX1.TypesExternal | 0 | 1,511,004 | 0:01.86 |
+| AspisX1.Types (emitted, unedited) | 0 | 1,713,020 | 0:07.00 |
+| AspisX1.FunsExternal | 0 | 1,532,468 | 0:03.21 |
+| F1.Fixture | 1 in F1-c2 (`public` is a keyword of the module system; field renamed) | | |
+
+So the emitted `Types.lean` elaborates unedited against the realised types, and all 42 realisations elaborate at
+the template's types.
+
+### First native build: `F1-s1b` (build `W/f1/b1`)
+
+One slot job (`bin/f1_s1.sh`): exit 0, wall 9:28.66, peak RSS 3,432,124 kB (the `Funs` compile), cgroup
+memory.peak 2,262,065,152 B, no memory event. (`F1-s1`, the attempt before, stopped at `F1.SelfTest`: `ok` not in
+scope; `open Result` added.)
+
+| step | result |
+|---|---|
+| compile, 12 modules (`lean -c`) | 193 s; emitted `Funs.lean` 2:22.95 at 3,432,124 kB, `Types.lean` 0:18.05; all 0 errors; emitted copies checked before and after: Funs 9d3a2bea..., Types 01a16c0a... |
+| C of the emission | `Funs.c` 15,800,654 B, `Types.c` 719,833 B |
+| runtime import closure (`bin/closure.py`) | 1,655 modules: 1,577 with C (217,978,918 B of C), 78 in the toolchain's Init/Std/Lean |
+| objects (`leanc -O1` library, `-O3` own and emitted) | 317 s, 1,577 objects, library cache 121 MB, own 12 MB |
+| link | 1 s; `f1run` 130,257,984 B, sha256 056d22bd17d3009f5b892267ad67c6faaff8fe9436828201d0c850eb6182383b |
+| self-test (Lean 1.69 s, 114,392 kB) | 3,293 lines; identical to the Rust lines except the 3 `write` cases (below) |
+| transfer-settle, emitted entry | `Ok(())`, as on devnet; 47.7 s inside the entry, 0:52.58 process wall, 82,416 kB peak; Rust host 0.00 s |
+
+`F1.Main` compiled: the entry `process_r1_cost_probe_instruction` and everything it calls have code (inside the
+emission's `noncomputable section` a definition without code would have made `F1.Main` fail to compile).
+
+The run found a defect of this lane's first `F1.Env`: the return data of transfer-settle and the writes of the
+self-test were not recorded. The generated C (`b1/c/F1/Env.c`) shows `recordLogImpl` compiled to `return 1`: the
+`IO.Ref` update inside `unsafeBaseIO`, whose result is `Unit`, was removed by the compiler. The comparison caught
+it (return data missing; write cases differing). `F1.Env` now writes each observation as an `F1REC` line through
+Lean core's `dbgTrace` (`@[extern "lean_dbg_trace", never_extract]`) and branches on its result; the write
+boundaries go through two byte-contract functions that the self-test calls directly. Rebuilt as `F1-s1c` (build
+`W/f1/b2`).
+
+The emitted verifier ran natively, in 47.7 s for one payment against well under a millisecond for the Rust: the
+emitted slices are linked lists rebuilt on each index (`Slice.val` is `ListN.toList`) and every `Result` is a
+coinductive closure. That is a property of the translator's library, not of the program.
 
 (in progress)
 

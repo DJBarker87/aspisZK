@@ -53,6 +53,14 @@ def program(manifest, run):
         dep = f['deployed']
         lean = jl(os.path.join(run, n + '.lean.json'))
         lean = lean[0] if lean else {'result': 'MISSING'}
+        # the Lean run's observations: F1REC lines on its standard error (pkg/F1/Env.lean)
+        recs = [l.rstrip('\n').split('\t') for l in open(os.path.join(run, n + '.lean.err')) if l.startswith('F1REC\t')] \
+            if os.path.exists(os.path.join(run, n + '.lean.err')) else []
+        lean['logs'] = [r[2] for r in recs if r[1] == 'log']
+        rets = [r[2] for r in recs if r[1] == 'return']
+        lean['return_data'] = rets[-1] if rets else None
+        lean['return_data_over_1024'] = any(len(x) > 2048 for x in rets)
+        lean['writes'] = [{'key': r[2], 'kind': r[3], 'value': int(r[4]), 'ok': r[5] == 'true'} for r in recs if r[1] == 'write']
         rust = jl(os.path.join(run, n + '.rust.json'))
         rust = rust[0] if rust else {'result': 'MISSING'}
         rust_logs = [l for l in open(os.path.join(run, n + '.rust.stdout')).read().splitlines() if l] \
@@ -62,8 +70,10 @@ def program(manifest, run):
             'result rust=deployed': rust.get('result') == dep['result'],
             'logs lean=deployed': lean.get('logs') == dep['logs'],
             'logs rust=deployed': rust_logs == dep['logs'],
-            'return lean=deployed': lean.get('return_data') == dep['return_data'],
-            'return rust=deployed': rust.get('return_data') == dep['return_data'],
+            # the runtime logs return data only when it is non-empty; set-to-empty and unset compare as none
+            'return lean=deployed': (lean.get('return_data') or None) == (dep['return_data'] or None),
+            'return rust=deployed': (rust.get('return_data') or None) == (dep['return_data'] or None),
+            'return data within 1024 bytes (lean)': not lean['return_data_over_1024'],
         }
         if f.get('implied_writes'):
             iw = f['implied_writes']
@@ -80,9 +90,11 @@ def program(manifest, run):
                 if w['ok']:
                     lean_state[(w['key'], 'lamports' if w['kind'] == 'lamports' else 'zero')] = \
                         w['value'] if w['kind'] == 'lamports' else True
-            for w in rw:
-                rust_state[(w['key'], w['kind'] if w['kind'] == 'lamports' else 'zero')] = \
-                    w['value'] if w['kind'] == 'lamports' else w['zero']
+            after = {a['key']: a for a in rust.get('after', [])}
+            if ckh in after and bh in after:
+                rust_state = {(ckh, 'zero'): after[ckh]['zero'], (ckh, 'lamports'): after[ckh]['lamports'],
+                              (bh, 'lamports'): after[bh]['lamports']}
+            checks['rust changes only the two accounts'] = all(w['key'] in (ckh, bh) for w in rw)
             implied = {(ckh, 'zero'): iw['checkpoint_data_zero'], (ckh, 'lamports'): iw['checkpoint_lamports'],
                        (bh, 'lamports'): iw['base_lamports']}
             checks['writes lean=implied by devnet'] = lean_state == implied

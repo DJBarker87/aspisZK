@@ -10,7 +10,7 @@ public import Aeneas
 public import AspisX1.FunsExternal
 public import F1.Print
 @[expose] public section
-open Aeneas Aeneas.Std AspisX1
+open Aeneas Aeneas.Std Result AspisX1
 
 namespace F1.Test
 
@@ -169,23 +169,30 @@ def lines : IO (Array String) := do
     let tl := F1.Pr.outcome (solana_account_info.AccountInfo.try_lamports a) (fun x => F1.Pr.rustResult x (fun v => toString v.val) F1.Pr.programError)
     let td := F1.Pr.outcome (solana_account_info.AccountInfo.try_borrow_data a) (fun x => F1.Pr.rustResult x.1 (fun v => hexS v.value) F1.Pr.programError)
     out := out.push s!"account\t{lb}\t{db}\t{tl}\t{td}"
-  -- the two write boundaries by their byte contract
+  -- the two write boundaries by their byte contract (the functions the realisations call; the realisations
+  -- add only the F1REC record): result, then the account's lamports and data after both calls
   for (lb, db) in [((0 : Int), (0 : Int)), (-1, 0), (0, -1), (1, 1)] do
     let a := account 4242 lb db "xyz".toUTF8
-    F1.reset
-    let wl := F1.Pr.outcome (r1_pool_adapter.write_lamports a (F1.u64 77)) (fun x => F1.Pr.rustResult x (fun _ => "()") F1.Pr.programError)
-    let wz := F1.Pr.outcome (r1_pool_adapter.write_zero_data a) (fun x => F1.Pr.rustResult x (fun _ => "()") F1.Pr.programError)
-    let ws ← F1.writeRef.get
-    let lam := if ws.any (fun e => e.kind == "lamports" && e.ok) then 77 else 4242
-    let dat := if ws.any (fun e => e.kind == "zero-data" && e.ok) then "000000" else F1.Pr.hex "xyz".toUTF8
+    let (rl, el) := F1.Ext.writeLamportsContract a (F1.u64 77)
+    let (rz, ez) := F1.Ext.writeZeroContract a
+    let wl := F1.Pr.rustResult rl (fun _ => "()") F1.Pr.programError
+    let wz := F1.Pr.rustResult rz (fun _ => "()") F1.Pr.programError
+    let lam := if el.ok then el.value else 4242
+    let dat := if ez.ok then "000000" else F1.Pr.hex "xyz".toUTF8
+    -- the realisations themselves return the same results
+    let wl' := F1.Pr.outcome (r1_pool_adapter.write_lamports a (F1.u64 77)) (fun x => F1.Pr.rustResult x (fun _ => "()") F1.Pr.programError)
+    let wz' := F1.Pr.outcome (r1_pool_adapter.write_zero_data a) (fun x => F1.Pr.rustResult x (fun _ => "()") F1.Pr.programError)
     out := out.push s!"write\t{lb}\t{db}\t{wl}\t{wz}\t{lam}\t{dat}"
+    out := out.push s!"write-realisation\t{lb}\t{db}\t{wl'}\t{wz'}"
   -- try_reserve_exact, into_boxed_slice, Box<[T; N]>::try_from
   for n in [0, 10, 1000000, 9223372036854775808, 18446744073709551615] do
     out := out.push s!"try-reserve-exact\t{n}\t{F1.Pr.outcome (alloc.vec.Vec.try_reserve_exact alloc.alloc.Global (alloc.vec.Vec.new Std.U8) (F1.usize n)) (fun x => F1.Pr.rustResult x.1 (fun _ => "()") (fun e => match e with | .CapacityOverflow => "CapacityOverflow" | .AllocError => "AllocError"))}"
   for n in [0, 2, 3, 4] do
     let v : alloc.vec.Vec Std.U8 := { slice := F1.sliceOfBytes (ByteArray.mk ((List.range n).map (·.toUInt8)).toArray) }
-    let r := do let s ← alloc.vec.Vec.into_boxed_slice alloc.alloc.Global v; BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from 3#usize s
-    out := out.push s!"box-try-from\t{n}\t{F1.Pr.outcome r (fun x => F1.Pr.rustResult x hexA hexS)}"
+    let rb : Result (core.result.Result (Array Std.U8 3#usize) (Slice Std.U8)) := do
+      let s ← alloc.vec.Vec.into_boxed_slice alloc.alloc.Global v
+      BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from 3#usize s
+    out := out.push s!"box-try-from\t{n}\t{F1.Pr.outcome rb (fun x => F1.Pr.rustResult x hexA hexS)}"
   -- array map, any over a slice iterator, array IntoIter, unwrap_or_else, Option eq/branch/copied, first
   let inc : core.ops.function.FnMut Unit Std.U32 Std.U32 :=
     { FnOnceInst := { call_once := fun _ x => ok (F1.u32 (x.val * 3 + 1)) },

@@ -1,14 +1,19 @@
 /-
 F1 (fidelity run, test only). The observable side of the runtime items whose emitted signature returns only
 `Result Unit` (or a value with no input): the program log (`sol_log`), the return data (`set_return_data`),
-the account writes of the two write boundaries, the digest calls (`hashv`, for the intermediate-value run),
-and the clock sysvar. The realisations in `AspisX1.FunsExternal` record into these references through
-`implemented_by` functions marked `never_extract` and `noinline`, so the compiler neither hoists nor drops
-the calls; the driver `F1.Main` clears them before a run and reads them after it. This mirrors what the Rust
-host harness does with `solana_program::program_stubs::set_syscall_stubs` and a logging `Digest32`.
-The clock is read once, at module initialisation, from the environment variable `F1_CLOCK`
-("slot,epoch_start_timestamp,epoch,leader_schedule_epoch,unix_timestamp"); when it is unset `Clock::get`
-returns `UnsupportedSysvar`, as the Rust host build's default syscall stubs do. Never imported by a proof.
+the account writes of the two write boundaries, and the digest calls (`hashv`, for the intermediate-value run),
+plus the clock sysvar.
+
+Each observation is written to standard error as one line `F1REC\t<kind>\t<payload>` by `dbgTrace`
+(`@[extern "lean_dbg_trace", never_extract]` in Lean core), whose result the realisation branches on, so the
+compiler neither drops nor hoists the call. A first version recorded into `IO.Ref`s through `unsafeBaseIO`; the
+generated C (F1-s1b, c/F1/Env.c) showed that the compiler had removed those updates, whose result is `Unit`
+(the S1 run returned no return data and the self-test saw no write); that version is replaced by this one.
+The driver runs one fixture per process when it needs these lines, and the run script keeps standard error.
+
+`F1_CLOCK` ("slot,epoch_start_timestamp,epoch,leader_schedule_epoch,unix_timestamp") is read once at module
+initialisation; when it is unset `Clock::get` returns `UnsupportedSysvar`, as the Rust host build's default
+syscall stubs do. `F1_DIGESTS` set: every `hashv` call is recorded. Never imported by a proof.
 -/
 module
 @[expose] public section
@@ -23,46 +28,32 @@ structure WriteEvent where
   value : Nat
   ok : Bool
 
-initialize logRef : IO.Ref (Array String) ← IO.mkRef #[]
-initialize returnRef : IO.Ref (Array ByteArray) ← IO.mkRef #[]
-initialize writeRef : IO.Ref (Array WriteEvent) ← IO.mkRef #[]
-initialize digestOnRef : IO.Ref Bool ← IO.mkRef false
-initialize digestRef : IO.Ref (Array (Array ByteArray × ByteArray)) ← IO.mkRef #[]
-initialize clockRef : IO.Ref (Option (Array Int)) ← do
+initialize clockVal : Option (Array Int) ← do
   match (← IO.getEnv "F1_CLOCK") with
-  | none => IO.mkRef none
+  | none => return none
   | some s =>
     let parts := (s.splitOn ",").map (fun t => t.toInt?)
     if parts.length == 5 && parts.all Option.isSome then
-      IO.mkRef (some (parts.map (·.getD 0)).toArray)
+      return some (parts.map (·.getD 0)).toArray
     else
       throw (IO.userError s!"F1_CLOCK malformed: {s}")
 
-@[noinline, never_extract] unsafe def recordLogImpl (s : String) : Bool :=
-  match unsafeBaseIO (logRef.modify (·.push s)) with | () => true
-@[implemented_by recordLogImpl] def recordLog (_s : String) : Bool := true
+initialize digestOn : Bool ← do return (← IO.getEnv "F1_DIGESTS").isSome
 
-@[noinline, never_extract] unsafe def recordReturnImpl (b : ByteArray) : Bool :=
-  match unsafeBaseIO (returnRef.modify (·.push b)) with | () => true
-@[implemented_by recordReturnImpl] def recordReturn (_b : ByteArray) : Bool := true
+def hexOf (b : ByteArray) : String :=
+  let d := "0123456789abcdef".toList
+  b.foldl (fun s x => s.push (d[(x.toNat / 16)]!) |>.push (d[(x.toNat % 16)]!)) ""
 
-@[noinline, never_extract] unsafe def recordWriteImpl (e : WriteEvent) : Bool :=
-  match unsafeBaseIO (writeRef.modify (·.push e)) with | () => true
-@[implemented_by recordWriteImpl] def recordWrite (_e : WriteEvent) : Bool := true
+/-- Writes `F1REC\t<kind>\t<payload>` to standard error and returns `true`. -/
+def record (kind payload : String) : Bool := dbgTrace s!"F1REC\t{kind}\t{payload}" (fun _ => true)
 
-@[noinline, never_extract] unsafe def recordDigestImpl (parts : Array ByteArray) (out : ByteArray) : Bool :=
-  match unsafeBaseIO (do if (← digestOnRef.get) then digestRef.modify (·.push (parts, out))) with
-  | () => true
-@[implemented_by recordDigestImpl] def recordDigest (_parts : Array ByteArray) (_out : ByteArray) : Bool := true
+def recordLog (s : String) : Bool := record "log" s
+def recordReturn (b : ByteArray) : Bool := record "return" (hexOf b)
+def recordWrite (e : WriteEvent) : Bool :=
+  record "write" s!"{hexOf e.key}\t{e.kind}\t{e.value}\t{e.ok}"
+def recordDigest (parts : Array ByteArray) (out : ByteArray) : Bool :=
+  if digestOn then record "digest" s!"{String.intercalate "," (parts.toList.map hexOf)}\t{hexOf out}" else true
 
-@[noinline, never_extract] unsafe def clockImpl (_u : Unit) : Option (Array Int) :=
-  unsafeBaseIO clockRef.get
-@[implemented_by clockImpl] def clock (_u : Unit) : Option (Array Int) := none
-
-def reset : IO Unit := do
-  logRef.set #[]
-  returnRef.set #[]
-  writeRef.set #[]
-  digestRef.set #[]
+def clock (_u : Unit) : Option (Array Int) := clockVal
 
 end F1

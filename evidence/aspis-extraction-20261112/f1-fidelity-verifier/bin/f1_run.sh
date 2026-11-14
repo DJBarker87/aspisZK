@@ -28,9 +28,22 @@ case $MODE in
     ;;
   verify)
     LIST=$1; DG=${2:-}
-    if [ -n "$DG" ]; then mkdir -p $OUT/digests-lean $OUT/digests-rust; A1=$OUT/digests-lean; A2=$OUT/digests-rust; else A1=; A2=; fi
-    /usr/bin/time -v -o $OUT/verify-lean.time $LEAN verify $LIST $OUT/verify-lean.jsonl $A1 > $OUT/verify-lean.log 2>&1
-    echo "lean verify exit $? peak_kb $(grep 'Maximum resident' $OUT/verify-lean.time | awk '{print $NF}') wall $(grep Elapsed $OUT/verify-lean.time | awk '{print $NF}')" >> $OUT/run.tsv
+    if [ -n "$DG" ]; then
+      # one Lean process per fixture with F1_DIGESTS set: its hashv calls are the F1REC digest lines on stderr
+      mkdir -p $OUT/digests-lean $OUT/digests-rust; A2=$OUT/digests-rust
+      : > $OUT/verify-lean.jsonl
+      for f in $(cat $LIST); do
+        n=$(basename $f); echo $f > $OUT/one.list
+        F1_DIGESTS=1 /usr/bin/time -v -o $OUT/digests-lean/$n.time $LEAN verify $OUT/one.list $OUT/one.jsonl 2> $OUT/digests-lean/$n.err
+        echo "lean $n exit $? peak_kb $(grep 'Maximum resident' $OUT/digests-lean/$n.time | awk '{print $NF}') wall $(grep Elapsed $OUT/digests-lean/$n.time | awk '{print $NF}')" >> $OUT/run.tsv
+        cat $OUT/one.jsonl >> $OUT/verify-lean.jsonl
+        grep '^F1REC	digest	' $OUT/digests-lean/$n.err | cut -f3- > $OUT/digests-lean/$n.digests
+      done
+    else
+      A2=
+      /usr/bin/time -v -o $OUT/verify-lean.time $LEAN verify $LIST $OUT/verify-lean.jsonl > $OUT/verify-lean.log 2>&1
+      echo "lean verify exit $? peak_kb $(grep 'Maximum resident' $OUT/verify-lean.time | awk '{print $NF}') wall $(grep Elapsed $OUT/verify-lean.time | awk '{print $NF}')" >> $OUT/run.tsv
+    fi
     /usr/bin/time -v -o $OUT/verify-rust.time $RUST verify $LIST $OUT/verify-rust.jsonl $A2 > $OUT/verify-rust.log 2>&1
     echo "rust verify exit $? peak_kb $(grep 'Maximum resident' $OUT/verify-rust.time | awk '{print $NF}') wall $(grep Elapsed $OUT/verify-rust.time | awk '{print $NF}')" >> $OUT/run.tsv
     ;;
