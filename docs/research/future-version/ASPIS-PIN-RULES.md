@@ -49,7 +49,11 @@ provenance campaign of the two-transaction proof is not repeated. They are not t
 
 1. One commit for the verifier program, the Pool and the prover, for soundness and privacy. The
    pin is declared at the deployed configuration (the resolved `aspis` feature set, overflow
-   checks off; for the prover the client configuration `r1p-check` alone). No emission of a
+   checks off; for the prover the client configuration `r1p-check` alone: the crate
+   `aspis-r1-cost-probe` with its default features and `r1p-check`, without `trace`, `aspis`,
+   `phase-observer` or any other feature; a client binary of record is built with exactly that
+   crate configuration, and a build that enables `trace` is a measurement tool, not the client).
+   No emission of a
    candidate or rewritten crate is ever a proof base. An emission at another overflow setting is
    a diagnostic only.
 2. One scripted emission per program from that commit, raw output recorded by hash, never edited

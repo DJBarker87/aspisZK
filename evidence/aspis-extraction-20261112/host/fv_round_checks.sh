@@ -85,7 +85,7 @@ if mbuild "aspis-r1-cost-probe/aspis aspis-r1-cost-probe/phase-observer" -observ
   if cmp -s $OUT/mutants-observed.txt $BASE/mutants-observed.txt && cmp -s $OUT/mutants-deployed.verdicts.txt $BASE/mutants-deployed.verdicts.txt && [ "$nz" = 0 ]; then note "mutants: observed run byte-identical to the frozen gate's ($(wc -l < $OUT/mutants-observed.txt) lines); deployed run verdicts identical, nonzero mark counts 0"; else note "mutants: DIFFERENT (nonzero marks $nz)"; bad=1; fi
 else note "mutants: BUILD OR RUN FAILED"; bad=1; fi
 # 7 worst-case runs with the tree's own tool: seven scenarios
-step worst-build bash -c "cd $W/$S/tools/r1-cost-probe && taskset --cpu-list 0-3 env -i $ENVV CARGO_TARGET_DIR=$W/target/native-wc-$S cargo +1.94.1 build --release --offline --locked --bin one_tx_worst && cp $W/target/native-wc-$S/release/one_tx_worst $OUT/one_tx_worst" || bad=1
+step worst-build bash -c "cd $W/$S/tools/r1-cost-probe && taskset --cpu-list 0-3 env -i $ENVV CARGO_TARGET_DIR=$W/target/native-wc-$S cargo +1.94.1 build --release --offline --locked --features trace --bin one_tx_worst && cp $W/target/native-wc-$S/release/one_tx_worst $OUT/one_tx_worst" || bad=1
 SPECS=withdrawal:255:60:full,withdrawal:255:1:full,withdrawal:254:1:full,withdrawal:3:1:full,withdrawal:0:1:genesis,transfer:255:1:full,transfer:3:1:full
 step worst-run-frozen-pool bash -c "ASPIS_SOURCE_REVISION=$REV taskset --cpu-list 0-3 $OUT/one_tx_worst $W/devnet/PIN2_TRANSACTIONS.json $FRZ_POOL $OUT/worst-frozen-pool.json '$SPECS' FROZEN=$FRZ_ELF ROUND=$E" || bad=1
 step worst-run-round-pool bash -c "ASPIS_SOURCE_REVISION=$REV taskset --cpu-list 0-3 $OUT/one_tx_worst $W/devnet/PIN2_TRANSACTIONS.json $POOL $OUT/worst-round-pool.json '$SPECS' ROUND=$E" || bad=1
