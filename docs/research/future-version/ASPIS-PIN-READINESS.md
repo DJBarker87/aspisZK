@@ -27,7 +27,7 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 | i to viii (one scripted run per program, exit 0, zero native errors, no Aspis bodiless declaration, completeness, boundary grammar and route, target_os, stack) | zk-db (lane 2: X7's driver on the head) | pass at d78cbfaa403; at 4dceeaab48e all pass except v |
 | v Pool write order | zk-73 (agent Y3) | fails at 4dceeaab48e against X2c's reference text; being explained, not loosened |
 | iii', iv' type-based write-loss gates | zk-db (lane 2) | written and tested on the privacy control crate; to run on the programs after mapping the five shapes |
-| ix no dropped back function | zk-73 (agent Y1) | being built |
+| ix no dropped back function | zk-73 (agent Y1) | built and shown to fire on the plants (`evidence/aspis-extraction-20261112/y1-backfn/`); no dropped write in the verifier or the Pool at d78cbfaa403, 4dceeaab48e or the head; three on-chain hits are by-value results with the type of an argument, so rule B is being made exact from the LLBC parameter types to give a mechanical PASS; its rule C (calls with no body and no give-back) binds as "every on-chain entry names a trust row" |
 | x library writes tested positively | zk-73 (agent Y2) | being built |
 | Fidelity run, verifier: recorded payments and mutants through the emitted Lean | zk-73 (agent F1) | never done before; in progress |
 | Fidelity run, Pool: recorded transactions and post-states through the emitted Lean | zk-73 (agent F2) | never done before; in progress |
@@ -39,7 +39,7 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 |---|---|---|
 | Whole-client emission at `r1p-check`, zero edits | zk-72 | hash-function branch rebased on 4e8dec876c7 (p2-rb3); remaining failures being rewritten in client-only lanes |
 | No failing client declaration is on-chain-reached | zk-72 | measured join on the rebased hash-function head: zero; round-2 branch join pending; 55 failing declarations share a source file with a table function, under the rule "no table function edited, all ELFs identical" |
-| Gates iii', iv', ix, x on the client emission | zk-72 with the scripts of the lanes above | pending the scripts |
+| Gates iii', iv', ix, x on the client emission | zk-72 with the scripts of the lanes above | gate ix on p2-rb3 finds one real write loss, in the timing-record shell (prover.rs:188-192, `CHECK_TIMES` emitted as `sorry`), which is on the owner's shell list; 11 other hits classified as no loss; `Weights::materialize` (`iter_mut().enumerate()`) is a type error and needs a rewrite. To rerun on the final client emission |
 
 ## Trust inventory and library
 
