@@ -31,8 +31,10 @@ and d04c58e9746051f2ca621d95954eac87d237767d (both candidates).
   not a loosening for write order. The old text form is kept unchanged, and its FAIL on 4dceeaab48e is recorded.
 - Gates (iv) (single route) and (viii) (no read of account data after a handler's first write) were rerun on the
   4dceeaab48e emission. Both pass.
-- Host job: one scope, `Y3-gates-1`, exit 0, wall 1:10.69, peak RSS 437,600 kB, cgroup peak 682,745,856 B, no memory
-  events.
+- Host jobs, all Python only:
+  - `Y3-gates-1`: exit 0, wall 1:10.69, peak RSS 437,600 kB, cgroup peak 682,745,856 B, no memory events.
+  - `Y3-head-1`: the new gate on the head's own Pool emission. Stream C made that emission; this lane made none. Its
+    raw output is byte-identical to 4dceeaab48e's. Result: pass.
 
 ## 1. What X7's gate (v) compares
 
@@ -238,8 +240,14 @@ Both scripts are unchanged copies of `W/x7/bin` (hashes in `inputs.sha256`), run
   verifier's `g5-verifier` (text form against X1b run G) passes and is left as it is. This is the lead's merge
   decision.
 - The verifier program's `close_checkpoint` has no frozen-derived reference. Its text-form gate (v) passes.
-- The head's own emission (Stream C, `W/sc-x7gates/x7/runs/0e08c52c3ca`) had not reached its emission step when this
-  record was written (only `tools` and `tree` in `steps.tsv`). The sequence-form gate was not run on it.
+- The head's own emission was made by Stream C's X7 driver run, `W/sc-x7gates/x7/runs/0e08c52c3ca` (`emit-pool` exit
+  0, 6:21.83). This lane did not run an emission. Its Pool raw output is byte-identical to the 4dceeaab48e emission in
+  all four files (`Funs.lean` 6504610852b86a06f549ac542fd65b438109a1a65294f1220d6faef14e332bd7, `Types.lean`
+  e6acdb393f1da8540629560a15507944f06340417167a146369347fc5a59eca5, and both templates).
+  - Job: gate (v) in sequence form, run on those files in scope `Y3-head-1` (`y3_head_run.sh`, Python only, slot 2).
+  - Receipt: exit 0, wall 0:01.92, peak RSS 30,116 kB, cgroup peak 25,690,112 B, no memory events.
+  - Result: pass, with the same sequences as on 4dceeaab48e. X7's text form gives FAIL there, as on 4dceeaab48e.
+    Outputs: `results/host-head1/`.
 - Not checked by a tool: that the zero checks of N1 apply to the same account on the same path (they were found
   textually and read); X2c's argument that no borrow can fail at the moved acquisition point; the bytes written.
 - Nothing about any emitted function is proved.
@@ -253,8 +261,10 @@ Both scripts are unchanged copies of `W/x7/bin` (hashes in `inputs.sha256`), run
 | `fv_emit_gate_writeorder_seq.py` | Gate (v), sequence form: (b) unchanged; (c) c1-c4 against the reference |
 | `y3_plant.py` | Emission mutants M1-M5 and N1 |
 | `y3_host_runs.sh` | The host run (one scope) |
+| `y3_head_run.sh` | The gate on the head's Pool emission (one scope) |
 | `reference/reference-frozen-3d700effcab.{json,txt}` | New reference and its derivation report (raw writes with lines, normalisation, constants) |
 | `reference/reference-old-x2c-c9.json` | Old reference: X7's text extraction from X2c c9 |
 | `results/host-run1/` | Host outputs and receipt of `Y3-gates-1` |
+| `results/host-head1/` | Host outputs and receipt of `Y3-head-1` (head emission by Stream C) |
 | `results/local/` | Mac runs of the same gate on hash-identical emission copies |
 | `planted/emission/`, `planted/frozen/` | Planted diffs and patches, hashes, and outputs |
