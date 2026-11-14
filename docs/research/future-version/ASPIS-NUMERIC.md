@@ -31,6 +31,8 @@ Files: `lean/AspisNumeric.lean` (arithmetic only; imports `AspisRowStarts40`,
 | `rhs_per_query : Q ≤ 2^150 → rhs Q ≤ (Q+1)/2^100` | item 4 as requested |
 | `AspisNumeric.Bound.failure_le_per_query` | item 5: under `hq` and `FinalDecoding40`, failure mass + query-scan failure ≤ `(Q+1)/2^100` for `Q ≤ 2^150`, by `le_trans` of `failure_bound40P_of_final` and `rhs_per_query` |
 
+Note, 14 November 2026 (soundness lead): superseded as a statement about a real attacker. The figure below is the model bound for a model prover making Q queries. As the model stands, the reduction from an attacker against the Rust verifier to a model prover costs at least 33 extra queries, because the model takes the row-33 message from the prover while the Rust computes it (one_tx.rs:627). The bound at the attacker's Q is the model bound at Q + 33 or more: 1.085·2^-100 at an attacker Q of 0, above 2^-100. Fix decided: the model verifier derives the row-33 message from its own transcript values, as the Rust does, which makes the extra cost zero and leaves the figure below unchanged once re-proved. Until then the figure is not a bound for a real attacker. Record: research evidence/pin2-replay-20261111/ASPIS-REFINEMENT-PLAN-20261114.md, correction section.
+
 All targets given in the request held as stated; no constant was adjusted.
 The exact values (Python `fractions`, agreeing with the two earlier
 computations): `capMax = 0.906199362·2^-105 = 0.966612653·15/2^109`,

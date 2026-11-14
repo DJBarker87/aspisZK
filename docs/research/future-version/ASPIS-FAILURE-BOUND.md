@@ -280,6 +280,8 @@ definitions, with `capMax` and `verifierCharge40` as in PER-STEP-ACCOUNTING.md
 only from `failure_bound40P` **and** the three open hypotheses. It is not
 established.
 
+Note, 14 November 2026 (soundness lead): superseded as a statement about a real attacker. The figure below is the model bound for a model prover making Q queries. As the model stands, the reduction from an attacker against the Rust verifier to a model prover costs at least 33 extra queries, because the model takes the row-33 message from the prover while the Rust computes it (one_tx.rs:627). The bound at the attacker's Q is the model bound at Q + 33 or more: 1.085·2^-100 at an attacker Q of 0, above 2^-100. Fix decided: the model verifier derives the row-33 message from its own transcript values, as the Rust does, which makes the extra cost zero and leaves the figure below unchanged once re-proved. Until then the figure is not a bound for a real attacker. Record: research evidence/pin2-replay-20261111/ASPIS-REFINEMENT-PLAN-20261114.md, correction section.
+
 At Q = 0, (P) is `kappa(1111) + verifierCharge40 + 2^-126 + 2^-454`:
 
 | Term | Value |
@@ -306,6 +308,8 @@ Illustration only, not a result: with an account term `6(Q+A)²/2^256`, the
 value at Q = 0 does not change at 6 significant figures for any `A` up to
 10^5. With `A = 2965` (R1's number, not justified for Aspis), the range would
 end near 7.40·10^45 ≈ 2^152.37.
+
+Note, 14 November 2026 (soundness lead): superseded as a statement about a real attacker. The figure below is the model bound for a model prover making Q queries. As the model stands, the reduction from an attacker against the Rust verifier to a model prover costs at least 33 extra queries, because the model takes the row-33 message from the prover while the Rust computes it (one_tx.rs:627). The bound at the attacker's Q is the model bound at Q + 33 or more: 1.085·2^-100 at an attacker Q of 0, above 2^-100. Fix decided: the model verifier derives the row-33 message from its own transcript values, as the Rust does, which makes the extra cost zero and leaves the figure below unchanged once re-proved. Until then the figure is not a bound for a real attacker. Record: research evidence/pin2-replay-20261111/ASPIS-REFINEMENT-PLAN-20261114.md, correction section.
 
 **Independent cross-check (soundness lead's session, 2026-11-11).** The soundness lead recomputed
 this section in exact rational arithmetic from the Lean definitions at 44025fad4cd (its own

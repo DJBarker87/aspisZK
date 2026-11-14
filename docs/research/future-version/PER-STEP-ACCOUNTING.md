@@ -360,6 +360,9 @@ or re-derived R1's theorem from it; added since as
   sites; `decode_component` (:176–198) is new;
 - nothing feeds `failure_bound` or `F3T_Numeric.total`, so the R1 headline is
   unchanged;
+
+Note, 14 November 2026 (soundness lead): superseded as a statement about a real attacker. The figure below is the model bound for a model prover making Q queries. As the model stands, the reduction from an attacker against the Rust verifier to a model prover costs at least 33 extra queries, because the model takes the row-33 message from the prover while the Rust computes it (one_tx.rs:627). The bound at the attacker's Q is the model bound at Q + 33 or more: 1.085·2^-100 at an attacker Q of 0, above 2^-100. Fix decided: the model verifier derives the row-33 message from its own transcript values, as the Rust does, which makes the extra cost zero and leaves the figure below unchanged once re-proved. Until then the figure is not a bound for a real attacker. Record: research evidence/pin2-replay-20261111/ASPIS-REFINEMENT-PLAN-20261114.md, correction section.
+
 - not established: the Aspis 40-row instance, the 2,965 account term for one
   transaction, and the 0.1507·2^-100 figure;
 - the provenance of the L187 objects was not rechecked by the reviewer.
@@ -405,6 +408,8 @@ compile in seconds. No scratch stand-in file was used.
 ## 3. Numeric corollary
 
 ### 3.1 Start term at Q = 0 (arithmetic from the compiled forms only)
+
+Note, 14 November 2026 (soundness lead): superseded as a statement about a real attacker. The figure below is the model bound for a model prover making Q queries. As the model stands, the reduction from an attacker against the Rust verifier to a model prover costs at least 33 extra queries, because the model takes the row-33 message from the prover while the Rust computes it (one_tx.rs:627). The bound at the attacker's Q is the model bound at Q + 33 or more: 1.085·2^-100 at an attacker Q of 0, above 2^-100. Fix decided: the model verifier derives the row-33 message from its own transcript values, as the Rust does, which makes the extra cost zero and leaves the figure below unchanged once re-proved. Until then the figure is not a bound for a real attacker. Record: research evidence/pin2-replay-20261111/ASPIS-REFINEMENT-PLAN-20261114.md, correction section.
 
 This section follows only from `restricted_union_bound_weighted40` and the
 compiled definitions of `capMax` and `verifierCharge40`; it replaces the
