@@ -114,3 +114,138 @@ LiteSVM 0.16.0 with X2d's settings and writes both the Lean fixture (every accou
 runtime holds it when the instruction starts, the fee payer after the fee; the Clock and Rent sysvars) and the
 Rust outcome (result, every account's post-state, return data, the Pool's cross-program calls). The Lean run
 reads the same fixture. `bin/f2_compare.py` compares the two outputs field by field.
+
+### Reads after a cross-program call (text analysis of the emission, not an execution)
+
+In the emission every account read is a function of an `AccountInfo` value, and a cross-program call returns no
+account values (`invoke : Instruction -> Slice AccountInfo -> Result (Result Unit ProgramError)`). In the Rust on
+Solana the runtime writes the callee's changes (lamports, data, data length, owner) back into the caller's
+`AccountInfo` memory, and the Pool reads some accounts again after a call. X2d's `fv_emit_read_after_write.py`,
+unchanged, with the two call externals given as its "write" names and the four account-read externals as its
+"read" names, lists these places (`s0/read-after-cpi.txt`, exit 1 for every handler):
+
+| Handler | Read after a call (Funs.lean line) | Call before it |
+|---|---|---|
+| initialize | `processor.require_initialized_empty_vault` (27867) | System create of the vault, Token InitializeAccount3 |
+| initialize | `pair_forest.create_initialize_lane_if_needed_v1` (27979) | creation of the master and earlier lanes (other accounts) |
+| initialize | `pair_forest.require_initialize_accounts_zeroed_v1` (inside 28496) | creation of the master and lanes |
+| checkpoint | `pair_forest.require_program_owned_zeroed` (28725) | creation of the checkpoint account |
+| deposit | `pair_forest.require_program_owned_zeroed` (18038) | creation of the root page |
+| deposit | `vault.validate_exact_deposit_delta_v1` (19295) | Token transfer into the vault |
+| settlement | `nullifier.recheck_pair_forest_nullifier_marker_v1` (26108) | creation of the nullifier marker |
+| settlement | `vault.validate_exact_withdrawal_delta_v1` (25622) | Token transfer out of the vault (withdrawal) |
+
+The script does not distinguish accounts, so a row can be a read of an account the call did not touch (the lane
+row is such a read). The script also does not see field reads: `require_program_account` reads `account.owner`
+directly from the structure (Funs.lean 13048-13060), and the owner is what a System create changes. This table is
+a reading aid for the runs below, not a result.
+
+### Program ids in the emission and in the fixtures
+
+The lead's note of 14 November: the emission configuration's deployment ids are the Aspis devnet run's (Pool
+4hxEyoU8…, of 12 November), while the round gate's measurement builds and replays use the PIN2 Pool 37hdATMk….
+Checked for the Pool emission:
+
+- The Pool emission's configuration (`host/fv_emit_cfg_pool.json`) sets no environment (`extra_env: {}`); the
+  deployment ids `ASPIS_R1_POOL_PROGRAM_ID` / `ASPIS_R1_REGISTRY_PROGRAM_ID` of the run's `constants.json` belong to
+  the verifier program's `r1_pool_adapter` statics.
+- The three crates of the Pool emission contain no `option_env!`/`env!` outside tests and the build-script tables of
+  `aspis-core/src/circle_fri.rs`; `Funs.lean` contains no `deployment_id`; its two 32-byte literal arrays are the
+  format bindings `POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING` and the pair-tree profile binding.
+- Program-id constants in the Pool emission: `vault.LEGACY_SPL_TOKEN_PROGRAM_ID` (`from_str_const` of
+  "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA") and the SDK ids (system, native loader, the three BPF loaders).
+  The Pool's own id is the entry argument; the registry and verifier ids come from instruction data and accounts.
+
+So a recording of either Pool deployment is a valid input for the Pool emission. The recorded inputs are the
+Aspis devnet run of 12 November (future-version `evidence/aspis-freeze-20261112/devnet/receipts/ASPIS_spend`,
+`<name>-recording.json`, commit 0bc75915fae; Pool 4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1, verifier
+8EEVxFAXz9BSg5LKaBxRfTbSK5xZyFrshLfKQRASvvNC, registry 9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q), copied to
+`W/f2/inputs` (hashes in `W/f2/inputs-aspis-devnet.sha256`). The PIN2 recordings (Pool
+37hdATMkskKX1hiCWhz4nnzkD7GauYwX8EQwcpUDb3Zt, same registry) are also generated, named `pin2-<name>`. Every spec
+records the ids it carries (`source.ids`), and the LiteSVM reference places the Pool ELF at the spec's Pool id.
+The Pool ELF (6302e355…) has no compiled-in id either (same crates).
+
+## S1. Native executable and one recorded transaction
+
+### Build (all on the host, one `fv_slot.sh` scope each; receipts in `receipts/<attempt>/`)
+
+| Attempt | Step | Exit | Wall | Peak |
+|---|---|---|---|---|
+| F2-cobj-1 | `bin/f2_cobj.sh`: the C files Lake produced for the 1,769 modules of the `Aeneas` import closure (`build/closure-Aeneas.tsv`, from `bin/f2_closure.py`) compiled to objects, `leanc -c -O3 -DNDEBUG`, four at a time, under `W/f2/obj-closure` (150,351,912 bytes) | 0 | 7:21.04 | RSS 203,096 kB; cgroup 628,817,920 B |
+| F2-compile-1 | `bin/f2_compile.sh`: `lean -o -i -c` per module, X3's library by reference | 1 | | `F2/Runtime` 47 errors: a structure field named `name` parses as a token in this environment, and `Inhabited` was missing for `CalleeAcct` |
+| F2-compile-2 | from `F2/Runtime` | 1 | | `F2/Runtime` 0 errors; `AspisX2/FunsExternal` 3 errors: inside `def core.result.Result.ok` (and later definitions of that namespace) a bare `ok` names the definition itself |
+| F2-compile-3 | from `AspisX2/FunsExternal` | 0 | 1:19.15 | RSS 2,733,576 kB |
+| F2-link-1 | `bin/f2_link.sh`: the package's C at `-O2`, then one link of 1,776 objects | 0 | 0:51.02 | RSS 1,154,116 kB; cgroup 1,156,026,368 B |
+
+Per module (`build/compile-exit.txt`, `build/link.txt`): `AspisX2/Funs` 0 errors, 1:08.54, 2,210,636 kB, C file
+10,117,518 bytes, its C compile 36.97 s and 271,368 kB; `AspisX2/Types` 10.46 s, 1,673,504 kB; `F2Main` 3.72 s,
+2,733,576 kB; every other module under 7 s. The emitted `Funs.lean` is `noncomputable section`, which compiles
+every definition it can: with the package's computable externals, `processor.process_instruction` and everything
+it reaches compiled (the driver, which calls it, compiled). Executable `W/f2/build-1/f2run`, 148,500,080 bytes,
+sha256 01438bdd1c0fe65077a8bcb374d688145d3edb317b4592f1ed12e7f4c91db316. Inputs by hash: `build/inputs.sha256`
+(the copies of Types.lean and Funs.lean equal the raw emission). It fits the 8 GiB scope with room; nothing had to
+be restructured.
+
+Replay tool: F2-tool-1 failed in 0.37 s (the tool crate has path dependencies under `docs/`, which the first copy
+of the tree left out); F2-tool-2, the same recipe with `docs` and `xtask` copied: exit 0, 5:25.22, RSS 633,784 kB,
+binary sha256 13d9b45a8339346883a8fecd0c0b88d25d2ab91651e47db89a28b187fadac1e9 (source
+`bin/f2_pool_replay.rs`, 63f78063c39cd19466430edf1e2827cd8f015945224eefae1fc3b1783e92c0c4).
+
+Rust side, F2-rust-1 (`bin/f2_rust_side.sh`, exit 0, 0:00.47): 20 specs generated (`fixtures/specs.txt`), 12 run on
+the head Pool ELF 6302e355… (`fixtures/replay.txt`): Aspis `pool-initialize`, `deposit-0`, `deposit-1`,
+`forest-checkpoint` and the PIN2 four: ok; `pool-initialize-precreated`: ok; `-short-data`:
+InvalidInstructionData; `-precreated-master-short` and `-precreated-lane3-short`: Custom(1095966773)
+(0x41532035, InvalidFreshAccount). The eight Aspis settlement specs were generated and not run (the replay of a
+settlement needs the verifier program and the upload accounts set up as `one_tx_replay` does; not done).
+
+### The run: Aspis devnet `pool-initialize` (F2-s1-1)
+
+Input: `fixtures/pool-initialize.fixture` (written by f2_pool_replay from `fixtures/pool-initialize.spec.json`,
+itself generated from `pool-initialize-recording.json` of the Aspis run: Pool 4hxEyoU8…, signature and slot in
+the spec). `bin/f2_run.sh`, driver flag `--probe-init`. Scope: exit 1 (the comparison differs), wall 0:00.95,
+RSS 81,052 kB, cgroup peak 19,001,344 B; the handler itself 599 ms (`wall_ms`, inside the process).
+
+| | Rust (head Pool ELF in LiteSVM) | Emitted definitions (this harness) |
+|---|---|---|
+| result | ok | **err Custom(1095966743)** = 0x41532017, `PoolV1ProgramError::InvalidVaultTokenAddress` |
+| cross-program calls of the Pool | 11 | 11, **identical** in program, account keys and data bytes: ten System `CreateAccount` (master 384 bytes, lanes 0 to 7 768 bytes, vault 165 bytes owned by Token) and the Token `InitializeAccount3` of the vault |
+| post-state | master, eight lanes and vault created and written | the pre-state (the instruction failed) |
+
+`s1/compare.txt` lists the twelve differences (the result, and the eleven accounts the Rust run created or paid
+from). Where the emitted handler stops: after the vault's `InitializeAccount3` call, `processor.initialize_vault_account`
+(Funs.lean 27804-27880) calls `processor.require_initialized_empty_vault … vault_account` (27649), which compares
+`vault_account.owner` with the Token program id. `vault_account` is the `AccountInfo` value the handler received;
+its `owner` field is the System program, the owner before the two calls. In the Rust on Solana the same check reads
+`*vault_account.owner` after the runtime has written the callee's change (owner Token) back into the caller's
+account memory, and passes.
+
+Probe (`--probe-init`, diagnostic only), the same emitted check functions on two inputs:
+
+| Emitted function | on the `AccountInfo` values of the call | on `AccountInfo` values rebuilt from the run's state after its calls |
+|---|---|---|
+| `processor.require_initialized_empty_vault` (the vault) | err Custom(1095966743) | ok |
+| `pair_forest.require_initialize_accounts_zeroed_v1` (master and lanes; the next check of the handler) | err IncorrectProgramId | ok |
+
+So the harness's System and Token realisations produce the accounts the emitted checks accept, and the emitted
+handler cannot see them: no value it holds changes when a call returns.
+
+### Major finding: stop
+
+The emitted Pool definitions do not reproduce the Rust Pool on the recorded Aspis `pool-initialize`: the Rust
+accepts; the emission rejects with InvalidVaultTokenAddress. Input: `fixtures/pool-initialize.fixture` (sha256 in
+`s1/inputs.sha256`), recorded transaction `pool-initialize` of
+`evidence/aspis-freeze-20261112/devnet/receipts/ASPIS_spend` (future-version).
+
+Cause, as far as this run shows it: the emission models an `AccountInfo` as a value (`owner : Pubkey` a plain
+field; `lamports` and `data` behind `Rc`/`RefCell`, external types read by functions of the value), and its call
+externals return no account values. Every read of an account after a cross-program call that changed it therefore
+sees the account as it was before the call, under any realisation of the externals in which `Pubkey` equality is
+byte equality: for the owner this does not depend on the realisation at all, since `create_or_allocate_pda_with_rent`
+requires the owner to be System before the call (processor.rs 343) and `require_program_account` requires it to be
+the Pool after it (history.rs 69). The text analysis above lists eight such read sites across all four handlers
+(creation then re-check in initialize, checkpoint, deposit, settlement; the token balance delta checks after the
+deposit and withdrawal transfers). By that analysis (not run) the recorded deposits, the checkpoint and both
+recorded settlements take one of these paths. ASPIS-PIN-RULES section 5 makes the writes a named boundary; the reads
+after a call are not covered by it, and gate (viii) checks reads after a write boundary only.
+
+Per the brief, S2 stopped here. What ran after the stop is only the harness control below.

@@ -7,9 +7,9 @@
 set -u
 W=/home/dombarker/project-offloads/future-version-20261111
 T=$W/f2/tool-tree
-if [ ! -d $T ]; then
+if [ ! -d $T/docs ]; then
   mkdir -p $T
-  (cd $W/x2d/tool-tree && tar cf - Cargo.toml Cargo.lock crates programs tools FROZEN_COMMIT FROZEN_TREE_SHA256) | (cd $T && tar xf -)
+  (cd $W/x2d/tool-tree && tar cf - Cargo.toml Cargo.lock crates programs tools docs xtask FROZEN_COMMIT FROZEN_TREE_SHA256) | (cd $T && tar xf -)
 fi
 cp $W/f2/bin/f2_pool_replay.rs $T/tools/r1-cost-probe/src/bin/f2_pool_replay.rs
 cd $T/tools/r1-cost-probe

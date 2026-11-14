@@ -125,6 +125,17 @@ def main (args : List String) : IO UInt32 := do
         | .ok fresh =>
           let r2 := pair_forest.require_initialize_accounts_zeroed_v1 (F2X.key fx.programId) fresh rent
           IO.println s!"probe require_initialize_accounts_zeroed_v1 on AccountInfo values rebuilt from the state after the run's CPIs: {(outcomeOf r2).2}"
+          -- the vault check of initialize_vault_account (accounts: master 0, mint 9, vault 10; pool = master key)
+          if fx.accounts.size > 10 then
+            let master := F2X.key fx.accounts[0]!.key
+            let mint := F2X.key fx.accounts[9]!.key
+            match Result.match (mkInfo fx.pre fx.accounts[10]!), Result.match (mkInfo st.accts fx.accounts[10]!) with
+            | .ok v0, .ok v1 =>
+              let a := processor.require_initialized_empty_vault (F2X.key fx.programId) master mint v0
+              let b := processor.require_initialized_empty_vault (F2X.key fx.programId) master mint v1
+              IO.println s!"probe require_initialized_empty_vault on the vault's AccountInfo value of the call: {(outcomeOf a).2}"
+              IO.println s!"probe require_initialized_empty_vault on the vault rebuilt from the state after the run's CPIs: {(outcomeOf b).2}"
+            | _, _ => IO.println "probe: could not build the vault"
         | _ => IO.println "probe: could not rebuild"
       | _ => IO.println "probe: no rent"
     return 0

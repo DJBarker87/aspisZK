@@ -4,6 +4,8 @@
 -- `open AspisX2`) and the template's signature text, `axiom` replaced by `def`; the only deviation is
 -- `{T : Type}` for the two functions over the realised type constructors `core.cell.Ref` and
 -- `core.slice.iter.Chunks` (see TypesExternal.lean). f2_sigcheck.py checks this mechanically.
+-- (Inside `def core.result.Result.ok` and later definitions of that namespace, a bare `ok` names the definition
+-- itself, so those bodies write `Aeneas.Std.Result.ok`.)
 --
 -- Each definition cites the Rust it realises. Four externals have effects on the run's state (F2/Runtime.lean):
 -- `invoke`, `invoke_signed`, `set_return_data` and the write boundary `account_write.write_account_data_v1`.
@@ -258,8 +260,8 @@ def core.result.Result.is_err
 def core.result.Result.ok
   {T : Type _} {E : Type _} : core.result.Result T E → Result (Option T) :=
   fun r => match r with
-    | .Ok t => ok (some t)
-    | .Err _ => ok none
+    | .Ok t => Aeneas.Std.Result.ok (some t)
+    | .Err _ => Aeneas.Std.Result.ok none
 
 /-- [core::result::{core::result::Result<T, E>}::and_then] (result.rs 1485) -/
 def core.result.Result.and_then
@@ -269,7 +271,7 @@ def core.result.Result.and_then
   core.result.Result T E → F → Result (core.result.Result U E) :=
   fun r f => match r with
     | .Ok t => opsfunctionFnOnceFTupleTResultInst.call_once f t
-    | .Err e => ok (.Err e)
+    | .Err e => Aeneas.Std.Result.ok (.Err e)
 
 /-- [core::slice::iter::{impl Iterator for core::slice::iter::Chunks<'a, T>}::next] (core/src/slice/iter.rs
 1503: None when empty, otherwise the first min(len, chunk_size) elements) -/
