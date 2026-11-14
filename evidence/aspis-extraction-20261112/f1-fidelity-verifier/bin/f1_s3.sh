@@ -14,10 +14,10 @@ mkdir -p $RUN/trace-lean $RUN/trace-rust
 ST=$RUN/s3-steps.tsv
 ulimit -s unlimited 2>/dev/null || ulimit -s 4194304
 t0=$(date +%s)
-bash $W/f1/bin/f1_run.sh $LEAN $RUST $RUN/digests verify $LIST digests > $RUN/digests.log 2>&1
+taskset --cpu-list 0-3 bash $W/f1/bin/f1_run.sh $LEAN $RUST $RUN/digests verify $LIST digests > $RUN/digests.log 2>&1
 echo -e "digests\texit $?\twall $(( $(date +%s) - t0 )) s" >> $ST
 t0=$(date +%s)
-/usr/bin/time -v -o $RUN/trace-lean.time $LEAN trace $LIST $RUN/trace-lean > $RUN/trace-lean.log 2>&1
+taskset --cpu-list 0-3 /usr/bin/time -v -o $RUN/trace-lean.time $LEAN trace $LIST $RUN/trace-lean > $RUN/trace-lean.log 2>&1
 echo -e "trace-lean\texit $?\twall $(( $(date +%s) - t0 )) s\tpeak_kb $(grep 'Maximum resident' $RUN/trace-lean.time | awk '{print $NF}')" >> $ST
 t0=$(date +%s)
 bash $W/f1/bin/f1_trace_rust.sh $W/f1/tree-trace $W/f1/target-trace $LIST $RUN/trace-rust > $RUN/trace-rust.log 2>&1

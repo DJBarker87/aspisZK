@@ -80,9 +80,10 @@ def main (args : List String) : IO UInt32 := do
       match F1.Fx.run F1.Fx.verifyInput b with
       | .error e => IO.FS.writeFile s!"{dir}/{baseName f}.trace" s!"fixture_error\t{e}\n"
       | .ok inp =>
-        let r := F1.Trace.lines inp.stmt (F1.sliceOfBytes inp.proof)
-        let text := F1.Pr.outcome r (fun ls => String.join (ls.map (· ++ "\n")))
-        let _ ← force text
+        let text ← try
+            let ls ← F1.Trace.lines inp.stmt (F1.sliceOfBytes inp.proof)
+            pure (String.join (ls.map (· ++ "\n")))
+          catch e => pure s!"trace_error\t{e}\n"
         IO.FS.writeFile s!"{dir}/{baseName f}.trace" text
     return 0
   | ["verify", list, out] =>

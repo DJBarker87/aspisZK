@@ -27,10 +27,16 @@ def eHex (x : E) : Result String := do
 def kStr (x : K) : String := s!"{x.c0.a.val},{x.c0.b.val},{x.c1.a.val},{x.c1.b.val}"
 
 def eList (xs : List E) : Result String := do
-  let mut acc : List String := []
-  for x in xs do
-    acc := acc ++ [← eHex x]
+  let acc ← xs.mapM eHex
   ok (String.intercalate " " acc)
+
+/-- The trace runs in `IO` (the Aeneas `do` elaborator for `Result` takes no `let mut`); an emitted call's
+    `Result` is lifted: its value, or an IO error naming the Aeneas failure. -/
+instance : MonadLift Result IO where
+  monadLift r := match r.match with
+    | .ok a => pure a
+    | .div => throw (IO.userError "div")
+    | .vis (.fail e) _ => throw (IO.userError s!"fail:{F1.Pr.aeneasError e}")
 
 def kList (xs : List K) : String := String.intercalate " " (xs.map kStr)
 def nList (xs : List Nat) : String := String.intercalate "," (xs.map toString)
@@ -49,7 +55,7 @@ def errOf {T : Type} (r : core.result.Result T aspis_r1_cost_probe.verifier.Erro
 
 /-- The lines; on the first `Err` of a step the trace ends with that step's error, as the verifier would. -/
 def lines (stmt : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public) (proof : Slice Std.U8) :
-    Result (List String) := do
+    IO (List String) := do
   let D := SolanaDigest.Insts.Aspis_coreDigestDigest32
   let hook := aspis_r1_cost_probe.verifier.candidate.one_tx.Hook.NONE
   let mut out : List String := []
@@ -101,8 +107,8 @@ def lines (stmt : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Publi
   let cert ← core.slice.index.Slice.index (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) proof { start := ic }
   let t ← aspis_r1_cost_probe.transcript.Transcript.resume D () p.state
   let cb ← aspis_r1_cost_probe.verifier.candidate.one_tx.claims_bytes claim sums.rhs2
-  let (lambda, t1) ← aspis_r1_cost_probe.transcript.Transcript.scalar_k D t
-    aspis_r1_cost_probe.verifier.candidate.one_tx.ROW_CLAIMS (Array.to_slice cb)
+  let (lambda, t1) ← (aspis_r1_cost_probe.transcript.Transcript.scalar_k D t
+    aspis_r1_cost_probe.verifier.candidate.one_tx.ROW_CLAIMS (Array.to_slice cb) : Result _)
   out := out ++ [s!"final.claims_bytes\t{F1.Pr.hex (F1.bytesOfArray cb)}", s!"final.lambda\t{kStr lambda}"]
   let we ← aspis_core.field.wide_exact.WideExact.mul_qm31 sums.rhs2 lambda
   let start ← aspis_core.field.wide_exact.WideExact.add claim we
