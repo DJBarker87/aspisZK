@@ -46,15 +46,16 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 | Item | Owner | State |
 |---|---|---|
 | Verifier externals mapped to rows | zk-11 | done against the native-library emission |
-| Pool externals mapped to rows (69) | zk-11 | mapped (research 243c1e863e4); new rows in accepted classes go to the owner; two named uses answered |
+| Pool externals mapped to rows (69) | zk-11 | done (research 243c1e863e4). New rows, all in accepted classes and reported to the owner, not put to the owner as a decision: RuntimeCpi, SdkInstructionBuilders, SdkAddressDerivation, RuntimeRent, RuntimeStackHeight. Named uses closed (bc32e68ba92): the marker-seed `from_utf8` on the ASCII fact, with the seed's provenance checked through both call sites; MaybeUninit needs no row. RuntimeRent re-keyed to the head and closed (2c4659fdc23); computed minimum balances carried by value, so no floating point enters the proofs; open: the cluster rent parameters at the pin's deployment, for the manifest. RuntimeStackHeight closed with its direction of transfer: acceptance facts transfer, rejection facts at that check do not (201b6551c00). Inventory: research `evidence/pin2-replay-20261111/ASPIS-TRUST-ROWS-20261112.md` |
 | Client externals and untranslated shells (one list for the owner) | zk-72 | in preparation |
-| Library port to Lean 4.36.0-rc2 and the two model theorems recompiled, statements compared | zk-11 | 993 of 1,392 modules at X6b-p11; failing modules fixed by proof changes only; next pass running |
+| Library port to Lean 4.36.0-rc2 and the two model theorems recompiled, statements compared | zk-11 | four failing modules fixed by proof-only changes, statements byte-identical, standard axioms, old-toolchain test passing for each: AspisRows40Labels, R1OpeningRecordCodec, R0P.CircleSampler, R1SelectedOpeningPairing. X6b-p12 reached 1,006 compiled; X6b-p13 (with the circle fix) running; the pairing fix goes into the pass after it |
 | Refinement work list: per emitted function, the model definition it must refine | zk-11 | being drafted (planning only, no proofs) |
 
 ## The pin
 
 When every row above is done, the lead writes the pin record: the commit; the ELF hashes; the emission
-hashes and tool versions; the gate outputs; the fidelity results; and the trust inventory version. The
+hashes and tool versions; the gate outputs; the fidelity results; and the trust inventory version (the
+research commit of ASPIS-TRUST-ROWS-20261112.md at pin time). The
 owner's condition for starting proofs on the verifier ("if the prover could still mean a rewrite of
 on-chain then let's wait") is met when the client emission is complete with no on-chain-reached failure.
 
