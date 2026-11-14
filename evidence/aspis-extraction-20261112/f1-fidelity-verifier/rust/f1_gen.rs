@@ -1,6 +1,7 @@
-//! F1 (fidelity run of ASPIS-PIN-RULES section 3, verifier program). TEST ONLY: an example placed in a copy of
-//! the candidate tree (programs/r1-cost-probe/examples/), built with the prover feature of the verifier crate
-//! because it re-packs the recorded proofs (`one_tx::pack`, the prover's publish step). It writes the
+//! F1 (fidelity run of ASPIS-PIN-RULES section 3, verifier program). TEST ONLY: an example of the verifier crate
+//! placed in a copy of the candidate tree (crates/aspis-r1-cost-probe/examples/), built with the crate's `prover`
+//! and `aspis` features because it re-packs the recorded proofs (`one_tx::pack`, the prover's publish step; the
+//! program crate does not build with `prover`). SHA-256 is the crate's dev-dependency `sha2`. It writes the
 //! verify-level fixtures of the mutant corpus of the round gate:
 //!
 //!   f1_gen fixtures <statement.bin> <proof-account.bin> <operation> <sample.tsv> <out dir>
@@ -13,15 +14,22 @@
 //! <operation>-<kind>-<n>.f1vx per sample line, and <operation>-packed.sha256 (must equal the corpus header).
 use aspis_r1_cost_probe::verifier::candidate::one_tx;
 use aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public;
-use solana_program::hash::hashv;
+use sha2::{Digest as _, Sha256};
 use std::{env, fs};
 
 #[derive(Clone, Copy)]
 struct Sha;
 impl aspis_core::Digest32 for Sha {
     fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
-        hashv(parts).to_bytes()
+        let mut d = Sha256::new();
+        for p in parts {
+            d.update(p);
+        }
+        d.finalize().into()
     }
+}
+fn sha(b: &[u8]) -> [u8; 32] {
+    Sha256::digest(b).into()
 }
 
 fn hex(b: &[u8]) -> String {
@@ -105,7 +113,7 @@ fn main() {
     let prefix = aspis_statement::pool_v1::POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES;
     let packed = one_tx::pack(statement.semantic_public(), &account[prefix..], Sha).expect("re-pack");
     assert_eq!(packed.len(), one_tx::format::PROOF_BYTES);
-    fs::write(format!("{dir}/{op}-packed.sha256"), format!("{}\n", hex(&hashv(&[&packed]).to_bytes()))).unwrap();
+    fs::write(format!("{dir}/{op}-packed.sha256"), format!("{}\n", hex(&sha(&packed)))).unwrap();
     let head = statement_bytes(statement.semantic_public());
     let write = |file: &str, proof: &[u8]| {
         let mut o = head.clone();
@@ -121,5 +129,5 @@ fn main() {
         write(&format!("{}.f1vx", f[2]), &apply(&packed, f[1]));
         n += 1;
     }
-    println!("{op}: packed sha256 {} fixtures {}", hex(&hashv(&[&packed]).to_bytes()), n + 1);
+    println!("{op}: packed sha256 {} fixtures {}", hex(&sha(&packed)), n + 1);
 }

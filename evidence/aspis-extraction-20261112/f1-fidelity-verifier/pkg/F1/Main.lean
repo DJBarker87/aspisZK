@@ -4,6 +4,7 @@ F1 (fidelity run, test only). The driver of the native executable `f1run`:
   f1run selftest <out>                      the external-realisation test lines (F1.SelfTest)
   f1run program <fixture.f1px>...           the emitted entry `AspisX1.process_r1_cost_probe_instruction`
                                             on each program-level fixture (clock from F1_CLOCK)
+  f1run trace <list> <dir>                  the S3 intermediate values (F1.Trace) per verify-level fixture
   f1run verify <list> <out> [digests-dir]   the emitted `one_tx.verify_unobserved` at the program's digest
                                             instance (`SolanaDigest`) on each verify-level fixture listed;
                                             with a directory, every `hashv` call is written there per fixture
@@ -18,6 +19,7 @@ public import AspisX1.Funs
 public import F1.Fixture
 public import F1.Print
 public import F1.SelfTest
+public import F1.Trace
 @[expose] public section
 open Aeneas Aeneas.Std AspisX1
 
@@ -98,6 +100,18 @@ def main (args : List String) : IO UInt32 := do
       IO.println (← runProgram p)
       (← IO.getStdout).flush
     return 0
+  | ["trace", list, dir] =>
+    let files := ((← IO.FS.readFile list).splitOn "\n").filter (· != "")
+    for f in files do
+      let b ← IO.FS.readBinFile f
+      match F1.Fx.run F1.Fx.verifyInput b with
+      | .error e => IO.FS.writeFile s!"{dir}/{baseName f}.trace" s!"fixture_error\t{e}\n"
+      | .ok inp =>
+        let r := F1.Trace.lines inp.stmt (F1.sliceOfBytes inp.proof)
+        let text := F1.Pr.outcome r (fun ls => String.join (ls.map (· ++ "\n")))
+        let _ ← force text
+        IO.FS.writeFile s!"{dir}/{baseName f}.trace" text
+    return 0
   | "verify" :: list :: out :: rest =>
     let dir := rest.head?
     let files := ((← IO.FS.readFile list).splitOn "\n").filter (· != "")
@@ -108,7 +122,7 @@ def main (args : List String) : IO UInt32 := do
       h.flush
     return 0
   | _ =>
-    IO.eprintln "usage: f1run selftest <out> | program <fixture>... | verify <list> <out> [digests-dir]"
+    IO.eprintln "usage: f1run selftest <out> | program <fixture>... | trace <list> <dir> | verify <list> <out> [digests-dir]"
     return 2
 
 end F1.Main
