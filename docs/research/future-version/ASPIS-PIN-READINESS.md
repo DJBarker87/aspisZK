@@ -4,7 +4,7 @@ Status: target not yet established. A checklist of the extraction work that prec
 ASPIS-PIN-RULES.md and the owner's direction of 12 November that everything required is extracted, for
 soundness and for privacy, before proof work starts. Nothing here is a proof.
 
-Candidate: branch `aspis-next`, head `a2e8a2a9e20` (14 November: 0e08c52c3ca plus X8's differential tests, test code only). Its built programs: verifier
+Candidate: branch `aspis-next`, head `cfcb11d3f2a` (15 November: 0e08c52c3ca, X8's differential tests (test code only), and the trace record confined to the binaries that read it (manifests only; `rounds/cfcb11d3f2a/`)). Round 2f (Pool reads after cross-program calls) is to land on it. Its built programs: verifier
 33d66a28424051e56a2d33dadc5f29c717abbc5ff81e6023ada1987dd9d628ea, Pool
 6302e3550929733736a07d035084438eb5dbf3397d856bb3a20613a938f7a83a (both differ from the deployed devnet
 programs of the freeze 3d700effcab; see "After the pin").
