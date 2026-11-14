@@ -1,0 +1,99 @@
+== F3-tree-1
+argv: bash W/f3/bin/f3_tree.sh 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.72
+Maximum resident set size (kbytes): 3872
+cgroup memory.peak (bytes, page cache included): 856293376
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 2 cpus 4-7 
+== F3-sbfdep-1
+argv: bash W/f3/bin/f3_build_sbf.sh F3-sbfdep-1 src-f3 aspis 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 2:17.44
+Maximum resident set size (kbytes): 650680
+cgroup memory.peak (bytes, page cache included): 1231568896
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 2 cpus 4-7 
+== F3-sbfins-1
+argv: bash W/f3/bin/f3_build_sbf.sh F3-sbfins-1 src-f3 aspis,f3-digest-log 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 2:05.90
+Maximum resident set size (kbytes): 648948
+cgroup memory.peak (bytes, page cache included): 1240158208
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 2 cpus 4-7 
+== F3-host-1
+exit: none (stopped while waiting for a slot; no scope started)
+== F3-tree-2
+argv: bash W/f3/bin/f3_tree.sh src-f3b 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.02
+Maximum resident set size (kbytes): 3872
+cgroup memory.peak (bytes, page cache included): 852148224
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 2 cpus 4-7 
+== F3-sbfdep-2
+argv: bash W/f3/bin/f3_build_sbf.sh F3-sbfdep-2 src-f3b aspis 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 2:46.30
+Maximum resident set size (kbytes): 650196
+cgroup memory.peak (bytes, page cache included): 1233731584
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 2 cpus 4-7 
+== F3-sbfins-2
+argv: bash W/f3/bin/f3_build_sbf.sh F3-sbfins-2 src-f3b aspis,f3-digest-log 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 2:49.17
+Maximum resident set size (kbytes): 650648
+cgroup memory.peak (bytes, page cache included): 1190998016
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 2 cpus 4-7 
+== F3-host-2
+exit: none (stopped while waiting for a slot; no scope started)
+== F3-all-3
+argv: bash W/f3/bin/f3_all.sh 3 src-f3b 2 
+exit: 1
+Elapsed (wall clock) time (h:mm:ss or m:ss): 9:19.43
+Maximum resident set size (kbytes): 623436
+cgroup memory.peak (bytes, page cache included): 2484465664
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 1 cpus 0-3 
+== F3-all-4
+argv: bash -c test -e W/f3/src-f3c || bash W/f3/bin/f3_tree.sh src-f3c > W/f3/tree-src-f3c.log 2>&1 || exit 1; bash W/f3/bin/f3_all.sh 4 src-f3c 4 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 15:05.51
+Maximum resident set size (kbytes): 650276
+cgroup memory.peak (bytes, page cache included): 3077410816
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 1 cpus 0-3 
+
+== tree logs
+src-f3c before patch: files sha256 a21a1d50bf5adcba9b1132b995b4c134c05cab89512169b3a8584e2baa02ef49 = src-nx7 FROZEN_TREE_SHA256 (commit 0e08c52c3cae9d36492460f6e6586d86fab358dd, archive 9effe4ee9c00f202a118a05e96474d276863b3fca6c0e557e25295d00a1538c0)
+patching file programs/r1-cost-probe/Cargo.toml
+patching file programs/r1-cost-probe/examples/f3_host.rs
+patching file programs/r1-cost-probe/src/lib.rs
+patching file tools/r1-cost-probe/src/bin/f3_sbf.rs
+src-f3c after f3-instrument.patch (8c267e919a91b9e628dfb663e1e711dc082b768e68e5206d35af6bd6b6458fe4): files sha256 f3ba7fbe1622bb2ce29c9517be13c3e67f206e10a04acced6d799070ba740a71
+patching file crates/aspis-r1-cost-probe/src/multiproof.rs
+src-f3cplant after f3-plant.patch (e491ec149592eef173139088b2ba43716954fe273e2536350d2473a202167bdd): files sha256 8d73bbdfc307ce945b0346dcfe83cce9cc3fa6c475c1b10a0453859dde2d9282
+== chain logs
+2026-11-14T22:18:14Z start
+F3-tree-1 exit 0; wall 0:02.72; rss_kb 3872
+F3-sbfdep-1 exit 0; wall 2:17.44; rss_kb 650680
+F3-sbfins-1 exit 0; wall 2:05.90; rss_kb 648948
+2026-11-14T22:23:07Z end
+2026-11-14T22:22:00Z start
+F3-tree-2 exit 0; wall 0:02.02; rss_kb 3872
+F3-sbfdep-2 exit 0; wall 2:46.30; rss_kb 650196
+F3-sbfins-2 exit 0; wall 2:49.17; rss_kb 650648
+2026-11-14T22:35:53Z end
+F3-all-3 exit 1; wall 9:19.43; rss_kb 623436
+F3-all-4 exit 0; wall 15:05.51; rss_kb 650276
