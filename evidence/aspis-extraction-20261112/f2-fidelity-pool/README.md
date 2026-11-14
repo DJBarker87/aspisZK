@@ -249,3 +249,77 @@ recorded settlements take one of these paths. ASPIS-PIN-RULES section 5 makes th
 after a call are not covered by it, and gate (viii) checks reads after a write boundary only.
 
 Per the brief, S2 stopped here. What ran after the stop is only the harness control below.
+
+### Harness control after the stop (F2-ctl-1): constructed initialize inputs that make no cross-program call
+
+Run to tell a harness fault from an emission fault, not as part of S2. Same executable; fixtures from the same
+recorded initialize with the stated change (`bin/f2_fixtures.py`); Rust outcomes from F2-rust-1. Scope exit 0,
+wall 0:01.41, RSS 79,100 kB (`controls/`, `receipts/F2-ctl-1/`).
+
+| Fixture | Rust | Emitted definitions | Comparison (result, all 14 accounts' lamports, owner and data, return data, calls) |
+|---|---|---|---|
+| `pool-initialize-precreated` | ok | ok, nine boundary writes: master `0..384`, lanes 0 to 7 `0..768`, in the frozen order | identical |
+| `pool-initialize-precreated-master-short` (master 383 bytes) | Custom(1095966773) | Custom(1095966773) | identical (nothing changed) |
+| `pool-initialize-precreated-lane3-short` (lane 3 767 bytes) | Custom(1095966773) | Custom(1095966773) | identical (nothing changed) |
+| `pool-initialize-short-data` (3 data bytes) | InvalidInstructionData | InvalidInstructionData | identical |
+
+On the accepting path without calls, the emitted handler, the write boundary executed by its section 5 contract and
+the state threading reproduce the Rust post-state of every account byte for byte. The two malformed-length inputs
+are rejected with InvalidFreshAccount by both; the error does not show which check fired (by X2d's table the
+length check of `require_initialize_accounts_zeroed_v1` comes before the round-2d range check, which these inputs
+then do not reach). The comparison script was first shown to fire on planted differences in the result, an
+account's data, an account's lamports and a call's data (`s1/compare-planted.txt`).
+
+## S3. Coverage
+
+Run through both the emitted definitions and the Rust Pool (5 inputs, all initialize):
+
+- initialize, recorded creation path: the dispatch, the account and instruction checks, planning, ten System
+  creations, the vault's Token `InitializeAccount3` (calls identical to Rust), then the emitted vault check:
+  disagreement (above). The handler's zeroed check and its nine writes were not reached by the emitted run.
+- initialize with master and lanes precreated and the vault already initialized (no call): accept path, nine
+  writes, agreement.
+- initialize, malformed master length; malformed lane length: rejection before any write, agreement.
+- the entry's rejection of instruction data shorter than 4 bytes: agreement.
+
+Generated, with the Rust outcome, and not run through the emitted definitions (stopped): Aspis `deposit-0`,
+`deposit-1` (genesis page created), `forest-checkpoint` (checkpoint created); the PIN2 initialize, deposits and
+checkpoint. Generated as specs only (neither side run): the eight Aspis settlements (accepted transfer and
+withdrawal, the two recorded replay rejections NullifierAlreadyConsumed, the four recorded verifier rejections of
+a mutated certificate or node).
+
+Not covered by any fixture: the checkpoint, deposit and settlement handlers in the emitted definitions; same-page
+and rollover deposits and settlements; a precreated page, checkpoint or nullifier marker; a stack height other
+than 1 (CpiInvocationForbidden); a failing cross-program call; a rejection at a check that follows a former write
+point (ASPIS-PIN-RULES section 5 asks for one; not constructed); the round-2d range checks themselves
+(`write_range_fits_v1`, unreachable after the earlier length checks); a failed borrow (impossible in the value
+model).
+
+## Limits of the harness
+
+- Account reads are functions of the `AccountInfo` value (the emitted signatures allow nothing else); this is the
+  modelling choice the finding is about, and the realisation that a proof would use.
+- The verifier program is not executed; its result and `get_return_data` are fixture values (not exercised: no
+  settlement ran).
+- The System and Token callees implement the instructions the Pool sends; their error paths were not exercised.
+- Runtime checks at the end of an instruction are limited to the Pool's own writes (writable, Pool-owned); the
+  sum of lamports and rent-state transitions are not checked by the harness (LiteSVM checks them on the Rust side).
+- The four effectful externals rely on the compiler keeping their calls in program order (`never_extract`,
+  `noinline`, results consumed by the following `match`); the identical call sequence and write sequence in the runs
+  above are consistent with that, not a proof of it.
+
+## Not done
+
+- S2 beyond the stop: the deposits, the checkpoint and the settlements through the emitted definitions; the
+  settlement LiteSVM replays (verifier program and upload accounts setup); a constructed rejection after a former
+  write point.
+- The head's own emission (`W/sc-*`): not checked for, not rerun.
+- F1's externals were not compared with these.
+
+## Rerun
+
+On the host, in `W/f2` (copies of `bin/` in `W/f2/bin`, of `pkg/` in `W/f2/pkg`): `fv_slot.sh <A> 5400 bash
+bin/f2_cobj.sh closure-Aeneas.tsv obj-closure` (once); `fv_slot.sh <A> 3600 bash bin/f2_compile.sh pkg
+<raw emission dir> build-<n>`; `fv_slot.sh <A> 3600 bash bin/f2_link.sh build-<n> obj-closure build-<n>/f2run 2`;
+`fv_slot.sh <A> 3000 bash bin/f2_tool_build.sh` (once); `fv_slot.sh <A> 1800 bash bin/f2_rust_side.sh rust-<n>
+<pool.so> <names>`; `fv_slot.sh <A> 1800 bash bin/f2_run.sh build-<n>/f2run rust-<n>/fx <out> <names> [--probe-init]`.
