@@ -10,7 +10,7 @@
 #   gates        (i) bodiless, (ii) completeness, (iii) reversed mutable iterator (name scan) and (iii') by type,
 #                (iv) write route (name scan) and (iv') by type, (v) read before write and write order, (vi) boundary
 #                grammar (planted negatives first), (vii) target_os, (viii) branch- and call-following read after write;
-#                (ix) dropped give-back with exact give-backs from the LLBC, and its rule C trust-row check;
+#                (ix) dropped give-back with exact give-backs from the LLBC, and its rule C and D trust-row check;
 #                planted controls of the scans (crate, dependency, the privacy lead's control2)
 #   tables, shared-function comparison, constants, MANIFEST.json
 set -u
@@ -85,16 +85,19 @@ st g3t sh -c "for P in verifier pool; do python3 -I $B/fv_emit_gate_types.py ite
 st g4t sh -c "python3 -I $B/fv_emit_gate_types.py state $O/verifier/charon/out.llbc aspis_ write_zero_data,write_lamports > $O/gates/iv-t-types-both.txt; python3 -I $B/fv_emit_gate_types.py state $O/pool/charon/out.llbc aspis_ write_account_data_v1 >> $O/gates/iv-t-types-both.txt"
 st plant sh -c "bash $B/fv_emit_plant.sh $O/gates/plant > $O/gates/plant-table.txt"
 # (ix) dropped give-back (Y1, evidence/aspis-extraction-20261112/y1-backfn): the text gate on the raw Lean with exact
-#      give-backs from the program's LLBC (A, B, U pass/fail; C, D listed), then rule C made binding (lead, 14 November):
-#      every callee rule C lists names a row of the trust inventory. Files next to this script: fv_emit_gate_backfn.py,
-#      fv_emit_gate_rulec_rows.py, fv_emit_gate_backfn_libtypes.tsv (the library signatures dumped by y1_meta.lean,
-#      y1-backfn/results/meta-all-1/lib/meta.tsv), and trust/ (the inventory files of branch research, with the
-#      functions table y1-backfn/rulec/inventory/ASPIS-TRUST-ROWS-20261112.functions.tsv).
+#      give-backs from the program's LLBC (A, B, U pass/fail; C, D listed), then rules C and D made binding (lead,
+#      14 November): every callee they list names a row of the program's own trust map. Files next to this script:
+#      fv_emit_gate_backfn.py, fv_emit_gate_rulec_rows.py, fv_emit_gate_backfn_libtypes.tsv (the library signatures
+#      dumped by y1_meta.lean, y1-backfn/results/meta-all-1/lib/meta.tsv), and trust/ = y1-backfn/rulec/inventory
+#      (research d5be496dbdf): ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv and ASPIS-EXTERNALS-TRUST-MAP-20261112-r2.tsv
+#      for the verifier, ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv for the Pool.
 for P in verifier pool; do
   CF=$B/fv_emit_cfg_$P.json; NS=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['ns'])" $CF); R=$O/$P/aeneas/raw/$NS
   BD=$(python3 -c "import json,sys;print(','.join(json.load(open(sys.argv[1]))['write_boundaries']))" $CF)
   st g9-$P sh -c "python3 -I $B/fv_emit_gate_backfn.py --funs $R/Funs.lean --funs-external $R/FunsExternal_Template.lean --types $R/Types.lean --types-external $R/TypesExternal_Template.lean --lib-types $B/fv_emit_gate_backfn_libtypes.tsv --llbc $O/$P/charon/out.llbc --boundary $BD --label $P --out $O/gates/ix-$P > $O/gates/ix-backfn-$P.txt"
-  st g9c-$P sh -c "python3 -I $B/fv_emit_gate_rulec_rows.py --listed $O/gates/ix-$P.listed.tsv --funs-external $R/FunsExternal_Template.lean --pool-map $B/trust/ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv --r2-map $B/trust/ASPIS-EXTERNALS-TRUST-MAP-20261112-r2.tsv --functions $B/trust/ASPIS-TRUST-ROWS-20261112.functions.tsv --label $P > $O/gates/ix-c-rows-$P.txt"
+  if [ $P = verifier ]; then TM="--map $B/trust/ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv --map $B/trust/ASPIS-EXTERNALS-TRUST-MAP-20261112-r2.tsv"
+  else TM="--map $B/trust/ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv"; fi
+  st g9c-$P sh -c "python3 -I $B/fv_emit_gate_rulec_rows.py --listed $O/gates/ix-$P.listed.tsv --funs-external $R/FunsExternal_Template.lean $TM --label $P > $O/gates/ix-c-rows-$P.txt"
 done
 st g8 sh -c "bash $B/fv_emit_gate_raw.sh $O $CV $CP > $O/gates/viii-raw-both.txt"
 st g7 sh -c "python3 -I $B/fv_emit_gate_targetos.py $S $O $CV $CP > $O/gates/vii-targetos-both.txt"

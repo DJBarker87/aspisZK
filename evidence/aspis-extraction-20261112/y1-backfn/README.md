@@ -11,8 +11,8 @@ Branch `aspis/y1-backfn-20261114` (from `future-version` f8c521f75ed). Host dire
 ## 1. Results in short
 
 (First run. Section 11 has the follow-up: rule B made exact with the LLBC, after which both on-chain programs pass at
-all three commits; rule C made binding through the trust inventory, which fails the verifier on one callee,
-`AccountInfo::try_lamports`; and the driver patch.)
+all three commits; rules C and D made binding through each program's own trust map, which pass for both programs at
+all three commits against research d5be496dbdf; and the driver patch.)
 
 - On-chain programs (verifier and Pool, emissions of 4dceeaab48e, d78cbfaa403 and the head 0e08c52c3ca): rules A and
   U have no hit. Rule B has 2 hits in the verifier and 1 in the Pool, the same three in all three commits. By hand
@@ -287,7 +287,7 @@ cross-check.
 ## 11. Follow-up after the lead's decisions of 14 November (job Y1-gate-4)
 
 Sections 1 to 10 describe the first run (Y1-gate-1) and stay as they were. This section supersedes them where they
-differ: rule B is now exact (11.1), rule C is now binding through the trust inventory (11.2), and the gate has a
+differ: rule B is now exact (11.1), rules C and D are now binding through each program's own trust map (11.2), and the gate has a
 driver patch (11.3).
 
 ### 11.1 Rule B made exact with the LLBC
@@ -367,28 +367,33 @@ Plants and mutants with `--llbc`: the plant table's verdicts are identical to Y1
 fires on every lossy shape and is quiet on every control. All 8 mutants fire with the expected rule. M4 (B on the
 `&mut` field argument of `set_a`) is now decided by the LLBC, and M5 (a loop) by the type rule.
 
-### 11.2 Rule C made binding: every listed on-chain call names a trust row
+### 11.2 Rules C and D made binding: every listed on-chain call names a row of the program's own trust map
 
-`fv_emit_gate_rulec_rows.py` maps every rule C (and, for information, rule D) callee to a row of the trust inventory
-of branch research (63f493135204; copies and hashes in `rulec/inventory/`).
+`fv_emit_gate_rulec_rows.py` maps every callee listed by rule C or rule D to a row of the program's own trust map(s).
+The first version also borrowed rows from the Pool map for the verifier. Under that version (job Y1-gate-4, research
+63f493135204, inventory kept in `rulec/inventory-63f493135204/`), the verifier failed on
+`AccountInfo::try_lamports`, and rule D was reported only. Both points are superseded here.
 
-Sources, in lookup order:
-1. `ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv`, by exact Rust path.
-2. `ASPIS-EXTERNALS-TRUST-MAP-20261112-r2.tsv` (verifier std externals), after the same `{impl}` normalisation that
-   map uses.
-3. `ASPIS-TRUST-ROWS-20261112.functions.tsv`: the three boundary functions the rows document names, transcribed with
-   their line numbers.
+The soundness lead then added the rows at research d5be496dbdf: try_lamports joined S2TrustedSdkBorrow (read side),
+and a new row RuntimeLog covers sol_log. The verifier also got its own SDK map.
 
-A rule C callee with no row is a failure. Tables: `results/gate-4/programs/*.c-rows.tsv`.
+The current check uses each program's own maps only. Rule D is promoted into the same check, so a C or D callee with
+no row fails. The maps, copied with blob ids in `rulec/inventory/`:
+- **Verifier:** `ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv` (exact Rust path), then
+  `ASPIS-EXTERNALS-TRUST-MAP-20261112-r2.tsv` (std items, matched after its `{impl}` normalisation).
+- **Pool:** `ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv`.
 
-- **Pool (4dceeaab48e, d78cbfaa403, head): pass.** All 25 rule-C callees name a row: SdkTypeModels,
-  S2TrustedSdkBorrow, AccountWriteBoundary, SdkInstructionBuilders, RuntimeCpi, SdkAddressDerivation, RuntimeRent.
-- **Verifier: FAIL, one callee without a row.** `solana_account_info::AccountInfo::try_lamports` (2 sites in
-  `r1_pool_adapter.close_checkpoint`, Funs.lean 37759 and 37764; Rust `r1_pool_adapter.rs` 1050-1051, the lamport sum
-  before the writes) is named in no inventory file. The verifier's own map (r2) lists std items only. The verifier's
-  other SDK callees (Pubkey eq/to_bytes/as_ref, create_program_address, create_with_seed, Hash::to_bytes,
-  try_borrow_data) get their rows from the Pool map, by the same Rust item. The table marks that source.
-- **Rule D, reported only:** `solana_msg::sol_log` (verifier `error`, Funs.lean 34034) has no row either.
+Job Y1-crows-1 ran on the listings of Y1-gate-4. Tables are in `results/crows-1/`:
+
+| program | 4dceeaab48e | d78cbfaa403 | head 0e08c52c3ca |
+|---|---|---|---|
+| verifier (11 C + 4 D callees) | pass | pass | pass |
+| Pool (25 C + 4 D callees) | pass | pass | pass |
+
+The planted case, the verifier listing against its std map alone, FAILS with 14 callees without a row
+(`results/crows-1/planted-verifier-without-sdk-map.tsv`). The verifier's rows now include try_lamports →
+S2TrustedSdkBorrow, sol_log → RuntimeLog, set_return_data → RuntimeReturnData, and write_zero_data /
+write_lamports → AccountWriteBoundary, all from its own map.
 
 ### 11.3 Driver patch (not applied; Stream C's run on the head has finished, the driver was not touched)
 
@@ -396,16 +401,18 @@ A rule C callee with no row is a failure. Tables: `results/gate-4/programs/*.c-r
 Stream C's copy (`W/sc-x7gates/x7/bin`, e91b20e5…) differs only in its output path, so the patch applies there too.
 
 The patch adds, per program, step `g9-<P>` (the gate with `--llbc $O/<P>/charon/out.llbc` and the config's
-`write_boundaries`) and step `g9c-<P>` (the rule-C row check). Their `gate (ix) …` and `gate (ix-C rows) …` lines join
-`gates.txt`, and a `: FAIL` there fails the driver.
+`write_boundaries`) and step `g9c-<P>` (the rule C and D row check, verifier with its SDK map then the r2 map, Pool with
+the Pool map). Their `gate (ix) …` and `gate (ix-C rows) …` lines join `gates.txt`, and a `: FAIL` there fails the
+driver.
 
 Files to place next to the script:
 - `fv_emit_gate_backfn.py`
 - `fv_emit_gate_rulec_rows.py`
 - `fv_emit_gate_backfn_libtypes.tsv` (= `results/meta-all-1/lib/meta.tsv`)
-- `trust/` (= `rulec/inventory/`)
+- `trust/` (= `rulec/inventory/`, research d5be496dbdf): `ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv`,
+  `ASPIS-EXTERNALS-TRUST-MAP-20261112-r2.tsv`, `ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv`
 
-With today's inventory the verifier's `g9c` step fails on `try_lamports`.
+With that inventory both `g9c` steps pass.
 
 ### 11.4 Receipts
 
@@ -413,6 +420,7 @@ With today's inventory the verifier's `g9c` step fails on `try_lamports`.
 |---|---|---|---|---|
 | Y1-gate-2, Y1-gate-3 | `y1_gate_job2.sh` | cancelled while queued (killed before a slot was taken, to update the gate's docstring); no output | - | - |
 | Y1-gate-4 | `y1_gate_job2.sh y1/runs/gate-4 y1/runs/plant-1 y1/runs/meta-all-1` | 0 | 0:43.30 | 779,712 (cgroup peak 994,742,272 B, no memory event) |
+| Y1-crows-1 | `y1_crows_job.sh y1/runs/crows-1 y1/runs/gate-4` (fv_emit_gate_rulec_rows.py e25df52d…) | 0 | 0:00.45 | 12,496 (cgroup peak 7,802,880 B, no memory event) |
 
 Script hashes as run: fv_emit_gate_backfn.py 0d0a4163…, fv_emit_gate_rulec_rows.py 52b735b2…, y1_plant_table.py
 bb2fd63c…, y1_mutants.py f6b7e58c…, y1_gate_job2.sh e3a903c0…. LLBC and Funs.lean hashes of every input are in
@@ -424,5 +432,6 @@ programs at both commits (`results/gate-4/cross-*.txt`).
 `fv_emit_gate_backfn.py` (the gate), `fv_emit_gate_rulec_rows.py` (rule C rows), `y1_plant/` and `y1_plant.sh`
 (plants), `y1_plant_table.py`, `y1_mutants.py`, `y1_meta.lean`, `y1_meta.sh` and `y1_meta_all.sh` (Lean companion
 and library dump), `y1_crosscheck.py`, `y1_lib_table.py`, `y1_gate_job.sh` (first run), `y1_gate_job2.sh` (follow-up
-run), `driver/` (patched job script and patch), `rulec/inventory/` (trust inventory inputs), `results/` (gate-1,
-gate-4, meta-all-1, plant-1 Lean outputs and hashes), `receipts/`.
+run), `y1_crows_job.sh` (row check), `driver/` (patched job script and patch), `rulec/inventory/` (trust inventory,
+research d5be496dbdf) and `rulec/inventory-63f493135204/` (as read for Y1-gate-4), `results/` (gate-1, gate-4,
+crows-1, meta-all-1, plant-1 Lean outputs and hashes), `receipts/`.
