@@ -31,7 +31,7 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 | x library writes tested positively | zk-73 (agent Y2) | being built |
 | Fidelity run, verifier: recorded payments and mutants through the emitted Lean | zk-73 (agent F1) | never done before; in progress |
 | Fidelity run, Pool: recorded transactions and post-states through the emitted Lean | zk-73 (agent F2) | never done before; in progress |
-| Fidelity run, digests of the host build against the Solana build | zk-73 (agent F3) | never done before; in progress |
+| Fidelity run, digests of the host build against the Solana build | zk-73 (agent F3) | verifier done (`evidence/aspis-extraction-20261112/f3-hostsbf/`): 66 runs (the two recorded payments, their negatives, 60 seeded rejected mutants), 19,914 digests (12,344 Merkle parents, 924 leaves, 6,646 transcript) equal in value and order, same decisions and rejection points; a planted host-only fault is caught in every run that reaches it; the deployed-config ELF rebuilt from the instrumented tree is 33d66a28…. Pool tree hashing (deposit, forest checkpoint) in progress |
 
 ## Emission of the client prover
 
@@ -58,6 +58,13 @@ hashes and tool versions; the gate outputs; the fidelity results; and the trust 
 research commit of ASPIS-TRUST-ROWS-20261112.md at pin time). The
 owner's condition for starting proofs on the verifier ("if the prover could still mean a rewrite of
 on-chain then let's wait") is met when the client emission is complete with no on-chain-reached failure.
+
+Program ids. The gate's measurement builds (verifier 33d66a28…, Pool 6302e355…) carry the PIN2 Pool id 37hdATMk… so
+that they replay the recorded PIN2 payments; the emission config carries the Aspis devnet Pool id 4hxEyoU8… of the 12
+November run. The pin record must name the deployable builds with the ids of the deployment the theorems will speak
+about, show that the emission's constants equal those ids, and keep the measurement builds as what they are. The
+fidelity lanes take their recorded inputs from the 12 November run (evidence/aspis-freeze-20261112/devnet/), whose ids
+match the emission.
 
 ## After the pin
 
