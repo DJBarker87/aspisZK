@@ -64,3 +64,9 @@ on-chain then let's wait") is met when the client emission is complete with no o
 The pinned programs are not the ones deployed on devnet at the freeze. A theorem about the pinned
 emission connects to deployed artifacts only after the pinned ELFs are deployed and the devnet run is
 repeated. That deployment is the owner's decision. Mainnet is not approved.
+
+## First proof work (recorded now, done when proof work opens)
+
+| Item | Owner | State |
+|---|---|---|
+| Model: the row-33 message is derived by the verifier (soundness lead's finding of 14 November, research a65a6a61854 and its correction). The model treats row 33 as a prover message (AspisOneTxDecision.lean:95-101), while the Rust computes it (`claims_bytes(claim, rhs2)`, one_tx.rs:627); so a reduction from a Rust attacker must make at least 33 queries, and the headline as stated gives about 1.085 · 2^-100 at zero attacker queries. Fix: the model verifier derives row 33 from its own transcript values, as the Rust does; FinalPart, decodePairS, the capLambda charge and the 40-row protocol and transcript definitions are re-proved, with before and after statements recorded | zk-11 | decided by the soundness lead; the lead checked the Rust (the bytes depend only on proof rows read before row 33 and the challenges before it) |
