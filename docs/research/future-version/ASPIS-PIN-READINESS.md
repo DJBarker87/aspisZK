@@ -4,7 +4,7 @@ Status: target not yet established. A checklist of the extraction work that prec
 ASPIS-PIN-RULES.md and the owner's direction of 12 November that everything required is extracted, for
 soundness and for privacy, before proof work starts. Nothing here is a proof.
 
-Candidate: branch `aspis-next`, head `0e08c52c3ca` (14 November). Its built programs: verifier
+Candidate: branch `aspis-next`, head `a2e8a2a9e20` (14 November: 0e08c52c3ca plus X8's differential tests, test code only). Its built programs: verifier
 33d66a28424051e56a2d33dadc5f29c717abbc5ff81e6023ada1987dd9d628ea, Pool
 6302e3550929733736a07d035084438eb5dbf3397d856bb3a20613a938f7a83a (both differ from the deployed devnet
 programs of the freeze 3d700effcab; see "After the pin").
@@ -15,8 +15,8 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 
 | Item | Owner | State on 14 November |
 |---|---|---|
-| Round gate (`fv_round_checks.sh`) on the head | zk-73 | PASSED on 0e08c52c3ca (NX7, record `evidence/aspis-extraction-20261112/rounds/0e08c52c3ca/`): every check as at d78cbfaa403; worst-case proofs, post-states and variant results equal the frozen gate's. To rerun once X8's tests are on the branch |
-| Differential tests for every rewritten function (X8) | zk-db (lane 3) | 16 or 17 tests pass on 4dceeaab48e, ELFs identical with and without; to be applied to the head |
+| Round gate (`fv_round_checks.sh`) on the head | zk-73 | PASSED on 0e08c52c3ca (NX7, record `evidence/aspis-extraction-20261112/rounds/0e08c52c3ca/`): every check as at d78cbfaa403; worst-case proofs, post-states and variant results equal the frozen gate's. NX8 on a2e8a2a9e20 running |
+| Differential tests for every rewritten function (X8) | zk-db (lane 3) | done: 16 tests (the earlier 17 was a miscount) on aspis-next a2e8a2a9e20 after the lead's review; all pass; suites and outcome lists unchanged; ELFs identical with and without (`evidence/aspis-extraction-20261112/sc-x8tests-20261114/`) |
 | Privacy harness (300 cases) | zk-72 | 300/300 identical on 8ba85f1946b and 4e8dec876c7 |
 | Compute of the rounds | zk-73 | heaviest 1,263,741 at 0e08c52c3ca (frozen 1,262,410; +0.105 % cumulative); round 2d's range checks add 112 to 161 per payment; 125,562 under 1,400,000 with the allowance |
 
