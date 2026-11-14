@@ -36,7 +36,8 @@ def main():
     run, lib, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
     rows = [l.split('\t') for l in (run / 'exits.tsv').read_text().splitlines()[1:]]
-    print('form\tfunction\tclass\taeneas exit\tconstant in Lean\tA\tB\tU\tC\tD\tgate (A/B/U)\tlisted (C/D)\tparse')
+    print('form\tfunction\tclass\taeneas exit\tconstant in Lean\tA\tB\tU\tC\tD\tgate (A/B/U)\tlisted (C/D)\tparse\t'
+          'LLBC (declarations matched; LLBC/Lean disagreements)')
     for form, fn, crc, arc, nerr, fs in rows:
         raw = run / form / fn / 'raw' / 'Y1P'
         cls = fn[0]
@@ -49,6 +50,7 @@ def main():
         a.types = [str(raw / 'Types.lean')] if (raw / 'Types.lean').exists() else []
         a.types_external = [str(raw / 'TypesExternal_Template.lean')] if (raw / 'TypesExternal_Template.lean').exists() else []
         a.lib_types = lib
+        a.llbc = str(run / form / fn / 'out.llbc') if (run / form / fn / 'out.llbc').exists() else None
         env = gate.Env(a)
         R = gate.analyse(env, a.funs)
         text = (raw / 'Funs.lean').read_text()
@@ -59,8 +61,13 @@ def main():
         parse = 'ok' if not R['parse_fail'] and not R['unresolved'] else 'FAILED %d/%d' % (len(R['parse_fail']), len(R['unresolved']))
         fires = 'FIRES' if sum(n.values()) else 'quiet'
         listed = 'LISTED' if sum(m.values()) else '-'
-        print('%s\t%s\t%s\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%s\t%s\t%s' % (form, fn, cls, arc, present, n['A'], n['B'], n['U'],
-                                                                   m['C'], m['D'], fires, listed, parse))
+        llb = ('%d; %d' % (env.llbc_stats.get('Lean declarations matched to their LLBC function', 0), len(env.llbc_report))
+               if env.llbc is not None else 'no LLBC')
+        print('%s\t%s\t%s\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%s\t%s\t%s\t%s' % (form, fn, cls, arc, present, n['A'], n['B'], n['U'],
+                                                                       m['C'], m['D'], fires, listed, parse, llb))
+        with open(str(out / ('%s-%s' % (form, fn))) + '.llbc.tsv', 'w') as f:
+            for r in env.llbc_report:
+                f.write('\t'.join(str(x) for x in r) + '\n')
         stem = out / ('%s-%s' % (form, fn))
         with open(str(stem) + '.hits.tsv', 'w') as f:
             for h in R['hits']:

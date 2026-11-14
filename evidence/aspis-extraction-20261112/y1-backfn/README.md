@@ -10,6 +10,10 @@ Branch `aspis/y1-backfn-20261114` (from `future-version` f8c521f75ed). Host dire
 
 ## 1. Results in short
 
+(First run. Section 11 has the follow-up: rule B made exact with the LLBC, after which both on-chain programs pass at
+all three commits; rule C made binding through the trust inventory, which fails the verifier on one callee,
+`AccountInfo::try_lamports`; and the driver patch.)
+
 - On-chain programs (verifier and Pool, emissions of 4dceeaab48e, d78cbfaa403 and the head 0e08c52c3ca): rules A and
   U have no hit. Rule B has 2 hits in the verifier and 1 in the Pool, the same three in all three commits. By hand
   (section 6) all three are type coincidences: a by-value result that has the type of an argument. **No dropped
@@ -266,23 +270,159 @@ cross-check.
 
 ## 10. Not done, limits
 
-- Rule B and the escape test are type-based. Without the Rust signature they cannot tell an updated value from a
-  by-value result of the same type, which gives the 3 on-chain and several client type-coincidence hits. A version
-  that reads `&mut` parameters from the LLBC would remove them; it was not built.
+- (Superseded by section 11.1: rule B now reads the `&mut` parameters from the LLBC.) Rule B and the escape test
+  were type-based. Without the Rust signature they cannot tell an updated value from a by-value result of the same
+  type, which gave the 3 on-chain and several client type-coincidence hits.
 - The liveness rule is field-insensitive (a projection is linked to its root), as specified. Disjoint-field uses are
   flagged, as in the client's `mem::take` rows.
 - Match payloads whose type is not established are counted, not flagged: verifier 12, Pool 22, client 87
   (`count:` lines in the summaries). A dropped payload of a known type that carries a backward function is flagged.
-- Rule C cannot separate a read from a write of opaque state. Its listing is input for the trust inventory, not a
-  pass/fail gate.
+- Rule C cannot separate a read from a write of opaque state. Section 11.2 makes it binding through the trust
+  inventory: every listed callee must name a row.
 - The mutants are text edits. They were not compiled.
 - Nothing was run on the prover's final emission (rebased onto 0e08c52c3ca), which does not exist yet. The gate takes
   the file path as an argument; `y1_gate_job.sh` shows the call.
-- Not wired into `fv_emit_job.sh` or `fv_emit_candidate.sh`; the lead decides how gate (ix) joins the X7 driver.
+- Not wired into the driver. Section 11.3 gives the patch for the lead to apply.
+
+## 11. Follow-up after the lead's decisions of 14 November (job Y1-gate-4)
+
+Sections 1 to 10 describe the first run (Y1-gate-1) and stay as they were. This section supersedes them where they
+differ: rule B is now exact (11.1), rule C is now binding through the trust inventory (11.2), and the gate has a
+driver patch (11.3).
+
+### 11.1 Rule B made exact with the LLBC
+
+The gate takes `--llbc <Charon's out.llbc of the emission>`. Each Lean declaration is matched to its LLBC function
+through the docstring Aeneas writes before it: the bracketed Rust name and the `Source` span. For a macro-generated
+item, Aeneas prints the macro body's span as `Source` and the item's own span as the invocation site, and both are
+matched. The LLBC then gives, for each input, whether it holds a mutable borrow and whether the function returns
+unit:
+
+- **Holds a mutable borrow:** `&mut` anywhere in the type, or an ADT instantiated with a region (e.g. `IterMut<'a, T>`,
+  `AccountInfo<'a>`). The second case is an over-approximation, so that no give-back of a borrow hidden in a type is
+  missed.
+- **Give-back positions:** every position of the Lean result when the function returns unit; otherwise every
+  position after the first, unless the Lean result is the return value alone (not a product, or exactly the Rust
+  return tuple).
+- **What counts:** a dropped component counts for rule B only if it sits in a give-back position and is the give-back
+  of such a parameter. Its targets are only those parameters.
+- **Fallback:** callees with no LLBC function keep the type rule. These are loop functions, library definitions and
+  Aeneas primitives such as `Array.update`. Disagreements between the LLBC and the Lean are written to
+  `<prefix>.llbc.tsv`, and the fail-closed choice is kept.
+
+This is not a loosening: a component in the return position is a returned value and cannot carry a lost write.
+
+The three on-chain B hits of section 6, under the exact rule:
+
+| hit | LLBC signature | result now |
+|---|---|---|
+| verifier 9002 `QM31.mul` | 2 inputs, `self: QM31` and `rhs: QM31`, both **by value**; no input holds a mutable borrow | the dropped value is the return value; no B candidate |
+| Pool 27821 `vault.pool_v1_vault_token_account_address` | 2 inputs, `program_id: &Pubkey` and `pool: &Pubkey`, both **shared**; returns a 2-tuple | component 1 is part of the return value; no B candidate |
+| verifier 14929 `external_linear_packed` closure `call_mut` | input 0 is `&mut` closure state, input 1 the argument tuple `(QM31,)` by value | Not "by value". The dropped `_` **is** the give-back of the real `&mut self`. It no longer hits because its only target is now the closure state `c`, which `call_once` does not use afterwards (excused). Before, the type rule also counted the by-value argument `q` as a target, because the closure's state type is a QM31, and `q1` escaped. |
+
+Matching statistics (4dceeaab48e):
+
+| | verifier | Pool |
+|---|---|---|
+| LLBC functions | 1316 | 975 |
+| declarations matched | 907 | 654 |
+| loop functions (type rule) | 314 | 74 |
+| trait-implementation blocks (instances, not functions) | 183 | 107 |
+| unmatched declarations | 0 | 0 |
+| LLBC/Lean disagreements | 0 | 0 |
+
+Every on-chain B candidate was decided by the LLBC (verifier 41, Pool 10); none needed the type rule. For the client,
+78 were decided by the LLBC and 1 by the type rule. The counts are in the `count:` lines of
+`results/gate-4/programs/*.summary.txt`. d78cbfaa403's Pool has 969 LLBC functions and 650 matched declarations, with
+0 unmatched and 0 disagreements. The head's figures equal 4dceeaab48e's.
+
+Results with `--llbc`:
+
+| input | A | B | U | gate (ix) | LLBC/Lean disagreements |
+|---|---|---|---|---|---|
+| 4dceeaab48e verifier | 0 | 0 | 0 | **pass** | 0 |
+| 4dceeaab48e Pool | 0 | 0 | 0 | **pass** | 0 |
+| d78cbfaa403 verifier | 0 | 0 | 0 | **pass** | 0 |
+| d78cbfaa403 Pool | 0 | 0 | 0 | **pass** | 0 |
+| head 0e08c52c3ca verifier (Stream C's emission, finished) | 0 | 0 | 0 | **pass** | 0 |
+| head 0e08c52c3ca Pool | 0 | 0 | 0 | **pass** | 0 |
+| client p2-rb3 | 5 | 6 | 2 | FAIL | 2 |
+
+The on-chain verdict is now PASS without hand classification.
+
+Client: 13 hits, down from 15. The removed B hits are `derive_pool_v1_zero_factor_d` (`mem::take`: the dropped value
+is the give-back of `d.0` into the dead local `d`) and the `external_linear_packed` closure (as on-chain). The B hits
+that remain are give-backs of real `&mut` parameters: four `mem::take` on fields of the by-value `material` (the
+field-insensitive rule), `zeroize(&mut self)`, and the timing record's `Vec::append`.
+
+The client's two LLBC/Lean disagreements, reported and not resolved:
+- **`RefCell::borrow_mut`** in the timing-record closure. The Lean result carries a backward function with codomain
+  Unit, but the LLBC has no parameter holding a mutable borrow (`&self` on a `RefCell` with no region). This is the
+  interior-mutability gap itself.
+- **`prover.CHECK_TIMES.const.closure.as_fn`** has no LLBC function at its docstring span.
+
+The planted `s1_refcell_borrow_mut` shows the same `borrow_mut` disagreement, in both forms.
+
+Plants and mutants with `--llbc`: the plant table's verdicts are identical to Y1-gate-1 for all 76 rows. The gate
+fires on every lossy shape and is quiet on every control. All 8 mutants fire with the expected rule. M4 (B on the
+`&mut` field argument of `set_a`) is now decided by the LLBC, and M5 (a loop) by the type rule.
+
+### 11.2 Rule C made binding: every listed on-chain call names a trust row
+
+`fv_emit_gate_rulec_rows.py` maps every rule C (and, for information, rule D) callee to a row of the trust inventory
+of branch research (63f493135204; copies and hashes in `rulec/inventory/`).
+
+Sources, in lookup order:
+1. `ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv`, by exact Rust path.
+2. `ASPIS-EXTERNALS-TRUST-MAP-20261112-r2.tsv` (verifier std externals), after the same `{impl}` normalisation that
+   map uses.
+3. `ASPIS-TRUST-ROWS-20261112.functions.tsv`: the three boundary functions the rows document names, transcribed with
+   their line numbers.
+
+A rule C callee with no row is a failure. Tables: `results/gate-4/programs/*.c-rows.tsv`.
+
+- **Pool (4dceeaab48e, d78cbfaa403, head): pass.** All 25 rule-C callees name a row: SdkTypeModels,
+  S2TrustedSdkBorrow, AccountWriteBoundary, SdkInstructionBuilders, RuntimeCpi, SdkAddressDerivation, RuntimeRent.
+- **Verifier: FAIL, one callee without a row.** `solana_account_info::AccountInfo::try_lamports` (2 sites in
+  `r1_pool_adapter.close_checkpoint`, Funs.lean 37759 and 37764; Rust `r1_pool_adapter.rs` 1050-1051, the lamport sum
+  before the writes) is named in no inventory file. The verifier's own map (r2) lists std items only. The verifier's
+  other SDK callees (Pubkey eq/to_bytes/as_ref, create_program_address, create_with_seed, Hash::to_bytes,
+  try_borrow_data) get their rows from the Pool map, by the same Rust item. The table marks that source.
+- **Rule D, reported only:** `solana_msg::sol_log` (verifier `error`, Funs.lean 34034) has no row either.
+
+### 11.3 Driver patch (not applied; Stream C's run on the head has finished, the driver was not touched)
+
+`driver/fv_emit_job.sh.patch` is against `host/fv_emit_job.sh` 9943eced… (= `W/x7/bin`). It applies with `git apply`.
+Stream C's copy (`W/sc-x7gates/x7/bin`, e91b20e5…) differs only in its output path, so the patch applies there too.
+
+The patch adds, per program, step `g9-<P>` (the gate with `--llbc $O/<P>/charon/out.llbc` and the config's
+`write_boundaries`) and step `g9c-<P>` (the rule-C row check). Their `gate (ix) …` and `gate (ix-C rows) …` lines join
+`gates.txt`, and a `: FAIL` there fails the driver.
+
+Files to place next to the script:
+- `fv_emit_gate_backfn.py`
+- `fv_emit_gate_rulec_rows.py`
+- `fv_emit_gate_backfn_libtypes.tsv` (= `results/meta-all-1/lib/meta.tsv`)
+- `trust/` (= `rulec/inventory/`)
+
+With today's inventory the verifier's `g9c` step fails on `try_lamports`.
+
+### 11.4 Receipts
+
+| attempt | command | exit | wall | peak RSS kB |
+|---|---|---|---|---|
+| Y1-gate-2, Y1-gate-3 | `y1_gate_job2.sh` | cancelled while queued (killed before a slot was taken, to update the gate's docstring); no output | - | - |
+| Y1-gate-4 | `y1_gate_job2.sh y1/runs/gate-4 y1/runs/plant-1 y1/runs/meta-all-1` | 0 | 0:43.30 | 779,712 (cgroup peak 994,742,272 B, no memory event) |
+
+Script hashes as run: fv_emit_gate_backfn.py 0d0a4163…, fv_emit_gate_rulec_rows.py 52b735b2…, y1_plant_table.py
+bb2fd63c…, y1_mutants.py f6b7e58c…, y1_gate_job2.sh e3a903c0…. LLBC and Funs.lean hashes of every input are in
+`results/gate-4/programs/inputs.sha256`. The cross-check against the elaborated-term walk still agrees for both
+programs at both commits (`results/gate-4/cross-*.txt`).
 
 ## Files
 
-`fv_emit_gate_backfn.py` (the gate), `y1_plant/` and `y1_plant.sh` (plants), `y1_plant_table.py`, `y1_mutants.py`,
-`y1_meta.lean`, `y1_meta.sh` and `y1_meta_all.sh` (Lean companion and library dump), `y1_crosscheck.py`,
-`y1_lib_table.py`, `y1_gate_job.sh` (the final run), `results/` (gate-1, meta-all-1, plant-1 Lean outputs and
-hashes), `receipts/`.
+`fv_emit_gate_backfn.py` (the gate), `fv_emit_gate_rulec_rows.py` (rule C rows), `y1_plant/` and `y1_plant.sh`
+(plants), `y1_plant_table.py`, `y1_mutants.py`, `y1_meta.lean`, `y1_meta.sh` and `y1_meta_all.sh` (Lean companion
+and library dump), `y1_crosscheck.py`, `y1_lib_table.py`, `y1_gate_job.sh` (first run), `y1_gate_job2.sh` (follow-up
+run), `driver/` (patched job script and patch), `rulec/inventory/` (trust inventory inputs), `results/` (gate-1,
+gate-4, meta-all-1, plant-1 Lean outputs and hashes), `receipts/`.
