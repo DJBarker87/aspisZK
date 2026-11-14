@@ -7,6 +7,10 @@
 //      --features aspis --lib f1_trace -- --nocapture
 #[cfg(test)]
 mod f1_trace {
+    // the verifier crate is no_std; the test module brings std in itself
+    extern crate std;
+    use std::prelude::v1::*;
+    use std::{format, vec};
     use super::*;
     use aspis_core::field::M31;
     use aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public;

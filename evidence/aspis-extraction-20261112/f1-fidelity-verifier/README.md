@@ -12,6 +12,18 @@ Lean and compares it with the Rust. Lane F3 compares the host build with the Sol
 Host: `W` = `~/project-offloads/future-version-20261111`; this lane writes only under `W/f1`. Every host job ran
 through `fv_slot.sh` (8 GiB MemoryMax, no swap); attempt names start with `F1-`.
 
+### Host incident (14 November, about 23:29-23:30 UTC)
+
+`F1-s2a` started before an edit that pins its four Lean processes to the slot's cores reached the host, so they ran
+on all cores. Pinning them by hand, a command built the process list with `pstree -p $root` while `$root` was
+empty; `pstree` then listed every process, and `taskset -apc 4-7` set the CPU affinity of 158 other processes of the
+shared user (other leads' slot jobs, privacy-lead scopes, shells, docker services) to cores 4-7 for about a minute.
+Restored at 23:30:01 UTC: processes in a slot scope `fvlean-<k>-*` to slot k's cores (k=1: 0-3, 3: 8-11, 4: 12-15),
+every other process to 0-21. Processes of a non-slot scope that had been pinned to another list by their own
+script were restored to 0-21, not to their own list; the ones seen still pinned (privacy-lead `cargo test` at
+20,21 and 12-15) had kept their lists. List of every change: `W/f1/runs/affinity-repair-20261114T233001Z.log`.
+No memory limit, file or job outside `W/f1` was touched; CPU placement only.
+
 ## S0. Design
 
 ### The emission under test
@@ -27,6 +39,10 @@ the verifier and Pool sources are unchanged at the head 0e08c52c3ca). Charon 454
 | Funs.lean | 9d3a2bea0ada1bcfe8ba5ed71c436f5b898f4a4202b528b47af3b9e3361e6a22 | 37910 |
 | TypesExternal_Template.lean | 0319aaf1b8ec5368ebb24de525da05a86fb966e625acd8eb0d9086592c6c8910 | 77 |
 | FunsExternal_Template.lean | 9326c13fda5d8d61123ce219527b1d2cc1a04381c983c163f2afef91047137bd | 413 |
+
+The head's own emission (Stream C, `W/sc-x7gates/x7/runs/0e08c52c3ca/verifier/aeneas/raw/AspisX1/`, checked
+14 November) has the same four files byte for byte (the four sha256 values above), so every result below holds
+for the head 0e08c52c3ca's emission as well; per AGENTS.md (no unchanged rerun) nothing was rerun on it.
 
 The emitted Lean is not copied into this directory. `bin/f1_compile.sh` byte-copies `Types.lean` and `Funs.lean`
 into the build and checks both hashes against the run's raw files before and after compiling.
@@ -187,12 +203,116 @@ The emitted verifier ran natively, in 47.7 s for one payment against well under 
 emitted slices are linked lists rebuilt on each index (`Slice.val` is `ListN.toList`) and every `Result` is a
 coinductive closure. That is a property of the translator's library, not of the program.
 
-(in progress)
+### Second native build: `F1-s1d` (build `W/f1/b2`), the one the results below use
+
+`F1-s1c` stopped at `F1.Trace` (the Aeneas `do` elaborator for `Result` takes no `let mut`; the trace now runs in
+`IO` with a lift of `Result`). `F1-s1d`: exit 0 (receipt `receipts/F1-s1d`).
+
+| step | result |
+|---|---|
+| host Rust harness rebuild | 5 s (warm target), `f1_host` |
+| compile, 13 modules | 134 s; emitted `Funs.lean` 1:46.38 at 3,440,680 kB; 0 errors; emitted copies unchanged |
+| objects + link | 44 s (library objects reused from `W/f1/objlib`); `f1run` sha256 fcd4e879759f8c5a4670e563d1f9250cba0d33f8b25b35bf3819144652d33f37 |
+| self-test | 3,297 lines, **0 differences** from the Rust items (`results/s1/selftest-compare.txt`) |
+| 9 program-level fixtures | 346 s; see S2 |
+
+Self-test coverage (each line one input, the same SplitMix64 draws on both sides): FIPS 180-4 vectors (4 + one
+million 'a', all match the published digests), `hashv` on lengths 0..200 split in two parts and 40 random lengths up
+to 5,000, the on-curve test on 300 random strings, `create_program_address` on 200 random seed sets (0..17 seeds,
+0..33 bytes), `create_with_seed` on 100 (some owners ending in the PDA marker), `from_utf8` on 2,000 strings drawn
+from lead and continuation bytes, slice/array `==`/`!=` and `starts_with` on 200 pairs each, the loader id,
+`From<PubkeyError>`, `try_lamports`/`try_borrow_data` and both write boundaries under the four borrow states,
+`try_reserve_exact` at 0, 10, 10^6, 2^63, 2^64-1, `Box<[T; 3]>::try_from`, `array::map`, `slice::Iter::any`,
+`array::IntoIter`, `unwrap_or_else`, `Option` eq/branch, `first`. `Clock::get` is exercised by the program runs.
 
 ## S2. Decisions
 
-(not yet run)
+### Program level: every recorded verifier invocation of the 12 November devnet run (`F1-s1d`)
 
-## S3. Intermediate values
+The emitted entry `process_r1_cost_probe_instruction` (Lean, native), the deployed verifier on devnet (the recorded
+transaction log), and the host Rust run of the same entry (`f1_host`, built with the emission's ids). Comparison
+`bin/f1_compare.py program` (`results/s1/program-compare.txt`): result, the program's log lines, the return data,
+and for the closes the account writes against the state the transaction implies.
 
-(not yet run)
+| fixture | deployed (devnet) | emitted Lean | host Rust | Lean time |
+|---|---|---|---|---|
+| transfer-settle | Ok, return data 792 B | same, same bytes | same | 46.7 s |
+| withdrawal-settle | Ok, return data 792 B | same, same bytes | same | 48.8 s |
+| transfer-cert-settle | InvalidInstructionData, `r1:error:Relation` | same | same | 49.9 s |
+| transfer-node-settle | InvalidInstructionData, `r1:error:Merkle` | same | same | 50.5 s |
+| withdrawal-cert-settle | InvalidInstructionData, `r1:error:Relation` | same | same | 44.1 s |
+| withdrawal-node-settle | InvalidInstructionData, `r1:error:Merkle` | same | same | 46.2 s |
+| withdrawal-redirect-both-settle | InvalidInstructionData, `r1:error:Semantic` | same | same | 31.7 s |
+| transfer-close | Ok; checkpoint emptied, base 300,317,160 | same; writes zero-data, lamports 0, lamports 300,317,160 in that order | same final state | 0.0 s |
+| withdrawal-close | Ok; same | same | same | 0.0 s |
+
+9 of 9 agree on every compared item. The four Pool-level rejections (two replays: Custom 0x41532026; redirect in
+the accounts only and in the request only: Custom 0x41532032) never invoke the verifier and are not verifier inputs.
+Peak memory of a Lean run: 86,928 kB.
+
+Planted violations (`bin/f1_plant.py program`, `results/plant/program-compare.txt`): a changed Lean result, a
+dropped Lean log line, one changed Lean return-data byte, swapped Lean write order, a changed Rust log line and a
+Rust base balance off by one: all six reported (exit 1). Self-test plants: two changed lines, both reported.
+
+## S3. Intermediate values (`F1-s3a`, `F1-s3b`)
+
+Inputs: 14 verify-level fixtures (`fixtures/s3.list`): the two unmutated re-packed PIN2 proofs and, per operation,
+the first sampled mutant of each verdict value. PIN2 statements, verify level.
+
+### Every digest call
+
+The emitted `one_tx.verify_unobserved` at `SolanaDigest` (realised `hashv` recording each call, one Lean process
+per fixture with `F1_DIGESTS` set) and the host Rust `one_tx::verify_unobserved` with a recording SHA-256
+`Digest32` (`f1_host verify ... <dir>`): the ordered list of calls, each with its input parts and output.
+
+| fixture | verdict | calls | Lean list = Rust list |
+|---|---|---|---|
+| transfer-none | Ok | 1,072 | identical |
+| withdrawal-none | Ok | 1,060 | identical |
+| transfer / withdrawal, Merkle class | Merkle | 1,072 / 1,060 | identical |
+| transfer / withdrawal, Ok class (swap32 584 / 289) | Ok | 1,072 / 1,060 | identical (same lists as the unmutated proofs) |
+| transfer / withdrawal, Parse class | Parse | 788 / 780 | identical |
+| transfer / withdrawal, Query class | Query | 115 / 115 | identical |
+| transfer / withdrawal, Relation class | Relation | 136 / 136 | identical |
+| transfer / withdrawal, Semantic class | Semantic | 76 / 76 | identical |
+
+All 14 lists byte-identical (`results/s3/digest-compare.tsv`; file hashes `results/s3/digest-files.sha256`; the
+files, 4.6 MB, stay on the host under `W/f1/runs/s3a/digests/`). By input shape, the 1,072 calls of transfer-none
+are: 870 of three parts (one byte 0x12, 32 bytes, 32 bytes), the `BINARY_NODE_TAG || left || right` Merkle parent
+of `multiproof.rs` line 21; 66 leaf calls (a 2-byte prefix, 128 or 480 bytes, a 32-byte salt); 136 others (a
+32-byte state with a 2-byte row and the absorbed data, and 94 two-part calls of 32 + 1 bytes), the transcript and
+sampler digests. So every Merkle parent and transcript digest the verifier computes on these inputs agrees.
+
+### Step values
+
+`pkg/F1/Trace.lean` (Lean, emitted definitions) and `rust/f1_trace.rs` (a cfg(test) module appended to this
+lane's copy of `one_tx.rs`, from X7's tree of 4dceeaab48e: one_tx.rs 468c6e24... before, bb77d240... after; built
+at the crate's `aspis` features, overflow checks off; `F1-s3b`, test result ok) call, in the order of
+`verify_hooked` and `final_sumcheck_checks`, and print each output:
+
+- `parse_packed_shape`, `canonical_scan`;
+- `prepare_packed`: the Prepared record (variant, the two roots, gamma, kappa, alpha[2], rho, the 22 queries,
+  semantic_alpha[10], z[2], claim, transcript state) and the 29 g values;
+- `QueryGeometry::for_range` (start, inverses, line_z);
+- `fold_sums`: lhs1, rhs1, rhs2 (the folding values);
+- `relation_view` (round0, round1, final message bytes), `finish_relation_round` for rounds 0 and 1;
+- the final check: `claims_bytes`, `Transcript::resume` + `scalar_k` (lambda), the start claim, `final_rounds`
+  (current, r[6]), `equality_tables` (eq[64], digits), `final_message_at` (f_at), `Weights::new` + `mle_at`
+  (w_at), `query_weight_mle_pairs` (q_at), combined, f_at*combined and the comparison, then
+  `final_sumcheck_checks` itself;
+- `merged_keys` (both), the folded root, `merged_tree` for the three trees, and `verify_unobserved`.
+
+A step that returns an error ends the trace with that error. The trace prints lhs1 and rhs1 but does not stop at
+their comparison as `verify_hooked` does (the verdicts are those of S2). 14 of 14 traces byte-identical (46 lines
+for a proof that reaches the end; `results/s3/trace-compare.tsv`, both sides' files in `results/s3/trace-*`).
+Lean trace run: 908 s for the 14, 79,116 kB peak.
+
+Planted checks: one changed output byte in the middle of a digest list, and one changed value in a trace, are both
+reported by the comparison (`cmp`).
+
+Covered: the functions listed above and, through the digest lists, every `Digest32` call below them (transcript,
+sampler, leaf, Merkle parent). Not covered as separate values: functions below these that return no digest
+(field arithmetic kernels, the semantic layer's internals behind `prepare_packed`, `compact::expand_*`, the
+canonical scans' internals), which are checked only through the values above that depend on them; and the program
+layer above the verifier (`validate_asq8`, statement reconstruction, `emit_result`), checked through the program
+results, return data and logs of S2 only.

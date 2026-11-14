@@ -10,8 +10,10 @@ W=/home/dombarker/project-offloads/future-version-20261111
 TREE=$1; TGT=$2; LIST=$3; OUT=$4
 F=$TREE/crates/aspis-r1-cost-probe/src/one_tx.rs
 mkdir -p $OUT
+# start from X7's tree of 4dceeaab48e (W/src-x7-2, read only), then append the module
+cp $W/src-x7-2/crates/aspis-r1-cost-probe/src/one_tx.rs $F
 echo "one_tx.rs before: $(sha256sum < $F | cut -d' ' -f1)"
-grep -q "F1 stage S3 (TEST ONLY)" $F || cat $W/f1/rust/f1_trace.rs >> $F
+cat $W/f1/rust/f1_trace.rs >> $F
 echo "one_tx.rs after: $(sha256sum < $F | cut -d' ' -f1); appended module $(sha256sum < $W/f1/rust/f1_trace.rs | cut -d' ' -f1)"
 ENVV=(HOME=/home/dombarker USER=dombarker PATH=/home/dombarker/.cargo/bin:/usr/bin:/bin CARGO_HOME=/home/dombarker/.cargo
   CARGO_TARGET_DIR=$TGT CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=4 CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=false
