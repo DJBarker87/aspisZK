@@ -1021,7 +1021,7 @@ impl IncrementalMerkleTreeV1 {
     ///
     /// Precondition: `self` was validated against `POOL_V1_PAIR_EMPTY_ROOTS` (aspis-pool `empty_roots.rs`), the table
     /// the caller passes as `empty`: `validate_with_empty_roots(&POOL_V1_PAIR_EMPTY_ROOTS)` accepted this exact tree
-    /// (among its checks, the stored root equals the root rebuilt from the frontier and the leaf count), and the tree
+    /// (frontier canonical; root = pinned empty root at 0 leaves, = rebuilt root if 0 < n < capacity, unchecked if full), and the tree
     /// has not changed since. The method does
     /// not check this; on a tree that does not meet it, the result is computed from the frontier alone and the stored
     /// root is never compared. The one caller is the Pool's deposit (`prepare_deposit_append_v1`), which passes the
