@@ -186,3 +186,14 @@ separately owned OLD completeness gap. No push or merge.
 Model record, nothing about the Rust proved.
 
 Status: target not yet established.
+
+## Lead review (zk-11, 15 November 2026)
+
+Accepted (5607bde344e).
+- `old_accepts_new` (AspisR33Correspondence.lean:160) has one hypothesis: slot 33 holds the derived message.
+- `new_accepts_old` (169) is unconditional.
+- `prover_accepted_iff` (180) is stated pointwise in H.
+- No payload-tag hypothesis was needed. The host receipt has exit 0 and the standard axioms.
+Consequence: the NEW model accepts exactly what the OLD model accepts on honest-shape proofs, so one OLD accepted run with honest row 33 is a NEW accepted run.
+
+Open, and recorded as a named obligation, not a new defect: neither model has a compiled accepted run or an honest-acceptance (completeness) theorem. This was already stated at ASPIS-FAILURE-BOUND.md:572-575 and RECORDED-EXPERIMENT-40.md:1120. Until one exists, both top theorems are non-vacuous only by the informal argument. My recommendation is an accepted-run witness for the Aspis model built from a pinned proof (the devnet or LiteSVM settlement of the pin), in the way R1's joint accepted fixture was built. It is proof work, so it starts after the pin. Status: target not yet established.
