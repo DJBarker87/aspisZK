@@ -14,19 +14,24 @@ Class. The trust-row names in the cell: CamelCase identifiers and HM-x codes out
 whose class did not is reported as a label change and need not be listed.
 
 Changelog entries. The table rows of the selected section(s) (`--section`: a substring of the `## ` heading; repeat
-for several; none selected = no entries), columns program | item | old class | new class | why. An entry concerns
-this program when its program cell names it. It matches an item when every identifier of the entry's item text
-(stop words for/impl/type dropped) occurs in the item's path in order, `(type)` restricting to types; and its old /
-new class labels match the item's old / new cells: every name of the label (CamelCase identifiers, HM-x codes, FLAG,
-NONE, also inside parentheses) occurs in the cell.
+for several; none selected = no entries). Columns are found by their header: program, item, old (class), new
+(class), and an optional transition column, where `same` repeats the row above; `--transition` keeps only entries
+whose transition contains the given text. An entry concerns this program when its program cell names it. Its item
+cell may list several items separated by `, `. An item of the entry matches a map item when the entry item's last
+identifier is the last identifier of the map item's path and its other identifiers (stop words for/impl/type
+dropped) all occur in the path, `(type)` restricting to types; and the entry's old / new labels match the item's old
+/ new cells: every name of the label (CamelCase identifiers, HM-x codes, FLAG, NONE, also inside parentheses; `no
+row` is NONE) occurs in the cell. (The first version required the identifiers in path order; the backfill table
+writes `Option PartialEq::eq`, type before trait, so order is no longer used and the last identifier is pinned
+instead.) Map files may start with `#` comment lines.
   (a) every item whose class changed must be matched by an entry;
-  (b) every entry concerning this program must match an item whose cell changed (class or label).
+  (b) every item of every entry concerning this program must match an item whose cell changed (class or label).
 Output: one line per changed item and per entry, then
 `gate (ix-C3 changelog) <label>: pass|FAIL (<a> unlisted class changes, <b> entries without a change)`; with
 `--backfill` (transitions before the changelog started) the items are listed as `undocumented` and the last line is
 `ix-C3 backfill <label>: <n> undocumented class changes (not counted)`. Exit 0 always.
 usage: fv_emit_gate_changelog.py --program P --externals externals.tsv --old M [--old M2] --new M [--new M2]
-       --changelog ASPIS-TRUST-MAP-CHANGELOG.md [--section S ...] [--label L] [--backfill]"""
+       --changelog ASPIS-TRUST-MAP-CHANGELOG.md [--section S ...] [--transition T] [--label L] [--backfill]"""
 import argparse, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -63,7 +68,7 @@ def load(paths):
     """[(map file, path cell, trust cell)] in order; index candidate key -> (path cell, trust cell)"""
     rows, index = [], {}
     for p in paths:
-        lines = open(p, encoding='utf-8').read().splitlines()
+        lines = [l for l in open(p, encoding='utf-8').read().splitlines() if not l.startswith('#')]
         head = lines[0].split('\t')
         kc = head.index('rust_path') if 'rust_path' in head else head.index('external')
         rc = head.index('trust_row')
@@ -92,24 +97,39 @@ def idents(s):
     return [t for t in re.findall(r'[A-Za-z_][A-Za-z0-9_]*', s)]
 
 
-def subseq(needle, hay):
-    it = iter(hay)
-    return all(any(x == y for y in it) for x in needle)
-
-
 def changelog_entries(path, sections):
-    ents, cur, take = [], None, False
+    ents, cur, take, cols, prev_tr = [], None, False, None, ''
     for l in open(path, encoding='utf-8').read().splitlines():
         if l.startswith('## '):
             cur = l[3:].strip()
             take = any(s and s in cur for s in sections)
+            cols, prev_tr = None, ''
             continue
-        if take and l.startswith('|') and not re.match(r'^\|\s*-', l):
-            c = [x.strip() for x in l.strip().strip('|').split('|')]
-            if len(c) >= 4 and c[0].lower() != 'program':
-                ents.append({'section': cur, 'program': c[0], 'item': c[1], 'old': c[2], 'new': c[3],
-                             'why': c[4] if len(c) > 4 else ''})
+        if not (take and l.startswith('|')) or re.match(r'^\|[\s:|-]*$', l):
+            continue
+        c = [x.strip() for x in l.strip().strip('|').split('|')]
+        if cols is None:   # the header row of this table
+            low = [x.lower() for x in c]
+            def col(name):
+                return next((i for i, x in enumerate(low) if x == name or x.startswith(name + ' ')), None)
+            cols = {k: col(k) for k in ('program', 'item', 'old', 'new', 'transition')}
+            continue
+        if any(cols[k] is None or cols[k] >= len(c) for k in ('program', 'item', 'old', 'new')):
+            continue
+        tr = c[cols['transition']] if cols['transition'] is not None and cols['transition'] < len(c) else ''
+        if tr.startswith('same'):
+            tr = prev_tr + tr[4:]
+        prev_tr = tr if tr else prev_tr
+        ents.append({'section': cur, 'program': c[cols['program']], 'item': c[cols['item']], 'old': c[cols['old']],
+                     'new': c[cols['new']], 'transition': tr})
     return ents
+
+
+def label_names(s):
+    n = names(s)
+    if 'no row' in s.lower():
+        n.add('NONE')
+    return n
 
 
 def main():
@@ -120,6 +140,7 @@ def main():
     ap.add_argument('--new', action='append', required=True)
     ap.add_argument('--changelog', required=True)
     ap.add_argument('--section', action='append', default=[])
+    ap.add_argument('--transition', default=None)
     ap.add_argument('--label', default='')
     ap.add_argument('--backfill', action='store_true')
     a = ap.parse_args()
@@ -144,17 +165,26 @@ def main():
     changed = [(p, k, c0, c1) for p, k, c0, c1 in items if (c0 or '') != (c1 or '')]
     prog = a.program.lower()
     ents = [e for e in changelog_entries(a.changelog, a.section)
-            if prog in [x.strip().lower() for x in e['program'].split(',')]]
+            if prog in [x.strip().lower() for x in e['program'].split(',')]
+            and (a.transition is None or a.transition in e['transition'])]
+
+    def sub_matches(e, sub, it):
+        p, kind, c0, c1 = it
+        p = p.split('  [map row')[0]
+        toks = [t for t in idents(sub) if t.lower() not in STOP]
+        if not toks or ('(type)' in sub and kind != 'type'):
+            return False
+        pid = idents(p)
+        if not pid or toks[-1] != pid[-1] or not set(toks[:-1]) <= set(pid):
+            return False
+        lo, ln = label_names(e['old']), label_names(e['new'])
+        return lo <= names(c0 or 'NONE') and ln <= names(c1 or 'NONE') and bool(lo) and bool(ln)
+
+    def subs(e):
+        return [x.strip() for x in split_top(e['item'], ', ') if x.strip()]
 
     def matches(e, it):
-        p, kind, c0, c1 = it
-        toks = [t for t in idents(e['item']) if t.lower() not in STOP]
-        if '(type)' in e['item'] and kind != 'type':
-            return False
-        if not subseq(toks, idents(p)):
-            return False
-        lo, ln = names(e['old']), names(e['new'])
-        return lo <= names(c0 or 'NONE') and ln <= names(c1 or 'NONE') and bool(lo) and bool(ln)
+        return any(sub_matches(e, sb, it) for sb in subs(e))
 
     print('item\tkind\told cell\tnew cell\tclass change\tstatus')
     unlisted = 0
@@ -176,13 +206,15 @@ def main():
         print('%s\t%s\t%s\t%s\t%s\t%s' % (p, kind, c0 if c0 is not None else '(no row)', c1 if c1 is not None else '(no row)',
                                           '%s -> %s' % ('+'.join(sorted(klass(c0))), '+'.join(sorted(klass(c1)))) if cc else '-', st))
     bad = 0
-    print('# changelog entries for %s (sections: %s): %d' % (a.program, ', '.join(a.section) or 'none', len(ents)))
+    print('# changelog entries for %s (sections: %s; transition: %s): %d' % (
+        a.program, ', '.join(a.section) or 'none', a.transition if a.transition is not None else 'any', len(ents)))
     for e in ents:
         hit = [it for it in changed if matches(e, it)]
-        if not hit:
+        missing = [sb for sb in subs(e) if not any(sub_matches(e, sb, it) for it in changed)]
+        if missing:
             bad += 1
-        print('entry\t%s\t%s\t%s -> %s\t%s' % (e['program'], e['item'], e['old'], e['new'],
-                                              'matches: ' + '; '.join(h[0] for h in hit) if hit else 'FAIL: no such change'))
+        st = ('FAIL: no such change for ' + ', '.join(missing)) if missing else 'matches: ' + '; '.join(h[0] for h in hit)
+        print('entry\t%s\t%s\t%s -> %s\t%s\t%s' % (e['program'], e['item'], e['old'], e['new'], e['transition'] or '-', st))
     print('# items %d (externals rows %d, orphan map rows %d); cells changed %d; class changes %d' % (
         len(items), len(ext), len(orph), len(changed), nclass))
     if a.backfill:
