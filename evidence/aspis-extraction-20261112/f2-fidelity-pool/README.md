@@ -437,3 +437,107 @@ a failed borrow (impossible in the value model); the round 2d range checks thems
 
 - The head's own emission was not rerun.
 - Nothing in the harness checks the verifier.
+
+## Token multisig: a limitation of the Token realisation, not modelled
+
+By the lead's decision of 15 November, the harness does not model SPL Token multisig accounts. `F2/Runtime.lean`'s
+`tokenTransfer` treats the source's authority as a single key: the authority account given must equal the
+source's owner field and be a signer. What a multisig source authority would exercise on chain:
+
+- In the Pool (deposit, `vault::plan_legacy_deposit_transfer_from_identity_v1` at 17ac974ab2e): the source authority
+  account must be a signer, not writable and not executable (`InvalidSourceAuthority`), and the source's owner
+  field must equal its key (`InvalidTokenAccount`). A multisig account has no private key, so on a real cluster the
+  deposit stops at the signer check, before any call.
+- In the Token program, reachable only where signatures are not verified (a LiteSVM run with signature verification
+  off): `TransferChecked` from the deposit, with the multisig account as authority. `Processor::validate_owner` then
+  takes its multisig branch: the authority account is owned by the Token program and holds an initialized `Multisig`
+  (355 bytes), and it counts the instruction's accounts after the authority that are signers and are among the
+  multisig's signer keys, requiring at least `m` (`MissingRequiredSignature` otherwise). The Pool passes exactly five
+  accounts to the call (mint, source, authority, vault, Token program; `exact_transfer_account_infos_v1`), none after
+  the authority, so the call fails. It fails after the Pool's former write point (the frozen deposit took its
+  mutable borrows before the transfer). That is why this is the one input found that reaches a check after a former
+  write point.
+- Withdrawals: the vault's authority is the Pool's program-derived address, never a multisig; the destination's
+  owner is not checked by the transfer.
+
+# Round 2f: fixtures extended to the uncovered paths (15 November)
+
+The lead's request: on 17ac974ab2e, generated inputs for the settlement page modes and marker variants (the round
+gate's worst-case tool) and for deposits into an existing page and at rollover (lane F3's sequence), not
+hand-built. Everything is under `r2f-ext/`; the emitted definitions, the package and the executable are the round 2f
+ones above (`W/f2/build-r2f-1/f2run`, 8cef99ab…); the reference is the same Pool ELF 827e5020.
+
+## Generators (`r2f-ext/tools/`, `bin/f2_gen_build.sh`, `bin/f2_gen_run.sh`)
+
+A copy of lane R2F's tree `W/r2f/src-17ac974ab2e` (17ac974ab2e) at `W/f2/src-r2f`, with three files under
+`tools/r1-cost-probe/src/bin`, built with the tool recipe and `--features trace` (F2-gen-build-1, exit 0, 5:41.47,
+631,872 kB):
+
+- `one_tx_worst.rs`: the round gate's tool, unchanged except one block (`one_tx_worst.vs-17ac974ab2e.diff`): with
+  `F2_SPEC_DIR` set, every run at the real limit writes, before its transaction is sent, the fixture spec of that run
+  (its instruction, every account the run set as LiteSVM holds it, the slot, the verifier program and ELF). Binary
+  59cc61f1….
+- `f2_pool_seq_specs.rs`: lane F3's `f3_pool_seq.rs` (`f3-analysis.patch` with `f3-analysis-fix1.patch`), unchanged
+  except one block (`f2_pool_seq_specs.vs-f3.diff`): with `F2_SPEC_DIR` set, the first ELF's run writes, before each
+  step, the spec of that step (its instruction, every account it names and the fee payer, as LiteSVM holds them in
+  the sequence state; F3's raised compute limit 40,000,000). Binary 7dd5f302….
+- `f2_pool_replay.rs`: F2's tool, plus `compute_budget_limit` (LiteSVM's compute budget raised as F3's tool raises
+  it). Binary f392c5ce….
+
+Generation, F2-gen-run-1 (exit 0, 0:34.23, 284,272 kB; `r2f-ext/fixtures/steps.txt`):
+
+- `one_tx_worst` with `PIN2_TRANSACTIONS.json` (its input; ids: Pool 37hdATMk…, verifier BLgzrkDi…, as in the round
+  gate), the round 2f Pool ELF and the verifier ELF 33d66a28 (`W/r2f/out/r2f-meas-1`), scenarios
+  `withdrawal:0:1:genesis,withdrawal:255:60:full,transfer:255:1:full`: nine specs (each scenario with marker absent,
+  prefunded with one lamport, prefunded with full rent). The tool's own success checks hold for all nine and its
+  below-limit runs fail with nothing changed but the fee (`r2f-ext/fixtures/worst.json`).
+- `f2_pool_seq_specs` with the Aspis recordings (Pool 4hxEyoU8…): 258 specs, the sequence pool-initialize, 256
+  deposits of deposit-0's request into lane 2 holding 0, 1, …, 255 leaves (genesis, same page, rollover), the
+  forest checkpoint; the tool's own run: 258 steps, no failure (`seq.json`).
+- `f2_pool_replay` on the 267 specs: every one accepted by the Pool ELF (`replay.txt`). Its compute for the nine
+  settlements equals the worst-case tool's own figures (for example 1,264,849 for the withdrawal at 255 with a
+  one-lamport marker, the heaviest case of the round gate).
+
+## Result: no disagreement on 267 of 267
+
+F2-ext-run-1 (`F2_STOP=1`; exit 0, 3:24.38, 81,432 kB; `r2f-ext/runs/compare.txt`): all 267 identical in result,
+every account's post-state, return data and calls.
+
+| Fixtures | Path (from the run's events) |
+|---|---|
+| `withdrawal-N0-seed1-genesis-*` (3) | settlement at genesis: page 0 written `0..128` |
+| `withdrawal-N255-seed60-full-*`, `transfer-N255-seed1-full-*` (6) | settlement at rollover: the next page written `0..96` |
+| `*-marker-absent` (3) | marker created with seed (System CreateAccountWithSeed) |
+| `*-marker-one-lamport` (3) | System Transfer, AllocateWithSeed, AssignWithSeed |
+| `*-marker-full-rent` (3) | AllocateWithSeed, AssignWithSeed |
+| withdrawals (6) | plus the Token transfer out of the vault |
+| `seq-001-deposit-into-0` | genesis page created |
+| `seq-002` … `seq-255` (deposits into 1 … 254 leaves) | same page: root slot and counter written, Token transfer |
+| `seq-256-deposit-into-255` | rollover: page 1 created and written `0..96` |
+| `seq-000-pool-initialize`, `seq-257-forest-checkpoint` | as recorded |
+
+Not a fidelity finding, recorded for completeness: the deposits into lanes that already hold leaves need more than
+1,400,000 compute units on this Pool ELF (lane F3's finding at the head); these fixtures run at F3's raised limit on
+both sides, and the emitted definitions have no compute meter.
+
+Files: the nine settlement specs, fixtures and Rust outcomes in `r2f-ext/fixtures/worst/`; nine of the sequence's
+258 (steps 0 to 4 and 254 to 257) in `r2f-ext/fixtures/seq-selected/`; the hashes of all 267 specs, fixtures and
+outcomes in `r2f-ext/fixtures/outputs.sha256` (files on the host under `W/f2/gen-1`); the Lean outputs of the
+same eighteen in `r2f-ext/runs/`.
+
+## Coverage after the extension (round 2f, 301 fixtures)
+
+Now covered on both sides, in addition to the round 2f list above: the settlement at genesis and at page rollover,
+the nullifier marker absent, prefunded with one lamport and prefunded with full rent, for transfers and
+withdrawals; deposits into an existing page (lanes holding 1 to 254 leaves) and at rollover (255).
+
+Still not covered: a precreated (Pool-owned, zeroed) nullifier marker; a stack height other than 1; a rejection
+after a former write point (by reading, only a multisig source authority with signature verification off reaches
+one, see the multisig note); token delegate and native accounts; a failed borrow; the round 2d range checks
+themselves. The deposit sequence uses one request and one lane; settlements on a lane holding 1, 3 or 254 leaves
+were not generated (the worst-case tool runs them; the lead asked for the three scenarios above).
+
+## Next
+
+When lane R2F's fix commit lands, the full set (the 34 of round 2f and these 267) is regenerated on it and rerun;
+that rerun is the one for the pin.
