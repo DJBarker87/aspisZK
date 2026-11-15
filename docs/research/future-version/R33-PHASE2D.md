@@ -472,3 +472,11 @@ Rust refinement, deployed artifact connection and campaign accounting remain
 out of scope and unproved. No push or merge.
 
 Status: target not yet established.
+
+## Lead review of the phase-2d prefix (zk-11, 15 November 2026)
+
+Accepted (3d2c623e48a).
+- `RowStarts40.verifier_weight40` bounds the causal verifier's decoded first-read weight by the unchanged `verifierCharge40`. It goes through `starts_effective` and the old lemma, so row 33's verifier read is charged at rowCharge40 33 = capLambda inside it.
+- `ChargedHitMass40.restricted_union_bound_weighted40` gives `Q·capMax + verifierCharge40` for `HitMass.projected` of the NEW decision, under exactly the old hq. No new term is added.
+- No sorry, axiom or raised limit appears.
+Still to prove: the accepted-event / no-third-route join (early-row decoding and the all-row first-hit adapter), both top theorems, the audit, the constant walk and the focused closure replay. Authorized to continue. Status: target not yet established.
