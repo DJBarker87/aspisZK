@@ -22,6 +22,22 @@
 //! unchanged between the commits, and `error`, `registry` and the statement crates, are the head's. Items below
 //! the mirror use only `pub(crate)` or `pub` items of the head.
 //!
+//! Head function and the frozen function it is compared with (frozen lines are at 3d700effcab, in the file named; head
+//! lines are at 43f80fd9d67, in `programs/aspis-pool/src`):
+//!
+//! | test | head | frozen (whole function) |
+//! |---|---|---|
+//! | `withdrawal` | vault.rs:437 `plan_legacy_withdrawal_transfer_from_identity_v1` (helpers `withdrawal_vault_authority_v1`, `withdrawal_vault_address_ok_v1`, `withdrawal_plan_from_checked_values_v1`, all private to vault.rs) | vault.rs:387-533 |
+//! | `initialize` | pair_forest.rs:2901 `process_pair_forest_initialize_with_runtime_v1` (create stage, zeroed stage, `write_initialize_accounts_v1` at 3335) | pair_forest.rs:1994-2124 |
+//! | `deposit` | pair_forest.rs:1159 `process_pair_forest_deposit_with_runtime_v1` (`write_deposit_accounts_v1` 1321, `deposit_page_write_v1` 1364, `write_root_page_v1` 1461) | pair_forest.rs:988-1196 |
+//! | `checkpoint` | pair_forest.rs:3510 `process_pair_forest_checkpoint_with_runtime_v1` (`write_checkpoint_accounts_v1` 3609) | pair_forest.rs:2130-2188 |
+//! | `settlement` | pair_forest.rs:2165 `process_pair_forest_terminal_with_verifier_v1` over `..._with_host_v1` 2284 (`write_terminal_accounts_v1` 2545, `terminal_page_write_v1` 2612, `plan_terminal_withdrawal_v1` 2649) | pair_forest.rs:1615-1821 |
+//!
+//! `write_deposit_accounts_v1`, `write_root_page_v1`, `deposit_page_write_v1`, `write_terminal_accounts_v1`,
+//! `write_checkpoint_accounts_v1`, the initialize write stage and `plan_terminal_withdrawal_v1` have no frozen
+//! function of their own: their frozen counterparts are the tails of the handlers above (deposit 1165-1195, settlement
+//! 1780-1820, checkpoint 2183-2187, initialize 2112-2123: borrows first, then the copies), compared through the whole handler.
+//!
 //! Panics are caught and compared by label only ("panic"), with a quiet hook that is installed once and applies only
 //! on threads inside `quiet`; all differential tests take `GATE` (poisoning ignored) because the Rent sysvar stub is
 //! process-wide.
@@ -5655,6 +5671,7 @@ mod initialize {
         cases: usize,
         partial: usize,
         first_partial: Option<String>,
+        first_det: Option<String>,
     }
 
     fn check(stats: &mut Stats, program_id: Pubkey, c: &Hcase, what: &str) {
@@ -5666,6 +5683,9 @@ mod initialize {
                 c.fail_at, c.hold, diff(&h, &f)
             );
             stats.partial += 1;
+            if what.starts_with("held borrow") && stats.first_det.is_none() {
+                stats.first_det = Some(String::from(what));
+            }
             if stats.first_partial.is_none() {
                 stats.first_partial = Some(format!("{what}, hold {:?}, fail_at {:?}", c.hold, c.fail_at));
             }
@@ -5717,9 +5737,10 @@ mod initialize {
             "initialize: {} cases differ only as FINDING I1 (borrow ordering under a held borrow), first: {:?}",
             stats.partial, stats.first_partial
         );
+        std::println!("initialize: first deterministic reproducer: {:?}", stats.first_det);
         std::println!("initialize: CPI calls per run {:?}", stats.calls_hist);
         assert_eq!(stats.cases, n1 + n2 * 28 + n3 * 25);
-        assert!(stats.partial > 0, "I1 not reproduced");
+        assert!(stats.partial > 0 && stats.first_det.is_some(), "I1 not reproduced");
         assert!(stats.tally.count("Ok(())") >= 300, "too few accepted runs");
         assert!(stats.calls_hist.get(&0).copied().unwrap_or(0) > 0 && stats.calls_hist.keys().any(|k| *k >= 11), "creation paths not covered");
         for e in [
@@ -5918,6 +5939,7 @@ mod deposit {
         cases: usize,
         partial: usize,
         first_partial: Option<String>,
+        first_det: Option<String>,
     }
 
     fn check(stats: &mut Stats, program_id: Pubkey, c: &Hcase, what: &str, mode: Mode) {
@@ -5929,6 +5951,9 @@ mod deposit {
                 c.fail_at, c.hold, diff(&h, &f)
             );
             stats.partial += 1;
+            if what.starts_with("held borrow") && stats.first_det.is_none() {
+                stats.first_det = Some(String::from(what));
+            }
             if stats.first_partial.is_none() {
                 stats.first_partial = Some(format!("{what}, hold {:?}", c.hold));
             }
@@ -6052,6 +6077,8 @@ mod deposit {
         std::println!("deposit: by mode {:?}, accepted by mode {:?}", stats.by_mode, stats.accepted_by_mode);
         std::println!("deposit: CPI calls per run {:?}", stats.calls_hist);
         std::println!("deposit: {} cases differ only as FINDING D1 (borrow ordering under a held borrow), first: {:?}", stats.partial, stats.first_partial);
+        std::println!("deposit: first deterministic reproducer: {:?}", stats.first_det);
+        assert!(stats.partial > 0 && stats.first_det.is_some(), "D1 not reproduced");
         assert_eq!(stats.cases, n1 + n2 * (10 * 2 + 8 * 2 + 11 * 2) + n3 * 3 * 6 + n4 * 4 * 5 * 3);
         for mode in ["Genesis", "SamePage", "Rollover"] {
             assert!(stats.accepted_by_mode.get(mode).copied().unwrap_or(0) >= 50, "too few accepted {mode} runs");
@@ -6063,6 +6090,602 @@ mod deposit {
             PoolV1ProgramError::StateHistoryMismatch,
             PoolV1ProgramError::InvalidAccountType,
             PoolV1ProgramError::InvalidVaultTokenAddress,
+        ] {
+            let needle = format!("Err({})", code(e));
+            assert!(stats.tally.0.keys().any(|k| *k == needle), "rejection path not exercised: {needle}");
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Checkpoint: `process_pair_forest_checkpoint_with_runtime_v1`
+// ---------------------------------------------------------------------------------------------------------------
+//
+// Head: pair_forest.rs `process_pair_forest_checkpoint_with_runtime_v1`, composing `plan_pair_forest_checkpoint_accounts_v1`
+// (the same pub function in both texts), `create_checkpoint_account_if_needed_v1`, `checkpoint_zeroed_data_len_v1` and
+// `write_checkpoint_accounts_v1` (the "checkpoint write tail"). Frozen: the whole function of the same name in frozen
+// pair_forest.rs, whose tail copies both images with `copy_from_slice` through two mutable borrows taken first.
+
+mod checkpoint {
+    use super::{deposit, handlers::*, initialize, *};
+    use crate::pair_forest::{
+        encode_pair_forest_checkpoint_instruction_v1, pool_v1_pair_forest_checkpoint_address, pool_v1_pair_forest_lane_address,
+    };
+    use aspis_statement::pool_v1::{encode_pool_v1_pair_forest_master_v1, IncrementalMerkleTreeV1, POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES};
+
+    pub(super) fn base(state: &mut u64, program_id: &Pubkey, trees: &[IncrementalMerkleTreeV1]) -> (Vec<Fixture>, Vec<u8>) {
+        let mint = pk(state);
+        let (master_key, mut master) = deposit::master_state(program_id, &mint);
+        // lane leaf counts: mostly small, sometimes the page boundary and the top of the table
+        let ks: Vec<usize> = (0..8)
+            .map(|_| match next(state) % 8 {
+                0 => 0,
+                1 => 255,
+                2 => 256,
+                _ => (next(state) % 7) as usize,
+            })
+            .collect();
+        if next(state) % 2 == 0 {
+            // a previous checkpoint: last <= current, at least one strictly less
+            master.has_checkpoint = true;
+            master.next_checkpoint_sequence = 1 + next(state) % 5;
+            let mut last = [0u64; 8];
+            for (i, k) in ks.iter().enumerate() {
+                last[i] = if *k > 0 && next(state) % 2 == 0 { (*k as u64) - 1 } else { *k as u64 };
+            }
+            master.last_checkpoint_lane_sequences = last;
+        }
+        let mut master_fx = Fixture::new(master_key, *program_id, 1, encode_pool_v1_pair_forest_master_v1(&master).unwrap().to_vec());
+        master_fx.writable = true;
+        let mut fixtures = vec![master_fx];
+        for (lane, k) in ks.iter().enumerate() {
+            let key = pool_v1_pair_forest_lane_address(program_id, &master_key, lane as u8).unwrap().0;
+            let mut f = Fixture::new(key, *program_id, 1, deposit::lane_image(program_id, &master_key, lane as u8, &trees[*k]));
+            f.writable = false;
+            fixtures.push(f);
+        }
+        let checkpoint_key = pool_v1_pair_forest_checkpoint_address(program_id, &master_key, master.next_checkpoint_sequence).0;
+        fixtures.push(initialize::starting_state(
+            state,
+            checkpoint_key,
+            *program_id,
+            POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
+            vec![0u8; POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES],
+        ));
+        fixtures.push(initialize::payer_account(state));
+        fixtures.push(initialize::system_program_account());
+        (fixtures, encode_pair_forest_checkpoint_instruction_v1().to_vec())
+    }
+
+    fn head(program_id: Pubkey) -> impl Fn(&[AccountInfo<'_>], &[u8], &mut Sim) -> ProgramResult {
+        move |infos, data, sim| crate::pair_forest::process_pair_forest_checkpoint_with_runtime_v1(&program_id, infos, data, &Rent::default(), sim)
+    }
+
+    fn frozen_fn(program_id: Pubkey) -> impl Fn(&[AccountInfo<'_>], &[u8], &mut Sim) -> ProgramResult {
+        move |infos, data, sim| frozen::pair_forest::process_pair_forest_checkpoint_with_runtime_v1(&program_id, infos, data, &Rent::default(), sim)
+    }
+
+    #[derive(Default)]
+    struct Stats {
+        tally: Tally,
+        calls_hist: BTreeMap<usize, usize>,
+        cases: usize,
+        partial: usize,
+        first_partial: Option<String>,
+        first_det: Option<String>,
+    }
+
+    fn check(stats: &mut Stats, program_id: Pubkey, c: &Hcase, what: &str) {
+        let (h, f) = (run(c, head(program_id)), run(c, frozen_fn(program_id)));
+        if h != f {
+            assert!(
+                partial_write_only(c, &h, &f),
+                "checkpoint differs from the frozen body ({what}, fail_at {:?}, hold {:?}): {}",
+                c.fail_at, c.hold, diff(&h, &f)
+            );
+            stats.partial += 1;
+            if what.starts_with("held borrow") && stats.first_det.is_none() {
+                stats.first_det = Some(String::from(what));
+            }
+            if stats.first_partial.is_none() {
+                stats.first_partial = Some(format!("{what}, hold {:?}", c.hold));
+            }
+        }
+        stats.tally.add(label(&f));
+        *stats.calls_hist.entry(f.calls.len()).or_insert(0) += 1;
+        stats.cases += 1;
+    }
+
+    const OFFSETS: [usize; 20] = [0, 1, 4, 5, 6, 7, 8, 39, 40, 71, 72, 73, 104, 191, 192, 383, 384, 767, 768, 100];
+
+    #[test]
+    fn checkpoint_agrees_with_the_frozen_body() {
+        let _gate = gate();
+        let _rent = crate::processor::x2f_test_support::rent_stub();
+        let program_id = Pubkey::new_from_array([11u8; 32]);
+        let trees = deposit::trees();
+        let mut state = 0xc4ec_0001u64;
+        let mut stats = Stats::default();
+        let n1 = 6_000usize;
+        for case in 0..n1 {
+            let (mut fixtures, mut data) = base(&mut state, &program_id, &trees);
+            let mutations = if case % 4 == 0 { 0 } else { 1 + (next(&mut state) % 3) as usize };
+            for _ in 0..mutations {
+                let keys: Vec<Pubkey> = fixtures.iter().map(|f| f.key).collect();
+                match next(&mut state) % 14 {
+                    0 => tweak_data(&mut data, &mut state),
+                    1 => {
+                        fixtures.pop();
+                    }
+                    2 => {
+                        let f = fixtures[(next(&mut state) as usize) % fixtures.len()].clone();
+                        fixtures.push(f);
+                    }
+                    3 => {
+                        let (a, b) = ((next(&mut state) as usize) % fixtures.len(), (next(&mut state) as usize) % fixtures.len());
+                        fixtures.swap(a, b);
+                    }
+                    _ => {
+                        let at = (next(&mut state) as usize) % fixtures.len();
+                        let op = next(&mut state) as usize;
+                        mutate_fixture(&mut fixtures[at], op, &mut state, &keys, &OFFSETS);
+                    }
+                }
+            }
+            let fail_at = if next(&mut state) % 4 == 0 { Some((next(&mut state) % 4) as usize) } else { None };
+            let hold = if next(&mut state) % 20 == 0 { Some(((next(&mut state) as usize) % 12, next(&mut state) % 2 == 0)) } else { None };
+            check(&mut stats, program_id, &Hcase { fixtures, data, fail_at, hold, slot: 0 }, &format!("random case {case}"));
+        }
+        // a borrow held on each of the 12 accounts, shared and mutable
+        let n2 = 80usize;
+        for case in 0..n2 {
+            let (fixtures, data) = base(&mut state, &program_id, &trees);
+            for account in 0..12 {
+                for mutable in [false, true] {
+                    check(&mut stats, program_id, &Hcase { fixtures: fixtures.clone(), data: data.clone(), fail_at: None, hold: Some((account, mutable)), slot: 0 }, &format!("held borrow case {case} account {account} mutable {mutable}"));
+                }
+            }
+        }
+        // the CPI model failing at each call index
+        let n3 = 100usize;
+        for case in 0..n3 {
+            let (fixtures, data) = base(&mut state, &program_id, &trees);
+            for at in 0..4 {
+                check(&mut stats, program_id, &Hcase { fixtures: fixtures.clone(), data: data.clone(), fail_at: Some(at), hold: None, slot: 0 }, &format!("fail case {case} at {at}"));
+            }
+        }
+        // data lengths 0, 1, exact-1, exact, exact+1 on the master, the checkpoint and each lane
+        let n4 = 20usize;
+        for case in 0..n4 {
+            for account in [0usize, 1, 4, 8, 9] {
+                for len_delta in [-1000i64, -1, 0, 1] {
+                    let (mut fixtures, data) = base(&mut state, &program_id, &trees);
+                    let n = fixtures[account].data.len() as i64;
+                    let len = (n + len_delta).max(0) as usize;
+                    fixtures[account].data.resize(len, 0);
+                    check(&mut stats, program_id, &Hcase { fixtures, data, fail_at: None, hold: None, slot: 0 }, &format!("length case {case} account {account} delta {len_delta}"));
+                }
+            }
+        }
+        stats.tally.show("checkpoint");
+        std::println!("checkpoint: CPI calls per run {:?}", stats.calls_hist);
+        std::println!("checkpoint: {} cases differ only as FINDING C1 (borrow ordering under a held borrow), first: {:?}", stats.partial, stats.first_partial);
+        std::println!("checkpoint: first deterministic reproducer: {:?}", stats.first_det);
+        assert!(stats.partial > 0 && stats.first_det.is_some(), "C1 not reproduced");
+        assert_eq!(stats.cases, n1 + n2 * 24 + n3 * 4 + n4 * 5 * 4);
+        assert!(stats.tally.count("Ok(())") >= 500, "too few accepted runs");
+        for e in [
+            PoolV1ProgramError::InvalidFreshAccount,
+            PoolV1ProgramError::InvalidPayer,
+            PoolV1ProgramError::StateHistoryMismatch,
+            PoolV1ProgramError::InvalidAccountType,
+        ] {
+            let needle = format!("Err({})", code(e));
+            assert!(stats.tally.0.keys().any(|k| *k == needle), "rejection path not exercised: {needle}");
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Settlement: `process_pair_forest_terminal_with_verifier_v1` (the terminal handler with a stub verifier)
+// ---------------------------------------------------------------------------------------------------------------
+//
+// Head: pair_forest.rs `process_pair_forest_terminal_with_verifier_v1` (test-and-audit adapter with the frozen
+// signature) over `process_pair_forest_terminal_with_host_v1`, composing `load_terminal_inputs_v1`,
+// `prepare_terminal_marker_v1`, `verify_terminal_v1`, `settle_terminal_withdrawal_v1`, `plan_terminal_withdrawal_v1`
+// and `write_terminal_accounts_v1` (with `terminal_page_write_v1`, `write_root_page_v1`). Frozen: the whole function
+// of the same name in frozen pair_forest.rs. The verifier is a closure that returns the constructed result (the
+// registry and verifier dispatch are not under test); the return data the handler sets is compared too.
+
+mod settlement {
+    use super::{deposit, handlers::*, initialize, *};
+    use crate::{
+        empty_roots::POOL_V1_PAIR_EMPTY_ROOTS,
+        history::pool_v1_root_page_address,
+        pair_forest::{
+            encode_pair_forest_terminal_instruction_data_v1, pool_v1_pair_forest_checkpoint_address,
+            pool_v1_pair_forest_lane_address, pool_v1_pair_forest_terminal_bump_hints_v1,
+        },
+        vault::{pool_v1_vault_authority_address, pool_v1_vault_token_account_address},
+    };
+    use aspis_statement::{
+        encode_digest_canonical,
+        pool_v1::{
+            encode_pool_v1_pair_forest_checkpoint_v1, encode_pool_v1_pair_forest_master_v1,
+            encode_pool_v1_pair_forest_terminal_request_v1, pool_v1_pair_forest_output_lane_v1, IncrementalMerkleTreeV1,
+            PoolV1PairForestCheckpointV1, PoolV1PairForestTerminalPaymentV1, PoolV1PairForestTerminalRequestV1,
+            PoolV1PairForestTerminalResultV1, PoolV1PairVerifiedAfterstateV1, PoolV1PrivateTransferPublicV1, PoolV1TransitionKind,
+            PoolV1WithdrawalPublicV1, POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES, POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+        },
+    };
+    use deposit::{digest, Mode};
+    use std::cell::RefCell;
+
+    #[derive(Clone)]
+    struct Tcase {
+        h: Hcase,
+        result: PoolV1PairForestTerminalResultV1,
+    }
+
+    /// `[master, checkpoint, lane, page(s), marker, payer, system, registry x2, verifier, proof, (tokens x5), (verifier checkpoint)]`
+    fn base(state: &mut u64, program_id: &Pubkey, trees: &[IncrementalMerkleTreeV1], withdrawal: bool, mode: Mode, k: usize) -> Tcase {
+        let mint = pk(state);
+        let (master_key, mut master) = deposit::master_state(program_id, &mint);
+        master.has_checkpoint = true;
+        master.next_checkpoint_sequence = 1;
+        let nullifier = digest(1 + (next(state) % 1_000_000) as u32);
+        let lane_id = pool_v1_pair_forest_output_lane_v1(&nullifier).unwrap();
+        let lane_key = pool_v1_pair_forest_lane_address(program_id, &master_key, lane_id).unwrap().0;
+        let leaves = if mode == Mode::Genesis { 0 } else { k };
+        let checkpoint = PoolV1PairForestCheckpointV1 {
+            bump: pool_v1_pair_forest_checkpoint_address(program_id, &master_key, 0).1,
+            master: master_key.to_bytes(),
+            deployment_domain: master.identity.deployment_domain,
+            checkpoint_sequence: 0,
+            global_root: digest(7_777),
+            lane_sequences: [0; 8],
+        };
+        let checkpoint_key = pool_v1_pair_forest_checkpoint_address(program_id, &master_key, 0).0;
+        let destination = pk(state);
+        let amount = 1 + (next(state) % 50) as u32;
+        let public = if withdrawal {
+            PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                pool: master_key.to_bytes(),
+                deployment_domain: master.identity.deployment_domain,
+                anchor_sequence: 0,
+                anchor_root: checkpoint.global_root,
+                nullifier,
+                asset_id: master.identity.asset_id,
+                amount,
+                destination_token_account: destination.to_bytes(),
+                change_commitment: digest(300),
+            })
+        } else {
+            PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                pool: master_key.to_bytes(),
+                deployment_domain: master.identity.deployment_domain,
+                anchor_sequence: 0,
+                anchor_root: checkpoint.global_root,
+                nullifier,
+                asset_id: master.identity.asset_id,
+                recipient_commitment: digest(8_001),
+                change_commitment: digest(8_002),
+            })
+        };
+        let request = PoolV1PairForestTerminalRequestV1 {
+            verifier_profile: [81; 32],
+            verifier_release: [82; 32],
+            pool_program: program_id.to_bytes(),
+            public,
+        };
+        let next_tree = &trees[leaves + 1];
+        let result = PoolV1PairForestTerminalResultV1 {
+            transition_kind: if withdrawal { PoolV1TransitionKind::Withdrawal } else { PoolV1TransitionKind::PrivateTransfer },
+            master_account: master_key.to_bytes(),
+            selected_lane_account: lane_key.to_bytes(),
+            output_lane: lane_id,
+            nullifier,
+            verified_afterstate: PoolV1PairVerifiedAfterstateV1 {
+                next_pair_index: next_tree.next_leaf_index,
+                next_root: next_tree.root,
+                next_frontier: next_tree.frontier,
+            },
+        };
+        let marker_key = crate::pool_v1_pair_forest_nullifier_marker_address(program_id, &master_key, &encode_digest_canonical(&nullifier)).unwrap().0;
+        let ro = |key: Pubkey, owner: Pubkey, data: Vec<u8>| {
+            let mut f = Fixture::new(key, owner, 1, data);
+            f.writable = false;
+            f
+        };
+        let mut fixtures = vec![
+            ro(master_key, *program_id, encode_pool_v1_pair_forest_master_v1(&master).unwrap().to_vec()),
+            ro(checkpoint_key, *program_id, encode_pool_v1_pair_forest_checkpoint_v1(&checkpoint).unwrap().to_vec()),
+            Fixture::new(lane_key, *program_id, 1, deposit::lane_image(program_id, &master_key, lane_id, &trees[leaves])),
+        ];
+        let page_key = |n: u64| pool_v1_root_page_address(program_id, &lane_key, n).0;
+        let zeroed = |n: u64| Fixture::new(page_key(n), *program_id, rent_for(POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES), vec![0u8; POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES]);
+        match mode {
+            Mode::Genesis => fixtures.push(zeroed(0)),
+            Mode::SamePage => fixtures.push(Fixture::new(page_key(0), *program_id, rent_for(POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES), deposit::page_image(&lane_key, trees, 0, leaves))),
+            Mode::Rollover => {
+                let mut current = Fixture::new(page_key(0), *program_id, rent_for(POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES), deposit::page_image(&lane_key, trees, 0, leaves));
+                current.writable = false;
+                fixtures.push(current);
+                fixtures.push(zeroed(1));
+            }
+        }
+        let mut marker = initialize::starting_state(state, marker_key, *program_id, POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES, vec![0u8; POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES]);
+        if next(state) % 10 == 0 {
+            // an occupied, valid marker image: replay
+            let image = aspis_statement::pool_v1::encode_pool_v1_nullifier_marker(&aspis_statement::pool_v1::PoolV1NullifierMarkerV1 {
+                transition_kind: if withdrawal { PoolV1TransitionKind::Withdrawal } else { PoolV1TransitionKind::PrivateTransfer },
+                pool: master_key.to_bytes(),
+                deployment_domain: master.identity.deployment_domain,
+                nullifier,
+                retained_anchor_sequence: 0,
+                retained_anchor_root: checkpoint.global_root,
+                verifier_profile: [81; 32],
+                verifier_release: [82; 32],
+            })
+            .unwrap();
+            marker = Fixture::new(marker_key, *program_id, rent_for(POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES), image.to_vec());
+        }
+        fixtures.push(marker);
+        fixtures.push(initialize::payer_account(state));
+        fixtures.push(initialize::system_program_account());
+        fixtures.push(ro(pk(state), pk(state), Vec::new()));
+        fixtures.push(ro(pk(state), pk(state), Vec::new()));
+        let verifier_key = pk(state);
+        let mut verifier = ro(verifier_key, bpf_loader::id(), Vec::new());
+        verifier.executable = true;
+        fixtures.push(verifier);
+        fixtures.push(ro(pk(state), pk(state), Vec::new()));
+        if withdrawal {
+            let authority = pool_v1_vault_authority_address(program_id, &master_key).0;
+            let token = |key: Pubkey, auth: Pubkey, amount: u64| {
+                let mut d = vec![0u8; LEGACY_SPL_TOKEN_ACCOUNT_BYTES];
+                d[..32].copy_from_slice(mint.as_ref());
+                d[32..64].copy_from_slice(auth.as_ref());
+                d[64..72].copy_from_slice(&amount.to_le_bytes());
+                d[108] = 1;
+                Fixture::new(key, LEGACY_SPL_TOKEN_PROGRAM_ID, 1, d)
+            };
+            fixtures.push(initialize::mint_account(mint));
+            fixtures.push(token(pool_v1_vault_token_account_address(program_id, &master_key).0, authority, 100 + next(state) % 1000));
+            fixtures.push(token(destination, pk(state), next(state) % 100));
+            fixtures.push(ro(authority, system_program::id(), Vec::new()));
+            fixtures.push(initialize::token_program_account());
+        }
+        if cfg!(feature = "r1-split-checkpoint") {
+            fixtures.push(ro(pk(state), verifier_key, vec![7; 1_768]));
+        }
+        let hints = pool_v1_pair_forest_terminal_bump_hints_v1(program_id, &master_key, &lane_key, leaves as u64, withdrawal);
+        let data = encode_pair_forest_terminal_instruction_data_v1(&encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap(), hints).to_vec();
+        Tcase { h: Hcase { fixtures, data, fail_at: None, hold: None, slot: 5 }, result }
+    }
+
+    fn run_terminal(c: &Tcase, program_id: Pubkey, frozen_side: bool) -> Run {
+        let ret: RefCell<Option<Vec<u8>>> = RefCell::new(None);
+        let result = c.result;
+        let mut r = run(&c.h, |infos, data, sim| {
+            if frozen_side {
+                frozen::pair_forest::process_pair_forest_terminal_with_verifier_v1(
+                    &program_id,
+                    infos,
+                    data,
+                    c.h.slot,
+                    &Rent::default(),
+                    sim,
+                    |_, _, _, _, _, _, _, _, _, _, _| Ok(frozen::pair_forest_dispatch::AuthenticatedPairForestResultV1::for_test(result)),
+                    |bytes: &[u8]| *ret.borrow_mut() = Some(bytes.to_vec()),
+                )
+            } else {
+                crate::pair_forest::process_pair_forest_terminal_with_verifier_v1(
+                    &program_id,
+                    infos,
+                    data,
+                    c.h.slot,
+                    &Rent::default(),
+                    sim,
+                    |_, _, _, _, _, _, _, _, _, _, _| Ok(crate::pair_forest_dispatch::AuthenticatedPairForestResultV1::for_test(result)),
+                    |bytes: &[u8]| *ret.borrow_mut() = Some(bytes.to_vec()),
+                )
+            }
+        });
+        r.calls.push(format!("return_data={:?}", ret.borrow()));
+        r
+    }
+
+    #[derive(Default)]
+    struct Stats {
+        tally: Tally,
+        calls_hist: BTreeMap<usize, usize>,
+        accepted: BTreeMap<String, usize>,
+        cases: usize,
+        partial: usize,
+        first_partial: Option<String>,
+        first_det: Option<String>,
+    }
+
+    fn check(stats: &mut Stats, program_id: Pubkey, c: &Tcase, what: &str, shape: &str) {
+        let (h, f) = (run_terminal(c, program_id, false), run_terminal(c, program_id, true));
+        if h != f {
+            // the return-data entry is the last call entry on both sides: compare it too when treating the finding class
+            let mut h2 = Run { outcome: h.outcome.clone(), accounts: h.accounts.clone(), calls: h.calls[..h.calls.len() - 1].to_vec() };
+            let f2 = Run { outcome: f.outcome.clone(), accounts: f.accounts.clone(), calls: f.calls[..f.calls.len() - 1].to_vec() };
+            let class = partial_write_only(&c.h, &h2, &f2) && h.calls.last().map(|s| s.contains("None")).unwrap_or(false);
+            h2.calls.clear();
+            assert!(
+                class,
+                "settlement differs from the frozen body ({what}, {shape}, fail_at {:?}, hold {:?}): {}",
+                c.h.fail_at, c.h.hold, diff(&h, &f)
+            );
+            stats.partial += 1;
+            if what.starts_with("held borrow") && stats.first_det.is_none() {
+                stats.first_det = Some(String::from(what));
+            }
+            if stats.first_partial.is_none() {
+                stats.first_partial = Some(format!("{what}, {shape}, hold {:?}", c.h.hold));
+            }
+        }
+        stats.tally.add(label(&f));
+        *stats.calls_hist.entry(f.calls.len() - 1).or_insert(0) += 1;
+        if f.outcome == Ok("Ok(())".into()) {
+            *stats.accepted.entry(shape.into()).or_insert(0) += 1;
+        }
+        stats.cases += 1;
+    }
+
+    const OFFSETS: [usize; 22] = [0, 4, 5, 6, 7, 8, 39, 40, 48, 56, 57, 58, 63, 64, 95, 96, 207, 208, 8255, 72, 108, 767];
+
+    fn shapes() -> Vec<(bool, Mode, usize)> {
+        vec![
+            (false, Mode::Genesis, 0),
+            (false, Mode::SamePage, 1),
+            (false, Mode::SamePage, 100),
+            (false, Mode::SamePage, 254),
+            (false, Mode::Rollover, 255),
+            (true, Mode::Genesis, 0),
+            (true, Mode::SamePage, 7),
+            (true, Mode::SamePage, 254),
+            (true, Mode::Rollover, 255),
+        ]
+    }
+
+    fn shape_name(s: &(bool, Mode, usize)) -> String {
+        format!("{}-{:?}", if s.0 { "withdrawal" } else { "transfer" }, s.1)
+    }
+
+    #[test]
+    fn settlement_agrees_with_the_frozen_body() {
+        let _gate = gate();
+        let _rent = crate::processor::x2f_test_support::rent_stub();
+        let program_id = Pubkey::new_from_array([13u8; 32]);
+        let trees = deposit::trees();
+        let mut state = 0x5e77_0001u64;
+        let mut stats = Stats::default();
+        let shapes = shapes();
+        // 1. random bases with zero to three mutations, a failing CPI in one of four, a held borrow in one of twenty
+        let n1 = 8_000usize;
+        for case in 0..n1 {
+            let shape = shapes[(next(&mut state) as usize) % shapes.len()];
+            let mut c = base(&mut state, &program_id, &trees, shape.0, shape.1, shape.2);
+            let mutations = if case % 4 == 0 { 0 } else { 1 + (next(&mut state) % 3) as usize };
+            for _ in 0..mutations {
+                let keys: Vec<Pubkey> = c.h.fixtures.iter().map(|f| f.key).collect();
+                match next(&mut state) % 16 {
+                    0 => tweak_data(&mut c.h.data, &mut state),
+                    1 => {
+                        c.h.fixtures.pop();
+                    }
+                    2 => {
+                        let f = c.h.fixtures[(next(&mut state) as usize) % c.h.fixtures.len()].clone();
+                        c.h.fixtures.push(f);
+                    }
+                    3 => {
+                        let n = c.h.fixtures.len();
+                        c.h.fixtures.swap((next(&mut state) as usize) % n, (next(&mut state) as usize) % n);
+                    }
+                    4 => c.h.slot = next(&mut state) % 10,
+                    5 => c.result.verified_afterstate.next_pair_index ^= 1 << (next(&mut state) % 9),
+                    6 => c.result.output_lane = (c.result.output_lane + 1) % 8,
+                    7 => c.result.verified_afterstate.next_root[(next(&mut state) % 8) as usize].0 ^= 1,
+                    _ => {
+                        let at = (next(&mut state) as usize) % c.h.fixtures.len();
+                        let op = next(&mut state) as usize;
+                        mutate_fixture(&mut c.h.fixtures[at], op, &mut state, &keys, &OFFSETS);
+                    }
+                }
+            }
+            c.h.fail_at = if next(&mut state) % 4 == 0 { Some((next(&mut state) % 5) as usize) } else { None };
+            c.h.hold = if next(&mut state) % 20 == 0 { Some(((next(&mut state) as usize) % 17, next(&mut state) % 2 == 0)) } else { None };
+            check(&mut stats, program_id, &c, &format!("random case {case}"), &shape_name(&shape));
+        }
+        // 2. each shape, unmutated, a borrow held on each account (shared and mutable)
+        let n2 = 8usize;
+        for case in 0..n2 {
+            for shape in &shapes {
+                let c = base(&mut state, &program_id, &trees, shape.0, shape.1, shape.2);
+                for account in 0..c.h.fixtures.len() {
+                    for mutable in [false, true] {
+                        let mut cc = c.clone();
+                        cc.h.hold = Some((account, mutable));
+                        check(&mut stats, program_id, &cc, &format!("held borrow {} case {case} account {account} mutable {mutable}", shape_name(shape)), &shape_name(shape));
+                    }
+                }
+            }
+        }
+        // 3. each shape, unmutated, the CPI model failing at each call index
+        let n3 = 40usize;
+        for case in 0..n3 {
+            for shape in &shapes {
+                let c = base(&mut state, &program_id, &trees, shape.0, shape.1, shape.2);
+                for at in 0..5 {
+                    let mut cc = c.clone();
+                    cc.h.fail_at = Some(at);
+                    check(&mut stats, program_id, &cc, &format!("fail {} at {at}", shape_name(shape)), &shape_name(shape));
+                }
+            }
+        }
+        // 4. page and marker lengths 0, 1, exact-1, exact, exact+1 and contents: the writable page (index 3, or 4 on rollover),
+        //    the current page on rollover, and the marker; non-zero fresh pages.
+        let n4 = 12usize;
+        for case in 0..n4 {
+            for shape in &shapes {
+                for (which, lens) in [("page", [0usize, 1, 8255, 8256, 8257]), ("marker", [0, 1, 207, 208, 209])] {
+                    for len in lens {
+                        for fill in 0..3u8 {
+                            let mut c = base(&mut state, &program_id, &trees, shape.0, shape.1, shape.2);
+                            let at = match (which, shape.1) {
+                                ("page", Mode::Rollover) => 4,
+                                ("page", _) => 3,
+                                (_, Mode::Rollover) => 5,
+                                _ => 4,
+                            };
+                            let f = &mut c.h.fixtures[at];
+                            f.owner = program_id;
+                            if f.lamports == 0 {
+                                f.lamports = rent_for(f.data.len().max(1));
+                            }
+                            let keep = f.data.clone();
+                            f.data = match fill {
+                                0 => vec![0u8; len],
+                                1 => {
+                                    let mut d = keep;
+                                    d.resize(len, 0);
+                                    d
+                                }
+                                _ => {
+                                    let mut d = vec![0u8; len];
+                                    if let Some(last) = d.last_mut() {
+                                        *last = 1;
+                                    }
+                                    d
+                                }
+                            };
+                            check(&mut stats, program_id, &c, &format!("{which} len {len} fill {fill} {}", shape_name(shape)), &shape_name(shape));
+                        }
+                    }
+                }
+            }
+        }
+        stats.tally.show("settlement");
+        std::println!("settlement: accepted by shape {:?}", stats.accepted);
+        std::println!("settlement: CPI calls per run {:?}", stats.calls_hist);
+        std::println!("settlement: {} cases differ only as FINDING S1 (borrow ordering under a held borrow), first: {:?}", stats.partial, stats.first_partial);
+        std::println!("settlement: first deterministic reproducer: {:?}", stats.first_det);
+        assert!(stats.partial > 0 && stats.first_det.is_some(), "S1 not reproduced");
+        let held: usize = shapes.iter().map(|s| 2 * (11 + usize::from(s.1 == Mode::Rollover) + if s.0 { 5 } else { 0 } + usize::from(cfg!(feature = "r1-split-checkpoint")))).sum::<usize>() * n2;
+        assert_eq!(stats.cases, n1 + held + n3 * shapes.len() * 5 + n4 * shapes.len() * 2 * 5 * 3);
+        for s in shapes.iter().map(shape_name) {
+            assert!(stats.accepted.get(&s).copied().unwrap_or(0) >= 20, "too few accepted {s} runs");
+        }
+        for e in [
+            PoolV1ProgramError::InvalidFreshAccount,
+            PoolV1ProgramError::InvalidPayer,
+            PoolV1ProgramError::StateHistoryMismatch,
+            PoolV1ProgramError::InvalidNullifierMarkerAccount,
+            PoolV1ProgramError::NullifierAlreadyConsumed,
         ] {
             let needle = format!("Err({})", code(e));
             assert!(stats.tally.0.keys().any(|k| *k == needle), "rejection path not exercised: {needle}");
