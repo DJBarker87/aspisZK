@@ -194,6 +194,12 @@ and every account field read as a read. Classification (RuntimeCpi and SDK accou
 field added on the read side) goes to the owner as a recommendation. Until the fix is gated and F2 reruns clean,
 no Pool refinement statement is written.
 
+Trust-row coverage (15 November). Each program's trust maps are generated from that program's own emitted externals
+table (functions and types), never from a list of callers: a caller list left out two std items with no direct Aspis
+caller (Option `from_residual`, and `Box<[T]>` to `Box<[T; N]>` `try_from`). A check independent of the map's author
+(gate ix-c2) requires every row of each program's externals table to name a row of its maps, and every bodiless call
+with no give-back to name a row (rules C and D).
+
 The class does not cover Aspis code that contains logic. The prover's untranslated shells (the
 timing record, secret wiping, the wrapper of the check function) are not SDK-only and are a
 separate list for the owner.
