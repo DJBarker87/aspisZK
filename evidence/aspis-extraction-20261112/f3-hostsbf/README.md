@@ -9,6 +9,8 @@ Contents:
 - "Deployment ids": the program ids the emission and the measurement builds embed.
 - Finding outside fidelity: a deposit into a lane that already holds leaves does not fit the 1,400,000 compute limit
   (section 5, "Compute").
+- Section 6: where that compute goes, compression by compression, and a scratch prototype that removes only a
+  repeated check (`dep7/`). Measurement only, not a patch to land.
 
 Commit under test: `aspis-next` 0e08c52c3cae9d36492460f6e6586d86fab358dd (host tree `W/src-nx7`, archive sha256
 9effe4ee9c00f202a118a05e96474d276863b3fca6c0e557e25295d00a1538c0, equal to the local `git archive` of the commit;
@@ -326,6 +328,189 @@ which compute no Poseidon2, stay equal.
 
 `run6/runs.tsv` has one line per run.
 
+## 6. The deposit's node compressions: accounting, duplicates, and a scratch prototype (`dep7/`)
+
+This is analysis and a scratch prototype only. Nothing here is committed to `aspis-next`. Lane R2F is rewriting the
+same deposit handler, so the prototype is a measurement, not a patch.
+
+### Method
+
+Every compression was observed, not inferred.
+- **Call chains.** A trace runner (`f3_pool_trace`, in `host/f3-analysis.patch`) is the Pool host runner plus one
+  addition: inside the record sink, for every node compression (`F3N`) and sponge (`F3S`), it captures the backtrace
+  (`std::backtrace::Backtrace::force_capture`). It keeps the frames of the Aspis crates and prints them with
+  file:line. It is built with line tables (`CARGO_PROFILE_RELEASE_DEBUG=limited`), so inlined frames are named.
+- **Inputs.** The runner ran on the inputs the head's instrumented Solana build saw (`run d7/sbf-base`).
+- **Accounting.** `host/f3_pool_account.py` lists every compression with its chain and its inputs. It marks every
+  compression whose `(left, right)` equals an earlier one in the same instruction.
+- **Trees.**
+  - Head: cfcb11d3f2a, tree `src-hd0`, archive e37a04a5…, made like `fv_frz_tree.sh`. Its Pool, statement and core
+    production code equals 0e08c52c3ca's; the later commits only append test modules.
+  - Frozen: 3d700effcab, `W/src-frz-a`, archive 1f0d78fb…, rechecked. The frozen instrument is
+    `host/frozen-instrument.patch`, with the same records and same-line hooks.
+  - The deployed configuration rebuilt from each instrumented tree equals the real ELF: head Pool 6302e355…,
+    frozen Pool 0553a8bd…. File:line below are those of cfcb11d3f2a and 3d700effcab.
+
+### Accounting at the head (cfcb11d3f2a)
+
+One deposit of the recorded request into lane 2 holding N leaves, with c = the number of trailing one bits of N (the
+carry length): c = 1, 2, 0, 8 for N = 1, 3, 254, 255.
+
+Common call path: `process_instruction` (processor.rs:646) -> `dispatch_pool_instruction_v1` (697) ->
+`process_pair_forest_deposit_with_runtime_v1` (pair_forest.rs:1141) -> `load_deposit_inputs_v1`. Every compression
+ends in `pool_v1_tree_parent` (format.rs:242) -> `merkle_node_compress_v3`.
+
+| group | order | count (N >= 1) | count (N = 0) | chain below `load_deposit_inputs_v1` | value computed | consumed by | same inputs as an earlier compression |
+|---|---|---|---|---|---|---|---|
+| A | 1 to 20 | 20 | 0 | (pair_forest.rs:1216) `decode_deposit_lane_box_v1` (1103) -> `decode_lane_account` (554) -> `decode_pool_v1_pair_forest_lane_state_v1` (pair_forest_accounts.rs:368) -> `IncrementalMerkleTreeV1::decode_with_empty_roots` (incremental_merkle.rs:520) -> `ValidatedIncrementalMerkleTreeV1::decode` (223) -> `from_parts` (212) -> `validate_with_empty_roots` (368) -> `reconstruct_nonfull_root` (407) -> `reconstruct_nonfull_root_from_level` | the lane's current root, recomputed from the stored frontier and leaf count | **CHECK**: equals the stored root (`RootMismatch`, mapped to `InvalidAccountType`); the consistency check of program-owned state | none (first instance) |
+| L | 21 | 1 | 1 | (1221) `PoolV1PairLeafWitnessV1::leaf_digest` (pair_tree_profile.rs:173) | the pair leaf: the note commitment (sponge `F3S`, `pool_v1_note_commitment`, 18 input limbs) and the empty second slot | the append (C) | none |
+| B | 22 to 41 | 20 | 0 | (1223) `prepare_deposit_append_v1` (pair_forest.rs:1066) -> `IncrementalMerkleTreeV1::append_one_with_empty_roots` (incremental_merkle.rs:442) -> `ValidatedIncrementalMerkleTreeV1::from_parts` (212) -> `validate_with_empty_roots` (368) -> reconstruction | the same current root, from the same frontier | **CHECK**: the same comparison as A, on the same values (`RootMismatch`, mapped to `StateHistoryMismatch`) | **all 20** repeat A's |
+| C1 | 42 onward | c | 0 | `prepare_deposit_append_v1` (1066) -> `append_one_with_empty_roots` (449) -> `ValidatedIncrementalMerkleTreeV1::append_one` (246) -> `append_one_core_v1` (152, the carry loop) | the carry parents `(frontier[l], carry)` | WRITTEN: frontier slot c, and the new root through C2 | none |
+| C2 | next | 20 - c | 20 | ... `append_one_core_v1` (166) -> `reconstruct_nonfull_root_from_level` from level c | the new root | WRITTEN: lane image (root), history page (root at sequence N + 1), receipt | none |
+| D | 62 to 81 | 20 | 20 | (1078) `encode_pool_v1_pair_forest_lane_state_v1` (pair_forest_accounts.rs:321) -> `IncrementalMerkleTreeV1::encode_with_empty_roots` (incremental_merkle.rs:493) -> `validate_with_empty_roots` (368) -> reconstruction | the new root again, from the new frontier. Below level c the inputs are `(empty[l], empty[l])`; from level c up they are C2's inputs | **CHECK**: equals the root C2 computed (`RootMismatch`, mapped to `StateHistoryMismatch`); a comparison between two copies | **20 - c** repeat C2's; the c below are not repeats |
+
+Totals:
+- N >= 1: 81 compressions. 39, 38, 40 and 32 of them repeat an earlier one for N = 1, 3, 254 and 255 (20 in B, plus
+  20 - c in D).
+- N = 0 (the recorded deposits): 41. Groups A and B compute nothing there, because `validate_with_empty_roots` takes
+  its sequence-zero branch (root == empty[20], no hashing). D's 20 all repeat C2's.
+
+The order measured is the table's: A, L, B, C1, C2, D. Per-compression rows with full chains and inputs are in
+`dep7/hd-nodes.tsv.xz`; the groups are in `dep7/hd-summary.json`.
+
+### What is removable
+
+The criteria are the soundness lead's: keep exactly one instance of a consistency check of program-owned state;
+removing a recomputation that has no comparison between the copies is fine; removing a comparison is the owner's
+decision.
+
+- **B is removable.** It is the second instance of check A: the same function on the same decoded values
+  (`decode_with_empty_roots` validates the tree before the Pool returns it), compared with the same stored root.
+  Nothing has to be passed on. The append needs only the leaf count and the frontier, which A validated, and the
+  `lane` value is not changed between A and B. The statement crate already has the type for this
+  (`ValidatedIncrementalMerkleTreeV1`: "validate one raw tree exactly once ... then seal"; its `append_one`:
+  "Append to an already-validated source without reconstructing its root"). The Pool's lane struct carries the plain
+  tree, so `append_one_with_empty_roots` rebuilds and re-validates the capability. Removing B keeps A, the one
+  instance, and leaves every other check and its order as it was.
+- **D is not a pure duplicate.** Its 20 - c repeated compressions feed a comparison between two copies: the
+  reconstruction against the root C2 just computed. Its c lower compressions hash the empty-root table, so the
+  comparison also checks that the table's entry at level c equals the hash chain of the entries below it. Removing D
+  drops that comparison. That is the owner's decision; it is measured below as P2, for information.
+- **A stays.** It is the only comparison of the stored root with the stored frontier. The persisted-lane argument in
+  the September record (below) is what would justify dropping it, and that too is the owner's decision.
+- L, C1 and C2 are unique.
+
+### At the frozen commit 3d700effcab, and how the duplication came about
+
+The frozen Pool performs the same groups with the same counts and the same repeats: 41 at N = 0, 81 at N >= 1, with
+39, 38, 40 and 32 repeats (`dep7/fz-summary.json`, `fz-nodes.tsv.xz`). The chains differ only where the rewrite
+rounds split functions:
+- A: `process_pair_forest_deposit_with_runtime_v1` (pair_forest.rs:1018) -> `decode_deposit_lane_box_v1` (970) ->
+  `decode_lane_account` (525) -> ... -> `validate_with_empty_roots` (incremental_merkle.rs:337);
+- B: `prepare_deposit_append_v1` (933) -> `append_one_with_empty_roots` (411) -> `from_parts` (152);
+- C: the carry and reconstruction are inside `ValidatedIncrementalMerkleTreeV1::append_one` (190, 209);
+- D: `prepare_deposit_append_v1` (945) -> `encode_with_empty_roots` (462).
+
+So the duplication predates the rounds.
+
+The records show it is an integration accident in the generic deposit path, found in September and fixed then only
+behind a feature that the R1/Aspis build does not select:
+- `docs/research/v7-pair-forest-deposit-invariant-cu-audit-20260901.md` (branch research), under "Why the second
+  deposit hit 1.4M CU", lists the same repeated validations. At index 1 the generic path "consumed the entire
+  1,399,850 CU available to the Pool program before reaching the Token CPI".
+- It introduced `pair-forest-deposit-invariant-audit`. That feature replaces A (by a persisted-lane induction with a
+  Lean theorem), skips B and replaces D by the encoder without reconstruction.
+  `v7-deposit-invariant-promotion-20260902.md` put it into the default-off V7 one-transaction candidate aggregate.
+- The R1/Aspis Pool build list `r1-split-checkpoint,pair-forest-source-invariant-audit,
+  pair-forest-source-result-invariant-audit` first appears in commit 8089cab8f09 (17 October). It takes the
+  terminal-path invariant features and not the deposit one. I found no record that decides to leave the deposit
+  feature out. The Pool library audit of 10 November (`evidence/pc-pool-library1-20261110/PCM_SPEC_DIFFS.md`) notes
+  "The deployed feature set does NOT select pair-forest-deposit-invariant-audit" without drawing the compute
+  consequence.
+- The source's own design (the sealed `ValidatedIncrementalMerkleTreeV1`, and the comment in `validate_with_empty_roots`
+  that recomputing the twenty parents "is prohibitively expensive in the Pool's preparation instruction") is to
+  validate once. The generic deposit path validates the stored tree twice and the new tree twice.
+
+The feature's effect, measured. The trace runner built with the feature gives **21 compressions for every deposit**
+(L, and 20 in `append_pair_leaf_from_program_invariant_v1`) at the head and at the frozen commit (`dep7/hdinv-*`,
+`fzinv-*`). Compute is in the table below. It removes A as well, which is the owner's decision.
+
+### Prototype (scratch, `W/f3/src-p1`, `src-p2`; `host/proto-p1.patch`, `host/proto-p2.patch`)
+
+- **P1 (duplicate removal only).**
+  - A new statement method `IncrementalMerkleTreeV1::append_one_after_validated_decode_with_empty_roots` calls
+    `append_one_core_v1` directly, the body `ValidatedIncrementalMerkleTreeV1::append_one` runs.
+  - `prepare_deposit_append_v1` calls it in place of `append_one_with_empty_roots`.
+  - Removed: group B. Kept: A, and every other check in its place and order. The errors are unchanged: B could only
+    fail where A had already failed, with the same values.
+- **P2 (information, drops a comparison).** P1, plus the successor encoded with
+  `encode_lane_from_authenticated_result_v1`, the encoder the deployed settlement path already uses. It keeps the
+  field, capacity, inactive-frontier and genesis checks, and drops D and its comparison.
+
+Compressions per deposit (instrumented builds; P1 a658d0e2…, P2 617a7a81…):
+
+| | lane at 0 leaves | lane at N >= 1 |
+|---|---|---|
+| head | 41 | 81 |
+| P1 | 41 | 61 |
+| P2 | 21 | 41 |
+| feature | 21 | 21 |
+
+Compute per deposit, at the raised limit. Constructed lanes; "over" means failure at the real 1,400,000 limit
+(`dep7/variant-*.tsv`):
+
+| lane holds | head 6302e355 | **P1** b0e9fd04 | P2 ea509988 | head + feature 5df4bfd1 | frozen 0553a8bd | frozen + feature 871e80ce |
+|---|---|---|---|---|---|---|
+| 0 (recorded deposit-0) | 930,696 | 929,548 | 521,922 | 521,945 | 1,067,535 | 595,984 |
+| 1 | 1,742,239 over | **1,333,659** | 926,022 | 518,547 | 2,003,710 over | 592,422 |
+| 3 | 1,742,242 over | **1,333,667** | 926,074 | 518,571 | 2,003,720 over | 592,448 |
+| 254 | 1,751,707 over | **1,343,372** | 935,791 | 528,372 | 2,013,261 over | 602,245 |
+| 255 (rollover) | 1,759,126 over | **1,350,811** | 943,249 | 535,807 | 2,020,775 over | 609,828 |
+
+### Evidence that the prototype changes nothing but compute
+
+Every comparison is head Pool 6302e355 against the variant, all at the same raised limit, with the decision
+(transaction error, Pool end line, cross-program calls) and every account's lamports, owner, data length and data
+SHA-256 after each step.
+
+1. **The independent runs** (`dep7/variant-p1.tsv` and the others): Aspis and PIN2 pool-initialize, the recorded
+   deposits (lanes at 0), constructed deposits into lanes holding 1, 3, 254 and 255 leaves, the negative (changed
+   page root: the same error `Custom(0x41532003)` on every ELF), both forest checkpoints, and both PIN2 settlements.
+   That is 15 of 15 identical for P1, P2, the head with the feature, the frozen Pool and the frozen Pool with the
+   feature. P1's settlement compute is identical to the head's (1,232,910 and 1,240,964).
+2. **The sequence the soundness lead asked for** (`f3_pool_seq`, `dep7/seq2-steps.tsv`). One state per ELF goes
+   through 258 steps: the Aspis pool-initialize, then 256 real deposits of the recorded request into lane 2 (holding
+   0, 1, 2, ..., 255 leaves before each, with the genesis, same-page and rollover account lists), then the forest
+   checkpoint. The 19 accounts the sequence touches are compared after every step. Results:
+   - **all 258 steps byte-identical** for P1, P2, feature, frozen and frozen + feature;
+   - the head fails the real limit on 255 of the 256 deposits; P1 on none.
+   - Sequence compute at the raised limit:
+     - P1 maximum 1,350,920 (into 255); same page 1,333,573 to 1,343,452;
+     - head maximum 1,759,212;
+     - P2 maximum 943,303;
+     - feature maximum 535,884.
+   - The depositor's token amount was raised from its recorded 2,000 to 256,000 in the pre-state given to every ELF.
+3. **Then settlements on lanes holding those counts.** The round gate's `one_tx_worst` (fixture proofs, the head
+   verifier 33d66a28) ran a withdrawal at 0, a transfer at 1, a withdrawal at 3, a transfer at 254 and a withdrawal at
+   255 (rollover), with the Pool replaced by each variant. `post_state_sha256` and the decision are identical for
+   head, P1 and P2 on all five. P1's compute is identical too (1,244,513 / 1,228,379 / 1,240,688 / 1,240,355 /
+   1,248,754); P2's is +18 (`dep7/seq-worst-summary2.json`, `worst-*.json`).
+
+### Result
+
+**Removing only the repeated check (B) brings every deposit under 1,400,000.** The worst measured is the rollover at
+255 leaves: 1,350,811 to 1,350,920, about 49,000 units of headroom. Same-page deposits are 1,333,573 to 1,343,452.
+No check is removed or reordered, and the post-state is byte-identical to the unmodified Pool over all the runs
+above.
+
+No gap remains. If more headroom is wanted, these would provide it, and both are the owner's decision:
+- dropping D's comparison between copies (P2): about 407,000 units more;
+- adopting the persisted-lane invariant for A (the existing feature): deposits at about 520,000 to 536,000.
+
+That the headroom is about 49,000 units at the rollover is a measurement on LiteSVM with these states. Deposit
+compute grows slightly with N (1,333,659 at 1 to 1,343,372 at 254, same page), and the rollover adds the page
+creation.
+
 ## Deployment ids: the emission against the measurement builds
 
 The verifier embeds two program ids at compile time: `ASPIS_R1_POOL_PROGRAM_ID` and `ASPIS_R1_REGISTRY_PROGRAM_ID`.
@@ -384,8 +569,12 @@ What this means for comparing these digests with the Lean lanes:
 
 - The Pool's settlements were not run on the host. That would need the verifier's cross-program call emulated on
   the host, and the settlement has no Poseidon2 to compare.
-- The compute of deposits into non-empty lanes (section 5, "Compute") is reported, not acted on. Whether
-  `pair-forest-deposit-invariant-audit` brings it under 1,400,000 was not measured.
+- The deposit compute (section 5, "Compute") is analysed in section 6. P1 there is a scratch measurement. Nothing is
+  proposed for `aspis-next`; lane R2F is rewriting the same handler.
+- Section 6 measured the feature `pair-forest-deposit-invariant-audit`, but it was not reviewed as a change: it
+  removes the one stored-state check, A, which is the owner's decision.
+- The two repeated compressions of the forest checkpoint were not analysed. Of its 47, 40 are the decode validations
+  of the two non-empty lanes and 7 are the global root; 2 of those 7 repeat identical inputs (empty-lane pairs).
 - The Aspis run's own settlements were not replayed with a head verifier built with the emission's ids ("Deployment
   ids").
 - The brief says to rerun the final check on Stream C's head emission when it exists. That does not apply here,
@@ -405,6 +594,11 @@ What this means for comparing these digests with the Lean lanes:
 | F3-all-4 | src-f3c (v3, final for the verifier): both SBF builds, host build, harness build, planted host build, sample, SBF runs, host runs, comparison, planted comparison | exit 0, status PASSED |
 | F3-pool-5 | Pool, tree src-f3d (v4): verifier and Pool SBF builds (33d66a28, a022099c, 6302e355, 19f5104a), Pool host runner, Pool harness, planted host runner, runs | status FAILED, superseded. Host against SBF was equal in all 12 runs and the plant was caught. The constructed deposits used deposit-0's ten-account list, which the Pool rejects for the same-page mode (InvalidArgument; it wants eight accounts) and, with page 0 writable, for rollover (InvalidAccountData). The deployed ELF ran out of compute at 1,400,000 on all four, so instrumented and deployed decisions differed. Fixed in v5: the page-mode account lists, plus runs of the deployed and frozen ELFs at both limits. |
 | F3-pool-6 | Pool, tree src-f3e (v5, final): the same steps | exit 0, status PASSED; wall 22:28.28, peak RSS 650,040 kB, cgroup memory.peak 2,843,537,408 B, no memory event |
+| F3-d7-trees | section 6 trees from src-hd0 (cfcb11d3f2a) and src-frz-a (3d700effcab) | exit 0 |
+| F3-d7-a | nine SBF Pool builds. Expected hashes: head 6302e355, head instrumented 19f5104a, frozen 0553a8bd. Also: head + feature 5df4bfd1, P1 b0e9fd04 and a658d0e2 (instrumented), P2 ea509988 and 617a7a81, frozen + feature 871e80ce | exit 0; wall 26:35.58, peak RSS 645,712 kB |
+| F3-d7-b | four trace runners (head, head + feature, frozen, frozen + feature) and the harness binaries | exit 0; 8:08.19 |
+| F3-d7-c | SBF runs, traces, accounting, variant tables, sequence, worst-case settlements | exit 0; 4:38.81. Its sequence run (`seq.json`) is superseded: the harness raised the token amount of account index 6 (the vault) instead of index 4 (the depositor), so every ELF stopped equally at the third deposit with InsufficientDepositFunds. The states were still identical across ELFs at every step. |
+| F3-d7-d | the sequence harness fixed (`host/f3-analysis-fix1.patch`, tree src-hd2), the sequence rerun, summaries | exit 0; 3:21.78 |
 
 Receipts (`receipts.txt`; each in `W/receipts/<attempt>/`): every scope ran with MemoryHigh 6 GiB, MemoryMax 8 GiB,
 swap max 0, and no memory event. F3-all-4: wall 15:05.51, peak RSS 650,276 kB, cgroup memory.peak 3,077,410,816 B
@@ -450,7 +644,19 @@ e879825c…, f3_pool_host fdb6a7a8…, planted f3_pool_host 2c4db0c9…. Final t
   - `pool-dep-build.stack.txt`.
 
   The full SBF logs and host outputs stay under `W/f3/runs/6`.
-- `builds/build-records.txt`, `builds/build-records-pool.txt`, `receipts.txt`.
+- `dep7/` (section 6):
+  - `steps-a.txt` to `steps-d.txt`;
+  - the accounting: `{hd,fz,hdinv,fzinv}-summary.json` and `-nodes.tsv.xz`;
+  - `variant-{p1,p2,inv,fzinv,frozen}.tsv`;
+  - `seq2-steps.tsv`, `seq-worst-summary2.json`, `worst-{hd,p1,p2}.json`;
+  - `inputs.sha256`, `outputs.sha256`.
+
+  The full sequence states (`seq2.json`, 5.6 MB) and the trace outputs stay under `W/f3/runs/d7`. Section 6 patches
+  in `host/`: `f3-analysis.patch`, `f3-analysis-fix1.patch`, `proto-p1.patch`, `proto-p2.patch`,
+  `frozen-instrument.patch`. Section 6 scripts: `f3_tree_commit.sh`, `f3_patch_tree.sh`, `f3_build_pool_trace.sh`,
+  `f3_build_tools3.sh`, `f3_dep_trees.sh`, `f3_dep_{a,b,c,d}.sh`, `f3_launch_dep.sh`, `f3_launch_dep_d.sh`,
+  `f3_pool_account.py`, `f3_pool_variant.py`, `f3_seq_worst_summary.py`.
+- `builds/build-records.txt`, `builds/build-records-pool.txt`, `builds/build-records-dep7.txt`, `receipts.txt`.
 
 ## Host housekeeping (lead's instruction, 14 and 15 November)
 
@@ -461,3 +667,8 @@ src-f3bplant, src-f3d and src-f3dplant. Kept:
 - `W/f3/out` (ELFs and binaries, 44 MB) and `W/f3/runs` (21 MB).
 
 `W/f3` now holds about 1.1 GB.
+
+After section 6, the targets were deleted again, along with src-hd0 and src-hd (src-hd2 holds the same files plus the
+harness fix). Kept: src-hd2, src-p1, src-p2 and src-fz, to reproduce section 6. `W/f3` is now about 2.2 GB. Lane F3
+ran no command on processes it did not start. The two `kill` commands of 14 November stopped the lane's own queued
+chain scripts, identified by their command lines before the kill.
