@@ -1088,9 +1088,15 @@ pub(super) fn process(
     data: &[u8],
 ) -> Result<Option<Vec<u8>>, ProgramError> {
     match data.first().copied() {
-        Some(crate::pool_route::CLOSE_CHECKPOINT_TAG) => close_checkpoint(program_id, accounts, data).map(|()| None),
-        _ if data == &[3, 10] || data == &[3, 11] => stage1(program_id, accounts, data).map(|()| None),
-        _ => stage2(program_id, accounts, data).map(Some),
+        Some(crate::pool_route::CLOSE_CHECKPOINT_TAG) => {
+            close_checkpoint(program_id, accounts, data)?;
+            Ok(None)
+        }
+        _ if data == &[3, 10] || data == &[3, 11] => {
+            stage1(program_id, accounts, data)?;
+            Ok(None)
+        }
+        _ => Ok(Some(stage2(program_id, accounts, data)?)),
     }
 }
 
