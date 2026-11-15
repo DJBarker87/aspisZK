@@ -455,3 +455,200 @@ fn arbitrary_blocks_and_row_paths_do_not_panic() {
         .expect("R0 sampler path panicked");
     }
 }
+
+mod r2h_query_scan_differential {
+    //! Round 2h: `QueryScan::scan` as a counted loop over `query_words(block)` (no array `IntoIter`). Compared with
+    //! its body at cfcb11d3f2a (r0_transcript.rs:202-214), kept verbatim below as a method of a test trait: the same
+    //! result and the same state (accepted, accepted_len, draws) after every call, or a panic with the same message.
+    use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    use std::string::String;
+
+    trait Frozen {
+        fn frozen_scan(&mut self, block: &[u8; 32]) -> bool;
+    }
+    impl Frozen for QueryScan {
+        fn frozen_scan(&mut self, block: &[u8; 32]) -> bool {
+            for candidate in query_words(block) {
+                if self.accepted_len == QUERY_COUNT || self.draws == QUERY_MAX_DRAWS {
+                    return true;
+                }
+                self.draws += 1;
+                if !self.accepted[..self.accepted_len].contains(&candidate) {
+                    self.accepted[self.accepted_len] = candidate;
+                    self.accepted_len += 1;
+                }
+            }
+            false
+        }
+    }
+
+    fn copy(s: &QueryScan) -> QueryScan {
+        QueryScan { accepted: s.accepted, accepted_len: s.accepted_len, draws: s.draws }
+    }
+    fn state(s: &QueryScan) -> ([u32; QUERY_COUNT], usize, usize) {
+        (s.accepted, s.accepted_len, s.draws)
+    }
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<String>().cloned()).unwrap_or_default()
+    }
+
+    /// Both bodies from copies of `start` on one block: same result and same final state (or same panic).
+    /// Returns the new state and the result.
+    fn same(start: &QueryScan, block: &[u8; 32]) -> (QueryScan, Result<bool, String>) {
+        let mut new = copy(start);
+        let mut old = copy(start);
+        let r_new = catch_unwind(AssertUnwindSafe(|| new.scan(block))).map_err(payload);
+        let r_old = catch_unwind(AssertUnwindSafe(|| old.frozen_scan(block))).map_err(payload);
+        assert_eq!(r_new, r_old, "result, block {block:?}, start {:?}", state(start));
+        assert_eq!(state(&new), state(&old), "state, block {block:?}, start {:?}", state(start));
+        (new, r_new)
+    }
+
+    fn block_of(limbs: [u32; 8]) -> [u8; 32] {
+        let mut b = [0u8; 32];
+        for (k, l) in limbs.iter().enumerate() {
+            b[4 * k..4 * k + 4].copy_from_slice(&l.to_le_bytes());
+        }
+        b
+    }
+
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+        /// A limb: uniform u32, or a small word (so that duplicates are common), possibly with bits above 18 set.
+        fn limb(&mut self) -> u32 {
+            let r = self.next();
+            match r % 4 {
+                0 => (r >> 32) as u32,
+                1 => ((r >> 32) % 24) as u32,
+                2 => ((r >> 32) % 24) as u32 | (((r >> 8) as u32) << QUERY_BOUND.trailing_zeros()),
+                _ => ((r >> 32) % u64::from(QUERY_BOUND)) as u32,
+            }
+        }
+        fn block(&mut self) -> [u8; 32] {
+            block_of(core::array::from_fn(|_| self.limb()))
+        }
+    }
+
+    /// A reachable state: `len` distinct accepted words below the bound, `draws >= len`.
+    fn reachable(rng: &mut Rng, len: usize, draws: usize) -> QueryScan {
+        let mut s = QueryScan::default();
+        while s.accepted_len < len {
+            let w = rng.limb() & (QUERY_BOUND - 1);
+            if !s.accepted[..s.accepted_len].contains(&w) {
+                s.accepted[s.accepted_len] = w;
+                s.accepted_len += 1;
+            }
+        }
+        s.draws = draws;
+        s
+    }
+
+    #[test]
+    fn r2h_scan_random_blocks_equal_frozen() {
+        let mut rng = Rng(0x243f_6a88_85a3_08d3);
+        let (mut calls, mut trues) = (0u64, 0u64);
+        // Whole sampler runs from the default state, as r0_challenge_queries and queries_from_pairs drive it.
+        let mut runs = 0u64;
+        while calls < 1_000_000 {
+            let mut s = QueryScan::default();
+            for _ in 0..8 {
+                let (next, r) = same(&s, &rng.block());
+                s = next;
+                calls += 1;
+                if r == Ok(true) {
+                    trues += 1;
+                    break;
+                }
+                if s.draws == QUERY_MAX_DRAWS {
+                    break;
+                }
+            }
+            runs += 1;
+        }
+        // Random reachable states, one block each.
+        for _ in 0..200_000u32 {
+            let len = (rng.next() % (QUERY_COUNT as u64 + 1)) as usize;
+            let draws = len + (rng.next() % ((QUERY_MAX_DRAWS - len) as u64 + 1)) as usize;
+            let s = reachable(&mut rng, len, draws);
+            let (_, r) = same(&s, &rng.block());
+            trues += (r == Ok(true)) as u64;
+            calls += 1;
+        }
+        std::println!("r2h QueryScan::scan random: {calls} calls ({runs} sampler runs from the default state, 200000 random reachable states), {trues} returned true");
+    }
+
+    #[test]
+    fn r2h_scan_branches_and_early_return_positions_equal_frozen() {
+        let mut rng = Rng(0x1319_8a2e_0370_7344);
+        let mut cases = 0u64;
+        let fresh: [u32; 8] = [0x3_0000, 0x3_0001, 0x3_0002, 0x3_0003, 0x3_0004, 0x3_0005, 0x3_0006, QUERY_BOUND - 1];
+        // Early return at word k (0..=7) by accepted_len reaching 22, and no early return when k = 8.
+        for k in 0..=8usize {
+            for &draws_extra in &[0usize, 1, 9] {
+                let mut s = QueryScan::default();
+                for j in 0..QUERY_COUNT - k {
+                    s.accepted[j] = j as u32;
+                }
+                s.accepted_len = QUERY_COUNT - k;
+                s.draws = s.accepted_len + draws_extra;
+                let (after, r) = same(&s, &block_of(fresh));
+                assert_eq!(r, Ok(k < 8), "accepted early return at {k}");
+                assert_eq!(after.draws, s.draws + k.min(8));
+                cases += 1;
+            }
+        }
+        // Early return at word k (0..=7) by draws reaching 64, with rejected (duplicate) and accepted words.
+        for k in 0..=8usize {
+            for len in [0usize, 1, 5, 21] {
+                let mut s = reachable(&mut rng, len, 0);
+                s.draws = QUERY_MAX_DRAWS - k;
+                let dup = if len > 0 { s.accepted[0] } else { 7 };
+                for (words, all_new) in [([dup; 8], false), (fresh, true)] {
+                    let (_, r) = same(&s, &block_of(words));
+                    // With eight new words and no draw limit inside the block, accepted_len reaches 22 before a
+                    // later word exactly when len >= 15 (there is no check after the eighth word).
+                    assert_eq!(r, Ok(k < 8 || (all_new && len + 7 >= QUERY_COUNT)), "draws early return at {k}, len {len}");
+                    cases += 1;
+                }
+            }
+        }
+        // Accept and reject branches: every pattern of new / duplicate-of-accepted / duplicate-within-block over
+        // the eight words, with the high bits above the bound set or not.
+        for pattern in 0..3u32.pow(8) {
+            for high in [0u32, 0xfffc_0000] {
+                let s = reachable(&mut rng, 3, 3);
+                let mut p = pattern;
+                let words: [u32; 8] = core::array::from_fn(|k| {
+                    let choice = p % 3;
+                    p /= 3;
+                    let w = match choice {
+                        0 => fresh[k],                              // new word
+                        1 => s.accepted[k % 3],                     // equal to an accepted word
+                        _ => if k > 0 { fresh[k - 1] } else { fresh[0] }, // equal to an earlier word of the block
+                    };
+                    w | high
+                });
+                same(&s, &block_of(words));
+                cases += 1;
+            }
+        }
+        // Boundary words.
+        for &w in &[0u32, 1, QUERY_BOUND - 1, QUERY_BOUND, QUERY_BOUND + 1, u32::MAX, u32::MAX - QUERY_BOUND + 1] {
+            for len in [0usize, 21, 22] {
+                let s = reachable(&mut rng, len, len);
+                same(&s, &block_of([w; 8]));
+                same(&s, &block_of([w, 0, w, 1, w, QUERY_BOUND - 1, w, w]));
+                cases += 2;
+            }
+        }
+        std::println!("r2h QueryScan::scan branches: {cases} cases (early return at every position 0..=7 by accepted_len and by draws, the no-early-return case, 3^8 x 2 accept/reject patterns, boundary words)");
+    }
+}
