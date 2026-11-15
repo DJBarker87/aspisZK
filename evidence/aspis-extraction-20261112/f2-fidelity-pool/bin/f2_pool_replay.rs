@@ -4,9 +4,13 @@
 //! (b) the Rust outcome in the format of the Lean driver (F2Main.lean): `result`, `return_data`, one `account`
 //!     line per account of the instruction (post-state; on a rejection the runtime's post-state, which is the
 //!     pre-state except the fee) and one `cpi` line per cross-program call the Pool made (stack height 2).
-//! Setup as `x2d_pool_replay` (X2d): LiteSVM 0.16.0, signature verification off, the given Clock slot, rent
+//! Setup as `x2d_pool_replay` (X2d): LiteSVM 0.16.0, signature verification off, no log length limit (logs only), the given Clock slot, rent
 //! 2,540 lamports per byte-year and threshold 2.0 (devnet's figures), the given accounts (non-executable), the
 //! Pool ELF at the Pool address, the instruction after a compute-unit-limit instruction of 1,400,000.
+//! A settlement spec may add `"heap_frame": n` (a request_heap_frame instruction, as one_tx_replay sends) and
+//! `"verifier": {"program": id}`: the verifier program then runs in LiteSVM (its ELF from `programs`), and the
+//! fixture carries its result and return data as the Lean side's oracle values, read from the runtime log
+//! (`Program <id> success|failed`, the last `Program return: <id> <base64>`).
 //! usage: f2_pool_replay <pool.so> <out dir> <spec.json>...
 //! spec: {"name", "pool_program", "payer", "slot", "instruction": {"accounts": [{"key","is_signer","is_writable"}],
 //!        "data_hex"}, "accounts": [{"key","lamports","owner","executable","data_hex"}], "programs": [{"key","elf"}]}
@@ -35,6 +39,29 @@ fn hex(b: &[u8]) -> String {
 }
 fn hexd(b: &[u8]) -> String {
     if b.is_empty() { "-".to_string() } else { hex(b) }
+}
+fn unbase64(s: &str) -> Result<Vec<u8>> {
+    let mut out = Vec::with_capacity(s.len() / 4 * 3);
+    let (mut acc, mut bits) = (0u32, 0u32);
+    for c in s.bytes() {
+        let v = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            b'=' => break,
+            _ => return Err(anyhow!("base64 byte {c}")),
+        };
+        acc = (acc << 6) | u32::from(v);
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((acc >> bits) as u8);
+            acc &= (1 << bits) - 1;
+        }
+    }
+    Ok(out)
 }
 fn unhex(s: &str) -> Result<Vec<u8>> {
     ensure!(s.len() % 2 == 0, "odd hex");
@@ -65,7 +92,7 @@ fn main() -> Result<()> {
         let pool = address(spec["pool_program"].as_str().context("pool_program")?)?;
         let payer = address(spec["payer"].as_str().context("payer")?)?;
         let slot = spec["slot"].as_u64().context("slot")?;
-        let mut svm = LiteSVM::new().with_sigverify(false);
+        let mut svm = LiteSVM::new().with_sigverify(false).with_log_bytes_limit(None);
         svm.warp_to_slot(slot);
         let mut rent = Vec::with_capacity(17);
         rent.extend_from_slice(&2_540u64.to_le_bytes());
@@ -108,7 +135,11 @@ fn main() -> Result<()> {
         let pre: Vec<_> = keys.iter().map(|k| view(&svm, k)).collect();
         let clock = svm.get_account(&address("SysvarC1ock11111111111111111111111111111111")?).context("clock sysvar")?.data;
         let rent_now = svm.get_account(&address("SysvarRent111111111111111111111111111111111")?).context("rent sysvar")?.data;
-        let instructions = [ComputeBudgetInstruction::set_compute_unit_limit(1_400_000), instruction];
+        let mut instructions = vec![ComputeBudgetInstruction::set_compute_unit_limit(1_400_000)];
+        if let Some(n) = spec["heap_frame"].as_u64() {
+            instructions.push(ComputeBudgetInstruction::request_heap_frame(n as u32));
+        }
+        instructions.push(instruction);
         let message = Message::new_with_blockhash(&instructions, Some(&payer), &svm.latest_blockhash());
         let account_keys = message.account_keys.clone();
         let (result, meta) = match svm.send_transaction(Transaction::new_unsigned(message)) {
@@ -136,10 +167,15 @@ fn main() -> Result<()> {
         writeln!(fx, "rent {} {} {}", u64::from_le_bytes(rent_now[0..8].try_into().unwrap()), u64::from_le_bytes(rent_now[8..16].try_into().unwrap()), rent_now[16])?;
         writeln!(fx, "stack_height 1")?;
         if let Some(v) = spec["verifier"].as_object() {
-            writeln!(fx, "verifier {} {}", hex(&address(v["program"].as_str().context("verifier program")?)?.to_bytes()), v["result"].as_str().unwrap_or("ok"))?;
-        }
-        if let Some(r) = spec["return_data_oracle"].as_object() {
-            writeln!(fx, "return_data {} {}", hex(&address(r["program"].as_str().context("program")?)?.to_bytes()), r["data_hex"].as_str().unwrap_or(""))?;
+            let vs = v["program"].as_str().context("verifier program")?;
+            let vk = address(vs)?;
+            let failed = meta.logs.iter().any(|l| l.starts_with(&format!("Program {vs} failed")));
+            let oracle = if failed { result.strip_prefix("err ").unwrap_or(&result).to_string() } else { "ok".to_string() };
+            writeln!(fx, "verifier {} {}", hex(&vk.to_bytes()), oracle)?;
+            let ret = meta.logs.iter().rev().find_map(|l| l.strip_prefix(&format!("Program return: {vs} ")).map(|s| s.to_string()));
+            if let Some(b64) = ret {
+                writeln!(fx, "return_data {} {}", hex(&vk.to_bytes()), hex(&unbase64(b64.trim())?))?;
+            }
         }
         for (k, s, w) in &metas {
             writeln!(fx, "ix_account {} {} {}", hex(&k.to_bytes()), *s as u8, *w as u8)?;

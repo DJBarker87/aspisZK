@@ -323,3 +323,117 @@ bin/f2_cobj.sh closure-Aeneas.tsv obj-closure` (once); `fv_slot.sh <A> 3600 bash
 <raw emission dir> build-<n>`; `fv_slot.sh <A> 3600 bash bin/f2_link.sh build-<n> obj-closure build-<n>/f2run 2`;
 `fv_slot.sh <A> 3000 bash bin/f2_tool_build.sh` (once); `fv_slot.sh <A> 1800 bash bin/f2_rust_side.sh rust-<n>
 <pool.so> <names>`; `fv_slot.sh <A> 1800 bash bin/f2_run.sh build-<n>/f2run rust-<n>/fx <out> <names> [--probe-init]`.
+
+# Round 2f (15 November): rerun on the emission with the CPI read boundaries
+
+The lead's request: rerun the harness on round 2f (lane R2F, commit 17ac974ab2e on aspis-next cfcb11d3f2a), whose
+Pool reads every account after a cross-program call through one of three CPI read boundaries
+(`account_write.invoke_copy_v1`, `invoke_copy_two_v1`, `invoke_signed_copy_two_v1`, opaque in the emission) or before
+the first call; S1, then S2 in full, stopping at any disagreement. Record: future-version
+`evidence/aspis-extraction-20261112/r2f-cpi-read/README.md` (merge 4ed3422039f). Everything for this rerun is under
+`r2f/`.
+
+## What changed in the harness
+
+- Emission: `W/r2f/x7/runs/r2f-17ac974ab2e/pool/aeneas/raw/AspisX2`, `Funs.lean`
+  6f33fd6f12c935a15f848fb243a9df526c7091e65418302ffd86944d7374c559, `Types.lean`
+  a185b8ee77dffa224428853f7ee1c481b42254977c658987e4c7ab40ecc31e18, `FunsExternal_Template.lean`
+  5cc42cf2d2f43086a27ebbd0aca8ef458cc684c0d0020bc75378fc1c816e722b (63 functions), `TypesExternal_Template.lean`
+  unchanged (cc468c96…). Compiled as byte copies (`r2f/build/inputs.sha256`).
+- `r2f/pkg/` = `pkg/` with two changes. `AspisX2/FunsExternal.lean` realises the three new externals: the call
+  through the same runtime checks and System/Token execution as `invoke`/`invoke_signed` (factored into
+  `F2X.cpiRun`), then for each given index the owner, lamports and complete data, in the threaded state after the
+  call, of the account whose key is `account_infos[index].key` (the contract in account_write.rs 30-43 at
+  17ac974ab2e); an index outside `account_infos` is the Rust index panic, a failing call aborts the instruction as
+  before. `F2Main.lean` drops the 4dceeaab48e-only probe. Signature check against the round 2f templates: 72 of 72,
+  64 identical, 8 differing only by `Type _` written `Type` (`r2f/sigcheck-package.txt`).
+- Replay tool (`bin/f2_pool_replay.rs`, binary 5017e0df9fe4dcedae72253e3e69f1226d5ecdb564457d480a85997012f6b851): a
+  settlement spec may load the verifier program and request a 256 KiB heap frame (as `one_tx_replay` does); the
+  verifier's result and its return data, read from the LiteSVM log, are written into the Lean fixture as the oracle
+  values; the log length limit is lifted (logs only).
+- Fixtures (`bin/f2_fixtures_r2f.py`): lane R2F's `r2f_fixtures.py` (F2's generator plus twelve constructed cases)
+  copied unchanged, plus F2's additions: the eight Aspis settlement specs with the deployed devnet verifier ELF
+  (6f53dc5a923ad2beecc9ee11f59ce2f1c16ac388a82a5cfcd7855f31994d5890, `W/out/frz-a-dev`, at 8EEVxFAX…) and two
+  constructed rejections meant to reach a check after a former write point (see below).
+- Rust reference: the round 2f Pool ELF 827e5020c74a29f2642d3bc23aab5609ac2a5737f15357e8b6ab19cb5ccc3ed0
+  (`W/r2f/out/r2f-pool-1`), built from 17ac974ab2e.
+
+## Runs (`r2f/receipts/`)
+
+| Attempt | Step | Exit | Wall | Peak RSS |
+|---|---|---|---|---|
+| F2-r2f-compile-1 | all seven modules, 0 errors (`Funs` 0:32.37, 2,230,440 kB, C 10,756,227 bytes) | 0 | 0:51.81 | 2,712,656 kB |
+| F2-r2f-link-1 | executable `W/f2/build-r2f-1/f2run`, 148,714,696 bytes, sha256 8cef99abc7c1d08c8128162af5d989cefed22c5ce563a5a34dc5b05c718cf32e (closure objects of F2-cobj-1 reused) | 0 | 0:33.66 | 1,151,344 kB |
+| F2-r2f-tool-1 | replay tool rebuilt (incremental) | 0 | 0:02.50 | 273,948 kB |
+| F2-r2f-rust-1 | 34 fixtures on the round 2f Pool ELF (`r2f/fixtures/replay.txt`) | 0 | 0:00.58 | 41,816 kB |
+| F2-r2f-s1-1 | S1: recorded Aspis `pool-initialize` | 0 | 0:00.60 | 74,096 kB |
+| F2-r2f-s2-1 | S2: the other 33 fixtures, `F2_STOP=1` (stop at the first difference) | 0 | 0:38.64 | 81,096 kB |
+
+## Result: no disagreement on 34 of 34 fixtures
+
+`r2f/s1/compare.txt`, `r2f/s2/compare.txt`: for every fixture the emitted definitions and the round 2f Pool ELF give
+the same result (Ok or the same error) and the same post-state of every account of the instruction (lamports,
+owner, executable flag, complete data), the same return data, and the same cross-program calls of the Pool
+(program, account keys in order, data bytes), in order.
+
+| Fixture | Result (both) | Calls | Path |
+|---|---|---|---|
+| `pool-initialize` (S1), `pin2-pool-initialize` | ok | 11 | master, 8 lanes and vault created, vault initialized, 9 writes |
+| `deposit-0`, `deposit-1`, `pin2-deposit-0`, `pin2-deposit-1` | ok | 2 | genesis page created; Token transfer into the vault; lane write, page `0..128` |
+| `forest-checkpoint`, `pin2-forest-checkpoint` | ok | 1 | checkpoint created; checkpoint and master writes |
+| `transfer-settle` | ok | 2 | marker created with seed, verifier call; lane write, same-page append (`128..160`, `56..58`), marker |
+| `withdrawal-settle` | ok | 3 | as transfer, plus the Token transfer out of the vault |
+| `transfer-replay`, `withdrawal-replay` | Custom(0x41532026) NullifierAlreadyConsumed | 0 | recorded rejections |
+| `transfer-cert-settle`, `transfer-node-settle`, `withdrawal-cert-settle`, `withdrawal-node-settle` | InvalidInstructionData | 2 | recorded rejections by the verifier (marker creation, then the failing call) |
+| `pool-initialize-short-data` | InvalidInstructionData | 0 | entry |
+| `pool-initialize-precreated` | ok | 0 | nothing created, 9 writes |
+| `pool-initialize-precreated-master-short`, `-lane3-short` | Custom(0x41532035) InvalidFreshAccount | 0 | malformed account length |
+| `r2f-init-master-prefunded-1` | ok | 13 | master topped up, allocated, assigned |
+| `r2f-init-lane2-prefunded-rent` | ok | 12 | lane 2 allocated and assigned |
+| `r2f-init-mixed` | ok | 6 | master and lanes 4-7 precreated |
+| `r2f-init-lane5-low-rent` | InvalidFreshAccount | 10 | rejected at the zeroed check after the creations |
+| `r2f-init-payer-short` | Custom(1) (System ResultWithNegativeLamports) | 2 | a creation call fails |
+| `r2f-init-vault-uninitialized` | Custom(0x41532015) InvalidTokenAccount | 0 | plan |
+| `r2f-deposit0-page-prefunded-1` | ok | 4 | page topped up, allocated, assigned |
+| `r2f-deposit0-page-precreated` | ok | 1 | Token transfer only |
+| `r2f-deposit0-page-precreated-low-rent` | InvalidFreshAccount | 0 | |
+| `r2f-checkpoint-prefunded-1` / `-precreated` / `-precreated-low-rent` | ok / ok / InvalidFreshAccount | 3 / 0 / 0 | |
+| `f2-deposit0-source-empty` | Custom(0x41532019) InsufficientDepositFunds | 0 | rejected by the transfer plan, before any call |
+| `f2-withdrawal-vault-empty` | Custom(0x41532031) InsufficientVaultFunds | 0 | rejected by the withdrawal plan, before any call |
+
+What the settlement agreement rests on: the verifier program is not executed by the harness; its result and its
+return data are the fixture's oracle values taken from the same LiteSVM run. The agreement covers the Pool's own
+decisions, writes and calls given the verifier's response, not the verifier.
+
+## A rejection after a former write point: not obtained
+
+Section 5 asks for a rejection at a check that follows a former write point. The two cases constructed for it were
+rejected earlier than intended: the Pool's transfer plans check the token balances before any call
+(`InsufficientDepositFunds`, `InsufficientVaultFunds`). The checks that follow the frozen handlers' former
+write points (where the frozen deposit and settlement took their mutable borrows, before the token transfer) are
+the token transfer itself, the delta checks after it and the round 2d range checks; the plans and the decoders
+before them already require what those checks require (state, mint, authority, amounts, lengths). The one input
+found by reading that could pass the plan and fail in the token call is a source authority that is a Token
+multisig account; the harness's Token realisation does not model multisig accounts, so that case would test the
+harness, not the emission. Not done; open.
+
+## S3 (round 2f)
+
+Run through both sides: every handler (initialize, deposit, checkpoint, settlement), the entry's dispatch rejection;
+account creation by a fresh create, a top-up of a prefunded account (transfer, allocate, assign), allocate and
+assign of a funded account, and no creation (precreated); deposits and checkpoint with page or checkpoint
+created, prefunded, precreated; the settlement's marker created with seed, the verifier call (accepted and
+rejected), the withdrawal's token transfer, the same-page append; rejections: the nullifier replay, the verifier's
+rejections, malformed account lengths, rent below the exemption after the creations and on precreated accounts, a
+failing creation call, an uninitialized vault, insufficient deposit and vault funds.
+
+Not covered: the deposit to an existing page and the rollover (both recorded deposits create a genesis page); the
+settlement's genesis and rollover page modes (both recorded settlements append to the page); a precreated or
+prefunded nullifier marker (lane R2F's round gate runs prefunded markers with `one_tx_replay`, not here); a stack
+height other than 1; a rejection after a former write point (above); a token delegate, native or multisig account;
+a failed borrow (impossible in the value model); the round 2d range checks themselves.
+
+## Not done
+
+- The head's own emission was not rerun.
+- Nothing in the harness checks the verifier.
