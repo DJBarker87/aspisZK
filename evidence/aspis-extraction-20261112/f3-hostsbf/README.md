@@ -1,7 +1,14 @@
-# Lane F3: the host build and the Solana build of the verifier, every digest compared by value
+# Lane F3: the host build and the Solana build, every digest compared by value (verifier and Pool)
 
 Status: target not yet established. This is a tool record of a measurement. Nothing in it is proved. Equal digests on
-66 inputs are a test on those 66 inputs, not a statement about all inputs.
+66 verifier inputs and 12 Pool inputs are a test on those inputs, not a statement about all inputs.
+
+Contents:
+- Sections 1 to 4: the verifier (`run4/`).
+- Section 5: the Pool's Poseidon2 tree hashing, a follow-up asked by the lead (`run6/`).
+- "Deployment ids": the program ids the emission and the measurement builds embed.
+- Finding outside fidelity: a deposit into a lane that already holds leaves does not fit the 1,400,000 compute limit
+  (section 5, "Compute").
 
 Commit under test: `aspis-next` 0e08c52c3cae9d36492460f6e6586d86fab358dd (host tree `W/src-nx7`, archive sha256
 9effe4ee9c00f202a118a05e96474d276863b3fca6c0e557e25295d00a1538c0, equal to the local `git archive` of the commit;
@@ -49,7 +56,8 @@ Poseidon reconstruction. The Pool's Poseidon2 tree code runs only on deposit (`p
 (`pool_v1_pair_forest_global_root_v1`). The Poseidon calls in `aspis-statement` `pair_forest_terminal.rs` from line 640
 are in a `#[cfg(not(target_os = "solana"))]` module. The SHA-256 helper `solana_sha256` (`processor.rs` line 112) is
 used only behind `pair-afterstate-evidence`, which the deployed build does not enable. The `sha256` helpers in
-`verifier_dispatch.rs`, `pair_forest_dispatch.rs` and `pair_processor.rs` are in `#[cfg(test)]` modules.
+`verifier_dispatch.rs`, `pair_forest_dispatch.rs` and `pair_processor.rs` are in `#[cfg(test)]` modules. Section 5
+checks the settlement claim by value: the instrumented Pool records no Poseidon2 call on the two settlements.
 
 ### What observation already existed
 
@@ -68,8 +76,11 @@ None of it emits a digest.
 
 ## 2. The measurement build
 
-`host/f3-instrument.patch` is the instrument, as a diff against 0e08c52c3ca. Its sha256 is
-8c267e919a91b9e628dfb663e1e711dc082b768e68e5206d35af6bd6b6458fe4.
+The verifier runs of `run4/` used patch v3: `host/f3-instrument-v3.patch`, a diff against 0e08c52c3ca, sha256
+8c267e919a91b9e628dfb663e1e711dc082b768e68e5206d35af6bd6b6458fe4. The final patch is `host/f3-instrument.patch`
+(v5, cef2b4f446fe53093052346992f7c2a7f46751dc3c840320bf446aa0778bf58a). It adds the Pool instrument of section 5. Its
+hunks for the verifier's files (`programs/r1-cost-probe/Cargo.toml`, `src/lib.rs`, `examples/f3_host.rs`,
+`tools/.../f3_sbf.rs`) are identical to v3's.
 
 - `programs/r1-cost-probe/Cargo.toml`: a new feature `f3-digest-log = []`, off unless named, and the example
   `f3_host` with `required-features = ["aspis", "f3-digest-log"]`.
@@ -182,6 +193,171 @@ compute.
 The unplanted build passes on the same inputs (above). The comparison script was also run locally on a synthetic pair
 of record lists, and it reports the first differing record.
 
+## 5. The Pool: Poseidon2 tree hashing, host build against Solana build (F3-pool-6, `run6/`)
+
+### Instrument (patch v5, in addition to the verifier's)
+
+- `crates/aspis-statement`: a feature `f3-tree-log = []`, off unless named. `src/poseidon2.rs` gets same-line
+  appends only (line count unchanged) in five functions:
+  - `permute`, `permute_optimized_untraced` and `permute_optimized_with_trace` record every Poseidon2 permutation,
+    its 16-limb input and output (`F3P`, kind 0, 1, 2);
+  - `merkle_node_compress_v3` records left, right and parent (`F3N`);
+  - `hash_fields` records the domain, the input length, the first 64 input limbs and the output (`F3S`). This covers
+    the note commitments.
+
+  The module `f3_tree`, appended at the end of `src/lib.rs`, hands each record to a Rust-ABI symbol
+  `aspis_f3_tree_log`, because the crate has no SDK dependency. Adding one would change Cargo.lock.
+- `programs/aspis-pool`: a feature `f3-tree-log = ["aspis-statement/f3-tree-log"]`. The module `f3_pool`, appended
+  at the end of `src/lib.rs`, defines that symbol (`sol_log_data`). It also defines `enter`, which records the
+  program id, the instruction data, the clock, the rent and each account (`F3I`, `F3A`), and `exit`, which records
+  the result and the return data (`F3X`). In `processor.rs`, `process_instruction` calls `enter` on its signature line
+  and returns through `exit` on its tail line, so the line count is unchanged. Its early returns before the dispatch
+  are not recorded.
+- `programs/aspis-pool/examples/f3_pool_host.rs`, the host runner. The Pool crate is built for the host at the
+  deployed features plus `f3-tree-log`, release, overflow checks off. The runner:
+  - lays the inputs out exactly as the runtime serializes them and reads them with the SDK's `deserialize`, so
+    account resizing works as on Solana;
+  - calls `processor::process_instruction`;
+  - prints every account's lamports, owner, data length and data SHA-256 after the run.
+- **Host emulation of cross-program calls**, minimal and exact. `sol_invoke_signed` is emulated for three
+  instructions and refuses any other call (`F3HOST cpi-refused`, error `Custom(0xF30E00)`):
+  - System CreateAccount: both accounts must sign, directly or, for the new account, through the caller's seeds
+    (checked with `create_program_address`). The new account must hold no lamports and no data and be system-owned,
+    and the funder must hold enough. The emulation moves the lamports, sets the data length (zeroed) with
+    `AccountInfo::resize` and sets the owner with `assign`.
+  - Token TransferChecked: the authority must sign and own the source. The source, mint and destination must agree on
+    the mint, the decimals must match the mint (byte 44), both token accounts must be initialized, and the source must
+    hold enough. The emulation moves the amount (bytes 64 to 72).
+  - Token InitializeAccount3: the account must be 165 zero bytes and the mint initialized. The emulation writes the
+    mint, the owner and state Initialized (byte 108); every other byte stays zero (amount 0, no delegate, not native,
+    no close authority).
+
+  Each emulated call is printed with its program, data and accounts. The comparison requires this list to equal the
+  SBF run's inner instructions (program, data, accounts, in order). It also requires the accounts after the run to be
+  equal, so any divergence of the emulation from the real System and Token programs shows.
+- `tools/r1-cost-probe/src/bin/f3_pool_sbf.rs`, the SBF harness, and `host/f3_pool_compare.py`, the comparison.
+
+### The deployed configuration is untouched
+
+From the final tree src-f3e (src-nx7 + v5, files sha256 a2b05f35…e999cc), attempt F3-pool-6 built:
+- **Pool, deployed features: 6302e3550929733736a07d035084438eb5dbf3397d856bb3a20613a938f7a83a**, the head Pool;
+- verifier, deployed features (`aspis-statement` changed, so it was rebuilt too): 33d66a28…628ea, the head ELF;
+- instrumented verifier: a022099c…f03d3, unchanged;
+- instrumented Pool: 19f5104a6df8e961379c64028b6688aed7d43d8acda9d00d11ec0e2605af34d8.
+
+The Pool's 28 SBF stack-offset messages are identical in the deployed and instrumented builds
+(`run6/pool-dep-build.stack.txt`). The superseded attempt F3-pool-5 (tree src-f3d, patch v4) gave the same four ELF
+hashes.
+
+### Inputs, and the ids each run carries
+
+| runs | ids | source |
+|---|---|---|
+| `aspis:pool-initialize`, `aspis:deposit-0`, `aspis:deposit-1`, `aspis:forest-checkpoint` | Aspis devnet run of 12 November: Pool 4hxEyoU8…, verifier 8EEVxFAX…, registry 9pWwAcBg…, upload 9DYn3ykk… | the recorded pre-states, instructions and slots of `evidence/aspis-freeze-20261112/devnet/receipts/ASPIS_spend/<step>-recording.json` (future-version, last changed in 0bc75915fae; sha256 in `run6/inputs.sha256`) |
+| `aspis:deposit-0:constructed-N3`, `-N254`, `-N255`, `-N3:page-root-changed` | the same | built by script from `aspis:deposit-0`; see below |
+| `pin2:pool-initialize`, `pin2:deposit-0`, `pin2:deposit-1`, `pin2:forest-checkpoint` | PIN2 run of 11 November: Pool 37hdATMk…, verifier BLgzrkDi…, registry 9pWwAcBg…, upload 9DYn3ykk… | `W/devnet/PIN2_TRANSACTIONS.json` (c510767e…); they replay under the head Pool |
+| `pin2:transfer-settlement-one-tx`, `pin2:withdrawal-settlement-one-tx` | the same, with verifier ELF 33d66a28 at BLgzrkDi… | the recorded settlements re-packed into the one-transaction format as `one_tx_replay` does; SBF only, no host run (see below) |
+
+Each Pool ELF runs at the recorded Pool address. Rent is devnet rent, and signature verification is off.
+
+Constructed deposits. The recorded set includes a forest checkpoint, but both recorded deposits go into an empty lane
+(N = 0, a single carry pattern). Four deposits were therefore built from `aspis:deposit-0`, using the same request,
+commitment and lane 2:
+- the lane holds N = 3, 254 or 255 deterministic canonical leaves, with root and frontier computed natively by the
+  statement crate's `append_one_with_empty_roots`;
+- history page 0 holds the N + 1 roots (`initialize_root_history_page_bytes_v1`);
+- the account list is the one the Pool requires for the page mode: same page (N = 3, 254) is the eight accounts
+  without payer and System program; rollover (N = 255) is eleven accounts, with page 0 read-only and the fresh page 1
+  at index 3;
+- the negative is N = 3 with one bit of the current root changed in page 0.
+
+### Results
+
+| | result |
+|---|---|
+| runs compared, host against SBF | **12 of 12 equal** (`run6/report.json`, status EQUAL): every record in order, every cross-program call, the result, and every account after the run |
+| records compared | 1,347: 606 Poseidon2 permutations, 582 Merkle-node compressions, 8 sponges (note commitments), plus input, account and result records |
+| recorded deposits (4) | 44 permutations, 41 node compressions, 1 sponge each; calls: System CreateAccount (page 0) and Token TransferChecked |
+| recorded forest checkpoints (2) | 47 permutations, 47 node compressions; call: System CreateAccount (checkpoint account) |
+| recorded pool-initialize (2) | no Poseidon2 call; 11 calls (10 System CreateAccount, 1 Token InitializeAccount3), all emulated equal, account states equal |
+| constructed deposits N = 3, 254, 255 | 84 permutations, 81 node compressions, 1 sponge; accepted at the raised limit; account states equal |
+| constructed negative | the same 84, 81 and 1, then rejected with Custom 0x41532003 on both builds |
+| settlements (2) | SBF only: the instrumented Pool records no permutation, compression or sponge, only `F3I`, `F3A` and `F3X`. This confirms by value that the settlement computes no tree digest |
+| instrumented against deployed Pool ELF, both at the raised limit | the same decision, calls and account states in 14 of 14 |
+| frozen Pool ELF 0553a8bd (the devnet program 4hxEyoU8) at the raised limit | decides as the head Pool in 14 of 14 |
+
+Every Poseidon2 permutation, node compression and sponge the Pool computes in these runs is byte-equal between the
+Solana build and the host build. So is every account the Pool writes. **No difference was found.** One check of the
+replay: the frozen ELF's genesis deposit `aspis:deposit-0` costs 1,067,535 compute units in LiteSVM, against
+1,067,235 recorded on devnet. The 300-unit difference is the replay's two compute-budget instructions.
+
+### Compute (a finding outside fidelity)
+
+At the real 1,400,000 limit, every constructed deposit fails with ProgramFailedToComplete ("exceeded CUs meter"). This
+holds for the head Pool and the frozen devnet Pool alike. At the raised limit they need:
+
+| deposit | head Pool 6302e355 | frozen Pool 0553a8bd |
+|---|---|---|
+| genesis, N = 0 (recorded, `aspis:deposit-0`) | 930,696 | 1,067,535 |
+| N = 3, same page | 1,742,242 | 2,003,720 |
+| N = 254, same page | 1,751,707 | 2,013,261 |
+| N = 255, rollover | 1,759,126 | 2,020,775 |
+
+The records show where the cost goes. At genesis there are 41 node compressions: the leaf, then 20 to the new root
+(append), then 20 to the same root again (the next lane image's encoder). At N = 3 there are 81: 20 ending at the
+lane's current root before the leaf, the leaf, 20 more ending at the current root, then 20 and 20 ending at the new
+root. So a deposit into a lane that already holds leaves recomputes the current root twice and the new root twice.
+With the deployed features (`pair-forest-deposit-invariant-audit` is not among them), such a deposit does not fit the
+1,400,000 limit. Only the first deposit into each of the eight lanes fits.
+
+The recorded devnet runs never deposited into a non-empty lane. This is measured in LiteSVM on constructed states. It
+is not a fidelity difference, and changing it needs a source or feature change, so it is reported and not acted on
+here.
+
+### The comparison fires on a planted violation
+
+`host/f3-pool-plant.patch` adds one host-only statement after the permutation in `merkle_node_compress_v3`:
+`#[cfg(all(f3_plant, not(target_os = "solana")))] { state[0] = state[0].add(M31(1)); }`. The tree is src-f3eplant,
+built with `RUSTFLAGS=--cfg f3_plant` (F3-phostplant-6, binary 2c4db0c9…). On the same inputs, `f3_pool_compare.py`
+reports DIFFERENT with exit 1 (`run6/report-plant.json`), in exactly the 10 runs that compute node compressions:
+every deposit and both forest checkpoints. The first difference is the first `F3N` record, at record 16 (recorded
+deposits), 14 (forest checkpoints and same-page constructed deposits) or 17 (rollover). The two pool-initialize runs,
+which compute no Poseidon2, stay equal.
+
+`run6/runs.tsv` has one line per run.
+
+## Deployment ids: the emission against the measurement builds
+
+The verifier embeds two program ids at compile time: `ASPIS_R1_POOL_PROGRAM_ID` and `ASPIS_R1_REGISTRY_PROGRAM_ID`.
+They are read with `option_env!` into `AUDIT_POOL_PROGRAM` and `AUDIT_REGISTRY_PROGRAM` (`r1_pool_adapter.rs` lines 81
+and 85).
+
+| | Pool program id | registry program id |
+|---|---|---|
+| Charon emission (fv_emit_cfg_verifier.json, X7 runs) | 4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1, the Pool of the Aspis devnet run of 12 November | 9pWwAcBg… |
+| head ELF 33d66a28, and every verifier build of this lane | 37hdATMkskKX1hiCWhz4nnzkD7GauYwX8EQwcpUDb3Zt, the Pool of the PIN2 run, whose payments the round gate and this lane replay | 9pWwAcBg… |
+
+So the emission and the measurement ELFs differ in one 32-byte constant. It is used before any digest.
+`validate_asq8` (`r1_pool_adapter_owned.rs` line 411) rejects a request whose `pool_program` is not this constant
+with InvalidInstructionData. The request's id then serves as the owner of the master, checkpoint and lane accounts and
+as the base of their PDA checks. The digests do not depend on the id. Their inputs are the statement (master,
+checkpoint and lane account keys, deployment domain, payment fields) and the proof, and the Pool program id is in
+neither.
+
+What this means for comparing these digests with the Lean lanes:
+
+- Run directly, the emitted definitions (4hxEyoU8) reject every input of this lane (requests naming 37hdATMk) in
+  `validate_asq8`, before the first digest. That rejection is the expected behaviour of that constant, not a
+  fidelity failure.
+- To compare digest for digest with `run4/digests-accept-and-negatives.tsv` and `run4/report.json`, a Lean lane
+  can do one of two things:
+  - evaluate the emitted verification below the id check (`one_tx::verify_unobserved` on the same statement and
+    the same packed proof), which takes no program id;
+  - or use an emission made with the measurement ids.
+- Alternatively, the Aspis run's own settlements (requests naming 4hxEyoU8, proofs already in the one-transaction
+  format) can be replayed here with a head verifier built with the emission's ids. That would give F3 digest
+  sequences under the emission's constant. This lane has not done it.
+
 ## What this does not show
 
 - It is a test on 66 inputs: 2 recorded payments, their 2 negatives each, and 60 seeded mutants. It says nothing
@@ -189,9 +365,7 @@ of record lists, and it reports the first differing record.
 - "Host build" here is a native rustc 1.94.1 build of the head at the deployed features and `cfg` (not
   `target_os = "solana"`). Charon reads the MIR of the same source and `cfg` with its own pinned toolchain; the Lean
   emission is compared by lanes F1 and F2, not here.
-- The emission's deployment ids are `4hxEyoU8…` and `9pWwAcBg…` (fv_emit_cfg_verifier.json). These builds use
-  `37hdATMk…` and `9pWwAcBg…`, the ids of the recorded payments and of ELF 33d66a28. Only the pool-id constant
-  differs.
+- The verifier builds use the measurement ids, not the emission's. See the section above.
 - The host inputs come from the SBF run:
   - the program id, the instruction data and the clock come from the verifier's `F3I` record;
   - the account fields come from its `F3A` records;
@@ -200,14 +374,20 @@ of record lists, and it reports the first differing record.
 - Field values that are not digests (fold values, weights, sums) are not compared here.
 - The instrumented runs use a raised compute limit. The instrumented accepted transfer consumes 1,836,529 units,
   above 1,400,000, because each record costs compute. The deployed-ELF runs at the real limit decide the same.
+- Pool: 12 host-compared inputs, 8 recorded and 4 constructed. The host side emulates exactly three cross-program
+  calls (section 5), checked against the SBF run's calls and account states. The host inputs travel as in the
+  verifier part (`F3I`, `F3A`, account data checked by hash), with the rent added. The two settlements are SBF only.
+  They show that the settlement calls no Poseidon2, but they are not a host comparison. The forest checkpoints are
+  the recorded ones (two lanes holding one deposit each); no checkpoint was constructed.
 
 ## Not done
 
-- The Pool is not instrumented. Its settlement path computes no Merkle or tree digest, by source (section 1). Its
-  Poseidon2 tree hashing runs on deposit and on the forest checkpoint, which these payment runs do not include. A
-  value comparison there would need instrumentation in `aspis-statement` (which has no SDK dependency) and a host run of
-  the Pool processor with its token and system CPIs emulated by syscall stubs. The recorded PIN2 run has `deposit-0`,
-  `deposit-1` and `forest-checkpoint` transactions, but whether they replay under the head Pool was not tried.
+- The Pool's settlements were not run on the host. That would need the verifier's cross-program call emulated on
+  the host, and the settlement has no Poseidon2 to compare.
+- The compute of deposits into non-empty lanes (section 5, "Compute") is reported, not acted on. Whether
+  `pair-forest-deposit-invariant-audit` brings it under 1,400,000 was not measured.
+- The Aspis run's own settlements were not replayed with a head verifier built with the emission's ids ("Deployment
+  ids").
 - The brief says to rerun the final check on Stream C's head emission when it exists. That does not apply here,
   because F3 reads no emission.
 - Nothing was committed to `aspis-next`. The patched trees and targets are under `W/f3` only.
@@ -222,7 +402,9 @@ of record lists, and it reports the first differing record.
 | F3-tree-2, F3-sbfdep-2, F3-sbfins-2 | src-f3b, v2 patch | exit 0; the same two ELF hashes |
 | F3-host-2 | host build from src-f3b | stopped while waiting for a slot. The remaining steps were moved into one slot job, because the three slots were contended. |
 | F3-all-3 | v2: host build, harness build, then runs | exit 1. The harness called `LiteSVM::get_feature_set`, which LiteSVM 0.16.0 gates behind its `internal-test` feature. Fixed in v3 with `LiteSVM::mainnet_feature_set()`, the set `LiteSVM::new()` uses (as `fused_probe.rs` does). |
-| F3-all-4 | src-f3c (v3, final): both SBF builds, host build, harness build, planted host build, sample, SBF runs, host runs, comparison, planted comparison | exit 0, status PASSED |
+| F3-all-4 | src-f3c (v3, final for the verifier): both SBF builds, host build, harness build, planted host build, sample, SBF runs, host runs, comparison, planted comparison | exit 0, status PASSED |
+| F3-pool-5 | Pool, tree src-f3d (v4): verifier and Pool SBF builds (33d66a28, a022099c, 6302e355, 19f5104a), Pool host runner, Pool harness, planted host runner, runs | status FAILED, superseded. Host against SBF was equal in all 12 runs and the plant was caught. The constructed deposits used deposit-0's ten-account list, which the Pool rejects for the same-page mode (InvalidArgument; it wants eight accounts) and, with page 0 writable, for rollover (InvalidAccountData). The deployed ELF ran out of compute at 1,400,000 on all four, so instrumented and deployed decisions differed. Fixed in v5: the page-mode account lists, plus runs of the deployed and frozen ELFs at both limits. |
+| F3-pool-6 | Pool, tree src-f3e (v5, final): the same steps | exit 0, status PASSED; wall 22:28.28, peak RSS 650,040 kB, cgroup memory.peak 2,843,537,408 B, no memory event |
 
 Receipts (`receipts.txt`; each in `W/receipts/<attempt>/`): every scope ran with MemoryHigh 6 GiB, MemoryMax 8 GiB,
 swap max 0, and no memory event. F3-all-4: wall 15:05.51, peak RSS 650,276 kB, cgroup memory.peak 3,077,410,816 B
@@ -237,7 +419,8 @@ including page cache. Per step (`run4/steps.txt`):
 - host runs under 1 s.
 
 The build records (commands, exact environments, source hashes, ELF and binary hashes) are in
-`builds/build-records.txt`. Final tree src-f3c: files sha256 f3ba7fbe…40a71, plant tree 8d73bbdf…2d9282. Binaries:
+`builds/build-records.txt` (verifier) and `builds/build-records-pool.txt` (F3-pool-6). Pool binaries: f3_pool_sbf
+e879825c…, f3_pool_host fdb6a7a8…, planted f3_pool_host 2c4db0c9…. Final tree src-f3c: files sha256 f3ba7fbe…40a71, plant tree 8d73bbdf…2d9282. Binaries:
 
 - f3_sbf 098d1331…;
 - f3_host 44853604… (the same from src-f3b and src-f3c);
@@ -245,14 +428,36 @@ The build records (commands, exact environments, source hashes, ELF and binary h
 
 ## Files
 
-- `host/`: every host script of this lane, and the three patch versions plus the plant patch.
-  - `f3_tree.sh` makes the trees; `f3_build_sbf.sh`, `f3_build_host.sh` and `f3_build_tools.sh` are the builds.
-  - `f3_all.sh` and `f3_launch_all.sh` are the final single-slot job.
-  - `f3_chain1.sh`, `f3_chain1b.sh`, `f3_chain2.sh` and the `-v1`/`-v3` copies are earlier drivers, kept for the
-    record.
+- `host/`: every host script of this lane, the five patch versions (`f3-instrument-v1` to `-v4`, and
+  `f3-instrument.patch` = v5) and the two plant patches.
+  - `f3_tree.sh` and `f3_tree2.sh` make the trees.
+  - The builds are `f3_build_sbf.sh`, `f3_build_host.sh`, `f3_build_tools.sh`, `f3_build_pool_sbf.sh`,
+    `f3_build_pool_host.sh` and `f3_build_tools2.sh`.
+  - `f3_all.sh` / `f3_launch_all.sh` (verifier) and `f3_pool_all.sh` / `f3_launch_pool.sh` (Pool) are the final
+    single-slot jobs. `f3_compare.py` and `f3_pool_compare.py` are the comparisons.
+  - `f3_chain1.sh`, `f3_chain1b.sh`, `f3_chain2.sh` and the `-v1`/`-v3`/`-v5` copies are earlier drivers, kept for
+    the record.
 - `run4/`:
   - `steps.txt`, `sample.tsv`;
   - `report.json`, `report-plant.json`;
   - `runs.tsv`, `digests-accept-and-negatives.tsv`;
   - `inputs.sha256`, `outputs.sha256`.
-- `builds/build-records.txt`, `receipts.txt`.
+- `run6/` (Pool):
+  - `steps.txt`;
+  - `report.json`, `report-plant.json`;
+  - `runs.tsv`;
+  - `inputs.sha256`, `outputs.sha256`;
+  - `pool-dep-build.stack.txt`.
+
+  The full SBF logs and host outputs stay under `W/f3/runs/6`.
+- `builds/build-records.txt`, `builds/build-records-pool.txt`, `receipts.txt`.
+
+## Host housekeeping (lead's instruction, 14 and 15 November)
+
+The build targets under `W/f3/target` were deleted, along with the superseded trees src-f3, src-f3plant, src-f3b,
+src-f3bplant, src-f3d and src-f3dplant. Kept:
+- src-f3c and src-f3cplant, to reproduce the verifier runs;
+- src-f3e and src-f3eplant, to reproduce the Pool runs;
+- `W/f3/out` (ELFs and binaries, 44 MB) and `W/f3/runs` (21 MB).
+
+`W/f3` now holds about 1.1 GB.
