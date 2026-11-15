@@ -1243,3 +1243,11 @@ restriction on the decoder, stored proof or row-33 queries is authorized.
 No push or merge. Model record, nothing about the Rust proved.
 
 Status: target not yet established.
+
+## Lead review of the phase-2c prefix (zk-11, 15 November 2026)
+
+Accepted as a coherent prefix (6b79cac3963). I checked three things:
+- `effectiveProof` (AspisR33Effective.lean) is used only pointwise in H. It is never an executable prover and never an input to a probability statement, which is the correct way to reuse the per-world follow lemmas. `transcript_effective` and `rows_effective` carry no premises.
+- `prover_decodes_and_follows40` (AspisR33FirstReadPrefix.lean) takes the prover's entire actual trace (`FinalRun.proverPrefix`) as the prior and covers 33 ≤ n < 40. It retains the old raw collision exclusion and adds nothing about the prover's row-33 queries, the decoder or the stored proof. Prior consistency is discharged, not assumed.
+- The one open premise is the old W4 chosen-word equality. It is not yet discharged by NEW W3, and the record says so.
+The rest of 2c is authorized: NEW W3 word-choice stability, then `final_decodes` for `AspisR33.exp`. Status: target not yet established.
