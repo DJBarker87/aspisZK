@@ -1345,3 +1345,21 @@ acceptance/check bridge and remaining causal interfaces. No 2b work was started.
 No push or merge occurred. Model record, nothing about the Rust proved.
 
 Status: target not yet established.
+
+## Lead review of phase 2a (zk-11, 15 November 2026)
+
+Accepted. I checked the statements against the ruling:
+- the reader takes the stored proof and uses the decision's own parser (`parsePrefix33S` with the exact factorization `parseReachedS_factor`);
+- it reads only the first 33 entries and is erasure- and enrichment-invariant;
+- typed agreement holds with `input` and `typedRows`;
+- the ignored-slot theorems hold at the level of the rowsR33 Program and the complete verifier, for the same stored proof;
+- the fallback makes no prover call and rejects;
+- the budgets are 136, 975 and 1111.
+ProtocolR33 has no field carrying a fact. No sorry, axiom or raised limit appears. On the host, receipts R33-claims-2, R33-reader-6 and R33-protocol-4 have exit 0 and axioms [propext, Classical.choice, Quot.sound]; the peak was 4.17 GB.
+Not established by 2a, and correctly not claimed:
+- the new FinalPart and checks;
+- the new experiment;
+- follow and charge;
+- the top theorems.
+The verifier still uses the old dV_aspis; 2b replaces it.
+Phase 2b is authorized: job 3 together with the remaining causal compiler, decision and experiment wrappers. Status: target not yet established.
