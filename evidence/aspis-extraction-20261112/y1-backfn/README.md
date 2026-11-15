@@ -857,6 +857,87 @@ fv_emit_gate_rulec_rows.py e25df52d…. All inputs are hashed in `results/c3-1/i
 `results/c3-1/c2/emission.sha256`. Before the host run, C3 was also run locally on the same files with the same
 verdicts.
 
+## 17. C3 over the full history with the backfilled changelog (lead, 15 November)
+
+At research 014eb9e0101 the soundness lead did three things. Copies with blob ids are in
+`rulec/inventory-014eb9e0101/`; the r2f Pool map and the v2 verifier map are unchanged.
+- **Backfill:** all nine pre-v2 changes were added to `ASPIS-TRUST-MAP-CHANGELOG.md` (section "Backfill").
+- **Superseded file:** the 20261114 Pool file is marked superseded, by a `#` line before its header.
+- **Strict reading adopted:** a row that appears or disappears gets an entry.
+
+Every transition now counts.
+
+The backfill table is laid out differently from the v2 table, so C3's entry reading was changed, and then everything
+was rerun, plants included. The changes:
+- columns are found by header name;
+- an optional transition column is read, where `same` repeats the row above, and `--transition` selects entries by
+  it;
+- an item cell may list several items, and each must match a change;
+- `no row` reads as NONE;
+- map files may start with `#` lines.
+
+Item matching also changed. It no longer uses identifier order, because the backfill writes `Option PartialEq::eq`
+(type before trait) for `core::option::{impl PartialEq<Option<T>> for Option<T>}::eq`. Instead the entry's last
+identifier must be the path's last identifier, and its other identifiers must all occur in the path. Rules (a) and
+(b) are unchanged.
+
+Job Y1-c3-2 (`y1_c3_job2.sh`; outputs in `results/c3-2/`):
+
+| program | transition | changelog section (entries) | result |
+|---|---|---|---|
+| verifier | d5be496dbdf (SDK + r2) to 0ab843154e4 (SDK + STD) | Backfill, transition "r2 (d5be)" (4) | pass: 4 class changes, all listed; 4 entries matched |
+| verifier | 0ab843154e4 to a1c9c03137c | none (0) | pass: no change |
+| verifier | a1c9c03137c to dc146b86e44 (v2) | v2 maps (5) | pass: 5 class changes listed; 5 entries matched |
+| verifier | dc146b86e44 to 014eb9e0101 | none (0) | pass: no change |
+| Pool | d5be496dbdf to 0ab843154e4 | none (0) | pass: no change |
+| Pool | 0ab843154e4 (20261114 map) to a1c9c03137c (first r2f map) | Backfill, transition "first r2f map" (3: #5, #6, #7-9) | pass: 5 class changes listed; 3 entries matched |
+| Pool | a1c9c03137c to dc146b86e44 (r2f map regenerated) | v2 maps (4) | pass: 3 class changes listed; 4 entries matched |
+| Pool | r2f map, dc146b86e44 to 014eb9e0101 | none (0) | pass: no change |
+| Pool | 20261114 file, 0ab843154e4 to a1c9c03137c (rows appended) | Backfill, transition "20261114 file" (1: #7-9) | pass: 3 class changes listed; 1 entry matched |
+| Pool | 20261114 file, a1c9c03137c to 014eb9e0101 (superseded marker) | none (0) | pass: no change |
+| planted | v2 Pool map with `program::invoke` changed and unlisted | v2 maps | FAIL, 1 unlisted (the planted row) |
+| planted | changelog with an entry for a change that did not happen | v2 maps | FAIL, 1 entry without a change (the planted entry) |
+| planted | backfilled changelog without entry 3 (verifier Result `Clone::clone`) | Backfill | FAIL, 1 unlisted (exactly that row) |
+
+The third plant was added for this run (`y1_c3_plant/NOTE.txt`). It shows that the counted pre-v2 transitions have
+teeth.
+
+Receipt: Y1-c3-2, exit 0, wall 0:00.68, peak RSS 13,024 kB, cgroup peak 8,646,656 B, no memory event, slot 4.
+Scripts as run: fv_emit_gate_changelog.py 015c90ba…, y1_c3_job2.sh e169e648…; inputs hashed in
+`results/c3-2/inputs.sha256`. A local run of the same job on the same files gave the same last lines.
+
+## 18. C3 matching tightened against the Rent/Clock `get` collision (lead, 15 November)
+
+The lead pointed out a weakness in section 17's rule. Pinning the last name and requiring the other names somewhere
+is close to the crate-plus-last-segment matching that caused the soundness lead's collision bug: both `Sysvar::get`
+rows end in `get`. The section 17 rule did require every other name of the entry to occur in the path, so "Rent
+Sysvar::get" could not reach the Clock row by name. But an entry naming only `get` would reach both rows, and only the
+labels could then pick one. C3 now resolves each entry item by name alone:
+- **(a)** A row is a candidate when every named component of the entry item occurs in the row's path, as a segment
+  or inside the impl text. Order is free and stop words are dropped. The entry's last component must also be the
+  path's last segment.
+- **(b)** Exactly one changed row may be a candidate. Two or more fail as ambiguous, and labels never choose between
+  candidates. The single candidate's cells must then match the entry's old and new labels; a mismatch fails the entry.
+  A class change counts as listed only when it is the resolved row of some entry item.
+
+The collision plants are in `y1_c3_plant/` (see NOTE.txt). Both `Sysvar::get` rows of the v2 r2f Pool map are
+changed to the same class, Rent's from RuntimeRent and Clock's from RuntimeClockSlotBinding, both to TrustedStd, so
+the labels cannot tell them apart:
+
+| changelog | result |
+|---|---|
+| one entry, `solana_sysvar Rent::get` | resolves to the Rent row only; the Clock row FAILs as unlisted (gate FAIL, 1 unlisted) |
+| entries for Rent and Clock | pass; each resolves to its own row |
+| one entry naming just `get` | FAIL: ambiguous, 2 changed rows; both rows unlisted (2 unlisted, 1 entry without a change) |
+
+Full history rerun (job Y1-c3-3, `results/c3-3/`): the ten transitions of section 17 all pass. Every entry item
+resolves to exactly one row, and no entry is ambiguous. The three earlier plants still FAIL as before, and the three
+collision plants give the table above.
+
+Receipt: Y1-c3-3, exit 0, wall 0:00.84, peak RSS 13,024 kB, cgroup peak 8,482,816 B, no memory event, slot 4.
+Scripts as run: fv_emit_gate_changelog.py e0d5f980…, y1_c3_job2.sh 1262eb92… (Y1-c3-2 ran its earlier text,
+e169e648…, without the collision plants). A local run gave the same verdicts.
+
 ## Files
 
 `fv_emit_gate_backfn.py` (the gate), `fv_emit_gate_rulec_rows.py` (rule C rows), `y1_plant/` and `y1_plant.sh`
@@ -865,9 +946,10 @@ and library dump), `y1_crosscheck.py`, `y1_lib_table.py`, `y1_gate_job.sh` (firs
 run), `y1_crows_job.sh` (row check), `fv_emit_gate_iterwalk.py`, `y1_keeps.txt`, `y1_ix_e_job.sh`,
 `y1_plant2_job.sh` and `pvtypegate/` (section 12), `y1_ix_e_job2.sh`, `y1_ix_e_job3.sh`, `y1_plant/opaque/` and
 `y1_plant/entries-3.txt` (section 13), `fv_emit_gate_extmap.py` and `y1_c2_job.sh` (section 14), `y1_r2f_job.sh` (section 15),
-`fv_emit_gate_changelog.py`, `y1_c3_job.sh` and `y1_c3_plant/` (section 16), `driver/` (patched
+`fv_emit_gate_changelog.py`, `y1_c3_job.sh` and `y1_c3_plant/` (section 16), `y1_c3_job2.sh` and
+`rulec/inventory-014eb9e0101/` (section 17), `driver/` (patched
 job script and patch), `rulec/inventory/` (trust inventory, research 0ab843154e4), `rulec/inventory-d5be496dbdf/` (as
 read for Y1-crows-1 and the C2 historical case), `rulec/inventory-r2f-a1c9c03137c/` and `rulec/inventory-v2-dc146b86e44/`
 (sections 15 and 16; the driver's trust/ is the latter) and `rulec/inventory-63f493135204/` (as read for Y1-gate-4),
-`results/` (gate-1, gate-4, crows-1, ixe-2, ixe2-1, ixe2-2, c2-1, c2-2-local, r2f-1, r2f-1-local, c3-1, meta-all-1, plant-1 and plant2-1 outputs
+`results/` (gate-1, gate-4, crows-1, ixe-2, ixe2-1, ixe2-2, c2-1, c2-2-local, r2f-1, r2f-1-local, c3-1, c3-2, c3-3, meta-all-1, plant-1 and plant2-1 outputs
 and hashes; LLBCs replaced by their hashes), `receipts/`.
