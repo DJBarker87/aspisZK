@@ -152,3 +152,29 @@ mutations, with overflow checks on and off.
 
 Native tests with a CPI model: heap and stack behaviour on SBF, the real CPI account refresh, and LiteSVM are not covered.
 Registry authentication and verifier dispatch are not compared. Both sides use the head's statement crate.
+
+## Round 2g re-run (rebased onto aspis-next 80a44547ef4)
+
+Branch `streamc/pooltests-20261115` rebased (no conflict) onto 80a44547ef4: head 5833e9fb228 (three rebased commits plus one).
+The only change to the test file is a new deposit pass (5): because round 2g's deposit skips the second stored-root
+validation, every byte of the lane image is flipped with two bit patterns, and the lane's stored root is replaced by another
+canonical digest, with and without the page's retained root changed to match, in genesis, same-page (k = 1, 50, 254) and
+rollover shapes: 5 x (768 x 2 + 2) = 7,690 cases. The deposit test now has 19,890 cases. **No deposit case differs from
+frozen** beyond the D1 held-borrow class: no frozen/head disagreement on a lane whose stored root disagrees with its
+frontier. `tests_body.rs`, `gen.py` and `gen-check-output.txt` in this directory are refreshed to 5833e9fb228
+(`--check`: ok, regenerated file identical; the frozen mirror is unchanged, it comes from 3d700effcab).
+
+Run `SC-PT-tests-2` (same recipe, `fv_slot.sh`, cap 8 GiB, swap 0), exit 0, wall 7:56, cgroup peak 1,441,280,000 bytes,
+maximum RSS 577,428 kB:
+
+| overflow checks | build | 5 new tests, one thread | whole aspis-pool lib suite, default parallelism |
+|---|---|---|---|
+| OFF | exit 0, 115 s | 5 passed, 21 s | 110 passed, 0 failed, 32 s |
+| ON | exit 0, 179 s | 5 passed, 76 s | 110 passed, 0 failed, 52 s |
+
+Finding case counts unchanged: W1 21, S1 99, D1 167, C1 71, I1 36; classification and the duplicate-rejection table above
+apply to the 2g head as the findings are unchanged (the 2g head line numbers in the table were not re-derived).
+
+ELF: run `SC-PT-elf-2`, exit 0, wall 2:02, cgroup peak 1,040,367,616 bytes, maximum RSS 642,764 kB. `aspis_pool.so`
+sha256 `3c530d3445d779392b0871acbe47c4f0bb86cd7d44172122f29971ea4e2b28b0`, byte-identical to lane F3's build of
+80a44547ef4's Pool (`f3/r2g/x7c/runs/r2g-80a44547ef4/sbf/pool`, same hash in `f3/out/R2G-f2-pool`).
