@@ -5342,3 +5342,730 @@ mod withdrawal {
         assert!(tally.count("panic") > 0, "no borrowed-account panic case reached");
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Handler scaffolding shared by the initialize, deposit, checkpoint and settlement differentials
+// ---------------------------------------------------------------------------------------------------------------
+
+mod handlers {
+    use super::*;
+
+    /// One handler input: accounts, instruction data, the CPI model's failing call, and an optional held borrow.
+    #[derive(Clone)]
+    pub(super) struct Hcase {
+        pub fixtures: Vec<Fixture>,
+        pub data: Vec<u8>,
+        pub fail_at: Option<usize>,
+        /// (account index, mutable): hold a data borrow of this account across the call
+        pub hold: Option<(usize, bool)>,
+        pub slot: u64,
+    }
+
+    /// Which implementation to run. A handler is a closure over the infos, the data and the model CPI.
+    pub(super) fn run(
+        c: &Hcase,
+        f: impl FnOnce(&[AccountInfo<'_>], &[u8], &mut Sim) -> ProgramResult,
+    ) -> Run {
+        let mut fixtures = c.fixtures.clone();
+        let infos = infos_of(&mut fixtures);
+        let mut sim = Sim::new(c.fail_at);
+        let held_mut;
+        let held_shared;
+        match c.hold {
+            Some((i, true)) if i < infos.len() => {
+                held_mut = infos[i].try_borrow_mut_data().ok();
+                held_shared = None;
+            }
+            Some((i, false)) if i < infos.len() => {
+                held_mut = None;
+                held_shared = infos[i].try_borrow_data().ok();
+            }
+            _ => {
+                held_mut = None;
+                held_shared = None;
+            }
+        }
+        let outcome = quiet(|| f(&infos, &c.data, &mut sim));
+        drop(held_mut);
+        drop(held_shared);
+        Run {
+            outcome: outcome.map(|r| format!("{r:?}")),
+            accounts: snapshot(&infos),
+            calls: sim.mock.calls.clone(),
+        }
+    }
+
+    pub(super) fn label(r: &Run) -> String {
+        match &r.outcome {
+            Ok(t) => t.clone(),
+            Err(p) => (*p).into(),
+        }
+    }
+
+    pub(super) fn describe(r: &Run) -> String {
+        format!("{:?} calls={}", r.outcome, r.calls.len())
+    }
+
+    /// First difference between two runs, as text (accounts are compared field by field).
+    pub(super) fn diff(h: &Run, f: &Run) -> String {
+        let mut out = format!("outcome head={:?} frozen={:?}; calls head={} frozen={}", h.outcome, f.outcome, h.calls.len(), f.calls.len());
+        if h.calls != f.calls {
+            for (i, (a, b)) in h.calls.iter().zip(f.calls.iter()).enumerate() {
+                if a != b {
+                    out += &format!("\n first differing call {i}:\n  head  {a}\n  frozen {b}");
+                    break;
+                }
+            }
+        }
+        for (i, (a, b)) in h.accounts.iter().zip(f.accounts.iter()).enumerate() {
+            if a != b {
+                let (ka, oa, la, da, sa, wa, ea) = a;
+                let (_, ob, lb, db, sb, wb, eb) = b;
+                let first = da.iter().zip(db.iter()).position(|(x, y)| x != y);
+                out += &format!(
+                    "\n account {i} {ka}: owner {}/{} lamports {la}/{lb} data len {}/{} first differing byte {:?} flags {}{}{}/{}{}{}",
+                    oa == ob,
+                    true,
+                    da.len(),
+                    db.len(),
+                    first,
+                    *sa as u8,
+                    *wa as u8,
+                    *ea as u8,
+                    *sb as u8,
+                    *wb as u8,
+                    *eb as u8
+                );
+                break;
+            }
+        }
+        out
+    }
+
+    /// FINDING class "borrow ordering under a held borrow": with a data borrow held on one account by the caller, the frozen
+    /// run returns AccountBorrowFailed, the head run returns an error (the same, or one raised by the later call it made),
+    /// the frozen calls are a prefix of the head's calls, and the
+    /// runs differ only in the data bytes of accounts (same key, owner, lamports, flags, data length). The frozen
+    /// handlers acquired every mutable data borrow before their token CPI and before their first data write; the
+    /// head takes each borrow inside the write boundary, after the token CPI and after earlier writes. So the head
+    /// can make the token CPI, or write a prefix of its data writes, before the borrow fails. The error is the same,
+    /// the Solana runtime discards a failed instruction's account changes, and the Pool holds no borrow of its own
+    /// at those points (it is the only code that runs in the invocation).
+    pub(super) fn partial_write_only(c: &Hcase, h: &Run, f: &Run) -> bool {
+        c.hold.is_some()
+            && f.outcome == Ok(format!("{:?}", Err::<(), _>(ProgramError::AccountBorrowFailed)))
+            && matches!(&h.outcome, Ok(text) if text.starts_with("Err("))
+            && f.calls.len() <= h.calls.len()
+            && h.calls[..f.calls.len()] == f.calls[..]
+            && h.accounts.len() == f.accounts.len()
+            && h.accounts.iter().zip(f.accounts.iter()).all(|(a, b)| {
+                a == b || (a.0 == b.0 && a.1 == b.1 && a.2 == b.2 && a.3.len() == b.3.len() && a.4 == b.4 && a.5 == b.5 && a.6 == b.6)
+            })
+    }
+
+    pub(super) fn tweak_data(data: &mut Vec<u8>, state: &mut u64) {
+        match next(state) % 6 {
+            0 => {
+                data.pop();
+            }
+            1 => data.push(0),
+            2 => {
+                if !data.is_empty() {
+                    let at = (next(state) as usize) % data.len();
+                    data[at] ^= 1 << (next(state) % 8);
+                }
+            }
+            3 => data.truncate((next(state) as usize) % (data.len() + 1)),
+            4 => data.clear(),
+            _ => {
+                if !data.is_empty() {
+                    let at = (next(state) as usize) % data.len();
+                    data[at] = data[at].wrapping_add(1);
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Initialize: `process_pair_forest_initialize_with_runtime_v1` (head: create stage, zeroed stage, write stage)
+// ---------------------------------------------------------------------------------------------------------------
+//
+// Head: pair_forest.rs `process_pair_forest_initialize_with_runtime_v1`, composing `plan_initialize_accounts_v1`,
+// `create_initialize_accounts_v1`, `require_initialize_accounts_zeroed_v1` and `write_initialize_accounts_v1`
+// (`initialize_writes_fit_v1`). Frozen: the whole function of the same name in frozen pair_forest.rs.
+
+mod initialize {
+    use super::{handlers::*, *};
+    use crate::{
+        pair_forest::{
+            encode_pair_forest_initialize_instruction_v1, pool_v1_pair_forest_lane_address, pool_v1_pair_forest_master_address,
+        },
+        state::PoolInitializationV1,
+        vault::{pool_v1_vault_authority_address, pool_v1_vault_token_account_address},
+    };
+    use aspis_core::field::M31;
+    use aspis_statement::pool_v1::{VerifierPolicyV1, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES};
+
+    pub(super) fn initialization(mint: Pubkey) -> PoolInitializationV1 {
+        PoolInitializationV1 {
+            asset_mint: mint.to_bytes(),
+            token_program: LEGACY_SPL_TOKEN_PROGRAM_ID.to_bytes(),
+            asset_id: M31(4),
+            deployment_domain: [5u8; 32],
+            verifier_policy: VerifierPolicyV1 {
+                flags: 1,
+                registry_program: [6u8; 32],
+                registry_authority: [0u8; 32],
+                policy_binding: [7u8; 32],
+            },
+        }
+    }
+
+    pub(super) fn mint_account(mint: Pubkey) -> Fixture {
+        let mut data = vec![0u8; LEGACY_SPL_TOKEN_MINT_ACCOUNT_BYTES];
+        data[45] = 1;
+        let mut f = Fixture::new(mint, LEGACY_SPL_TOKEN_PROGRAM_ID, 1, data);
+        f.writable = false;
+        f
+    }
+
+    pub(super) fn token_program_account() -> Fixture {
+        let mut f = Fixture::new(LEGACY_SPL_TOKEN_PROGRAM_ID, bpf_loader::id(), 1, Vec::new());
+        f.writable = false;
+        f.executable = true;
+        f
+    }
+
+    pub(super) fn payer_account(state: &mut u64) -> Fixture {
+        let mut f = Fixture::new(pk(state), system_program::id(), 1_000_000_000_000, Vec::new());
+        f.signer = true;
+        f
+    }
+
+    pub(super) fn system_program_account() -> Fixture {
+        let mut f = Fixture::new(system_program::id(), native_loader::id(), 1, Vec::new());
+        f.writable = false;
+        f.executable = true;
+        f
+    }
+
+    /// One program account in a chosen starting state: fresh (system, empty), prefunded, precreated, or damaged.
+    pub(super) fn starting_state(state: &mut u64, key: Pubkey, owner: Pubkey, len: usize, zero_data: Vec<u8>) -> Fixture {
+        let rent = rent_for(len);
+        match next(state) % 14 {
+            0..=5 => Fixture::new(key, system_program::id(), 0, Vec::new()),
+            6 => Fixture::new(key, system_program::id(), 1, Vec::new()),
+            7 => Fixture::new(key, system_program::id(), rent - 1, Vec::new()),
+            8 => Fixture::new(key, system_program::id(), rent, Vec::new()),
+            9 => Fixture::new(key, system_program::id(), rent + 1 + next(state) % 5, Vec::new()),
+            10 | 11 => Fixture::new(key, owner, rent, zero_data),
+            12 => {
+                let mut d = zero_data;
+                match next(state) % 4 {
+                    0 => d.push(0),
+                    1 => {
+                        d.pop();
+                    }
+                    2 => {
+                        let at = (next(state) as usize) % d.len().max(1);
+                        if !d.is_empty() {
+                            d[at] = 1;
+                        }
+                    }
+                    _ => {}
+                }
+                let lamports = if next(state) % 2 == 0 { rent } else { rent - 1 };
+                Fixture::new(key, owner, lamports, d)
+            }
+            _ => Fixture::new(key, if next(state) % 2 == 0 { pk(state) } else { system_program::id() }, rent, zero_data),
+        }
+    }
+
+    pub(super) fn base(state: &mut u64, program_id: &Pubkey) -> (Vec<Fixture>, Vec<u8>) {
+        let mint = pk(state);
+        let master = pool_v1_pair_forest_master_address(program_id, &mint).0;
+        let mut accounts = Vec::new();
+        accounts.push(starting_state(state, master, *program_id, POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES, vec![0u8; POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES]));
+        for lane in 0..8u8 {
+            let key = pool_v1_pair_forest_lane_address(program_id, &master, lane).unwrap().0;
+            accounts.push(starting_state(state, key, *program_id, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, vec![0u8; POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES]));
+        }
+        accounts.push(mint_account(mint));
+        let vault_key = pool_v1_vault_token_account_address(program_id, &master).0;
+        let authority = pool_v1_vault_authority_address(program_id, &master).0;
+        let vault = match next(state) % 6 {
+            0..=3 => Fixture::new(vault_key, system_program::id(), 0, Vec::new()),
+            4 => Fixture::new(vault_key, system_program::id(), 1 + next(state) % rent_for(LEGACY_SPL_TOKEN_ACCOUNT_BYTES), Vec::new()),
+            _ => {
+                let mut data = vec![0u8; LEGACY_SPL_TOKEN_ACCOUNT_BYTES];
+                data[..32].copy_from_slice(mint.as_ref());
+                data[32..64].copy_from_slice(authority.as_ref());
+                data[108] = 1;
+                if next(state) % 4 == 0 {
+                    let at = (next(state) as usize) % data.len();
+                    data[at] ^= 1;
+                }
+                Fixture::new(vault_key, LEGACY_SPL_TOKEN_PROGRAM_ID, rent_for(LEGACY_SPL_TOKEN_ACCOUNT_BYTES), data)
+            }
+        };
+        accounts.push(vault);
+        accounts.push(token_program_account());
+        accounts.push(payer_account(state));
+        accounts.push(system_program_account());
+        let data = encode_pair_forest_initialize_instruction_v1(&initialization(mint)).unwrap().to_vec();
+        (accounts, data)
+    }
+
+    pub(super) fn head(program_id: Pubkey) -> impl Fn(&[AccountInfo<'_>], &[u8], &mut Sim) -> ProgramResult {
+        move |infos, data, sim| crate::pair_forest::process_pair_forest_initialize_with_runtime_v1(&program_id, infos, data, &Rent::default(), sim)
+    }
+
+    pub(super) fn frozen_fn(program_id: Pubkey) -> impl Fn(&[AccountInfo<'_>], &[u8], &mut Sim) -> ProgramResult {
+        move |infos, data, sim| frozen::pair_forest::process_pair_forest_initialize_with_runtime_v1(&program_id, infos, data, &Rent::default(), sim)
+    }
+
+    fn mutate_case(state: &mut u64, fixtures: &mut Vec<Fixture>, data: &mut Vec<u8>) {
+        let keys: Vec<Pubkey> = fixtures.iter().map(|f| f.key).collect();
+        match next(state) % 12 {
+            0 => tweak_data(data, state),
+            1 => {
+                fixtures.pop();
+            }
+            2 => {
+                let f = fixtures[(next(state) as usize) % fixtures.len()].clone();
+                fixtures.push(f);
+            }
+            3 => {
+                let (a, b) = ((next(state) as usize) % fixtures.len(), (next(state) as usize) % fixtures.len());
+                fixtures.swap(a, b);
+            }
+            _ => {
+                let at = (next(state) as usize) % fixtures.len();
+                let op = next(state) as usize;
+                mutate_fixture(&mut fixtures[at], op, state, &keys, &[0, 1, 32, 33, 64, 108, 4095]);
+            }
+        }
+    }
+
+    #[derive(Default)]
+    struct Stats {
+        tally: Tally,
+        calls_hist: BTreeMap<usize, usize>,
+        cases: usize,
+        partial: usize,
+        first_partial: Option<String>,
+    }
+
+    fn check(stats: &mut Stats, program_id: Pubkey, c: &Hcase, what: &str) {
+        let (h, f) = (run(c, head(program_id)), run(c, frozen_fn(program_id)));
+        if h != f {
+            assert!(
+                partial_write_only(c, &h, &f),
+                "initialize differs from the frozen body ({what}, fail_at {:?}, hold {:?}): {}",
+                c.fail_at, c.hold, diff(&h, &f)
+            );
+            stats.partial += 1;
+            if stats.first_partial.is_none() {
+                stats.first_partial = Some(format!("{what}, hold {:?}, fail_at {:?}", c.hold, c.fail_at));
+            }
+        }
+        stats.tally.add(label(&f));
+        *stats.calls_hist.entry(f.calls.len()).or_insert(0) += 1;
+        stats.cases += 1;
+    }
+
+    #[test]
+    fn initialize_agrees_with_the_frozen_body() {
+        let _gate = gate();
+        let _rent = crate::processor::x2f_test_support::rent_stub();
+        let program_id = Pubkey::new_from_array([7u8; 32]);
+        let mut state = 0x1a17_0001u64;
+        let mut stats = Stats::default();
+        // 1. random bases with zero to three mutations, a failing CPI in one case of four, a held borrow in one of twenty
+        let n1 = 6_000usize;
+        for case in 0..n1 {
+            let (mut fixtures, mut data) = base(&mut state, &program_id);
+            let mutations = if case % 4 == 0 { 0 } else { 1 + (next(&mut state) % 3) as usize };
+            for _ in 0..mutations {
+                mutate_case(&mut state, &mut fixtures, &mut data);
+            }
+            let fail_at = if next(&mut state) % 4 == 0 { Some((next(&mut state) % 30) as usize) } else { None };
+            let hold = if next(&mut state) % 20 == 0 { Some(((next(&mut state) as usize) % 14, next(&mut state) % 2 == 0)) } else { None };
+            check(&mut stats, program_id, &Hcase { fixtures, data, fail_at, hold, slot: 0 }, &format!("random case {case}"));
+        }
+        // 2. unmutated bases with a borrow held on each of the 14 accounts, shared and mutable
+        let n2 = 150usize;
+        for case in 0..n2 {
+            let (fixtures, data) = base(&mut state, &program_id);
+            for account in 0..14 {
+                for mutable in [false, true] {
+                    check(&mut stats, program_id, &Hcase { fixtures: fixtures.clone(), data: data.clone(), fail_at: None, hold: Some((account, mutable)), slot: 0 }, &format!("held borrow case {case} account {account} mutable {mutable}"));
+                }
+            }
+        }
+        // 3. unmutated bases with the CPI model failing at each call index up to 24
+        let n3 = 120usize;
+        for case in 0..n3 {
+            let (fixtures, data) = base(&mut state, &program_id);
+            for at in 0..25 {
+                check(&mut stats, program_id, &Hcase { fixtures: fixtures.clone(), data: data.clone(), fail_at: Some(at), hold: None, slot: 0 }, &format!("fail case {case} at {at}"));
+            }
+        }
+        stats.tally.show("initialize");
+        std::println!(
+            "initialize: {} cases differ only as FINDING I1 (borrow ordering under a held borrow), first: {:?}",
+            stats.partial, stats.first_partial
+        );
+        std::println!("initialize: CPI calls per run {:?}", stats.calls_hist);
+        assert_eq!(stats.cases, n1 + n2 * 28 + n3 * 25);
+        assert!(stats.partial > 0, "I1 not reproduced");
+        assert!(stats.tally.count("Ok(())") >= 300, "too few accepted runs");
+        assert!(stats.calls_hist.get(&0).copied().unwrap_or(0) > 0 && stats.calls_hist.keys().any(|k| *k >= 11), "creation paths not covered");
+        for e in [
+            PoolV1ProgramError::InvalidPayer,
+            PoolV1ProgramError::InvalidSystemProgram,
+            PoolV1ProgramError::InvalidTokenProgram,
+            PoolV1ProgramError::InvalidFreshAccount,
+            PoolV1ProgramError::InvalidVaultTokenAddress,
+            PoolV1ProgramError::UnsupportedTokenConfiguration,
+        ] {
+            let needle = format!("Err({})", code(e));
+            assert!(stats.tally.0.keys().any(|k| *k == needle), "rejection path not exercised: {needle}");
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Deposit: `process_pair_forest_deposit_with_runtime_v1`
+// ---------------------------------------------------------------------------------------------------------------
+//
+// Head: pair_forest.rs `process_pair_forest_deposit_with_runtime_v1`, composing `load_deposit_inputs_v1`,
+// `select_deposit_page_mode_v1`, `plan_deposit_transfer_v1`, `prepare_deposit_writable_page_v1`,
+// `settle_deposit_transfer_v1` and `write_deposit_accounts_v1` (with `deposit_page_write_v1`, `write_root_page_v1`,
+// `write_range_fits_v1`, `root_page_write_fits_v1`). Frozen: the whole function of the same name in frozen
+// pair_forest.rs, which holds the page writes (`write_new_page_unchecked` / `append_roots_unchecked`) inline.
+
+mod deposit {
+    use super::{handlers::*, initialize, *};
+    use crate::{
+        deposit::DepositRequestV1,
+        empty_roots::POOL_V1_PAIR_EMPTY_ROOTS,
+        history::{pool_v1_root_page_address, write_new_page_unchecked},
+        pair_forest::{encode_pair_forest_deposit_instruction_v1, pool_v1_pair_forest_lane_address, pool_v1_pair_forest_master_address},
+        vault::{pool_v1_vault_authority_address, pool_v1_vault_token_account_address},
+    };
+    use aspis_core::field::M31;
+    use aspis_statement::{
+        pool_v1::{
+            encode_pool_v1_pair_forest_lane_state_v1, encode_pool_v1_pair_forest_master_v1, pool_v1_note_commitment,
+            pool_v1_pair_forest_deposit_lane_v1, IncrementalMerkleTreeV1, PoolIdentityV1, PoolV1PairForestLaneStateV1,
+            PoolV1PairForestMasterV1, VerifierPolicyV1, POOL_V1_PAIR_FOREST_ALL_LANES_MASK, POOL_V1_PAIR_TREE_DEPTH,
+            POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+        },
+        poseidon2::Digest,
+    };
+
+    pub(super) fn digest(seed: u32) -> Digest {
+        core::array::from_fn(|index| M31(seed + 13 * index as u32))
+    }
+
+    /// `trees[k]` is the lane tree after `k` leaves, for `k` in `0..=256`.
+    pub(super) fn trees() -> Vec<IncrementalMerkleTreeV1> {
+        let mut trees = Vec::with_capacity(257);
+        trees.push(IncrementalMerkleTreeV1 {
+            next_leaf_index: 0,
+            root: POOL_V1_PAIR_EMPTY_ROOTS[POOL_V1_PAIR_TREE_DEPTH],
+            frontier: core::array::from_fn(|level| POOL_V1_PAIR_EMPTY_ROOTS[level]),
+        });
+        for k in 1..=256u32 {
+            let next = trees[k as usize - 1].append_one_with_empty_roots(digest(10_000 + k), &POOL_V1_PAIR_EMPTY_ROOTS).unwrap().0;
+            trees.push(next);
+        }
+        trees
+    }
+
+    pub(super) fn master_state(program_id: &Pubkey, mint: &Pubkey) -> (Pubkey, PoolV1PairForestMasterV1) {
+        let (key, bump) = pool_v1_pair_forest_master_address(program_id, mint);
+        (
+            key,
+            PoolV1PairForestMasterV1 {
+                bump,
+                identity: PoolIdentityV1 {
+                    pool: key.to_bytes(),
+                    asset_mint: mint.to_bytes(),
+                    token_program: LEGACY_SPL_TOKEN_PROGRAM_ID.to_bytes(),
+                    asset_id: M31(4),
+                    deployment_domain: [5u8; 32],
+                },
+                verifier_policy: VerifierPolicyV1 {
+                    flags: 1,
+                    registry_program: [6u8; 32],
+                    registry_authority: [0u8; 32],
+                    policy_binding: [7u8; 32],
+                },
+                initialized_lane_mask: POOL_V1_PAIR_FOREST_ALL_LANES_MASK,
+                has_checkpoint: false,
+                next_checkpoint_sequence: 0,
+                last_checkpoint_lane_sequences: [0u64; 8],
+            },
+        )
+    }
+
+    pub(super) fn lane_image(program_id: &Pubkey, master: &Pubkey, lane_id: u8, tree: &IncrementalMerkleTreeV1) -> Vec<u8> {
+        let bump = pool_v1_pair_forest_lane_address(program_id, master, lane_id).unwrap().1;
+        encode_pool_v1_pair_forest_lane_state_v1(
+            &PoolV1PairForestLaneStateV1 { bump, master: master.to_bytes(), lane_id, tree: tree.clone() },
+            &POOL_V1_PAIR_EMPTY_ROOTS,
+        )
+        .unwrap()
+        .to_vec()
+    }
+
+    /// The root-history page `page_number` of a lane whose tree has `leaves` leaves: roots `first..=leaves`.
+    pub(super) fn page_image(lane_key: &Pubkey, trees: &[IncrementalMerkleTreeV1], page_number: u64, leaves: usize) -> Vec<u8> {
+        let first = page_number as usize * 256;
+        let roots: Vec<Digest> = (first..=leaves).map(|k| trees[k].root).collect();
+        let mut data = vec![0u8; POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES];
+        write_new_page_unchecked(&mut data, lane_key, page_number, first as u64, &roots);
+        data
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub(super) enum Mode {
+        Genesis,
+        SamePage,
+        Rollover,
+    }
+
+    pub(super) fn source_and_vault(state: &mut u64, program_id: &Pubkey, master: &Pubkey, mint: &Pubkey, amount: u32) -> (Fixture, Fixture, Fixture) {
+        let source_authority = pk(state);
+        let mut source_data = vec![0u8; LEGACY_SPL_TOKEN_ACCOUNT_BYTES];
+        source_data[..32].copy_from_slice(mint.as_ref());
+        source_data[32..64].copy_from_slice(source_authority.as_ref());
+        source_data[64..72].copy_from_slice(&(u64::from(amount) + next(state) % 100).to_le_bytes());
+        source_data[108] = 1;
+        let source = Fixture::new(pk(state), LEGACY_SPL_TOKEN_PROGRAM_ID, 1, source_data);
+        let mut authority = Fixture::new(source_authority, system_program::id(), 1, Vec::new());
+        authority.signer = true;
+        authority.writable = false;
+        let mut vault_data = vec![0u8; LEGACY_SPL_TOKEN_ACCOUNT_BYTES];
+        vault_data[..32].copy_from_slice(mint.as_ref());
+        vault_data[32..64].copy_from_slice(pool_v1_vault_authority_address(program_id, master).0.as_ref());
+        vault_data[64..72].copy_from_slice(&(next(state) % 1_000).to_le_bytes());
+        vault_data[108] = 1;
+        let vault = Fixture::new(
+            pool_v1_vault_token_account_address(program_id, master).0,
+            LEGACY_SPL_TOKEN_PROGRAM_ID,
+            rent_for(LEGACY_SPL_TOKEN_ACCOUNT_BYTES),
+            vault_data,
+        );
+        (source, authority, vault)
+    }
+
+    /// A valid deposit in `mode` at leaf count `k` (0 for genesis, 1..=254 same page, 255 rollover).
+    pub(super) fn base(state: &mut u64, program_id: &Pubkey, trees: &[IncrementalMerkleTreeV1], mode: Mode, k: usize) -> (Vec<Fixture>, Vec<u8>) {
+        let mint = pk(state);
+        let (master_key, master) = master_state(program_id, &mint);
+        let amount = 1 + (next(state) % 50) as u32;
+        let (owner_key, salt) = (digest(next(state) as u32 % 1_000_000), digest(next(state) as u32 % 1_000_000));
+        let commitment = pool_v1_note_commitment(&owner_key, amount, M31(4), &salt);
+        let lane_id = pool_v1_pair_forest_deposit_lane_v1(&commitment).unwrap();
+        let payload_len = (next(state) % 4) as usize;
+        let payload = vec![7u8; payload_len];
+        let data = encode_pair_forest_deposit_instruction_v1(&DepositRequestV1 { owner_key, amount, salt, encrypted_note_payload: &payload }).unwrap();
+        let mut master_fx = Fixture::new(master_key, *program_id, 1, encode_pool_v1_pair_forest_master_v1(&master).unwrap().to_vec());
+        master_fx.writable = false;
+        let lane_key = pool_v1_pair_forest_lane_address(program_id, &master_key, lane_id).unwrap().0;
+        let leaves = if mode == Mode::Genesis { 0 } else { k };
+        let lane_fx = Fixture::new(lane_key, *program_id, 1, lane_image(program_id, &master_key, lane_id, &trees[leaves]));
+        let (source, authority, vault) = source_and_vault(state, program_id, &master_key, &mint, amount);
+        let (mint_fx, token, payer, system) =
+            (initialize::mint_account(mint), initialize::token_program_account(), initialize::payer_account(state), initialize::system_program_account());
+        let fresh = |state: &mut u64, number: u64| {
+            let key = pool_v1_root_page_address(program_id, &lane_key, number).0;
+            initialize::starting_state(state, key, *program_id, POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES, vec![0u8; POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES])
+        };
+        let existing = |number: u64, leaves: usize| {
+            let key = pool_v1_root_page_address(program_id, &lane_key, number).0;
+            Fixture::new(key, *program_id, rent_for(POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES), page_image(&lane_key, trees, number, leaves))
+        };
+        let fixtures = match mode {
+            Mode::Genesis => vec![master_fx, lane_fx, fresh(state, 0), mint_fx, source, authority, vault, token, payer, system],
+            Mode::SamePage => vec![master_fx, lane_fx, existing(0, k), mint_fx, source, authority, vault, token],
+            Mode::Rollover => vec![master_fx, lane_fx, { let mut current = existing(0, k); current.writable = false; current }, fresh(state, 1), mint_fx, source, authority, vault, token, payer, system],
+        };
+        (fixtures, data)
+    }
+
+    pub(super) fn head(program_id: Pubkey) -> impl Fn(&[AccountInfo<'_>], &[u8], &mut Sim) -> ProgramResult {
+        move |infos, data, sim| crate::pair_forest::process_pair_forest_deposit_with_runtime_v1(&program_id, infos, data, &Rent::default(), sim)
+    }
+
+    pub(super) fn frozen_fn(program_id: Pubkey) -> impl Fn(&[AccountInfo<'_>], &[u8], &mut Sim) -> ProgramResult {
+        move |infos, data, sim| frozen::pair_forest::process_pair_forest_deposit_with_runtime_v1(&program_id, infos, data, &Rent::default(), sim)
+    }
+
+    /// Interesting offsets: the page header, the first slots, the last slot, token account fields, the lane header.
+    const OFFSETS: [usize; 24] = [0, 4, 5, 6, 7, 8, 39, 40, 48, 56, 57, 58, 63, 64, 95, 96, 127, 128, 8223, 8255, 72, 108, 767, 768];
+
+    #[derive(Default)]
+    struct Stats {
+        tally: Tally,
+        calls_hist: BTreeMap<usize, usize>,
+        by_mode: BTreeMap<String, usize>,
+        accepted_by_mode: BTreeMap<String, usize>,
+        cases: usize,
+        partial: usize,
+        first_partial: Option<String>,
+    }
+
+    fn check(stats: &mut Stats, program_id: Pubkey, c: &Hcase, what: &str, mode: Mode) {
+        let (h, f) = (run(c, head(program_id)), run(c, frozen_fn(program_id)));
+        if h != f {
+            assert!(
+                partial_write_only(c, &h, &f),
+                "deposit differs from the frozen body ({what}, mode {mode:?}, fail_at {:?}, hold {:?}): {}",
+                c.fail_at, c.hold, diff(&h, &f)
+            );
+            stats.partial += 1;
+            if stats.first_partial.is_none() {
+                stats.first_partial = Some(format!("{what}, hold {:?}", c.hold));
+            }
+        }
+        stats.tally.add(label(&f));
+        *stats.calls_hist.entry(f.calls.len()).or_insert(0) += 1;
+        *stats.by_mode.entry(format!("{mode:?}")).or_insert(0) += 1;
+        if f.outcome == Ok("Ok(())".into()) {
+            *stats.accepted_by_mode.entry(format!("{mode:?}")).or_insert(0) += 1;
+        }
+        stats.cases += 1;
+    }
+
+    fn mutate(state: &mut u64, fixtures: &mut Vec<Fixture>, data: &mut Vec<u8>) {
+        let keys: Vec<Pubkey> = fixtures.iter().map(|f| f.key).collect();
+        match next(state) % 14 {
+            0 => tweak_data(data, state),
+            1 => {
+                fixtures.pop();
+            }
+            2 => {
+                let f = fixtures[(next(state) as usize) % fixtures.len()].clone();
+                fixtures.push(f);
+            }
+            3 => {
+                let (a, b) = ((next(state) as usize) % fixtures.len(), (next(state) as usize) % fixtures.len());
+                fixtures.swap(a, b);
+            }
+            _ => {
+                let at = (next(state) as usize) % fixtures.len();
+                let op = next(state) as usize;
+                mutate_fixture(&mut fixtures[at], op, state, &keys, &OFFSETS);
+            }
+        }
+    }
+
+    #[test]
+    fn deposit_agrees_with_the_frozen_body() {
+        let _gate = gate();
+        let _rent = crate::processor::x2f_test_support::rent_stub();
+        let program_id = Pubkey::new_from_array([9u8; 32]);
+        let trees = trees();
+        let mut state = 0xdeb0_0001u64;
+        let mut stats = Stats::default();
+        let modes = |state: &mut u64| match next(state) % 5 {
+            0 => (Mode::Genesis, 0usize),
+            1 => (Mode::Rollover, 255),
+            2 => (Mode::SamePage, 1 + (next(state) % 254) as usize),
+            3 => (Mode::SamePage, [1usize, 2, 253, 254][(next(state) % 4) as usize]),
+            _ => (Mode::SamePage, 254),
+        };
+        // 1. random bases (every mode) with zero to three mutations, a failing CPI in one of four, a held borrow in one of twenty
+        let n1 = 7_000usize;
+        for case in 0..n1 {
+            let (mode, k) = modes(&mut state);
+            let (mut fixtures, mut data) = base(&mut state, &program_id, &trees, mode, k);
+            let mutations = if case % 4 == 0 { 0 } else { 1 + (next(&mut state) % 3) as usize };
+            for _ in 0..mutations {
+                mutate(&mut state, &mut fixtures, &mut data);
+            }
+            let fail_at = if next(&mut state) % 4 == 0 { Some((next(&mut state) % 6) as usize) } else { None };
+            let hold = if next(&mut state) % 20 == 0 { Some(((next(&mut state) as usize) % 11, next(&mut state) % 2 == 0)) } else { None };
+            check(&mut stats, program_id, &Hcase { fixtures, data, fail_at, hold, slot: 0 }, &format!("random case {case}"), mode);
+        }
+        // 2. every mode, unmutated, a borrow held on each account (shared and mutable)
+        let n2 = 40usize;
+        for case in 0..n2 {
+            for (mode, k) in [(Mode::Genesis, 0usize), (Mode::SamePage, 1 + case % 253), (Mode::Rollover, 255)] {
+                let (fixtures, data) = base(&mut state, &program_id, &trees, mode, k);
+                for account in 0..fixtures.len() {
+                    for mutable in [false, true] {
+                        check(&mut stats, program_id, &Hcase { fixtures: fixtures.clone(), data: data.clone(), fail_at: None, hold: Some((account, mutable)), slot: 0 }, &format!("held borrow {mode:?} k={k} account {account} mutable {mutable}"), mode);
+                    }
+                }
+            }
+        }
+        // 3. every mode, unmutated, the CPI model failing at each call index
+        let n3 = 60usize;
+        for case in 0..n3 {
+            for (mode, k) in [(Mode::Genesis, 0usize), (Mode::SamePage, 1 + case % 253), (Mode::Rollover, 255)] {
+                let (fixtures, data) = base(&mut state, &program_id, &trees, mode, k);
+                for at in 0..6 {
+                    check(&mut stats, program_id, &Hcase { fixtures: fixtures.clone(), data: data.clone(), fail_at: Some(at), hold: None, slot: 0 }, &format!("fail {mode:?} k={k} at {at}"), mode);
+                }
+            }
+        }
+        // 4. page-length and page-content sweep on the fresh page and the current page, edge lengths 0, 1, exact-1, exact, exact+1
+        let n4 = 30usize;
+        for case in 0..n4 {
+            for (mode, k, page_at) in [(Mode::Genesis, 0usize, 2usize), (Mode::Rollover, 255, 3), (Mode::Rollover, 255, 2), (Mode::SamePage, 1 + case % 253, 2)] {
+                for len in [0usize, 1, 8255, 8256, 8257] {
+                    for fill in 0..3u8 {
+                        let (mut fixtures, data) = base(&mut state, &program_id, &trees, mode, k);
+                        let page = &mut fixtures[page_at];
+                        if page.owner == system_program::id() && page.lamports == 0 {
+                            page.lamports = rent_for(POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES);
+                        }
+                        page.owner = program_id;
+                        let keep = page.data.clone();
+                        page.data = match fill {
+                            0 => vec![0u8; len],
+                            1 => {
+                                let mut d = keep.clone();
+                                d.resize(len, 0);
+                                d
+                            }
+                            _ => {
+                                let mut d = vec![0u8; len];
+                                if let Some(last) = d.last_mut() {
+                                    *last = 1;
+                                }
+                                d
+                            }
+                        };
+                        check(&mut stats, program_id, &Hcase { fixtures, data, fail_at: None, hold: None, slot: 0 }, &format!("page len {len} fill {fill} {mode:?} index {page_at}"), mode);
+                    }
+                }
+            }
+        }
+        stats.tally.show("deposit");
+        std::println!("deposit: by mode {:?}, accepted by mode {:?}", stats.by_mode, stats.accepted_by_mode);
+        std::println!("deposit: CPI calls per run {:?}", stats.calls_hist);
+        std::println!("deposit: {} cases differ only as FINDING D1 (borrow ordering under a held borrow), first: {:?}", stats.partial, stats.first_partial);
+        assert_eq!(stats.cases, n1 + n2 * (10 * 2 + 8 * 2 + 11 * 2) + n3 * 3 * 6 + n4 * 4 * 5 * 3);
+        for mode in ["Genesis", "SamePage", "Rollover"] {
+            assert!(stats.accepted_by_mode.get(mode).copied().unwrap_or(0) >= 50, "too few accepted {mode} runs");
+        }
+        for e in [
+            PoolV1ProgramError::InvalidFreshAccount,
+            PoolV1ProgramError::InvalidPayer,
+            PoolV1ProgramError::InvalidTokenAccount,
+            PoolV1ProgramError::StateHistoryMismatch,
+            PoolV1ProgramError::InvalidAccountType,
+            PoolV1ProgramError::InvalidVaultTokenAddress,
+        ] {
+            let needle = format!("Err({})", code(e));
+            assert!(stats.tally.0.keys().any(|k| *k == needle), "rejection path not exercised: {needle}");
+        }
+    }
+}
