@@ -75,6 +75,24 @@ pub(crate) fn require_program_account(
     Ok(())
 }
 
+/// `require_program_account` (same checks, order and errors) with the account's owner as a value: the owner after a
+/// call that passed the account writable, from that call's CPI read boundary (round 2f). The flags are read from the
+/// account; a call never changes them.
+pub(crate) fn require_program_account_owner_v1(
+    account: &AccountInfo,
+    account_owner: &Pubkey,
+    program_id: &Pubkey,
+    writable: bool,
+) -> Result<(), ProgramError> {
+    if account_owner != program_id {
+        return Err(ProgramError::IncorrectProgramId);
+    }
+    if account.executable || account.is_writable != writable {
+        return Err(ProgramError::InvalidAccountData);
+    }
+    Ok(())
+}
+
 pub(crate) fn require_program_owned(
     account: &AccountInfo,
     program_id: &Pubkey,

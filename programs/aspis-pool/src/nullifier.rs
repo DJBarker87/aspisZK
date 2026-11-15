@@ -319,6 +319,39 @@ pub(crate) fn recheck_pair_forest_nullifier_marker_v1(
     classify_nullifier_marker_account_v1(program_id, marker_account)
 }
 
+/// The re-check after the marker's creation (round 2f): `classify_nullifier_marker_account_v1` (same checks, order
+/// and errors) with the marker's owner and data from the creation's CPI read boundary copy (the creation passes the
+/// marker writable, so the runtime refreshed them) and its flags from the account (a call never changes them).
+/// `copied_data.is_empty()` is the frozen `data_is_empty()`. The frozen body borrowed the data only when the owner is
+/// the program; the boundary borrowed it right after the call. No borrow of the marker is live at either point, so the
+/// borrow cannot fail at either point.
+pub(crate) fn recheck_pair_forest_nullifier_marker_copy_v1(
+    program_id: &Pubkey,
+    marker_account: &AccountInfo,
+    marker_copy: &crate::account_write::AccountCopyV1,
+) -> Result<NullifierMarkerPreparationV1, ProgramError> {
+    if marker_account.executable || marker_account.is_signer || !marker_account.is_writable {
+        return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
+    }
+    if marker_copy.copied_owner == *program_id {
+        let data = &marker_copy.copied_data;
+        if data.len() != POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES {
+            return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
+        }
+        if crate::history::page_bytes_are_zero(data) {
+            Ok(NullifierMarkerPreparationV1::PopulateProgramOwnedZeroed)
+        } else if decode_pool_v1_nullifier_marker(data).is_ok() {
+            Err(PoolV1ProgramError::NullifierAlreadyConsumed.into())
+        } else {
+            Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
+        }
+    } else if marker_copy.copied_owner == system_program::id() && marker_copy.copied_data.is_empty() {
+        Ok(NullifierMarkerPreparationV1::CreateOrAllocateSystemOwned)
+    } else {
+        Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use aspis_core::field::{M31, P};
@@ -850,5 +883,115 @@ mod tests {
             Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
         );
         assert_eq!(zeroed, before);
+    }
+}
+
+/// Round 2f differential test: the marker classification before any call, and the re-check after the marker's
+/// creation on the creation's CPI read boundary copy, against the frozen body (3d700effcab, verbatim apart from the
+/// name), on constructed markers that reach every outcome. A panic is an outcome.
+#[cfg(test)]
+mod x2f_marker_classification_differential {
+    use super::*;
+    use crate::processor::x2f_test_support::{next, outcome, Fixture};
+    use std::vec;
+
+    fn frozen_classify_nullifier_marker_account_v1(
+        program_id: &Pubkey,
+        marker_account: &AccountInfo,
+    ) -> Result<NullifierMarkerPreparationV1, ProgramError> {
+        if marker_account.executable || marker_account.is_signer || !marker_account.is_writable {
+            return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
+        }
+        if marker_account.owner == program_id {
+            let data = marker_account.try_borrow_data()?;
+            if data.len() != POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES {
+                return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
+            }
+            if data.iter().all(|byte| *byte == 0) {
+                Ok(NullifierMarkerPreparationV1::PopulateProgramOwnedZeroed)
+            } else if decode_pool_v1_nullifier_marker(&data).is_ok() {
+                Err(PoolV1ProgramError::NullifierAlreadyConsumed.into())
+            } else {
+                Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
+            }
+        } else if marker_account.owner == &system_program::id() && marker_account.data_is_empty() {
+            Ok(NullifierMarkerPreparationV1::CreateOrAllocateSystemOwned)
+        } else {
+            Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
+        }
+    }
+
+    #[test]
+    fn classification_and_recheck_on_the_copy_agree_with_the_frozen_body() {
+        use aspis_core::field::M31;
+        use aspis_statement::pool_v1::PoolV1TransitionKind;
+        let program_id = Pubkey::new_from_array([21u8; 32]);
+        let other = Pubkey::new_from_array([22u8; 32]);
+        let valid = encode_pool_v1_nullifier_marker(&PoolV1NullifierMarkerV1 {
+            transition_kind: PoolV1TransitionKind::PrivateTransfer,
+            pool: [3u8; 32],
+            deployment_domain: [4u8; 32],
+            nullifier: core::array::from_fn(|i| M31(5 + i as u32)),
+            retained_anchor_sequence: 6,
+            retained_anchor_root: core::array::from_fn(|i| M31(7 + i as u32)),
+            verifier_profile: [8u8; 32],
+            verifier_release: [9u8; 32],
+        })
+        .unwrap()
+        .to_vec();
+        let mut state = 0x2f10_u64;
+        let mut seen = std::collections::BTreeSet::new();
+        for case in 0..4200u64 {
+            let mut marker = Fixture::new(Pubkey::new_from_array([23u8; 32]), program_id, 1_000_000, vec![0u8; POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES]);
+            match case % 14 {
+                0 => {}
+                1 => marker.data = valid.clone(),
+                2 => {
+                    marker.data = valid.clone();
+                    let at = (next(&mut state) % marker.data.len() as u64) as usize;
+                    marker.data[at] ^= 1 + (next(&mut state) % 255) as u8;
+                }
+                3 => {
+                    let at = (next(&mut state) % POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES as u64) as usize;
+                    marker.data[at] = 1 + (next(&mut state) % 255) as u8;
+                }
+                4 => marker.data.truncate((next(&mut state) % POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES as u64) as usize),
+                5 => marker.data.push(0),
+                6 => {
+                    marker.owner = system_program::id();
+                    marker.data = vec![];
+                }
+                7 => marker.owner = system_program::id(),
+                8 => marker.owner = other,
+                9 => marker.executable = true,
+                10 => marker.signer = true,
+                11 => marker.data = vec![0u8; 8256],
+                12 => {
+                    marker.owner = other;
+                    marker.data = vec![];
+                }
+                _ => marker.writable = false,
+            }
+            let info = marker.info();
+            let frozen = outcome(|| frozen_classify_nullifier_marker_account_v1(&program_id, &info));
+            assert_eq!(outcome(|| classify_nullifier_marker_account_v1(&program_id, &info)), frozen, "case {case}");
+            assert_eq!(outcome(|| recheck_pair_forest_nullifier_marker_v1(&program_id, &info)), frozen, "case {case}");
+            // the re-check after the creation, on the copy a CPI read boundary returns for this account
+            let copy = crate::processor::account_copy_v1(&info).unwrap();
+            assert_eq!(
+                outcome(|| recheck_pair_forest_nullifier_marker_copy_v1(&program_id, &info, &copy)),
+                frozen,
+                "case {case}"
+            );
+            seen.insert(std::format!("{frozen:?}"));
+        }
+        for wanted in [
+            std::format!("{:?}", Ok::<_, &str>(Ok::<_, ProgramError>(NullifierMarkerPreparationV1::PopulateProgramOwnedZeroed))),
+            std::format!("{:?}", Ok::<_, &str>(Ok::<_, ProgramError>(NullifierMarkerPreparationV1::CreateOrAllocateSystemOwned))),
+            std::format!("{:?}", Ok::<Result<NullifierMarkerPreparationV1, _>, &str>(Err(ProgramError::from(PoolV1ProgramError::NullifierAlreadyConsumed)))),
+            std::format!("{:?}", Ok::<Result<NullifierMarkerPreparationV1, _>, &str>(Err(ProgramError::from(PoolV1ProgramError::InvalidNullifierMarkerAccount)))),
+        ] {
+            assert!(seen.contains(&wanted), "{wanted} not reached; seen {seen:?}");
+        }
     }
 }
