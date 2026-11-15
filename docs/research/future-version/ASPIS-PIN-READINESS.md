@@ -77,6 +77,17 @@ about, show that the emission's constants equal those ids, and keep the measurem
 fidelity lanes take their recorded inputs from the 12 November run (evidence/aspis-freeze-20261112/devnet/), whose ids
 match the emission.
 
+Which ids are compiled in (15 November, from the source and the build scripts): the verifier embeds exactly two,
+the Pool program id (`ASPIS_R1_POOL_PROGRAM_ID`) and the registry program id (`ASPIS_R1_REGISTRY_PROGRAM_ID`),
+read by `option_env!` in `programs/r1-cost-probe/src/r1_pool_adapter.rs:81-85`; the Pool has no `declare_id!` and
+embeds no program id. The emission config (`fv_emit_cfg_verifier.json`) carries Pool 4hxEyoU8… and registry
+9pWwAcBg…. So a deployment that upgrades the Pool in place at 4hxEyoU8… (upgradeable, authority the payer) and puts
+the pinned verifier at a new program id registered in 9pWwAcBg… runs exactly the constants of the emission; the
+12 November verifier 8EEVxFAX… is immutable and cannot take the pinned code. The deployable verifier for the pin
+record is the measurement build with 4hxEyoU8… in place of 37hdATMk… (as at the freeze, 32 bytes differ); the
+deployable Pool is the Pool build. A deployment at a new Pool id would change the verifier's constant and need the
+verifier emitted again. The deployment itself is the owner's decision.
+
 ## After the pin
 
 The pinned programs are not the ones deployed on devnet at the freeze. A theorem about the pinned
