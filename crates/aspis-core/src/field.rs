@@ -412,12 +412,12 @@ impl CM31 {
             Ok(value) => value,
             Err(_) => return None,
         };
-        let a = M31::from_le_bytes(a_bytes)?;
+        let a = match M31::from_le_bytes(a_bytes) { Some(v) => v, None => return None };
         let b_bytes = match bytes[4..8].try_into() {
             Ok(value) => value,
             Err(_) => return None,
         };
-        let b = M31::from_le_bytes(b_bytes)?;
+        let b = match M31::from_le_bytes(b_bytes) { Some(v) => v, None => return None };
         Some(CM31 { a, b })
     }
 
@@ -458,10 +458,10 @@ impl PreparedQm31Multiplier {
 
     #[inline(always)]
     pub fn mul(self, rhs: QM31) -> QM31 {
-        // FUTURE-VERSION EXPERIMENT E1 (default off): the stored components
-        // already hold the multiplicand's four coordinates; rebuild it and use
-        // the sixteen-product `QM31::mul`. The prepared representation and its
-        // dot kernels are unchanged.
+        // With `fast-prepared` (on in the deployed verifier build): the stored
+        // components already hold the multiplicand's four coordinates; rebuild
+        // it and use the sixteen-product `QM31::mul`. The prepared representation
+        // and its dot kernels are unchanged.
         #[cfg(feature = "fast-prepared")]
         {
             return QM31 {
@@ -950,8 +950,8 @@ impl QM31 {
     pub fn mul(self, rhs: QM31) -> QM31 {
         #[cfg(feature = "r0-op-count")]
         let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::KMul);
-        // FUTURE-VERSION EXPERIMENT (default off): the sixteen-product form with
-        // one reduction per output limb, the same formulas as the verifier
+        // With `fast-kmul` (on in the deployed verifier build, off in the Pool's):
+        // the sixteen-product form with one reduction per output limb, the same formulas as the verifier
         // crate's private canonical `Q::mul`. Precondition: all eight limbs are
         // canonical (`< P`); then every intermediate is nonnegative and below
         // 2^64. Same field product as the Karatsuba form below.
@@ -987,7 +987,7 @@ impl QM31 {
         }
     }
 
-    /// FUTURE-VERSION EXPERIMENT G2: `self * rhs + addend`. With
+    /// `self * rhs + addend`; the deployed verifier build has `lazy-horner` on. With
     /// `lazy-horner` the addend's limbs are added to the unreduced
     /// sixteen-product limbs before the single reduction (canonical limbs
     /// assumed; each sum stays below 2^64: the largest product limb is at most
@@ -1028,7 +1028,7 @@ impl QM31 {
     pub fn square(self) -> QM31 {
         #[cfg(feature = "r0-op-count")]
         let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::KSquare);
-        // FUTURE-VERSION EXPERIMENT E2 (default off): the sixteen-product form
+        // With `fast-square` (on in the deployed verifier build): the sixteen-product form
         // specialised to equal operands (ten products, one reduction per
         // limb). Canonical limbs assumed, as in the fast `mul`; every
         // intermediate is nonnegative and below 2^64.
@@ -1123,8 +1123,8 @@ impl QM31 {
     }
 
     pub fn from_le_bytes(bytes: &[u8]) -> Option<QM31> {
-        let c0 = CM31::from_le_bytes(&bytes[0..8])?;
-        let c1 = CM31::from_le_bytes(&bytes[8..16])?;
+        let c0 = CM31::from_le_bytes(&bytes[0..8]); let c0 = match c0 { Some(v) => v, None => return None };
+        let c1 = CM31::from_le_bytes(&bytes[8..16]); let c1 = match c1 { Some(v) => v, None => return None };
         Some(QM31 { c0, c1 })
     }
 
@@ -3754,5 +3754,197 @@ mod differential_qm31_shift_edits {
         });
         assert_eq!(cases, 4096 + (1 << 21) + (1 << 17) + 8);
         std::println!("differential_qm31_shift_edits::square: {cases} cases (equal values {equal}, both panic {panicked}), {} ms", start.elapsed().as_millis());
+    }
+}
+
+#[cfg(test)]
+mod r2h_from_le_bytes_differential {
+    //! Round 2h: `CM31::from_le_bytes` and `QM31::from_le_bytes` with each `?` on an Option written as a one-line
+    //! `match`. Each new body is compared with its body at cfcb11d3f2a, kept verbatim below: the same value, or a
+    //! panic with the same message in both (panic locations differ only because the copies sit here).
+    extern crate std;
+    use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    use std::string::String;
+    use std::vec::Vec;
+
+    /// `CM31::from_le_bytes` at cfcb11d3f2a (field.rs:410-422), verbatim.
+    fn frozen_cm31_from_le_bytes(bytes: &[u8]) -> Option<CM31> {
+        let a_bytes = match bytes[0..4].try_into() {
+            Ok(value) => value,
+            Err(_) => return None,
+        };
+        let a = M31::from_le_bytes(a_bytes)?;
+        let b_bytes = match bytes[4..8].try_into() {
+            Ok(value) => value,
+            Err(_) => return None,
+        };
+        let b = M31::from_le_bytes(b_bytes)?;
+        Some(CM31 { a, b })
+    }
+
+    /// `QM31::from_le_bytes` at cfcb11d3f2a (field.rs:1125-1129), verbatim: it calls the current `CM31::from_le_bytes`.
+    fn frozen_qm31_from_le_bytes(bytes: &[u8]) -> Option<QM31> {
+        let c0 = CM31::from_le_bytes(&bytes[0..8])?;
+        let c1 = CM31::from_le_bytes(&bytes[8..16])?;
+        Some(QM31 { c0, c1 })
+    }
+
+    /// The same body calling the frozen CM31 body: the whole decoder as it was at cfcb11d3f2a.
+    fn frozen_qm31_whole(bytes: &[u8]) -> Option<QM31> {
+        let c0 = frozen_cm31_from_le_bytes(&bytes[0..8])?;
+        let c1 = frozen_cm31_from_le_bytes(&bytes[8..16])?;
+        Some(QM31 { c0, c1 })
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<String>().cloned()).unwrap_or_default()
+    }
+
+    fn outcome<T>(f: impl FnOnce() -> Option<T>) -> Result<Option<T>, String> {
+        catch_unwind(AssertUnwindSafe(f)).map_err(payload)
+    }
+
+    /// Compares on one slice; returns whether the frozen body panicked.
+    fn same_cm31(bytes: &[u8]) -> bool {
+        let new = outcome(|| CM31::from_le_bytes(bytes));
+        let old = outcome(|| frozen_cm31_from_le_bytes(bytes));
+        assert_eq!(new, old, "CM31 on {bytes:?}");
+        old.is_err()
+    }
+
+    fn same_qm31(bytes: &[u8]) -> bool {
+        let new = outcome(|| QM31::from_le_bytes(bytes));
+        let old = outcome(|| frozen_qm31_from_le_bytes(bytes));
+        let whole = outcome(|| frozen_qm31_whole(bytes));
+        assert_eq!(new, old, "QM31 on {bytes:?}");
+        assert_eq!(new, whole, "QM31 (whole frozen decoder) on {bytes:?}");
+        old.is_err()
+    }
+
+    /// The boundary band: 0, 1, P-2..P+2 (P = 2^31-1, so 2^31-1 is P and 2^31 is P+1), 2^32-1.
+    const BAND: [u32; 8] = [0, 1, P - 2, P - 1, P, P + 1, P + 2, u32::MAX];
+
+    fn limbs(values: &[u32]) -> Vec<u8> {
+        values.iter().flat_map(|v| v.to_le_bytes()).collect()
+    }
+
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+        /// A limb: uniform u32, uniform canonical, or a band value.
+        fn limb(&mut self) -> u32 {
+            let r = self.next();
+            match r % 4 {
+                0 | 1 => (r >> 32) as u32,
+                2 => ((r >> 32) % u64::from(P)) as u32,
+                _ => BAND[((r >> 32) % 8) as usize],
+            }
+        }
+    }
+
+    #[test]
+    fn r2h_cm31_from_le_bytes_equals_frozen() {
+        let (mut cases, mut panics) = (0u64, 0u64);
+        // Band crossed over both limbs, at the callers' length (8) and with trailing bytes (9..=24).
+        for &a in &BAND {
+            for &b in &BAND {
+                let base = limbs(&[a, b]);
+                for extra in 0..=16usize {
+                    let mut bytes = base.clone();
+                    bytes.extend(core::iter::repeat(0xa5u8).take(extra));
+                    panics += same_cm31(&bytes) as u64;
+                    cases += 1;
+                }
+                // Short slices (0..=7 bytes): both panic, or both return None when the first limb is rejected.
+                for len in 0..8usize {
+                    panics += same_cm31(&base[..len]) as u64;
+                    cases += 1;
+                }
+            }
+        }
+        let band_cases = cases;
+        // Random sample at the callers' length.
+        let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+        for _ in 0..1_000_000u32 {
+            let bytes = limbs(&[rng.limb(), rng.limb()]);
+            panics += same_cm31(&bytes) as u64;
+            cases += 1;
+        }
+        // Random lengths 0..=24.
+        for _ in 0..100_000u32 {
+            let bytes = limbs(&[rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb()]);
+            let len = (rng.next() % 25) as usize;
+            panics += same_cm31(&bytes[..len]) as u64;
+            cases += 1;
+        }
+        std::println!("r2h CM31::from_le_bytes: {cases} cases ({band_cases} band and short-slice, 1000000 random at length 8, 100000 random lengths 0..=24), {panics} with both panicking");
+    }
+
+    #[test]
+    fn r2h_qm31_from_le_bytes_equals_frozen() {
+        let (mut cases, mut panics) = (0u64, 0u64);
+        // Band crossed over all four limbs at the callers' length (16).
+        for &a in &BAND {
+            for &b in &BAND {
+                for &c in &BAND {
+                    for &d in &BAND {
+                        let bytes = limbs(&[a, b, c, d]);
+                        panics += same_qm31(&bytes) as u64;
+                        cases += 1;
+                        // Short slices: every length 0..=15 for the band of the first two limbs (below).
+                        if c == 0 && d == 0 {
+                            for len in 0..16usize {
+                                panics += same_qm31(&bytes[..len]) as u64;
+                                cases += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Short slices with the second component's limbs over the band too (lengths 8..=15).
+        for &a in &[0u32, P - 1, P] {
+            for &c in &BAND {
+                for &d in &BAND {
+                    let bytes = limbs(&[a, 1, c, d]);
+                    for len in 8..16usize {
+                        panics += same_qm31(&bytes[..len]) as u64;
+                        cases += 1;
+                    }
+                }
+            }
+        }
+        // Trailing bytes (17..=40).
+        for &a in &BAND {
+            for &d in &BAND {
+                let mut bytes = limbs(&[a, 2, 3, d]);
+                bytes.extend(core::iter::repeat(0x5au8).take(24));
+                for len in 17..=40usize {
+                    panics += same_qm31(&bytes[..len]) as u64;
+                    cases += 1;
+                }
+            }
+        }
+        let band_cases = cases;
+        let mut rng = Rng(0xd1b5_4a32_d192_ed03);
+        for _ in 0..1_000_000u32 {
+            let bytes = limbs(&[rng.limb(), rng.limb(), rng.limb(), rng.limb()]);
+            panics += same_qm31(&bytes) as u64;
+            cases += 1;
+        }
+        for _ in 0..100_000u32 {
+            let bytes = limbs(&[rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb(), rng.limb()]);
+            let len = (rng.next() % 41) as usize;
+            panics += same_qm31(&bytes[..len]) as u64;
+            cases += 1;
+        }
+        std::println!("r2h QM31::from_le_bytes: {cases} cases ({band_cases} band, short-slice and trailing, 1000000 random at length 16, 100000 random lengths 0..=40), {panics} with both panicking");
     }
 }

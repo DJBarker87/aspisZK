@@ -125,7 +125,7 @@ fn semantic_boundary(polynomial: &[QM31; 28]) -> QM31 {
 /// Aspis new gate (replaces the pinned `semantic_boundary` when `lazy-boundary` is on); equality with the pinned function is owed.
 #[cfg(feature = "lazy-boundary")]
 fn semantic_boundary(polynomial: &[QM31; 28]) -> QM31 {
-    // FUTURE-VERSION EXPERIMENT E8 (default off): the same sum
+    // The deployed form (`lazy-boundary` is on in the deployed verifier build): the same sum
     // `p[0] + (p[0] + ... + p[27])` with one reduction per limb. The 29
     // canonical limbs sum below 2^36.
     use aspis_core::field::{CM31, M31};
@@ -190,8 +190,8 @@ fn semantic_value(polynomial: &[QM31; 28], alpha: &[QM31; 10], round: usize) -> 
 /// Aspis new gate (replaces the pinned `semantic_value` when `lazy-horner` is on); equality with the pinned function is owed.
 #[cfg(feature = "lazy-horner")]
 fn semantic_value(polynomial: &[QM31; 28], alpha: &[QM31; 10], round: usize) -> QM31 {
-        // FUTURE-VERSION EXPERIMENT G2: `mul_add` is `mul` then `add` unless
-        // `aspis-core/lazy-horner` is on, when it reduces once.
+        // The deployed form (`lazy-horner` is on in the deployed verifier build): `mul_add` is
+        // `mul` then `add` unless `aspis-core/lazy-horner` is on, when it reduces once.
         let mut value = QM31::ZERO;
         let mut i = 28;
         while i > 0 {

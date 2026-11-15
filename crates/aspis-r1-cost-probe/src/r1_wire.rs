@@ -287,7 +287,7 @@ impl<'a> ValidatedRecord<'a> {
             .get(byte_offset..end)
             { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
         let mut out = [QM31::ZERO; N];
-        // FUTURE-VERSION EXPERIMENT E3: the token was issued by `Prefix::parse`
+        // The deployed form (`validated-decode`): the token was issued by `Prefix::parse`
         // over these same immutable bytes, which already checked every limb
         // canonical and the high half zero; load the four limbs directly.
         {

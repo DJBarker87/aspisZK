@@ -193,7 +193,7 @@ pub fn verify_in_place<H: Digest32>(
     n == 1 && index_at(idx, 0) == 0 && root_matches(val, root) && at == nodes.len()
 }
 
-/// FUTURE-VERSION EXPERIMENT E4a: outcome of `verify_counting`.
+/// Outcome of a counting traversal; the deployed verifier's `verify_counting_merged` returns it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Counted {
     /// The index set is not well formed (what `node_count` reports as `None`).

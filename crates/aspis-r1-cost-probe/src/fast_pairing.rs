@@ -262,8 +262,8 @@ impl EbyEDot {
     }
 }
 
-/// FUTURE-VERSION EXPERIMENT (not part of the pinned verifier): exact
-/// accumulator for sums of `QM31 * QM31`, on the same private delayed-reduction
+/// Exact accumulator for sums of `QM31 * QM31`, used by the deployed verifier
+/// (the relation weights' digit sums), on the same private delayed-reduction
 /// accumulator as `EbyKDot`. Both operands are checked canonical at push.
 pub struct KbyKDot {
     dot: canonical::Dot,

@@ -13,7 +13,7 @@ impl aspis_core::Digest32 for SolanaDigest {
     fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
         hashv(parts).to_bytes()
     }
-    /// FUTURE-VERSION EXPERIMENT E4b: the SHA-256 syscall writing straight
+    /// The deployed digest: the SHA-256 syscall writing straight
     /// into the caller's buffer (what `hashv` does into a local it then
     /// returns by value).
     #[inline(always)]

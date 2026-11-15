@@ -586,7 +586,7 @@ pub(super) fn stage1(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[
 /// Aspis new gate (replaces the pinned `stage1` when `one-tx` is on); equality with the pinned function is owed.
 #[cfg(feature = "one-tx")]
 pub(super) fn stage1(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> ProgramResult {
-    // FUTURE-VERSION EXPERIMENT (feature `one-tx`, default off): the
+    // With `one-tx` (on in the deployed `aspis` build): the
     // one-transaction verifier has no stage 1. Rejecting here leaves the stage 1
     // pipeline unreachable, so it is not linked into the program.
     {

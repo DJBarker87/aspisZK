@@ -355,7 +355,7 @@ impl Weights {
     }
 }
 
-/// FUTURE-VERSION EXPERIMENT, stage D. The relation weight vector of the S2
+/// Deployed verifier code (`mle_at`). The relation weight vector of the S2
 /// two-fold path is `W_j = sum_kind kappa^kind * w_{kind,j}` with `w_{kind,j}`
 /// the folded weights `pair` contracts the final message with (so
 /// `pair(alpha, f, kappa) = sum_j f_j W_j`).
