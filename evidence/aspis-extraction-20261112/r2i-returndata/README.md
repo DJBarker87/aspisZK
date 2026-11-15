@@ -34,8 +34,9 @@ lines make this a textual alignment rather than a unique semantic relocation.
 Successful stage2 sets change from [empty, encoded792] to [encoded792]; final
 return data is unchanged. Failures after stage2's length/magic gate omit the
 old clear. Earlier failures make no set on either side. Failed instructions
-and failed CPIs abort the transaction, so their return-data writes are not
-observable final output. At this pin all successful one-tx stage2 branches
+and failed CPIs abort the transaction. The loader may log nonempty return data
+before a failure; on these paths the buffer was already empty at instruction
+initialization, and no nested call refills it. At this pin all successful one-tx stage2 branches
 reach emit_result; there is no successful no-emit branch. Explicit empty output
 and no-set entry cases are tested separately. Error codes and check order are
 unchanged by inspection and tested cases. emit_result adds encoded.to_vec(),
@@ -125,7 +126,8 @@ The account-sensitive checker also registers it, forked with return-data results
 not an AccountCopy. Its negative restores the missing registration; writable
 owner reads must fail while readonly/not-passed owner and immutable key cases
 retain their exemptions. A coverage check also requires an actual combined-CPI
-inventory row and rejects deleting it. Final verdicts are recorded below.
+inventory row. Its negative deletes matching inventory lines and asserts that
+none remain; it does not run a validator rejecting the altered inventory. Final verdicts are recorded below.
 
 Lane-only trust-map copies replace the disappearing SDK rows with named boundary
 rows under the lead's chosen classes. These are retained effect assumptions,
@@ -224,8 +226,9 @@ plant fails the unchanged frozen CALL sequence, then the real Pool sequence
 passes. The account-sensitive missing-registration plant exposes the unsafe
 writable-owner read, while the three legitimate exemption controls remain.
 The actual account-sensitive analysis has 190 post-call reads and zero without
-a reason; its call inventory includes exactly one new-method site. Removing
-that row is rejected by the coverage plant. Existing Y1 teeth: 24/24 expected;
+a reason; its call inventory includes exactly one new-method site. The coverage negative removes
+that row and confirms no matching row remains; it does not demonstrate rejection
+of an altered inventory by a separate validator. Existing Y1 teeth: 24/24 expected;
 write-order teeth: 12/12 expected. All other selected gate lines remain passing.
 Borrow confinement still lists one Pool accessor and two verifier accessors
 for review (create_pair_forest_nullifier_marker_if_needed_v1 and
@@ -257,3 +260,9 @@ were performed. All-input/resource equivalence and individual internal helper
 CU bounds were not established by these finite tests. The retained boundary
 contracts, Pool output-effect limitation and independent review remain for
 the lead. Status: target not yet established.
+
+## R2I-B follow-up
+
+Status: target not yet established. The fixed-array follow-up, ordered checks,
+review-requested tests and retained evidence are recorded in [b/README.md](b/README.md).
+The earlier round's results above remain historical results for `f75314f3394`.
