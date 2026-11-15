@@ -98,3 +98,15 @@ pub fn m7_last(a: &mut [u32]) { if let Some(x) = a.iter_mut().last() { *x = 507;
 #[inline(never)]
 pub fn m8_walk<'a, I: Iterator<Item = &'a mut u32>>(it: I) { for x in it { *x = 508; } }
 pub fn m8_generic_fwd(a: &mut [u32]) { m8_walk(a.iter_mut()) }
+
+// ---------------------------------------------------------------- third batch (lead, 15 November): rule E2's
+// shared-only exemption. The callees are generic helpers of ext_y1_opaque, a crate outside the inspected prefix
+// y1_plant (as core and std are outside aspis_), instantiated with T = &mut u32. Y1-ixe2-1 used the name
+// y1_plant_opaque, inside the prefix; Charon 0.1.315 extracts these generic bodies, so the calls were exempt by the
+// body rule and the plants did not test the shared-only rule. Renamed for Y1-ixe2-2.
+/// Control: T only behind a shared reference, no mutable parameter: must be exempt.
+pub fn m9_shared_generic(a: &mut u32) -> usize { let r = &a; ext_y1_opaque::peek(r) }
+/// Positive: T by value: must not be exempt.
+pub fn m10_byvalue_generic(a: &mut u32) -> usize { ext_y1_opaque::take_val(a) }
+/// Positive: T behind a shared reference, but the callee has a mutable parameter: must not be exempt.
+pub fn m11_shared_with_mut_param(a: &mut u32, b: &mut u32) -> usize { let r = &a; ext_y1_opaque::peek_and_poke(r, b) }

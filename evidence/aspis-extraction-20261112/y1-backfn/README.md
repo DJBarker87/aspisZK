@@ -12,7 +12,9 @@ Branch `aspis/y1-backfn-20261114` (from `future-version` f8c521f75ed). Host dire
 
 (First run. Section 11 has the follow-up: rule B made exact with the LLBC, after which both on-chain programs pass at
 all three commits; rules C and D made binding through each program's own trust map, which pass for both programs at
-all three commits against research d5be496dbdf; and the driver patch.)
+all three commits against research d5be496dbdf; and the driver patch. Section 12 adds the iterator-walk rules E1-E3;
+section 13 the lead's keeps decisions (mechanical E2 exemption, provisional keeps); section 14 check C2, every
+externals.tsv row against the program's own trust maps at research 0ab843154e4.)
 
 - On-chain programs (verifier and Pool, emissions of 4dceeaab48e, d78cbfaa403 and the head 0e08c52c3ca): rules A and
   U have no hit. Rule B has 2 hits in the verifier and 1 in the Pool, the same three in all three commits. By hand
@@ -412,7 +414,8 @@ Files to place next to the script:
 - `trust/` (= `rulec/inventory/`, research d5be496dbdf): `ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv`,
   `ASPIS-EXTERNALS-TRUST-MAP-20261112-r2.tsv`, `ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv`
 
-With that inventory both `g9c` steps pass.
+With that inventory both `g9c` steps pass. (Superseded for the verifier: section 14 replaces the r2 map with the
+verifier's own STD map at research 0ab843154e4.)
 
 ### 11.4 Receipts
 
@@ -465,6 +468,7 @@ The rules apply to every call in the body of a function of the inspected crates.
 - **E2:** a call that instantiates a type parameter of the callee with a type that is or contains `&mut`. That
   includes a Mut-named std iterator, and through the fields of the inspected crates' structs and closures. Two
   exemptions: the callee is an inspected function whose body the LLBC contains, or it is named in `--keeps`.
+  (Section 13.1 adds a third, the mechanical shared-only rule.)
 - **E3**, added because E2's own exemption leaves a gap: a call of `next`/`next_back` through a trait clause whose
   Item is or contains `&mut`. The library models the trait method as `Self -> Result (Option Item x Self)`, with no
   give-back, so every generic walk of a mutable iterator loses its write (m8, and G shape 5). E2 cannot see this,
@@ -504,6 +508,7 @@ by hand after the run, and the rule was not changed:
 
 Neither is a lost write. Whether they become keeps entries is for you to decide: one is an SDK/std axiom (read
 side), the other a library definition with a give-back. Until then, rule E2 does not pass on-chain as specified.
+(Decided 15 November; see section 13: the deref hits are exempt by a mechanical rule, TryInto is a provisional keep.)
 
 ### 12.4 Second check: the privacy lead's typegate_llbc.py, unchanged
 
@@ -535,7 +540,181 @@ No memory event. Script hashes as run: fv_emit_gate_iterwalk.py 38a57b80…, y1_
 y1_ix_e_job.sh c781f757…, y1_plant.sh 50fe04db…, y1_plant_table.py 0de3a157…, y1_plant2_job.sh 09a0729f….
 
 Not wired into the driver: the E rules are not in the `fv_emit_job.sh` patch, and the on-chain E2 hits above would
-fail it today.
+fail it today. (Superseded: section 13.4 adds them.)
+
+## 13. Keeps decisions (lead, 15 November): a mechanical exemption for E2, provisional keeps, typegate lines expected
+
+### 13.1 Rule E2's shared-only exemption (replaces the name entry for `Ref<&mut [u8]>::deref`)
+
+E2 now exempts a call when the callee has no `&mut` parameter and every occurrence of each instantiated type
+parameter in the callee's LLBC signature, inputs and output, sits behind a shared reference. A `&mut` parameter means
+a `&mut` or `*mut` anywhere in an input type (inside references, ADT arguments, arrays and slices). Between that shared
+reference and the type variable there may be no
+interior-mutability type (`UnsafeCell`, `Cell`, `RefCell`, `RefMut`, `OnceCell`, `LazyCell`, `SyncUnsafeCell`,
+`Mutex`, `RwLock`, `OnceLock`, `LazyLock`, `AtomicPtr`), and any other constructor that mentions the variable counts as
+not shared. No callee is named. The decision order for an E2 candidate is:
+1. the inspected-body exemption;
+2. a keeps entry (printed as `KEEP` with its status);
+3. the shared-only rule (printed as `EXEMPT-SHARED`);
+4. otherwise an E2 hit.
+
+### 13.2 Provisional keeps
+
+`y1_keeps.txt` now holds two entries, each with a status column, and no entry without Y2 evidence:
+- the blanket `IntoIterator::into_iter`;
+- `TryInto` for `&mut [T] -> &mut [T; N]`: `core::convert::{impl TryInto for T}::try_into<&mut [slice], &mut [array],
+  core::array::TryFromSliceError>`, an entry limited to that instantiation.
+
+Both have the status `evidence: Y1 reading, pending Y2`. A pass that used an entry prints `pass (provisional: <n> keeps
+entries pending Y2 used: …)` and a `# keep used: <name> (<calls>); status: …` line, so gates.txt shows it.
+
+### 13.3 Results
+
+**Plants, third batch** (`y1_plant/entries-3.txt`, both forms; job Y1-ixe2-2, `results/ixe2-2/`). The callees are
+generic helpers in a separate crate `ext_y1_opaque`, instantiated with `T = &mut u32`:
+
+| plant | callee signature | expected | E gate |
+|---|---|---|---|
+| m9 `m9_shared_generic` | `peek<T>(x: &T) -> usize` | exempt | `EXEMPT-SHARED ext_y1_opaque::peek<&mut ?>`, pass |
+| m10 `m10_byvalue_generic` | `take_val<T>(x: T) -> usize` | E2 | **E2** `take_val<&mut ?>`, FAIL |
+| m11 `m11_shared_with_mut_param` | `peek_and_poke<T>(x: &T, y: &mut u32) -> usize` | E2 | **E2** `peek_and_poke<&mut ?>`, FAIL |
+
+Gate ix (A/B/U on the Lean) is quiet on all three. These plants test E2's classification only. Whether the emitted
+Lean keeps m11's write through `y` was not checked.
+
+The first emission of this batch (Y1-ixe2-1) did not test the rule. The helper crate was then named
+`y1_plant_opaque`, which starts with the inspection prefix `y1_plant`. Charon 0.1.315 extracts the generic helpers'
+bodies into the LLBC, as it does for core's generic functions. So all three calls were exempt by the inspected-body
+rule, and m10 and m11 did not fire (`results/ixe2-1/plants/*-m9*`, `*-m10*`, `*-m11*`). The gate was not changed.
+The crate was renamed outside the prefix, as core and std are outside `aspis_` on-chain, and only this batch was
+emitted again.
+
+**Earlier plants** (Y1-ixe2-1, the gate 586f2179… with the new keeps file, on every LLBC of Y1-plant-1 and
+Y1-plant2-1): the same hit lines as Y1-ixe-2 in all 92 tables. The only change is in the detail text, which now
+prints the instantiation. Every lossy iterator plant still fires; every control is quiet. The controls c1, c5, c7 and
+x4, and the lossy plants that also call it, use the into_iter keep and print as provisional.
+
+**On-chain, head 0e08c52c3ca** (Y1-ixe2-1; verifier LLBC f678d868…, Pool e9cfa558…):
+
+| program | with y1_keeps.txt | with an empty keeps file | EXEMPT-SHARED (lines; calls) |
+|---|---|---|---|
+| verifier | pass (provisional: TryInto keep used once, in `one_tx::base_lanes_tight`) | FAIL, 1 E2 (the TryInto call) | 1; 3 |
+| Pool | pass | pass | 18; 41 |
+
+The shared-only rule exempts 19 lines in all, and every one of them is
+`core::cell::{impl Deref for core::cell::Ref}::deref<&mut [slice]>`. These are exactly the 19 hit lines of section
+12.3 (verifier `owned::snapshot`, Pool 18 functions). The rule exempts no other on-chain call. E1 and E3 stay at 0.
+
+### 13.4 Driver
+
+Step `g9e-<P>` runs `fv_emit_gate_iterwalk.py $O/<P>/charon/out.llbc aspis_ --keeps
+$B/fv_emit_gate_iterwalk_keeps.txt --label <P>` into `gates/ix-e-<P>.txt` (keeps file = `y1_keeps.txt`). The driver
+has not run with the patch. Run by hand on the head emission's LLBCs (above), E2 passes on-chain except for the
+provisional TryInto keep (verifier), and passes outright on the Pool. A driver run would therefore print `gate (ix-E)
+verifier: pass (provisional: …)` in gates.txt.
+
+### 13.5 Typegate rules 2b, 2c and 3 are expected on-chain, not hits
+
+The privacy lead's `typegate_llbc.py` (section 12.4) fires rules 2b and 2c on both on-chain programs, and rule 3 on
+both. These lines are expected and are recorded here, not as hits:
+- **2b, 2c:** AccountInfo (which holds `Rc<RefCell<..>>`) passed to bodiless SDK or std functions, and the callers
+  that pass it on. This is the account boundary that rule C lists and the trust rows cover (S2TrustedSdkBorrow, the
+  write boundary, invoke).
+- **3:** Charon's generated drop glue for slices (`impl Destruct for [T0]` through `*mut T0`), which is not Aspis code.
+
+An iterator or cell-write rule (1, 1c, 1f, 2, 4) or an E line there would still be a hit.
+
+### 13.6 Receipts
+
+| attempt | command | exit | wall | peak RSS kB | cgroup peak B |
+|---|---|---|---|---|---|
+| Y1-ixe2-1 | `y1_ix_e_job2.sh y1/runs/ixe2-1 y1/runs/plant-1 y1/runs/plant2-1 …/meta-all-1/lib/meta.tsv` (75b98745…) | 0; the third batch in it did not test the rule (13.3) | 0:20.68 | 411,532 | 455,204,864 |
+| Y1-ixe2-2 | `y1_ix_e_job3.sh y1/runs/ixe2-2 …/meta-all-1/lib/meta.tsv` (7cc14ac2…) | 0 | 0:15.93 | 154,660 | 54,353,920 |
+
+No memory event. Script hashes as run: fv_emit_gate_iterwalk.py 586f2179…, y1_keeps.txt 667267c2…, y1_plant.sh
+0f0a3abe…. Plant sources are hashed in `results/ixe2-2/inputs.sha256` and `results/ixe2-2/plant3/src.sha256`, and the
+plant LLBCs in `results/ixe2-2/llbc.sha256` (the LLBCs themselves are not kept).
+
+## 14. Check C2: every externals.tsv row maps to a row of the program's own trust maps (lead, 15 November)
+
+The lead asked for an independent check (the soundness lead asked for one) that every row of each program's
+`externals.tsv` maps to a row of the soundness lead's maps. That file is the externals table the X7 driver writes
+from the emission. The check covers both functions and types. `fv_emit_gate_extmap.py` does this. It is written
+from the externals table and the map files only, and it does not reuse the rule C row check.
+
+### 14.1 Matching
+
+A path is tried exactly first. Otherwise the same normalisation is applied on both sides:
+- **N1:** each top-level brace group `{..}` becomes `{impl}`, the abbreviation the r2 map used.
+- **N2:** a trait impl group `{impl Trait<..> for path::Type<..>}` becomes the last segment of its self type, a form
+  some r2 rows used. It applies only when every group of the path converts.
+
+A map cell is first cut at a parenthetical note outside braces and split at `, ` outside braces (one r2 row lists
+several types). Map rows whose trust_row is `-` or empty are ignored. Each output row says whether its match was exact
+or names the normalised key. A normalised match is weaker than an exact one, because an r2 `{impl}` row covers every
+impl of that method in the module. Three examples:
+
+| externals.tsv path | candidates after N1 / N2 | map row it met (historical run) |
+|---|---|---|
+| `core::cell::{impl core::ops::deref::Deref<T> for core::cell::Ref<'_0, T>}::deref` | `core::cell::{impl}::deref` / `core::cell::Ref::deref` | r2 `core::cell::{impl}::deref` (N1) |
+| `core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::any` | `core::slice::iter::{impl}::any` / `core::slice::iter::Iter::any` | r2 `core::slice::iter::Iter::any` (N2) |
+| `core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::ne` | `core::array::equality::{impl}::ne` / none (self type `[T]` has no name) | r2 `core::array::equality::{impl}::ne` (N1) |
+
+### 14.2 Results (job Y1-c2-1; maps of research 0ab843154e4, unchanged at research 7dc89c5a97f)
+
+Maps, copied with git blob ids in `rulec/inventory/`:
+- **Verifier:** `ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv` and `ASPIS-VERIFIER-STD-TRUST-MAP-20261115.tsv`. The STD map
+  supersedes r2 for the verifier.
+- **Pool:** `ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv`.
+
+The inventory read at d5be496dbdf moved to `rulec/inventory-d5be496dbdf/`.
+
+| program | 4dceeaab48e | d78cbfaa403 | head 0e08c52c3ca |
+|---|---|---|---|
+| verifier: 50 rows (42 functions, 8 types) | pass, all 50 exact | pass, all 50 exact | pass, all 50 exact |
+| Pool: 69 rows (60 functions, 9 types) | pass, all 69 exact | pass, all 69 exact | pass, all 69 exact |
+
+The verifier's externals.tsv is byte-identical at the three commits (fdfa09bf…). The Pool's is identical at 4dceeaab48e
+and the head (661923c5…), and differs at d78cbfaa403 (c5a126da…). With the current maps, no row needs the
+normalisation.
+
+The rule C/D row check (`fv_emit_gate_rulec_rows.py`, unchanged) was rerun in the same job with these maps, so the
+verifier now uses SDK + STD instead of SDK + r2. Both programs pass at all three commits (`results/c2-1/*.c-rows.tsv`).
+
+### 14.3 The planted case from real history: the verifier against the maps of research d5be496dbdf (SDK + r2)
+
+`results/c2-1/historical-d5be496dbdf-verifier.c2.tsv`: **FAIL, 3 rows without a trust row** (29 exact, 18 by
+normalisation):
+1. `core::option::{impl core::ops::try_trait::FromResidual<core::option::Option<!>> for core::option::Option<T>}::from_residual`
+2. `alloc::boxed::convert::{impl core::convert::TryFrom<alloc::boxed::Box<[T]>, alloc::boxed::Box<[T]>> for alloc::boxed::Box<[T; N]>}::try_from`
+3. `core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}::eq`
+
+The first two are the rows the soundness lead added at 0ab843154e4. The third was not in the lead's expected two.
+r2 has no row for Option's `PartialEq::eq` under any form: its only `core::option` rows are `{impl}::branch` and
+`{impl}::copied`. So this is a real missing row, not a normalisation miss. The new STD map covers it
+(`CoreArraySliceOps (HM-D)`, note "no Aspis caller in the LLBC (called from std/SDK code or a trait instance)"). That
+note explains why a check over Aspis call sites could not see it, while the externals table does. The check therefore
+finds those two rows plus this one at d5be496dbdf, and none at the research head.
+
+### 14.4 Driver
+
+Steps `g9c2-verifier` and `g9c2-pool` run after `st tables-pool`, because externals.tsv is written by the tables step.
+They use the same `trust/` maps as `g9c-<P>` and write `gates/ix-c2-<P>.txt`, whose `gate (ix-C2 externals) …` line
+joins `gates.txt`. `g9c-verifier` now takes `--map trust/ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv --map
+trust/ASPIS-VERIFIER-STD-TRUST-MAP-20261115.tsv`. `trust/` is `rulec/inventory/`, research 0ab843154e4. The patch
+still applies with `git apply` to `host/fv_emit_job.sh` 9943eced… and reproduces `driver/fv_emit_job.sh`
+(b5ed419e…; patch be51d4a5…).
+
+### 14.5 Receipts
+
+| attempt | command | exit | wall | peak RSS kB | cgroup peak B |
+|---|---|---|---|---|---|
+| Y1-c2-1 | `y1_c2_job.sh y1/runs/c2-1 y1/runs/gate-4` (fv_emit_gate_extmap.py 0c62f7f3…, fv_emit_gate_rulec_rows.py e25df52d…) | 0 | 0:00.43 | 12,672 | 9,162,752 |
+| local (Mac, no slot; python 3.12.0) | the same seven C2 runs on copies of the six externals tables (`results/c2-2-local/externals/`, same hashes) with fv_emit_gate_extmap.py 9bd6a83b…, which adds the exact/normalised column and counts | 0 | <1 s | - | - |
+
+No memory event. The local rerun gives the same rows, matched rows and verdicts as Y1-c2-1 (first six columns
+identical). Only the match column and the count line are new. Input hashes are in `results/c2-1/inputs.sha256`,
+`results/c2-1/externals.sha256` and `results/c2-2-local/inputs.sha256`.
 
 ## Files
 
@@ -543,6 +722,9 @@ fail it today.
 (plants), `y1_plant_table.py`, `y1_mutants.py`, `y1_meta.lean`, `y1_meta.sh` and `y1_meta_all.sh` (Lean companion
 and library dump), `y1_crosscheck.py`, `y1_lib_table.py`, `y1_gate_job.sh` (first run), `y1_gate_job2.sh` (follow-up
 run), `y1_crows_job.sh` (row check), `fv_emit_gate_iterwalk.py`, `y1_keeps.txt`, `y1_ix_e_job.sh`,
-`y1_plant2_job.sh` and `pvtypegate/` (section 12), `driver/` (patched job script and patch), `rulec/inventory/` (trust inventory,
-research d5be496dbdf) and `rulec/inventory-63f493135204/` (as read for Y1-gate-4), `results/` (gate-1, gate-4,
-crows-1, ixe-2, meta-all-1, plant-1 and plant2-1 Lean outputs and hashes), `receipts/`.
+`y1_plant2_job.sh` and `pvtypegate/` (section 12), `y1_ix_e_job2.sh`, `y1_ix_e_job3.sh`, `y1_plant/opaque/` and
+`y1_plant/entries-3.txt` (section 13), `fv_emit_gate_extmap.py` and `y1_c2_job.sh` (section 14), `driver/` (patched
+job script and patch), `rulec/inventory/` (trust inventory, research 0ab843154e4), `rulec/inventory-d5be496dbdf/` (as
+read for Y1-crows-1 and the C2 historical case) and `rulec/inventory-63f493135204/` (as read for Y1-gate-4),
+`results/` (gate-1, gate-4, crows-1, ixe-2, ixe2-1, ixe2-2, c2-1, c2-2-local, meta-all-1, plant-1 and plant2-1 outputs
+and hashes; LLBCs replaced by their hashes), `receipts/`.

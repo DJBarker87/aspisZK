@@ -12,14 +12,22 @@ Rules, on every call in the body of a function of the LLBC whose crate is one of
       the items the walk writes (privacy lead's H.3: for_each, rfold, rposition, nth_back, last).
   E2  a call that instantiates a type parameter of the callee with a type that is or contains `&mut` (directly, in
       a type argument, in an array, slice or tuple, or in a field of a struct or closure of the inspected crates) or
-      a std iterator type whose name contains `Mut`, unless the callee is a function of the inspected crates whose body
-      the LLBC contains, or is named in the --keeps file (library definitions shown in lane Y2's positive runs to
-      keep the write; none given here: Y2 has not reported).
+      a std iterator type whose name contains `Mut`. Not a hit when:
+      - the callee is a function of the inspected crates whose body the LLBC contains (its body is inspected);
+      - (mechanical, lead 15 November) every occurrence of each such instantiated type parameter in the callee's LLBC
+        signature, inputs and output, sits behind a shared reference with no interior-mutability type
+        (UnsafeCell, Cell, RefCell, RefMut, OnceCell, LazyCell, SyncUnsafeCell, Mutex, RwLock, OnceLock, LazyLock,
+        AtomicPtr) between that reference and the parameter, and no input of the callee holds `&mut` or `*mut`:
+        no mutable access to the instantiated value is possible through the call (printed as EXEMPT-SHARED);
+      - the callee (and, if the entry gives `<..>`, its instantiation) is listed in --keeps: a library definition
+        shown to keep the write; each entry carries its evidence status, printed on a KEEP line, and a pass that
+        uses an entry whose status says `pending` is printed as provisional.
   E3  (added: the gap E2's exemption leaves) a call of `next` / `next_back` through a trait clause (the iterator is a
       type parameter of the inspected function) whose Item type is or contains `&mut`. The translator's library models
       the trait method as `Self -> Result (Option Item x Self)`, with no give-back of the item: every generic walk of
       a mutable iterator loses the write (privacy lead's x_fwd_generic, G shape 5).
-Exit 0 always; the last line is `gate (ix-E) <label>: pass|FAIL (<n> hits)`.
+Exit 0 always; the last line is `gate (ix-E) <label>: pass|FAIL (<n> hits)`, with `provisional` when a pending keep
+was used.
 usage: fv_emit_gate_iterwalk.py <out.llbc> <crate prefixes, comma separated> [--keeps file] [--label L]"""
 import argparse, json, sys
 from collections import defaultdict
@@ -197,6 +205,80 @@ class L:
         self._mut[i] = found
         return found
 
+    CELLS = {'UnsafeCell', 'Cell', 'RefCell', 'RefMut', 'OnceCell', 'LazyCell', 'SyncUnsafeCell', 'Mutex', 'RwLock',
+             'OnceLock', 'LazyLock', 'AtomicPtr'}
+
+    def has_mut_input(self, t, depth=0):
+        t = self.res(t)
+        if not isinstance(t, dict) or depth > 60:
+            return False
+        if 'Ref' in t:
+            return t['Ref'][2] == 'Mut' or self.has_mut_input(t['Ref'][1], depth + 1)
+        if 'RawPtr' in t:
+            rp = t['RawPtr']
+            return (isinstance(rp, list) and len(rp) > 1 and rp[1] == 'Mut') or \
+                self.has_mut_input(rp[0] if isinstance(rp, list) else rp, depth + 1)
+        if 'Adt' in t:
+            return any(self.has_mut_input(x, depth + 1) for x in t['Adt'].get('generics', {}).get('types', []))
+        if 'Array' in t or 'Slice' in t:
+            a = t.get('Array', t.get('Slice'))
+            return self.has_mut_input(a[0] if isinstance(a, list) else a, depth + 1)
+        return False
+
+    def shared_only(self, t, idx, shared=False, cell=False, depth=0):
+        """every occurrence of type variable `idx` in t sits behind a shared reference, with no interior-mutability
+        type between that reference and the occurrence"""
+        t = self.res(t)
+        if not isinstance(t, dict) or depth > 60:
+            return True
+        if 'TypeVar' in t:
+            v = t['TypeVar']
+            k = v.get('Free') if isinstance(v, dict) else None
+            if k is None and isinstance(v, dict) and isinstance(v.get('Bound'), list):
+                k = v['Bound'][-1]
+            return k != idx or (shared and not cell)
+        if 'Ref' in t:
+            r = t['Ref']
+            if r[2] == 'Shared':
+                return self.shared_only(r[1], idx, True, False, depth + 1)
+            return self.shared_only(r[1], idx, False, cell, depth + 1)
+        if 'RawPtr' in t:
+            rp = t['RawPtr']
+            return self.shared_only(rp[0] if isinstance(rp, list) else rp, idx, False, cell, depth + 1)
+        if 'Adt' in t:
+            a = t['Adt']
+            n = self.adt_name(a.get('id')).split('::')[-1]
+            c = cell or n in self.CELLS
+            g = a.get('generics', {})
+            return all(self.shared_only(x, idx, shared, c, depth + 1) for x in g.get('types', []))
+        if 'Array' in t or 'Slice' in t:
+            a = t.get('Array', t.get('Slice'))
+            return self.shared_only(a[0] if isinstance(a, list) else a, idx, shared, cell, depth + 1)
+        # any other type constructor that mentions the variable (fn pointers, dyn, trait types): not shown shared
+        return idx not in self.vars_in(t)
+
+    def vars_in(self, t, acc=None, depth=0):
+        acc = set() if acc is None else acc
+        t = self.res(t)
+        if depth > 60:
+            return acc
+        if isinstance(t, dict):
+            if 'TypeVar' in t and isinstance(t['TypeVar'], dict) and isinstance(t['TypeVar'].get('Free'), int):
+                acc.add(t['TypeVar']['Free'])
+            for v in t.values():
+                self.vars_in(v, acc, depth + 1)
+        elif isinstance(t, list):
+            for v in t:
+                self.vars_in(v, acc, depth + 1)
+        return acc
+
+    def mech_exempt(self, cal, idxs):
+        sig = cal.get('signature', {})
+        ins, out = sig.get('inputs', []), sig.get('output')
+        if any(self.has_mut_input(t) for t in ins):
+            return False
+        return all(self.shared_only(t, i) for i in idxs for t in list(ins) + [out])
+
     def generics_types(self, g, depth=0):
         """every type in a generics object, through trait references"""
         out = []
@@ -221,9 +303,26 @@ def main():
     a = ap.parse_args()
     g = L(a.llbc)
     pre = tuple(x for x in a.prefixes.split(',') if x)
-    keeps = set()
+    keeps = {}   # name -> list of (instantiation or None, status)
     if a.keeps:
-        keeps = set(l.strip() for l in open(a.keeps) if l.strip() and not l.startswith('#'))
+        for l in open(a.keeps):
+            if not l.strip() or l.startswith('#'):
+                continue
+            f = l.rstrip('\n').split('\t')
+            ent, status = f[0].strip(), (f[1].strip() if len(f) > 1 else 'no status given')
+            inst = None
+            if ent.endswith('>'):
+                depth, k = 0, None
+                for j, ch in enumerate(ent):   # the first '<' outside an impl block `{..}` starts the instantiation
+                    depth += ch == '{'
+                    depth -= ch == '}'
+                    if ch == '<' and depth == 0:
+                        k = j
+                        break
+                if k is not None:
+                    ent, inst = ent[:k], ent[k + 1:-1]
+            keeps.setdefault(ent, []).append((inst, status))
+    used = {}
     hits = []
     stats = defaultdict(int)
 
@@ -271,15 +370,26 @@ def main():
                         hits.append(('E1', fname, '%s (%s method %s on a mutable iterator)' % (cname, trait.split('::')[-1], meth)))
                 body_here = bool(cal.get('body')) and local(cname)
                 fullname = g.full_name(cal['item_meta']['name'])
-                if not body_here and fullname in keeps:
-                    stats['calls of a --keeps definition (E2 exempt)'] += 1
-                if not body_here and fullname not in keeps:
-                    for t in gen.get('types', []):
-                        if g.mutty(t, pre):
-                            hits.append(('E2', fname, '%s instantiated with a type that holds a mutable borrow' % fullname))
-                            break
-                elif body_here:
+                if body_here:
                     stats['calls of inspected functions (E2 exempt: body in the LLBC)'] += 1
+                else:
+                    tys = gen.get('types', [])
+                    idxs = [i for i, t in enumerate(tys) if g.mutty(t, pre)]
+                    if idxs:
+                        inst = ', '.join(g.ty_str(t) for t in tys)
+                        keep = None
+                        for kinst, status in keeps.get(fullname, []):
+                            if kinst is None or kinst == inst:
+                                keep = status
+                                break
+                        if keep is not None:
+                            hits.append(('KEEP', fname, '%s<%s>' % (fullname, inst), keep))
+                            used[(fullname, keep)] = used.get((fullname, keep), 0) + 1
+                        elif g.mech_exempt(cal, idxs):
+                            hits.append(('EXEMPT-SHARED', fname, '%s<%s>' % (fullname, inst)))
+                            stats['E2 calls exempt by the shared-only rule'] += 1
+                        else:
+                            hits.append(('E2', fname, '%s<%s> instantiated with a type that holds a mutable borrow' % (fullname, inst)))
             elif 'Trait' in kind:
                 r, idx = kind['Trait'][0], kind['Trait'][1]
                 r = g.tref(r)
@@ -301,20 +411,26 @@ def main():
                         hits.append(('E1', fname, '%s::%s through a trait clause on a mutable iterator' % (trait.split('::')[-1], meth)))
             else:
                 stats['calls of another kind (not inspected)'] += 1
-    print('rule\tfunction\tdetail')
+    print('rule\tfunction\tdetail\tstatus')
     seen = set()
     n = 0
     for h in hits:
         if h in seen:
             continue
         seen.add(h)
-        n += h[0] != '?'
+        n += h[0] not in ('?', 'KEEP', 'EXEMPT-SHARED')
         print('\t'.join(h))
     for k in sorted(stats):
         print('# %s: %d' % (k, stats[k]))
     print('# charon %s; LLBC %s; prefixes %s; keeps %d' % (g.version, a.llbc, ','.join(pre), len(keeps)))
+    for (k, st), c in sorted(used.items()):
+        print('# keep used: %s (%d calls); status: %s' % (k, c, st))
     bad = n + sum(1 for h in seen if h[0] == '?')
-    print('gate (ix-E) %s: %s (%d hits)' % (a.label or a.llbc, 'pass' if bad == 0 else 'FAIL', bad))
+    prov = [k for (k, st) in used if 'pending' in st.lower()]
+    verdict = 'pass' if bad == 0 else 'FAIL'
+    if prov:
+        verdict += ' (provisional: %d keeps entries pending Y2 used: %s)' % (len(set(prov)), ', '.join(sorted(set(prov))))
+    print('gate (ix-E) %s: %s (%d hits)' % (a.label or a.llbc, verdict, bad))
     return 0
 
 
