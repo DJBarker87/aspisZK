@@ -42,7 +42,7 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 | Item | Owner | State |
 |---|---|---|
 | Whole-client emission at `r1p-check`, zero edits | zk-72 | hash-function branch rebased on 4e8dec876c7 (p2-rb3); remaining failures being rewritten in client-only lanes |
-| No failing client declaration is on-chain-reached | zk-72 | measured join on the rebased hash-function head: zero; round-2 branch join pending; 55 failing declarations share a source file with a table function, under the rule "no table function edited, all ELFs identical" |
+| No failing client declaration is on-chain-reached | zk-72 | both measured joins ZERO: the hash-function branch rebased on 4e8dec876c7 (p2-rb3) and the round-2 branch rebased head 845c86cc6cb (whole-client emission, zero edits): no failing, not-emitted or axiom declaration matches an on-chain-table function (tables 714 + 876 rows). Caveats: the join tool does not read every template entry (the soundness lead's classify.py will be run on the final emission); same-file declarations are being fixed under the rule "all ELFs byte-identical" |
 | Gates iii', iv', ix, x on the client emission | zk-72 with the scripts of the lanes above | gate ix on p2-rb3 finds one real write loss, in the timing-record shell (prover.rs:188-192, `CHECK_TIMES` emitted as `sorry`), which is on the owner's shell list; 11 other hits classified as no loss; `Weights::materialize` (`iter_mut().enumerate()`) is a type error and needs a rewrite. To rerun on the final client emission |
 
 ## Trust inventory and library
