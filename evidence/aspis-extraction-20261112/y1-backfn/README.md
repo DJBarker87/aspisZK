@@ -764,6 +764,99 @@ fv_emit_gate_rulec_rows.py e25df52d…, fv_emit_gate_extmap.py 9bd6a83b…, y1_k
 9b29b31b…. All inputs are hashed in `results/r2f-1/inputs.sha256`. The r2f Pool externals.tsv (5b297a1d…) is copied
 to `results/r2f-1-local/`.
 
+## 16. Trust maps v2 and check C3 (lead, 15 November)
+
+Both class changes found in section 15 were slips from one bug: the regeneration matched on crate plus last path
+segment. The soundness lead fixed it at research dc146b86e44:
+- a full-path classifier, `aspis_trust_classify.py`;
+- `ASPIS-VERIFIER-TRUST-MAP-4dceeaab48e-v2.tsv`, one verifier map for std, SDK and runtime, which supersedes the STD
+  and SDK maps;
+- the regenerated r2f Pool map;
+- `ASPIS-TRUST-MAP-CHANGELOG.md`.
+
+All of these are copied with blob ids in `rulec/inventory-v2-dc146b86e44/`. Job Y1-c3-1 (`y1_c3_job.sh`, outputs in
+`results/c3-1/`) ran the checks below.
+
+### 16.1 C2 and the rule C/D rows with the v2 maps
+
+Verifier with the v2 map; Pool with the regenerated r2f Pool map. C/D listings are from Y1-gate-4 (head) and
+Y1-r2f-1 (r2f).
+
+| emission | verifier C2 | verifier C/D rows | Pool C2 | Pool C/D rows |
+|---|---|---|---|---|
+| head 0e08c52c3ca | pass, 50 of 50 exact | pass | pass, 69 of 69 exact | pass |
+| r2f-17ac974ab2e | pass, 50 of 50 exact | pass | pass, 72 of 72 exact | pass |
+
+### 16.2 Check C3 (fv_emit_gate_changelog.py)
+
+C3 compares two consecutive versions of a program's map(s).
+- **Items:** every row of the program's externals.tsv, looked up in each version exactly as C2 does, plus any map row
+  that matches no externals row. An item with no row has the class NONE, so a row that appears or disappears counts as
+  a class change.
+- **Class:** the trust-row names in the cell, that is CamelCase identifiers, HM-x codes, FLAG and NONE outside
+  parentheses. Annotations are ignored: `CoreIteratorAny (new, HM-B class)` and `CoreIteratorAny` are one class.
+  `TrustedStd / HM-B types` and `TrustedStd` are two.
+- **Rule (a):** every class change must be matched by an entry of the changelog section for that version.
+- **Rule (b):** every entry naming this program must match a cell that actually changed, in class or label.
+- **Matching an entry to an item:** the identifiers of the entry's item text must occur in order in the item's path.
+  `(type)` restricts the match to types. Every name in the entry's old and new labels must occur in the old and new
+  cells.
+
+Runs on the history. The verifier's externals table is the same at every commit. For the Pool, the r2f table is used,
+which holds the head's 69 rows and the 3 boundaries.
+
+| program | transition | changelog section | result |
+|---|---|---|---|
+| verifier | d5be496dbdf (SDK + r2) to 0ab843154e4 (SDK + STD) | none (before the changelog) | backfill: 4 undocumented class changes |
+| verifier | 0ab843154e4 to a1c9c03137c | none | no change (same files) |
+| verifier | a1c9c03137c to v2 | "v2 maps" | **pass**: 5 class changes, all listed; 5 entries, all matched; 4 label-only changes |
+| Pool | d5be496dbdf to 0ab843154e4 | none | no change (same file) |
+| Pool | 0ab843154e4 (20261114 map) to a1c9c03137c (first r2f map) | none | backfill: 5 undocumented class changes |
+| Pool | a1c9c03137c (first r2f map) to v2 (r2f map regenerated) | "v2 maps" | **pass**: 3 class changes, all listed; 4 entries, all matched (from_utf8 is a listed label change); 22 label-only changes |
+| Pool | the 20261114 map file, 0ab843154e4 to dc146b86e44 | none | backfill: 3 (the boundary rows appended at 5e7c87609b8) |
+| planted | first r2f map to the v2 Pool map with `program::invoke` RuntimeCpi changed to SdkInstructionBuilders, unlisted | "v2 maps" | **FAIL**, 1 unlisted class change (exactly the planted row) |
+| planted | first r2f map to v2, changelog with an added entry `Pool, solana_rent::Rent (type), RuntimeRent -> TrustedStd` | "v2 maps" (planted file) | **FAIL**, 1 entry without a change (exactly the planted entry) |
+
+Only the v2 transitions count toward pass or fail, as the soundness lead asked. The plants are in `y1_c3_plant/`, with
+`NOTE.txt`.
+
+**Undocumented class changes, for backfill** (row, old class, new class, the two versions):
+
+| # | program | row | old class | new class | from | to |
+|---|---|---|---|---|---|---|
+| 1 | verifier | `core::option::{impl PartialEq<Option<T>> for Option<T>}::eq` | no row | CoreArraySliceOps (HM-D) | d5be496dbdf (r2) | 0ab843154e4 (STD-20261115) |
+| 2 | verifier | `core::option::{impl FromResidual<Option<!>> for Option<T>}::from_residual` | no row | CoreOptionResultCombinators (HM-C) | d5be496dbdf | 0ab843154e4 |
+| 3 | verifier | `core::result::{impl Clone for Result<T, E>}::clone` | CoreOptionResultCombinators (HM-C) | TrustedStd | d5be496dbdf | 0ab843154e4 |
+| 4 | verifier | `alloc::boxed::convert::{impl TryFrom<Box<[T]>, Box<[T]>> for Box<[T; N]>}::try_from` | no row | AllocatorABICompilerSourceToELF + TrustedStd | d5be496dbdf | 0ab843154e4 |
+| 5 | Pool | `core::option::{impl PartialEq<Option<T>> for Option<T>}::eq` | CoreOptionResultCombinators (HM-C) | CoreArraySliceOps (HM-D) | 0ab843154e4 (20261114 map) | a1c9c03137c (first r2f map) |
+| 6 | Pool | `solana_sysvar::rent::{impl Sysvar for Rent}::get` | RuntimeRent | RuntimeClockSlotBinding | 0ab843154e4 | a1c9c03137c |
+| 7-9 | Pool | `aspis_pool::account_write::invoke_copy_v1`, `invoke_copy_two_v1`, `invoke_signed_copy_two_v1` | no row | RuntimeCpi + S2TrustedSdkBorrow | 0ab843154e4 | a1c9c03137c (first r2f map); also appended to the 20261114 map file at 5e7c87609b8 |
+
+Changes 3, 5 and 6 are the collision slips that v2 reverts (the changelog lists the reversals). Change 1 is the row
+the STD rebuild added under HM-D, which v2 moves to HM-C.
+
+**A note on the 20261114 map file.** The frozen-line file `ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv` is still at
+blob a2786d5b in dc146b86e44. It differs from the regenerated r2f Pool map in class in one row, `MaybeUninit`: FLAG
+there, NONE in v2. All its other differences are labels. The driver no longer uses it (16.3).
+
+C3 compares map versions, not an emission, so it is not a driver step. Every class change is now required to have
+a changelog entry, including rows added or removed. Its output for each future map version can be attached to that
+research commit.
+
+### 16.3 Driver patch
+
+`trust/` = `rulec/inventory-v2-dc146b86e44/`. Steps `g9c-verifier` and `g9c2-verifier` take
+`--map trust/ASPIS-VERIFIER-TRUST-MAP-4dceeaab48e-v2.tsv` only. `g9c-pool` and `g9c2-pool` take
+`--map trust/ASPIS-POOL-EXTERNALS-TRUST-MAP-r2f-17ac974ab2e.tsv`, which covers the head's 69 rows and round 2f's 72.
+The patch applies with `git apply` to `host/fv_emit_job.sh` 9943eced… and reproduces `driver/fv_emit_job.sh`
+(7f5b9012…; patch 6d14916c…).
+
+Receipt: Y1-c3-1, exit 0, wall 0:00.82, peak RSS 13,024 kB, cgroup peak 8,851,456 B, no memory event, slot 2.
+Scripts as run: fv_emit_gate_changelog.py 7dc51c4e…, y1_c3_job.sh fb7a5a81…, fv_emit_gate_extmap.py 9bd6a83b…,
+fv_emit_gate_rulec_rows.py e25df52d…. All inputs are hashed in `results/c3-1/inputs.sha256` and
+`results/c3-1/c2/emission.sha256`. Before the host run, C3 was also run locally on the same files with the same
+verdicts.
+
 ## Files
 
 `fv_emit_gate_backfn.py` (the gate), `fv_emit_gate_rulec_rows.py` (rule C rows), `y1_plant/` and `y1_plant.sh`
@@ -771,8 +864,10 @@ to `results/r2f-1-local/`.
 and library dump), `y1_crosscheck.py`, `y1_lib_table.py`, `y1_gate_job.sh` (first run), `y1_gate_job2.sh` (follow-up
 run), `y1_crows_job.sh` (row check), `fv_emit_gate_iterwalk.py`, `y1_keeps.txt`, `y1_ix_e_job.sh`,
 `y1_plant2_job.sh` and `pvtypegate/` (section 12), `y1_ix_e_job2.sh`, `y1_ix_e_job3.sh`, `y1_plant/opaque/` and
-`y1_plant/entries-3.txt` (section 13), `fv_emit_gate_extmap.py` and `y1_c2_job.sh` (section 14), `driver/` (patched
+`y1_plant/entries-3.txt` (section 13), `fv_emit_gate_extmap.py` and `y1_c2_job.sh` (section 14), `y1_r2f_job.sh` (section 15),
+`fv_emit_gate_changelog.py`, `y1_c3_job.sh` and `y1_c3_plant/` (section 16), `driver/` (patched
 job script and patch), `rulec/inventory/` (trust inventory, research 0ab843154e4), `rulec/inventory-d5be496dbdf/` (as
-read for Y1-crows-1 and the C2 historical case) and `rulec/inventory-63f493135204/` (as read for Y1-gate-4),
-`results/` (gate-1, gate-4, crows-1, ixe-2, ixe2-1, ixe2-2, c2-1, c2-2-local, meta-all-1, plant-1 and plant2-1 outputs
+read for Y1-crows-1 and the C2 historical case), `rulec/inventory-r2f-a1c9c03137c/` and `rulec/inventory-v2-dc146b86e44/`
+(sections 15 and 16; the driver's trust/ is the latter) and `rulec/inventory-63f493135204/` (as read for Y1-gate-4),
+`results/` (gate-1, gate-4, crows-1, ixe-2, ixe2-1, ixe2-2, c2-1, c2-2-local, r2f-1, r2f-1-local, c3-1, meta-all-1, plant-1 and plant2-1 outputs
 and hashes; LLBCs replaced by their hashes), `receipts/`.
