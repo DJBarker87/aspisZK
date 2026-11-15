@@ -1327,31 +1327,7 @@ fn write_deposit_accounts_v1(
 ) -> ProgramResult {
     let lane_account = &accounts[FOREST_DEPOSIT_LANE_ACCOUNT_INDEX];
     let page = &accounts[writable_page_index];
-    let (page_write, page_error) = match mode {
-        PairForestDepositPageModeV1::FreshGenesis { .. } => (
-            RootPageWriteV1::TwoRootPrefix(crate::history::new_root_page_prefix_two_v1(
-                lane_account.key,
-                0,
-                0,
-                &inputs.lane.tree.root,
-                &inputs.append.root,
-            )),
-            PoolV1ProgramError::InvalidFreshAccount,
-        ),
-        PairForestDepositPageModeV1::ExistingSamePage { header } => (
-            RootPageWriteV1::AppendOne(crate::history::root_page_append_one_v1(header, &inputs.append.root)),
-            PoolV1ProgramError::InvalidAccountType,
-        ),
-        PairForestDepositPageModeV1::FreshRollover { next_page_number, .. } => (
-            RootPageWriteV1::OneRootPrefix(crate::history::new_root_page_prefix_one_v1(
-                lane_account.key,
-                next_page_number,
-                inputs.append.root_sequence,
-                &inputs.append.root,
-            )),
-            PoolV1ProgramError::InvalidFreshAccount,
-        ),
-    };
+    let (page_write, page_error) = deposit_page_write_v1(mode, lane_account.key, inputs);
     let lane_data_len = match account_data_len_v1(lane_account) {
         Ok(len) => len,
         Err(err) => return Err(err),
@@ -1376,6 +1352,42 @@ fn write_deposit_accounts_v1(
         Err(err) => return Err(err),
     }
     write_root_page_v1(page, &page_write)
+}
+
+/// Deposit stage (round 2f, emission shape): the root-history page write for the page mode, as plain values: its
+/// bytes and the error for a page that does not fit (the match the write stage made inline; as
+/// `terminal_page_write_v1`, a helper, so that Aeneas emits the code after the branch, the lengths' reads and the
+/// writes, once).
+fn deposit_page_write_v1(
+    mode: PairForestDepositPageModeV1,
+    lane_key: &Pubkey,
+    inputs: &DepositInputsV1,
+) -> (RootPageWriteV1, PoolV1ProgramError) {
+    match mode {
+        PairForestDepositPageModeV1::FreshGenesis { .. } => (
+            RootPageWriteV1::TwoRootPrefix(crate::history::new_root_page_prefix_two_v1(
+                lane_key,
+                0,
+                0,
+                &inputs.lane.tree.root,
+                &inputs.append.root,
+            )),
+            PoolV1ProgramError::InvalidFreshAccount,
+        ),
+        PairForestDepositPageModeV1::ExistingSamePage { header } => (
+            RootPageWriteV1::AppendOne(crate::history::root_page_append_one_v1(header, &inputs.append.root)),
+            PoolV1ProgramError::InvalidAccountType,
+        ),
+        PairForestDepositPageModeV1::FreshRollover { next_page_number, .. } => (
+            RootPageWriteV1::OneRootPrefix(crate::history::new_root_page_prefix_one_v1(
+                lane_key,
+                next_page_number,
+                inputs.append.root_sequence,
+                &inputs.append.root,
+            )),
+            PoolV1ProgramError::InvalidFreshAccount,
+        ),
+    }
 }
 
 /// The write boundary's precondition for one call, as plain values (`start <= end`, then
