@@ -65,15 +65,18 @@ use crate::{
     },
     nullifier::plan_pair_forest_nullifier_marker_consumption_v1,
     pair_forest_dispatch::{
-        dispatch_pair_forest_terminal_readonly_v1, AuthenticatedPairForestResultV1,
+        dispatch_pair_forest_terminal_readonly_v1, read_terminal_dispatch_views_v1,
+        AuthenticatedPairForestResultV1, TerminalDispatchViewsV1,
     },
     processor::{
         create_or_allocate_pda, create_pair_forest_nullifier_marker_if_needed_v1,
         initialize_vault_account,
         plan_fresh_program_pda, plan_vault_initialization, require_payer_and_system_program,
         require_token_program_account, require_unique_accounts, FreshPdaPreparationV1,
-        PoolCpiRuntimeV1,
+        PoolCpiRuntimeV1, account_state_v1, fresh_account_values_v1, state_after_copy_v1, AccountStateV1,
+        FreshAccountValuesV1,
     },
+    account_write::AccountCopyV1,
     state::PoolInitializationV1,
     vault::{
         exact_transfer_account_infos_v1, exact_withdrawal_transfer_account_infos_v1,
@@ -411,14 +414,54 @@ fn require_program_owned_zeroed(
     exact_bytes: usize,
     rent: &Rent,
 ) -> ProgramResult {
-    require_program_account(account, program_id, true)?;
+    let values = zeroed_values_of_account_v1(account)?;
+    require_program_owned_zeroed_values(&account_state_v1(account), &values, program_id, exact_bytes, rent)
+}
+
+/// What `require_program_owned_zeroed` checks of an account besides its owner and flags: its lamports, its data length
+/// and whether its data is all zero (`page_bytes_are_zero`), as values (round 2f).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ZeroedValuesV1 {
+    zeroed_lamports: u64,
+    zeroed_data_len: usize,
+    zeroed_data_is_zero: bool,
+}
+
+/// `ZeroedValuesV1` of an account read directly (no cross-program call precedes the read in the handler).
+fn zeroed_values_of_account_v1(account: &AccountInfo<'_>) -> Result<ZeroedValuesV1, ProgramError> {
     let data = match account.try_borrow_data() {
         Ok(data) => data,
         Err(err) => return Err(err),
     };
-    if data.len() != exact_bytes
-        || !crate::history::page_bytes_are_zero(&data)
-        || !rent.is_exempt(account.lamports(), exact_bytes)
+    Ok(ZeroedValuesV1 {
+        zeroed_lamports: account.lamports(),
+        zeroed_data_len: data.len(),
+        zeroed_data_is_zero: crate::history::page_bytes_are_zero(&data),
+    })
+}
+
+/// `ZeroedValuesV1` of the copy a CPI read boundary returned.
+fn zeroed_values_of_copy_v1(copy: &AccountCopyV1) -> ZeroedValuesV1 {
+    ZeroedValuesV1 {
+        zeroed_lamports: copy.copied_lamports,
+        zeroed_data_len: copy.copied_data.len(),
+        zeroed_data_is_zero: crate::history::page_bytes_are_zero(&copy.copied_data),
+    }
+}
+
+/// The check of `require_program_owned_zeroed` (frozen order and errors) on the account's key, owner and flags and its
+/// `ZeroedValuesV1`: after a creation they come from the creation's CPI read boundary.
+fn require_program_owned_zeroed_values(
+    account: &AccountStateV1,
+    values: &ZeroedValuesV1,
+    program_id: &Pubkey,
+    exact_bytes: usize,
+    rent: &Rent,
+) -> ProgramResult {
+    crate::history::require_program_account_values(account, program_id, true)?;
+    if values.zeroed_data_len != exact_bytes
+        || !values.zeroed_data_is_zero
+        || !rent.is_exempt(values.zeroed_lamports, exact_bytes)
     {
         return Err(PoolV1ProgramError::InvalidFreshAccount.into());
     }
@@ -1161,9 +1204,13 @@ pub(crate) fn process_pair_forest_deposit_with_runtime_v1<'info, R: PoolCpiRunti
         Ok(plan) => plan,
         Err(err) => return Err(err),
     };
+    // Round 2f: the lane's data length is read before the first CPI (the page creation or the token transfer); neither
+    // call is passed the lane.
+    let lane_data_len = lane_account.data_len();
     // The writable-page preparation (payer checks, PDA creation CPI, zeroed check) is a named
-    // helper returning the index of the writable page (current page, or the next page on rollover).
-    let writable_page_index = match prepare_deposit_writable_page_v1(
+    // helper returning the index of the writable page (current page, or the next page on rollover) and its data
+    // length (round 2f: from the creation's CPI read boundary, or read directly where no call precedes).
+    let (writable_page_index, page_data_len) = match prepare_deposit_writable_page_v1(
         program_id,
         accounts,
         lane_account,
@@ -1172,14 +1219,14 @@ pub(crate) fn process_pair_forest_deposit_with_runtime_v1<'info, R: PoolCpiRunti
         rent,
         runtime,
     ) {
-        Ok(index) => index,
+        Ok(page) => page,
         Err(err) => return Err(err),
     };
     match settle_deposit_transfer_v1(runtime, accounts, token_start, &transfer_plan) {
         Ok(()) => {}
         Err(err) => return Err(err),
     }
-    write_deposit_accounts_v1(accounts, writable_page_index, mode, &inputs)
+    write_deposit_accounts_v1(accounts, writable_page_index, mode, &inputs, lane_data_len, page_data_len)
 }
 
 /// Deposit stage 1: decode the request, the master and the lane, and decide the append and the new lane image.
@@ -1267,8 +1314,11 @@ fn settle_deposit_transfer_v1<R: PoolCpiRuntimeV1>(
         Ok(infos) => infos,
         Err(err) => return Err(err),
     };
-    runtime.invoke(&transfer_plan.instruction, &transfer_infos)?;
-    validate_exact_deposit_delta_v1(token_accounts, transfer_plan)
+    // Round 2f: the call is a CPI read boundary returning the source's and the vault's owner, lamports and data after
+    // it (`transfer_infos` is [source, mint, vault, authority, token program]); the balance check runs on that data.
+    let (source_after, vault_after) =
+        runtime.invoke_copy_two_v1(&transfer_plan.instruction, &transfer_infos, 0, 2)?;
+    validate_exact_deposit_delta_v1(token_accounts, transfer_plan, &source_after.copied_data, &vault_after.copied_data)
 }
 
 /// Deposit stage 6: the two writes in the frozen order (lane image, root-history page) through the write boundary.
@@ -1290,6 +1340,8 @@ fn write_deposit_accounts_v1(
     writable_page_index: usize,
     mode: PairForestDepositPageModeV1,
     inputs: &DepositInputsV1,
+    lane_data_len: usize,
+    page_data_len: usize,
 ) -> ProgramResult {
     let lane_account = &accounts[FOREST_DEPOSIT_LANE_ACCOUNT_INDEX];
     let page = &accounts[writable_page_index];
@@ -1318,8 +1370,8 @@ fn write_deposit_accounts_v1(
             PoolV1ProgramError::InvalidFreshAccount,
         ),
     };
-    let lane_data_len = lane_account.data_len();
-    let page_data_len = page.data_len();
+    // Round 2f: the two data lengths are values from the caller (the lane's read before the first CPI, the page's from
+    // the page stage), no longer read here after the CPIs.
     if !write_range_fits_v1(lane_data_len, 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, inputs.next_lane_image.len()) {
         return Err(PoolV1ProgramError::InvalidAccountType.into());
     }
@@ -1480,7 +1532,8 @@ fn select_deposit_page_mode_v1<'info>(
 
 /// Deposit stage (split into stages): prepare the writable root-history page for the selected mode, in the former
 /// handler's order (payer and system program checks, PDA creation when system-owned, zeroed program-owned check).
-/// Returns the index in `accounts` of the writable page.
+/// Returns the index in `accounts` of the writable page and its data length (round 2f: see `fresh_deposit_page_v1`;
+/// for the same page, read directly: no call precedes it in the handler).
 fn prepare_deposit_writable_page_v1<'info, R: PoolCpiRuntimeV1>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
@@ -1489,40 +1542,35 @@ fn prepare_deposit_writable_page_v1<'info, R: PoolCpiRuntimeV1>(
     mode: PairForestDepositPageModeV1,
     rent: &Rent,
     runtime: &mut R,
-) -> Result<usize, ProgramError> {
-    let writable_page_index = match mode {
+) -> Result<(usize, usize), ProgramError> {
+    let writable_page = match mode {
         PairForestDepositPageModeV1::FreshGenesis { preparation, bump } => {
             let payer = &accounts[8];
             let system_program = &accounts[9];
             require_payer_and_system_program(payer, system_program)?;
-            if preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
-                let page_number = 0u64.to_le_bytes();
-                let bump = [bump];
-                let seeds: &[&[u8]] = &[
-                    POOL_V1_ROOT_HISTORY_PAGE_SEED,
-                    lane_account.key.as_ref(),
-                    &page_number,
-                    &bump,
-                ];
-                create_or_allocate_pda(
-                    runtime,
-                    payer,
-                    current_page,
-                    system_program,
-                    POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
-                    program_id,
-                    seeds,
-                )?;
-            }
-            require_program_owned_zeroed(
-                current_page,
+            let page_number = 0u64.to_le_bytes();
+            let bump = [bump];
+            let seeds: &[&[u8]] = &[
+                POOL_V1_ROOT_HISTORY_PAGE_SEED,
+                lane_account.key.as_ref(),
+                &page_number,
+                &bump,
+            ];
+            let page_data_len = fresh_deposit_page_v1(
                 program_id,
-                POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+                payer,
+                current_page,
+                system_program,
+                preparation,
+                seeds,
                 rent,
+                runtime,
             )?;
-            FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX
+            (FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX, page_data_len)
         }
-        PairForestDepositPageModeV1::ExistingSamePage { .. } => FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX,
+        PairForestDepositPageModeV1::ExistingSamePage { .. } => {
+            (FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX, current_page.data_len())
+        }
         PairForestDepositPageModeV1::FreshRollover {
             preparation,
             next_page_number,
@@ -1533,35 +1581,80 @@ fn prepare_deposit_writable_page_v1<'info, R: PoolCpiRuntimeV1>(
             let payer = &accounts[9];
             let system_program = &accounts[10];
             require_payer_and_system_program(payer, system_program)?;
-            if preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
-                let page_number = next_page_number.to_le_bytes();
-                let bump = [bump];
-                let seeds: &[&[u8]] = &[
-                    POOL_V1_ROOT_HISTORY_PAGE_SEED,
-                    lane_account.key.as_ref(),
-                    &page_number,
-                    &bump,
-                ];
-                create_or_allocate_pda(
-                    runtime,
-                    payer,
-                    next_page,
-                    system_program,
-                    POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
-                    program_id,
-                    seeds,
-                )?;
-            }
-            require_program_owned_zeroed(
-                next_page,
+            let page_number = next_page_number.to_le_bytes();
+            let bump = [bump];
+            let seeds: &[&[u8]] = &[
+                POOL_V1_ROOT_HISTORY_PAGE_SEED,
+                lane_account.key.as_ref(),
+                &page_number,
+                &bump,
+            ];
+            let page_data_len = fresh_deposit_page_v1(
                 program_id,
-                POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+                payer,
+                next_page,
+                system_program,
+                preparation,
+                seeds,
                 rent,
+                runtime,
             )?;
-            3
+            (3, page_data_len)
         }
     };
-    Ok(writable_page_index)
+    Ok(writable_page)
+}
+
+/// A fresh deposit page (genesis or rollover): its PDA creation when it is system-owned, then the zeroed
+/// program-owned check, as in the frozen handler. Round 2f: when it is created, the payer's, the System program's and
+/// the page's values are read just before the creation (the first CPI of the handler) and the zeroed check runs on the
+/// copy the creation's CPI read boundary returns; when it already exists (no call), the check reads it directly.
+/// Returns the page's data length. The seed computation of the frozen branch now runs before the `preparation` test;
+/// it is pure.
+#[allow(clippy::too_many_arguments)]
+fn fresh_deposit_page_v1<'info, R: PoolCpiRuntimeV1>(
+    program_id: &Pubkey,
+    payer: &AccountInfo<'info>,
+    page: &AccountInfo<'info>,
+    system_program: &AccountInfo<'info>,
+    preparation: FreshPdaPreparationV1,
+    seeds: &[&[u8]],
+    rent: &Rent,
+    runtime: &mut R,
+) -> Result<usize, ProgramError> {
+    if preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
+        let payer_state = account_state_v1(payer);
+        let system_state = account_state_v1(system_program);
+        let page_state = account_state_v1(page);
+        let (_, created) = create_or_allocate_pda(
+            runtime,
+            payer,
+            &payer_state,
+            page,
+            &fresh_account_values_v1(page),
+            system_program,
+            &system_state,
+            POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+            program_id,
+            seeds,
+        )?;
+        let created_values = zeroed_values_of_copy_v1(&created);
+        require_program_owned_zeroed_values(
+            &state_after_copy_v1(&page_state, &created),
+            &created_values,
+            program_id,
+            POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+            rent,
+        )?;
+        return Ok(created_values.zeroed_data_len);
+    }
+    require_program_owned_zeroed(
+        page,
+        program_id,
+        POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES,
+        rent,
+    )?;
+    Ok(page.data_len())
 }
 
 #[derive(Clone, Copy)]
@@ -2012,6 +2105,7 @@ pub(crate) trait PairForestTerminalHostV1<'info> {
         verifier_checkpoint: &[AccountInfo<'info>],
         request: &PoolV1PairForestTerminalRequestV1,
         current_slot: u64,
+        views: &TerminalDispatchViewsV1,
     ) -> Result<AuthenticatedPairForestResultV1, ProgramError>;
     fn set_return_data(&mut self, data: &[u8]);
 }
@@ -2033,6 +2127,7 @@ impl<'info> PairForestTerminalHostV1<'info> for SolanaPairForestTerminalHostV1 {
         verifier_checkpoint: &[AccountInfo<'info>],
         request: &PoolV1PairForestTerminalRequestV1,
         current_slot: u64,
+        views: &TerminalDispatchViewsV1,
     ) -> Result<AuthenticatedPairForestResultV1, ProgramError> {
         dispatch_pair_forest_terminal_readonly_v1(
             pool_program,
@@ -2046,6 +2141,7 @@ impl<'info> PairForestTerminalHostV1<'info> for SolanaPairForestTerminalHostV1 {
             verifier_checkpoint,
             request,
             current_slot,
+            views,
         )
     }
 
@@ -2118,6 +2214,7 @@ where
             verifier_checkpoint: &[AccountInfo<'info>],
             request: &PoolV1PairForestTerminalRequestV1,
             current_slot: u64,
+            _views: &TerminalDispatchViewsV1,
         ) -> Result<AuthenticatedPairForestResultV1, ProgramError> {
             (self.verify.take().expect("verify is called once"))(
                 pool_program,
@@ -2193,12 +2290,12 @@ where
         Ok(inputs) => inputs,
         Err(err) => return Err(err),
     };
-    let (layout, ready_marker, withdrawal_plan) =
+    let (layout, ready_marker, withdrawal_plan, views) =
         match prepare_terminal_marker_v1(program_id, accounts, &inputs, rent, runtime) {
             Ok(prepared) => prepared,
             Err(err) => return Err(err),
         };
-    let verified = match verify_terminal_v1(program_id, accounts, &inputs, layout, current_slot, host) {
+    let verified = match verify_terminal_v1(program_id, accounts, &inputs, layout, current_slot, &views.dispatch, host) {
         Ok(verified) => verified,
         Err(err) => return Err(err),
     };
@@ -2207,7 +2304,7 @@ where
         Ok(()) => {}
         Err(err) => return Err(err),
     }
-    match write_terminal_accounts_v1(accounts, layout, &inputs.lane, &verified, &ready_marker.encoded_marker()) {
+    match write_terminal_accounts_v1(accounts, layout, &inputs.lane, &verified, &ready_marker.encoded_marker(), &views) {
         Ok(()) => {}
         Err(err) => return Err(err),
     }
@@ -2277,8 +2374,32 @@ fn load_terminal_inputs_v1(
     })
 }
 
+/// The settlement's account values read after its first cross-program call (the marker's creation, when needed), read
+/// before it (round 2f): what the verifier dispatch reads (`TerminalDispatchViewsV1`), and the data lengths of the
+/// lane and the root-history page (written after the later calls; the page is passed to no call, the lane only
+/// read-only to the verifier call) and of the marker (from its re-check values).
+struct TerminalViewsV1 {
+    dispatch: Box<TerminalDispatchViewsV1>,
+    lane_data_len: usize,
+    page_data_len: usize,
+    marker_data_len: usize,
+}
+
+/// The index in `accounts` of the root-history page that the settlement writes (the index `terminal_page_write_v1`
+/// returns for the same page mode).
+fn terminal_page_index_v1(page: PairForestSpendPageV1) -> usize {
+    match page {
+        PairForestSpendPageV1::Genesis => 3,
+        PairForestSpendPageV1::SamePage(_) => 3,
+        PairForestSpendPageV1::Rollover { next_index, .. } => next_index,
+    }
+}
+
 /// Settlement stage 2: account layout, payer checks, nullifier marker plan, withdrawal plan, and the marker's
-/// creation (System CPI) when needed.
+/// creation (System CPI) when needed. Round 2f: before the marker's creation (the settlement's first cross-program
+/// call), the values that the later stages read are read here (`TerminalViewsV1`); the marker's re-check runs on the
+/// values its creation's CPI read boundary returns.
+#[allow(clippy::type_complexity)]
 fn prepare_terminal_marker_v1<'info, R: PoolCpiRuntimeV1>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
@@ -2290,6 +2411,7 @@ fn prepare_terminal_marker_v1<'info, R: PoolCpiRuntimeV1>(
         PairForestSpendLayoutV1,
         crate::nullifier::PlannedPairForestNullifierMarkerV1,
         Option<crate::vault::LegacyWithdrawalTransferPlanV1>,
+        TerminalViewsV1,
     ),
     ProgramError,
 > {
@@ -2326,24 +2448,57 @@ fn prepare_terminal_marker_v1<'info, R: PoolCpiRuntimeV1>(
         inputs.hints,
     )?;
 
+    // Round 2f: the values read after the marker's creation, read here, before it.
+    let dispatch = read_terminal_dispatch_views_v1(
+        master_account,
+        &accounts[1],
+        &accounts[2],
+        &accounts[layout.registry_start..layout.registry_start + 2],
+        &accounts[layout.verifier_index],
+        &accounts[layout.proof_index],
+        // Zero or one account instead of `Option<&AccountInfo>`, built without a closure (as `verify_terminal_v1`).
+        match layout.verifier_checkpoint_index {
+            Some(index) => &accounts[index..index + 1],
+            None => &accounts[..0],
+        },
+    )?;
+    let lane_data_len = accounts[2].data_len();
+    let page_data_len = accounts[terminal_page_index_v1(layout.page)].data_len();
+    let marker_state = account_state_v1(marker);
+    let payer_state = account_state_v1(payer);
+    let system_state = account_state_v1(system_program_account);
+
     let master_bump = [inputs.master.bump];
     let master_signer_seeds: &[&[u8]] = &[
         POOL_V1_PAIR_FOREST_MASTER_SEED,
         &inputs.master.identity.asset_mint,
         &master_bump,
     ];
-    let ready_marker = create_pair_forest_nullifier_marker_if_needed_v1(
+    let (ready_marker, marker_data_len) = create_pair_forest_nullifier_marker_if_needed_v1(
         runtime,
         program_id,
         master_account,
         master_signer_seeds,
         marker,
+        &marker_state,
         payer,
+        &payer_state,
         system_program_account,
+        &system_state,
         planned_marker,
         rent,
     )?;
-    Ok((layout, ready_marker, withdrawal_plan))
+    Ok((
+        layout,
+        ready_marker,
+        withdrawal_plan,
+        TerminalViewsV1 {
+            dispatch,
+            lane_data_len,
+            page_data_len,
+            marker_data_len,
+        },
+    ))
 }
 
 /// Settlement stage 3: the verifier call (host), the result checks, and the new lane image and result bytes.
@@ -2353,6 +2508,7 @@ fn verify_terminal_v1<'info, H: PairForestTerminalHostV1<'info>>(
     inputs: &TerminalInputsV1,
     layout: PairForestSpendLayoutV1,
     current_slot: u64,
+    views: &TerminalDispatchViewsV1,
     host: &mut H,
 ) -> Result<TerminalVerifiedV1, ProgramError> {
     let master_account = &accounts[0];
@@ -2374,6 +2530,7 @@ fn verify_terminal_v1<'info, H: PairForestTerminalHostV1<'info>>(
         },
         &inputs.request,
         current_slot,
+        views,
     )?;
     let result = authenticated.value();
     #[cfg(not(feature = "pair-forest-direct-result-audit"))]
@@ -2430,6 +2587,7 @@ fn write_terminal_accounts_v1(
     lane: &PoolV1PairForestLaneStateV1,
     verified: &TerminalVerifiedV1,
     marker_image: &[u8; aspis_statement::pool_v1::POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES],
+    views: &TerminalViewsV1,
 ) -> ProgramResult {
     let lane_account = &accounts[2];
     let afterstate = verified.authenticated.value().verified_afterstate;
@@ -2437,17 +2595,16 @@ fn write_terminal_accounts_v1(
         terminal_page_write_v1(layout.page, lane_account.key, lane.tree.root, &afterstate);
     let page = &accounts[page_index];
     let marker = &accounts[layout.marker_index];
-    let lane_data_len = lane_account.data_len();
-    let page_data_len = page.data_len();
-    let marker_data_len = marker.data_len();
-    if !write_range_fits_v1(lane_data_len, 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, verified.next_lane_image.len()) {
+    // Round 2f: the three data lengths are values read before the settlement's first CPI (lane, page) or from the
+    // marker's re-check values, no longer read here after the CPIs.
+    if !write_range_fits_v1(views.lane_data_len, 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, verified.next_lane_image.len()) {
         return Err(PoolV1ProgramError::InvalidAccountType.into());
     }
-    if !root_page_write_fits_v1(&page_write, page_data_len) {
+    if !root_page_write_fits_v1(&page_write, views.page_data_len) {
         return Err(page_error.into());
     }
     if !write_range_fits_v1(
-        marker_data_len,
+        views.marker_data_len,
         0,
         aspis_statement::pool_v1::POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES,
         marker_image.len(),
@@ -2571,8 +2728,11 @@ fn settle_terminal_withdrawal_v1<R: PoolCpiRuntimeV1>(
             master_account.key.as_ref(),
             &bump,
         ];
-        runtime.invoke_signed(&plan.instruction, &infos, &[seeds])?;
-        validate_exact_withdrawal_delta_v1(token_accounts, &plan)?;
+        // Round 2f: the call is a CPI read boundary returning the vault's and the destination's owner, lamports and
+        // data after it (`infos` is [vault, mint, destination, authority, token program]); the check runs on that data.
+        let (vault_after, destination_after) =
+            runtime.invoke_signed_copy_two_v1(&plan.instruction, &infos, &[seeds], 0, 2)?;
+        validate_exact_withdrawal_delta_v1(token_accounts, &plan, &vault_after.copied_data, &destination_after.copied_data)?;
     }
     Ok(())
 }
@@ -2799,15 +2959,135 @@ pub(crate) fn process_pair_forest_initialize_with_runtime_v1<'info, R: PoolCpiRu
         Ok(images) => images,
         Err(err) => return Err(err),
     };
-    match create_initialize_accounts_v1(program_id, accounts, &plan, runtime) {
+    // Round 2f: every account value that the stages after the first CPI read, read here, before it.
+    let views = match read_initialize_views_v1(accounts) {
+        Ok(views) => views,
+        Err(err) => return Err(err),
+    };
+    let created = match create_initialize_accounts_v1(program_id, accounts, &plan, &views, runtime) {
+        Ok(created) => created,
+        Err(err) => return Err(err),
+    };
+    match require_initialize_accounts_zeroed_v1(program_id, &views, &created, rent) {
         Ok(()) => {}
         Err(err) => return Err(err),
     }
-    match require_initialize_accounts_zeroed_v1(program_id, accounts, rent) {
-        Ok(()) => {}
-        Err(err) => return Err(err),
+    write_initialize_accounts_v1(accounts, &initialize_data_lens_v1(&views, &created), &master_image, &lane_images)
+}
+
+/// The initialize handler's account values after its planning stage and before its first CPI (round 2f): the key,
+/// owner and flags of the payer, the System program, the vault, the master and the eight lanes; the owner, lamports
+/// and data emptiness of the vault, the master and the lanes (the creations' fresh-account check); and the lamports,
+/// data length and zero test of the master and the lanes (the zeroed check of an account that is not created). No call
+/// precedes this read; the creation CPIs change only the accounts passed to them, whose values after each call come
+/// from that call's CPI read boundary.
+struct InitializeViewsV1 {
+    payer: AccountStateV1,
+    system_program: AccountStateV1,
+    vault: AccountStateV1,
+    vault_fresh: FreshAccountValuesV1,
+    /// master, then lanes 0 to 7
+    states: [AccountStateV1; 1 + POOL_V1_PAIR_FOREST_LANE_COUNT],
+    /// master, then lanes 0 to 7
+    fresh: [FreshAccountValuesV1; 1 + POOL_V1_PAIR_FOREST_LANE_COUNT],
+    /// master, then lanes 0 to 7
+    zeroed: [ZeroedValuesV1; 1 + POOL_V1_PAIR_FOREST_LANE_COUNT],
+}
+
+/// What the creation stage's CPI read boundaries return for one created account, as the zeroed check reads it: its
+/// owner and its `ZeroedValuesV1` after the creation.
+#[derive(Clone, Copy)]
+struct InitializeCreatedAccountV1 {
+    created_owner: Pubkey,
+    created_zeroed: ZeroedValuesV1,
+}
+
+/// The creation stage's values: `Some` for each of the master and lanes 0 to 7 that was created, `None` for one that
+/// already existed (its values are those read before the first CPI).
+struct InitializeCreatedV1 {
+    /// master, then lanes 0 to 7
+    created: [Option<InitializeCreatedAccountV1>; 1 + POOL_V1_PAIR_FOREST_LANE_COUNT],
+}
+
+/// Initialize stage 3b (round 2f): the values of `InitializeViewsV1`, read directly (the frozen loop over the lanes
+/// written out).
+#[inline(never)]
+fn read_initialize_views_v1(accounts: &[AccountInfo<'_>]) -> Result<Box<InitializeViewsV1>, ProgramError> {
+    let master_zeroed = zeroed_values_of_account_v1(&accounts[FOREST_MASTER_ACCOUNT_INDEX])?;
+    let lane_zeroed_0 = zeroed_values_of_account_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 0])?;
+    let lane_zeroed_1 = zeroed_values_of_account_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 1])?;
+    let lane_zeroed_2 = zeroed_values_of_account_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 2])?;
+    let lane_zeroed_3 = zeroed_values_of_account_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 3])?;
+    let lane_zeroed_4 = zeroed_values_of_account_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 4])?;
+    let lane_zeroed_5 = zeroed_values_of_account_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 5])?;
+    let lane_zeroed_6 = zeroed_values_of_account_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 6])?;
+    let lane_zeroed_7 = zeroed_values_of_account_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 7])?;
+    Ok(Box::new(InitializeViewsV1 {
+        payer: account_state_v1(&accounts[FOREST_INIT_PAYER_ACCOUNT_INDEX]),
+        system_program: account_state_v1(&accounts[FOREST_INIT_SYSTEM_ACCOUNT_INDEX]),
+        vault: account_state_v1(&accounts[FOREST_INIT_VAULT_ACCOUNT_INDEX]),
+        vault_fresh: fresh_account_values_v1(&accounts[FOREST_INIT_VAULT_ACCOUNT_INDEX]),
+        states: [
+            account_state_v1(&accounts[FOREST_MASTER_ACCOUNT_INDEX]),
+            account_state_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 0]),
+            account_state_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 1]),
+            account_state_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 2]),
+            account_state_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 3]),
+            account_state_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 4]),
+            account_state_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 5]),
+            account_state_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 6]),
+            account_state_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 7]),
+        ],
+        fresh: [
+            fresh_account_values_v1(&accounts[FOREST_MASTER_ACCOUNT_INDEX]),
+            fresh_account_values_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 0]),
+            fresh_account_values_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 1]),
+            fresh_account_values_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 2]),
+            fresh_account_values_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 3]),
+            fresh_account_values_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 4]),
+            fresh_account_values_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 5]),
+            fresh_account_values_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 6]),
+            fresh_account_values_v1(&accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 7]),
+        ],
+        zeroed: [
+            master_zeroed,
+            lane_zeroed_0,
+            lane_zeroed_1,
+            lane_zeroed_2,
+            lane_zeroed_3,
+            lane_zeroed_4,
+            lane_zeroed_5,
+            lane_zeroed_6,
+            lane_zeroed_7,
+        ],
+    }))
+}
+
+/// The data length of the master (`index` 0) or lane `index - 1` after the creation stage: from the creation's values
+/// if it was created, otherwise from the values read before the first CPI.
+fn initialize_data_len_v1(views: &InitializeViewsV1, created: &InitializeCreatedV1, index: usize) -> usize {
+    match &created.created[index] {
+        Some(account) => account.created_zeroed.zeroed_data_len,
+        None => views.zeroed[index].zeroed_data_len,
     }
-    write_initialize_accounts_v1(accounts, &master_image, &lane_images)
+}
+
+/// The data lengths of the master and lanes 0 to 7 after the creation stage (for the write stage's range checks).
+fn initialize_data_lens_v1(
+    views: &InitializeViewsV1,
+    created: &InitializeCreatedV1,
+) -> [usize; 1 + POOL_V1_PAIR_FOREST_LANE_COUNT] {
+    [
+        initialize_data_len_v1(views, created, 0),
+        initialize_data_len_v1(views, created, 1),
+        initialize_data_len_v1(views, created, 2),
+        initialize_data_len_v1(views, created, 3),
+        initialize_data_len_v1(views, created, 4),
+        initialize_data_len_v1(views, created, 5),
+        initialize_data_len_v1(views, created, 6),
+        initialize_data_len_v1(views, created, 7),
+        initialize_data_len_v1(views, created, 8),
+    ]
 }
 
 /// Initialize stage 2: the master PDA plan, the vault plan, then each lane's address and PDA plan (lanes 0 to 7).
@@ -2929,84 +3209,124 @@ fn genesis_lane_images_v1(
 }
 
 /// Initialize stage 4: the master PDA creation if needed, each lane's creation if needed (lanes 0 to 7), then the vault.
+/// Round 2f: the accounts' values are those of `views` (read before the first CPI); the payer's owner after each
+/// creation is the one that creation's CPI read boundary returns (the payer is passed to every creation call). Returns
+/// the creation values of the master and the lanes.
 fn create_initialize_accounts_v1<'info, R: PoolCpiRuntimeV1>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
     plan: &InitializePlanV1,
+    views: &InitializeViewsV1,
     runtime: &mut R,
-) -> ProgramResult {
+) -> Result<Box<InitializeCreatedV1>, ProgramError> {
     let master = &accounts[FOREST_MASTER_ACCOUNT_INDEX];
     let mint = &accounts[FOREST_MINT_OR_CHECKPOINT_ACCOUNT_INDEX];
     let vault_account = &accounts[FOREST_INIT_VAULT_ACCOUNT_INDEX];
     let token_program = &accounts[FOREST_INIT_TOKEN_PROGRAM_ACCOUNT_INDEX];
     let payer = &accounts[FOREST_INIT_PAYER_ACCOUNT_INDEX];
     let system_program_account = &accounts[FOREST_INIT_SYSTEM_ACCOUNT_INDEX];
-    if plan.master_preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
+    let (master_created, payer_state) = if plan.master_preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
         let bump = [plan.master_bump];
         let seeds: &[&[u8]] = &[POOL_V1_PAIR_FOREST_MASTER_SEED, mint.key.as_ref(), &bump];
-        create_or_allocate_pda(
+        let (payer_after, created) = create_or_allocate_pda(
             runtime,
             payer,
+            &views.payer,
             master,
+            &views.fresh[0],
             system_program_account,
+            &views.system_program,
             POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES,
             program_id,
             seeds,
         )?;
-    }
-    match create_initialize_lane_if_needed_v1(program_id, accounts, plan, 0, runtime) {
-        Ok(()) => {}
+        (
+            Some(InitializeCreatedAccountV1 {
+                created_owner: created.copied_owner,
+                created_zeroed: zeroed_values_of_copy_v1(&created),
+            }),
+            state_after_copy_v1(&views.payer, &payer_after),
+        )
+    } else {
+        (None, views.payer)
+    };
+    let (lane_created_0, payer_state) = match create_initialize_lane_if_needed_v1(program_id, accounts, plan, views, 0, payer_state, runtime) {
+        Ok(created) => created,
         Err(err) => return Err(err),
-    }
-    match create_initialize_lane_if_needed_v1(program_id, accounts, plan, 1, runtime) {
-        Ok(()) => {}
+    };
+    let (lane_created_1, payer_state) = match create_initialize_lane_if_needed_v1(program_id, accounts, plan, views, 1, payer_state, runtime) {
+        Ok(created) => created,
         Err(err) => return Err(err),
-    }
-    match create_initialize_lane_if_needed_v1(program_id, accounts, plan, 2, runtime) {
-        Ok(()) => {}
+    };
+    let (lane_created_2, payer_state) = match create_initialize_lane_if_needed_v1(program_id, accounts, plan, views, 2, payer_state, runtime) {
+        Ok(created) => created,
         Err(err) => return Err(err),
-    }
-    match create_initialize_lane_if_needed_v1(program_id, accounts, plan, 3, runtime) {
-        Ok(()) => {}
+    };
+    let (lane_created_3, payer_state) = match create_initialize_lane_if_needed_v1(program_id, accounts, plan, views, 3, payer_state, runtime) {
+        Ok(created) => created,
         Err(err) => return Err(err),
-    }
-    match create_initialize_lane_if_needed_v1(program_id, accounts, plan, 4, runtime) {
-        Ok(()) => {}
+    };
+    let (lane_created_4, payer_state) = match create_initialize_lane_if_needed_v1(program_id, accounts, plan, views, 4, payer_state, runtime) {
+        Ok(created) => created,
         Err(err) => return Err(err),
-    }
-    match create_initialize_lane_if_needed_v1(program_id, accounts, plan, 5, runtime) {
-        Ok(()) => {}
+    };
+    let (lane_created_5, payer_state) = match create_initialize_lane_if_needed_v1(program_id, accounts, plan, views, 5, payer_state, runtime) {
+        Ok(created) => created,
         Err(err) => return Err(err),
-    }
-    match create_initialize_lane_if_needed_v1(program_id, accounts, plan, 6, runtime) {
-        Ok(()) => {}
+    };
+    let (lane_created_6, payer_state) = match create_initialize_lane_if_needed_v1(program_id, accounts, plan, views, 6, payer_state, runtime) {
+        Ok(created) => created,
         Err(err) => return Err(err),
-    }
-    match create_initialize_lane_if_needed_v1(program_id, accounts, plan, 7, runtime) {
-        Ok(()) => {}
+    };
+    let (lane_created_7, payer_state) = match create_initialize_lane_if_needed_v1(program_id, accounts, plan, views, 7, payer_state, runtime) {
+        Ok(created) => created,
         Err(err) => return Err(err),
-    }
-    initialize_vault_account(
+    };
+    match initialize_vault_account(
         runtime,
         program_id,
         &plan.expected_master,
         mint,
         vault_account,
+        &views.vault,
+        &views.vault_fresh,
         token_program,
         payer,
+        &payer_state,
         system_program_account,
+        &views.system_program,
         plan.vault_preparation,
-    )
+    ) {
+        Ok(()) => {}
+        Err(err) => return Err(err),
+    }
+    Ok(Box::new(InitializeCreatedV1 {
+        created: [
+            master_created,
+            lane_created_0,
+            lane_created_1,
+            lane_created_2,
+            lane_created_3,
+            lane_created_4,
+            lane_created_5,
+            lane_created_6,
+            lane_created_7,
+        ],
+    }))
 }
 
-/// One lane of the frozen creation loop.
+/// One lane of the frozen creation loop. Round 2f: the lane's values before its creation are those read before the
+/// handler's first CPI (no earlier call is passed the lane); `payer_state` is the payer's key, owner and flags now.
+/// Returns the lane's creation values (`None` if it already existed) and the payer's state after the call.
 fn create_initialize_lane_if_needed_v1<'info, R: PoolCpiRuntimeV1>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
     plan: &InitializePlanV1,
+    views: &InitializeViewsV1,
     lane: usize,
+    payer_state: AccountStateV1,
     runtime: &mut R,
-) -> ProgramResult {
+) -> Result<(Option<InitializeCreatedAccountV1>, AccountStateV1), ProgramError> {
     if plan.lane_preparations[lane] == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
         let lane_id = [lane as u8];
         let bump = [plan.lane_bumps[lane]];
@@ -3016,93 +3336,98 @@ fn create_initialize_lane_if_needed_v1<'info, R: PoolCpiRuntimeV1>(
             &lane_id,
             &bump,
         ];
-        create_or_allocate_pda(
+        let (payer_after, created) = create_or_allocate_pda(
             runtime,
             &accounts[FOREST_INIT_PAYER_ACCOUNT_INDEX],
+            &payer_state,
             &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + lane],
+            &views.fresh[1 + lane],
             &accounts[FOREST_INIT_SYSTEM_ACCOUNT_INDEX],
+            &views.system_program,
             aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
             program_id,
             seeds,
         )?;
+        return Ok((
+            Some(InitializeCreatedAccountV1 {
+                created_owner: created.copied_owner,
+                created_zeroed: zeroed_values_of_copy_v1(&created),
+            }),
+            state_after_copy_v1(&payer_state, &payer_after),
+        ));
     }
+    Ok((None, payer_state))
+}
+
+/// Initialize stage 5: the zeroed checks of the master, then lanes 0 to 7 (the frozen loop written out). Round 2f: on
+/// each account's flags read before the first CPI and its owner, lamports and data now.
+fn require_initialize_accounts_zeroed_v1(
+    program_id: &Pubkey,
+    views: &InitializeViewsV1,
+    created: &InitializeCreatedV1,
+    rent: &Rent,
+) -> ProgramResult {
+    require_initialize_account_zeroed_v1(program_id, views, created, 0, POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES, rent)?;
+    require_initialize_account_zeroed_v1(program_id, views, created, 1, aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, rent)?;
+    require_initialize_account_zeroed_v1(program_id, views, created, 2, aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, rent)?;
+    require_initialize_account_zeroed_v1(program_id, views, created, 3, aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, rent)?;
+    require_initialize_account_zeroed_v1(program_id, views, created, 4, aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, rent)?;
+    require_initialize_account_zeroed_v1(program_id, views, created, 5, aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, rent)?;
+    require_initialize_account_zeroed_v1(program_id, views, created, 6, aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, rent)?;
+    require_initialize_account_zeroed_v1(program_id, views, created, 7, aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, rent)?;
+    require_initialize_account_zeroed_v1(program_id, views, created, 8, aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, rent)?;
     Ok(())
 }
 
-/// Initialize stage 5: the zeroed checks of the master, then lanes 0 to 7 (the frozen loop written out).
-fn require_initialize_accounts_zeroed_v1(
+/// `require_program_owned_zeroed` of the master (`index` 0) or lane `index - 1` on its values.
+fn require_initialize_account_zeroed_v1(
     program_id: &Pubkey,
-    accounts: &[AccountInfo<'_>],
+    views: &InitializeViewsV1,
+    created: &InitializeCreatedV1,
+    index: usize,
+    exact_bytes: usize,
     rent: &Rent,
 ) -> ProgramResult {
-    require_program_owned_zeroed(
-        &accounts[FOREST_MASTER_ACCOUNT_INDEX],
-        program_id,
-        POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES,
-        rent,
-    )?;
-    require_program_owned_zeroed(
-        &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 0],
-        program_id,
-        aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
-        rent,
-    )?;
-    require_program_owned_zeroed(
-        &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 1],
-        program_id,
-        aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
-        rent,
-    )?;
-    require_program_owned_zeroed(
-        &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 2],
-        program_id,
-        aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
-        rent,
-    )?;
-    require_program_owned_zeroed(
-        &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 3],
-        program_id,
-        aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
-        rent,
-    )?;
-    require_program_owned_zeroed(
-        &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 4],
-        program_id,
-        aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
-        rent,
-    )?;
-    require_program_owned_zeroed(
-        &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 5],
-        program_id,
-        aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
-        rent,
-    )?;
-    require_program_owned_zeroed(
-        &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 6],
-        program_id,
-        aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
-        rent,
-    )?;
-    require_program_owned_zeroed(
-        &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 7],
-        program_id,
-        aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES,
-        rent,
-    )?;
-    Ok(())
+    // The creation's values if the account was created, otherwise the values read before the first CPI.
+    match &created.created[index] {
+        Some(account) => {
+            let state = views.states[index];
+            require_program_owned_zeroed_values(
+                &AccountStateV1 {
+                    account_key: state.account_key,
+                    account_owner: account.created_owner,
+                    account_is_signer: state.account_is_signer,
+                    account_is_writable: state.account_is_writable,
+                    account_executable: state.account_executable,
+                },
+                &account.created_zeroed,
+                program_id,
+                exact_bytes,
+                rent,
+            )
+        }
+        None => require_program_owned_zeroed_values(
+            &views.states[index],
+            &views.zeroed[index],
+            program_id,
+            exact_bytes,
+            rent,
+        ),
+    }
 }
 
 /// Initialize stage 6: the nine writes in the frozen order (master, then lanes 0 to 7) through the write boundary.
 /// Lengths: each account's data length was checked equal to its image length by `require_program_owned_zeroed`.
 /// The write boundary's precondition for the nine writes is checked before the first one
-/// (`initialize_writes_fit_v1`); the error is `require_program_owned_zeroed`'s `InvalidFreshAccount`, which no accepted
-/// input reaches.
+/// (`initialize_writes_fit_v1`, on the lengths after the creation stage, `data_lens`, master then lanes 0 to 7); the
+/// error is `require_program_owned_zeroed`'s `InvalidFreshAccount`, which no accepted input reaches.
 fn write_initialize_accounts_v1(
     accounts: &[AccountInfo<'_>],
+    data_lens: &[usize; 1 + POOL_V1_PAIR_FOREST_LANE_COUNT],
     master_image: &[u8; POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES],
     lane_images: &[Box<[u8; POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES]>],
 ) -> ProgramResult {
-    if !initialize_writes_fit_v1(accounts, master_image, lane_images) {
+    if !initialize_writes_fit_v1(data_lens, master_image, lane_images) {
         return Err(PoolV1ProgramError::InvalidFreshAccount.into());
     }
     match crate::account_write::write_account_data_v1(
@@ -3192,30 +3517,35 @@ fn write_initialize_accounts_v1(
 /// `write_range_fits_v1` for the nine writes of `write_initialize_accounts_v1` (master, then lanes 0 to
 /// 7), on data lengths read before the first write (the frozen lane loop written out).
 fn initialize_writes_fit_v1(
-    accounts: &[AccountInfo<'_>],
+    data_lens: &[usize; 1 + POOL_V1_PAIR_FOREST_LANE_COUNT],
     master_image: &[u8; POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES],
     lane_images: &[Box<[u8; POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES]>],
 ) -> bool {
-    write_range_fits_v1(accounts[FOREST_MASTER_ACCOUNT_INDEX].data_len(), 0, POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES, master_image.len())
-        && write_range_fits_v1(accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 0].data_len(), 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[0].len())
-        && write_range_fits_v1(accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 1].data_len(), 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[1].len())
-        && write_range_fits_v1(accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 2].data_len(), 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[2].len())
-        && write_range_fits_v1(accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 3].data_len(), 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[3].len())
-        && write_range_fits_v1(accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 4].data_len(), 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[4].len())
-        && write_range_fits_v1(accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 5].data_len(), 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[5].len())
-        && write_range_fits_v1(accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 6].data_len(), 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[6].len())
-        && write_range_fits_v1(accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 7].data_len(), 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[7].len())
+    write_range_fits_v1(data_lens[0], 0, POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES, master_image.len())
+        && write_range_fits_v1(data_lens[1], 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[0].len())
+        && write_range_fits_v1(data_lens[2], 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[1].len())
+        && write_range_fits_v1(data_lens[3], 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[2].len())
+        && write_range_fits_v1(data_lens[4], 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[3].len())
+        && write_range_fits_v1(data_lens[5], 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[4].len())
+        && write_range_fits_v1(data_lens[6], 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[5].len())
+        && write_range_fits_v1(data_lens[7], 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[6].len())
+        && write_range_fits_v1(data_lens[8], 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, lane_images[7].len())
 }
 
 /// Checkpoint stage : the checkpoint PDA's creation (System CPI) when it is system-owned, as in the frozen
-/// handler.
+/// handler, then its zeroed check (`require_program_owned_zeroed`). Round 2f: when the checkpoint is created, the
+/// payer's, the System program's and the checkpoint's values are read just before the creation (no call precedes it in
+/// the handler) and the zeroed check runs on the copy the creation's CPI read boundary returns; when it already exists
+/// (no call), the check reads it directly. Returns the checkpoint's data length for the write stage's range check.
 fn create_checkpoint_account_if_needed_v1<'info, R: PoolCpiRuntimeV1>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
     planned: &PlannedPairForestCheckpointAccountsV1,
     preparation: FreshPdaPreparationV1,
+    rent: &Rent,
     runtime: &mut R,
-) -> ProgramResult {
+) -> Result<usize, ProgramError> {
+    let checkpoint = &accounts[FOREST_MINT_OR_CHECKPOINT_ACCOUNT_INDEX];
     if preparation == FreshPdaPreparationV1::CreateOrAllocateSystemOwned {
         let master = &accounts[FOREST_MASTER_ACCOUNT_INDEX];
         let checkpoint_state = decode_pool_v1_pair_forest_checkpoint_v1(&planned.checkpoint_image)
@@ -3228,17 +3558,38 @@ fn create_checkpoint_account_if_needed_v1<'info, R: PoolCpiRuntimeV1>(
             &sequence_bytes,
             &bump_bytes,
         ];
-        create_or_allocate_pda(
+        let payer_state = account_state_v1(&accounts[FOREST_CHECKPOINT_PAYER_ACCOUNT_INDEX]);
+        let system_state = account_state_v1(&accounts[FOREST_CHECKPOINT_SYSTEM_ACCOUNT_INDEX]);
+        let checkpoint_state = account_state_v1(checkpoint);
+        let (_, created) = create_or_allocate_pda(
             runtime,
             &accounts[FOREST_CHECKPOINT_PAYER_ACCOUNT_INDEX],
-            &accounts[FOREST_MINT_OR_CHECKPOINT_ACCOUNT_INDEX],
+            &payer_state,
+            checkpoint,
+            &fresh_account_values_v1(checkpoint),
             &accounts[FOREST_CHECKPOINT_SYSTEM_ACCOUNT_INDEX],
+            &system_state,
             POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
             program_id,
             seeds,
         )?;
+        let created_values = zeroed_values_of_copy_v1(&created);
+        require_program_owned_zeroed_values(
+            &state_after_copy_v1(&checkpoint_state, &created),
+            &created_values,
+            program_id,
+            POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
+            rent,
+        )?;
+        return Ok(created_values.zeroed_data_len);
     }
-    Ok(())
+    require_program_owned_zeroed(
+        checkpoint,
+        program_id,
+        POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
+        rent,
+    )?;
+    Ok(checkpoint.data_len())
 }
 
 /// Create one permissionless coherent checkpoint from
@@ -3270,28 +3621,23 @@ pub(crate) fn process_pair_forest_checkpoint_with_runtime_v1<'info, R: PoolCpiRu
         &planned.checkpoint,
         POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
     )?;
-    // The creation branch is a stage helper, so the code after it (zeroed check, writes) is emitted once.
-    match create_checkpoint_account_if_needed_v1(program_id, accounts, &planned, preparation, runtime) {
-        Ok(()) => {}
+    // Round 2f: the master's data length is read before the creation CPI, which is not passed the master.
+    let master_data_len = master.data_len();
+    // The creation branch and the zeroed check are a stage helper, so the code after it (writes) is emitted once.
+    let checkpoint_data_len = match create_checkpoint_account_if_needed_v1(program_id, accounts, &planned, preparation, rent, runtime) {
+        Ok(len) => len,
         Err(err) => return Err(err),
-    }
-    require_program_owned_zeroed(
-        checkpoint,
-        program_id,
-        POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
-        rent,
-    )?;
+    };
 
     // Write boundary: the two writes in the frozen order (checkpoint, then master), each through the boundary.
     // Lengths: the checkpoint's data length was checked equal to its image length by `require_program_owned_zeroed`
     // just above, the master's by `decode_master_account` in the planner. The frozen code acquired both borrows
     // before the first write; the accounts are distinct (`require_unique_accounts`) and no other borrow is live,
     // so neither borrow can fail at either point.
-    // The boundary's precondition for both writes, on data lengths read before the first write. Errors:
+    // The boundary's precondition for both writes, on data lengths read before the first write (round 2f: the
+    // checkpoint's from the creation's copy or read directly, the master's before the CPI). Errors:
     // `require_program_owned_zeroed`'s `InvalidFreshAccount` (checkpoint), the master decoder's `InvalidAccountType`
     // (master); no accepted input reaches them.
-    let checkpoint_data_len = checkpoint.data_len();
-    let master_data_len = master.data_len();
     if !write_range_fits_v1(
         checkpoint_data_len,
         0,
@@ -3676,6 +4022,8 @@ mod tests {
         ) -> ProgramResult {
             panic!("unexpected signed CPI")
         }
+
+        crate::processor::test_cpi_copy_methods!();
     }
 
     struct DepositCpi {
@@ -3931,6 +4279,8 @@ mod tests {
             }
             self.apply_system_instruction(instruction, infos)
         }
+
+        crate::processor::test_cpi_copy_methods!();
     }
 
     impl PoolCpiRuntimeV1 for WithdrawalCpi {
@@ -3976,6 +4326,8 @@ mod tests {
                     .ok_or(PoolV1ProgramError::ArithmeticOverflow)?,
             )
         }
+
+        crate::processor::test_cpi_copy_methods!();
     }
 
     impl PoolCpiRuntimeV1 for DepositCpi {
@@ -4015,6 +4367,8 @@ mod tests {
         ) -> ProgramResult {
             panic!("unexpected signed CPI")
         }
+
+        crate::processor::test_cpi_copy_methods!();
     }
 
     fn digest(seed: u32) -> Digest {
@@ -7524,7 +7878,10 @@ mod x2d_write_range {
                     AccountInfo::new(key, false, true, lamports, data.as_mut_slice(), &owner, false, Epoch::default())
                 })
                 .collect();
-            write_initialize_accounts_v1(&accounts, &master_image, &lane_images)
+            // Round 2f: the write stage takes the nine data lengths as values (here read from the accounts, as the
+            // stage itself read them before).
+            let lens: [usize; 9] = core::array::from_fn(|k| accounts[k].data_len());
+            write_initialize_accounts_v1(&accounts, &lens, &master_image, &lane_images)
         };
         (result, data)
     }
@@ -7556,6 +7913,231 @@ mod x2d_write_range {
             let (result, data) = run_initialize_writes(lengths);
             assert_eq!(result, Err(PoolV1ProgramError::InvalidFreshAccount.into()), "position {short}");
             assert!(data.iter().all(|account| account.iter().all(|b| *b == 0)), "position {short}");
+        }
+    }
+}
+
+/// Round 2f (lead's item 3 of Stream C's review of round 2d): the write stages of the deposit and the settlement return
+/// the exact error of their round 2d range checks, before any write, for a malformed data length of each written
+/// account; and with a borrow of a written account outstanding they return the borrow error, not a panic (round 2d
+/// read `data_len()` there, which panics on an outstanding mutable borrow; round 2f gives the stages the lengths as
+/// values read earlier, so the only account access left in a write stage is the write boundary's borrow, as in the
+/// frozen code, whose writes took `try_borrow_mut_data` and returned `AccountBorrowFailed`). The initialize stage's
+/// errors are X2d's test `x2d_initialize_writes_all_or_returns_the_error_before_any_write`. The checkpoint's two range
+/// checks are inline in its handler, on lengths that the zeroed check (checkpoint) and the planner's decoder (master)
+/// require exactly just before, with no call that can resize either account between: no input reaches them, so they
+/// are not tested here.
+#[cfg(test)]
+mod x2f_write_stage_errors {
+    use super::*;
+    use crate::processor::x2f_test_support::{snapshot, Fixture};
+    use std::{vec, vec::Vec};
+
+    const PAGE: usize = POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES;
+    const LANE: usize = POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES;
+    const MARKER: usize = aspis_statement::pool_v1::POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES;
+
+    fn digest(seed: u32) -> Digest {
+        core::array::from_fn(|i| M31(seed + i as u32))
+    }
+
+    fn deposit_inputs(lane_key: &Pubkey) -> DepositInputsV1 {
+        let master_key = Pubkey::new_from_array([70u8; 32]);
+        let lane = genesis_lane_state(&master_key, 1, 254);
+        let _ = lane_key;
+        DepositInputsV1 {
+            amount: 1,
+            master: Box::new(PoolV1PairForestMasterV1 {
+                bump: 255,
+                identity: aspis_statement::pool_v1::PoolIdentityV1 {
+                    pool: master_key.to_bytes(),
+                    asset_mint: [1u8; 32],
+                    token_program: [2u8; 32],
+                    asset_id: M31(3),
+                    deployment_domain: [4u8; 32],
+                },
+                verifier_policy: aspis_statement::pool_v1::VerifierPolicyV1 {
+                    flags: 0,
+                    registry_program: [5u8; 32],
+                    registry_authority: [6u8; 32],
+                    policy_binding: [7u8; 32],
+                },
+                initialized_lane_mask: aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_ALL_LANES_MASK,
+                has_checkpoint: false,
+                next_checkpoint_sequence: 0,
+                last_checkpoint_lane_sequences: [0u64; POOL_V1_PAIR_FOREST_LANE_COUNT],
+            }),
+            lane: Box::new(lane),
+            append: AppendOneV1 { leaf_index: 0, root_sequence: 1, root: digest(9), history: root_history_location(1) },
+            next_lane_image: Box::new([0x5au8; LANE]),
+        }
+    }
+
+    /// accounts[0..4] (master, lane, page at 2, page at 3); returns the result and every account after the call.
+    fn run_deposit(
+        mode: PairForestDepositPageModeV1,
+        page_index: usize,
+        lane_len: usize,
+        page_len: usize,
+        hold: Option<(usize, bool)>,
+    ) -> (ProgramResult, Vec<Vec<u8>>) {
+        let mut fixtures: Vec<Fixture> = (0..4u8)
+            .map(|k| Fixture::new(Pubkey::new_from_array([80 + k; 32]), Pubkey::new_from_array([90u8; 32]), 1, vec![0u8; if k == 1 { LANE } else { PAGE }]))
+            .collect();
+        let infos: Vec<AccountInfo<'_>> = fixtures.iter_mut().map(|fixture| fixture.info()).collect();
+        let inputs = deposit_inputs(infos[1].key);
+        let result = {
+            // an outstanding shared (Ref) or mutable (RefMut) borrow of one written account during the stage
+            let _shared = hold.filter(|(_, mutable)| !mutable).map(|(k, _)| infos[k].try_borrow_data().unwrap());
+            let _mutable = hold.filter(|(_, mutable)| *mutable).map(|(k, _)| infos[k].try_borrow_mut_data().unwrap());
+            write_deposit_accounts_v1(&infos, page_index, mode, &inputs, lane_len, page_len)
+        };
+        let after = snapshot(&infos).into_iter().map(|account| account.3).collect();
+        (result, after)
+    }
+
+    #[test]
+    fn deposit_write_stage_errors_and_borrowed_accounts() {
+        let header = RootPageHeaderV1 { pool: Pubkey::new_from_array([81u8; 32]), page_number: 0, first_sequence: 0, filled: 1 };
+        let modes = [
+            (PairForestDepositPageModeV1::FreshGenesis { preparation: FreshPdaPreparationV1::CreateOrAllocateSystemOwned, bump: 1 }, 2usize, PoolV1ProgramError::InvalidFreshAccount, 128usize),
+            (PairForestDepositPageModeV1::ExistingSamePage { header }, 2, PoolV1ProgramError::InvalidAccountType, 64 + 32 * 2),
+            (PairForestDepositPageModeV1::FreshRollover { preparation: FreshPdaPreparationV1::CreateOrAllocateSystemOwned, next_page_number: 1, bump: 1 }, 3, PoolV1ProgramError::InvalidFreshAccount, 96),
+        ];
+        for (mode, page_index, page_error, page_needs) in modes {
+            let untouched = |after: &Vec<Vec<u8>>| after.iter().enumerate().all(|(k, data)| data.iter().all(|b| *b == 0) && data.len() == if k == 1 { LANE } else { PAGE });
+            // exact lengths: both writes
+            let (ok, after) = run_deposit(mode, page_index, LANE, PAGE, None);
+            assert_eq!(ok, Ok(()));
+            assert_eq!(after[1], vec![0x5au8; LANE]);
+            // lane one byte short: the lane decoder's error, nothing written
+            let (err, after) = run_deposit(mode, page_index, LANE - 1, PAGE, None);
+            assert_eq!(err, Err(PoolV1ProgramError::InvalidAccountType.into()));
+            assert!(untouched(&after));
+            // page shorter than the bytes it receives: the page error of the mode, nothing written
+            let (err, after) = run_deposit(mode, page_index, LANE, page_needs - 1, None);
+            assert_eq!(err, Err(page_error.into()), "{mode:?}");
+            assert!(untouched(&after));
+            // a borrow of the lane or the page outstanding: the write boundary's borrow error, no panic
+            for (k, mutable) in [(1usize, false), (1, true), (page_index, false), (page_index, true)] {
+                let (err, after) = run_deposit(mode, page_index, LANE, PAGE, Some((k, mutable)));
+                assert_eq!(err, Err(ProgramError::AccountBorrowFailed), "{mode:?} account {k} mutable {mutable}");
+                // the lane is written first: with the page held, the lane write has happened (the instruction then
+                // fails and the runtime discards it); with the lane held, nothing is written
+                assert_eq!(after[1] == vec![0x5au8; LANE], k == page_index, "{mode:?} account {k}");
+            }
+        }
+    }
+
+    fn verified() -> TerminalVerifiedV1 {
+        let result = aspis_statement::pool_v1::PoolV1PairForestTerminalResultV1 {
+            transition_kind: aspis_statement::pool_v1::PoolV1TransitionKind::PrivateTransfer,
+            master_account: [70u8; 32],
+            selected_lane_account: [81u8; 32],
+            output_lane: 1,
+            nullifier: digest(1),
+            verified_afterstate: aspis_statement::pool_v1::PoolV1PairVerifiedAfterstateV1 {
+                next_pair_index: 1,
+                next_root: digest(2),
+                next_frontier: core::array::from_fn(|_| digest(0)),
+            },
+        };
+        TerminalVerifiedV1 {
+            authenticated: AuthenticatedPairForestResultV1::for_test(result),
+            next_lane_image: Box::new([0x6bu8; LANE]),
+            #[cfg(not(feature = "pair-forest-direct-result-audit"))]
+            result_bytes: Box::new([0u8; aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES]),
+        }
+    }
+
+    /// accounts[0..7]: master, checkpoint, lane (2), page (3), next page (4), marker (5), filler (6).
+    fn run_terminal(
+        page: PairForestSpendPageV1,
+        lens: (usize, usize, usize),
+        hold: Option<(usize, bool)>,
+    ) -> (ProgramResult, Vec<Vec<u8>>) {
+        let mut fixtures: Vec<Fixture> = (0..7u8)
+            .map(|k| {
+                let len = match k { 2 => LANE, 5 => MARKER, 3 | 4 => PAGE, _ => 1 };
+                Fixture::new(Pubkey::new_from_array([100 + k; 32]), Pubkey::new_from_array([90u8; 32]), 1, vec![0u8; len])
+            })
+            .collect();
+        let infos: Vec<AccountInfo<'_>> = fixtures.iter_mut().map(|fixture| fixture.info()).collect();
+        let layout = PairForestSpendLayoutV1 {
+            page,
+            marker_index: 5,
+            payer_index: 6,
+            system_program_index: 6,
+            registry_start: 6,
+            verifier_index: 6,
+            proof_index: 6,
+            verifier_checkpoint_index: None,
+            token_start: 6,
+        };
+        let lane = genesis_lane_state(&Pubkey::new_from_array([70u8; 32]), 1, 254);
+        let marker_image = [0x7cu8; MARKER];
+        let views = TerminalViewsV1 {
+            dispatch: Box::new(crate::pair_forest_dispatch::TerminalDispatchViewsV1 {
+                master: crate::processor::absent_account_state_v1(),
+                checkpoint: crate::processor::absent_account_state_v1(),
+                lane: crate::processor::absent_account_state_v1(),
+                registry_count: 0,
+                registry: crate::processor::absent_account_state_v1(),
+                registry_data: Vec::new(),
+                entry: crate::processor::absent_account_state_v1(),
+                entry_data: Vec::new(),
+                verifier_program: crate::processor::absent_account_state_v1(),
+                proof: crate::processor::absent_account_state_v1(),
+                verifier_checkpoint_count: 0,
+                verifier_checkpoint: crate::processor::absent_account_state_v1(),
+            }),
+            lane_data_len: lens.0,
+            page_data_len: lens.1,
+            marker_data_len: lens.2,
+        };
+        let verified = verified();
+        let result = {
+            let _shared = hold.filter(|(_, mutable)| !mutable).map(|(k, _)| infos[k].try_borrow_data().unwrap());
+            let _mutable = hold.filter(|(_, mutable)| *mutable).map(|(k, _)| infos[k].try_borrow_mut_data().unwrap());
+            write_terminal_accounts_v1(&infos, layout, &lane, &verified, &marker_image, &views)
+        };
+        let after = snapshot(&infos).into_iter().map(|account| account.3).collect();
+        (result, after)
+    }
+
+    #[test]
+    fn settlement_write_stage_errors_and_borrowed_accounts() {
+        let header = RootPageHeaderV1 { pool: Pubkey::new_from_array([102u8; 32]), page_number: 0, first_sequence: 0, filled: 1 };
+        let pages = [
+            (PairForestSpendPageV1::Genesis, 3usize, PoolV1ProgramError::InvalidAccountType, 128usize),
+            (PairForestSpendPageV1::SamePage(header), 3, PoolV1ProgramError::InvalidAccountType, 64 + 32 * 2),
+            (PairForestSpendPageV1::Rollover { next_index: 4, page_number: 1 }, 4, PoolV1ProgramError::InvalidFreshAccount, 96),
+        ];
+        for (page, page_index, page_error, page_needs) in pages {
+            let untouched = |after: &Vec<Vec<u8>>| after.iter().all(|data| data.iter().all(|b| *b == 0));
+            let (ok, after) = run_terminal(page, (LANE, PAGE, MARKER), None);
+            assert_eq!(ok, Ok(()));
+            assert_eq!((after[2].clone(), after[5].clone()), (vec![0x6bu8; LANE], vec![0x7cu8; MARKER]));
+            let (err, after) = run_terminal(page, (LANE - 1, PAGE, MARKER), None);
+            assert_eq!(err, Err(PoolV1ProgramError::InvalidAccountType.into()));
+            assert!(untouched(&after));
+            let (err, after) = run_terminal(page, (LANE, page_needs - 1, MARKER), None);
+            assert_eq!(err, Err(page_error.into()), "{page_index}");
+            assert!(untouched(&after));
+            let (err, after) = run_terminal(page, (LANE, PAGE, MARKER - 1), None);
+            assert_eq!(err, Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into()));
+            assert!(untouched(&after));
+            // borrows outstanding: lane (written first), page (second), marker (third)
+            for (k, writes_before) in [(2usize, 0usize), (page_index, 1), (5, 2)] {
+                for mutable in [false, true] {
+                    let (err, after) = run_terminal(page, (LANE, PAGE, MARKER), Some((k, mutable)));
+                    assert_eq!(err, Err(ProgramError::AccountBorrowFailed), "page {page_index} account {k} mutable {mutable}");
+                    let lane_written = after[2] == vec![0x6bu8; LANE];
+                    let page_written = after[page_index].iter().any(|b| *b != 0);
+                    assert_eq!(usize::from(lane_written) + usize::from(page_written), writes_before, "page {page_index} account {k}");
+                    assert!(after[5].iter().all(|b| *b == 0));
+                }
+            }
         }
     }
 }

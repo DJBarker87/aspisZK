@@ -66,10 +66,19 @@ pub(crate) fn require_program_account(
     program_id: &Pubkey,
     writable: bool,
 ) -> Result<(), ProgramError> {
-    if account.owner != program_id {
+    require_program_account_values(&crate::processor::account_state_v1(account), program_id, writable)
+}
+
+/// The check of `require_program_account` (frozen order and errors) on the account's key, owner and flags as values.
+pub(crate) fn require_program_account_values(
+    account: &crate::processor::AccountStateV1,
+    program_id: &Pubkey,
+    writable: bool,
+) -> Result<(), ProgramError> {
+    if account.account_owner != *program_id {
         return Err(ProgramError::IncorrectProgramId);
     }
-    if account.executable || account.is_writable != writable {
+    if account.account_executable || account.account_is_writable != writable {
         return Err(ProgramError::InvalidAccountData);
     }
     Ok(())
@@ -810,6 +819,49 @@ mod x2c_page_write_tests {
             new[w.root_start..w.root_end].copy_from_slice(&w.root_bytes);
             new[w.filled_start..w.filled_end].copy_from_slice(&w.filled_bytes);
             assert_eq!(frozen, new);
+        }
+    }
+}
+
+/// Round 2f differential test: `require_program_account` (now the frozen check on the account's values) against the
+/// frozen body (3d700effcab), verbatim apart from the name, over every combination of owner and flags.
+#[cfg(test)]
+mod x2f_program_account_differential {
+    use super::*;
+    use crate::processor::x2f_test_support::Fixture;
+    use std::vec;
+
+    fn frozen_require_program_account(
+        account: &AccountInfo,
+        program_id: &Pubkey,
+        writable: bool,
+    ) -> Result<(), ProgramError> {
+        if account.owner != program_id {
+            return Err(ProgramError::IncorrectProgramId);
+        }
+        if account.executable || account.is_writable != writable {
+            return Err(ProgramError::InvalidAccountData);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn require_program_account_agrees_with_the_frozen_body() {
+        let program_id = Pubkey::new_from_array([31u8; 32]);
+        for owner in [program_id, Pubkey::new_from_array([32u8; 32])] {
+            for bits in 0..8u8 {
+                for writable in [false, true] {
+                    let mut account = Fixture::new(Pubkey::new_from_array([33u8; 32]), owner, 1, vec![0u8; 3]);
+                    account.signer = bits & 1 != 0;
+                    account.writable = bits & 2 != 0;
+                    account.executable = bits & 4 != 0;
+                    let info = account.info();
+                    assert_eq!(
+                        require_program_account(&info, &program_id, writable),
+                        frozen_require_program_account(&info, &program_id, writable)
+                    );
+                }
+            }
         }
     }
 }

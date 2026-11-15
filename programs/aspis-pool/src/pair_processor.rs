@@ -551,13 +551,17 @@ where
     let bump_seed = [withdrawal_plan.authority_bump];
     let authority_seeds: &[&[u8]] = &[POOL_V1_VAULT_AUTHORITY_SEED, pool.key.as_ref(), &bump_seed];
     pair_cu_checkpoint("aspis-pair-cu:custody_cpi_start");
-    runtime.invoke_signed(
+    // Round 2f: the vault's and the destination's data after the call come from the CPI read boundary
+    // (`transfer_infos` is [vault, mint, destination, authority, token program]).
+    let (vault_after, destination_after) = runtime.invoke_signed_copy_two_v1(
         &withdrawal_plan.instruction,
         &transfer_infos,
         &[authority_seeds],
+        0,
+        2,
     )?;
     pair_cu_checkpoint("aspis-pair-cu:custody_cpi_complete");
-    validate_exact_withdrawal_delta_v1(token_accounts, &withdrawal_plan)?;
+    validate_exact_withdrawal_delta_v1(token_accounts, &withdrawal_plan, &vault_after.copied_data, &destination_after.copied_data)?;
     pair_cu_checkpoint("aspis-pair-cu:custody_delta_validated");
 
     if layout.next_index.is_some() {
@@ -639,6 +643,8 @@ mod tests {
             self.signed_calls += 1;
             Err(ProgramError::Custom(0xC057_0001))
         }
+
+        crate::processor::test_cpi_copy_methods!();
     }
 
     fn sha256(parts: &[&[u8]]) -> [u8; 32] {

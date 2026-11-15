@@ -31,6 +31,7 @@ use solana_sdk_ids::{
 };
 
 use crate::{
+    account_write::AccountCopyV1,
     error::PoolV1ProgramError,
     nullifier::NullifierMarkerPreparationV1,
     vault::{parse_legacy_token_account_v1, pool_v1_vault_authority_address,
@@ -74,6 +75,32 @@ pub(crate) trait PoolCpiRuntimeV1 {
         signer_seeds: &[&[&[u8]]],
     ) -> ProgramResult;
 
+    /// The call, then the owner, lamports and data of `account_infos[index]` after it (a CPI read boundary).
+    fn invoke_copy_v1<'info>(
+        &mut self,
+        instruction: &Instruction,
+        account_infos: &[AccountInfo<'info>],
+        index: usize,
+    ) -> Result<AccountCopyV1, ProgramError>;
+
+    /// The call, then the copies of `account_infos[first]` and `account_infos[second]` after it.
+    fn invoke_copy_two_v1<'info>(
+        &mut self,
+        instruction: &Instruction,
+        account_infos: &[AccountInfo<'info>],
+        first: usize,
+        second: usize,
+    ) -> Result<(AccountCopyV1, AccountCopyV1), ProgramError>;
+
+    /// The signed call, then the copies of `account_infos[first]` and `account_infos[second]` after it.
+    fn invoke_signed_copy_two_v1<'info>(
+        &mut self,
+        instruction: &Instruction,
+        account_infos: &[AccountInfo<'info>],
+        signer_seeds: &[&[&[u8]]],
+        first: usize,
+        second: usize,
+    ) -> Result<(AccountCopyV1, AccountCopyV1), ProgramError>;
 }
 
 struct SolanaPoolCpiRuntimeV1;
@@ -94,6 +121,172 @@ impl PoolCpiRuntimeV1 for SolanaPoolCpiRuntimeV1 {
         signer_seeds: &[&[&[u8]]],
     ) -> ProgramResult {
         program::invoke_signed(instruction, account_infos, signer_seeds)
+    }
+
+    #[inline(always)]
+    fn invoke_copy_v1<'info>(
+        &mut self,
+        instruction: &Instruction,
+        account_infos: &[AccountInfo<'info>],
+        index: usize,
+    ) -> Result<AccountCopyV1, ProgramError> {
+        crate::account_write::invoke_copy_v1(instruction, account_infos, index)
+    }
+
+    #[inline(always)]
+    fn invoke_copy_two_v1<'info>(
+        &mut self,
+        instruction: &Instruction,
+        account_infos: &[AccountInfo<'info>],
+        first: usize,
+        second: usize,
+    ) -> Result<(AccountCopyV1, AccountCopyV1), ProgramError> {
+        crate::account_write::invoke_copy_two_v1(instruction, account_infos, first, second)
+    }
+
+    #[inline(always)]
+    fn invoke_signed_copy_two_v1<'info>(
+        &mut self,
+        instruction: &Instruction,
+        account_infos: &[AccountInfo<'info>],
+        signer_seeds: &[&[&[u8]]],
+        first: usize,
+        second: usize,
+    ) -> Result<(AccountCopyV1, AccountCopyV1), ProgramError> {
+        crate::account_write::invoke_signed_copy_two_v1(instruction, account_infos, signer_seeds, first, second)
+    }
+}
+
+/// Test runtimes: the three CPI read boundary methods as the test runtime's own call, then the same copies as the
+/// boundary functions of `account_write` take (the production instance delegates to those functions).
+#[cfg(test)]
+macro_rules! test_cpi_copy_methods {
+    () => {
+        fn invoke_copy_v1<'info>(
+            &mut self,
+            instruction: &solana_program::instruction::Instruction,
+            account_infos: &[solana_program::account_info::AccountInfo<'info>],
+            index: usize,
+        ) -> Result<crate::account_write::AccountCopyV1, solana_program::program_error::ProgramError> {
+            self.invoke(instruction, account_infos)?;
+            crate::processor::account_copy_v1(&account_infos[index])
+        }
+
+        fn invoke_copy_two_v1<'info>(
+            &mut self,
+            instruction: &solana_program::instruction::Instruction,
+            account_infos: &[solana_program::account_info::AccountInfo<'info>],
+            first: usize,
+            second: usize,
+        ) -> Result<
+            (crate::account_write::AccountCopyV1, crate::account_write::AccountCopyV1),
+            solana_program::program_error::ProgramError,
+        > {
+            self.invoke(instruction, account_infos)?;
+            Ok((
+                crate::processor::account_copy_v1(&account_infos[first])?,
+                crate::processor::account_copy_v1(&account_infos[second])?,
+            ))
+        }
+
+        fn invoke_signed_copy_two_v1<'info>(
+            &mut self,
+            instruction: &solana_program::instruction::Instruction,
+            account_infos: &[solana_program::account_info::AccountInfo<'info>],
+            signer_seeds: &[&[&[u8]]],
+            first: usize,
+            second: usize,
+        ) -> Result<
+            (crate::account_write::AccountCopyV1, crate::account_write::AccountCopyV1),
+            solana_program::program_error::ProgramError,
+        > {
+            self.invoke_signed(instruction, account_infos, signer_seeds)?;
+            Ok((
+                crate::processor::account_copy_v1(&account_infos[first])?,
+                crate::processor::account_copy_v1(&account_infos[second])?,
+            ))
+        }
+    };
+}
+#[cfg(test)]
+pub(crate) use test_cpi_copy_methods;
+
+/// The key, owner and flags of one account as plain values (no borrow is taken to read them). A handler reads them
+/// before its first cross-program call: a call never changes an account's key, `is_signer`, `is_writable` or
+/// `executable`, and changes the owner only of an account passed to it, whose owner after the call then comes from
+/// the call's CPI read boundary (`AccountStateV1 { owner: copy.owner, ..state }`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct AccountStateV1 {
+    pub(crate) account_key: Pubkey,
+    pub(crate) account_owner: Pubkey,
+    pub(crate) account_is_signer: bool,
+    pub(crate) account_is_writable: bool,
+    pub(crate) account_executable: bool,
+}
+
+#[inline(always)]
+pub(crate) fn account_state_v1(account: &AccountInfo<'_>) -> AccountStateV1 {
+    AccountStateV1 {
+        account_key: *account.key,
+        account_owner: *account.owner,
+        account_is_signer: account.is_signer,
+        account_is_writable: account.is_writable,
+        account_executable: account.executable,
+    }
+}
+
+/// The owner, lamports and data of an account read directly, where no cross-program call precedes the read in the
+/// handler (the same values a CPI read boundary returns after its call).
+pub(crate) fn account_copy_v1(account: &AccountInfo<'_>) -> Result<AccountCopyV1, ProgramError> {
+    let data = match account.try_borrow_data() {
+        Ok(data) => data,
+        Err(err) => return Err(err),
+    };
+    Ok(AccountCopyV1 {
+        copied_owner: *account.owner,
+        copied_lamports: account.lamports(),
+        copied_data: data.to_vec(),
+    })
+}
+
+/// The owner, lamports and data emptiness of an account as values: what the creation helpers' fresh-account check
+/// reads (`owner == System && data_is_empty()`, then `lamports()`), read before the handler's first call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct FreshAccountValuesV1 {
+    pub(crate) fresh_owner: Pubkey,
+    pub(crate) fresh_lamports: u64,
+    pub(crate) fresh_data_is_empty: bool,
+}
+
+#[inline(always)]
+pub(crate) fn fresh_account_values_v1(account: &AccountInfo<'_>) -> FreshAccountValuesV1 {
+    FreshAccountValuesV1 {
+        fresh_owner: *account.owner,
+        fresh_lamports: account.lamports(),
+        fresh_data_is_empty: account.data_is_empty(),
+    }
+}
+
+/// The state standing for an account that a slice does not hold (never compared).
+pub(crate) fn absent_account_state_v1() -> AccountStateV1 {
+    AccountStateV1 {
+        account_key: Pubkey::new_from_array([0u8; 32]),
+        account_owner: Pubkey::new_from_array([0u8; 32]),
+        account_is_signer: false,
+        account_is_writable: false,
+        account_executable: false,
+    }
+}
+
+/// `state` with the owner of `copy` (the owner after a call that may have changed it).
+#[inline(always)]
+pub(crate) fn state_after_copy_v1(state: &AccountStateV1, copy: &AccountCopyV1) -> AccountStateV1 {
+    AccountStateV1 {
+        account_key: state.account_key,
+        account_owner: copy.copied_owner,
+        account_is_signer: state.account_is_signer,
+        account_is_writable: state.account_is_writable,
+        account_executable: state.account_executable,
     }
 }
 
@@ -260,18 +453,26 @@ pub(crate) fn require_payer_and_system_program(
     payer: &AccountInfo<'_>,
     system_program_account: &AccountInfo<'_>,
 ) -> ProgramResult {
-    if !payer.is_signer
-        || !payer.is_writable
-        || payer.executable
-        || payer.owner != &system_program::id()
+    require_payer_and_system_program_values(&account_state_v1(payer), &account_state_v1(system_program_account))
+}
+
+/// The check of `require_payer_and_system_program` (frozen order and errors) on the two accounts' values.
+pub(crate) fn require_payer_and_system_program_values(
+    payer: &AccountStateV1,
+    system_program_account: &AccountStateV1,
+) -> ProgramResult {
+    if !payer.account_is_signer
+        || !payer.account_is_writable
+        || payer.account_executable
+        || payer.account_owner != system_program::id()
     {
         return Err(PoolV1ProgramError::InvalidPayer.into());
     }
-    if system_program_account.key != &system_program::id()
-        || system_program_account.owner != &native_loader::id()
-        || !system_program_account.executable
-        || system_program_account.is_signer
-        || system_program_account.is_writable
+    if system_program_account.account_key != system_program::id()
+        || system_program_account.account_owner != native_loader::id()
+        || !system_program_account.account_executable
+        || system_program_account.account_is_signer
+        || system_program_account.account_is_writable
     {
         return Err(PoolV1ProgramError::InvalidSystemProgram.into());
     }
@@ -307,21 +508,28 @@ pub(crate) fn plan_fresh_program_pda(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn create_or_allocate_pda<'info, R: PoolCpiRuntimeV1>(
     runtime: &mut R,
     payer: &AccountInfo<'info>,
+    payer_state: &AccountStateV1,
     account: &AccountInfo<'info>,
+    account_values: &FreshAccountValuesV1,
     system_program_account: &AccountInfo<'info>,
+    system_state: &AccountStateV1,
     exact_bytes: usize,
     owner: &Pubkey,
     signer_seeds: &[&[u8]],
-) -> ProgramResult {
+) -> Result<(AccountCopyV1, AccountCopyV1), ProgramError> {
     let rent = Rent::get()?;
     create_or_allocate_pda_with_rent(
         runtime,
         payer,
+        payer_state,
         account,
+        account_values,
         system_program_account,
+        system_state,
         exact_bytes,
         owner,
         signer_seeds,
@@ -329,18 +537,30 @@ pub(crate) fn create_or_allocate_pda<'info, R: PoolCpiRuntimeV1>(
     )
 }
 
+/// Create (or top up, allocate and assign) the System-owned empty `account` as a PDA of `owner`.
+///
+/// Values (round 2f, CPI read boundary): the frozen function read the payer, the System program and the account from
+/// their `AccountInfo`s; here `payer_state` and `system_state` are their keys, owners and flags and `account_values` is
+/// the account's owner, lamports and data emptiness, all as they are when the function starts (read by the caller before its
+/// first call, or taken from the copy an earlier call returned). The checks are the frozen ones, in the frozen order,
+/// with the frozen errors; the calls are the frozen calls. The last call of each branch is a CPI read boundary, which
+/// returns the payer's and the account's owner, lamports and data after it: (payer, account).
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn create_or_allocate_pda_with_rent<'info, R: PoolCpiRuntimeV1>(
     runtime: &mut R,
     payer: &AccountInfo<'info>,
+    payer_state: &AccountStateV1,
     account: &AccountInfo<'info>,
+    account_values: &FreshAccountValuesV1,
     system_program_account: &AccountInfo<'info>,
+    system_state: &AccountStateV1,
     exact_bytes: usize,
     owner: &Pubkey,
     signer_seeds: &[&[u8]],
     rent: &Rent,
-) -> ProgramResult {
-    require_payer_and_system_program(payer, system_program_account)?;
-    if *account.owner != system_program::id() || !account.data_is_empty() {
+) -> Result<(AccountCopyV1, AccountCopyV1), ProgramError> {
+    require_payer_and_system_program_values(payer_state, system_state)?;
+    if account_values.fresh_owner != system_program::id() || !account_values.fresh_data_is_empty {
         return Err(PoolV1ProgramError::InvalidFreshAccount.into());
     }
     let required_lamports = rent.minimum_balance(exact_bytes).max(1);
@@ -350,8 +570,8 @@ pub(crate) fn create_or_allocate_pda_with_rent<'info, R: PoolCpiRuntimeV1>(
         system_program_account.clone(),
     ];
     let signer_seed_sets = [signer_seeds];
-    if account.lamports() == 0 {
-        runtime.invoke_signed(
+    if account_values.fresh_lamports == 0 {
+        runtime.invoke_signed_copy_two_v1(
             &system_instruction::create_account(
                 payer.key,
                 account.key,
@@ -361,9 +581,11 @@ pub(crate) fn create_or_allocate_pda_with_rent<'info, R: PoolCpiRuntimeV1>(
             ),
             &infos,
             &signer_seed_sets,
-        )?;
+            0,
+            1,
+        )
     } else {
-        let deficit = required_lamports.saturating_sub(account.lamports());
+        let deficit = required_lamports.saturating_sub(account_values.fresh_lamports);
         if deficit != 0 {
             runtime.invoke(
                 &system_instruction::transfer(payer.key, account.key, deficit),
@@ -375,13 +597,14 @@ pub(crate) fn create_or_allocate_pda_with_rent<'info, R: PoolCpiRuntimeV1>(
             &infos,
             &signer_seed_sets,
         )?;
-        runtime.invoke_signed(
+        runtime.invoke_signed_copy_two_v1(
             &system_instruction::assign(account.key, owner),
             &infos,
             &signer_seed_sets,
-        )?;
+            0,
+            1,
+        )
     }
-    Ok(())
 }
 
 /// `create_with_seed` counterpart of [`create_or_allocate_pda_with_rent`]
@@ -391,22 +614,26 @@ pub(crate) fn create_or_allocate_pda_with_rent<'info, R: PoolCpiRuntimeV1>(
 /// lamports is created with `CreateAccountWithSeed`; a prefunded one (anyone
 /// may send lamports to the address first) is topped up with `Transfer` and
 /// then given its space and owner with `AllocateWithSeed` and
-/// `AssignWithSeed`.
+/// `AssignWithSeed`. Values and the returned copies (payer, account) as for
+/// [`create_or_allocate_pda_with_rent`].
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn create_or_allocate_with_seed_with_rent<'info, R: PoolCpiRuntimeV1>(
     runtime: &mut R,
     payer: &AccountInfo<'info>,
+    payer_state: &AccountStateV1,
     account: &AccountInfo<'info>,
+    account_values: &FreshAccountValuesV1,
     base: &AccountInfo<'info>,
     seed: &str,
     system_program_account: &AccountInfo<'info>,
+    system_state: &AccountStateV1,
     exact_bytes: usize,
     owner: &Pubkey,
     base_signer_seeds: &[&[u8]],
     rent: &Rent,
-) -> ProgramResult {
-    require_payer_and_system_program(payer, system_program_account)?;
-    if *account.owner != system_program::id() || !account.data_is_empty() {
+) -> Result<(AccountCopyV1, AccountCopyV1), ProgramError> {
+    require_payer_and_system_program_values(payer_state, system_state)?;
+    if account_values.fresh_owner != system_program::id() || !account_values.fresh_data_is_empty {
         return Err(PoolV1ProgramError::InvalidFreshAccount.into());
     }
     let required_lamports = rent.minimum_balance(exact_bytes).max(1);
@@ -417,8 +644,8 @@ pub(crate) fn create_or_allocate_with_seed_with_rent<'info, R: PoolCpiRuntimeV1>
         system_program_account.clone(),
     ];
     let signer_seed_sets = [base_signer_seeds];
-    if account.lamports() == 0 {
-        runtime.invoke_signed(
+    if account_values.fresh_lamports == 0 {
+        runtime.invoke_signed_copy_two_v1(
             &system_instruction::create_account_with_seed(
                 payer.key,
                 account.key,
@@ -430,9 +657,11 @@ pub(crate) fn create_or_allocate_with_seed_with_rent<'info, R: PoolCpiRuntimeV1>
             ),
             &infos,
             &signer_seed_sets,
-        )?;
+            0,
+            1,
+        )
     } else {
-        let deficit = required_lamports.saturating_sub(account.lamports());
+        let deficit = required_lamports.saturating_sub(account_values.fresh_lamports);
         if deficit != 0 {
             runtime.invoke(
                 &system_instruction::transfer(payer.key, account.key, deficit),
@@ -450,13 +679,14 @@ pub(crate) fn create_or_allocate_with_seed_with_rent<'info, R: PoolCpiRuntimeV1>
             &infos,
             &signer_seed_sets,
         )?;
-        runtime.invoke_signed(
+        runtime.invoke_signed_copy_two_v1(
             &system_instruction::assign_with_seed(account.key, base.key, seed, owner),
             &infos,
             &signer_seed_sets,
-        )?;
+            0,
+            1,
+        )
     }
-    Ok(())
 }
 
 pub(crate) fn require_token_program_account(account: &AccountInfo<'_>) -> ProgramResult {
@@ -477,21 +707,31 @@ fn require_initialized_empty_vault(
     mint: &Pubkey,
     vault_account: &AccountInfo<'_>,
 ) -> ProgramResult {
-    if *vault_account.key != pool_v1_vault_token_account_address(program_id, pool).0
-        || *vault_account.owner != LEGACY_SPL_TOKEN_PROGRAM_ID
-        || vault_account.executable
-        || vault_account.is_signer
-        || !vault_account.is_writable
+    let data = match vault_account.try_borrow_data() {
+        Ok(data) => data,
+        Err(err) => return Err(err),
+    };
+    require_initialized_empty_vault_values(program_id, pool, mint, &account_state_v1(vault_account), &data)
+}
+
+/// The check of `require_initialized_empty_vault` (frozen order and errors) on the vault's key, owner and flags and
+/// its data, as values.
+fn require_initialized_empty_vault_values(
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    mint: &Pubkey,
+    vault_account: &AccountStateV1,
+    vault_data: &[u8],
+) -> ProgramResult {
+    if vault_account.account_key != pool_v1_vault_token_account_address(program_id, pool).0
+        || vault_account.account_owner != LEGACY_SPL_TOKEN_PROGRAM_ID
+        || vault_account.account_executable
+        || vault_account.account_is_signer
+        || !vault_account.account_is_writable
     {
         return Err(PoolV1ProgramError::InvalidVaultTokenAddress.into());
     }
-    let parsed = {
-        let data = match vault_account.try_borrow_data() {
-            Ok(data) => data,
-            Err(err) => return Err(err),
-        };
-        parse_legacy_token_account_v1(&data)?
-    };
+    let parsed = parse_legacy_token_account_v1(vault_data)?;
     if parsed.mint != *mint
         || parsed.authority != pool_v1_vault_authority_address(program_id, pool).0
         || parsed.amount != 0
@@ -526,6 +766,10 @@ pub(crate) fn plan_vault_initialization(
     }
 }
 
+/// The vault's creation and `InitializeAccount3`, then its check. Values (round 2f): `vault_state` is the vault's
+/// key, owner and flags, `vault_values` its owner, lamports and data emptiness, and `payer_state`, `system_state` the payer's and
+/// the System program's key, owner and flags, as they are when the function starts. The check after the
+/// `InitializeAccount3` call runs on the vault's owner and data that the call's CPI read boundary returns.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
     runtime: &mut R,
@@ -533,9 +777,13 @@ pub(crate) fn initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
     pool: &Pubkey,
     mint: &AccountInfo<'info>,
     vault_account: &AccountInfo<'info>,
+    vault_state: &AccountStateV1,
+    vault_values: &FreshAccountValuesV1,
     token_program: &AccountInfo<'info>,
     payer: &AccountInfo<'info>,
+    payer_state: &AccountStateV1,
     system_program_account: &AccountInfo<'info>,
+    system_state: &AccountStateV1,
     preparation: VaultPreparationV1,
 ) -> ProgramResult {
     if preparation == VaultPreparationV1::InitializedEmpty {
@@ -547,8 +795,11 @@ pub(crate) fn initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
     create_or_allocate_pda(
         runtime,
         payer,
+        payer_state,
         vault_account,
+        vault_values,
         system_program_account,
+        system_state,
         LEGACY_SPL_TOKEN_ACCOUNT_BYTES,
         &LEGACY_SPL_TOKEN_PROGRAM_ID,
         seeds,
@@ -566,11 +817,18 @@ pub(crate) fn initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
         ],
         data,
     };
-    runtime.invoke(
+    let initialized = runtime.invoke_copy_v1(
         &instruction,
         &[vault_account.clone(), mint.clone(), token_program.clone()],
+        0,
     )?;
-    require_initialized_empty_vault(program_id, pool, mint.key, vault_account)
+    require_initialized_empty_vault_values(
+        program_id,
+        pool,
+        mint.key,
+        &state_after_copy_v1(vault_state, &initialized),
+        &initialized.copied_data,
+    )
 }
 
 /// Create the pair-forest (B1) marker at `create_with_seed(master, seed,
@@ -579,6 +837,12 @@ pub(crate) fn initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
 /// bump). The key was authenticated by the plan, so the re-check derives no
 /// address: it only requires the now Pool-owned, exact-size, zeroed,
 /// rent-exempt image.
+///
+/// Values (round 2f): `marker_state`, `payer_state`, `system_state` are the three accounts' keys, owners and flags,
+/// read before this function (the first cross-program call of the settlement is the creation below). The re-check
+/// runs on the marker's owner, lamports and data returned by the creation's CPI read boundary, or, when no creation
+/// is needed (no call), read here directly. Returns the plan and the marker's data length, which the write stage
+/// checks after the later calls (the marker is passed to no later call).
 #[allow(clippy::too_many_arguments)]
 #[cfg(feature = "pair-forest-account-evidence")]
 pub(crate) fn create_pair_forest_nullifier_marker_if_needed_v1<'info, R: PoolCpiRuntimeV1>(
@@ -587,35 +851,47 @@ pub(crate) fn create_pair_forest_nullifier_marker_if_needed_v1<'info, R: PoolCpi
     master_account: &AccountInfo<'info>,
     master_signer_seeds: &[&[u8]],
     marker_account: &AccountInfo<'info>,
+    marker_state: &AccountStateV1,
     payer: &AccountInfo<'info>,
+    payer_state: &AccountStateV1,
     system_program_account: &AccountInfo<'info>,
+    system_state: &AccountStateV1,
     planned: crate::nullifier::PlannedPairForestNullifierMarkerV1,
     rent: &Rent,
-) -> Result<crate::nullifier::PlannedPairForestNullifierMarkerV1, ProgramError> {
-    if planned.preparation() == NullifierMarkerPreparationV1::CreateOrAllocateSystemOwned {
-        create_or_allocate_with_seed_with_rent(
+) -> Result<(crate::nullifier::PlannedPairForestNullifierMarkerV1, usize), ProgramError> {
+    let marker = if planned.preparation() == NullifierMarkerPreparationV1::CreateOrAllocateSystemOwned {
+        let (_, created) = create_or_allocate_with_seed_with_rent(
             runtime,
             payer,
+            payer_state,
             marker_account,
+            &fresh_account_values_v1(marker_account),
             master_account,
             crate::nullifier::pool_v1_pair_forest_marker_seed_str_v1(planned.seed())?,
             system_program_account,
+            system_state,
             POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES,
             program_id,
             master_signer_seeds,
             rent,
         )?;
-    }
-    if crate::nullifier::recheck_pair_forest_nullifier_marker_v1(program_id, marker_account)?
-        != NullifierMarkerPreparationV1::PopulateProgramOwnedZeroed
-        || !rent.is_exempt(
-            marker_account.lamports(),
-            POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES,
-        )
+        created
+    } else {
+        match account_copy_v1(marker_account) {
+            Ok(copy) => copy,
+            Err(err) => return Err(err),
+        }
+    };
+    if crate::nullifier::recheck_pair_forest_nullifier_marker_values_v1(
+        program_id,
+        &state_after_copy_v1(marker_state, &marker),
+        &marker.copied_data,
+    )? != NullifierMarkerPreparationV1::PopulateProgramOwnedZeroed
+        || !rent.is_exempt(marker.copied_lamports, POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES)
     {
         return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
     }
-    Ok(planned)
+    Ok((planned, marker.copied_data.len()))
 }
 
 /// Exact native Pool dispatcher. Return data is cleared at entry and again on
@@ -848,4 +1124,750 @@ fn transaction_level_gate_rejects_every_cpi_stack_height() {
         }
     }
 
+}
+
+/// Round 2f test support: owned account fixtures, snapshots of every account an `AccountInfo` list shows, and a test
+/// runtime that applies the System and SPL Token instructions the Pool sends to the `AccountInfo` values it is given
+/// (the runtime's write-back is modelled by changing those values in place), records every call, and can fail a chosen
+/// call. Used by the differential tests of the round 2f rewrites.
+#[cfg(test)]
+pub(crate) mod x2f_test_support {
+    use super::*;
+    use std::{boxed::Box, format, string::String, vec::Vec};
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub(crate) struct Fixture {
+        pub(crate) key: Pubkey,
+        pub(crate) owner: Pubkey,
+        pub(crate) lamports: u64,
+        pub(crate) data: Vec<u8>,
+        pub(crate) signer: bool,
+        pub(crate) writable: bool,
+        pub(crate) executable: bool,
+    }
+
+    impl Fixture {
+        pub(crate) fn new(key: Pubkey, owner: Pubkey, lamports: u64, data: Vec<u8>) -> Self {
+            Self { key, owner, lamports, data, signer: false, writable: true, executable: false }
+        }
+
+        pub(crate) fn info(&mut self) -> AccountInfo<'_> {
+            AccountInfo::new(
+                &self.key,
+                self.signer,
+                self.writable,
+                &mut self.lamports,
+                &mut self.data,
+                &self.owner,
+                self.executable,
+                0,
+            )
+        }
+    }
+
+    /// Every account as the `AccountInfo` shows it: key, owner, lamports, complete data, and the three flags.
+    pub(crate) fn snapshot(infos: &[AccountInfo<'_>]) -> Vec<(Pubkey, Pubkey, u64, Vec<u8>, bool, bool, bool)> {
+        infos
+            .iter()
+            .map(|info| {
+                (
+                    *info.key,
+                    *info.owner,
+                    info.lamports(),
+                    info.try_borrow_data().map(|data| data.to_vec()).unwrap_or_default(),
+                    info.is_signer,
+                    info.is_writable,
+                    info.executable,
+                )
+            })
+            .collect()
+    }
+
+    pub(crate) struct MockCpi {
+        pub(crate) calls: Vec<String>,
+        pub(crate) fail_at: Option<usize>,
+    }
+
+    impl MockCpi {
+        pub(crate) fn new(fail_at: Option<usize>) -> Self {
+            Self { calls: Vec::new(), fail_at }
+        }
+
+        fn find<'a, 'info>(infos: &'a [AccountInfo<'info>], key: &Pubkey) -> Result<&'a AccountInfo<'info>, ProgramError> {
+            infos.iter().find(|info| info.key == key).ok_or(ProgramError::NotEnoughAccountKeys)
+        }
+
+        fn u64_at(data: &[u8], at: usize) -> u64 {
+            u64::from_le_bytes(data[at..at + 8].try_into().unwrap())
+        }
+
+        fn key_at(data: &[u8], at: usize) -> Pubkey {
+            Pubkey::new_from_array(data[at..at + 32].try_into().unwrap())
+        }
+
+        fn set_data(info: &AccountInfo<'_>, len: usize) {
+            let data: &'static mut [u8] = Box::leak(std::vec![0u8; len].into_boxed_slice());
+            *info.data.borrow_mut() = data;
+        }
+
+        fn move_lamports(from: &AccountInfo<'_>, to: &AccountInfo<'_>, lamports: u64) -> ProgramResult {
+            let mut from_lamports = from.try_borrow_mut_lamports()?;
+            if **from_lamports < lamports {
+                return Err(ProgramError::InsufficientFunds);
+            }
+            **from_lamports -= lamports;
+            drop(from_lamports);
+            let mut to_lamports = to.try_borrow_mut_lamports()?;
+            **to_lamports = (**to_lamports).checked_add(lamports).ok_or(ProgramError::ArithmeticOverflow)?;
+            Ok(())
+        }
+
+        /// `[base 32][seed length u64][seed]` after the 4-byte tag; returns the offset after the seed.
+        fn after_seed(data: &[u8]) -> usize {
+            let length = Self::u64_at(data, 36) as usize;
+            44 + length
+        }
+
+        pub(crate) fn apply(&mut self, ix: &Instruction, infos: &[AccountInfo<'_>], signed: bool) -> ProgramResult {
+            let n = self.calls.len();
+            self.calls.push(format!(
+                "{} signed={} program={} accounts={:?} infos={:?} data={:?}",
+                n,
+                signed,
+                ix.program_id,
+                ix.accounts.iter().map(|meta| (meta.pubkey, meta.is_signer, meta.is_writable)).collect::<Vec<_>>(),
+                infos.iter().map(|info| *info.key).collect::<Vec<_>>(),
+                ix.data
+            ));
+            if self.fail_at == Some(n) {
+                return Err(ProgramError::Custom(0xfa11));
+            }
+            let d = &ix.data;
+            if ix.program_id == system_program::id() {
+                match u32::from_le_bytes(d[..4].try_into().unwrap()) {
+                    0 => {
+                        let (lamports, space, owner) = (Self::u64_at(d, 4), Self::u64_at(d, 12), Self::key_at(d, 20));
+                        let from = Self::find(infos, &ix.accounts[0].pubkey)?;
+                        let to = Self::find(infos, &ix.accounts[1].pubkey)?;
+                        if to.lamports() != 0 || !to.data_is_empty() || *to.owner != system_program::id() {
+                            return Err(ProgramError::AccountAlreadyInitialized);
+                        }
+                        Self::move_lamports(from, to, lamports)?;
+                        Self::set_data(to, space as usize);
+                        to.assign(&owner);
+                        Ok(())
+                    }
+                    1 => {
+                        let to = Self::find(infos, &ix.accounts[0].pubkey)?;
+                        to.assign(&Self::key_at(d, 4));
+                        Ok(())
+                    }
+                    2 => {
+                        let from = Self::find(infos, &ix.accounts[0].pubkey)?;
+                        let to = Self::find(infos, &ix.accounts[1].pubkey)?;
+                        Self::move_lamports(from, to, Self::u64_at(d, 4))
+                    }
+                    8 => {
+                        let to = Self::find(infos, &ix.accounts[0].pubkey)?;
+                        Self::set_data(to, Self::u64_at(d, 4) as usize);
+                        Ok(())
+                    }
+                    3 => {
+                        let at = Self::after_seed(d);
+                        let (lamports, space, owner) = (Self::u64_at(d, at), Self::u64_at(d, at + 8), Self::key_at(d, at + 16));
+                        let from = Self::find(infos, &ix.accounts[0].pubkey)?;
+                        let to = Self::find(infos, &ix.accounts[1].pubkey)?;
+                        if to.lamports() != 0 || !to.data_is_empty() || *to.owner != system_program::id() {
+                            return Err(ProgramError::AccountAlreadyInitialized);
+                        }
+                        Self::move_lamports(from, to, lamports)?;
+                        Self::set_data(to, space as usize);
+                        to.assign(&owner);
+                        Ok(())
+                    }
+                    9 => {
+                        let at = Self::after_seed(d);
+                        let to = Self::find(infos, &ix.accounts[0].pubkey)?;
+                        Self::set_data(to, Self::u64_at(d, at) as usize);
+                        to.assign(&Self::key_at(d, at + 8));
+                        Ok(())
+                    }
+                    10 => {
+                        let at = Self::after_seed(d);
+                        let to = Self::find(infos, &ix.accounts[0].pubkey)?;
+                        to.assign(&Self::key_at(d, at));
+                        Ok(())
+                    }
+                    _ => Err(ProgramError::InvalidInstructionData),
+                }
+            } else if ix.program_id == LEGACY_SPL_TOKEN_PROGRAM_ID && d.first() == Some(&18) {
+                let account = Self::find(infos, &ix.accounts[0].pubkey)?;
+                if *account.owner != LEGACY_SPL_TOKEN_PROGRAM_ID || account.data_len() != LEGACY_SPL_TOKEN_ACCOUNT_BYTES {
+                    return Err(ProgramError::InvalidAccountData);
+                }
+                let mut data = account.try_borrow_mut_data()?;
+                data[..32].copy_from_slice(ix.accounts[1].pubkey.as_ref());
+                data[32..64].copy_from_slice(&d[1..33]);
+                data[108] = 1;
+                Ok(())
+            } else {
+                Err(ProgramError::IncorrectProgramId)
+            }
+        }
+    }
+
+    impl PoolCpiRuntimeV1 for MockCpi {
+        fn invoke<'info>(&mut self, instruction: &Instruction, account_infos: &[AccountInfo<'info>]) -> ProgramResult {
+            self.apply(instruction, account_infos, false)
+        }
+
+        fn invoke_signed<'info>(
+            &mut self,
+            instruction: &Instruction,
+            account_infos: &[AccountInfo<'info>],
+            _signer_seeds: &[&[&[u8]]],
+        ) -> ProgramResult {
+            self.apply(instruction, account_infos, true)
+        }
+
+        crate::processor::test_cpi_copy_methods!();
+    }
+
+    /// A small deterministic generator for test inputs.
+    pub(crate) fn next(state: &mut u64) -> u64 {
+        *state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        *state >> 33
+    }
+}
+
+/// Round 2f differential tests: each rewritten function of this module against its frozen body (3d700effcab), kept
+/// verbatim below (only renamed with a `frozen_` prefix and calling the other frozen bodies), on constructed inputs
+/// that include every rejection the function can return. Compared: the result, the calls made (program, account
+/// metas, infos, data, signed or not, in order), and the key, owner, lamports, data and flags of every account
+/// afterwards.
+#[cfg(test)]
+mod x2f_cpi_read_differential {
+    use super::x2f_test_support::{next, snapshot, Fixture, MockCpi};
+    use super::*;
+    use std::{vec, vec::Vec};
+
+    // ---- frozen bodies (3d700effcab), verbatim apart from the names ----
+
+    fn frozen_require_payer_and_system_program(
+        payer: &AccountInfo<'_>,
+        system_program_account: &AccountInfo<'_>,
+    ) -> ProgramResult {
+        if !payer.is_signer
+            || !payer.is_writable
+            || payer.executable
+            || payer.owner != &system_program::id()
+        {
+            return Err(PoolV1ProgramError::InvalidPayer.into());
+        }
+        if system_program_account.key != &system_program::id()
+            || system_program_account.owner != &native_loader::id()
+            || !system_program_account.executable
+            || system_program_account.is_signer
+            || system_program_account.is_writable
+        {
+            return Err(PoolV1ProgramError::InvalidSystemProgram.into());
+        }
+        Ok(())
+    }
+
+    fn frozen_create_or_allocate_pda_with_rent<'info, R: PoolCpiRuntimeV1>(
+        runtime: &mut R,
+        payer: &AccountInfo<'info>,
+        account: &AccountInfo<'info>,
+        system_program_account: &AccountInfo<'info>,
+        exact_bytes: usize,
+        owner: &Pubkey,
+        signer_seeds: &[&[u8]],
+        rent: &Rent,
+    ) -> ProgramResult {
+        frozen_require_payer_and_system_program(payer, system_program_account)?;
+        if account.owner != &system_program::id() || !account.data_is_empty() {
+            return Err(PoolV1ProgramError::InvalidFreshAccount.into());
+        }
+        let required_lamports = rent.minimum_balance(exact_bytes).max(1);
+        let infos = [
+            payer.clone(),
+            account.clone(),
+            system_program_account.clone(),
+        ];
+        let signer_seed_sets = [signer_seeds];
+        if account.lamports() == 0 {
+            runtime.invoke_signed(
+                &system_instruction::create_account(
+                    payer.key,
+                    account.key,
+                    required_lamports,
+                    exact_bytes as u64,
+                    owner,
+                ),
+                &infos,
+                &signer_seed_sets,
+            )?;
+        } else {
+            let deficit = required_lamports.saturating_sub(account.lamports());
+            if deficit != 0 {
+                runtime.invoke(
+                    &system_instruction::transfer(payer.key, account.key, deficit),
+                    &infos,
+                )?;
+            }
+            runtime.invoke_signed(
+                &system_instruction::allocate(account.key, exact_bytes as u64),
+                &infos,
+                &signer_seed_sets,
+            )?;
+            runtime.invoke_signed(
+                &system_instruction::assign(account.key, owner),
+                &infos,
+                &signer_seed_sets,
+            )?;
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn frozen_create_or_allocate_with_seed_with_rent<'info, R: PoolCpiRuntimeV1>(
+        runtime: &mut R,
+        payer: &AccountInfo<'info>,
+        account: &AccountInfo<'info>,
+        base: &AccountInfo<'info>,
+        seed: &str,
+        system_program_account: &AccountInfo<'info>,
+        exact_bytes: usize,
+        owner: &Pubkey,
+        base_signer_seeds: &[&[u8]],
+        rent: &Rent,
+    ) -> ProgramResult {
+        frozen_require_payer_and_system_program(payer, system_program_account)?;
+        if account.owner != &system_program::id() || !account.data_is_empty() {
+            return Err(PoolV1ProgramError::InvalidFreshAccount.into());
+        }
+        let required_lamports = rent.minimum_balance(exact_bytes).max(1);
+        let infos = [
+            payer.clone(),
+            account.clone(),
+            base.clone(),
+            system_program_account.clone(),
+        ];
+        let signer_seed_sets = [base_signer_seeds];
+        if account.lamports() == 0 {
+            runtime.invoke_signed(
+                &system_instruction::create_account_with_seed(
+                    payer.key,
+                    account.key,
+                    base.key,
+                    seed,
+                    required_lamports,
+                    exact_bytes as u64,
+                    owner,
+                ),
+                &infos,
+                &signer_seed_sets,
+            )?;
+        } else {
+            let deficit = required_lamports.saturating_sub(account.lamports());
+            if deficit != 0 {
+                runtime.invoke(
+                    &system_instruction::transfer(payer.key, account.key, deficit),
+                    &infos,
+                )?;
+            }
+            runtime.invoke_signed(
+                &system_instruction::allocate_with_seed(
+                    account.key,
+                    base.key,
+                    seed,
+                    exact_bytes as u64,
+                    owner,
+                ),
+                &infos,
+                &signer_seed_sets,
+            )?;
+            runtime.invoke_signed(
+                &system_instruction::assign_with_seed(account.key, base.key, seed, owner),
+                &infos,
+                &signer_seed_sets,
+            )?;
+        }
+        Ok(())
+    }
+
+    fn frozen_require_initialized_empty_vault(
+        program_id: &Pubkey,
+        pool: &Pubkey,
+        mint: &Pubkey,
+        vault: &AccountInfo<'_>,
+    ) -> ProgramResult {
+        if vault.key != &pool_v1_vault_token_account_address(program_id, pool).0
+            || vault.owner != &LEGACY_SPL_TOKEN_PROGRAM_ID
+            || vault.executable
+            || vault.is_signer
+            || !vault.is_writable
+        {
+            return Err(PoolV1ProgramError::InvalidVaultTokenAddress.into());
+        }
+        let parsed = parse_legacy_token_account_v1(&vault.try_borrow_data()?)?;
+        if parsed.mint != *mint
+            || parsed.authority != pool_v1_vault_authority_address(program_id, pool).0
+            || parsed.amount != 0
+            || parsed.has_delegate
+            || parsed.is_native
+            || parsed.delegated_amount != 0
+            || parsed.has_close_authority
+        {
+            return Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into());
+        }
+        Ok(())
+    }
+
+    fn frozen_create_or_allocate_pda<'info, R: PoolCpiRuntimeV1>(
+        runtime: &mut R,
+        payer: &AccountInfo<'info>,
+        account: &AccountInfo<'info>,
+        system_program_account: &AccountInfo<'info>,
+        exact_bytes: usize,
+        owner: &Pubkey,
+        signer_seeds: &[&[u8]],
+    ) -> ProgramResult {
+        let rent = Rent::get()?;
+        frozen_create_or_allocate_pda_with_rent(
+            runtime,
+            payer,
+            account,
+            system_program_account,
+            exact_bytes,
+            owner,
+            signer_seeds,
+            &rent,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn frozen_initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
+        runtime: &mut R,
+        program_id: &Pubkey,
+        pool: &Pubkey,
+        mint: &AccountInfo<'info>,
+        vault: &AccountInfo<'info>,
+        token_program: &AccountInfo<'info>,
+        payer: &AccountInfo<'info>,
+        system_program_account: &AccountInfo<'info>,
+        preparation: VaultPreparationV1,
+    ) -> ProgramResult {
+        if preparation == VaultPreparationV1::InitializedEmpty {
+            return Ok(());
+        }
+        let (_, bump) = pool_v1_vault_token_account_address(program_id, pool);
+        let bump_seed = [bump];
+        let seeds: &[&[u8]] = &[POOL_V1_VAULT_TOKEN_ACCOUNT_SEED, pool.as_ref(), &bump_seed];
+        frozen_create_or_allocate_pda(
+            runtime,
+            payer,
+            vault,
+            system_program_account,
+            LEGACY_SPL_TOKEN_ACCOUNT_BYTES,
+            &LEGACY_SPL_TOKEN_PROGRAM_ID,
+            seeds,
+        )?;
+
+        let authority = pool_v1_vault_authority_address(program_id, pool).0;
+        let mut data = Vec::with_capacity(33);
+        data.push(SPL_TOKEN_INITIALIZE_ACCOUNT3_DISCRIMINANT);
+        data.extend_from_slice(authority.as_ref());
+        let instruction = Instruction {
+            program_id: LEGACY_SPL_TOKEN_PROGRAM_ID,
+            accounts: vec![
+                AccountMeta::new(*vault.key, false),
+                AccountMeta::new_readonly(*mint.key, false),
+            ],
+            data,
+        };
+        runtime.invoke(
+            &instruction,
+            &[vault.clone(), mint.clone(), token_program.clone()],
+        )?;
+        frozen_require_initialized_empty_vault(program_id, pool, mint.key, vault)
+    }
+
+    /// The Rent sysvar on the host for `Rent::get()` (as the existing pair-forest test does), restored on drop.
+    pub(super) struct RentStubGuard(Option<std::boxed::Box<dyn solana_program::program_stubs::SyscallStubs>>);
+    impl Drop for RentStubGuard {
+        fn drop(&mut self) {
+            if let Some(previous) = self.0.take() {
+                solana_program::program_stubs::set_syscall_stubs(previous);
+            }
+        }
+    }
+    pub(super) fn rent_stub() -> RentStubGuard {
+        struct RentStub;
+        impl solana_program::program_stubs::SyscallStubs for RentStub {
+            fn sol_get_rent_sysvar(&self, address: *mut u8) -> u64 {
+                unsafe { address.cast::<Rent>().write(Rent::default()) };
+                0
+            }
+        }
+        RentStubGuard(Some(solana_program::program_stubs::set_syscall_stubs(std::boxed::Box::new(RentStub))))
+    }
+
+    // ---- inputs ----
+
+    const EXACT: [usize; 3] = [0, 165, 208];
+
+    fn system_fixtures(state: &mut u64, case: u64) -> (Fixture, Fixture, Fixture) {
+        let mut payer = Fixture::new(Pubkey::new_from_array([1u8; 32]), system_program::id(), 10_000_000_000, vec![]);
+        payer.signer = true;
+        let mut system = Fixture::new(system_program::id(), native_loader::id(), 1, b"system_program".to_vec());
+        system.writable = false;
+        system.executable = true;
+        let mut account = Fixture::new(Pubkey::new_from_array([2u8; 32]), system_program::id(), 0, vec![]);
+        // one of: a field of the payer, of the System program or of the account changed (every check's rejection),
+        // the account's lamports (zero, below rent, exact, above), the payer's funds
+        match case % 20 {
+            0 => {}
+            1 => payer.signer = false,
+            2 => payer.writable = false,
+            3 => payer.executable = true,
+            4 => payer.owner = Pubkey::new_from_array([3u8; 32]),
+            5 => system.key = Pubkey::new_from_array([4u8; 32]),
+            6 => system.owner = Pubkey::new_from_array([5u8; 32]),
+            7 => system.executable = false,
+            8 => system.signer = true,
+            9 => system.writable = true,
+            10 => account.owner = Pubkey::new_from_array([6u8; 32]),
+            11 => account.data = vec![0u8; 1 + (next(state) % 300) as usize],
+            12 => account.lamports = 1,
+            13 => account.lamports = 1 + next(state) % 2_000_000,
+            14 => account.lamports = Rent::default().minimum_balance(208),
+            15 => account.lamports = 10_000_000_000,
+            16 => payer.lamports = 0,
+            17 => payer.lamports = next(state) % 1_500_000,
+            18 => {
+                account.lamports = 1;
+                payer.lamports = 0;
+            }
+            _ => account.lamports = next(state) % 3,
+        }
+        (payer, account, system)
+    }
+
+    #[test]
+    fn create_or_allocate_pda_with_rent_agrees_with_the_frozen_body() {
+        let rent = Rent::default();
+        let owner = Pubkey::new_from_array([9u8; 32]);
+        let seeds: &[&[u8]] = &[b"seed", &[7u8]];
+        let mut state = 0x2f00_u64;
+        let mut outcomes = [0usize; 2];
+        for case in 0..400u64 {
+            for exact in EXACT {
+                for fail_at in [None, Some(0), Some(1), Some(2)] {
+                    let (mut p1, mut a1, mut s1) = system_fixtures(&mut state, case);
+                    let (mut p2, mut a2, mut s2) = (p1.clone(), a1.clone(), s1.clone());
+                    let mut frozen_runtime = MockCpi::new(fail_at);
+                    let mut new_runtime = MockCpi::new(fail_at);
+                    let (frozen, frozen_after) = {
+                        let (payer, account, system) = (p1.info(), a1.info(), s1.info());
+                        let result = frozen_create_or_allocate_pda_with_rent(
+                            &mut frozen_runtime, &payer, &account, &system, exact, &owner, seeds, &rent,
+                        );
+                        (result, snapshot(&[payer, account, system]))
+                    };
+                    let (new, new_after, copies) = {
+                        let (payer, account, system) = (p2.info(), a2.info(), s2.info());
+                        let payer_state = account_state_v1(&payer);
+                        let system_state = account_state_v1(&system);
+                        let before = fresh_account_values_v1(&account);
+                        let result = create_or_allocate_pda_with_rent(
+                            &mut new_runtime, &payer, &payer_state, &account, &before, &system, &system_state,
+                            exact, &owner, seeds, &rent,
+                        );
+                        let after = snapshot(&[payer, account, system]);
+                        (result.as_ref().map(|_| ()).map_err(|err| err.clone()), after, result.ok())
+                    };
+                    assert_eq!(frozen, new, "case {case} exact {exact} fail {fail_at:?}");
+                    assert_eq!(frozen_runtime.calls, new_runtime.calls, "case {case} exact {exact} fail {fail_at:?}");
+                    assert_eq!(frozen_after, new_after, "case {case} exact {exact} fail {fail_at:?}");
+                    if let Some((payer_copy, account_copy)) = copies {
+                        // the copies are the payer's and the account's owner, lamports and data after the calls
+                        assert_eq!((payer_copy.copied_owner, payer_copy.copied_lamports, payer_copy.copied_data.clone()),
+                            (new_after[0].1, new_after[0].2, new_after[0].3.clone()));
+                        assert_eq!((account_copy.copied_owner, account_copy.copied_lamports, account_copy.copied_data.clone()),
+                            (new_after[1].1, new_after[1].2, new_after[1].3.clone()));
+                    }
+                    outcomes[usize::from(frozen.is_ok())] += 1;
+                }
+            }
+        }
+        assert!(outcomes[0] > 0 && outcomes[1] > 0, "{outcomes:?}");
+    }
+
+    #[test]
+    fn create_or_allocate_with_seed_with_rent_agrees_with_the_frozen_body() {
+        let rent = Rent::default();
+        let owner = Pubkey::new_from_array([9u8; 32]);
+        let seeds: &[&[u8]] = &[b"master", &[7u8]];
+        let seed = "0123456789abcdef0123456789abcdef";
+        let mut state = 0x2f01_u64;
+        let mut outcomes = [0usize; 2];
+        for case in 0..400u64 {
+            for exact in EXACT {
+                for fail_at in [None, Some(0), Some(1), Some(2)] {
+                    let (mut p1, mut a1, mut s1) = system_fixtures(&mut state, case);
+                    let mut b1 = Fixture::new(Pubkey::new_from_array([8u8; 32]), owner, 5, vec![1u8; 384]);
+                    let (mut p2, mut a2, mut s2, mut b2) = (p1.clone(), a1.clone(), s1.clone(), b1.clone());
+                    let mut frozen_runtime = MockCpi::new(fail_at);
+                    let mut new_runtime = MockCpi::new(fail_at);
+                    let (frozen, frozen_after) = {
+                        let (payer, account, system, base) = (p1.info(), a1.info(), s1.info(), b1.info());
+                        let result = frozen_create_or_allocate_with_seed_with_rent(
+                            &mut frozen_runtime, &payer, &account, &base, seed, &system, exact, &owner, seeds, &rent,
+                        );
+                        (result, snapshot(&[payer, account, system, base]))
+                    };
+                    let (new, new_after) = {
+                        let (payer, account, system, base) = (p2.info(), a2.info(), s2.info(), b2.info());
+                        let payer_state = account_state_v1(&payer);
+                        let system_state = account_state_v1(&system);
+                        let before = fresh_account_values_v1(&account);
+                        let result = create_or_allocate_with_seed_with_rent(
+                            &mut new_runtime, &payer, &payer_state, &account, &before, &base, seed, &system,
+                            &system_state, exact, &owner, seeds, &rent,
+                        );
+                        let after = snapshot(&[payer, account, system, base]);
+                        if let Ok((payer_copy, account_copy)) = &result {
+                            assert_eq!((payer_copy.copied_owner, payer_copy.copied_lamports), (after[0].1, after[0].2));
+                            assert_eq!(
+                                (account_copy.copied_owner, account_copy.copied_lamports, &account_copy.copied_data),
+                                (after[1].1, after[1].2, &after[1].3)
+                            );
+                        }
+                        (result.map(|_| ()), after)
+                    };
+                    assert_eq!(frozen, new, "case {case} exact {exact} fail {fail_at:?}");
+                    assert_eq!(frozen_runtime.calls, new_runtime.calls, "case {case} exact {exact} fail {fail_at:?}");
+                    assert_eq!(frozen_after, new_after, "case {case} exact {exact} fail {fail_at:?}");
+                    outcomes[usize::from(frozen.is_ok())] += 1;
+                }
+            }
+        }
+        assert!(outcomes[0] > 0 && outcomes[1] > 0, "{outcomes:?}");
+    }
+
+    #[test]
+    fn require_payer_and_system_program_agrees_with_the_frozen_body() {
+        let mut state = 0x2f02_u64;
+        for case in 0..2000u64 {
+            let (mut payer, _, mut system) = system_fixtures(&mut state, case);
+            // flags at random as well
+            payer.signer ^= next(&mut state) % 7 == 0;
+            payer.executable ^= next(&mut state) % 7 == 0;
+            system.writable ^= next(&mut state) % 7 == 0;
+            let (p, s) = (payer.info(), system.info());
+            assert_eq!(require_payer_and_system_program(&p, &s), frozen_require_payer_and_system_program(&p, &s), "case {case}");
+        }
+    }
+
+    fn vault_fixtures(program_id: &Pubkey, pool: &Pubkey, mint: &Pubkey, state: &mut u64, case: u64) -> Fixture {
+        let key = pool_v1_vault_token_account_address(program_id, pool).0;
+        let authority = pool_v1_vault_authority_address(program_id, pool).0;
+        let mut data = vec![0u8; LEGACY_SPL_TOKEN_ACCOUNT_BYTES];
+        data[..32].copy_from_slice(mint.as_ref());
+        data[32..64].copy_from_slice(authority.as_ref());
+        data[108] = 1;
+        let mut vault = Fixture::new(key, LEGACY_SPL_TOKEN_PROGRAM_ID, 2_039_280, data);
+        match case % 14 {
+            0 => {}
+            1 => vault.key = Pubkey::new_from_array([1u8; 32]),
+            2 => vault.owner = system_program::id(),
+            3 => vault.executable = true,
+            4 => vault.signer = true,
+            5 => vault.writable = false,
+            6 => vault.data[64] = 1,
+            7 => vault.data[0] ^= 1,
+            8 => vault.data[40] ^= 1,
+            9 => vault.data[108] = 0,
+            10 => vault.data[72] = 1,
+            11 => vault.data.truncate(164),
+            12 => {
+                let at = (next(state) % LEGACY_SPL_TOKEN_ACCOUNT_BYTES as u64) as usize;
+                vault.data[at] ^= 1 + (next(state) % 255) as u8;
+            }
+            _ => vault.data[129] = 1,
+        }
+        vault
+    }
+
+    #[test]
+    fn require_initialized_empty_vault_agrees_with_the_frozen_body() {
+        let program_id = Pubkey::new_from_array([11u8; 32]);
+        let pool = Pubkey::new_from_array([12u8; 32]);
+        let mint = Pubkey::new_from_array([13u8; 32]);
+        let mut state = 0x2f03_u64;
+        let mut outcomes = [0usize; 2];
+        for case in 0..600u64 {
+            let mut vault = vault_fixtures(&program_id, &pool, &mint, &mut state, case);
+            let info = vault.info();
+            let new = require_initialized_empty_vault(&program_id, &pool, &mint, &info);
+            assert_eq!(new, frozen_require_initialized_empty_vault(&program_id, &pool, &mint, &info), "case {case}");
+            outcomes[usize::from(new.is_ok())] += 1;
+        }
+        assert!(outcomes[0] > 0 && outcomes[1] > 0, "{outcomes:?}");
+    }
+
+    #[test]
+    fn initialize_vault_account_agrees_with_the_frozen_body() {
+        let _rent = rent_stub();
+        let program_id = Pubkey::new_from_array([11u8; 32]);
+        let pool = Pubkey::new_from_array([12u8; 32]);
+        let mut state = 0x2f04_u64;
+        let mut outcomes = [0usize; 2];
+        for case in 0..400u64 {
+            for preparation in [VaultPreparationV1::CreateAndInitialize, VaultPreparationV1::InitializedEmpty] {
+                for fail_at in [None, Some(0), Some(1), Some(2), Some(3)] {
+                    let (mut p1, mut v1, mut s1) = system_fixtures(&mut state, case);
+                    v1.key = pool_v1_vault_token_account_address(&program_id, &pool).0;
+                    if case % 23 == 5 {
+                        v1.writable = false;
+                    }
+                    let mut m1 = Fixture::new(Pubkey::new_from_array([13u8; 32]), LEGACY_SPL_TOKEN_PROGRAM_ID, 1, vec![0u8; 82]);
+                    m1.writable = false;
+                    let mut t1 = Fixture::new(LEGACY_SPL_TOKEN_PROGRAM_ID, bpf_loader::id(), 1, vec![]);
+                    t1.writable = false;
+                    t1.executable = true;
+                    let (mut p2, mut v2, mut s2, mut m2, mut t2) = (p1.clone(), v1.clone(), s1.clone(), m1.clone(), t1.clone());
+                    let mut frozen_runtime = MockCpi::new(fail_at);
+                    let mut new_runtime = MockCpi::new(fail_at);
+                    let (frozen, frozen_after) = {
+                        let (payer, vault, system, mint, token) = (p1.info(), v1.info(), s1.info(), m1.info(), t1.info());
+                        let result = frozen_initialize_vault_account(
+                            &mut frozen_runtime, &program_id, &pool, &mint, &vault, &token, &payer, &system,
+                            preparation,
+                        );
+                        (result, snapshot(&[payer, vault, system, mint, token]))
+                    };
+                    let (new, new_after) = {
+                        let (payer, vault, system, mint, token) = (p2.info(), v2.info(), s2.info(), m2.info(), t2.info());
+                        let vault_state = account_state_v1(&vault);
+                        let vault_values = fresh_account_values_v1(&vault);
+                        let payer_state = account_state_v1(&payer);
+                        let system_state = account_state_v1(&system);
+                        let result = initialize_vault_account(
+                            &mut new_runtime, &program_id, &pool, &mint, &vault, &vault_state, &vault_values, &token,
+                            &payer, &payer_state, &system, &system_state, preparation,
+                        );
+                        (result, snapshot(&[payer, vault, system, mint, token]))
+                    };
+                    assert_eq!(frozen, new, "case {case} {preparation:?} fail {fail_at:?}");
+                    assert_eq!(frozen_runtime.calls, new_runtime.calls, "case {case} {preparation:?} fail {fail_at:?}");
+                    assert_eq!(frozen_after, new_after, "case {case} {preparation:?} fail {fail_at:?}");
+                    outcomes[usize::from(frozen.is_ok() && preparation == VaultPreparationV1::CreateAndInitialize)] += 1;
+                }
+            }
+        }
+        assert!(outcomes[0] > 0 && outcomes[1] > 0, "{outcomes:?}");
+    }
 }
