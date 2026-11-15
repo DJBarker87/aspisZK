@@ -84,6 +84,25 @@ def resolve_features(cargo_toml, configured, default_features=True):
 
 MUT_SITES = re.compile(r"try_borrow_mut_data\s*\(|try_borrow_mut_lamports\s*\(|\.data\.borrow_mut\s*\(|"
                        r"\.lamports\.borrow_mut\s*\(")
+CPI_PRIM = re.compile(r"\bruntime\s*\.\s*(?:invoke|invoke_signed)\s*\(")
+# positional roles of the System instruction builders' arguments
+SYS_ARGS = {
+    "create_account": ("payer", "target", "amount", "size", "owner"),
+    "transfer": ("payer", "target", "amount"),
+    "allocate": ("target", "size"),
+    "assign": ("target", "owner"),
+    "create_account_with_seed": ("payer", "target", "base", "seed", "amount", "size", "owner"),
+    "allocate_with_seed": ("target", "base", "seed", "size", "owner"),
+    "assign_with_seed": ("target", "base", "seed", "owner"),
+}
+
+
+def sys_str(e):
+    """one System call of a creation run, without its target (the token names it)"""
+    r = e[2]
+    return "%s(%s)" % (r["name"], ", ".join("%s=%s" % (k, r[k]) for k in ("payer", "size", "owner") if k in r))
+
+
 WRITE_FORMS = re.compile(r"copy_from_slice|\.fill\s*\(|try_borrow_mut|borrow_mut\s*\(|"
                          r"^\s*[A-Za-z_][A-Za-z0-9_.]*\s*\[[^\]]*\]\s*=[^=]|^\s*\*+\s*[A-Za-z_(]", re.M)
 
@@ -631,13 +650,17 @@ class Path_:
     def __init__(self):
         self.choice = {}       # match scrutinee text -> (variant, binds)
         self.events = []       # ('write', acct, start Aff, end Aff or 'len', bytes, where) | ('other', text, where)
+                               # | ('lamports', acct, value, where) | ('sys', name, roles, where) | ('cpi', key, where)
         self.label = []
+        self.done = False      # returned (completing) inside a summarised function
+        self.dropped = False   # returned an error
 
     def fork(self):
         p = Path_()
         p.choice = dict(self.choice)
         p.events = list(self.events)
         p.label = list(self.label)
+        p.done, p.dropped = self.done, self.dropped
         return p
 
 
@@ -651,6 +674,12 @@ class Handler:
         self.used_syms = {}   # those of them a write's account or range is named from
         self.syms_pos = {}    # where each was bound
         self.guards = {}      # guard name -> account value
+        self.fnparams = {}    # a function-typed parameter of the write function -> the function the root passes
+        self.producers = {}   # name -> (function, argument text) for `let X = F(..)?` and `let X = if .. {Some(F(..)?)}`
+        self.pvals = {}       # name -> (scrutinee, {variant: value}): bound by `let (A, B, ..) = if .. {(V, b, ..)} ..`
+        self.ifchains = {}    # scrutinee -> [(variant, branch condition text)] of such a binding
+        self.pslices = {}     # name -> base expression text of `&accounts[base..base + n]`
+        self.runs = {}        # CREATE token -> set of realised call runs
         self.gvecs = {}       # vec name -> [account value]
         self.zero_checks = {}  # (scrut, variant) or None -> [account names checked zero]
 
@@ -695,12 +724,52 @@ class Handler:
                     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", nm) and nm != "_":
                         self.acc[nm] = Aff.c(k)
                 continue
+            m = re.match(r"let\s*\(([^)]*)\)\s*=\s*(if\b.*);$", t, re.S)
+            if m:     # let (A, B, ..) = if c1 { ..; (V1 {..}, b1, ..) } else if .. { .. } else { .. };
+                names = [x.strip() for x in m.group(1).split(",")]
+                arms = self.if_chain_tails(m.group(2))
+                if arms and all(re.match(r"[A-Za-z_][A-Za-z0-9_:]*::[A-Za-z_]", tl[0]) for _, tl in arms):
+                    self.ifchains[names[0]] = [(tl[0].split("{")[0].split("(")[0].split("::")[-1].strip(), c)
+                                               for c, tl in arms]
+                    for k, nm in enumerate(names[1:], 1):
+                        vals = {}
+                        for (v, _), (_, tl) in zip(self.ifchains[names[0]], arms):
+                            try:
+                                vals[v] = self.ctx.eval_int(tl[k])
+                            except (Stop, IndexError):
+                                vals = None
+                                break
+                        if vals is not None:
+                            self.pvals[nm] = (names[0], vals)
+                continue
             m = re.match(r"let\s+(mut\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*);$", t, re.S)
             if not m:
                 continue
             name, rhs = m.group(2), m.group(3).strip()
+            pm = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_:]*)\s*\((.*)\)\s*\?", rhs, re.S)
+            if pm and match_close(rhs, rhs.index("(")) == len(rhs) - 2:
+                self.producers[name] = (pm.group(1).split("::")[-1], pm.group(2))
+            if rhs.startswith("if"):     # if .. { ..; Some(F(..)?) } else { None }  (the withdrawal plan)
+                k = 2
+                while rhs[k] != "{":
+                    if rhs[k] in "([":
+                        k = match_close(rhs, k)
+                    k += 1
+                e = match_close(rhs, k)
+                if re.fullmatch(r"\s*else\s*\{\s*None\s*\}\s*", rhs[e + 1:]):
+                    st = split_stmts(rhs, k + 1, e)
+                    tm = re.fullmatch(r"Some\s*\(\s*([A-Za-z_][A-Za-z0-9_:]*)\s*\((.*)\)\s*\?\s*\)", st[-1][0].strip(), re.S)
+                    if tm:
+                        local = {}
+                        for x, _, _ in st[:-1]:
+                            lm = re.fullmatch(r"let\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*&\s*accounts\s*\[(.*)\.\.(.*)\]\s*;",
+                                              x.strip(), re.S)
+                            if lm:
+                                local[lm.group(1)] = lm.group(2).strip()
+                        self.producers[name] = (tm.group(1).split("::")[-1], tm.group(2), local)
             sm = re.fullmatch(r"&\s*accounts\s*\[(.*)\.\.(.*)\]", rhs, re.S)
             if sm:
+                self.pslices[name] = sm.group(1).strip()
                 try:
                     self.slices[name] = (self.ctx.eval_int(sm.group(1)).const(),
                                          self.ctx.eval_int(sm.group(2)).const())
@@ -769,8 +838,13 @@ class Handler:
         first = next(k for k, (t, _, _) in enumerate(stmts) if "try_borrow_mut" in t)
         self.read_bindings(a, stmts[first][1])
         self.region = (stmts[first][1], b)
-        paths = self.walk([(t, s) for t, s, _ in stmts[first:]], [Path_()], {})
-        return paths
+        self.bind_fnparams()
+        paths = [Path_()]
+        for t, s, _ in stmts[:first]:          # before the first mutable borrow: cross-program calls only
+            paths = [q for p in paths for q in self.cstmt(t, s, p, {}, self.f)]
+        paths = [p for p in paths if not p.dropped]
+        paths = self.walk([(t, s) for t, s, _ in stmts[first:]], paths, {})
+        return [p for p in paths if not p.dropped]
 
     def walk(self, stmts, paths, env, data=None):
         for text, pos in stmts:
@@ -958,6 +1032,9 @@ class Handler:
                 finally:
                     self.s = saved
             return res
+        # a cross-program call (direct, or a function that makes one, or `if let Some(plan) = .. { .. }` around one)
+        if self.cpi_text(t, env):
+            return self.cstmt(t, pos, p, env, self.f)
         # if let Some(..) = .. { .. } and other call statements: no write form allowed in the text
         if WRITE_FORMS.search(t):
             raise Stop("%s: statement with a write form not in the grammar: %s" % (w, t[:200]))
@@ -968,6 +1045,459 @@ class Handler:
             p.events.append(("other", re.sub(r"\s+", " ", t)[:90], w))
             return [p]
         raise Stop("%s: statement not in the grammar: %s" % (w, t[:200]))
+
+    # ------------------------------------------------------------ cross-program calls
+    def if_chain_tails(self, chain):
+        """[(condition text or None, [tail tuple items])] of `if c { ..; (a, b) } else if .. else { .. }`"""
+        out, i = [], 0
+        while True:
+            mm = re.match(r"\s*(?:else\s+)?if\s", chain[i:])
+            if mm:
+                j = i + mm.end()
+                k = j
+                while chain[k] != "{":
+                    if chain[k] in "([":
+                        k = match_close(chain, k)
+                    k += 1
+                e = match_close(chain, k)
+                cond, blk = chain[j:k], chain[k + 1:e]
+                i = e + 1
+            else:
+                mm = re.match(r"\s*else\s*\{", chain[i:])
+                if not mm:
+                    break
+                k = i + mm.end() - 1
+                e = match_close(chain, k)
+                cond, blk = None, chain[k + 1:e]
+                i = e + 1
+            st = split_stmts(blk, 0, len(blk))
+            tail = st[-1][0].strip() if st else ""
+            if not (tail.startswith("(") and match_close(tail, 0) == len(tail) - 1):
+                return None
+            out.append((cond, [x.strip() for x in split_top(tail[1:-1])]))
+            if cond is None:
+                break
+        return out
+
+    def bind_fnparams(self):
+        """function-typed parameters of the write function, bound by the root's call (the verifier dispatch)"""
+        if self.f["name"] == self.root:
+            return
+        r = self.ctx.fn(self.root)
+        body = r["src"].t[r["body"][0]:r["body"][1]]
+        m = re.search(r"\b%s\s*\(" % self.f["name"], body)
+        args = split_top(body[m.end():match_close(body, m.end() - 1)])
+        params = [x.split(":")[0].strip() for x in split_top(self.f["params"])]
+        for prm, arg in zip(params, args):
+            a = arg.strip().split("::")[-1]
+            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", a) and any(a in s.fns for s in self.ctx.srcs):
+                self.fnparams[prm] = a
+
+    def fn_of(self, name, env):
+        name = name.split("::")[-1]
+        v = env.get(name)
+        if isinstance(v, tuple) and v[0] == "fn":
+            return v[1]
+        return self.fnparams.get(name, name)
+
+    def cpi_text(self, text, env):
+        if CPI_PRIM.search(text):
+            return True
+        for nm in set(re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(", text)):
+            if self.fn_of(nm, env) in self.ctx.cpi_fns:
+                return True
+        return False
+
+    def pv(self, name, p):
+        """a path-dependent value (deposit token_start) on path p"""
+        scrut, vals = self.pvals[name]
+        if scrut not in p.choice:
+            raise Stop("%s depends on %s, which this path has not taken" % (name, scrut))
+        return vals[p.choice[scrut][0]]
+
+    def acct_of(self, e, env, p):
+        """account value of an expression: a variable, accounts[..], a slice element, X.key, *X.key, &X"""
+        e = re.sub(r"\.clone\(\)$", "", e.strip())
+        e = e.lstrip("&*").strip()
+        e = re.sub(r"\.key$", "", e)
+        e = e.lstrip("*").strip()
+        if e in env:
+            v = env[e]
+            return v if isinstance(v, (Aff, str)) else None
+        m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*\[(.*)\]", e, re.S)
+        if m:
+            base = self.slice_base(m.group(1), env, p)
+            if base is not None:
+                return base + self.ctx.eval_int(m.group(2), {k: v for k, v in env.items() if isinstance(v, (Aff, str))})
+        v = self.acct_expr(e if not re.fullmatch(r"accounts\s*\[.*\]", e, re.S) else "&" + e,
+                           {k: v for k, v in env.items() if isinstance(v, (Aff, str))})
+        if v is not None:
+            return self.resolve(v, p)
+        return None
+
+    def slice_base(self, name, env, p):
+        v = env.get(name)
+        if isinstance(v, tuple) and v[0] == "slice":
+            return v[1]
+        if name == "accounts":
+            return Aff.c(0)
+        if name in self.slices:
+            return Aff.c(self.slices[name][0])
+        if name in self.pslices:
+            return self.int_of(self.pslices[name], env, p)
+        return None
+
+    def int_of(self, e, env, p):
+        e = e.strip()
+        if e in self.pvals:
+            return self.pv(e, p)
+        m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)", e)
+        if m and m.group(1) in self.syms:
+            self.used_syms[m.group(1)] = self.syms[m.group(1)]
+            return Aff.atom(m.group(2))
+        return self.ctx.eval_int(e, {k: v for k, v in env.items() if isinstance(v, (Aff, str))})
+
+    def owner_of(self, e, env):
+        e = e.strip().lstrip("&*").strip()
+        v = env.get(e)
+        if isinstance(v, tuple) and v[0] == "id":
+            return v[1]
+        if e == "program_id" or re.fullmatch(r"[A-Z_][A-Z0-9_]*", e.split("::")[-1]):
+            return e.split("::")[-1]
+        return "?" + e
+
+    def arg_value(self, a, env, p):
+        """the value a call argument carries into a callee: account, slice, int, id, producer, function, text"""
+        a = a.strip()
+        m = re.fullmatch(r"&?\s*accounts\s*\[(.*)\.\.(.*)\]", a, re.S)
+        if m:
+            return ("slice", self.int_of(m.group(1), env, p))
+        b = a.lstrip("&*").strip()
+        if b in env and isinstance(env[b], tuple):
+            return env[b]
+        if b in self.pslices or (b in env and isinstance(env[b], tuple) and env[b][0] == "slice"):
+            return ("slice", self.slice_base(b, env, p))
+        if b in self.slices:
+            return ("slice", Aff.c(self.slices[b][0]))
+        if b in self.producers:
+            return ("producer",) + self.producers[b]
+        f = self.fn_of(b, env)
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", b) and f in self.ctx.cpi_fns:
+            return ("fn", f)
+        try:
+            v = self.acct_of(a, env, p)
+            if v is not None:
+                return v
+        except Stop:
+            pass
+        if b == "program_id" or re.fullmatch(r"[A-Z_][A-Z0-9_]*", b.split("::")[-1]):
+            try:
+                return self.ctx.eval_int(b.split("::")[-1])
+            except Stop:
+                return ("id", b.split("::")[-1])
+        try:
+            return self.int_of(re.sub(r"\s+as\s+u64$", "", b), env, p)
+        except Stop:
+            return ("text", a)
+
+    def cstmt(self, text, pos, p, env, fnrec):
+        """one statement of code that may make a cross-program call: the paths it leaves (forks included)"""
+        if p.done or p.dropped:
+            return [p]
+        t = strip_attrs(text)
+        if t is None:
+            return [p]
+        t = t.strip()
+        t = t[:-1].strip() if t.endswith(";") and not t.startswith(("if", "for", "match")) else t.rstrip(";").strip()
+        w = "%s:%d" % (fnrec["src"].rel, fnrec["src"].line(pos))
+        senv = {k: v for k, v in env.items() if isinstance(v, (Aff, str))}
+        if re.match(r"return\s+Err\b", t):
+            p.dropped = True
+            return [p]
+        if re.match(r"return\s+Ok\b", t) and not self.cpi_text(t, env):
+            p.done = True
+            return [p]
+        # the deposit's mode: `let (mode, token_start, ..) = if .. { (Mode::V {..}, ..) } ..;` takes one branch per path
+        m = re.match(r"let\s*\(([^)]*)\)\s*=\s*if\b", t)
+        if m and m.group(1).split(",")[0].strip() in self.ifchains:
+            scrut = m.group(1).split(",")[0].strip()
+            out = []
+            for v, _ in self.ifchains[scrut]:
+                if scrut in p.choice and p.choice[scrut][0] != v:
+                    continue
+                q = p.fork()
+                q.choice[scrut] = (v, {})
+                out.append(q)
+            return out
+        if not self.cpi_text(t, env):
+            if t.startswith("if ") and re.search(r"\breturn\s+Ok\b", t):
+                # an early successful return: one path returns here (it completes), one goes on
+                k = 3
+                while t[k] != "{":
+                    if t[k] in "([":
+                        k = match_close(t, k)
+                    k += 1
+                e = match_close(t, k)
+                if t[e + 1:].strip():
+                    raise Stop("%s: an early return with an else branch: %s" % (w, t[:120]))
+                body = t[k + 1:e].strip().rstrip(";").strip()
+                if not re.fullmatch(r"return\s+Ok\s*\(.*\)", body, re.S):
+                    raise Stop("%s: an early return among other statements: %s" % (w, t[:120]))
+                q = p.fork()
+                q.done = True
+                return [q, p]
+            m = re.fullmatch(r"let\s+(?:mut\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=]*)?=\s*(.*)", t, re.S)
+            if m:
+                rhs = m.group(2).strip()
+                sm = re.fullmatch(r"&\s*accounts\s*\[(.*)\.\.(.*)\]", rhs, re.S)
+                if sm:
+                    try:
+                        env[m.group(1)] = ("slice", self.int_of(sm.group(1), env, p))
+                    except Stop:
+                        pass
+                else:
+                    try:
+                        v = self.acct_of(rhs, env, p)
+                    except Stop:
+                        v = None
+                    if v is not None and not re.search(r"\(", rhs.replace(".ok_or(", "").replace(".get(", "")):
+                        env[m.group(1)] = v
+                    elif re.fullmatch(r"\d+", rhs):
+                        env[m.group(1)] = Aff.c(int(rhs))
+            m = re.match(r"let\s*\[([^\]]*)\]\s*=\s*(?:[A-Za-z_][A-Za-z0-9_:]*\s*\(\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*\)?\s*\??\s*(else\b.*)?$",
+                         t, re.S)
+            if m:     # let [a, b, ..] = exact_five_accounts(accounts)?  /  = accounts else { .. }
+                base = self.slice_base(m.group(2), env, p)
+                if base is not None:
+                    for k, nm in enumerate(x.strip() for x in m.group(1).split(",")):
+                        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", nm):
+                            env[nm] = base + Aff.c(k)
+            return [p]
+        # a statement that makes, or may make, a call
+        m = re.fullmatch(r"if\s+let\s+Some\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)\s*\{(.*)\}", t, re.S)
+        if m:
+            q0 = p.fork()
+            q1 = p.fork()
+            e2 = dict(env)
+            if m.group(2) in self.producers:
+                e2[m.group(1)] = ("producer",) + self.producers[m.group(2)]
+            return [q0] + self.cblock(m.group(3), pos + t.index(m.group(3)) if False else pos, [q1], e2, fnrec)
+        if t.startswith("if "):
+            k = 3
+            while t[k] != "{":
+                if t[k] in "([":
+                    k = match_close(t, k)
+                k += 1
+            e = match_close(t, k)
+            body, rest = t[k + 1:e], t[e + 1:].strip()
+            outs = self.cblock(body, pos, [p.fork()], dict(env), fnrec)
+            if rest.startswith("else"):
+                rest = rest[4:].strip()
+                if rest.startswith("if "):
+                    outs += self.cstmt(rest, pos, p.fork(), dict(env), fnrec)
+                else:
+                    outs += self.cblock(rest[1:match_close(rest, 0)], pos, [p.fork()], dict(env), fnrec)
+            else:
+                outs.append(p.fork())
+            return outs
+        m = re.fullmatch(r"for\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+(.*?)\.\.(.*?)\s*\{(.*)\}", t, re.S)
+        if m:
+            lo, hi = self.ctx.eval_int(m.group(2), senv).const(), self.ctx.eval_int(m.group(3), senv).const()
+            ps = [p]
+            for k in range(lo, hi):
+                e2 = dict(env)
+                e2[m.group(1)] = Aff.c(k)
+                ps = self.cblock(m.group(4), pos, ps, e2, fnrec)
+            return ps
+        m = re.match(r"(?:let\s+(?:mut\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=\s*)?match\s", t)
+        if m:
+            mt = t[m.end() - 6:] if not t.startswith("match") else t
+            mt = mt[mt.index("match"):]
+            scrut, arms = parse_match(mt.rstrip(";"))
+            out = []
+            for pat, body, blk in arms:
+                for v, binds in pattern_variants(pat):
+                    if scrut in p.choice and p.choice[scrut][0] != v:
+                        continue
+                    q = p.fork()
+                    q.choice[scrut] = (v, binds)
+                    e2 = dict(env)
+                    e2.update(binds)
+                    out.extend(self.cblock(body if blk else body + ";", pos, [q], e2, fnrec))
+            return out
+        # a call: runtime.invoke(..), a function that makes calls, possibly under let / return / Ok( .. ) / ?
+        m = CPI_PRIM.search(t)
+        if m:
+            args = split_top(t[m.end():match_close(t, m.end() - 1)])
+            p.events.append(self.cpi_event(args[0], env, p, fnrec, w))
+            return [p]
+        out = None
+        for cm in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_:]*)\s*\(", t):
+            f = self.fn_of(cm.group(1), env)
+            if f in self.ctx.cpi_fns:
+                args = split_top(t[cm.end():match_close(t, cm.end() - 1)])
+                out = self.summarize(f, args, p, env, w)
+                break
+        if out is None:
+            raise Stop("%s: a call statement not understood: %s" % (w, t[:160]))
+        if re.match(r"return\b", t):
+            for q in out:
+                q.done = True
+        return out
+
+    def cblock(self, body, pos, paths, env, fnrec):
+        out = []
+        for p in paths:
+            ps = [p]
+            for x, s2, _ in split_stmts(body, 0, len(body)):
+                ps = [q for r in ps for q in self.cstmt(x, pos, r, env, fnrec)]
+            out.extend(ps)
+        return out
+
+    def summarize(self, fname, args, p, env, w):
+        """the call sequences of one call of a function that makes calls: one path per distinct token sequence"""
+        f = self.ctx.fn(fname)
+        params = [x.split(":")[0].strip().replace("mut ", "") for x in split_top(f["params"])]
+        params = [x for x in params if x not in ("&self", "self", "&mut self")]
+        e2 = {}
+        for prm, a in zip(params, args):
+            e2[prm] = self.arg_value(a, env, p)
+        start = Path_()
+        start.choice = dict(p.choice)
+        saved = (self.f, self.s)
+        self.f, self.s = f, f["src"]
+        try:
+            subs = [start]
+            for x, s2, _ in split_stmts(f["src"].t, *f["body"]):
+                subs = [q for r in subs for q in self.cstmt(x, s2, r, e2, f)]
+        finally:
+            self.f, self.s = saved
+        alts = {}
+        for q in subs:
+            if q.dropped:
+                continue
+            toks = self.tokenize([q.events for q in subs if not q.dropped], q.events)
+            key = (tuple(e[1] if e[0] == "cpi" else repr(e) for e in toks),
+                   tuple(sorted((k, v[0]) for k, v in q.choice.items() if k in p.choice or k not in start.choice)))
+            alts.setdefault(key, (toks, q))
+        out = []
+        for toks, q in alts.values():
+            r = p.fork()
+            r.events.extend(toks)
+            for k, v in q.choice.items():
+                r.choice.setdefault(k, v)
+            out.append(r)
+        return out
+
+    def tokenize(self, all_alts, events):
+        """runs of System calls on one target -> one CREATE token (fields merged over every alternative of the
+        call); the realised run is recorded under the token"""
+        merged = {}
+        for alt in all_alts:
+            for e in alt:
+                if e[0] == "sys":
+                    r = e[2]
+                    mf = merged.setdefault(r["target"], {})
+                    for fld in ("payer", "size", "owner"):
+                        if r.get(fld) is not None:
+                            if mf.get(fld) not in (None, r[fld]):
+                                raise Stop("creation of %s: %s %s and %s" % (r["target"], fld, mf[fld], r[fld]))
+                            mf[fld] = r[fld]
+        out, i = [], 0
+        while i < len(events):
+            e = events[i]
+            if e[0] != "sys":
+                out.append(e)
+                i += 1
+                continue
+            tgt = e[2]["target"]
+            run, j = [], i
+            while j < len(events) and events[j][0] == "sys" and events[j][2]["target"] == tgt:
+                run.append(events[j])
+                j += 1
+            mf = merged.get(tgt, {})
+            tok = "CREATE %s payer=%s size=%s owner=%s" % (tgt, mf.get("payer"), mf.get("size"), mf.get("owner"))
+            self.runs.setdefault(tok, set()).add(tuple(sys_str(x) for x in run))
+            out.append(("cpi", tok, run[0][3]))
+            i = j
+        return out
+
+    def cpi_event(self, inst, env, p, fnrec, w):
+        """one runtime.invoke / invoke_signed: a System call (before tokenisation) or a call of another program"""
+        inst = inst.strip().lstrip("&").strip()
+        m = re.fullmatch(r"(?:[A-Za-z_][A-Za-z0-9_]*::)*system_instruction::([a-z_]+)\s*\((.*)\)", inst, re.S)
+        if m:
+            roles = SYS_ARGS.get(m.group(1))
+            if roles is None:
+                raise Stop("%s: System instruction %s" % (w, m.group(1)))
+            args = split_top(m.group(2))
+            r = {"name": m.group(1)}
+            senv = {k: v for k, v in env.items() if isinstance(v, (Aff, str))}
+            for role, a in zip(roles, args):
+                if role in ("payer", "target"):
+                    v = self.acct_of(a, env, p)
+                    r[role] = acct_str(v) if v is not None else "?" + a.strip()
+                elif role == "size":
+                    v = self.arg_value(re.sub(r"\s+as\s+u64$", "", a.strip()), env, p)
+                    r[role] = str(v) if isinstance(v, Aff) else "?" + a.strip()
+                elif role == "owner":
+                    r[role] = self.owner_of(a, env)
+            return ("sys", m.group(1), r, w)
+        # an Instruction literal: in this function (`instruction`), or in the producer of `X.instruction`
+        m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\.instruction", inst)
+        if m:
+            pv = env.get(m.group(1))
+            if not (isinstance(pv, tuple) and pv[0] == "producer"):
+                pv = ("producer",) + self.producers[m.group(1)] if m.group(1) in self.producers else None
+            if pv is None:
+                raise Stop("%s: no producer for %s" % (w, inst))
+            f = self.ctx.fn(pv[1])
+            params = [x.split(":")[0].strip() for x in split_top(f["params"])]
+            env1 = dict(env)
+            for nm, base in (pv[3] if len(pv) > 3 else {}).items():      # the producer's local slices
+                env1[nm] = ("slice", self.int_of(base, env, p))
+            e2 = {prm: self.arg_value(a, env1, p) for prm, a in zip(params, split_top(pv[2]))}
+            return self.record_event(f, e2, p, w, "instruction of %s" % pv[1])
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", inst):
+            return self.record_event(fnrec, env, p, w, "local %s" % inst)
+        raise Stop("%s: instruction not understood: %s" % (w, inst[:120]))
+
+    def record_event(self, f, env, p, w, src):
+        """program, first data byte and writable accounts of the Instruction literal in function f"""
+        body = f["src"].t[f["body"][0]:f["body"][1]]
+        env = dict(env)
+        for x, s2, _ in split_stmts(f["src"].t, *f["body"]):     # the account bindings of the function
+            xs = x.strip()
+            if re.match(r"let\s*\[", xs):
+                self.cstmt(x, s2, p.fork(), env, f)
+        m = re.search(r"Instruction\s*\{", body)
+        if not m:
+            raise Stop("%s: no Instruction literal in %s" % (w, f["name"]))
+        lit = body[m.end():match_close(body, m.end() - 1)]
+        fields = {}
+        for part in split_top(lit):
+            if ":" in part:
+                k, v = part.split(":", 1)
+                fields[k.strip()] = v.strip()
+            elif part.strip():
+                fields[part.strip()] = part.strip()
+        prog = fields.get("program_id", "?").split(".")[-1].split("::")[-1]
+        acc = fields.get("accounts", "")
+        metas_text = acc if acc.startswith("vec!") else body
+        writes = []
+        for mm in re.finditer(r"AccountMeta::(new|new_readonly)\s*\(\s*\*?\s*([A-Za-z_][A-Za-z0-9_]*)\.key", metas_text):
+            if mm.group(1) == "new":
+                v = self.acct_of(mm.group(2), env, p)
+                writes.append(acct_str(v) if v is not None else "?" + mm.group(2))
+        data = fields.get("data", "?")
+        if data == "data":
+            dm = re.search(r"\bdata\.push\(\s*([A-Za-z_0-9:]+)\s*\)", body)
+            data = str(self.ctx.const(dm.group(1).split("::")[-1])) if dm else "?"
+        else:
+            data = data.split(".")[-1].split("(")[0]
+        key = "CALL program=%s data0=%s writes=[%s]" % (prog, data, ", ".join(writes))
+        return ("cpi", key, w)
+
 
 
 def split_top(s):
@@ -1005,7 +1535,7 @@ def rng(a, b):
 def normalise(events, zero_checked):
     """N1 then N2 on a list of write events; returns (normalised list, notes)"""
     out, notes, i = [], [], 0
-    writes = [e for e in events if e[0] in ("write", "other", "lamports")]
+    writes = [e for e in events if e[0] in ("write", "other", "lamports", "cpi")]
     while i < len(writes):
         e = writes[i]
         if e[0] == "write" and e[3] == "len" and acct_str(e[1]) in zero_checked:
@@ -1028,6 +1558,8 @@ def normalise(events, zero_checked):
             out.append({"account": acct_str(e[1]), "range": rng(e[2], e[3]), "where": e[5], "rule": ""})
         if e[0] == "lamports":
             out.append({"account": acct_str(e[1]), "lamports": True, "where": e[3], "rule": ""})
+        if e[0] == "cpi":
+            out.append({"call": e[1], "where": e[2], "rule": ""})
         i += 1
     return out, notes
 
@@ -1301,6 +1833,27 @@ def admission(ctx, cfg, program_srcs):
     return rec, unreach
 
 
+def cpi_functions(program_srcs):
+    """functions of the program crate that make a cross-program call (runtime.invoke / invoke_signed), directly or
+    through another such function (fixed point over names)"""
+    bodies = {}
+    for s in program_srcs:
+        for name, fl in s.fns.items():
+            for f in fl:
+                bodies.setdefault(name, []).append(s.t[f["body"][0]:f["body"][1]])
+    cpi = {n for n, bs in bodies.items() if any(CPI_PRIM.search(b) for b in bs)}
+    changed = True
+    while changed:
+        changed = False
+        for n, bs in bodies.items():
+            if n in cpi:
+                continue
+            if any(re.search(r"\b(?:%s)\s*\(" % "|".join(sorted(cpi)), b) for b in bs) if cpi else False:
+                cpi.add(n)
+                changed = True
+    return cpi
+
+
 def main():
     cfg = json.loads(Path(sys.argv[1]).read_text())
     tree, outp = Path(sys.argv[2]), sys.argv[3]
@@ -1319,6 +1872,7 @@ def main():
     ALL_FEATURES_TRUE[0] = False
     srcs = program + libs
     ctx = Ctx(srcs)
+    ctx.cpi_fns = cpi_functions(program)
     print("Y3 frozen write sequences, program %s; tree %s" % (cfg["program"], tree))
     print("deployed features (closure of %s%s): %s" % (",".join(cfg["features"]),
                                                        " and the defaults" if cfg.get("default_features", True) else "",
@@ -1384,7 +1938,8 @@ def main():
         paths = h.run(*f["body"])
         print("== %s %s (writes in %s, %s:%d-%d)" % (tag, root, name, f["src"].rel, f["src"].line(f["body"][0]),
                                                       f["src"].line(f["body"][1])))
-        hrec = {"tag": tag, "root": root, "write_fn": name, "paths": [],
+        key_ix, npaths = {}, 0
+        hrec = {"tag": tag, "root": root, "write_fn": name, "keys": [], "where": [], "paths": [], "notes": [],
                 "opaque_producers": sorted(set(h.used_syms.values())),
                 "opaque_producer_bindings": {k: v for k, v in sorted(h.used_syms.items())}}
         if h.used_syms:
@@ -1421,7 +1976,23 @@ def main():
                     zc[acc] = evid
                 zero_report.append({"handler": tag, "path": label, "account": acc,
                                     "zero_check": evid or "NONE (the fill stays a write of [0, len))"})
+            p.events = h.tokenize([p.events], p.events)
             norm, notes = normalise(p.events, zc)
+            seq = []
+            for x in norm:
+                k = wkey(x)
+                if k not in key_ix:
+                    key_ix[k] = len(hrec["keys"])
+                    hrec["keys"].append(k)
+                    hrec["where"].append(x.get("where", ""))
+                seq.append(key_ix[k])
+            hrec["paths"].append({"label": label, "seq": seq})
+            for n in notes:
+                if n not in hrec["notes"]:
+                    hrec["notes"].append(n)
+            npaths += 1
+            if len(paths) > 24 and npaths > 3:
+                continue
             print("  path %s" % (label or "(single)"))
             raw = []
             for e in p.events:
@@ -1435,12 +2006,18 @@ def main():
                     raw.append({"account": acct_str(e[1]), "lamports": True, "value": e[2], "where": e[3]})
                 elif e[0] == "call":
                     print("    call  %s (inlined)   %s" % (e[1], e[2]))
+                elif e[0] == "cpi":
+                    print("    %s   %s" % (e[1] if e[1].startswith("CREATE") else "CALL " + e[1][5:], e[2]))
                 else:
                     print("    other %s   %s" % (e[1], e[2]))
             for n in notes:
                 print("    " + n)
             print("    normalised: %s" % "; ".join(wkey(x) for x in norm))
-            hrec["paths"].append({"label": label, "raw": raw, "normalised": norm, "notes": notes})
+        if npaths > 3 and len(paths) > 24:
+            print("  ... %d paths in all (the first three printed)" % npaths)
+        hrec["create_runs"] = {k: sorted(" ; ".join(r) for r in v) for k, v in sorted(h.runs.items())}
+        for k, v in sorted(h.runs.items()):
+            print("  %s: realised as %s" % (k, " | ".join(sorted(" ; ".join(r) for r in v))))
         result["handlers"].append(hrec)
     # reachable dispatch arms that are not handlers: their code holds no mutable-borrow site (every site above is a
     # handler's, an excluded function's or an unreachable one's), so a completing path through them writes nothing
@@ -1465,6 +2042,8 @@ def main():
 
 
 def wkey(x):
+    if x.get("call"):
+        return "CALL " + x["call"] if not x["call"].startswith(("CALL ", "CREATE ")) else x["call"]
     if x.get("lamports"):
         return "%s lamports" % x["account"]
     return "%s [%s, %s)" % (x["account"], x["range"][0], x["range"][1])

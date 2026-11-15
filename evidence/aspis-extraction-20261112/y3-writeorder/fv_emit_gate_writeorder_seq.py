@@ -21,6 +21,10 @@ A tool record, not a proof.
     form of each boundary comes from the arity of its bodiless declaration (fv_emit_writeseq.py).
     c4  Every definition of the emission that may write is either inlined on some handler run, or reaches a write
         only through calls of handler roots (the dispatch and the entry). Nothing else may call the boundary.
+    c5  Cross-program calls are path steps (y3 follow-up): a creation (System calls on one new account inside one
+        call-making definition) is one CREATE step, and the set of its realised call runs (create_account; transfer,
+        allocate, assign; allocate, assign) must equal the frozen wrapper's; any other call is one CALL step (program,
+        first data byte, writable accounts). c1 to c3 compare these steps in order with the data writes.
 usage: fv_emit_gate_writeorder_seq.py <program config.json> <raw dir> <reference.json>  (report; gate line last)
 """
 import json
@@ -88,11 +92,13 @@ def label_of(path, labels):
 
 
 def prefix_ok(lab, seq, F):
-    """an error exit's writes: a prefix of the reference of its label; with no label (the path ended before the
-    page mode was taken), a prefix of the reference of every label"""
-    if lab:
+    """an error exit's steps: a prefix of a reference sequence of its label; with no label (the path ended before the
+    page mode was taken), for every label a prefix of a reference sequence of that label"""
+    labels = {fl for fl, _ in F}
+    if lab or labels == {""}:
         return any(lab == fl and fs[:len(seq)] == seq for fl, fs in F)
-    return bool(F) and all(fs[:len(seq)] == seq for fl, fs in F)
+    # no label yet: for every label, a prefix of some reference sequence of that label
+    return bool(F) and all(any(fl == L and fs[:len(seq)] == seq for fl, fs in F) for L in labels)
 
 
 def main():
@@ -123,7 +129,7 @@ def main():
     print('== (c) write order per handler and path, against the frozen reference')
     print('  reference: %s (source %s); kept opaque as in the reference: %s' % (
         sys.argv[3], ref.get('source'), ", ".join(sorted(eng.no_force)) or "none"))
-    union, union_labels, roots, per_handler = set(), set(), [], []
+    union, union_labels, roots, per_handler, ref_runs = set(), set(), [], [], {}
     for h in ref['handlers']:
         cands = [n for n in eng.trees if n.split('.')[-1] == h['root']]
         if len(cands) != 1:
@@ -132,7 +138,11 @@ def main():
             continue
         root = cands[0]
         roots.append(root)
-        F = {(p['label'], tuple(wkey(x) for x in p['normalised'])) for p in h['paths']}
+        if 'keys' in h:      # the compact form: a table of steps and one index list per path
+            F = {(p['label'], tuple(h['keys'][i] for i in p['seq'])) for p in h['paths']}
+        else:
+            F = {(p['label'], tuple(wkey(x) for x in p['normalised'])) for p in h['paths']}
+        ref_runs.update(h.get('create_runs', {}))
         labels = {p['label'] for p in h['paths'] if p['label']}
         union |= F
         per_handler.append(F)
@@ -150,8 +160,8 @@ def main():
                 bad.append('path with labels %s: %s' % (lab, "; ".join(seqkey(p['writes']))))
                 continue
             key = (lab[0] if lab else '', seqkey(p['writes']))
-            if any('OTHER[' in s or '..)' in s for s in key[1]):
-                bad.append('unresolved account or range: %s' % "; ".join(key[1]))
+            if any('OTHER[' in s or '..)' in s or '?' in s for s in key[1]):
+                bad.append('unresolved account, range or call: %s' % "; ".join(key[1]))
             if p['outcome'] in ('err', 'fail'):
                 errs.setdefault(key, 0)
                 errs[key] += 1
@@ -159,25 +169,40 @@ def main():
                 E.add(key)
         same = E == F
         ok &= same and not bad
-        print('  %s %s (emitted %s): %d paths' % (h['tag'], h['root'], root, len(paths)))
+        print('  %s %s (emitted %s): %d paths; completing: emission %d, reference %d, in both %d' % (
+            h['tag'], h['root'], root, len(paths), len(E), len(F), len(E & F)))
+        shown = 0
         for lab, seq in sorted(F | E):
-            mark = 'both' if (lab, seq) in E and (lab, seq) in F else ('FROZEN ONLY' if (lab, seq) in F
-                                                                      else 'EMISSION ONLY')
-            print('    %-14s %-16s %s' % (mark, lab or '-', "; ".join(seq) if seq else '(no write)'))
+            both = (lab, seq) in E and (lab, seq) in F
+            if both and len(F | E) > 24:
+                continue
+            mark = 'both' if both else ('FROZEN ONLY' if (lab, seq) in F else 'EMISSION ONLY')
+            shown += 1
+            if shown > 40:
+                print('    ... (%d more differences)' % (len(F ^ E) - 40))
+                break
+            print('    %-14s %-16s %s' % (mark, lab or '-', "; ".join(seq) if seq else '(no step)'))
         print('    c1 completing paths against the reference: %s' % ('same' if same else 'DIFFER'))
-        nerr = 0
+        nerr, nexits, nbad = 0, 0, 0
         for (lab, seq), cnt in sorted(errs.items()):
             if not seq:
                 continue
             nerr += cnt
+            nexits += 1
             pref = prefix_ok(lab, seq, F)
             ok &= pref
-            print('    c2 error exit after %d write(s), x%d, label %s: %s' % (
+            nbad += not pref
+            if len(errs) > 40 and pref:
+                continue
+            print('    c2 error exit after %d step(s), x%d, label %s: %s' % (
                 len(seq), cnt, lab or ('(none: before the page mode is taken)' if labels else '-'),
                 'prefix of the reference' + ('' if lab or not labels else ' of every label') if pref else
                 'NOT A PREFIX: ' + "; ".join(seq)))
         if not nerr:
-            print('    c2 no error exit after a write')
+            print('    c2 no error exit after a step')
+        else:
+            print('    c2 %d error exits after a step (%d distinct sequences): %d not a prefix of the reference' % (
+                nerr, nexits, nbad))
         for b in bad:
             print('    FAIL %s' % b)
     if ref.get('entry_paths_without_writes'):
@@ -213,6 +238,21 @@ def main():
     else:
         print('  FAIL c3: entry %s not found' % entry)
         ok = False
+    # c5: the realised call runs of every creation, against the frozen wrappers' alternatives
+    em_runs = {k: sorted(" ; ".join(r) for r in v) for k, v in eng.runs.items()}
+    for k in sorted(set(ref_runs) | set(em_runs)):
+        a, b = sorted(ref_runs.get(k, [])), em_runs.get(k, [])
+        okr = a == b
+        ok &= okr
+        print('  c5 %s: %s' % (k, 'same alternatives (%d): %s' % (len(a), " | ".join(a)) if okr else
+                               'DIFFER: reference %s, emission %s' % (a, b)))
+    for k in sorted(eng.err_runs):
+        bad_err = [" ; ".join(r) for r in eng.err_runs[k]
+                   if not any(x.split(" ; ")[:len(r)] == list(r) for x in ref_runs.get(k, []))]
+        ok &= not bad_err
+        print('  c5 %s, calls that ended in an error: %d run(s), %s' % (
+            k, len(eng.err_runs[k]), 'each a prefix of a reference alternative' if not bad_err else 'NOT PREFIXES: %s'
+            % bad_err))
     print('  paths removed by forcing (no result of the forced definition consistent with the path): %d' % len(
         eng.dropped))
     for d in sorted(set(eng.dropped)):

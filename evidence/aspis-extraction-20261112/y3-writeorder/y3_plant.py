@@ -19,7 +19,14 @@ dispatch:
   V4 another account: the total written to the checkpoint's lamports instead of the base's.
   V5 a write outside the handler: the settlement route (stage2 arm of `process`) zeroes accounts[0].
   NV1 control: the local `total` renamed. The gate must pass it.
-usage: y3_plant.py <raw dir> <out dir> [pool|verifier]   (writes <out>/<M>/{Funs,Types,FunsExternal_Template}.lean)
+Pool, the final head's emission (aspis-next 80a44547ef4, lane F3's X7 run): a cross-program call moved after a data
+write, in each handler that has both (the write stage moved before the call-making stage of the handler):
+  CI initialize: the nine writes before the creations and the vault initialization.
+  CC checkpoint: the two writes before the checkpoint creation.
+  CD deposit: the lane and page writes before the token transfer.
+  CS settlement: the lane, page and marker writes before the withdrawal transfer.
+  NC control: the local `created` of the checkpoint handler renamed. The gate must pass it.
+usage: y3_plant.py <raw dir> <out dir> [pool|verifier|pool-final]   (writes <out>/<M>/{Funs,Types,...}.lean)
 """
 import hashlib
 import shutil
@@ -128,12 +135,123 @@ VMUTANTS = {
 }
 
 
+CK_OLD = """              let (r6, runtime1) ←
+                pair_forest.create_checkpoint_account_if_needed_v1
+                  processorPoolCpiRuntimeV1Inst program_id accounts val val1
+                  runtime
+              match r6 with
+              | core.result.Result.Ok created =>
+                let r7 ←
+                  pair_forest.checkpoint_zeroed_data_len_v1 program_id ai1
+                    created rent
+                match r7 with
+                | core.result.Result.Ok len =>
+                  let r8 ←
+                    pair_forest.write_checkpoint_accounts_v1 ai1 ai len
+                      val.checkpoint_image val.next_master_image
+                  ok (r8, runtime1)
+"""
+CK_MOVED = """              let r8 ←
+                pair_forest.write_checkpoint_accounts_v1 ai1 ai 192#usize
+                  val.checkpoint_image val.next_master_image
+              let (r6, runtime1) ←
+                pair_forest.create_checkpoint_account_if_needed_v1
+                  processorPoolCpiRuntimeV1Inst program_id accounts val val1
+                  runtime
+              match r6 with
+              | core.result.Result.Ok created =>
+                let r7 ←
+                  pair_forest.checkpoint_zeroed_data_len_v1 program_id ai1
+                    created rent
+                match r7 with
+                | core.result.Result.Ok len =>
+                  ok (r8, runtime1)
+"""
+CK_RENAMED = CK_OLD.replace("Ok created =>", "Ok created_renamed =>").replace("    created rent", "    created_renamed rent")
+DEP_OLD = """          let (r4, runtime2) ←
+            pair_forest.settle_deposit_transfer_v1
+              processorPoolCpiRuntimeV1Inst runtime1 accounts token_start plan
+          match r4 with
+          | core.result.Result.Ok _ =>
+            let r5 ←
+              pair_forest.write_deposit_accounts_v1 accounts
+                writable_page_index created_page_data_len mode inputs
+            ok (r5, runtime2)
+"""
+DEP_MOVED = """          let r5 ←
+            pair_forest.write_deposit_accounts_v1 accounts
+              writable_page_index created_page_data_len mode inputs
+          let (r4, runtime2) ←
+            pair_forest.settle_deposit_transfer_v1
+              processorPoolCpiRuntimeV1Inst runtime1 accounts token_start plan
+          match r4 with
+          | core.result.Result.Ok _ =>
+            ok (r5, runtime2)
+"""
+TER_OLD = """        let (r3, runtime2) ←
+          pair_forest.settle_terminal_withdrawal_v1
+            processorPoolCpiRuntimeV1Inst runtime1 accounts ai
+            layout.token_start withdrawal_plan
+        match r3 with
+        | core.result.Result.Ok _ =>
+          let a ←
+            nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker
+              ready_marker
+          let r4 ←
+            pair_forest.write_terminal_accounts_v1 accounts layout inputs.lane
+              verified a created_marker_data_len
+          match r4 with
+"""
+TER_MOVED = """        let a ←
+          nullifier.PlannedPairForestNullifierMarkerV1.impl.encoded_marker
+            ready_marker
+        let r4 ←
+          pair_forest.write_terminal_accounts_v1 accounts layout inputs.lane
+            verified a created_marker_data_len
+        let (r3, runtime2) ←
+          pair_forest.settle_terminal_withdrawal_v1
+            processorPoolCpiRuntimeV1Inst runtime1 accounts ai
+            layout.token_start withdrawal_plan
+        match r3 with
+        | core.result.Result.Ok _ =>
+          match r4 with
+"""
+INI_OLD = """                    let (r9, runtime1) ←
+                      pair_forest.create_initialize_accounts_v1
+                        processorPoolCpiRuntimeV1Inst program_id accounts plan
+                        runtime
+"""
+INI_MOVED = """                    let s0 := alloc.vec.Vec.deref images
+                    let r11 ←
+                      pair_forest.write_initialize_accounts_v1 accounts
+                        plan image s0
+                    let (r9, runtime1) ←
+                      pair_forest.create_initialize_accounts_v1
+                        processorPoolCpiRuntimeV1Inst program_id accounts plan
+                        runtime
+"""
+INI_WRITE = """                        let r11 ←
+                          pair_forest.write_initialize_accounts_v1 accounts
+                            created image s
+                        ok (r11, runtime1)
+"""
+INI_WRITE_GONE = """                        ok (r11, runtime1)
+"""
+FMUTANTS = {
+    "CI-initialize-writes-before-creations": [(INI_OLD, INI_MOVED), (INI_WRITE, INI_WRITE_GONE)],
+    "CC-checkpoint-writes-before-creation": [(CK_OLD, CK_MOVED)],
+    "CD-deposit-writes-before-transfer": [(DEP_OLD, DEP_MOVED)],
+    "CS-settlement-writes-before-withdrawal": [(TER_OLD, TER_MOVED)],
+    "NC-checkpoint-rename-only": [(CK_OLD, CK_RENAMED)],
+}
+
+
 def main():
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
     program = sys.argv[3] if len(sys.argv) > 3 else "pool"
     text = (src / "Funs.lean").read_text()
     print("original Funs.lean sha256 %s" % hashlib.sha256(text.encode()).hexdigest())
-    for name, edits in (MUTANTS if program == "pool" else VMUTANTS).items():
+    for name, edits in {"pool": MUTANTS, "verifier": VMUTANTS, "pool-final": FMUTANTS}[program].items():
         t = text
         for old, new in edits:
             n = text.count(old)

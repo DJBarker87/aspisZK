@@ -40,6 +40,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fv_emit_read_after_write import parse_items, body_to_lines, Line  # noqa: E402
 
 MAX_PATHS = 50000
+# the runtime trait's methods that make a cross-program call (the head: invoke, invoke_signed; round 2f: the five copy
+# methods of the CPI read boundaries)
+CPI_METHODS = ("invoke", "invoke_signed", "invoke_copy_v1", "invoke_copy_two_v1", "invoke_signed_copy_v1",
+               "invoke_signed_copy_owner_and_account_v1", "invoke_signed_copy_two_v1")
+# positional roles of the System instruction builders' arguments (as in y3_frozen_writes.py)
+SYS_ARGS = {
+    "create_account": ("payer", "target", "amount", "size", "owner"),
+    "transfer": ("payer", "target", "amount"),
+    "allocate": ("target", "size"),
+    "assign": ("target", "owner"),
+    "create_account_with_seed": ("payer", "target", "base", "seed", "amount", "size", "owner"),
+    "allocate_with_seed": ("target", "base", "seed", "size", "owner"),
+    "assign_with_seed": ("target", "base", "seed", "owner"),
+}
 FORCE_DEPTH = 6
 
 
@@ -378,6 +392,31 @@ class Engine:
         for b in self.writes:
             if not self.bform.get(b):
                 raise Unsupported("boundary %s: no bodiless declaration of a known form (arity 4, 1 or 2)" % b)
+        # definitions that make a cross-program call: a runtime method through a trait-instance parameter
+        # (`<name>Inst.<method>`, methods of CPI_METHODS), directly or through another such definition
+        self.cpi_methods = set(CPI_METHODS)
+        cpat = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*Inst\.(%s)\b" % "|".join(sorted(self.cpi_methods)))
+        self.may_cpi = {n for n, it in self.items.items() if not it.instance_of and cpat.search(" ".join(it.body_lines))}
+        meth_targets = {}      # method name -> definitions an emitted instance's method of that name names
+        for n, it in self.items.items():
+            if it.instance_of:
+                for m_, txt in it.fields.items():
+                    meth_targets.setdefault(m_, set()).update(
+                        x for x in re.findall(r"[A-Za-z_][A-Za-z0-9_'!?.]*", txt) if x in self.items)
+        changed = True
+        while changed:
+            changed = False
+            for n, cs in calls.items():
+                if n in self.may_cpi or n not in self.trees:
+                    continue
+                via = {m_.split(".")[-1] for m_ in cs if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*Inst\.[A-Za-z_0-9]+", m_)}
+                if cs & self.may_cpi or any(meth_targets.get(m_, set()) & self.may_cpi for m_ in via):
+                    self.may_cpi.add(n)
+                    changed = True
+        self.recording = True    # False while a definition is forced for a value: its calls are not path steps
+        self.runs = {}           # CREATE token -> set of realised System call runs (completing calls)
+        self.err_runs = {}       # the same for calls that ended in an error (must be prefixes of a run)
+        self.root_accounts = None
         self.const_cache = {}
         self.paths = 0
         self.visited = set()     # writing definitions inlined so far
@@ -458,6 +497,8 @@ class Engine:
             return ("bool", False)
         if n in self.ctors:
             return ("ctor", n, ())
+        if n in self.items and self.items[n].instance_of:
+            return sym(("glob", n))
         if n in self.items and not self.params.get(n) and n not in self.writes:
             return self.constant(n, st)
         return sym(("glob", n))
@@ -469,6 +510,8 @@ class Engine:
             res = self.run_def(n, [], State(), 0)
             vals = {v for s, kind, v in res if kind == "ok"}
             v = vals.pop() if len(vals) == 1 and len(res) == 1 else sym(("glob", n))
+            if v[0] != "aff":
+                v = sym(("glob", n))         # a key or byte array constant is named, not expanded
         except Unsupported:
             v = sym(("glob", n))
         self.const_cache[n] = v
@@ -498,6 +541,8 @@ class Engine:
                 if ca is not None:
                     return aff({k: v * ca for k, v in db.items()})
             ca, cb = aff_const(a), aff_const(b)
+            if ca is not None and cb is not None and op in ("<<<", ">>>"):
+                return I(ca << cb if op == "<<<" else ca >> cb)
             if ca is not None and cb is not None:
                 r = {"<": ca < cb, "<=": ca <= cb, ">": ca > cb, ">=": ca >= cb, "=": ca == cb, "==": ca == cb,
                      "!=": ca != cb}.get(op)
@@ -524,7 +569,23 @@ class Engine:
         if fn in ("Array.to_slice", "core.array.Array.to_slice"):
             return av[0]
         if fn in ("Slice.index_usize", "Array.index_usize"):
+            if av[0][0] == "list" and av[1][0] == "aff" and aff_const(av[1]) is not None:
+                return av[0][1][aff_const(av[1])]
             return sym(("index", av[0], av[1]))
+        if fn.endswith("Insts.CoreCloneClone.clone") and len(av) == 1:
+            return ("tuple", (av[0], UNIT))
+        if fn == "Array.make" and len(av) == 2 and av[1][0] == "list":
+            return av[1]
+        if fn in ("Std.Array.to_slice", "alloc.slice.Slice.into_vec", "alloc.vec.Vec.deref") and len(av) == 1:
+            return av[0]
+        if fn == "alloc.vec.Vec.with_capacity":
+            return ("list", ())
+        if fn == "alloc.vec.Vec.push" and len(av) == 2 and av[0][0] == "list":
+            return ("list", av[0][1] + (av[1],))
+        if fn == "alloc.vec.Vec.extend_from_slice" and len(av) == 3 and av[1][0] == "list":
+            return ("list", av[1][1] + (sym(("app", "extended", (av[2],))),))
+        if fn == "core.slice.index.Slice.index" and len(av) == 3 and av[2][0] == "rec":
+            return sym(("subslice", av[1], dict(av[2][1]).get("start", I(0))))
         if re.fullmatch(r"(Std\.)?(Usize|U8|U16|U32|U64|U128)\.wrapping_(add|mul|sub)", fn) and len(av) == 2:
             op = {"add": "+", "mul": "*", "sub": "-"}[fn.rsplit("_", 1)[1]]
             return self.binop(op, self.to_aff(av[0]), self.to_aff(av[1]))
@@ -590,7 +651,15 @@ class Engine:
                     return self.resolve(b[2][t[3]], st, depth + 1)
                 return sym(("payload", b, t[2], t[3], t[4])) if b != t[1] else v
             if tk == "index":
-                return sym(("index", self.resolve(t[1], st, depth + 1), self.resolve(t[2], st, depth + 1)))
+                arr, idx = self.resolve(t[1], st, depth + 1), self.resolve(t[2], st, depth + 1)
+                if arr[0] == "sym" and arr[1][0] == "subslice":
+                    return self.resolve(sym(("index", arr[1][1], self.binop("+", self.to_aff(arr[1][2]),
+                                                                             self.to_aff(idx)))), st, depth + 1)
+                if arr[0] == "list" and idx[0] == "aff" and aff_const(idx) is not None:
+                    return self.resolve(arr[1][aff_const(idx)], st, depth + 1)
+                return sym(("index", arr, idx))
+            if tk == "subslice":
+                return sym(("subslice", self.resolve(t[1], st, depth + 1), self.resolve(t[2], st, depth + 1)))
             if tk == "branch":
                 b = self.resolve(t[1], st, depth + 1)
                 if b[0] == "ctor" and b[1] == OKN:
@@ -619,6 +688,8 @@ class Engine:
             return ("rec", tuple((f, self.resolve(x, st, depth + 1)) for f, x in v[1]))
         if k == "ctor":
             return ("ctor", v[1], tuple(self.resolve(x, st, depth + 1) for x in v[2]))
+        if k == "list":
+            return ("list", tuple(self.resolve(x, st, depth + 1) for x in v[1]))
         return v
 
     def constrain(self, st, v, c):
@@ -792,6 +863,28 @@ class Engine:
                 av = [self.ev(a, env, st) for a in e[2]]
                 self.visited.add(fn)
                 return self.run_def(fn, av, st, depth + 1)
+            cm = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*Inst)\.([A-Za-z_][A-Za-z0-9_]*)", fn)
+            if cm and cm.group(1) in env and cm.group(2) in self.cpi_methods:
+                # a cross-program call through the runtime: the instruction is the argument after the runtime
+                av = [self.ev(a, env, st) for a in e[2]]
+                if self.recording:
+                    st = st.copy()
+                    st.writes.append({"form": "C", "instr": av[1], "method": cm.group(2), "inst": cm.group(1),
+                                      "def": owner, "line": line})
+                return [(st, "ok", sym(("app", fn, tuple(av))))]
+            if cm and cm.group(1) in env:
+                target = self.instance_method(env[cm.group(1)], cm.group(2))
+                if target is not None:
+                    fn = target
+            if fn in self.may_write and fn in self.trees:
+                av = [self.ev(a, env, st) for a in e[2]]
+                self.visited.add(fn)
+                return self.run_def(fn, av, st, depth + 1)
+            if fn in self.may_cpi and self.recording:
+                if depth > 40:
+                    raise Unsupported("inlining depth")
+                av = [self.ev(a, env, st) for a in e[2]]
+                return self.summarize(fn, av, st, owner, depth, line)
         if e[0] == "name" and e[1] in self.may_write:
             return self.run_def(e[1], [], st, depth + 1)
         if e[0] == "name" and e[1] == "fail":
@@ -929,6 +1022,8 @@ class Engine:
         """[(state, [write records])] with every account and range reduced as far as forcing allows"""
         todo = []
         for w in st.writes:
+            if w["form"] not in ("D", "Z", "L"):
+                continue
             for k in ("account", "start", "end"):
                 if w.get(k) is None:
                     continue
@@ -942,11 +1037,14 @@ class Engine:
         if todo and depth < FORCE_DEPTH:
             o = todo[0]
             out = []
+            saved, self.recording = self.recording, False
             try:
                 res = self.run_def(o[1], list(o[2]), st.copy(), 0)
             except Unsupported as ex:
                 res = None
                 st.trace.append("not forced: %s (%s)" % (o[1], ex))
+            finally:
+                self.recording = saved
             if res is not None:
                 for s2, kind, v in res:
                     if kind != "ok":
@@ -955,7 +1053,8 @@ class Engine:
                     try:
                         self.recheck(s2)
                         for w in s2.writes:
-                            self.resolve(w["account"], s2)
+                            if w["form"] in ("D", "Z", "L"):
+                                self.resolve(w["account"], s2)
                     except Inconsistent:
                         continue
                     s2.trace.append("forced %s" % short(o[1]))
@@ -965,7 +1064,21 @@ class Engine:
                         short(o[1]), len(res), len(st.writes)))
                 return out
         recs = []
+        pending = []
+
+        def flush():
+            if pending:
+                for tok in self.tokenize(pending, self.merge_fields([pending])):
+                    recs.append({"call": tok, "where": "call"})
+                pending.clear()
         for w in st.writes:
+            if w["form"] == "C":
+                pending.append(self.call_item(w["instr"], st))
+                continue
+            if w["form"] == "G":
+                pending.extend(("tok", x) for x in w["tokens"])
+                continue
+            flush()
             acc = self.resolve(w["account"], st)
             arr, idx = acc[1][1], acc[1][2]
             rec = {"account": "accounts[%s]" % self.canon_index(idx) if arr == root_accounts else
@@ -979,7 +1092,260 @@ class Engine:
                                   self.canon_aff(self.to_aff(self.resolve(w["end"], st)))],
                            bytes=self.canon(self.resolve(w["bytes"], st))[:80])
             recs.append(rec)
+        flush()
         return [(st, recs)]
+
+
+    # ---------------------------------------------------------- cross-program calls
+    def instance_method(self, inst, method):
+        """the definition a method of an emitted trait instance names (the instance passed as a value)"""
+        if inst[0] == "sym" and inst[1][0] == "glob":
+            it = self.items.get(inst[1][1])
+            if it is not None and it.instance_of and method in it.fields:
+                names = [n for n in re.findall(r"[A-Za-z_][A-Za-z0-9_'!?.]*", it.fields[method]) if n in self.trees]
+                if len(names) == 1:
+                    return names[0]
+        return None
+
+    def roots_of(self, v, acc):
+        """root terms of the symbolic values inside v (what a callee can see of its caller)"""
+        if not isinstance(v, tuple) or not v:
+            return acc
+        if v[0] == "sym":
+            t = v[1]
+            while t[0] in ("proj", "field", "payload", "branch", "index", "subslice") and t[1][0] == "sym":
+                t = t[1][1]
+            acc.add(t)
+            for x in t[1:]:
+                if isinstance(x, tuple):
+                    self.roots_of(x, acc)
+            return acc
+        for x in v[1:]:
+            if isinstance(x, tuple):
+                for y in (x if x and not isinstance(x[0], str) else (x,)):
+                    self.roots_of(y, acc)
+        return acc
+
+    def mentions_runtime(self, v, depth=0):
+        """does a term contain the result of a method call through a trait instance (a runtime call)"""
+        if depth > 30 or not isinstance(v, tuple) or not v:
+            return False
+        if v[0] == "sym" and v[1][0] == "app" and ".Inst" not in v[1][1] and re.search(r"Inst\.", v[1][1]):
+            return True
+        return any(self.mentions_runtime(x, depth + 1) for x in v[1:] if isinstance(x, tuple)) if isinstance(v[0], str) \
+            else any(self.mentions_runtime(x, depth + 1) for x in v if isinstance(x, tuple))
+
+    def term_root(self, v):
+        t = v[1] if v[0] == "sym" else None
+        while t is not None and t[0] in ("proj", "field", "payload", "branch", "index", "subslice") and \
+                t[1][0] == "sym":
+            t = t[1][1]
+        return t
+
+    def summarize(self, fn, av, st, owner, depth, line):
+        """one call of a definition that makes cross-program calls: its completing results grouped by (call tokens,
+        outcome, constraints on the caller's values); one caller path per group, with the group's tokens as one
+        step. The definition's internal alternatives of one creation become one CREATE token (tokenize)."""
+        sub = st.copy()
+        sub.writes = []
+        res = self.run_def(fn, av, sub, depth + 1)
+        roots = set()
+        for a in av:
+            self.roots_of(a, roots)
+        before = dict(st.cons)
+        groups = {}
+        raw = []
+        for s2, kind, v in res:
+            if kind == "fail":
+                continue
+            items = self.event_items(s2)
+            raw.append(items)
+            oc = outcome(self, s2, v)
+            oc = "err" if oc == "err" else ("ok" if oc in ("ok", "ok-or-last-write-err") else "unknown")
+            # constraints the caller can see: on terms rooted in its arguments, not on a runtime call's result
+            rel = frozenset((k, c) for k, c in s2.cons.items()
+                            if before.get(k) != c and self.term_root(k) in roots and not self.mentions_runtime(k))
+            groups.setdefault((tuple(items), oc, rel), []).append((s2, v))
+        merged = self.merge_fields(raw)
+        out = []
+        for gi, ((items, oc, rel), members) in enumerate(groups.items()):
+            toks = self.tokenize(list(items), merged, self.runs if oc != "err" else self.err_runs)
+            st2 = st.copy()
+            try:
+                for k, c in rel:
+                    self.constrain(st2, k, c)
+            except Inconsistent:
+                continue
+            st2.writes.append({"form": "G", "tokens": toks, "def": owner, "line": line, "callee": fn})
+            vals = [v for _, v in members]
+            if all(v == vals[0] for v in vals):
+                val = vals[0]
+                rp = self.resolve(val[1][0] if val[0] == "tuple" else val, st2)
+                if oc in ("ok", "err") and rp[0] == "sym":
+                    try:
+                        self.constrain(st2, rp, ("ctor", OKN if oc == "ok" else ERRN))
+                    except Inconsistent:
+                        continue
+            else:
+                # the call's own value (forced later where a write needs it), its Result constrained to the outcome
+                val = sym(("opq", fn, tuple(av)))
+                res_part = sym(("proj", val, 0)) if all(v[0] == "tuple" for v in vals) else val
+                if oc in ("ok", "err"):
+                    try:
+                        self.constrain(st2, res_part, ("ctor", OKN if oc == "ok" else ERRN))
+                    except Inconsistent:
+                        continue
+            out.append((st2, "ok", val))
+        return out
+
+    def event_items(self, st):
+        """the call items of a path: ('sys', name, roles) for a System call, ('tok', token) otherwise"""
+        out = []
+        for w in st.writes:
+            if w["form"] == "C":
+                out.append(self.call_item(w["instr"], st))
+            elif w["form"] == "G":
+                out.extend(("tok", x) for x in w["tokens"])
+            else:
+                out.append(("tok", "WRITE?"))
+        return out
+
+    def call_item(self, v, st, budget=48):
+        """resolve one instruction value, forcing the definitions that produce it (their calls are not recorded)"""
+        states, seen = [st], set()
+        for _ in range(budget):
+            if not states:
+                break
+            s = states.pop(0)
+            item = self.call_item_resolved(self.resolve(v, s), s)
+            if "?" not in repr(item):
+                seen.add(item)
+                continue
+            todo = [o for o in self.opaques_deep(self.resolve(v, s), []) if o not in s.subst and o[1] in self.trees
+                    and short(o[1]) not in self.no_force]
+            if not todo:
+                seen.add(item)
+                continue
+            o = todo[0]
+            saved, self.recording = self.recording, False
+            try:
+                rr = self.run_def(o[1], list(o[2]), s.copy(), 0)
+            except Unsupported:
+                rr = []
+                seen.add(item)
+            finally:
+                self.recording = saved
+            for s2, kind, val in rr:
+                if kind != "ok":
+                    continue
+                s2.subst[o] = val
+                try:
+                    self.recheck(s2)
+                except Inconsistent:
+                    continue
+                states.append(s2)
+        if len(seen) == 1:
+            return seen.pop()
+        return ("tok", "CALL ?ambiguous " + " | ".join(sorted(repr(x)[:120] for x in seen)))
+
+    def opaques_deep(self, v, acc):
+        if not isinstance(v, tuple) or not v:
+            return acc
+        if v[0] == "sym" and v[1][0] == "opq":
+            acc.append(v[1])
+        for x in v[1:]:
+            if isinstance(x, tuple):
+                if x and isinstance(x[0], str):
+                    self.opaques_deep(x, acc)
+                else:
+                    for y in x:
+                        self.opaques_deep(y, acc)
+        return acc
+
+    def acct_canon(self, key, st):
+        r = self.resolve(key, st)
+        if r[0] == "sym" and r[1][0] == "field" and r[1][2] == "key":
+            r = self.resolve(r[1][1], st)
+        if r[0] == "sym" and r[1][0] == "index" and r[1][1] == self.root_accounts:
+            c = self.canon_index(r[1][2])
+            return ("?" if "()" in c else "") + "accounts[%s]" % c
+        return "?" + self.canon(r)
+
+    def call_item_resolved(self, r, st):
+        if r[0] == "sym" and r[1][0] == "app":
+            m = re.fullmatch(r"(?:solana_system_interface\.instruction|solana_program\.system_instruction)\.([a-z_]+)",
+                             r[1][1])
+            if m and m.group(1) in SYS_ARGS:
+                roles = {"name": m.group(1)}
+                for role, a in zip(SYS_ARGS[m.group(1)], r[1][2]):
+                    if role in ("payer", "target"):
+                        roles[role] = self.acct_canon(a, st)
+                    elif role == "size":
+                        ra = self.resolve(a, st)
+                        roles[role] = self.canon_aff(self.to_aff(ra)) if ra[0] == "aff" else "?" + self.canon(ra)
+                    elif role == "owner":
+                        roles[role] = self.canon(self.resolve(a, st))
+                return ("sys", m.group(1), tuple(sorted(roles.items())))
+        if r[0] == "rec":
+            f = dict(r[1])
+            prog = self.canon(self.resolve(f.get("program_id", sym(("glob", "?"))), st))
+            metas = self.resolve(f.get("accounts", ("list", ())), st)
+            writes = []
+            if metas[0] != "list":
+                writes.append("?metas")
+            else:
+                for mt in metas[1]:
+                    mt = self.resolve(mt, st)
+                    if mt[0] == "sym" and mt[1][0] == "app" and mt[1][1].endswith("AccountMeta.new"):
+                        writes.append(self.acct_canon(mt[1][2][0], st))
+                    elif not (mt[0] == "sym" and mt[1][0] == "app" and mt[1][1].endswith("AccountMeta.new_readonly")):
+                        writes.append("?meta")
+            data = self.resolve(f.get("data", sym(("glob", "?"))), st)
+            if data[0] == "list":
+                d0 = self.resolve(data[1][0], st) if data[1] else I(-1)
+                data0 = str(aff_const(d0)) if d0[0] == "aff" and aff_const(d0) is not None else "?" + self.canon(d0)
+            else:
+                data0 = self.canon(data)
+            return ("tok", "CALL program=%s data0=%s writes=[%s]" % (prog, data0, ", ".join(writes)))
+        return ("tok", "CALL ?unresolved " + self.canon(r)[:100])
+
+    def merge_fields(self, alts):
+        """per target of System calls in any alternative of one call: its payer, size and owner"""
+        merged = {}
+        for items in alts:
+            for it in items:
+                if it[0] == "sys":
+                    r = dict(it[2])
+                    mf = merged.setdefault(r["target"], {})
+                    for fld in ("payer", "size", "owner"):
+                        if fld in r:
+                            if mf.get(fld) not in (None, r[fld]):
+                                mf[fld] = "?conflict"
+                            else:
+                                mf[fld] = r[fld]
+        return merged
+
+    def tokenize(self, items, merged, table=None):
+        out, i = [], 0
+        while i < len(items):
+            it = items[i]
+            if it[0] != "sys":
+                out.append(it[1])
+                i += 1
+                continue
+            tgt = dict(it[2])["target"]
+            run, j = [], i
+            while j < len(items) and items[j][0] == "sys" and dict(items[j][2])["target"] == tgt:
+                run.append(items[j])
+                j += 1
+            mf = merged.get(tgt, {})
+            tok = "CREATE %s payer=%s size=%s owner=%s" % (tgt, mf.get("payer"), mf.get("size"), mf.get("owner"))
+            (self.runs if table is None else table).setdefault(tok, set()).add(tuple(
+                "%s(%s)" % (x[1], ", ".join("%s=%s" % (k, dict(x[2])[k]) for k in ("payer", "size", "owner")
+                                            if k in dict(x[2]))) for x in run))
+            out.append(tok)
+            i = j
+        return out
 
     def canon_index(self, idx):
         a = self.to_aff(idx)
@@ -1032,7 +1398,9 @@ class Engine:
 
 
 def wkey(w):
-    """the comparison key of one write: account and byte range, or account and lamports"""
+    """the comparison key of one step: a call token, account and byte range, or account and lamports"""
+    if w.get("call"):
+        return w["call"]
     if w.get("lamports"):
         return "%s lamports" % w["account"]
     return "%s [%s, %s)" % (w["account"], w["range"][0], w["range"][1])
@@ -1059,6 +1427,7 @@ def run_root(engine, root):
     if "accounts" not in engine.params[root]:
         raise Unsupported("root %s has no parameter named accounts" % root)
     accounts = sym(("param", "accounts"))
+    engine.root_accounts = accounts
     engine.visited.add(root)
     res = engine.run_def(root, args, State(), 0)
     if len(res) > MAX_PATHS:
