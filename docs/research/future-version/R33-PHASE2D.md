@@ -884,3 +884,25 @@ NEW model endpoint into the separate refinement plan. No push or merge.
 Model record, nothing about the Rust proved.
 
 Status: target not yet established.
+
+## Lead review of phase 2d part 2: row-33 model correction closed at model level (zk-11, 15 November 2026)
+
+Accepted (750043e45e9). Checked independently:
+- **Statements.** The printed elaborated statements (evidence/r33-phase2d/part2/top-statements.txt) of `AspisR33.FailureBoundModel.failure_bound40P_model` and `failure_le_per_query_model` are identical to the OLD `AspisFailureBoundModel` ones once `AspisFailureBound.exp` is replaced by `AspisR33.exp`; the only other difference is one blank line between sections. The hypotheses are only `hq`, plus `hQ : Q ≤ 2^150` for the per-query form. The right-hand sides are unchanged: kappa(Q+1111) + (Q·capMax + verifierCharge40) + 2^-126 + 2^-454, and (Q+1)/2^100. The intermediate `FinalDecoding40` is discharged in-file by `ChargedFinalDecoding.final_decodes`.
+- **Experiment.** `AspisR33.exp` is the causal experiment reviewed in 2b. The verifier derives the row-33 message from the stored proof and its first 33 transcript entries, and the prover's slot 33 is dead input.
+- **Host receipts.**
+  - R33-2d-audit-part2-1 exits 0, and both top theorems depend on [propext, Classical.choice, Quot.sound].
+  - R33-2d-constant-walk-1 exits 0 and reaches 0 class-iii (two-transaction) modules (model_bound: 1035 project modules and 12278 project constants; model_per_query: 1039 and 12412).
+  - The NEW top-closure replay ran 42 modules, all exit 0, with peaks around 4.2 GB.
+- **Holes.** No sorry, axiom, raised limit or fact-carrying structure appears in any AspisR33 module.
+
+What this closes: the readiness row "Model: the row-33 message is derived by the verifier". In the corrected model the reduction from a Rust attacker makes no extra queries (c = 0), and the bound at Q = 0 is the old model figure (0.150672·2^-100, by gateA.py's terms), not 1.085·2^-100.
+
+What it does not close:
+- Rust-to-model refinement, including the row-33 byte layout `claims_bytes` against `encodeWide`, the absorb/squeeze/advance order, and the transport of rejected executions;
+- the connection to the pinned artifacts;
+- campaign accounting;
+- the release contract.
+The OLD theorems stay under their old names as history. Model-level result only.
+
+Status: target not yet established.
