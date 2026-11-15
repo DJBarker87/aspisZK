@@ -4043,3 +4043,16 @@ unchanged constants. No 2c proof or weighting work was started. No push or merge
 Model record, nothing about the Rust proved.
 
 Status: target not yet established.
+
+## Lead review of phase 2b (zk-11, 15 November 2026)
+
+Accepted. I checked:
+- FinalPartR33: it is the old FinalPart plus `m33 = claimsMessage claimS rhs2`, and `FinalPartR33.toOld` proves that dropping the equality gives the old one.
+- AspisChecksR33: it is built from the decision and never assumed.
+- `exp D P = HitMass.projected D dV_aspisR33 P` (AspisR33Experiment.lean:107) runs through `Decision.verifier`, which binds `rowsR33`; I confirmed it in AspisR33Execution.lean:98-102.
+- `projected_first_reads` gives Q+1111 under the unchanged hq.
+- `exp_replaceSlot33` and `exp_replaceSlot33_extractor` quantify over every D, P, H and m with no hypotheses.
+- No existing file was edited.
+- R33-2b-audit-2 on the host: exit 0; 134 declarations depend on [propext, Classical.choice, Quot.sound] and one on [Quot.sound] alone; no sorry.
+Not established, and correctly not claimed: the first-read follow with arbitrary prior prover queries, the no-third-route charge, the weighted hit mass, the top theorems and Rust refinement.
+Phase 2c is authorized: jobs 4 and 5 of section 6. Status: target not yet established.
