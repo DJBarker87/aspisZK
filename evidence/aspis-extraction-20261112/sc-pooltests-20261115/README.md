@@ -84,30 +84,69 @@ cgroup peak 1,154,146,304 bytes, maximum RSS 567,352 kB. `aspis_pool.so` sha256
 
 ## Findings (head differs from frozen on listed inputs)
 
-Every differing input needs a data borrow held across the call by code other than the handler. The Pool holds none and
-every handler rejects duplicate accounts (`require_unique_accounts`, `require_alias_free`) before any CPI or write, and
-the Solana runtime discards the account changes of a failed instruction. No differing input was found without a held
-borrow. Ranked by on-chain effect, all unreachable at the deployed features:
+### Classification
 
-1. **W1, withdrawal plan, 21 cases.** With a mutable data borrow held on the vault authority, the head panics where the
-   frozen function returns InvalidVaultAuthority. The head reads `data_is_empty()` before the authority checks (its
-   comment says the read cannot fail); the frozen chain read it last, after an earlier disjunct had already failed.
-   Reproducer: valid withdrawal fixture, authority key changed, mutable borrow held on account 3
-   (the `withdrawal` test, `borrow_mut == Some(3)`). Unreachable: the authority is a read-only System account and no borrow
-   of it is held by the Pool; with all checks passing both sides panic alike.
-2. **S1 (settlement, 99 cases), D1 (deposit, 167), C1 (checkpoint, 71), I1 (initialize, 36): borrow ordering.** Frozen
-   takes all mutable data borrows before its token CPI / first write, so a held borrow gives AccountBorrowFailed with no
-   side effect. The head takes each borrow inside the write boundary, so before the failing borrow it may have made the
-   token CPI (deposit, withdrawal settlement), written earlier accounts' data (initialize, checkpoint, settlement), and may
-   return a later error (for example an injected CPI failure) instead of AccountBorrowFailed. Calls of frozen are a prefix of
-   the head's, and only data bytes differ. Deterministic reproducers (unmutated base, one borrow held, shared):
-   checkpoint account 0; deposit genesis k=0 account 1 (lane); settlement transfer-same-page account 3; initialize account 6
-   (the test also finds the lane accounts). Unreachable for the reason above; the head's source comments already state
-   that no borrow can fail at those points.
+All five are non-equivalences in a state the deployed program cannot reach, the same class as round 2b's heap-exhaustion
+error code. Reasons:
+
+- each differing input needs a data borrow held on an account across the handler call (the test holds one with
+  `try_borrow_data` / `try_borrow_mut_data` on the fixture before the call);
+- the entrypoint gives each handler freshly deserialized accounts with no outstanding borrow, and the Pool holds no borrow
+  across a call (every borrow is taken and dropped inside one expression or one write);
+- duplicate accounts, the only way two `AccountInfo` values could share one borrow, are rejected before any write stage
+  (table below: the rejection precedes the first mutable borrow in every handler, in both texts);
+- a failed instruction's writes are discarded by the runtime, so in S1, D1, C1 and I1 only the error code (and the
+  CPI/write work done before it) differs, never a committed state.
+
+No differing input was found without a held borrow.
+
+### W1 (separate: panic versus InvalidVaultAuthority; from the 2c move of `data_is_empty()`)
+
+Withdrawal plan, 21 cases of 17,880. With a mutable data borrow held on the vault authority, the head panics where the
+frozen function returns InvalidVaultAuthority. The head reads `data_is_empty()` before the helper's checks (its comment
+says the read cannot fail); the frozen `||` chain read it last, after an earlier disjunct had already failed.
+Reproducer: valid withdrawal fixture, authority key changed (or any earlier authority check failing), mutable borrow held
+on account 3 (`withdrawal` test, `borrow_mut == Some(3)`; first case: `hints = Some(254, 253)`, `amount = 380276`). With all
+checks passing both sides panic alike.
+
+### S1, D1, C1, I1: borrow ordering (only the error code and work-before-error differ)
+
+Frozen takes all mutable data borrows before its token CPI and first write, so a held borrow gives AccountBorrowFailed with
+no side effect. The head takes each borrow inside the write boundary, so before the failing borrow it may have made the
+token CPI (deposit, withdrawal settlement) or written earlier accounts (initialize, checkpoint, settlement), and may
+return a later error (for example an injected CPI failure) instead of AccountBorrowFailed. The frozen calls are a prefix
+of the head's and only data bytes differ.
+
+| finding | handler | cases differing | deterministic reproducer (unmutated base, one shared borrow held) |
+|---|---|---|---|
+| S1 | settlement | 99 of 15,120 | transfer, same page, borrow on account 3 |
+| D1 | deposit | 167 of 12,200 | genesis, k = 0, borrow on account 1 (lane) |
+| C1 | checkpoint | 71 of 8,720 | borrow on account 0 (master) |
+| I1 | initialize | 36 of 13,200 | borrow on account 6 (vault slot; lane accounts also differ) |
+
+### Duplicate-account rejection precedes the first mutable borrow (head 43f80fd9d67 and frozen 3d700effcab)
+
+| handler | head: duplicate rejection | head: first mutable borrow | frozen: duplicate rejection | frozen: first mutable borrow |
+|---|---|---|---|---|
+| initialize | pair_forest.rs:2909 `require_unique_accounts` | 3346 `write_account_data_v1` (borrow at account_write.rs:21) | pair_forest.rs:2002 | 2114 `master.try_borrow_mut_data()` |
+| deposit | 1268 (`plan_deposit_transfer_v1`) | 1346 (borrow at account_write.rs:21) | 1081 | 1168 `lane_account.try_borrow_mut_data()` |
+| checkpoint | 3519 (and `require_alias_free` 906 in the planner) | 3628 (borrow at account_write.rs:21) | 2139 (`require_alias_free` 757) | 2183 `master.try_borrow_mut_data()` |
+| settlement | 1791 (`plan_pair_forest_spend_layout_v1` 1692, before the marker CPI and the write stage) | 2585 (borrow at account_write.rs:21) | 1307 (`plan_pair_forest_spend_layout_v1` 1218, called at 1673) | 1780 `lane_account.try_borrow_mut_data()` |
+
+Every handler passes: the rejection comes first in both texts, so with a duplicate account the frozen up-front borrows and
+the head's short-lived borrows are never reached (both return InvalidArgument at the rejection). The withdrawal plan takes
+no mutable borrow in either text (`vault.rs` head and frozen: shared `try_borrow_data` only; the one `try_borrow_mut_data`
+in head `vault.rs:770` is the `cfg(test)` helper `write_token_amount_for_test`). Differential evidence: the tests
+include duplicated accounts (the mutation that appends a copy of an account, and swaps), all agreeing.
+
+### gen.py check
+
+`gen-check-output.txt`: `gen.py <repo> programs/aspis-pool/src/differential_pool_tests.rs --check` at the branch head
+af4773c0b610dff257fc1e760a48507442b2eb97 prints `ok: regenerated file identical`.
 
 No differing input was found for: rejection paths (every one named was exercised and agreed), edge lengths, page lengths
-8,255 and 8,256, non-zero fresh pages, wrong owners, rollover, replayed markers, CPI failure at any call, or the
-random mutations, with overflow checks on and off.
+8,255 and 8,256, non-zero fresh pages, wrong owners, rollover, replayed markers, CPI failure at any call, or the random
+mutations, with overflow checks on and off.
 
 ## Limits
 
