@@ -3,7 +3,7 @@
 # every transition now counts. Verifier: d5be496dbdf (SDK + r2) -> 0ab843154e4 (SDK + STD) -> a1c9c03137c (same files)
 # -> dc146b86e44 (v2). Pool: d5be496dbdf (20261114 map) -> 0ab843154e4 (same) -> a1c9c03137c (first r2f map) ->
 # dc146b86e44 (r2f map regenerated); and the 20261114 file: 0ab843154e4 -> a1c9c03137c (three rows appended) ->
-# 014eb9e0101 (superseded marker line). Then the two plants of y1_c3_plant/ again.
+# 014eb9e0101 (superseded marker line). Then the plants of y1_c3_plant/ (Y1-c3-3 adds the Rent/Clock get collision).
 # Runs INSIDE one fv_slot.sh scope; writes only under <out dir>. Usage: y1_c3_job2.sh <out dir>
 set -u
 W=/home/dombarker/project-offloads/future-version-20261111
@@ -35,3 +35,9 @@ $C3 --changelog $PL/PLANTED-CHANGELOG-entry-without-change.md --program pool --e
 for f in $O/verifier-*.tsv $O/pool-*.tsv $O/planted-*.tsv; do tail -1 $f; done
 $C3 --changelog $PL/PLANTED-CHANGELOG-backfill-entry-3-removed.md --program verifier --externals $VE $VS0 $VN1 --section Backfill --transition "r2 (d5be)" --label planted-backfill-entry-removed > $O/planted-backfill-entry-removed.tsv
 tail -1 $O/planted-backfill-entry-removed.tsv
+# collision plants (lead, 15 November)
+for K in rent-only both get-only; do
+  $C3 --changelog $PL/PLANTED-CHANGELOG-collision-$K.md --program pool --externals $PE --old $N/ASPIS-POOL-EXTERNALS-TRUST-MAP-r2f-17ac974ab2e.tsv \
+    --new $PL/PLANTED-POOL-MAP-get-collision.tsv --section "plant collision" --label planted-collision-$K > $O/planted-collision-$K.tsv
+  grep -E '::get'$'\t''|^entry' $O/planted-collision-$K.tsv | cut -f1,6; tail -1 $O/planted-collision-$K.tsv
+done

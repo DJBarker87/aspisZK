@@ -8,3 +8,9 @@ Plants for check C3 (fv_emit_gate_changelog.py), derived from research dc146b86e
 - PLANTED-CHANGELOG-backfill-entry-3-removed.md (added for Y1-c3-2): the backfilled changelog of research
   014eb9e0101 without backfill entry 3 (verifier, Result Clone::clone, HM-C -> TrustedStd). C3 on the verifier
   transition d5be496dbdf -> 0ab843154e4 must FAIL with exactly that row unlisted.
+- Collision plants (lead, 15 November, for Y1-c3-3): PLANTED-POOL-MAP-get-collision.tsv is the v2 r2f Pool map with
+  both Sysvar::get rows changed to the same class, Rent's (RuntimeRent -> TrustedStd) and Clock's
+  (RuntimeClockSlotBinding -> TrustedStd), so labels cannot tell them apart. Three changelogs, section "plant collision":
+  PLANTED-CHANGELOG-collision-rent-only.md (an entry naming Rent's get only: must resolve to the Rent row, and the Clock
+  row must FAIL as unlisted), PLANTED-CHANGELOG-collision-both.md (entries for both: must pass, each on its own row),
+  PLANTED-CHANGELOG-collision-get-only.md (an entry naming just `get`: must FAIL as ambiguous, both rows unlisted).

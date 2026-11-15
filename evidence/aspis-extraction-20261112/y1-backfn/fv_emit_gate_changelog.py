@@ -17,15 +17,18 @@ Changelog entries. The table rows of the selected section(s) (`--section`: a sub
 for several; none selected = no entries). Columns are found by their header: program, item, old (class), new
 (class), and an optional transition column, where `same` repeats the row above; `--transition` keeps only entries
 whose transition contains the given text. An entry concerns this program when its program cell names it. Its item
-cell may list several items separated by `, `. An item of the entry matches a map item when the entry item's last
-identifier is the last identifier of the map item's path and its other identifiers (stop words for/impl/type
-dropped) all occur in the path, `(type)` restricting to types; and the entry's old / new labels match the item's old
-/ new cells: every name of the label (CamelCase identifiers, HM-x codes, FLAG, NONE, also inside parentheses; `no
-row` is NONE) occurs in the cell. (The first version required the identifiers in path order; the backfill table
-writes `Option PartialEq::eq`, type before trait, so order is no longer used and the last identifier is pinned
-instead.) Map files may start with `#` comment lines.
-  (a) every item whose class changed must be matched by an entry;
-  (b) every item of every entry concerning this program must match an item whose cell changed (class or label).
+cell may list several items separated by `, `. Each item of an entry is resolved by its name alone among the changed
+rows: a row is a candidate when every named component of the entry item (its identifiers, stop words for/impl/type
+dropped, order free) occurs in the row's path, as a segment or inside the impl text, and the entry's last component
+is the path's last segment; `(type)` restricts to types. Exactly one candidate is required; two or more fail as
+ambiguous (labels never choose between candidates). The one candidate's old / new cells must then match the entry's
+old / new labels: every name of the label (CamelCase identifiers, HM-x codes, FLAG, NONE, also inside parentheses;
+`no row` is NONE) occurs in the cell. (History: the first version required the identifiers in path order; the
+second dropped order and pinned the last identifier; the third, after the lead's review of the Rent/Clock `get`
+collision, requires every component and a unique candidate.) Map files may start with `#` comment lines.
+  (a) every item whose class changed must be the resolved row of an entry item;
+  (b) every item of every entry concerning this program must resolve to exactly one row whose cell changed (class
+      or label), with matching labels; none, two or more candidates, or a label mismatch fail the entry.
 Output: one line per changed item and per entry, then
 `gate (ix-C3 changelog) <label>: pass|FAIL (<a> unlisted class changes, <b> entries without a change)`; with
 `--backfill` (transitions before the changelog started) the items are listed as `undocumented` and the last line is
@@ -168,23 +171,39 @@ def main():
             if prog in [x.strip().lower() for x in e['program'].split(',')]
             and (a.transition is None or a.transition in e['transition'])]
 
-    def sub_matches(e, sub, it):
+    def name_match(sub, it):
+        """(a) every named component of the entry item (identifiers, stop words dropped; order free) occurs in the
+        path, as a segment or inside the impl text, and the entry's last component is the path's last segment"""
         p, kind, c0, c1 = it
         p = p.split('  [map row')[0]
         toks = [t for t in idents(sub) if t.lower() not in STOP]
         if not toks or ('(type)' in sub and kind != 'type'):
             return False
         pid = idents(p)
-        if not pid or toks[-1] != pid[-1] or not set(toks[:-1]) <= set(pid):
-            return False
+        return bool(pid) and toks[-1] == pid[-1] and set(toks) <= set(pid)
+
+    def labels_match(e, it):
+        p, kind, c0, c1 = it
         lo, ln = label_names(e['old']), label_names(e['new'])
-        return lo <= names(c0 or 'NONE') and ln <= names(c1 or 'NONE') and bool(lo) and bool(ln)
+        return bool(lo) and bool(ln) and lo <= names(c0 or 'NONE') and ln <= names(c1 or 'NONE')
 
     def subs(e):
         return [x.strip() for x in split_top(e['item'], ', ') if x.strip()]
 
-    def matches(e, it):
-        return any(sub_matches(e, sb, it) for sb in subs(e))
+    # (b) each item of an entry is resolved by its name alone among the changed rows: exactly one candidate, whose old
+    # and new cells then match the entry's labels; two or more candidates fail as ambiguous (labels never choose).
+    res = []   # (entry, item text, resolved row or None, status)
+    for e in ents:
+        for sb in subs(e):
+            cand = [it for it in changed if name_match(sb, it)]
+            if not cand:
+                res.append((e, sb, None, 'FAIL: no such change'))
+            elif len(cand) > 1:
+                res.append((e, sb, None, 'FAIL: ambiguous, %d changed rows: %s' % (len(cand), '; '.join(c[0] for c in cand))))
+            elif not labels_match(e, cand[0]):
+                res.append((e, sb, None, 'FAIL: labels do not match the row %s (%s -> %s)' % (cand[0][0], cand[0][2], cand[0][3])))
+            else:
+                res.append((e, sb, cand[0], 'matches: ' + cand[0][0]))
 
     print('item\tkind\told cell\tnew cell\tclass change\tstatus')
     unlisted = 0
@@ -192,29 +211,28 @@ def main():
     for it in changed:
         p, kind, c0, c1 = it
         cc = klass(c0) != klass(c1)
-        cov = [e for e in ents if matches(e, it)]
+        cov = [r for r in res if r[2] is it]
         if cc:
             nclass += 1
             if a.backfill:
                 st = 'undocumented (backfill)' if not cov else 'listed'
             else:
-                st = 'listed: ' + cov[0]['item'] if cov else 'FAIL: class change not in the changelog'
+                st = 'listed: ' + cov[0][1] if cov else 'FAIL: class change not in the changelog'
             if not cov:
                 unlisted += 1
         else:
-            st = 'label change only' + ((' (listed: %s)' % cov[0]['item']) if cov else '')
+            st = 'label change only' + ((' (listed: %s)' % cov[0][1]) if cov else '')
         print('%s\t%s\t%s\t%s\t%s\t%s' % (p, kind, c0 if c0 is not None else '(no row)', c1 if c1 is not None else '(no row)',
                                           '%s -> %s' % ('+'.join(sorted(klass(c0))), '+'.join(sorted(klass(c1)))) if cc else '-', st))
-    bad = 0
     print('# changelog entries for %s (sections: %s; transition: %s): %d' % (
         a.program, ', '.join(a.section) or 'none', a.transition if a.transition is not None else 'any', len(ents)))
+    bad = 0
     for e in ents:
-        hit = [it for it in changed if matches(e, it)]
-        missing = [sb for sb in subs(e) if not any(sub_matches(e, sb, it) for it in changed)]
-        if missing:
+        rs = [r for r in res if r[0] is e]
+        if any(r[2] is None for r in rs):
             bad += 1
-        st = ('FAIL: no such change for ' + ', '.join(missing)) if missing else 'matches: ' + '; '.join(h[0] for h in hit)
-        print('entry\t%s\t%s\t%s -> %s\t%s\t%s' % (e['program'], e['item'], e['old'], e['new'], e['transition'] or '-', st))
+        print('entry\t%s\t%s\t%s -> %s\t%s\t%s' % (e['program'], e['item'], e['old'], e['new'], e['transition'] or '-',
+                                                  ' | '.join(('%s: %s' % (r[1], r[3])) if len(rs) > 1 else r[3] for r in rs)))
     print('# items %d (externals rows %d, orphan map rows %d); cells changed %d; class changes %d' % (
         len(items), len(ext), len(orph), len(changed), nclass))
     if a.backfill:

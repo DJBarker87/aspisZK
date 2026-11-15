@@ -906,6 +906,38 @@ Receipt: Y1-c3-2, exit 0, wall 0:00.68, peak RSS 13,024 kB, cgroup peak 8,646,65
 Scripts as run: fv_emit_gate_changelog.py 015c90ba…, y1_c3_job2.sh e169e648…; inputs hashed in
 `results/c3-2/inputs.sha256`. A local run of the same job on the same files gave the same last lines.
 
+## 18. C3 matching tightened against the Rent/Clock `get` collision (lead, 15 November)
+
+The lead pointed out a weakness in section 17's rule. Pinning the last name and requiring the other names somewhere
+is close to the crate-plus-last-segment matching that caused the soundness lead's collision bug: both `Sysvar::get`
+rows end in `get`. The section 17 rule did require every other name of the entry to occur in the path, so "Rent
+Sysvar::get" could not reach the Clock row by name. But an entry naming only `get` would reach both rows, and only the
+labels could then pick one. C3 now resolves each entry item by name alone:
+- **(a)** A row is a candidate when every named component of the entry item occurs in the row's path, as a segment
+  or inside the impl text. Order is free and stop words are dropped. The entry's last component must also be the
+  path's last segment.
+- **(b)** Exactly one changed row may be a candidate. Two or more fail as ambiguous, and labels never choose between
+  candidates. The single candidate's cells must then match the entry's old and new labels; a mismatch fails the entry.
+  A class change counts as listed only when it is the resolved row of some entry item.
+
+The collision plants are in `y1_c3_plant/` (see NOTE.txt). Both `Sysvar::get` rows of the v2 r2f Pool map are
+changed to the same class, Rent's from RuntimeRent and Clock's from RuntimeClockSlotBinding, both to TrustedStd, so
+the labels cannot tell them apart:
+
+| changelog | result |
+|---|---|
+| one entry, `solana_sysvar Rent::get` | resolves to the Rent row only; the Clock row FAILs as unlisted (gate FAIL, 1 unlisted) |
+| entries for Rent and Clock | pass; each resolves to its own row |
+| one entry naming just `get` | FAIL: ambiguous, 2 changed rows; both rows unlisted (2 unlisted, 1 entry without a change) |
+
+Full history rerun (job Y1-c3-3, `results/c3-3/`): the ten transitions of section 17 all pass. Every entry item
+resolves to exactly one row, and no entry is ambiguous. The three earlier plants still FAIL as before, and the three
+collision plants give the table above.
+
+Receipt: Y1-c3-3, exit 0, wall 0:00.84, peak RSS 13,024 kB, cgroup peak 8,482,816 B, no memory event, slot 4.
+Scripts as run: fv_emit_gate_changelog.py e0d5f980…, y1_c3_job2.sh 1262eb92… (Y1-c3-2 ran its earlier text,
+e169e648…, without the collision plants). A local run gave the same verdicts.
+
 ## Files
 
 `fv_emit_gate_backfn.py` (the gate), `fv_emit_gate_rulec_rows.py` (rule C rows), `y1_plant/` and `y1_plant.sh`
@@ -919,5 +951,5 @@ run), `y1_crows_job.sh` (row check), `fv_emit_gate_iterwalk.py`, `y1_keeps.txt`,
 job script and patch), `rulec/inventory/` (trust inventory, research 0ab843154e4), `rulec/inventory-d5be496dbdf/` (as
 read for Y1-crows-1 and the C2 historical case), `rulec/inventory-r2f-a1c9c03137c/` and `rulec/inventory-v2-dc146b86e44/`
 (sections 15 and 16; the driver's trust/ is the latter) and `rulec/inventory-63f493135204/` (as read for Y1-gate-4),
-`results/` (gate-1, gate-4, crows-1, ixe-2, ixe2-1, ixe2-2, c2-1, c2-2-local, r2f-1, r2f-1-local, c3-1, c3-2, meta-all-1, plant-1 and plant2-1 outputs
+`results/` (gate-1, gate-4, crows-1, ixe-2, ixe2-1, ixe2-2, c2-1, c2-2-local, r2f-1, r2f-1-local, c3-1, c3-2, c3-3, meta-all-1, plant-1 and plant2-1 outputs
 and hashes; LLBCs replaced by their hashes), `receipts/`.
