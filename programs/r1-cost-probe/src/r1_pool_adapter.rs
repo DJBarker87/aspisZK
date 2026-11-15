@@ -1204,3 +1204,8 @@ mod close_checkpoint_write_boundary {
         assert_eq!(cases, 240);
     }
 }
+
+/// Differential tests of the round-2b adapter rewrite against the frozen bodies (test code only).
+#[cfg(test)]
+#[path = "r1_pool_adapter_differential_tests.rs"]
+mod differential_adapter;
