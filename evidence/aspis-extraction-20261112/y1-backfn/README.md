@@ -427,11 +427,122 @@ bb2fd63c…, y1_mutants.py f6b7e58c…, y1_gate_job2.sh e3a903c0…. LLBC and Fu
 `results/gate-4/programs/inputs.sha256`. The cross-check against the elaborated-term walk still agrees for both
 programs at both commits (`results/gate-4/cross-*.txt`).
 
+## 12. Iterator walks the model cannot give back (lead, 15 November; privacy lead's section H)
+
+Section H of the privacy lead's review (branch codex/pv-aspis-rev2b-20261112, commit d56f70c663e) names two shapes
+that lose a write with this tool pair:
+1. A std method other than next/next_back walking a mutable iterator: `nth_back`, `rposition`, `find`, `position`,
+   `for_each`, `rfold`, `last`.
+2. A forward walk of a generic `I: Iterator<Item = &mut u32>` taken by value.
+
+### 12.1 Plants: second batch (y1_plant/, entries-2.txt; job Y1-plant2-1)
+
+Eight functions `m1`..`m8` (constants 501..508) were emitted in both forms with the same flags as before. All Charon
+exits were 0. All Aeneas exits were 0 except `m3_find` (exit 2: "lifetime constraint relating a higher-ranked
+lifetime to a free lifetime", `core/src/slice/iter/macros.rs` 338). Tables: `results/plant2-1/`. In both forms:
+
+| plant | write in the emitted Lean | gate ix (Lean, --llbc) | iii name scan | iii' (types) | iv' (types) | E rules (LLBC) |
+|---|---|---|---|---|---|---|
+| m1 `iter_mut().nth_back(0)` then write | passed to the give-back of an external axiom (`nth_back_back it1 (some 501)`) | quiet | 0 | pass | pass | **E1** |
+| m2 `rposition(\|x\| { *x = ..; false })` | in the closure; the axiom's result does not consume it | quiet | 0 | pass | pass | **E1** (+E2) |
+| m3 `find(..)` then write | rejected by Aeneas (no emission) | - | 0 | pass | pass | **E1** |
+| m4 `position(\|x\| { *x = ..; false })` | in the closure, not consumed | quiet | 0 | pass | pass | **E1** |
+| m5 `for_each(\|x\| *x = ..)` | in the closure, not consumed (`for_each` axiom `IterMut T -> F -> Result (IterMut T)`) | quiet | 0 | pass | pass | **E1** |
+| m6 `rfold((), ..)` | in the closure; no iterator comes back | **U** | 0 | pass | pass | **E1** (+E2) |
+| m7 `last()` then write | passed to the give-back of an external axiom | quiet | 0 | pass | pass | **E1** |
+| m8 generic `I: Iterator<Item=&mut u32>` walked by value | lost (508 absent); the helper ignores the item | **U** (3-component pattern against the trait model's 2) | 0 | pass | pass | **E3** (strict also E2 on `into_iter`) |
+
+The existing rules catch only m6 and m8, both through U, and none of iii, iii' or iv' fires on any of the eight.
+Rule C lists nothing here: the axioms' arguments hold no opaque type.
+
+### 12.2 New LLBC rules (fv_emit_gate_iterwalk.py)
+
+The rules apply to every call in the body of a function of the inspected crates.
+
+- **E1:** a call of an `Iterator` or `DoubleEndedIterator` method other than `next`/`next_back` on a mutable iterator,
+  i.e. one whose Item or Self is or contains `&mut`, or is a std iterator type with `Mut` in its last name segment.
+  This covers the callee's trait impl, its trait default, or a call through a trait clause.
+- **E2:** a call that instantiates a type parameter of the callee with a type that is or contains `&mut`. That
+  includes a Mut-named std iterator, and through the fields of the inspected crates' structs and closures. Two
+  exemptions: the callee is an inspected function whose body the LLBC contains, or it is named in `--keeps`.
+- **E3**, added because E2's own exemption leaves a gap: a call of `next`/`next_back` through a trait clause whose
+  Item is or contains `&mut`. The library models the trait method as `Self -> Result (Option Item x Self)`, with no
+  give-back, so every generic walk of a mutable iterator loses its write (m8, and G shape 5). E2 cannot see this,
+  because it exempts the generic helper, whose body is in the LLBC.
+
+`--keeps` is meant for library definitions shown in Y2's positive runs to keep the write. Y2 has not reported. So
+`y1_keeps.txt` holds one entry on Y1's own evidence, for you to confirm: the blanket `IntoIterator::into_iter`
+(the `for x in it` desugaring). It is the identity in the library (Iter.lean 193-199), and Y1's controls c1, c5, c7
+and x4 keep their writes through it.
+
+Plant results (job Y1-ixe-2, `results/ixe-2/plants/`, both forms identical; the full list is in
+`results/ixe-2/plants/*.keeps.tsv`):
+- Every lossy iterator plant fires: m1-m7 E1; m8 E3; the reversed shapes p1, p1b, p2, p3, p4 and x7 E1 and E2; p4b
+  E2.
+- Every control is quiet with the keeps file. Strict mode (no keeps) adds E2 on the forward `for` loops over
+  IterMut, ChunksMut and RChunksMut (c1, c5, c7, x4). Those keep their writes, which is the cost of E2 without a keep
+  list.
+- The cell, pointer and Box plants are quiet. E rules are iterator rules only; the cells stay with rule C and iv'.
+
+### 12.3 On-chain, head 0e08c52c3ca (Stream C's emission; LLBC f678d868… and e9cfa558…)
+
+| program | E1 | E3 | E2 (strict = with keeps) |
+|---|---|---|---|
+| verifier | 0 | 0 | 2 |
+| Pool | 0 | 0 | 18 |
+
+No iterator walk of a mutable iterator: no E1 and no E3. The E2 hits involve only two callees. Both were classified
+by hand after the run, and the rule was not changed:
+- **`core::cell::{impl Deref for Ref}::deref` with `T = &mut [u8]`:** verifier `owned::snapshot`; Pool, 18 functions
+  reading account data. This is the shared `Deref` of the read guard `try_borrow_data` returns
+  (`Ref<&mut [u8]>`): a read, with no write possible through it. It is an external axiom under the trust row
+  S2TrustedSdkBorrow.
+- **`core::convert::{impl TryInto for T}::try_into` with `&mut [u64] -> &mut [u64; 416]`:** verifier
+  `one_tx::base_lanes_tight`. The emitted Lean keeps the write: the library's `TryFromMutArraySlice.try_from`
+  returns a backward function, which the body applies on the success path (`let s1 := try_from_back
+  (core.result.Result.Ok array1)`). Gate ix A excuses only the error-path drop.
+
+Neither is a lost write. Whether they become keeps entries is for you to decide: one is an SDK/std axiom (read
+side), the other a library definition with a give-back. Until then, rule E2 does not pass on-chain as specified.
+
+### 12.4 Second check: the privacy lead's typegate_llbc.py, unchanged
+
+`pvtypegate/typegate_llbc.py`, sha256 e42fe740…, as in their H.1, run with no option except `--json`. Output:
+`results/ixe-2/head/*.typegate.*`. Both programs exit 1.
+
+| rule | verifier | Pool | what it fires on |
+|---|---|---|---|
+| 1, 1c, 1f (adaptor over a mutable iterator) | 0 | 0 | nothing |
+| 2 (core::cell write method) | 0 | 0 | nothing |
+| 4 (generic over `&mut` items) | 0 | 0 | nothing |
+| E (Charon error) | 0 | 0 | nothing |
+| 2b (cell-carrying value to a bodiless function) | 8 | 126 | AccountInfo, which contains `Rc<RefCell<..>>`, passed to SDK and std functions with no body: slice `index`/`len` over `[AccountInfo]`, `try_borrow_data`, `try_lamports`, `data_len`, `lamports`, `clone`, `invoke`, and the write boundaries. This is the account-handle class that rule C lists and the trust rows cover. |
+| 2c (propagation of 2b to callers) | 4 | 107 | the handlers and dispatchers that pass AccountInfo on |
+| 3 (raw pointer) | 2 | 2 | Charon's generated drop glue `impl Destruct for [T0]` (slice drop through `*mut T0`), not Aspis code |
+
+No iterator or cell-write hit in either program, which agrees with E1/E3. Its 2b/2c lines are the account boundary,
+already covered by rule C plus the trust rows.
+
+### 12.5 Receipts
+
+| attempt | command | exit | wall | peak RSS kB | cgroup peak B |
+|---|---|---|---|---|---|
+| Y1-plant2-1 | `y1_plant2_job.sh y1/runs/plant2-1 …/meta-all-1/lib/meta.tsv` | 0 | 0:30.33 | 163,864 | 77,389,824 |
+| Y1-ixe-1 | `y1_ix_e_job.sh y1/runs/ixe-1 …` | 0; not used: a shell-quoting bug in the job script left the plant outputs empty (the head outputs equal Y1-ixe-2's); fixed | 0:21.68 | 415,732 | 452,227,072 |
+| Y1-ixe-2 | `y1_ix_e_job.sh y1/runs/ixe-2 y1/runs/plant-1 y1/runs/plant2-1` | 0 | 0:31.72 | 415,576 | 442,630,144 |
+
+No memory event. Script hashes as run: fv_emit_gate_iterwalk.py 38a57b80…, y1_keeps.txt 652c2830…,
+y1_ix_e_job.sh c781f757…, y1_plant.sh 50fe04db…, y1_plant_table.py 0de3a157…, y1_plant2_job.sh 09a0729f….
+
+Not wired into the driver: the E rules are not in the `fv_emit_job.sh` patch, and the on-chain E2 hits above would
+fail it today.
+
 ## Files
 
 `fv_emit_gate_backfn.py` (the gate), `fv_emit_gate_rulec_rows.py` (rule C rows), `y1_plant/` and `y1_plant.sh`
 (plants), `y1_plant_table.py`, `y1_mutants.py`, `y1_meta.lean`, `y1_meta.sh` and `y1_meta_all.sh` (Lean companion
 and library dump), `y1_crosscheck.py`, `y1_lib_table.py`, `y1_gate_job.sh` (first run), `y1_gate_job2.sh` (follow-up
-run), `y1_crows_job.sh` (row check), `driver/` (patched job script and patch), `rulec/inventory/` (trust inventory,
+run), `y1_crows_job.sh` (row check), `fv_emit_gate_iterwalk.py`, `y1_keeps.txt`, `y1_ix_e_job.sh`,
+`y1_plant2_job.sh` and `pvtypegate/` (section 12), `driver/` (patched job script and patch), `rulec/inventory/` (trust inventory,
 research d5be496dbdf) and `rulec/inventory-63f493135204/` (as read for Y1-gate-4), `results/` (gate-1, gate-4,
-crows-1, meta-all-1, plant-1 Lean outputs and hashes), `receipts/`.
+crows-1, ixe-2, meta-all-1, plant-1 and plant2-1 Lean outputs and hashes), `receipts/`.

@@ -41,3 +41,11 @@ pub fn r_c5_chunks_mut_fwd(a: &mut [u32]) { c5_chunks_mut_fwd(a) }
 pub fn r_c6_dead_local(x: u32) -> u32 { c6_dead_local(x) }
 pub fn r_c7_field_iter_mut(s: &mut S2) { c7_field_iter_mut(s) }
 pub fn r_c9_use_returned_borrow(a: &mut [u32; 8]) { c9_use_returned_borrow(a) }
+pub fn r_m1_nth_back(a: &mut [u32]) { m1_nth_back(a) }
+pub fn r_m2_rposition(a: &mut [u32]) -> Option<usize> { m2_rposition(a) }
+pub fn r_m3_find(a: &mut [u32]) { m3_find(a) }
+pub fn r_m4_position(a: &mut [u32]) -> Option<usize> { m4_position(a) }
+pub fn r_m5_for_each(a: &mut [u32]) { m5_for_each(a) }
+pub fn r_m6_rfold(a: &mut [u32]) { m6_rfold(a) }
+pub fn r_m7_last(a: &mut [u32]) { m7_last(a) }
+pub fn r_m8_generic_fwd(a: &mut [u32]) { m8_generic_fwd(a) }
