@@ -11,6 +11,7 @@
 //! `"verifier": {"program": id}`: the verifier program then runs in LiteSVM (its ELF from `programs`), and the
 //! fixture carries its result and return data as the Lean side's oracle values, read from the runtime log
 //! (`Program <id> success|failed`, the last `Program return: <id> <base64>`).
+//! A spec may set `"compute_budget_limit": n` (LiteSVM's compute budget raised to n, as lane F3's sequence tool does).
 //! usage: f2_pool_replay <pool.so> <out dir> <spec.json>...
 //! spec: {"name", "pool_program", "payer", "slot", "instruction": {"accounts": [{"key","is_signer","is_writable"}],
 //!        "data_hex"}, "accounts": [{"key","lamports","owner","executable","data_hex"}], "programs": [{"key","elf"}]}
@@ -20,6 +21,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use solana_account::Account;
 use solana_address::Address;
+use solana_compute_budget::compute_budget::ComputeBudget;
 use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_instruction::{account_meta::AccountMeta, Instruction};
 use solana_message::Message;
@@ -93,6 +95,11 @@ fn main() -> Result<()> {
         let payer = address(spec["payer"].as_str().context("payer")?)?;
         let slot = spec["slot"].as_u64().context("slot")?;
         let mut svm = LiteSVM::new().with_sigverify(false).with_log_bytes_limit(None);
+        if let Some(limit) = spec["compute_budget_limit"].as_u64() {
+            // a raised compute limit (as lane F3's sequence runs), for states whose deposits exceed 1,400,000
+            let nesting = LiteSVM::mainnet_feature_set().is_active(&agave_feature_set::raise_cpi_nesting_limit_to_8::ID);
+            svm = svm.with_compute_budget(ComputeBudget { compute_unit_limit: limit, heap_size: 256 * 1024, ..ComputeBudget::new_with_defaults(nesting) });
+        }
         svm.warp_to_slot(slot);
         let mut rent = Vec::with_capacity(17);
         rent.extend_from_slice(&2_540u64.to_le_bytes());
