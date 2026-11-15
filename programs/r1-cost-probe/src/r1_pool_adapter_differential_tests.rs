@@ -2254,3 +2254,35 @@ fn r2i_pin_handlers_record_sets_and_seeded_mutants() {
         println!("R2I pin handler differential: {count} cases; {changed_failures} failed paths omit clear");
     });
 }
+
+#[cfg(feature = "one-tx")]
+#[test]
+fn r2i_result_value_matches_pin_and_boundary_sets_once() {
+    with_stubs(|| {
+        for name in ["transfer-13", "transfer-255", "transfer-1023", "withdrawal-13", "withdrawal-255", "withdrawal-1023"] {
+            let statement = decode_pool_v1_pair_forest_terminal_statement_v1(&fixture(name)).unwrap();
+            R2I_SETS.lock().unwrap().clear();
+            let old = super::owned::r2i_reference::emit_result(&statement);
+            let sets = R2I_SETS.lock().unwrap().clone();
+            R2I_SETS.lock().unwrap().clear();
+            let output = super::emit_result(&statement).unwrap();
+            let mut planted = output.clone(); planted[0] ^= 1;
+            assert_ne!(sets,vec![planted],"planted output mutation escaped");
+            assert_eq!(old,Ok(()));
+            assert!(R2I_SETS.lock().unwrap().is_empty(),"handler still sets data");
+            crate::set_return_data_v1(&output);
+            assert_eq!(sets,vec![output]);
+            assert_eq!(sets,*R2I_SETS.lock().unwrap());
+        }
+        // Entry admission errors and the removed stage1 path never set output.
+        for data in [&[][..], &[3,10], &[3,11], &[4], b"ASQ8"] {
+            R2I_SETS.lock().unwrap().clear();
+            assert!(crate::process_r1_cost_probe_instruction(&Pubkey::new_unique(),&[],data).is_err());
+            assert!(R2I_SETS.lock().unwrap().is_empty());
+        }
+        // The boundary preserves an explicit empty set, distinct from no call.
+        R2I_SETS.lock().unwrap().clear();
+        crate::set_return_data_v1(&[]);
+        assert_eq!(*R2I_SETS.lock().unwrap(),vec![Vec::<u8>::new()]);
+    });
+}

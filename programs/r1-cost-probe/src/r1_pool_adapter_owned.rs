@@ -1682,7 +1682,7 @@ fn frozen_stage2_owned_one_tx(program_id: &Pubkey, accounts: &[OwnedAccount], da
 #[cfg(all(test, feature = "one-tx"))]
 pub(crate) mod r2i_reference {
     use super::*;
-fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> ProgramResult {
+pub(crate) fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> ProgramResult {
     let result = PoolV1PairForestTerminalResultV1 {
         transition_kind: statement.transition_kind(),
         master_account: statement.common().master_account,
