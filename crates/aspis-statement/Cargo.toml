@@ -21,8 +21,8 @@ insecure-test-logup-compression = []
 # queries. This preserves the proof and verifier equations while allowing a
 # deployment build to dead-strip the six complete RATE512 lookup tables.
 spend-dynamic-rate512 = []
-# Host by default; the separate Pool V1 program enables this explicitly for
-# SBF. Frozen verifier builds do not enable it.
+# The `pool_v1` module: always on the host, on SBF only with this feature. The Pool program and the
+# deployed verifier program enable it; `programs/aspis-verifier` enables it only in its probe features.
 pool-v1-kernel = []
 # Algebraic rewrite of the pair-forest public-digest constraints, on in the deployed
 # verifier build (through `optimized-terminal`): each four-lane residual is packed before
