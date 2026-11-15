@@ -716,6 +716,54 @@ No memory event. The local rerun gives the same rows, matched rows and verdicts 
 identical). Only the match column and the count line are new. Input hashes are in `results/c2-1/inputs.sha256`,
 `results/c2-1/externals.sha256` and `results/c2-2-local/inputs.sha256`.
 
+## 15. Round 2f emission (lead, 15 November)
+
+The emission is round 2f's own: branch aspis/r2f-cpi-read-20261114, 17ac974ab2e, at `W/r2f/x7/runs/r2f-17ac974ab2e`
+(read only). The maps are those of research a1c9c03137c, copied with blob ids in `rulec/inventory-r2f-a1c9c03137c/`:
+- **Pool:** `ASPIS-POOL-EXTERNALS-TRUST-MAP-r2f-17ac974ab2e.tsv` (72 rows).
+- **Verifier:** the SDK and STD maps, unchanged.
+
+Job Y1-r2f-1 (`y1_r2f_job.sh`; outputs in `results/r2f-1/`, emission hashes in `results/r2f-1/emission.sha256`) ran
+Y1's own copies of the gates. Gate ix used `--llbc` and Y1's library table, with the boundary list from the r2f
+config's `write_boundaries`.
+
+| program | gate ix (A/B/U) | rules C/D rows | E rules | check C2 |
+|---|---|---|---|---|
+| verifier | pass | pass | pass (provisional: the TryInto keep, as at the head) | pass, 50 of 50 exact |
+| Pool | pass | pass (33 callees) | pass | pass, 72 of 72 exact (63 functions, 9 types) |
+
+The verifier's Funs.lean is the head's (9d3a2bea…), and its externals.tsv is unchanged (fdfa09bf…).
+
+**The three CPI read boundaries** (`account_write.invoke_copy_v1`, `invoke_copy_two_v1`, `invoke_signed_copy_two_v1`;
+the config's `cpi_read_boundaries`):
+- They are the only new rows of the Pool's externals.tsv; 69 head rows plus 3 gives 72.
+- Gate ix lists each under rule C, with 2 call sites each.
+- In both the C/D row check and C2, each resolves exactly to its new row, `RuntimeCpi + S2TrustedSdkBorrow`.
+
+**Classes, compared with the head 0e08c52c3ca:**
+- **Gate classification:** no other Pool callee changed rule or row. The read-side call counts fell, because those
+  reads now go through the boundaries: `Ref::deref` 32 to 25, `try_borrow_data` 32 to 25, `data_len` 22 to 11,
+  `data_is_empty` 7 to 5, `lamports` 5 to 3. The E2 shared-only exemptions are still all `Ref<&mut [u8]>::deref`
+  (16 Pool lines and 1 verifier line, against 18 and 1 at the head). Three Pool functions now have such a read
+  (`account_data_or_empty_v1`, `zeroed_values_of_account_v1`, `account_copy_v1`), and five no longer do
+  (`require_program_owned_zeroed`, `authenticate_verifier_selection_v1` and `_v2`, `validate_exact_deposit_delta_v1`,
+  `validate_exact_withdrawal_delta_v1`).
+- **Map level:** two existing rows have a different trust row in the r2f map than in the Pool map of research
+  0ab843154e4. C2 passes either way, because it checks only that a row exists.
+  - **Option `PartialEq::eq`:** CoreOptionResultCombinators (HM-C) becomes CoreArraySliceOps (HM-D). This matches the
+    verifier's STD map.
+  - **`solana_sysvar::rent::{impl Sysvar for Rent}::get`:** "RuntimeRent (new runtime row) / SDK Rent methods" becomes
+    RuntimeClockSlotBinding, with the note "existing". This looks like a regeneration slip. The `solana_rent::Rent`
+    type row stays RuntimeRent, and ASPIS-TRUST-ROWS describes RuntimeRent as covering `Rent::get` at dispatch. It is
+    for the soundness lead to confirm or correct. The Pool map of the frozen line, `…-20261114.tsv` at a1c9c03137c,
+    keeps RuntimeRent for it and only appends the three boundary rows.
+
+Receipt: Y1-r2f-1, exit 0, wall 0:10.63, peak RSS 421,836 kB, cgroup peak 423,964,672 B, no memory event, slot 1.
+Scripts as run: fv_emit_gate_backfn.py 0d0a4163…, fv_emit_gate_iterwalk.py 586f2179…,
+fv_emit_gate_rulec_rows.py e25df52d…, fv_emit_gate_extmap.py 9bd6a83b…, y1_keeps.txt 667267c2…, y1_r2f_job.sh
+9b29b31b…. All inputs are hashed in `results/r2f-1/inputs.sha256`. The r2f Pool externals.tsv (5b297a1d…) is copied
+to `results/r2f-1-local/`.
+
 ## Files
 
 `fv_emit_gate_backfn.py` (the gate), `fv_emit_gate_rulec_rows.py` (rule C rows), `y1_plant/` and `y1_plant.sh`
