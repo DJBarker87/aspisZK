@@ -658,3 +658,91 @@ What the runs rest on (unchanged from round 2f):
 - the deposit sequence runs at F3's raised compute limit;
 - the multisig limitation above;
 - the not-covered list of the round 2f extension.
+
+# The final head 80a44547ef4 (15 November): the run for the pin
+
+aspis-next 80a44547ef4d5dfbd64f563be2a316db0502f61b (round 2h, the round 2f fix and round 2g, with 2g's follow-up and
+comment commits). One command, `bin/f2_full_v2.sh` (label `head80`); everything under `head80/`.
+
+## Inputs
+
+- Emission: lane F3's X7 run `W/f3/r2g/x7c/runs/r2g-80a44547ef4`, `pool/aeneas/raw/AspisX2`:
+  - `Funs.lean` 0d92e6ef3b00254724062ada63927527227fc765d6806ea036a90d9d715e1758;
+  - `Types.lean` 74214e0475c449d5f0288a68be16c016ecbe93f4323d2cd326773380e5d4d20a;
+  - `FunsExternal_Template.lean` 8f60e8a1841a127098d10260e20ac080d3b3532e9a6a92c85c400aa384be1afc (identical to
+    43f80fd9d67's);
+  - the types template unchanged.
+
+  All are compiled as byte copies (`head80/build/inputs.sha256`).
+- Signature check first: 74 of 74, 66 identical, 8 differing only by `Type _` written `Type`
+  (`head80/sigcheck.txt`). Round 2g did not change the externals, so the package is `fix43/pkg/` unchanged.
+- Source tree: a fresh archive of the commit (`bin/f2_tree.sh`, which makes the tree as `fv_frz_tree.sh` does with its
+  temporary files under `W/f2`) at `W/f2/tree-80a44547ef4`. Archive sha256
+  ad4702a7bad0944658904fd40104b07aa5a26642a64eaca32068c4392864c521, files sha256
+  04d9645e9a635c2b2fb7522b07ac75d694b1752913ccc81bf7fa91c9eb19f6d6 (1,876 files), both equal to F3's manifest of its
+  run. Its copy for the tools is `W/f2/src-head80`, target `W/f2/target-head80`.
+- Reference Pool ELF: 3c530d3445d779392b0871acbe47c4f0bb86cd7d44172122f29971ea4e2b28b0, 347,144 bytes, F3's X7 SBF
+  build of the commit (`W/f3/r2g/x7c/runs/r2g-80a44547ef4/sbf/pool/artifacts/aspis_pool.so`, as its `steps.tsv`
+  records).
+- Verifiers:
+  - recorded Aspis settlements: the deployed devnet verifier 6f53dc5a…;
+  - worst-case settlements: 02ce4424722f7232966d19cc5080a3c1908542b153cfb6723c78e2d7cb4d5a17 (measurement ids,
+    round 2h's, `W/r2h/out/R2H-c2-meas`).
+- Version 2 of the generators (`bin/f2_tools_build_v2.sh`, `bin/f2_pool_seq_specs_v2.rs`, diff against version 1 in
+  `bin/f2_pool_seq_specs_v2.vs-v1.diff`). The deposit sequence raises LiteSVM's compute limit only when
+  `F2_SEQ_RAISED_LIMIT` is set. It was not set: **the sequence ran at the real limit**. Each transaction carries a
+  compute-unit limit of 1,400,000 with LiteSVM's default budget, and every sequence spec has
+  `compute_budget_limit: null`, so the replay also used the real limit. Binaries: `one_tx_worst` 36cbbbec…,
+  `f2_pool_seq_specs` 44a86389…, `f2_pool_replay` 9473ed25…, `f2_boundary_unit` 5fb5acbe…
+  (`head80/receipts/F2-head80-tools/stdout.log`).
+
+## Runs (`head80/receipts/`, every scope without an OOM kill)
+
+| Attempt | Step | Cap | Exit | Wall | Peak RSS |
+|---|---|---|---|---|---|
+| F2-head80-compile | package, 0 errors (`Funs` C 10.5 MB) | 8 GiB | 0 | 1:04.27 | 2,731,708 kB |
+| F2-head80-link | executable 9779b484faa586eda2c7e553550940ca08c03058d1747513e79aaeb3c203525e, 148,655,784 bytes | 4 GiB | 0 | 0:38.80 | 1,153,388 kB |
+| F2-head80-tools | generators and reference tools from the tree | 4 GiB | 0 | 6:35.64 | 634,892 kB |
+| F2-head80-gen | 315 Pool fixtures, 12 unit fixtures, Rust outcomes | 2 GiB | 0 | 0:49.60 | 283,576 kB |
+| F2-head80-unit | the five boundaries on their own | 2 GiB | 0 | 0:04.55 | 76,568 kB |
+| F2-head80-s1 | recorded Aspis pool-initialize | 2 GiB | 0 | 0:00.59 | 74,448 kB |
+| F2-head80-s2 | the other 314, stop at the first difference | 2 GiB | 0 | 6:09.68 | 90,936 kB |
+
+## Result: no disagreement, 327 of 327
+
+- Boundary units: 12 of 12 identical (`head80/run-unit/compare.txt`).
+- S1: identical (`head80/run-s1/`).
+- S2: 314 of 314 identical (`head80/run-s2/compare.txt`).
+- Every fixture agrees between the emitted definitions and the Pool ELF 3c530d34 in the result (Ok or the same
+  error), every account's post-state (lamports, owner, executable flag, complete data), the return data, and the
+  Pool's cross-program calls in order.
+- The Rust outcomes (`head80/replay.txt`): 289 accepted and 26 rejected, the same decisions as on 43f80fd9d67.
+
+Deposit sequence at the real limit:
+- the sequence tool's own run: 258 steps, 0 failures, every step within 1,400,000;
+- the replays: all 258 accepted, transaction compute at most 1,351,161 (`seq.json`, hash in
+  `gen-outputs.sha256`);
+- round 2g brings the deposits into a non-empty lane under the limit, as the lead expected.
+
+Worst-case settlement compute on this Pool ELF, from the replays (transaction compute, verifier 02ce4424):
+
+| Scenario | Marker absent | One lamport | Full rent |
+|---|---|---|---|
+| withdrawal at genesis (0 leaves) | 1,244,505 | 1,248,592 | 1,246,976 |
+| withdrawal at rollover (255 leaves) | 1,259,948 | 1,264,035 | 1,262,419 |
+| transfer at rollover (255 leaves) | 1,239,818 | 1,243,905 | 1,242,289 |
+
+What the agreement rests on is unchanged from the 43f80fd9d67 run:
+- the verifier's result and return data are fixture values taken from the same LiteSVM run;
+- multisig is not modelled;
+- a rejection after a former write point was not obtained;
+- the not-covered list of the round 2f extension, without the deposit sequence's raised limit, which this run no
+  longer needs.
+
+The record holds:
+- Stream C's cases, the units and nine of the sequence's steps, with their specs, fixtures, Rust outcomes and Lean
+  outputs;
+- the worst-case specs and their Lean comparison lines.
+
+Everything else is identified by hash in `head80/gen-outputs.sha256`; the files are on the host under
+`W/f2/full-head80`.
