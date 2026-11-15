@@ -1,5 +1,10 @@
 # Library-defined Lean declarations used by the on-chain emissions at 80a44547ef4
 
+SUPERSEDED (15 November) by the privacy lead's Lean-resolved inventory (`import Aeneas`, `env.find?`), which finds
+verifier 178 and Pool 137 names: this name-suffix scan misses 88, nearly all the macro-generated scalar families
+(wrapping/checked operations, to/from_le_bytes, saturating_sub, scalar Clone/Copy/PartialEq/Ord/Default instances).
+Kept for the record.
+
 Status: target not yet established. An inventory, not a check: which declarations of the Aeneas Std library (native
 library of Aeneas 0d21a9ec, host tree `W/x3/aeneas-src/backends/lean`) the emitted verifier and Pool reference, so that
 the library models can be compared with Rust on the union of the client's and the programs' uses (the privacy lead's
