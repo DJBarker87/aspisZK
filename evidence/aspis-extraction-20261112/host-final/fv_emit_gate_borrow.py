@@ -113,7 +113,7 @@ def analyse(path, cfg):
     g = G(path)
     crates = cfg['crates']
     local = lambda n: n.split('::')[0] in crates
-    bnames = cfg['write_boundaries'] + cfg.get('cpi_read_boundaries', [])
+    bnames = cfg['write_boundaries'] + (cfg.get('cpi_read_boundaries', []) + [b for b in cfg.get('return_data_boundaries', []) if b.startswith('account_write.')])
     suffix = lambda lean: '::' + lean.replace('.', '::')
     is_boundary = lambda n: any(n.endswith(suffix(b)) for b in bnames)
     cpi = [suffix(c)[2:] for c in cfg.get('cpi_call_externals', ['solana_program.program.invoke', 'solana_program.program.invoke_signed'])]
@@ -206,7 +206,7 @@ def analyse(path, cfg):
 def boundary_sources(cfg, tree):
     out, missing = [], []
     own = cfg['crate_dirs'][0]
-    for b in cfg['write_boundaries'] + cfg.get('cpi_read_boundaries', []):
+    for b in cfg['write_boundaries'] + (cfg.get('cpi_read_boundaries', []) + [b for b in cfg.get('return_data_boundaries', []) if b.startswith('account_write.')]):
         mod, fn = b.rsplit('.', 1)
         p = os.path.join(tree, own, 'src', *mod.split('.')) + '.rs'
         if not os.path.exists(p):

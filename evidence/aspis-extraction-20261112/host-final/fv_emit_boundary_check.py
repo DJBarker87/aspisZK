@@ -417,7 +417,37 @@ def item_end(toks, j):
     return len(toks) - 1
 
 
-def check_cpi_named(path, wanted):
+def check_5(c):
+    first = c.line()
+    c.seq('# [ inline ( never ) ] fn')
+    name = c.ident()
+    c.take('(')
+    data = c.ident()
+    c.seq(': & [ u8 ] ) { solana_program : : program : : set_return_data (')
+    if c.ident() != data: raise X2C.Fail('form 5 output argument differs from parameter')
+    c.seq(') ; }')
+    return name, first, c.t[c.i - 1][1]
+
+
+def check_6(c):
+    first = c.line()
+    c.seq('# [ inline ( never ) ] pub ( crate ) fn')
+    name = c.ident()
+    c.take('(')
+    instruction = c.ident()
+    c.seq(': & Instruction ,')
+    infos = c.ident()
+    if infos == instruction: raise X2C.Fail('duplicate parameter names')
+    c.seq(": & [ AccountInfo < '_ > ] , ) - > Result < Option < ( Pubkey , alloc : : vec : : Vec < u8 > ) > , ProgramError > {")
+    c.seq('program : : set_return_data ( & [ ] ) ; program : : invoke (')
+    if c.ident() != instruction: raise X2C.Fail('form 6 wrong instruction argument')
+    c.take(',')
+    if c.ident() != infos: raise X2C.Fail('form 6 wrong account infos argument')
+    c.seq(') ? ; Ok ( program : : get_return_data ( ) ) }')
+    return name, first, c.t[c.i - 1][1]
+
+
+def check_cpi_named(path, wanted, checker=check_c):
     text = open(path).read()
     results, ok = [], True
     for name in wanted:
@@ -433,7 +463,7 @@ def check_cpi_named(path, wanted):
         toks = toks_all[:end + 1]
         try:
             c = X2C.Cursor(toks, 0)
-            n, a, b = check_c(c)
+            n, a, b = checker(c)
             if c.i != len(toks):
                 raise X2C.Fail('trailing tokens after the function')
             results.append((n, a, b, 'pass', ''))
@@ -476,7 +506,7 @@ def check_module(path):
         k = item_end(toks, start)
         sub = toks[start:k + 1]
         verdicts = []
-        for form, fn in (('D/Z/L', X2C.check_fn), ('C', check_c)):
+        for form, fn in (('D/Z/L', X2C.check_fn), ('C', check_c), ('6', check_6)):
             try:
                 cc = X2C.Cursor(sub, 0)
                 r = fn(cc)
@@ -490,7 +520,7 @@ def check_module(path):
         if verdicts[-1][1] is not None:
             form, r, _ = verdicts[-1]
             name, a, b = r[0], r[1], r[2]
-            results.append((name, a, b, r[3] if form == 'D/Z/L' else 'C', 'pass', ''))
+            results.append((name, a, b, r[3] if form == 'D/Z/L' else form, 'pass', ''))
         else:
             ok = False
             j = start
@@ -504,6 +534,14 @@ def check_module(path):
 
 def main():
     a = sys.argv[1:]
+    if a and a[0] in ('--output', '--return-data'):
+        form, checker = ('5', check_5) if a[0] == '--output' else ('6', check_6)
+        ok, res = check_cpi_named(a[2], [a[1]], checker)
+        print('file %s' % a[2])
+        for n, f, l, v, why in res:
+            print('  %s %s lines %d-%d form %s %s' % (v,n,f,l,form,why))
+        print('overall', 'pass' if ok else 'FAIL')
+        sys.exit(0 if ok else 1)
     if a and a[0] == '--cpi':
         ok, res = check_cpi_named(a[2], a[1].split(','))
         print('file %s' % a[2])

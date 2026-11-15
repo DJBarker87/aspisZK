@@ -15,7 +15,7 @@ W=/home/dombarker/project-offloads/future-version-20261111
 S=$1; L=$2; POOL=${3:-37hdATMkskKX1hiCWhz4nnzkD7GauYwX8EQwcpUDb3Zt}; REG=${4:-9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q}
 T=/home/dombarker/.local/share/solana/install/releases/3.1.13/solana-release/bin/cargo-build-sbf
 B=$(cd $(dirname $0) && pwd)
-X=${FV_X7_ROOT:-$W/x7}   # consolidated driver (Y1): output root, default W/x7
+X=${FV_X7_ROOT:-$W/x7f}   # consolidated driver (Y1): output root, default W/x7
 O=$X/runs/$L/sbf; mkdir -p $O
 rc_all=0
 for P in verifier pool; do

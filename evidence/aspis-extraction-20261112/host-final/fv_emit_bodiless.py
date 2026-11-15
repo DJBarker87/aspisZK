@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fv_emit_lean import blocks, crate_of
 
 R, cfg = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
-expected = set(cfg['write_boundaries']) | set(cfg['runtime_wrappers']) | set(cfg.get('cpi_read_boundaries', []))   # lane R2F: the CPI read boundaries (form C), a named class of PIN-RULES section 5
+expected = set(cfg['write_boundaries']) | set(cfg['runtime_wrappers']) | set(cfg.get('cpi_read_boundaries', [])) | set(cfg.get('return_data_boundaries', []))   # lane R2F: the CPI read boundaries (form C), a named class of PIN-RULES section 5
 rows = []
 for f in ('TypesExternal_Template.lean', 'Types.lean', 'FunsExternal_Template.lean', 'Funs.lean'):
     for b in blocks(R / f):

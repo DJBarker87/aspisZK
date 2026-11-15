@@ -44,8 +44,9 @@ set -u
 export PYTHONDONTWRITEBYTECODE=1   # Y1: a run writes nothing into the script directory
 W=/home/dombarker/project-offloads/future-version-20261111
 B=$(cd $(dirname $0) && pwd)
-X=${FV_X7_ROOT:-$W/x7}
+X=${FV_X7_ROOT:-$W/x7f}
 S=$W/$1; L=$2; O=$X/runs/$L; TG=$X/target/$L
+TRUST=${FV_TRUST_ROOT:-$B/trust}
 CV=$B/fv_emit_cfg_verifier.json; CP=$B/fv_emit_cfg_pool.json
 PLANT_M=$W/x1b/runs/probe-m/runs/C/out.llbc     # X1b's control crate x1b_probe_m (reversed mutable iterator)
 PLANT_W=$W/x1/runs/rw2b/runs/C/out.llbc         # X1's rw2b emission (lifecycle handlers borrow mutably)
@@ -120,21 +121,26 @@ done
 # ---- gates (each prints a final 'gate (..) ...: pass|FAIL' line)
 rm -f $O/gates/*.txt $O/notes.txt   # a post phase regenerates every gate output
 tcfg() {  # tcfg <program> <column>: a column of trust/TRUST-MAPS.tsv (2 maps, 3 previous maps, 4 section, 5 transition)
-  awk -F'\t' -v p=$1 -v c=$2 '$1==p {print $c}' $B/trust/TRUST-MAPS.tsv
+  awk -F'\t' -v p=$1 -v c=$2 '$1==p {print $c}' $TRUST/TRUST-MAPS.tsv
 }
+st r2i-sites sh -c "python3 -I $B/r2i_return_sites.py $S $O > $O/gates/r2i-sites.txt" || exit 1
 for P in verifier pool; do
   CF=$B/fv_emit_cfg_$P.json; NS=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['ns'])" $CF); R=$O/$P/aeneas/raw/$NS
   st g1-$P sh -c "python3 -I $B/fv_emit_bodiless.py $R $CF > $O/gates/i-bodiless-$P.txt"
   st g2-$P sh -c "python3 -I $B/fv_emit_complete.py $O/$P/charon/out.llbc $R $CF > $O/gates/ii-complete-$P.txt"
   mkdir -p $O/info
   st g5-text-$P sh -c "python3 -I $B/fv_emit_gate_writeorder.py $CF $R > $O/info/v-writeorder-text-$P.txt"
+  if [ "$P" = pool ]; then
+    st r2i-cpi-teeth sh -c "python3 -I $B/r2i_cpi_teeth.py $R $O/gates/r2i-cpi-teeth > $O/gates/r2i-cpi-teeth.txt" || exit 1
+    st r2i-rac-teeth sh -c "python3 -I $B/r2i_rac_teeth.py $O/pool/charon/out.llbc > $O/gates/r2i-rac-teeth.txt" || exit 1
+  fi
   st g5-$P sh -c "python3 -I $B/fv_emit_gate_writeorder_seq.py $CF $R $B/fv_emit_writeorder_ref_${P}_3d700effcab.json > $O/gates/v-writeorder-seq-$P.txt"
   echo "g5 $P: calls as path steps (Y3 patch g5-calls-on-g5, 15 November)" >> $O/notes.txt
   # (ix) Y1: the boundary list is the write boundaries only (R2F's copy also listed the CPI read boundaries, which
   # would exempt a hit inside them; stricter here)
   BD=$(python3 -c "import json,sys;print(','.join(json.load(open(sys.argv[1]))['write_boundaries']))" $CF)
   st g9-$P sh -c "python3 -I $B/fv_emit_gate_backfn.py --funs $R/Funs.lean --funs-external $R/FunsExternal_Template.lean --types $R/Types.lean --types-external $R/TypesExternal_Template.lean --lib-types $B/fv_emit_gate_backfn_libtypes.tsv --llbc $O/$P/charon/out.llbc --boundary $BD --label $P --out $O/gates/ix-$P > $O/gates/ix-backfn-$P.txt"
-  TM=""; for m in $(tcfg $P 2); do TM="$TM --map $B/trust/$m"; done
+  TM=""; for m in $(tcfg $P 2); do TM="$TM --map $TRUST/$m"; done
   st g9c-$P sh -c "python3 -I $B/fv_emit_gate_rulec_rows.py --listed $O/gates/ix-$P.listed.tsv --funs-external $R/FunsExternal_Template.lean $TM --label $P > $O/gates/ix-c-rows-$P.txt"
   st g9e-$P sh -c "python3 -I $B/fv_emit_gate_iterwalk.py $O/$P/charon/out.llbc aspis_ --keeps $B/fv_emit_gate_iterwalk_keeps.txt --label $P > $O/gates/ix-e-$P.txt"
   # (xi) borrow confinement (O-BORROW); the Pool's planted emission must add exactly one mutable borrow
@@ -153,19 +159,20 @@ st g4t sh -c "python3 -I $B/fv_emit_gate_types.py state $O/verifier/charon/out.l
 st plant sh -c "bash $B/fv_emit_plant.sh $O/gates/plant > $O/gates/plant-table.txt"
 st t5 sh -c "bash $B/fv_emit_gate_v_teeth.sh $O > $O/gates/v-teeth.txt"
 st g8 sh -c "bash $B/fv_emit_gate_raw.sh $O $CV $CP > $O/gates/viii-raw-both.txt"
+st r2i-rac-seen sh -c "python3 -I $B/r2i_rac_seen.py $O/gates/viii-r-pool.txt > $O/gates/r2i-rac-seen.txt" || exit 1
 st g7 sh -c "python3 -I $B/fv_emit_gate_targetos.py $S $O $CV $CP > $O/gates/vii-targetos-both.txt"
 # ---- tables, comparison, constants, manifest
 st tables-verifier python3 -I $B/fv_emit_tables.py $CV $S $O
 st tables-pool python3 -I $B/fv_emit_tables.py $CP $S $O
 # (ix) Y1, after the tables (they write externals.tsv): C2 and C3 per program, then the Y1 teeth
 for P in verifier pool; do
-  TM=""; for m in $(tcfg $P 2); do TM="$TM --map $B/trust/$m"; done
+  TM=""; for m in $(tcfg $P 2); do TM="$TM --map $TRUST/$m"; done
   st g9c2-$P sh -c "python3 -I $B/fv_emit_gate_extmap.py --externals $O/$P/externals.tsv $TM --label $P > $O/gates/ix-c2-$P.txt"
-  C3A=""; for m in $(tcfg $P 3); do C3A="$C3A --old $B/trust/$m"; done; for m in $(tcfg $P 2); do C3A="$C3A --new $B/trust/$m"; done
+  C3A=""; for m in $(tcfg $P 3); do C3A="$C3A --old $TRUST/$m"; done; for m in $(tcfg $P 2); do C3A="$C3A --new $TRUST/$m"; done
   SEC=$(tcfg $P 4); TRN=$(tcfg $P 5); [ "$SEC" = - ] || C3A="$C3A --section '$SEC'"; [ "$TRN" = - ] || C3A="$C3A --transition '$TRN'"
-  st g9c3-$P sh -c "python3 -I $B/fv_emit_gate_changelog.py --changelog $B/trust/ASPIS-TRUST-MAP-CHANGELOG.md --program $P --externals $O/$P/externals.tsv $C3A --label $P > $O/gates/ix-c3-$P.txt"
+  st g9c3-$P sh -c "python3 -I $B/fv_emit_gate_changelog.py --changelog $TRUST/ASPIS-TRUST-MAP-CHANGELOG.md --program $P --externals $O/$P/externals.tsv $C3A --label $P > $O/gates/ix-c3-$P.txt"
 done
-st t9 sh -c "python3 -I $B/fv_emit_gate_y1_teeth.py $O $B/trust/TRUST-MAPS.tsv > $O/gates/ix-teeth.txt"
+st t9 sh -c "python3 -I $B/fv_emit_gate_y1_teeth.py $O $TRUST/TRUST-MAPS.tsv > $O/gates/ix-teeth.txt"
 st g10l sh -c "bash $B/fv_emit_gate_x_libwrites.sh $O > $O/gates/x-libwrites.txt"
 st shared sh -c "python3 -I $B/fv_emit_shared.py $S $O $CV $CP > $O/shared.tsv"
 for P in verifier pool; do   # against the worker's own final emission (the config's reference_raw), for attribution
