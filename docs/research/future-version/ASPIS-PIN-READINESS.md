@@ -4,10 +4,9 @@ Status: target not yet established. A checklist of the extraction work that prec
 ASPIS-PIN-RULES.md and the owner's direction of 12 November that everything required is extracted, for
 soundness and for privacy, before proof work starts. Nothing here is a proof.
 
-Candidate: branch `aspis-next`, head `2fb55442b62` (15 November: 0e08c52c3ca, X8's differential tests (test code only), the trace record confined to the binaries that read it (manifests only; `rounds/cfcb11d3f2a/`), and Stream C's verifier differential tests d1d40eddcd2..2fb55442b62 (cfg(test) only, appended; ELFs identical at f9faec5320a; `sc-verifier-tests-20261115/`)). Round 2f (Pool reads after cross-program calls) is to land on it. Its built programs: verifier
+Candidate: branch `aspis-next`, head `66997aaeea6` (15 November: on cfcb11d3f2a, Stream C's verifier differential tests d1d40eddcd2..2fb55442b62 (cfg(test) only; `sc-verifier-tests-20261115/`), round 2h 6d17913cc58 + cf9838a697c (`r2h-shared/`, reviewed `sc-r2hreview-20261115/`), and the merge of round 2f's final commit 43f80fd9d67 (`r2f-cpi-read/`, reviewed `sc-r2ffixreview-20261115/`, `sc-heapclosure-20261115/`); files of the three disjoint). Round 2g is to land on it, rebased (F3), then the final-head gate.  Built programs before 2h and 2f (cfcb11d3f2a): verifier
 33d66a28424051e56a2d33dadc5f29c717abbc5ff81e6023ada1987dd9d628ea, Pool
-6302e3550929733736a07d035084438eb5dbf3397d856bb3a20613a938f7a83a (both differ from the deployed devnet
-programs of the freeze 3d700effcab; see "After the pin").
+6302e3550929733736a07d035084438eb5dbf3397d856bb3a20613a938f7a83a; after 2h the verifier is 02ce4424722f7232966d19cc5080a3c1908542b153cfb6723c78e2d7cb4d5a17 and round 2f's Pool 5527d950… (Stream C's host build); the final head's pair is recorded by the final gate (all differ from the deployed devnet programs of the freeze 3d700effcab; see "After the pin").
 
 Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk-db Stream C.
 
