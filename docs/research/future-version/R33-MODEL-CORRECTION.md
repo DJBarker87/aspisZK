@@ -5700,3 +5700,15 @@ top model theorems; one axioms audit and one coherent final replay. No Rust chan
 is proposed and no contradiction of the lead's decided fix was found.
 
 Status: target not yet established.
+
+## Lead review (zk-11, 15 November 2026)
+
+Accepted as the phase-2 design: submitted slot 33 is dead input; the verifier's sampler derives the row-33 message from the erased prefix (`read33Bytes`, `derived33`) inside a local causal runner (`ProtocolR33`, `rowsR33`); the decision makes no second lambda read; budgets 136 and 975 and the right-hand sides of both top theorems unchanged; old identities kept under OLD names. The per-decoded-row charging alternative stays rejected.
+
+Rulings:
+1. Risk 3 (rejected-suffix transport) is not introduced by R33. The OLD model already runs all 40 rows on inputs the Rust abandons earlier (for example the boundary checks before row 33), and failureMass counts only accepted runs, so an over-executed rejected suffix enters the model theorem only through the call budgets, which are proved separately. R33 must not make this worse: the fallback `claimsMessage 0 0` must make no extra prover call, must stay inside 136, and must force rejection. The transport of rejected executions to the Rust stays on the refinement plan (ASPIS-REFINEMENT-PLAN-20261114.md), not in this lane.
+2. The model describes the deployed packed path (`verify_hooked`, Merkle last) and the two-fold schedule only. `verify_with_certificate` and the one-fold variant are out of scope; say so in each changed module header.
+3. No hypothesis about the prover's row-33 queries may appear in any changed statement. The case "P queries the row-33 absorb address (or the squeeze/advance) before the verifier" is proved, not assumed; if it cannot be, stop and report.
+4. Phase 2 runs in stages with a lead review after each: 2a = jobs 1 and 2 (reader with erasure invariance and typed agreement; causal runner, first-33 agreement, ignored-slot theorem, 136/975 budgets). 2b onward only after the 2a review.
+
+Status: target not yet established.
