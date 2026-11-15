@@ -146,3 +146,21 @@ typed agreement and both unchanged budgets. This is a proposed interface change,
 not an implemented repair or a claim that its causal accounting is proved.
 
 Status: target not yet established.
+
+## Lead ruling on the stored-opening blocker (zk-11, 15 November 2026)
+
+The finding is correct, and the reviewed interface was wrong. rhs2 needs the folded opening word V, which the model takes from the stored proof's opening region (wire offset 10055 + 832·pos), not from rows 0–32. The Rust verifier holds the whole proof, opening region included, when it builds the row-33 bytes (`fold_sums(openings, ...)` at one_tx.rs:608, before 627). So the faithful reader takes the stored proof as an argument.
+
+Revised interface:
+- `read33 (stored) (P : prefix)` is a pure function with no H, no Program and no prover call. It parses `stored` with the SAME parser the decision uses (`OraclePortStoredParserC4.parseReached` or the Aspis `parseReachedS`, whichever dV_aspis uses), reads queries from the prefix, restores typed rows with `typedRows p q` on the first 33 erased entries, applies `LiteralMatchingData.read`, and returns `(d.p1.eval d.alpha1, rhs2Of eK rho (values d q))`. On any failure it returns none, and the fallback is `claimsMessage 0 0`.
+- The causal runner takes `stored` as well as `pf`. The prover supplies it as part of its output, as it already does for the decision, so this makes no oracle call and is not a new channel.
+- The obligations are restated:
+  - (a) erasure/enrichment invariance is in the prefix, for every fixed stored;
+  - (b) the reader depends only on stored and the first 33 entries;
+  - (c) typed agreement is now with the decision's own `input`/`typedRows` on the same stored and prefix (this should be close to definitional; prove it);
+  - (d) the ignored-slot theorem is for pf and pf' equal off index 33 with the SAME stored;
+  - the budgets 136/975 are unchanged.
+- Forbidden: reading V from the `.second` word annotation (it violates erasure invariance), substituting final-message coefficients, or treating a root as decoded openings, as the record says.
+- Note for later stages, not for 2a: the row-33 absorb now depends on stored bytes that are not absorbed into the transcript before row 33. This is already true of the old model's FinalPart, through `rhs2Of ... (values data q)`, and it is the protocol as implemented (the openings are authenticated by Merkle, last on the packed path). The follow/decoder stages decode row-33 starts from query bytes and do not need stored.
+
+Status: target not yet established.
