@@ -22,3 +22,34 @@ impl Variant {
         out
     }
 }
+
+/// Differential test of `Variant::final_len` (round 2a: shift amount `(2*self.folds()) as u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/transport.rs, lines 9-9, kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, by dropping `pub`, and by `self` -> `this: Variant` (a free function).
+#[cfg(test)]
+mod differential_final_len {
+    extern crate std;
+    use super::*;
+
+        #[inline(never)]
+    fn frozen_final_len(this: Variant) -> usize { 1024 >> (2*this.folds()) }
+
+    #[test]
+    fn same_length_as_frozen_body_for_every_variant() {
+        let mut cases = 0usize;
+        for v in [Variant::S1, Variant::S2, Variant::D] {
+            assert_eq!(v.final_len(), frozen_final_len(v), "{v:?}");
+            cases += 1;
+        }
+        // the shift amounts the function can receive are 2 * folds, folds in {1, 2}
+        assert_eq!((Variant::S1.final_len(), Variant::S2.final_len(), Variant::D.final_len()), (256, 64, 64));
+        // every tag value that decodes, and every one that does not, reaches the same variants
+        for tag in 0..=255u8 {
+            if let Some(v) = Variant::from_tag(tag) {
+                assert_eq!(v.final_len(), frozen_final_len(v));
+                cases += 1;
+            }
+        }
+        assert_eq!(cases, 6);
+        std::println!("differential_final_len: {cases} cases (all equal)");
+    }
+}

@@ -707,3 +707,213 @@ mod tests {
         assert_eq!(node_count(Arity::Eight, &spread(12, 16)), Some(346));
     }
 }
+
+/// Differential test of `merged_level` (round 2a: `index >> 1u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/multiproof.rs, lines 388-426, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_merged_level {
+    extern crate std;
+    use super::*;
+
+    use sha2::{Digest, Sha256};
+
+    #[derive(Clone, Copy)]
+    struct Sha;
+    impl Digest32 for Sha {
+        fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+            let mut d = Sha256::new();
+            for part in parts {
+                d.update(part);
+            }
+            d.finalize().into()
+        }
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// Run both, return the common value or the common panic message (None for a value: Ok). A one-sided panic fails.
+    fn both<T: PartialEq + core::fmt::Debug>(new: impl FnOnce() -> T, old: impl FnOnce() -> T, what: &dyn core::fmt::Debug) -> Option<std::string::String> {
+        match (std::panic::catch_unwind(std::panic::AssertUnwindSafe(new)), std::panic::catch_unwind(std::panic::AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                None
+            }
+            (Err(a), Err(b)) => {
+                let (a, b) = (payload(a), payload(b));
+                assert_eq!(a, b, "{what:?}");
+                Some(a)
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[inline(never)]
+    fn frozen_merged_level<H: Digest32>(
+        hash: H,
+        idx: &mut [u32; MAX_MERGED],
+        cur: &[[u8; 32]; MAX_MERGED],
+        nxt: &mut [[u8; 32]; MAX_MERGED],
+        n: usize,
+        slot: &[u8],
+        mut at: usize,
+    ) -> Option<(usize, usize)> {
+        // The entry's index is carried from the previous step (read once per entry); same tests, same
+        // digests in the same order, same slot reads.
+        let tag = [BINARY_NODE_TAG];
+        let mut w = 0;
+        let mut i = 0;
+        let mut index = if n > 0 { idx[0] } else { 0 };
+        while i < n {
+            let has_next = i + 1 < n;
+            let next = if has_next { idx[i + 1] } else { 0 };
+            let parent = index >> 1;
+            if has_next && next == index ^ 1 {
+                hash.digest_into(&[&tag, &cur[i], &cur[i + 1]], &mut nxt[w]);
+                i += 2;
+                index = if i < n { idx[i] } else { 0 };
+            } else {
+                let Some(sibling) = slot.get(at..at + 32) else { return None };
+                at += 32;
+                if index & 1 == 0 {
+                    hash.digest_into(&[&tag, &cur[i], sibling], &mut nxt[w]);
+                } else {
+                    hash.digest_into(&[&tag, sibling, &cur[i]], &mut nxt[w]);
+                }
+                i += 1;
+                index = next;
+            }
+            idx[w] = parent;
+            w += 1;
+        }
+        Some((w, at))
+    }
+
+    type Out = (Option<(usize, usize)>, [u32; MAX_MERGED], [[u8; 32]; MAX_MERGED]);
+
+    const EDGE_INDEX: [u32; 12] = [0, 1, 2, 3, 4, 5, (1 << 18) - 1, (1 << 18) - 2, 1 << 31, u32::MAX - 1, u32::MAX, u32::MAX - 2];
+
+    /// The index list of one case: `kind` picks the shape.
+    fn indices(rng: &mut Rng, n: usize, kind: usize) -> [u32; MAX_MERGED] {
+        let mut idx = [0u32; MAX_MERGED];
+        match kind {
+            // strictly increasing, small domain with many sibling pairs (2k, 2k+1)
+            0 => {
+                let mut v = rng.below(3) as u32;
+                for slot in idx.iter_mut().take(n) {
+                    *slot = v;
+                    v += 1 + rng.below(2) as u32;
+                }
+            }
+            // strictly increasing, leaf domain
+            1 => {
+                let mut v = rng.below(1 << 10) as u32;
+                for slot in idx.iter_mut().take(n) {
+                    *slot = v;
+                    v += 1 + rng.below(1 << 12) as u32;
+                }
+            }
+            // arbitrary edge values, unsorted, with repeats (the function does not check order)
+            2 => {
+                for slot in idx.iter_mut().take(n) {
+                    *slot = EDGE_INDEX[rng.below(12) as usize];
+                }
+            }
+            // siblings at the top of the u32 range
+            3 => {
+                let mut v = u32::MAX - 2 * n as u32 - rng.below(3) as u32;
+                for slot in idx.iter_mut().take(n) {
+                    *slot = v;
+                    v += 1 + rng.below(2) as u32;
+                }
+            }
+            // fully random
+            _ => {
+                for slot in idx.iter_mut().take(n) {
+                    *slot = rng.next() as u32;
+                }
+            }
+        }
+        idx
+    }
+
+    #[test]
+    fn same_result_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a03_0000_0000_0001);
+        // [Some, None, panic in both]
+        let mut seen = [0usize; 3];
+        let mut cases = 0usize;
+        let mut check = |idx: [u32; MAX_MERGED], cur: &[[u8; 32]; MAX_MERGED], n: usize, slot: &[u8], at: usize, seen: &mut [usize; 3]| {
+            let sentinel = [[0xaau8; 32]; MAX_MERGED];
+            let run = |frozen: bool| -> Out {
+                let mut i = idx;
+                let mut nxt = sentinel;
+                let r = if frozen {
+                    frozen_merged_level(Sha, &mut i, std::hint::black_box(cur), &mut nxt, n, std::hint::black_box(slot), at)
+                } else {
+                    merged_level(Sha, &mut i, std::hint::black_box(cur), &mut nxt, n, std::hint::black_box(slot), at)
+                };
+                (r, i, nxt)
+            };
+            match both(|| run(false), || run(true), &(idx, n, slot.len(), at)) {
+                None => seen[usize::from(run(false).0.is_none())] += 1,
+                Some(_) => seen[2] += 1,
+            }
+            cases += 1;
+        };
+        let mut cur = [[0u8; 32]; MAX_MERGED];
+        quiet(|| {
+            for round in 0..40_000usize {
+                for (k, row) in cur.iter_mut().enumerate() {
+                    *row = [(rng.next() as u8) ^ k as u8; 32];
+                    row[0] = k as u8;
+                }
+                let n = if round % 23 == 22 { 0 } else { (round % 23).min(MAX_MERGED) };
+                let kind = (round / 23) % 5;
+                let idx = indices(&mut rng, n, kind);
+                let mut slot = std::vec![0u8; 32 * (MAX_MERGED + 2)];
+                for byte in &mut slot {
+                    *byte = rng.next() as u8;
+                }
+                // slot lengths at the boundaries: 0, and for each k: 32k-1, 32k, 32k+1; each from several start offsets
+                let k = rng.below(n as u64 + 2) as usize;
+                for len in [0, (32 * k).saturating_sub(1), 32 * k, 32 * k + 1, rng.below(32 * (MAX_MERGED as u64 + 2)) as usize] {
+                    for at in [0usize, 1, 31, 32, 33, 32 * k, len.saturating_sub(32), len.saturating_sub(31), len, len + 1, usize::MAX - 31, usize::MAX - 32, usize::MAX] {
+                        check(idx, &cur, n, &slot[..len], at, &mut seen);
+                    }
+                }
+            }
+        });
+        assert_eq!(cases, 40_000 * 5 * 13);
+        assert!(seen[0] > 10_000 && seen[1] > 10_000, "{seen:?}");
+        std::println!(
+            "differential_merged_level: {cases} cases (Some {}, None {}, panic in both {}), {} ms",
+            seen[0], seen[1], seen[2], start.elapsed().as_millis()
+        );
+    }
+}

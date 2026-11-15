@@ -594,3 +594,132 @@ mod differential_scalar_factor {
         std::println!("differential_scalar_factor: {cases} cases, {} ms", start.elapsed().as_millis());
     }
 }
+
+/// Differential test of `Weights::inactive_tensor` (round 2a: `1<<(bit as u32)`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/weights.rs, lines 390-399, kept verbatim; adapted only by `#[inline(never)]`, by its name, and by being a free function in place of an associated one.
+#[cfg(test)]
+mod differential_inactive_tensor {
+    extern crate std;
+    use super::*;
+    use aspis_core::field::{CM31, P};
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// Run both, return the common value or the common panic message (None for a value: Ok). A one-sided panic fails.
+    fn both<T: PartialEq + core::fmt::Debug>(new: impl FnOnce() -> T, old: impl FnOnce() -> T, what: &dyn core::fmt::Debug) -> Option<std::string::String> {
+        match (std::panic::catch_unwind(std::panic::AssertUnwindSafe(new)), std::panic::catch_unwind(std::panic::AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                None
+            }
+            (Err(a), Err(b)) => {
+                let (a, b) = (payload(a), payload(b));
+                assert_eq!(a, b, "{what:?}");
+                Some(a)
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[inline(never)]
+        fn frozen_inactive_tensor(ap0:&[E;4],ap1:&[E;4],groups:&[K;12])->Result<E,Error> {
+            let mut m=[K::ZERO;16];
+            for g in 0..12 { for bit in 0..16 { if S2_INACTIVE_MASKS[g]&(1<<bit)!=0 {m[bit]=m[bit].add(groups[g]);} } }
+            let mut total=E::ZERO;
+            for b in 0..4 {
+                let inner=perm_dot(ap0,&m,4*b)?;
+                total=total.add(ap1[PERM[b]].mul(inner));
+            }
+            Ok(total.mul_m31(QUARTER.mul(QUARTER)))
+        }
+
+    const LIMBS: [u32; 8] = [0, 1, 2, P - 1, P - 2, 1 << 30, (1 << 30) - 1, 777];
+
+    fn limb(rng: &mut Rng, mode: usize) -> u32 {
+        match mode {
+            0 => LIMBS[rng.below(8) as usize],
+            1 => (rng.next() % u64::from(P)) as u32,
+            // outside the canonical range
+            _ => if rng.below(2) == 0 { [P, P + 1, u32::MAX, 1 << 31][rng.below(4) as usize] } else { rng.next() as u32 },
+        }
+    }
+    fn random_k(rng: &mut Rng, mode: usize) -> K {
+        K { c0: CM31 { a: M31(limb(rng, mode)), b: M31(limb(rng, mode)) }, c1: CM31 { a: M31(limb(rng, mode)), b: M31(limb(rng, mode)) } }
+    }
+    fn random_e(rng: &mut Rng, mode: usize) -> E {
+        E::new(random_k(rng, mode), random_k(rng, mode))
+    }
+
+    #[test]
+    fn same_total_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a05_0000_0000_0001);
+        // [Ok, Err, panic in both]
+        let mut seen = [0usize; 3];
+        let mut cases = 0usize;
+        quiet(|| {
+            let check = |ap0: &[E; 4], ap1: &[E; 4], groups: &[K; 12], seen: &mut [usize; 3], cases: &mut usize| {
+                let (new, old) = (
+                    std::panic::catch_unwind(|| Weights::inactive_tensor(std::hint::black_box(ap0), ap1, groups)),
+                    std::panic::catch_unwind(|| frozen_inactive_tensor(std::hint::black_box(ap0), ap1, groups)),
+                );
+                match (new, old) {
+                    (Ok(a), Ok(b)) => {
+                        assert_eq!(a, b);
+                        seen[usize::from(a.is_err())] += 1;
+                    }
+                    (Err(a), Err(b)) => {
+                        assert_eq!(payload(a), payload(b));
+                        seen[2] += 1;
+                    }
+                    (a, b) => panic!("panic behaviour differs: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+                }
+                *cases += 1;
+            };
+            // each of the 12 groups alone nonzero, at each edge value (so each mask, every bit 0..15, is exercised alone)
+            for group in 0..12 {
+                for &v in &LIMBS {
+                    let mut groups = [K::ZERO; 12];
+                    groups[group] = K { c0: CM31 { a: M31(v), b: M31(v) }, c1: CM31 { a: M31(v), b: M31(v) } };
+                    let (ap0, ap1) = ([E::ONE; 4], [E::ONE; 4]);
+                    check(&ap0, &ap1, &groups, &mut seen, &mut cases);
+                }
+            }
+            for round in 0..60_000 {
+                let mode = round % 3;
+                let ap0 = [random_e(&mut rng, mode), random_e(&mut rng, mode), random_e(&mut rng, mode), random_e(&mut rng, mode)];
+                let ap1 = [random_e(&mut rng, mode), random_e(&mut rng, mode), random_e(&mut rng, mode), random_e(&mut rng, mode)];
+                let groups: [K; 12] = core::array::from_fn(|_| { let m = if rng.below(4) == 0 { 0 } else { mode }; random_k(&mut rng, m) });
+                check(&ap0, &ap1, &groups, &mut seen, &mut cases);
+            }
+        });
+        assert_eq!(cases, 12 * 8 + 60_000);
+        assert!(seen[0] > 20_000, "{seen:?}");
+        std::println!("differential_inactive_tensor: {cases} cases (Ok {}, Err {}, panic in both {}), {} ms", seen[0], seen[1], seen[2], start.elapsed().as_millis());
+    }
+}

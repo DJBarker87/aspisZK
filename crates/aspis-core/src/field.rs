@@ -3508,3 +3508,250 @@ mod cm31_inv_direct_call {
         for t in threads { t.join().unwrap(); }
     }
 }
+
+
+/// Differential tests of the three `QM31` kernels whose shift amount round 2a typed (`mul` under `fast-kmul`,
+/// `mul_add` under `lazy-horner`, `square` under `fast-square`; the closure `partial` is the only edited line)
+/// against their frozen bodies. Frozen source: commit bbda463e20c, crates/aspis-core/src/field.rs, lines 960-976
+/// (mul), 1000-1016 (mul_add), 1037-1052 (square): the feature-gated block between `{` and `}` of each method,
+/// kept verbatim; the only change is `self` -> `this` (the blocks became free functions) and the argument list.
+/// Run with `--features fast-kmul,lazy-horner,fast-square`; without a feature the corresponding test is absent
+/// (the edited code is then not compiled).
+#[cfg(all(test, any(feature = "fast-kmul", feature = "lazy-horner", feature = "fast-square")))]
+mod differential_qm31_shift_edits {
+    extern crate std;
+    use super::*;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    #[cfg(feature = "fast-kmul")]
+    #[inline(never)]
+    fn frozen_qm31_mul(this: QM31, rhs: QM31) -> QM31 {
+                const PP: u64 = (P as u64) * (P as u64);
+                let p = P as u64;
+                let (a, b, c, d) = (this.c0.a.0 as u64, this.c0.b.0 as u64, this.c1.a.0 as u64, this.c1.b.0 as u64);
+                let (e, f, g, h) = (rhs.c0.a.0 as u64, rhs.c0.b.0 as u64, rhs.c1.a.0 as u64, rhs.c1.b.0 as u64);
+                let partial = |x: u64| (x & p).wrapping_add(x >> 31);
+                let u = partial((c * g).wrapping_add(PP).wrapping_sub(d * h));
+                let v = partial((c * h).wrapping_add(d * g));
+                return QM31 {
+                    c0: CM31 {
+                        a: M31(reduce_u64((a * e).wrapping_add(PP).wrapping_sub(b * f).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v))),
+                        b: M31(reduce_u64((a * f).wrapping_add(b * e).wrapping_add(u).wrapping_add(2 * v))),
+                    },
+                    c1: CM31 {
+                        a: M31(reduce_u64((a * g).wrapping_add(c * e).wrapping_add(2 * PP).wrapping_sub(b * h).wrapping_sub(d * f))),
+                        b: M31(reduce_u64((a * h).wrapping_add(b * g).wrapping_add(c * f).wrapping_add(d * e))),
+                    },
+                };
+    }
+
+    #[cfg(feature = "lazy-horner")]
+    #[inline(never)]
+    fn frozen_qm31_mul_add(this: QM31, rhs: QM31, addend: QM31) -> QM31 {
+                const PP: u64 = (P as u64) * (P as u64);
+                let p = P as u64;
+                let (a, b, c, d) = (this.c0.a.0 as u64, this.c0.b.0 as u64, this.c1.a.0 as u64, this.c1.b.0 as u64);
+                let (e, f, g, h) = (rhs.c0.a.0 as u64, rhs.c0.b.0 as u64, rhs.c1.a.0 as u64, rhs.c1.b.0 as u64);
+                let partial = |x: u64| (x & p).wrapping_add(x >> 31);
+                let u = partial((c * g).wrapping_add(PP).wrapping_sub(d * h));
+                let v = partial((c * h).wrapping_add(d * g));
+                return QM31 {
+                    c0: CM31 {
+                        a: M31(reduce_u64((a * e).wrapping_add(PP).wrapping_sub(b * f).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v).wrapping_add(addend.c0.a.0 as u64))),
+                        b: M31(reduce_u64((a * f).wrapping_add(b * e).wrapping_add(u).wrapping_add(2 * v).wrapping_add(addend.c0.b.0 as u64))),
+                    },
+                    c1: CM31 {
+                        a: M31(reduce_u64((a * g).wrapping_add(c * e).wrapping_add(2 * PP).wrapping_sub(b * h).wrapping_sub(d * f).wrapping_add(addend.c1.a.0 as u64))),
+                        b: M31(reduce_u64((a * h).wrapping_add(b * g).wrapping_add(c * f).wrapping_add(d * e).wrapping_add(addend.c1.b.0 as u64))),
+                    },
+                };
+    }
+
+    #[cfg(feature = "fast-square")]
+    #[inline(never)]
+    fn frozen_qm31_square(this: QM31) -> QM31 {
+                const PP: u64 = (P as u64) * (P as u64);
+                let p = P as u64;
+                let (a, b, c, d) = (this.c0.a.0 as u64, this.c0.b.0 as u64, this.c1.a.0 as u64, this.c1.b.0 as u64);
+                let partial = |x: u64| (x & p).wrapping_add(x >> 31);
+                let u = partial((c * c).wrapping_add(PP).wrapping_sub(d * d));
+                let v = partial(2 * (c * d));
+                return QM31 {
+                    c0: CM31 {
+                        a: M31(reduce_u64((a * a).wrapping_add(PP).wrapping_sub(b * b).wrapping_add(2 * u).wrapping_add(3 * p).wrapping_sub(v))),
+                        b: M31(reduce_u64((2 * (a * b)).wrapping_add(u).wrapping_add(2 * v))),
+                    },
+                    c1: CM31 {
+                        a: M31(reduce_u64((2 * (a * c)).wrapping_add(2 * PP).wrapping_sub(2 * (b * d)))),
+                        b: M31(reduce_u64(2 * (a * d) + 2 * (b * c))),
+                    },
+                };
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+    }
+
+    const EDGE: [u32; 8] = [0, 1, 2, P - 1, P - 2, 1 << 30, (1 << 30) - 1, (1 << 30) + 1];
+    /// Limbs outside the canonical range (the kernels' precondition is `< P`): both bodies must still agree,
+    /// by value when overflow checks are off and by panicking when they are on.
+    const WILD: [u32; 8] = [P, P + 1, 1 << 31, (1 << 31) + 1, u32::MAX, u32::MAX - 1, 0xdead_beef, 0x8000_0001];
+
+    fn q4(l: [u32; 4]) -> QM31 {
+        QM31 { c0: CM31 { a: M31(l[0]), b: M31(l[1]) }, c1: CM31 { a: M31(l[2]), b: M31(l[3]) } }
+    }
+    fn edge4(k: usize) -> [u32; 4] {
+        [EDGE[k & 7], EDGE[(k >> 3) & 7], EDGE[(k >> 6) & 7], EDGE[(k >> 9) & 7]]
+    }
+    fn random_canonical(rng: &mut Rng) -> QM31 {
+        let mut l = [0u32; 4];
+        for x in &mut l {
+            *x = (rng.next() % u64::from(P)) as u32;
+        }
+        q4(l)
+    }
+    fn random_wild(rng: &mut Rng) -> QM31 {
+        let mut l = [0u32; 4];
+        for x in &mut l {
+            *x = match rng.next() % 4 {
+                0 => WILD[(rng.next() % 8) as usize],
+                1 => EDGE[(rng.next() % 8) as usize],
+                2 => rng.next() as u32,
+                _ => (rng.next() % u64::from(P)) as u32,
+            };
+        }
+        q4(l)
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// 0 = equal values, 1 = both panicked with the same message. Anything else fails.
+    fn same(new: impl FnOnce() -> QM31, old: impl FnOnce() -> QM31, what: &dyn core::fmt::Debug) -> usize {
+        match (catch_unwind(AssertUnwindSafe(new)), catch_unwind(AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                0
+            }
+            (Err(a), Err(b)) => {
+                assert_eq!(payload(a), payload(b), "{what:?}");
+                1
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[cfg(feature = "fast-kmul")]
+    #[test]
+    fn qm31_mul_matches_frozen() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a01_0000_0000_0001);
+        let (mut cases, mut equal, mut panicked) = (0usize, 0usize, 0usize);
+        quiet(|| {
+            let mut tally = |x: QM31, y: QM31| {
+                let r = same(|| std::hint::black_box(x).mul(std::hint::black_box(y)), || frozen_qm31_mul(std::hint::black_box(x), std::hint::black_box(y)), &(x, y));
+                cases += 1;
+                if r == 0 { equal += 1 } else { panicked += 1 }
+            };
+            // all 4096 x 4096 pairs of edge-limb operands
+            for i in 0..4096 {
+                for j in 0..4096 {
+                    tally(q4(edge4(i)), q4(edge4(j)));
+                }
+            }
+            for _ in 0..1 << 21 {
+                tally(random_canonical(&mut rng), random_canonical(&mut rng));
+            }
+            // outside the precondition: non-canonical limbs
+            for _ in 0..1 << 17 {
+                tally(random_wild(&mut rng), random_wild(&mut rng));
+            }
+            for w in WILD {
+                tally(q4([w; 4]), q4([w; 4]));
+                tally(q4([w, 0, 0, 0]), q4(edge4(2000)));
+            }
+        });
+        assert_eq!(cases, 4096 * 4096 + (1 << 21) + (1 << 17) + 16);
+        std::println!("differential_qm31_shift_edits::mul: {cases} cases (equal values {equal}, both panic {panicked}), {} ms", start.elapsed().as_millis());
+    }
+
+    #[cfg(feature = "lazy-horner")]
+    #[test]
+    fn qm31_mul_add_matches_frozen() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a01_0000_0000_0002);
+        let (mut cases, mut equal, mut panicked) = (0usize, 0usize, 0usize);
+        quiet(|| {
+            let mut tally = |x: QM31, y: QM31, z: QM31| {
+                let r = same(|| std::hint::black_box(x).mul_add(std::hint::black_box(y), std::hint::black_box(z)), || frozen_qm31_mul_add(std::hint::black_box(x), std::hint::black_box(y), std::hint::black_box(z)), &(x, y, z));
+                cases += 1;
+                if r == 0 { equal += 1 } else { panicked += 1 }
+            };
+            for i in 0..4096 {
+                for j in 0..4096 {
+                    // addend: an edge operand chosen by a mix of the pair index
+                    tally(q4(edge4(i)), q4(edge4(j)), q4(edge4((i * 31 + j * 17 + (i ^ j)) & 4095)));
+                }
+            }
+            for _ in 0..1 << 21 {
+                tally(random_canonical(&mut rng), random_canonical(&mut rng), random_canonical(&mut rng));
+            }
+            for _ in 0..1 << 17 {
+                tally(random_wild(&mut rng), random_wild(&mut rng), random_wild(&mut rng));
+            }
+            for w in WILD {
+                tally(q4([w; 4]), q4([w; 4]), q4([w; 4]));
+                tally(q4(edge4(5)), q4(edge4(77)), q4([w; 4]));
+            }
+        });
+        assert_eq!(cases, 4096 * 4096 + (1 << 21) + (1 << 17) + 16);
+        std::println!("differential_qm31_shift_edits::mul_add: {cases} cases (equal values {equal}, both panic {panicked}), {} ms", start.elapsed().as_millis());
+    }
+
+    #[cfg(feature = "fast-square")]
+    #[test]
+    fn qm31_square_matches_frozen() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a01_0000_0000_0003);
+        let (mut cases, mut equal, mut panicked) = (0usize, 0usize, 0usize);
+        quiet(|| {
+            let mut tally = |x: QM31| {
+                let r = same(|| std::hint::black_box(x).square(), || frozen_qm31_square(std::hint::black_box(x)), &x);
+                cases += 1;
+                if r == 0 { equal += 1 } else { panicked += 1 }
+            };
+            // all 8^4 edge-limb patterns (the four limbs of a QM31)
+            for i in 0..4096 {
+                tally(q4(edge4(i)));
+            }
+            for _ in 0..1 << 21 {
+                tally(random_canonical(&mut rng));
+            }
+            for _ in 0..1 << 17 {
+                tally(random_wild(&mut rng));
+            }
+            for w in WILD {
+                tally(q4([w; 4]));
+            }
+        });
+        assert_eq!(cases, 4096 + (1 << 21) + (1 << 17) + 8);
+        std::println!("differential_qm31_shift_edits::square: {cases} cases (equal values {equal}, both panic {panicked}), {} ms", start.elapsed().as_millis());
+    }
+}

@@ -2419,3 +2419,511 @@ mod differential_parse_packed_shape {
         );
     }
 }
+
+/// Differential test of `base_query` (round 2a: closure `fold`, `z >> 31u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/one_tx.rs, lines 427-452, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_base_query {
+    extern crate std;
+    use super::*;
+    use aspis_core::field::P;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// Run both, return the common value or the common panic message (None for a value: Ok). A one-sided panic fails.
+    fn both<T: PartialEq + core::fmt::Debug>(new: impl FnOnce() -> T, old: impl FnOnce() -> T, what: &dyn core::fmt::Debug) -> Option<std::string::String> {
+        match (std::panic::catch_unwind(std::panic::AssertUnwindSafe(new)), std::panic::catch_unwind(std::panic::AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                None
+            }
+            (Err(a), Err(b)) => {
+                let (a, b) = (payload(a), payload(b));
+                assert_eq!(a, b, "{what:?}");
+                Some(a)
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[inline(never)]
+    fn frozen_base_query(acc: &mut [u64; 416], q: &[u8; 480], c: &[K; 4]) {
+        let mut l = [0u64; 16];
+        for k in 0..4 {
+            l[4 * k] = u64::from(c[k].c0.a.0);
+            l[4 * k + 1] = u64::from(c[k].c0.b.0);
+            l[4 * k + 2] = u64::from(c[k].c1.a.0);
+            l[4 * k + 3] = u64::from(c[k].c1.b.0);
+        }
+        for lane in 0..26 {
+            let at = 4 * lane;
+            let read = |o: usize| u64::from(u32::from_le_bytes([q[o], q[o + 1], q[o + 2], q[o + 3]]));
+            let (v0, v1, v2, v3) = (read(at), read(120 + at), read(240 + at), read(360 + at));
+            let u = v0 + v1;
+            let w = v2 + v3;
+            let x = v0 + P64 - v1;
+            let y = v3 + P64 - v2;
+            let fold = |z: u64| (z & P64) + (z >> 31);
+            let signed = [fold(u + w), fold(x + y), fold(u + 2 * P64 - w), fold(x + 2 * P64 - y)];
+            let base = 16 * lane;
+            for k in 0..4 {
+                for j in 0..4 {
+                    acc[base + 4 * k + j] += l[4 * k + j] * signed[k];
+                }
+            }
+        }
+    }
+
+    const LIMBS: [u32; 10] = [0, 1, 2, P - 2, P - 1, 1 << 30, (1 << 30) - 1, (1 << 30) + 1, P / 2, 12345];
+    /// Outside the canonical range (the precondition is `< P`): both bodies must still agree.
+    const WILD: [u32; 6] = [P, P + 1, 1 << 31, u32::MAX, u32::MAX - 1, 0xdead_beef];
+
+    fn limb(rng: &mut Rng, mode: usize) -> u32 {
+        match mode {
+            0 => LIMBS[rng.below(10) as usize],
+            1 => (rng.next() % u64::from(P)) as u32,
+            2 => match rng.below(3) {
+                0 => WILD[rng.below(6) as usize],
+                1 => rng.next() as u32,
+                _ => LIMBS[rng.below(10) as usize],
+            },
+            // a single constant limb value over the whole opening
+            _ => LIMBS[(mode - 3) % 10],
+        }
+    }
+
+    #[test]
+    fn same_accumulators_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a04_0000_0000_0001);
+        // [equal values, both panic]
+        let mut seen = [0usize; 2];
+        let mut cases = 0usize;
+        quiet(|| {
+            // 13 limb modes x 3 accumulator modes x 6000 rounds
+            for round in 0..6000usize {
+                for mode in 0..13usize {
+                    let mut q = [0u8; 480];
+                    for chunk in q.chunks_exact_mut(4) {
+                        chunk.copy_from_slice(&limb(&mut rng, mode).to_le_bytes());
+                    }
+                    let mut c = [K::ZERO; 4];
+                    for k in &mut c {
+                        let m = if mode == 2 { 0 } else { mode.min(1) };
+                        *k = K {
+                            c0: aspis_core::field::CM31 { a: M31(limb(&mut rng, m)), b: M31(limb(&mut rng, m)) },
+                            c1: aspis_core::field::CM31 { a: M31(limb(&mut rng, m)), b: M31(limb(&mut rng, m)) },
+                        };
+                    }
+                    for acc_mode in 0..3usize {
+                        let mut acc = [0u64; 416];
+                        for a in &mut acc {
+                            *a = match acc_mode {
+                                0 => 0,
+                                // below 2^34: the documented precondition
+                                1 => rng.next() >> 30,
+                                _ => if rng.below(2) == 0 { u64::MAX - rng.below(1 << 40) } else { rng.next() },
+                            };
+                        }
+                        let run = |frozen: bool| {
+                            let mut a = acc;
+                            if frozen {
+                                frozen_base_query(&mut a, std::hint::black_box(&q), std::hint::black_box(&c));
+                            } else {
+                                base_query(&mut a, std::hint::black_box(&q), std::hint::black_box(&c));
+                            }
+                            a
+                        };
+                        match both(|| run(false), || run(true), &(round, mode, acc_mode)) {
+                            None => seen[0] += 1,
+                            Some(_) => seen[1] += 1,
+                        }
+                        cases += 1;
+                    }
+                }
+            }
+        });
+        assert_eq!(cases, 6000 * 13 * 3);
+        assert!(seen[0] > 20_000, "{seen:?}");
+        std::println!("differential_base_query: {cases} cases (equal {}, both panic {}), {} ms", seen[0], seen[1], start.elapsed().as_millis());
+    }
+}
+
+/// Differential test of `base_fold` (round 2a: eight `acc[..] >> 31u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/one_tx.rs, lines 456-470, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_base_fold {
+    extern crate std;
+    use super::*;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    const VALUES: [u64; 16] = [
+        0, 1, P64 - 1, P64, P64 + 1, 2 * P64, (1 << 32) - 1, 1 << 32, (1 << 33) + 5, (1 << 34) - 1, 1 << 62, (1 << 63) - 1, 1 << 63, u64::MAX - 1, u64::MAX, 0x7fff_ffff_8000_0000,
+    ];
+
+    #[inline(never)]
+    fn frozen_base_fold(acc: &mut [u64; 416]) {
+        let mut t = 0;
+        while t < 52 {
+            let b = 8 * t;
+            acc[b] = (acc[b] & P64) + (acc[b] >> 31);
+            acc[b + 1] = (acc[b + 1] & P64) + (acc[b + 1] >> 31);
+            acc[b + 2] = (acc[b + 2] & P64) + (acc[b + 2] >> 31);
+            acc[b + 3] = (acc[b + 3] & P64) + (acc[b + 3] >> 31);
+            acc[b + 4] = (acc[b + 4] & P64) + (acc[b + 4] >> 31);
+            acc[b + 5] = (acc[b + 5] & P64) + (acc[b + 5] >> 31);
+            acc[b + 6] = (acc[b + 6] & P64) + (acc[b + 6] >> 31);
+            acc[b + 7] = (acc[b + 7] & P64) + (acc[b + 7] >> 31);
+            t += 1;
+        }
+    }
+
+    #[test]
+    fn same_accumulators_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a04_0000_0000_0002);
+        let mut cases = 0usize;
+        let mut check = |acc: &[u64; 416], cases: &mut usize| {
+            let (mut a, mut b) = (*acc, *acc);
+            base_fold(std::hint::black_box(&mut a));
+            frozen_base_fold(std::hint::black_box(&mut b));
+            assert!(a == b, "accumulators differ for {:?}", &acc[..8]);
+            *cases += 1;
+        };
+        // every entry position (all 52 groups of eight, every slot of a group) at every edge value, others random
+        for position in 0..416 {
+            for &v in &VALUES {
+                let mut acc = [0u64; 416];
+                for x in &mut acc {
+                    *x = rng.next();
+                }
+                acc[position] = v;
+                check(&acc, &mut cases);
+            }
+        }
+        // the whole array at one edge value, and at a mix of edge values
+        for &v in &VALUES {
+            check(&[v; 416], &mut cases);
+        }
+        for _ in 0..200_000 {
+            let mut acc = [0u64; 416];
+            for x in &mut acc {
+                *x = match rng.below(3) {
+                    0 => VALUES[rng.below(16) as usize],
+                    1 => rng.next() >> 30,
+                    _ => rng.next(),
+                };
+            }
+            check(&acc, &mut cases);
+        }
+        assert_eq!(cases, 416 * 16 + 16 + 200_000);
+        std::println!("differential_base_fold: {cases} cases (all equal; no panic is possible: each entry is masked then added to a shift of at most 2^33), {} ms", start.elapsed().as_millis());
+    }
+}
+
+/// Differential test of `merged_keys` (round 2a: `<< 8u32`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/one_tx.rs, lines 874-888, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_merged_keys {
+    extern crate std;
+    use super::*;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    const EDGE: [u32; 12] = [0, 1, 2, 3, 4, 255, 256, (1 << 18) - 1, 1 << 18, (1 << 20) - 1, u32::MAX - 3, u32::MAX];
+
+    #[inline(never)]
+    fn frozen_merged_keys(queries: &[u32; 22], folded: bool) -> [u64; 22] {
+        let mut keys = [0u64; 22];
+        for j in 0..22 {
+            let index = if folded { queries[j] / 4 } else { queries[j] };
+            keys[j] = (u64::from(index) << 8) | j as u64;
+        }
+        for i in 1..22 {
+            let mut j = i;
+            while j > 0 && keys[j - 1] > keys[j] {
+                keys.swap(j - 1, j);
+                j -= 1;
+            }
+        }
+        keys
+    }
+
+    #[test]
+    fn same_keys_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a04_0000_0000_0003);
+        let mut cases = 0usize;
+        let mut check = |queries: &[u32; 22], cases: &mut usize| {
+            for folded in [false, true] {
+                let new = merged_keys(std::hint::black_box(queries), folded);
+                let old = frozen_merged_keys(std::hint::black_box(queries), folded);
+                assert_eq!(new, old, "{queries:?} folded {folded}");
+                // the keys are sorted by index and carry their position in the low byte
+                assert!(new.windows(2).all(|w| w[0] <= w[1]));
+                *cases += 1;
+            }
+        };
+        // every position at every edge value, the others at a position-dependent edge value
+        for position in 0..22 {
+            for &v in &EDGE {
+                for fill in 0..12 {
+                    let mut q = [EDGE[(fill + position) % 12]; 22];
+                    q[position] = v;
+                    check(&q, &mut cases);
+                }
+            }
+        }
+        // increasing, decreasing, constant, with duplicates
+        for &v in &EDGE {
+            check(&[v; 22], &mut cases);
+        }
+        for step in [1u32, 2, 3, 4, 1 << 12] {
+            let base = (1u32 << 18).saturating_sub(23 * step);
+            let up: [u32; 22] = core::array::from_fn(|i| base + step * i as u32);
+            let down: [u32; 22] = core::array::from_fn(|i| base + step * (21 - i) as u32);
+            check(&up, &mut cases);
+            check(&down, &mut cases);
+        }
+        for _ in 0..200_000 {
+            let mut q = [0u32; 22];
+            let domain = [1u64 << 4, 1 << 18, 1 << 32][rng.below(3) as usize];
+            for x in &mut q {
+                *x = if rng.below(5) == 0 { EDGE[rng.below(12) as usize] } else { rng.below(domain) as u32 };
+            }
+            check(&q, &mut cases);
+        }
+        assert_eq!(cases, 2 * (22 * 12 * 12 + 12 + 10 + 200_000));
+        std::println!("differential_merged_keys: {cases} cases (all equal; no panic is possible: the shift is by the constant 8 of a u64), {} ms", start.elapsed().as_millis());
+    }
+}
+
+/// Differential test of `merged_tree` (round 2a: `(key >> 8u32) as u32`) against its frozen body, on the six saved
+/// PIN2 fixtures and their mutations.
+/// Frozen source: commit bbda463e20c, crates/aspis-r1-cost-probe/src/one_tx.rs, lines 894-913, kept verbatim; kept verbatim; adapted only by `#[inline(never)]` (so the two bodies cannot be merged), by its name, and by dropping `pub`/`#[inline(always)]`.
+#[cfg(test)]
+mod differential_merged_tree {
+    extern crate std;
+    use super::*;
+
+    use sha2::{Digest, Sha256};
+
+    #[derive(Clone, Copy)]
+    struct Sha;
+    impl Digest32 for Sha {
+        fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+            let mut d = Sha256::new();
+            for part in parts {
+                d.update(part);
+            }
+            d.finalize().into()
+        }
+    }
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+    use aspis_statement::pool_v1::decode_pool_v1_pair_forest_terminal_statement_v1;
+
+    macro_rules! fixture {
+        ($name:literal) => {
+            (
+                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/", $name, "/r1-s2-proof.bin")) as &[u8],
+                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures/", $name, "/r1-s2-public-asf8.bin")) as &[u8],
+            )
+        };
+    }
+    /// The six saved fixtures (the same files as the one-transaction tests use).
+    const FIXTURES: [(&[u8], &[u8]); 6] = [
+        fixture!("transfer-13"),
+        fixture!("transfer-255"),
+        fixture!("transfer-1023"),
+        fixture!("withdrawal-13"),
+        fixture!("withdrawal-255"),
+        fixture!("withdrawal-1023"),
+    ];
+
+    #[inline(never)]
+    fn frozen_merged_tree<H: Digest32>(proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tree: usize, hash: H) -> Result<(), Error> {
+        let mut idx = [0u32; multiproof::MAX_MERGED];
+        let mut val = [[0u8; 32]; multiproof::MAX_MERGED];
+        let mut d = 0;
+        for &key in keys {
+            let index = (key >> 8) as u32;
+            let leaf = batch_leaf(hash, tree, opening(proof, (key & 0xff) as usize));
+            if d > 0 && idx[d - 1] == index {
+                if val[d - 1] != leaf {
+                    return Err(Error::Merkle);
+                }
+                continue;
+            }
+            idx[d] = index;
+            val[d] = leaf;
+            d += 1;
+        }
+        let nodes = &proof[format::slot_offset(tree)..format::slot_offset(tree + 1)];
+        merkle_verdict(multiproof::verify_counting_merged(hash, root, &mut idx, &mut val, d, nodes), nodes)
+    }
+
+    /// The byte ranges of one opening that the leaf of `tree` covers: the values and the salt.
+    const LEAF_RANGES: [[(usize, usize); 2]; 3] = [[(0, 480), (608, 640)], [(480, 608), (640, 672)], [(672, 800), (800, 832)]];
+
+    #[test]
+    fn same_verdict_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a04_0000_0000_0004);
+        // [Ok, Merkle, Parse]
+        let mut seen = [0usize; 3];
+        let mut cases = 0usize;
+        let mut check = |proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tree: usize, seen: &mut [usize; 3], cases: &mut usize| {
+            let new = merged_tree(std::hint::black_box(proof), keys, root, tree, Sha);
+            let old = frozen_merged_tree(std::hint::black_box(proof), keys, root, tree, Sha);
+            assert_eq!(new, old, "tree {tree} keys {keys:?}");
+            seen[match new { Ok(()) => 0, Err(Error::Merkle) => 1, Err(_) => 2 }] += 1;
+            *cases += 1;
+        };
+        for (compact_proof, public) in FIXTURES {
+            let statement = decode_pool_v1_pair_forest_terminal_statement_v1(public).unwrap();
+            // the fixtures are two-transaction (compact) proofs; the merged traversal reads the packed format
+            let packed = pack(statement.semantic_public(), compact_proof, Sha).unwrap();
+            let proof: &[u8] = &packed;
+            let mut g = [E::ZERO; 29];
+            let p = prepare_packed(statement.semantic_public(), proof, Sha, Hook::NONE, &mut g).unwrap();
+            let folded_root: [u8; 32] = proof[compact::OFF_FOLDED_ROOT..compact::OFF_ROUND1].try_into().unwrap();
+            let roots = [p.roots[0], p.roots[1], folded_root];
+            let keys_for = |tree: usize, queries: &[u32; 22]| merged_keys(queries, tree == 2);
+            // the honest proof, every tree
+            for tree in 0..3 {
+                let keys = keys_for(tree, &p.queries);
+                check(proof, &keys, &roots[tree], tree, &mut seen, &mut cases);
+                // a wrong root
+                let mut bad = roots[tree];
+                bad[rng.below(32) as usize] ^= 1 << rng.below(8);
+                check(proof, &keys, &bad, tree, &mut seen, &mut cases);
+            }
+            // a changed leaf byte: first and last byte of the values and of the salt, of each of the 22 openings
+            for tree in 0..3 {
+                let keys = keys_for(tree, &p.queries);
+                for opening in 0..22 {
+                    for (lo, hi) in LEAF_RANGES[tree] {
+                        for at in [lo, hi - 1] {
+                            let mut copy = proof.to_vec();
+                            copy[compact::OFF_OPENINGS + opening * OPENING + at] ^= 0x01;
+                            check(&copy, &keys, &roots[tree], tree, &mut seen, &mut cases);
+                        }
+                    }
+                }
+            }
+            // a changed node (first and last byte of every node of the slot), and a changed padding byte
+            for tree in 0..3 {
+                let keys = keys_for(tree, &p.queries);
+                let (lo, hi) = (format::slot_offset(tree), format::slot_offset(tree + 1));
+                for at in (lo..hi).step_by(32).chain((lo + 31..hi).step_by(32)) {
+                    let mut copy = proof.to_vec();
+                    copy[at] ^= 0x80;
+                    check(&copy, &keys, &roots[tree], tree, &mut seen, &mut cases);
+                }
+                let mut copy = proof.to_vec();
+                copy[hi - 1] ^= 1;
+                check(&copy, &keys, &roots[tree], tree, &mut seen, &mut cases);
+            }
+            // other query sets over the honest proof (arbitrary indices including the domain edges, and duplicates:
+            // equal folded indices with differing leaves, and with leaves made equal)
+            for round in 0..300 {
+                let mut q = [0u32; 22];
+                for x in &mut q {
+                    *x = match rng.below(6) {
+                        0 => [0u32, 1, 2, 3, (1 << 18) - 1, (1 << 18) - 2][rng.below(6) as usize],
+                        1 => p.queries[rng.below(22) as usize],
+                        _ => rng.below(1 << 18) as u32,
+                    };
+                }
+                if round % 3 == 0 {
+                    // folded duplicates: indices equal modulo 4
+                    let j = rng.below(22) as usize;
+                    let k = rng.below(22) as usize;
+                    q[j] = (q[k] & !3) | rng.below(4) as u32;
+                }
+                let mut copy = proof.to_vec();
+                if round % 3 == 1 {
+                    // make opening j a copy of opening k, so duplicates agree
+                    let (j, k) = (rng.below(22) as usize, rng.below(22) as usize);
+                    q[j] = q[k];
+                    let src = compact::OFF_OPENINGS + k * OPENING;
+                    let dst = compact::OFF_OPENINGS + j * OPENING;
+                    let bytes = proof[src..src + OPENING].to_vec();
+                    copy[dst..dst + OPENING].copy_from_slice(&bytes);
+                }
+                for tree in 0..3 {
+                    let keys = keys_for(tree, &q);
+                    check(&copy, &keys, &roots[tree], tree, &mut seen, &mut cases);
+                }
+            }
+        }
+        assert!(seen[0] >= 18 && seen[1] > 1000, "{seen:?}");
+        std::println!("differential_merged_tree: {cases} cases (Ok {}, Merkle {}, Parse {}), {} ms", seen[0], seen[1], seen[2], start.elapsed().as_millis());
+    }
+}

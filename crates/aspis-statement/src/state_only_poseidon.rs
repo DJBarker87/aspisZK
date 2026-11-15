@@ -1500,3 +1500,147 @@ mod differential_evaluate_state_only_poseidon_oracle_projected {
         );
     }
 }
+
+/// Differential test of `internal_linear_lazy` (round 2a: `<< u32::from(SHIFTS[lane - 1])`) against its frozen body.
+/// Frozen source: commit bbda463e20c, crates/aspis-statement/src/state_only_poseidon.rs, lines 308-333, kept verbatim; adapted only by `#[inline(never)]` and by its name.
+#[cfg(test)]
+mod differential_internal_linear_lazy {
+    extern crate std;
+    use super::*;
+
+    /// splitmix64 with a fixed seed.
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            z ^ (z >> 31)
+        }
+        fn below(&mut self, n: u64) -> u64 {
+            self.next() % n
+        }
+    }
+
+    fn payload(e: std::boxed::Box<dyn core::any::Any + Send>) -> std::string::String {
+        e.downcast_ref::<&str>().map(|s| std::string::ToString::to_string(s))
+            .or_else(|| e.downcast_ref::<std::string::String>().cloned()).unwrap_or_default()
+    }
+    /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
+    fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(std::boxed::Box::new(|_| {}));
+        let result = f();
+        std::panic::set_hook(previous);
+        result
+    }
+    /// Run both, return the common value or the common panic message (None for a value: Ok). A one-sided panic fails.
+    fn both<T: PartialEq + core::fmt::Debug>(new: impl FnOnce() -> T, old: impl FnOnce() -> T, what: &dyn core::fmt::Debug) -> Option<std::string::String> {
+        match (std::panic::catch_unwind(std::panic::AssertUnwindSafe(new)), std::panic::catch_unwind(std::panic::AssertUnwindSafe(old))) {
+            (Ok(a), Ok(b)) => {
+                assert_eq!(a, b, "{what:?}");
+                None
+            }
+            (Err(a), Err(b)) => {
+                let (a, b) = (payload(a), payload(b));
+                assert_eq!(a, b, "{what:?}");
+                Some(a)
+            }
+            (a, b) => panic!("panic behaviour differs at {what:?}: new ok {} old ok {}", a.is_ok(), b.is_ok()),
+        }
+    }
+
+    #[inline(never)]
+    fn frozen_internal_linear_lazy(state: &mut [QM31; POSEIDON2_WIDTH]) {
+        const SHIFTS: [u8; 15] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16];
+        let old_zero = extension_limbs(state[0]);
+        let mut part_sum = [0u64; 4];
+        let mut lane = 1usize;
+        while lane < POSEIDON2_WIDTH {
+            let limbs = extension_limbs(state[lane]);
+            let mut limb = 0usize;
+            while limb < 4 {
+                part_sum[limb] += u64::from(limbs[limb]);
+                limb += 1;
+            }
+            lane += 1;
+        }
+        let full_sum: [u64; 4] =
+            core::array::from_fn(|limb| part_sum[limb] + u64::from(old_zero[limb]));
+        state[0] = extension_from_raw_limbs(core::array::from_fn(|limb| {
+            part_sum[limb] + u64::from(P) - u64::from(old_zero[limb])
+        }));
+        for lane in 1..POSEIDON2_WIDTH {
+            let limbs = extension_limbs(state[lane]);
+            state[lane] = extension_from_raw_limbs(core::array::from_fn(|limb| {
+                full_sum[limb] + (u64::from(limbs[limb]) << SHIFTS[lane - 1])
+            }));
+        }
+    }
+
+    const LIMBS: [u32; 8] = [0, 1, 2, P - 1, P - 2, 1 << 30, (1 << 30) - 1, 99];
+    const WILD: [u32; 6] = [P, P + 1, 1 << 31, u32::MAX, u32::MAX - 1, 0xdead_beef];
+
+    fn q(l: [u32; 4]) -> QM31 {
+        QM31 { c0: CM31 { a: M31(l[0]), b: M31(l[1]) }, c1: CM31 { a: M31(l[2]), b: M31(l[3]) } }
+    }
+
+    #[test]
+    fn same_state_as_frozen_body() {
+        let start = std::time::Instant::now();
+        let mut rng = Rng(0x2a06_0000_0000_0001);
+        let mut cases = 0usize;
+        // [equal states, both panic]
+        let mut seen = [0usize; 2];
+        quiet(|| {
+            let mut check = |state: [QM31; POSEIDON2_WIDTH], seen: &mut [usize; 2], cases: &mut usize| {
+                let run = |frozen: bool| {
+                    let mut s = std::hint::black_box(state);
+                    if frozen {
+                        frozen_internal_linear_lazy(&mut s);
+                    } else {
+                        internal_linear_lazy(&mut s);
+                    }
+                    s
+                };
+                match both(|| run(false), || run(true), &state) {
+                    None => seen[0] += 1,
+                    Some(_) => seen[1] += 1,
+                }
+                *cases += 1;
+            };
+            // every lane (each of the 15 shift amounts 0..=16 with gaps) alone nonzero, every limb, every edge value
+            for lane in 0..POSEIDON2_WIDTH {
+                for limb in 0..4 {
+                    for &v in LIMBS.iter().chain(WILD.iter()) {
+                        let mut l = [0u32; 4];
+                        l[limb] = v;
+                        let mut state = [QM31::ZERO; POSEIDON2_WIDTH];
+                        state[lane] = q(l);
+                        check(state, &mut seen, &mut cases);
+                    }
+                }
+            }
+            // every lane at one edge value (all limbs), and at a lane-dependent edge value
+            for &v in LIMBS.iter().chain(WILD.iter()) {
+                check([q([v; 4]); POSEIDON2_WIDTH], &mut seen, &mut cases);
+            }
+            for round in 0..200_000usize {
+                let wild = round % 4 == 3;
+                let state: [QM31; POSEIDON2_WIDTH] = core::array::from_fn(|_| {
+                    q(core::array::from_fn(|_| match rng.below(4) {
+                        0 => LIMBS[rng.below(8) as usize],
+                        1 if wild => WILD[rng.below(6) as usize],
+                        2 if wild => rng.next() as u32,
+                        _ => (rng.next() % u64::from(P)) as u32,
+                    }))
+                });
+                check(state, &mut seen, &mut cases);
+            }
+        });
+        assert_eq!(cases, POSEIDON2_WIDTH * 4 * 14 + 14 + 200_000);
+        assert!(seen[0] > 100_000, "{seen:?}");
+        std::println!("differential_internal_linear_lazy: {cases} cases (equal {}, both panic {}), {} ms", seen[0], seen[1], start.elapsed().as_millis());
+    }
+}
