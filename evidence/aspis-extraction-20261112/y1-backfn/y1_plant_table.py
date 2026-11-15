@@ -25,7 +25,8 @@ CONST = {  # the constant each planted write stores (the source of y1_plant/lib/
     's10_unsafecell_get': ['310'], 's11_ptr_write': ['311'], 's12_ptr_method_write': ['312'], 's13_ptr_copy': [],
     'c1_fwd_iter_mut': ['401'], 'c2_index_mut': ['402'], 'c3_subslice_copy': [], 'c4_field_helper': ['404'],
     'c5_chunks_mut_fwd': ['405'], 'c6_dead_local': ['406'], 'c7_field_iter_mut': ['407'],
-    'c9_use_returned_borrow': ['409']}
+    'c9_use_returned_borrow': ['409'], 'm1_nth_back': ['501'], 'm2_rposition': ['502'], 'm3_find': ['503'],
+    'm4_position': ['504'], 'm5_for_each': ['505'], 'm6_rfold': ['506'], 'm7_last': ['507'], 'm8_generic_fwd': ['508']}
 
 
 class A:

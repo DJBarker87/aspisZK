@@ -9,9 +9,9 @@
 # cargo --offline --release --lib; nightly-2026-09-17; overflow checks off; RUSTFLAGS -Zthreads=1). Aeneas flags as
 # fv_emit_run.py (-diagnose-translation -sequential -no-progress-bar -abort-on-error -backend lean -split-files).
 # Runs INSIDE one fv_slot.sh scope. Writes only under <out dir>. A tool record; nothing here is a proof.
-# Usage: y1_plant.sh <plant source dir> <out dir>
+# Usage: y1_plant.sh <plant source dir> <out dir> [<entries file name in the source dir, default entries.txt>]
 set -u
-SRC=$1; O=$2
+SRC=$1; O=$2; EN=${3:-entries.txt}
 BIN=/home/dombarker/project-offloads/codex-pc-prov-p4x-20261110/PCWH_T004_out/bin
 test ! -e $O || { echo "exists: $O"; exit 2; }
 mkdir -p $O
@@ -46,7 +46,7 @@ for form in crate dep; do
       [ -f $D/raw/Y1P/Funs.lean ] && fs=$(sha256sum $D/raw/Y1P/Funs.lean | cut -d' ' -f1)
     fi
     printf '%s\t%s\t%s\t%s\t%s\t%s\n' $form $fn $crc $arc $nerr $fs >> $O/exits.tsv
-  done < $O/src/entries.txt
+  done < $O/src/$EN
 done
 rm -rf $O/target-crate $O/target-dep
 cat $O/exits.tsv

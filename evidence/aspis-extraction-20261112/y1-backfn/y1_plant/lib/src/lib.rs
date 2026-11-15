@@ -84,3 +84,17 @@ pub fn c6_dead_local(x: u32) -> u32 { let mut t = [0u32; 4]; let r = &mut t[1]; 
 pub fn c7_field_iter_mut(s: &mut S2) { for x in s.inner.arr.iter_mut() { *x = 407; } s.n = 1; }
 pub fn c8_returned_borrow(a: &mut [u32; 8]) -> &mut u32 { &mut a[3] }
 pub fn c9_use_returned_borrow(a: &mut [u32; 8]) { let r = c8_returned_borrow(a); *r = 409; }
+
+// ---------------------------------------------------------------- second batch (lead, 15 November; privacy lead's
+// section H, branch codex/pv-aspis-rev2b-20261112 d56f70c663e): a std method other than next/next_back that walks a
+// mutable iterator itself, and a forward walk of a generic `I: Iterator<Item = &mut u32>` taken by value.
+pub fn m1_nth_back(a: &mut [u32]) { let mut it = a.iter_mut(); if let Some(x) = it.nth_back(0) { *x = 501; } }
+pub fn m2_rposition(a: &mut [u32]) -> Option<usize> { a.iter_mut().rposition(|x| { *x = 502; false }) }
+pub fn m3_find(a: &mut [u32]) { if let Some(x) = a.iter_mut().find(|x| **x == 0) { *x = 503; } }
+pub fn m4_position(a: &mut [u32]) -> Option<usize> { a.iter_mut().position(|x| { *x = 504; false }) }
+pub fn m5_for_each(a: &mut [u32]) { a.iter_mut().for_each(|x| *x = 505) }
+pub fn m6_rfold(a: &mut [u32]) { a.iter_mut().rfold((), |(), x| *x = 506) }
+pub fn m7_last(a: &mut [u32]) { if let Some(x) = a.iter_mut().last() { *x = 507; } }
+#[inline(never)]
+pub fn m8_walk<'a, I: Iterator<Item = &'a mut u32>>(it: I) { for x in it { *x = 508; } }
+pub fn m8_generic_fwd(a: &mut [u32]) { m8_walk(a.iter_mut()) }

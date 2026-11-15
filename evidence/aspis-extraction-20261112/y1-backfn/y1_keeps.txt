@@ -1,0 +1,10 @@
+# fv_emit_gate_iterwalk.py --keeps: library definitions a call may instantiate with a type that holds a mutable
+# borrow (rule E2 exemption). The lead's form is "a library definition shown in Y2's positive runs to keep the write";
+# lane Y2 has not reported, so every entry here rests on Y1's own evidence, stated per entry, and is for the lead to
+# confirm or remove.
+#
+# Blanket `impl<I: Iterator> IntoIterator for I`, the desugaring of every `for x in it` loop: the Aeneas library
+# defines it as the identity (Aeneas/Std/Core/Iter.lean 193-199, `core.iter.traits.collect.IntoIterator.Blanket.into_iter`,
+# `fun x => ok x`), and Y1's controls c1_fwd_iter_mut, c5_chunks_mut_fwd, c7_field_iter_mut and x4_rchunks_mut keep
+# their writes through it in both forms (constant present in the emitted Lean, gate ix quiet; results/gate-1).
+core::iter::traits::collect::{impl IntoIterator for T}::into_iter
