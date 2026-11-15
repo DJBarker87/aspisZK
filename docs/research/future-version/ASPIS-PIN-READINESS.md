@@ -54,6 +54,12 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 | Library port to Lean 4.36.0-rc2 and the two model theorems recompiled, statements compared | zk-11 | four failing modules fixed by proof-only changes, statements byte-identical, standard axioms, old-toolchain test passing for each: AspisRows40Labels, R1OpeningRecordCodec, R0P.CircleSampler, R1SelectedOpeningPairing. X6b-p12 reached 1,006 compiled; X6b-p13 (with the circle fix) running; the pairing fix goes into the pass after it |
 | Refinement work list: per emitted function, the model definition it must refine | zk-11 | being drafted (planning only, no proofs) |
 
+## Found on the way (not extraction)
+
+| Item | Owner | State |
+|---|---|---|
+| Deposit compute (F3, 15 November): a deposit into a lane that already holds leaves exceeds 1,400,000 compute units, on the head Pool (1,742,242 to 1,759,126 at 3, 254 and 255 leaves) and on the frozen devnet Pool (2,003,720 to 2,020,775); only the first deposit into each of the eight lanes fits (930,696 head, 1,067,535 frozen). The records show 81 node compressions against 41 for an empty lane: the current and new roots are each computed twice. It predates the rewrite rounds (2c lowered deposit cost); the devnet runs never made a second deposit into a lane | zk-73 (agent F3) | accounting of every compression and a scratch prototype removing only true duplicates (no check removed) in progress; a fix that goes beyond removing duplicates goes to the owner |
+
 ## The pin
 
 When every row above is done, the lead writes the pin record: the commit; the ELF hashes; the emission
