@@ -206,3 +206,206 @@ this reading.
   `W/y1/final-bin-pin1/__pycache__`. They are not inputs. Apart from them and the three record files (README.md,
   CHANGES.tsv, DIFF-r2f-to-final.txt, rewritten after the run), `final-bin-pin1` is file for file identical to this
   directory (sha256 per file).
+
+## 7. X7F round 2i consolidation (session zk-73, 15 November 2026)
+
+Status: target not yet established
+
+This is a tool record, not a proof. Candidate host directory `W/x7f/bin`, branch
+`aspis/x7f-r2i-20261115`. The installed `W/x7/bin` and `W/r2i` were read only.
+`X7F-base-r2i.diff` is the complete installed-to-lane diff, excluding Python
+bytecode. `X7F-CHANGES.tsv` lists every candidate file changed from the installed
+set, and all four trust-file exclusions. Existing material above is retained.
+
+### CHANGES (each round change deliberately taken)
+
+| Files | Round 2i change retained | X7F change |
+|---|---|---|
+| fv_emit_boundary_check.py | forms 5/6, named checker selector, form 6 in whole-module grammar | none |
+| fv_emit_candidate.sh | separate emit/native/post scopes, caps 6/8/8, explicit post cap, SBF cap 4 | default root x7f; reclaim completed lane compiler target after phase loop unless KEEP_TARGET=1 |
+| fv_emit_cfg_verifier.json | opaque set boundary and target-OS allowance | move set boundary from runtime_wrappers/runtime_boundary_functions to return_data_boundaries |
+| fv_emit_cfg_pool.json | opaque combined boundary, target-OS allowance and new production runtime method | move combined boundary from cpi_read_boundaries/runtime_boundary_functions/cpi_runtime_methods to return_data_boundaries; derive method at the consumer |
+| fv_emit_gate_grammar.sh | form 5/6 negatives before real boundaries, boundary text hashes | real named grammar checks read return_data_boundaries |
+| fv_emit_job.sh | R2I-sites, CPI teeth, RAC teeth, RAC coverage steps | default root x7f; FV_TRUST_ROOT override (default bin/trust) for trust consumers |
+| fv_emit_rac_reasons.py | form-6 call event, return payload fork, runtime trait dispatch | derive return-boundary method names from Pool return_data_boundaries |
+| fv_emit_sbf.sh | lane output-root default | default root x7f |
+| fv_emit_writeseq.py | register new combined CPI method, unchanged frozen sequences | derive new CPI method from Pool return_data_boundaries |
+| r2i-negative-5.rs, r2i-negative-6.rs | wrong argument and changed-error grammar plants | unchanged |
+| r2i_cpi_teeth.py | missing combined-CPI registration emission plant | unchanged |
+| r2i_rac_before.py | old account-sensitive checker for missing-registration plant | unchanged |
+| r2i_rac_seen.py | required actual combined-CPI inventory row, deleting it fires | unchanged |
+| r2i_rac_teeth.py | writable owner/read-only/not-passed/key controls | unchanged |
+| r2i_return_sites.py | deployed host/SBF SDK sites paired with emitted named calls, source/emission plants | require named boundary in new list |
+| trust/ASPIS-*-r2i-*.tsv, trust/TRUST-MAPS.tsv, trust/ASPIS-TRUST-MAP-CHANGELOG.md | **excluded from bin** | lane copies kept separately in x7f/trust-rehearsal; installed trust retained byte for byte |
+
+### Every new-list consumer
+
+* `fv_emit_bodiless.py`: gate (i) exact Aspis bodiless inventory, union with existing allowed categories.
+* `fv_emit_tables.py`: explicit return-data boundary classes, form 5 for verifier and form 6 for Pool.
+* `fv_emit_gate_cpiroute.py`: gate (iv-c) boundary set and production runtime method registration; report wording unchanged.
+* `fv_emit_writeseq.py`: gate (v) CPI_METHODS used by Engine (including the unchanged negative and other callers); Pool config supplies form 6.
+* `fv_emit_gate_grammar.sh`: gate (vi) real form-5/form-6 named grammar checks.
+* `fv_emit_gate_raw.sh`: gate (viii') text registration, adding Pool account_write entries only (verifier set is not a CPI).
+* `fv_emit_rac_reasons.py`: gate (viii') account-sensitive event/result/trait dispatch, deriving form-6 names; its missing-registration reference `r2i_rac_before.py` intentionally stays old.
+* `fv_emit_gate_borrow.py`: both boundary-body inventory loops; Pool account_write entries only, preserving the verifier's previous inventory.
+* `fv_emit_gate_targetos.py`: gate (vii) runtime allowance, using leaf names.
+* `r2i_return_sites.py`: R2I-sites verifies list membership as well as opaque registration.
+
+The unchanged explicit plant targets (`r2i_cpi_teeth.py`, `r2i_rac_teeth.py`,
+`r2i_rac_seen.py`, grammar negatives) still name the function under test. These
+are specific adversarial controls, not category registration. `opaque` retains
+both Rust names to preserve extraction. `runtime_boundary_functions` retains
+its other entries; gate (ix)'s boundary exemptions remain write_boundaries only.
+
+### Rehearsal construction and trust substitution
+
+`x7f_setup.sh` copies src-cand1 support, replaces crates/programs/tools and the
+two Cargo files from `git archive f75314f33946a170d44430cc4575102a6a034b53`, and
+records the archive/tree hashes. This is the `fv_frz_tree.sh` recipe, with all
+writes and temporary inputs inside x7f. Both compiler targets belong to this
+new tree/run. `bin/trust` is copied from the installed driver without changes.
+The full R2I trust directory is separately copied to `x7f/trust-rehearsal`.
+The launcher receives `FV_TRUST_ROOT=$W/x7f/trust-rehearsal`; the job reads
+TRUST-MAPS.tsv there, resolves maps/previous maps/changelog there for C-row,
+C2/C3 and the Y1 teeth. No trust file is installed or reclassified.
+
+Launch (nohup, own ssh call):
+
+```
+FV_TRUST_ROOT=$W/x7f/trust-rehearsal FV_ATTEMPT_PREFIX=X7F FV_X7_ROOT=$W/x7f \
+  bash $W/x7f/bin/fv_emit_candidate.sh x7f/src-f75314f3394 f75314f3394 --no-sbf
+```
+
+Each phase goes through fv_slot.sh with a fresh X7F attempt name and timeout
+10800. One local Bash waiter polls at 60-second intervals with one ssh per poll.
+The new-list plants run first against R2I's existing raw Lean: one config per
+program with an empty return_data_boundaries list. Each must exit 1 at gate (i),
+then the unmodified candidate config must exit 0. Exact failures:
+
+```
+gate (i) bodiless Aspis declarations: FAIL unexpected: set_return_data_v1
+gate (i) bodiless Aspis declarations: FAIL unexpected: account_write.invoke_for_return_data_v1
+```
+
+`x7f_compare.py` compares the eight raw Lean files byte for byte, requires each
+externals table to differ only in the one expected class cell, and saves every
+differing line of every recursive text gate report. Literal root substitutions
+are reported separately; raw evidence is never rewritten. Absolute paths in the
+original reports make literal report identity a distinct check from identity
+of gate decisions. Final results and receipts follow below.
+
+The source archive SHA-256 is
+`b449a9830cea9fd566c823d399b554ede8806e29cd70e71ccd61bbb6f66b394f`.
+The exact new-list names are `set_return_data_v1` (verifier) and
+`account_write.invoke_for_return_data_v1` (Pool). Existing category lists no
+longer duplicate either function. The two output labels are exactly
+`return-data boundary (form 5)` and `return-data boundary (form 6)`.
+
+### Final rehearsal result and exact comparison limits
+
+Status: target not yet established
+
+Fresh run: `W/x7f/runs/f75314f3394`, outer exit **0**. All 41 pass verdicts in
+its 45-line gates.txt pass. The archive hash above and files hash
+`c7eed95eb5a9551851905db7f7fc4a3f833963a5ee4c063c2308f75a88e00513`
+pin the fresh tree. Both programs' four raw Lean files are byte-identical to
+R2I's final run: [eight full hashes](X7F-results/comparison/lean-hashes.tsv).
+The LLBC JSON differs only at `translated/options/dest_dir` and `dest_file`
+for each program: [all four JSON differences](X7F-results/comparison/llbc-differences.tsv).
+
+**Literal gates.txt/report identity was not obtained.** gates.txt has four
+changed lines, solely the absolute LLBC paths in gates (iii') and (iv'), two
+programs each. It is line-for-line identical after substituting the literal
+run root. No emitted file or raw report was rewritten to conceal this.
+
+Every differing report line, including nested library tests, is retained in
+[all-differing-lines.diff](X7F-results/comparison/all-differing-lines.diff):
+128 differing report/log files, 1,044 added/removed lines. This includes
+absolute paths, fresh LLBC/analyzer/emissions-input hashes, elapsed/RSS
+measurements in native receipts and step tables, and library-table diagnostic
+strings truncated after a relocated object path (the differing root lengths
+leave different amounts of the path before truncation). Thus literal report
+identity except labels, as requested, is also **false**. These are explicit
+comparison exceptions, not new gate exceptions or edited gate reports.
+
+The comparison inventories 283 non-cache report files on each side, with equal
+inventories. It checks all gate reports after literal root replacement and
+replacement of the exact paired input hashes listed in
+[provenance-hashes.tsv](X7F-results/comparison/provenance-hashes.tsv). For nested
+library telemetry only, it additionally compares native module exit/error
+counts without elapsed/RSS fields, step names/exits without elapsed/RSS, and
+all library-case columns with only the truncated NOT EVALUATED object-path
+text replaced by its diagnostic category. No verdict, error count, case
+classification, expected value, evaluated value, or coverage count is dropped.
+[The remaining differences](X7F-results/comparison/after-outcome-comparison.diff)
+are exactly two one-line table summaries reflecting the new classes:
+
+* Verifier: `runtime wrapper function 1` becomes `return-data boundary (form 5) function 1`.
+* Pool: `CPI read boundary function 6` becomes `CPI read boundary function 5` plus `return-data boundary (form 6) function 1`.
+
+Externally visible row changes are **only class column 4**:
+[verifier line 39](X7F-results/comparison/externals-verifier.diff),
+[Pool line 65](X7F-results/comparison/externals-pool.diff). Every other column
+and every other externals.tsv row is identical. The new labels are exactly the
+form-5/form-6 strings specified above.
+
+All plant and teeth outcomes are unchanged, including all nested library
+steps/cases: write-order 12/12; Y1 24/24; R2I-sites, CPI teeth, RAC teeth and
+RAC coverage pass; forms 5/6 negatives reject before the real grammar passes;
+190 post-call reads, 0 moved-read uses, 0 without a reason. The historical
+information-only Pool text write-order diagnostic still exits 1. The new-list
+plants additionally reject omission of each boundary at gate (i), then pass
+with the full list; [configs and full output](X7F-results/list-plants/).
+
+The first comparison scan (X7F-finalize-1) correctly stopped on a too-broad
+file inventory containing Cargo fingerprints and native timing records.
+X7F-finalize-2 stopped on an unpaired emissions.tsv hash: the comparator had
+paired the output catalog, while the input ledger hashes `x-lib/src/emissions.tsv`.
+The final comparator pairs and checks both catalogs after literal relocation,
+then checks their exact hashes. Neither correction changed or reran any gate.
+Both failed comparisons and their complete differing lines are retained in
+`X7F-results/comparison-first/` and `comparison-second/`. X7F-finalize-3 passes.
+
+### Manifest, attempts, cleanup and handoff
+
+Status: target not yet established
+
+Candidate: `/home/dombarker/project-offloads/future-version-20261111/x7f/bin`.
+The [SHA-256 manifest of all 197 files](X7F-results/comparison/bin.sha256) has SHA-256
+`7cdb021b5ef39fd49956ed9607e70578d7aee62a7269dc947d81f8377a88f70c`.
+Installed trust comparison is empty; rehearsal trust has its own full hash
+manifest. `r2i-to-candidate.diff`, installed/R2I/candidate input hash ledgers,
+and the original base-to-R2I diff account for the complete candidate.
+
+| attempt (all X7F-) | exit | wall | peak RSS KiB |
+|---|---:|---:|---:|
+| inspect-1 | 0 | 0:00.03 | 3,344 |
+| setup-1 | 0 | 0:00.97 | 24,536 |
+| f75314f3394-emit-1 | 0 | 8:22.98 | 2,809,028 |
+| f75314f3394-native-1 | 0 | 1:44.70 | 3,381,380 |
+| f75314f3394-post-1 | 0 | 37:30.54 | 2,716,948 |
+| lean-identity-1 | 0 | 0:00.04 | 19,580 |
+| progress-review-1 | 0 | 0:00.00 | 3,344 |
+| progress-review-2 | 1 | 0:00.00 | 3,344 |
+| finalize-1 | 1 | 0:00.65 | 79,624 |
+| finalize-2 | 1 | 0:00.93 | 79,756 |
+| finalize-3 | 0 | 0:08.85 | 971,580 |
+
+Every argv, outer exit, time log, cap, scope and memory receipt is in
+[X7F-results/receipt-record/](X7F-results/receipt-record/); the full summary
+with cgroup peaks is [attempts.tsv](X7F-results/comparison/attempts.tsv).
+`progress-review-2`'s nonzero exit is a read of the live receipt's not-yet-written
+memory_events file, not a gate failure. Completed build scopes have zero OOM
+and max events and no swaps. Emit used 6 GiB, native/post 8 GiB, scans 2 GiB.
+
+The main Cargo target was removed after the completed driver run. The final
+scan also removed the lane's planted Cargo target and Python bytecode, with
+[cache paths recorded](X7F-results/comparison/compiler-caches-removed.txt).
+Native output objects, raw emissions, reports, source tree and receipts remain.
+
+No Rust/program changes, proof work, SBF rebuild, deployment, transaction,
+official trust-map edit, key generation/destruction/refund, installed-driver
+change, or lead-branch merge was performed. Installation by rename is the
+lead's. Literal report identity remains the comparison limitation described
+above. Boundary effect contracts and the existing borrow review obligations
+remain retained, not discharged.

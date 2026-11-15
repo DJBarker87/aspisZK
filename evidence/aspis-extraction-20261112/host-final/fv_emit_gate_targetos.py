@@ -155,6 +155,7 @@ for r in rows:
     rb = set()
     for pr in progs:
         rb |= set(pr['cfg'].get('runtime_boundary_functions', []))
+        rb |= {b.split('.')[-1] for b in pr['cfg'].get('return_data_boundaries', [])}
     cls = klass(r['expr'], r['text_full'] or r['text'], r.get('gated', r['text']), r['fns'], rb, r['kind'])
     out = [r['file'], str(r['line']), r['kind'], r['expr'][:90], r['text'], cls]
     for pr in progs:

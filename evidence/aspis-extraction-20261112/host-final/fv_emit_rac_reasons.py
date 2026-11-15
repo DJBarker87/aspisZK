@@ -653,6 +653,8 @@ BOUNDARY_COPIES = {  # name -> (signed, indices of copied accounts by argument p
     'invoke_signed_copy_owner_and_account_v1': (True, [4], 3),
     'invoke_signed_copy_two_v1': (True, [3, 4], None),
 }
+from pathlib import Path
+RETURN_BOUNDARIES = {b.split('.')[-1] for b in json.loads((Path(__file__).parent / 'fv_emit_cfg_pool.json').read_text()).get('return_data_boundaries', [])}
 ACCESSORS = {'lamports': 'lamports', 'try_lamports': 'lamports', 'data_len': 'data', 'try_data_len': 'data',
              'data_is_empty': 'data', 'try_borrow_data': 'data', 'try_borrow_lamports': 'lamports',
              'try_borrow_mut_data': 'data', 'try_borrow_mut_lamports': 'lamports'}
@@ -720,6 +722,9 @@ def external_model(name, last, args, a, st, site):
     if name.endswith('solana_program::program::invoke_signed') or name.endswith('solana_cpi::invoke_signed'):
         call_event(st, 'invoke_signed', site, metas_of_instruction(st, args[0]), deref(st, args[1]))
         return fork_result(st, adt('tuple', None, []))
+    if name.startswith('aspis_pool::account_write::') and last in RETURN_BOUNDARIES:
+        call_event(st, last, site, metas_of_instruction(st, args[0]), deref(st, args[1]))
+        return fork_result(st, TOP)  # return-data payload, not an AccountCopyV1
     if name.startswith('aspis_pool::account_write::') and last in BOUNDARY_COPIES:
         signed, idx, owner_idx = BOUNDARY_COPIES[last]
         infos = deref(st, args[1])
@@ -1139,8 +1144,8 @@ def exec_call(stmt, frame, states, env, site):
             if fid is not None:
                 res.extend(call_function(fid, args, [st], callee_env, site))
             elif tname in RUNTIME_TRAITS:
-                prefix = 'aspis_pool::account_write::' if mname in BOUNDARY_COPIES else 'solana_program::program::'
-                if mname in ('invoke', 'invoke_signed') or mname in BOUNDARY_COPIES:
+                prefix = 'aspis_pool::account_write::' if mname in BOUNDARY_COPIES or mname in RETURN_BOUNDARIES else 'solana_program::program::'
+                if mname in ('invoke', 'invoke_signed') or mname in BOUNDARY_COPIES or mname in RETURN_BOUNDARIES:
                     # the runtime method's argument 0 is `self`
                     res.extend(external(prefix + mname, args[1:] if mname in BOUNDARY_COPIES or mname.startswith('invoke') else args, st, site))
                 else:

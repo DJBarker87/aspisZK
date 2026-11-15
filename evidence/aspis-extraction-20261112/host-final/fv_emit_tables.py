@@ -111,6 +111,7 @@ for i in g.direct:
         if c not in g.direct:
             callers.setdefault(c, set()).add((g.name[i], sp[0] if sp else '?', sp[1] if sp else 0))
 wb, rw, crb = set(cfg['write_boundaries']), set(cfg['runtime_wrappers']), set(cfg.get('cpi_read_boundaries', []))   # lane R2F
+rdb = set(cfg.get('return_data_boundaries', []))
 ext = []
 for fn in ('FunsExternal_Template.lean', 'TypesExternal_Template.lean', 'Funs.lean', 'Types.lean'):
     for b in blocks(R / fn):
@@ -118,6 +119,7 @@ for fn in ('FunsExternal_Template.lean', 'TypesExternal_Template.lean', 'Funs.le
         rust, lean = b['rust'], b['lean']
         top = re.split(r'::|\{|<|\[|\s', rust.lstrip('{[<&\'0 '), 1)[0]
         if lean in wb: cls = 'write boundary'
+        elif lean in rdb: cls = 'return-data boundary (form %s)' % ('6' if lean.startswith('account_write.') else '5')
         elif lean in rw: cls = 'runtime wrapper'
         elif lean in crb: cls = 'CPI read boundary'
         elif crate_of(b['file'], rust): cls = 'other (Aspis)'

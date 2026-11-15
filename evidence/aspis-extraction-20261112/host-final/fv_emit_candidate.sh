@@ -19,7 +19,7 @@
 set -u
 W=/home/dombarker/project-offloads/future-version-20261111
 B=$(cd $(dirname $0) && pwd)
-X=${FV_X7_ROOT:-$W/x7}; A=${FV_ATTEMPT_PREFIX:-X7}
+X=${FV_X7_ROOT:-$W/x7f}; A=${FV_ATTEMPT_PREFIX:-X7}
 T=$1; L=$2; shift 2
 REF=""; SBF=1; EMIT=1; POST=""
 while [ $# -gt 0 ]; do
@@ -30,16 +30,21 @@ disk() { local f=$(df -BG --output=avail $W | tail -1 | tr -dc 0-9); echo "$(dat
 rc=0
 if [ $EMIT = 1 ]; then
   disk || { echo 4 > $O.status; echo "disk below 35 GiB"; exit 4; }
-  bash $W/fv_slot.sh $A-$L-emit 10800 env FV_X7_ROOT=$X KEEP_TARGET=${KEEP_TARGET:-0} PHASE=all bash $B/fv_emit_job.sh $T $L > $O/launch-emit.log 2>&1; rc=$?
-  cp -r $W/receipts/$A-$L-emit $O/receipt-emit 2>/dev/null
+  for phase in emit native post; do
+    cap=6; [ "$phase" = native ] && cap=8; [ "$phase" = post ] && cap=8
+    FV_CAP_G=$cap bash $W/fv_slot.sh $A-$L-$phase-1 10800 env FV_X7_ROOT=$X KEEP_TARGET=1 PHASE=$phase bash $B/fv_emit_job.sh $T $L > $O/launch-$phase.log 2>&1
+    rphase=$?; cp -r $W/receipts/$A-$L-$phase-1 $O/receipt-$phase 2>/dev/null
+    [ $rphase -eq 0 ] || { rc=$rphase; break; }
+  done
 fi
+if [ $EMIT = 1 ] && [ "${KEEP_TARGET:-0}" != 1 ]; then rm -rf "$X/target/$L"; fi
 if [ -n "$POST" ]; then
-  bash $W/fv_slot.sh $A-$L-post$POST 3600 env FV_X7_ROOT=$X KEEP_TARGET=${KEEP_TARGET:-0} SKIP_CONSTEVAL=${SKIP_CONSTEVAL:-0} PHASE=post bash $B/fv_emit_job.sh $T $L > $O/launch-post$POST.log 2>&1; rc=$?
+  FV_CAP_G=8 bash $W/fv_slot.sh $A-$L-post$POST 3600 env FV_X7_ROOT=$X KEEP_TARGET=${KEEP_TARGET:-0} SKIP_CONSTEVAL=${SKIP_CONSTEVAL:-0} PHASE=post bash $B/fv_emit_job.sh $T $L > $O/launch-post$POST.log 2>&1; rc=$?
   cp -r $W/receipts/$A-$L-post$POST $O/receipt-post$POST 2>/dev/null
 fi
 if [ $SBF = 1 ]; then
   disk || { echo 4 > $O.status; echo "disk below 35 GiB"; exit 4; }
-  bash $W/fv_slot.sh $A-$L-sbf 5400 env FV_X7_ROOT=$X bash $B/fv_emit_sbf.sh $T $L > $O/launch-sbf.log 2>&1; r2=$?
+  FV_CAP_G=4 bash $W/fv_slot.sh $A-$L-sbf 5400 env FV_X7_ROOT=$X bash $B/fv_emit_sbf.sh $T $L > $O/launch-sbf.log 2>&1; r2=$?
   cp -r $W/receipts/$A-$L-sbf $O/receipt-sbf 2>/dev/null
   [ $rc -ne 0 ] || rc=$r2
 fi

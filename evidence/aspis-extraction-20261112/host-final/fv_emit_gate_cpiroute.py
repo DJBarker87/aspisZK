@@ -22,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fv_emit_cfg as C
 tree, run, cfg = Path(sys.argv[1]), Path(sys.argv[2]), json.loads(Path(sys.argv[3]).read_text())
 label = cfg['program']
-bnd = {b.split('.')[-1] for b in cfg.get('cpi_read_boundaries', [])}
-methods = set(cfg.get('cpi_runtime_methods', []))
+bnd = {b.split('.')[-1] for b in cfg.get('cpi_read_boundaries', []) + cfg.get('return_data_boundaries', [])}
+methods = set(cfg.get('cpi_runtime_methods', [])) | {'SolanaPairForestVerifierRuntimeV1::' + b.split('.')[-1] for b in cfg.get('return_data_boundaries', [])}
 PAT = re.compile(r'(?:\bprogram::|solana_program::program::)(invoke|invoke_signed|invoke_unchecked|invoke_signed_unchecked)\s*\(')
 hf = C.features(run / 'tree' / ('%s-host-pkgfeatures.txt' % label))
 sf = C.features(run / 'tree' / ('%s-sbf-pkgfeatures.txt' % label))

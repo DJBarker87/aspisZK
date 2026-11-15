@@ -36,6 +36,17 @@ bad=0
   echo "== form C text checked by the D/Z/L checker and by form H (must not pass)"
   python3 -I $B/fv_emit_boundary_check.py $B/fv_emit_negatives_c/c-positive-one.rs > /dev/null 2>&1; rc=$?; echo "D/Z/L exit $rc (non-zero expected)"; [ $rc -ne 0 ] || bad=1
   python3 -I $B/fv_emit_boundary_check.py --hash invoke_copy_v1 $B/fv_emit_negatives_c/c-positive-one.rs > /dev/null 2>&1; rc=$?; echo "H exit $rc (non-zero expected)"; [ $rc -ne 0 ] || bad=1
+  echo "== forms 5 and 6 planted negatives first"
+  for form in 5 6; do
+    [ "$form" = 5 ] && flag=--output && fn=set_return_data_v1 || { flag=--return-data; fn=invoke_for_return_data_v1; }
+    python3 -I $B/fv_emit_boundary_check.py $flag $fn $B/r2i-negative-$form.rs; rc=$?
+    [ $rc -ne 0 ] || bad=1
+    echo "form $form plant rejected: exit $rc"
+  done
+  R5=$(python3 -c "import json;print(json.load(open('$B/fv_emit_cfg_verifier.json'))['return_data_boundaries'][0])")
+  R6=$(python3 -c "import json;print(json.load(open('$B/fv_emit_cfg_pool.json'))['return_data_boundaries'][0].split('.')[-1])")
+  python3 -I $B/fv_emit_boundary_check.py --output "$R5" $S/programs/r1-cost-probe/src/lib.rs || bad=1
+  python3 -I $B/fv_emit_boundary_check.py --return-data "$R6" $S/programs/aspis-pool/src/account_write.rs || bad=1
   echo "== the boundary modules of the tree"
   python3 -I $B/fv_emit_boundary_check.py --module $S/programs/aspis-pool/src/account_write.rs || bad=1
   python3 -I $B/fv_emit_boundary_check.py --only write_zero_data,write_lamports $S/programs/r1-cost-probe/src/r1_pool_adapter.rs || bad=1
@@ -44,7 +55,7 @@ bad=0
   python3 -I - $S <<'PY'
 import hashlib, re, sys
 S = sys.argv[1]
-for f, names in (('programs/aspis-pool/src/account_write.rs', ['write_account_data_v1', 'invoke_copy_v1', 'invoke_copy_two_v1', 'invoke_signed_copy_v1', 'invoke_signed_copy_owner_and_account_v1', 'invoke_signed_copy_two_v1']), ('programs/r1-cost-probe/src/r1_pool_adapter.rs', ['write_zero_data', 'write_lamports']), ('programs/r1-cost-probe/src/lib.rs', ['digest_into'])):
+for f, names in (('programs/aspis-pool/src/account_write.rs', ['write_account_data_v1', 'invoke_copy_v1', 'invoke_copy_two_v1', 'invoke_signed_copy_v1', 'invoke_signed_copy_owner_and_account_v1', 'invoke_signed_copy_two_v1', 'invoke_for_return_data_v1']), ('programs/r1-cost-probe/src/r1_pool_adapter.rs', ['write_zero_data', 'write_lamports']), ('programs/r1-cost-probe/src/lib.rs', ['digest_into', 'set_return_data_v1'])):
     t = open(S + '/' + f).read(); L = t.split('\n')
     for n in names:
         m = re.search(r'(?m)^[ \t]*(?:#\[inline[^\]\n]*\]\s*\n[ \t]*)?(?:pub(?:\(crate\))?[ \t]+)?fn[ \t]+' + n + r'\b', t)

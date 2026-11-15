@@ -49,7 +49,7 @@ python3 -I $B/fv_emit_read_after_call.py --funs $RP/negative/Funs.lean --write a
   --root test.n4_reads_then_call,test.n5_boundary_values,test.n6_exclusive_branches > $O/gates/viii-c-planted-negative.txt 2>&1; rc=$?
 n=$(grep -c '^== root .*: PASS' $O/gates/viii-c-planted-negative.txt); echo "roots passing: $n of 3 (exit $rc)"; [ "$n" = 3 ] && [ $rc = 0 ] || bad2=1
 for CF in "$@"; do
-  read PR NS W CALLS BND R RT < <(python3 -c "import json,sys;c=json.load(open(sys.argv[1]));print(c['program'],c['ns'],','.join(c['write_boundaries']),','.join(c.get('cpi_call_externals',['solana_program.program.invoke','solana_program.program.invoke_signed'])),','.join(c.get('cpi_read_boundaries',[])) or '-',','.join(c['raw_reads']),','.join(c.get('rac_roots',c['raw_roots'])))" $CF)
+  read PR NS W CALLS BND R RT < <(python3 -c "import json,sys;c=json.load(open(sys.argv[1]));print(c['program'],c['ns'],','.join(c['write_boundaries']),','.join(c.get('cpi_call_externals',['solana_program.program.invoke','solana_program.program.invoke_signed'])),','.join((c.get('cpi_read_boundaries',[])+[b for b in c.get('return_data_boundaries',[]) if b.startswith('account_write.')])) or '-',','.join(c['raw_reads']),','.join(c.get('rac_roots',c['raw_roots'])))" $CF)
   [ "$BND" = - ] && BND=""
   python3 -I $B/fv_emit_read_after_call.py --funs $O/$PR/aeneas/raw/$NS/Funs.lean --write $W --call $CALLS --boundary "$BND" --read $R --root $RT > $O/gates/viii-c-$PR.txt 2>&1; rc=$?
   echo "== (viii') $PR (exit $rc)"; grep '^== root\|^overall\|^occurrences' $O/gates/viii-c-$PR.txt

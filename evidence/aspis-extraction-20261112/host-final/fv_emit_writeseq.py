@@ -43,7 +43,7 @@ MAX_PATHS = 50000
 # the runtime trait's methods that make a cross-program call (the head: invoke, invoke_signed; round 2f: the five copy
 # methods of the CPI read boundaries)
 CPI_METHODS = ("invoke", "invoke_signed", "invoke_copy_v1", "invoke_copy_two_v1", "invoke_signed_copy_v1",
-               "invoke_signed_copy_owner_and_account_v1", "invoke_signed_copy_two_v1")
+               "invoke_signed_copy_owner_and_account_v1", "invoke_signed_copy_two_v1") + tuple(b.split('.')[-1] for b in json.loads((Path(__file__).parent / 'fv_emit_cfg_pool.json').read_text()).get('return_data_boundaries', []))
 # positional roles of the System instruction builders' arguments (as in y3_frozen_writes.py)
 SYS_ARGS = {
     "create_account": ("payer", "target", "amount", "size", "owner"),
