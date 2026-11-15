@@ -541,3 +541,120 @@ were not generated (the worst-case tool runs them; the lead asked for the three 
 
 When lane R2F's fix commit lands, the full set (the 34 of round 2f and these 267) is regenerated on it and rerun;
 that rerun is the one for the pin.
+
+# The round 2f fix, 43f80fd9d67 (15 November): all fixtures, the five boundaries, Stream C's cases
+
+The lead's request: realise the two new boundaries and test each boundary on its own first; regenerate every
+fixture against the fix's Pool ELF and run them through the emitted Lean; add the cases Stream C named in its review
+(`sc-r2ffixreview-20261115/`); keep the generation scripted so that the rerun on the final head is one command.
+Everything is under `fix43/`.
+
+- Emission: `W/r2f/x7/runs/r2f-43f80fd9d67/pool/aeneas/raw/AspisX2`, `Funs.lean`
+  af5a4a8635e126a469db0981c2fbc17049aa917a4eb3ef35ddeee489e9708d29, `Types.lean`
+  7c5dfb0095657157d8de7c7209415e167561ee04dcb400db2181a4bcc417ca19, `FunsExternal_Template.lean`
+  8f60e8a1841a127098d10260e20ac080d3b3532e9a6a92c85c400aa384be1afc (65 functions), types template unchanged;
+  compiled as byte copies (`fix43/build-2/inputs.sha256`). Its Pool sources equal aspis-next 66997aaeea6's (the lead).
+- Reference: the fix's Pool ELF 5527d9504aac3b415131f1a326067f148a9af357a11054baa58e8d939b7c8c9d
+  (`W/r2f/out/r2f-43f80fd9d67-pool-1`); the recorded Aspis settlements with the deployed devnet verifier 6f53dc5a…;
+  the worst-case settlements with the measurement verifier 33d66a28… (the verifier is unchanged by round 2f and its
+  fix; `W/r2f/out/r2f-meas-1`).
+- Package `fix43/pkg/` = `r2f/pkg/` plus the two new boundaries, realised as the first three:
+  `invoke_signed_copy_v1` (the call as `invoke_signed`, then the copy of `account_infos[index]` from the threaded
+  state) and `invoke_signed_copy_owner_and_account_v1` (the call, then the owner of `account_infos[owner_index]` and
+  the copy of `account_infos[index]`); an index outside the infos is the text's index panic. Signature check: 74 of 74
+  (65 functions and 9 types), 66 identical, 8 differing only by `Type _` written `Type` (`fix43/sigcheck-2.txt`).
+
+## One command
+
+`bin/f2_full.sh <label> <raw emission dir> <pool.so> <source tree> <package dir> <verifier for worst> <revision>`,
+each step one `fv_slot.sh` scope, stopping at the first failure or disagreement:
+
+1. the signature check;
+2. the package compile (the default 8 GiB cap);
+3. the link, reusing the closure objects (`FV_CAP_G=4`);
+4. the generators and reference tools from the source tree (`bin/f2_tools_build.sh`, `FV_CAP_G=4`). The tree is
+   copied to `W/f2/src-<label>`, with its own `CARGO_TARGET_DIR` `W/f2/target-<label>`. F2's spec dump is inserted
+   into the tree's own `one_tx_worst.rs` (`bin/f2_patch_worst.py`, which fails if its anchor is not found exactly
+   once). The added binaries are `f2_pool_seq_specs`, `f2_pool_replay` and `f2_boundary_unit`;
+5. every fixture and its Rust outcome (`bin/f2_gen_all.sh`, `FV_CAP_G=2`);
+6. the boundary unit tests;
+7. S1;
+8. every other fixture, `F2_STOP=1`.
+
+`bin/f2_full_runs.sh` repeats steps 2, 3, 6, 7 and 8 in an existing run directory, for a driver change that does not
+touch the fixtures.
+
+## The boundaries on their own (`fix43/unit/`, `fix43/run-unit-2/`)
+
+`bin/f2_unit_specs.py` writes twelve unit specs. Each names one boundary, the callee instruction it carries (the
+System and Token instructions the Pool sends through it, encoded in the script), the caller's account infos and
+the indices.
+
+- Reference: `bin/f2_boundary_unit.rs` (binary 7673c9b6…) runs the callee instruction at transaction level in
+  LiteSVM from the spec's pre-state (a dedicated fee payer, so no account pays a fee). The expected result is what
+  the boundary's text returns from the infos after the call. On Solana those infos hold the state the runtime wrote
+  back, which is LiteSVM's post-state of those accounts. A failing call gives the callee's error. An index outside
+  the infos gives a panic.
+- Lean: F2Main `--unit` calls the realisation directly with no signer seeds; the fixture marks the signers among the
+  caller's accounts.
+
+All twelve identical (F2-fix43-unit-2, exit 0, 0:03.80, 84,056 kB):
+
+| Unit | Boundary | Result (both) |
+|---|---|---|
+| signed-copy-create | `invoke_signed_copy_v1`, CreateAccount (192 bytes, Pool-owned) | ok, copy of the created account |
+| signed-copy-assign-prefunded | the same, Assign of a funded allocated account | ok |
+| signed-copy-create-with-seed | the same, CreateAccountWithSeed (208 bytes) | ok |
+| signed-copy-index-outside | the same, index 5 of 3 infos | panic |
+| signed-copy-already-in-use | the same, CreateAccount on an account holding lamports | err Custom(0) |
+| owner-and-account-create | `invoke_signed_copy_owner_and_account_v1`, CreateAccount (384 bytes) | ok, the payer's owner and the copy |
+| owner-and-account-assign-data-payer | the same, a payer holding 40,000 bytes, Assign of a prefunded account | ok |
+| owner-and-account-create-data-payer | the same payer, CreateAccount | err InvalidArgument |
+| copy-initialize-account3 | `invoke_copy_v1`, InitializeAccount3 | ok |
+| copy-two-transfer | `invoke_copy_two_v1`, TransferChecked | ok, copies of source and destination |
+| signed-copy-two-transfer | `invoke_signed_copy_two_v1`, the same | ok |
+| copy-two-transfer-insufficient | `invoke_copy_two_v1`, more than the source holds | err Custom(1) |
+
+The first unit run, F2-fix43-unit, stopped at `copy-two-transfer-insufficient`: the Lean side printed `panic` where
+the reference has `err Custom(1)`. This was a fault of the harness's `--unit` driver, not of a realisation. The
+driver computed the call as a pure value and read the state afterwards without forcing the value first. The
+compiler moved the call's evaluation after the state read. The successful units' copies matched, but their outputs
+carry no event; the failing one lost its abort. The driver now forces the result before reading the state, as the
+main driver already does by printing the outcome first. The main driver's outputs carry the run's events, which
+shows it does not have this problem. The outputs of the faulty run are kept in `fix43/run-unit/`.
+
+## Fixtures and results (`fix43/run-s1-2/`, `fix43/run-s2-2/`)
+
+Generation, F2-fix43-gen: exit 0, 0:43.14, 284,864 kB. The fixtures:
+
+| Set | Count | Source |
+|---|---|---|
+| gen | 34 | the 34 of round 2f |
+| fix | 9 | lane R2F's counterexamples of Stream C's R1 and R2, `bin/r2f_fixtures_fix.py` copied unchanged |
+| extra | 5 | F2's `bin/f2_fixtures_fix_extra.py`, the cases below |
+| worst | 9 | the worst-case settlements |
+| seq | 258 | the deposit sequence |
+| unit | 12 | the boundary units |
+
+`f2_pool_replay` and `f2_boundary_unit` wrote all 315 Pool fixtures and 12 unit fixtures. All hashes are in
+`fix43/gen-outputs.sha256`; the files are on the host under `W/f2/full-fix43`. Stream C's cases and the units are in
+`fix43/fx`, `fix43/specs`, `fix43/unit`.
+
+Runs: S1 (F2-fix43-s1-2) identical. S2 (F2-fix43-s2-2, exit 0, 5:50.49, 108,904 kB): **314 of 314 identical**. With S1
+and the units: **327 of 327**, no disagreement.
+
+Stream C's cases (Rust and Lean equal in result, every account and the calls):
+
+| Case | Result |
+|---|---|
+| R1, oversized wrong-owner registry slot: `r2f-fix-transfer-registry-foreign` (slot 0 owned by the upgradeable loader, 100,000 bytes); also `-entry-foreign`, and the oversized slots of transfer and withdrawal | Custom(0x4153200C) InvalidVerifierRegistry (slot 0), Custom(0x4153200D) InvalidVerifierEntry (slot 1) |
+| R2, a prefunded creation target and a data-carrying payer (a separate System-owned signer with 40,000 bytes): checkpoint, page, marker (R2F's three) | ok |
+| R2, initialize: `f2-fix-init-payer-data-all-prefunded` (master, eight lanes and vault prefunded with their rent; every creation is Allocate and Assign, 21 calls) | ok |
+| R2, initialize: `f2-fix-init-payer-data-master-prefunded` (only the master prefunded; the first lane is created by a transfer from the data-carrying payer) | InvalidArgument (the System program refuses a transfer from an account holding data) |
+| VerifierEntryInactive: `f2-fix-transfer-entry-paused` (entry status 2), `-pending` (status 0), `f2-fix-withdrawal-entry-paused` | Custom(0x4153200F) VerifierEntryInactive |
+
+What the runs rest on (unchanged from round 2f):
+- the verifier's result and return data are fixture values;
+- the deposit sequence runs at F3's raised compute limit;
+- the multisig limitation above;
+- the not-covered list of the round 2f extension.
