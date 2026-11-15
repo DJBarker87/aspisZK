@@ -11,8 +11,8 @@ disagreement.
       the state the devnet transaction implies: checkpoint data zeroed, its lamports 0, base = their sum).
   verify <mutant-sample.tsv> <run dir>
       per verify-level fixture: the corpus verdict (deployed-feature host run of the round gate), the emitted
-      Lean's `one_tx::verify_unobserved` result and the host Rust run's; with digest files, the full list of
-      digest calls (parts and output) of the two runs.
+      Lean's `one_tx::verify_unobserved` result and the host Rust run's (digest lists are compared file by file
+      with cmp, bin/f1_s3.sh).
 """
 import json, os, sys
 
@@ -133,7 +133,7 @@ def verify(sample, run):
         lr, rr = lean.get(fx, {}).get('result', 'MISSING'), rust.get(fx, {}).get('result', 'MISSING')
         ok = lr == corpus and rr == corpus
         dg = None
-        if 'digests_sha256' in lean.get(fx, {}) or 'digests_sha256' in rust.get(fx, {}):
+        if 'digests_sha256' in lean.get(fx, {}) and 'digests_sha256' in rust.get(fx, {}):
             dg = lean.get(fx, {}).get('digests_sha256') == rust.get(fx, {}).get('digests_sha256') and \
                 lean.get(fx, {}).get('digests') == rust.get(fx, {}).get('digests')
             ok = ok and dg

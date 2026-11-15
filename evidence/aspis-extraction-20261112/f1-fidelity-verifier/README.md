@@ -12,6 +12,24 @@ Lean and compares it with the Rust. Lane F3 compares the host build with the Sol
 Host: `W` = `~/project-offloads/future-version-20261111`; this lane writes only under `W/f1`. Every host job ran
 through `fv_slot.sh` (8 GiB MemoryMax, no swap); attempt names start with `F1-`.
 
+## Summary (what ran)
+
+- The emitted verifier Lean of 4dceeaab48e (identical to the head 0e08c52c3ca's emission), Types/Funs unedited,
+  compiled with test-only executable realisations of its 50 externals into a native executable (largest module
+  3.44 GB, well under the 8 GiB cap). The 42 function realisations agree with the Rust items on 3,297 self-test
+  lines.
+- Program level, every recorded verifier invocation of the 12 November Aspis devnet run (9: two accepted
+  settlements, four rejected ones, the redirect that reaches the verifier, two closes): the emitted entry gives the
+  deployed result, the same log lines, the same 792-byte return data and the same close writes in the same order;
+  the host Rust run of the same entry agrees.
+- Verify level, 326 inputs (the two re-packed PIN2 proofs and a seeded 324-case sample of the gate's mutant
+  corpus covering every verdict value it contains): emitted Lean = host Rust = corpus verdict, 326 of 326.
+- Intermediate values on 14 of those inputs: every digest call (1,072 and 1,060 on the accepted proofs, 870 of them
+  Merkle parents) and the step values of `verify_hooked` and `final_sumcheck_checks` are byte-identical between the
+  emitted Lean and the Rust.
+- No disagreement was found. Every comparison was shown to report planted differences.
+- Not proofs. The realisations of the externals are test code; an agreement holds for these inputs.
+
 ### Host incident (14 November, about 23:29-23:30 UTC)
 
 `F1-s2a` started before an edit that pins its four Lean processes to the slot's cores reached the host, so they ran
@@ -76,7 +94,7 @@ A separate Lean package, never imported by a proof:
   4.1.3 `decompress`), `F1/Bytes.lean` (conversions), `F1/Env.lean` (what the runtime items observe: the log,
   the return data, the account writes, the digest calls; the clock read from `F1_CLOCK`).
 - `F1/Fixture.lean` (fixture reader), `F1/Print.lean` (Rust `Debug` names), `F1/SelfTest.lean` (external tests),
-  `F1/Main.lean` (driver of the executable `f1run`).
+  `F1/Trace.lean` (S3 step values), `F1/Main.lean` (driver of the executable `f1run`).
 
 The 50 externals of `W/x7/runs/4dceeaab48e/verifier/externals.tsv`:
 
@@ -97,7 +115,7 @@ The 50 externals of `W/x7/runs/4dceeaab48e/verifier/externals.tsv`:
 | `Pubkey::create_program_address` | SDK/runtime | 16 seeds, 32 bytes, SHA-256(seeds, id, marker), off-curve test |
 | `bpf_loader_upgradeable::id` | SDK | the 32 bytes 02a8f691...04800000 |
 | `hashv` | runtime | SHA-256 of the concatenation; records the call when asked (S3) |
-| `sol_log`, `set_return_data` | runtime | recorded in `F1/Env` |
+| `sol_log`, `set_return_data` | runtime | recorded through `F1/Env` (an `F1REC` line on standard error) |
 | `Clock::get` | runtime | the recorded slot from `F1_CLOCK`; `UnsupportedSysvar` when unset (host default stub) |
 | `r1_pool_adapter.write_lamports`, `write_zero_data` | write boundary (section 5) | byte contract: `AccountBorrowFailed` with nothing written while borrowed, otherwise the write, recorded as an event in call order |
 | 8 types | std/SDK | `IntoIter`, `RefCell` (value + borrow flag), `Ref`, `Utf8Error`, `TryReserveError`, `Rc`, `Pubkey`, `Hash` |
@@ -254,6 +272,41 @@ Planted violations (`bin/f1_plant.py program`, `results/plant/program-compare.tx
 dropped Lean log line, one changed Lean return-data byte, swapped Lean write order, a changed Rust log line and a
 Rust base balance off by one: all six reported (exit 1). Self-test plants: two changed lines, both reported.
 
+### Verify level: the seeded sample of the gate's mutant corpus (`F1-s2a`)
+
+PIN2 statements, verify level (see "Deployment ids in play"). The fixtures (`F1-g1`, `bin/f1_gen_run.sh`):
+`f1_gen` re-packed the two recorded PIN2 proofs to sha256 0988b0624b81e157842f0276ef11388127f86de95f7f19582138d34c5129107a
+(transfer) and ed670629f42974d6d79d80fda6b57a22ae5d8d94bc3d5577c77bb11ae7920975 (withdrawal), the two hashes in the
+corpus headers, and applied the 324 sampled mutants with the corpus tool's `Mutant::apply`; 326 fixtures, hashes in
+`results/s2/vfx.sha256`.
+
+Per fixture, three verdicts: the corpus (`mutants-deployed.verdicts.txt` of the round gate: the deployed-feature
+host build of `one_tx::verify`, byte-identical to the frozen gate's file), the emitted Lean
+(`one_tx.verify_unobserved` at `SolanaDigest`, `f1run` fcd4e879...), and the host Rust run of the same function
+(`f1_host` 0c2d0d4e...). `bin/f1_compare.py verify` (`results/s2/verify-compare.txt`):
+
+| verdict (corpus) | fixtures | Lean agrees | Rust agrees |
+|---|---|---|---|
+| Ok | 56 (2 unmutated + 54 accepted mutants) | 56 | 56 |
+| Parse | 54 | 54 | 54 |
+| Merkle | 54 | 54 | 54 |
+| Query | 54 | 54 | 54 |
+| Relation | 54 | 54 | 54 |
+| Semantic | 54 | 54 | 54 |
+
+326 of 326 agree three ways; every verdict value the corpus contains (Ok, Parse, Merkle, Query, Relation, Semantic;
+the corpus has no Transcript, Checkpoint or Allocation) is covered, with every mutant kind of each class (bit, ff4,
+zero32, swap32, len; `fixtures/mutant-sample.json`). Job: 1:08:40 wall in four pinned parts, Lean peak 78,340 kB per
+process, cgroup peak 117,637,120 B; Lean time per fixture: median 40 to 49 s, Parse rejections at the length or
+shape check under 0.3 s. Planted: one Lean and one Rust verdict changed, both reported
+(`results/plant/verify-compare.txt`).
+
+The redirect attempts: the recorded one that reaches the verifier (request and accounts redirected) is the
+program-level fixture `withdrawal-redirect-both-settle` above (Semantic on devnet, in the Lean and in the Rust). The
+two recorded attempts that change only the request or only the accounts are rejected by the Pool (Custom
+0x41532032) before any verifier invocation, so they are not verifier inputs. The round gate's LiteSVM redirect
+attempts use the PIN2 Pool id and were not run against this emission.
+
 ## S3. Intermediate values (`F1-s3a`, `F1-s3b`)
 
 Inputs: 14 verify-level fixtures (`fixtures/s3.list`): the two unmutated re-packed PIN2 proofs and, per operation,
@@ -316,3 +369,44 @@ sampler, leaf, Merkle parent). Not covered as separate values: functions below t
 canonical scans' internals), which are checked only through the values above that depend on them; and the program
 layer above the verifier (`validate_asq8`, statement reconstruction, `emit_result`), checked through the program
 results, return data and logs of S2 only.
+
+## Not done, and limits
+
+- The deployed (SBF) program's verdict was compared only on the 9 recorded devnet invocations. For the 326
+  verify-level inputs the "deployed" verdict is the round gate's deployed-feature host build of `one_tx::verify`;
+  no SBF run of the mutants was made here (lane F3 compares host and Solana builds).
+- The mutant corpus is built from the PIN2 payments (Pool 37hdATMk... in the statements). It was run at
+  `one_tx.verify_unobserved`, which reads no program id; it was not run through the program entry, whose emitted
+  ids are the 12 November devnet ones.
+- Intermediate values were compared on 14 inputs (both accepted proofs, one mutant per verdict value and
+  operation), not on all 326; on the devnet payments only the program-level outputs were compared (the Rust program
+  entry fixes its digest to `SolanaDigest`, so its digest calls are not observable on the host without editing
+  the program).
+- Realisations not exact outside the program's use: `Vec::try_reserve_exact` (element size and allocator failure
+  not modelled); `create_program_address` and `set_return_data` follow the host build where the Solana build aborts
+  on over-long seeds or over-long return data (not reachable at the verifier's call sites: at most five seeds of at
+  most 32 bytes, 792 bytes of return data); `RefCell`/`Rc` carry a borrow flag from the fixture, not shared state.
+- The write boundaries are executed by their byte contract and their effects compared on the two recorded closes
+  and four borrow states in the self-test; the account aliasing of a duplicated account (one RefCell seen through
+  two `AccountInfo`s) is not modelled.
+- Host incident: see above.
+
+## Next step / what blocks
+
+Nothing in this lane blocks. If the pin moves, rerun on the new emission (when Types/Funs differ):
+`bin/f1_s1.sh` (compile, link, self-test, program fixtures), `bin/f1_s2.sh` (verify level), `bin/f1_s3.sh` and
+`bin/f1_s3_rust.sh` (intermediate values), then `bin/f1_compare.py`. Fixtures regenerate with
+`fixtures/f1_fixtures.py` (devnet receipts) and `fixtures/f1_mutant_sample.py` + `bin/f1_gen_run.sh` (corpus).
+
+## Files
+
+- `pkg/`: the F1 Lean package (`AspisX1/TypesExternal.lean`, `AspisX1/FunsExternal.lean`, `F1/*.lean`).
+- `rust/`: `f1_host.rs`, `f1_gen.rs` (examples placed in the lane's tree copy), `f1_trace.rs` (test module).
+- `bin/`: host scripts (`f1_compile.sh`, `closure.py`, `f1_link.sh`, `f1_s1.sh`, `f1_s2.sh`, `f1_s3.sh`,
+  `f1_s3_rust.sh`, `f1_run.sh`, `f1_job.sh`, `f1_rust_build.sh`, `f1_gen_run.sh`, `f1_host_runs.sh`,
+  `f1_trace_rust.sh`), comparator `f1_compare.py`, plants `f1_plant.py`.
+- `fixtures/`: generators, `program-fixtures.json` (inputs' hashes and the devnet outcomes), `mutant-sample.tsv`
+  and `.json`, `s3.list`. The fixture bytes stay on the host (`W/f1/fixtures/`).
+- `results/`: `s1/` (self-test lines, program-level outputs and comparison), `s2/` (verify-level verdicts and
+  comparison), `s3/` (traces, digest comparison), `plant/` (planted-violation runs), the affinity repair log.
+- `receipts/`: the slot receipts of every F1 attempt (argv, exit, time, cgroup peak, memory events, limits, slot).

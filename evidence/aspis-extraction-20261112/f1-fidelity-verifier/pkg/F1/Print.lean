@@ -58,7 +58,7 @@ def aeneasError : Aeneas.Std.Error → String
   | .panic => "panic"
   | .undef => "undef"
 
-/-- The outcome of an emitted function: `ok:<value>`, `fail:<Aeneas error>` (a Rust panic or a failed
+/-- The outcome of an emitted function: the shown value, `fail:<Aeneas error>` (a Rust panic or a failed
     checked operation), or `div` (non-termination, never expected here). -/
 def outcome {α} (r : Result α) (f : α → String) : String :=
   match r.match with

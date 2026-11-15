@@ -3,7 +3,7 @@
 usage: f1_plant.py program <copy of a program run dir>    six plants (Lean result, Lean log, Lean return data
                                                           byte, Lean write order, Rust log, Rust lamports)
        f1_plant.py selftest <copy of selftest-lean.txt>   one changed curve verdict and one changed utf8 line
-       f1_plant.py verify <copy of a verify run dir>       one Lean verdict, one Rust verdict, one Lean digest count
+       f1_plant.py verify <copy of a verify run dir>       one Lean verdict and one Rust verdict
        f1_plant.py digests <copy of a digest file>         one changed output byte in the middle of the file"""
 import json, os, sys
 
@@ -41,7 +41,6 @@ def verify(d):
         p = os.path.join(d, 'verify-%s.jsonl' % side)
         rows = [json.loads(l) for l in open(p) if l.strip()]
         rows[5 + k]['result'] = 'Err(Transcript)'
-        if side == 'lean' and 'digests' in rows[0]: rows[0]['digests'] += 1
         open(p, 'w').write(''.join(json.dumps(r) + '\n' for r in rows))
 
 def digests(f):
