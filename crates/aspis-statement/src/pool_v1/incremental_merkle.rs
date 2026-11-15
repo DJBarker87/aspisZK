@@ -1006,3 +1006,22 @@ mod x2c_append_validate_differential {
         }
     }
 }
+
+/// Round 2g (Pool deposit): the append of `IncrementalMerkleTreeV1::append_one_with_empty_roots` for a source that the
+/// caller has already validated, in the same instruction, against the same empty-root table. That function's first
+/// step, `ValidatedIncrementalMerkleTreeV1::from_parts`, runs `validate_with_empty_roots` on the source; for such a
+/// source it repeats the caller's own validation (the same twenty parents from the same frontier and the same
+/// comparison with the same stored root) and cannot fail. The rest is the same: `append_one_core_v1`, the body of
+/// `ValidatedIncrementalMerkleTreeV1::append_one`, with its errors. Precondition (the caller's): `self` is the tree a
+/// validating decoder (`decode_with_empty_roots`, or `validate_with_empty_roots`) accepted with `empty`, unchanged since.
+/// Placed after every existing item of the file so that no line of the crate moves; the verifier program does not
+/// call it.
+impl IncrementalMerkleTreeV1 {
+    pub fn append_one_to_validated_with_empty_roots(
+        &self,
+        leaf: Digest,
+        empty: &[Digest; POOL_V1_TREE_DEPTH + 1],
+    ) -> Result<(Self, AppendOneV1), PoolV1TreeError> {
+        append_one_core_v1(self.next_leaf_index, self.frontier, leaf, empty)
+    }
+}

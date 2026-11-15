@@ -1088,7 +1088,7 @@ fn prepare_deposit_append_v1(
     #[cfg(not(feature = "pair-forest-deposit-invariant-audit"))]
     let (next_tree, append) = lane
         .tree
-        .append_one_with_empty_roots(pair_leaf, &POOL_V1_PAIR_EMPTY_ROOTS)
+        .append_one_to_validated_with_empty_roots(pair_leaf, &POOL_V1_PAIR_EMPTY_ROOTS) // round 2g: validated by decode_deposit_lane_box_v1 (check A)
         .map_err(|_| PoolV1ProgramError::StateHistoryMismatch)?;
     #[cfg(feature = "pair-forest-deposit-invariant-audit")]
     let (next_tree, append) = append_pair_leaf_from_program_invariant_v1(&lane.tree, pair_leaf)?;
@@ -8681,5 +8681,167 @@ mod x2f_initialize_stage_differential {
         // accepted runs with no call, with every account created, and in between
         assert!(accepted_calls.contains(&0) && accepted_calls.contains(&11), "{accepted_calls:?}");
         assert!(accepted_calls.len() >= 4, "{accepted_calls:?}");
+    }
+}
+
+#[cfg(test)]
+mod x2g_deposit_append_differential {
+    //! Round 2g: the deposit's append no longer validates the lane a second time. `prepare_deposit_append_v1` has one
+    //! production caller, `load_deposit_inputs_v1`, which passes the lane `decode_deposit_lane_box_v1` returned in the
+    //! same instruction (`decode_lane_account` -> `decode_pool_v1_pair_forest_lane_state_v1`, which validates the stored
+    //! root against the stored frontier with POOL_V1_PAIR_EMPTY_ROOTS: check A, the one instance kept). The frozen body of
+    //! `prepare_deposit_append_v1` (commit 3d700effcabe, pair_forest.rs line 919; the same text at round 2f, 17ac974ab2e,
+    //! and at its fix, 093bd37aef4, line 1077) is kept verbatim below (renamed) and compared with the round's on lanes decoded as the deposit handler decodes
+    //! them (`decode_deposit_lane_box_v1`, unchanged): equal results on every lane the decoder accepts, and every lane
+    //! image whose tree the frozen append's own validation rejects is rejected by the decoder first.
+    use super::*;
+    use crate::processor::x2f_test_support::Fixture;
+    use std::{vec, vec::Vec};
+
+    #[inline(never)]
+    fn frozen_prepare_deposit_append_v1(
+        lane: &PoolV1PairForestLaneStateV1,
+        lane_id: u8,
+        pair_leaf: Digest,
+    ) -> Result<
+        (
+            AppendOneV1,
+            Box<[u8; POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES]>,
+        ),
+        ProgramError,
+    > {
+        #[cfg(not(feature = "pair-forest-deposit-invariant-audit"))]
+        let (next_tree, append) = lane
+            .tree
+            .append_one_with_empty_roots(pair_leaf, &POOL_V1_PAIR_EMPTY_ROOTS)
+            .map_err(|_| PoolV1ProgramError::StateHistoryMismatch)?;
+        #[cfg(feature = "pair-forest-deposit-invariant-audit")]
+        let (next_tree, append) = append_pair_leaf_from_program_invariant_v1(&lane.tree, pair_leaf)?;
+        let next_lane = Box::new(PoolV1PairForestLaneStateV1 {
+            bump: lane.bump,
+            master: lane.master,
+            lane_id,
+            tree: next_tree,
+        });
+        #[cfg(not(feature = "pair-forest-deposit-invariant-audit"))]
+        let next_lane_image = Box::new(
+            encode_pool_v1_pair_forest_lane_state_v1(&next_lane, &POOL_V1_PAIR_EMPTY_ROOTS)
+                .map_err(|_| PoolV1ProgramError::StateHistoryMismatch)?,
+        );
+        #[cfg(feature = "pair-forest-deposit-invariant-audit")]
+        let next_lane_image = Box::new(encode_lane_from_authenticated_result_v1(&next_lane)?);
+        Ok((append, next_lane_image))
+    }
+
+    type Prepared = Result<(AppendOneV1, Box<[u8; POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES]>), ProgramError>;
+
+    fn leaf(k: u32) -> Digest {
+        core::array::from_fn(|i| M31(0x0123_4567u32.wrapping_add(97u32.wrapping_mul(k)).wrapping_add(13 * i as u32) % aspis_core::field::P))
+    }
+
+    /// Lane `lane_id` of `master` holding 0, 1, ..., `last` deterministic leaves (root and frontier from the plain append).
+    fn lanes(program_id: &Pubkey, master: &Pubkey, lane_id: u8, last: u32) -> Vec<PoolV1PairForestLaneStateV1> {
+        let bump = pool_v1_pair_forest_lane_address(program_id, master, lane_id).unwrap().1;
+        let mut lane = genesis_lane_state(master, lane_id, bump);
+        let mut out = vec![lane];
+        for k in 0..last {
+            lane.tree = lane.tree.append_one_with_empty_roots(leaf(k), &POOL_V1_PAIR_EMPTY_ROOTS).unwrap().0;
+            out.push(lane);
+        }
+        out
+    }
+
+    /// The account image of `lane` written byte by byte (no validation, so an inconsistent tree can be imaged).
+    fn raw_image(lane: &PoolV1PairForestLaneStateV1, honest: &[u8]) -> Vec<u8> {
+        let mut image = honest.to_vec();
+        let tree = &mut image[POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES..];
+        tree[8..16].copy_from_slice(&lane.tree.next_leaf_index.to_le_bytes());
+        tree[16..48].copy_from_slice(&encode_digest_canonical(&lane.tree.root));
+        for (level, node) in lane.tree.frontier.iter().enumerate() {
+            tree[48 + 32 * level..80 + 32 * level].copy_from_slice(&encode_digest_canonical(node));
+        }
+        image
+    }
+
+    /// The deposit handler's decode of the lane account, then the frozen and the round's append on what it returns.
+    fn decode_then_both(program_id: &Pubkey, master: &Pubkey, lane_id: u8, image: Vec<u8>, pair_leaf: Digest) -> Result<(Prepared, Prepared), ProgramError> {
+        let key = pool_v1_pair_forest_lane_address(program_id, master, lane_id).unwrap().0;
+        let mut fixture = Fixture::new(key, *program_id, 1, image);
+        let info = fixture.info();
+        let lane = decode_deposit_lane_box_v1(program_id, master, lane_id, &info)?;
+        Ok((frozen_prepare_deposit_append_v1(&lane, lane_id, pair_leaf), prepare_deposit_append_v1(&lane, lane_id, pair_leaf)))
+    }
+
+    #[test]
+    fn decoded_lanes_append_as_the_frozen_body() {
+        let program_id = Pubkey::new_from_array([31u8; 32]);
+        let master = Pubkey::new_from_array([32u8; 32]);
+        let lane_id = 2u8;
+        let chain = lanes(&program_id, &master, lane_id, 511);
+        let mut cases = 0;
+        for n in [0u32, 1, 2, 3, 4, 7, 15, 16, 127, 128, 253, 254, 255, 256, 257, 511] {
+            let lane = chain[n as usize];
+            let image = encode_pool_v1_pair_forest_lane_state_v1(&lane, &POOL_V1_PAIR_EMPTY_ROOTS).unwrap().to_vec();
+            for j in 0..4u32 {
+                let (frozen, round) = decode_then_both(&program_id, &master, lane_id, image.clone(), leaf(50_000 + 31 * n + j)).expect("an honest lane decodes");
+                assert!(frozen.is_ok(), "frozen append at {n}");
+                assert_eq!(frozen, round, "lane at {n} leaves, pair leaf {j}");
+                cases += 1;
+            }
+        }
+        assert_eq!(cases, 64);
+    }
+
+    #[test]
+    fn every_lane_the_frozen_validation_rejects_is_rejected_by_the_decoder_first() {
+        let program_id = Pubkey::new_from_array([33u8; 32]);
+        let master = Pubkey::new_from_array([34u8; 32]);
+        let lane_id = 2u8;
+        let mut seed = 0x2f2f_2f2f_u64;
+        let mut next = move || {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            seed >> 33
+        };
+        let chain = lanes(&program_id, &master, lane_id, 260);
+        let (mut rejected, mut accepted, mut frozen_rejects) = (0, 0, 0);
+        for n in [0u32, 1, 3, 254, 255, 256] {
+            let honest = chain[n as usize];
+            let honest_image = encode_pool_v1_pair_forest_lane_state_v1(&honest, &POOL_V1_PAIR_EMPTY_ROOTS).unwrap().to_vec();
+            for _ in 0..200 {
+                let mut bad = honest;
+                match next() % 5 {
+                    // a root limb, kept canonical
+                    0 => { let i = (next() % 8) as usize; bad.tree.root[i] = M31((bad.tree.root[i].0 + 1 + (next() as u32 % 1000)) % aspis_core::field::P); }
+                    // a frontier limb at any level (active or inactive), kept canonical
+                    1 => { let l = (next() as usize) % POOL_V1_PAIR_TREE_DEPTH; let i = (next() % 8) as usize; bad.tree.frontier[l][i] = M31((bad.tree.frontier[l][i].0 + 1) % aspis_core::field::P); }
+                    // the leaf count one more or one less, root and frontier kept
+                    2 => { bad.tree.next_leaf_index = if next() % 2 == 0 { n as u64 + 1 } else { (n as u64).wrapping_sub(1) }; }
+                    // the root of another lane size
+                    3 => { bad.tree.root = chain[n as usize + 1].tree.root; }
+                    // a frontier slot of another lane size
+                    _ => { let other = chain[n as usize + 1 + (next() as usize % 3)]; let l = (next() as usize) % POOL_V1_PAIR_TREE_DEPTH; bad.tree.frontier[l] = other.tree.frontier[l]; }
+                }
+                if bad.tree.next_leaf_index > POOL_V1_PAIR_CAPACITY {
+                    continue;
+                }
+                let pair_leaf = leaf(90_000 + (next() as u32 % 1000));
+                let frozen_alone = frozen_prepare_deposit_append_v1(&bad, lane_id, pair_leaf);
+                let gated = decode_then_both(&program_id, &master, lane_id, raw_image(&bad, &honest_image), pair_leaf);
+                match gated {
+                    // the decoder rejects: neither append runs, the handler returns the decoder's error in both trees
+                    Err(_) => rejected += 1,
+                    // the decoder accepts (the change left a valid tree, e.g. a frontier slot that is overwritten):
+                    // both appends must agree
+                    Ok((frozen, round)) => { assert_eq!(frozen, round, "accepted mutant at {n}"); accepted += 1; }
+                }
+                if frozen_alone.is_err() {
+                    frozen_rejects += 1;
+                    assert!(decode_then_both(&program_id, &master, lane_id, raw_image(&bad, &honest_image), pair_leaf).is_err(), "the frozen append rejects a lane at {n} that the decoder accepts");
+                }
+            }
+        }
+        std::println!("x2g negatives: decoder rejected {rejected}, decoder accepted {accepted}, frozen append alone rejected {frozen_rejects}");
+        assert!(rejected > 900, "rejected {rejected}, accepted {accepted}");
+        assert!(frozen_rejects > 0 && frozen_rejects <= rejected);
     }
 }
