@@ -190,3 +190,66 @@ plant-run exit 0; wall 0 s; peak rss kB 4048
 plant-compare exit 1; wall 0 s; peak rss kB 13796
 comparison exit 0 (0 = every record equal); planted comparison exit 1 (1 = the difference is reported)
 status: PASSED
+== deposit analysis (section 6)
+== F3-d7-trees
+argv: bash W/f3/bin/f3_dep_trees.sh 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.32
+Maximum resident set size (kbytes): 3872
+cgroup memory.peak (bytes, page cache included): 1444093952
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 1 cpus 0-3 
+== F3-d7-a
+argv: bash W/f3/bin/f3_dep_a.sh 7 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 26:35.58
+Maximum resident set size (kbytes): 645712
+cgroup memory.peak (bytes, page cache included): 2052837376
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 1 cpus 0-3 
+== F3-d7-b
+argv: bash W/f3/bin/f3_dep_b.sh 7 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 8:08.19
+Maximum resident set size (kbytes): 655832
+cgroup memory.peak (bytes, page cache included): 4399210496
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 4 cpus 12-15 
+== F3-d7-c
+argv: bash W/f3/bin/f3_dep_c.sh 7 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 4:38.81
+Maximum resident set size (kbytes): 284800
+cgroup memory.peak (bytes, page cache included): 405729280
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 1 cpus 0-3 
+== F3-d7-d
+argv: bash W/f3/bin/f3_dep_d.sh 7 
+exit: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 3:21.78
+Maximum resident set size (kbytes): 634880
+cgroup memory.peak (bytes, page cache included): 2700595200
+limits: memory.high 6442450944;memory.max 8589934592;memory.swap.max 0;pids.max 256;
+memory.events: low 0;high 0;max 0;oom 0;oom_kill 0;oom_group_kill 0;
+slot 4 cpus 12-15 
+== trees (F3-d7-trees stdout)
+src-frz-a: commit 3d700effcab, archive 1f0d78fba887a9da57bfec8803874dd7d4f4d43ab7803650a1e88ed6991d5b30, files c359354cec0e81933f8b247b9d6d908e1f108395e1099b68de8fc1dc960f8776 (rechecked)
+src-hd from W/f3/src-hd0: files sha256 e731b4f478be0d3679a8d2aa77173ff912f63d2add2029024b718a0c4afc5843 (commit cfcb11d3f2a752bddd83d28fc5c0fe77f2b52d8d)
+src-hd after f3-instrument.patch (cef2b4f446fe53093052346992f7c2a7f46751dc3c840320bf446aa0778bf58a): files sha256 59834d502b5f6350f46cdfd047aa0d663e02e9fcae75d5ce83a3a740b1185636
+src-hd after f3-analysis.patch (dd9f5eff7eace1d38617d695c302e3eb0d42563db4d7506271d35a1680be3280): files sha256 7ae57cd82c8aebf666bdd6b8ef5e3faa6c8ecc53f892da2a5b9e01d707f04697
+src-p1 from W/f3/src-hd: files sha256 7ae57cd82c8aebf666bdd6b8ef5e3faa6c8ecc53f892da2a5b9e01d707f04697 (commit cfcb11d3f2a752bddd83d28fc5c0fe77f2b52d8d)
+src-p1 after proto-p1.patch (6d6b6c7dc41694d7af07e9eb2034aaccc0c33b0036e30f2ef3396e9f237b4790): files sha256 c72e2f38a2af075ddcf0fadde7f92aeeb77416b0ebeef9e802cc7b5c6c601085
+src-p2 from W/f3/src-p1: files sha256 c72e2f38a2af075ddcf0fadde7f92aeeb77416b0ebeef9e802cc7b5c6c601085 (commit cfcb11d3f2a752bddd83d28fc5c0fe77f2b52d8d)
+src-p2 after proto-p2.patch (ba28f37b37063646016efc034cea2193bd03a95c3102d40c026f020e1bd8458d): files sha256 4af40068011c4f746979d5a2cc64c4a37afd409db933fc03dc09064a138c4404
+src-fz from W/src-frz-a: files sha256 c359354cec0e81933f8b247b9d6d908e1f108395e1099b68de8fc1dc960f8776 (commit 3d700effcabe1dbf2d3ceaa3aaa469fcdfb955de)
+src-fz after frozen-instrument.patch (fe18887198b4085b79b5bcf63da56dfc40068ac7915668a716a3717543599dd5): files sha256 79499c59e2758936c3988012e7cb5453e2323fbb305d3ff0567f079b584ff2f0
+== src-hd0
+cfcb11d3f2a752bddd83d28fc5c0fe77f2b52d8d
+e37a04a55eac89561a1e96b95084df4e83920dd65c15306f995928dde950fbd9
+e731b4f478be0d3679a8d2aa77173ff912f63d2add2029024b718a0c4afc5843
+src-hd2 from W/f3/src-hd: files sha256 7ae57cd82c8aebf666bdd6b8ef5e3faa6c8ecc53f892da2a5b9e01d707f04697 (commit cfcb11d3f2a752bddd83d28fc5c0fe77f2b52d8d)
+src-hd2 after f3-analysis-fix1.patch (7938f682f1b2890cf0a06feb7ab97435ef72c381c5b8699bc6d84048a93e2970): files sha256 08d76ebe718ae384fb5669b5f75266cbf113b28d6e06d7059128920eb52a38a8
