@@ -1,8 +1,8 @@
-import AspisR33FirstReadPrefix
+import AspisR33FinalDecoding
 
-/-! R33 phase 2c compiled-prefix declaration/axiom audit. Model only, deployed
+/-! R33 phase 2c declaration/axiom audit, including W3 and complete-exp final decoding. Model only, deployed
 packed `verify_hooked`, two-fold schedule; `verify_with_certificate` and one-fold
-variants excluded. No manifest replay or final_decodes claim. -/
+variants excluded. No manifest replay or security-bound claim. -/
 set_option autoImplicit false
 set_option pp.universes false
 set_option pp.fullNames true
@@ -136,3 +136,92 @@ set_option format.width 120
 
 #check @AspisR33.FirstReadPrefix.prover_decodes_and_follows40
 #print axioms AspisR33.FirstReadPrefix.prover_decodes_and_follows40
+
+-- Phase 2c continuation: AspisR33WordRun
+
+#check @AspisR33.WordRun.Prover
+#print axioms AspisR33.WordRun.Prover
+
+#check @AspisR33.WordRun.project
+#print axioms AspisR33.WordRun.project
+
+#check @AspisR33.WordRun.Run33
+#print axioms AspisR33.WordRun.Run33
+
+#check @AspisR33.WordRun.Run40
+#print axioms AspisR33.WordRun.Run40
+
+#check @AspisR33.WordRun.trace_eq
+#print axioms AspisR33.WordRun.trace_eq
+
+#check @AspisR33.WordRun.consistent40
+#print axioms AspisR33.WordRun.consistent40
+
+#check @AspisR33.WordRun.early_proof
+#print axioms AspisR33.WordRun.early_proof
+
+#check @AspisR33.WordRun.early_pub
+#print axioms AspisR33.WordRun.early_pub
+
+#check @AspisR33.WordRun.early_frame
+#print axioms AspisR33.WordRun.early_frame
+
+#check @AspisR33.WordRun.split
+#print axioms AspisR33.WordRun.split
+
+#check @AspisR33.WordRun.verifier_read40
+#print axioms AspisR33.WordRun.verifier_read40
+
+#check @AspisR33.WordRun.frame_read40
+#print axioms AspisR33.WordRun.frame_read40
+
+#check @AspisR33.WordRun.frameFromView_eq40
+#print axioms AspisR33.WordRun.frameFromView_eq40
+
+-- Phase 2c continuation: AspisR33FinalWords
+
+#check @AspisR33.FinalWords.advance_read40
+#print axioms AspisR33.FinalWords.advance_read40
+
+#check @AspisR33.FinalWords.adjacent40
+#print axioms AspisR33.FinalWords.adjacent40
+
+#check @AspisR33.FinalWords.frames_before
+#print axioms AspisR33.FinalWords.frames_before
+
+#check @AspisR33.FinalWords.constructed_components40
+#print axioms AspisR33.FinalWords.constructed_components40
+
+-- Phase 2c continuation: AspisR33WordStability
+
+#check @AspisR33.WordStability.extended
+#print axioms AspisR33.WordStability.extended
+
+#check @AspisR33.WordStability.frame_extended
+#print axioms AspisR33.WordStability.frame_extended
+
+#check @AspisR33.WordStability.words_extended
+#print axioms AspisR33.WordStability.words_extended
+
+#check @AspisR33.WordStability.original_words
+#print axioms AspisR33.WordStability.original_words
+
+#check @AspisR33.WordStability.prover_decodes_and_follows40
+#print axioms AspisR33.WordStability.prover_decodes_and_follows40
+
+-- Phase 2c continuation: AspisR33FinalDecoding
+
+#check @AspisR33.FinalDecoding.message_enriched
+#print axioms AspisR33.FinalDecoding.message_enriched
+
+#check @AspisR33.FinalDecoding.chain_enriched
+#print axioms AspisR33.FinalDecoding.chain_enriched
+
+#check @AspisR33.FinalDecoding.exp_output
+#print axioms AspisR33.FinalDecoding.exp_output
+
+#check @AspisR33.FinalDecoding.FinalDecodes
+#print axioms AspisR33.FinalDecoding.FinalDecodes
+
+#check @AspisR33.FinalDecoding.final_decodes
+#print axioms AspisR33.FinalDecoding.final_decodes

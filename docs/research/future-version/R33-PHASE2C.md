@@ -1251,3 +1251,530 @@ Accepted as a coherent prefix (6b79cac3963). I checked three things:
 - `prover_decodes_and_follows40` (AspisR33FirstReadPrefix.lean) takes the prover's entire actual trace (`FinalRun.proverPrefix`) as the prior and covers 33 ≤ n < 40. It retains the old raw collision exclusion and adds nothing about the prover's row-33 queries, the decoder or the stored proof. Prior consistency is discharged, not assumed.
 - The one open premise is the old W4 chosen-word equality. It is not yet discharged by NEW W3, and the record says so.
 The rest of 2c is authorized: NEW W3 word-choice stability, then `final_decodes` for `AspisR33.exp`. Status: target not yet established.
+
+## Continuation: NEW W3 and complete-experiment final decoding (15 November 2026)
+
+Status: target not yet established.
+
+This section supersedes the **remaining W3/final_decodes boundary** in the
+prefix handoff above. Both deliverables of the lead's continuation are now
+established. Starting source revision is
+`cf504f470276848dfba3a192cb0b854f68368767` (lead review), whose proof prefix is
+`6b79cac3963`. The enclosing commit pins the final source hashes below.
+Model only: deployed packed `verify_hooked`, Merkle last, two-fold schedule;
+`verify_with_certificate` and one-fold variants remain excluded.
+
+### Established statements and execution boundary
+
+`AspisR33.FinalWords.constructed_components40` (AspisR33FinalWords.lean:159)
+proves NEW W3 for every stored-input prover P and oracle H and 33≤n<40:
+the broad existing table word choice at the first cell of the causal row,
+using `tableBefore emptyTable (FinalRun.proverPrefix D P H) raw`, equals the
+binary builder on the pointwise effective word-run view. Its premises are
+exactly the OLD W3 first-read bound, raw all-address collision exclusion,
+first-33 validity and the three parsed commitment shapes/root codecs (packaged
+as the unchanged `RWireCheckedFormat.Format`), and the NEW submitted erased
+late shape at 34–39. No public-tag premise is needed by W3.
+
+`WordRun.Run40` is a **data pair**, not an experiment or prover Program. Its trace
+is the actual entire P trace followed by the causal 40-row trace; its proof
+component is the pointwise effectiveProof. The original P is never replaced
+by an H-dependent prover. `WordRun.split` compares this trace to the genuine
+OLD 33-row experiment with `OraclePortStoredProjectionC4.project P`, which is
+H-independent and returns the submitted proof unchanged. Only first-33 proof
+entries/frames are compared; no raw-pf all-row equality is asserted.
+
+The W3 proof uses the OLD generic payload/state lemmas pointwise. First-33
+frame ordering is carried from that genuine 33-row prefix, including P's
+queries. New late adjacency and transitivity carry the order to row n.
+`recover_current_table_eq_full` and `wordsFromRawCuts_eq_full` identify the
+three maps without evaluating a dense arithmetic domain. No independence or
+freshness of a cached squeeze/advance is asserted.
+
+`AspisR33.WordStability.original_words` (AspisR33WordStability.lean:60) proves,
+unconditionally, that these words equal the builder on the actual NEW original
+run, including its terminal/Merkle suffix: precisely the words used by NEW's
+recording compiler. It uses replay agreement, first-read cut append invariance,
+and the already proved off33 builder congruence. Its `frame_extended` and
+`words_extended` helpers have trace-consistency hypotheses on arbitrary suffixes;
+`original_words` discharges those hypotheses with `FS.eval_consistent`.
+
+`AspisR33.WordStability.prover_decodes_and_follows40`
+(AspisR33WordStability.lean:83) composes W3, original_words and the existing
+actual-prior W4. **There is no chosen-word premise.** Its remaining format,
+literal submitted 34–39, public tag, first-read bound and collision premises
+are explicit in its full statement below. It produces `fin n` decoding and
+follow to the NEW prefix, effective message and actual challenge using the
+actual compiler words.
+
+`AspisR33.FinalDecoding.final_decodes` (AspisR33FinalDecoding.lean:65) proves
+`FinalDecodes D stored H (eval H (AspisR33.exp D P))` for every D,P,Q,H,
+where stored is the actual canonical prover input's stored bytes. The decoder
+is `AspisRows40.FinalStarts.decFinal` evaluated at the table **before the first
+read in the entire recorded experiment**, and follow consumes that entire
+experiment's `traceFrom`. `exp_output` identifies the enriched canonical output;
+message_enriched/chain_enriched supply the causal enrichment laws. The proof
+transports W4 across both the terminal and recorded-repeat tails using the
+actual prefix read, tableBefore/traceFrom append laws, and the existing own/pending
+`bfollow_append_of_some`. Dispatch uses the unchanged `finalRow` absorb parser.
+
+The full conclusion retains exactly OLD FinalDecodes' range 33≤n<40 and its
+firstCell premise; it now follows to the causal effective message, not submitted
+pf 33. This is the requested complete-experiment analogue of OLD final_decodes,
+not a claim that every arbitrary squeeze/advance byte address is an absorb start.
+Prequeried/repeated/cached squeeze and advance answers remain covered through
+the same own/pending follow law, without requiring fresh lambda. The entire
+actual prover trace is retained, including an absorb queried before the verifier
+has row-32 state. `tableBefore` selects its earliest occurrence. The final theorem
+needs neither acceptance nor badness, so it also applies to bad accepted runs
+when its old format/collision/budget premises are supplied. There is no new
+condition on queries, decoder, stored proof, or submitted slot 33.
+
+### Exact OLD premises carried to complete-exp NEW
+
+The OLD theorem has five premises, all retained, with only the authorized
+execution and submitted-index substitutions:
+
+1. `hQ`: `firstReads emptyTable baseTrace ≤ Q`. NEW baseTrace is the actual
+   `FinalRun.proverPrefix D (canon P) H`, including all actual prover queries.
+2. `hout`: exclusion of `AllAddressCollision.bad params.iv
+   BinRawByteCollisionTargets.pred Q` on that same full baseTrace. This is
+   the identical raw event and Q; the existing raw-to-address proof supplies
+   both the OLD address collision and no-tail-state-collision exclusions.
+3. `format`: unchanged `RWireCheckedFormat.Format` of the actual canonical
+   submitted proof: first-33 validity; initial at 0, c2 at 2, second at 30;
+   c2 semantic decode and second opening decode. No format condition at 33.
+4. `tag`: the actual canonical public tag equals 2, unchanged.
+5. `late`: NEW submitted `FinalShape.LatePayload` only at 34≤i<40. Canonicality
+   supplies literal submitted messages there; derived33 supplies effective
+   payload shape at 33. No premise on the submitted slot at 33.
+
+No chosen-word, acceptance, hq, prior-consistency, table equality, suffix
+consistency, public-length, decoder-correctness or stored-correctness premise
+is added to final_decodes. These are either absent in OLD or discharged by the
+same codecs and run laws. Q and all carriers, 136/975/1111 envelopes, constants
+and security RHSs are unchanged. The actual stored bytes are threaded as data,
+not asserted to be well formed beyond the existing format/decision parses.
+
+### Before/after analogue table
+
+| NEW declarations (full contracts below) | OLD source/interface | NEW interpretation |
+|---|---|---|
+| WordRun.Prover/project/Run33 | FinalWords.Prover/Run33 | Stored-input prover and ordinary H-independent projection; genuine OLD first-33 comparison run. |
+| WordRun.Run40/trace_eq | FinalWords.Run40/split | Pointwise effective **data** view with actual causal trace; no executable effective-proof adapter. |
+| WordRun.consistent40/verifier_read40/frame_read40 | FinalWords.consistent40/verifier_read40/frame_read40 | Actual causal-prefix trace, same read/consistency facts with consistency discharged. |
+| WordRun.early_proof/early_pub/early_frame | FinalWords.split's equal proof-pair output | Equality only off 33, public equality, first-33 frame equality; no equality at dead submitted 33 claimed. |
+| WordRun.split | FinalWords.split | Genuine OLD 33-row trace is chronological prefix of NEW causal row trace; output equality replaced by the preceding restricted laws. |
+| WordRun.frameFromView_eq40 | Frames.frameFromView_eq | Replay of pointwise effective data view equals actual H frame; same i≤40 bound. |
+| FinalWords.advance_read40/adjacent40/frames_before | FinalWords namesakes | Same payload/state/order statements on effective causal trace; no prior restriction. |
+| FinalWords.constructed_components40 | FinalWords.constructed_components40 / W3 | OLD root parser premises packaged in unchanged Format; submitted late range 34–39; effective message, causal table and actual causal trace. |
+| WordStability.extended/frame_extended/words_extended | FinalWords.words_run_eq and recording cut append | General suffix data/replay laws; arbitrary suffix consistency is explicit only on helpers. |
+| WordStability.original_words | BinCompiledRunWordStability.wordsFromRun use | Unconditional actual NEW compiler builder equals effective-prefix builder, terminal suffix included. |
+| WordStability.prover_decodes_and_follows40 | FirstReadPrefix.prover_decodes_and_follows40 | Discharges chosen-word premise via NEW W3; words are actual NEW compiler words. |
+| FinalDecoding.message_enriched/chain_enriched | RawCutTranscriptRun enrichment laws | Causal effective-message/chain transport at every row, including derived row 33. |
+| FinalDecoding.exp_output | ChargePrefix.charged_eval/recorded compiler output | Actual NEW complete experiment returns enriched canonical submitted proof. |
+| FinalDecoding.FinalDecodes/final_decodes | CleanStatement.FinalDecodes / FinalDecoding.final_decodes | Same 33≤n<40 firstCell and decoder/follow conclusion, on complete NEW exp; effective message and causal prefix/challenge. Exactly the same five interpreted premises. |
+
+### Host receipts and reuse
+
+All four new modules compiled individually, smallest dependency WordRun first,
+then FinalWords, WordStability, FinalDecoding, then the extended audit. The Mac
+was used only for source editing/inspection and evidence collection. Each host
+compile used the existing script and a fresh fv_slot attempt:
+
+`bash $W/fv_slot.sh <attempt> 180 bash $W/r33/compile.sh <module>`
+
+The script executes `lake env lean -j1 -M7000 -DElab.async=false -R src
+-o out/<module>.olean src/<module>.lean`, Lean 4.32.0 commit
+8c9756b28d64dab099da31a4c09229a9e6a2ef35, with W/r33/out first on LEAN_PATH,
+then the unchanged r6/carried/base_ref paths recorded above. Host source/object
+writes stayed under W/r33; only the mandated wrapper writes W/receipts. No
+object tree was copied, no foreign PID controlled, no deletion, push, merge,
+full manifest replay, dependency rebuild or unchanged full regression occurred.
+Every scope used MemoryHigh=6442450944, MemoryMax=8589934592, MemorySwapMax=0;
+admission logs retain the simultaneous host reservations and memory availability.
+
+The existing host-evidence.json now has a `continuation` object containing all
+13 continuation receipts (including failures), exact argv, source SHA-256,
+exit, wall/RSS/swaps, cgroup peak/events, scripts, source revision, and each
+new module's direct source/object import hashes. All ten resolved direct-input
+source hashes match their local source texts. The original prefix evidence is
+retained. Exact extended audit stdout is
+[evidence/r33-phase2c/audit-output-part2.txt](evidence/r33-phase2c/audit-output-part2.txt);
+the declaration index is extended in place. The extended audit has 70 named
+declarations (43 prefix plus 27 continuation), only standard
+`propext`, `Classical.choice`, `Quot.sound` (or subsets/none), no sorryAx.
+
+| Attempt | Target | Source SHA-256 | Exit | Wall | Peak RSS kB | Swaps | Scope peak bytes |
+|---|---|---|---:|---|---:|---:|---:|
+| R33-2c-audit-2 | AspisR33Phase2CAudit | `b0c037e7ce610b33b733bcf3b6d15f7e10acf5be37fee3a360763ba868f00d26` | 0 | 0:01.90 | 4183340 | 0 | 443359232 |
+| R33-2c-decoding-1 | AspisR33FinalDecoding | `ff27b807b9e3854f5c2a75e07ee204f51366b056a08d24222ba3055f5b527e33` | 1 | 0:01.93 | 4183784 | 0 | 441040896 |
+| R33-2c-decoding-2 | AspisR33FinalDecoding | `ccc3e25dea8de29b228d05ab640cca3ff573694b49db2d511ae7509e0597c2de` | 0 | 0:01.93 | 4202892 | 0 | 450576384 |
+| R33-2c-stability-1 | AspisR33WordStability | `13cf8f36d161909d3991c49d9bdfd07a4015ce9332f896bd73af823f48b67ea1` | 1 | 0:01.89 | 4178444 | 0 | 435728384 |
+| R33-2c-stability-2 | AspisR33WordStability | `4139de263b31b910d60548072458a37c7e000dd469c5da46fab25ab9d7cd726b` | 0 | 0:02.06 | 4200960 | 0 | 449249280 |
+| R33-2c-word-run-1 | AspisR33WordRun | `16ed4b141d545852a6cd1740f91c147e86b8317c918653c6ed8fab2598821058` | 1 | 0:05.74 | 4187976 | 0 | 459132928 |
+| R33-2c-word-run-2 | AspisR33WordRun | `e4bb9f3c9b8834250d8e4e0fa810399972cad62f845023d4e51eddece4c1d7a0` | 1 | 0:02.13 | 4182620 | 0 | 441749504 |
+| R33-2c-word-run-3 | AspisR33WordRun | `981871d1da4e79dc85bda30b4e5a48bd52f116efb14ea4ad2446ad24a673191d` | 0 | 0:02.01 | 4202352 | 0 | 451661824 |
+| R33-2c-words-1 | AspisR33FinalWords | `c0f14641d2bb36b7855cef4229ce9b6d469775a7e2ea88b2c840a066565bd0c1` | 1 | 0:15.12 | 4196496 | 0 | 453402624 |
+| R33-2c-words-2 | AspisR33FinalWords | `c6568572d0b9ac5bc8dbe03a7ad937b0d61de896eb9f06c05cf880c6691fa59d` | 1 | 0:04.07 | 4193080 | 0 | 447905792 |
+| R33-2c-words-3 | AspisR33FinalWords | `64969e0452a1271faef2acf3e7bc327e933aaaa11133991b44043bc09f23f5c3` | 1 | 0:02.60 | 4192408 | 0 | 444768256 |
+| R33-2c-words-4 | AspisR33FinalWords | `9eee9b2634c00a8354fa3ba7614768a07e9e6202491ebd0fe7b5e71c8dfd2ecb` | 1 | 0:03.59 | 4197152 | 0 | 449351680 |
+| R33-2c-words-5 | AspisR33FinalWords | `36a68e9b9395066676a222a6dad3d698529be21660e605f4675e2e0b286e307f` | 0 | 0:02.34 | 4213724 | 0 | 457396224 |
+
+Every attempt had zero swaps and zero memory events (low/high/max/oom/oom_kill/
+oom_group_kill); no cap was raised or resource stop triggered. Failed attempts
+are elaboration evidence only, not proofs: word-run-1/2 needed explicit public,
+effective-view and extractor reduction; words-1 needed an explicit pure-decision
+argument and opaque local view to avoid elaborator unfolding; words-2/3/4 fixed
+root rewrite specialization, local reducibility scoping, and explicit frame
+transport; stability-1 fixed map-append and trace projection; decoding-1 needed
+explicit effective-view projection before chain transport. The single words-1
+heartbeat failure was resolved by local irreducibility, not a larger limit.
+No source premise, budget, constant or theorem scope was changed to pass.
+
+Reused: 2a/2b and the accepted 2c prefix, OLD arbitrary-payload state/codec/follow
+lemmas, genuine R1 first-33 order, binary full/cut/table recovery, replay agreement,
+off33 builder congruence, canonical payload projection, and generic append laws.
+New: causal word-run data/replay/ordering, W3, actual compiler-word identification,
+chosen-word-free actual-prior W4, causal enrichment/exp output, and complete-exp
+final_decodes. This is focused compilation against pinned cached dependencies,
+not a coherent release replay. No Rust, SBF, Aeneas, runtime, security-probability
+or dense arithmetic release gate was run or claimed.
+
+### Complete continuation source contracts and file:line index
+
+The following are the full public theorem headers and data definitions; proof
+bodies are in the linked sources and exact expanded types/axioms in the extended
+audit. File:line references are pinned by the enclosing commit and source hashes.
+`WordRun.Run40`/`extended` are data definitions, not Programs. Private
+firstCell_mem is a sampler constructor proof used by frame_read40, with its
+axioms transitively included in the audit.
+
+**AspisR33WordRun.lean:16 — Prover**
+
+```lean
+abbrev Prover := OraclePortStoredExperimentC4.Prover
+abbrev project := OraclePortStoredProjectionC4.project
+abbrev Run33 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :=
+  eval H (RawCutProverCompiler.experiment (project P)
+    (RawCutProverCompiler.verifier D (fun _ _ => true)))
+def Run40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    RawCutProverCompiler.RunView :=
+  let i := (eval H P).2
+  (FinalRun.proverPrefix D P H, ((i.statement, effectiveProof D i.stored H i.statement i.proof), true))
+```
+
+**AspisR33WordRun.lean:17 — project**
+
+```lean
+abbrev project := OraclePortStoredProjectionC4.project
+abbrev Run33 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :=
+  eval H (RawCutProverCompiler.experiment (project P)
+    (RawCutProverCompiler.verifier D (fun _ _ => true)))
+def Run40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    RawCutProverCompiler.RunView :=
+  let i := (eval H P).2
+  (FinalRun.proverPrefix D P H, ((i.statement, effectiveProof D i.stored H i.statement i.proof), true))
+```
+
+**AspisR33WordRun.lean:18 — Run33**
+
+```lean
+abbrev Run33 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :=
+  eval H (RawCutProverCompiler.experiment (project P)
+    (RawCutProverCompiler.verifier D (fun _ _ => true)))
+def Run40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    RawCutProverCompiler.RunView :=
+  let i := (eval H P).2
+  (FinalRun.proverPrefix D P H, ((i.statement, effectiveProof D i.stored H i.statement i.proof), true))
+```
+
+**AspisR33WordRun.lean:21 — Run40**
+
+```lean
+def Run40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    RawCutProverCompiler.RunView :=
+  let i := (eval H P).2
+  (FinalRun.proverPrefix D P H, ((i.statement, effectiveProof D i.stored H i.statement i.proof), true))
+```
+
+**AspisR33WordRun.lean:26 — trace_eq**
+
+```lean
+theorem trace_eq (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    (Run40 D P H).1 = (eval H P).1 ++
+      (eval H (FS2.verifier (AspisRows40.Protocol.protocol D) (fun _ _ => true)
+        (Run40 D P H).2.1.1 (Run40 D P H).2.1.2)).1
+```
+
+**AspisR33WordRun.lean:35 — consistent40**
+
+```lean
+theorem consistent40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    ∀ q ∈ (Run40 D P H).1, q.2 = H q.1
+```
+
+**AspisR33WordRun.lean:43 — early_proof**
+
+```lean
+theorem early_proof (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (i : Nat) (hi : i ≠ 33) : (Run40 D P H).2.1.2 i = (Run33 D P H).2.1.2 i
+```
+
+**AspisR33WordRun.lean:48 — early_pub**
+
+```lean
+theorem early_pub (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    (Run40 D P H).2.1.1 = (Run33 D P H).2.1.1
+```
+
+**AspisR33WordRun.lean:53 — early_frame**
+
+```lean
+theorem early_frame (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (i : Nat) (hi : i < 33) :
+    frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 i =
+      frame D H (Run33 D P H).2.1.1 (Run33 D P H).2.1.2 i
+```
+
+**AspisR33WordRun.lean:63 — split**
+
+```lean
+theorem split (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    ∃ tail, (Run40 D P H).1 = (Run33 D P H).1 ++ tail
+```
+
+**AspisR33WordRun.lean:85 — verifier_read40**
+
+```lean
+theorem verifier_read40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (a : Bytes) (ha : a ∈ (eval H (FS2.verifier (AspisRows40.Protocol.protocol D)
+      (fun _ _ => true) (Run40 D P H).2.1.1 (Run40 D P H).2.1.2)).1.map Prod.fst) :
+    Read (Run40 D P H).1 a
+```
+
+**AspisR33WordRun.lean:101 — frame_read40**
+
+```lean
+theorem frame_read40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (i : Nat) (hi : i < 40) :
+    Read (Run40 D P H).1 (frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 i)
+```
+
+**AspisR33WordRun.lean:108 — frameFromView_eq40**
+
+```lean
+theorem frameFromView_eq40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (i : Nat) (hi : i ≤ 40) :
+    frameFromView D (Run40 D P H) i =
+      frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 i
+```
+
+**AspisR33FinalWords.lean:21 — advance_read40**
+
+```lean
+theorem advance_read40 (D : LiteralByteProtocol.Decoder)
+    (P : Prover) (H : Bytes → State)
+    {i : Nat} (hi : i < 40) (hi0 : i ≠ 0) (hi26 : i ≠ 26) (hi31 : i ≠ 31)
+    (hm : ∃ b, LiteralTranscript.erase ((Run40 D P H).2.1.2 i) = .payload b) :
+    Read (Run40 D P H).1 ((advanceA params
+      (H (frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 i))).toBytes)
+```
+
+**AspisR33FinalWords.lean:83 — adjacent40**
+
+```lean
+theorem adjacent40 (D : LiteralByteProtocol.Decoder)
+    (P : Prover) (H : Bytes → State) (iv : State) (Q : Nat)
+    (hQ : firstReads emptyTable (Run40 D P H).1 ≤ Q)
+    (hout : ¬ hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred Q) emptyTable
+      (Run40 D P H).1)
+    (i : Nat) (hlo : 32 ≤ i) (hi : i + 1 < 40)
+    (hpi : ∃ b, LiteralTranscript.erase ((Run40 D P H).2.1.2 i) = .payload b)
+    (hpj : ∃ b, LiteralTranscript.erase ((Run40 D P H).2.1.2 (i + 1)) = .payload b) :
+    Before (Run40 D P H).1
+      (frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 i)
+      (frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 (i + 1))
+```
+
+**AspisR33FinalWords.lean:107 — frames_before**
+
+```lean
+theorem frames_before (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (iv : State) (Q : Nat)
+    (hQ : firstReads emptyTable (Run40 D P H).1 ≤ Q)
+    (hout : ¬ hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred Q)
+      emptyTable (Run40 D P H).1)
+    (hv : ∀ i < 33, LiteralTranscript.valid i ((Run40 D P H).2.1.2 i))
+    (hs : AspisRec40.FinalShape.LatePayload (Run40 D P H).2.1.2)
+    (c : Nat) : ∀ n, c < n → n < 40 →
+    Before (Run40 D P H).1
+      (frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 c)
+      (frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 n)
+```
+
+**AspisR33FinalWords.lean:159 — constructed_components40**
+
+```lean
+theorem constructed_components40 (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (H : Bytes → State) (iv : State) (Q : Nat)
+    (hQ : firstReads emptyTable (Run40 D P H).1 ≤ Q)
+    (hout : ¬ hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred Q)
+      emptyTable (Run40 D P H).1)
+    (format : RWireCheckedFormat.Format (eval H P).2.proof)
+    (late : FinalShape.LatePayload (eval H P).2.proof)
+    (n : Nat) (hlo : 33 ≤ n) (hhi : n < 40) :
+    let i := (eval H P).2
+    let raw := (firstCell (chainR33 (pr D) i.stored H i.statement i.proof n)).getD []
+    LiteralTableWordChoiceBin.choose raw (tableBefore emptyTable (Run40 D P H).1 raw)
+      (LiteralTranscript.erasePrefix (transcriptR33 (pr D) i.stored H i.statement i.proof n))
+      (LiteralTranscript.erase (effectiveMessage D i.stored H i.statement i.proof n)) =
+      BinCompiledRunWordStability.wordsFromRun D (Run40 D P H)
+```
+
+**AspisR33WordStability.lean:16 — extended**
+
+```lean
+def extended (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (tail : List (Bytes × State)) : RawCutProverCompiler.RunView :=
+  ((Run40 D P H).1 ++ tail, (Run40 D P H).2)
+```
+
+**AspisR33WordStability.lean:20 — frame_extended**
+
+```lean
+theorem frame_extended (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (tail : List (Bytes × State))
+    (hc : ∀ q ∈ (Run40 D P H).1 ++ tail, q.2 = H q.1) (i : Nat) (hi : i ≤ 40) :
+    frameFromView D (extended D P H tail) i =
+      frame D H (Run40 D P H).2.1.1 (Run40 D P H).2.1.2 i
+```
+
+**AspisR33WordStability.lean:37 — words_extended**
+
+```lean
+theorem words_extended (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State)
+    (tail : List (Bytes × State))
+    (hc : ∀ q ∈ (Run40 D P H).1 ++ tail, q.2 = H q.1) :
+    BinCompiledRunWordStability.wordsFromRun D (extended D P H tail) =
+      BinCompiledRunWordStability.wordsFromRun D (Run40 D P H)
+```
+
+**AspisR33WordStability.lean:60 — original_words**
+
+```lean
+theorem original_words (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes → State) :
+    BinCompiledRunWordStability.wordsFromRun D
+      (OraclePortStoredExperimentC4.view (eval H (HitMass.original D dV_aspisR33 P))) =
+      BinCompiledRunWordStability.wordsFromRun D (Run40 D P H)
+```
+
+**AspisR33WordStability.lean:83 — prover_decodes_and_follows40**
+
+```lean
+theorem prover_decodes_and_follows40 (D : LiteralByteProtocol.Decoder)
+    (P : Prover) (H : Bytes → State)
+    (format : RWireCheckedFormat.Format (eval H P).2.proof)
+    (late : FinalLiteral.LateLiteral (eval H P).2.proof)
+    (tag : (eval H P).2.statement.tag = 2) (Q : Nat)
+    (hQ : firstReads emptyTable (FinalRun.proverPrefix D P H) ≤ Q)
+    (hout : ¬ hitsBad (AllAddressCollision.bad SelectedTranscriptParams.params.iv
+      BinRawByteCollisionTargets.pred Q) emptyTable (FinalRun.proverPrefix D P H))
+    (n : Nat) (hlo : 33 ≤ n) (hhi : n < 40) (raw : Bytes)
+    (hf : firstCell (chainR33 (pr D) (eval H P).2.stored H (eval H P).2.statement
+      (eval H P).2.proof n) = some raw) :
+    let i := (eval H P).2
+    let W := BinCompiledRunWordStability.wordsFromRun D
+      (OraclePortStoredExperimentC4.view (eval H (HitMass.original D dV_aspisR33 P)))
+    let T := tableBefore emptyTable (FinalRun.proverPrefix D P H) raw
+    ∃ own pend g, AspisRows40.FinalByte.fin n raw T = some (own, pend, g) ∧
+      R0C.V3.bfollow g (traceFrom (FinalRun.proverPrefix D P H) raw) own pend T =
+        some (CanonicalCutEnrichedTranscript.enrichPrefix W
+            (transcriptR33 (pr D) i.stored H i.statement i.proof n),
+          CanonicalCutEnrichedTranscript.enrichMessage W (effectiveMessage D i.stored H i.statement i.proof n),
+          (eval H (chainR33 (pr D) i.stored H i.statement i.proof n).toProgram).2)
+```
+
+**AspisR33FinalDecoding.lean:16 — message_enriched**
+
+```lean
+theorem message_enriched (D : LiteralByteProtocol.Decoder) (s : Bytes) (W : Words)
+    (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof) (n : Nat) :
+    effectiveMessage D s H pub (RawCutTranscriptRun.proof W pf) n =
+      enrichMessage W (effectiveMessage D s H pub pf n)
+```
+
+**AspisR33FinalDecoding.lean:23 — chain_enriched**
+
+```lean
+theorem chain_enriched (D : LiteralByteProtocol.Decoder) (s : Bytes) (W : Words)
+    (H : Bytes → State) (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof) (n : Nat) :
+    chainR33 (pr D) s H pub (RawCutTranscriptRun.proof W pf) n =
+      chainR33 (pr D) s H pub pf n
+```
+
+**AspisR33FinalDecoding.lean:34 — exp_output**
+
+```lean
+theorem exp_output (D : LiteralByteProtocol.Decoder) (P : OraclePortStoredExperimentC4.Prover)
+    (H : Bytes → State) :
+    let C := OraclePortStoredAdmissionC4.canon P
+    let i := (eval H C).2
+    let W := BinCompiledRunWordStability.wordsFromRun D
+      (OraclePortStoredExperimentC4.view (eval H (HitMass.original D dV_aspisR33 C)))
+    (eval H (exp D P)).2.1 = (i.statement, RawCutTranscriptRun.proof W i.proof)
+```
+
+**AspisR33FinalDecoding.lean:50 — FinalDecodes**
+
+```lean
+def FinalDecodes (D : LiteralByteProtocol.Decoder) (s : Bytes) (H : Bytes → State)
+    (v : RawCutProverCompiler.RunView) : Prop :=
+  ∀ n a, 33 ≤ n → n < 40 →
+    firstCell (chainR33 (pr D) s H v.2.1.1 v.2.1.2 n) = some a →
+    ∃ own pend g, AspisRows40.FinalStarts.decFinal a (tableBefore emptyTable v.1 a) =
+      some (own, pend, g) ∧
+      bfollow g (traceFrom v.1 a) own pend (tableBefore emptyTable v.1 a) =
+        some (transcriptR33 (pr D) s H v.2.1.1 v.2.1.2 n,
+          effectiveMessage D s H v.2.1.1 v.2.1.2 n,
+          (eval H (chainR33 (pr D) s H v.2.1.1 v.2.1.2 n).toProgram).2)
+```
+
+**AspisR33FinalDecoding.lean:65 — final_decodes**
+
+```lean
+theorem final_decodes (D : LiteralByteProtocol.Decoder) (P : OraclePortStoredExperimentC4.Prover)
+    (Q : Nat) (H : Bytes → State)
+    (hQ : firstReads emptyTable
+      (FinalRun.proverPrefix D (OraclePortStoredAdmissionC4.canon P) H) ≤ Q)
+    (hout : ¬ hitsBad (AllAddressCollision.bad SelectedTranscriptParams.params.iv
+      BinRawByteCollisionTargets.pred Q) emptyTable
+      (FinalRun.proverPrefix D (OraclePortStoredAdmissionC4.canon P) H))
+    (format : RWireCheckedFormat.Format (eval H (OraclePortStoredAdmissionC4.canon P)).2.proof)
+    (tag : (eval H (OraclePortStoredAdmissionC4.canon P)).2.statement.tag = 2)
+    (late : FinalShape.LatePayload (eval H (OraclePortStoredAdmissionC4.canon P)).2.proof) :
+    FinalDecodes D (eval H (OraclePortStoredAdmissionC4.canon P)).2.stored H (eval H (exp D P))
+```
+
+### Continuation handoff
+
+Established: NEW W3 on the actual causal prefix; actual compiler word stability
+through the terminal suffix; W4 with the chosen-word premise discharged; and
+NEW final_decodes on the entire `AspisR33.exp D P` trace, for every D,P,Q,H under
+exactly the OLD five premises interpreted in NEW. All committed modules compile;
+only standard accepted axioms occur in the extended audit. The actual prover's
+queries are retained without restriction, and no submitted row-33 shape is
+assumed. OLD code and all out-of-scope modules are unchanged.
+
+Remaining: lead review of these two continuation deliverables; phase 2d weighted
+charging/no-third-route, clean first-hit/failure-event joins, FailureBound and
+the two top model theorems; then coherent release replay and source/Rust/artifact
+refinement. This late-row final_decodes does not itself claim the all-row charged
+failure-event/weighted union-bound composition. Next: supply this complete-exp
+decoding theorem, together with the existing first-33 comparisons and checked
+acceptance, to the authorized 2d execution/charging composition. No new query
+premise, constant/budget change or counterexample obstruction was found.
+
+No push or merge. Model record, nothing about the Rust proved.
+
+Status: target not yet established.
