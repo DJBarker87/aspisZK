@@ -2286,3 +2286,78 @@ fn r2i_result_value_matches_pin_and_boundary_sets_once() {
         assert_eq!(*R2I_SETS.lock().unwrap(),vec![Vec::<u8>::new()]);
     });
 }
+
+// These real one-tx fixtures bind the deployed Aspis ids. Run with `aspis,no-entrypoint`
+// and the Aspis Pool/registry compile-time ids; no-entrypoint changes only the SDK entry macro.
+#[cfg(all(feature = "one-tx", feature = "no-entrypoint"))]
+#[test]
+fn r2i_real_proof_handlers_and_seeded_mutants() {
+    fn bytes(s: &str) -> Vec<u8> {
+        if s == "-" { return vec![]; }
+        assert_eq!(s.len() % 2, 0);
+        (0..s.len()/2).map(|i| u8::from_str_radix(&s[2*i..2*i+2],16).unwrap()).collect()
+    }
+    fn key(s: &str) -> Pubkey { Pubkey::new_from_array(bytes(s).try_into().unwrap()) }
+    with_stubs(|| {
+        assert_eq!(pool_program_id(), Pubkey::from_str("4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1").unwrap().to_bytes());
+        assert_eq!(registry_program_id(), Pubkey::from_str("9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q").unwrap().to_bytes());
+        let mut count=0usize;
+        let mut accepted=0usize;
+        for text in [include_str!("r2i_real_fixtures/transfer.txt"), include_str!("r2i_real_fixtures/withdrawal.txt")] {
+            let mut program=Pubkey::default();
+            let mut request=vec![];
+            let mut expected=vec![];
+            let mut records=vec![];
+            for line in text.lines().filter(|l| !l.starts_with('#')) {
+                let fields: Vec<_>=line.split_whitespace().collect();
+                match fields[0] {
+                    "program" => program=key(fields[1]),
+                    "slot" => SLOT.store(fields[1].parse().unwrap(),Ordering::SeqCst),
+                    "request" => request=bytes(fields[1]),
+                    "expected" => expected=bytes(fields[1]),
+                    "account" => {
+                        let mut r=Rec::new(key(fields[1]),key(fields[3]),bytes(fields[5]));
+                        r.lamports=fields[2].parse().unwrap();
+                        records.push(r);
+                    }
+                    _ => panic!("unknown fixture field"),
+                }
+            }
+            assert_eq!(records.len(),7);
+            let mut seed=0x7232697265616cu64;
+            for mutation in 0..=128 {
+                let mut recs=records.clone();
+                let mut data=request.clone();
+                if mutation>0 {
+                    seed^=seed<<13; seed^=seed>>7; seed^=seed<<17;
+                    if mutation%8==0 { let at=seed as usize%data.len(); data[at]^=1 << (seed%8); }
+                    else { let at=seed as usize%recs.len(); if !recs[at].data.is_empty() { let off=(seed>>8) as usize%recs[at].data.len(); recs[at].data[off]^=1 << (seed%8); } }
+                }
+                R2I_SETS.lock().unwrap().clear();
+                let old=exec(&recs,None,&|a| super::owned::r2i_reference::stage2(&program,a,&data));
+                let old_sets=R2I_SETS.lock().unwrap().clone();
+                R2I_SETS.lock().unwrap().clear();
+                let new=exec(&recs,None,&|a| stage2(&program,a,&data));
+                let new_sets=R2I_SETS.lock().unwrap().clone();
+                let planted=if new.result==Ok(Ok(())) { Ok(Err(ProgramError::Custom(903))) } else { Ok(Ok(())) };
+                assert_ne!(old.result,planted,"real-fixture result plant escaped");
+                assert_eq!(old.result,new.result,"real fixture mutation {mutation}");
+                assert_eq!(old.after,new.after,"real fixture accounts mutation {mutation}");
+                if mutation==0 { assert_eq!(new.result,Ok(Ok(()))); assert_eq!(new.ret,expected); }
+                if old.result==Ok(Ok(())) {
+                    assert_eq!(old.ret,new.ret);
+                    assert_eq!(old_sets,vec![vec![],new.ret.clone()]);
+                    assert_eq!(new_sets,vec![new.ret]);
+                    accepted+=1;
+                } else {
+                    assert!(new_sets.is_empty());
+                    assert!(old_sets.is_empty() || old_sets==vec![Vec::<u8>::new()]);
+                }
+                count+=1;
+            }
+        }
+        assert_eq!(count,258);
+        assert!(accepted>=2);
+        println!("R2I real-proof differential: {count} cases; {accepted} accepted; explicit old/new set sequences checked");
+    });
+}
