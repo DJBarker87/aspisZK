@@ -23,7 +23,7 @@ cat > $O/tools.expected <<EOT
 230ee9f0c4902ea3415a01960f6887e2d4c71bc82e8b4e78dfac398da657df91  aeneas
 EOT
 cmp -s $O/tools.sha256 $O/tools.expected || { echo "tool hash mismatch"; cat $O/tools.sha256; exit 3; }
-( cd $O/src && find lib root -type f | sort | xargs sha256sum ) > $O/src.sha256
+( cd $O/src && find lib root $( [ -d $O/src/opaque ] && echo opaque ) -type f | sort | xargs sha256sum ) > $O/src.sha256
 export PATH=/home/dombarker/.cargo/bin:/usr/bin:/bin RUSTUP_TOOLCHAIN=nightly-2026-09-17 CARGO_NET_OFFLINE=true \
   RUSTFLAGS='-Zthreads=1 -C link-arg=-Wl,--threads=1' CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=false RAYON_NUM_THREADS=1
 unset RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER CARGO_ENCODED_RUSTFLAGS CHARON_TOOLCHAIN_IS_IN_PATH

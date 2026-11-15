@@ -49,3 +49,6 @@ pub fn r_m5_for_each(a: &mut [u32]) { m5_for_each(a) }
 pub fn r_m6_rfold(a: &mut [u32]) { m6_rfold(a) }
 pub fn r_m7_last(a: &mut [u32]) { m7_last(a) }
 pub fn r_m8_generic_fwd(a: &mut [u32]) { m8_generic_fwd(a) }
+pub fn r_m9_shared_generic(a: &mut u32) -> usize { m9_shared_generic(a) }
+pub fn r_m10_byvalue_generic(a: &mut u32) -> usize { m10_byvalue_generic(a) }
+pub fn r_m11_shared_with_mut_param(a: &mut u32, b: &mut u32) -> usize { m11_shared_with_mut_param(a, b) }

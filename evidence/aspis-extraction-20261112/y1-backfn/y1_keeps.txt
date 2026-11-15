@@ -1,10 +1,12 @@
-# fv_emit_gate_iterwalk.py --keeps: library definitions a call may instantiate with a type that holds a mutable
-# borrow (rule E2 exemption). The lead's form is "a library definition shown in Y2's positive runs to keep the write";
-# lane Y2 has not reported, so every entry here rests on Y1's own evidence, stated per entry, and is for the lead to
-# confirm or remove.
+# fv_emit_gate_iterwalk.py --keeps: library definitions that a call may instantiate with a type that holds a mutable
+# borrow (rule E2). Format: <full callee name>[<instantiation>] TAB <evidence status>. The gate prints a KEEP line per
+# exempted call with this status, and a pass that uses an entry whose status says "pending" prints as provisional.
+# Lead, 15 November: no name-based exemption stands on reading alone; these entries stay only with lane Y2's positive
+# Lean runs as evidence. Until Y2 reports they are listed as pending.
 #
-# Blanket `impl<I: Iterator> IntoIterator for I`, the desugaring of every `for x in it` loop: the Aeneas library
-# defines it as the identity (Aeneas/Std/Core/Iter.lean 193-199, `core.iter.traits.collect.IntoIterator.Blanket.into_iter`,
-# `fun x => ok x`), and Y1's controls c1_fwd_iter_mut, c5_chunks_mut_fwd, c7_field_iter_mut and x4_rchunks_mut keep
-# their writes through it in both forms (constant present in the emitted Lean, gate ix quiet; results/gate-1).
-core::iter::traits::collect::{impl IntoIterator for T}::into_iter
+# Blanket `impl<I: Iterator> IntoIterator for I` (every `for x in it` loop): the identity in the Aeneas library
+# (Aeneas/Std/Core/Iter.lean 193-199); Y1's controls c1, c5, c7, x4 keep their writes through it.
+core::iter::traits::collect::{impl IntoIterator for T}::into_iter	evidence: Y1 reading, pending Y2
+# `<&mut [T] as TryInto<&mut [T; N]>>::try_into` (verifier one_tx::base_lanes_tight): the library's
+# core.array.TryFromMutArraySlice.try_from returns a backward function, which the emitted body applies on the success path.
+core::convert::{impl TryInto for T}::try_into<&mut [slice], &mut [array], core::array::TryFromSliceError>	evidence: Y1 reading, pending Y2
