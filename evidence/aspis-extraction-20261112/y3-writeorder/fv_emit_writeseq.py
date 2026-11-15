@@ -360,6 +360,24 @@ class Engine:
         for n, it in self.items.items():
             if it.instance_of and calls[n] & (self.may_write | self.writes):
                 raise Unsupported("a trait instance %s names a writing definition" % n)
+        # the form of each boundary, from the arity of its bodiless declaration: D (account, start, end, bytes):
+        # those bytes at [start, end) of the data; Z (account): the whole data set to zero; L (account, value): the
+        # lamports set to the value
+        self.bform = {}
+        for f in files:
+            for m in re.finditer(r"^axiom\s+(\S+)\s*((?:.|\n)*?)(?=^\S|\Z)", Path(f).read_text(), re.M):
+                if m.group(1) in self.writes:
+                    ty = m.group(2).strip()
+                    ty = ty[1:] if ty.startswith(":") else ty
+                    depth, n = 0, 0
+                    for c in ty:
+                        depth += c in "([{"
+                        depth -= c in ")]}"
+                        n += c == "→" and depth == 0
+                    self.bform[m.group(1)] = {4: "D", 1: "Z", 2: "L"}.get(n)
+        for b in self.writes:
+            if not self.bform.get(b):
+                raise Unsupported("boundary %s: no bodiless declaration of a known form (arity 4, 1 or 2)" % b)
         self.const_cache = {}
         self.paths = 0
         self.visited = set()     # writing definitions inlined so far
@@ -753,13 +771,20 @@ class Engine:
                 return [(st, "ok", self.ev(e[2][0], env, st))]
             if fn in self.writes:
                 av = [self.ev(a, env, st) for a in e[2]]
-                if len(av) != 4:
+                form = self.bform[fn]
+                if len(av) != {"D": 4, "Z": 1, "L": 2}[form]:
                     raise Unsupported("boundary call with %d arguments at %s line %d" % (len(av), owner, line))
                 st = st.copy()
                 st.nbres += 1
                 res = sym(("bres", len(st.writes), line))
-                st.writes.append({"account": av[0], "start": av[1], "end": av[2], "bytes": av[3], "def": owner,
-                                  "line": line, "result": res})
+                w = {"form": form, "account": av[0], "def": owner, "line": line, "result": res}
+                if form == "D":
+                    w.update(start=av[1], end=av[2], bytes=av[3])
+                elif form == "Z":
+                    w.update(start=I(0), end=None, bytes=I(0))
+                else:
+                    w.update(value=av[1])
+                st.writes.append(w)
                 return [(st, "ok", res)]
             if fn in self.may_write:
                 if depth > 40:
@@ -822,8 +847,20 @@ class Engine:
         seen = []
         for pat, body, ln in arms:
             ctor, binders = self.pattern(pat)
-            if ctor is not None and ctor not in self.ctors and not ctor.endswith((".Ok", ".Err", ".Continue",
-                                                                                  ".Break", ".some", ".none")):
+            lit = re.fullmatch(r"(\d+)#\w+", ctor) if ctor else None
+            if lit:      # an integer literal pattern: a constructor named by its value
+                ctor, binders = "lit:%s" % lit.group(1), []
+                if r[0] == "aff" and aff_const(r) is not None:
+                    if aff_const(r) != int(lit.group(1)):
+                        seen.append(ctor)
+                        continue
+                    out.extend(self.block(body, dict(env), st.copy(), owner, depth))
+                    return out
+            elif r[0] == "aff" and aff_const(r) is not None and ctor is None:
+                out.extend(self.block(body, dict(env), st.copy(), owner, depth))
+                return out
+            if ctor is not None and not ctor.startswith("lit:") and ctor not in self.ctors and \
+                    not ctor.endswith((".Ok", ".Err", ".Continue", ".Break", ".some", ".none")):
                 raise Unsupported("pattern %r at %s line %d" % (pat, owner, ln))
             s2 = st.copy()
             e2 = dict(env)
@@ -893,6 +930,8 @@ class Engine:
         todo = []
         for w in st.writes:
             for k in ("account", "start", "end"):
+                if w.get(k) is None:
+                    continue
                 r = self.resolve(w[k], st)
                 if k == "account":
                     if not (r[0] == "sym" and r[1][0] == "index"):
@@ -929,12 +968,17 @@ class Engine:
         for w in st.writes:
             acc = self.resolve(w["account"], st)
             arr, idx = acc[1][1], acc[1][2]
-            recs.append({"account": "accounts[%s]" % self.canon_index(idx) if arr == root_accounts else
-                         "OTHER[%s]" % self.canon(arr),
-                         "range": [self.canon_aff(self.to_aff(self.resolve(w["start"], st))),
-                                   self.canon_aff(self.to_aff(self.resolve(w["end"], st)))],
-                         "bytes": self.canon(self.resolve(w["bytes"], st))[:80],
-                         "where": "%s line %d" % (w["def"], w["line"])})
+            rec = {"account": "accounts[%s]" % self.canon_index(idx) if arr == root_accounts else
+                   "OTHER[%s]" % self.canon(arr), "where": "%s line %d" % (w["def"], w["line"])}
+            if w["form"] == "L":
+                rec.update(lamports=True, value=self.canon(self.resolve(w["value"], st))[:80])
+            elif w["form"] == "Z":
+                rec.update(range=["0", "len"], bytes="0 (whole data)")
+            else:
+                rec.update(range=[self.canon_aff(self.to_aff(self.resolve(w["start"], st))),
+                                  self.canon_aff(self.to_aff(self.resolve(w["end"], st)))],
+                           bytes=self.canon(self.resolve(w["bytes"], st))[:80])
+            recs.append(rec)
         return [(st, recs)]
 
     def canon_index(self, idx):
@@ -985,6 +1029,13 @@ class Engine:
         if tk == "index":
             return "%s[%s]" % (self.canon(t[1]), self.canon(t[2]))
         return tk
+
+
+def wkey(w):
+    """the comparison key of one write: account and byte range, or account and lamports"""
+    if w.get("lamports"):
+        return "%s lamports" % w["account"]
+    return "%s [%s, %s)" % (w["account"], w["range"][0], w["range"][1])
 
 
 def outcome(engine, st, v):
@@ -1038,7 +1089,7 @@ def main():
         allres[root] = paths
         seqs = {}
         for p in paths:
-            key = (p["outcome"], tuple("%s [%s, %s)" % (w["account"], *w["range"]) for w in p["writes"]))
+            key = (p["outcome"], tuple(wkey(w) for w in p["writes"]))
             seqs.setdefault(key, []).append(p)
         print("== %s: %d paths, %d distinct (outcome, write sequence)" % (root, len(paths), len(seqs)))
         for (oc, seq), ps in sorted(seqs.items()):

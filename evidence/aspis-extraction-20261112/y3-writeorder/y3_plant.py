@@ -11,7 +11,15 @@ replacement must match exactly once in the original, or the script stops.
   M5 another account: write_terminal_accounts_v1 writes the lane image to accounts[3] instead of accounts[2].
   N1 control, no change of meaning: write_terminal_accounts_v1 with one local renamed (s2 -> s2_renamed). The gate
      must pass it.
-usage: y3_plant.py <raw dir of 4dceeaab48e> <out dir>      (writes <out>/<M>/{Funs,Types,FunsExternal_Template}.lean)
+Verifier program (the emission of 4dceeaab48e, identical at d78cbfaa403 and the head), close_checkpoint and the
+dispatch:
+  V1 reorder: the base's lamports written before the checkpoint's.
+  V2 reorder: the checkpoint's data zeroed after its lamports.
+  V3 dropped write: the checkpoint's data is not zeroed.
+  V4 another account: the total written to the checkpoint's lamports instead of the base's.
+  V5 a write outside the handler: the settlement route (stage2 arm of `process`) zeroes accounts[0].
+  NV1 control: the local `total` renamed. The gate must pass it.
+usage: y3_plant.py <raw dir> <out dir> [pool|verifier]   (writes <out>/<M>/{Funs,Types,FunsExternal_Template}.lean)
 """
 import hashlib
 import shutil
@@ -93,11 +101,39 @@ MUTANTS = {
 }
 
 
+V_ZERO = """                          let r5 ← r1_pool_adapter.write_zero_data ai
+"""
+V_LAMP_CK = """                            let r6 ← r1_pool_adapter.write_lamports ai 0#u64
+"""
+V_LAMP_BASE = """                              let r7 ←
+                                r1_pool_adapter.write_lamports ai1 total"""
+V_SOME_TOTAL = """                        | some total =>
+"""
+V_STAGE2 = """        else r1_pool_adapter.owned.stage2 program_id accounts data
+"""
+VMUTANTS = {
+    "V1-reorder-base-lamports-first": [(V_LAMP_CK, "                            let r6 ← r1_pool_adapter.write_lamports ai1 total\n"),
+                                        (V_LAMP_BASE, "                              let r7 ←\n                                r1_pool_adapter.write_lamports ai 0#u64")],
+    "V2-reorder-zero-data-last": [(V_ZERO, "                          let r5 ← r1_pool_adapter.write_lamports ai 0#u64\n"),
+                                  (V_LAMP_CK, "                            let r6 ← r1_pool_adapter.write_lamports ai1 total\n"),
+                                  (V_LAMP_BASE, "                              let r7 ←\n                                r1_pool_adapter.write_zero_data ai")],
+    "V3-drop-zero-data": [(V_ZERO, "                          let r5 ← ok (core.result.Result.Ok ())\n")],
+    "V4-total-to-checkpoint": [(V_LAMP_BASE, "                              let r7 ←\n                                r1_pool_adapter.write_lamports ai total")],
+    "V5-write-on-settlement-route": [(V_STAGE2, """        else
+          let ai ← Slice.index_usize accounts 0#usize
+          r1_pool_adapter.write_zero_data ai
+""")],
+    "NV1-rename-only": [(V_SOME_TOTAL, "                        | some total_renamed =>\n"),
+                        (V_LAMP_BASE, "                              let r7 ←\n                                r1_pool_adapter.write_lamports ai1 total_renamed")],
+}
+
+
 def main():
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
+    program = sys.argv[3] if len(sys.argv) > 3 else "pool"
     text = (src / "Funs.lean").read_text()
     print("original Funs.lean sha256 %s" % hashlib.sha256(text.encode()).hexdigest())
-    for name, edits in MUTANTS.items():
+    for name, edits in (MUTANTS if program == "pool" else VMUTANTS).items():
         t = text
         for old, new in edits:
             n = text.count(old)

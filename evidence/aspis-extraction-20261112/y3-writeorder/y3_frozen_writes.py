@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Y3: the account-write sequence of each deployed Pool handler, read from the frozen source text (3d700effcab).
-A tool record, not a proof.
+"""Y3: the account-write sequence of each deployed handler of an on-chain program, read from the frozen source text
+(3d700effcab). A tool record, not a proof.
 
-What it derives. For each of the four deployed Pool handlers (the dispatch targets of AS8I, AS8C, AS8D, ASQ8), every
-path through the handler's write region and, on each path, the account writes in program order. A write is an
-account (an index into the handler's `accounts`), a byte range, or lamports. Nothing from any emission is read.
+What it derives. For each deployed handler named in the program config (Pool: the dispatch targets of AS8I, AS8C,
+AS8D, ASQ8; verifier program: `close_checkpoint`), every path through the handler's write region and, on each path,
+the account writes in program order. A write is an account (an index into the handler's `accounts`) with a byte
+range of its data, or its lamports. Nothing from any emission is read.
 
 How. The source is read as text with a small fixed grammar (no Rust parser, no compiler):
-1. Comments are blanked; functions are located by `fn NAME`; `#[cfg(test)]` modules and items whose `cfg` is false
-   at the deployed features are skipped.
+1. Comments are blanked; functions are located by `fn NAME`. The program crate is read as its module tree from
+   `lib.rs` (`mod` declarations whose `cfg` is true, `#[path]` honoured); items and blocks whose `cfg` is false at the
+   deployed features (the configured features and the default features, closed under the crate's `[features]`
+   table) are skipped. Library crates are read whole, skipping only `cfg(test)` items.
 2. Every non-test site of `try_borrow_mut_data`, `try_borrow_mut_lamports`, `.data.borrow_mut()`,
-   `.lamports.borrow_mut()` in the Pool sources is listed with its function. Each must lie in one of the handlers'
-   write functions, or in a function named in EXCLUDED (with the reason), or the script stops.
+   `.lamports.borrow_mut()` in all those sources is listed with its function. Each must lie in one of the handlers'
+   write functions, in a function the config excludes by name (with the reason), or in a function shown unreachable by
+   the admission check (5), or the script stops.
 3. The write function of a handler is the handler itself if it borrows mutably, else the one function it calls that
    does. Its body is split into statements. Before the first mutable borrow only bindings of account references are
    read (`&accounts[E]`, `accounts.get(E).ok_or(..)?`, `accounts.first().ok_or(..)?`, `&accounts[A..B]`, an account
@@ -25,7 +29,14 @@ How. The source is read as text with a small fixed grammar (no Rust parser, no c
    write form (recorded as "other": a CPI or a check). Anything else stops the script.
 4. A whole-guard `copy_from_slice(S)` writes `0..len(S)` (it panics unless the lengths are equal); `len(S)` is the
    array length in the type of S: the return type of the function that produced it, of the method called, or of the
-   struct field, read from the source. Constants are evaluated from `const` items of the Pool and statement crates.
+   struct field, read from the source. Constants are evaluated from `const` items of the sources read. Also read in
+   the write region: a borrow used in place (`A.try_borrow_mut_data()?.fill(0)` and `.copy_from_slice(S)`), and a
+   lamports write `**A.try_borrow_mut_lamports()? = V`. A whole-data `fill(0)` writes `[0, len)`.
+5. Admission (config `admission`, verifier program): the entry must reject every instruction its guard does not admit
+   and otherwise call the dispatch (checked on the entry's text at the deployed features). The set of first bytes
+   the guard can admit is computed from its text (`data == [a, ..]`, `data.starts_with(b"..")`, `data[0] == K`,
+   calls of other such predicates; `||` unites, `&&` intersects). A dispatch arm `Some(N)` with N outside that set is
+   unreachable; a function called only from unreachable arms is reported as such.
 
 Normalisation (stated, and printed beside the raw sequence; the gate compares against the normalised form):
  N1  `fill(0)` of an account that the frozen handler has checked entirely zero earlier on the same path is a no-op on
@@ -34,30 +45,31 @@ Normalisation (stated, and printed beside the raw sequence; the gate compares ag
  N2  A run of consecutive writes to one account, with no other statement between them, following N1 on that account,
      writes bytes that were zero; the run equals one write of its hull [0, max end) with the written bytes and zero
      elsewhere. (X2c, write-boundary.md, "What differs" item 2: the fresh page prefix.)
-No other rule is applied. Same-page appends, lane, master, checkpoint and marker writes are compared raw.
+No other rule is applied. Same-page appends, lane, master, checkpoint and marker writes are compared raw, and a
+`fill(0)` without such a zero check stays a write of [0, len).
 
-usage: y3_frozen_writes.py <tree> <out.json> [source label]
-       (<tree> holds programs/aspis-pool/{src,Cargo.toml} and crates/aspis-statement/src)
+usage: y3_frozen_writes.py <program config.json> <tree> <out.json> [source label]
+       (paths in the config are relative to <tree>, a git archive of the frozen commit)
 """
 import json
 import re
 import sys
 from pathlib import Path
 
-# The Pool's configured features (X7 config fv_emit_cfg_pool.json); the resolved set is their closure under the
-# [features] table of programs/aspis-pool/Cargo.toml in the tree read (set in main()).
-CONFIGURED_FEATURES = ["r1-split-checkpoint", "pair-forest-source-invariant-audit",
-                       "pair-forest-source-result-invariant-audit"]
+# Set in main() from the program config: the resolved deployed features, the handlers, the excluded functions and
+# the zero-check function names.
 DEPLOYED_FEATURES = set()
+ALL_FEATURES_TRUE = [False]      # while reading a library crate: every `feature = ..` is taken as on
+HANDLERS, EXCLUDED, ZERO_CHECKS = [], {}, ()
 
 
-def resolve_features(cargo_toml):
+def resolve_features(cargo_toml, configured, default_features=True):
     text = Path(cargo_toml).read_text()
     sec = re.search(r"^\[features\]\s*$(.*?)(?=^\[|\Z)", text, re.M | re.S).group(1)
     sec = re.sub(r"#[^\n]*", "", sec)
     table = {m.group(1): re.findall(r'"([^"]+)"', m.group(2))
              for m in re.finditer(r"^([A-Za-z0-9_-]+)\s*=\s*\[(.*?)\]", sec, re.M | re.S)}
-    out, todo = set(), list(CONFIGURED_FEATURES)
+    out, todo = set(), list(configured) + (["default"] if default_features and "default" in table else [])
     while todo:
         f = todo.pop()
         if f in out:
@@ -66,22 +78,10 @@ def resolve_features(cargo_toml):
             raise Stop("feature %s not in %s" % (f, cargo_toml))
         out.add(f)
         todo.extend(x for x in table[f] if "/" not in x and not x.startswith("dep:"))
+    out.discard("default")
     return out
-# The four handlers the deployed dispatch calls (processor.rs `dispatch_pool_instruction_v1`), with their tags.
-HANDLERS = [("AS8I", "process_pair_forest_initialize_with_runtime_v1"),
-            ("AS8C", "process_pair_forest_checkpoint_with_runtime_v1"),
-            ("AS8D", "process_pair_forest_deposit_with_runtime_v1"),
-            ("ASQ8", "process_pair_forest_terminal_v1")]
-# Mutable-borrow sites outside the handlers, and why they are not part of a deployed handler.
-EXCLUDED = {
-    "process_pair_private_transfer_with_verifier_v1":
-        "legacy pair_processor.rs route, reached only under feature pair-afterstate-evidence (off at deployment); "
-        "no emitted definition (X2c emission check a)",
-    "process_pair_withdrawal_with_verifier_v1":
-        "legacy pair_processor.rs route, reached only under feature pair-afterstate-evidence (off at deployment); "
-        "no emitted definition (X2c emission check a)",
-}
-ZERO_CHECKS = ("require_program_owned_zeroed", "account_is_zeroed_program_page")
+
+
 MUT_SITES = re.compile(r"try_borrow_mut_data\s*\(|try_borrow_mut_lamports\s*\(|\.data\.borrow_mut\s*\(|"
                        r"\.lamports\.borrow_mut\s*\(")
 WRITE_FORMS = re.compile(r"copy_from_slice|\.fill\s*\(|try_borrow_mut|borrow_mut\s*\(|"
@@ -147,7 +147,7 @@ def cfg_true(expr):
     expr = expr.strip()
     m = re.fullmatch(r'feature\s*=\s*"([^"]+)"', expr)
     if m:
-        return m.group(1) in DEPLOYED_FEATURES
+        return ALL_FEATURES_TRUE[0] or m.group(1) in DEPLOYED_FEATURES
     if expr == "test":
         return False
     m = re.fullmatch(r'(not|any|all)\s*\((.*)\)', expr, re.S)
@@ -177,7 +177,7 @@ class Src:
         self.raw = Path(path).read_text()
         self.t = blank_comments(self.raw)
         self.excluded = []        # (start, end) of cfg(test) / false-cfg items
-        for m in re.finditer(r"#\[cfg\((.*?)\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?"
+        for m in re.finditer(r"#\[cfg\(([^\]]*?)\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?"
                              r"(mod|fn|impl|const|static|struct|enum|use)\b", self.t, re.S):
             try:
                 ok = cfg_true(m.group(1))
@@ -190,6 +190,10 @@ class Src:
             end = match_close(self.t, k) if (k >= 0 and (semi < 0 or k < semi or m.group(2) in ("mod", "fn", "impl")))\
                 else semi
             self.excluded.append((m.start(), end))
+        # a block under a false cfg: `#[cfg(..)] { .. }` (also `unsafe { .. }`)
+        for m in re.finditer(r"#\[cfg\(([^\]]*?)\)\]\s*(?:unsafe\s*)?\{", self.t):
+            if not cfg_true(m.group(1)):
+                self.excluded.append((m.start(), match_close(self.t, m.end() - 1)))
         self.fns = {}
         for m in re.finditer(r"\bfn\s+([A-Za-z_][A-Za-z0-9_]*)\s*(<[^{;]*?>)?\s*\(", self.t):
             if self.is_excluded(m.start()):
@@ -220,6 +224,34 @@ class Src:
 
     def line(self, pos):
         return self.t.count("\n", 0, pos) + 1
+
+
+def module_tree(src_dir, tree):
+    """the files of a crate's module tree from lib.rs: `mod NAME;` declarations whose cfg is true"""
+    files, todo, out = [], [Path(src_dir) / "lib.rs"], []
+    while todo:
+        f = todo.pop(0)
+        if f in files:
+            continue
+        if not f.exists():
+            raise Stop("module file %s not found" % f)
+        files.append(f)
+        s = Src(f, str(f.relative_to(tree)))
+        out.append(s)
+        for m in re.finditer(r"((?:#\[[^\]]*\]\s*)*)(?:pub(?:\([^)]*\))?\s+)?\bmod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;", s.t):
+            if s.is_excluded(m.start()):
+                continue
+            attrs = m.group(1)
+            if not all(cfg_true(c) for c in re.findall(r"#\[cfg\(([^\]]*?)\)\]", attrs)):
+                continue
+            pm = re.search(r'#\[path\s*=\s*"([^"]+)"\]', attrs)
+            if pm:
+                todo.append(Path(__import__("os").path.normpath(f.parent / pm.group(1))))
+                continue
+            base = f.parent if f.name in ("lib.rs", "mod.rs", "main.rs") else f.parent / f.stem
+            c1, c2 = base / (m.group(2) + ".rs"), base / m.group(2) / "mod.rs"
+            todo.append(c1 if c1.exists() else c2)
+    return out
 
 
 # ---------------------------------------------------------------- statements
@@ -617,6 +649,7 @@ class Handler:
         self.slices = {}      # name -> (start int, end int)
         self.syms = {}        # name -> the function whose result it is (opaque records such as `layout`)
         self.used_syms = {}   # those of them a write's account or range is named from
+        self.syms_pos = {}    # where each was bound
         self.guards = {}      # guard name -> account value
         self.gvecs = {}       # vec name -> [account value]
         self.zero_checks = {}  # (scrut, variant) or None -> [account names checked zero]
@@ -656,6 +689,12 @@ class Handler:
             t = strip_attrs(text)
             if t is None:
                 continue
+            m = re.match(r"let\s*\[([^\]]*)\]\s*=\s*accounts\s+else\b", t)
+            if m:     # let [a, b, ..] = accounts else { .. };  (exactly as many accounts as names)
+                for k, nm in enumerate(x.strip() for x in m.group(1).split(",")):
+                    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", nm) and nm != "_":
+                        self.acc[nm] = Aff.c(k)
+                continue
             m = re.match(r"let\s+(mut\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*);$", t, re.S)
             if not m:
                 continue
@@ -678,15 +717,17 @@ class Handler:
                     if blk:
                         bs = self.s.t.find(body)
                         st = split_stmts(body, 0, len(body))
-                        for t2, _, _ in st[:-1]:
+                        for t2, st0, _ in st[:-1]:
                             m2 = re.match(r"let\s+(mut\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*);$", t2.strip(), re.S)
                             if m2:
                                 v2 = self.acct_expr(m2.group(3), local)
                                 if v2 is not None:
                                     local[m2.group(2)] = v2
-                            for zm in re.finditer(r"\b(%s)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)" % "|".join(ZERO_CHECKS),
-                                                  t2):
-                                zc.append((zm.group(1), zm.group(2)))
+                            zm = re.fullmatch(r"\s*(%s)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,.*\)\s*\?\s*;\s*" %
+                                              "|".join(ZERO_CHECKS or ("^$",)), t2, re.S)
+                            if zm:
+                                zc.append((zm.group(1), zm.group(2), "a `?`-propagated call at %s" %
+                                           self.where(bs + st0 + len(t2) - len(t2.lstrip()))))
                         tail = st[-1][0].strip() if st else ""
                     v = self.acct_expr(tail, {k: (Aff.atom(x) if isinstance(x, str) else x)
                                               for k, x in local.items()})
@@ -695,7 +736,8 @@ class Handler:
                         break
                     for var, _ in pattern_variants(pat):
                         vals[var] = v
-                        self.zero_checks[(scrut, var)] = [(fnm, self.acc_name(a2, local)) for fnm, a2 in zc]
+                        self.zero_checks[(scrut, var)] = [(fnm, self.acc_name(a2, local), how)
+                                                          for fnm, a2, how in zc]
                 if vals is not None:
                     self.acc[name] = ("match", scrut, vals)
                 continue
@@ -709,6 +751,7 @@ class Handler:
             cm = re.match(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(", rhs)
             if cm and rhs.endswith("?"):
                 self.syms[name] = cm.group(1)        # an opaque record produced by a call (e.g. the layout)
+                self.syms_pos[name] = s
 
     def acc_name(self, nm, local):
         v = local.get(nm, self.acc.get(nm))
@@ -775,7 +818,30 @@ class Handler:
             return self.resolve(self.guards[g], p)
         return None
 
+    def place_acct(self, x, p):
+        """the account of `A` in `A.try_borrow_mut_..()?`: an account variable or `accounts[K]`"""
+        x = x.strip()
+        m = re.fullmatch(r"accounts\s*\[(.*)\]", x)
+        if m:
+            return self.index_value(m.group(1))
+        if x in self.acc:
+            return self.resolve(self.acc[x], p)
+        return None
+
     def write_or_other(self, t, pos, p, env, data, w):
+        m = re.fullmatch(r"(.+?)\.try_borrow_mut_data\(\)\?\s*\.\s*fill\s*\(\s*0\s*\)", t, re.S)
+        if m and self.place_acct(m.group(1), p) is not None:
+            p.events.append(("write", self.place_acct(m.group(1), p), Aff.c(0), "len", "0 (fill)", w, ""))
+            return [p]
+        m = re.fullmatch(r"(.+?)\.try_borrow_mut_data\(\)\?\s*\.\s*copy_from_slice\s*\((.*)\)", t, re.S)
+        if m and self.place_acct(m.group(1), p) is not None:
+            n, why = self.ctx.src_len(m.group(2), self.f)
+            p.events.append(("write", self.place_acct(m.group(1), p), Aff.c(0), Aff.c(n), m.group(2).strip(), w, why))
+            return [p]
+        m = re.fullmatch(r"\*\*\s*(.+?)\.try_borrow_mut_lamports\(\)\?\s*=\s*(.*)", t, re.S)
+        if m and self.place_acct(m.group(1), p) is not None:
+            p.events.append(("lamports", self.place_acct(m.group(1), p), m.group(2).strip(), w))
+            return [p]
         m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*copy_from_slice\s*\((.*)\)", t, re.S)
         if m and self.guard_acct(m.group(1), env, data, p) is not None:
             n, why = self.ctx.src_len(m.group(2), self.f)
@@ -939,7 +1005,7 @@ def rng(a, b):
 def normalise(events, zero_checked):
     """N1 then N2 on a list of write events; returns (normalised list, notes)"""
     out, notes, i = [], [], 0
-    writes = [e for e in events if e[0] in ("write", "other")]
+    writes = [e for e in events if e[0] in ("write", "other", "lamports")]
     while i < len(writes):
         e = writes[i]
         if e[0] == "write" and e[3] == "len" and acct_str(e[1]) in zero_checked:
@@ -959,24 +1025,316 @@ def normalise(events, zero_checked):
             i = j
             continue
         if e[0] == "write":
-            if e[3] == "len":
-                raise Stop("fill(0) of %s without a zero check on this path" % acct_str(e[1]))
             out.append({"account": acct_str(e[1]), "range": rng(e[2], e[3]), "where": e[5], "rule": ""})
+        if e[0] == "lamports":
+            out.append({"account": acct_str(e[1]), "lamports": True, "where": e[3], "rule": ""})
         i += 1
     return out, notes
 
 
+# ---------------------------------------------------------------- zero checks (normalisation N1)
+ZERO_BODY_FORMS = [   # accepted texts (whitespace removed) of the all-zero predicate called by the zero checks
+    "data.is_empty()||(data[0]==0&&data[..data.len()-1]==data[1..])",
+    "data.iter().all(|byte|*byte==0)",
+    "data.iter().all(|b|*b==0)",
+]
+
+
+def squash(s):
+    return re.sub(r"\s+", "", s)
+
+
+def zero_check_body_ok(ctx, name):
+    """the zero-check function's body tests every data byte of its account through an all-zero predicate of an
+    accepted form; returns (ok, evidence)"""
+    f = ctx.fn(name)
+    body = f["src"].t[f["body"][0]:f["body"][1]]
+    m = re.search(r"([A-Za-z_][A-Za-z0-9_:]*page_bytes_are_zero|[A-Za-z_][A-Za-z0-9_]*_are_zero)\s*\(\s*&\s*"
+                  r"(data|account\.try_borrow_data\(\)\?)\s*\)", body)
+    if not m:
+        return False, "%s: no all-zero predicate on the account's data" % name
+    if m.group(2) == "data" and not re.search(r"let\s+data\s*=\s*account\.try_borrow_data\(\)\?\s*;", body):
+        return False, "%s: `data` is not the account's data" % name
+    pred = ctx.fn(m.group(1).split("::")[-1])
+    ptxt = squash(pred["src"].t[pred["body"][0]:pred["body"][1]])
+    if ptxt not in [squash(x) for x in ZERO_BODY_FORMS]:
+        return False, "%s: predicate %s body not an accepted all-zero form: %s" % (name, pred["name"], ptxt)
+    # the true / Ok outcome needs the predicate true: a bool result returns it (or false earlier); a Result
+    # check returns Err when it is false
+    if re.search(r"->\s*ProgramResult|->\s*Result\s*<\s*\(\s*\)", f["sig"]):
+        if not re.search(r"if\s[^{]*!\s*(?:crate::history::)?%s\s*\(\s*&\s*data\s*\)[^{]*\{\s*return\s+Err" %
+                         re.escape(pred["name"]), f["src"].t[f["body"][0]:f["body"][1]], re.S):
+            return False, "%s: the predicate's failure does not return an error" % name
+        kind = "Result: Err unless the predicate holds"
+    else:
+        if not re.search(r"Ok\s*\(\s*(?:crate::history::)?%s\s*\(" % re.escape(pred["name"]), body):
+            return False, "%s: the boolean result is not the predicate's" % name
+        kind = "bool: true only through the predicate"
+    return True, "%s (%s:%d; %s) calls %s (%s:%d, body `%s`)" % (
+        name, f["src"].rel, f["src"].line(f["start"]), kind, pred["name"], pred["src"].rel, pred["src"].line(
+            pred["start"]), ptxt)
+
+
+def planner_zero_check(ctx, planner, variant, written):
+    """In the function `planner` (whose result the handler matches), the branch that constructs `variant` requires a
+    zero check true on the account the handler writes. Forms: a `&&` conjunct `Z(X, ..)?` of the branch condition; a
+    statement `if !Z(X, ..)? || .. { return Err(..) }` before the branch's tail; a statement `Z(X, ..)?;`. X is bound by
+    `let X = accounts.get(K)..?` with K a constant, or a local `let K = <int>;` stored in the constructed variant's
+    field (then `accounts[@variant.field]` is the written account). Returns (ok, evidence)."""
+    f = ctx.fn(planner)
+    s = f["src"]
+    body = s.t[f["body"][0]:f["body"][1]]
+    top = {}
+    for txt, a, b in split_stmts(s.t, *f["body"]):
+        m = re.match(r"let\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*accounts\s*\.\s*get\s*\((.*?)\)\s*\.\s*ok_or\(.*\)\s*\?\s*;",
+                     txt.strip(), re.S)
+        if m:
+            top[m.group(1)] = m.group(2).strip()
+    # the if-chain that constructs the variant
+    for txt, a, b in split_stmts(s.t, *f["body"]):
+        if "::%s" % variant not in txt:
+            continue
+        m = re.match(r"let\s+[^=]*=\s*(if\b.*);\s*$", txt.strip(), re.S)
+        if not m:
+            continue
+        chain = m.group(1)
+        cs = a + txt.index(chain)            # absolute offset of the chain in the file
+        branches, i = [], 0
+        while True:
+            mm = re.match(r"\s*(?:else\s+)?if\s", chain[i:])
+            if mm:
+                j = i + mm.end()
+                depth, k = 0, j
+                while True:          # the condition ends at the '{' at depth 0
+                    c = chain[k]
+                    if c in "([":
+                        k = match_close(chain, k) + 1
+                        continue
+                    if c == "{":
+                        break
+                    k += 1
+                cond, e = chain[j:k], match_close(chain, k)
+                branches.append((cond, chain[k + 1:e], (cs + j, cs + k + 1)))
+                i = e + 1
+                continue
+            mm = re.match(r"\s*else\s*\{", chain[i:])
+            if mm:
+                k = i + mm.end() - 1
+                e = match_close(chain, k)
+                branches.append((None, chain[k + 1:e], (None, cs + k + 1)))
+            break
+        for cond, blk, (cpos, bpos) in branches:
+            stmts = [x for x, _, _ in split_stmts(blk, 0, len(blk))]
+            tail = stmts[-1] if stmts else ""
+            vm = re.search(r"::%s\b\s*(\{[^}]*\})?" % variant, tail)
+            if not vm:
+                continue
+            local = {}
+            for x in stmts[:-1]:
+                lm = re.match(r"let\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\d+)\s*;", x.strip())
+                if lm:
+                    local[lm.group(1)] = int(lm.group(2))
+                lm = re.match(r"let\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*accounts\s*\.\s*get\s*\((.*?)\)\s*\.\s*ok_or\(.*\)"
+                              r"\s*\?\s*;", x.strip(), re.S)
+                if lm:
+                    top[lm.group(1)] = lm.group(2).strip()
+            fields = {}
+            if vm.group(1):
+                for fl in vm.group(1)[1:-1].split(","):
+                    fl = fl.strip()
+                    if fl and ":" not in fl:
+                        fields[fl] = fl
+            found = []
+            zc = "|".join(ZERO_CHECKS)
+            if cond:
+                for term in re.split(r"&&", cond):
+                    zm = re.fullmatch(r"\s*(%s)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,.*\)\s*\?\s*" % zc, term, re.S)
+                    if zm:
+                        found.append((zm.group(1), zm.group(2), "a conjunct of the branch condition",
+                                      s.line(cpos + cond.index(term) + len(term) - len(term.lstrip()))))
+            for x in stmts[:-1]:
+                xl = s.line(bpos + blk.index(x))
+                zm = re.fullmatch(r"\s*if\s+!\s*(%s)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,[^{]*\)\s*\?[^{]*\{\s*return\s+Err"
+                                  r".*\}\s*" % zc, x, re.S)
+                if zm:
+                    found.append((zm.group(1), zm.group(2), "an early error return when it is false", xl))
+                zm = re.fullmatch(r"\s*(%s)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*,.*\)\s*\?\s*;\s*" % zc, x, re.S)
+                if zm:
+                    found.append((zm.group(1), zm.group(2), "a `?`-propagated call", xl))
+            for fnm, x, how, ln in found:
+                if x not in top:
+                    continue
+                k = top[x]
+                if re.fullmatch(r"\d+", k):
+                    acc = "accounts[%s]" % k
+                elif k in local and k in fields:
+                    acc = "accounts[@%s.%s]" % (variant, k)
+                elif k in local:
+                    acc = "accounts[%d]" % local[k]
+                else:
+                    try:
+                        acc = "accounts[%d]" % ctx.eval_int(k).const()
+                    except Stop:
+                        continue
+                if acc == written:
+                    return True, "%s(%s) in %s (%s:%d), %s, on the branch that constructs %s; %s = accounts.get(%s)" % (
+                        fnm, x, planner, s.rel, ln, how, variant, x, k)
+            return False, "no zero check on %s in the branch of %s that constructs %s (found %s)" % (
+                written, planner, variant, found)
+    return False, "no if-chain constructing %s in %s" % (variant, planner)
+
+
+# ---------------------------------------------------------------- admission (entry guard and dispatch)
+def first_bytes(ctx, name, depth=0):
+    """the set of first instruction bytes a boolean predicate `fn name(data: &[u8]) -> bool` can admit, or None for
+    any; from its text (`||` unites, `&&` intersects)"""
+    if depth > 5:
+        raise Stop("predicate nesting")
+    f = ctx.fn(name)
+    expr = f["src"].t[f["body"][0]:f["body"][1]].strip()
+
+    def split(e, op):
+        parts, depth_, cur, i = [], 0, "", 0
+        while i < len(e):
+            if e[i] in "([{":
+                j = match_close(e, i)
+                cur += e[i:j + 1]
+                i = j + 1
+                continue
+            if e.startswith(op, i) and depth_ == 0:
+                parts.append(cur)
+                cur = ""
+                i += len(op)
+                continue
+            cur += e[i]
+            i += 1
+        parts.append(cur)
+        return [p.strip() for p in parts]
+
+    def term(e):
+        e = e.strip()
+        while e.startswith("(") and match_close(e, 0) == len(e) - 1:
+            e = e[1:-1].strip()
+        ors = split(e, "||")
+        if len(ors) > 1:
+            sets = [term(x) for x in ors]
+            return None if any(s is None for s in sets) else set().union(*sets)
+        ands = split(e, "&&")
+        if len(ands) > 1:
+            out = None
+            for x in ands:
+                s_ = term(x)
+                if s_ is not None:
+                    out = s_ if out is None else out & s_
+            return out
+        m = re.fullmatch(r"data\s*==\s*&?\[\s*([^\],]+)\s*(,.*)?\]", e, re.S)
+        if m:
+            return {ctx.eval_int(m.group(1)).const()}
+        m = re.fullmatch(r'data\.starts_with\(\s*b"(.)', e, re.S) or re.fullmatch(r'data\.starts_with\(b"(.).*"\)', e,
+                                                                                    re.S)
+        if m:
+            return {ord(m.group(1))}
+        m = re.fullmatch(r"data\[0\]\s*==\s*(.+)", e, re.S)
+        if m:
+            return {ctx.eval_int(m.group(1).split("::")[-1]).const()}
+        m = re.fullmatch(r"(?:[A-Za-z_][A-Za-z0-9_]*::)*([A-Za-z_][A-Za-z0-9_]*)\(\s*data\s*\)", e)
+        if m:
+            return first_bytes(ctx, m.group(1), depth + 1)
+        return None        # a term that does not fix the first byte
+
+    return term(expr)
+
+
+def admission(ctx, cfg, program_srcs):
+    """reachability of the dispatch arms from the entry; returns (record, {function: reason} for unreachable)"""
+    entry, guard, dispatch = cfg["entry"], cfg["guard"], cfg["dispatch"]
+    ef = ctx.fn(entry)
+    s = ef["src"]
+    a, b = ef["body"]
+    live = "".join(c if not s.is_excluded(a + k) else " " for k, c in enumerate(s.t[a:b]))
+    m = re.search(r"if\s*!\s*(?:[A-Za-z_][A-Za-z0-9_]*::)*%s\s*\(\s*data\s*\)\s*\{\s*return\s+Err\(.*?\)\s*;\s*\}\s*"
+                  r"return\s+(?:[A-Za-z_][A-Za-z0-9_]*::)*%s\s*\(" % (guard, dispatch), live, re.S)
+    if not m:
+        raise Stop("entry %s: not `if !%s(data) { return Err(..) } return %s(..)` at the deployed features" % (
+            entry, guard, dispatch))
+    admitted = first_bytes(ctx, guard)
+    if admitted is None:
+        raise Stop("guard %s does not fix the first byte" % guard)
+    df = ctx.fn(dispatch)
+    dtxt = df["src"].t[df["body"][0]:df["body"][1]]
+    mm = re.search(r"match\s+data\.first\(\)\.copied\(\)\s*\{", dtxt)
+    if not mm:
+        raise Stop("dispatch %s: no match on the first byte" % dispatch)
+    scrut, arms = parse_match(dtxt[mm.start():])
+    rec, unreach = {"entry": entry, "guard": guard, "dispatch": dispatch,
+                    "admitted_first_bytes": sorted(admitted), "arms": []}, {}
+    callees = {}
+    for pat, body, blk in arms:
+        cm = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(", body)
+        callee = cm.group(1) if cm else None
+        pm = re.fullmatch(r"Some\((.+)\)", pat.strip())
+        if pm:
+            tag = ctx.eval_int(pm.group(1).split("::")[-1]).const()
+            reach = tag in admitted
+        else:
+            tag, reach = pat.strip(), True
+        rec["arms"].append({"pattern": pat.strip(), "tag": tag, "callee": callee, "reachable": reach})
+        callees.setdefault(callee, []).append(reach)
+    for callee, rs in callees.items():
+        if any(rs):
+            continue
+        # called nowhere else in the program at the deployed features
+        n = 0
+        for src in program_srcs:
+            for cm in re.finditer(r"\b%s\s*\(" % callee, src.t):
+                if src.is_excluded(cm.start()) or re.match(r"fn\s", src.t[max(0, cm.start() - 3):cm.start()]):
+                    continue
+                if src is df["src"] and df["body"][0] <= cm.start() <= df["body"][1]:
+                    continue
+                n += 1
+        if n:
+            raise Stop("%s is called outside the dispatch (%d sites)" % (callee, n))
+        tags = [x["tag"] for x in rec["arms"] if x["callee"] == callee]
+        unreach[callee] = ("compiled at the deployed features but unreachable from %s: dispatched by %s only on "
+                           "first byte %s, which %s never admits (admitted first bytes %s); called nowhere else" % (
+                               dispatch, dispatch, tags, guard, sorted(admitted)))
+    return rec, unreach
+
+
 def main():
-    tree, outp = Path(sys.argv[1]), sys.argv[2]
-    DEPLOYED_FEATURES.update(resolve_features(tree / "programs/aspis-pool/Cargo.toml"))
-    srcs = [Src(p, str(p.relative_to(tree))) for p in sorted((tree / "programs/aspis-pool/src").rglob("*.rs"))]
-    srcs += [Src(p, str(p.relative_to(tree))) for p in sorted((tree / "crates/aspis-statement/src").rglob("*.rs"))]
+    cfg = json.loads(Path(sys.argv[1]).read_text())
+    tree, outp = Path(sys.argv[2]), sys.argv[3]
+    HANDLERS[:] = [tuple(h) for h in cfg["handlers"]]
+    EXCLUDED.clear()
+    EXCLUDED.update(cfg.get("excluded", {}))
+    global ZERO_CHECKS
+    ZERO_CHECKS = tuple(cfg.get("zero_checks", []))
+    DEPLOYED_FEATURES.update(resolve_features(tree / cfg["cargo_toml"], cfg["features"], cfg.get("default_features",
+                                                                                                    True)))
+    program = module_tree(tree / cfg["program_src"], tree)
+    libs = []
+    ALL_FEATURES_TRUE[0] = True
+    for d in cfg.get("library_src", []):
+        libs += [Src(p, str(p.relative_to(tree))) for p in sorted((tree / d).rglob("*.rs"))]
+    ALL_FEATURES_TRUE[0] = False
+    srcs = program + libs
     ctx = Ctx(srcs)
-    pool = [s for s in srcs if s.rel.startswith("programs/")]
-    print("Y3 frozen write sequences; tree %s; deployed features %s" % (tree, ",".join(sorted(DEPLOYED_FEATURES))))
-    # step 2: every mutable-borrow site
+    print("Y3 frozen write sequences, program %s; tree %s" % (cfg["program"], tree))
+    print("deployed features (closure of %s%s): %s" % (",".join(cfg["features"]),
+                                                       " and the defaults" if cfg.get("default_features", True) else "",
+                                                       ",".join(sorted(DEPLOYED_FEATURES))))
+    print("program module tree: %s" % ", ".join(s.rel for s in program))
+    unreach, adm = {}, None
+    if cfg.get("admission"):
+        adm, unreach = admission(ctx, cfg["admission"], program)
+        print("== admission: entry %s, guard %s admits first bytes %s" % (adm["entry"], adm["guard"],
+                                                                          adm["admitted_first_bytes"]))
+        for arm in adm["arms"]:
+            print("  arm %-45s -> %-22s %s" % (arm["pattern"], arm["callee"],
+                                               "reachable" if arm["reachable"] else "UNREACHABLE"))
+    # every mutable-borrow site
     sites = []
-    for s in pool:
+    for s in srcs:
         for m in MUT_SITES.finditer(s.t):
             if s.is_excluded(m.start()):
                 continue
@@ -994,26 +1352,33 @@ def main():
         if not MUT_SITES.search(body):
             callees = [n for n in set(re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(", body))
                        if any(MUT_SITES.search(g["src"].t[g["body"][0]:g["body"][1]])
-                              for s in pool for g in s.fns.get(n, []))]
+                              for s in program for g in s.fns.get(n, []))]
             if len(callees) != 1:
                 raise Stop("%s: borrowing callees %s" % (root, callees))
             f = ctx.fn(callees[0])
+        if adm and not any(a["callee"] == root and a["reachable"] for a in adm["arms"]):
+            raise Stop("handler %s is not a reachable arm of the dispatch" % root)
         write_fns[f["name"]] = (tag, root, f)
-    print("== mutable-borrow sites outside cfg(test) and false-cfg items (Pool crate)")
-    ok = True
+    print("== mutable-borrow sites outside cfg(test) and false-cfg items")
+    ok, site_rows = True, []
     for rel, ln, owner in sites:
         if owner in write_fns:
             why = "handler write function (%s)" % write_fns[owner][0]
         elif owner in EXCLUDED:
             why = "excluded: " + EXCLUDED[owner]
+        elif owner in unreach:
+            why = "unreachable: " + unreach[owner]
         else:
             why = "NOT ACCOUNTED FOR"
             ok = False
         print("  %s:%d in %s: %s" % (rel, ln, owner, why))
+        site_rows.append({"where": "%s:%d" % (rel, ln), "function": owner, "classification": why})
     if not ok:
         raise Stop("a mutable-borrow site is not accounted for")
-    result = {"source": sys.argv[3] if len(sys.argv) > 3 else str(tree), "features": sorted(DEPLOYED_FEATURES),
-              "handlers": []}
+    result = {"program": cfg["program"], "source": sys.argv[4] if len(sys.argv) > 4 else str(tree),
+              "features": sorted(DEPLOYED_FEATURES), "entry": cfg["entry_root"], "admission": adm,
+              "borrow_sites": site_rows, "handlers": []}
+    zero_report = []
     for name, (tag, root, f) in write_fns.items():
         h = Handler(ctx, f, tag, root)
         paths = h.run(*f["body"])
@@ -1025,24 +1390,37 @@ def main():
         if h.used_syms:
             print("  values named from the result of: %s" % ", ".join("%s = %s(..)" % kv
                                                                      for kv in sorted(h.used_syms.items())))
+        first_borrow = h.region[0]
         for p in paths:
             label = "/".join(p.label)
             zc = {}
             key = None
             for scrut, (v, _) in p.choice.items():
                 key = (scrut, v)
-            checks = h.zero_checks.get(key, []) if key else []
-            for fnm, acc in checks:
-                zc[acc] = fnm
-            if not checks and key and key[0] == "layout.page" and key[1] in ("Genesis", "Rollover"):
-                # the settlement's fresh pages: checked inside the layout planner (printed with its call sites)
-                plan = ctx.fn("plan_pair_forest_spend_layout_v1")
-                ptxt = plan["src"].t[plan["body"][0]:plan["body"][1]]
-                sites_z = [plan["src"].line(plan["body"][0] + mm.start()) for mm in
-                           re.finditer(r"account_is_zeroed_program_page\s*\(", ptxt)]
-                acc = acct_str(h.resolve(h.acc["writable_page"], p))
-                zc[acc] = "account_is_zeroed_program_page in plan_pair_forest_spend_layout_v1 (%s lines %s)" % (
-                    plan["src"].rel, sites_z)
+            fills = [acct_str(e[1]) for e in p.events if e[0] == "write" and e[3] == "len"]
+            for acc in fills:
+                # a zero check of this account on this path, before the write region
+                evid = None
+                for fnm, a2, how in h.zero_checks.get(key, []) if key else []:
+                    if a2 == acc and how:
+                        okb, body_ev = zero_check_body_ok(ctx, fnm)
+                        if okb:
+                            evid = "%s(%s) in the arm `%s` of `%s` that selects the written page, %s, before the " \
+                                   "first mutable borrow; %s" % (fnm, acc, key[1], key[0], how, body_ev)
+                if evid is None and key and key[0].split(".")[0] in h.syms:
+                    planner = h.syms[key[0].split(".")[0]]
+                    stmt_pos = h.syms_pos.get(key[0].split(".")[0], 10 ** 9)
+                    okp, ev = planner_zero_check(ctx, planner, key[1], acc)
+                    if okp and stmt_pos < first_borrow:
+                        fnm = ev.split("(")[0]
+                        okb, body_ev = zero_check_body_ok(ctx, fnm)
+                        if okb:
+                            evid = "%s; the handler binds `%s` from %s(..)? before the first mutable borrow and " \
+                                   "matches `%s` on it; %s" % (ev, key[0].split(".")[0], planner, key[0], body_ev)
+                if evid:
+                    zc[acc] = evid
+                zero_report.append({"handler": tag, "path": label, "account": acc,
+                                    "zero_check": evid or "NONE (the fill stays a write of [0, len))"})
             norm, notes = normalise(p.events, zc)
             print("  path %s" % (label or "(single)"))
             raw = []
@@ -1052,22 +1430,44 @@ def main():
                                                                      ("   len: " + e[6]) if e[6] else ""))
                     raw.append({"account": acct_str(e[1]), "range": rng(e[2], e[3]), "bytes": e[4], "where": e[5],
                                 "len_evidence": e[6]})
+                elif e[0] == "lamports":
+                    print("    write %-28s lamports := %s   %s" % (acct_str(e[1]), e[2], e[3]))
+                    raw.append({"account": acct_str(e[1]), "lamports": True, "value": e[2], "where": e[3]})
                 elif e[0] == "call":
                     print("    call  %s (inlined)   %s" % (e[1], e[2]))
                 else:
                     print("    other %s   %s" % (e[1], e[2]))
             for n in notes:
                 print("    " + n)
-            print("    normalised: %s" % "; ".join("%s [%s, %s)" % (x["account"], x["range"][0], x["range"][1])
-                                                   for x in norm))
+            print("    normalised: %s" % "; ".join(wkey(x) for x in norm))
             hrec["paths"].append({"label": label, "raw": raw, "normalised": norm, "notes": notes})
         result["handlers"].append(hrec)
+    # reachable dispatch arms that are not handlers: their code holds no mutable-borrow site (every site above is a
+    # handler's, an excluded function's or an unreachable one's), so a completing path through them writes nothing
+    result["entry_paths_without_writes"] = []
+    if adm:
+        hroots = {r for _, r in HANDLERS}
+        for arm in adm["arms"]:
+            if arm["reachable"] and arm["callee"] not in hroots:
+                result["entry_paths_without_writes"].append({"arm": arm["pattern"], "callee": arm["callee"]})
+        print("== reachable dispatch arms without a write (no mutable-borrow site in their code): %s" % ", ".join(
+            "%s -> %s" % (x["arm"], x["callee"]) for x in result["entry_paths_without_writes"]))
+    result["zero_checks"] = zero_report
+    print("== zero checks behind normalisation N1")
+    for z in zero_report:
+        print("  %s %s %s: %s" % (z["handler"], z["path"] or "(single)", z["account"], z["zero_check"]))
     result["constants"] = {k: {"value": v, "defined_at": d} for k, (v, d) in sorted(ctx.used_consts.items())}
     print("== constants used")
     for k, (v, d) in sorted(ctx.used_consts.items()):
         print("  %s = %d   (%s)" % (k, v, ", ".join(d)))
     Path(outp).write_text(json.dumps(result, indent=1) + "\n")
     print("written %s" % outp)
+
+
+def wkey(x):
+    if x.get("lamports"):
+        return "%s lamports" % x["account"]
+    return "%s [%s, %s)" % (x["account"], x["range"][0], x["range"][1])
 
 
 if __name__ == "__main__":
