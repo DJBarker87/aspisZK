@@ -542,3 +542,42 @@ commit, with the emission's raw directory passed to `bin/f1_compile2.sh`. Fixtur
   `bin/f1_r2h_s1.sh`, `bin/f1_r2h_s2.sh`, `bin/f1_r2h_s3.sh`, `bin/f1_trace_rust2.sh`, `bin/f1_sbf_build.sh`,
   `bin/f1_svm_job.sh`, `bin/f1_scan_classify.py`.
 - `receipts/`: the slot receipts of every F1 attempt (argv, exit, time, cgroup peak, memory events, limits, slot).
+
+
+## Rerun on round 2i (F1R, 15 November 2026)
+
+Status: target not yet established
+
+[Full round 2i record](r2i/README.md), source `f75314f33946a170d44430cc4575102a6a034b53`, branch
+`aspis/f1-r2i-20261115`. This is a finite tool run, not a proof. Earlier sections above are retained as their
+historical records.
+
+The supplied raw Funs/Types and both ELF hashes match. The external inventory remains 45 rows: the SDK
+`set_return_data` is replaced by `set_return_data_v1`, with the same signature; all 44 shared signatures
+match. Eight rows move source/caller line metadata. The sole realisation change is the boundary's
+name/attribute/source comment, retaining the same F1/Env byte-recording body. No other realisation changes.
+
+Nine program fixtures agree between emitted entry, host Rust and the supplied devnet-IDs ELF in LiteSVM on
+result, program logs, final return bytes and close state; the Lean close-write order is unchanged. The direct
+emitted adapter-to-ELF [link table](r2i/results/program/link.tsv) agrees on the two 792-byte payloads,
+two `Ok(None)` closes and five errors with no payload. Errors are recorded as errors, not renamed to None.
+Set sequences agree three ways: accepted `[empty,792]` becomes `[792]`; the five errors' `[empty]` becomes
+`[]`; closes remain `[]`. Successful final bytes equal round 2h; error final empty/unset states both appear
+as no bytes in ELF metadata, with the raw distinction retained in the sequence record.
+
+326 verify-level verdicts agree with Rust, corpus and round 2h (Ok 56; Parse/Merkle/Query/Relation/Semantic
+54 each). All 326 Rust digest lists equal round 2h byte for byte. On the 14 intermediate inputs, every Lean
+digest list and step trace is byte-identical to Rust and round 2h. Plants fire before the corresponding
+comparisons, including changed output bytes, a dropped boundary-call observation and Some/None swaps.
+
+One auxiliary record differs: scan TSV row ordering in two filename groups. Its raw-byte check remains a
+failed diagnostic; all 326 rows and fields agree by fixture in a separate challenged check. The raw diff,
+all failed attempts (including parser, PATH and manifest-path diagnostics), exact commands, wall/RSS/caps,
+script versions and hashes are retained under [r2i/results](r2i/results/host-attempts.tsv).
+No proof, extraction rerun, SBF rebuild, deployment, live transaction, Pool/prover fidelity run or lead merge
+was performed. The full record states coverage and realisation limits. Status: target not yet established.
+
+Receipt audit: the inherited S3 raw-cmp loop preceded its queued dedicated cmp plants and is not credited
+as plants-first evidence. `F1R-cmp14-1` repeats all 14 digest/trace comparisons after those plants; it passes.
+The final intermediate comparator independently ran its own plants before its real comparisons.
+Status: target not yet established.
