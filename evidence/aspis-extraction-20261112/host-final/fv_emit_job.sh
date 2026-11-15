@@ -129,7 +129,7 @@ for P in verifier pool; do
   mkdir -p $O/info
   st g5-text-$P sh -c "python3 -I $B/fv_emit_gate_writeorder.py $CF $R > $O/info/v-writeorder-text-$P.txt"
   st g5-$P sh -c "python3 -I $B/fv_emit_gate_writeorder_seq.py $CF $R $B/fv_emit_writeorder_ref_${P}_3d700effcab.json > $O/gates/v-writeorder-seq-$P.txt"
-  echo "g5 $P: calls not path steps (gate (v) sequence form without cross-program calls as path steps; Y3's later patch)" >> $O/notes.txt
+  echo "g5 $P: calls as path steps (Y3 patch g5-calls-on-g5, 15 November)" >> $O/notes.txt
   # (ix) Y1: the boundary list is the write boundaries only (R2F's copy also listed the CPI read boundaries, which
   # would exempt a hit inside them; stricter here)
   BD=$(python3 -c "import json,sys;print(','.join(json.load(open(sys.argv[1]))['write_boundaries']))" $CF)
