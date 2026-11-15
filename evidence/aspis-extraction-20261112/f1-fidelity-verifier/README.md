@@ -231,6 +231,7 @@ coinductive closure. That is a property of the translator's library, not of the 
 | host Rust harness rebuild | 5 s (warm target), `f1_host` |
 | compile, 13 modules | 134 s; emitted `Funs.lean` 1:46.38 at 3,440,680 kB; 0 errors; emitted copies unchanged |
 | objects + link | 44 s (library objects reused from `W/f1/objlib`); `f1run` sha256 fcd4e879759f8c5a4670e563d1f9250cba0d33f8b25b35bf3819144652d33f37 |
+| package sources built | `results/s1/b2-package-sources.sha256` (the committed `pkg/F1/Print.lean` differs from the built one in one doc-comment line only) |
 | self-test | 3,297 lines, **0 differences** from the Rust items (`results/s1/selftest-compare.txt`) |
 | 9 program-level fixtures | 346 s; see S2 |
 
