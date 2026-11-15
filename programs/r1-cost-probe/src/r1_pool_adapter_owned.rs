@@ -520,7 +520,7 @@ fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], cur
 /// Aspis new gate (replaces the pinned `stage2_owned` when `one-tx` is on); equality with the pinned function is owed.
 #[cfg(feature = "one-tx")]
 #[inline(never)]
-fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> Result<Vec<u8>, ProgramError> {
+fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> Result<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES], ProgramError> {
     if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..])
     {
         return Err(ProgramError::InvalidInstructionData);
@@ -617,7 +617,7 @@ pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[
 }
 /// Aspis new gate (replaces the pinned `stage2` when `one-tx` is on); equality with the pinned function is owed.
 #[cfg(feature = "one-tx")]
-pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> Result<Vec<u8>, ProgramError> {
+pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> Result<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES], ProgramError> {
     if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..]) {
         return Err(ProgramError::InvalidInstructionData);
     }

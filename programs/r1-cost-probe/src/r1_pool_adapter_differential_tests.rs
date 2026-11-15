@@ -2267,11 +2267,11 @@ fn r2i_result_value_matches_pin_and_boundary_sets_once() {
             R2I_SETS.lock().unwrap().clear();
             let output = super::emit_result(&statement).unwrap();
             let mut planted = output.clone(); planted[0] ^= 1;
-            assert_ne!(sets,vec![planted],"planted output mutation escaped");
+            assert_ne!(sets,vec![planted.to_vec()],"planted output mutation escaped");
             assert_eq!(old,Ok(()));
             assert!(R2I_SETS.lock().unwrap().is_empty(),"handler still sets data");
             crate::set_return_data_v1(&output);
-            assert_eq!(sets,vec![output]);
+            assert_eq!(sets,vec![output.to_vec()]);
             assert_eq!(sets,*R2I_SETS.lock().unwrap());
         }
         // Entry admission errors and the removed stage1 path never set output.
@@ -2359,5 +2359,100 @@ fn r2i_real_proof_handlers_and_seeded_mutants() {
         assert_eq!(count,258);
         assert!(accepted>=2);
         println!("R2I real-proof differential: {count} cases; {accepted} accepted; explicit old/new set sequences checked");
+    });
+}
+
+// Status: target not yet established. Verbatim base bodies, test-only scope.
+#[cfg(all(feature = "one-tx", feature = "no-entrypoint"))]
+mod r2ib_close_base {
+    use super::*;
+fn close_checkpoint(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'_>],
+    data: &[u8],
+) -> ProgramResult {
+    if !crate::pool_route::is_close_checkpoint(data) {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    if accounts.len() != 2 { // indexed form of `let [checkpoint, base] = accounts else`
+        return Err(ProgramError::NotEnoughAccountKeys);
+    } let (checkpoint, base) = (&accounts[0], &accounts[1]);
+    if *checkpoint.owner != *program_id || !checkpoint.is_writable || checkpoint.executable {
+        return Err(ProgramError::InvalidAccountData);
+    }
+    if !base.is_signer {
+        return Err(ProgramError::MissingRequiredSignature);
+    }
+    let seed = core::str::from_utf8(&data[2..])
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    if Pubkey::create_with_seed(base.key, seed, program_id)? != *checkpoint.key {
+        return Err(ProgramError::InvalidSeeds);
+    }
+    // Checked before any write, so a rejected close leaves both accounts as
+    // they were even outside the runtime's rollback.
+    let total = match base
+        .try_lamports()?
+        .checked_add(checkpoint.try_lamports()?)
+        { Some(total) => total, None => return Err(ProgramError::ArithmeticOverflow) };
+    write_zero_data(checkpoint)?; // the frozen three writes, in order,
+    write_lamports(checkpoint, 0)?; // each through an account write boundary
+    write_lamports(base, total)?; // (opaque to the translator)
+    Ok(())
+}
+pub(super) fn process(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'_>],
+    data: &[u8],
+) -> ProgramResult {
+    match data.first().copied() {
+        #[cfg(not(feature = "one-tx"))] Some(4) => lifecycle_init(program_id, accounts, data),
+        #[cfg(not(feature = "one-tx"))] Some(5) => lifecycle_write(program_id, accounts, data),
+        #[cfg(not(feature = "one-tx"))] Some(6) => lifecycle_finalize(program_id, accounts, data),
+        Some(crate::pool_route::CLOSE_CHECKPOINT_TAG) => close_checkpoint(program_id, accounts, data),
+        _ if data == &[3, 10] || data == &[3, 11] => stage1(program_id, accounts, data),
+        _ => stage2(program_id, accounts, data),
+    }
+}
+}
+
+#[cfg(all(feature = "one-tx", feature = "no-entrypoint"))]
+#[test]
+fn r2ib_successful_close_real_entry_matches_base() {
+    with_stubs(|| {
+        let program = Pubkey::new_unique();
+        let base_key = Pubkey::new_unique();
+        let seed = "r2ib-close";
+        let checkpoint_key = Pubkey::create_with_seed(&base_key, seed, &program).unwrap();
+        let mut checkpoint = Rec::new(checkpoint_key, program, vec![0x5a; 1768]);
+        checkpoint.writable = true;
+        checkpoint.lamports = 12345;
+        let mut base = Rec::new(base_key, solana_program::system_program::id(), vec![]);
+        base.signer = true;
+        base.writable = true;
+        base.lamports = 67890;
+        let records = vec![checkpoint, base];
+        let mut data = vec![7, seed.len() as u8];
+        data.extend_from_slice(seed.as_bytes());
+        R2I_SETS.lock().unwrap().clear();
+        let old = exec(&records, None, &|a| r2ib_close_base::process(&program, a, &data));
+        let old_sets = R2I_SETS.lock().unwrap().clone();
+        // Challenge the exact comparator with a set and a failed refund first.
+        let matches = |o: &Outcome, sets: &[Vec<u8>]| {
+            o.result == old.result && o.after == old.after && o.ret == old.ret && sets == old_sets
+        };
+        assert!(!matches(&old, &[vec![]]), "extra-set plant escaped");
+        let mut planted = exec(&records, None, &|a| r2ib_close_base::process(&program, a, &data));
+        planted.after[1].lamports -= 1;
+        assert!(!matches(&planted, &old_sets), "refund plant escaped");
+        R2I_SETS.lock().unwrap().clear();
+        let new = exec(&records, None, &|a| crate::process_r1_cost_probe_instruction(&program, a, &data));
+        assert!(matches(&new, &R2I_SETS.lock().unwrap()));
+        assert_eq!(new.result, Ok(Ok(())));
+        assert!(old_sets.is_empty());
+        assert_eq!(new.ret, vec![0x72; 3]);
+        assert_eq!(new.after[0].lamports, 0);
+        assert!(new.after[0].data.iter().all(|b| *b == 0));
+        assert_eq!(new.after[1].lamports, 80235);
+        println!("R2IB close: 1 real-entry success; no sets; seeded return buffer and full post-state equal; 2 plants detected");
     });
 }

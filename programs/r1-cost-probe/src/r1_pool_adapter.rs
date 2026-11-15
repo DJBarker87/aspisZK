@@ -986,7 +986,7 @@ fn validate_asq8(
 
 #[cfg(feature = "one-tx")]
 #[inline(never)]
-fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> Result<Vec<u8>, ProgramError> {
+fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> Result<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES], ProgramError> {
     let result = PoolV1PairForestTerminalResultV1 {
         transition_kind: statement.transition_kind(),
         master_account: statement.common().master_account,
@@ -1004,7 +1004,7 @@ fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> Result<Vec<u8
     {
         return Err(ProgramError::InvalidInstructionData);
     }
-    Ok(encoded.to_vec())
+    Ok(encoded)
 }
 
 #[cfg(not(feature = "one-tx"))]
@@ -1086,7 +1086,7 @@ pub(super) fn process(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'_>],
     data: &[u8],
-) -> Result<Option<Vec<u8>>, ProgramError> {
+) -> Result<Option<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES]>, ProgramError> {
     match data.first().copied() {
         Some(crate::pool_route::CLOSE_CHECKPOINT_TAG) => {
             close_checkpoint(program_id, accounts, data)?;

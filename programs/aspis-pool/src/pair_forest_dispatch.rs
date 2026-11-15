@@ -1445,8 +1445,10 @@ fn reference<'info, R: LegacyRuntime>(
             (Some((*verifier.key, valid[..valid.len()-1].to_vec())), None),
             (Some((*verifier.key, vec![0xff; valid.len()])), None),
             (Some((*verifier.key, valid)), Some(ProgramError::Custom(901))),
+            (Some((owner, vec![0xff; 7])), None),
+            (Some((*verifier.key, vec![0xff; 7])), None),
         ];
-        for (value, error) in cases {
+        for (index, (value, error)) in cases.into_iter().enumerate() {
             let mut old = Recording { value: value.clone(), error: error.clone(), ..Recording::default() };
             let mut new = Recording { value, error, ..Recording::default() };
             let plan = || PlannedPairForestDispatchV1 { selected_verifier: *verifier.key, request_bytes: vec![1,2,3] };
@@ -1455,6 +1457,16 @@ fn reference<'info, R: LegacyRuntime>(
             // Plant first: deleting the initial clear must be detected by the comparison.
             let mut planted = new.calls.clone(); planted.remove(0);
             assert_ne!(old.calls, planted, "planted missing clear escaped");
+            if index >= 6 {
+                let expected = if index == 6 { PoolV1ProgramError::InvalidVerifierReturnProgram }
+                    else { PoolV1ProgramError::InvalidVerifierReturnData };
+                let expected: ProgramError = expected.into();
+                // A wrong precedence/result must fail the same named-error comparator.
+                let check = |r: &Result<Vec<u8>, ProgramError>| r == &Err(expected.clone());
+                assert!(!check(&Err(ProgramError::Custom(902))), "wrong-error plant escaped");
+                assert!(check(&a), "base mixed-fault error {index}: {a:?}");
+                assert!(check(&b), "new mixed-fault error {index}: {b:?}");
+            }
             assert_eq!(a,b);
             assert_eq!(old.calls,new.calls);
             assert_eq!(old.instruction,new.instruction);
