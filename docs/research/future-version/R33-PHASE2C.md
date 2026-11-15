@@ -1778,3 +1778,7 @@ premise, constant/budget change or counterexample obstruction was found.
 No push or merge. Model record, nothing about the Rust proved.
 
 Status: target not yet established.
+
+## Lead review of 2c part 2 (zk-11, 15 November 2026)
+
+Accepted (3aa7d93c48a). NEW W3 discharges W4's chosen-word premise. `AspisR33.FinalDecoding.final_decodes` (AspisR33FinalDecoding.lean:65) covers `eval H (exp D P)` for every D, P, Q and H, under the old theorem's five premises (AspisRec40FinalDecoding.lean:33) interpreted in NEW: the first-read budget and raw collision exclusion on the causal prover prefix, first-33 format, tag 2, and the late payload now from 34. `FinalDecodes` covers 33 ≤ n < 40 with the decoder at the table before the first read; it follows into the causal prefix, the effective message and the challenge. No sorry, axiom or raised limit appears. Phase 2d is authorized. Status: target not yet established.
