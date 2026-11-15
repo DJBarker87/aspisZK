@@ -1112,8 +1112,13 @@ impl solana_program::program_stubs::SyscallStubs for Stubs {
     }
 }
 
+/// The lock over the process-wide syscall stubs, for tests that install their own (poisoning is ignored).
+pub(super) fn stub_lock() -> std::sync::MutexGuard<'static, ()> {
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 fn with_stubs<R>(f: impl FnOnce() -> R) -> R {
-    let guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let guard = stub_lock();
     SLOT.store(150, Ordering::SeqCst);
     CLOCK_UNSUPPORTED.store(false, Ordering::SeqCst);
     let old = solana_program::program_stubs::set_syscall_stubs(Box::new(Stubs));

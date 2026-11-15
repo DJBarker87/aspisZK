@@ -308,6 +308,8 @@ fn compare(program:&Pubkey, records:Vec<Record>, data:&[u8], label:&str) -> (Pro
 }
 #[test]
 fn owned_adapter_native_differential_six_fixtures_and_1200_mutations() {
+    // test-only: the new differential tests also install syscall stubs; the stubs are process-wide, so take their lock
+    let _stub_lock = super::differential_adapter::stub_lock();
     let old_stubs=solana_program::program_stubs::set_syscall_stubs(Box::new(Stubs));
     let program=Pubkey::from_str("7Q2nGsPg8rbjdxKHK4jxTgEWLTyd9o1X4KMSjCieRmue").unwrap();
     let base=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/research/100bit-spend-path-20261013/evidence/format-adopt-20261019/fixtures");
