@@ -28,7 +28,131 @@ through `fv_slot.sh` (8 GiB MemoryMax, no swap); attempt names start with `F1-`.
   Merkle parents) and the step values of `verify_hooked` and `final_sumcheck_checks` are byte-identical between the
   emitted Lean and the Rust.
 - No disagreement was found. Every comparison was shown to report planted differences.
+- Rerun on the round 2h emission (Funs 69cebbeb..., 45 externals; 15 November, section below): the same three
+  sets, against the host Rust at cf9838a697c and, for the 9 devnet calls, also the cf9838a697c devnet-ids ELF in
+  LiteSVM. All agree; digest lists and step values are byte-identical to the first run's. The rewritten scan's
+  early return is exercised by 241 recorded inputs (always at word 6 of block 2); its rejection branch by no
+  recorded input, only by a crafted 47-case test of `queries_from_pairs` (Lean = Rust).
 - Not proofs. The realisations of the externals are test code; an agreement holds for these inputs.
+
+## Rerun on the round 2h emission (15 November): the verifier's final emission for the pin
+
+Asked by the lead after round 2h (aspis-next cf9838a697c, in head 66997aaeea6) changed the verifier: part 1 rewrites
+`CM31::from_le_bytes`, `QM31::from_le_bytes` and three `CodeField::try_inv` with `match` in place of `?` on an
+`Option`; part 2 makes `QueryScan::scan` (aspis-core r0_transcript.rs:202) a counted while loop. The emission
+(`W/r2h/x7/runs/r2h-f0b57a47776/verifier/aeneas/raw/AspisX1`; f0b57a47776 is the pre-rebase twin of cf9838a697c:
+`git diff f0b57a47776 cf9838a697c -- crates programs` adds 4,812 lines of `cfg(test)` modules and deletes none):
+
+| file | sha256 |
+|---|---|
+| Funs.lean | 69cebbeb698b24f353ef9a9f956290acfc2068fec299fe6974529f959216e700 (changes only the three functions) |
+| Types.lean | 01a16c0a7554791dd322aa1a33d9eb9e34571a208e8cfc824d672ea45a30cc8a (unchanged) |
+| FunsExternal_Template.lean | 1a828d5d18cb7775edaec628507fd6ffb716fdf8c53788546a246540f76bd85f (38 functions) |
+| TypesExternal_Template.lean | 851dc2149efd26f4a08b0a2caf402a374c9745df5d1a86ce7167de219b3c52dc (7 types) |
+
+`externals.tsv` went from 50 to 45 rows: `Option::branch`, `Option::from_residual`, the array `into_iter`,
+`IntoIter::next` and the `IntoIter` type are gone. Their realisations and self-test cases are deleted from `pkg/`
+(which now holds the round 2h build's sources; the 4dceeaab48e build's sources are in git history and hashed in
+`results/s1/b2-package-sources.sha256`); every other realisation is unchanged. The deployment ids of the emission
+are the devnet ones (Pool 4hxEyoU8..., registry 9pWwAcBg...), as before.
+
+References: the host Rust at cf9838a697c (tree `W/f1/tree-cf98` from `git archive cf9838a697c crates programs
+tools Cargo.toml Cargo.lock`, archive sha256 5fc50df7c8c9f810189da3e28ed5610e689bdef3c288eff357d3ae557b7c45f3,
+files sha256 fc6f2ed46ed13e50b5e4f2f594abe1d8b96c3e112896b16b3659d2211ab0c011, other workspace members as in X7's
+trees; `f1_host` cc2db53d..., own target directory), and the verifier ELF built from that tree with the deployed
+features and the devnet ids (`bin/f1_sbf_build.sh`, the recipe of fv_frz_build.sh, cargo-build-sbf 3.1.13; ELF
+sha256 bc22e788b0581d09df7da00257cec5f3adcaabc7bcd833e4ee064b7ea2c031f0), run in LiteSVM 0.16 by `rust/f1_svm.rs`
+(a binary in the tree's tools/r1-cost-probe, its own lock and target directory; `f1_svm` 579582d8...). The
+devnet program 8EEVxFAX is the frozen code; its recorded outcomes are the reference where the code should agree,
+which is everywhere here (round 2h changes no output).
+
+### Build and self-test (`F1-r2h-s1c`, build `W/f1/b3`)
+
+`F1-r2h-s1` and `F1-r2h-s1b` stopped at the new `F1/ScanTest.lean` (a tuple pattern in `fun`, then `name`, which
+is a token in this toolchain, as an identifier). `F1-r2h-s1c` (exit 0, wall 8:28.19, peak RSS 3,444,728 kB, cgroup peak 2,285,379,584 B, default 8 GiB cap): harness
+build 6 s (warm), compile 149 s (emitted `Funs.lean` 1:57.59 at 3,444,728 kB, 0 errors; the emitted copies'
+hashes, Funs 69cebbeb... and Types 01a16c0a..., checked before and after), objects and link 43 s, `f1run` sha256
+dfe5b606686c69f9652c2906569da3884aa824dcbb6d8a99283970da7cb8a2ed. Self-test: 3,295 lines (the two removed
+externals' cases gone), 0 differences from the Rust items (`results/r2h/s1/selftest-compare.txt`).
+
+### Program level: the 9 recorded verifier invocations, four ways (`F1-r2h-s1c`, `F1-r2h-svm`)
+
+Deployed on devnet (recorded log), the emitted entry (Lean), the host Rust at cf9838a697c, and the cf9838a697c
+devnet-ids ELF in LiteSVM: 9 of 9 agree on result, log lines, return data and close writes
+(`results/r2h/s1/program-compare.txt`).
+
+| fixture | all four | Lean time | ELF compute units in LiteSVM (top level, with the two compute-budget instructions) |
+|---|---|---|---|
+| transfer-settle | Ok, 792-byte return data | 40.4 s | 1,187,352 |
+| withdrawal-settle | Ok, 792-byte return data | 37.7 s | 1,182,537 |
+| transfer-cert-settle | InvalidInstructionData, `r1:error:Relation` | 43.4 s | 985,566 |
+| transfer-node-settle | InvalidInstructionData, `r1:error:Merkle` | 46.4 s | 1,056,088 |
+| withdrawal-cert-settle | InvalidInstructionData, `r1:error:Relation` | 42.5 s | 984,652 |
+| withdrawal-node-settle | InvalidInstructionData, `r1:error:Merkle` | 37.7 s | 1,053,907 |
+| withdrawal-redirect-both-settle | InvalidInstructionData, `r1:error:Semantic` | 39.5 s | 92,932 |
+| transfer-close | Ok; checkpoint emptied and zero, base 300,317,160 | 0.0 s | 1,446 |
+| withdrawal-close | Ok; same | 0.0 s | 1,446 |
+
+The ELF job (`F1-r2h-svm`, FV_CAP_G=4, exit 0, wall 5:57.36, cgroup peak 2,396,876,800 B): SBF build 96 s, f1_svm
+build 261 s (cold), 9 runs. Planted: a changed
+ELF log line, one changed ELF return-data byte, and a non-zero checkpoint after an ELF close are all reported
+(`results/r2h/plant/program-svm-compare.txt`).
+
+### The rewritten `QueryScan::scan`: which inputs exercise which branch
+
+The scan's caller on the verifier path is `queries_from_pairs` (r0_transcript.rs:305), fed by the query row's
+eight block/advance digest pairs (aspis-r1-cost-probe transcript.rs:40-59). Its branches: the early return (the
+check `accepted_len == 22 || draws == 64` true before a word, which also selects that block's advance as the
+next state), the rejection (`contains`: a duplicate candidate is drawn but not accepted), and the fall-through
+after eight words (`false`, the next block is scanned). The `draws == 64` half of the early-return check cannot be
+reached from `queries_from_pairs`: a call starts with a multiple of 8 draws below 64 and checks only before each of
+its 8 words, and there are 8 blocks; the other caller, `r0_challenge_queries`, also checks `draws` before calling.
+
+`bin/f1_scan_classify.py` finds the 16 calls in an input's digest list, replays the scan on the blocks, and checks
+the replay against the run (the advance it selects must be the first input of the next digest call; on the 14 S3
+inputs its 22 queries also equal the traced `prepared.queries`). Planted: one changed next-call input gives
+MISMATCH; one changed advance output breaks the chain (`results/r2h/plant/classify-plant.tsv`).
+
+- Recorded devnet inputs (`results/r2h/s1/scan-classify-program.tsv`, from the Lean runs' digest lists): the two
+  accepted and four rejected settlements reach the scan; each takes the early return at word 6 of block 2 (22
+  distinct candidates in the first 22 draws), so the fall-through runs on blocks 0 and 1; no rejection. The redirect
+  stops in the semantic layer and the closes do not verify, so these three never reach it.
+- Verify-level inputs (`results/r2h/s2/scan-classify.tsv`, from the host Rust's digest lists of all 326,
+  `F1-r2h-s2`): 235 reach the scan (the 56 Ok, 54 Query, 54 Relation, 54 Merkle and 17 of the Parse inputs) and
+  each takes the early return at word 6 of block 2 with no rejection (13 distinct query sets among them); 91 do not
+  reach it (the 54 Semantic and 37 Parse inputs, which stop earlier). The replay's selected state matched the next
+  call in all 235.
+- No recorded input draws a duplicate (a duplicate among the first 22 draws from 2^18 has probability about
+  0.1 percent). The rejection branch, the detection at word 0 of the next block, the success at draw 64 without an
+  early return, and `DrawLimitExhausted` are exercised by a crafted test of `queries_from_pairs` run through the
+  emitted Lean (`F1/ScanTest.lean`) and through the Rust (`f1_host scan`): 40 random block sets (the masking of
+  the 18-bit candidates included), duplicates inside a block and across blocks, 22 at word 7 of block 2, 22 at
+  the last word of block 2 (early return at word 0 of block 3), 22 at draw 64, 21 after 64 draws, every word
+  equal. 47 lines, identical (`results/r2h/s1/scan-lean.txt`, `scan-rust.txt`); a planted changed line is
+  reported by the comparison.
+
+### Verify level: the same 326 inputs (`F1-r2h-s2`)
+
+The same 326 fixture files as the first run (identical `vfx.sha256`). Corpus verdict, the emitted round 2h
+`one_tx.verify_unobserved` (`f1run` dfe5b606...) and the host Rust at cf9838a697c (`f1_host` cc2db53d...): 326 of
+326 agree (`results/r2h/s2/verify-compare.txt`): Ok 56, Parse 54, Merkle 54, Query 54, Relation 54, Semantic 54.
+Job: exit 0, 54:12.76 wall (four pinned parts of 36:47 to 54:10), Lean peak 78,976 kB per process, cgroup peak
+124,792,832 B under a 4 GiB cap (FV_CAP_G=4). Then the Rust run again with every digest call recorded (1 s, 36 MB
+on the host) and the scan classification above.
+
+### Intermediate values on the 14 inputs (`F1-r2h-s3`)
+
+Exit 0, 22:46.67 wall, cgroup peak 829,267,968 B (FV_CAP_G=4).
+
+- Every digest call of the emitted `one_tx.verify_unobserved` (one Lean process per input) against the host Rust
+  at cf9838a697c: 14 of 14 lists byte-identical (1,072 and 1,060 calls on the accepted proofs), and each list is
+  byte-identical to the same input's list from the 4dceeaab48e run (`results/r2h/s3/digest-files.sha256` against
+  `results/s3/digest-files.sha256`).
+- Step values: `F1/Trace.lean` against `rust/f1_trace.rs` appended to the copy of cf9838a697c's `one_tx.rs`
+  (c70a63ed... before, 147dd9e0... after; tree `W/f1/tree-cf98-trace`, own target directory; test result ok):
+  14 of 14 traces byte-identical, and identical to the 4dceeaab48e run's traces.
+
+Round 2h's rerun found no disagreement anywhere.
 
 ### Host incident (14 November, about 23:29-23:30 UTC)
 
@@ -394,9 +518,11 @@ results, return data and logs of S2 only.
 
 ## Next step / what blocks
 
-Nothing in this lane blocks. If the pin moves, rerun on the new emission (when Types/Funs differ):
-`bin/f1_s1.sh` (compile, link, self-test, program fixtures), `bin/f1_s2.sh` (verify level), `bin/f1_s3.sh` and
-`bin/f1_s3_rust.sh` (intermediate values), then `bin/f1_compare.py`. Fixtures regenerate with
+Nothing in this lane blocks. If the pin moves, rerun on the new emission (when Types/Funs differ), as done for round
+2h: `bin/f1_r2h_s1.sh` (harness build, compile, link, self-test, scan test, program fixtures), `bin/f1_svm_job.sh`
+(deployed-ids ELF and its LiteSVM runs), `bin/f1_r2h_s2.sh` (verify level and scan classification),
+`bin/f1_r2h_s3.sh` (intermediate values), then `bin/f1_compare.py`; the tree comes from `git archive` of the
+commit, with the emission's raw directory passed to `bin/f1_compile2.sh`. Fixtures regenerate with
 `fixtures/f1_fixtures.py` (devnet receipts) and `fixtures/f1_mutant_sample.py` + `bin/f1_gen_run.sh` (corpus).
 
 ## Files
@@ -409,5 +535,10 @@ Nothing in this lane blocks. If the pin moves, rerun on the new emission (when T
 - `fixtures/`: generators, `program-fixtures.json` (inputs' hashes and the devnet outcomes), `mutant-sample.tsv`
   and `.json`, `s3.list`. The fixture bytes stay on the host (`W/f1/fixtures/`).
 - `results/`: `s1/` (self-test lines, program-level outputs and comparison), `s2/` (verify-level verdicts and
-  comparison), `s3/` (traces, digest comparison), `plant/` (planted-violation runs), the affinity repair log.
+  comparison), `s3/` (traces, digest comparison), `plant/` (planted-violation runs), the affinity repair log;
+  `r2h/` the round 2h rerun (`s1/` with the scan test and `b3-package-sources.sha256`, `svm/` the ELF runs, `s2/`
+  with `scan-classify.tsv`, `s3/`, `plant/`).
+- Round 2h additions: `pkg/F1/ScanTest.lean`, `rust/f1_svm.rs`, `bin/f1_compile2.sh`, `bin/f1_run2.sh`,
+  `bin/f1_r2h_s1.sh`, `bin/f1_r2h_s2.sh`, `bin/f1_r2h_s3.sh`, `bin/f1_trace_rust2.sh`, `bin/f1_sbf_build.sh`,
+  `bin/f1_svm_job.sh`, `bin/f1_scan_classify.py`.
 - `receipts/`: the slot receipts of every F1 attempt (argv, exit, time, cgroup peak, memory events, limits, slot).

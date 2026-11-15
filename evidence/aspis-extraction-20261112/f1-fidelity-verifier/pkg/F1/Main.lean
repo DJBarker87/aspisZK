@@ -6,6 +6,7 @@ F1 (fidelity run, test only). The driver of the native executable `f1run`:
                                             on one program-level fixture (clock from F1_CLOCK); the program's
                                             log, return data and account writes are F1REC lines on stderr
   f1run trace <list> <dir>                  the S3 intermediate values (F1.Trace) per verify-level fixture
+  f1run scan <out>                          the crafted-block test of `queries_from_pairs` (F1.ScanTest)
   f1run verify <list> <out>                 the emitted `one_tx.verify_unobserved` at the program's digest
                                             instance (`SolanaDigest`) on each verify-level fixture listed; with
                                             F1_DIGESTS set every `hashv` call is an F1REC line on stderr
@@ -21,6 +22,7 @@ public import F1.Fixture
 public import F1.Print
 public import F1.SelfTest
 public import F1.Trace
+public import F1.ScanTest
 @[expose] public section
 open Aeneas Aeneas.Std AspisX1
 
@@ -68,6 +70,10 @@ def main (args : List String) : IO UInt32 := do
     IO.FS.writeFile out (String.join (ls.toList.map (· ++ "\n")))
     IO.println s!"selftest lines {ls.size}"
     return 0
+  | ["scan", out] =>
+    IO.FS.writeFile out (String.join (F1.Scan.lines.map (· ++ "\n")))
+    IO.println s!"scan lines {F1.Scan.lines.length}"
+    return 0
   | "program" :: paths =>
     for p in paths do
       IO.println (← runProgram p)
@@ -95,7 +101,7 @@ def main (args : List String) : IO UInt32 := do
       h.flush
     return 0
   | _ =>
-    IO.eprintln "usage: f1run selftest <out> | program <fixture>... | trace <list> <dir> | verify <list> <out>"
+    IO.eprintln "usage: f1run selftest <out> | scan <out> | program <fixture>... | trace <list> <dir> | verify <list> <out>"
     return 2
 
 end F1.Main
