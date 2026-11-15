@@ -89,9 +89,11 @@ st plant sh -c "bash $B/fv_emit_plant.sh $O/gates/plant > $O/gates/plant-table.t
 #      give-backs from the program's LLBC (A, B, U pass/fail; C, D listed), then rules C and D made binding (lead,
 #      14 November): every callee they list names a row of the program's own trust map. Files next to this script:
 #      fv_emit_gate_backfn.py, fv_emit_gate_rulec_rows.py, fv_emit_gate_backfn_libtypes.tsv (the library signatures
-#      dumped by y1_meta.lean, y1-backfn/results/meta-all-1/lib/meta.tsv), and trust/ = y1-backfn/rulec/inventory
-#      (research 0ab843154e4): ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv and ASPIS-VERIFIER-STD-TRUST-MAP-20261115.tsv
-#      for the verifier, ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv for the Pool. Check C2 (step g9c2, after the
+#      dumped by y1_meta.lean, y1-backfn/results/meta-all-1/lib/meta.tsv), and trust/ = y1-backfn/rulec/
+#      inventory-v2-dc146b86e44 (research dc146b86e44, maps from aspis_trust_classify.py):
+#      ASPIS-VERIFIER-TRUST-MAP-4dceeaab48e-v2.tsv for the verifier (std, SDK and runtime in one file; supersedes the
+#      SDK-20261114 and STD-20261115 maps), ASPIS-POOL-EXTERNALS-TRUST-MAP-r2f-17ac974ab2e.tsv for the Pool (72 rows;
+#      covers the head's 69 and round 2f's three CPI read boundaries). Check C2 (step g9c2, after the
 #      tables; fv_emit_gate_extmap.py) maps every row of externals.tsv, functions and types, to a row of the same maps
 #      and says per row whether the match is exact or by the {impl} normalisation.
 #      Then the LLBC rules E1-E3 (fv_emit_gate_iterwalk.py: no Iterator method other than next/next_back on a
@@ -102,8 +104,8 @@ for P in verifier pool; do
   CF=$B/fv_emit_cfg_$P.json; NS=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['ns'])" $CF); R=$O/$P/aeneas/raw/$NS
   BD=$(python3 -c "import json,sys;print(','.join(json.load(open(sys.argv[1]))['write_boundaries']))" $CF)
   st g9-$P sh -c "python3 -I $B/fv_emit_gate_backfn.py --funs $R/Funs.lean --funs-external $R/FunsExternal_Template.lean --types $R/Types.lean --types-external $R/TypesExternal_Template.lean --lib-types $B/fv_emit_gate_backfn_libtypes.tsv --llbc $O/$P/charon/out.llbc --boundary $BD --label $P --out $O/gates/ix-$P > $O/gates/ix-backfn-$P.txt"
-  if [ $P = verifier ]; then TM="--map $B/trust/ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv --map $B/trust/ASPIS-VERIFIER-STD-TRUST-MAP-20261115.tsv"
-  else TM="--map $B/trust/ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv"; fi
+  if [ $P = verifier ]; then TM="--map $B/trust/ASPIS-VERIFIER-TRUST-MAP-4dceeaab48e-v2.tsv"
+  else TM="--map $B/trust/ASPIS-POOL-EXTERNALS-TRUST-MAP-r2f-17ac974ab2e.tsv"; fi
   st g9c-$P sh -c "python3 -I $B/fv_emit_gate_rulec_rows.py --listed $O/gates/ix-$P.listed.tsv --funs-external $R/FunsExternal_Template.lean $TM --label $P > $O/gates/ix-c-rows-$P.txt"
   st g9e-$P sh -c "python3 -I $B/fv_emit_gate_iterwalk.py $O/$P/charon/out.llbc aspis_ --keeps $B/fv_emit_gate_iterwalk_keeps.txt --label $P > $O/gates/ix-e-$P.txt"
 done
@@ -113,8 +115,8 @@ st g7 sh -c "python3 -I $B/fv_emit_gate_targetos.py $S $O $CV $CP > $O/gates/vii
 st tables-verifier python3 -I $B/fv_emit_tables.py $CV $S $O
 st tables-pool python3 -I $B/fv_emit_tables.py $CP $S $O
 # (ix) check C2 (Y1): every externals.tsv row, functions and types, maps to a row of the program's own trust maps
-st g9c2-verifier sh -c "python3 -I $B/fv_emit_gate_extmap.py --externals $O/verifier/externals.tsv --map $B/trust/ASPIS-VERIFIER-SDK-TRUST-MAP-20261114.tsv --map $B/trust/ASPIS-VERIFIER-STD-TRUST-MAP-20261115.tsv --label verifier > $O/gates/ix-c2-verifier.txt"
-st g9c2-pool sh -c "python3 -I $B/fv_emit_gate_extmap.py --externals $O/pool/externals.tsv --map $B/trust/ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv --label pool > $O/gates/ix-c2-pool.txt"
+st g9c2-verifier sh -c "python3 -I $B/fv_emit_gate_extmap.py --externals $O/verifier/externals.tsv --map $B/trust/ASPIS-VERIFIER-TRUST-MAP-4dceeaab48e-v2.tsv --label verifier > $O/gates/ix-c2-verifier.txt"
+st g9c2-pool sh -c "python3 -I $B/fv_emit_gate_extmap.py --externals $O/pool/externals.tsv --map $B/trust/ASPIS-POOL-EXTERNALS-TRUST-MAP-r2f-17ac974ab2e.tsv --label pool > $O/gates/ix-c2-pool.txt"
 st shared sh -c "python3 -I $B/fv_emit_shared.py $S $O $CV $CP > $O/shared.tsv"
 for P in verifier pool; do   # against the worker's own final emission (the config's reference_raw), for attribution
   CF=$B/fv_emit_cfg_$P.json

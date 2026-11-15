@@ -1,0 +1,7 @@
+Plants for check C3 (fv_emit_gate_changelog.py), derived from research dc146b86e44 (rulec/inventory-v2-dc146b86e44):
+- PLANTED-POOL-MAP-unlisted-change.tsv: the v2 r2f Pool map with one class changed and not listed in the changelog:
+  solana_program::program::invoke RuntimeCpi -> SdkInstructionBuilders. C3 (slipped r2f map -> this map, section
+  "v2 maps") must FAIL with exactly this row unlisted.
+- PLANTED-CHANGELOG-entry-without-change.md: the changelog with one added entry in the v2 section,
+  "| Pool | solana_rent::Rent (type) | RuntimeRent | TrustedStd |", a change that did not happen. C3 (slipped r2f map
+  -> v2 r2f map) must FAIL with exactly this entry without a change.
