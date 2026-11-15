@@ -1230,6 +1230,7 @@ mod differential_decode_k {
 
     #[test]
     fn same_result_and_panics() {
+        let _hook_guard = crate::differential_hook::LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut total = Count::default();
         let hook = std::panic::take_hook();
         std::panic::set_hook(std::boxed::Box::new(|_| {}));

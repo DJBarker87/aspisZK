@@ -97,3 +97,11 @@ mod tests {
 
 #[cfg(feature = "r0-op-count")]
 pub mod r0_op_count;
+
+/// Test-only: serialises the differential tests that swap the global panic hook, so two tests running in
+/// parallel cannot interleave their take_hook / set_hook pairs. Poisoning is ignored by the users.
+#[cfg(test)]
+pub(crate) mod differential_hook {
+    extern crate std;
+    pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+}

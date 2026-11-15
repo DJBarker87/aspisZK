@@ -3637,6 +3637,7 @@ mod differential_qm31_shift_edits {
     }
     /// Run `f` with panic output suppressed (the hook is restored afterwards; run with --test-threads 1).
     fn quiet<T>(f: impl FnOnce() -> T) -> T {
+        let _hook_guard = crate::differential_hook::LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let previous = std::panic::take_hook();
         std::panic::set_hook(std::boxed::Box::new(|_| {}));
         let result = f();

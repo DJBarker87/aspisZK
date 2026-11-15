@@ -1562,88 +1562,124 @@ fn differential_scan_proof_buffer_one_tx() {
 // Shared sweeps over the account sets
 // ---------------------------------------------------------------------------
 
+/// One case of the entry-level sweeps, kept as a small recipe: the label and the mutation. The account images are
+/// built from the recipe when the case runs and dropped after it, so the sweep holds one image set at a time
+/// (the earlier form built every case's images up front, about 6 GiB for `differential_stage2_entry`). The
+/// recipes are produced by the same loops, in the same order, as the earlier eager lists.
+#[derive(Clone, Debug)]
+enum Mutation {
+    Base,
+    Signer(usize),
+    Writable(usize),
+    Executable(usize),
+    Owner(usize),
+    OwnerDefault(usize),
+    Alias(usize, usize),
+    Truncate(usize, usize),
+    Extend(usize, usize),
+    Hold(usize),
+    CountChange(usize),
+    Flip(usize, usize, u8),
+    RequestLength(usize),
+    RequestByte(usize, u8),
+}
+
+struct Case {
+    label: String,
+    mutation: Mutation,
+}
+
+impl Case {
+    fn new(label: String, mutation: Mutation) -> Self {
+        Case { label, mutation }
+    }
+
+    /// The records, the request bytes and the held account of this case.
+    fn build(&self, recs: &[Rec], data: &[u8]) -> (Vec<Rec>, Vec<u8>, Option<usize>) {
+        let n = recs.len();
+        let mut r = recs.to_vec();
+        let mut d = data.to_vec();
+        let mut hold = None;
+        match self.mutation {
+            Mutation::Base => {}
+            Mutation::Signer(i) => r[i].signer = true,
+            Mutation::Writable(i) => r[i].writable = !r[i].writable,
+            Mutation::Executable(i) => r[i].executable = true,
+            Mutation::Owner(i) => r[i].owner = Pubkey::new_from_array([0x79; 32]),
+            Mutation::OwnerDefault(i) => r[i].owner = Pubkey::default(),
+            Mutation::Alias(i, j) => r[i].key = r[j].key,
+            Mutation::Truncate(i, cut) => r[i].data.truncate(cut),
+            Mutation::Extend(i, extra) => r[i].data.extend(vec![0u8; extra]),
+            Mutation::Hold(i) => hold = Some(i),
+            Mutation::CountChange(k) => {
+                if k < n {
+                    r.remove(k);
+                } else if k == n {
+                    r.push(recs[0].clone());
+                } else if k == n + 1 {
+                    r.clear();
+                } else {
+                    r.push(Rec::new(Pubkey::new_unique(), Pubkey::new_unique(), vec![]));
+                }
+            }
+            Mutation::Flip(i, off, p) => r[i].data[off] ^= p,
+            Mutation::RequestLength(len) => d.resize(len, 0),
+            Mutation::RequestByte(off, p) => d[off] ^= p,
+        }
+        (r, d, hold)
+    }
+}
+
 /// Accounts-level mutations shared by the entry-level tests: flags, owners, aliasing, lengths, borrowed data.
-fn account_mutations(recs: &[Rec], data: &[u8]) -> Vec<(String, Vec<Rec>, Vec<u8>, Option<usize>)> {
-    let mut out: Vec<(String, Vec<Rec>, Vec<u8>, Option<usize>)> = Vec::new();
-    out.push(("base".into(), recs.to_vec(), data.to_vec(), None));
+fn account_mutations(recs: &[Rec]) -> Vec<Case> {
+    let mut out: Vec<Case> = Vec::new();
+    out.push(Case::new("base".into(), Mutation::Base));
     let n = recs.len();
     for i in 0..n {
-        let mut r = recs.to_vec();
-        r[i].signer = true;
-        out.push((format!("signer {i}"), r, data.to_vec(), None));
-        let mut r = recs.to_vec();
-        r[i].writable = !r[i].writable;
-        out.push((format!("writable {i}"), r, data.to_vec(), None));
-        let mut r = recs.to_vec();
-        r[i].executable = true;
-        out.push((format!("executable {i}"), r, data.to_vec(), None));
-        let mut r = recs.to_vec();
-        r[i].owner = Pubkey::new_from_array([0x79; 32]);
-        out.push((format!("owner {i}"), r, data.to_vec(), None));
-        let mut r = recs.to_vec();
-        r[i].owner = Pubkey::default();
-        out.push((format!("owner-default {i}"), r, data.to_vec(), None));
+        out.push(Case::new(format!("signer {i}"), Mutation::Signer(i)));
+        out.push(Case::new(format!("writable {i}"), Mutation::Writable(i)));
+        out.push(Case::new(format!("executable {i}"), Mutation::Executable(i)));
+        out.push(Case::new(format!("owner {i}"), Mutation::Owner(i)));
+        out.push(Case::new(format!("owner-default {i}"), Mutation::OwnerDefault(i)));
         for j in 0..n {
             if i != j {
-                let mut r = recs.to_vec();
-                r[i].key = r[j].key;
-                out.push((format!("alias {i}={j}"), r, data.to_vec(), None));
+                out.push(Case::new(format!("alias {i}={j}"), Mutation::Alias(i, j)));
             }
         }
         let len = recs[i].data.len();
         for cut in [0usize, 1, len / 2, len.saturating_sub(1)] {
-            let mut r = recs.to_vec();
-            r[i].data.truncate(cut);
-            out.push((format!("truncate {i} to {cut}"), r, data.to_vec(), None));
+            out.push(Case::new(format!("truncate {i} to {cut}"), Mutation::Truncate(i, cut)));
         }
         for extra in [1usize, 2, 8] {
-            let mut r = recs.to_vec();
-            r[i].data.extend(vec![0u8; extra]);
-            out.push((format!("extend {i} by {extra}"), r, data.to_vec(), None));
+            out.push(Case::new(format!("extend {i} by {extra}"), Mutation::Extend(i, extra)));
         }
-        out.push((format!("hold {i}"), recs.to_vec(), data.to_vec(), Some(i)));
+        out.push(Case::new(format!("hold {i}"), Mutation::Hold(i)));
     }
     for k in 0..=(n + 2) {
-        let mut r = recs.to_vec();
-        if k < n {
-            r.remove(k);
-        } else if k == n {
-            r.push(recs[0].clone());
-        } else if k == n + 1 {
-            r.clear();
-        } else {
-            r.push(Rec::new(Pubkey::new_unique(), Pubkey::new_unique(), vec![]));
-        }
-        out.push((format!("account count change {k}"), r, data.to_vec(), None));
+        out.push(Case::new(format!("account count change {k}"), Mutation::CountChange(k)));
     }
     out
 }
 
 /// Byte-level corruptions of account `i` (`xor` patterns at every offset) as inputs.
-fn byte_flips(recs: &[Rec], data: &[u8], i: usize, patterns: &[u8]) -> Vec<(String, Vec<Rec>, Vec<u8>, Option<usize>)> {
+fn byte_flips(recs: &[Rec], i: usize, patterns: &[u8]) -> Vec<Case> {
     let mut out = Vec::new();
     for off in 0..recs[i].data.len() {
         for &p in patterns {
-            let mut r = recs.to_vec();
-            r[i].data[off] ^= p;
-            out.push((format!("flip account {i} byte {off} ^ {p:#x}"), r, data.to_vec(), None));
+            out.push(Case::new(format!("flip account {i} byte {off} ^ {p:#x}"), Mutation::Flip(i, off, p)));
         }
     }
     out
 }
 
-fn request_mutations(recs: &[Rec], data: &[u8]) -> Vec<(String, Vec<Rec>, Vec<u8>, Option<usize>)> {
+fn request_mutations(data: &[u8]) -> Vec<Case> {
     let mut out = Vec::new();
     for len in [0usize, 1, 3, 4, 5, data.len() - 1, data.len() + 1, data.len() + 2] {
-        let mut d = data.to_vec();
-        d.resize(len, 0);
-        out.push((format!("request length {len}"), recs.to_vec(), d, None));
+        out.push(Case::new(format!("request length {len}"), Mutation::RequestLength(len)));
     }
     for off in 0..data.len() {
         for p in [0x01u8, 0x80, 0xff] {
-            let mut d = data.to_vec();
-            d[off] ^= p;
-            out.push((format!("request byte {off} ^ {p:#x}"), recs.to_vec(), d, None));
+            out.push(Case::new(format!("request byte {off} ^ {p:#x}"), Mutation::RequestByte(off, p)));
         }
     }
     out
@@ -1669,21 +1705,25 @@ fn differential_validate_asq8() {
             for immutable in [true, false] {
                 let sc = Scenario::new(&public, immutable);
                 let recs = sc.recs().unwrap();
-                let mut cases = account_mutations(&recs, &sc.request);
-                cases.extend(request_mutations(&recs, &sc.request));
+                let base_recs = recs.clone();
+                let mut cases = account_mutations(&recs);
+                cases.extend(request_mutations(&sc.request));
                 for i in 0..7 {
-                    cases.extend(byte_flips(&recs, &sc.request, i, &[0x01, 0xff]).into_iter().filter(|_| i != 0).collect::<Vec<_>>());
+                    cases.extend(byte_flips(&recs, i, &[0x01, 0xff]).into_iter().filter(|_| i != 0).collect::<Vec<_>>());
                 }
                 // the proof buffer: candidate bytes, tag byte, and lengths around exact
-                cases.extend(byte_flips(&recs, &sc.request, 0, &[0x01, 0x80, 0xff]).into_iter().filter(|(l, ..)| {
-                    let off: usize = l.split_whitespace().nth(4).unwrap().parse().unwrap();
+                cases.extend(byte_flips(&recs, 0, &[0x01, 0x80, 0xff]).into_iter().filter(|c| {
+                    let off: usize = c.label.split_whitespace().nth(4).unwrap().parse().unwrap();
                     off < POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES + 16
                 }));
                 for slot in [0u64, 1, 149, 150, 151, u64::MAX] {
-                    cases.push((format!("slot {slot}"), recs.clone(), sc.request.clone(), None));
+                    cases.push(Case::new(format!("slot {slot}"), Mutation::Base));
                 }
                 let mut counts = Counts::default();
-                for (label, recs, data, hold) in &cases {
+                for case in &cases {
+                    let (recs, data, hold) = case.build(&base_recs, &sc.request);
+                    let label = &case.label;
+                    let (recs, data, hold) = (&recs, &data, &hold);
                     let slot = if let Some(s) = label.strip_prefix("slot ") { s.parse().unwrap() } else { 150 };
                     SLOT.store(slot, Ordering::SeqCst);
                     let run = |f: &dyn Fn(&[AccountInfo<'_>], &[u8]) -> Result<ValidatedAsqa, ProgramError>| {
@@ -1708,7 +1748,10 @@ fn differential_validate_asq8() {
                 SLOT.store(150, Ordering::SeqCst);
                 // Clock unavailable: the error is deferred past the request checks, in both bodies
                 CLOCK_UNSUPPORTED.store(true, Ordering::SeqCst);
-                for (label, recs, data, hold) in cases.iter().take(60) {
+                for case in cases.iter().take(60) {
+                    let (recs, data, hold) = case.build(&base_recs, &sc.request);
+                    let label = &case.label;
+                    let (recs, data, hold) = (&recs, &data, &hold);
                     let program = sc.program;
                     let new = exec(recs, *hold, &|a| validate_asq8(&program, a, data).map(|_| ()));
                     let old = exec(recs, *hold, &|a| frozen::t_validate_asq8(&program, a, data).map(|_| ()));
@@ -1721,6 +1764,9 @@ fn differential_validate_asq8() {
             }
         }
         println!("validate_asq8 total: {total:?} accepted_with_equal_statement={accepted_detail}");
+        // the case set is unchanged by the lazy form: the same total as the eager form (41640 on the earlier record)
+        #[cfg(feature = "one-tx")]
+        assert_eq!(total.cases, 41640, "validate_asq8 case count");
         assert!(accepted_detail > 0 && total.n("InvalidAccountData") > 0 && total.n("InvalidInstructionData") > 0 && total.panics == 0);
     });
 }
@@ -1882,7 +1928,9 @@ fn differential_registry_check_split() {
                 // byte-level corruption of the registry (4), entry (5) and master (1) images, both slots implicit
                 let recs = base.recs().unwrap();
                 for i in [4usize, 5, 1] {
-                    for (label, r, d, hold) in byte_flips(&recs, &base.request, i, &[0x01, 0x80, 0xff]) {
+                    for case in byte_flips(&recs, i, &[0x01, 0x80, 0xff]) {
+                        let (r, d, hold) = case.build(&recs, &base.request);
+                        let label = case.label;
                         let _ = check(&label, 150, &r, &d, hold, &mut counts);
                         let mut copy = r.clone();
                         let verdict = {
@@ -1908,7 +1956,9 @@ fn differential_registry_check_split() {
                     }
                 }
                 // account-level mutations of the registry and entry accounts
-                for (label, r, d, hold) in account_mutations(&recs, &base.request) {
+                for case in account_mutations(&recs) {
+                    let (r, d, hold) = case.build(&recs, &base.request);
+                    let label = case.label;
                     let _ = check(&label, 150, &r, &d, hold, &mut counts);
                 }
                 SLOT.store(150, Ordering::SeqCst);
@@ -1936,14 +1986,15 @@ fn differential_stage2_entry() {
             for immutable in [true, false] {
                 let sc = Scenario::new(&public, immutable);
                 let recs = sc.recs().unwrap();
-                let mut cases = account_mutations(&recs, &sc.request);
-                cases.extend(request_mutations(&recs, &sc.request));
+                let base_recs = recs.clone();
+                let mut cases = account_mutations(&recs);
+                cases.extend(request_mutations(&sc.request));
                 for i in 0..7 {
                     // the proof buffer: the candidate and the first bytes of the proof only
-                    let flips = byte_flips(&recs, &sc.request, i, &[0x01, 0xff]);
+                    let flips = byte_flips(&recs, i, &[0x01, 0xff]);
                     if i == 0 {
-                        cases.extend(flips.into_iter().filter(|(l, ..)| {
-                            let off: usize = l.split_whitespace().nth(4).unwrap().parse().unwrap();
+                        cases.extend(flips.into_iter().filter(|c| {
+                            let off: usize = c.label.split_whitespace().nth(4).unwrap().parse().unwrap();
                             off < POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES + 16
                         }));
                     } else {
@@ -1953,7 +2004,10 @@ fn differential_stage2_entry() {
                 let mut counts = Counts::default();
                 for slot in [150u64, 0, u64::MAX] {
                     SLOT.store(slot, Ordering::SeqCst);
-                    for (label, recs, data, hold) in &cases {
+                    for case in &cases {
+                        let (recs, data, hold) = case.build(&base_recs, &sc.request);
+                        let label = &case.label;
+                        let (recs, data, hold) = (&recs, &data, &hold);
                         let program = sc.program;
                         let new = exec(recs, *hold, &|a| stage2(&program, a, data));
                         let old = exec(recs, *hold, &|a| frozen::t_stage2(&program, a, data));
@@ -1963,7 +2017,10 @@ fn differential_stage2_entry() {
                 }
                 SLOT.store(150, Ordering::SeqCst);
                 CLOCK_UNSUPPORTED.store(true, Ordering::SeqCst);
-                for (label, recs, data, hold) in cases.iter().take(80) {
+                for case in cases.iter().take(80) {
+                    let (recs, data, hold) = case.build(&base_recs, &sc.request);
+                    let label = &case.label;
+                    let (recs, data, hold) = (&recs, &data, &hold);
                     let program = sc.program;
                     let new = exec(recs, *hold, &|a| stage2(&program, a, data));
                     let old = exec(recs, *hold, &|a| frozen::t_stage2(&program, a, data));
@@ -1987,6 +2044,9 @@ fn differential_stage2_entry() {
             }
         }
         println!("stage2 entry total: {total:?}");
+        // the case set is unchanged by the lazy form: the same total as the eager form (116040 on the earlier record)
+        #[cfg(feature = "one-tx")]
+        assert_eq!(total.cases, 116040, "stage2 entry case count");
         assert!(total.n("InvalidInstructionData") > 0 && total.n("InvalidAccountData") > 0 && total.panics == 0);
     });
 }
