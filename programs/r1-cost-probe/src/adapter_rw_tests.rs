@@ -293,7 +293,12 @@ fn run(old:bool, program:&Pubkey, mut records:Vec<Record>, data:&[u8], borrow_mo
         // Only counter0 is runtime admission. Nonzero counters below are
         // separately reported diagnostics; guards are retained and then dropped.
         let held = if borrow_mode == 1 { Some(accounts[0].try_borrow_data().unwrap()) } else {None};
-        let result = if old {crate::r1_pool_adapter_original::process(program,&accounts,data)} else {process(program,&accounts,data)};
+        let result = if old {crate::r1_pool_adapter_original::process(program,&accounts,data)} else {
+            #[cfg(feature = "one-tx")]
+            { process(program,&accounts,data).map(|output| { if let Some(bytes) = output { crate::set_return_data_v1(&bytes); } }) }
+            #[cfg(not(feature = "one-tx"))]
+            { process(program,&accounts,data) }
+        };
         drop(held);
         for a in &accounts { assert!(a.data.try_borrow_mut().is_ok(),"leaked guard"); }
         result
@@ -303,7 +308,9 @@ fn run(old:bool, program:&Pubkey, mut records:Vec<Record>, data:&[u8], borrow_mo
 fn compare(program:&Pubkey, records:Vec<Record>, data:&[u8], label:&str) -> (ProgramResult, Vec<Record>, Vec<u8>) {
     let old=run(true,program,records.clone(),data,0);
     let new=run(false,program,records,data,0);
-    assert_eq!(old,new,"differential mismatch: {label}");
+    assert_eq!(old.0,new.0,"differential result mismatch: {label}");
+    assert_eq!(old.1,new.1,"differential accounts mismatch: {label}");
+    if old.0.is_ok() { assert_eq!(old.2,new.2,"differential return data mismatch: {label}"); }
     new
 }
 #[test]

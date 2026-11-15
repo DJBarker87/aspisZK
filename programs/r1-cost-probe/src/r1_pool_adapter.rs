@@ -984,6 +984,30 @@ fn validate_asq8(
     })
 }
 
+#[cfg(feature = "one-tx")]
+#[inline(never)]
+fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> Result<Vec<u8>, ProgramError> {
+    let result = PoolV1PairForestTerminalResultV1 {
+        transition_kind: statement.transition_kind(),
+        master_account: statement.common().master_account,
+        selected_lane_account: statement.common().selected_lane_account,
+        output_lane: statement.common().output_lane,
+        nullifier: *statement.nullifier(),
+        verified_afterstate: statement.common().lane_transition.candidate_afterstate,
+    };
+    validate_pool_v1_pair_forest_terminal_result_against_statement_v1(statement, &result)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    let encoded = encode_pool_v1_pair_forest_terminal_result_v1(&result)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    if encoded.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES
+        || encoded[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC
+    {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    Ok(encoded.to_vec())
+}
+
+#[cfg(not(feature = "one-tx"))]
 #[inline(never)]
 fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> ProgramResult {
     let result = PoolV1PairForestTerminalResultV1 {
@@ -1056,6 +1080,21 @@ fn close_checkpoint(
     Ok(())
 }
 
+#[cfg(feature = "one-tx")]
+#[inline(never)]
+pub(super) fn process(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'_>],
+    data: &[u8],
+) -> Result<Option<Vec<u8>>, ProgramError> {
+    match data.first().copied() {
+        Some(crate::pool_route::CLOSE_CHECKPOINT_TAG) => close_checkpoint(program_id, accounts, data).map(|()| None),
+        _ if data == &[3, 10] || data == &[3, 11] => stage1(program_id, accounts, data).map(|()| None),
+        _ => stage2(program_id, accounts, data).map(Some),
+    }
+}
+
+#[cfg(not(feature = "one-tx"))]
 #[inline(never)]
 pub(super) fn process(
     program_id: &Pubkey,
@@ -1209,3 +1248,6 @@ mod close_checkpoint_write_boundary {
 #[cfg(test)]
 #[path = "r1_pool_adapter_differential_tests.rs"]
 mod differential_adapter;
+
+#[cfg(test)]
+use crate::{SolanaDigest, observer, error};

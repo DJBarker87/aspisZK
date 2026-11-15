@@ -520,7 +520,7 @@ fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], cur
 /// Aspis new gate (replaces the pinned `stage2_owned` when `one-tx` is on); equality with the pinned function is owed.
 #[cfg(feature = "one-tx")]
 #[inline(never)]
-fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> ProgramResult {
+fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> Result<Vec<u8>, ProgramError> {
     if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..])
     {
         return Err(ProgramError::InvalidInstructionData);
@@ -617,11 +617,10 @@ pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[
 }
 /// Aspis new gate (replaces the pinned `stage2` when `one-tx` is on); equality with the pinned function is owed.
 #[cfg(feature = "one-tx")]
-pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> ProgramResult {
+pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> Result<Vec<u8>, ProgramError> {
     if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..]) {
         return Err(ProgramError::InvalidInstructionData);
     }
-    program::set_return_data(&[]);
     #[cfg(feature="cu-profiling")]
     { msg!("r1:pool-adapter-stage2-begin"); solana_program::log::sol_log_compute_units(); }
     // Aspis: the one-transaction entry takes an Aspis-format proof buffer.
@@ -647,6 +646,29 @@ pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[
 #[cfg(test)]
 mod differential_p2 {
     use super::*;
+#[inline(never)]
+fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> ProgramResult {
+    let result = PoolV1PairForestTerminalResultV1 {
+        transition_kind: statement.transition_kind(),
+        master_account: statement.common().master_account,
+        selected_lane_account: statement.common().selected_lane_account,
+        output_lane: statement.common().output_lane,
+        nullifier: *statement.nullifier(),
+        verified_afterstate: statement.common().lane_transition.candidate_afterstate,
+    };
+    validate_pool_v1_pair_forest_terminal_result_against_statement_v1(statement, &result)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    let encoded = encode_pool_v1_pair_forest_terminal_result_v1(&result)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    if encoded.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES
+        || encoded[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC
+    {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    program::set_return_data(&encoded);
+    Ok(())
+}
+
     use aspis_statement::pool_v1::*;
     use std::collections::BTreeMap;
     use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -1437,7 +1459,7 @@ fn frozen_stage2_owned_one_tx(program_id: &Pubkey, accounts: &[OwnedAccount], da
     #[cfg(feature = "one-tx")]
     fn s_run(w: &AsW) -> (Out<ProgramResult>, Out<ProgramResult>) {
         let f = guard(|| frozen_stage2_owned_one_tx(&w.program, &w.accts, &w.data, w.slot.clone()));
-        let n = guard(|| stage2_owned(&w.program, &w.accts, &w.data, w.slot.clone()));
+        let n = guard(|| stage2_owned(&w.program, &w.accts, &w.data, w.slot.clone()).map(|_| ()));
         (f, n)
     }
     type AK = Box<dyn Fn(&mut AsW)>;
@@ -1654,4 +1676,98 @@ fn frozen_stage2_owned_one_tx(program_id: &Pubkey, accounts: &[OwnedAccount], da
         assert!(matches!(n, Out::Val(Err(_))), "zero proof body must not be accepted: {n:?}");
         println!("[vt-p2] stage2_owned baseline (zero proof body): {n:?}");
     }
+}
+
+// R2I reference bodies from 677d4b17d78; lexical module paths are supplied below.
+#[cfg(all(test, feature = "one-tx"))]
+pub(crate) mod r2i_reference {
+    use super::*;
+fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> ProgramResult {
+    let result = PoolV1PairForestTerminalResultV1 {
+        transition_kind: statement.transition_kind(),
+        master_account: statement.common().master_account,
+        selected_lane_account: statement.common().selected_lane_account,
+        output_lane: statement.common().output_lane,
+        nullifier: *statement.nullifier(),
+        verified_afterstate: statement.common().lane_transition.candidate_afterstate,
+    };
+    validate_pool_v1_pair_forest_terminal_result_against_statement_v1(statement, &result)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    let encoded = encode_pool_v1_pair_forest_terminal_result_v1(&result)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    if encoded.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES
+        || encoded[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC
+    {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    program::set_return_data(&encoded);
+    Ok(())
+}
+fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> ProgramResult {
+    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..])
+    {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    let validated = validate_asq8(program_id, accounts, data, current_slot)?;
+    let proof_data = accounts[0].data()?;
+    let checkpoint_data = accounts[6].data()?;
+    let proof_start = POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES;
+    let proof_end = match proof_start.checked_add(validated.proof_length)
+        { Some(v) => v, None => return Err(ProgramError::InvalidAccountData) };
+    if proof_data.len() != proof_end {
+        return Err(ProgramError::InvalidAccountData);
+    }
+    // Aspis (build setting `one-tx`): one transaction. No checkpoint is
+    // resumed and the seventh account is not read. The statement reconstructed
+    // from the request and the authenticated accounts is validated here
+    // (stage 1 does this on the two-transaction path), and the whole
+    // Aspis-format proof, which carries the final-sumcheck certificate, is verified
+    // in this invocation. The candidate prefix is the one the statement was
+    // reconstructed from, so no separate prefix comparison is needed.
+    {
+        let _ = &checkpoint_data;
+        validate_pool_v1_pair_forest_terminal_statement_v1(&validated.statement)
+            .map_err(|_| ProgramError::InvalidAccountData)?;
+        if validated.proof_length != verifier::candidate::one_tx::format::PROOF_BYTES {
+            return Err(ProgramError::InvalidAccountData);
+        }
+        #[cfg(feature = "cu-profiling")]
+        verifier::candidate::one_tx::verify(
+            validated.statement.semantic_public(),
+            &proof_data[proof_start..proof_end],
+            super::super::SolanaDigest,
+            super::super::observer(),
+        )
+        .map_err(super::super::error)?;
+        #[cfg(not(feature = "cu-profiling"))]
+        verifier::candidate::one_tx::verify_unobserved(
+            validated.statement.semantic_public(),
+            &proof_data[proof_start..proof_end],
+            super::super::SolanaDigest,
+        )
+        .map_err(super::super::error)?;
+        return emit_result(&validated.statement);
+    }
+}
+pub(crate) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> ProgramResult {
+    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..]) {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    program::set_return_data(&[]);
+    #[cfg(feature="cu-profiling")]
+    { msg!("r1:pool-adapter-stage2-begin"); solana_program::log::sol_log_compute_units(); }
+    // Aspis: the one-transaction entry takes an Aspis-format proof buffer.
+    let proof_buffer_bytes = POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES + verifier::candidate::one_tx::format::PROOF_BYTES;
+    let owned = [
+        snapshot(&accounts[0], proof_buffer_bytes, proof_buffer_bytes),
+        snapshot(&accounts[1], POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES, POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES),
+        snapshot(&accounts[2], POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES, POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES),
+        snapshot(&accounts[3], POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES),
+        snapshot(&accounts[4], POOL_V1_VERIFIER_REGISTRY_BYTES, POOL_V1_VERIFIER_REGISTRY_V2_BYTES),
+        snapshot(&accounts[5], POOL_V1_VERIFIER_ENTRY_BYTES, POOL_V1_VERIFIER_ENTRY_V2_BYTES),
+        snapshot(&accounts[6], CHECKPOINT_TAIL_BYTES, CHECKPOINT_TAIL_BYTES),
+    ];
+    let current_slot = match Clock::get() { Ok(clock) => Ok(clock.slot), Err(error) => Err(error) };
+    stage2_owned(program_id, &owned, data, current_slot)
+}
 }

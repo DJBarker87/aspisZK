@@ -20,6 +20,29 @@ use super::*;
 /// the round changed (or whose callees it changed) are redefined here from the pre-round text.
 mod frozen {
     use crate::r1_pool_adapter::*;
+#[inline(never)]
+fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> ProgramResult {
+    let result = PoolV1PairForestTerminalResultV1 {
+        transition_kind: statement.transition_kind(),
+        master_account: statement.common().master_account,
+        selected_lane_account: statement.common().selected_lane_account,
+        output_lane: statement.common().output_lane,
+        nullifier: *statement.nullifier(),
+        verified_afterstate: statement.common().lane_transition.candidate_afterstate,
+    };
+    validate_pool_v1_pair_forest_terminal_result_against_statement_v1(statement, &result)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    let encoded = encode_pool_v1_pair_forest_terminal_result_v1(&result)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    if encoded.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES
+        || encoded[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC
+    {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    program::set_return_data(&encoded);
+    Ok(())
+}
+
 
     // ---- r1_pool_adapter.rs @ 2c4e41d232e lines 491-552 ----
     #[inline(never)]
@@ -1093,6 +1116,7 @@ use std::sync::Mutex;
 /// The tests that install the syscall stubs (a process-wide setting) run one at a time.
 static LOCK: Mutex<()> = Mutex::new(());
 static RETURN: Mutex<Vec<u8>> = Mutex::new(Vec::new());
+static R2I_SETS: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
 static SLOT: AtomicU64 = AtomicU64::new(150);
 static CLOCK_UNSUPPORTED: AtomicBool = AtomicBool::new(false);
 
@@ -1100,6 +1124,7 @@ struct Stubs;
 impl solana_program::program_stubs::SyscallStubs for Stubs {
     fn sol_set_return_data(&self, bytes: &[u8]) {
         *RETURN.lock().unwrap() = bytes.to_vec();
+        R2I_SETS.lock().unwrap().push(bytes.to_vec());
     }
     fn sol_get_clock_sysvar(&self, address: *mut u8) -> u64 {
         if CLOCK_UNSUPPORTED.load(Ordering::SeqCst) {
@@ -1152,7 +1177,7 @@ impl Rec {
 
 /// Everything observable from one call: the result (or the panic message), the final data and lamports of every
 /// account and the return data. (`msg!` prints directly on a native target, so the log is not captured.)
-#[derive(Debug, PartialEq)]
+#[derive(Debug)]
 struct Outcome {
     result: Result<ProgramResult, String>,
     after: Vec<Rec>,
@@ -2158,4 +2183,74 @@ fn differential_decode_lane_from_pool_release() {
     }
     println!("decode_lane_from_pool_release: cases={cases} ok={ok} err={err}");
     assert!(ok > 0 && err > 0);
+}
+
+// R2I: failed instructions abort, so return data on those paths is unobservable.
+impl PartialEq for Outcome {
+    fn eq(&self, other: &Self) -> bool {
+        self.result == other.result && self.after == other.after
+            && (self.result != Ok(Ok(())) || self.ret == other.ret)
+    }
+}
+
+#[cfg(feature = "one-tx")]
+fn stage2(program: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> ProgramResult {
+    super::stage2(program, accounts, data).map(|bytes| crate::set_return_data_v1(&bytes))
+}
+
+#[cfg(feature = "one-tx")]
+fn process(program: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> ProgramResult {
+    super::process(program, accounts, data).map(|output| {
+        if let Some(bytes) = output { crate::set_return_data_v1(&bytes); }
+    })
+}
+
+#[cfg(feature = "one-tx")]
+#[test]
+fn r2i_pin_handlers_record_sets_and_seeded_mutants() {
+    with_stubs(|| {
+        let mut count = 0;
+        let mut changed_failures = 0;
+        for name in ["transfer-13", "transfer-255", "transfer-1023", "withdrawal-13", "withdrawal-255", "withdrawal-1023"] {
+            let scenario = Scenario::new(&fixture(name), true);
+            let recs = scenario.recs().unwrap();
+            let mut cases = account_mutations(&recs);
+            let mut seed = 0x723269u64;
+            for i in 0..256 {
+                seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17;
+                let account = seed as usize % recs.len();
+                if !recs[account].data.is_empty() {
+                    let off = (seed >> 8) as usize % recs[account].data.len();
+                    cases.push(Case::new(format!("r2i-seeded-{i}"), Mutation::Flip(account,off,1 << (seed % 8))));
+                }
+            }
+            for case in cases {
+                let (recs, data, hold) = case.build(&recs, &scenario.request);
+                R2I_SETS.lock().unwrap().clear();
+                let old = exec(&recs, hold, &|a| super::owned::r2i_reference::stage2(&scenario.program,a,&data));
+                let old_sets = R2I_SETS.lock().unwrap().clone();
+                R2I_SETS.lock().unwrap().clear();
+                let new = exec(&recs, hold, &|a| stage2(&scenario.program,a,&data));
+                let new_sets = R2I_SETS.lock().unwrap().clone();
+                // Plant a changed result before comparing the real pair.
+                let planted = if new.result == Ok(Ok(())) {
+                    Ok(Err(ProgramError::Custom(902)))
+                } else { Ok(Ok(())) };
+                assert_ne!(old.result,planted,"plant escaped");
+                assert_eq!(old.result,new.result,"{name}: {}",case.label);
+                assert_eq!(old.after,new.after,"{name}: {}",case.label);
+                if old.result == Ok(Ok(())) {
+                    assert_eq!(old.ret,new.ret);
+                    assert_eq!(old_sets,vec![vec![],new.ret.clone()]);
+                    assert_eq!(new_sets,vec![new.ret]);
+                } else {
+                    assert!(new_sets.is_empty());
+                    assert!(old_sets.is_empty() || old_sets == vec![Vec::<u8>::new()]);
+                    changed_failures += usize::from(old_sets != new_sets);
+                }
+                count += 1;
+            }
+        }
+        println!("R2I pin handler differential: {count} cases; {changed_failures} failed paths omit clear");
+    });
 }

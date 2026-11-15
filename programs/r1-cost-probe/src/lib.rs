@@ -77,6 +77,14 @@ pub fn process_r1_cost_probe_instruction(program_id:&Pubkey,accounts:&[AccountIn
         if !pool_route::admitted(data) {
             return Err(ProgramError::InvalidInstructionData);
         }
+        #[cfg(feature = "one-tx")]
+        {
+            if let Some(output) = r1_pool_adapter::process(program_id,accounts,data)? {
+                set_return_data_v1(&output);
+            }
+            return Ok(());
+        }
+        #[cfg(not(feature = "one-tx"))]
         return r1_pool_adapter::process(program_id,accounts,data);
     }
 
@@ -278,4 +286,10 @@ mod error_log_literals {
             assert_eq!(super::error_log(e), format!("r1:error:{:?}", e));
         }
     }
+}
+
+#[cfg(all(feature = "pool-adapter", feature = "one-tx"))]
+#[inline(never)]
+fn set_return_data_v1(data: &[u8]) {
+    solana_program::program::set_return_data(data);
 }
