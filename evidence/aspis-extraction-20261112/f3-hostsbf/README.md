@@ -672,3 +672,15 @@ After section 6, the targets were deleted again, along with src-hd0 and src-hd (
 harness fix). Kept: src-hd2, src-p1, src-p2 and src-fz, to reproduce section 6. `W/f3` is now about 2.2 GB. Lane F3
 ran no command on processes it did not start. The two `kill` commands of 14 November stopped the lane's own queued
 chain scripts, identified by their command lines before the kill.
+
+
+## F3F final-source rerun (15 November 2026)
+
+Status: target not yet established. Nothing proved. The final-source measurement at
+`d634ff96a62d499a5d9553e1fef4983efbc4b9ef` is in [final/README.md](final/README.md).
+It reruns the 66 verifier inputs and 12 Pool inputs, plus seven accepted settlements from each of
+R2I and R2I-B: all 80 verifier runs (34,904 digests) and all 12 Pool host comparisons are equal in
+count, order, bytes and decision. Both comparison plants fire first in every suite. All three
+uninstrumented reference ELF hashes reproduce. The two reached target-dependent sites remain
+`SolanaDigest::digest_into` and Pool `runtime_stack_height_v1`; the reviewed rounds add none.
+The earlier sections remain the record of the earlier source and measurements.
