@@ -4,11 +4,12 @@ disagreement.
 
   selftest <lean.txt> <rust.txt>
       the external-realisation cases, line by line (same case order and inputs on both sides).
-  program <program-fixtures.json> <run dir>
+  program <program-fixtures.json> <run dir> [svm dir]
       per program-level fixture: the deployed program's recorded outcome on devnet (result, program log lines,
       return data), the emitted Lean's (`<name>.lean.json`), and the host Rust run's (`<name>.rust.json`, log lines
       from `<name>.rust.stdout`); for a close, the account writes (Lean write events, Rust account changes, and
-      the state the devnet transaction implies: checkpoint data zeroed, its lamports 0, base = their sum).
+      the state the devnet transaction implies: checkpoint data zeroed, its lamports 0, base = their sum). With an svm
+      dir, also a verifier ELF run in LiteSVM (`<name>.svm.json`, rust/f1_svm.rs) on the same fixture.
   verify <mutant-sample.tsv> <run dir>
       per verify-level fixture: the corpus verdict (deployed-feature host run of the round gate), the emitted
       Lean's `one_tx::verify_unobserved` result and the host Rust run's (digest lists are compared file by file
@@ -44,7 +45,7 @@ def selftest(lean, rust):
     return bad
 
 
-def program(manifest, run):
+def program(manifest, run, svmdir=None):
     m = json.load(open(manifest))
     bad = 0
     rows = []
@@ -75,6 +76,13 @@ def program(manifest, run):
             'return rust=deployed': (rust.get('return_data') or None) == (dep['return_data'] or None),
             'return data within 1024 bytes (lean)': not lean['return_data_over_1024'],
         }
+        svm = None
+        if svmdir:
+            sv = jl(os.path.join(svmdir, n + '.svm.json'))
+            svm = sv[0] if sv else {'result': 'MISSING', 'logs': ['MISSING']}
+            checks['result svm=deployed'] = svm.get('result') == dep['result']
+            checks['logs svm=deployed'] = svm.get('logs') == dep['logs']
+            checks['return svm=deployed'] = (svm.get('return_data') or None) == (dep['return_data'] or None)
         if f.get('implied_writes'):
             iw = f['implied_writes']
             B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
@@ -99,6 +107,11 @@ def program(manifest, run):
                        (bh, 'lamports'): iw['base_lamports']}
             checks['writes lean=implied by devnet'] = lean_state == implied
             checks['writes rust=implied by devnet'] = rust_state == implied
+            if svm is not None:
+                sa = {a['key']: a for a in svm.get('after', [])}
+                svm_state = {(ckh, 'zero'): sa.get(ckh, {}).get('zero'), (ckh, 'lamports'): sa.get(ckh, {}).get('lamports'),
+                             (bh, 'lamports'): sa.get(bh, {}).get('lamports')}
+                checks['writes svm=implied by devnet'] = svm_state == implied
             checks['write order lean: zero-data ckpt, lamports ckpt, lamports base'] = \
                 [(w['kind'], w['key']) for w in lw] == [('zero-data', ckh), ('lamports', ckh), ('lamports', bh)]
         else:
@@ -106,10 +119,10 @@ def program(manifest, run):
             checks['no writes rust'] = rust.get('writes', []) == []
         ok = all(checks.values())
         bad += 0 if ok else 1
-        print('%-34s %-5s deployed %-30s lean %-30s rust %-30s %s ms lean %s rust %s' % (
+        print('%-34s %-5s deployed %-30s lean %-30s rust %-30s %s ms lean %s rust %s%s' % (
             n, 'OK' if ok else 'DIFF', dep['result'] + ' ' + ','.join(dep['logs']), lean.get('result', '?') + ' ' +
             ','.join(lean.get('logs', [])), rust.get('result', '?') + ' ' + ','.join(rust_logs), '',
-            lean.get('ms'), rust.get('ms')))
+            lean.get('ms'), rust.get('ms'), '' if svm is None else ' svm %s cu %s' % (svm.get('result'), svm.get('cu'))))
         for k, v in checks.items():
             if not v:
                 print('    FAILED: ' + k)

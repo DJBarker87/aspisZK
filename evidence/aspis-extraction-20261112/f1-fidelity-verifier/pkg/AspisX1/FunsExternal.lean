@@ -1,7 +1,9 @@
 -- F1 (fidelity run of ASPIS-PIN-RULES section 3, verifier program), TEST ONLY.
--- Executable realisation of the 42 external functions of the verifier emission
--- W/x7/runs/4dceeaab48e/verifier/aeneas/raw/AspisX1/FunsExternal_Template.lean
--- (sha256 9326c13fda5d8d61123ce219527b1d2cc1a04381c983c163f2afef91047137bd): every `axiom` of the template is a
+-- Executable realisation of the 38 external functions of the verifier emission of round 2h
+-- W/r2h/x7/runs/r2h-f0b57a47776/verifier/aeneas/raw/AspisX1/FunsExternal_Template.lean
+-- (sha256 1a828d5d18cb7775edaec628507fd6ffb716fdf8c53788546a246540f76bd85f; the earlier emission of 4dceeaab48e had
+-- 42, template 9326c13f...: round 2h removed `Option::branch`, `Option::from_residual`, the array `into_iter` and
+-- `IntoIter::next`, whose realisations are deleted here): every `axiom` of the template is a
 -- `def` here with the same name, the same binders and the same type, and a body that implements the Rust
 -- semantics of the item at the source cited in its doc comment (Rust 1.94.1 library sources and the cargo
 -- registry crates of the host build). The emitted `Funs.lean` imports this module by name and is compiled
@@ -157,33 +159,6 @@ def Shared0Slice.Insts.CoreCmpPartialEqArray.eq
   Slice T → Array U N → Result Bool :=
   fun s a => Slice.Insts.CoreCmpPartialEqArray.eq cmpPartialEqInst s a
 
-/-- [core::array::iter::{impl core::iter::traits::collect::IntoIterator<T, core::array::iter::IntoIter<T, N>> for [T; N]}::into_iter]:
-    Source: '/rustc/library/core/src/array/iter.rs', lines 59:4-59:40
-    Rust: the iterator owns the array with every index alive (`alive: IndexRange::zero_to(N)`). -/
-@[rust_fun
-  "core::array::iter::{core::iter::traits::collect::IntoIterator<[@T; @N], @T, core::array::iter::IntoIter<@T, @N>>}::into_iter"]
-def Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter
-  {T : Type _} {N : Std.Usize} :
-  Array T N → Result (core.array.iter.IntoIter T N) :=
-  fun a => ok { data := a, start := 0, stop := N.val }
-
-/-- [core::array::iter::{impl core::iter::traits::iterator::Iterator<T> for core::array::iter::IntoIter<T, N>}::next]:
-    Source: '/rustc/library/core/src/array/iter.rs', lines 245:4-245:44
-    Rust: `self.alive.next().map(|idx| unsafe { self.data.get_unchecked(idx).assume_init_read() })`: the
-    element at the front of the alive range, which then starts one later. -/
-@[rust_fun
-  "core::array::iter::{core::iter::traits::iterator::Iterator<core::array::iter::IntoIter<@T, @N>, @T>}::next"]
-def core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next
-  {T : Type _} {N : Std.Usize} :
-  core.array.iter.IntoIter T N → Result ((Option T) ×
-    (core.array.iter.IntoIter T N)) :=
-  fun it =>
-    if it.start < it.stop then
-      match it.data.val[it.start]? with
-      | some x => ok (some x, { it with start := it.start + 1 })
-      | none => fail .arrayOutOfBounds
-    else ok (none, it)
-
 /-- [core::array::{[T; N]}::map]:
     Source: '/rustc/library/core/src/array/mod.rs', lines 609:4-613:28
     Rust: `f` (an `FnMut`) is called once per element, in index order, and the results form the new array. -/
@@ -267,28 +242,6 @@ def core.option.Option.Insts.CoreCmpPartialEqOption.eq
     | some l, some r => cmpPartialEqInst.eq l r
     | none, none => ok true
     | _, _ => ok false
-
-/-- [core::option::{impl core::ops::try_trait::Try for core::option::Option<T>}::branch]:
-    Source: '/rustc/library/core/src/option.rs', lines 2875:4-2875:64
-    Rust: `Some(v) => ControlFlow::Continue(v), None => ControlFlow::Break(None)`. -/
-@[rust_fun
-  "core::option::{core::ops::try_trait::Try<core::option::Option<@T>>}::branch"]
-def core.option.Option.Insts.CoreOpsTry_traitTry.branch
-  {T : Type _} :
-  Option T → Result (core.ops.control_flow.ControlFlow (Option Never) T) :=
-  fun o => match o with
-    | some v => ok (core.ops.control_flow.ControlFlow.Continue v)
-    | none => ok (core.ops.control_flow.ControlFlow.Break none)
-
-/-- [core::option::{impl core::ops::try_trait::FromResidual<core::option::Option<!>> for core::option::Option<T>}::from_residual]:
-    Source: '/rustc/library/core/src/option.rs', lines 2889:4-2889:49
-    Rust: `match residual { None => None }`. -/
-@[rust_fun
-  "core::option::{core::ops::try_trait::FromResidual<core::option::Option<@T>, core::option::Option<!>>}::from_residual"]
-def
-  core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-  (T : Type _) : Option Never → Result (Option T) :=
-  fun _ => ok none
 
 /-- [core::result::{core::result::Result<T, E>}::unwrap_or_else]:
     Source: '/rustc/library/core/src/result.rs', lines 1613:4-1615:53

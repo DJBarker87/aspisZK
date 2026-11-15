@@ -64,15 +64,6 @@ def fips : List (String × String) := [
   ("abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu",
    "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1")]
 
-def drainIntoIter (fuel : Nat) (it : core.array.iter.IntoIter Std.U32 5#usize) (acc : List String) : List String :=
-  match fuel with
-  | 0 => acc
-  | f + 1 =>
-    match (core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next it).match with
-    | .ok (some x, it') => drainIntoIter f it' (acc ++ [toString x.val])
-    | .ok (none, _) => acc ++ ["None"]
-    | _ => acc ++ ["fail"]
-
 /-- Lines `<case>\t<value>`; the Rust harness prints the same cases. -/
 def lines : IO (Array String) := do
   let mut out : Array String := #[]
@@ -193,7 +184,7 @@ def lines : IO (Array String) := do
       let s ← alloc.vec.Vec.into_boxed_slice alloc.alloc.Global v
       BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from 3#usize s
     out := out.push s!"box-try-from\t{n}\t{F1.Pr.outcome rb (fun x => F1.Pr.rustResult x hexA hexS)}"
-  -- array map, any over a slice iterator, array IntoIter, unwrap_or_else, Option eq/branch/copied, first
+  -- array map, any over a slice iterator, unwrap_or_else, Option eq, first
   let inc : core.ops.function.FnMut Unit Std.U32 Std.U32 :=
     { FnOnceInst := { call_once := fun _ x => ok (F1.u32 (x.val * 3 + 1)) },
       call_mut := fun st x => ok (F1.u32 (x.val * 3 + 1), st) }
@@ -208,17 +199,10 @@ def lines : IO (Array String) := do
     r := r2
     let it : core.slice.iter.Iter Std.U8 := { slice := F1.sliceOfBytes b, i := 0 }
     out := out.push s!"slice-any\t{i}\t{F1.Pr.hex b}\t{F1.Pr.outcome (core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any big it 0) (fun x => s!"{x.1},{x.2.i}")}"
-  let itr := (Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter arr).match
-  match itr with
-  | .ok it0 => out := out.push s!"array-into-iter\t{String.intercalate "," (drainIntoIter 7 it0 [])}"
-  | _ => out := out.push "array-into-iter\tfail"
   let onErr : core.ops.function.FnOnce Std.U32 Std.U8 Std.U32 := { call_once := fun st e => ok (F1.u32 (st.val + e.val)) }
   out := out.push s!"unwrap-or-else\t{F1.Pr.outcome (core.result.Result.unwrap_or_else onErr (.Ok (F1.u32 5)) (F1.u32 100)) (fun x => toString x.val)}\t{F1.Pr.outcome (core.result.Result.unwrap_or_else onErr (.Err (F1.u8 6)) (F1.u32 100)) (fun x => toString x.val)}"
   let oeq := fun (a b : Option Std.U8) => boolResult (core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU8 a b)
   out := out.push s!"option-eq\t{oeq none none}\t{oeq (some (F1.u8 1)) none}\t{oeq (some (F1.u8 1)) (some (F1.u8 1))}\t{oeq (some (F1.u8 1)) (some (F1.u8 2))}"
-  let br := fun (o : Option Std.U8) => F1.Pr.outcome (core.option.Option.Insts.CoreOpsTry_traitTry.branch o)
-    (fun c => match c with | .Continue v => s!"Continue({v.val})" | .Break _ => "Break(None)")
-  out := out.push s!"option-branch\t{br (some (F1.u8 9))}\t{br none}"
   out := out.push s!"slice-first\t{F1.Pr.outcome (core.slice.Slice.first (F1.sliceOfBytes "AB".toUTF8)) (fun o => match o with | some v => toString v.val | none => "None")}\t{F1.Pr.outcome (core.slice.Slice.first (F1.sliceOfBytes ByteArray.empty)) (fun o => match o with | some v => toString v.val | none => "None")}"
   return out
 

@@ -209,24 +209,58 @@ fn selftest(out: &str) {
         let found = it.any(|&x| { calls += 1; x > 200 });
         o.push(format!("slice-any\t{}\t{}\t{},{}", i, hex(&b), found, len - it.len()));
     }
-    let mut it = arr.into_iter();
-    let mut v: Vec<String> = vec![];
-    for _ in 0..7 {
-        match it.next() { Some(x) => v.push(x.to_string()), None => { v.push("None".into()); break; } }
-    }
-    o.push(format!("array-into-iter\t{}", v.join(",")));
     let st = 100u32;
     o.push(format!("unwrap-or-else\t{}\t{}", Ok::<u32, u8>(5).unwrap_or_else(|e| st + e as u32), Err::<u32, u8>(6).unwrap_or_else(|e| st + e as u32)));
     let (n0, s1, s1b, s2): (Option<u8>, Option<u8>, Option<u8>, Option<u8>) = (None, Some(1), Some(1), Some(2));
     o.push(format!("option-eq\t{}\t{}\t{}\t{}", n0 == None, s1 == None, s1 == s1b, s1 == s2));
-    // `Try::branch` is unstable; its definition (core/src/option.rs:2875) is printed by the same match.
-    let br = |o: Option<u8>| match o { Some(v) => format!("Continue({v})"), None => "Break(None)".to_string() };
-    o.push(format!("option-branch\t{}\t{}", br(Some(9)), br(None)));
     let f = |s: &[u8]| s.first().map(|v| v.to_string()).unwrap_or("None".into());
     o.push(format!("slice-first\t{}\t{}", f(b"AB"), f(b"")));
     let _ = Cell::new(0);
     fs::write(out, o.iter().map(|l| format!("{l}\n")).collect::<String>()).unwrap();
     println!("selftest lines {}", o.len());
+}
+
+/// The crafted-block test of `queries_from_pairs` (pkg/F1/ScanTest.lean, the same cases in the same order).
+fn scan(out: &str) {
+    fn block_of(ws: &[u32], hi: u32) -> [u8; 32] {
+        let mut b = [0u8; 32];
+        for (i, w) in ws.iter().enumerate() {
+            let v = (w % 262144) + (hi % 16384) * 262144;
+            b[4 * i..4 * i + 4].copy_from_slice(&v.to_le_bytes());
+        }
+        b
+    }
+    let seq = |a: u32, n: u32| (0..n).map(|i| a + i).collect::<Vec<u32>>();
+    let mut cases: Vec<(String, Vec<Vec<u32>>)> = vec![];
+    let mut r = Rng(0x5343414e32484e31);
+    for c in 0..40 {
+        let bl: Vec<Vec<u32>> = (0..8).map(|_| (0..8).map(|_| r.below(262144) as u32).collect()).collect();
+        cases.push((format!("random-{c}"), bl));
+    }
+    let z = vec![0u32; 8];
+    cases.push(("dup-inside".into(), vec![vec![5, 5, 6, 7, 5, 8, 9, 10], seq(100, 8), seq(200, 8), seq(300, 8), seq(400, 8), seq(500, 8), seq(600, 8), seq(700, 8)]));
+    cases.push(("dup-across".into(), vec![seq(10, 8), vec![10, 11, 30, 31, 32, 33, 34, 35], seq(40, 8), seq(50, 8), seq(60, 8), seq(70, 8), seq(80, 8), seq(90, 8)]));
+    cases.push(("early-word7".into(), (0..8).map(|k| seq(8 * k, 8)).collect()));
+    cases.push(("last-word".into(), vec![seq(0, 8), seq(8, 8), vec![16, 17, 18, 19, 16, 17, 20, 21], seq(24, 8), seq(32, 8), seq(40, 8), seq(48, 8), seq(56, 8)]));
+    cases.push(("draw-64".into(), vec![z.clone(), z.clone(), z.clone(), z.clone(), z.clone(), vec![0, 0, 0, 1, 2, 3, 4, 5], seq(6, 8), seq(14, 8)]));
+    cases.push(("exhausted-21".into(), vec![z.clone(), z.clone(), z.clone(), z.clone(), z.clone(), vec![0, 0, 0, 0, 1, 2, 3, 4], seq(5, 8), seq(13, 8)]));
+    cases.push(("all-equal".into(), vec![vec![7u32; 8]; 8]));
+    let mut o = String::new();
+    for (ci, (name, bl)) in cases.iter().enumerate() {
+        let blocks: [[u8; 32]; 8] = core::array::from_fn(|k| block_of(&bl[k], ci as u32 + 3));
+        let advances: [[u8; 32]; 8] = core::array::from_fn(|k| core::array::from_fn(|i| (k * 37 + i) as u8));
+        let res = match aspis_core::r0_transcript::queries_from_pairs(&blocks, &advances) {
+            Ok((q, st)) => format!("Ok({};{})", q.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(","), hex(&st)),
+            Err(e) => format!("Err({})", match e {
+                aspis_core::transcript::QuerySampleError::BoundNotPowerOfTwo { bound } => format!("BoundNotPowerOfTwo {bound}"),
+                aspis_core::transcript::QuerySampleError::CountExceedsBound { count, bound } => format!("CountExceedsBound {count} {bound}"),
+                aspis_core::transcript::QuerySampleError::DrawLimitExhausted { accepted, max_draws } => format!("DrawLimitExhausted {accepted} {max_draws}"),
+            }),
+        };
+        o.push_str(&format!("scan\t{name}\t{res}\n"));
+    }
+    fs::write(out, o).unwrap();
+    println!("scan lines {}", cases.len());
 }
 
 // ---------------------------------------------------------------- fixtures
@@ -381,6 +415,7 @@ fn main() {
     let a: Vec<String> = env::args().collect();
     match a.get(1).map(|s| s.as_str()) {
         Some("selftest") => selftest(&a[2]),
+        Some("scan") => scan(&a[2]),
         Some("program") => program(&a[2], &a[3]),
         Some("verify") => verify(&a[2], &a[3], a.get(4).map(|s| s.as_str())),
         _ => { eprintln!("usage: f1_host selftest <out> | program <out.json> <fixture> | verify <list> <out> [dir]"); std::process::exit(2) }

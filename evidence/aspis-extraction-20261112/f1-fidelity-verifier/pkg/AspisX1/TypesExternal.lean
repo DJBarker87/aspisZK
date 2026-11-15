@@ -1,7 +1,8 @@
 -- F1 (fidelity run of ASPIS-PIN-RULES section 3, verifier program), TEST ONLY.
--- Executable realisation of the eight external types of the verifier emission
--- W/x7/runs/4dceeaab48e/verifier/aeneas/raw/AspisX1/TypesExternal_Template.lean
--- (sha256 0319aaf1b8ec5368ebb24de525da05a86fb966e625acd8eb0d9086592c6c8910). The emitted `Types.lean` imports
+-- Executable realisation of the seven external types of the verifier emission of round 2h
+-- W/r2h/x7/runs/r2h-f0b57a47776/verifier/aeneas/raw/AspisX1/TypesExternal_Template.lean
+-- (sha256 851dc2149efd26f4a08b0a2caf402a374c9745df5d1a86ce7167de219b3c52dc; the earlier template of 4dceeaab48e,
+-- 0319aaf1..., also had `core::array::iter::IntoIter`, which round 2h removed). The emitted `Types.lean` imports
 -- this module by name; it is compiled unedited against it. Same names, arities and namespaces as the
 -- template's axioms; each type holds the data the Rust value carries, as the fidelity driver needs it.
 -- Never imported by a proof; not part of the emission.
@@ -16,13 +17,6 @@ set_option linter.style.whitespace false
 set_option linter.style.setOption false
 set_option linter.style.longLine false
 set_option linter.internalConstructors false
-
-/-- [core::array::iter::IntoIter] (core/src/array/iter.rs:20): `data: [MaybeUninit<T>; N]` and
-    `alive: IndexRange`. Realised as the array and the alive range `[start, stop)`. -/
-structure core.array.iter.IntoIter (T : Type u) (N : Std.Usize) where
-  data : Array T N
-  start : Nat
-  stop : Nat
 
 /-- [core::cell::RefCell] (core/src/cell.rs:852): the value and the borrow flag (`BorrowFlag`, isize):
     0 unused, positive the number of shared borrows, negative a mutable borrow. -/
