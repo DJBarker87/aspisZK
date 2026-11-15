@@ -432,6 +432,92 @@ instruction kind, accounts written, and static amounts. It is not implemented in
 - Mac: the same gate on hash-identical copies of R2F's Pool and verifier emissions and of the earlier ones
   (`results/local-followup/`) gave the same results.
 
+### 10.7 Cross-program calls as ordered path steps (Y3 continuation)
+
+Status: target not yet established. This is a tool record, not a proof. This section supersedes section 10.5's
+"not done" description. The implementation was handed over at `703dd6f02df`; this continuation runs it on the host.
+
+Design:
+
+- The frozen-source derivation walks each handler from its start, including calls before the first mutable borrow.
+  A call-making helper is followed through its completing alternatives. System calls creating one account are
+  grouped as a `CREATE` step with account, payer, static size and owner, and their realised call sequences are
+  retained in `create_runs`. Other instructions become `CALL` steps with program, first data byte and writable
+  accounts, resolved from the instruction literal or its producer and the call-site accounts.
+- The emission extractor follows runtime `invoke`/`invoke_signed` and R2F's five copy methods, including emitted
+  trait instances. Call-making helpers are summarised by call steps, outcome and argument-rooted constraints.
+  Instruction producers are forced without recording duplicate events. Creation alternatives are compared once
+  per call site, avoiding a Cartesian expansion of all internal creation choices.
+- c1 and c3 compare the ordered call-and-write steps per handler and from the entry. c2 requires error exits to be
+  reference prefixes, including before a page label is fixed. c5 compares every creation's realised call alternatives
+  and requires failed call runs to be prefixes. The reference remains derived from frozen `3d700effcab`, never
+  from an emission being checked. Initialize has 1,024 completing sequences, checkpoint 2, deposit 5 and settlement 12.
+
+Run: `FV_CAP_G=2 bash W/fv_slot.sh Y3C-calls-1 3600 bash W/y3/bin3/y3_host_runs3.sh calls1`.
+The scope was started by `nohup` in its own SSH call, then polled by one local waiter at 60-second intervals.
+A transient SSH reset was handled by a single 60-second connectivity loop; the same host scope continued.
+Only one host attempt was needed; no runner or gate fix was made. Receipt (`results/host-calls1/receipt/`):
+exit 0, wall 45:40.70, peak RSS 313,904 kB, cgroup peak 382,369,792 bytes, swaps 0, cap 2G/high 1536M,
+MemorySwapMax 0, and all memory events zero. The runner's exit 0 means it finished collecting reports; the expected
+plant and informational text-gate failures are recorded individually in `exits.tsv`.
+
+All outputs (8.3 MiB, no `.lean` files) are copied to `results/host-calls1/`, with `inputs.sha256`, `exits.tsv`,
+`summary.txt`, references and receipt. `y3_audit_calls.py results/host-calls1` passes locally and writes `audit.tsv`:
+it checks all ten requested real-emission sequence verdicts, the extra c9 verdict, all 17 plant verdicts, the new
+plants' handler isolation, staged-input and tool hashes, reference equality and absence of `.lean` files.
+
+The host references re-derived from `W/src-frz-a` match both committed call-step references apart from `source`.
+The patched driver copy is `W/y3/r2f-bin-calls`; its extractor and sequence-gate hashes match the committed files.
+Only g5 was extracted from that driver and executed, with all output redirected under `W/y3/runs/calls1`.
+
+| Emission (read only) | Pool sequence form | Verifier sequence form | Old text form (info only) |
+|---|---|---|---|
+| `W/f3/r2g/x7c/runs/r2g-80a44547ef4` | pass | pass | Pool FAIL; verifier pass |
+| `W/r2f/x7/runs/r2f-43f80fd9d67` | pass | pass | Pool FAIL; verifier pass |
+| `W/x7/runs/4dceeaab48e` | pass | pass | Pool FAIL; verifier pass |
+| `W/x7/runs/d78cbfaa403` | pass | pass | both pass |
+| `W/sc-x7gates/x7/runs/0e08c52c3ca` | pass | pass | Pool FAIL; verifier pass |
+
+On final-head Pool, c3 covers 30,183 entry paths; c5 matches all 14 creation alternatives and their failed-run
+prefixes. Forcing removes 42 paths inconsistent with the already selected deposit mode (as in the handoff's Mac run).
+The additional X2c c9 Pool sequence check passes. No call/write-step difference from the frozen reference was found
+on any real emission checked. The old text-form Pool failures remain informational and are retained, not erased.
+
+Host plant results (uncompiled text mutations, made by the unchanged `y3_plant.py`):
+
+| Plant | c1 handler(s) differing | Gate |
+|---|---|---|
+| CI initialize writes before creations | initialize only | FAIL (detected) |
+| CC checkpoint writes before creation | checkpoint only | FAIL (detected) |
+| CD deposit writes before transfer | deposit only | FAIL (detected) |
+| CS settlement writes before withdrawal | settlement only | FAIL (detected) |
+| NC checkpoint local renamed | none | pass |
+| M1 reordered page append | deposit and settlement (shared helper) | FAIL (detected) |
+| M2, M3, M5 | settlement | FAIL (detected) |
+| M4 dropped genesis page | deposit | FAIL (detected) |
+| V1-V4 | close_checkpoint | FAIL (detected) |
+| V5 write on settlement route | none at c1; entry c3 differs | FAIL (detected) |
+| N1, NV1 local renames | none | pass |
+
+Lead's answers, supplied with the continuation:
+
+- M1-M5 and V1-V5 remain on `4dceeaab48e`. The new CI, CC, CD and CS call plants and NC control use final-head
+  `80a44547ef4`; no plant rebase is required.
+- Static call amounts (rent-based lamports, deficit and token amount) are not compared. This is an accepted limit.
+  Lane F2's fixtures compare every Pool call with its data dynamically, and Stream C's whole-handler tests compare
+  every CPI made. Those dynamic runs are coverage supplied by those lanes, not runs performed by this continuation.
+- The verifier call is identified by program, first data byte and writable accounts. This is an accepted limit.
+  Its full account list is compared dynamically by those same F2 and Stream C runs.
+
+CI's planted initialize reorder is detected at c1 (43,017 paths; 1,024 completing sequences on each side, only
+one in common). Its other three handlers match at c1. Its c3 entry traversal stops with "more than 50000 paths";
+that extra plant diagnostic is a tool limit, not a completed entry comparison. The limit was not raised.
+
+Other limits: this is symbolic interpretation of emitted text, not elaborated Lean terms or a refinement proof.
+Overflow and index-abort behaviour are not modelled; symbolic account indices use field/variant names, and written
+bytes are not compared. The existing zero-fill normalisation and its stated runtime assumptions remain. No Lean
+compilation, Rust build, new emission, dynamic fixture run, source change or proof work is part of this continuation.
+
 ## Files
 
 | File | Content |
@@ -440,7 +526,7 @@ instruction kind, accounts written, and static amounts. It is not implemented in
 | `y3_frozen_cfg_pool.json`, `y3_frozen_cfg_verifier.json` | Program configs of the derivation |
 | `fv_emit_writeseq.py` | Per-handler, per-path write sequences of an emission (symbolic execution of the emitted text) |
 | `fv_emit_gate_writeorder_seq.py` | Gate (v), sequence form: (b) unchanged; (c) c1-c4 against the reference |
-| `y3_plant.py` | Emission mutants: Pool M1-M5, N1; verifier V1-V5, NV1 |
+| `y3_plant.py` | Emission mutants: Pool M1-M5, N1; verifier V1-V5, NV1; final-head call plants CI, CC, CD, CS and NC |
 | `y3_host_runs.sh` | The host run (one scope) |
 | `y3_head_run.sh` | The gate on the head's Pool emission (one scope) |
 | `y3_host_runs2.sh` | Follow-up host run: the patched R2F copy, references, g5 on five emissions, plants (one scope) |
@@ -453,3 +539,8 @@ instruction kind, accounts written, and static amounts. It is not implemented in
 | `results/local/` | Mac runs of the same gate on hash-identical emission copies |
 | `planted/emission/`, `planted/emission-verifier/`, `planted/frozen/` | Planted diffs and patches, hashes, and outputs (first-round gate outputs for the Pool mutants; this round's in `results/host-r2f1/`) |
 | `results/host-r2f1/`, `results/local-followup/` | Follow-up runs |
+| `y3_host_runs3.sh` | Call-step host run (one scope; Python and patch only) |
+| `patches/g5-calls-on-g5.patch` | Call-step update on top of the two g5 patches in the R2F copy |
+| `reference/reference-frozen-{pool,verifier}-calls-3d700effcab.{json,txt}` | Frozen references including ordered call steps |
+| `results/host-calls1/` | Continuation host outputs, input hashes, receipt and audit |
+| `y3_audit_calls.py` | Local audit of the captured call-step reports and input hashes |
