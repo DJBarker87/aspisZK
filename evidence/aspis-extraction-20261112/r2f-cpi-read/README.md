@@ -3,6 +3,12 @@
 Status: target not yet established. This is a tool record. Nothing in it is a proof; a passing gate or test is a
 check of the property it names on the inputs it ran, and a translated function is not a verified function.
 
+Superseded (15 November). Stream C's review of 17ac974ab2e found two outcome changes (R1: an oversized verifier
+registry slot aborts on the heap where the frozen program returns the registry error; R2: a data-carrying payer with
+a prefunded marker or checkpoint aborts where the frozen program accepts). 17ac974ab2e does not go to aspis-next. The
+fix and its record are in `fix/README.md` (final commit `43f80fd9d67`, same branch). This file stays as the record
+of 17ac974ab2e; its form V (reads moved before the first call) is not used by the fix.
+
 Source branch `aspis/r2f-cpi-read-20261114`, one commit `17ac974ab2e1f382079a0f9e8d11938ff876a5e3` on top of
 `aspis-next` `cfcb11d3f2a` (the brief named a2e8a2a9e20; the lead moved the base to cfcb11d3f2a, which touches two
 Cargo manifests only, so that the round gate builds `one_tx_worst` with its `trace` feature). Record branch
