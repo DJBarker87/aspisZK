@@ -15,7 +15,9 @@ whose class did not is reported as a label change and need not be listed.
 
 Changelog entries. The table rows of the selected section(s) (`--section`: a substring of the `## ` heading; repeat
 for several; none selected = no entries). Columns are found by their header: program, item, old (class), new
-(class), and an optional transition column, where `same` repeats the row above; `--transition` keeps only entries
+(class), and an optional transition column, where `same` repeats the row above; a table may instead have `row` for
+the item and `change` (removed / added) with one `class` column, read as old = class, new = no row (removed) or old =
+no row, new = class (added); any other change word gives empty labels, which match nothing; `--transition` keeps only entries
 whose transition contains the given text. An entry concerns this program when its program cell names it. Its item
 cell may list several items separated by `, `. Each item of an entry is resolved by its name alone among the changed
 rows: a row is a candidate when every named component of the entry item (its identifiers, stop words for/impl/type
@@ -115,16 +117,26 @@ def changelog_entries(path, sections):
             low = [x.lower() for x in c]
             def col(name):
                 return next((i for i, x in enumerate(low) if x == name or x.startswith(name + ' ')), None)
-            cols = {k: col(k) for k in ('program', 'item', 'old', 'new', 'transition')}
+            cols = {k: col(k) for k in ('program', 'item', 'row', 'old', 'new', 'change', 'class', 'transition')}
+            if cols['item'] is None:
+                cols['item'] = cols['row']
             continue
-        if any(cols[k] is None or cols[k] >= len(c) for k in ('program', 'item', 'old', 'new')):
+        if any(cols[k] is None or cols[k] >= len(c) for k in ('program', 'item')):
             continue
         tr = c[cols['transition']] if cols['transition'] is not None and cols['transition'] < len(c) else ''
         if tr.startswith('same'):
             tr = prev_tr + tr[4:]
         prev_tr = tr if tr else prev_tr
-        ents.append({'section': cur, 'program': c[cols['program']], 'item': c[cols['item']], 'old': c[cols['old']],
-                     'new': c[cols['new']], 'transition': tr})
+        if cols['old'] is not None and cols['new'] is not None and max(cols['old'], cols['new']) < len(c):
+            old, new = c[cols['old']], c[cols['new']]
+        elif cols['change'] is not None and cols['class'] is not None and max(cols['change'], cols['class']) < len(c):
+            # round 2h layout: change (removed / added) and one class column
+            ch = c[cols['change']].strip().lower()
+            old, new = {'removed': (c[cols['class']], 'no row'), 'added': ('no row', c[cols['class']])}.get(ch, ('', ''))
+        else:
+            continue
+        ents.append({'section': cur, 'program': c[cols['program']], 'item': c[cols['item']], 'old': old,
+                     'new': new, 'transition': tr})
     return ents
 
 

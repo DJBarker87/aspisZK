@@ -938,6 +938,36 @@ Receipt: Y1-c3-3, exit 0, wall 0:00.84, peak RSS 13,024 kB, cgroup peak 8,482,81
 Scripts as run: fv_emit_gate_changelog.py e0d5f980…, y1_c3_job2.sh 1262eb92… (Y1-c3-2 ran its earlier text,
 e169e648…, without the collision plants). A local run gave the same verdicts.
 
+## 19. The consolidated X7 driver for the final head (lead, 15 November)
+
+The driver, its gate table, the change accounting and the runs are recorded in `../host-final/README.md`. It merges:
+- R2F's scripts;
+- this lane's gate (ix) steps;
+- Y3's gate (v) patches;
+- F3's deposit-decoder gate;
+- Y2's library-writes gate, for the verifier and Pool;
+- a new borrow-confinement step (xi).
+
+The host copy is `W/y1/final-bin`; the pin run used the byte copy `W/y1/final-bin-pin1`. Records of the runs are in
+`results/final-rehearsal-1/`, `results/final-rehearsal-2/`, `results/final-borrowplant/`, `results/final-vfrozen-1/` and
+`results/final-pin-677d4b17d78/`, with receipts under `receipts/Y1-final-*`, `Y1-borrowplant-1`, `Y1-vfrozen-1` and
+`Y1-llbc-cmp-*`. The scripts used are:
+- `y1_tree.sh`: W/fv_frz_tree.sh with its temporary directory under W/y1;
+- `y1_borrowplant.sh`;
+- `y1_vplants/` (Y3's frozen-source plants);
+- `y1_final_run.sh`: the phased launcher;
+- `y1_llbc_cmp.py`, `y1_llbc_diffpaths.py` and `y1_llbc_job*.sh`.
+
+The keeps file `y1_keeps.txt` is now confirmed by Y2: cases a12 and e01-e04, so gate (ix-E) no longer prints
+provisional. C3 also reads the round 2h changelog layout (`row`, `change`, `class`).
+
+Results of the pin's gate run (aspis-next 677d4b17d78, fresh emission):
+- **Gates:** every gate passes. The SBF stack offsets are the same as the frozen build's.
+- **Emission:** the Lean emission (Funs, Types, both templates, externals) of both programs is byte-identical to F3's
+  80a44547ef4 emission, and so are both ELFs.
+- **LLBC:** it differs only in Charon's recorded paths, and on the Pool in the embedded text of lib.rs and one doc
+  comment, 677d4b17d78's own change.
+
 ## Files
 
 `fv_emit_gate_backfn.py` (the gate), `fv_emit_gate_rulec_rows.py` (rule C rows), `y1_plant/` and `y1_plant.sh`
