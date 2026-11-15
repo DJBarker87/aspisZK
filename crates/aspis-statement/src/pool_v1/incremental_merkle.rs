@@ -1017,6 +1017,18 @@ mod x2c_append_validate_differential {
 /// Placed after every existing item of the file so that no line of the crate moves; the verifier program does not
 /// call it.
 impl IncrementalMerkleTreeV1 {
+    /// Appends `leaf` to `self` without validating `self` first.
+    ///
+    /// Precondition: `self` was validated against `POOL_V1_PAIR_EMPTY_ROOTS` (aspis-pool `empty_roots.rs`), the table
+    /// the caller passes as `empty`: `validate_with_empty_roots(&POOL_V1_PAIR_EMPTY_ROOTS)` accepted this exact tree
+    /// (among its checks, the stored root equals the root rebuilt from the frontier and the leaf count), and the tree
+    /// has not changed since. The method does
+    /// not check this; on a tree that does not meet it, the result is computed from the frontier alone and the stored
+    /// root is never compared. The one caller is the Pool's deposit (`prepare_deposit_append_v1`), which passes the
+    /// lane that `decode_pool_v1_pair_forest_lane_state_v1(.., &POOL_V1_PAIR_EMPTY_ROOTS)` returned in the same
+    /// instruction (through `decode_deposit_lane_box_v1` and `decode_lane_account`). A handler test
+    /// (`deposit_rejects_a_lane_whose_stored_root_disagrees_with_its_frontier`) and an emission gate check that
+    /// path.
     pub fn append_one_to_validated_with_empty_roots(
         &self,
         leaf: Digest,

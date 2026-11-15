@@ -7524,6 +7524,99 @@ mod tests {
         );
         assert!(accounts[4].data.iter().any(|byte| *byte != 0));
     }
+
+    /// Round 2g: since the deposit's append no longer validates the lane a second time, check A (the lane decoder's
+    /// validation of the stored root against the stored frontier, `decode_lane_account` ->
+    /// `decode_pool_v1_pair_forest_lane_state_v1`) is the deposit's only check of that relation. Through the deposit
+    /// handler: a deposit into a lane whose stored root disagrees with its frontier is rejected with the frozen error,
+    /// `InvalidAccountType` (0x4153_2001; 3d700effcab `decode_lane_account`, pair_forest.rs 525-529), before any call
+    /// and with no account changed. Lanes holding 1 and 3 leaves; three corruptions of the lane account: (0) the
+    /// highest active frontier slot changed, stored root and history unchanged; (1) the stored root changed and the
+    /// history page's retained root changed with it, so the history check agrees with the lane; (2) the stored root
+    /// changed alone (the history check would reject too, but runs after the decoder).
+    #[test]
+    fn deposit_rejects_a_lane_whose_stored_root_disagrees_with_its_frontier() {
+        let program_id = Pubkey::new_unique();
+        let mint = Pubkey::new_unique();
+        let tree_start = POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES;
+        for deposits_before in [1u64, 3] {
+            for case in 0..3u32 {
+                let (mut accounts, instruction, _, _) = genesis_deposit_fixture(program_id, mint);
+                let mut runtime = DepositCpi {
+                    apply_exact_delta: true,
+                    calls: 0,
+                };
+                for k in 0..deposits_before {
+                    if k == 1 {
+                        accounts.truncate(FOREST_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT);
+                    }
+                    let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+                    process_pair_forest_deposit_with_runtime_v1(
+                        &program_id,
+                        &infos,
+                        &instruction,
+                        &Rent::default(),
+                        &mut runtime,
+                    )
+                    .unwrap();
+                }
+                accounts.truncate(FOREST_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT);
+                let lane = decode_pool_v1_pair_forest_lane_state_v1(&accounts[1].data, &POOL_V1_PAIR_EMPTY_ROOTS)
+                    .unwrap();
+                assert_eq!(lane.tree.next_leaf_index, deposits_before);
+                let other = encode_digest_canonical(&digest(93_000 + 100 * case + deposits_before as u32));
+                match case {
+                    0 => {
+                        let level = 63 - deposits_before.leading_zeros() as usize;
+                        let at = tree_start + 48 + 32 * level;
+                        assert_ne!(&accounts[1].data[at..at + 32], &other[..]);
+                        accounts[1].data[at..at + 32].copy_from_slice(&other);
+                    }
+                    _ => {
+                        accounts[1].data[tree_start + 16..tree_start + 48].copy_from_slice(&other);
+                        if case == 1 {
+                            let at = 64 + 32 * deposits_before as usize;
+                            accounts[2].data[at..at + 32].copy_from_slice(&other);
+                            let header = validate_root_page_bytes(&accounts[2].data, &accounts[1].key, 0).unwrap();
+                            assert_eq!(
+                                encode_digest_canonical(
+                                    &read_retained_root(&accounts[2].data, header, deposits_before).unwrap()
+                                ),
+                                other,
+                                "the history page agrees with the changed stored root"
+                            );
+                        }
+                    }
+                }
+                assert!(
+                    decode_pool_v1_pair_forest_lane_state_v1(&accounts[1].data, &POOL_V1_PAIR_EMPTY_ROOTS).is_err(),
+                    "the stored root disagrees with the frontier"
+                );
+                let lane_before = accounts[1].data.clone();
+                let page_before = accounts[2].data.clone();
+                let calls_before = runtime.calls;
+                let result = {
+                    let infos: Vec<_> = accounts.iter_mut().map(TestAccount::info).collect();
+                    process_pair_forest_deposit_with_runtime_v1(
+                        &program_id,
+                        &infos,
+                        &instruction,
+                        &Rent::default(),
+                        &mut runtime,
+                    )
+                };
+                assert_eq!(
+                    result,
+                    Err(PoolV1ProgramError::InvalidAccountType.into()),
+                    "lane holding {deposits_before} leaves, case {case}"
+                );
+                assert_eq!(result, Err(ProgramError::Custom(0x4153_2001)));
+                assert_eq!(runtime.calls, calls_before, "no call before the rejection");
+                assert_eq!(accounts[1].data, lane_before);
+                assert_eq!(accounts[2].data, page_before);
+            }
+        }
+    }
 }
 
 /// Differential test of `account_is_zeroed_program_page` against its previous
