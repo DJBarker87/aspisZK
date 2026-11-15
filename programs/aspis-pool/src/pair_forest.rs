@@ -1352,10 +1352,13 @@ fn write_deposit_accounts_v1(
             PoolV1ProgramError::InvalidFreshAccount,
         ),
     };
-    let lane_data_len = account_data_len_v1(lane_account)?;
-    let page_data_len = match created_page_data_len {
-        Some(len) => len,
-        None => account_data_len_v1(page)?,
+    let lane_data_len = match account_data_len_v1(lane_account) {
+        Ok(len) => len,
+        Err(err) => return Err(err),
+    };
+    let page_data_len = match created_or_account_data_len_v1(created_page_data_len, page) {
+        Ok(len) => len,
+        Err(err) => return Err(err),
     };
     if !write_range_fits_v1(lane_data_len, 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, inputs.next_lane_image.len()) {
         return Err(PoolV1ProgramError::InvalidAccountType.into());
@@ -1391,6 +1394,17 @@ fn account_data_len_v1(account: &AccountInfo<'_>) -> Result<usize, ProgramError>
     match account.try_borrow_data() {
         Ok(data) => Ok(data.len()),
         Err(err) => Err(err),
+    }
+}
+
+/// The data length of an account the handler may have created (round 2f): the length its creation's CPI read boundary
+/// returned if it was created, otherwise its length read from the account (no call was passed it). A helper, so that
+/// the branch returns a value and the code after it is emitted once.
+#[inline(always)]
+fn created_or_account_data_len_v1(created_data_len: Option<usize>, account: &AccountInfo<'_>) -> Result<usize, ProgramError> {
+    match created_data_len {
+        Some(len) => Ok(len),
+        None => account_data_len_v1(account),
     }
 }
 
@@ -2523,11 +2537,17 @@ fn write_terminal_accounts_v1(
         terminal_page_write_v1(layout.page, lane_account.key, lane.tree.root, &afterstate);
     let page = &accounts[page_index];
     let marker = &accounts[layout.marker_index];
-    let lane_data_len = account_data_len_v1(lane_account)?;
-    let page_data_len = account_data_len_v1(page)?;
-    let marker_data_len = match created_marker_data_len {
-        Some(len) => len,
-        None => account_data_len_v1(marker)?,
+    let lane_data_len = match account_data_len_v1(lane_account) {
+        Ok(len) => len,
+        Err(err) => return Err(err),
+    };
+    let page_data_len = match account_data_len_v1(page) {
+        Ok(len) => len,
+        Err(err) => return Err(err),
+    };
+    let marker_data_len = match created_or_account_data_len_v1(created_marker_data_len, marker) {
+        Ok(len) => len,
+        Err(err) => return Err(err),
     };
     if !write_range_fits_v1(lane_data_len, 0, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, verified.next_lane_image.len()) {
         return Err(PoolV1ProgramError::InvalidAccountType.into());
@@ -3498,36 +3518,13 @@ pub(crate) fn process_pair_forest_checkpoint_with_runtime_v1<'info, R: PoolCpiRu
         Ok(created) => created,
         Err(err) => return Err(err),
     };
-    // Round 2f: a created checkpoint is checked on its creation's copy; an existing one on the account (no call
-    // precedes the check then).
-    match &created_checkpoint {
-        Some(copy) => require_program_owned_zeroed_copy_v1(
-            checkpoint,
-            copy,
-            program_id,
-            POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
-            rent,
-        )?,
-        None => require_program_owned_zeroed(
-            checkpoint,
-            program_id,
-            POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
-            rent,
-        )?,
-    }
-
-    // Write boundary: the two writes in the frozen order (checkpoint, then master), each through the boundary.
-    // Lengths: the checkpoint's data length was checked equal to its image length by `require_program_owned_zeroed`
-    // just above, the master's by `decode_master_account` in the planner. The frozen code acquired both borrows
-    // before the first write; the accounts are distinct (`require_unique_accounts`) and no other borrow is live,
-    // so neither borrow can fail at either point.
-    // The boundary's precondition for both writes, on data lengths read before the first write. Errors:
-    // `require_program_owned_zeroed`'s `InvalidFreshAccount` (checkpoint), the master decoder's `InvalidAccountType`
-    // (master); no accepted input reaches them.
-    // Round 2f: the checkpoint's length from its creation's copy if it was created; the master is passed to no call.
-    let checkpoint_data_len = match &created_checkpoint {
-        Some(copy) => copy.copied_data.len(),
-        None => account_data_len_v1(checkpoint)?,
+    // Round 2f: the zeroed check, on the creation's copy if the checkpoint was created and on the account otherwise
+    // (no call precedes it then), and the checkpoint's data length for the write stage, from the same source (a stage
+    // helper, so that the code after the branch is emitted once). The comment on the two range checks is at
+    // `write_checkpoint_accounts_v1`.
+    let checkpoint_data_len = match checkpoint_zeroed_data_len_v1(program_id, checkpoint, &created_checkpoint, rent) {
+        Ok(len) => len,
+        Err(err) => return Err(err),
     };
     write_checkpoint_accounts_v1(
         checkpoint,
@@ -3538,10 +3535,58 @@ pub(crate) fn process_pair_forest_checkpoint_with_runtime_v1<'info, R: PoolCpiRu
     )
 }
 
+/// Checkpoint stage (round 2f): the zeroed check of the checkpoint (`require_program_owned_zeroed`, same checks, order
+/// and errors) on its creation's CPI read boundary copy if this instruction created it, on the account otherwise; then
+/// its data length for the write stage's range check (round 2d), from the same source (the copy's length, or read from
+/// the account where round 2d read it).
+fn checkpoint_zeroed_data_len_v1(
+    program_id: &Pubkey,
+    checkpoint: &AccountInfo<'_>,
+    created: &Option<AccountCopyV1>,
+    rent: &Rent,
+) -> Result<usize, ProgramError> {
+    match created {
+        Some(copy) => {
+            match require_program_owned_zeroed_copy_v1(
+                checkpoint,
+                copy,
+                program_id,
+                POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
+                rent,
+            ) {
+                Ok(()) => {}
+                Err(err) => return Err(err),
+            }
+            Ok(copy.copied_data.len())
+        }
+        None => {
+            match require_program_owned_zeroed(
+                checkpoint,
+                program_id,
+                POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES,
+                rent,
+            ) {
+                Ok(()) => {}
+                Err(err) => return Err(err),
+            }
+            account_data_len_v1(checkpoint)
+        }
+    }
+}
+
 /// Checkpoint write stage (round 2f: the handler's tail as a stage helper, so that its range errors and an outstanding
 /// borrow can be tested on their own; same statements in the same order): the master's length, read from the account
 /// where the handler read it (the master is passed to no call of the checkpoint), the two range checks of round 2d with
 /// their errors, then the two writes in the frozen order (checkpoint, then master).
+///
+/// Write boundary: the two writes in the frozen order (checkpoint, then master), each through the boundary.
+/// Lengths: the checkpoint's data length was checked equal to its image length by `require_program_owned_zeroed`
+/// just before, the master's by `decode_master_account` in the planner. The frozen code acquired both borrows
+/// before the first write; the accounts are distinct (`require_unique_accounts`) and no other borrow is live,
+/// so neither borrow can fail at either point.
+/// The boundary's precondition for both writes, on data lengths read before the first write. Errors:
+/// `require_program_owned_zeroed`'s `InvalidFreshAccount` (checkpoint), the master decoder's `InvalidAccountType`
+/// (master); no accepted input reaches them.
 fn write_checkpoint_accounts_v1(
     checkpoint: &AccountInfo<'_>,
     master: &AccountInfo<'_>,
