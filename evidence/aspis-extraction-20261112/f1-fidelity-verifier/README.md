@@ -581,3 +581,25 @@ Receipt audit: the inherited S3 raw-cmp loop preceded its queued dedicated cmp p
 as plants-first evidence. `F1R-cmp14-1` repeats all 14 digest/trace comparisons after those plants; it passes.
 The final intermediate comparator independently ran its own plants before its real comparisons.
 Status: target not yet established.
+
+## Fixed-array follow-up (F1B, 15 November 2026)
+
+Status: target not yet established
+
+[Round 2i-B fidelity record](r2ib/README.md), source
+`d634ff96a62d499a5d9553e1fef4983efbc4b9ef`, branch `aspis/f1-r2ib-20261115`.
+The independent declaration check finds five changed Funs declarations; none is
+in the 954-declaration verify/intermediate reference closures (both sorted-name
+SHA-256 `d1189378bf05e52c2db6b6c4ca8f28df115ca01c04f3c8ccf312a0edf5b8e043`).
+The 326/14 predecessor sets carry over without rerunning. Types, both templates
+and all 45 external signatures are identical; no realisation changed.
+All nine recorded-devnet cases agree between emitted entry, source-pinned host
+Rust and the supplied deployable ELF in LiteSVM on result, program logs, set
+sequence, final return bytes and close state. The direct emitted adapter's two
+792-byte array payloads equal the ELF bytes; the two closes return Ok(None),
+and five errors carry no payload. Flipped-byte, dropped-call and Some/None
+plants fire before the real comparisons. All 12 attempts, including one
+auxiliary source-manifest diagnostic, are retained in the linked record.
+No proof, new extraction, SBF rebuild, deployment, live transaction, Pool/prover
+fidelity run or lead merge was performed. Nothing here is a proof.
+Status: target not yet established.
