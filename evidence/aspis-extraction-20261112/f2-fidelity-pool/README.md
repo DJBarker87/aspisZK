@@ -746,3 +746,26 @@ The record holds:
 
 Everything else is identified by hash in `head80/gen-outputs.sha256`; the files are on the host under
 `W/f2/full-head80`.
+
+# Round 2i, f75314f3394: threaded verifier return-data boundary (lane F2R)
+
+Status: target not yet established
+
+The record is [r2i/README.md](r2i/README.md), on branch
+`aspis/f2-r2i-20261115`. The new emission replaces the constant
+`get_return_data` external with `invoke_for_return_data_v1`; its test
+realisation clears the threaded state, invokes through the existing runtime
+checks, lets the fixture callee set that state inside the call, propagates
+errors and returns the resulting optional data.
+
+All 327 of the head80 set agree with Pool ELF ef97f4f2: 12 original boundary
+units, S1, and 314 S2 fixtures, including the 258-step deposit sequence at the
+real limit (maximum replay compute 1,351,161). Five additional form-6
+self-tests pass. Twelve misbehaving-verifier ELF comparisons agree (transfer
+and withdrawal, six behaviours each); all six plants fire before the positive
+runs. Wrong-origin data is tested only with an explicitly synthetic emitted
+oracle, not an ELF nested-callee scenario. Worst-case settlement replay
+compute with measurement verifier 79cf2a10 is 1,264,023. No unplanted
+comparison disagreement was found. The record retains a setup failure and a
+corrected diagnostic assertion; it is not a proof or a discharge of any
+boundary contract.
