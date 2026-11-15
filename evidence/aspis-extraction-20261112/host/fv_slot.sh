@@ -13,6 +13,14 @@
 # default 8, nothing above 8 is accepted. Use it only for a job type whose recorded cgroup peak is
 # well below the chosen cap. A job memory-killed under a lowered cap is investigated (why did it pass
 # its recorded peak?) before any rerun, as for the 8G cap.
+# 15 Nov 2026 (zk-73, owner's direct answer "yes" to adopting the privacy lead's rule after "sort out the host ...
+# we are not using that much ram, just reserving it"): admission follows REAL memory use, every job still hard-capped by
+# its own MemoryMax/MemoryHigh with no swap. A job is admitted when ALL hold (re-read every 20 s):
+#   1. MemAvailable minus this job's cap leaves >= 12 GiB for the OS, the owner's services and the remote path;
+#   2. the sum of MemoryMax over all running build scopes (system and user; session/init/docker/machine scopes skipped;
+#      an unbounded scope counted as 8 GiB) plus this job's cap stays <= 96 GiB (overcommit bound; rule 1 keeps real use safe);
+#   3. 1-minute load average < 20 (22 cores).
+# The four slot locks (cores) are unchanged. Previous version: fv_slot.sh.bak-20261115b (48 GiB reservation sum).
 set -u
 W=/home/dombarker/project-offloads/future-version-20261111
 A=$1; TO=$2; shift 2
@@ -40,12 +48,21 @@ HIGH_M=$((CAP*1024*3/4))
 echo "cap ${CAP}G high ${HIGH_M}M" >> $R/slot.txt
 for i in $(seq 0 269); do
   n=0; sum=0
-  for s in $(systemctl --user list-units --type=scope --state=running --no-legend | awk '$1!="init.scope"{print $1}'); do
-    m=$(systemctl --user show -p MemoryMax --value $s); n=$((n+1))
-    case $m in infinity|"") sum=$((sum+64*G));; *) sum=$((sum+m));; esac
+  for m in "" "--user"; do
+    for s in $(systemctl $m list-units --type=scope --state=running --no-legend 2>/dev/null | awk '{print $1}'); do
+      case "$s" in session-*.scope|init.scope|docker-*.scope|machine-*.scope) continue;; esac
+      v=$(systemctl $m show -p MemoryMax --value $s 2>/dev/null); n=$((n+1))
+      case $v in infinity|"") sum=$((sum+8*G));; *) sum=$((sum+v));; esac
+    done
   done
-  echo "$(date -u +%FT%TZ) try=$i running_scopes=$n running_memory_max_bytes=$sum" >> $R/admission.log
-  if [ $((sum+CAP*G)) -le $((48*G)) ]; then break; fi
+  avail=$(( $(awk '/^MemAvailable:/{print $2}' /proc/meminfo) * 1024 ))
+  load=$(awk '{printf "%d", $1}' /proc/loadavg)
+  why=""
+  [ $((avail - CAP*G)) -lt $((12*G)) ] && why="$why avail=$((avail/G))G-cap${CAP}G<12G"
+  [ $((sum + CAP*G)) -gt $((96*G)) ] && why="$why memmax_sum=$((sum/G))G+${CAP}G>96G"
+  [ "$load" -ge 20 ] && why="$why load=$load"
+  echo "$(date -u +%FT%TZ) try=$i running_scopes=$n running_memory_max_bytes=$sum mem_available_bytes=$avail load=$load ${why:-admit}" >> $R/admission.log
+  if [ -z "$why" ]; then break; fi
   if [ $i -eq 269 ]; then echo REFUSED >> $R/admission.log; echo "$A not admitted in 90 minutes"; exit 75; fi
   sleep 20
 done

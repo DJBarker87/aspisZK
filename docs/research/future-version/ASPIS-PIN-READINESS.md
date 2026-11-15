@@ -42,7 +42,7 @@ Owners: zk-73 one-transaction lead, zk-11 soundness lead, zk-72 privacy lead, zk
 
 ## Emission of the client prover
 
-Host memory (15 November): the privacy lead relays that the owner raised the cross-stream MemoryMax-sum limit from 48 to 54 GiB ("raise to 54", in its session); the one-transaction lead did not hear it directly and keeps 48 GiB in its own slot script (`W/fv_slot.sh`), the conservative direction; its lanes run at 2, 4 or 6 GiB caps.
+Host memory (15 November): admission by real use. The owner told the privacy lead "sort out the host, surely we can do more, we are not using that much ram, just reserving it"; asked directly, the owner answered "yes" to the one-transaction lead's slot script taking the same rule. `W/fv_slot.sh` (copy in `evidence/aspis-extraction-20261112/host/fv_slot.sh`; previous version `fv_slot.sh.bak-20261115b`) now admits a job when MemAvailable minus its cap leaves at least 12 GiB, the MemoryMax sum of all running build scopes plus its cap is at most 96 GiB, and the 1-minute load is below 20; every job keeps its own MemoryMax/MemoryHigh with no swap, and the four core slots are unchanged. Tested (LEAD-admit-test-1: 6 scopes, 26 GiB reserved, 49.8 GiB available, admitted).
 
 
 | Item | Owner | State |
