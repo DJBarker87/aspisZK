@@ -29,8 +29,7 @@ use solana_sdk_ids::{bpf_loader, bpf_loader_upgradeable, loader_v4};
 use crate::pair_dispatch::derive_pair_verifier_account_claim_v1;
 use crate::{
     error::PoolV1ProgramError,
-    processor::{absent_account_state_v1, account_state_v1, AccountStateV1},
-    registry::{authenticate_verifier_selection_values_v1, VerifierSelectionV1},
+    registry::{authenticate_verifier_selection_v1, VerifierSelectionV1},
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -74,110 +73,20 @@ fn supported_loader(owner: &Pubkey) -> bool {
         || owner == &loader_v4::id()
 }
 
-#[cfg(test)]
 fn require_verifier_program(account: &AccountInfo<'_>, selected: &Pubkey) -> ProgramResult {
-    require_verifier_program_values(&account_state_v1(account), selected)
-}
-
-/// The check of `require_verifier_program` (frozen order and errors) on the account's key, owner and flags as values.
-fn require_verifier_program_values(account: &AccountStateV1, selected: &Pubkey) -> ProgramResult {
-    if account.account_key != *selected
-        || !account.account_executable
-        || account.account_is_signer
-        || account.account_is_writable
-        || !supported_loader(&account.account_owner)
+    if account.key != selected
+        || !account.executable
+        || account.is_signer
+        || account.is_writable
+        || !supported_loader(account.owner)
     {
         return Err(PoolV1ProgramError::InvalidVerifierProgramAccount.into());
     }
     Ok(())
 }
 
-/// The settlement's account values that the verifier dispatch reads (round 2f), read before the settlement's first
-/// cross-program call (the nullifier marker's creation, when needed): the key, owner and flags of the master, the
-/// forest checkpoint, the lane, the registry and entry accounts, the verifier program, the proof account and the
-/// verifier checkpoint, and the registry's and the entry's data. None of these accounts is passed to the marker's
-/// creation except the master, which that call is passed read-only (as the signing base); the verifier call that
-/// follows is passed them read-only. `registry_count` and `verifier_checkpoint_count` are the lengths of the two
-/// account slices; an account a slice does not hold is read as `absent_account_state_v1` and is not looked at (the
-/// checks test the lengths first, as the frozen code did).
-pub(crate) struct TerminalDispatchViewsV1 {
-    pub(crate) master: AccountStateV1,
-    pub(crate) checkpoint: AccountStateV1,
-    pub(crate) lane: AccountStateV1,
-    pub(crate) registry_count: usize,
-    pub(crate) registry: AccountStateV1,
-    pub(crate) registry_data: Vec<u8>,
-    pub(crate) entry: AccountStateV1,
-    pub(crate) entry_data: Vec<u8>,
-    pub(crate) verifier_program: AccountStateV1,
-    pub(crate) proof: AccountStateV1,
-    pub(crate) verifier_checkpoint_count: usize,
-    pub(crate) verifier_checkpoint: AccountStateV1,
-}
-
-/// The values of `TerminalDispatchViewsV1`, read directly (no cross-program call precedes this read).
-#[allow(clippy::too_many_arguments)]
-#[inline(never)]
-pub(crate) fn read_terminal_dispatch_views_v1(
-    master: &AccountInfo<'_>,
-    checkpoint: &AccountInfo<'_>,
-    lane: &AccountInfo<'_>,
-    registry_accounts: &[AccountInfo<'_>],
-    verifier_program: &AccountInfo<'_>,
-    proof: &AccountInfo<'_>,
-    verifier_checkpoint: &[AccountInfo<'_>],
-) -> Result<Box<TerminalDispatchViewsV1>, ProgramError> {
-    // Translatable form: an element of a slice that may be absent is read by the two helpers below, which return plain
-    // values (a conditional borrow of an account here is rejected by the translator, nested borrows at the join).
-    let registry_data = account_data_or_empty_v1(registry_accounts, 0)?;
-    let entry_data = account_data_or_empty_v1(registry_accounts, 1)?;
-    Ok(Box::new(TerminalDispatchViewsV1 {
-        master: account_state_v1(master),
-        checkpoint: account_state_v1(checkpoint),
-        lane: account_state_v1(lane),
-        registry_count: registry_accounts.len(),
-        registry: account_state_or_absent_v1(registry_accounts, 0),
-        registry_data,
-        entry: account_state_or_absent_v1(registry_accounts, 1),
-        entry_data,
-        verifier_program: account_state_v1(verifier_program),
-        proof: account_state_v1(proof),
-        verifier_checkpoint_count: verifier_checkpoint.len(),
-        verifier_checkpoint: account_state_or_absent_v1(verifier_checkpoint, 0),
-    }))
-}
-
-/// The key, owner and flags of `accounts[index]`, or the absent state past the end (the form of
-/// `processor::account_key_or_zero`: field reads only).
-fn account_state_or_absent_v1(accounts: &[AccountInfo<'_>], index: usize) -> AccountStateV1 {
-    if index < accounts.len() {
-        AccountStateV1 {
-            account_key: *accounts[index].key,
-            account_owner: *accounts[index].owner,
-            account_is_signer: accounts[index].is_signer,
-            account_is_writable: accounts[index].is_writable,
-            account_executable: accounts[index].executable,
-        }
-    } else {
-        absent_account_state_v1()
-    }
-}
-
-/// A copy of the data of `accounts[index]`, or no bytes past the end.
-fn account_data_or_empty_v1(accounts: &[AccountInfo<'_>], index: usize) -> Result<Vec<u8>, ProgramError> {
-    if index < accounts.len() {
-        match accounts[index].try_borrow_data() {
-            Ok(data) => Ok(data.to_vec()),
-            Err(err) => Err(err),
-        }
-    } else {
-        Ok(Vec::new())
-    }
-}
-
 /// R1 buffer ownership does not authenticate the selected verifier. Registry
 /// selection still does that; only its separate checkpoint must be owned by it.
-#[cfg_attr(feature = "r1-split-checkpoint", cfg(test))]
 fn proof_transport_verifier(
     verifier_program: &AccountInfo<'_>,
     proof: &AccountInfo<'_>,
@@ -185,12 +94,25 @@ fn proof_transport_verifier(
 ) -> Result<Pubkey, ProgramError> {
     #[cfg(feature = "r1-split-checkpoint")]
     {
-        proof_transport_verifier_values(
-            &account_state_v1(verifier_program),
-            &account_state_v1(proof),
-            verifier_checkpoint.len(),
-            &account_state_or_absent_v1(verifier_checkpoint, 0),
-        )
+        if verifier_checkpoint.is_empty() {
+            return Err(ProgramError::NotEnoughAccountKeys);
+        }
+        let checkpoint = &verifier_checkpoint[0];
+        if proof.key == verifier_program.key
+            || proof.executable
+            || proof.is_signer
+            || proof.is_writable
+            || checkpoint.owner != verifier_program.key
+            || checkpoint.executable
+            || checkpoint.is_signer
+            || checkpoint.is_writable
+            || checkpoint.key == proof.key
+            || checkpoint.key == verifier_program.key
+        {
+            return Err(PoolV1ProgramError::InvalidVerifierProofAccount.into());
+        }
+        // The verifier checks the exact checkpoint size and authenticated bytes.
+        Ok(*verifier_program.key)
     }
     #[cfg(not(feature = "r1-split-checkpoint"))]
     {
@@ -200,36 +122,6 @@ fn proof_transport_verifier(
         let claim = derive_pair_verifier_account_claim_v1(verifier_program, proof)?;
         Ok(Pubkey::new_from_array(claim.verifier_program))
     }
-}
-
-/// The `r1-split-checkpoint` check of `proof_transport_verifier` (frozen order and errors) on the accounts' keys,
-/// owners and flags as values; `verifier_checkpoint` is looked at only when `verifier_checkpoint_count` is not zero.
-#[cfg(feature = "r1-split-checkpoint")]
-fn proof_transport_verifier_values(
-    verifier_program: &AccountStateV1,
-    proof: &AccountStateV1,
-    verifier_checkpoint_count: usize,
-    verifier_checkpoint: &AccountStateV1,
-) -> Result<Pubkey, ProgramError> {
-    if verifier_checkpoint_count == 0 {
-        return Err(ProgramError::NotEnoughAccountKeys);
-    }
-    let checkpoint = verifier_checkpoint;
-    if proof.account_key == verifier_program.account_key
-        || proof.account_executable
-        || proof.account_is_signer
-        || proof.account_is_writable
-        || checkpoint.account_owner != verifier_program.account_key
-        || checkpoint.account_executable
-        || checkpoint.account_is_signer
-        || checkpoint.account_is_writable
-        || checkpoint.account_key == proof.account_key
-        || checkpoint.account_key == verifier_program.account_key
-    {
-        return Err(PoolV1ProgramError::InvalidVerifierProofAccount.into());
-    }
-    // The verifier checks the exact checkpoint size and authenticated bytes.
-    Ok(verifier_program.account_key)
 }
 
 fn require_checkpoint_distinct(
@@ -261,7 +153,6 @@ fn require_checkpoint_distinct(
 }
 
 #[allow(clippy::too_many_arguments)]
-#[cfg(test)]
 pub(crate) fn plan_pair_forest_terminal_dispatch_v1(
     pool_program: &Pubkey,
     master: &AccountInfo<'_>,
@@ -275,52 +166,10 @@ pub(crate) fn plan_pair_forest_terminal_dispatch_v1(
     request: &PoolV1PairForestTerminalRequestV1,
     current_slot: u64,
 ) -> Result<PlannedPairForestDispatchV1, ProgramError> {
-    let views = read_terminal_dispatch_views_v1(
-        master,
-        checkpoint,
-        lane,
-        registry_accounts,
-        verifier_program,
-        proof,
-        verifier_checkpoint,
-    )?;
-    plan_pair_forest_terminal_dispatch_from_views_v1(
-        pool_program,
-        master,
-        checkpoint,
-        lane,
-        policy,
-        registry_accounts,
-        verifier_program,
-        proof,
-        verifier_checkpoint,
-        request,
-        current_slot,
-        &views,
-    )
-}
-
-/// `plan_pair_forest_terminal_dispatch_v1` on the accounts' values (round 2f): the frozen request encoding, then
-/// `plan_pair_forest_terminal_dispatch_values_v1`.
-#[allow(clippy::too_many_arguments)]
-fn plan_pair_forest_terminal_dispatch_from_views_v1(
-    pool_program: &Pubkey,
-    master: &AccountInfo<'_>,
-    checkpoint: &AccountInfo<'_>,
-    lane: &AccountInfo<'_>,
-    policy: &aspis_statement::pool_v1::VerifierPolicyV1,
-    registry_accounts: &[AccountInfo<'_>],
-    verifier_program: &AccountInfo<'_>,
-    proof: &AccountInfo<'_>,
-    verifier_checkpoint: &[AccountInfo<'_>],
-    request: &PoolV1PairForestTerminalRequestV1,
-    current_slot: u64,
-    views: &TerminalDispatchViewsV1,
-) -> Result<PlannedPairForestDispatchV1, ProgramError> {
     let request_bytes = encode_pool_v1_pair_forest_terminal_request_v1(request)
         .map_err(|_| ProgramError::InvalidInstructionData)?
         .to_vec();
-    plan_pair_forest_terminal_dispatch_values_v1(
+    plan_pair_forest_terminal_dispatch_with_bytes_v1(
         pool_program,
         master,
         checkpoint,
@@ -333,12 +182,10 @@ fn plan_pair_forest_terminal_dispatch_from_views_v1(
         request,
         current_slot,
         request_bytes,
-        views,
     )
 }
 
 #[allow(clippy::too_many_arguments)]
-#[cfg(feature = "pair-forest-full-asf8-audit")]
 fn plan_pair_forest_terminal_dispatch_with_bytes_v1(
     pool_program: &Pubkey,
     master: &AccountInfo<'_>,
@@ -353,64 +200,11 @@ fn plan_pair_forest_terminal_dispatch_with_bytes_v1(
     current_slot: u64,
     request_bytes: Vec<u8>,
 ) -> Result<PlannedPairForestDispatchV1, ProgramError> {
-    let views = read_terminal_dispatch_views_v1(
-        master,
-        checkpoint,
-        lane,
-        registry_accounts,
-        verifier_program,
-        proof,
-        verifier_checkpoint,
-    )?;
-    plan_pair_forest_terminal_dispatch_values_v1(
-        pool_program,
-        master,
-        checkpoint,
-        lane,
-        policy,
-        registry_accounts,
-        verifier_program,
-        proof,
-        verifier_checkpoint,
-        request,
-        current_slot,
-        request_bytes,
-        &views,
-    )
-}
-
-/// The frozen dispatch plan (frozen order and errors). Round 2f: every owner and flag of an account, and the registry's
-/// and the entry's data, are read from `views` (read before the settlement's first cross-program call); the accounts
-/// themselves give only their keys, which a call cannot change.
-#[allow(clippy::too_many_arguments)]
-fn plan_pair_forest_terminal_dispatch_values_v1(
-    pool_program: &Pubkey,
-    master: &AccountInfo<'_>,
-    checkpoint: &AccountInfo<'_>,
-    lane: &AccountInfo<'_>,
-    policy: &aspis_statement::pool_v1::VerifierPolicyV1,
-    registry_accounts: &[AccountInfo<'_>],
-    verifier_program: &AccountInfo<'_>,
-    proof: &AccountInfo<'_>,
-    verifier_checkpoint: &[AccountInfo<'_>],
-    request: &PoolV1PairForestTerminalRequestV1,
-    current_slot: u64,
-    request_bytes: Vec<u8>,
-    views: &TerminalDispatchViewsV1,
-) -> Result<PlannedPairForestDispatchV1, ProgramError> {
     if request.pool_program != pool_program.to_bytes() {
         return Err(PoolV1ProgramError::VerifierDispatchIdentityMismatch.into());
     }
-    #[cfg(feature = "r1-split-checkpoint")]
-    let selected = proof_transport_verifier_values(
-        &views.verifier_program,
-        &views.proof,
-        views.verifier_checkpoint_count,
-        &views.verifier_checkpoint,
-    )?;
-    #[cfg(not(feature = "r1-split-checkpoint"))]
     let selected = proof_transport_verifier(verifier_program, proof, verifier_checkpoint)?;
-    require_verifier_program_values(&views.verifier_program, &selected)?;
+    require_verifier_program(verifier_program, &selected)?;
     require_checkpoint_distinct(
         verifier_checkpoint,
         master,
@@ -418,14 +212,10 @@ fn plan_pair_forest_terminal_dispatch_values_v1(
         lane,
         registry_accounts,
     )?;
-    let authenticated = authenticate_verifier_selection_values_v1(
+    let authenticated = authenticate_verifier_selection_v1(
         master.key,
         policy,
-        views.registry_count,
-        &views.registry,
-        &views.registry_data,
-        &views.entry,
-        &views.entry_data,
+        registry_accounts,
         VerifierSelectionV1 {
             verifier_program: selected.to_bytes(),
             profile_binding: request.verifier_profile,
@@ -434,7 +224,7 @@ fn plan_pair_forest_terminal_dispatch_values_v1(
         },
         current_slot,
     )?;
-    if !authenticated.matches_verifier_owner(&views.verifier_program.account_owner) {
+    if !authenticated.matches_verifier_owner(verifier_program.owner) {
         return Err(PoolV1ProgramError::InvalidVerifierProgramAccount.into());
     }
     if !authenticated.matches(
@@ -458,15 +248,15 @@ fn plan_pair_forest_terminal_dispatch_values_v1(
     {
         return Err(ProgramError::InvalidArgument);
     }
-    if views.master.account_owner != *pool_program
-        || views.master.account_executable
-        || views.master.account_is_signer
-        || views.checkpoint.account_owner != *pool_program
-        || views.checkpoint.account_executable
-        || views.checkpoint.account_is_signer
-        || views.lane.account_owner != *pool_program
-        || views.lane.account_executable
-        || views.lane.account_is_signer
+    if master.owner != pool_program
+        || master.executable
+        || master.is_signer
+        || checkpoint.owner != pool_program
+        || checkpoint.executable
+        || checkpoint.is_signer
+        || lane.owner != pool_program
+        || lane.executable
+        || lane.is_signer
     {
         return Err(ProgramError::InvalidAccountData);
     }
@@ -506,8 +296,6 @@ impl PairForestVerifierRuntimeV1 for SolanaPairForestVerifierRuntimeV1 {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-#[cfg(any(test, feature = "pair-forest-full-asf8-audit"))]
 fn invoke_pair_forest_terminal_with_runtime_v1<'info, R: PairForestVerifierRuntimeV1>(
     plan: PlannedPairForestDispatchV1,
     proof: &AccountInfo<'info>,
@@ -519,53 +307,9 @@ fn invoke_pair_forest_terminal_with_runtime_v1<'info, R: PairForestVerifierRunti
     verifier_checkpoint: &[AccountInfo<'info>],
     runtime: &mut R,
 ) -> Result<AuthenticatedPairForestResultV1, ProgramError> {
-    let views = read_terminal_dispatch_views_v1(
-        master,
-        checkpoint,
-        lane,
-        registry_accounts,
-        verifier_program,
-        proof,
-        verifier_checkpoint,
-    )?;
-    invoke_pair_forest_terminal_values_v1(
-        plan,
-        proof,
-        master,
-        checkpoint,
-        lane,
-        registry_accounts,
-        verifier_program,
-        verifier_checkpoint,
-        &views,
-        runtime,
-    )
-}
-
-/// The frozen verifier call (frozen checks, order and errors). Round 2f: the re-checks of the verifier program and the
-/// proof transport read the accounts' owners and flags from `views` (read before the settlement's first cross-program
-/// call); the account metas and infos take the accounts' keys and the accounts themselves.
-#[allow(clippy::too_many_arguments)]
-fn invoke_pair_forest_terminal_values_v1<'info, R: PairForestVerifierRuntimeV1>(
-    plan: PlannedPairForestDispatchV1,
-    proof: &AccountInfo<'info>,
-    master: &AccountInfo<'info>,
-    checkpoint: &AccountInfo<'info>,
-    lane: &AccountInfo<'info>,
-    registry_accounts: &[AccountInfo<'info>],
-    verifier_program: &AccountInfo<'info>,
-    verifier_checkpoint: &[AccountInfo<'info>],
-    views: &TerminalDispatchViewsV1,
-    runtime: &mut R,
-) -> Result<AuthenticatedPairForestResultV1, ProgramError> {
-    require_verifier_program_values(&views.verifier_program, &plan.selected_verifier)?;
+    require_verifier_program(verifier_program, &plan.selected_verifier)?;
     #[cfg(feature = "r1-split-checkpoint")]
-    proof_transport_verifier_values(
-        &views.verifier_program,
-        &views.proof,
-        views.verifier_checkpoint_count,
-        &views.verifier_checkpoint,
-    )?;
+    proof_transport_verifier(verifier_program, proof, verifier_checkpoint)?;
     #[cfg(not(feature = "r1-split-checkpoint"))]
     {
         if proof.owner != &plan.selected_verifier || proof.is_writable || proof.is_signer {
@@ -695,8 +439,6 @@ fn invoke_pair_forest_terminal_values_v1<'info, R: PairForestVerifierRuntimeV1>(
     })
 }
 
-/// The production verifier dispatch of the settlement. Round 2f: `views` holds the accounts' owners and flags and the
-/// registry's and entry's data, read before the settlement's first cross-program call.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn dispatch_pair_forest_terminal_readonly_v1<'info>(
     pool_program: &Pubkey,
@@ -710,9 +452,8 @@ pub(crate) fn dispatch_pair_forest_terminal_readonly_v1<'info>(
     verifier_checkpoint: &[AccountInfo<'info>],
     request: &PoolV1PairForestTerminalRequestV1,
     current_slot: u64,
-    views: &TerminalDispatchViewsV1,
 ) -> Result<AuthenticatedPairForestResultV1, ProgramError> {
-    let plan = plan_pair_forest_terminal_dispatch_from_views_v1(
+    let plan = plan_pair_forest_terminal_dispatch_v1(
         pool_program,
         master,
         checkpoint,
@@ -724,10 +465,9 @@ pub(crate) fn dispatch_pair_forest_terminal_readonly_v1<'info>(
         verifier_checkpoint,
         request,
         current_slot,
-        views,
     )?;
     let mut runtime = SolanaPairForestVerifierRuntimeV1;
-    invoke_pair_forest_terminal_values_v1(
+    invoke_pair_forest_terminal_with_runtime_v1(
         plan,
         proof,
         master,
@@ -736,7 +476,6 @@ pub(crate) fn dispatch_pair_forest_terminal_readonly_v1<'info>(
         registry_accounts,
         verifier_program,
         verifier_checkpoint,
-        views,
         &mut runtime,
     )
 }
@@ -1504,405 +1243,4 @@ mod tests {
     }
 
     const _: () = assert!(POOL_V1_PAIR_TREE_DEPTH == 20);
-
-    // ---- Round 2f differential test: the dispatch plan and the verifier call (now the frozen checks on the accounts'
-    // values read before the settlement's first call) against the frozen bodies (3d700effcab), verbatim apart from
-    // the names (the frozen registry authentication is called as the crate's current
-    // `authenticate_verifier_selection_v1`, which registry::tests::x2f_authentication_agrees_with_the_frozen_bodies
-    // compares with its own frozen body). ----
-
-    fn frozen_require_verifier_program(account: &AccountInfo<'_>, selected: &Pubkey) -> ProgramResult {
-        if account.key != selected
-            || !account.executable
-            || account.is_signer
-            || account.is_writable
-            || !supported_loader(account.owner)
-        {
-            return Err(PoolV1ProgramError::InvalidVerifierProgramAccount.into());
-        }
-        Ok(())
-    }
-
-    fn frozen_proof_transport_verifier(
-        verifier_program: &AccountInfo<'_>,
-        proof: &AccountInfo<'_>,
-        verifier_checkpoint: Option<&AccountInfo<'_>>,
-    ) -> Result<Pubkey, ProgramError> {
-        #[cfg(feature = "r1-split-checkpoint")]
-        {
-            let checkpoint = verifier_checkpoint.ok_or(ProgramError::NotEnoughAccountKeys)?;
-            if proof.key == verifier_program.key
-                || proof.executable
-                || proof.is_signer
-                || proof.is_writable
-                || checkpoint.owner != verifier_program.key
-                || checkpoint.executable
-                || checkpoint.is_signer
-                || checkpoint.is_writable
-                || checkpoint.key == proof.key
-                || checkpoint.key == verifier_program.key
-            {
-                return Err(PoolV1ProgramError::InvalidVerifierProofAccount.into());
-            }
-            // The verifier checks the exact checkpoint size and authenticated bytes.
-            Ok(*verifier_program.key)
-        }
-        #[cfg(not(feature = "r1-split-checkpoint"))]
-        {
-            if verifier_checkpoint.is_some() {
-                return Err(ProgramError::InvalidArgument);
-            }
-            let claim = derive_pair_verifier_account_claim_v1(verifier_program, proof)?;
-            Ok(Pubkey::new_from_array(claim.verifier_program))
-        }
-    }
-
-    fn frozen_require_checkpoint_distinct(
-        verifier_checkpoint: Option<&AccountInfo<'_>>,
-        master: &AccountInfo<'_>,
-        forest_checkpoint: &AccountInfo<'_>,
-        lane: &AccountInfo<'_>,
-        registry_accounts: &[AccountInfo<'_>],
-    ) -> ProgramResult {
-        if let Some(checkpoint) = verifier_checkpoint {
-            if [master.key, forest_checkpoint.key, lane.key].contains(&checkpoint.key)
-                || registry_accounts
-                    .iter()
-                    .any(|account| account.key == checkpoint.key)
-            {
-                return Err(ProgramError::InvalidArgument);
-            }
-        }
-        Ok(())
-    }
-
-    fn frozen_plan_pair_forest_terminal_dispatch_with_bytes_v1(
-        pool_program: &Pubkey,
-        master: &AccountInfo<'_>,
-        checkpoint: &AccountInfo<'_>,
-        lane: &AccountInfo<'_>,
-        policy: &aspis_statement::pool_v1::VerifierPolicyV1,
-        registry_accounts: &[AccountInfo<'_>],
-        verifier_program: &AccountInfo<'_>,
-        proof: &AccountInfo<'_>,
-        verifier_checkpoint: Option<&AccountInfo<'_>>,
-        request: &PoolV1PairForestTerminalRequestV1,
-        current_slot: u64,
-        request_bytes: Vec<u8>,
-    ) -> Result<PlannedPairForestDispatchV1, ProgramError> {
-        if request.pool_program != pool_program.to_bytes() {
-            return Err(PoolV1ProgramError::VerifierDispatchIdentityMismatch.into());
-        }
-        let selected = frozen_proof_transport_verifier(verifier_program, proof, verifier_checkpoint)?;
-        frozen_require_verifier_program(verifier_program, &selected)?;
-        frozen_require_checkpoint_distinct(
-            verifier_checkpoint,
-            master,
-            checkpoint,
-            lane,
-            registry_accounts,
-        )?;
-        let authenticated = crate::registry::authenticate_verifier_selection_v1(
-            master.key,
-            policy,
-            registry_accounts,
-            VerifierSelectionV1 {
-                verifier_program: selected.to_bytes(),
-                profile_binding: request.verifier_profile,
-                release_binding: request.verifier_release,
-                statement_version: POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
-            },
-            current_slot,
-        )?;
-        if !authenticated.matches_verifier_owner(verifier_program.owner) {
-            return Err(PoolV1ProgramError::InvalidVerifierProgramAccount.into());
-        }
-        if !authenticated.matches(
-            master.key.to_bytes(),
-            selected.to_bytes(),
-            request.verifier_profile,
-            request.verifier_release,
-            POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
-        ) {
-            return Err(PoolV1ProgramError::VerifierSelectionMismatch.into());
-        }
-        let account_keys = [proof.key, master.key, checkpoint.key, lane.key];
-        for (index, key) in account_keys.iter().enumerate() {
-            if account_keys[..index].iter().any(|previous| previous == key) {
-                return Err(ProgramError::InvalidArgument);
-            }
-        }
-        if master.owner != pool_program
-            || master.executable
-            || master.is_signer
-            || checkpoint.owner != pool_program
-            || checkpoint.executable
-            || checkpoint.is_signer
-            || lane.owner != pool_program
-            || lane.executable
-            || lane.is_signer
-        {
-            return Err(ProgramError::InvalidAccountData);
-        }
-        Ok(PlannedPairForestDispatchV1 {
-            selected_verifier: selected,
-            request_bytes,
-        })
-    }
-
-    fn frozen_invoke_pair_forest_terminal_with_runtime_v1<'info, R: PairForestVerifierRuntimeV1>(
-        plan: PlannedPairForestDispatchV1,
-        proof: &AccountInfo<'info>,
-        master: &AccountInfo<'info>,
-        checkpoint: &AccountInfo<'info>,
-        lane: &AccountInfo<'info>,
-        registry_accounts: &[AccountInfo<'info>],
-        verifier_program: &AccountInfo<'info>,
-        verifier_checkpoint: Option<&AccountInfo<'info>>,
-        runtime: &mut R,
-    ) -> Result<AuthenticatedPairForestResultV1, ProgramError> {
-        frozen_require_verifier_program(verifier_program, &plan.selected_verifier)?;
-        #[cfg(feature = "r1-split-checkpoint")]
-        frozen_proof_transport_verifier(verifier_program, proof, verifier_checkpoint)?;
-        #[cfg(not(feature = "r1-split-checkpoint"))]
-        {
-            if proof.owner != &plan.selected_verifier || proof.is_writable || proof.is_signer {
-                return Err(PoolV1ProgramError::InvalidVerifierProofAccount.into());
-            }
-            if verifier_checkpoint.is_some() {
-                return Err(ProgramError::InvalidArgument);
-            }
-        }
-        frozen_require_checkpoint_distinct(
-            verifier_checkpoint,
-            master,
-            checkpoint,
-            lane,
-            registry_accounts,
-        )?;
-        #[cfg(feature = "pair-forest-verifier-lane-invariant-audit")]
-        let [registry, entry] = registry_accounts
-        else {
-            return Err(if registry_accounts.len() < 2 {
-                ProgramError::NotEnoughAccountKeys
-            } else {
-                ProgramError::InvalidArgument
-            });
-        };
-        #[cfg(feature = "pair-forest-verifier-lane-invariant-audit")]
-        let mut cpi_accounts = vec![
-            AccountMeta::new_readonly(*proof.key, false),
-            AccountMeta::new_readonly(*master.key, false),
-            AccountMeta::new_readonly(*checkpoint.key, false),
-            AccountMeta::new_readonly(*lane.key, false),
-            AccountMeta::new_readonly(*registry.key, false),
-            AccountMeta::new_readonly(*entry.key, false),
-        ];
-        #[cfg(not(feature = "pair-forest-verifier-lane-invariant-audit"))]
-        let mut cpi_accounts = vec![
-            AccountMeta::new_readonly(*proof.key, false),
-            AccountMeta::new_readonly(*master.key, false),
-            AccountMeta::new_readonly(*checkpoint.key, false),
-            AccountMeta::new_readonly(*lane.key, false),
-        ];
-        if let Some(checkpoint) = verifier_checkpoint {
-            cpi_accounts.push(AccountMeta::new_readonly(*checkpoint.key, false));
-        }
-        let instruction = Instruction {
-            program_id: plan.selected_verifier,
-            accounts: cpi_accounts,
-            data: plan.request_bytes,
-        };
-        #[cfg(feature = "pair-forest-verifier-lane-invariant-audit")]
-        let mut infos = vec![
-            proof.clone(),
-            master.clone(),
-            checkpoint.clone(),
-            lane.clone(),
-            registry.clone(),
-            entry.clone(),
-            verifier_program.clone(),
-        ];
-        #[cfg(not(feature = "pair-forest-verifier-lane-invariant-audit"))]
-        let mut infos = vec![
-            proof.clone(),
-            master.clone(),
-            checkpoint.clone(),
-            lane.clone(),
-            verifier_program.clone(),
-        ];
-        if let Some(checkpoint) = verifier_checkpoint {
-            infos.insert(infos.len() - 1, checkpoint.clone());
-        }
-        runtime.clear_return_data();
-        runtime.invoke(&instruction, &infos)?;
-        let (returned_program, returned_data) = runtime
-            .get_return_data()
-            .ok_or(PoolV1ProgramError::MissingVerifierReturnData)?;
-        if returned_program != plan.selected_verifier {
-            return Err(PoolV1ProgramError::InvalidVerifierReturnProgram.into());
-        }
-        if returned_data.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES {
-            return Err(PoolV1ProgramError::InvalidVerifierReturnData.into());
-        }
-        let result = decode_pool_v1_pair_forest_terminal_result_v1(&returned_data)
-            .map_err(|_| PoolV1ProgramError::InvalidVerifierReturnData)?;
-        Ok(AuthenticatedPairForestResultV1 {
-            value: Box::new(result),
-            exact_bytes: returned_data.into_boxed_slice(),
-        })
-    }
-
-    #[test]
-    fn x2f_dispatch_plan_and_call_agree_with_the_frozen_bodies() {
-        use crate::processor::x2f_test_support::{next, Fixture};
-        let pool_program = Pubkey::new_from_array([51u8; 32]);
-        let master_key = Pubkey::new_from_array([52u8; 32]);
-        let registry_program = Pubkey::new_from_array([53u8; 32]);
-        let verifier_key = Pubkey::new_from_array([54u8; 32]);
-        let profile = [9u8; 32];
-        let release = [10u8; 32];
-        let policy = VerifierPolicyV1 {
-            flags: 0,
-            registry_program: registry_program.to_bytes(),
-            registry_authority: [7u8; 32],
-            policy_binding: [8u8; 32],
-        };
-        let registry_data = encode_verifier_registry_v1(&VerifierRegistryV1 {
-            bump: 0,
-            flags: 0,
-            pool: master_key.to_bytes(),
-            authority: policy.registry_authority,
-            policy_binding: policy.policy_binding,
-            generation: 1,
-            minimum_activation_delay_slots: 1,
-        })
-        .unwrap()
-        .to_vec();
-        let entry_data = encode_verifier_registry_entry_v1(&VerifierRegistryEntryV1 {
-            bump: 0,
-            status: VerifierEntryStatusV1::Active,
-            statement_version: POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
-            pool: master_key.to_bytes(),
-            policy_binding: policy.policy_binding,
-            verifier_program: verifier_key.to_bytes(),
-            profile_binding: profile,
-            release_binding: release,
-            activation_slot: 0,
-            retirement_slot: POOL_V1_VERIFIER_ENTRY_NO_RETIREMENT_SLOT,
-        })
-        .unwrap()
-        .to_vec();
-        let base_request = PoolV1PairForestTerminalRequestV1 {
-            verifier_profile: profile,
-            verifier_release: release,
-            pool_program: pool_program.to_bytes(),
-            public: PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
-                pool: master_key.to_bytes(),
-                deployment_domain: [2; 32],
-                anchor_sequence: 0,
-                anchor_root: [M31::ZERO; 8],
-                nullifier: [M31::ONE; 8],
-                asset_id: M31(3),
-                recipient_commitment: [M31(4); 8],
-                change_commitment: [M31(5); 8],
-            }),
-        };
-        // master, checkpoint, lane, registry, entry, verifier, proof, verifier checkpoint
-        let base = [
-            Fixture::new(master_key, pool_program, 1, vec![0u8; 1]),
-            Fixture::new(Pubkey::new_from_array([55u8; 32]), pool_program, 1, vec![0u8; 1]),
-            Fixture::new(Pubkey::new_from_array([56u8; 32]), pool_program, 1, vec![0u8; 1]),
-            Fixture::new(pool_v1_verifier_registry_address(&registry_program, &master_key).0, registry_program, 1, registry_data),
-            Fixture::new(pool_v1_verifier_entry_address(&registry_program, &master_key, &profile, &release).0, registry_program, 1, entry_data),
-            Fixture::new(verifier_key, bpf_loader::id(), 1, vec![]),
-            Fixture::new(Pubkey::new_from_array([57u8; 32]), Pubkey::new_from_array([58u8; 32]), 1, vec![0x51, 0x52, 0x53]),
-            Fixture::new(Pubkey::new_from_array([59u8; 32]), verifier_key, 1, vec![7u8; 3]),
-        ];
-        let mut state = 0x2f40_u64;
-        let mut seen = std::collections::BTreeMap::new();
-        for case in 0..4000u64 {
-            let mut fixtures = base.clone();
-            for (k, fixture) in fixtures.iter_mut().enumerate() {
-                fixture.writable = k == 2; // the lane is writable in the settlement; the rest read-only
-            }
-            fixtures[5].executable = true;
-            let mut request = base_request.clone();
-            let mut slot = 5u64;
-            let mut checkpoint_count = 1usize;
-            let mut registry_count = 2usize;
-            let k = (next(&mut state) % 8) as usize;
-            match case % 16 {
-                0 => {}
-                1 => fixtures[k].owner = Pubkey::new_from_array([60u8; 32]),
-                2 => fixtures[k].signer ^= true,
-                3 => fixtures[k].writable ^= true,
-                4 => fixtures[k].executable ^= true,
-                5 => {
-                    let j = (next(&mut state) % 8) as usize;
-                    fixtures[k].key = fixtures[j].key;
-                }
-                6 => fixtures[k].key = Pubkey::new_from_array([61u8; 32]),
-                7 | 8 => {
-                    let i = 3 + (next(&mut state) % 2) as usize;
-                    let at = (next(&mut state) % fixtures[i].data.len() as u64) as usize;
-                    fixtures[i].data[at] ^= 1 + (next(&mut state) % 255) as u8;
-                }
-                9 => request.pool_program[0] ^= 1,
-                10 => request.verifier_profile[0] ^= 1,
-                11 => request.verifier_release[0] ^= 1,
-                12 => checkpoint_count = 0,
-                13 => registry_count = (next(&mut state) % 2) as usize,
-                14 => slot = u64::MAX,
-                _ => fixtures[5].owner = bpf_loader_upgradeable::id(),
-            }
-            let infos: Vec<AccountInfo<'_>> = fixtures.iter_mut().map(|fixture| fixture.info()).collect();
-            let registry = &infos[3..3 + registry_count];
-            let checkpoint_slice = &infos[7..7 + checkpoint_count];
-            let request_bytes = encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap().to_vec();
-            let frozen = frozen_plan_pair_forest_terminal_dispatch_with_bytes_v1(
-                &pool_program, &infos[0], &infos[1], &infos[2], &policy, registry, &infos[5], &infos[6],
-                checkpoint_slice.first(), &request, slot, request_bytes,
-            );
-            // the production path: values read once (before the settlement's first call), then the plan on them
-            let views = read_terminal_dispatch_views_v1(
-                &infos[0], &infos[1], &infos[2], registry, &infos[5], &infos[6], checkpoint_slice,
-            )
-            .unwrap();
-            let new = plan_pair_forest_terminal_dispatch_from_views_v1(
-                &pool_program, &infos[0], &infos[1], &infos[2], &policy, registry, &infos[5], &infos[6],
-                checkpoint_slice, &request, slot, &views,
-            );
-            assert_eq!(new, frozen, "case {case}");
-            assert_eq!(
-                plan_pair_forest_terminal_dispatch_v1(
-                    &pool_program, &infos[0], &infos[1], &infos[2], &policy, registry, &infos[5], &infos[6],
-                    checkpoint_slice, &request, slot,
-                ),
-                frozen,
-                "case {case}"
-            );
-            *seen.entry(std::format!("plan {:?}", frozen.as_ref().map(|_| ()))).or_insert(0usize) += 1;
-            // the verifier call with the plan the frozen body made (or a plan for the selected verifier on a reject),
-            // on the same accounts: result and the instruction passed to the runtime
-            let plan = frozen.clone().unwrap_or(PlannedPairForestDispatchV1 {
-                selected_verifier: *infos[5].key,
-                request_bytes: encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap().to_vec(),
-            });
-            let mut frozen_runtime = MockRuntime { returned: None, invoked: None };
-            let mut new_runtime = MockRuntime { returned: None, invoked: None };
-            let frozen_call = frozen_invoke_pair_forest_terminal_with_runtime_v1(
-                plan.clone(), &infos[6], &infos[0], &infos[1], &infos[2], registry, &infos[5],
-                checkpoint_slice.first(), &mut frozen_runtime,
-            );
-            let new_call = invoke_pair_forest_terminal_values_v1(
-                plan, &infos[6], &infos[0], &infos[1], &infos[2], registry, &infos[5], checkpoint_slice, &views,
-                &mut new_runtime,
-            );
-            assert_eq!(new_call, frozen_call, "case {case}");
-            assert_eq!(new_runtime.invoked, frozen_runtime.invoked, "case {case}");
-            *seen.entry(std::format!("call {:?}", frozen_call.as_ref().map(|_| ()))).or_insert(0usize) += 1;
-        }
-        assert!(seen.len() >= 8, "{seen:?}");
-    }
 }

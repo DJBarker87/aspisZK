@@ -777,21 +777,63 @@ pub(crate) fn write_token_amount_for_test(
 }
 
 /// Round 2f differential tests: the two balance checks after the token transfer, now on the data a CPI read boundary
-/// returns, against the frozen bodies (3d700effcab), verbatim apart from the names (they call this module's
-/// `exact_five_accounts` / `exact_five_withdrawal_accounts`, whose frozen loop forms rounds 2b and 2c tested), on
-/// constructed inputs that reach every rejection.
+/// returns, against the frozen bodies (3d700effcab), verbatim apart from the names, together with the frozen
+/// `exact_five_accounts` / `exact_five_withdrawal_accounts` they call (also verbatim apart from the names), on
+/// constructed inputs that reach every rejection. A panic is an outcome.
 #[cfg(test)]
 mod x2f_delta_differential {
     use super::*;
-    use crate::processor::x2f_test_support::{next, Fixture};
+    use crate::processor::x2f_test_support::{next, outcome, Fixture};
     use std::{vec, vec::Vec};
+
+    fn frozen_exact_five_accounts<'slice, 'info>(
+        accounts: &'slice [AccountInfo<'info>],
+    ) -> Result<[&'slice AccountInfo<'info>; 5], ProgramError> {
+        let [mint, source, authority, vault, token_program] = accounts else {
+            return Err(if accounts.len() < 5 {
+                ProgramError::NotEnoughAccountKeys
+            } else {
+                ProgramError::InvalidArgument
+            });
+        };
+        let values = [mint, source, authority, vault, token_program];
+        for left in 0..values.len() {
+            for right in left + 1..values.len() {
+                if values[left].key == values[right].key {
+                    return Err(PoolV1ProgramError::InvalidTokenAccount.into());
+                }
+            }
+        }
+        Ok(values)
+    }
+
+    fn frozen_exact_five_withdrawal_accounts<'slice, 'info>(
+        accounts: &'slice [AccountInfo<'info>],
+    ) -> Result<[&'slice AccountInfo<'info>; 5], ProgramError> {
+        let [mint, vault, destination, vault_authority, token_program] = accounts else {
+            return Err(if accounts.len() < 5 {
+                ProgramError::NotEnoughAccountKeys
+            } else {
+                ProgramError::InvalidArgument
+            });
+        };
+        let values = [mint, vault, destination, vault_authority, token_program];
+        for left in 0..values.len() {
+            for right in left + 1..values.len() {
+                if values[left].key == values[right].key {
+                    return Err(PoolV1ProgramError::InvalidTokenAccount.into());
+                }
+            }
+        }
+        Ok(values)
+    }
 
     fn frozen_validate_exact_withdrawal_delta_v1(
         accounts: &[AccountInfo],
         plan: &LegacyWithdrawalTransferPlanV1,
     ) -> Result<(), ProgramError> {
         let [mint_account, vault_account, destination_account, vault_authority, token_program] =
-            exact_five_withdrawal_accounts(accounts)?;
+            frozen_exact_five_withdrawal_accounts(accounts)?;
         if mint_account.key != &plan.mint
             || vault_account.key != &plan.vault
             || destination_account.key != &plan.destination
@@ -824,7 +866,7 @@ mod x2f_delta_differential {
         plan: &LegacyDepositTransferPlanV1,
     ) -> Result<(), ProgramError> {
         let [mint_account, source_account, source_authority, vault_account, token_program] =
-            exact_five_accounts(accounts)?;
+            frozen_exact_five_accounts(accounts)?;
         if mint_account.key != &plan.mint
             || source_account.key != &plan.source
             || source_authority.key != &plan.authority
@@ -903,7 +945,7 @@ mod x2f_delta_differential {
     #[test]
     fn deposit_delta_agrees_with_the_frozen_body() {
         let mut state = 0x2f20_u64;
-        let mut outcomes = [0usize; 2];
+        let mut seen = std::collections::BTreeSet::new();
         let keys = [1u8, 2, 3, 4, 5].map(|k| Pubkey::new_from_array([k; 32]));
         let keys = [keys[0], keys[1], keys[2], keys[3], LEGACY_SPL_TOKEN_PROGRAM_ID];
         for case in 0..2000u64 {
@@ -924,21 +966,30 @@ mod x2f_delta_differential {
             let (a, b) = (100 + next(&mut state) % 5, 200 + next(&mut state) % 5);
             let mut accounts = five(&mut state, case, keys, &keys[0], &keys[2], a, &Pubkey::new_from_array([9; 32]), b, 1, 3);
             let infos: Vec<AccountInfo<'_>> = accounts.iter_mut().map(|account| account.info()).collect();
-            let frozen = frozen_validate_exact_deposit_delta_v1(&infos, &plan);
+            let frozen = outcome(|| frozen_validate_exact_deposit_delta_v1(&infos, &plan));
             // the round 2f check reads the two accounts' data from the copies the transfer's CPI read boundary returns
             let source_copy = crate::processor::account_copy_v1(&infos[1.min(infos.len() - 1)]).unwrap();
             let vault_copy = crate::processor::account_copy_v1(&infos[3.min(infos.len() - 1)]).unwrap();
-            let new = validate_exact_deposit_delta_v1(&infos, &plan, &source_copy.copied_data, &vault_copy.copied_data);
+            let new = outcome(|| validate_exact_deposit_delta_v1(&infos, &plan, &source_copy.copied_data, &vault_copy.copied_data));
             assert_eq!(new, frozen, "case {case}");
-            outcomes[usize::from(frozen.is_ok())] += 1;
+            seen.insert(std::format!("{frozen:?}"));
         }
-        assert!(outcomes[0] > 0 && outcomes[1] > 0, "{outcomes:?}");
+        for wanted in [
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Ok(()))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(PoolV1ProgramError::TokenBalanceDeltaMismatch.into()))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(PoolV1ProgramError::InvalidTokenAccount.into()))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into()))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(ProgramError::NotEnoughAccountKeys))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(ProgramError::InvalidArgument))),
+        ] {
+            assert!(seen.contains(&wanted), "{wanted} not reached; seen {seen:?}");
+        }
     }
 
     #[test]
     fn withdrawal_delta_agrees_with_the_frozen_body() {
         let mut state = 0x2f21_u64;
-        let mut outcomes = [0usize; 2];
+        let mut seen = std::collections::BTreeSet::new();
         let keys = [1u8, 2, 3, 4, 5].map(|k| Pubkey::new_from_array([k; 32]));
         let keys = [keys[0], keys[1], keys[2], keys[3], LEGACY_SPL_TOKEN_PROGRAM_ID];
         for case in 0..2000u64 {
@@ -960,13 +1011,22 @@ mod x2f_delta_differential {
             let (a, b) = (100 + next(&mut state) % 5, 200 + next(&mut state) % 5);
             let mut accounts = five(&mut state, case, keys, &keys[0], &keys[3], a, &Pubkey::new_from_array([9; 32]), b, 1, 2);
             let infos: Vec<AccountInfo<'_>> = accounts.iter_mut().map(|account| account.info()).collect();
-            let frozen = frozen_validate_exact_withdrawal_delta_v1(&infos, &plan);
+            let frozen = outcome(|| frozen_validate_exact_withdrawal_delta_v1(&infos, &plan));
             let vault_copy = crate::processor::account_copy_v1(&infos[1.min(infos.len() - 1)]).unwrap();
             let destination_copy = crate::processor::account_copy_v1(&infos[2.min(infos.len() - 1)]).unwrap();
-            let new = validate_exact_withdrawal_delta_v1(&infos, &plan, &vault_copy.copied_data, &destination_copy.copied_data);
+            let new = outcome(|| validate_exact_withdrawal_delta_v1(&infos, &plan, &vault_copy.copied_data, &destination_copy.copied_data));
             assert_eq!(new, frozen, "case {case}");
-            outcomes[usize::from(frozen.is_ok())] += 1;
+            seen.insert(std::format!("{frozen:?}"));
         }
-        assert!(outcomes[0] > 0 && outcomes[1] > 0, "{outcomes:?}");
+        for wanted in [
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Ok(()))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(PoolV1ProgramError::TokenBalanceDeltaMismatch.into()))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(PoolV1ProgramError::InvalidTokenAccount.into()))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(PoolV1ProgramError::UnsupportedTokenConfiguration.into()))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(ProgramError::NotEnoughAccountKeys))),
+            std::format!("{:?}", Ok::<Result<(), ProgramError>, &str>(Err(ProgramError::InvalidArgument))),
+        ] {
+            assert!(seen.contains(&wanted), "{wanted} not reached; seen {seen:?}");
+        }
     }
 }

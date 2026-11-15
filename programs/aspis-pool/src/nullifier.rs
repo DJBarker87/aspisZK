@@ -232,39 +232,25 @@ fn classify_nullifier_marker_account_v1(
     program_id: &Pubkey,
     marker_account: &AccountInfo,
 ) -> Result<NullifierMarkerPreparationV1, ProgramError> {
-    let data = match marker_account.try_borrow_data() {
-        Ok(data) => data,
-        Err(err) => return Err(err),
-    };
-    classify_nullifier_marker_values_v1(
-        program_id,
-        &crate::processor::account_state_v1(marker_account),
-        &data,
-    )
-}
-
-/// The classification of `classify_nullifier_marker_account_v1` (frozen order and errors) on the marker's key, owner
-/// and flags and its data, as values. `marker_data.is_empty()` is the frozen `data_is_empty()`.
-fn classify_nullifier_marker_values_v1(
-    program_id: &Pubkey,
-    marker_account: &crate::processor::AccountStateV1,
-    marker_data: &[u8],
-) -> Result<NullifierMarkerPreparationV1, ProgramError> {
-    if marker_account.account_executable || marker_account.account_is_signer || !marker_account.account_is_writable {
+    if marker_account.executable || marker_account.is_signer || !marker_account.is_writable {
         return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
     }
-    if marker_account.account_owner == *program_id {
-        if marker_data.len() != POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES {
+    if *marker_account.owner == *program_id {
+        let data = match marker_account.try_borrow_data() {
+            Ok(data) => data,
+            Err(err) => return Err(err),
+        };
+        if data.len() != POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES {
             return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
         }
-        if crate::history::page_bytes_are_zero(marker_data) {
+        if crate::history::page_bytes_are_zero(&data) {
             Ok(NullifierMarkerPreparationV1::PopulateProgramOwnedZeroed)
-        } else if decode_pool_v1_nullifier_marker(marker_data).is_ok() {
+        } else if decode_pool_v1_nullifier_marker(&data).is_ok() {
             Err(PoolV1ProgramError::NullifierAlreadyConsumed.into())
         } else {
             Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
         }
-    } else if marker_account.account_owner == system_program::id() && marker_data.is_empty() {
+    } else if *marker_account.owner == system_program::id() && marker_account.data_is_empty() {
         Ok(NullifierMarkerPreparationV1::CreateOrAllocateSystemOwned)
     } else {
         Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
@@ -325,15 +311,45 @@ pub fn plan_pair_forest_nullifier_marker_consumption_v1(
 }
 
 /// Re-classify the already address-authenticated marker after the System
-/// CPI. The key cannot change, so no address is derived again. Values (round
-/// 2f): the marker's key, flags and owner after the call, and its data after
-/// the call, as returned by the call's CPI read boundary.
-pub(crate) fn recheck_pair_forest_nullifier_marker_values_v1(
+/// CPI. The key cannot change, so no address is derived again.
+pub(crate) fn recheck_pair_forest_nullifier_marker_v1(
     program_id: &Pubkey,
-    marker_account: &crate::processor::AccountStateV1,
-    marker_data: &[u8],
+    marker_account: &AccountInfo,
 ) -> Result<NullifierMarkerPreparationV1, ProgramError> {
-    classify_nullifier_marker_values_v1(program_id, marker_account, marker_data)
+    classify_nullifier_marker_account_v1(program_id, marker_account)
+}
+
+/// The re-check after the marker's creation (round 2f): `classify_nullifier_marker_account_v1` (same checks, order
+/// and errors) with the marker's owner and data from the creation's CPI read boundary copy (the creation passes the
+/// marker writable, so the runtime refreshed them) and its flags from the account (a call never changes them).
+/// `copied_data.is_empty()` is the frozen `data_is_empty()`. The frozen body borrowed the data only when the owner is
+/// the program; the boundary borrowed it right after the call. No borrow of the marker is live at either point, so the
+/// borrow cannot fail at either point.
+pub(crate) fn recheck_pair_forest_nullifier_marker_copy_v1(
+    program_id: &Pubkey,
+    marker_account: &AccountInfo,
+    marker_copy: &crate::account_write::AccountCopyV1,
+) -> Result<NullifierMarkerPreparationV1, ProgramError> {
+    if marker_account.executable || marker_account.is_signer || !marker_account.is_writable {
+        return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
+    }
+    if marker_copy.copied_owner == *program_id {
+        let data = &marker_copy.copied_data;
+        if data.len() != POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES {
+            return Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into());
+        }
+        if crate::history::page_bytes_are_zero(data) {
+            Ok(NullifierMarkerPreparationV1::PopulateProgramOwnedZeroed)
+        } else if decode_pool_v1_nullifier_marker(data).is_ok() {
+            Err(PoolV1ProgramError::NullifierAlreadyConsumed.into())
+        } else {
+            Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
+        }
+    } else if marker_copy.copied_owner == system_program::id() && marker_copy.copied_data.is_empty() {
+        Ok(NullifierMarkerPreparationV1::CreateOrAllocateSystemOwned)
+    } else {
+        Err(PoolV1ProgramError::InvalidNullifierMarkerAccount.into())
+    }
 }
 
 #[cfg(test)]
@@ -870,13 +886,13 @@ mod tests {
     }
 }
 
-/// Round 2f differential test: the marker classification (plan before any call, and the re-check on a CPI read
-/// boundary's copy) against the frozen body (3d700effcab), verbatim apart from the name, on constructed markers that
-/// reach every outcome.
+/// Round 2f differential test: the marker classification before any call, and the re-check after the marker's
+/// creation on the creation's CPI read boundary copy, against the frozen body (3d700effcab, verbatim apart from the
+/// name), on constructed markers that reach every outcome. A panic is an outcome.
 #[cfg(test)]
 mod x2f_marker_classification_differential {
     use super::*;
-    use crate::processor::x2f_test_support::{next, Fixture};
+    use crate::processor::x2f_test_support::{next, outcome, Fixture};
     use std::vec;
 
     fn frozen_classify_nullifier_marker_account_v1(
@@ -906,7 +922,7 @@ mod x2f_marker_classification_differential {
     }
 
     #[test]
-    fn classification_and_recheck_agree_with_the_frozen_body() {
+    fn classification_and_recheck_on_the_copy_agree_with_the_frozen_body() {
         use aspis_core::field::M31;
         use aspis_statement::pool_v1::PoolV1TransitionKind;
         let program_id = Pubkey::new_from_array([21u8; 32]);
@@ -924,10 +940,10 @@ mod x2f_marker_classification_differential {
         .unwrap()
         .to_vec();
         let mut state = 0x2f10_u64;
-        let mut seen = std::collections::BTreeMap::new();
-        for case in 0..3000u64 {
+        let mut seen = std::collections::BTreeSet::new();
+        for case in 0..4200u64 {
             let mut marker = Fixture::new(Pubkey::new_from_array([23u8; 32]), program_id, 1_000_000, vec![0u8; POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES]);
-            match case % 12 {
+            match case % 14 {
                 0 => {}
                 1 => marker.data = valid.clone(),
                 2 => {
@@ -949,17 +965,33 @@ mod x2f_marker_classification_differential {
                 8 => marker.owner = other,
                 9 => marker.executable = true,
                 10 => marker.signer = true,
+                11 => marker.data = vec![0u8; 8256],
+                12 => {
+                    marker.owner = other;
+                    marker.data = vec![];
+                }
                 _ => marker.writable = false,
             }
             let info = marker.info();
-            let frozen = frozen_classify_nullifier_marker_account_v1(&program_id, &info);
-            assert_eq!(classify_nullifier_marker_account_v1(&program_id, &info), frozen, "case {case}");
-            // the re-check of the settlement on the values a CPI read boundary returns for this account
+            let frozen = outcome(|| frozen_classify_nullifier_marker_account_v1(&program_id, &info));
+            assert_eq!(outcome(|| classify_nullifier_marker_account_v1(&program_id, &info)), frozen, "case {case}");
+            assert_eq!(outcome(|| recheck_pair_forest_nullifier_marker_v1(&program_id, &info)), frozen, "case {case}");
+            // the re-check after the creation, on the copy a CPI read boundary returns for this account
             let copy = crate::processor::account_copy_v1(&info).unwrap();
-            let state_now = crate::processor::state_after_copy_v1(&crate::processor::account_state_v1(&info), &copy);
-            assert_eq!(recheck_pair_forest_nullifier_marker_values_v1(&program_id, &state_now, &copy.copied_data), frozen, "case {case}");
-            *seen.entry(std::format!("{frozen:?}")).or_insert(0usize) += 1;
+            assert_eq!(
+                outcome(|| recheck_pair_forest_nullifier_marker_copy_v1(&program_id, &info, &copy)),
+                frozen,
+                "case {case}"
+            );
+            seen.insert(std::format!("{frozen:?}"));
         }
-        assert!(seen.len() >= 4, "{seen:?}");
+        for wanted in [
+            std::format!("{:?}", Ok::<_, &str>(Ok::<_, ProgramError>(NullifierMarkerPreparationV1::PopulateProgramOwnedZeroed))),
+            std::format!("{:?}", Ok::<_, &str>(Ok::<_, ProgramError>(NullifierMarkerPreparationV1::CreateOrAllocateSystemOwned))),
+            std::format!("{:?}", Ok::<Result<NullifierMarkerPreparationV1, _>, &str>(Err(ProgramError::from(PoolV1ProgramError::NullifierAlreadyConsumed)))),
+            std::format!("{:?}", Ok::<Result<NullifierMarkerPreparationV1, _>, &str>(Err(ProgramError::from(PoolV1ProgramError::InvalidNullifierMarkerAccount)))),
+        ] {
+            assert!(seen.contains(&wanted), "{wanted} not reached; seen {seen:?}");
+        }
     }
 }

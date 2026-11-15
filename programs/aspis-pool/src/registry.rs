@@ -16,10 +16,7 @@ use aspis_statement::pool_v1::{
 use solana_program::{account_info::AccountInfo, program_error::ProgramError, pubkey::Pubkey};
 use solana_sdk_ids::bpf_loader_upgradeable;
 
-use crate::{
-    error::PoolV1ProgramError,
-    processor::{absent_account_state_v1, account_state_v1, AccountStateV1},
-};
+use crate::error::PoolV1ProgramError;
 
 pub const POOL_V1_VERIFIER_REGISTRY_SEED: &[u8] = b"aspis-verifier-registry-v1";
 pub const POOL_V1_VERIFIER_ENTRY_SEED: &[u8] = b"aspis-verifier-entry-v1";
@@ -140,17 +137,15 @@ impl AuthenticatedVerifierSelectionV1 {
     }
 }
 
-/// The check of the frozen `require_readonly_registry_account` (frozen order and errors) on the account's owner and
-/// flags as values (round 2f).
-fn require_readonly_registry_values(
-    account: &AccountStateV1,
+fn require_readonly_registry_account(
+    account: &AccountInfo,
     registry_program: &Pubkey,
     invalid: PoolV1ProgramError,
 ) -> Result<(), ProgramError> {
-    if account.account_owner != *registry_program
-        || account.account_executable
-        || account.account_is_writable
-        || account.account_is_signer
+    if account.owner != registry_program
+        || account.executable
+        || account.is_writable
+        || account.is_signer
     {
         return Err(invalid.into());
     }
@@ -163,10 +158,6 @@ fn require_readonly_registry_values(
 /// dispatch. The caller must additionally prove that the accepted proof
 /// statement binds the returned Pool and verifier selection, then authenticate
 /// the exact verifier result before any Pool write.
-///
-/// Round 2f: the two accounts' keys, owners, flags and data are read here and passed to
-/// `authenticate_verifier_selection_values_v1`, which makes the frozen checks in the frozen order. A slice that does
-/// not hold exactly two accounts is passed with its length and stand-in values that are never looked at.
 pub(crate) fn authenticate_verifier_selection_v1(
     pool: &Pubkey,
     policy: &VerifierPolicyV1,
@@ -174,91 +165,39 @@ pub(crate) fn authenticate_verifier_selection_v1(
     selection: VerifierSelectionV1,
     current_slot: u64,
 ) -> Result<AuthenticatedVerifierSelectionV1, ProgramError> {
-    if accounts.len() != 2 {
-        let absent = absent_account_state_v1();
-        return authenticate_verifier_selection_values_v1(
-            pool,
-            policy,
-            accounts.len(),
-            &absent,
-            &[],
-            &absent,
-            &[],
-            selection,
-            current_slot,
-        );
-    }
-    let registry_data = match accounts[0].try_borrow_data() {
-        Ok(data) => data,
-        Err(err) => return Err(err),
-    };
-    let entry_data = match accounts[1].try_borrow_data() {
-        Ok(data) => data,
-        Err(err) => return Err(err),
-    };
-    authenticate_verifier_selection_values_v1(
-        pool,
-        policy,
-        2,
-        &account_state_v1(&accounts[0]),
-        &registry_data,
-        &account_state_v1(&accounts[1]),
-        &entry_data,
-        selection,
-        current_slot,
-    )
-}
-
-/// The frozen `authenticate_verifier_selection_v1` (frozen order and errors) on values: `account_count` is the length
-/// of the frozen account slice, `registry_account`/`registry_data` and `entry_account`/`entry_data` the keys, owners,
-/// flags and data of its two accounts (looked at only when `account_count` is 2).
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn authenticate_verifier_selection_values_v1(
-    pool: &Pubkey,
-    policy: &VerifierPolicyV1,
-    account_count: usize,
-    registry_account: &AccountStateV1,
-    registry_data: &[u8],
-    entry_account: &AccountStateV1,
-    entry_data: &[u8],
-    selection: VerifierSelectionV1,
-    current_slot: u64,
-) -> Result<AuthenticatedVerifierSelectionV1, ProgramError> {
     validate_verifier_policy_v1(policy).map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?;
     if policy.flags & POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT != 0 {
-        return authenticate_verifier_selection_values_v2(
-            pool,
-            policy,
-            account_count,
-            registry_account,
-            registry_data,
-            entry_account,
-            entry_data,
-            selection,
-            current_slot,
-        );
+        return authenticate_verifier_selection_v2(pool, policy, accounts, selection, current_slot);
     }
     // A length check and indexing instead of the slice pattern over AccountInfo values
     // (Inconsistent projection: PtrMetadata); same errors for the same lengths.
-    if account_count != 2 {
-        return Err(if account_count < 2 {
+    if accounts.len() != 2 {
+        return Err(if accounts.len() < 2 {
             ProgramError::NotEnoughAccountKeys
         } else {
             ProgramError::InvalidArgument
         });
     }
+    let registry_account = &accounts[0];
+    let entry_account = &accounts[1];
     let registry_program = Pubkey::new_from_array(policy.registry_program);
 
-    require_readonly_registry_values(
+    require_readonly_registry_account(
         registry_account,
         &registry_program,
         PoolV1ProgramError::InvalidVerifierRegistry,
     )?;
-    if registry_account.account_key != pool_v1_verifier_registry_address(&registry_program, pool).0 {
+    if *registry_account.key != pool_v1_verifier_registry_address(&registry_program, pool).0 {
         return Err(PoolV1ProgramError::InvalidVerifierRegistryAddress.into());
     }
-    let registry = decode_verifier_registry_v1(registry_data)
-        .map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?;
+    let registry = {
+        let data = match registry_account.try_borrow_data() {
+            Ok(data) => data,
+            Err(err) => return Err(err),
+        };
+        decode_verifier_registry_v1(&data)
+            .map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?
+    };
     let policy_requires_immutable =
         policy.flags & POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY != 0;
     if registry.pool != pool.to_bytes()
@@ -272,7 +211,7 @@ pub(crate) fn authenticate_verifier_selection_values_v1(
         return Err(PoolV1ProgramError::VerifierRegistryPaused.into());
     }
 
-    require_readonly_registry_values(
+    require_readonly_registry_account(
         entry_account,
         &registry_program,
         PoolV1ProgramError::InvalidVerifierEntry,
@@ -284,11 +223,17 @@ pub(crate) fn authenticate_verifier_selection_values_v1(
         &selection.release_binding,
     )
     .0;
-    if entry_account.account_key != expected_entry {
+    if *entry_account.key != expected_entry {
         return Err(PoolV1ProgramError::InvalidVerifierEntryAddress.into());
     }
-    let entry = decode_verifier_registry_entry_v1(entry_data)
-        .map_err(|_| PoolV1ProgramError::InvalidVerifierEntry)?;
+    let entry = {
+        let data = match entry_account.try_borrow_data() {
+            Ok(data) => data,
+            Err(err) => return Err(err),
+        };
+        decode_verifier_registry_entry_v1(&data)
+            .map_err(|_| PoolV1ProgramError::InvalidVerifierEntry)?
+    };
     if entry.pool != pool.to_bytes()
         || entry.policy_binding != policy.policy_binding
         || entry.verifier_program != selection.verifier_program
@@ -335,33 +280,28 @@ pub(crate) fn stored_bump_address_matches(
     Pubkey::create_program_address(seeds_with_bump, program_id).is_ok_and(|address| &address == key)
 }
 
-/// The frozen `authenticate_verifier_selection_v2` (frozen order and errors) on values, as
-/// `authenticate_verifier_selection_values_v1` (round 2f).
-#[allow(clippy::too_many_arguments)]
-fn authenticate_verifier_selection_values_v2(
+fn authenticate_verifier_selection_v2(
     pool: &Pubkey,
     policy: &VerifierPolicyV1,
-    account_count: usize,
-    registry_account: &AccountStateV1,
-    registry_data: &[u8],
-    entry_account: &AccountStateV1,
-    entry_data: &[u8],
+    accounts: &[AccountInfo],
     selection: VerifierSelectionV1,
     current_slot: u64,
 ) -> Result<AuthenticatedVerifierSelectionV1, ProgramError> {
     // A length check and indexing instead of the slice pattern over AccountInfo values
     // (Inconsistent projection: PtrMetadata); same errors for the same lengths.
-    if account_count != 2 {
-        return Err(if account_count < 2 {
+    if accounts.len() != 2 {
+        return Err(if accounts.len() < 2 {
             ProgramError::NotEnoughAccountKeys
         } else {
             ProgramError::InvalidArgument
         });
     }
+    let registry_account = &accounts[0];
+    let entry_account = &accounts[1];
     let registry_program = Pubkey::new_from_array(policy.registry_program);
     let loader = bpf_loader_upgradeable::id();
 
-    require_readonly_registry_values(
+    require_readonly_registry_account(
         registry_account,
         &registry_program,
         PoolV1ProgramError::InvalidVerifierRegistry,
@@ -374,7 +314,13 @@ fn authenticate_verifier_selection_values_v2(
     // error precedence (address error before image error) on rejection paths.
     // The locals holding the decoded registry are not named `registry` (the name of an
     // emitted module); renamed `registry_image`.
-    let registry_image = decode_verifier_registry_v2(registry_data).ok();
+    let registry_image = {
+        let data = match registry_account.try_borrow_data() {
+            Ok(data) => data,
+            Err(err) => return Err(err),
+        };
+        decode_verifier_registry_v2(&data).ok()
+    };
     let registry_address_matches = registry_image.as_ref().is_some_and(|registry_image| {
         stored_bump_address_matches(
             &[
@@ -383,11 +329,11 @@ fn authenticate_verifier_selection_values_v2(
                 &[registry_image.bump],
             ],
             &registry_program,
-            &registry_account.account_key,
+            registry_account.key,
         )
     });
     if !registry_address_matches
-        && registry_account.account_key != pool_v1_verifier_registry_v2_address(&registry_program, pool).0
+        && *registry_account.key != pool_v1_verifier_registry_v2_address(&registry_program, pool).0
     {
         return Err(PoolV1ProgramError::InvalidVerifierRegistryAddress.into());
     }
@@ -415,12 +361,18 @@ fn authenticate_verifier_selection_values_v2(
         return Err(PoolV1ProgramError::VerifierRegistryPaused.into());
     }
 
-    require_readonly_registry_values(
+    require_readonly_registry_account(
         entry_account,
         &registry_program,
         PoolV1ProgramError::InvalidVerifierEntry,
     )?;
-    let entry = decode_verifier_registry_entry_v2(entry_data).ok();
+    let entry = {
+        let data = match entry_account.try_borrow_data() {
+            Ok(data) => data,
+            Err(err) => return Err(err),
+        };
+        decode_verifier_registry_entry_v2(&data).ok()
+    };
     let entry_address_matches = entry.as_ref().is_some_and(|entry| {
         stored_bump_address_matches(
             &[
@@ -431,12 +383,12 @@ fn authenticate_verifier_selection_values_v2(
                 &[entry.bump],
             ],
             &registry_program,
-            &entry_account.account_key,
+            entry_account.key,
         )
     });
     if !entry_address_matches
-        && entry_account.account_key
-            != pool_v1_verifier_entry_v2_address(
+        && entry_account.key
+            != &pool_v1_verifier_entry_v2_address(
                 &registry_program,
                 pool,
                 &selection.profile_binding,
@@ -1209,366 +1161,5 @@ mod tests {
             100,
         )
         .is_ok());
-    }
-
-    // ---- Round 2f differential test: the registry authentication (now the frozen checks on the two accounts'
-    // values) against the frozen bodies (3d700effcab), verbatim apart from the names. ----
-
-    fn frozen_require_readonly_registry_account(
-        account: &AccountInfo,
-        registry_program: &Pubkey,
-        invalid: PoolV1ProgramError,
-    ) -> Result<(), ProgramError> {
-        if account.owner != registry_program
-            || account.executable
-            || account.is_writable
-            || account.is_signer
-        {
-            return Err(invalid.into());
-        }
-        Ok(())
-    }
-
-    fn frozen_authenticate_verifier_selection_v1(
-        pool: &Pubkey,
-        policy: &VerifierPolicyV1,
-        accounts: &[AccountInfo],
-        selection: VerifierSelectionV1,
-        current_slot: u64,
-    ) -> Result<AuthenticatedVerifierSelectionV1, ProgramError> {
-        validate_verifier_policy_v1(policy).map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?;
-        if policy.flags & POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT != 0 {
-            return frozen_authenticate_verifier_selection_v2(pool, policy, accounts, selection, current_slot);
-        }
-        let [registry_account, entry_account] = accounts else {
-            return Err(if accounts.len() < 2 {
-                ProgramError::NotEnoughAccountKeys
-            } else {
-                ProgramError::InvalidArgument
-            });
-        };
-        let registry_program = Pubkey::new_from_array(policy.registry_program);
-
-        frozen_require_readonly_registry_account(
-            registry_account,
-            &registry_program,
-            PoolV1ProgramError::InvalidVerifierRegistry,
-        )?;
-        if registry_account.key != &pool_v1_verifier_registry_address(&registry_program, pool).0 {
-            return Err(PoolV1ProgramError::InvalidVerifierRegistryAddress.into());
-        }
-        let registry = {
-            let data = registry_account.try_borrow_data()?;
-            decode_verifier_registry_v1(&data)
-                .map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?
-        };
-        let policy_requires_immutable =
-            policy.flags & POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY != 0;
-        if registry.pool != pool.to_bytes()
-            || registry.authority != policy.registry_authority
-            || registry.policy_binding != policy.policy_binding
-            || registry.is_immutable() != policy_requires_immutable
-        {
-            return Err(PoolV1ProgramError::InvalidVerifierRegistry.into());
-        }
-        if registry.is_paused() {
-            return Err(PoolV1ProgramError::VerifierRegistryPaused.into());
-        }
-
-        frozen_require_readonly_registry_account(
-            entry_account,
-            &registry_program,
-            PoolV1ProgramError::InvalidVerifierEntry,
-        )?;
-        let expected_entry = pool_v1_verifier_entry_address(
-            &registry_program,
-            pool,
-            &selection.profile_binding,
-            &selection.release_binding,
-        )
-        .0;
-        if entry_account.key != &expected_entry {
-            return Err(PoolV1ProgramError::InvalidVerifierEntryAddress.into());
-        }
-        let entry = {
-            let data = entry_account.try_borrow_data()?;
-            decode_verifier_registry_entry_v1(&data)
-                .map_err(|_| PoolV1ProgramError::InvalidVerifierEntry)?
-        };
-        if entry.pool != pool.to_bytes()
-            || entry.policy_binding != policy.policy_binding
-            || entry.verifier_program != selection.verifier_program
-            || entry.profile_binding != selection.profile_binding
-            || entry.release_binding != selection.release_binding
-            || entry.statement_version != selection.statement_version
-        {
-            return Err(PoolV1ProgramError::VerifierSelectionMismatch.into());
-        }
-        if entry.status != VerifierEntryStatusV1::Active {
-            return Err(PoolV1ProgramError::VerifierEntryInactive.into());
-        }
-        if current_slot < entry.activation_slot {
-            return Err(PoolV1ProgramError::VerifierEntryNotActiveYet.into());
-        }
-        if entry.retirement_slot != POOL_V1_VERIFIER_ENTRY_NO_RETIREMENT_SLOT
-            && current_slot >= entry.retirement_slot
-        {
-            return Err(PoolV1ProgramError::VerifierEntryRetired.into());
-        }
-
-        Ok(AuthenticatedVerifierSelectionV1 {
-            policy: *policy,
-            pool: entry.pool,
-            verifier_program: entry.verifier_program,
-            profile_binding: entry.profile_binding,
-            release_binding: entry.release_binding,
-            statement_version: entry.statement_version,
-            registry_generation: registry.generation,
-            expected_verifier_loader: None,
-            authenticated_at_slot: current_slot,
-        })
-    }
-
-    fn frozen_authenticate_verifier_selection_v2(
-        pool: &Pubkey,
-        policy: &VerifierPolicyV1,
-        accounts: &[AccountInfo],
-        selection: VerifierSelectionV1,
-        current_slot: u64,
-    ) -> Result<AuthenticatedVerifierSelectionV1, ProgramError> {
-        let [registry_account, entry_account] = accounts else {
-            return Err(if accounts.len() < 2 {
-                ProgramError::NotEnoughAccountKeys
-            } else {
-                ProgramError::InvalidArgument
-            });
-        };
-        let registry_program = Pubkey::new_from_array(policy.registry_program);
-        let loader = bpf_loader_upgradeable::id();
-
-        frozen_require_readonly_registry_account(
-            registry_account,
-            &registry_program,
-            PoolV1ProgramError::InvalidVerifierRegistry,
-        )?;
-        // Stored canonical bumps (G_R1.8 pattern). The registry program writes the
-        // canonical registry/programdata bumps at initialization and re-checks
-        // them in its decoder; only it can create accounts at its PDAs. One
-        // `create_program_address` per address replaces each bump search. A
-        // mismatch falls back to the canonical search only to keep the previous
-        // error precedence (address error before image error) on rejection paths.
-        let registry = {
-            let data = registry_account.try_borrow_data()?;
-            decode_verifier_registry_v2(&data).ok()
-        };
-        let registry_address_matches = registry.as_ref().is_some_and(|registry| {
-            stored_bump_address_matches(
-                &[
-                    POOL_V1_VERIFIER_REGISTRY_V2_SEED,
-                    pool.as_ref(),
-                    &[registry.bump],
-                ],
-                &registry_program,
-                registry_account.key,
-            )
-        });
-        if !registry_address_matches
-            && registry_account.key != &pool_v1_verifier_registry_v2_address(&registry_program, pool).0
-        {
-            return Err(PoolV1ProgramError::InvalidVerifierRegistryAddress.into());
-        }
-        let registry = registry.ok_or(PoolV1ProgramError::InvalidVerifierRegistry)?;
-        let expected_registry_programdata = Pubkey::create_program_address(
-            &[registry_program.as_ref(), &[registry.programdata_bump]],
-            &loader,
-        )
-        .map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?;
-        if !registry_address_matches
-            || registry.pool != pool.to_bytes()
-            || registry.authority != policy.registry_authority
-            || registry.policy_binding != policy.policy_binding
-            || !registry.is_immutable()
-            || registry.registry_program != policy.registry_program
-            || registry.loader_program != loader.to_bytes()
-            || registry.programdata_address != expected_registry_programdata.to_bytes()
-        {
-            return Err(PoolV1ProgramError::InvalidVerifierRegistry.into());
-        }
-        if registry.is_paused() {
-            return Err(PoolV1ProgramError::VerifierRegistryPaused.into());
-        }
-
-        frozen_require_readonly_registry_account(
-            entry_account,
-            &registry_program,
-            PoolV1ProgramError::InvalidVerifierEntry,
-        )?;
-        let entry = {
-            let data = entry_account.try_borrow_data()?;
-            decode_verifier_registry_entry_v2(&data).ok()
-        };
-        let entry_address_matches = entry.as_ref().is_some_and(|entry| {
-            stored_bump_address_matches(
-                &[
-                    POOL_V1_VERIFIER_ENTRY_V2_SEED,
-                    pool.as_ref(),
-                    &selection.profile_binding,
-                    &selection.release_binding,
-                    &[entry.bump],
-                ],
-                &registry_program,
-                entry_account.key,
-            )
-        });
-        if !entry_address_matches
-            && entry_account.key
-                != &pool_v1_verifier_entry_v2_address(
-                    &registry_program,
-                    pool,
-                    &selection.profile_binding,
-                    &selection.release_binding,
-                )
-                .0
-        {
-            return Err(PoolV1ProgramError::InvalidVerifierEntryAddress.into());
-        }
-        let entry = entry.ok_or(PoolV1ProgramError::InvalidVerifierEntry)?;
-        if !entry_address_matches {
-            return Err(PoolV1ProgramError::InvalidVerifierEntry.into());
-        }
-        let selected_program = Pubkey::new_from_array(selection.verifier_program);
-        let expected_verifier_programdata = Pubkey::create_program_address(
-            &[selected_program.as_ref(), &[entry.programdata_bump]],
-            &loader,
-        )
-        .map_err(|_| PoolV1ProgramError::VerifierSelectionMismatch)?;
-        if entry.pool != pool.to_bytes()
-            || entry.policy_binding != policy.policy_binding
-            || entry.verifier_program != selection.verifier_program
-            || entry.profile_binding != selection.profile_binding
-            || entry.release_binding != selection.release_binding
-            || entry.statement_version != selection.statement_version
-            || entry.loader_program != loader.to_bytes()
-            || entry.programdata_address != expected_verifier_programdata.to_bytes()
-            || entry.expected_upgrade_authority != [0u8; 32]
-        {
-            return Err(PoolV1ProgramError::VerifierSelectionMismatch.into());
-        }
-        if entry.status != VerifierEntryStatusV1::Active {
-            return Err(PoolV1ProgramError::VerifierEntryInactive.into());
-        }
-        if current_slot < entry.activation_slot {
-            return Err(PoolV1ProgramError::VerifierEntryNotActiveYet.into());
-        }
-        if entry.retirement_slot != POOL_V1_VERIFIER_ENTRY_NO_RETIREMENT_SLOT
-            && current_slot >= entry.retirement_slot
-        {
-            return Err(PoolV1ProgramError::VerifierEntryRetired.into());
-        }
-
-        Ok(AuthenticatedVerifierSelectionV1 {
-            policy: *policy,
-            pool: entry.pool,
-            verifier_program: entry.verifier_program,
-            profile_binding: entry.profile_binding,
-            release_binding: entry.release_binding,
-            statement_version: entry.statement_version,
-            registry_generation: registry.generation,
-            expected_verifier_loader: Some(loader.to_bytes()),
-            authenticated_at_slot: current_slot,
-        })
-    }
-
-    #[test]
-    fn x2f_authentication_agrees_with_the_frozen_bodies() {
-        use crate::processor::x2f_test_support::next;
-        use std::{vec, vec::Vec};
-        let mut state = 0x2f30_u64;
-        let mut seen = std::collections::BTreeMap::new();
-        for v2 in [false, true] {
-            let registry_program = Pubkey::new_from_array([41u8; 32]);
-            let pool = Pubkey::new_from_array([42u8; 32]);
-            let base_policy = if v2 { immutable_deployment_policy(registry_program) } else { policy(registry_program) };
-            let base_selection = selection();
-            let (registry_key, entry_key, registry_bytes, entry_bytes) = if v2 {
-                (
-                    pool_v1_verifier_registry_v2_address(&registry_program, &pool).0,
-                    pool_v1_verifier_entry_v2_address(&registry_program, &pool, &base_selection.profile_binding, &base_selection.release_binding).0,
-                    encode_verifier_registry_v2(&registry_v2(registry_program, pool)).unwrap().to_vec(),
-                    encode_verifier_registry_entry_v2(&entry_v2(registry_program, pool)).unwrap().to_vec(),
-                )
-            } else {
-                (
-                    pool_v1_verifier_registry_address(&registry_program, &pool).0,
-                    pool_v1_verifier_entry_address(&registry_program, &pool, &base_selection.profile_binding, &base_selection.release_binding).0,
-                    encode_verifier_registry_v1(&registry(pool, 0)).unwrap().to_vec(),
-                    encode_verifier_registry_entry_v1(&entry(pool)).unwrap().to_vec(),
-                )
-            };
-            for case in 0..1500u64 {
-                let mut policy = base_policy;
-                let mut selection = base_selection;
-                let mut keys = [registry_key, entry_key, Pubkey::new_from_array([43u8; 32])];
-                let mut owners = [registry_program, registry_program, registry_program];
-                let mut flags = [(false, false, false); 3];
-                let mut data = [registry_bytes.clone(), entry_bytes.clone(), vec![0u8; 4]];
-                let mut count = 2usize;
-                let mut slot = 1000u64;
-                match case % 20 {
-                    0 => {}
-                    1 => count = (next(&mut state) % 4) as usize,
-                    2 => owners[(next(&mut state) % 2) as usize] = Pubkey::new_from_array([44u8; 32]),
-                    3 => flags[(next(&mut state) % 2) as usize].0 = true,
-                    4 => flags[(next(&mut state) % 2) as usize].1 = true,
-                    5 => flags[(next(&mut state) % 2) as usize].2 = true,
-                    6 => keys[(next(&mut state) % 2) as usize] = Pubkey::new_from_array([45u8; 32]),
-                    7 | 8 | 9 => {
-                        let i = (next(&mut state) % 2) as usize;
-                        let at = (next(&mut state) % data[i].len() as u64) as usize;
-                        data[i][at] ^= 1 + (next(&mut state) % 255) as u8;
-                    }
-                    10 => {
-                        let i = (next(&mut state) % 2) as usize;
-                        let n = (next(&mut state) % data[i].len() as u64) as usize;
-                        data[i].truncate(n);
-                    }
-                    11 => policy.flags ^= 1 << (next(&mut state) % 8),
-                    12 => policy.registry_authority[0] ^= 1,
-                    13 => policy.policy_binding[0] ^= 1,
-                    14 => selection.verifier_program[0] ^= 1,
-                    15 => selection.profile_binding[0] ^= 1,
-                    16 => selection.statement_version ^= 1,
-                    17 => slot = next(&mut state) % 200,
-                    18 => slot = u64::MAX,
-                    _ => policy.registry_program[0] ^= 1,
-                }
-                let mut lamports = [1u64; 3];
-                let mut infos = Vec::new();
-                for (((key, owner), (signer, writable, executable)), (lamports, data)) in keys
-                    .iter()
-                    .zip(owners.iter())
-                    .zip(flags.iter())
-                    .zip(lamports.iter_mut().zip(data.iter_mut()))
-                    .take(count)
-                {
-                    infos.push(AccountInfo::new(key, *signer, *writable, lamports, data, owner, *executable, Epoch::default()));
-                }
-                let frozen = frozen_authenticate_verifier_selection_v1(&pool, &policy, &infos, selection, slot);
-                assert_eq!(authenticate_verifier_selection_v1(&pool, &policy, &infos, selection, slot), frozen, "v2 {v2} case {case}");
-                // the settlement's path: the values read (the data copied) before its first cross-program call
-                let absent = crate::processor::absent_account_state_v1();
-                let state0 = if count > 0 { crate::processor::account_state_v1(&infos[0]) } else { absent };
-                let state1 = if count > 1 { crate::processor::account_state_v1(&infos[1]) } else { absent };
-                let data0 = if count > 0 { infos[0].try_borrow_data().unwrap().to_vec() } else { Vec::new() };
-                let data1 = if count > 1 { infos[1].try_borrow_data().unwrap().to_vec() } else { Vec::new() };
-                assert_eq!(
-                    authenticate_verifier_selection_values_v1(&pool, &policy, count, &state0, &data0, &state1, &data1, selection, slot),
-                    frozen,
-                    "v2 {v2} case {case}"
-                );
-                *seen.entry(std::format!("{:?}", frozen.map(|_| ()))).or_insert(0usize) += 1;
-            }
-        }
-        assert!(seen.len() >= 8, "{seen:?}");
     }
 }

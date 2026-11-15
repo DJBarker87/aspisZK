@@ -59,6 +59,13 @@ pair-forest-source-result-invariant-audit = ["pair-forest-source-invariant-audit
 # by the default-off V7 candidate aggregate while remaining absent from
 # `default`.
 pair-forest-deposit-invariant-audit = ["pair-forest-account-evidence"]
+# The SDK's `entrypoint!` installs its default bump allocator unless the program crate enables a feature with this
+# name. Enabled only through `pool-heap-measure-audit`.
+custom-heap = []
+# Default-off heap measurement build: the same bump allocator, installed by the Pool itself, and one log of the
+# bytes allocated when the instruction returns (its heap high-water mark; the allocator never frees). Logging changes
+# compute, so compute is never read from this build. Never part of a release feature list.
+pool-heap-measure-audit = ["custom-heap"]
 
 [dependencies]
 aspis-core.workspace = true
