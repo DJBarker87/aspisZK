@@ -14,8 +14,11 @@ A tool record, not a proof.
         extra or missing write, another account or range, or another order fails.
     c2  Every path that ends in an error after a write must have written a prefix of the reference sequence of its
         label (the instruction fails; the runtime discards its writes). Reported with the count.
-    c3  The entry: the same comparison from the program entry, against the union of the handlers' reference sets
-        (no path runs the writes of two handlers, or a write outside them).
+    c3  The entry (the reference's `entry`; the emitted definition of that name): the same comparison from the program
+        entry, against the union of the handlers' reference sets, plus the empty sequence where the reference lists
+        reachable routes without writes (no path runs the writes of two handlers, or a write outside them).
+    A write is a byte range of an account's data (boundary form D; form Z as [0, len)) or its lamports (form L); the
+    form of each boundary comes from the arity of its bodiless declaration (fv_emit_writeseq.py).
     c4  Every definition of the emission that may write is either inlined on some handler run, or reaches a write
         only through calls of handler roots (the dispatch and the entry). Nothing else may call the boundary.
 usage: fv_emit_gate_writeorder_seq.py <program config.json> <raw dir> <reference.json>  (report; gate line last)
@@ -27,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fv_emit_lean import blocks  # noqa: E402
-from fv_emit_writeseq import Engine, run_root, Unsupported, short  # noqa: E402
+from fv_emit_writeseq import Engine, run_root, Unsupported, short, wkey  # noqa: E402
 
 NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+')
 
@@ -76,7 +79,7 @@ def analyse(raw, bnd, reads):
 
 
 def seqkey(writes):
-    return tuple("%s [%s, %s)" % (w["account"], w["range"][0], w["range"][1]) for w in writes)
+    return tuple(wkey(w) for w in writes)
 
 
 def label_of(path, labels):
@@ -129,8 +132,7 @@ def main():
             continue
         root = cands[0]
         roots.append(root)
-        F = {(p['label'], tuple("%s [%s, %s)" % (x['account'], x['range'][0], x['range'][1])
-                                for x in p['normalised'])) for p in h['paths']}
+        F = {(p['label'], tuple(wkey(x) for x in p['normalised'])) for p in h['paths']}
         labels = {p['label'] for p in h['paths'] if p['label']}
         union |= F
         per_handler.append(F)
@@ -178,7 +180,12 @@ def main():
             print('    c2 no error exit after a write')
         for b in bad:
             print('    FAIL %s' % b)
-    entry = cfg.get('entry_root', 'processor.process_instruction')
+    if ref.get('entry_paths_without_writes'):
+        # reachable entry routes of the frozen program that write nothing (derived in the reference)
+        union.add(('', ()))
+    entry = ref.get('entry') or cfg.get('entry_root', 'processor.process_instruction')
+    ents = [n for n in eng.trees if n == entry or n.split('.')[-1] == entry]
+    entry = ents[0] if len(ents) == 1 else entry
     if entry in eng.trees:
         try:
             paths = run_root(eng, entry)
