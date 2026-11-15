@@ -1,7 +1,7 @@
 #![cfg(feature = "pair-forest-account-evidence")]
 //! Differential tests of the Pool's round-2 rewritten stages against the FROZEN Pool source (3d700effcab).
 //!
-//! Stream C, branch streamc/pooltests-20261115, base 43f80fd9d67 (round 2f, final). Tests on listed inputs; nothing
+//! Stream C, branch streamc/pooltests-20261115, first written on 43f80fd9d67 (round 2f, final), rebased onto 80a44547ef4 (round 2g). Tests on listed inputs; nothing
 //! here is a proof of equivalence.
 //!
 //! What is compared. For each handler or planner, the same constructed input (accounts as `AccountInfo` over
@@ -23,7 +23,7 @@
 //! the mirror use only `pub(crate)` or `pub` items of the head.
 //!
 //! Head function and the frozen function it is compared with (frozen lines are at 3d700effcab, in the file named; head
-//! lines are at 43f80fd9d67, in `programs/aspis-pool/src`):
+//! lines are at 43f80fd9d67, in `programs/aspis-pool/src`; round 2g moved the pair_forest.rs head lines):
 //!
 //! | test | head | frozen (whole function) |
 //! |---|---|---|
@@ -6073,13 +6073,46 @@ mod deposit {
                 }
             }
         }
+        // 5. the lane's stored root and frontier (round 2g skips a second stored-root validation): every byte of the lane
+        //    image flipped (two bit patterns), and the lane root replaced by another canonical digest, with and without the
+        //    page's retained root changed to match, in every mode
+        let n5_shapes = [(Mode::Genesis, 0usize), (Mode::SamePage, 1), (Mode::SamePage, 50), (Mode::SamePage, 254), (Mode::Rollover, 255)];
+        let mut n5 = 0usize;
+        for (mode, k) in n5_shapes {
+            let (fixtures0, data0) = base(&mut state, &program_id, &trees, mode, k);
+            for at in 0..fixtures0[1].data.len() {
+                for pattern in [0x01u8, 0x80] {
+                    let mut fixtures = fixtures0.clone();
+                    fixtures[1].data[at] ^= pattern;
+                    check(&mut stats, program_id, &Hcase { fixtures, data: data0.clone(), fail_at: None, hold: None, slot: 0 }, &format!("lane byte {at} ^ {pattern:#x} {mode:?} k={k}"), mode);
+                    n5 += 1;
+                }
+            }
+            let leaves = if mode == Mode::Genesis { 0 } else { k };
+            let old_root = aspis_statement::encode_digest_canonical(&trees[leaves].root);
+            let new_root = aspis_statement::encode_digest_canonical(&digest(555 + k as u32));
+            for with_page in [false, true] {
+                let mut fixtures = fixtures0.clone();
+                let lane = &mut fixtures[1].data;
+                let pos = lane.windows(32).position(|w| w == old_root).expect("root bytes in the lane image");
+                lane[pos..pos + 32].copy_from_slice(&new_root);
+                if with_page && mode != Mode::Genesis {
+                    let page = &mut fixtures[2].data;
+                    let slot = 64 + 32 * (leaves % 256);
+                    page[slot..slot + 32].copy_from_slice(&new_root);
+                }
+                check(&mut stats, program_id, &Hcase { fixtures, data: data0.clone(), fail_at: None, hold: None, slot: 0 }, &format!("lane root replaced (page too: {with_page}) {mode:?} k={k}"), mode);
+                n5 += 1;
+            }
+        }
         stats.tally.show("deposit");
         std::println!("deposit: by mode {:?}, accepted by mode {:?}", stats.by_mode, stats.accepted_by_mode);
         std::println!("deposit: CPI calls per run {:?}", stats.calls_hist);
         std::println!("deposit: {} cases differ only as FINDING D1 (borrow ordering under a held borrow), first: {:?}", stats.partial, stats.first_partial);
         std::println!("deposit: first deterministic reproducer: {:?}", stats.first_det);
         assert!(stats.partial > 0 && stats.first_det.is_some(), "D1 not reproduced");
-        assert_eq!(stats.cases, n1 + n2 * (10 * 2 + 8 * 2 + 11 * 2) + n3 * 3 * 6 + n4 * 4 * 5 * 3);
+        assert_eq!(stats.cases, n1 + n2 * (10 * 2 + 8 * 2 + 11 * 2) + n3 * 3 * 6 + n4 * 4 * 5 * 3 + n5);
+        assert_eq!(n5, 5 * (768 * 2 + 2));
         for mode in ["Genesis", "SamePage", "Rollover"] {
             assert!(stats.accepted_by_mode.get(mode).copied().unwrap_or(0) >= 50, "too few accepted {mode} runs");
         }
