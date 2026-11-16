@@ -169,3 +169,15 @@ theorem scan_proof_buffer_wrong_length (bytes : Slice U8) (h : bytes.val.length 
     r1_pool_adapter.scan_proof_buffer bytes =
       .ok (.Err solana_program_error.ProgramError.InvalidAccountData)
 ```
+
+## AspisAdapterEmit.lean:22 — emit_result_success
+
+```lean
+theorem emit_result_success (statement : PoolV1PairForestTerminalStatementV1)
+    (bytes : Array U8 792#usize)
+    (h : r1_pool_adapter.emit_result statement = .ok (.Ok bytes)) :
+    validate_pool_v1_pair_forest_terminal_result_against_statement_v1 statement
+      (statementResult statement) = .ok (.Ok ()) ∧
+    encode_pool_v1_pair_forest_terminal_result_v1 (statementResult statement) = .ok (.Ok bytes) ∧
+    bytes.val.length = 792
+```
