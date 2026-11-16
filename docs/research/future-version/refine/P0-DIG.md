@@ -7465,3 +7465,136 @@ The two successful VerifiedState audits add exactly the eight pinned
 externals already enumerated for verify_finish_success above, with the
 same trust rows and no new behavioural contract. No other axiom occurs.
 Status: target not yet established.
+
+### Seventh compiled piece: semantic record/casual-state correspondence
+
+`lean/refine/AspisDigCausalRecords.lean:13`:
+
+```lean
+theorem recordAt_bytes (p : r1_wire.Prefix) (row : U8) :
+    codecModelBytes (recordAt p row) =
+      ((p.records.val.map codecModelBytes)[row.val]?).getD []
+```
+
+`lean/refine/AspisDigCausalRecords.lean:31`:
+
+```lean
+theorem prefixStep_state (H : Oracle) (p : r1_wire.Prefix) (t : T) (row : U8) :
+    FinalRows.stateOfBytes (prefixStep H p t row).state =
+      recordStep H p row.val (FinalRows.stateOfBytes t.state)
+```
+
+`lean/refine/AspisDigCausalRecords.lean:39`:
+
+```lean
+theorem byteRow_val (n : Nat) (h : n < 256) : (byteRow n).val = n
+```
+
+`lean/refine/AspisDigCausalRecords.lean:42`:
+
+```lean
+theorem rowList_succ (n : Nat) : rowList (n+1) = rowList n ++ [byteRow n]
+```
+
+`lean/refine/AspisDigCausalRecords.lean:46`:
+
+```lean
+theorem fold_record_state (H : Oracle) (p : r1_wire.Prefix) (t : T)
+    (n : Nat) (hn : n ≤ 27) :
+    FinalRows.stateOfBytes ((rowList n).foldl (prefixStep H p) t).state =
+      recordState H p n (FinalRows.stateOfBytes t.state)
+```
+
+`lean/refine/AspisDigCausalRecords.lean:59`:
+
+```lean
+theorem semanticRows_rowList : semanticRows = rowList 27
+```
+
+`lean/refine/AspisDigCausalRecords.lean:64`:
+
+```lean
+theorem verified_record_state (H : Oracle) (pub : Semantic.EmittedPublic)
+    (mpub : Semantic.ModelPublic) (bytes : Slice U8) (sem : r1_semantic.Verified Unit)
+    (hpub : Semantic.absPublic pub = .ok (some mpub))
+    (h : r1_semantic.verify_unobserved (dig H) pub bytes () = .ok (.Ok sem)) :
+    ∃ p : r1_wire.Prefix, r1_wire.Prefix.parse bytes = .ok (.Ok p) ∧
+      FinalRows.stateOfBytes sem.transcript.state =
+        recordState H p 27 (H (RawTranscriptFrameBytes.publicInit mpub.pubBytes
+          (FinalRows.stateOfBytes p.c1_root)))
+```
+
+`lean/refine/AspisDigCausalSemanticState.lean:18`:
+
+```lean
+theorem semanticRows_zero (fuel : Nat) (b : Bytes) (rs : List Bytes)
+    (h : OraclePortCompactDraft.semanticRows (fuel+1) 0 b = some rs) :
+    rs[0]?.getD [] = PublicInitFrame.emptyRecord
+```
+
+`lean/refine/AspisDigCausalSemanticState.lean:42`:
+
+```lean
+theorem parsed_zero (b : Bytes) (parsed : Parsed)
+    (hp : AspisOneTx.parseSummed b = some parsed) :
+    parsed.semantic[0]?.getD [] = PublicInitFrame.emptyRecord
+```
+
+`lean/refine/AspisDigCausalSemanticState.lean:58`:
+
+```lean
+theorem recordStep_row (H : Oracle) (b : Bytes) (p : r1_wire.Prefix)
+    (i : Nat) (hi : i < 27) (s : State) :
+    recordStep H p i s = (step H (H (RawTranscriptFrameBytes.absorb s i
+      (rowBytes (storedView b (prefixParsed b p)) i)))).2
+```
+
+`lean/refine/AspisDigCausalSemanticState.lean:66`:
+
+```lean
+theorem record_state_causal (H : Oracle) (pub : LiteralTranscript.Public)
+    (b : Bytes) (p : r1_wire.Prefix)
+    (hp : AspisOneTx.parseSummed b = some (prefixParsed b p))
+    (n : Nat) (hlo : 1 ≤ n) (hhi : n ≤ 26) :
+    recordState H p n (H (RawTranscriptFrameBytes.publicInit pub.pubBytes (rootState b))) =
+      causalState H pub b (prefixParsed b p) n
+```
+
+`lean/refine/AspisDigCausalSemanticState.lean:88`:
+
+```lean
+theorem record_state_reseed (H : Oracle) (pub : LiteralTranscript.Public)
+    (b : Bytes) (p : r1_wire.Prefix)
+    (hp : AspisOneTx.parseSummed b = some (prefixParsed b p)) :
+    H (RawTranscriptFrameBytes.reseed pub.tag
+      (recordState H p 27 (H (RawTranscriptFrameBytes.publicInit pub.pubBytes (rootState b))))) =
+      causalState H pub b (prefixParsed b p) 27
+```
+
+recordAt_bytes, prefixStep_state and verified_record_state are local
+source/helper projections. The other results normalize the existing model
+by induction. prefixParsed is exactly the supplied b plus the native
+Prefix's ordered record bytes; it has no proof fields. The semantic-row
+model/source normalization assumes only actual parseSummed success at this
+concrete byte-derived Parsed value. It proves row zero is the fixed empty
+record, states through row 25 agree, and applying the single actual opening
+reseed to the post-row-26 state yields causalState 27. No state equation,
+reader success, arithmetic conclusion or public validity is assumed.
+
+CausalRecords attempt 1 failed on empty-array notation normalization;
+attempt 2 passed: exit 0, 0:04.97, peak RSS 4427336 KiB, swaps 0.
+CausalSemanticState attempt 1 exposed Option bind normalization and
+recursive simplification of causalState 27. The replacement unfolds only
+the outer row-26 recurrence with conv_rhs, keeping all predecessor states
+symbolic. Attempt 2 needed the five-byte empty-header equality. Attempt 3
+passed: exit 0, 0:05.38, peak RSS 4423648 KiB, swaps 0. No limit was raised
+and no memory-pressure event occurred. All audits have only the three
+logical axioms, except verified_record_state, which has the same eight
+pinned externals/trust rows as verified_state. Exact receipts retain all
+intermediate failures and hashes.
+
+Receipt source_revision identifies the base revision of each uncommitted
+lane overlay; the separately recorded target SHA-256 identifies the exact
+compiled source. The initial environment-closure receipts used the
+content-identical merge identifier noted above. Later source commits are
+identified in the repository history. Status: target not yet established.
