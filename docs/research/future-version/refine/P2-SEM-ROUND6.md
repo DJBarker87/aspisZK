@@ -1008,3 +1008,60 @@ AspisRefine.Semantic.state_group_pack_refines: propext, Classical.choice, Quot.s
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonOracleOutput
+
+Refine final projected-oracle cells and output array. The actual closure and four-cell from_fn construct canonical outputs equal to the literal three-branch weighted source-array expression. Premises are canonical successor, internal, leading and full arrays, plus the four PreparedInv channel invariants for the captured multipliers. PreparedInv is the already proved P0-ABS round-four representation invariant containing only canonical channels and residue identities, not an execution or oracle conclusion; the upcoming constructor composition must discharge every instance using prepared_new_invariant. All slice, group, pack, subtraction and three-product dot domains are discharged internally, with no external contract used here. These helpers do not assume or establish round-array model identities. Attempt 1 fixed callback indentation, the explicit result-array type, capture unfolding and the literal output-index bound.
+
+AspisSemanticPoseidonOracleOutput.lean:26
+
+```lean
+theorem state_oracle_output_cell (openings : StateOnlyPoseidonOpenings)
+    (internal : Array aspis_core.field.QM31 16#usize)
+    (leading full : Array aspis_core.field.QM31 4#usize)
+    (block w0 w1 w2 : aspis_core.field.QM31)
+    (pb p0 p1 p2 : aspis_core.field.PreparedQm31Multiplier)
+    (hpb : PreparedInv pb block) (hp0 : PreparedInv p0 w0)
+    (hp1 : PreparedInv p1 w1) (hp2 : PreparedInv p2 w2)
+    (hs : ∀ j, CanonQM31 (arrayAt openings.succ_z j))
+    (hi : ∀ j, CanonQM31 (arrayAt internal j))
+    (hl : ∀ j, CanonQM31 (arrayAt leading j)) (hf : ∀ j, CanonQM31 (arrayAt full j))
+    (g : Usize) (hg : g.val<4) :
+    ∃ out, evaluate_state_only_poseidon_oracle_projected.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
+        (openings,internal,pb,Array.make 3#usize [p0,p1,p2],leading,full) g =
+        .ok (out,(openings,internal,pb,Array.make 3#usize [p0,p1,p2],leading,full)) ∧
+      CanonQM31 out ∧ absQM31 out = stateOracleValue openings internal leading full block w0 w1 w2 ⟨g.val,hg⟩
+```
+
+AspisSemanticPoseidonOracleOutput.lean:69
+
+```lean
+theorem state_oracle_output_array (openings : StateOnlyPoseidonOpenings)
+    (internal : Array aspis_core.field.QM31 16#usize)
+    (leading full : Array aspis_core.field.QM31 4#usize)
+    (block w0 w1 w2 : aspis_core.field.QM31)
+    (pb p0 p1 p2 : aspis_core.field.PreparedQm31Multiplier)
+    (hpb : PreparedInv pb block) (hp0 : PreparedInv p0 w0)
+    (hp1 : PreparedInv p1 w1) (hp2 : PreparedInv p2 w2)
+    (hs : ∀ j, CanonQM31 (arrayAt openings.succ_z j))
+    (hi : ∀ j, CanonQM31 (arrayAt internal j))
+    (hl : ∀ j, CanonQM31 (arrayAt leading j)) (hf : ∀ j, CanonQM31 (arrayAt full j)) :
+    ∃ out : Array aspis_core.field.QM31 4#usize, core.array.from_fn 4#usize
+        evaluate_state_only_poseidon_oracle_projected.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+        (openings,internal,pb,Array.make 3#usize [p0,p1,p2],leading,full) = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ g : Fin 4, absQM31 (arrayAt out g)=stateOracleValue openings internal leading full block w0 w1 w2 g)
+```
+
+Validation: P2-SEM-r6-oracleoutput-2: exit 0, wall 0:24.27, peak RSS 4191892 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_oracle_output_cell: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_oracle_output_array: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
