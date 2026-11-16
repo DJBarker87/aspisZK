@@ -3564,3 +3564,54 @@ theorem loop_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
         (Q22SamplerProgram.loopRun H n (Transcript.queryStates H a i.val) (absScan s)).2
 ```
 
+
+### AspisDigQueriesModel
+
+Full Transcript.queries value refinement under dig H, transferred to SolanaDigest under RuntimeSha256Value.digest H. queries_model has only the named arrayMap contract and row.val<96 caller bound; the latter discharges the label no-wrap fact. H is arbitrary. pairs_model discharges all private scanner invariants and fuel/index/draw premises from Default; no scanner-correctness premise remains. The existential r is constrained by finishValue r = some modelResult: successful index lists agree exactly, and the model exhaustion count agrees with the emitted QuerySampleError. queryFinishValue makes the public wrapper mapping explicit: success installs the model continuation state; exhaustion returns Transcript and keeps the absorbed state. The existential st is equated to the model continuation, not an assumption. This is value refinement, not ordered-log equality to the lazy challenge model: emitted wrapper always issues all 17 calls (round-2 queries_byte_behavior), and this difference remains a downstream oracle-log transport obligation. Model eval/challenge equality is the existing challenge_exact theorem; challengeRun is unchanged. External axioms: core.array.Array.map / CoreArraySliceOps; deployed theorem additionally solana_hash.Hash / SdkTypeModels, hashv / RuntimeSha256Value and Hash.to_bytes / SdkTypeModels (composed under RuntimeSha256Value.digest). All remaining axioms are the accepted three. DIG5-queries-3: exit 0, wall 4.77 s, peak RSS 4146752 KiB, swap 0. No circle or security claim.
+
+`finish_exact` — `lean/refine/AspisDigQueriesModel.lean:17`. Full statement:
+
+```lean
+theorem finish_exact (s : S) (h : Invariant s) :
+    ∃ r, aspis_core.r0_transcript.QueryScan.finish s = .ok r ∧
+      finishValue r = some (Q22WordScan.finish (absScan s))
+```
+
+`pairs_model` — `lean/refine/AspisDigQueriesModel.lean:26`. Full statement:
+
+```lean
+theorem pairs_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (a : State) :
+    ∃ r st,
+      aspis_core.r0_transcript.queries_from_pairs (blocks H a) (advances H a) =
+        .ok (pairFinish r (bytesOf st)) ∧
+      finishValue r = some (Q22SamplerProgram.challengeRun H a).2.1 ∧
+      st = (Q22SamplerProgram.challengeRun H a).2.2
+```
+
+`queriesFinish_exact` — `lean/refine/AspisDigQueriesModel.lean:59`. Full statement:
+
+```lean
+theorem queriesFinish_exact (a st : DigestBytes) (bs xs : Array DigestBytes 8#usize)
+    (r : core.result.Result Indices QueryError)
+    (hr : aspis_core.r0_transcript.queries_from_pairs bs xs = .ok (pairFinish r st)) :
+    queriesFinish ⟨a,()⟩ bs xs = .ok (queryFinishValue a r st)
+```
+
+`queries_model` — `lean/refine/AspisDigQueriesModel.lean:91`. Full statement:
+
+```lean
+theorem queries_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
+    let a
+```
+
+`queries_deployed_model` — `lean/refine/AspisDigQueriesModel.lean:109`. Full statement:
+
+```lean
+theorem queries_deployed_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (runtime : AspisContracts.RuntimeSha256Value.digest H)
+    (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
+    let a
+```
+
