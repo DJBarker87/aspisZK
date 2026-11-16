@@ -1449,3 +1449,58 @@ AspisRefine.Semantic.occupancy_factored_refines: propext, Classical.choice, Quot
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. Every PreparedInv displayed in a local helper is the previously proved arithmetic representation invariant, and must be discharged by the complete caller theorem. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is an additional corrected-environment source-helper refinement toward freeze item 7 and hsem; the already compiled projected oracle remains unchanged.
 
 Status: target not yet established.
+
+## Additional called kernels after the corrected replay
+
+The three additional sources committed at 73ca406ba35, 6ee839141a1 and
+8e67be6c44f close the called factored path and occupancy arithmetic kernels.
+Their exact full statements, input domains, line references and successful
+axiom output appear above. They are source-helper refinements of actual
+emitted functions, not acceptance or EquationEndpoint theorems. In particular,
+path_factored_refines equals R0P.pathLanes on the ordered seventeen-lane result;
+occupancy_factored_refines equals R0P.occupancyLanesLiteral on all twelve lanes.
+Both prove source success and canonicality. No Booleanity or inverse equation
+is assumed. PreparedInv occurs only in the independently proved occupancy
+loop helpers and is constructed/discharged by the complete occupancy theorem.
+The new top kernel theorems retain no external contract. Wrapping addresses
+are bounded symbolically on both supported widths; no PlatformWord64 premise
+or width axiom is introduced. The model and pinned emission were not edited.
+
+These are three additional focused successful compiles, not a repeat of the
+49-module replay. BIND-COMPILES.json preserves all intervening failed local
+attempts and their exact source hashes, commands, exits, resources and logs.
+The occupancy step replacement explicitly reduces the emitted tuple matcher
+and normalizes its local Fin address before applying the arithmetic theorem.
+The path replacement precomputes address facts, proves canonicality at each
+update, then normalizes the small finite lane list before scalar algebra.
+The size-seventeen source literal has an explicit scalar bound. No memory or
+heartbeat cap was raised. Successful commands all use sem/objs followed by
+lean_path_verifier_bind.txt, check HOLD, and run one capped scope at a time.
+
+FINAL-AUDIT.json now audits the 49 replayed modules plus these three additions:
+52 modules, 134 public declarations, 30 new round-six sources and 63 new public
+declarations. All successful new helper audits use only propext,
+Classical.choice and Quot.sound. The previously recorded arrayMap contract
+and its pinned external remain the only additional trust item in the oracle
+closure. The maximum RSS over successful corrected checks remains
+4,290,964 KiB, and every swap count is zero. DEPENDENCIES.json now checks all
+91 selected local imports against their corrected source/object references.
+CLOSING-CHECK.json rechecks all four pinned emission hashes and records the
+57,110,684-byte lane footprint, including quarantine. The source head for
+these closing checks is 8e67be6c44f. Reused shared model dependencies are not
+represented as newly rebuilt. No complete frozen-manifest replay was run.
+
+Updated remaining work: full schedule selector setup; the consumers
+add_path_lanes and add_occupancy_lanes, including add_preweighted; public
+digest selector tensor; windowed copy patterns; tensor finish and endpoint
+accumulation; semantic packing; composition_parts and terminal_parts. The
+carried fields, EquationEndpoint, and acceptance_join's exact hsem on
+Messages.transcript ... 40 remain unproved. DigFact_guard remains the
+explicitly authorized pending Guard shape and was not used here. There is
+no new model-domain counterexample. The next concrete deliverable is the
+bounded add_preweighted accumulation bridge, consuming the already proved
+path/occupancy literal lists and existing packing theorem, followed by the
+remaining schedule/tensor consumers. Host admission is not the remaining
+blocker; those source-to-model obligations are.
+
+Status: target not yet established.
