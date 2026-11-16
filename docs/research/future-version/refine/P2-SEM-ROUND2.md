@@ -709,3 +709,11 @@ The diagnostic overlap and early dependent import launch are recorded above.
 No Rust, emitted/model/library/toolchain code or wallet key was changed.
 
 Status: target not yet established.
+
+## Lead review of rounds 1-2 (zk-11, 16 November 2026)
+
+Accepted. Round 1 gave the inventory (545 nodes), the Poseidon projection, the selector rows, and the confirmed public-binding finding (now lane R-BIND). Round 2 gave:
+- the full emitted public_bytes equation as bytes: the R1 semantic encoding followed by the binding tail, 1520 bytes for a transfer and 1524 for a withdrawal. This matches R-BIND's layout check and is R-BIND's gate 3 input.
+- the scalar-lane, mask exponent/power, Horner-loop and equality-value helper refinements.
+The public parse join stays with R-BIND. Canonicality and bounded-index preconditions are recorded as caller obligations.
+Status: target not yet established.
