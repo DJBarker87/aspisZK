@@ -263,6 +263,7 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - Merkle: modulo DigFact_queryIdentity.
       - Weights: modulo DigFact_preparedAlignment and GeomFact_equalityTables.
       - Sem, FirstFoldOC, SecondFoldOC and FinalSumcheck: open.
+    - Update (P1-PARSE round 17): the OC fold endpoints were not provable as defined. No leaf-duplicate collision gives payload equality only together with the digest equalities of a successful Merkle check. The composition now uses FirstFoldEndpointOCA and SecondFoldEndpointOCA, the original endpoint under model Merkle success and no leaf-duplicate collision; on accepted runs hmerkle supplies the Merkle success. rust_failure_bound_oca has the same right-hand side, exactly bound40P's. The OC definitions are kept for history.
     - Target not yet established.
   - Lane R-COLL (aspis/r-coll-20261116) replaces the premise with a collision-qualified refinement (Rust acceptance off a leaf-duplicate collision implies model acceptance). It first tries to keep the model bound unchanged, by showing that the model's existing collision term kappa(Q+1111) = 6(Q+1111)^2/2^256 already covers the event (failure ∨ collision). If that fails, it adds an explicit term and re-derives the per-query figure, reporting with numbers if it falls below (Q+1)/2^100 for any Q ≤ 2^150.
 - Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
