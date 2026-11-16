@@ -15,11 +15,29 @@ against its source. Items marked OPEN need a decision or a figure before the spe
   bits.
 - K3. No selection, filtering or retry conditioned on any value derived from the secrets (lane, commitment,
   nullifier). The test tool's same-lane selection is NOT conforming.
-- K4. The owner key is derived as the protocol defines (derive_owner_key of the nullifier key). Value and asset are
-  the payment's; they are not secrets for εWH.
-- K5. Secrets never leave the wallet. No secret-derived value except those in the public statement (commitment,
-  nullifier) is published. In particular no note-generation metadata (selection counts, lanes) is published.
-- OPEN-K: the wallet's handling of OS-RNG failure (abort; never fall back to a weaker source).
+- K4. The owner key is derived as the protocol defines (derive_owner_key of the nullifier key). Owner keys are SHARED
+  with counterparties (a payer needs the recipient's owner key to create their note), so εWH treats owner_key as
+  ADVERSARY-KNOWN. Witness hardness of the nullifier key therefore rests on the one-wayness of derive_owner_key, which
+  must be derived (in the random-oracle model, from the actual derivation) and not assumed. Value and asset are the
+  payment's; they are not secrets for εWH.
+- K5. Secrets never leave the wallet in the clear. Secret-derived values published are exactly: the public
+  statement's commitments and nullifier, and the ENCRYPTED NOTE PAYLOAD of K6. No note-generation metadata (selection
+  counts, lanes) is published.
+- K6. Encrypted note payloads. Deposits and transfers broadcast encrypted_note_payload, which carries the recipient's
+  note opening (owner key, value, asset, salt). Scheme at the pin: RFC 9180 HPKE base mode, DHKEM(X25519,
+  HKDF-SHA256), HKDF-SHA256, ChaCha20-Poly1305, with info string
+  "aspis:pool-v1:note-envelope:hpke-base:x25519-hkdf-sha256:chacha20poly1305:v1"
+  (crates/aspis-pool-wallet-v1/src/lib.rs:5, 87-101, 211, 505-528), sealed to the recipient's X25519 public key. The
+  payload does NOT carry the nullifier key, but it reveals the note salt and owner key to anyone who can decrypt.
+  Assumed security: IND-CCA2 of HPKE base mode under the gap-Diffie-Hellman assumption on X25519 (classical security
+  about 2^128) and the AEAD's security. εWH must either include that term (an adversary who decrypts the payload
+  learns the note opening but not the nullifier key) or explicitly exclude recipient-side leakage. The note salt is
+  NOT secret against the recipient, so witness hardness for a spend rests on the nullifier key alone; that is stated,
+  not hidden.
+- K7. On OS-RNG failure the wallet ABORTS. It never falls back to a weaker source and never retries with derived
+  randomness.
+- K8. Out of scope, named as such: secret storage at rest, device compromise, side channels on the device, and a
+  malicious recipient's use of its own decrypted payload.
 
 ## 2. What is broadcast
 
