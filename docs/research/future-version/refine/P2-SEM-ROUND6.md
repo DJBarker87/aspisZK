@@ -742,3 +742,51 @@ AspisRefine.Semantic.state_internal_odd_map: propext,  Classical.choice,  Quot.s
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Internal-pair resource review
+
+P2-SEM-r6-internalpair-1 failed with Lean kernel excessive-memory consumption
+under unchanged -M7000 and 8 GiB/no-swap cgroup caps. Exit 1, wall 59.87s,
+peak RSS 7,168,800 KiB, swap 0; full receipt in ROUND6-COMPILES.json.
+It also reported two missing literal-Usize length bounds. This is not a
+compiled result and was not imported or committed. The monolithic proof
+combined both seven-term dots, source/native index conversions and both
+rounds, with simplification of the folded source expressions in one declaration.
+Replacement: model-only symbolic fold lemmas over Fin 16, separate even/odd
+source interpolation declarations, and then a small pair composition.
+No unchanged rerun, cap increase or source/model change is authorized or used.
+
+Status: target not yet established.
+
+P2-SEM-r6-internalsum-1 isolated the excessive reduction to the symbolic
+seven-term fold proof: even without source indices, broad simp under the
+applied reducible literal model table caused kernel excessive-memory failures
+(exit 1, wall 108.25s, peak RSS 7,168,660 KiB, swap 0). No cgroup cap was raised.
+A read-only RSS review identified the lane Lean PID at 6,882,184 KiB; by the
+time the narrowly checked stop command ran, it had already exited, so no
+signal was sent. Replacement proves the fold on seven arbitrary values,
+keeps the literal model table locally opaque, and instantiates the generic
+lemma. This prevents any literal-field reduction in the fold proof.
+
+## Compiled AspisSemanticSevenFold
+
+Prove ordered fold on seven arbitrary values. Generic model algebra over the standard AddZeroClass interface, instantiated later by the unchanged exact tower. It contains no literal field constants, source indices, source execution assumption or new trust boundary. Seven fixed list entries are normalized once and the remaining small Fin numeral equality is reflexive. Attempt 1 left that final equality unsolved; attempt 2 adds the explicit reflexivity step. This helper is the symbolic replacement for the resource-heavy internal-pair fold reduction.
+
+AspisSemanticSevenFold.lean:6
+
+```lean
+theorem state_seven_fold {K : Type} [AddZeroClass K] (f : Fin 7 → K) :
+    f 0+f 1+f 2+f 3+f 4+f 5+f 6 = (List.ofFn f).foldl (·+·) 0
+```
+
+Validation: P2-SEM-r6-sevenfold-2: exit 0, wall 0:04.39, peak RSS 3941848 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_seven_fold: propext, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
