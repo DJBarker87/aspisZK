@@ -1,0 +1,162 @@
+# Aspis pin record
+
+Status: target not yet established. This record fixes what the proofs will speak about. It proves nothing.
+
+Pinned on 16 November 2026 by the one-transaction lead (zk-73). The pin is final for the on-chain programs. It
+becomes final for privacy when the privacy lead reports that the client's re-emission from the pin commit is
+byte-identical to the checked candidate's (T-pin-reemit), which is pending.
+
+## The commit
+
+- Branch `aspis-next`, pin commit: `3df10bfced17a0b4a4ef65c638c03291e0d46cc5`, pushed; origin/aspis-next equals it (parent `d634ff96a62d499a5d9553e1fef4983efbc4b9ef`, tree 578d3db79385e7d981115d5fda7c6a6091cb6a01).
+  - The parent is the final on-chain head: round 2i + R2I-B, tree cb6f4a4cbcb34f9ab4104e17df5d942e89ff7df5, fast-forwarded from 677d4b17d78 on 15 November.
+  - The pin commit is the privacy lead's client candidate `ad4956469732866a4310d4832699d6ca584c136e` (j9, branch codex/pv-aspis-cand-20261115, tree af11d709ab5e3f9d724cf68b54f30a66584278f1) landed as one commit. Every top-level entry other than evidence/ has the tree or blob id it has in ad4956469732: 33 of 34. evidence/ is d634ff96a62's (5c1033cf…), so the candidate's evidence stays on the privacy lead's branches. The table is `lead-pin-checks/pin-tree-equality.tsv`.
+  - Against d634ff96a62, 48 files change: 40 under crates/ and tools/, plus 8 in docs/research/v8-r0-zk-20261009/z4, the client-only crate behind r1p-check.
+- The pin changes no on-chain item except by two listed exceptions (`lead-pin-checks/`):
+  - (a) For all 3,515 emitted item spans (23,999 lines in 70 workspace files; `check_a_spans.py`), there is no text or line change, apart from two listed lines:
+    - `r1_semantic.rs:473`: `#[cfg(feature = "prover")]` becomes `#[cfg(all(feature = "prover", feature = "trace"))]`. Neither feature is on in the deployed build.
+    - `field.rs:206` in M31::pow: `exp >>= 1;` becomes `exp >>= 1u32;`. The shift amount is 1 either way. On-chain the function is unreferenced and Aeneas does not print it. The client emission needs `1u32` to elaborate.
+  - (b) All five ELFs equal the merge's.
+  - (c) Both emissions are byte-identical to those at d634ff96a62.
+  The checks ran on ad4956469732's host tree. A git archive embeds the commit id, so equality with the pin commit is stated by tree ids.
+- Final for privacy after the privacy lead's re-emission of the client from the pin commit is byte-identical to the ad4956469732 emission: PENDING.
+- Frozen reference (deployed devnet programs of 12 November): `3d700effcab`.
+- Rounds since the freeze: 2a to 2e (earlier); 2f, the Pool's reads after cross-program calls (43f80fd9d67); 2g, the deposit's repeated stored-root validation removed (bb09a9ad384, plus follow-ups 2c262f44f7b and 80a44547ef4); 2h, shared code (6d17913cc58 and cf9838a697c); 2i, the return-data link between verifier and Pool (6d34780d5d0..f75314f3394), with R2I-B's fixed-array output (d634ff96a62). Test-only additions: X8; Stream C's verifier tests (d1d40eddcd2..2fb55442b62); Stream C's Pool tests (5833e9fb228). Doc-comment fix: 677d4b17d78.
+
+## Built programs
+
+All five ELFs were built by the lead twice:
+- At d634ff96a62 (host tree lead/src-merge-d634ff96a62, archive 26be16e7…). The verifier and Pool builds each equal lane R2I-B's independent build of the same source.
+- At the candidate ad4956469732 (host tree lead/src-cand-ad4956469732, attempts LEAD-cand-ad4956469732-{meas,deploy,pool,upload,registry}-1). All five are equal (check (b)). They are also equal at e653c389b5b, the candidate minus the M31::pow token.
+
+| Program | Build (attempt) | sha256 | Bytes | Frozen bytes |
+|---|---|---|---|---|
+| Verifier, measurement build (PIN2 Pool id 37hdATMk…, registry 9pWwAcBg…) | `fv_frz_build.sh … aspis` (LEAD-merge-meas-1) | 6d0b85c5bb502d86264b6092a17b0e0114169a4159369ae8ef1b420b1abf5806 | 956,048 | 969,328 (827aaec1…) |
+| Verifier, deployable build (Aspis Pool id 4hxEyoU8…, registry 9pWwAcBg…) | `fv_frz_build.sh … aspis 4hxEyoU8… 9pWwAcBg…` (LEAD-merge-deploy-1) | ef97ff9e3cd5ec96f515a9c4ab7507d0868af4f6c620b44ee68dc8772a7b9cd9 | 956,048 | 969,328 (6f53dc5a…) |
+| Pool | `fv_pool_build.sh` (LEAD-merge-pool-1) | ef97f4f224d8ab2c654f94b4e5718e5ab01fc6f5a8109e345809c63af72d6a3e | 347,424 | 340,320 (0553a8bd…) |
+| Upload | `lead_prog_build.sh … aspis-upload` (LEAD-merge-upload-1) | 9b2ab3d41695d81bfb79b93931d9323515fcc28a35fd725253be5e41bdc45874, equal to the deployed ELF | | |
+| Registry | `lead_prog_build.sh … aspis-registry` (LEAD-merge-registry-1) | 7ad46f0d4b102a7c9699149d23bf6e065b6151feeaca95977d0a3146167d01ab, equal to the deployed ELF | | |
+
+The deployable verifier embeds Pool 4hxEyoU8… and registry 9pWwAcBg…, the constants of the emission config. The Pool embeds no program id. A deployment that upgrades the Pool in place at 4hxEyoU8… and puts this verifier at a new program id registered in 9pWwAcBg… runs exactly the emission's constants. The deployment is the owner's decision.
+
+## Emission
+
+- Tools: Charon 454586e9, Aeneas 0d21a9ec7bbbb110110cacc14464a47fd71c8705, unpatched. Native Lean 4.36.0-rc2 with the Aeneas library and Mathlib 9d581dfff2e41de989072ea63abf3daf69311520.
+- Compilers (compiler trust class):
+  - The emission's MIR comes from Charon's rustc: toolchain nightly-2026-09-17, `rustc 1.100.0-nightly (923c95cdf 2026-09-16)` (RUSTUP_TOOLCHAIN in the run's MANIFEST.json; version read on the host).
+  - The deployed ELFs come from cargo-build-sbf 3.1.13, platform-tools v1.52, `rustc 1.89.0` (toolchain 1.89.0-sbpf-solana-v1.52; the build's tool_version.txt). The client is built with rustc 1.94.1.
+  - The emission and the ELFs are tied by F1's and F2's fidelity runs against the ELFs, not by the compiler.
+- Configuration: features `aspis`, overflow checks off (`fv_emit_cfg_verifier.json`, `fv_emit_cfg_pool.json`).
+- Verifier at d634ff96a62: Funs.lean 7f1be3f7d253e6aadbc02e4716d33259daa288e91bab61327dff507911f662b3; Types.lean 83070ddae5aa244752ff2f7a6ef7f63d4d06980fd42a981bd5cf6b7c958edd40; 45 externals (80db3e78…).
+- Pool at d634ff96a62: Funs.lean af38ecb89e35009ed2d72dae89ecabb7a24b768128e571fb6b45a6bee78e2e13; Types.lean dee7b939cd6ed0ec5afca935596b143f04f25db75cc5cbed78796c34aef68d35; 74 externals (29f1ad52…).
+- The lead's run at the merge (X7-d634ff96a62, consolidated driver W/x7/bin, manifest 4af4760d…) emits all eight raw Lean files byte-identical to R2I-B's emission of the same source.
+- Earlier, 677d4b17d78: verifier Funs 69cebbeb…, Pool Funs 0d92e6ef… (superseded by round 2i).
+- Re-emission of the candidate's on-chain programs, check (c): X7-cand-ad4956469732, a fresh emission with the trust root of record. Every phase exit 0.
+  - All eight raw Lean files and both externals tables are byte-identical to X7-d634ff96a62, so the hashes above are the pin's.
+  - The gate summary is the same set of lines (42 pass).
+  - The rows tables are equal except for the source_sha256 of verify_finish_unobserved, the span that holds the listed line (`rows_cmp.py`, which recomputes both hashes from their trees).
+  - The LLBC differs from e653c389b5b's, the candidate without the M31::pow token, only in M31::pow's declaration.
+  - Record: `evidence/aspis-extraction-20261112/lead-pin-checks/`.
+
+## Gates (ASPIS-PIN-RULES section 3)
+
+Gate run of record for the on-chain programs: the lead's merge run X7-d634ff96a62 (`lead-merge-d634ff96a62/`, future-version 23c20100b03).
+- Driver: the consolidated driver, Y1's `host-final/` plus X7F's fold-in plus R2I-B's checks, installed as `W/x7/bin` (manifest 4af4760d…).
+- Input: a fresh emission of aspis-next d634ff96a62, with the soundness lead's maps as the trust root by hash.
+- Result: 42 of 42 verdicts pass, including the R2I gates (R2IB-output-value, R2I-sites, R2I-RAC coverage and teeth, R2I-CPI teeth). Phases emit 15:14, native 3:37, post 48:04, sbf 4:19, all exit 0.
+- At the pin's source: the candidate run X7-cand-ad4956469732 gives the same set of gate lines (42 pass), with the maps of record (research 3dbb6b35d88) as trust root.
+- Earlier run of record: Y1-final-pin-677d4b17d78-*, superseded by round 2i.
+
+Every gate passes on both programs:
+- (i), (ii), (iii), (iii'), (iv), (iv'), (iv-c).
+- (v): the sequence form against references derived from the frozen source. Passes for both programs in the merge run and in the candidate run. The form with cross-program calls as path steps passed on the 677d4b17d78 emission (LEAD-g5calls-pin-1, record `lead-g5calls/`) and on four earlier emissions (Y3C-calls-1). Call amounts and the verifier call's full account list are compared dynamically only.
+- (vi), (vii), (viii).
+- (viii'): 190 post-call reads, each with a reason.
+- (ix): rule B, the C/D rows, and E1 to E3 with the keeps confirmed by Y2.
+- ix-C rows, C2 and C3:
+  - in the merge run, against the soundness lead's f75314f3394 maps taken by hash;
+  - rerun with the committed maps of record (research 3dbb6b35d88; LEAD-trustpin-d634ff96a62-1);
+  - in the candidate run, with the maps of record;
+  - ix-teeth 24 of 24 in each.
+- (x): library writes, for both programs.
+- The deposit-decoder gate.
+- (xi): borrow confinement.
+- SBF stack offsets at the merge: equal to the frozen build's, 34 of 34 and 28 of 28. At the pin's source the compiler's reports move for two unreached functions per program (eval_message, row_eq_weight; every over-limit function is reached=no from the root). The linked ELFs are byte-identical to the merge's, so the deployed stack use is unchanged (`lead-pin-checks/README.md`, "SBF stack report").
+
+Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'s on-chain verdict; the three reviewed borrow sites).
+
+## Behaviour of the pinned programs against the frozen ones
+
+- Round gate on 80a44547ef4 (lane F3, `W/rounds/r2g-80a44547ef4`): PASSED. Every suite passed except the 25 known failing program tests, and no base test changed outcome. The mutant campaign was byte-identical to the frozen gate's. Recorded payments and redirects were checked.
+- Compute: heaviest payment 1,264,085 at d634ff96a62 (+1,675, +0.133 % on frozen 1,262,410). Of that, +50 is R2I-B's against 677d4b17d78 and +62 against round 2i, from the array returned by value. The owner accepted round 2h's +35 per verify (relayed by the privacy lead); the soundness lead re-signed the CU gate for R2I-B. Every deposit is under 1,400,000 (worst 1,351,161 at page rollover; frozen deposits into non-empty lanes 2,003,720 to 2,020,775). Initialize 100,172.
+- Heap of successful executions (lane HB, `heap-bound/`; the source bound equals the measured maximum in every handler): verifier settlement 103,876 of 262,144, close 240; Pool initialize 25,351 of 32,768 (all ten creations topped up; 77 %, the tightest), checkpoint 8,088, deposit 13,174, settlement 13,788. Earlier figures: Stream C's initialize 23,983 with the master prefunded; R2G's deposit rollover 13,022. Availability evidence for LF-2, not a proof; any round touching Pool initialize, or adding an allocation, reports its high-water.
+- Independent reviews (Stream C) of every round: 2a to 2e, the 2f fix, 2g with its delta, and 2h found no input whose on-chain outcome changes, except by compute. Lane V2G reviewed 2g.
+- LiteSVM against the frozen Pool: 77 of 77 identical (Stream C). The rejected first form of 2f aborts in the 27 review cases.
+- Differential tests against frozen bodies: X8; Stream C's verifier and Pool tests (about 64k Pool handler cases). Five held-borrow classes are outside the deployed entry domain (row S2-ENTRY, obligation O-BORROW).
+
+## Fidelity of the emission (Rust and ELF against emitted Lean)
+
+- Verifier (lane F1 series):
+  - F1B on R2I-B's emission: 9 devnet program cases and the return-data link table agree across emitted Lean, host Rust and the deployable ELF ef97ff9e… in LiteSVM.
+  - The 326 verify-level inputs and 14 traces carry over from round 2h: none of the five changed declarations is in the 954-declaration reached sets (hash d1189378…).
+- Pool (lane F2 on round 2i's emission, unchanged at d634ff96a62): 327 of 327 identical against the Pool ELF ef97f4f2… at the real compute limit, with the form-6 boundary realised by its contract.
+- Host against SBF digests (lane F3F on d634ff96a62): verifier 80 runs, 34,904 digests equal; Pool 12 comparisons equal. Target-dependent sites: SolanaDigest::digest_into and runtime_stack_height_v1 only.
+
+## Trust inventory
+
+- Maps of record: research 3dbb6b35d880f5124de55a9e48595aa34515a849, the soundness lead's maps at d634ff96a62. The lead's rerun of the trust gates with them, LEAD-trustpin-d634ff96a62-1 (`lead-merge-d634ff96a62/trust-of-record/`), passes: ix-C rows, C2 and C3 for both programs, teeth 24/24.
+  - Verifier 0c712150… (45 rows); Pool 449a328f… (74 rows); 0 unmapped.
+  - Changelog section "Round 2i", with the merge paragraph.
+  - S1 and the refinement plan are re-keyed to d634ff96a62 in research 8149aa2cdef9f0959b0def966b910d39403c275a. All 1,289 S1 sites keep their class; 24 Lean site numbers and one Rust line move.
+  - Earlier maps of record: research e0bc86d6672, for 80a44547ef4, now SUPERSEDED.
+- Trust rows: research `evidence/pin2-replay-20261111/ASPIS-TRUST-ROWS-20261112.md` at c293f2d2d38 or later. They include:
+  - S2-ENTRY;
+  - the CPI read boundaries, under RuntimeCpi and S2TrustedSdkBorrow;
+  - the library fidelity notes:
+    - LF-1: Vec.insert fails at index == len. Not reached on-chain; gate (x) and the reach check are redone at every pin move.
+    - LF-2: allocation. Model runs are a superset of Rust runs: acceptance transfers, rejection or abort at an allocation site does not. Heap exhaustion is availability, a measured obligation.
+    - LF-3: the enumerate count uses the checked +. One generic lemma covers it, because every inner iterator in both emissions is slice-backed. The site check is redone at each pin move.
+    - LF-4: the usize width. Statements are width-generic or take the named hypothesis PlatformWord64, the SBF target fact, listed in the axioms audit.
+  - The privacy lead's library-model audit covers the union of 240 library names. Round 1 (/Users/dominic/aspis-streamb-infra/libmodel/eval-r1/table.tsv) ran 307 cases over 76 control functions, against Rust 1.94.1 release with checks off. Results:
+    - 299 cases agree in both emission forms.
+    - Model fails where Rust succeeds: only Vec.insert at len (LF-1; client only).
+    - Model succeeds where Rust panics: with_capacity at 2^60 and usize::MAX (LF-2).
+    - On-chain with_capacity sites: all constant, or bounded by checks before them; the three variable verifier sites are at most 22 and 110 (verifier.rs:179, 191, 192; the guard is at :190).
+    - Round 2, the run of record (/Users/dominic/aspis-streamb-infra/libmodel/LIBMODEL-AUDIT.md and eval-r2/table.tsv):
+      - 239 names in the union: client 200, verifier 177, Pool 137.
+      - 89 control functions, 345 boundary cases, both emission forms: 337 agree; LF-1 (1 case); LF-2 (2 cases); 4 not evaluable (Option<u32> equality over a bodiless external).
+      - No library name used on-chain was found where the model fails and Rust succeeds, on the cases run.
+      - LF-3 by reading: all 15 Enumerate uses have a slice-backed inner iterator (verifier 2 ChunksExact and 3 SliceIter; Pool 9 SliceIter).
+      - Not done: 32-bit evaluation, kernel-checked evaluation, and the std externals, which are trust rows, not library definitions.
+
+## Client of record
+
+- Crate `aspis-r1-cost-probe` with its default features and `r1p-check` only, at the pin commit.
+- Results on ad4956469732, carried from the privacy lead's run (j9), not rerun by the lead:
+  - four ELFs equal the pins;
+  - whole-client translation with the unpatched pair (Charon 454586e9, Aeneas 0d21a9ec), zero edits, four Lean modules exit 0;
+  - exactly 16 allowed externals;
+  - the retry, failing-path and fixture tables;
+  - prover suite: exit 101, from exactly the two known failures (public_bytes_match_independent_p1_fixture and equal_circle_points_reject_without_resampling). The 39 other result lines are ok. Receipt T-j9-prover: wall 1:56:17, peak RSS 2,582,128 KiB, swap 0.
+  - The long prover and probe suites carry over from ad4956469732 (privacy lead).
+- The client's re-emission from the pin commit must be byte-identical to the ad4956469732 emission. Pending, by the privacy lead.
+
+## Effects behind pure external signatures
+
+- Lane EFX (`effects-audit/`) classified all 119 externals and 189 effectful call sites. The one gap was the return-data link between the verifier and the Pool, repaired by round 2i and R2I-B (on aspis-next since 15 November, d634ff96a62; records `r2i-returndata/` and `r2i-returndata/b/`; independent review V2I; F1B and F2 clean):
+  - the verifier's handlers return their output as `Option<[u8; 792]>` to the entry, which makes the only set through `set_return_data_v1` (form 5, RuntimeReturnData). R2I-B replaced round 2i's Vec, removing a 792-byte heap allocation;
+  - the Pool reaches the verifier through one boundary, `invoke_for_return_data_v1` (form 6: clear, invoke, get; RuntimeCpi + RuntimeReturnData), its checks after it unchanged;
+  - new gates: form 5 and form 6 grammar, single sites (one set in the verifier, one get in the Pool), CPI registration and account-sensitive coverage, each with a plant that fired;
+  - ELFs and emission: see "Built programs" and "Emission" above (round 2i alone had verifier 79cf2a10… / 691f463a…, Funs 45677b72…, superseded by R2I-B);
+  - strengthened gates (R2I-B): R2I-sites forbids direct syscalls and renamed imports on both sides; R2I-RAC requires exactly one combined-call row with argument bindings; R2IB-output-value checks the 792-byte array types. Each fired on its plants first;
+  - heap: verifier settlement high-water back to base (103,876 bytes; round 2i alone 104,668);
+  - behaviour: one set on success instead of two (final return data unchanged); failing paths after stage2's first gate omit the old clear (aborted transaction, not observable).
+- Accepted limits, research 0eb999b97cd:
+  - The Pool's own return-data sets are not modelled. No deployed program reads them, and the boundary clears before the verifier call.
+  - Logs and allocation are covered by named effect contracts only.
+
+## Open, recorded at the pin
+
+- Proof obligations named during extraction: O-BORROW; the stored-root/frontier Pool invariant (set at initialize, kept by check A and the append, used by settlement); the 2g append's precondition; the S1 wrapping sites (1,289); the shift-cast bounds.
+- Row 33: closed at model level before the pin, under the owner's single-item exception (future-version a4ea930a10a and e14965423ad: AspisR33 top theorems with unchanged statements apart from the experiment; OLD/NEW acceptance correspondence). Open: Rust refinement of row 33, the artifact connection, campaign accounting, and downstream users still naming the old experiment.
+- Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
