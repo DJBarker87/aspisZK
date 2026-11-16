@@ -224,3 +224,12 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - text identity is not enough: try_borrow_data's AccountInfo resolves to each program's own translated structure;
   - the step is recorded in ASPIS-PIN-RULES when it is built.
 - Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
+- Model public statement corrected (16 November, lane R-BIND, future-version d8556ab09fa, `lean/refine/bind/`). The model's R0P.Public lacked the binding suffix that the deployed public_bytes carries (pool, deployment domain, destination flag and, for a withdrawal, destination: 1520 and 1524 bytes), so its strict public parse rejected every deployed statement. The PIN2 binding model (research, pin2-public-binding-20261110) is ported to 4.36:
+  - R0P.Public gains `pool`, `deploymentDomain` and `destination`;
+  - decodeAfter reads the suffix and then rejects trailing bytes.
+  Effect on the top theorems:
+  - failure_bound40P_model, failure_le_per_query_model and the 14 R33-NV theorems compile on the corrected carrier with their statement text and hypothesis lists unchanged (hq; hQ, hq). The lead checked that the two top modules are byte-identical to the earlier sources, and that no definition their hypotheses mention changed.
+  - The statement text is identical, but the carrier R0P.Public is extended by three fields, and the experiment's public parse now accepts exactly the deployed layout. These are the corrected theorems, not the old ones.
+  - The relation is still absorb-only on the three fields (ONE-TRANSACTION-GAME section 1.2a), so PayoutBound stays open.
+  - DestinationShape is a hypothesis of five decode helpers only, discharged by their callers.
+  Gates: compiled accepted parses of a recorded devnet withdrawal and transfer, decoding to the expected pool, deployment and destination; rejection teeth; and the emitted public_bytes joined with the corrected decoder. This is non-vacuity of the public-parse layer only. The full accepted-run witness above stays open.
