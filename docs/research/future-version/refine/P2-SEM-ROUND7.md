@@ -320,3 +320,46 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete occupancy accumulation consumer
+
+Source-to-model refinement of add_occupancy_lanes: the exact input/output occupancy row constants, actual high/low tensor selector calls, actual variant expected-output, complete factored occupancy kernel and bounded packing/accumulation are composed. Output is canonical and equals the old packed value plus the existing occupancyLanesLiteral packed at slot zero. Hypotheses: canonical high/low selector arrays, opened z, and packed array, all named arithmetic domains. No inverse/Booleanity, source-success, model-result, width or external contract premise. Does not establish the remaining semantic_packed families or endpoint. Attempts 1/2 failed on constant/finite-index normalization; attempt 3 uses checked scalar multiplication/addition specs for exact row constants and passed.
+
+AspisSemanticOccupancyAccumulate.lean:20
+
+```lean
+theorem occupancy_expected_refines (v : CompiledVariant) :
+    ∃ out, variant_expected_output v = .ok out ∧ CanonM31 out ∧
+      (⟨⟨absM31 out,0⟩,0⟩ : QM31Exact)=R0P.occupancyExpected (absVariant v)
+```
+
+AspisSemanticOccupancyAccumulate.lean:30
+
+```lean
+theorem add_occupancy_refines (pub : SemanticPublic)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
+    (packed : Array aspis_core.field.QM31 24#usize)
+    (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
+    (cz : ∀ j, CanonQM31 (arrayAt o.z j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ out, add_occupancy_lanes packed pub o s = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j) = absQM31 (arrayAt packed j) + packedWindow
+        (R0P.occupancyLanesLiteral
+          (R0P.copySelectorRow (absSelectors s) 1017)
+          (R0P.copySelectorRow (absSelectors s) 1018)
+          (R0P.occupancyExpected (absVariant pub.variant))
+          (fun k => absQM31 (arrayAt o.z k))) 0 j.val)
+```
+
+Validation: P2-SEM-r7-occupancyacc-3, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.78.
+Maximum resident set size (kbytes): 4191696.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.occupancy_expected_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AspisRefine.Semantic.add_occupancy_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
