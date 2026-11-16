@@ -433,3 +433,55 @@ swap 0; all four axiom audits exactly propext, Classical.choice, Quot.sound.
 Attempt 1 needed explicit small Usize index-value normalization. No resource
 failure, cap increase or counterexample. Final pinned environment check again
 passed all four hashes; lane disk footprint 12,832,284 bytes (<3 GiB).
+
+## Final audit and handoff
+
+ROUND3-FINAL-AUDIT.json records every final theorem's full statement, exact
+source line, source SHA256, matching successful attempt, command, source
+revision, resource receipt and axiom set. It checks all 10 final modules and
+29 declarations against existing passing receipts without rerunning Lean.
+All final axiom sets are subsets of propext, Classical.choice, Quot.sound.
+No pinned external axiom appears, so there are no external trust-row contracts
+to list for these results. No sorry/admit, native_decide/ofReduceBool, new
+axiom or opaque declaration occurs in committed sources. The refreshed
+ROUND3-DEPENDENCIES.json verifies all 35 local transitive dependencies against
+source-hash-matching host sources and existing objects on the referenced path.
+Exact source-only head: fb310813d51. No full manifest or unrelated suite rerun.
+
+Established this round: complete state_only_selected_mask_value source-to-model
+refinement to existing R0P.Mask.maskValue in WideExact with existing concrete
+independent packing basis; tower-basis whole-domain dispatch/panic;
+selected linear forms; exact complete coefficient scatter loops; injective,
+disjoint exponent maps and degree-23 preservation; sparse scatter polynomial
+identity; Poseidon pow5 and exact/total raw limb conversion helpers.
+
+Retained assumptions: canonical source field inputs at the mask and sbox;
+bounded ranges for generic scatter helper calls, discharged internally in the
+full mask theorem. No cryptographic, external-library or width premise added.
+No public parser success or decoded-statement correctness assumed/proved here.
+
+Validation run: individually capped 4.36.0-rc2 compiles, smallest changed
+predecessor first, and per-theorem axioms audits. Reused by reference: pinned
+emission/model/environment and hash-matched ABS/codec/lane objects. Every
+compile passed the HOLD check; the local exclusive lock serialized scopes.
+No memory kill, cap escalation, concrete huge recurrence, new key or key cleanup.
+The premature masksum commit is disclosed above.
+
+Remaining: freeze item 7 (copy tensor finish/endpoint accumulation, windowed
+patterns, packed selectors and semantic public-digest/absorption/path/occupancy
+optimizations); full raw-limb Poseidon internal/external rounds, interpolated
+pairs and state-only projected oracle; semantic_packed; composition_parts;
+terminal_parts; verify_unobserved's EquationEndpoint and the handed-on fields
+sem.claims, sem.extra, sem.before_z1, sem.roots, sem.alpha and sem.z. These
+remain proof obligations, not assumptions hidden in the new mask theorem.
+R-BIND retains the public parse join; the future semantic join must take its
+decoded public statement as input. No environment blocker or counterexample
+was found this round. The dependency blocker for composition_parts remains
+the unproved full Poseidon/copy/semantic optimized-kernel instances.
+
+Next concrete deliverable: internal_linear_lazy's ordered limb sums and shifts,
+with explicit u64/usize no-wrap bounds, followed by the raw external matrix
+and prepared-dot/refined interpolation joins. Then compose the whole projected
+oracle before attempting composition_parts and terminal_parts.
+
+Status: target not yet established.
