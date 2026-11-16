@@ -1383,3 +1383,37 @@ AspisRefine.Semantic.occupancy_loop_refines: propext, Classical.choice, Quot.sou
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. Every PreparedInv displayed in a local helper is the previously proved arithmetic representation invariant, and must be discharged by the complete caller theorem. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is an additional corrected-environment source-helper refinement toward freeze item 7 and hsem; the already compiled projected oracle remains unchanged.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPathKernel
+
+Refine the complete called factored path kernel to R0P.pathLanes. This source-to-model refinement proves success, canonicality, and the exact ordered seventeen-lane literal list. Its only premises are canonical selector and canonical z and successor arrays; xor12 is carried but not read by this helper. No Boolean opening condition, inverse equation, external contract, or PreparedInv premise is retained. All seven RATE-plus-offset wrapping additions are proved exact on both supported machine widths. The output size seventeen uses an explicitly proved scalar bound. The failed focused attempts and source replacements are retained in BIND-COMPILES; finite list normalization replaces the initial large-context elaboration and no resource limit was raised.
+
+AspisSemanticPathKernel.lean:13
+
+```lean
+theorem path_factored_refines (selector : aspis_core.field.QM31)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
+    (hs : CanonQM31 selector)
+    (hz : ∀ j, CanonQM31 (arrayAt o.z j))
+    (hu : ∀ j, CanonQM31 (arrayAt o.succ_z j)) :
+    ∃ out : Array aspis_core.field.QM31 (Usize.ofNat 17 (by scalar_tac)),
+      path_lanes_factored selector o = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      List.ofFn (fun j : Fin 17 => absQM31 (arrayAt out j)) =
+        R0P.pathLanes (absQM31 selector)
+          ⟨(fun j => absQM31 (arrayAt o.z j)),
+            (fun j => absQM31 (arrayAt o.succ_z j)),
+            (fun j => absQM31 (arrayAt o.xor12_z j))⟩
+```
+
+Validation: P2-SEM-r6-path-15: exit 0, wall 0:07.80, peak RSS 4240364 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-BIND-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.path_factored_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. Every PreparedInv displayed in a local helper is the previously proved arithmetic representation invariant, and must be discharged by the complete caller theorem. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is an additional corrected-environment source-helper refinement toward freeze item 7 and hsem; the already compiled projected oracle remains unchanged.
+
+Status: target not yet established.
