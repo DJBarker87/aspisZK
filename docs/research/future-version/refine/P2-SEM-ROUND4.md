@@ -96,3 +96,73 @@ subtraction proof replaces the resource-growing combined attempt above.
 Exact receipts/hashes/commands in ROUND4-COMPILES.json. No full replay.
 
 Status: target not yet established.
+
+## Complete ordered limb accumulation
+
+AspisSemanticPoseidonSums.lean proves both complete nested accumulation loops
+and exact natural values. The outer theorem produces the Ico suffix sum and
+a 15-limb bound, from arbitrary in-bounds nonzero start and a bounded prefix
+accumulator. This closes the accumulation loops, not the final linear layer.
+Canonical source state and prefix bounds are the named arithmetic domain;
+1<=i<=16 is the exact nonzero-lane loop domain. The inner loop's per-cell
+budget is discharged inside the outer theorem. Generic array-write indexing
+and small increment bounds are local helper domains, also discharged there.
+No success or model equation is assumed. No width or external contract premise.
+stateLimbs names the literal source order; stateNat is a total view used only
+on bounded Ico indices. No existing model changes.
+
+AspisSemanticPoseidonSums.lean:15
+
+```lean
+theorem state_limbs_canonical (x : aspis_core.field.QM31) (hx : CanonQM31 x)
+    (j : Fin (4#usize).val) : (arrayAt (stateLimbs x) j).val < 2147483647
+```
+
+AspisSemanticPoseidonSums.lean:23
+
+```lean
+theorem state_array_update {α : Type} {n : Usize} (a : Array α n) (i : Usize)
+    (x : α) (hi : i.val < n.val) :
+    ∃ b, Array.update a i x = .ok b ∧
+      ∀ j, arrayAt b j = if j.val = i.val then x else arrayAt a j
+```
+
+AspisSemanticPoseidonSums.lean:33
+
+```lean
+theorem state_small_increment (i : Usize) (hi : i.val < 16) :
+    (Usize.wrapping_add i 1#usize).val = i.val+1
+```
+
+AspisSemanticPoseidonSums.lean:45
+
+```lean
+theorem state_internal_limb_loop (a : Array U64 4#usize) (xs : Array U32 4#usize)
+    (i : Usize)
+    (ha : ∀ j, (arrayAt a j).val +
+      (if i.val ≤ j.val then (arrayAt xs j).val else 0) ≤ 16*2147483646) :
+    ∃ b, internal_linear_lazy_loop0_loop0 a xs i = .ok b ∧
+      (∀ j, (arrayAt b j).val = (arrayAt a j).val +
+        if i.val ≤ j.val then (arrayAt xs j).val else 0)
+```
+
+AspisSemanticPoseidonSums.lean:102
+
+```lean
+theorem state_internal_sum_loop (state : Array aspis_core.field.QM31 16#usize)
+    (a : Array U64 4#usize) (i : Usize) (hi : 1 ≤ i.val) (hb : i.val ≤ 16)
+    (hc : ∀ k, CanonQM31 (arrayAt state k))
+    (ha : ∀ j, (arrayAt a j).val ≤ (i.val-1)*2147483646) :
+    ∃ b, internal_linear_lazy_loop0 state a i = .ok b ∧
+      (∀ j, (arrayAt b j).val ≤ 15*2147483646) ∧
+      (∀ j, (arrayAt b j).val = (arrayAt a j).val +
+        ∑ k ∈ Finset.Ico i.val 16, stateNat state k j)
+```
+
+P2-SEM-r4-poseidonsums-3: exit 0, wall 9.00s, peak RSS 4,188,700 KiB,
+swap 0; all five audits exactly propext, Classical.choice, Quot.sound.
+Attempts 1/2 failed on index/let normalization, Usize-size unfolding, and
+the interval-sum lemma name. No resource-limit changes. Receipts and source
+hashes in ROUND4-COMPILES.json; predecessor objects reused by reference.
+
+Status: target not yet established.
