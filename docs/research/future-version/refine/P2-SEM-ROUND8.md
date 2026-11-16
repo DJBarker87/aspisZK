@@ -211,3 +211,15 @@ sources match the selected cached source hashes. These nine earlier modules
 are additional reused declarations, not new round-eight theorem claims.
 The new Lean sources are committed at 57e0cb2288f; FINAL ties their exact
 checked hashes to that revision, distinct from their launch parent revision.
+
+The repeated landing review on evidence head 3638bfe6346 exits 0 with every
+"without" list empty: 101/101 clean final sources and 101/101 corrected-bind-
+first compile entries; no exit-0 entry for a committed source contains sorryAx.
+No SHA256 is missing from the branch records. The trial merge has no conflicts,
+no out-of-scope paths, no unapproved constructs and no raised limits.
+P2-SEM-ROUND8-LANDING.json records the exact invocation and result. Failed
+attempt diagnostics remain in the historical receipts; they are not selected
+as successful evidence. This check does not close the remaining model packing
+or semantic endpoint obligations listed above.
+
+Status: target not yet established.
