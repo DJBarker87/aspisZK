@@ -164,3 +164,40 @@ AspisRefine.Semantic.state_packed_group_loop: propext,  Classical.choice,  Quot.
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonMap4
+
+Prove packed external sum-add map. Local source-helper refinement of the actual four-element captured-sum map, under canonical source elements, canonical captured sum, and the existing named arrayMap contract. The array eta lemma has no premise. The map proves actual success, canonicality, and pointwise abstract addition; it does not yet prove the captured sum was computed by external_linear_packed. Attempts 1–3 fixed the Std.Array extensionality name, the literal natural length, tuple reduction, and explicit numeral-index instances. All are local elaboration failures; no model or hypothesis scope changed.
+
+AspisSemanticPoseidonMap4.lean:11
+
+```lean
+theorem state_array4_eta {α : Type} (a : Array α 4#usize) :
+    a = Array.make 4#usize [arrayAt a ⟨0,by scalar_tac⟩,arrayAt a ⟨1,by scalar_tac⟩,
+      arrayAt a ⟨2,by scalar_tac⟩,arrayAt a ⟨3,by scalar_tac⟩]
+```
+
+AspisSemanticPoseidonMap4.lean:23
+
+```lean
+theorem state_packed_map4 (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (a : Array aspis_core.field.QM31 4#usize) (sum : aspis_core.field.QM31)
+    (ha : ∀ j, CanonQM31 (arrayAt a j)) (hs : CanonQM31 sum) :
+    ∃ b, core.array.Array.map
+        external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31 a sum = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = absQM31 (arrayAt a j)+absQM31 sum)
+```
+
+Validation: P2-SEM-r6-map4-4: exit 0, wall 0:03.41, peak RSS 4178972 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_array4_eta: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_packed_map4: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
