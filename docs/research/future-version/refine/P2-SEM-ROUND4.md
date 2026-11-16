@@ -166,3 +166,96 @@ the interval-sum lemma name. No resource-limit changes. Receipts and source
 hashes in ROUND4-COMPILES.json; predecessor objects reused by reference.
 
 Status: target not yet established.
+
+## Complete raw-vector closures
+
+AspisSemanticPoseidonClosures.lean proves successful calls and complete
+from_fn arrays for full sums, lane-zero subtraction and every nonzero diagonal
+cell, including exact natural values and <2^62 reducer domains. This closes
+these source helpers, not yet the final state update loop or model linear layer.
+Hypotheses are in-bounds limb/lane indices and accumulated/canonical limb
+bounds. The diagonal decrement no-wrap follows from lane>=1, and the shift
+table proof discharges the count bound. No width or external contract.
+The private result_of_spec only eliminates the library WP specification into
+a successful-result witness; its WP premise is supplied by the real from_fn
+library theorem, not an assumed behavior of the pinned helper.
+
+AspisSemanticPoseidonClosures.lean:18
+
+```lean
+theorem state_internal_full_closure (a : Array U64 4#usize) (xs : Array U32 4#usize)
+    (i : Usize) (hi : i.val < 4)
+    (ha : ∀ j, (arrayAt a j).val ≤ 15*2147483646)
+    (hx : ∀ j, (arrayAt xs j).val < 2147483647) :
+    ∃ r, internal_linear_lazy.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut (a,xs) i = .ok (r,(a,xs)) ∧
+      r.val = (arrayAt a ⟨i.val,by scalar_tac⟩).val + (arrayAt xs ⟨i.val,by scalar_tac⟩).val ∧ r.val < 2^62
+```
+
+AspisSemanticPoseidonClosures.lean:34
+
+```lean
+theorem state_internal_full_array (a : Array U64 4#usize) (xs : Array U32 4#usize)
+    (ha : ∀ j, (arrayAt a j).val ≤ 15*2147483646)
+    (hx : ∀ j, (arrayAt xs j).val < 2147483647) :
+    ∃ b : Array U64 4#usize, core.array.from_fn 4#usize internal_linear_lazy.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64 (a,xs) = .ok b ∧
+      (∀ j, (arrayAt b j).val = (arrayAt a j).val + (arrayAt xs j).val) ∧
+      (∀ j, (arrayAt b j).val < 2^62)
+```
+
+AspisSemanticPoseidonClosures.lean:58
+
+```lean
+theorem state_internal_zero_closure (a : Array U64 4#usize) (xs : Array U32 4#usize)
+    (i : Usize) (hi : i.val < 4)
+    (ha : ∀ j, (arrayAt a j).val ≤ 15*2147483646)
+    (hx : ∀ j, (arrayAt xs j).val < 2147483647) :
+    ∃ r, internal_linear_lazy.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut (a,xs) i = .ok (r,(a,xs)) ∧
+      r.val = (arrayAt a ⟨i.val,by scalar_tac⟩).val + 2147483647 - (arrayAt xs ⟨i.val,by scalar_tac⟩).val ∧ r.val < 2^62
+```
+
+AspisSemanticPoseidonClosures.lean:73
+
+```lean
+theorem state_internal_zero_array (a : Array U64 4#usize) (xs : Array U32 4#usize)
+    (ha : ∀ j, (arrayAt a j).val ≤ 15*2147483646)
+    (hx : ∀ j, (arrayAt xs j).val < 2147483647) :
+    ∃ b : Array U64 4#usize, core.array.from_fn 4#usize internal_linear_lazy.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeU64 (a,xs) = .ok b ∧
+      (∀ j, (arrayAt b j).val = (arrayAt a j).val + 2147483647 - (arrayAt xs j).val) ∧
+      (∀ j, (arrayAt b j).val < 2^62)
+```
+
+AspisSemanticPoseidonClosures.lean:98
+
+```lean
+theorem state_internal_diagonal_closure (a : Array U64 4#usize) (xs : Array U32 4#usize)
+    (lane i : Usize) (hl : 1 ≤ lane.val) (hb : lane.val < 16) (hi : i.val < 4)
+    (ha : ∀ j, (arrayAt a j).val ≤ 16*2147483646)
+    (hx : ∀ j, (arrayAt xs j).val < 2147483647) :
+    ∃ r, internal_linear_lazy.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+        (a,xs,lane) i = .ok (r,(a,xs,lane)) ∧
+      r.val = (arrayAt a ⟨i.val,by scalar_tac⟩).val +
+        (arrayAt xs ⟨i.val,by scalar_tac⟩).val *
+          2^(R0P.poseidonInternalShifts ⟨lane.val-1,by omega⟩) ∧ r.val < 2^62
+```
+
+AspisSemanticPoseidonClosures.lean:127
+
+```lean
+theorem state_internal_diagonal_array (a : Array U64 4#usize) (xs : Array U32 4#usize)
+    (lane : Usize) (hl : 1 ≤ lane.val) (hb : lane.val < 16)
+    (ha : ∀ j, (arrayAt a j).val ≤ 16*2147483646)
+    (hx : ∀ j, (arrayAt xs j).val < 2147483647) :
+    ∃ b : Array U64 4#usize, core.array.from_fn 4#usize
+        internal_linear_lazy.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeU64 (a,xs,lane) = .ok b ∧
+      (∀ j, (arrayAt b j).val = (arrayAt a j).val + (arrayAt xs j).val *
+        2^(R0P.poseidonInternalShifts ⟨lane.val-1,by omega⟩)) ∧
+      (∀ j, (arrayAt b j).val < 2^62)
+```
+
+P2-SEM-r4-poseidonclosures-6: exit 0, wall 5.64s, peak RSS 4,175,200 KiB,
+swap 0; all six audits exactly propext, Classical.choice, Quot.sound.
+Attempts 1-5 failed on source tuple-uncurry exposure, let aliases, callback
+WP syntax and explicit output types. No resource-limit increase. Full
+receipts in ROUND4-COMPILES.json; no full replay.
+
+Status: target not yet established.
