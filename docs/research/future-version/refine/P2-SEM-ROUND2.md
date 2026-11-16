@@ -343,3 +343,70 @@ all three audits exactly propext, Classical.choice, Quot.sound. Attempts 1–4
 failed on size aliases, constructor elaboration and typeclass/raw monad bind
 normalization, not mathematical counterexamples or memory pressure. All
 receipts/commands/source hashes/base revisions are retained in compile JSON.
+
+## Task 1: R1 semantic encoding plus exact binding suffix
+
+AspisSemanticPublicEquation.lean closes the requested byte equation for both
+emitted Public variants on canonical serialized fields. transferWire and
+withdrawalWire map every semantic field pointwise with absM31/absDigest/
+absFrontier and retain the U64 next index via absIndex. The result uses the
+**existing, unchanged** SemanticPublicWire.encode. Its suffix is exactly
+pool ++ deployment_domain ++ [0] for transfer, and pool ++ deployment_domain
+++ [1] ++ destination_token_account for withdrawal, with every source byte
+preserved by byteAbs. It proves actual successful emitted return, not a
+conditional hypothesis asserting serializer success.
+
+This is a source-to-model serialization refinement with explicit bindings.
+It does NOT establish SelChecks.publicParsed, strict parsePublic compatibility,
+statement validation, any cryptographic acceptance claim, or EquationEndpoint.
+The binding-suffix finding modules, absPublic and decodeAfter remain unchanged;
+the public parse join remains STOPPED under the binding lead ruling.
+
+The only hypotheses are the same canonical public fields and transition
+fields as public_transfer_bytes/public_withdrawal_bytes; callers owe those
+canonicality facts. No validity, parse, success or equation is assumed. There
+are no external contracts or PlatformWord64 assumptions. List-length theorems
+require no hypotheses and give 1520/1524 bytes for the two complete lists.
+
+Full statements:
+
+```lean
+-- AspisSemanticPublicEquation.lean:25
+theorem public_transfer_model_bytes
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1)
+    (t : Transition)
+    (hc : ∀ x ∈ p.anchor_root.val ++ p.nullifier.val ++ [p.asset_id] ++ p.recipient_commitment.val ++ p.change_commitment.val, CanonM31 x)
+    (ht : CanonTransitionBytes t) :
+    ∃ out, r0.Public.public_bytes (.Transfer p t) = .ok (.Ok out) ∧
+      out.val.map byteAbs = SemanticPublicWire.encode (transferWire p t) ++
+        p.pool.val.map byteAbs ++ p.deployment_domain.val.map byteAbs ++
+        [0]
+
+-- AspisSemanticPublicEquation.lean:88
+theorem public_withdrawal_model_bytes
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
+    (t : Transition)
+    (hc : ∀ x ∈ p.anchor_root.val ++ p.nullifier.val ++ [p.asset_id] ++ p.change_commitment.val ++ [p.amount], CanonM31 x)
+    (ht : CanonTransitionBytes t) :
+    ∃ out, r0.Public.public_bytes (.Withdrawal p t) = .ok (.Ok out) ∧
+      out.val.map byteAbs = SemanticPublicWire.encode (withdrawalWire p t) ++
+        p.pool.val.map byteAbs ++ p.deployment_domain.val.map byteAbs ++
+        [1] ++ p.destination_token_account.val.map byteAbs
+
+-- AspisSemanticPublicEquation.lean:135
+theorem transferByteList_length
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1)
+    (t : Transition) : (transferByteList p t).length = 1520
+
+-- AspisSemanticPublicEquation.lean:140
+theorem withdrawalByteList_length
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
+    (t : Transition) : (withdrawalByteList p t).length = 1524
+
+```
+
+publicequation-1 passed: exit 0, wall 15.91 s, peak RSS 3,960,400 KiB, swaps 0;
+all four audits exactly propext, Classical.choice, Quot.sound. This dependent
+bridge reused the focused serializer/index/field-block proofs; no full replay.
+The complete exact command, source hash/base revision and capped receipt are
+in the compile JSON. No model/Rust/emission/library/toolchain source changed.
