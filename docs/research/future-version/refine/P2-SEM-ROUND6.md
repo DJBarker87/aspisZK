@@ -318,3 +318,69 @@ AspisRefine.Semantic.state_interpolate_three_value: propext, Classical.choice, Q
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInterpolateColumns
+
+Refine complete three-column constant interpolation. Actual loop and wrapper succeed, preserve canonicality, and yield the ordered three-weight tower interpolation at each processed lane. Premises are canonical source weights and the three column bounds; the loop additionally preserves canonical untouched output lanes. The step requires lane less than sixteen; the loop discharges it and covers arbitrary exhausted starts. The wrapper discharges its zero-initial-output premise. No external contract is required. Literal table callers must supply the column bounds; this module does not assume or establish table transcription. Attempts 1–2 fixed literal source indices and unfolding of the single reconstructed update value.
+
+AspisSemanticPoseidonInterpolateColumns.lean:18
+
+```lean
+theorem state_interpolate_column_step (w : Array aspis_core.field.QM31 3#usize)
+    (k0 k1 k2 : Array U32 16#usize) (out : Array aspis_core.field.QM31 16#usize)
+    (i : Usize) (hi : i.val<16)
+    (hw : ∀ j, CanonQM31 (arrayAt w j))
+    (hk0 : ∀ j, (arrayAt k0 j).val<2147483647)
+    (hk1 : ∀ j, (arrayAt k1 j).val<2147483647)
+    (hk2 : ∀ j, (arrayAt k2 j).val<2147483647)
+    (hc : ∀ j, CanonQM31 (arrayAt out j)) :
+    ∃ b, interpolate_three_constant_columns_loop.body w k0 k1 k2 out i =
+        .ok (.cont (b,Usize.wrapping_add i 1#usize)) ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if j.val=i.val then
+        stateInterpolateColumn w k0 k1 k2 j else absQM31 (arrayAt out j))
+```
+
+AspisSemanticPoseidonInterpolateColumns.lean:55
+
+```lean
+theorem state_interpolate_column_loop (w : Array aspis_core.field.QM31 3#usize)
+    (k0 k1 k2 : Array U32 16#usize) (out : Array aspis_core.field.QM31 16#usize) (i : Usize)
+    (hw : ∀ j, CanonQM31 (arrayAt w j))
+    (hk0 : ∀ j, (arrayAt k0 j).val<2147483647)
+    (hk1 : ∀ j, (arrayAt k1 j).val<2147483647)
+    (hk2 : ∀ j, (arrayAt k2 j).val<2147483647)
+    (hc : ∀ j, CanonQM31 (arrayAt out j)) :
+    ∃ b, interpolate_three_constant_columns_loop w k0 k1 k2 out i = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if i.val≤j.val then
+        stateInterpolateColumn w k0 k1 k2 j else absQM31 (arrayAt out j))
+```
+
+AspisSemanticPoseidonInterpolateColumns.lean:92
+
+```lean
+theorem state_interpolate_columns_refines (w : Array aspis_core.field.QM31 3#usize)
+    (k0 k1 k2 : Array U32 16#usize)
+    (hw : ∀ j, CanonQM31 (arrayAt w j))
+    (hk0 : ∀ j, (arrayAt k0 j).val<2147483647)
+    (hk1 : ∀ j, (arrayAt k1 j).val<2147483647)
+    (hk2 : ∀ j, (arrayAt k2 j).val<2147483647) :
+    ∃ out, interpolate_three_constant_columns w k0 k1 k2 = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j)=stateInterpolateColumn w k0 k1 k2 j)
+```
+
+Validation: P2-SEM-r6-interpcolumns-3: exit 0, wall 0:06.36, peak RSS 4165984 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_interpolate_column_step: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_interpolate_column_loop: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_interpolate_columns_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
