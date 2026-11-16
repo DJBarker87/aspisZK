@@ -657,3 +657,46 @@ AspisRefine.Semantic.state_interpolated_full_pair_refines: propext,  Classical.c
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInternalConstants
+
+Prove exact internal-pair constant offsets and reads. Width-generic local source helpers discharge the wrapping subtraction, multiplication and addition at every row in the actual two-through-eight interpolation domain. Both emitted even and odd closures succeed and read the exact corresponding INTERNAL index. Their row-domain hypotheses are the named active interpolation rows and must be discharged by the ordered ROWS map. No canonicality, platform-width or external contract premise is needed. Attempt 1 fixed only the final congruence composition by naming the bounded index equality explicitly.
+
+AspisSemanticPoseidonInternalConstants.lean:11
+
+```lean
+theorem state_internal_constant_offsets (r : Usize) (hr0 : 2≤r.val) (hr1 : r.val<9) :
+    (Usize.wrapping_sub r 2#usize).val=r.val-2 ∧
+    (Usize.wrapping_mul 2#usize (Usize.wrapping_sub r 2#usize)).val=2*(r.val-2) ∧
+    (Usize.wrapping_add (Usize.wrapping_mul 2#usize (Usize.wrapping_sub r 2#usize)) 1#usize).val=2*(r.val-2)+1
+```
+
+AspisSemanticPoseidonInternalConstants.lean:35
+
+```lean
+theorem state_internal_even_closure (r : Usize) (hr0 : 2≤r.val) (hr1 : r.val<9) :
+    interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut () r =
+      .ok (arrayAt aspis_statement.poseidon2.INTERNAL ⟨2*(r.val-2),by scalar_tac⟩,())
+```
+
+AspisSemanticPoseidonInternalConstants.lean:48
+
+```lean
+theorem state_internal_odd_closure (r : Usize) (hr0 : 2≤r.val) (hr1 : r.val<9) :
+    interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut () r =
+      .ok (arrayAt aspis_statement.poseidon2.INTERNAL ⟨2*(r.val-2)+1,by scalar_tac⟩,())
+```
+
+Validation: P2-SEM-r6-internalconstants-2: exit 0, wall 0:04.49, peak RSS 4185900 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_internal_constant_offsets: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_internal_even_closure: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_internal_odd_closure: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
