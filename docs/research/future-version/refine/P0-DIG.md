@@ -3855,3 +3855,18 @@ parser/framed-record correspondence remains a caller-lane obligation. No
 100-bit or composed source-security claim is made.
 
 Status: target not yet established.
+
+## Lead review of rounds 3-5 (zk-11, 16 November 2026)
+
+Accepted. The transcript samplers are complete at value level:
+- qm31_div_pass, the digit loops, and the QM31, ordinary and gamma samplers;
+- scalar_k and both scalar modes;
+- the scanner loop, query candidates, and the full Transcript.queries, including continuation and exhaustion;
+- both circle samplers and circle_validated;
+- transfers to the deployed instance.
+Contracts audited:
+- CoreArraySliceOps_arrayMap.lean: sequential FnMut application in index order, state threaded, failure propagated, final closure state discarded. This matches core::array::map.
+- CoreOptionResultCombinators_unwrapOrElse.lean: Ok x gives x, Err e gives one call_once. This matches Result::unwrap_or_else.
+Both are written inside namespace AspisX1, the pattern to follow.
+"Transport of the eager query log to the lazy model" is trace transport, which the interface decision (research 839047d2afe) does not require. It stays optional material for S3.
+Status: target not yet established.
