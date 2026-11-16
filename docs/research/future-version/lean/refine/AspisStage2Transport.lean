@@ -114,6 +114,21 @@ theorem rust_failure_bound (P : Prover) (c : EntryContext) (g : Bytes → State)
   Transport.transport RustAccepts D P
     (rust_refines D X hpublic hsem hfirst hsecond hweights hfinal hmerkle Contract_sliceArrayNe) c g
 
+/-- The entry context may depend arbitrarily on the experiment's total oracle.
+The mean still ranges over every finite table, without conditioning on context. -/
+theorem rust_failure_bound_ctx (P : Prover) (ctx : (Bytes → State) → EntryContext)
+    (g : Bytes → State) :
+    mean (fun H : {q // q ∈ LengthDomain.domain (LengthDomain.lengthLimit P)} → State =>
+      Transport.rustFailureMass RustAccepts
+        (ctx (Extension.extendWith (LengthDomain.domain (LengthDomain.lengthLimit P)) H g)) D P
+        (Extension.extendWith (LengthDomain.domain (LengthDomain.lengthLimit P)) H g)) ≤
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        RawRecordedOracleExtractionMassBin.failureMass :=
+  Transport.transport_ctx RustAccepts D P
+    (rust_refines D X hpublic hsem hfirst hsecond hweights hfinal hmerkle Contract_sliceArrayNe)
+    ctx g
+
+#print axioms rust_failure_bound_ctx
 #print axioms deployed_acceptance
 #print axioms entry_covered
 #print axioms rust_refines
