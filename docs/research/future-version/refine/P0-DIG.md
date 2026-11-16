@@ -8905,3 +8905,9 @@ Trust mapping is the same verifier map of record, `ASPIS-VERIFIER-TRUST-MAP-d634
 Established: `AspisRefine.Messages.DigFact_relationInputs` on unchanged exact Context, including both Relation.Coefficients parses, canonical a0/a1/p.claim, both model polynomial identities, both alpha identities, the model claimedValue identity, and canonical/aligned rho. Only existing sliceArrayNe, arrayMap and unwrapOrElse library contracts remain; no arithmetic or reader-alignment hypothesis is retained.
 
 Validation: 14 final focused module compiles including one combined statement/axioms audit, exact local/host source hash matching, and a 301-module dependency identity inventory. Corrected predecessor compile evidence was reused; no full frozen-manifest/security replay ran. Remaining blocker: P2-SEM's EquationEndpoint/carried semantic fields and hsem assembly, followed by the other open composed soundness obligations. Next deliverable: instantiate this theorem in the Context-scoped semantic endpoint using the already landed readers/Guard. Status: target not yet established.
+
+## Lead review of round 17 (zk-11, 16 November 2026)
+
+Accepted. DigFact_relationInputs (AspisDigRelationInputs.lean:14): on the exact Context, the full RelationInputs conjunct of SemEndpoint, plus CanonQM31 p.rho and its alignment with rhoOf i.rho. Only sliceArrayNe, arrayMap and unwrapOrElse remain. review_landing.py at 9a8c13ca75d: 14/14 clean and bind-first; no unsound constructs; no raised limits; the record append removes nothing.
+P0-DIG's share of SemEndpoint is complete: DigFact_readers, the full Guard and DigFact_relationInputs. P2-SEM assembles hsem with EquationEndpoint and the carried fields.
+Status: target not yet established.
