@@ -1385,3 +1385,231 @@ mod pv_testgaps_20261115 {
     }
 
 }
+
+
+/// Public-only guard, called immediately after the last sumcheck challenge.
+/// ActivePole is the existing detail-free semantic refusal transport; the
+/// attempt boundary maps it to Error::Rejected. No new wire error is added.
+pub(crate) fn check_extra_mask_challenges(round:u32, point:&[K;10])->Result<(),SError> {
+    if round == 9 && !extra_mask_full_rank(point[8],point[9]) {
+        #[cfg(feature="r1p-check")]
+        return Err(SError::ActivePole);
+        #[cfg(not(feature="r1p-check"))]
+        return Err(SError::Public);
+    }
+    Ok(())
+}
+
+/// Rank over M31 of the five extra-mask columns in source limb order.
+pub(crate) fn extra_mask_full_rank(a:K,b:K)->bool {
+    let a2=a.mul(a); let a4=a2.mul(a2); let a8=a4.mul(a4);
+    let a15=a8.mul(a4).mul(a2).mul(a);
+    let b2=b.mul(b); let b3=b2.mul(b); let b4=b2.mul(b2);
+    let b8=b4.mul(b4); let b16=b8.mul(b8); let b18=b16.mul(b2);
+    let columns=[a15,b2,b3,b18,b18.mul(b)];
+    let mut matrix=[[M31::ZERO;5];4];
+    let mut col=0;
+    while col<5 {
+        let x=columns[col];
+        matrix[0][col]=x.c0.a; matrix[1][col]=x.c0.b;
+        matrix[2][col]=x.c1.a; matrix[3][col]=x.c1.b;
+        col+=1;
+    }
+    let mut rank=0; col=0;
+    while col<5 && rank<4 {
+        let mut pivot=rank;
+        while pivot<4 && matrix[pivot][col]==M31::ZERO {pivot+=1;}
+        if pivot<4 {
+            extra_mask_swap_rows(&mut matrix,rank,pivot);
+            let mut pivot_row=matrix[rank];
+            let inverse=extra_mask_pivot_inverse(&pivot_row,col);
+            extra_mask_normalize_row(&mut pivot_row,inverse,col);
+            matrix[rank]=pivot_row;
+            let mut row=rank+1;
+            while row<4 {
+                let mut target_row=matrix[row];
+                let factor=target_row[col];
+                extra_mask_eliminate_row(&mut target_row,&pivot_row,factor,col);
+                matrix[row]=target_row;
+                row+=1;
+            }
+            rank+=1;
+        }
+        col+=1;
+    }
+    rank==4
+}
+fn extra_mask_swap_rows(matrix:&mut [[M31;5];4],rank:usize,pivot:usize) {
+    let mut j=0;
+    while j<5 {let x=matrix[rank][j]; matrix[rank][j]=matrix[pivot][j]; matrix[pivot][j]=x; j+=1;}
+}
+fn extra_mask_eliminate_row(row:&mut [M31;5],pivot:&[M31;5],factor:M31,col:usize) {
+    let mut j=col;
+    while j<5 {extra_mask_subtract_cell(row,pivot,factor,j); j+=1;}
+}
+fn extra_mask_normalize_row(row:&mut [M31;5],inverse:M31,col:usize) {
+    let mut j=col;
+    while j<5 {extra_mask_scale_cell(row,inverse,j); j+=1;}
+}
+fn extra_mask_pivot_inverse(row:&[M31;5],col:usize)->M31 {
+    row[col].inv()
+}
+fn extra_mask_subtract_cell(row:&mut [M31;5],pivot:&[M31;5],factor:M31,j:usize) {
+    let next=row[j].sub(factor.mul(pivot[j]));
+    row[j]=next;
+}
+fn extra_mask_scale_cell(row:&mut [M31;5],inverse:M31,j:usize) {
+    let next=row[j].mul(inverse);
+    row[j]=next;
+}
+
+#[cfg(all(test,feature="r1p-check"))]
+mod maskfix_tests {
+    use super::*;
+    fn k(a:u32,b:u32,c:u32,d:u32)->K {K{c0:CM31::new(M31(a),M31(b)),c1:CM31::new(M31(c),M31(d))}}
+    #[test]
+    fn maskfix_rank_strata() {
+        let a=k(2,3,5,7); let b=k(11,13,17,19); let q=k(2,3,0,0);
+        assert!(extra_mask_full_rank(a,b));
+        assert!(!extra_mask_full_rank(a,k(7,0,0,0)));
+        assert!(!extra_mask_full_rank(a,q));
+        assert!(!extra_mask_full_rank(q,k(5,7,0,0)));
+        assert!(extra_mask_full_rank(K::ZERO,b));
+        assert!(!extra_mask_full_rank(a,K::ZERO));
+        assert!(!extra_mask_full_rank(K::ZERO,K::ZERO));
+        assert_eq!(semantic_error(check_extra_mask_challenges(9,&[K::ZERO;10]).unwrap_err()),Error::Rejected);
+        assert!(check_extra_mask_challenges(8,&[K::ZERO;10]).is_ok());
+    }
+    // Same test-only squeeze interception as the rank-probe challenge replay:
+    // the 25th semantic squeeze is alpha9; integer 7 samples to base-field 7.
+    std::thread_local! {static SQUEEZES:core::cell::Cell<usize>=const{core::cell::Cell::new(0)};}
+    #[derive(Clone,Copy)]
+    struct ReplayHash;
+    impl Digest32 for ReplayHash {
+        fn digest(&self,parts:&[&[u8]])->[u8;32] {
+            let mut out=aspis_prover::HOST_HASH(parts);
+            if parts.len()==2 && parts[0].len()==32 && parts[1]==[1] {
+                let index=SQUEEZES.with(|v|{let i=v.get();v.set(i+1);i});
+                if index==24 {out=[0;32];out[0]=7;}
+            }
+            out
+        }
+    }
+    struct Secrets {asked:Vec<usize>}
+    impl AttemptSecretsProvider for Secrets {
+        fn attempt_secrets(&mut self,k:usize)->Result<StateOnlyAttemptSecrets,Error> {
+            self.asked.push(k);
+            let tag=41+4*k as u8;
+            Ok(StateOnlyAttemptSecrets::deterministic_spend_fixture([tag;32],[tag+1;32],[tag+2;32]))
+        }
+    }
+    #[test]
+    fn maskfix_base_challenge_rejects_and_retries() {
+        let fixture=aspis_prover::r0_fixture::prepare(false);
+        let mut store=InMemoryStateOnlyMaskNonceStore::default();
+        let mut provider=Secrets{asked:Vec::new()};
+        let mut check=CheckTimesLog::default();
+        test_hooks::clear();test_hooks::force(&[true]);
+        SQUEEZES.with(|v|v.set(0));
+        let first=prove_masked_attempt_timed_with_digest(fixture.public(),&fixture.compiled,Variant::S2,ReplayHash,provider.attempt_secrets(0).unwrap(),&mut store,&mut check);
+        assert_eq!(first,Err(Error::Rejected));
+        assert_eq!(SQUEEZES.with(|v|v.get()),25);
+        assert!(check.is_empty());
+        assert_eq!(test_hooks::attempts()[0].forced_verdict,None);
+        let mut store=InMemoryStateOnlyMaskNonceStore::default();
+        let mut provider=Secrets{asked:Vec::new()};
+        test_hooks::clear();test_hooks::force(&[true]);
+        SQUEEZES.with(|v|v.set(0));
+        let result=retry_attempt(fixture.public(),&fixture.compiled,Variant::S2,ReplayHash,&mut store,&mut provider,0,&mut check).unwrap();
+        assert_eq!(result.attempts,2);assert_eq!(provider.asked,[0,1]);
+        let attempts=test_hooks::attempts();
+        assert_eq!(attempts.len(),2);assert_ne!(attempts[0].mask_nonce,attempts[1].mask_nonce);
+        assert_eq!(attempts[0].forced_verdict,None);assert_eq!(attempts[1].forced_verdict,Some(true));
+        test_hooks::clear();
+    }
+}
+
+#[cfg(all(test,feature="r1p-check"))]
+mod maskfix_determinant_test {
+    use super::*;
+    #[test]
+    fn maskfix_degree_four_rank_three() {
+        // p has order four modulo 5. A nontrivial fifth root therefore has
+        // degree four over M31; b^18=b^3 and b^19=b^4, so U_b has rank three.
+        let mut exponent=(u128::from(aspis_core::field::P).pow(4)-1)/5;
+        let mut base=K{c0:CM31::new(M31(2),M31(3)),c1:CM31::new(M31(5),M31(7))};
+        let mut b=K::ONE;
+        while exponent>0 {
+            if exponent & 1==1 {b=b.mul(base);}
+            base=base.mul(base);exponent>>=1u32;
+        }
+        assert_ne!(b,K::ONE);
+        assert_ne!(b.c1,CM31::ZERO);
+        assert_eq!(b.mul(b).mul(b).mul(b).mul(b),K::ONE);
+        assert!(!extra_mask_full_rank(K::ZERO,b));
+        // Adding a^15=1 fills the missing direction, checking rank four too.
+        assert!(extra_mask_full_rank(b,b));
+    }
+}
+
+#[cfg(all(test,feature="r1p-check"))]
+mod maskfix_row_differential {
+    use super::*;
+pub(crate) fn extra_mask_full_rank_pin(a:K,b:K)->bool {
+    let a2=a.mul(a); let a4=a2.mul(a2); let a8=a4.mul(a4);
+    let a15=a8.mul(a4).mul(a2).mul(a);
+    let b2=b.mul(b); let b3=b2.mul(b); let b4=b2.mul(b2);
+    let b8=b4.mul(b4); let b16=b8.mul(b8); let b18=b16.mul(b2);
+    let columns=[a15,b2,b3,b18,b18.mul(b)];
+    let mut matrix=[[M31::ZERO;5];4];
+    let mut col=0;
+    while col<5 {
+        let x=columns[col];
+        matrix[0][col]=x.c0.a; matrix[1][col]=x.c0.b;
+        matrix[2][col]=x.c1.a; matrix[3][col]=x.c1.b;
+        col+=1;
+    }
+    let mut rank=0; col=0;
+    while col<5 && rank<4 {
+        let mut pivot=rank;
+        while pivot<4 && matrix[pivot][col]==M31::ZERO {pivot+=1;}
+        if pivot<4 {
+            extra_mask_swap_rows_pin(&mut matrix,rank,pivot);
+            let inverse=matrix[rank][col].inv();
+            let mut j=col;
+            while j<5 {matrix[rank][j]=matrix[rank][j].mul(inverse); j+=1;}
+            let mut row=rank+1;
+            while row<4 {
+                extra_mask_eliminate_row_pin(&mut matrix,rank,row,col);
+                row+=1;
+            }
+            rank+=1;
+        }
+        col+=1;
+    }
+    rank==4
+}
+fn extra_mask_swap_rows_pin(matrix:&mut [[M31;5];4],rank:usize,pivot:usize) {
+    let mut j=0;
+    while j<5 {let x=matrix[rank][j]; matrix[rank][j]=matrix[pivot][j]; matrix[pivot][j]=x; j+=1;}
+}
+fn extra_mask_eliminate_row_pin(matrix:&mut [[M31;5];4],rank:usize,row:usize,col:usize) {
+    let factor=matrix[row][col];
+    let mut j=col;
+    while j<5 {matrix[row][j]=matrix[row][j].sub(factor.mul(matrix[rank][j])); j+=1;}
+}
+
+    #[test]
+    fn maskfix_rows_match_initial_body() {
+        let mut seed=71u64;
+        for _ in 0..256 {
+            let mut limbs=[M31::ZERO;8];
+            for x in &mut limbs {seed=seed.wrapping_mul(6364136223846793005).wrapping_add(1);*x=M31((seed % u64::from(aspis_core::field::P)) as u32);}
+            let a=K{c0:CM31::new(limbs[0],limbs[1]),c1:CM31::new(limbs[2],limbs[3])};
+            let b=K{c0:CM31::new(limbs[4],limbs[5]),c1:CM31::new(limbs[6],limbs[7])};
+            for (a,b) in [(a,b),(K::ZERO,b),(a,K::ZERO),(a,K::from_cm31(b.c0)),(K::from_cm31(a.c0),K::from_cm31(b.c0))] {
+                assert_eq!(extra_mask_full_rank(a,b),extra_mask_full_rank_pin(a,b));
+            }
+        }
+    }
+}

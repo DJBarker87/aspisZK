@@ -113,7 +113,7 @@
         }
         // pv-r3a: the slice form of `encode_values` (no array handed by value to an iterator interface).
         let framed = wire::record(15 + round as u8, &wire::encode_value_slice(&wide_values(&polynomial)))?;
-        point[round as usize] = transcript.semantic(15 + round as u8, &framed)?;
+        point[round as usize] = transcript.semantic(15 + round as u8, &framed)?; crate::prover::check_extra_mask_challenges(round, point)?;
         output.extend_from_slice(&framed);
         Ok(evaluate_state_only_polynomial(&polynomial, point[round as usize]))
     }
