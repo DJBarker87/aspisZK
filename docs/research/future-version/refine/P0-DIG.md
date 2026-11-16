@@ -3870,3 +3870,459 @@ Contracts audited:
 Both are written inside namespace AspisX1, the pattern to follow.
 "Transport of the eager query log to the lazy model" is trace transport, which the interface decision (research 839047d2afe) does not require. It stays optional material for S3.
 Status: target not yet established.
+
+## Round 6 — verifier transcript schedule (16 November 2026)
+
+Scope: pinned packed two-fold `verify_hooked`, source pin
+`3df10bfced17a0b4a4ef65c638c03291e0d46cc5`; base lane/review revisions
+`06aca7792f2` and `124d6110767`. Public bytes and every row's message are inputs.
+No Rust, emitted Lean, model, parser, public codec, or wallet/key is changed.
+The governing `/Users/dominic/ZK/AGENTS.md` was read completely. The host
+`p0/env/check_env.sh` passed at start, checking all four pinned emission hashes;
+the verifier Funs/Types hashes independently matched the brief. Only the
+verifier LEAN_PATH is used, with the existing lane overlay first. No Pool import.
+
+### Message suppliers for msgsOf (source inspection, not codec refinement)
+
+All Rust line references below are at the pin. Emitted line references are
+in the pinned verifier `AspisX1/Funs.lean` (sha256
+`7f1be3f7d253e6aadbc02e4716d33259daa288e91bab61327dff507911f662b3`).
+The deployed chain starts at `verifier.candidate.one_tx.verify_hooked`
+(emitted 25340; Rust one_tx.rs:930), then `prepare_packed` (25233;
+one_tx.rs:979), then `r1_semantic.verify_unobserved` and
+`verifier.Prepared.new` (12373; verifier.rs:89).
+
+| Row / boundary | Byte supplier and emitted consumer | Exact input to absorption / action |
+|---|---|---|
+| Before row 0 | `r1_semantic.public_transcript` (25100; r1_semantic.rs:101) → `r1_wire.SemanticTranscript.new` (25034; r1_wire.rs:311) | Opaque `public.public_bytes()` input, C1 root from `Prefix.parse`; digest `DOMAIN ‖ 00 ‖ u32le(pubBytes.len) ‖ pubBytes ‖ c1_root`. No public parsing is asserted here. |
+| 0 | `r1_wire.begin` (12625; r1_wire.rs:522) → `Prefix.validated_record(0)` (12516) → `semantic_validated` (12590) | Complete record 0, including its tag and length: five zero bytes on parsed inputs. The initial model message supplies C1, not a second copy of its root in the absorb record. |
+| 1 | Same `begin`, `validated_record(1)`, `semantic_validated` | Full five-byte empty record 1. |
+| 2 | Same `begin`, `validated_record(2)`, `semantic_validated` | Full record 2: tag 1, u32le(32), C2 root. |
+| 3–12 | Same `begin`, one `validated_record(row)` call per row | Full five-byte empty record at each row. |
+| 13 | Same `begin`, `validated_record(13)` | Full five-byte empty record (mu). |
+| 14 | Same `begin`, `validated_record(14)` | Full record 14: tag 3, u32le(32), initial semantic claim. |
+| 15–24 | `r1_semantic.semantic_rounds` (23361) → `semantic_round` (23291; r1_semantic.rs:205), `row = 15+round` | `prefix.validated_record(row).framed()`, not its decoded polynomial or payload alone: tag 2, u32le(896), 28 expanded 32-byte field values. Boundary check precedes sampling. |
+| 25 | `r1_semantic.verify_finish_unobserved` (23681; r1_semantic.rs:441) → `circle_validated` (22807) | `prefix.validated_record(25).framed()`: tag 4, u32le(3712), 116 expanded field values. Terminal check precedes sampling. |
+| 26 | Same `verify_finish_unobserved`, `circle_validated` | Full record 26: tag 5, u32le(928), 29 expanded field values. |
+| After row 26 | `verifier.Prepared.new` → `transcript.Transcript.new` (12334; transcript.rs:7) | Opening-domain reseed `openingDomain ‖ variant.tag ‖ state26`. The R33 sampler attaches this reseeded state to row 26's challenge; it does not change that challenge's field value. |
+| 27 | `verifier.Prepared.new`, `Transcript.scalar(27,v.y1,true)` | Length frame plus expanded `v.y1` (29 × 32 bytes), gamma sampler. |
+| 28 | Same, `scalar(28,&v.inactive.to_le_bytes(),false)` | Length frame plus 32-byte reserialization of parsed inactive E, ordinary sampler. It is not simply an arbitrary borrowed input slice. |
+| 29 | Same, `scalar(29,v.round0,false)` | Length frame plus 224-byte first relation round. |
+| 30 | `verifier.second_alpha` (11754; verifier.rs:79), two-fold branch | Length frame plus `folded_root ‖ v.round1` (32+224 bytes), ordinary sampler. |
+| 31 | `verifier.Prepared.new`, `Transcript.queries(31,v.final_message)` | Length frame plus final message (64 × 32 bytes); eager eight squeeze/advance pairs, index selection; exhaustion rejects. |
+| 32 | Same, `Transcript.scalar_k(32,&[])` | Four-byte zero length frame; empty payload. `Prepared.state = t.state` after this advance. |
+| 33 | `verifier.candidate.one_tx.final_sumcheck_checks` (10433; one_tx.rs:623), `Transcript.resume(hash,p.state)`, `scalar_k(ROW_CLAIMS,&claims_bytes(claim,rhs2))` | No resume digest. Length frame plus 64 bytes from `claims_bytes` (10236; one_tx.rs:677), first `claim.to_le_bytes()`, then `rhs2.to_le_bytes()`. Equality to `claimsMessage` belongs to P1-CODEC's `claims_bytes_protocol_refines`. |
+| 34–39 | `verifier.candidate.one_tx.final_rounds` (10414) → `final_rounds_loop` (10393) → `final_rounds_loop.body` (10326; one_tx.rs:651–664), b=0..5 | Borrow exactly `certificate[64*b .. 64*b+64]`; parse c0 from first 32 and c2 from second 32 before sampling; `scalar_k(34+b,bytes)`. Length frame plus the original 64 bytes, not a reserialization of c0/c2 or c1. |
+
+The compact path is essential: `prepare_packed` calls
+`compact.expand_semantic` (4623; compact.rs:148) on
+`proof[OFF_SEMANTIC..OFF_Y1]` and `compact.expand_values` (4409) on
+`proof[OFF_Y1..OFF_INACTIVE]`, then builds `wide_view`. `Prefix.record`
+(12500) returns those expanded records; `validated_record` retains the full
+framed record. For rows 0–26 `sample_block_validated` (12536) does NOT append
+another four-byte length. For rows 27–39 `Transcript.absorb` DOES prepend
+its four-byte payload length. This distinction must be preserved by msgsOf.
+No transcript row is absorbed by `finish_relation_round`, `fold_sums`, or the
+Merkle verifier. Early failures can prevent subsequent rows; the all-row schedule
+is the transcript continuation, not an assertion that every verifier input
+reaches row 39.
+
+### Round-6 interfaces and scope audit
+
+`FinalRows.framed` is exactly four little-endian length bytes followed by the
+input slice's byte values. `FinalRows.resumed` calls the actual emitted
+`Transcript.resume` followed by the actual emitted `Transcript.scalar_k`.
+`resumed_final_model` equates the embedded QM31 challenge and the **actual**
+returned state's bytes with the existing final-row byte sampler's challenge
+and state. It does not manufacture a continuation state from the model result.
+`observed` uses the proved 32-byte representation inverse to retain the full
+model challenge, including the continuation state.
+
+`state32_saved` identifies the state in prefix 33 with chain row 32's
+continuation. The row-33 bridge does not assert that an arbitrary source
+`Prepared.state` equals it: the caller must connect its saved state via the
+preceding schedule. Neither resume nor this representation map hashes anything.
+`row33_rowsR33` uses the supplied-byte equation to the model's derived message;
+P1-CODEC and the later arithmetic/message join must discharge that equation.
+It does not assume a challenge or transcript equality.
+
+The suffix composition accepts a **causal** payload callback
+`Nat → LiteralTranscript.Prefix → Slice U8`. This matters at row 33: the
+claims bytes depend on the prefix. Requiring one fixed byte slice to match
+`derived33 stored Q` for every arbitrary Q would impose an unjustified
+restriction. The messages premise instead compares the two input-byte views
+at the very same Q. The bounds `33 ≤ i` and `i+k ≤ 40` are the named final-row
+schedule domain. The natural/byte index equality discharges the label and row
+counter bounds; no wrapping fact is assumed.
+
+`Operations.row` explicitly lists public initialization, plain duplex rows,
+post-row-26 opening reseed, and the query row's eight eager paired reads.
+The challenge maps are the existing selected maps already covered by the
+rounds 3–5 primitive value refinements. At circle rows the model challenge is
+the embedded sampled QM31 parameter; its point view is the existing circle
+map, not an assertion that the parameter equals a returned point coordinate.
+`Operations.run` takes the causal message function of ProtocolR33 unchanged;
+there is no precomputed H-dependent prover or replacement model. The equality
+with rowsR33 is an equality of the extracted **operation schedule**, not a
+formal equality to the full emitted verify_hooked expression. Its model-only
+invalid-constructor totalization is explicitly retained; it is not claimed as
+the emitted parser's error behavior.
+
+`ScheduleRun.reify` interprets that explicit schedule using actual Digest32
+calls and the 32-byte representation map. One flattened request is represented
+as one slice: under dig H, repartitioning slices has no value-level effect.
+The interpreter's oversized-request branch is auxiliary and is unreachable for
+the selected model's bounded address carrier. Its size proof handles both
+standard platform widths; Usize width is not an axiom. No new runtime,
+cryptographic, field, parser, arrayMap, or unwrapOrElse contract is introduced
+by the round-6 theorems. The only byte-correspondence premises are the explicit
+same-input framing equations. No claims codec or public codec is discharged.
+
+For the eventual caller join, the exact partial-domain obligations remain:
+`SemanticTranscript.new` rejects public lengths not representable in u32;
+semantic rows validate row/order and their framed record before sampling;
+semantic boundary/terminal checks can stop the schedule; query exhaustion
+rejects before row 32; final-round certificate slicing can abort and either
+noncanonical half rejects before its row's absorb. The model's total runner
+is not evidence that the source continues past any such failure. These cases
+must be split in the caller refinement, not replaced by a blanket successful-
+query or successful-parser hypothesis in a security theorem.
+
+### Hypothesis inventory and exact theorem statements
+
+All H parameters are universally quantified; no injectivity, randomness,
+freshness, SHA-256, successful-query, accepted-proof, or noncollision premise is
+assumed. D and E are decoder/extractor **values**, not correctness hypotheses.
+The following are the only propositional premises in new public interfaces:
+
+- `33 ≤ i`, `i < 40`, or `i+k ≤ 40`: the final-row range named in the brief.
+- `row.val = i`: the natural/byte indexing correspondence. In the composed
+  suffix, `rowByte i` is proved equal to i because i < 40; it is not assumed.
+- `m.val = framed payload`: the explicit same-message input interface. It
+  does not assert any challenge result. The model's bounded message type also
+  carries its existing length bound; no source parser fact is inferred from it.
+- `derived33 stored P = .payload m`: the model-side choice of the supplied
+  row-33 message. The source claims-bytes/claimsMessage composition is deferred
+  exactly as the brief requests; it is not counted as discharged.
+- `messages`: that same input-byte correspondence at each row and prefix of
+  a final suffix. It is causal, and contains no state/challenge refinement.
+
+`public_init_behavior` has **no** length hypothesis: it proves the successful
+frame and the exact `.Err .Public` branch on the entire emitted slice domain.
+`Operations.*` and `ScheduleRun.*` have no propositional premises. In particular,
+`reify_rename_value` derives slice representability from the selected address
+cap and the library's two platform alternatives, with no width axiom or
+PlatformWord64 premise. The generic private normalization helpers quantify
+functions/data only and assume no concrete implementation result.
+
+The statements below are copied in full from the final sources. The shared
+scope exclusions above apply to each: no parser, msgsOf, acceptance, security,
+or full verify_hooked control-flow refinement is inferred from a local result.
+
+`final_value` — `lean/refine/AspisDigFinalRows.lean:27`. Model theorem: normalizes the existing final-row sampler into byte coordinates.
+
+```lean
+theorem final_value (H : Oracle) (i : Nat) (lo : 33 ≤ i) (hi : i < 40)
+    (P : LiteralTranscript.Prefix) (m : SelectedTranscriptParams.Message) :
+    (eval H (LiteralByteSampler.samp i P (.payload m)).toProgram).2 =
+      let a := H (RawTranscriptFrameBytes.absorb (UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P)) i m.val)
+      (TranscriptView.Value.ordinary (R0P.SemSource.semChal (step H a).1), (step H a).2)
+```
+
+`resumed_final_model` — `lean/refine/AspisDigFinalRows.lean:45`. Local emitted-to-model refinement: actual resume/scalar_k challenge and continuation bytes.
+
+```lean
+theorem resumed_final_model (H : Oracle) (i : Nat) (lo : 33 ≤ i) (hi : i < 40)
+    (row : U8) (hr : row.val = i) (P : LiteralTranscript.Prefix)
+    (payload : Slice U8) (m : SelectedTranscriptParams.Message)
+    (hm : m.val = framed payload) :
+    let s := UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P)
+    (do let (q,t) ← resumed H (bytesOf s) row payload
+        Result.ok (TranscriptView.Value.ordinary (algebraMap AspisV8R15.ExactTowerBase.QM31Exact AspisWideTower.WideExact q), t.state)) =
+      .ok ((eval H (LiteralByteSampler.samp i P (.payload m)).toProgram).2.1,
+        bytesOf (eval H (LiteralByteSampler.samp i P (.payload m)).toProgram).2.2)
+```
+
+`state_roundtrip` — `lean/refine/AspisDigSchedule.lean:20`. Representation helper: the 32-byte inverse is exact.
+
+```lean
+theorem state_roundtrip (s : State) : stateOfBytes (bytesOf s) = s
+```
+
+`observed_model` — `lean/refine/AspisDigSchedule.lean:32`. Local emitted-to-model refinement: complete challenge, including actual continuation state.
+
+```lean
+theorem observed_model (H : Oracle) (i : Nat) (lo : 33 ≤ i) (hi : i < 40)
+    (row : U8) (hr : row.val = i) (P : LiteralTranscript.Prefix)
+    (payload : Slice U8) (m : SelectedTranscriptParams.Message)
+    (hm : m.val = framed payload) :
+    observed H (bytesOf (UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P))) row payload =
+      .ok (eval H (LiteralByteSampler.samp i P (.payload m)).toProgram).2
+```
+
+`row33_model` — `lean/refine/AspisDigSchedule.lean:45`. Row-33 specialization of the local emitted-to-model refinement.
+
+```lean
+theorem row33_model (H : Oracle) (P : LiteralTranscript.Prefix)
+    (payload : Slice U8) (m : SelectedTranscriptParams.Message)
+    (hm : m.val = framed payload) :
+    observed H (bytesOf (UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P))) 33#u8 payload =
+      .ok (eval H (LiteralByteSampler.samp 33 P (.payload m)).toProgram).2
+```
+
+`state32_saved` — `lean/refine/AspisDigSchedule.lean:54`. Model theorem: prefix 33 selects row 32’s continuation state.
+
+```lean
+theorem state32_saved (pr : AspisR33.ProtocolR33) (stored : Bytes) (H : Oracle)
+    (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof) :
+    UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix
+      (AspisR33.transcriptR33 pr stored H pub pf 33)) =
+      (eval H (AspisR33.chainR33 pr stored H pub pf 32).toProgram).2.2
+```
+
+`row33_rowsR33` — `lean/refine/AspisDigSchedule.lean:66`. Row-33 obligation 3 at the same-input/saved-state interface to rowsR33.
+
+```lean
+theorem row33_rowsR33 (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (H : Oracle)
+    (P : LiteralTranscript.Prefix) (payload : Slice U8) (m : SelectedTranscriptParams.Message)
+    (message : AspisR33.derived33 stored P = .payload m)
+    (hm : m.val = framed payload) :
+    (do let c ← observed H (bytesOf (UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P)))
+          33#u8 payload
+        Result.ok (P.ext (.payload m) c)) =
+      .ok (eval H (AspisR33.rowsR33 (AspisR33.protocolR33 D E) stored pf 1 33 P)).2
+```
+
+`scheduledRows_model` — `lean/refine/AspisDigSchedule.lean:95`. Composition refinement for the emitted final suffix, given its input-byte interface.
+
+```lean
+theorem scheduledRows_model (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (H : Oracle) (stored : Bytes) (pf : LiteralByteProtocol.Proof)
+    (payload : Nat → LiteralTranscript.Prefix → Slice U8) (k i : Nat) (P : LiteralTranscript.Prefix)
+    (lo : 33 ≤ i) (hi : i+k ≤ 40)
+    (messages : ∀ j, i ≤ j → j < i+k → ∀ Q : LiteralTranscript.Prefix,
+      ∃ m : SelectedTranscriptParams.Message,
+        (AspisR33.protocolR33 D E).msg stored pf j Q = .payload m ∧ m.val = framed (payload j Q)) :
+    scheduledRows H payload ((AspisR33.protocolR33 D E).msg stored pf) k i P =
+      .ok (eval H (AspisR33.rowsR33 (AspisR33.protocolR33 D E) stored pf k i P)).2
+```
+
+`pairs_eq` — `lean/refine/AspisDigOperations.lean:56`. Generic helper: eager paired-read byte program equals the bounded-coordinate chain.
+
+```lean
+private theorem pairs_eq (out : List State → List State → C)
+    (k : Nat) (s : State) (bs xs : List State) :
+    pairs out k s bs xs = rename Addr.toBytes (QuerySampler.chain p out k s bs xs).toProgram
+```
+
+`row_eq` — `lean/refine/AspisDigOperations.lean:72`. Schedule normalization: explicit byte-operation row equals the unchanged model row program.
+
+```lean
+theorem row_eq (i : Nat) (P : LiteralTranscript.Prefix) (m : LiteralTranscript.Message) :
+    row i P m = (LiteralByteSampler.samp i P m).toProgram
+```
+
+`run_eq` — `lean/refine/AspisDigOperations.lean:126`. Schedule normalization: causal byte-operation sequence equals rowsR33.
+
+```lean
+theorem run_eq (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (k i : Nat) (P : LiteralTranscript.Prefix) :
+    run (AspisR33.protocolR33 D E) stored pf k i P =
+      AspisR33.rowsR33 (AspisR33.protocolR33 D E) stored pf k i P
+```
+
+`run40_value` — `lean/refine/AspisDigOperations.lean:140`. Schedule value theorem for rows 0–39.
+
+```lean
+theorem run40_value (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (H : Oracle)
+    (pub : LiteralTranscript.Public) :
+    (eval H (run (AspisR33.protocolR33 D E) stored pf 40 0 ⟨pub,[]⟩)).2 =
+      AspisR33.transcriptR33 (AspisR33.protocolR33 D E) stored H pub pf 40
+```
+
+`chain_value` — `lean/refine/AspisDigOperations.lean:149`. Pointwise per-row schedule value equality to chainR33.
+
+```lean
+theorem chain_value (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (H : Oracle)
+    (pub : LiteralTranscript.Public) (i : Nat) :
+    let pr := AspisR33.protocolR33 D E
+    let P := AspisR33.transcriptR33 pr stored H pub pf i
+    (eval H (row i P (pr.msg stored pf i P))).2 =
+      (eval H (AspisR33.chainR33 pr stored H pub pf i).toProgram).2
+```
+
+`run40_outputs` — `lean/refine/AspisDigOperations.lean:161`. Explicit challenge-list and final-state projection of the schedule value theorem.
+
+```lean
+theorem run40_outputs (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (H : Oracle)
+    (pub : LiteralTranscript.Public) :
+    let actual := (eval H (run (AspisR33.protocolR33 D E) stored pf 40 0 ⟨pub,[]⟩)).2
+    let model := AspisR33.transcriptR33 (AspisR33.protocolR33 D E) stored H pub pf 40
+    (actual.rounds.map (fun mc => mc.2.1), UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix actual)) =
+      (model.rounds.map (fun mc => mc.2.1), UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix model))
+```
+
+`max_fits` — `lean/refine/AspisDigScheduleRun.lean:16`. Arithmetic helper: the existing address cap fits either supported platform width.
+
+```lean
+private theorem max_fits : SelectedTranscriptParams.L ≤ Usize.max
+```
+
+`parts_flat` — `lean/refine/AspisDigScheduleRun.lean:26`. Representation helper: single-slice requests flatten to their original bytes.
+
+```lean
+theorem parts_flat (q : Bytes) (h : q.length ≤ Usize.max) : flatten (parts q h) = q
+```
+
+`addr_fits` — `lean/refine/AspisDigScheduleRun.lean:39`. Representation helper: every bounded address is a representable emitted slice.
+
+```lean
+private theorem addr_fits (q : Addr SelectedTranscriptParams.L) :
+    q.toBytes.length ≤ Usize.max
+```
+
+`reify_rename_value` — `lean/refine/AspisDigScheduleRun.lean:46`. Generic interpreter refinement: actual dig H calls realize bounded oracle programs.
+
+```lean
+theorem reify_rename_value {α : Type} (H : Oracle)
+    (P : Program (Addr SelectedTranscriptParams.L) State α) :
+    (reify (rename Addr.toBytes P)).run (dig H) =
+      .ok (eval (fun a => H a.toBytes) P).2
+```
+
+`rename_bind'` — `lean/refine/AspisDigScheduleRun.lean:66`. Generic structural helper: address renaming commutes with sequencing.
+
+```lean
+private theorem rename_bind' {I J A B C : Type} (f : I → J)
+    (P : Program I A B) (k : B → Program I A C) :
+    rename f (bind P k) = bind (rename f P) (fun b => rename f (k b))
+```
+
+`bounded_eq` — `lean/refine/AspisDigScheduleRun.lean:77`. Representation helper: bounded coordinates rename to the explicit byte-operation schedule.
+
+```lean
+theorem bounded_eq (pr : AspisR33.ProtocolR33) (stored : Bytes)
+    (pf : LiteralByteProtocol.Proof) (k i : Nat) (P : LiteralTranscript.Prefix) :
+    rename Addr.toBytes (bounded pr stored pf k i P) = Operations.run pr stored pf k i P
+```
+
+`schedule_dig_value` — `lean/refine/AspisDigScheduleRun.lean:92`. Pointwise dig H refinement of the extracted operation schedule to rowsR33, for every row range.
+
+```lean
+theorem schedule_dig_value (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (k i : Nat)
+    (P : LiteralTranscript.Prefix) (H : Oracle) :
+    (reify (Operations.run (AspisR33.protocolR33 D E) stored pf k i P)).run (dig H) =
+      .ok (eval H (AspisR33.rowsR33 (AspisR33.protocolR33 D E) stored pf k i P)).2
+```
+
+`public_init_behavior` — `lean/refine/AspisDigPublicInit.lean:11`. Local emitted-source helper/refinement: exact opaque public frame or clean length rejection.
+
+```lean
+theorem public_init_behavior (H : Oracle) (pub : Slice U8) (root : State) :
+    aspis_r1_cost_probe.r1_wire.SemanticTranscript.new (dig H) () pub (bytesOf root) =
+      if pub.val.length ≤ U32.max then
+        .ok (.Ok (⟨bytesOf (H (AspisR1.RawTranscriptFrameBytes.publicInit
+          (pub.val.map byteOf) root)), (), 0#u8⟩ : T))
+      else .ok (.Err .Public)
+```
+
+### Round-6 validation receipts and handoff
+
+Complete per-attempt commands, source SHA-256, source revision, exit status,
+wall time, peak RSS, swap, cgroup limits, admission history, diagnostics and
+axioms output are in `P0-DIG-R6-COMPILES.json`. Every compiler invocation was
+Lean 4.36.0-rc2, `-j1 -M7000 -DElab.async=false`, through `FV_CAP_G=8 bash
+W/fv_slot.sh`, with MemoryHigh 6 GiB, MemoryMax 8 GiB and MemorySwapMax 0.
+The final passing targets were:
+
+| Attempt | Target | Exit | Wall | Peak RSS (KiB) | Swaps |
+|---|---|---:|---:|---:|---:|
+| DIG6-final-7 | AspisDigFinalRows.lean | 0 | 0:06.30 | 4381124 | 0 |
+| DIG6-suffix-5 | AspisDigSchedule.lean | 0 | 0:04.36 | 4394156 | 0 |
+| DIG6-ops-4 | AspisDigOperations.lean | 0 | 0:04.38 | 4399704 | 0 |
+| DIG6-run-2 | AspisDigScheduleRun.lean | 0 | 0:03.19 | 4403428 | 0 |
+| DIG6-public-4 | AspisDigPublicInit.lean | 0 | 0:04.00 | 4171916 | 0 |
+| DIG6-join-2 | AspisDigRound6.lean | 0 | 0:03.27 | 4392216 | 0 |
+
+All eighteen new public theorem audits in the final overlay report exactly
+`[propext, Classical.choice, Quot.sound]`. No external axiom appears in these
+new audits, so there is no new external trust row to list. The older emitted
+sampler refinements retain their already-audited arrayMap/unwrapOrElse
+contracts when used in a caller composition; schedule normalization does not
+prove those standard-library contracts. RuntimeSha256Value is still required
+for a deployed-instance transfer, not for these universally quantified dig H
+results.
+
+Failed focused attempts are retained rather than suppressed. DIG6-final-1..5
+were namespace, unfolding and elaboration corrections; final-6 passed and
+final-7 strengthened the interface to project actual returned state bytes.
+The first six final-row source snapshots were reconstructed from the exact
+editing commands after the fact; their hashes are explicitly marked with
+that provenance in the receipt JSON. The authoritative final source and every
+later attempted source were retained/hashed on the host. Failed compiler
+elaboration can print sorryAx in an attempted theorem's audit; those attempts
+are failures, not accepted evidence. No committed Lean source contains a
+sorry, admit, axiom, native_decide or ofReduceBool.
+
+DIG6-suffix-1 was cancelled before any compiler/capped scope launched after
+about ten minutes waiting for shared-host load admission; compile-free source
+review had changed the pending statement. Only that lane-owned waiting process
+was stopped. Its receipt says cancelled, not passed. Suffix-2..4 corrected the
+32-byte inverse proof, monadic bind presentation, and byte-index construction;
+suffix-5 passed. The causal payload callback correction was made before the
+accepted suffix theorem.
+
+DIG6-ops-3 hit elaborator recursion depth at generic `congr` on the query
+continuation. The shape was inspected: an opaque bounded address should not
+be compared by expanding its padded representation. Ops-4 instead applies
+`congrArg` to the already-proved generic paired-read lemma. No recursion limit
+or resource cap was raised, and no memory-pressure failure occurred.
+Run-1 and public-1..3 were focused arithmetic/qualification/elaboration errors,
+not counterexamples. Join-1 exposed the previously known ABS dependency of
+the reused round-5 circle closure (`AspisQM31InverseRefine`). Join-2 uses the
+same ABS object reference as the accepted round-5 join:
+`W/p0/dig/objs:W/p0/abs/objs:$(cat W/p0/lead/lean_path_verifier.txt)`.
+No object tree was copied and no ABS source/object was modified. All new leaf
+checks before the join used the brief's canonical verifier path.
+
+`P0-DIG-R6-DEPENDENCIES.json` snapshots the final overlay's 66 lane/environment
+source and object modules; all 66 sources match this worktree. Read-only
+emission, ported-model and Aeneas/Mathlib object sets were reused, as were
+unchanged round-5 primitive proofs. The lane footprint is 19 MiB. No package-
+wide/frozen-manifest replay, Rust/SBF rebuild, adversarial suite, or unchanged
+full regression was run. The final overlay is the focused coherence check;
+its only rerun was justified by the missing ABS reference. No source changed
+after the final successful checks.
+
+Established: the emitted resume+scalar_k row-33 value bridge, saved-state32
+identification and one-row rowsR33 interface; emitted final-suffix composition
+on the same causal input bytes; an explicit 0–39 byte-operation schedule with
+challenge/final-state equality to chainR33/rowsR33; its Digest32 execution
+under dig H for every H; the exact opaque-public initialization/length-reject
+behavior; and the row-message supplier inventory above.
+
+The operation schedule is a source-inspected extraction and a proved
+normalization, not an equality to the entire emitted verify_hooked term.
+The remaining caller deliverable is to compose the emitted primitive equations
+with msgsOf (including claims_bytes_protocol_refines and corrected public
+bytes), and split the real parser/arithmetic/query/certificate early returns.
+In particular a model totalization after query exhaustion must not be
+reported as actual source continuation to row 39. No successful-query premise
+has been added to hide that obligation, and no source acceptance/security
+claim or source query-log transport is asserted here.
+
+Status: target not yet established.
+
+## Lead review of round 6 (zk-11, 16 November 2026)
+
+Accepted.
+- Row-33 obligation 3 (resume, then scalar_k, at row 33, equal to rowsR33's step) is proved at value level under dig H.
+- The extracted rows 0-39 operation schedule, interpreted with the actual Digest32 calls, equals rowsR33's challenges and final state.
+- The message-supplier table is recorded for msgsOf.
+The equality is with the extracted schedule, not yet with the whole emitted verify_hooked term. The caller join (Phase 3, item 17) must split every early-failure case listed under "For the eventual caller join". The model's total runner is not evidence that the Rust continues past a failure.
+Status: target not yet established.
