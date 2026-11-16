@@ -297,7 +297,10 @@ theorem stage2_owned_success (program : solana_pubkey.Pubkey)
       r1_pool_adapter.owned.validate_asq8 program accounts data slot = .ok (.Ok validated) ∧
       PoolV1PairForestTerminalStatementV1.semantic_public validated.statement = .ok pub ∧
       core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8)
-        proofData {start
+        proofData {start := 688#usize, «end» := 56503#usize} = .ok proofSlice ∧
+      aspis_r1_cost_probe.verifier.candidate.one_tx.verify_unobserved
+        SolanaDigest.Insts.Aspis_coreDigestDigest32 pub proofSlice () = .ok (.Ok ()) ∧
+      r1_pool_adapter.emit_result validated.statement = .ok (.Ok bytes)
 ```
 
 ## AspisAdapterEntry.lean:78 — semantic_public_payout_success
@@ -322,5 +325,61 @@ theorem stage2_e1 (program : solana_pubkey.Pubkey)
       PoolV1PairForestTerminalStatementV1.semantic_public validated.statement = .ok pub ∧
       semanticPayout pub = requestStatement request ∧
       core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8)
-        proofData {start
+        proofData {start := 688#usize, «end» := 56503#usize} = .ok proofSlice ∧
+      aspis_r1_cost_probe.verifier.candidate.one_tx.verify_unobserved
+        SolanaDigest.Insts.Aspis_coreDigestDigest32 pub proofSlice () = .ok (.Ok ()) ∧
+      encode_pool_v1_pair_forest_terminal_result_v1 (statementResult validated.statement) = .ok (.Ok bytes)
+```
+
+## AspisAdapterReturn.lean:9 — stage2_success_owned
+
+```lean
+theorem stage2_success_owned (program : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+    (bytes : Array U8 792#usize)
+    (h : r1_pool_adapter.owned.stage2 program accounts data = .ok (.Ok bytes)) :
+    ∃ owned slot, r1_pool_adapter.owned.stage2_owned program owned data slot = .ok (.Ok bytes)
+```
+
+## AspisAdapterReturn.lean:53 — process_some_stage2
+
+```lean
+theorem process_some_stage2 (program : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+    (bytes : Array U8 792#usize)
+    (h : r1_pool_adapter.process program accounts data = .ok (.Ok (some bytes))) :
+    r1_pool_adapter.owned.stage2 program accounts data = .ok (.Ok bytes)
+```
+
+## AspisAdapterReturn.lean:101 — instruction_emits_buffer
+
+```lean
+theorem instruction_emits_buffer (program : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+    (bytes : Array U8 792#usize)
+    (hp : r1_pool_adapter.process program accounts data = .ok (.Ok (some bytes)))
+    (h : process_r1_cost_probe_instruction program accounts data = .ok (.Ok ())) :
+    pool_route.admitted data = .ok true ∧ set_return_data_v1 (Array.to_slice bytes) = .ok ()
+```
+
+## AspisAdapterReturn.lean:120 — returned_statement_result
+
+```lean
+theorem returned_statement_result (program : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+    (bytes : Array U8 792#usize)
+    (hp : r1_pool_adapter.process program accounts data = .ok (.Ok (some bytes)))
+    (h : process_r1_cost_probe_instruction program accounts data = .ok (.Ok ())) :
+    ∃ owned slot request validated pub proofData proofSlice,
+      r1_pool_adapter.owned.stage2_owned program owned data slot = .ok (.Ok bytes) ∧
+      decode_pool_v1_pair_forest_terminal_request_v1 data = .ok (.Ok request) ∧
+      r1_pool_adapter.owned.validate_asq8 program owned data slot = .ok (.Ok validated) ∧
+      PoolV1PairForestTerminalStatementV1.semantic_public validated.statement = .ok pub ∧
+      semanticPayout pub = requestStatement request ∧
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8)
+        proofData {start := 688#usize, «end» := 56503#usize} = .ok proofSlice ∧
+      aspis_r1_cost_probe.verifier.candidate.one_tx.verify_unobserved
+        SolanaDigest.Insts.Aspis_coreDigestDigest32 pub proofSlice () = .ok (.Ok ()) ∧
+      encode_pool_v1_pair_forest_terminal_result_v1 (statementResult validated.statement) = .ok (.Ok bytes) ∧
+      set_return_data_v1 (Array.to_slice bytes) = .ok () ∧ bytes.val.length = 792
 ```

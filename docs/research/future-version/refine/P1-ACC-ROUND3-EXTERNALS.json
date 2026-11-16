@@ -7,6 +7,13 @@
     "trust_row": "AllocatorABICompilerSourceToELF + TrustedStd"
   },
   {
+    "name": "Shared0Slice.Insts.CoreCmpPartialEqArray.eq",
+    "rust_path": "core::array::equality::{impl core::cmp::PartialEq<[U; N]> for &'_0 [T]}::eq",
+    "external_file": "FunsExternal.lean",
+    "line": 44,
+    "trust_row": "CoreArraySliceOps (HM-D)"
+  },
+  {
     "name": "Slice.Insts.CoreCmpPartialEqArray.eq",
     "rust_path": "core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::eq",
     "external_file": "FunsExternal.lean",
@@ -28,6 +35,13 @@
     "trust_row": "AllocatorABICompilerSourceToELF + TrustedStd"
   },
   {
+    "name": "alloc.rc.Rc",
+    "rust_path": "alloc::rc::Rc",
+    "external_file": "TypesExternal.lean",
+    "line": 50,
+    "trust_row": "S2TrustedSdkBorrow"
+  },
+  {
     "name": "alloc.vec.Vec.into_boxed_slice",
     "rust_path": "alloc::vec::{alloc::vec::Vec<T>}::into_boxed_slice",
     "external_file": "FunsExternal.lean",
@@ -47,6 +61,27 @@
     "external_file": "FunsExternal.lean",
     "line": 55,
     "trust_row": "CoreArraySliceOps (HM-D)"
+  },
+  {
+    "name": "core.cell.Ref",
+    "rust_path": "core::cell::Ref",
+    "external_file": "TypesExternal.lean",
+    "line": 29,
+    "trust_row": "S2TrustedSdkBorrow"
+  },
+  {
+    "name": "core.cell.Ref.Insts.CoreOpsDerefDeref.deref",
+    "rust_path": "core::cell::{impl core::ops::deref::Deref<T> for core::cell::Ref<'_0, T>}::deref",
+    "external_file": "FunsExternal.lean",
+    "line": 65,
+    "trust_row": "S2TrustedSdkBorrow"
+  },
+  {
+    "name": "core.cell.RefCell",
+    "rust_path": "core::cell::RefCell",
+    "external_file": "TypesExternal.lean",
+    "line": 22,
+    "trust_row": "S2TrustedSdkBorrow"
   },
   {
     "name": "core.hint.black_box",
@@ -77,6 +112,13 @@
     "trust_row": "CoreOptionResultCombinators (HM-C)"
   },
   {
+    "name": "core.option.OptionShared0T.copied",
+    "rust_path": "core::option::{core::option::Option<&'_0 T>}::copied",
+    "external_file": "FunsExternal.lean",
+    "line": 103,
+    "trust_row": "CoreOptionResultCombinators (HM-C)"
+  },
+  {
     "name": "core.result.Result.Insts.CoreCloneClone.clone",
     "rust_path": "core::result::{impl core::clone::Clone for core::result::Result<T, E>}::clone",
     "external_file": "FunsExternal.lean",
@@ -98,11 +140,74 @@
     "trust_row": "CoreArraySliceOps (HM-D)"
   },
   {
+    "name": "core.slice.Slice.starts_with",
+    "rust_path": "core::slice::{[T]}::starts_with",
+    "external_file": "FunsExternal.lean",
+    "line": 161,
+    "trust_row": "CoreArraySliceOps (HM-D)"
+  },
+  {
     "name": "core.str.Str.as_bytes",
     "rust_path": "core::str::{str}::as_bytes",
     "external_file": "FunsExternal.lean",
     "line": 178,
     "trust_row": "TrustedStd"
+  },
+  {
+    "name": "core.str.converts.from_utf8",
+    "rust_path": "core::str::converts::from_utf8",
+    "external_file": "FunsExternal.lean",
+    "line": 170,
+    "trust_row": "TrustedStd"
+  },
+  {
+    "name": "core.str.error.Utf8Error",
+    "rust_path": "core::str::error::Utf8Error",
+    "external_file": "TypesExternal.lean",
+    "line": 36,
+    "trust_row": "TrustedStd"
+  },
+  {
+    "name": "r1_pool_adapter.write_lamports",
+    "rust_path": "aspis_r1_cost_probe_program::r1_pool_adapter::write_lamports",
+    "external_file": "FunsExternal.lean",
+    "line": 352,
+    "trust_row": "AccountWriteBoundary"
+  },
+  {
+    "name": "r1_pool_adapter.write_zero_data",
+    "rust_path": "aspis_r1_cost_probe_program::r1_pool_adapter::write_zero_data",
+    "external_file": "FunsExternal.lean",
+    "line": 359,
+    "trust_row": "AccountWriteBoundary"
+  },
+  {
+    "name": "set_return_data_v1",
+    "rust_path": "aspis_r1_cost_probe_program::set_return_data_v1",
+    "external_file": "FunsExternal.lean",
+    "line": 366,
+    "trust_row": "RuntimeReturnData"
+  },
+  {
+    "name": "solana_account_info.AccountInfo.try_borrow_data",
+    "rust_path": "solana_account_info::{solana_account_info::AccountInfo<'a>}::try_borrow_data",
+    "external_file": "FunsExternal.lean",
+    "line": 224,
+    "trust_row": "S2TrustedSdkBorrow"
+  },
+  {
+    "name": "solana_account_info.AccountInfo.try_lamports",
+    "rust_path": "solana_account_info::{solana_account_info::AccountInfo<'a>}::try_lamports",
+    "external_file": "FunsExternal.lean",
+    "line": 213,
+    "trust_row": "S2TrustedSdkBorrow"
+  },
+  {
+    "name": "solana_clock.Clock.Insts.Solana_sysvarSysvar.get",
+    "rust_path": "solana_sysvar::clock::{impl solana_sysvar::Sysvar for solana_clock::Clock}::get",
+    "external_file": "FunsExternal.lean",
+    "line": 341,
+    "trust_row": "RuntimeClockSlotBinding"
   },
   {
     "name": "solana_hash.Hash",
@@ -133,6 +238,13 @@
     "trust_row": "SdkTypeModels (HM-A)"
   },
   {
+    "name": "solana_program_error.ProgramError.Insts.CoreConvertFromPubkeyError.from",
+    "rust_path": "solana_program_error::{impl core::convert::From<solana_pubkey::PubkeyError> for solana_program_error::ProgramError}::from",
+    "external_file": "FunsExternal.lean",
+    "line": 263,
+    "trust_row": "SdkTypeModels (HM-A)"
+  },
+  {
     "name": "solana_pubkey.Pubkey",
     "rust_path": "solana_pubkey::Pubkey",
     "external_file": "TypesExternal.lean",
@@ -158,6 +270,13 @@
     "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::create_program_address",
     "external_file": "FunsExternal.lean",
     "line": 299,
+    "trust_row": "SdkAddressDerivation"
+  },
+  {
+    "name": "solana_pubkey.Pubkey.create_with_seed",
+    "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::create_with_seed",
+    "external_file": "FunsExternal.lean",
+    "line": 289,
     "trust_row": "SdkAddressDerivation"
   },
   {
