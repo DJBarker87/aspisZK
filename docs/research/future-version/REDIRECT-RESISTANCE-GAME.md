@@ -218,3 +218,36 @@ owner decision and is not proposed here.
   class.
 - Simulator alignment: zk-72's privacy observation (logical outcome, error kinds, attempt metadata) is wider than
   {proof bytes, ⊥}. Prove's output is a projection of it, so the per-call simulator covers it.
+
+## 11. Agreed with the one-tx lead (sections 1-8, plus these additions), 16 November 2026
+
+### 11.1 The target line of RR-honest, as stated in the property
+RR-honest: Pr[Win_h] ≤ εRR-honest(Q_H, Q_P), with the 100-bit target applied to εRR-honest. NOT YET REACHABLE: on the
+current simulator ledger the bound is non-trivial only for Q_P ≤ 2^11 observed proofs (additive pole charge, per the
+current ledger), and the residual witness-dependent refusal class is unbounded (≤1), so the 100-bit target is not yet
+reachable. The candidate ratio route (section 9) is planned, not proved. Nobody may read this property as met.
+
+### 11.2 Fields of Prove_h(i), exactly (to be checked against the client source by the first lane)
+The honest user fixes all of x_i. The adversary is given, per call, the public fields a third party can actually
+influence or learn before the proof exists. The draft's working list, which the first lane must confirm or correct
+against the client source (note generation, spend planning) with file:line citations:
+- adversary-chosen: none of the witness, the note secrets or the nullifier key;
+- destination, amount: DEFAULT is fixed by the honest user, drawn from a distribution the game leaves arbitrary but
+  independent of the note secrets. Making them adversary-chosen needs a stated reason, and εWH must then be derived as
+  a maximum over those choices;
+- pool, deployment domain: fixed by the deployment.
+εWH is derived over the honest distribution of note secrets that results.
+
+### 11.3 The pole component in density form (zk-72, 16 November 2026; to be written by their residual-refusal job)
+Per call: attempts k = 0..7. Each is rejected either by a public predicate, identical in Real and S, or by a
+witness-dependent pole event. The pole set has at most 856 points of K, determined by the witness and the two
+challenges involved (lambda then chi), and the event is checked before later challenges exist. Conditioned on the prior
+table and the call's history, the pole rejection has probability ≤ δ = 856·c/N ≈ 2^-114.3 per entered attempt. The
+published attempt's law is S's restricted to the complement and renormalised, with density ≤ 1/(1−δ). Since Prove
+returns the proof or ⊥ and NOT the attempt count, the factor is (1−δ)^-1 per CALL, not per attempt. The per-call
+statement reads Pr_real[E] ≤ (1−δ)^-1 · (Pr_ideal[E] + additive), with the pole as the only multiplicative term.
+Rejected attempts' table entries sit at fresh-salt addresses and are charged additively (cross-attempt alias
+3·C(a·262144, 2)/2^256 and salt-hit terms). Pole-rejected histories are the excluded event. To check in the lane: that
+the ⊥ outcome (8 rejections) also satisfies the density bound.
+Also open on the simulator side: the joint coverage of 16 last-step limbs (claims[0..2][26], extras[26]), with no
+leakage event established; a public rank check may settle it.
