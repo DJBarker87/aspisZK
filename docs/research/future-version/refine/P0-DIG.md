@@ -7835,3 +7835,78 @@ externals (the eight semantic producer externals and the two CoreArraySliceOps
 eq/ne declarations). Exact audit outputs are retained in the receipt.
 Remaining: strict matching-data and input witness, exact DigFact_readers,
 and corrected Fields/full Guard. Status: target not yet established.
+
+### Twelfth compiled piece: pointwise causal query output
+
+`lean/refine/AspisDigQueryPointwise.lean:25` (model theorem):
+
+```lean
+theorem pairState_succ (H : Bytes → State) (s : State) (n : Nat) :
+    pairState H s (n+1) = pairState H (step H s).2 n
+```
+
+`lean/refine/AspisDigQueryPointwise.lean:31` (model theorem):
+
+```lean
+theorem pairBlocks_succ (H : Bytes → State) (s : State) (n : Nat) :
+    pairBlocks H s (n+1) = (step H s).1 :: pairBlocks H (step H s).2 n
+```
+
+`lean/refine/AspisDigQueryPointwise.lean:37` (model theorem):
+
+```lean
+theorem pairAdvances_succ (H : Bytes → State) (s : State) (n : Nat) :
+    pairAdvances H s (n+1) = (step H s).2 :: pairAdvances H (step H s).2 n
+```
+
+`lean/refine/AspisDigQueryPointwise.lean:45` (model theorem):
+
+```lean
+theorem scanOut_pointwise (H : Bytes → State) (n : Nat) (s : State)
+    (q : Q22WordScan.ScanState) :
+    Q22.scanOut n q (pairBlocks H s n) (pairAdvances H s n) s =
+      (Q22SamplerProgram.loopRun H n s q).2
+```
+
+`lean/refine/AspisDigQueryPointwise.lean:61` (model theorem):
+
+```lean
+theorem query_pairState (H : Bytes → State) (s : State) (n : Nat) :
+    QuerySampler.state SelectedTranscriptParams.params (fun a => H a.toBytes) s n = pairState H s n
+```
+
+`lean/refine/AspisDigQueryPointwise.lean:69` (model theorem):
+
+```lean
+theorem query_result_pointwise (H : Bytes → State) (s : State) :
+    QueryFirstRead.result SelectedTranscriptParams.params (fun a => H a.toBytes)
+      (QuerySampler.state SelectedTranscriptParams.params (fun a => H a.toBytes) s) =
+        (Q22SamplerProgram.challengeRun H s).2
+```
+
+`lean/refine/AspisDigQueryPointwise.lean:81` (model theorem):
+
+```lean
+theorem model_query_value (H : Bytes → State) (P : LiteralTranscript.Prefix)
+    (m : SelectedTranscriptParams.Message) :
+    (eval H (LiteralByteSampler.samp 31 P (.payload m)).toProgram).2 =
+      let a := H (RawTranscriptFrameBytes.absorb
+        (UnifiedSampler.stateOf SelectedTranscriptParams.params (LiteralTranscript.erasePrefix P)) 31 m.val)
+      let qr := (Q22SamplerProgram.challengeRun H a).2
+      (TranscriptView.Value.queries qr.1,qr.2)
+```
+
+pairState/pairBlocks/pairAdvances are the raw-byte squeeze/advance
+streams. The generic scanOut theorem proves the eager paired-input scan
+and the early-stop Q22 value have the same ordered index result and selected
+continuation, including exhaustion. The last theorem instantiates the actual
+causal model sampler at row 31. None has an oracle distribution, scan success,
+query legality or source correspondence premise. They assert value/state
+agreement, not equality of an eager and early-stop query log. The actual
+model program and its eager query log remain unchanged.
+
+Attempt 1 needed staged stream-shift rewrites (before unfolding pairState)
+and the explicit already-proved D≥5 sampler bound. Attempt 2 passed: exit 0,
+0:13.64, peak RSS 4418668 KiB, swaps 0, unchanged resource/heartbeat settings.
+All seven final audits contain only permitted logical axioms; no external
+occurs. Status: target not yet established.
