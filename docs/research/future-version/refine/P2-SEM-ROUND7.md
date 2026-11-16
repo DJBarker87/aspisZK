@@ -261,3 +261,36 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## TrustedStd range clone contract
+
+The first outer high-sum attempt failed because the pinned Range.clone is
+opaque. This is an emitted external, not a false arithmetic obligation.
+Added contracts/TrustedStd_rangeClone.lean:13, Prop-valued definition:
+
+```lean
+def AspisContracts.TrustedStd.rangeClone : Prop :=
+  ∀ r : core.ops.range.Range Usize,
+    core.ops.range.Range.Insts.CoreCloneClone.clone core.clone.CloneUsize r = .ok r
+```
+
+Trust map row: `core::ops::range::{impl core::clone::Clone for
+core::ops::range::Range<Idx>}::clone`, std, TrustedStd, sum_high caller
+pair_forest_semantic_terminal.rs:177. TRUST-ROWS section “Externals re-classed”
+explicitly retains Range clone in TrustedStd. Pinned external declaration:
+FunsExternal_Template.lean:99–101. Its specialized contract is identity for
+Range<usize>; it carries no semantic arithmetic or endpoint conclusion.
+
+Read the installed pinned Rust source on the host:
+/home/dombarker/.rustup/toolchains/nightly-2026-09-17-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ops/range.rs:83–93.
+It derives Clone over the two start/end fields; usize Clone is identity.
+rustc reports 1.100.0-nightly (923c95cdf 2026-09-16), matching PIN-RECORD.
+Source SHA256 5d791bd2ee8997e93ac72c35db831815d9acbb7aed05cd1539799b7677a13d20.
+The attempted public GitHub source fetch was unavailable; the installed exact
+pinned source was read instead.
+
+Validation rangeclone-2: exit 0, wall 1.01s, RSS 2,722,568 KiB, swap 0.
+Axiom output: propext, Quot.sound, and the pinned Range.clone external
+(TrustedStd). rangeclone-1 upload failed before any compile or scope launch;
+created the lane's src/contracts and objs/contracts directories, then retried.
+This definition states a library trust contract; it does not prove it.
