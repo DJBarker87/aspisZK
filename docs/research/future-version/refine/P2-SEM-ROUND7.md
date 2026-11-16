@@ -553,3 +553,23 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Named schedule source formulas
+
+AspisSemanticScheduleValues.lean:13 and :31 define scheduleInitialValues and
+scheduleAbsorptionValues, the complete pure tensor formulas printed in the
+initial_absorption_refines statement above. They name source-helper values;
+they do not alter or replace R0P.scheduleInitial/scheduleAbsorption or assert
+the selector-marginal/model identification. No hypotheses or new axioms.
+
+The first three schedule consumer attempts and three attempted wrapper
+proofs encountered default-heartbeat limits while comparing expanded formula
+and finite-index terms. Replacement: compile the pure named definitions first,
+then prove the original setup directly against these definitions, then compile
+the consumer using their names. No memory/heartbeat limit is increased.
+The attempted wrapper theorem is not retained in the source; all failed
+receipts remain in COMPILES.json. schedulevalues-defs-1 passed: exit 0,
+wall 2.28s, RSS 4,195,816 KiB, swap 0. Each definition's axiom audit is only
+propext, Classical.choice, Quot.sound. The named setup keeps precisely the
+same quantifiers and canonical-input/library-contract hypotheses; the earlier
+full formula statement above remains the before statement for comparison.
