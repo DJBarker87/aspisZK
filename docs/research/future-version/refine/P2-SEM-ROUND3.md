@@ -92,3 +92,63 @@ Both axiom audits exactly propext, Classical.choice, Quot.sound. Attempts 1-3
 failed on Usize/Fin index normalization, tuple bind exposure and redundant
 closed-goal tactics; no counterexample, memory failure or cap increase.
 All receipts retained in ROUND3-COMPILES.json; no full replay.
+
+## Actual coefficient overwrite steps
+
+AspisSemanticMaskScatter.lean establishes a generic bounded coefficient write,
+the exact low-two-bits/modulo-four identity, and both emitted scatter loop
+bodies against the existing model exponent tables and literal tower basis.
+The bodies prove range progress, exact overwritten coefficient, preservation
+of every other coefficient and preservation of canonicality. Their domain is
+s<e<=16 (or 10) and canonical input columns. Initial coefficient canonicality
+is required only by the canonicality implication, not by the exact overwrite.
+These are local source-helper refinements, not yet full scatter or maskValue.
+No external, width or arithmetic-result premise. The reused range-step proof
+derives increment safety from s<e; bitwise masking has no wrapping arithmetic.
+
+```lean
+-- line 13
+theorem mask_coefficient_update (a : MaskCoefficients) (i : Usize)
+    (x : aspis_core.field.QM31) (hi : i.val < 27) :
+    ∃ b, Array.update a i x = .ok b ∧
+      ∀ j, arrayAt b j = if j.val = i.val then x else arrayAt a j
+
+-- line 24
+theorem mask_basis_index (i : Usize) : (i &&& 3#usize).val = i.val % 4
+
+-- line 30
+theorem mask_scatter_c1_step (a : Array aspis_core.field.QM31 16#usize)
+    (coeff : MaskCoefficients) (s e : Usize) (hs : s.val < e.val) (he : e.val ≤ 16)
+    (ha : ∀ j, CanonQM31 (arrayAt a j)) :
+    ∃ t b, t.val = s.val+1 ∧
+      state_only_selected_mask_value_loop0.body a {start:=s, «end»:=e} coeff =
+        .ok (.cont ({start:=t, «end»:=e}, b)) ∧
+      (∀ j, absQM31 (arrayAt b j) =
+        if j.val = (R0P.Mask.factorExponent ⟨s.val,by omega⟩).val then
+          exactMaskBasis ⟨s.val%4, Nat.mod_lt _ (by decide)⟩ *
+            absQM31 (arrayAt a ⟨s.val,by scalar_tac⟩)
+        else absQM31 (arrayAt coeff j)) ∧
+      ((∀ j, CanonQM31 (arrayAt coeff j)) →
+        ∀ j, CanonQM31 (arrayAt b j))
+
+-- line 66
+theorem mask_scatter_only_step (a : Array aspis_core.field.QM31 10#usize)
+    (coeff : MaskCoefficients) (s e : Usize) (hs : s.val < e.val) (he : e.val ≤ 10)
+    (ha : ∀ j, CanonQM31 (arrayAt a j)) :
+    ∃ t b, t.val = s.val+1 ∧
+      state_only_selected_mask_value_loop1.body a {start:=s, «end»:=e} coeff =
+        .ok (.cont ({start:=t, «end»:=e}, b)) ∧
+      (∀ j, absQM31 (arrayAt b j) =
+        if j.val = (R0P.Mask.maskOnlyFactorExponent ⟨s.val,by omega⟩).val then
+          exactMaskBasis ⟨s.val%4, Nat.mod_lt _ (by decide)⟩ *
+            absQM31 (arrayAt a ⟨s.val,by scalar_tac⟩)
+        else absQM31 (arrayAt coeff j)) ∧
+      ((∀ j, CanonQM31 (arrayAt coeff j)) →
+        ∀ j, CanonQM31 (arrayAt b j))
+```
+
+maskscatter-4 passed: exit 0, wall 4.73s, peak RSS 4,178,816 KiB,
+swap 0. All four axioms audits exactly propext, Classical.choice, Quot.sound.
+Attempts 1-3 exposed tuple-bind simplification, a let alias, implication
+parentheses and library theorem naming; all failures retained, no resource
+failure. Exact commands/hashes/revisions/receipts are in ROUND3-COMPILES.json.
