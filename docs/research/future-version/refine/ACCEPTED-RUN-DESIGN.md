@@ -276,8 +276,8 @@ means only the particular local obligation, never model acceptance.
 | 3 | `mask_parse`, `mask_read`: construct row 14 bytes and read back its arbitrary low-wide claim | 40–80 lines | Closed in `AspisHonestMaskReader`. First forward semantic row slice only; no full honest input or valid spend yet. |
 | 4 | `honest_semantic_messages_read`: encode all 25 semantic rows with valid literal constructors; read to `SemanticPayloadView.pairs` | 150–300 lines | Closed in Round 21: `AspisHonestSemanticReader.honest_semantic_messages_read`. Arbitrary typed payloads, initial/C2 metadata and ordinary challenges; row-zero synthesis and all coefficient rows read to the existing pair view. No assumed parse/read success. |
 | 5 | `honest_compact_rows_read`: construct the corrected compact stored semantic bytes, expand/read to the same messages | 200–400 lines | Closed in Round 21 for the semantic section: `AspisHonestCompactReadback.honest_compact_rows_read`. All 27 stored semantic rows (6983 bytes), per-row lengths/canonicality, unchanged compact expansion, strict prefix decoding and the same 25-message readback. Full stored-proof/input construction remains outside this milestone. |
-| 6 | `honest_public_spend`: explicit witness, statement and corrected public encoding, with public round trip and actual spend relation | 200–450 lines | Open. Audit all decoder-D uses; if D is used on this path, establish required facts for arbitrary D rather than adding a decoder-completeness hypothesis. |
-| 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Open. Prove algebraic identities before serialized assembly; identify zero/inverse exceptional cases explicitly. |
+| 6 | `honest_public_spend`: explicit witness, statement and corrected public encoding, with public round trip and actual spend relation | 200–450 lines | Closed in Round 22: `AspisRefine.HonestPublic.honest_public_spend`, `explicit_public_spend`. Positive withdrawal 2 = 1 + 1, actual `Rspend`, corrected 1524-byte public round trip and `LiteralProtocol.relation`. D is not used on this relation/codec path; no decoder hypothesis. |
+| 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Open; partial Round 22. Forward correct-sum semantic polynomial construction, prefix causality and a sparse value-region `Holds valueFamily` are compiled. Still need the complete trace/masks, `originalTotal = 0`, actual initial claim, coefficient descent and serialization; audit inverse-zero exceptional branches. |
 | 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Open. Retain all extra lanes and both batch orders. |
 | 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Open. Establish equations from polynomials and folds, never assume `Checks` or final acceptance. |
 | 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | Open. Proof by tree recursion; no concrete universe enumeration. |
@@ -339,5 +339,45 @@ payload encodings. The existential target and pinned-proof/SHA gate are
 unchanged and unproved. Next: explicit valid spend plus corrected public
 encoding/round trip (milestone 6), followed by the independent semantic
 identities (milestone 7).
+
+Status: target not yet established.
+
+## Round 22 closure — milestone 6; milestone 7 remains open
+
+`AspisRefine.HonestSpend.honest_public_spend` constructs a positive-value
+withdrawal (input 2, withdrawal 1, change 1), with a valid occupied first input
+slot, symbolic membership root/nullifier and forward append binding.
+`AspisRefine.HonestPublic.honest_public_spend` additionally proves the corrected
+public byte round trip. The wire is 1524 bytes and includes pool, deployment
+domain and withdrawal destination. `explicit_public_spend` is a no-argument
+inhabitant of the unchanged `LiteralProtocol.relation`, using explicit data.
+The decoder D is absent from that definition; no D assumption is needed.
+Hash and path terms remain symbolic. This proves model spend/public inhabitation,
+not full-trace satisfiability, tree chronology, a pinned account state or verifier
+acceptance. Only milestone 6 is newly closed.
+
+Milestone 7 progresses through three independent local obligations.
+`HonestSumcheck.honest_accept` constructs the honest degree-bounded polynomials
+by dimension induction and proves the recursive sumcheck equations for the
+correct Boolean sum. `polys_causal` proves each polynomial uses only earlier
+challenges. `HonestSemanticSumcheck` discharges the degree precondition for the
+existing selected mask/virtual polynomial, and proves the exact initial sum is
+`maskTotal + eta * originalTotal`. This is not a proof that `originalTotal = 0`
+or that the initial sum equals the required mask claim. The choices are
+mathematical, not an efficient executable prover.
+`HonestValueTrace.putValues` assigns the named sparse value region for 2,1,1;
+`value_holds` proves all actual value-family constraints, including zero high
+chunks/padding and integer-value conservation in the field. Other trace cells
+remain arbitrary. No complete trace or combined family theorem is claimed.
+
+Six final modules compiled individually bind-first under sequential 8 GiB/no-swap
+scopes. All 29 final declarations audited use only permitted logical axioms.
+See [P3-JOIN-R22-STATEMENTS.md](P3-JOIN-R22-STATEMENTS.md),
+[P3-JOIN-R22-COMPILES.json](P3-JOIN-R22-COMPILES.json) and
+[P3-JOIN-R22-AXIOMS.json](P3-JOIN-R22-AXIOMS.json). Next deliverable: construct
+the hash/path/occupancy/asset/copy trace over the value region, handle exceptional
+LogUp/inverse cases, and prove the required original-total and mask identities.
+Then descend/serialize the constructed polynomial coefficients into the existing
+row codecs. Milestones 7–15 and the separate pinned SHA/proof gate remain open.
 
 Status: target not yet established.

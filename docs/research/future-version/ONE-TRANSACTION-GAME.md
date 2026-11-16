@@ -1602,3 +1602,73 @@ instantiated by the one-phase run's acceptance, whose transcript is seeded with
 - Until all of the above are proved, the only claim made remains: "bound into
   the transcript and present in the public object; the relation does not
   constrain it".
+
+## 12. Redirect resistance: game RR and its two properties (contract; owner decision 16 November 2026; NOT ESTABLISHED)
+
+The owner added redirect resistance of observed withdrawal proofs to the contract as a separate named property
+(OWNER-DECISIONS-20261116.md section 1). The 100-bit target is unchanged. The game in sections 1.1-1.2 gives the
+adversary no honest proofs, so its top theorems do not cover this. Lean statements: lean/refine/AspisRRGame.lean,
+AspisRRHybrids.lean and AspisRRComposition.lean. Proof plan, simulator interface (S1-S5) and analysis:
+REDIRECT-RESISTANCE-GAME.md.
+
+### 12.1 The game
+One shared lazily sampled digest table T, the oracle of section 1.2. Answers are never overwritten.
+- Hash(a): T's answer at a, uniform at a fresh a.
+- Prove(x, w): one invocation of the client library's prover entry for an adversary-chosen valid pair. It returns
+  the accepted attempt's statement and proof bytes, or ⊥, which is observable. It returns no attempt count. The entry
+  makes at most 8 attempts (proved against the emitted loop), and the digest calls of rejected attempts hit T.
+- Prove_h(i): (x_i, w_i) prepared the honest client's way. The adversary gets none of the witness, the note secrets
+  or the nullifier key. Destination and amount are chosen by the honest user, and pool and domain are fixed by the
+  deployment (default policy; a stronger adversary-chosen-payment game needs a stated policy and a
+  maximum-over-choices bound). Returns the statement and proof bytes, or ⊥.
+- Output: (x*, π*).
+
+### 12.2 Win events and properties
+- WinRR: the model verifier accepts (x*, π*) under T, x* is not among the Prove statements, and the soundness
+  extractor of the top theorems, run on the combined log, returns no valid witness for x*.
+- Win_h: the model verifier accepts (x*, π*), x* is not among the honest statements, and x* shares a nullifier with
+  some honest x_i. This is the redirect the owner's decision is about.
+- RR_weak: Pr[WinRR] ≤ εRR-weak. RR_honest: Pr[Win_h] ≤ εRR-honest, with the 100-bit target applied to εRR-honest.
+  Both are Lean Props (AspisRRGame.lean), not theorems.
+- Bound shape, with A = (1−δ)^-1 per Prove call (the pole factor, the only multiplicative term) and
+  Q = Q_H + Q_P·(c_P + c_S):
+  εRR-honest ≤ A^Q_P · (εKS(Q) + Σ_j εSim_j + εProg + εWH). The factor is shown, never absorbed. εKS is the landed
+  Rust-level bound (rust_failure_bound_oca_six) at Q. εWH (witness hardness of honest note secrets, given simulated
+  proofs and public auxiliary data) is derived from the actual commitment and nullifier derivations, not assumed.
+- Scope: weak, not strong. A redirect is always a new statement, because destination, amount, pool and domain are
+  statement fields (section 1.2a, R-BIND). A second proof of the same statement pays the same place, and the
+  nullifier blocks the double spend.
+
+NOT YET REACHABLE. On the current simulator ledger the bound is non-trivial only for Q_P ≤ 2^11 observed proofs
+(2^14 with the privacy lead's corrected per-proof pole charge, pending its written derivation). The residual
+witness-dependent refusal class is unbounded. So the 100-bit target for RR is not yet reachable. A ratio
+(max-divergence) route that would make the pole factor at most 2 for Q_P up to about 2^112 is a candidate, not
+proved. Until RR_honest is proved, every soundness report states: "redirect resistance of observed proofs: not
+established".
+
+### 12.3 Named gaps
+- G-BROADCAST: "broadcast bytes = bytes the prover entry returns" is a source reading of the client glue, not a
+  theorem.
+- G-HONEST-SAMPLE: the Lean honest sampler is a parameter, not a proved client implementation. At the pin
+  (create_live_operation_secrets.rs:14-80), the nullifier key and the salt are each eight limbs masked to 30 bits, and
+  candidates are drawn fresh and independently. The first candidate whose deposit lane equals its output lane (and the
+  required lane, if given) is kept, among at most 1,024. This is genuine rejection sampling, so the kept secret is
+  uniform on the lane-satisfying set and independent of the published selection count. εWH must carry the lane
+  predicate's exact density, which depends on digest outputs and so is a random-oracle quantity, and the probability
+  that no candidate matches. This tool is the devnet note generator; a production wallet's generator must be audited
+  in its own right.
+- The simulator obligations S1-S5 and its open items (residual refusal class, the 16 last-step limbs) are tracked in
+  REDIRECT-RESISTANCE-GAME.md.
+
+### 12.4 Correction to 12.3 (16 November 2026; source readings at ea976ef67b6 by the one-tx lead, confirmed by zk-11)
+- The same-lane selection in create_live_operation_secrets.rs:69 is a TEST-TOOL convenience, not protocol. On chain,
+  pair_forest_terminal.rs:281 checks only output_lane(nullifier). The wallet library's
+  live_pool_witness_adapter_v2.rs keeps the input lane separate and proves the input up to the global root
+  (super_root_path, :358-375, :445). The lane density (about 1/8, or 1/64 with a required lane) and the ≈2^-23 failure
+  probability in 12.3 belong to that tool only; they are not part of εWH. The honest sampler for εWH is a
+  getrandom-based generator with no lane conditioning, cited against its own source.
+- The devnet_spend planner (tools/r1-cost-probe/src/bin/devnet_spend/plan.rs:24-27) derives notes DETERMINISTICALLY:
+  digest(seed) = M31((seed+17i+1) mod P), key digest(10+j), salt digest(100+j). Its witnesses are public. It is a
+  fixture, never an honest sampler. G-HONEST-SAMPLE: the honest sampler must be cited against a getrandom-based
+  generator, never the planner.
+- G-BROADCAST: the devnet planner is fixture glue. A production client's broadcast path is still to be identified.
