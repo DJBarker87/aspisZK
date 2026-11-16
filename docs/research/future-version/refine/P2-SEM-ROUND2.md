@@ -49,3 +49,22 @@ both audits exactly propext, Classical.choice, Quot.sound. 8 GiB cap,
 6 GiB MemoryHigh, MemorySwapMax=0. No external axiom appears.
 
 Status: target not yet established.
+
+## Existing R1 codec correspondence
+
+AspisSemanticByteCodec.lean:12 `m31_le_bytes_model` proves, for every emitted
+M31 x with CanonM31 x, `(core.num.U32.to_le_bytes x).val.map byteAbs =
+ExactLeafFieldCodec.encodeM31 (absM31 x)`. This is a local source-to-existing-model
+codec equality, not a parser or complete public serializer. Canonicality is
+the named M31 domain and must be established by callers. No other hypothesis,
+wrapping site or opaque external contract occurs.
+
+The proof reuses codec_u32_to_le_bytes, after verifying the three transitive
+local dependency source hashes against W/p0/codec/src and W/p0/abs/src;
+[P2-SEM-ROUND2-CODEC-CACHE.json](P2-SEM-ROUND2-CODEC-CACHE.json) records those
+matches. Add W/p0/codec/objs by reference after the lane and ABS overlays.
+No objects were copied. Earlier attempts at direct byte expansion were replaced
+with the existing symbolic inverse-law codec proof; all failed receipts retained.
+bytecodec-5 passed: exit 0, wall 3.96 s, peak RSS 3,908,372 KiB, swap 0;
+axioms exactly propext, Classical.choice, Quot.sound. Exact command, revision,
+source hash and capped-scope receipt are in the compile JSON.
