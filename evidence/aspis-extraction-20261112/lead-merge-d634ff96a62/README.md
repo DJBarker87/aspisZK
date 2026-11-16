@@ -82,15 +82,60 @@ Upload and registry were built with `lead_prog_build.sh`: cargo-build-sbf 3.1.13
 ## Check (a) for the client candidate (`check-a/check_a_spans.py`)
 
 The relaxed check (a) requires no text or line change to any emitted item.
-- What it checks: for every declaration in both on-chain LLBC files (functions, types, globals, trait declarations
-  and impls) whose span lies in a workspace file, the candidate must have the same whole lines on the same line
-  numbers. Tree A must equal the LLBC's embedded file contents, or the check refuses.
-- Plants run first: one changed character and one inserted line above a span. Both are reported.
-- Self-test (LEAD-checka-self-1): 3,515 spans in 70 workspace files, 0 differences, exit 0.
-- Control against round 2i's tree f75314f3394 (LEAD-checka-ctrl2i-1): exit 1 with exactly 4 differences, the four
-  signatures R2I-B changed (emit_result, process, stage2, stage2_owned).
-- Limit: the entry's emitted body also changed in R2I-B while its source did not. That kind of change is caught by
-  check (c), re-emission byte-identity, not by (a).
+
+**Correction (16 November).** The first version of the tool (LEAD-checka-self-1, LEAD-checka-ctrl2i-1 below)
+compared header lines only. Charon's `item_meta.span` for a function, and for most types, covers only the header
+line (for example r1_semantic.rs 441-441 for a function whose body runs to 513), and its plants changed only first
+lines. So it did not check function bodies, and the description first written here overstated it. No candidate had
+been checked with it. The tool now in `check-a/` covers each item's full extent. The privacy lead's request for a
+listed exception found the gap.
+
+What it checks: for every declaration in both on-chain LLBC files (functions, types, globals, trait declarations and
+impls) whose source lies in a workspace file, the candidate must have the same whole lines on the same line numbers.
+An item's extent is:
+- functions: the header plus the body span (`body.Structured.span`; Charon's hash-consed `Value`/`Deduplicated`
+  references resolved over the whole file);
+- types, traits and impls: the header extended to its matching closing brace;
+- every item: extended upward over its attribute and doc-comment lines.
+
+Tree A must equal the LLBC's embedded file contents, or the check refuses. `--allow <tsv>` takes listed exceptions
+(file, line, exact text before, exact text after). A span whose only differing lines are listed passes as
+"allowed"; a listed line not found exactly fails.
+
+Plants run first, and each is reported:
+- a changed first line;
+- an inserted line above a span;
+- a changed line mid-body of the longest function (212 lines);
+- a changed line inside a multi-line type;
+- a changed attribute line above a function;
+- with `--allow`, a wrong replacement of a listed line.
+
+Results:
+- Self-test (LEAD-checka3-self-1): 3,515 spans covering 23,999 lines in 70 workspace files, 0 differences, exit 0.
+- Control against round 2i's tree f75314f3394 (LEAD-checka3-ctrl2i-1): exit 1, exactly 4 differences, the four
+  functions R2I-B changed, now with their full extents (for example process 1083-1101, emit_result 987-1008, which
+  holds the `to_vec` line).
+- Listed-exception tests on copies of the merge tree, with `allow/r6-onchain-lines.tsv`:
+  - LEAD-checka3-allow-ok-1: only that line changed. Exit 0, one span allowed (verify_finish_unobserved 439-513,
+    line 473).
+  - LEAD-checka3-allow-extra-1: that line plus one more change in the same function. Exit 1.
+  - LEAD-checka3-allow-wrong-1: a different replacement. Exit 1, "listed exception not found exactly".
+- Superseded first version: LEAD-checka-self-1 (header lines only, 0 differences) and LEAD-checka-ctrl2i-1 (the
+  four changed signatures).
+
+Limit: the entry's emitted body also changed in R2I-B while its source did not. That kind of change is caught by
+check (c), re-emission byte-identity, not by (a). Source outside every item's extent (imports, module attributes,
+macros) is not covered by (a); a change there that affects the programs shows in (b) and (c).
+
+Listed exception accepted for the client candidate (privacy lead's r6, 16 November):
+- `crates/aspis-r1-cost-probe/src/r1_semantic.rs:473`, inside `verify_finish_unobserved`.
+- `#[cfg(feature = "prover")]` becomes `#[cfg(all(feature = "prover", feature = "trace"))]`, on the same line, with
+  the line count unchanged.
+- The deployed resolved features of aspis-r1-cost-probe, for both the host build the emission translates and the
+  SBF build (`tree/verifier-{host,sbf}-pkgfeatures.txt`), include neither `prover` nor `trace`. So the block is
+  compiled out before and after, and (b) and (c) must show no change.
+- `trace = ["prover"]`, so the new condition is equivalent to `trace`.
+- The block only calls `crate::trace::value`, which with `trace` off discards its arguments.
 
 ## Not done here
 
