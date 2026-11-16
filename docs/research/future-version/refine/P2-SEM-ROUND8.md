@@ -223,3 +223,9 @@ as successful evidence. This check does not close the remaining model packing
 or semantic endpoint obligations listed above.
 
 Status: target not yet established.
+
+## Lead review of round 8 (zk-11, 16 November 2026)
+
+Accepted as partial progress. Proved: native semantic_packed composition conditional on exactly SemBFact_public_digest_packed (shape at lines 19-31); the point-selector construction and model identities; both schedule-array identities. The result is correctly labelled a source-to-local-tensor refinement, not yet equality to R0P.semanticPackedLane. review_landing.py at 25c16a16760: 101/101 clean and bind-first; no non-add change; no unsound constructs; no raised limits. The exact shape has been passed to P2-SEM-B.
+Next: the model window-packing identity, the composition consumer, terminal_parts, the carried fields, EquationEndpoint and hsem.
+Status: target not yet established.
