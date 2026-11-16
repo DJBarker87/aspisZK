@@ -52,5 +52,23 @@
     "file": "docs/research/future-version/lean/refine/AspisSecondFoldLoop.lean",
     "line": 13,
     "full_statement": "theorem final_second_loop (openings : Slice U8) (queries : Array U32 22#usize)\n    (c : Coefficients) (g : aspis_r1_cost_probe.verifier.QueryGeometry)\n    (term : Nat \u2192 Fin 4 \u2192 AspisWideTower.WideExact)\n    (reads : \u2200 i : Usize, i.val < 22 \u2192\n      \u2203 (record : Slice U8) (v : SecondValues) (a : Array aspis_core.field.M31 5#usize)\n        (l : SecondLine) (power : aspis_core.field.QM31),\n      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8) openings\n        {start := Usize.wrapping_mul i 832#usize,\n         \u00abend\u00bb := Usize.wrapping_mul (Usize.wrapping_add i 1#usize) 832#usize} = .ok record \u2227\n      core.array.from_fn 4#usize second_fold.closure.Insts.CoreOpsFunctionFnMutTupleUsizeWideExact record = .ok v \u2227\n      aspis_r1_cost_probe.verifier.QueryGeometry.for_query g i = .ok a \u2227\n      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice SecondLine) c.line i = .ok l \u2227\n      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice aspis_core.field.QM31) c.rho i = .ok power \u2227\n      (\u2200 k : Fin 4, CanonE (v.val[k.val]'(by simp))) \u2227\n      (\u2200 k : Fin 6, CanonQM31 (l.val[k.val]'(by simp))) \u2227 CanonQM31 power \u2227\n      \u2200 k : Fin 4, finalSecondRaw (absM31 (a.val[2]'(by simp))) (absM31 (a.val[3]'(by simp)))\n        (fun k => absE (v.val[k.val]'(by simp))) k *\n        algebraMap QM31Exact AspisWideTower.WideExact\n          (absQM31 (l.val[if k.val < 2 then 0 else 3]'(by split <;> simp))) = term i.val k)\n    (it : core.ops.range.Range Usize) (second : SecondDots) (right : EbyKDot)\n    (he : it.end = 22#usize) (hi : it.start.val \u2264 22)\n    (bd : \u2200 k : Fin 4, finalEDotBound (second.val[k.val]'(by simp)))\n    (br : finalEDotBound right)\n    (counts : \u2200 k : Fin 4, (second.val[k.val]'(by simp)).count.val = it.start.val)\n    (countr : right.count.val = it.start.val) :\n    \u2203 second' right', second_fold_loop it openings queries c g second right =\n        .ok (.Ok (),second',right') \u2227\n      (\u2200 k : Fin 4, finalEDotBound (second'.val[k.val]'(by simp)) \u2227\n        (second'.val[k.val]'(by simp)).count.val = 22 \u2227\n        finalAbsEDot (second'.val[k.val]'(by simp)) = finalAbsEDot (second.val[k.val]'(by simp)) +\n          \u2211 j \u2208 Finset.Ico it.start.val 22, term j k) \u2227\n      finalEDotBound right' \u2227 right'.count.val = 22"
+  },
+  {
+    "name": "AspisRefine.second_eby_value_eq_finish",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldFinish.lean",
+    "line": 11,
+    "full_statement": "theorem second_eby_value_eq_finish (d : EbyKDot) : EbyKDot.value d = EbyKDot.finish d"
+  },
+  {
+    "name": "AspisRefine.second_finish_e4",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldFinish.lean",
+    "line": 15,
+    "full_statement": "theorem second_finish_e4 (dots : SecondDots)\n    (bd : \u2200 k : Fin 4, finalEDotBound (dots.val[k.val]'(by simp))) :\n    \u2203 v : SecondValues, finish_e4 dots = .ok v \u2227\n      \u2200 k : Fin 4, CanonE (v.val[k.val]'(by simp)) \u2227\n        absE (v.val[k.val]'(by simp)) = finalAbsEDot (dots.val[k.val]'(by simp))"
+  },
+  {
+    "name": "AspisRefine.second_finish_cubic",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldFinish.lean",
+    "line": 39,
+    "full_statement": "theorem second_finish_cubic (dots : SecondDots)\n    (bd : \u2200 k : Fin 4, finalEDotBound (dots.val[k.val]'(by simp)))\n    (alpha : aspis_core.field.wide_exact.WideExact) (ca : CanonE alpha) :\n    \u2203 v z, finish_e4 dots = .ok v \u2227 cubic alpha v = .ok z \u2227 CanonE z \u2227\n      absE z = finalCubic (absE alpha) (fun k => finalAbsEDot (dots.val[k.val]'(by simp)))"
   }
 ]
