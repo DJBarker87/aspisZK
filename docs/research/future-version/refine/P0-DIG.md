@@ -8538,3 +8538,73 @@ theorem prepared_model_tail
 The query result and rho used by the actual causal transcript are identified with the actual returned Prepared.new fields, in order. This discharges the successful-query and native decoder premises needed by the input/Guard composition; the earlier arbitrary-start tail theorem is no longer the endpoint. All native states and supplier equations are derived from the parser and successful producers. Hypotheses are the existing sliceArrayNe and arrayMap external contracts, exact checked public abstraction, actual packedBufferedParsePath, actual semantic success and actual Prepared.new success. No canonicality or model-data hypothesis remains. This is a tail/value refinement, not a complete emitted-query-log theorem, EquationEndpoint, or RelationInputs proof.
 
 Attempt 1 required an explicit RHS type for the empty rho frame; attempt 2 passed exit 0, 0:03.97, RSS 4438284 KiB, swap 0. The audit has only permitted logical axioms and the pinned external constants already mapped in the Round-15 state/supplier entries above (AllocatorABICompilerSourceToELF + TrustedStd; CoreArraySliceOps HM-D; CoreOptionResultCombinators HM-C; Range.clone TrustedStd). The JSON retains the complete audit output and exact source identity/path. No new external contract is introduced.
+
+### Twentieth compiled piece: DigFact_readers and exact Context query identity
+
+`lean/refine/AspisDigFactReaders.lean:13` (successful-source-to-model reader refinement):
+
+```lean
+theorem DigFact_readers
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
+    (proof : Slice U8) (parsed : Parsed) (source : verifier.View × r1_wire.Prefix)
+    (sem : r1_semantic.Verified Unit)
+    (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (p : verifier.Prepared)
+    (hpub : Semantic.absPublic pub = .ok (some mpub))
+    (hpublic : ∃ decoded, SemanticPublicWire.parsePublic mpub.pubBytes = some decoded)
+    (hsource : Parser.packedBufferedParsePath proof source)
+    (habs : Parser.abstractPackedParsed proof source = parsed)
+    (hsem : r1_semantic.verify_unobserved (dig H) pub source.1.semantic () = .ok (.Ok sem))
+    (h : verifier.Prepared.new (dig H) sem source.1 () scratch = .ok (.Ok p,g)) :
+    let tr := transcript D E mpub (codecModelBytes proof) parsed H 40
+    OraclePortAdmission.Guard (AspisOneTx.take33 tr) ∧ ∃ q i,
+      queries (AspisOneTx.take33 tr) = some q ∧
+      input parsed q (AspisOneTx.take33 tr) = some i ∧
+      LiteralMatchingData.read ((typedRows parsed q tr).take 33) = some i.data ∧
+      LiteralQueryRead.decode i.queryBytes = some q ∧
+      LiteralQueryRead.decode (p.queries.val.map UScalar.val) = some q ∧
+      CanonQM31 p.rho ∧ absQM31 p.rho = SelectedChallengeMap.rhoOf i.rho
+```
+
+`lean/refine/AspisDigContextQueries.lean:12` (successful-source-to-model reader refinement):
+
+```lean
+theorem context_prepared_source
+    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
+    (pub : Join.Public) (proof : Slice U8) (H : Bytes → State)
+    (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
+    (q : Fin 22 → Fin 262144) (i : RecordedBinaryExperimentBin.SourceInputs)
+    (h : Join.Context D X pub proof H mpub parsed p g q i) :
+    ∃ source : verifier.View × r1_wire.Prefix, ∃ sem : r1_semantic.Verified Unit,
+      Parser.packedBufferedParsePath proof source ∧
+      Parser.abstractPackedParsed proof source = parsed ∧
+      r1_semantic.verify_unobserved (dig H) pub source.1.semantic () = .ok (.Ok sem) ∧
+      verifier.Prepared.new (dig H) sem source.1 ()
+        (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO) = .ok (.Ok p,g)
+```
+
+`lean/refine/AspisDigContextQueries.lean:44` (successful-source-to-model reader refinement):
+
+```lean
+theorem DigFact_queryIdentity
+    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
+    (pub : Join.Public) (proof : Slice U8) (H : Bytes → State)
+    (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
+    (q : Fin 22 → Fin 262144) (i : RecordedBinaryExperimentBin.SourceInputs)
+    (h : Join.Context D X pub proof H mpub parsed p g q i) :
+    LiteralQueryRead.decode (p.queries.val.map UScalar.val) = some q
+```
+
+DigFact_readers now supplies Guard and every reader/query/rho conjunct of SemEndpoint on its exact transcript and typedRows.take33 expressions. Native p.queries decode to the SAME q read from the causal transcript; legal decoding is not merely a separate existence result. EquationEndpoint and RelationInputs remain the arithmetic lane obligations, explicitly absent from this theorem rather than assumed in its fields. scratch is arbitrary, so the exact SemEndpoint zero scratch is an instance.
+
+Hypotheses: the two existing external Prop contracts sliceArrayNe and arrayMap; checked absPublic; successful corrected public parsing (the existing PublicEndpoint obligation, owned separately); actual buffered source parse and its returned abstract Parsed identification; actual native semantic success and Prepared.new success. No causal-state equation, supplier equation, Fields/Guard, reader success, input existence, canonicality or native query identity is a premise. S2 tag follows the checked abstraction. The public-domain premise is retained explicitly because absPublic preserves arbitrary serializer bytes and does not itself assert validation; this is not a new claim that PublicEndpoint has been proved.
+
+DigFact_queryIdentity has precisely the complete parameter list and Context conclusion of Merkle.DigFact_queryIdentity at 739706a995d: decode(p.queries)=some q. It needs no public-parse hypothesis: Context already supplies the causal query read, and native Prepared success determines its exact bytes. context_prepared_source is the successful-control-flow projection independently used by the Merkle lane, reproduced here under Messages to avoid adding its entire Merkle closure as a DIG dependency. It uses the existing model parse to discharge PackedCallerAdmitted and parser uniqueness, then extracts actual semantic/Prepared calls. No SemEndpoint is assumed. The read-only comparison against 739706a995d was local; attempts to fetch the lane branch found no remote ref and changed no source.
+
+DigFact_readers attempt 1 passed exit 0, 0:04.60, RSS 4436264 KiB; ContextQueries attempt 1 passed exit 0, 0:03.88, RSS 4443896 KiB; swaps 0 throughout. Audits contain the permitted logical axioms plus only pinned emission externals already mapped above: TryReserveError/try_from/into_boxed_slice/try_reserve_exact (AllocatorABICompilerSourceToELF + TrustedStd), Slice eq/ne and Array.map (CoreArraySliceOps HM-D), unwrap_or_else and Option.eq (CoreOptionResultCombinators HM-C), Range.clone (TrustedStd). Exact command, target SHA, base revision, corrected LEAN_PATH, exit, wall, RSS, swap and complete audit output are retained in the compile JSON. Core requested Round-15 reader and Guard deliverables are now compiled; the additional lead-notes seven-field preparedAlignment request remains a separate next obligation. Status: target not yet established.
