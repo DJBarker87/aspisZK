@@ -2,9 +2,8 @@
 
 Status: target not yet established. This record fixes what the proofs will speak about. It proves nothing.
 
-Pinned on 16 November 2026 by the one-transaction lead (zk-73). The pin is final for the on-chain programs. It
-becomes final for privacy when the privacy lead reports that the client's re-emission from the pin commit is
-byte-identical to the checked candidate's (T-pin-reemit), which is pending.
+Pinned on 16 November 2026 by the one-transaction lead (zk-73). The pin is final for the on-chain programs and,
+since the privacy lead's T-pin-reemit passed the same day, final for privacy (see "Client of record").
 
 ## The commit
 
@@ -19,7 +18,7 @@ byte-identical to the checked candidate's (T-pin-reemit), which is pending.
   - (b) All five ELFs equal the merge's.
   - (c) Both emissions are byte-identical to those at d634ff96a62.
   The checks ran on ad4956469732's host tree. A git archive embeds the commit id, so equality with the pin commit is stated by tree ids.
-- Final for privacy after the privacy lead's re-emission of the client from the pin commit is byte-identical to the ad4956469732 emission: PENDING.
+- Final for privacy: the privacy lead's re-emission of the client from the pin commit (T-pin-reemit) passed; see "Client of record".
 - Frozen reference (deployed devnet programs of 12 November): `3d700effcab`.
 - Rounds since the freeze: 2a to 2e (earlier); 2f, the Pool's reads after cross-program calls (43f80fd9d67); 2g, the deposit's repeated stored-root validation removed (bb09a9ad384, plus follow-ups 2c262f44f7b and 80a44547ef4); 2h, shared code (6d17913cc58 and cf9838a697c); 2i, the return-data link between verifier and Pool (6d34780d5d0..f75314f3394), with R2I-B's fixed-array output (d634ff96a62). Test-only additions: X8; Stream C's verifier tests (d1d40eddcd2..2fb55442b62); Stream C's Pool tests (5833e9fb228). Doc-comment fix: 677d4b17d78.
 
@@ -52,7 +51,7 @@ The deployable verifier embeds Pool 4hxEyoU8… and registry 9pWwAcBg…, the co
 - The lead's run at the merge (X7-d634ff96a62, consolidated driver W/x7/bin, manifest 4af4760d…) emits all eight raw Lean files byte-identical to R2I-B's emission of the same source.
 - Earlier, 677d4b17d78: verifier Funs 69cebbeb…, Pool Funs 0d92e6ef… (superseded by round 2i).
 - Re-emission of the candidate's on-chain programs, check (c): X7-cand-ad4956469732, a fresh emission with the trust root of record. Every phase exit 0.
-  - All eight raw Lean files and both externals tables are byte-identical to X7-d634ff96a62, so the hashes above are the pin's.
+  - All eight raw Lean files and both externals tables are byte-identical to X7-d634ff96a62, so the hashes above are the pin's. This identity does not depend on the tree directory: Charon runs with the tree root as cwd, so every Source comment carries a tree-relative path (crates/…, programs/…, /rustc/…, /cargo/…; none contains /home/). The two runs used different tree directories, lead/src-merge-d634ff96a62 and lead/src-cand-ad4956469732.
   - The gate summary is the same set of lines (42 pass).
   - The rows tables are equal except for the source_sha256 of verify_finish_unobserved, the span that holds the listed line (`rows_cmp.py`, which recomputes both hashes from their trees).
   - The LLBC differs from e653c389b5b's, the candidate without the M31::pow token, only in M31::pow's declaration.
@@ -108,6 +107,14 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - Verifier 0c712150… (45 rows); Pool 449a328f… (74 rows); 0 unmapped.
   - Changelog section "Round 2i", with the merge paragraph.
   - S1 and the refinement plan are re-keyed to d634ff96a62 in research 8149aa2cdef9f0959b0def966b910d39403c275a. All 1,289 S1 sites keep their class; 24 Lean site numbers and one Rust line move.
+  - S1 erratum (16 November, found by lane P0-ABS, `refine/P0-ABS-20261116.md`). The precondition text at verifier:251 (reduce_u64's first fold) read (x & P) <= 2^31-2, which is false at x = P. It is corrected to (x & P) <= 2^31-1 in research 0dab6164890a2fecb8b0b7e5a337412aaeaa7621. The class and the no-wrap conclusion are unchanged. At that point the S1 file of record became ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at 0dab6164890, sha256 bdd2bd36bbfcc98856fda55baa714afe41c8cdb9a80ffa78192f6d0d14e260cb (superseded by erratum 2).
+  - S1 erratum 2 (16 November, F-ABS-3, found by lane P0-ABS rounds 2-3 with compiled witnesses). Three intermediate estimates in the fast-kmul rows were false:
+    - the c0.a sum reaches 2^63+2^31;
+    - u and v are at most 3P, not P+2(P-1)^2/2^31;
+    - the c0.b arithmetic was wrong; its sum is below 2^63+2^35.
+    All three values stay below 2^64, so every class and no-wrap conclusion stands.
+  - Erratum 2 corrected 28 rows: verifier:623-638, and the identical kernel in fast_pairing.canonical.Q.raw at verifier:5410-5427. Research dde67af04a3005b95ffa7cec8c2648b6f73e8749 has them; its commit message says 26, which is a miscount. The lead checked that only the bounding_precondition and rekey columns change, and that the class column and the row count (1,291 lines) are unchanged.
+  - The S1 file of record is now ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at dde67af04a3, sha256 763b1e84ddc3c7272e3bb1cce1fdb448deeaa17532a4c5356a8af627e4f9b9bf.
   - Earlier maps of record: research e0bc86d6672, for 80a44547ef4, now SUPERSEDED.
 - Trust rows: research `evidence/pin2-replay-20261111/ASPIS-TRUST-ROWS-20261112.md` at c293f2d2d38 or later. They include:
   - S2-ENTRY;
@@ -139,7 +146,21 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - the retry, failing-path and fixture tables;
   - prover suite: exit 101, from exactly the two known failures (public_bytes_match_independent_p1_fixture and equal_circle_points_reject_without_resampling). The 39 other result lines are ok. Receipt T-j9-prover: wall 1:56:17, peak RSS 2,582,128 KiB, swap 0.
   - The long prover and probe suites carry over from ad4956469732 (privacy lead).
-- The client's re-emission from the pin commit must be byte-identical to the ad4956469732 emission. Pending, by the privacy lead.
+- Re-emission from the pin commit (T-pin-reemit, privacy lead, 16 November): passed. The client emission from the pin commit is identical in every declaration to the candidate ad4956469732's. Only the source-tree directory prefix in Source comments differs, because the client driver gives Charon absolute paths.
+  - Check: zero differing non-Source lines; after the tree-directory prefix is replaced, the sha256 of each file is equal; a planted one-byte non-comment change was rejected.
+  - The on-chain emission does not have this property to lose: its Source paths are tree-relative ("Emission").
+- Client emission of record: the pin's own emission, Charon 454586e9 + Aeneas 0d21a9ec, zero edits. Raw sha256, from the privacy lead's receipt pin-emission.sha256:
+  - TypesExternal_Template.lean 9ea928acb0e5d0e5bfd1d47650bc43c50b75b8a149602736b4b337ee5724ac82
+  - Types.lean 418f3df08421a82f7dba5fdf2cb8bd9f40554cf6d28908c05129f116d50ec171
+  - FunsExternal_Template.lean 76edd7107f39d976583fd2b938e03eaa5523801ab6031a86e995e9870449719a
+  - Funs.lean 0300f2b03698dec43ab9379be2e9eb95a75ebe5a35a02866982833cc529375a8
+  - Host path: /home/dombarker/project-offloads/codex-pv-aspis-pin-reemit-20261116/p2-pin/noabort/raw/ProverAspis/. Evidence commit f3106168a27 on codex/pv-aspis-pin-20261116, privacy lead's branch, not pushed.
+- On that emission:
+  - all four modules elaborate with exit 0;
+  - the externals are exactly the 16 allowed Aspis-named rows;
+  - the only translation error and the only sorry body is the approved volatile_store;
+  - 49 non-Aspis library externals are listed for the trust inventory.
+- The client driver will run Charon from the tree root for future emissions. This emission of record stays as produced.
 
 ## Effects behind pure external signatures
 
@@ -159,4 +180,17 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
 
 - Proof obligations named during extraction: O-BORROW; the stored-root/frontier Pool invariant (set at initialize, kept by check A and the append, used by settlement); the 2g append's precondition; the S1 wrapping sites (1,289); the shift-cast bounds.
 - Row 33: closed at model level before the pin, under the owner's single-item exception (future-version a4ea930a10a and e14965423ad: AspisR33 top theorems with unchanged statements apart from the experiment; OLD/NEW acceptance correspondence). Open: Rust refinement of row 33, the artifact connection, campaign accounting, and downstream users still naming the old experiment.
+- Owed by the privacy lead at the pin (both now closed):
+  - CLOSED (16 November): the prover timing gate (+10 % stop rule) passes, recorded as NOISY-PASS.
+    - Setup: base 3d700effcabe against the pin 3df10bfced17; seven interleaved pairs per case after a discarded warm-up; release build, Rust 1.94.1; each run in its own 4 GiB scope; in the quiet hour.
+    - Transfer median 39.94 s → 39.78 s (ratio 0.9960). Withdrawal median 38.92 s → 39.23 s (ratio 1.0080). Ratios of the minimums: 0.9997 and 0.9992. The pin's span includes the durable nonce reservation, about 0.01 s.
+    - Why "noisy": the host's 1-minute load never fell below 2 before the first run, because of the privacy lead's own proof jobs. No pair had load above 4, and none was discarded or repeated.
+    - Record: PIN-TIMING.md and receipts under evidence/pv-aspis-pin-20261116/pin-timing/ on codex/pv-aspis-pin-20261116 (privacy lead's branch, not pushed). These are measurements of these runs on the build host, not a guarantee.
+  - CLOSED (16 November): the candidate's release suites have all finished, the probe suites' last long case included. The only failures anywhere are the two known prover ones, and no existing test outcome changed. The three table hashes and the twelve planner cases match their pins. Evidence head 7c4ffa9d58e7 on codex/pv-aspis-cand-20261115 (privacy lead's branch, not pushed; compiled source ad4956469732, which is the pin's source outside evidence/), report FINAL2.md. This is a fixture test record and proves nothing.
+- The joint import of the verifier and Pool emissions, needed before the payment-level join (refinement plan Phase 3, item 19). Lean refuses the joint import: the two external templates declare 26 identical global names. Until the joint import loads, verifier-Pool relations go through model-level statements proved in separate environments. Lane X19-PKG (16 November, `evidence/aspis-extraction-20261112/x19-pkg/`, lead review LEAD-REVIEW.md) built and gated the packaging, which shares six names. It then found a second blocker that packaging cannot reach: 16 Discriminant instances that the pinned Aeneas Lean library generates anonymously with global names, the same short names in both programs. Owner decision pending: a one-line library change to name the instances (recommended), or composition across separate environments. Nothing is installed. The packaging rules:
+  - the step changes only the external templates;
+  - by default each program's external declarations go in its own namespace;
+  - a declaration is shared only on equal elaborated types that name no program type, the same crate and version, and the same trust row in both maps;
+  - text identity is not enough: try_borrow_data's AccountInfo resolves to each program's own translated structure;
+  - the step is recorded in ASPIS-PIN-RULES when it is built.
 - Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
