@@ -7724,3 +7724,53 @@ heartbeat limit unchanged. wide_view_suppliers uses only the three logical
 axioms; packed_view_suppliers additionally lists the two pinned slice/array
 eq/ne declarations (CoreArraySliceOps HM-D). No new contract or axiom.
 Status: target not yet established.
+
+### Tenth compiled piece: opening operation state and payload
+
+`lean/refine/AspisDigOpeningStateOps.lean:14` (local source-helper):
+
+```lean
+theorem scalar_success_state (H : Oracle) (s : State) (row : U8) (hr : row.val < 96)
+    (payload : Slice U8) (nonzero : Bool)
+    (value : aspis_core.field.wide_exact.WideExact) (out : transcript.Transcript Unit)
+    (h : transcript.Transcript.scalar (dig H) ⟨bytesOf s,()⟩ row payload nonzero = .ok (value,out)) :
+    out = ⟨bytesOf (step H (H (RawTranscriptFrameBytes.absorb s row.val
+      (FinalRows.framed payload)))).2,()⟩
+```
+
+`lean/refine/AspisDigOpeningStateOps.lean:28` (local source-helper):
+
+```lean
+theorem folds_s2 : transport.Variant.folds transport.Variant.S2 = .ok 2#usize
+```
+
+`lean/refine/AspisDigOpeningStateOps.lean:35` (local source-helper):
+
+```lean
+theorem second_alpha_payload (H : Oracle) (t : transcript.Transcript Unit)
+    (v : verifier.View) (root : DigestBytes)
+    (hv : v.variant = .S2) (hroot : v.folded_root = some root)
+    (hlen : v.round1.val.length ≤ 224) :
+    ∃ payload : Slice U8,
+      verifier.second_alpha (dig H) t v =
+        transcript.Transcript.scalar (dig H) t 30#u8 payload false ∧
+      payload.val = root.val ++ v.round1.val
+```
+
+scalar_success_state projects both scalar modes' exact continuation
+from actual source success, with the existing caller row bound below 96.
+second_alpha_payload includes the actual Vec construction and two source
+extensions, and derives exactly root ++ round1. Its hypotheses are the
+S2 variant, actual native folded-root option, and native round1 size bound
+224; the packed parser supplies each. It proves and uses the width-generic
+32+224=256 no-wrap fact before allocation, and proves both Vec growth bounds.
+folds_s2 derives the emitted enum comparison; no PlatformWord64 is used.
+No desired state/frame equality or sampler value/distribution is assumed.
+All three audits list only propext, Classical.choice, Quot.sound.
+
+Attempts 1–3 exposed explicit scalar-value normalization, Vec value
+rewrites, and the emitted enum discriminant comparison at ISize. Attempt 4
+uses the named enum result and explicit no-wrap rewrite and passed: exit 0,
+0:05.06, peak RSS 4442880 KiB, swaps 0. All source hashes, failures and
+final audits retained. No cap/heartbeat change or memory-pressure failure.
+Status: target not yet established.
