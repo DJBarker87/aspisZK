@@ -120,3 +120,47 @@ AspisRefine.Semantic.state_interpolate_three_limb: propext, Classical.choice, Qu
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonPackedGroups
+
+Prove complete packed Poseidon group loop. Local source-loop refinement: each actual four-lane read, local matrix-and-pack call, bounded output write and loop increment succeeds; the complete loop builds the existing model matrix packing for each processed group. State and output canonicality are the named input domains; active group less than four is required only by the step and discharged by the complete loop. Exhausted starts preserve outputs. The unchanged named arrayMap contract is inherited from local packing. This does not yet include the packed column-sum addition. Attempt 1 failed only at typeclass-monad normalization; the replacement normalizes that bind explicitly.
+
+AspisSemanticPoseidonPackedGroups.lean:16
+
+```lean
+theorem state_packed_group_step (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state : Array aspis_core.field.QM31 16#usize)
+    (out : Array aspis_core.field.QM31 4#usize) (g : Usize) (hg : g.val < 4)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (ho : ∀ j, CanonQM31 (arrayAt out j)) :
+    ∃ b, external_linear_packed_loop.body state out g =
+        .ok (.cont (b,Usize.wrapping_add g 1#usize)) ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if j.val=g.val then
+        stateGroupPack state ⟨g.val,hg⟩ else absQM31 (arrayAt out j))
+```
+
+AspisSemanticPoseidonPackedGroups.lean:58
+
+```lean
+theorem state_packed_group_loop (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state : Array aspis_core.field.QM31 16#usize)
+    (out : Array aspis_core.field.QM31 4#usize) (g : Usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (ho : ∀ j, CanonQM31 (arrayAt out j)) :
+    ∃ b, external_linear_packed_loop state out g = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if g.val ≤ j.val then
+        stateGroupPack state ⟨j.val,by have := j.isLt; scalar_tac⟩ else absQM31 (arrayAt out j))
+```
+
+Validation: P2-SEM-r6-packedgroups-2: exit 0, wall 0:07.18, peak RSS 4201180 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_packed_group_step: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+AspisRefine.Semantic.state_packed_group_loop: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
