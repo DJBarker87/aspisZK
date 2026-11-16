@@ -301,3 +301,32 @@ theorem scatterApply_sum (terms : List (Fin 27 × QM31Exact))
 
 maskpoly-1 passed: exit 0, wall 7.74s, peak RSS 4,160,612 KiB,
 swap 0; all three axiom audits exactly propext, Classical.choice, Quot.sound.
+
+## Exact scatter polynomial identity
+
+AspisSemanticMaskSum.lean discharges the disjoint-write and initially-zero
+preconditions for the two actual exponent maps. It identifies the complete
+scatter/Horner expression with exactly the sixteen c1 and ten mask-only
+power/basis sums. Both theorems are mathematical identities with no hypotheses,
+for arbitrary source arrays/field x; the source theorem separately requires
+canonicality to execute arithmetic. No model or source changed.
+
+```lean
+-- line 8
+theorem mask_scatter_terms_pairwise (a : Array aspis_core.field.QM31 16#usize)
+    (m : Array aspis_core.field.QM31 10#usize) :
+    (c1ScatterTerms a ++ onlyScatterTerms m).Pairwise (fun a b => a.1 ≠ b.1)
+
+-- line 30
+theorem mask_scatter_horner_sum (a : Array aspis_core.field.QM31 16#usize)
+    (m : Array aspis_core.field.QM31 10#usize) (x : QM31Exact) :
+    maskHorner (scatterApply (onlyScatterTerms m) (scatterApply (c1ScatterTerms a) (fun _ => 0))) x =
+      (∑ c : Fin 16, x^(R0P.Mask.factorExponent c).val *
+        (exactMaskBasis ⟨c.val%4,Nat.mod_lt _ (by decide)⟩ * absQM31 (arrayAt a ⟨c.val,by have := c.isLt; scalar_tac⟩))) +
+      ∑ c : Fin 10, x^(R0P.Mask.maskOnlyFactorExponent c).val *
+        (exactMaskBasis ⟨c.val%4,Nat.mod_lt _ (by decide)⟩ * absQM31 (arrayAt m ⟨c.val,by have := c.isLt; scalar_tac⟩))
+```
+
+masksum-2 passed: exit 0 (exact wall/RSS/swap in compile JSON), logical
+axioms only. Attempt 1 needed a final definitional function-composition
+reduction; no counterexample or resource failure. No full replay.
