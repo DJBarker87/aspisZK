@@ -8353,3 +8353,158 @@ theorem strict_matching_read (D : LiteralByteProtocol.Decoder) (E : LiteralByteP
 strict_matching_read proves the existing LiteralMatchingData.read succeeds on (typedRows parsed q (transcript ... 40)).take 33, the exact strict reader expression in SemEndpoint. Its sole non-parameter hypothesis is actual parseSummed success. It proves no arithmetic matching equations or native RelationInputs. The generic opening_view_exists premises are the actual component reader equations and fixed first-25 length, all discharged in strict_matching_read. No Guard, Fields, input witness, public parse or native success is assumed.
 
 StrictReaders attempts 1–4 encountered component elaboration issues and then deterministic 200000-heartbeat normalization while using the concrete causal transcript under a dependent match. The replacement isolates the same match into opening_view_exists over an arbitrary row list; it never unfolds the transcript or raises a limit. OpeningViewRead attempt 1 corrected the two distinct existing C1Word/C2Word types. Final OpeningViewRead attempt 2 and StrictReaders attempt 5 passed (wall 0:05.54 / 0:06.34, RSS 4440544 / 4445816 KiB, swap 0). Both final audits list only propext, Classical.choice, Quot.sound. Exact commands, hashes, base revisions and corrected path are in the compile JSON.
+
+### Eighteenth compiled piece: causal query/rho entries, Fields, Guard and input
+
+`lean/refine/AspisDigTailEntries.lean:23` (model transcript/reader theorem):
+
+```lean
+theorem msgsOf_tail_payload (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (i : Nat) (hi : i = 31 ∨ i = 32) :
+    msgsOf D E pub b parsed H i = .payload (bounded (rowBytes (storedView b parsed) i))
+```
+
+`lean/refine/AspisDigTailEntries.lean:33` (model transcript/reader theorem):
+
+```lean
+theorem state_after_row (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State) (i : Nat) :
+    let pr := AspisR33.protocolR33 D E
+    let P := AspisR33.transcriptR33 pr b H pub (msgsOf D E pub b parsed H) i
+    UnifiedSampler.stateOf SelectedTranscriptParams.params (transcript D E pub b parsed H (i+1)) =
+      (eval H (pr.samp i P (pr.msg b (msgsOf D E pub b parsed H) i P)).toProgram).2.2
+```
+
+`lean/refine/AspisDigTailEntries.lean:44` (model transcript/reader theorem):
+
+```lean
+theorem query_sampler_value (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hb : ParseFact_rowBounds b parsed) :
+    let P := AspisR33.transcriptR33 (AspisR33.protocolR33 D E) b H pub (msgsOf D E pub b parsed H) 31
+    (eval H (LiteralByteSampler.samp 31 P (msgsOf D E pub b parsed H 31)).toProgram).2 =
+      (TranscriptView.Value.queries (queryTail H pub b parsed).1,(queryTail H pub b parsed).2)
+```
+
+`lean/refine/AspisDigTailEntries.lean:57` (model transcript/reader theorem):
+
+```lean
+theorem query_entry (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hb : ParseFact_rowBounds b parsed) (n : Nat) (hn : 31 < n) :
+    (transcript D E pub b parsed H n).rounds[31]? = some
+      (LiteralTranscript.erase (msgsOf D E pub b parsed H 31),
+        (TranscriptView.Value.queries (queryTail H pub b parsed).1,(queryTail H pub b parsed).2))
+```
+
+`lean/refine/AspisDigTailEntries.lean:68` (model transcript/reader theorem):
+
+```lean
+theorem query_state (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hb : ParseFact_rowBounds b parsed) :
+    UnifiedSampler.stateOf SelectedTranscriptParams.params (transcript D E pub b parsed H 32) =
+      (queryTail H pub b parsed).2
+```
+
+`lean/refine/AspisDigTailEntries.lean:81` (model transcript/reader theorem):
+
+```lean
+theorem model_rho_value (H : Bytes → State) (P : LiteralTranscript.Prefix)
+    (m : SelectedTranscriptParams.Message) :
+    (eval H (LiteralByteSampler.samp 32 P (.payload m)).toProgram).2 =
+      let a := H (RawTranscriptFrameBytes.absorb
+        (UnifiedSampler.stateOf SelectedTranscriptParams.params (LiteralTranscript.erasePrefix P)) 32 m.val)
+      (TranscriptView.Value.ordinary (R0P.SemSource.semChal (step H a).1),(step H a).2)
+```
+
+`lean/refine/AspisDigTailEntries.lean:91` (model transcript/reader theorem):
+
+```lean
+theorem rho_entry (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hb : ParseFact_rowBounds b parsed) (n : Nat) (hn : 32 < n) :
+    (transcript D E pub b parsed H n).rounds[32]? = some
+      (LiteralTranscript.erase (msgsOf D E pub b parsed H 32),
+        (TranscriptView.Value.ordinary (rhoTail H pub b parsed).1,(rhoTail H pub b parsed).2))
+```
+
+`lean/refine/AspisDigReaderGuard.lean:17` (model transcript/reader theorem):
+
+```lean
+theorem msgsOf_schedule_shape (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (i : Nat) (hi : i < 33) :
+    UnifiedSampler.messageValid i (LiteralTranscript.erase (msgsOf D E pub b parsed H i))
+```
+
+`lean/refine/AspisDigReaderGuard.lean:31` (model transcript/reader theorem):
+
+```lean
+theorem transcript_schedule (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State) :
+    D0ScheduleAdmission.Schedule (AspisOneTx.take33 (transcript D E pub b parsed H 40))
+```
+
+`lean/refine/AspisDigReaderGuard.lean:48` (model transcript/reader theorem):
+
+```lean
+theorem transcript_fields (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hp : AspisOneTx.parseSummed b = some parsed)
+    (decoded : R0P.Public SemanticPublicWire.M31)
+    (hpub : SemanticPublicWire.parsePublic pub.pubBytes = some decoded)
+    (qs : List Nat) (hq : (queryTail H pub b parsed).1 = .ok qs) :
+    ∃ i, D0InstanceAdmission.Fields
+      (AspisOneTx.take33 (transcript D E pub b parsed H 40)) i
+```
+
+`lean/refine/AspisDigReaderGuard.lean:73` (model transcript/reader theorem):
+
+```lean
+theorem transcript_guard (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hp : AspisOneTx.parseSummed b = some parsed)
+    (decoded : R0P.Public SemanticPublicWire.M31)
+    (hpub : SemanticPublicWire.parsePublic pub.pubBytes = some decoded)
+    (htag : pub.tag = 2)
+    (qs : List Nat) (hq : (queryTail H pub b parsed).1 = .ok qs) :
+    OraclePortAdmission.Guard
+      (AspisOneTx.take33 (transcript D E pub b parsed H 40))
+```
+
+`lean/refine/AspisDigInputWitness.lean:12` (model transcript/reader theorem):
+
+```lean
+theorem typedRows_take33 (parsed : Parsed) (q : Fin 22 → Fin 262144)
+    (tr : RawCutTranscriptRun.ErasedPrefix) :
+    typedRows parsed q (AspisOneTx.take33 tr) = (typedRows parsed q tr).take 33
+```
+
+`lean/refine/AspisDigInputWitness.lean:20` (model transcript/reader theorem):
+
+```lean
+theorem actual_input_exists (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hp : AspisOneTx.parseSummed b = some parsed)
+    (decoded : R0P.Public SemanticPublicWire.M31)
+    (hpub : SemanticPublicWire.parsePublic pub.pubBytes = some decoded)
+    (qs : List Nat) (hq : (queryTail H pub b parsed).1 = .ok qs)
+    (q : Fin 22 → Fin 262144) (hd : LiteralQueryRead.decode qs = some q) :
+    ∃ i,
+      OraclePortSelectedDraft.queries (AspisOneTx.take33 (transcript D E pub b parsed H 40)) = some q ∧
+      input parsed q (AspisOneTx.take33 (transcript D E pub b parsed H 40)) = some i ∧
+      LiteralMatchingData.read (readRows D E pub b parsed H q) = some i.data ∧
+      LiteralQueryRead.decode i.queryBytes = some q ∧
+      i.rho = (rhoTail H pub b parsed).1
+```
+
+The actual row-31 query and row-32 rho entries now coincide with queryTail/rhoTail, including failed query results. The input theorem constructs the existing stored-decision input and proves its exact reader result, queryBytes decode, and rho equality; it does not replace the Classical choice with an assumed native representative. Fields and full Guard are now positive results against the corrected public parser. The earlier round-13 oversized-public negative results remain historical evidence only and are not imported or recompiled.
+
+Hypotheses: D/E/pub/b/parsed/H/q are parameters; actual compact parse supplies row bounds and strict payload validity. Public parse success is the existing PublicEndpoint/public-domain obligation, passed explicitly (not inferred merely from absPublic or serializer success); pub.tag=2 is the existing S2 domain fact. The successful query result and legal query decode are intermediate tail hypotheses, to be discharged next from actual Prepared.new. Generic typedRows_take33 has no premises. No arithmetic EquationEndpoint, native RelationInputs or semantic-to-model value alignment is asserted here. All final audits list only propext, Classical.choice, Quot.sound. TailEntries attempt 1 removed an extra rfl after a closing rewrite; ReaderGuard attempt 1 corrected structure constructor layout; successful TailEntries 2 (0:04.76 / 4401060 KiB), ReaderGuard 2 (0:05.92 / 4437288 KiB), InputWitness 1 (0:05.60 / 4446772 KiB) all exit 0 and swap 0. Full evidence is in the compile JSON.
