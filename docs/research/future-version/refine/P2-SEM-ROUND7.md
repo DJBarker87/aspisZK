@@ -482,3 +482,28 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Base-word tower multiplication
+
+Local source-helper refinement re-expressing the landed canonical QM31-by-M31 multiplication theorem with its ordinary tower natural cast. Hypotheses: canonical QM31 and M31 inputs, the named arithmetic domain. No contract or new source/model operation, no width or success premise. First focused check passed. This normalizes schedule domain/length constants without reducing concrete field kernels.
+
+AspisSemanticBaseMultiply.lean:8
+
+```lean
+theorem mul_base_word_refines (x : aspis_core.field.QM31) (y : aspis_core.field.M31)
+    (hx : CanonQM31 x) (hy : CanonM31 y) :
+    ∃ out, aspis_core.field.QM31.mul_m31 x y = .ok out ∧ CanonQM31 out ∧
+      absQM31 out=absQM31 x*(y.val : QM31Exact)
+```
+
+Validation: P2-SEM-r7-basemul-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.19.
+Maximum resident set size (kbytes): 3105584.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.mul_base_word_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
