@@ -2,12 +2,21 @@
 
 Status: target not yet established. This record fixes what the proofs will speak about. It proves nothing.
 
-Pinned on 16 November 2026 by the one-transaction lead (zk-73). The pin is final for the on-chain programs and,
-since the privacy lead's T-pin-reemit passed the same day, final for privacy (see "Client of record").
+Pinned on 16 November 2026 by the one-transaction lead (zk-73). The pin is final for the on-chain programs and for
+privacy.
 
 ## The commit
 
-- Branch `aspis-next`, pin commit: `3df10bfced17a0b4a4ef65c638c03291e0d46cc5`, pushed; origin/aspis-next equals it (parent `d634ff96a62d499a5d9553e1fef4983efbc4b9ef`, tree 578d3db79385e7d981115d5fda7c6a6091cb6a01).
+- **Current pin (16 November, later the same day): `df52e7c2fb5605594022be85618039da45a7a7e5`**, pushed; origin/aspis-next equals it.
+  - It is a client-side prover change, owner-approved. The parent is the first pin, 3df10bfced17. The tree is 4441e8c32cb5c881975a421c597ba930f02abcf3, equal on every top-level entry to the privacy lead's candidate 4d19b312746e56243d82857b990acf20f4b5aef8 (`lead-pin-checks/pin3-tree-equality.tsv`).
+  - Against 3df10bfced17, two prover files change: crates/aspis-r1-cost-probe/src/prover.rs, with lines appended after the end of the file, and crates/aspis-r1-cost-probe/src/host_sumcheck.rs, with line 116 changed in place.
+  - On-chain checks on the candidate's host tree (`lead-pin-checks/cand-4d19b312746/`, check script v2):
+    - (a) 0 differences in the 3,515 emitted item spans, apart from the same two listed lines;
+    - (b) all five ELFs equal;
+    - (c) all eight on-chain Lean files and both externals tables byte-identical to X7-d634ff96a62, the rows equal apart from the one listed span's source hash, and the same gate set (42 pass).
+  - **The on-chain emission of record, its hashes and everything resting on it are unchanged.** That includes the trust maps, S1 and the refinement lanes' theorems.
+  - Final for privacy on landing, with the client emission of record given under "Client of record".
+- First pin, now the parent: `3df10bfced17a0b4a4ef65c638c03291e0d46cc5`, pushed (parent `d634ff96a62d499a5d9553e1fef4983efbc4b9ef`, tree 578d3db79385e7d981115d5fda7c6a6091cb6a01).
   - The parent is the final on-chain head: round 2i + R2I-B, tree cb6f4a4cbcb34f9ab4104e17df5d942e89ff7df5, fast-forwarded from 677d4b17d78 on 15 November.
   - The pin commit is the privacy lead's client candidate `ad4956469732866a4310d4832699d6ca584c136e` (j9, branch codex/pv-aspis-cand-20261115, tree af11d709ab5e3f9d724cf68b54f30a66584278f1) landed as one commit. Every top-level entry other than evidence/ has the tree or blob id it has in ad4956469732: 33 of 34. evidence/ is d634ff96a62's (5c1033cf…), so the candidate's evidence stays on the privacy lead's branches. The table is `lead-pin-checks/pin-tree-equality.tsv`.
   - Against d634ff96a62, 48 files change: 40 under crates/ and tools/, plus 8 in docs/research/v8-r0-zk-20261009/z4, the client-only crate behind r1p-check.
@@ -145,6 +154,21 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
 ## Client of record
 
 - Crate `aspis-r1-cost-probe` with its default features and `r1p-check` only, at the pin commit.
+- **At the current pin df52e7c2fb56** (client-side prover change, owner-approved):
+  - The client emission of record was produced from the candidate commit 4d19b312746, whose tree equals the pin commit's. It was not re-emitted from the pin commit (owner's instruction). Its Source comments carry that host tree's directory prefix.
+  - It uses Charon 454586e9 + Aeneas 0d21a9ec with zero edits. The four modules elaborate with exit 0. The externals are 16 Aspis-named and 49 others, the same as the previous pin. The only error is the approved volatile_store.
+  - Raw sha256, from the privacy lead:
+    - Funs.lean 389d5f60b2b442027eaa347464a38c8754f9a833c124cd22b5827ba98d7a734e
+    - Types.lean 3dfa79c3775e2eea9216974ec77cb6fc42ffb36f5e686b6055ba634b11492273
+    - FunsExternal_Template.lean ed6347f30eab8ed2e9aeed645aeb39029c20de8bf5bce5f3f7e19bc5d1117b18
+    - TypesExternal_Template.lean 9ea928acb0e5d0e5bfd1d47650bc43c50b75b8a149602736b4b337ee5724ac82
+  - The privacy lead's results on the candidate:
+    - four ELFs equal the pins;
+    - no existing test outcome changed; the two known prover failures remain, and the new tests pass;
+    - the fixture, retry and failing-path table hashes are unchanged, so proofs on ordinary challenges are byte-identical to the previous pin's;
+    - the proof formats (57,607 and 55,815 bytes) and the 56,503-byte publication are unchanged.
+  - The prover timing gate was not run for this move (owner's instruction). It is open and does not block.
+  - Everything below this point describes the first pin, 3df10bfced17, and still holds for it.
 - Results on ad4956469732, carried from the privacy lead's run (j9), not rerun by the lead:
   - four ELFs equal the pins;
   - whole-client translation with the unpatched pair (Charon 454586e9, Aeneas 0d21a9ec), zero edits, four Lean modules exit 0;
@@ -200,3 +224,12 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - text identity is not enough: try_borrow_data's AccountInfo resolves to each program's own translated structure;
   - the step is recorded in ASPIS-PIN-RULES when it is built.
 - Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
+- Model public statement corrected (16 November, lane R-BIND, future-version d8556ab09fa, `lean/refine/bind/`). The model's R0P.Public lacked the binding suffix that the deployed public_bytes carries (pool, deployment domain, destination flag and, for a withdrawal, destination: 1520 and 1524 bytes), so its strict public parse rejected every deployed statement. The PIN2 binding model (research, pin2-public-binding-20261110) is ported to 4.36:
+  - R0P.Public gains `pool`, `deploymentDomain` and `destination`;
+  - decodeAfter reads the suffix and then rejects trailing bytes.
+  Effect on the top theorems:
+  - failure_bound40P_model, failure_le_per_query_model and the 14 R33-NV theorems compile on the corrected carrier with their statement text and hypothesis lists unchanged (hq; hQ, hq). The lead checked that the two top modules are byte-identical to the earlier sources, and that no definition their hypotheses mention changed.
+  - The statement text is identical, but the carrier R0P.Public is extended by three fields, and the experiment's public parse now accepts exactly the deployed layout. These are the corrected theorems, not the old ones.
+  - The relation is still absorb-only on the three fields (ONE-TRANSACTION-GAME section 1.2a), so PayoutBound stays open.
+  - DestinationShape is a hypothesis of five decode helpers only, discharged by their callers.
+  Gates: compiled accepted parses of a recorded devnet withdrawal and transfer, decoding to the expected pool, deployment and destination; rejection teeth; and the emitted public_bytes joined with the corrected decoder. This is non-vacuity of the public-parse layer only. The full accepted-run witness above stays open.
