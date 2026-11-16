@@ -582,3 +582,81 @@ body equality before the recursive call. No resource-limit increase.
 Full receipts in ROUND4-COMPILES.json; no full replay.
 
 Status: target not yet established.
+
+## Four-group addressing and the external map boundary
+
+AspisSemanticPoseidonGroups.lean proves exact group-base multiplication,
+each bounded offset addition and the actual four-element extension-limb map.
+These are prerequisites, not a proof of the four-group loop. The address
+theorem requires only group<4 and offset<4, discharged by future group callers;
+it is width-generic. The map theorem takes exactly the existing named trust
+contract AspisContracts.CoreArraySliceOps.arrayMap. It does not assume the
+conclusion of the requested matrix refinement. No new contract definition
+or external axiom is introduced.
+
+The reused contract is contracts/CoreArraySliceOps_arrayMap.lean:21, already
+on this branch. Its full statement is:
+
+```lean
+def AspisContracts.CoreArraySliceOps.arrayMap : Prop :=
+  ∀ {T F U : Type} {N : Usize} (inst : core.ops.function.FnMut F T U)
+      (a : Array T N) (f : F),
+    (do let b ← core.array.Array.map inst a f; Result.ok b.val) =
+    (do let (ys,_) ← AspisContracts.CoreArraySliceOps.mapList inst a.val f
+        Result.ok ys)
+```
+
+mapList sequences FnMut left-to-right and carries closure state. Justification:
+CoreArraySliceOps (HM-D), core::array::{[T; N]}::map, in the verifier trust map
+at research 3dbb6b35d88; trust-rows record confirms array map at eleven sites
+including Poseidon. The external declaration is FunsExternal_Template.lean:60.
+The compiled map theorem's additional axiom core.array.Array.map is this
+pinned external, accepted only with the above explicit contract hypothesis.
+Its behavior is not discharged from an opaque axiom.
+
+Pinned Rust source inspected read-only: nightly-2026-09-17 rustc
+1.100.0-nightly (923c95cdf), library/core/src/array/mod.rs:609-663, map delegates
+to try_map/Drain; array/drain.rs:73-97 advances the front pointer then calls
+the retained FnMut. The deployed v1.52 platform-tools Rust 1.89.0 source
+array/mod.rs:536-578 delegates map to try_map and the drained iterator;
+:839-889 fills the output in increasing initialized-index order. These
+support the contract's ordered stateful map semantics. Source SHA256:
+nightly array/mod.rs 682a3790d394c8ecc91344d89733c7725ea4804bb95b8ad36c8e06ba36a301e1;
+nightly array/drain.rs 96afd0e8c9cbba4d20e0990ec35203be48417a30c6d7b909c82b5261514158b9;
+v1.52 array/mod.rs b5239b8af6bb1eb99b589518161f7fcf017dc80c275620517d145974cf7029a1.
+No toolchain source was modified.
+
+The existing contract/AspisDig objects are reused by reference from p0/dig/objs,
+with exact branch/host source hash matches (contract d54a9b79c05d86481e03831c7e404cbe22f9d4faac70b1f67ef81610e2e5926e;
+AspisDig 1a8f94f563a791b2958646c341db7bcfc77700131b17d0bae8d6f464cc411aab).
+For this module the path is sem, dig, abs, codec, env, pinned model/emission/library
+sets: the contracts namespace must resolve to dig before abs. No object copied.
+
+AspisSemanticPoseidonGroups.lean:13
+
+```lean
+theorem state_group_offsets (g : Usize) (hg : g.val < 4) :
+    (Usize.wrapping_mul 4#usize g).val=4*g.val ∧
+    (∀ o : Usize, o.val < 4 →
+      (Usize.wrapping_add (Usize.wrapping_mul 4#usize g) o).val=4*g.val+o.val)
+```
+
+AspisSemanticPoseidonGroups.lean:31
+
+```lean
+theorem state_extension_map4 (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (a b c d : aspis_core.field.QM31) :
+    core.array.Array.map P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324
+      (Array.make 4#usize [a,b,c,d]) extension_limbs =
+      .ok (Array.make 4#usize [stateLimbs a,stateLimbs b,stateLimbs c,stateLimbs d])
+```
+
+P2-SEM-r4-poseidongroups-4: exit 0, wall 1.65s, peak RSS 4,179,436 KiB,
+swap 0. Address audit: accepted three logical axioms only. Map audit: those
+three plus core.array.Array.map, mapped above. Attempt 1 exposed the opaque
+external rather than an executable map definition; no unconditional map
+claim is retained. Attempt 2 failed import namespace-prefix resolution;
+attempt 3 failed array/list-value normalization. No resource-limit increase.
+Full receipts in ROUND4-COMPILES.json.
+
+Status: target not yet established.
