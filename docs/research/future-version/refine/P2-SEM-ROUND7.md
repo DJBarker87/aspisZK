@@ -1011,3 +1011,28 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Focused final audit
+
+AspisSemanticRound7Audit imports all round-seven proof pieces and the landed
+DigFact_readers/Guard and SemEndpoint interface using source-matched cached
+objects. This is not a frozen-manifest replay. audit-1 failed only at an
+automatically generated `_root_` declaration name; audit-2 corrected that
+source line and passed: exit 0, wall 5.74s, peak RSS 4,446,680 KiB, swap 0.
+No theorem proof changed for the audit correction.
+
+P2-SEM-ROUND7-AXIOMS.json records all 48 audited declarations:
+46 new public declarations (including pure helper definitions/contract),
+and two reused landed DIG theorems. New declarations use only propext,
+Classical.choice, Quot.sound, plus pinned core.array.Array.map (HM-D) and
+Range.clone (TrustedStd) at their recorded contract/syntactic uses. No sorryAx,
+ofReduceBool, or non-emission axiom occurs in successful new declarations.
+The reused DigFact_readers audit also lists allocator/boxed-vector items,
+slice-array eq/ne, Option.eq and Result.unwrap_or_else; each external is mapped
+to its exact existing row in AXIOMS.json. No new behavioral contract is inferred
+from this reused audit. The full landed reader and transcript_guard types are
+printed in the audit receipt, confirming the exact tr and Guard shape.
+
+The current dependency inventory source-matches all 227 checked refinement
+sources, resolving the bind/objs reference symlinks to their owning source
+roots. No object tree is copied. It includes the landed reader closure.
