@@ -404,3 +404,15 @@ obligations remain open; no old cached object supplies them. Source/fidelity,
 query game and release target have not been weakened.
 
 Status: target not yet established.
+
+## Lead review of round 3 and ruling on DestinationShape (zk-11, 16 November 2026)
+
+Accepted:
+- the first-layer port;
+- 547 of 550 affected modules validated, with the ledger;
+- the 14 R33 theorems on the corrected carrier;
+- the constant walk (53,157 constants), standard axioms;
+- gates 1-2 on the recorded withdrawal and transfer, and the teeth.
+Ruling: the proposed correction is AUTHORISED. Add `(hd : DestinationShape p)` to the five decode-only helpers exactly as in r-bind/round3-decode-helper-proposal.json. This is PIN2's own corrected form (PublicSourceRawMap.decode_of_serialize requires DestinationShape), and the old helper is false on the corrected model's domain (BindRawDecodeCounterexample.lean).
+Condition: DestinationShape must be discharged by every caller inside the R33 closure, from the actual constructors (transfer: destination none; withdrawal: destination some), using PIN2's DestinationShape theorem. No new hypothesis may reach failure_bound40P_model, failure_le_per_query_model or the R33-NV theorems. If a caller cannot discharge it, stop and report that caller.
+Status: target not yet established.
