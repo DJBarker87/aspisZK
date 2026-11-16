@@ -285,3 +285,36 @@ AspisRefine.Semantic.state_full_round_packed_refines: propext,  Classical.choice
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInterpolateCell
+
+Prove tower reconstruction for three-column interpolation. Local arithmetic/source-helper result: the actual four limb interpolators succeed, reconstruct a canonical QM31, and equal the ordered weighted sum in the existing tower. Premises are canonical source weights and canonical U32 column constants, exactly the arithmetic domain of the limb helper. No external contract is required. The column-loop caller must supply these bounds; no whole column loop or literal table correspondence is assumed or concluded here.
+
+AspisSemanticPoseidonInterpolateCell.lean:11
+
+```lean
+theorem state_interpolate_three_value (w0 w1 w2 : aspis_core.field.QM31) (k0 k1 k2 : U32)
+    (hw0 : CanonQM31 w0) (hw1 : CanonQM31 w1) (hw2 : CanonQM31 w2)
+    (hk0 : k0.val<2147483647) (hk1 : k1.val<2147483647) (hk2 : k2.val<2147483647) :
+    ∃ a b c d,
+      interpolate_three_constant_limb w0.c0.a w1.c0.a w2.c0.a k0 k1 k2 = .ok a ∧
+      interpolate_three_constant_limb w0.c0.b w1.c0.b w2.c0.b k0 k1 k2 = .ok b ∧
+      interpolate_three_constant_limb w0.c1.a w1.c1.a w2.c1.a k0 k1 k2 = .ok c ∧
+      interpolate_three_constant_limb w0.c1.b w1.c1.b w2.c1.b k0 k1 k2 = .ok d ∧
+      CanonQM31 (⟨⟨a,b⟩,⟨c,d⟩⟩ : aspis_core.field.QM31) ∧
+      absQM31 (⟨⟨a,b⟩,⟨c,d⟩⟩ : aspis_core.field.QM31) =
+        absQM31 w0 * (k0.val : QM31Exact) + absQM31 w1 * (k1.val : QM31Exact) +
+          absQM31 w2 * (k2.val : QM31Exact)
+```
+
+Validation: P2-SEM-r6-interpcell-1: exit 0, wall 0:04.67, peak RSS 4175516 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_interpolate_three_value: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
