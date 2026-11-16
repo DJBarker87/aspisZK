@@ -1325,3 +1325,61 @@ work is those unproved source-to-model kernels and their consumers, not host
 admission or the corrected environment; the required replay is complete.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticOccupancyLoop
+
+Refine the actual bounded occupancy digest loop. The offsets cover every wrapping site on both supported widths; the step and complete loop prove native success, canonical outputs, and exact pointwise overwrite semantics. Local helper PreparedInv is the established arithmetic representation invariant, not a model residual premise; the complete occupancy caller must construct it. The canonical opened and initial-array conditions are source arithmetic-domain restrictions, with a range ending at most eight. The exhausted-range case is unchanged source behavior. The failed focused attempts were proof elaboration issues (explicit tuple reduction and local-index normalization), not memory kills; BIND-COMPILES preserves all of them.
+
+AspisSemanticOccupancyLoop.lean:12
+
+```lean
+theorem occupancy_offsets (s : Usize) (hs : s.val<8) :
+    (Usize.wrapping_add 2#usize s).val=2+s.val ∧
+    (Usize.wrapping_add 3#usize s).val=3+s.val
+```
+
+AspisSemanticOccupancyLoop.lean:26
+
+```lean
+theorem occupancy_loop_step (opened : Array aspis_core.field.QM31 16#usize)
+    (p : aspis_core.field.PreparedQm31Multiplier) (x : aspis_core.field.QM31)
+    (a : Array aspis_core.field.QM31 12#usize) (s e : Usize)
+    (hp : PreparedInv p x) (hc : ∀ j, CanonQM31 (arrayAt opened j))
+    (ca : ∀ j, CanonQM31 (arrayAt a j)) (hs : s.val<e.val) (he : e.val≤8) :
+    ∃ t b, t.val=s.val+1 ∧
+      occupancy_lanes_factored_loop.body opened p {start:=s,«end»:=e} a =
+        .ok (.cont ({start:=t,«end»:=e},b)) ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if j.val=3+s.val then
+        absQM31 x * absQM31 (arrayAt opened ⟨j.val-1,by have := j.isLt; scalar_tac⟩)
+        else absQM31 (arrayAt a j))
+```
+
+AspisSemanticOccupancyLoop.lean:63
+
+```lean
+theorem occupancy_loop_refines (opened : Array aspis_core.field.QM31 16#usize)
+    (p : aspis_core.field.PreparedQm31Multiplier) (x : aspis_core.field.QM31)
+    (a : Array aspis_core.field.QM31 12#usize) (s e : Usize)
+    (hp : PreparedInv p x) (hc : ∀ j, CanonQM31 (arrayAt opened j))
+    (ca : ∀ j, CanonQM31 (arrayAt a j)) (he : e.val≤8) :
+    ∃ b, occupancy_lanes_factored_loop {start:=s,«end»:=e} opened p a = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if s.val+3≤j.val ∧ j.val<e.val+3 then
+        absQM31 x * absQM31 (arrayAt opened ⟨j.val-1,by have := j.isLt; scalar_tac⟩)
+        else absQM31 (arrayAt a j))
+```
+
+Validation: P2-SEM-r6-occupancyloop-13: exit 0, wall 0:02.16, peak RSS 4195804 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-BIND-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.occupancy_offsets: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.occupancy_loop_step: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.occupancy_loop_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. Every PreparedInv displayed in a local helper is the previously proved arithmetic representation invariant, and must be discharged by the complete caller theorem. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is an additional corrected-environment source-helper refinement toward freeze item 7 and hsem; the already compiled projected oracle remains unchanged.
+
+Status: target not yet established.
