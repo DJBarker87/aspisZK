@@ -107,7 +107,14 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - Verifier 0c712150… (45 rows); Pool 449a328f… (74 rows); 0 unmapped.
   - Changelog section "Round 2i", with the merge paragraph.
   - S1 and the refinement plan are re-keyed to d634ff96a62 in research 8149aa2cdef9f0959b0def966b910d39403c275a. All 1,289 S1 sites keep their class; 24 Lean site numbers and one Rust line move.
-  - S1 erratum (16 November, found by lane P0-ABS, `refine/P0-ABS-20261116.md`). The precondition text at verifier:251 (reduce_u64's first fold) read (x & P) <= 2^31-2, which is false at x = P. It is corrected to (x & P) <= 2^31-1 in research 0dab6164890a2fecb8b0b7e5a337412aaeaa7621. The class and the no-wrap conclusion are unchanged. The S1 file of record is now ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at 0dab6164890, sha256 bdd2bd36bbfcc98856fda55baa714afe41c8cdb9a80ffa78192f6d0d14e260cb.
+  - S1 erratum (16 November, found by lane P0-ABS, `refine/P0-ABS-20261116.md`). The precondition text at verifier:251 (reduce_u64's first fold) read (x & P) <= 2^31-2, which is false at x = P. It is corrected to (x & P) <= 2^31-1 in research 0dab6164890a2fecb8b0b7e5a337412aaeaa7621. The class and the no-wrap conclusion are unchanged. At that point the S1 file of record became ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at 0dab6164890, sha256 bdd2bd36bbfcc98856fda55baa714afe41c8cdb9a80ffa78192f6d0d14e260cb (superseded by erratum 2).
+  - S1 erratum 2 (16 November, F-ABS-3, found by lane P0-ABS rounds 2-3 with compiled witnesses). Three intermediate estimates in the fast-kmul rows were false:
+    - the c0.a sum reaches 2^63+2^31;
+    - u and v are at most 3P, not P+2(P-1)^2/2^31;
+    - the c0.b arithmetic was wrong; its sum is below 2^63+2^35.
+    All three values stay below 2^64, so every class and no-wrap conclusion stands.
+  - Erratum 2 corrected 28 rows: verifier:623-638, and the identical kernel in fast_pairing.canonical.Q.raw at verifier:5410-5427. Research dde67af04a3005b95ffa7cec8c2648b6f73e8749 has them; its commit message says 26, which is a miscount. The lead checked that only the bounding_precondition and rekey columns change, and that the class column and the row count (1,291 lines) are unchanged.
+  - The S1 file of record is now ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at dde67af04a3, sha256 763b1e84ddc3c7272e3bb1cce1fdb448deeaa17532a4c5356a8af627e4f9b9bf.
   - Earlier maps of record: research e0bc86d6672, for 80a44547ef4, now SUPERSEDED.
 - Trust rows: research `evidence/pin2-replay-20261111/ASPIS-TRUST-ROWS-20261112.md` at c293f2d2d38 or later. They include:
   - S2-ENTRY;
