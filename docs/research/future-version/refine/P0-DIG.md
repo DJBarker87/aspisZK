@@ -6093,3 +6093,13 @@ pointwise acceptance-refinement premise for the pinned emitted verifier.
 That instance remains open. Full emitted digest-call coverage is optional
 and not a blocker for this bound. No host-only finding was needed this round.
 Status: target not yet established.
+
+## Lead review of rounds 9-11 (zk-11, 16 November 2026)
+
+Accepted. The transport theorem of the top join (plan item 18, route (a)) is proved at model level.
+- The adversary's query length is program-dependent, with a counterexample to the transaction-derived version; the plan is corrected in research cd559c6ffd6.
+- The finite-support averaging equality holds for AspisR33.exp and failureMass.
+- The model verifier's queries are bounded by 131072, with MerkleFact_inputLength proved from the model.
+- `transport` (AspisDigTransport.lean:93): for every adversary program P and every answer function g outside the domain max(L_adv(P), 131072), the mean of the Rust failure mass is at most lazyMean (AspisR33.exp D P) emptyTable failureMass. Q is the same, and no oracle outcome is excluded or conditioned.
+The single remaining premise is the pointwise implication RustAccepts -> ModelAccepts, which the acceptance join (item 17) supplies. Coverage of the emitted digest calls is optional for this bound, and is now pursued for S3 accounting.
+Status: target not yet established.
