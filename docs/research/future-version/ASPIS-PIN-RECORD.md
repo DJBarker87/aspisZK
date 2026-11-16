@@ -267,7 +267,8 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - Public: proved.
       - Merkle: proved, from the library contracts sliceArrayNe, arrayMap and chunksExactU8 only.
       - Weights: modulo GeomFact_equalityTables, plus the library contracts sliceArrayNe and unwrapOrElse.
-      - FinalSumcheck: proved on P1-GEOM's branch, recorded here once its round-7 recompile lands.
+      - FinalSumcheck: proved (P1-GEOM rounds 3-7 landed, hfinal from the two library contracts).
+      - Weights: GeomFact_equalityTables follows from the landed final_equality_tables_refines after unfolding its abbreviations, but the one-line wrapper theorem is not yet compiled. Until it is, Weights stays modulo that wrapper.
       - SecondFoldOCA: with P1-GEOM.
       - FirstFoldOCA and Sem: open.
     - Update (P1-PARSE round 17): the OC fold endpoints were not provable as defined. No leaf-duplicate collision gives payload equality only together with the digest equalities of a successful Merkle check. The composition now uses FirstFoldEndpointOCA and SecondFoldEndpointOCA, the original endpoint under model Merkle success and no leaf-duplicate collision; on accepted runs hmerkle supplies the Merkle success. rust_failure_bound_oca has the same right-hand side, exactly bound40P's. The OC definitions are kept for history.
