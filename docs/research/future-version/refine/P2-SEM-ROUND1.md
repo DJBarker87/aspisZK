@@ -34,3 +34,41 @@ launch. Only this changed module compiled; existing pinned model objects were
 reused by reference. No manifest replay was run.
 
 Status: target not yet established.
+
+## Tensor selector row refinement
+
+[AspisSemanticSelectors.lean](../lean/refine/AspisSemanticSelectors.lean) contains
+full statements for `selector_shift`, `selector_low`, `selector_row_refines`
+and `selector_row_outside`. These are respectively the width-generic shift
+identity, low-bit remainder identity, source-to-model selector row equality,
+and exact out-of-model-domain abort. `absSelectors` maps both high/low arrays
+pointwise with absQM31. `selector_row_refines` quantifies over an arbitrary
+emitted selector and Usize row and proves existence of a canonical result z,
+the exact emitted `.ok z` result, and
+`absQM31 z = R0P.copySelectorRow (absSelectors s) ⟨row.val, hr⟩`.
+
+Hypotheses: row.val < 1024 is precisely the model's Fin 1024 domain;
+all 64 high and 16 low entries canonical is the field lane's arithmetic
+precondition (plan Canon/O-CANON). Callers must prove both. The complementary
+row.val >= 1024 case aborts with `.arrayOutOfBounds` for every selector,
+without canonicality hypotheses. Thus the whole emitted row domain is
+accounted for. S1 verifier:17851 is discharged: 4 is below either supported
+word width 32 or 64. No PlatformWord64, table property, field equality,
+other-lane fact or external contract is assumed. The multiplication theorem
+is the already proved `qm31_mul_refines`, reused unchanged.
+
+This closes the tensor **row selector helper**, not finish_selector_tensor_basis,
+accumulate_endpoint_selector_tensor_basis, windowed patterns, the whole copy
+kernel, semantic_packed or item 7 as a whole.
+
+Focused compile history is fully retained in P2-SEM-COMPILES.json. Attempts 1–3
+failed on tactic/library interface details (broad simp loop, shift notation,
+array getElem exposure); no memory failure or mathematical counterexample.
+Attempt 4 compiled the model-domain theorem. Attempt 5 added and compiled the
+complementary abort case: exit 0, wall 0:05.33, peak RSS 3918988 KiB, swaps 0. All four final theorem audits contain exactly propext,
+Classical.choice, Quot.sound. Failed diagnostics mentioning sorryAx are failed
+elaborations, not accepted/committed proof holes. Every launch checked HOLD,
+used an 8 GiB no-swap scope and compiled only this module. No full replay.
+
+The ABS cache was reused by reference; the 20 shared branch source files
+hash-match W/p0/abs/src (P2-SEM-ABS-CACHE.json). No object tree was copied.
