@@ -4880,3 +4880,324 @@ verify_hooked call sites, splitting all rejected cases. Round-7 work does not
 close the full requested row-33 actual-supplier equality or the release target.
 
 Status: target not yet established.
+
+
+## Round 8 — row-33 returned values and landed parser composition
+
+Merged `origin/future-version` (5598d80510a0bd0834456dd45fb29f5d22f2d3c4)
+in one merge operation, producing 6b8a328603ed1c9e418d33e944b63b3a08883db6.
+The incoming relation, parser, and public-byte equation sources are retained.
+Public bytes stay opaque in this lane; public premises remain assigned to R-BIND.
+No Rust, emitted Lean, Aeneas library, model definition, or key was changed.
+
+### Established claims and scope
+
+`claim_after_two_rounds` identifies the actual values returned by successful
+emitted `finish_relation_round` calls. The final native claim is canonical and
+its abstraction is the second polynomial evaluated at the second challenge.
+It invokes P1-ACC's `finish_relation_round_refines` twice, retaining its
+rejection behaviour upstream. This is a successful-call source-helper
+refinement, not a proof that the complete verifier reaches those calls.
+P1-ACC's `two_relation_rounds_boundaries` supplies both boundary identities;
+that unchanged theorem is audited in the final overlay.
+
+`row33_relation_fold` composes those actual returned values, the geometry
+interface below, the actual `claims_bytes` serializer, and the existing R33
+reader. It establishes all four conclusions in its full statement: claim
+value, rhs2 value, the exact `msgsOf ... 33` message identity, and successful
+native serialization whose erased message is the same row. It uses
+`read33Bytes_typed_agreement` after deriving parser success and prefix
+alignment. It is conditional source/model composition at these cuts, not a
+whole `verify_hooked` execution or ordered-query refinement.
+
+`GeomFact_rhs2` is the explicitly authorized pending P1-GEOM target, not an
+axiom and not a discharged theorem. Its exact downstream shape is printed
+below: for the displayed fixed fold inputs and fixed corresponding model
+`d`, `q`, and `modelRho`, every successful `fold_sums` result has canonical
+`rhs2` and its abstraction equals `rhs2Of eK modelRho (values d q)`.
+Canonicality is included because the native serializer's model equality
+requires canonical limbs. The definition contains no universal assertion
+that arbitrary model data correspond to arbitrary fold inputs: the caller
+must instantiate and discharge this proposition for its corresponding inputs.
+The lead must replace this hypothesis with P1-GEOM's proved instance at merge,
+including the native/model input correspondences and domain conditions.
+
+### Premises before and after
+
+The Round-7 theorems are retained for compatibility. New adapters use the
+landed results without changing carriers or conclusions:
+
+- `packed_parsed`: replaces an assumed `parseSummed ... = some parsed` by
+  actual `packedBufferedParsePath` at the exact scratch-buffer cut and the
+  named external `sliceArrayNe` contract. No M31/QM31/Wide codec premise remains.
+- `packed_wire_length`: derives wire identity and length 55815 from that
+  path; these are no longer hypotheses of the row-33 composition.
+- `packed_record`: derives `ParseFact_record` from an actual record-list
+  lookup in the returned `Prefix`. `packed_semantic_supplier` composes it
+  with the old semantic supplier, removing the assumed byte projection.
+- `packed_certificate_projection`: derives `ParseFact_certificate` for the
+  native slice of the whole packed proof tail. It is unconditional and
+  requires no successful decode.
+
+Retained caller obligations are explicit, not hidden in a new structure:
+
+- `hsource`: the actual successful buffered parser-stage path, before the
+  public/cryptographic continuation. Parser allocation and full caller
+  control flow are outside this cut, as in P1-PARSE's theorem.
+- `hbounds` / `ParseFact_rowBounds`: the expanded row carrier-size bound.
+  The landed parser equivalence does not state this bound. The adapter does
+  not assume any message equality. This remains a row-size proof obligation.
+- `hrecord`: an actual indexed record lookup, rather than a byte equality.
+  The caller must select the record it actually supplies.
+- The old opening-stage view projection premises (`ParseFact_y1`, inactive
+  bytes/read, round0, foldedRoot, round1, final) remain in `view_suppliers`.
+  P1-PARSE's buffered equivalence abstracts `Prefix.records` and wire bytes;
+  it does not export these particular `View` field equations. Its internal
+  wide-view and expansion proofs can support their next concrete adapter.
+- `hb0`, `hb1`: seven canonical decoded coefficient projections for the
+  actual native round-byte slices, exactly P1-ACC's `Coefficients` domain.
+- `ha0`, `ha1`, `hc`: canonical sampler challenges and initial claim,
+  exactly the input domain of P1-ACC's relation refinement. Successful
+  call equations `h0`, `h1` describe the reached native calls; canonicality
+  of the final claim is proved, not assumed.
+- `hq`, `hi`: query and typed-input reader successes on the same first-33
+  model prefix. These are outstanding sampler/semantic caller joins, not
+  parser-equivalence assumptions or acceptance assumptions.
+- `hpoly`, `halpha`: second-polynomial and challenge projections of that
+  typed input. These identify data fields, not either computed claim or
+  rhs2. They remain joins between the native round coefficients/challenge
+  and the model typed reader.
+- `hsums`: actual success of the displayed emitted `fold_sums` call.
+  `GeomFact_rhs2` alone provides its pending arithmetic refinement.
+- `hpublic`, `htag`: unchanged `PublicFact_valid` and `PublicFact_tag`;
+  public bytes remain opaque. Their discharge belongs to R-BIND.
+- `Contract_sliceArrayNe`: the landed parser's named external contract,
+  `AspisContracts.CoreArraySliceOps.sliceArrayNe`.
+
+All other parameters in the displayed statements are ordinary data, byte
+slices, instances, indices, or the pointwise oracle function H. Bounded indices
+in `packed_semantic_supplier` are its row-domain conditions. No hypothesis
+asserts the claim evaluation or message equality that these theorems prove.
+
+### Validation and trust audit
+
+The environment check `bash W/p0/env/check_env.sh` ran once at start and
+verified all four pinned emission source hashes. Before every compile the
+launch command tested `W/p0/HOLD`; no hold was present at those launches.
+All compiles used `FV_CAP_G=8 bash W/fv_slot.sh`, one lane scope at a time,
+`lean -j1 -M7000 -DElab.async=false`, MemoryHigh 6 GiB, MemoryMax 8 GiB,
+MemorySwapMax 0. Objects were reused by reference on LEAN_PATH, with the dig
+overlay first and codec/parse/acc/abs/sem caches before the recorded verifier
+environment. The missing contracts in the overlay were supplied by symlinks
+to the existing parse/abs objects, without copying an object tree.
+
+`P0-DIG-R8-COMPILES.json` records every attempt, exact command, source revision
+and SHA-256, exit, wall, peak RSS, swap, cgroup limits/events and full audit
+output. Failed-source hashes are reconstructed from the exact recorded source
+edits; final-source hashes are directly computed. `P0-DIG-R8-DEPENDENCIES.json`
+records the resolved reused source/object hashes. The seven older parser
+cache source copies differ from their merged repository files only by trailing
+whitespace; both exact and trailing-whitespace-normalized hashes are recorded.
+No semantic source discrepancy was found. This does not require a rebuild. Final successful focused
+checks were parser-7, relation-6, then the coherent `AspisDigRound8` overlay
+join-1 exactly once. No package-wide replay or unrelated runtime suite ran.
+
+Final focused/overlay receipts (peak RSS as reported by `/usr/bin/time -v`):
+
+| Attempt | Target | Exit | Wall | Peak RSS (KiB) | Swaps |
+|---|---|---:|---|---:|---:|
+| DIG8-parser-7 | AspisDigMsgsParser | 0 | 0:06.08 | 4386608 | 0 |
+| DIG8-relation-6 | AspisDigMsgsRelation | 0 | 0:08.38 | 4428704 | 0 |
+| DIG8-join-1 | AspisDigRound8 | 0 | 0:03.93 | 4415136 | 0 |
+
+Failed attempts are preserved: parser-1 lacked the codec cache; parser-2
+encountered first-directory module resolution for contracts; parser-3 through
+parser-5 exposed a byte-view normalization issue and one identifier typo.
+Parser-6 passed before the certificate/semantic adapters were added, which
+justified parser-7. Relation-1/2 hit instance-unification during a duplicate
+boundary restatement; the unchanged upstream boundary theorem is reused
+instead. Relation-3 exposed an obsolete tuple pattern after that edit.
+Relation-4/5 exposed expensive unfolding while proving `take33` is identity
+on a length-33 transcript. The replacement proves that generic structural
+fact first on symbolic prefix fields, then applies it. No memory-killed job,
+cap increase, concrete recurrence reduction, or unchanged full replay occurred.
+
+Final audits contain only propext, Classical.choice, Quot.sound and these
+pinned emission externals (trust map at research 3dbb6b35d88,
+`ASPIS-VERIFIER-TRUST-MAP-d634ff96a62.tsv`):
+
+- `Slice.Insts.CoreCmpPartialEqArray.eq` and `.ne`: CoreArraySliceOps (HM-D),
+  slice/array equality rows. Their behavioural use is through the landed
+  explicit contract; no new external contract is introduced here.
+- `alloc.collections.TryReserveError` (opaque type) and
+  `alloc.vec.Vec.try_reserve_exact`: AllocatorABICompilerSourceToELF +
+  TrustedStd, the allocator type and reserve-exact rows. These appear in the
+  statement's emitted fold operation. This lane adds no allocator behaviour
+  contract and does not prove allocation success.
+
+The actual claim theorem has only the three logical axioms. Failed compile
+outputs containing `sorryAx` are diagnostics, never accepted artifacts; the
+final focused and overlay audits contain none. The proof of the private
+`take33_self` helper is a generic model-prefix list fact, not source refinement.
+
+### Full statements and locations
+
+`packed_parsed` — `lean/refine/AspisDigMsgsParser.lean:12`.
+
+```lean
+theorem packed_parsed
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
+    (hsource : Parser.packedBufferedParsePath proof source) :
+    AspisOneTx.parseSummed (codecModelBytes proof) =
+      some (Parser.abstractPackedParsed proof source)
+```
+
+`packed_wire_length` — `lean/refine/AspisDigMsgsParser.lean:22`.
+
+```lean
+theorem packed_wire_length
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
+    (hsource : Parser.packedBufferedParsePath proof source) :
+    (Parser.abstractPackedParsed proof source).wire = codecModelBytes proof ∧
+      (codecModelBytes proof).length = 55815
+```
+
+`packed_record` — `lean/refine/AspisDigMsgsParser.lean:33`.
+
+```lean
+theorem packed_record (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
+    (i : Nat) (record : Slice U8) (hrecord : source.2.records.val[i]? = some record) :
+    ParseFact_record (Parser.abstractPackedParsed proof source) i record
+```
+
+`packed_certificate_projection` — `lean/refine/AspisDigMsgsParser.lean:41`.
+
+```lean
+theorem packed_certificate_projection (proof : Slice U8) :
+    ParseFact_certificate (codecModelBytes proof)
+      (nativeSlice proof AspisOneTx.certificateStart proof.val.length)
+```
+
+`packed_semantic_supplier` — `lean/refine/AspisDigMsgsParser.lean:54`.
+
+```lean
+theorem packed_semantic_supplier
+    (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (proof : Slice U8)
+    (source : verifier.View × r1_wire.Prefix) (H : Bytes → State)
+    (hbounds : ParseFact_rowBounds (codecModelBytes proof) (Parser.abstractPackedParsed proof source))
+    (i : Nat) (lo : 0 < i) (hi : i < 27) (record : Slice U8)
+    (hrecord : source.2.records.val[i]? = some record) :
+    ∃ m, LiteralTranscript.erase (msgsOf D E pub (codecModelBytes proof)
+      (Parser.abstractPackedParsed proof source) H i) = .payload m ∧
+      codecModelBytes record = m.val
+```
+
+`claim_after_two_rounds` — `lean/refine/AspisDigMsgsRelation.lean:13`.
+
+```lean
+theorem claim_after_two_rounds (b0 b1 : Slice U8)
+    (c0 c1 : Fin 7 → AspisWideTower.WideExact)
+    (hb0 : Relation.Coefficients b0 c0) (hb1 : Relation.Coefficients b1 c1)
+    (alpha0 alpha1 initial claim0 claim1 : aspis_core.field.wide_exact.WideExact)
+    (ha0 : CanonE alpha0) (ha1 : CanonE alpha1) (hc : CanonE initial)
+    (h0 : verifier.finish_relation_round b0 alpha0 initial 0#usize = .ok (.Ok claim0))
+    (h1 : verifier.finish_relation_round b1 alpha1 claim0 1#usize = .ok (.Ok claim1)) :
+    CanonE claim1 ∧
+      absE claim1 = @Polynomial.eval AspisWideTower.WideExact Relation.wideDirectSemiring
+        (absE alpha1) (OpeningPolynomialView.polynomial c1)
+```
+
+`GeomFact_rhs2` — `lean/refine/AspisDigMsgsRelation.lean:40`.
+
+```lean
+def GeomFact_rhs2 (openings : Slice U8) (queries : Array U32 22#usize)
+    (rho : aspis_core.field.QM31)
+    (alpha : Array aspis_core.field.wide_exact.WideExact 2#usize)
+    (g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (geometry : verifier.QueryGeometry) (hook : verifier.candidate.one_tx.Hook)
+    (d : Relation.ModelData) (q : Fin 22 → Fin 262144)
+    (modelRho : AspisAcceptance.KQ) : Prop :=
+  ∀ sums, verifier.candidate.one_tx.fold_sums openings queries rho alpha g geometry hook =
+      .ok (.Ok sums) → CanonE sums.rhs2 ∧
+    absE sums.rhs2 = AspisFuture.StageD.rhs2Of LiteralOpeningView.eK modelRho
+      (QueryResidualBridge.values d q)
+
+```
+
+`take33_self` — `lean/refine/AspisDigMsgsRelation.lean:61`.
+
+```lean
+private theorem take33_self (tr : RawCutTranscriptRun.ErasedPrefix)
+    (h : tr.rounds.length ≤ 33) : AspisOneTx.take33 tr = tr
+```
+
+`row33_relation_fold` — `lean/refine/AspisDigMsgsRelation.lean:71`.
+
+```lean
+theorem row33_relation_fold
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (proof : Slice U8)
+    (source : verifier.View × r1_wire.Prefix)
+    (hsource : Parser.packedBufferedParsePath proof source)
+    (H : Bytes → State)
+    (hbounds : ParseFact_rowBounds (codecModelBytes proof) (Parser.abstractPackedParsed proof source))
+    (hpublic : PublicFact_valid pub) (htag : PublicFact_tag pub (codecModelBytes proof))
+    (q : Fin 22 → Fin 262144) (i : RecordedBinaryExperimentBin.SourceInputs)
+    (hq : OraclePortSelectedDraft.queries
+      (AspisOneTx.take33 (transcript D E pub (codecModelBytes proof)
+        (Parser.abstractPackedParsed proof source) H 33)) = some q)
+    (hi : OraclePortStoredDecisionDraftC4.input (Parser.abstractPackedParsed proof source) q
+      (AspisOneTx.take33 (transcript D E pub (codecModelBytes proof)
+        (Parser.abstractPackedParsed proof source) H 33)) = some i)
+    (c0 c1 : Fin 7 → AspisWideTower.WideExact)
+    (hb0 : Relation.Coefficients source.1.round0 c0)
+    (hb1 : Relation.Coefficients source.1.round1 c1)
+    (alpha0 alpha1 initial claim0 claim1 : aspis_core.field.wide_exact.WideExact)
+    (ha0 : CanonE alpha0) (ha1 : CanonE alpha1) (hc : CanonE initial)
+    (h0 : verifier.finish_relation_round source.1.round0 alpha0 initial 0#usize = .ok (.Ok claim0))
+    (h1 : verifier.finish_relation_round source.1.round1 alpha1 claim0 1#usize = .ok (.Ok claim1))
+    (hpoly : i.data.p1 = OpeningPolynomialView.polynomial c1)
+    (halpha : i.data.alpha1 = absE alpha1)
+    (openings : Slice U8) (queries : Array U32 22#usize) (rho : aspis_core.field.QM31)
+    (alpha : Array aspis_core.field.wide_exact.WideExact 2#usize)
+    (g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (geometry : verifier.QueryGeometry) (hook : verifier.candidate.one_tx.Hook)
+    (sums : verifier.candidate.one_tx.FoldSums)
+    (hsums : verifier.candidate.one_tx.fold_sums openings queries rho alpha g geometry hook = .ok (.Ok sums))
+    (GeomFact_rhs2 : GeomFact_rhs2 openings queries rho alpha g geometry hook i.data q
+      (SelectedChallengeMap.rhoOf i.rho)) :
+    absE claim1 = i.data.p1.eval i.data.alpha1 ∧
+    absE sums.rhs2 = AspisFuture.StageD.rhs2Of LiteralOpeningView.eK
+      (SelectedChallengeMap.rhoOf i.rho) (QueryResidualBridge.values i.data q) ∧
+    msgsOf D E pub (codecModelBytes proof) (Parser.abstractPackedParsed proof source) H 33 =
+      AspisR33.claimsMessage (absE claim1) (absE sums.rhs2) ∧
+    ∃ raw : Array U8 64#usize,
+      verifier.candidate.one_tx.claims_bytes claim1 sums.rhs2 = .ok raw ∧
+      LiteralTranscript.erase (msgsOf D E pub (codecModelBytes proof)
+        (Parser.abstractPackedParsed proof source) H 33) =
+        .payload (AspisRows40.Protocol.finalMessage (codecModelBytes (Array.to_slice raw))
+          (by have hh := raw.property; simp [codecModelBytes,Array.to_slice]))
+```
+
+### Round-8 handoff
+
+Established: actual two-call returned claim canonicality/evaluation; packed
+parser success, wire/length, semantic record and whole-tail certificate
+projection adapters; conditional actual-native claim/rhs2 serialization and
+row-33 derived-message equality. Assumptions and remaining caller joins are
+listed above; the sole authorized pending arithmetic interface is
+`GeomFact_rhs2`. Public bytes remain opaque.
+
+Validated: focused parser and relation modules, then one coherent overlay
+and axioms audit; existing dependencies reused by reference. All successful
+final targets exit 0, use under 8 GiB, and report zero swaps.
+
+Remaining blocker: discharge geometry's rhs2 interface and the listed native
+sampler/typed-input/polynomial/row-size/View projections, then compose reached
+control flow and whole-source ordered digest-input transport. Next deliverable:
+replace `GeomFact_rhs2` with P1-GEOM's theorem and connect the remaining caller
+projections. Status: target not yet established.
