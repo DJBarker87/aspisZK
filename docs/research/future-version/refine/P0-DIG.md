@@ -7080,3 +7080,112 @@ steps into the requested single `DigFact_readers`, with the explicit
 corrected public-parse input, on the exact SemEndpoint source-success
 antecedents. This round does not supply that theorem.
 Status: target not yet established.
+
+
+## Round 15 — corrected environment and causal-state normalization
+
+Merged origin/future-version (including R-BIND d8556ab09fa) before compiling.
+The merge content was initially identified by 7c40a3f0076; its commit message
+was then corrected to the required suffix, yielding a2f307d9dfa with identical
+source content. Receipt source revisions retain the initial content-identical
+merge identifier. The pinned verifier and Pool Funs/Types hashes all passed
+`bash W/p0/env/check_env.sh`. Pool objects were not put on LEAN_PATH.
+
+Every receipt records the expanded path: DIG overlay, corrected BIND overlay,
+ACC/ABS/CODEC/PARSE/SEM overlays by reference, then the verifier-bind environment
+(with ENV, X6, pinned verifier emission, Aeneas and Mathlib). BIND precedes ENV
+and X6. Thirty-one DIG dependency modules were recompiled individually in
+dependency order because the environment changed; all passed. This was a
+focused closure for PreparedReaders/MsgsAlignment/MsgsSuppliers/PublicInit,
+not a frozen manifest replay. Other lane objects remain reused by reference.
+
+### First compiled piece: causal transcript state through row 30
+
+`lean/refine/AspisDigCausalState.lean` defines `causalStep` and `causalState`.
+These are mathematical byte-state recurrences, not a change to the protocol
+model. `causal_row_value` proves the actual causal sampler at each row 0..30
+has that value. `transcript_causal_state` identifies the actual erased
+transcript state after up to 31 rows with the recurrence. Public initialization
+and the row-26 opening reseed are included symbolically; no concrete hash
+recurrence is reduced. Full theorem statements:
+
+```lean
+theorem causal_row_value (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hb : ParseFact_rowBounds b parsed) (i : Nat) (hi : i < 31) :
+    let P := AspisR33.transcriptR33 (AspisR33.protocolR33 D E) b H pub
+      (msgsOf D E pub b parsed H) i
+    (eval H ((AspisR33.protocolR33 D E).samp i P
+      ((AspisR33.protocolR33 D E).msg b (msgsOf D E pub b parsed H) i P)).toProgram).2 =
+      causalStep H pub b parsed i
+        (UnifiedSampler.stateOf SelectedTranscriptParams.params (LiteralTranscript.erasePrefix P))
+```
+
+```lean
+theorem transcript_causal_state (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hb : ParseFact_rowBounds b parsed) (n : Nat) (hn : n ≤ 31) :
+    UnifiedSampler.stateOf SelectedTranscriptParams.params (transcript D E pub b parsed H n) =
+      causalState H pub b parsed n
+```
+
+Both are model normalization theorems, not yet a refinement of the returned
+`Verified.transcript` or `Prepared.new` start state. Their sole proof premise
+is the existing `ParseFact_rowBounds b parsed` (plus the displayed finite row
+bound); D/E/pub/b/parsed/H are unrestricted values. Row bounds justify removing
+`bounded` truncation and will be discharged from the packed parser at composition.
+No source success, public validity, canonicality, oracle distribution or state
+alignment is assumed. Both audits list only propext, Classical.choice, Quot.sound.
+
+### Validation receipts
+
+`P0-DIG-R15-COMPILES.json` records each exact target/command, source SHA-256,
+source revision, LEAN_PATH, exit, wall time, peak RSS, swaps, stdout/stderr,
+axioms output, admission, cgroup limits/events. Every launch checked HOLD;
+all jobs ran sequentially through FV_CAP_G=8 fv_slot.sh with a 180-second
+target timeout, `lean -j1 -M7000 -DElab.async=false`, MemoryHigh=6 GiB,
+MemoryMax=8 GiB, MemorySwapMax=0. Objects were installed by rename and old
+objects retained in DIG quarantine. No memory-pressure failure occurred.
+
+| Target | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| AspisDig | 0 | 0:03.26 | 2734064 | 0 |
+| AspisDigSamplerDecode | 0 | 0:04.58 | 3118220 | 0 |
+| AspisDigDivision | 0 | 0:05.95 | 3128596 | 0 |
+| AspisDigDivisionSource | 0 | 0:03.86 | 3119888 | 0 |
+| AspisDigSamplerBounds | 0 | 0:03.69 | 3112196 | 0 |
+| AspisDigDivisionLoop | 0 | 0:03.86 | 3121336 | 0 |
+| AspisDigDivisionRank | 0 | 0:09.11 | 3139892 | 0 |
+| AspisDigWords | 0 | 0:03.67 | 3129048 | 0 |
+| AspisDigQueryCandidates | 0 | 0:03.82 | 3120180 | 0 |
+| AspisDigQueryScan | 0 | 0:04.97 | 3127908 | 0 |
+| AspisDigQueryLoop | 0 | 0:04.26 | 3123596 | 0 |
+| AspisDigBridge | 0 | 0:03.88 | 2746896 | 0 |
+| AspisDigTranscript | 0 | 0:03.84 | 4178116 | 0 |
+| AspisDigFrames | 0 | 0:07.07 | 4190152 | 0 |
+| AspisDigSamplingSource | 0 | 0:03.82 | 4180436 | 0 |
+| AspisDigQueriesSource | 0 | 0:19.36 | 4390756 | 0 |
+| AspisDigQueryPairs | 0 | 0:05.64 | 4185136 | 0 |
+| AspisDigRuntime | 0 | 0:05.00 | 4166364 | 0 |
+| AspisDigQueriesModel | 0 | 0:09.66 | 4181396 | 0 |
+| AspisDigDigitLoops | 0 | 0:05.31 | 3126112 | 0 |
+| AspisDigWordRank | 0 | 0:05.11 | 3148496 | 0 |
+| AspisDigSamplerValues | 0 | 0:06.43 | 4175564 | 0 |
+| AspisDigScalarValues | 0 | 0:03.61 | 4172912 | 0 |
+| AspisDigFinalRows | 0 | 0:03.79 | 4404772 | 0 |
+| AspisDigPreparedReaders | 0 | 0:03.91 | 4421428 | 0 |
+| AspisDigOperations | 0 | 0:03.61 | 4402580 | 0 |
+| AspisDigMsgs | 0 | 0:03.64 | 4402620 | 0 |
+| AspisDigMsgsAlignment | 0 | 0:03.79 | 4391028 | 0 |
+| AspisDigMsgsSuppliers | 0 | 0:04.57 | 4411856 | 0 |
+| AspisDigSemantic | 0 | 0:04.94 | 4175012 | 0 |
+| AspisDigPublicInit | 0 | 0:03.31 | 4176880 | 0 |
+| AspisDigCausalState | 0 | 0:03.01 | 4403780 | 0 |
+
+The old oversized-public Guard lemmas are historical pre-correction results;
+they are not revalidated or claimed in this corrected environment. Their
+round-13 source/diagnostics remain in git history and the round-13 record.
+Remaining: connect emitted semantic success to the causal state, compose
+opening samplers through row 30, construct strict matching-data/input readers,
+prove DigFact_readers at SemEndpoint's exact antecedents, and establish Fields
+and full Guard with the corrected public parse. Status: target not yet established.
