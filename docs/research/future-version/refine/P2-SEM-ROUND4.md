@@ -59,3 +59,40 @@ the replacement separates symbolic subtraction from numeric bounds. No cap
 increase or unchanged retry. Attempt 4 excludes that separate proof.
 
 Status: target not yet established.
+
+## Exact lane-zero arithmetic
+
+AspisSemanticPoseidonZero.lean proves symbolic u64 no-wrap subtraction and
+the exact add-P/subtract raw lane-zero calculation, bounded below 2^62.
+These are local scalar helper results; the complete linear layer is still
+pending. Generic subtraction assumes the subtrahend is at most the minuend.
+The specialized theorem assumes only the named 15-limb accumulator and
+canonical old-limb bounds. No width or external contract premise.
+
+AspisSemanticPoseidonZero.lean:7
+
+```lean
+theorem state_u64_sub_no_wrap (x y : U64) (h : y.val ≤ x.val) :
+    (U64.wrapping_sub x y).val = x.val-y.val
+```
+
+AspisSemanticPoseidonZero.lean:19
+
+```lean
+theorem state_internal_zero_bound (s : U64) (x : U32)
+    (hs : s.val ≤ 15 * 2147483646) (hx : x.val < 2147483647) :
+    (U64.wrapping_add s (core.convert.num.FromU64U32.from aspis_core.field.P)).val =
+      s.val + 2147483647 ∧
+    (U64.wrapping_sub
+      (U64.wrapping_add s (core.convert.num.FromU64U32.from aspis_core.field.P))
+      (core.convert.num.FromU64U32.from x)).val = s.val + 2147483647 - x.val ∧
+    s.val + 2147483647 - x.val < 2^62
+```
+
+P2-SEM-r4-poseidonzero-2: exit 0, wall 3.41s, peak RSS 4,163,068 KiB,
+swap 0; both audits exactly propext, Classical.choice, Quot.sound. The first
+attempt failed on explicit u64 size normalization. The separated symbolic
+subtraction proof replaces the resource-growing combined attempt above.
+Exact receipts/hashes/commands in ROUND4-COMPILES.json. No full replay.
+
+Status: target not yet established.
