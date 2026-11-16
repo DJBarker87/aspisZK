@@ -384,3 +384,68 @@ AspisRefine.Semantic.state_interpolate_columns_refines: propext, Classical.choic
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonConstants
+
+Prove all Poseidon literal constant-table joins. Local source/model data correspondence: every initial, final and internal source constant is below P and its exact-tower cast equals the unchanged R0P transcription at every in-bounds index. There are no hypotheses and no external contract. The proof inspects only fixed table leaves: sixty-four initial, sixty-four final and fourteen internal U32 literals; no recurrence or large arithmetic graph is reduced. Attempt 1 failed because decide did not unfold the opaque source tables; replacement unfolds each selected table leaf and simplifies its scalar value. The compile-free TABLE-PREFLIGHT compares the initial and final literals independently but is not substituted for these Lean proofs.
+
+AspisSemanticPoseidonConstants.lean:10
+
+```lean
+theorem state_initial_constant_bound (r : Fin 4) (j : Fin 16) :
+    (arrayAt (arrayAt aspis_statement.poseidon2.EXTERNAL_INITIAL r) j).val < 2147483647
+```
+
+AspisSemanticPoseidonConstants.lean:16
+
+```lean
+theorem state_final_constant_bound (r : Fin 4) (j : Fin 16) :
+    (arrayAt (arrayAt aspis_statement.poseidon2.EXTERNAL_FINAL r) j).val < 2147483647
+```
+
+AspisSemanticPoseidonConstants.lean:22
+
+```lean
+theorem state_initial_constant_model (r : Fin 4) (j : Fin 16) :
+    ((arrayAt (arrayAt aspis_statement.poseidon2.EXTERNAL_INITIAL r) j).val : QM31Exact) =
+      R0P.poseidonExternalInitial r j
+```
+
+AspisSemanticPoseidonConstants.lean:30
+
+```lean
+theorem state_final_constant_model (r : Fin 4) (j : Fin 16) :
+    ((arrayAt (arrayAt aspis_statement.poseidon2.EXTERNAL_FINAL r) j).val : QM31Exact) =
+      R0P.poseidonExternalFinal r j
+```
+
+AspisSemanticPoseidonConstants.lean:38
+
+```lean
+theorem state_internal_constant_bound (r : Fin 14) :
+    (arrayAt aspis_statement.poseidon2.INTERNAL r).val < 2147483647
+```
+
+AspisSemanticPoseidonConstants.lean:43
+
+```lean
+theorem state_internal_constant_model (r : Fin 14) :
+    ((arrayAt aspis_statement.poseidon2.INTERNAL r).val : QM31Exact) = R0P.poseidonInternalConstants r
+```
+
+Validation: P2-SEM-r6-constants-2: exit 0, wall 0:14.81, peak RSS 4260060 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_internal_constant_bound: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_internal_constant_model: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_initial_constant_bound: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_final_constant_bound: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_initial_constant_model: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_final_constant_model: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
