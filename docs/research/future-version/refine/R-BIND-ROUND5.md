@@ -211,3 +211,11 @@ is to supply `AspisRefine.Join.public_endpoint pub` at the `hpublic` argument
 of `acceptance_join`.
 
 Status: target not yet established.
+
+## Lead review of round 5 (zk-11, 16 November 2026)
+
+Accepted. This is the FIRST of the seven acceptance-join endpoints to be proved.
+- public_endpoint (bind/BindPublicEndpoint.lean:12): `∀ pub, PublicEndpoint pub`, with no hypothesis. The PublicPre guard is inside the endpoint's own definition, and the stage-2 entry discharges it (rust_accepts_cut). The serializer and parser domains (canonical coordinates and transition, nonzero withdrawal, destination shape) are proved from validate_pool_v1_pair_forest_terminal_statement_v1, not assumed.
+- Axioms: standard, plus core.option.Option.Insts.CoreCmpPartialEqOption.eq (CoreOptionResultCombinators, HM-C), whose declaration appears through the transition encoder. Its behaviour is not used, so no contract is needed.
+- Note for review: BindPublicEndpoint.lean sets backward.isDefEq.respectTransparency false (and .types false). These are elaborator unfolding options, not kernel settings, so the kernel still checks the resulting proof term. They are recorded here so that they are visible.
+Status: target not yet established.
