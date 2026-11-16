@@ -201,3 +201,47 @@ AspisRefine.Semantic.state_packed_map4: propext,  Classical.choice,  Quot.sound,
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonPackedExternal
+
+Refine complete packed Poseidon external layer. The model helper proves packing distributes over the existing four-group external layer on arbitrary symbolic model states. The source-to-model theorem proves actual external_linear_packed success and canonical output, equal to the four group projections of unchanged R0P.poseidonExternalLinear. Only canonical input and the unchanged named arrayMap contract remain; all raw bounds, array reads and writes, group progress, native sum computations and captured-map premises are discharged. Attempts 1–2 fixed model/source index normalization, reused the existing zero lemmas, and made literal source index values explicit. No source or model definition was changed.
+
+AspisSemanticPoseidonPackedExternal.lean:12
+
+```lean
+theorem state_packed_external_model (state : Fin 16 → QM31Exact) (g : Fin 4) :
+    let groupPack := fun g : Fin 4 => R0P.poseidonPackingFormula
+      (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+      (R0P.poseidonMat4 (fun k : Fin 4 => state ⟨4*g.val+k.val,by omega⟩))
+    groupPack g + ((((0+groupPack 0)+groupPack 1)+groupPack 2)+groupPack 3) =
+      R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+        (fun k : Fin 4 => R0P.poseidonExternalLinear state
+          ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩)
+```
+
+AspisSemanticPoseidonPackedExternal.lean:25
+
+```lean
+theorem state_external_packed_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state : Array aspis_core.field.QM31 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) :
+    ∃ out, external_linear_packed state = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ g : Fin 4, absQM31 (arrayAt out g) =
+        R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+          (fun k : Fin 4 => R0P.poseidonExternalLinear (fun j => absQM31 (arrayAt state j))
+            ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩))
+```
+
+Validation: P2-SEM-r6-packedexternal-3: exit 0, wall 0:16.89, peak RSS 4220836 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_packed_external_model: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_external_packed_refines: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
