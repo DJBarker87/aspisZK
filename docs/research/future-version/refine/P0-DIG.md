@@ -5210,3 +5210,896 @@ Accepted.
 - Parser adapters from P1-PARSE's landed theorems.
 pubBytes stay opaque until R-BIND lands.
 Status: target not yet established.
+
+
+## Round 9 — probability-space prerequisite audit
+
+Source base: `2841e2bfd11` on `aspis/p0-dig-20261116` (including
+`ad445d697e1`). Model-only work; no Rust, emitted Lean, or existing model
+source changed. The lead's pointwise-value interface supersedes the earlier
+ordered-log requirement for the top join.
+
+### Finding and stop boundary
+
+The requested derivation of a common adversary-query byte-length limit from
+transaction/proof-size limits is false for the current model interface.
+`OraclePortStoredExperimentC4.lean:16-21` defines the output `Input` and
+`Prover := Program Bytes State Input`; `AspisV8R19/MemoizedProgramLaw.lean:13-15`
+allows `.ask` at any byte-list address. The `hq` of
+`AspisR33FailureBoundModel.failure_bound40P_model` bounds only query count.
+For any proposed length bound B and any fixed input, the counterexample asks
+for B+1 zero bytes, discards the answer, and returns that exact input. It
+satisfies hq at Q=1 for every H. Its output is unchanged, so any property or
+size restriction on that output is preserved. This is a counterexample to
+a bound uniform over admissible provers derived solely from output limits;
+it is NOT a claim that an individual program has infinite support.
+
+Following the false-obligation rule, the transaction-derived adversary bound
+is stopped and reported, without restricting the prover or changing Q.
+The other probability-space prerequisite was investigated and its exact
+model-only identity proved below. The requested all-H Rust transport theorem
+is not proved or asserted by this round.
+
+### Existing oracle laws, checked by statement
+
+Read-only host sources under `W/x6/ported-src`:
+
+- `AspisV8R19/MemoizedProgramLaw.lean:61`: `exact_oracle_law`, for finite
+  address AND reply types, averages `observe (eval (complete t H) p)` over
+  uniform total H and equals `lazyMean p t observe`.
+- Same file `:87`: `empty_oracle_law` gives the empty-table identity. At `:92`,
+  `outcome_event_law` specializes it to an indicator. These do not directly
+  instantiate with `I = Bytes`, which is an infinite type.
+- `AspisV8R19/OracleFiniteSupport.lean:13-15`: `support` takes the union over
+  ALL reply branches, not just one realized execution. At `:25-40`,
+  restriction and renaming preserve the original program. At `:49-70`,
+  `eval_restrict` and `finite_support_oracle_law` give the exact identity for
+  arbitrary address types and any finite superset of program support. At
+  `:72`, the average is independent of the fallback value.
+- `R1AllAddressFiatShamir.lean:89-100`: `lazyMean_mono_of_eval` already uses
+  that finite-support law; it compares two observables of the MODEL run.
+  It does not itself turn an arbitrary total-oracle Rust predicate into
+  such an observable.
+
+Thus the model averaging lemma is already present outside
+`MemoizedProgramLaw`, in `OracleFiniteSupport`. The new specialization uses
+`p = AspisR33.exp D P` and exactly `failureMass`, including its private
+extractor-coin mean. No event is replaced by a terminal-output-only event;
+the full recorded run is retained. Every finite H on the model support is
+averaged, and the fallback is universally quantified. The model's result
+cannot read the fallback. This is a model identity, not the probability law
+for extra emitted-verifier queries.
+
+### New full statements and scope
+
+All declarations below are in `lean/refine/AspisDigOracleDomain.lean`,
+namespace `AspisRefine.OracleDomain`. `Bytes`, `State`, `Prover`, `Input`,
+`eval`, and `lazyMean` are the existing model definitions. Empty table is
+written `(fun _ => none)`.
+
+`longQuery_eval` — `AspisDigOracleDomain.lean:17`.
+
+```lean
+theorem longQuery_eval (n : Nat) (input : Input) (H : Bytes → State) :
+    eval H (longQuery n input) =
+      ([(List.replicate n (0 : Fin 256), H (List.replicate n (0 : Fin 256)))], input)
+```
+
+`longQuery_budget` — `AspisDigOracleDomain.lean:21`.
+
+```lean
+theorem longQuery_budget (n : Nat) (input : Input) :
+    ∀ H : Bytes → State, (eval H (longQuery n input)).1.length ≤ 1
+```
+
+`query_length_exceeds` — `AspisDigOracleDomain.lean:30`.
+
+```lean
+theorem query_length_exceeds (bound : Nat) (input : Input) :
+    ∃ P : Prover,
+      (∀ H : Bytes → State, (eval H P).1.length ≤ 1) ∧
+      (∀ H : Bytes → State, (eval H P).2 = input) ∧
+      (∀ H : Bytes → State, ∃ q a,
+        (q,a) ∈ (eval H P).1 ∧ bound < q.length)
+```
+
+`no_uniform_query_length_bound` — `AspisDigOracleDomain.lean:49`.
+
+```lean
+theorem no_uniform_query_length_bound (input : Input) :
+    ¬ ∃ bound : Nat, ∀ P : Prover,
+      (∀ H : Bytes → State, (eval H P).1.length ≤ 1) →
+      (∀ H : Bytes → State, (eval H P).2 = input) →
+      ∀ (H : Bytes → State) (q : Bytes) (a : State),
+        (q,a) ∈ (eval H P).1 → q.length ≤ bound
+```
+
+`program_query_length_bound` — `AspisDigOracleDomain.lean:64`.
+
+```lean
+theorem program_query_length_bound {O : Type} (P : Program Bytes State O) :
+    ∃ bound : Nat, ∀ (H : Bytes → State) (q : Bytes) (a : State),
+      (q,a) ∈ (eval H P).1 → q.length ≤ bound
+```
+
+`model_failure_oracle_law` — `AspisDigOracleDomain.lean:88`.
+
+```lean
+theorem model_failure_oracle_law
+    (D : AspisR1.LiteralByteProtocol.Decoder) (P : Prover) (fallback : State) :
+    AspisV8R19.OracleResampling.mean
+      (fun H : {q // q ∈ AspisV8R19.OracleFiniteSupport.support (AspisR33.exp D P)} → State =>
+        AspisR1.RawRecordedOracleExtractionMassBin.failureMass
+          (eval (AspisV8R19.OracleFiniteSupport.extend
+            (AspisV8R19.OracleFiniteSupport.support (AspisR33.exp D P)) H fallback)
+            (AspisR33.exp D P))) =
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        AspisR1.RawRecordedOracleExtractionMassBin.failureMass
+```
+
+`longQuery_eval` and `longQuery_budget` compute the counterexample;
+`query_length_exceeds` and `no_uniform_query_length_bound` refute the stated
+uniform derivation. `program_query_length_bound` derives a different,
+program-dependent bound by induction and a finite maximum over all replies;
+it neither changes the model nor supplies an emitted-verifier bound.
+`model_failure_oracle_law` supplies exactly the model equality described
+above. All are mathematical/model theorems, not source refinement or a
+composed security theorem.
+
+Hypothesis audit: there are no new proposition-valued hypotheses or external
+contracts. `n`, `bound`, `input`, H, P, D, O, and `fallback` are universally
+quantified data. The length/output premises inside
+`no_uniform_query_length_bound` are within the proposition being refuted,
+not assumptions of a security theorem. Existing finite reply-type instances
+are used. No added axiom, structure carrying a conclusion, or oracle
+restriction is introduced. All six new theorems report exactly
+`[propext, Classical.choice, Quot.sound]`; no emitted external appears.
+
+### Validation and receipts
+
+Ran `bash W/p0/env/check_env.sh` once at start: all four pinned emission
+hashes matched. Checked HOLD before every compile launch; absent each time.
+One lane scope at a time, `FV_CAP_G=8 bash W/fv_slot.sh DIG9-domain-N 180`,
+Lean 4.36.0-rc2 `-j1 -M7000 -DElab.async=false`. The smallest and only changed
+module was compiled directly. Existing model/environment objects were reused
+by reference; no package build, manifest replay, Rust gate, or runtime suite
+was run. No unchanged full regression was repeated.
+
+Every compile targets
+`W/p0/dig/src/AspisDigOracleDomain.lean`, output
+`W/p0/dig/objs/AspisDigOracleDomain.olean.new`. Exact commands, source SHA-256,
+source revision, admissions/reservations, exit, timing, RSS, swap, scope
+limits, diagnostics, and complete `#print axioms` output for EVERY attempt
+are preserved in `P0-DIG-R9-COMPILES.json`. Sources and replaced attempts
+were retained in lane quarantine. MemoryHigh = 6 GiB, MemoryMax = 8 GiB,
+MemorySwapMax = 0 for every attempt. No memory-pressure failure occurred.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps | Result |
+| --- | --- | --- | --- | --- | --- |
+| DIG9-domain-1 | 1 | 0:06.38 | 4364400 | 0 | Diagnostic: ambiguous Byte name; replaced by Fin 256 |
+| DIG9-domain-2 | 0 | 0:05.08 | 4373160 | 0 | Counterexample and program-bound proofs passed |
+| DIG9-domain-3 | 1 | 0:04.76 | 4359836 | 0 | Diagnostic: wrong namespace for empty table; replaced by its definition |
+| DIG9-domain-4 | 0 | 0:06.32 | 4373044 | 0 | Final module and all six axioms audits passed |
+
+Failed-attempt `sorryAx` diagnostics are not accepted evidence. The final
+successful source and its audits contain none. No formal release or full
+closure replay is claimed.
+
+### Remaining top-join obligations and next deliverable
+
+Do not infer a uniform adversary-query length limit from transaction limits.
+A possible repair to route (a), requiring lead reconciliation with the stated
+prerequisite, is to use the derived finite support of the particular model
+program and union it with a derived domain for the emitted verifier's
+queries. The latter domain, its dependence on the prover's possible outputs,
+and total-oracle restriction/extension independence for the Rust event still
+need proofs. A model-only support with a fixed fallback does not establish
+the requested all-H Rust probability law; this round does not use it that
+way. Route (b) remains the stated fallback. No repair has been silently
+substituted for the requested theorem.
+
+For either route the eventual transport must quantify all determinism inputs
+(account state, clock/slot where reached, compiled ids, instruction layout)
+unless already included in the public model input. Its permitted acceptance
+premise is the pointwise `RustAccepts H input → ModelAccepts H input` for
+EVERY H and input. Its failure observable must refer to the same statement
+that settles, with the parser/adapter correspondence and statement validity
+join discharged by their lanes. It must preserve the model's Q, and cannot
+exclude or condition oracle outcomes. Private extractor coins in
+`failureMass` must remain part of the averaging. No acceptance join or
+settlement-event identification is established here. Campaign outcomes and
+per-submission call-count charging remain S3 obligations.
+
+The deployed hash-value contract and the assumption that SHA-256 behaves as
+a uniformly random function on the eventual derived finite domain are
+distinct. The latter is the random-oracle assumption of the top security
+statement; neither this model law nor the digest refinement proves it.
+
+Next deliverable: lead reconciliation of the false transaction-derived
+adversary limit, followed by a derived domain covering the emitted predicate
+as well as the model and the actual all-H transport. No public-input,
+settlement, or oracle hypotheses were strengthened in this round.
+Status: target not yet established.
+
+## Round 10 — program-dependent domain and acceptance transport
+
+The lead's round-10 ruling supersedes the uniform adversary-length prerequisite.
+The adopted domain is all byte strings of length at most
+`max (adversaryLength P) verifierLength`. `adversaryLength P` is defined as the
+maximum length in the finite support of P, across **all** reply branches.
+It is a property derived from P, with no query-length premise on P. The original
+P and Q are retained. This round does not change Rust, emission, or model sources.
+
+### Established claims and precise remaining boundary
+
+`AspisDigLengthDomain.lean` proves the following model results. Its conservative
+`verifierLength = 131072` is the selected model address cap. `bounded_rename`
+proves the length bound from the address representation. `rows_bounded` uses
+`ScheduleRun.bounded_eq` and `Operations.run_eq` to cover every row 0–39,
+including the public initialization, row-26 reseed, row-31 paired queries,
+row-33 computed message, and final certificate rows. This is a bound on the
+entire potential support, stronger than a bound only on a realized log.
+`decision_bounded` adds the terminal Merkle program under the explicitly
+permitted `MerkleFact_inputLength`. `verifier_bounded` covers the complete
+**model** verifier. `experiment_bounded` also covers canonicalization, recording,
+word enrichment, and repeated model verification, without adding a length
+restriction on the adversary. `experiment_domain` proves that this support
+lies in the adopted length domain.
+
+`AspisDigTransport.lean` proves the requested conditional comparison with
+abstract Rust acceptance. `ModelAccepts` is exactly evaluation of the unchanged
+R33 effectful model verifier on the input, not a new acceptance condition.
+`verifier_erasure` proves whole model program equality for erased-message
+agreement, including computed row 33 and terminal Merkle calls.
+`experiment_acceptance` consequently identifies exp's acceptance bit with
+ModelAccepts on the original adversary output; canonicalization is discharged,
+not assumed. `transport` averages the Rust-acceptance-and-extractor-failure
+indicator over independent uniform total H on the entire length domain,
+including the existing fresh private extractor coins. Pointwise refinement
+bounds this by the unchanged `failureMass`, and the finite-support law reused
+in round 9 identifies its average with
+`lazyMean (AspisR33.exp D P) emptyTable failureMass` exactly. No H in that finite
+domain is filtered, conditioned on acceptance, or assigned a special answer.
+The outside-domain fallback is arbitrary and universally quantified.
+`same_query_budget` retains exactly the existing Q+1111 first-read charge;
+the length constant is not added to Q.
+
+`settling_statement` proves that the public statement in the recorded extractor
+run is exactly `(eval H P).2.statement`, the statement of the input passed to
+RustAccepts. Thus the failure observable concerns the settling statement.
+The observable is the existing extractor's failure on the complete recorded
+run, not a new terminal-output-only event. Identifying the actual accepted
+settlement and the model statement remains part of the source refinement
+premise, to be discharged by the acceptance/parser/adapter lanes.
+
+`AspisDigRequestLengths.lean` proves local source-helper lengths from the
+emitted transcript request constructors: squeeze/advance 33, opening reseed
+62, absorb `38 + payload.length`, and public initialization
+`75 + public.length`. A public slice of length at most 1524 (hence either
+1520 or 1524 after R-BIND) fits 131072; a payload slice of length at most
+55815 fits it too. Selected model messages give the sharper absorb bound
+3751. These equations hold for every H because the input lengths do not
+depend on digest reply values. They reuse the exact emitted request-byte
+identities, rather than unfolding large sampler computations.
+
+**Task 1 is partial on the emitted side.** These local request constructors
+and the previous supplier theorems do not prove that every digest call reached
+by full `verify_hooked` belongs to that bounded inventory on every bounded
+input. `ScheduleRun.schedule_dig_value` explicitly leaves parser, early-return,
+and arithmetic control-flow correspondence separate. Its statement cannot
+be promoted to a trace theorem for `verify_hooked`. This round introduces no
+whole-verifier trace/length hypothesis to conceal that obligation. The pending
+Merkle hypothesis below covers only the model Merkle program; it is not a
+hypothesis about all emitted calls. Consequently 131072 is proved here for
+the model and the listed emitted transcript request shapes, but is not yet
+established as L_ver for the full emitted path. Account images being fixed
+size does not by itself discharge this control-flow proof. The conditional
+transport inequality itself compiles independently of this missing emitted
+length theorem, but its application as the full source experiment's finite
+oracle-domain interpretation still needs that theorem.
+
+### Hypotheses and universal inputs
+
+The only retained top-level proposition-valued hypotheses of `transport` are:
+
+- `MerkleFact_inputLength`: for every model Parsed p and every query vector q,
+  every potential query of `AspisOneTx.verifyMergedAll p q` has length at most
+  131072. This is precisely the pending Merkle input-length fact permitted by
+  the round-10 brief. It is a Prop-valued definition, not an axiom, and is
+  restricted to the terminal Merkle subprogram. P1-MERKLE must discharge it.
+- `refines`: for **every** context, total byte oracle H, and Input,
+  `RustAccepts context H input → ModelAccepts D H input`. This is exactly the
+  abstract acceptance-refinement implication requested by the brief. No
+  accepted-oracle subset or extra successful-run premise is added.
+
+Context is a universally quantified arbitrary type and value. In the eventual
+source instance it must include all account state and account images,
+clock/slot values where read, compiled program/account ids, and instruction
+layout, plus any other determinism input not already in Input. No context is
+fixed to a fixture. D, P, H, input, context, and fallback are universal data.
+Model Input contains statement, proof, and stored bytes. P has no query-length
+hypothesis. Q and its original query-count premise occur only in
+`same_query_budget`, not in the finite-domain or transport proofs.
+
+Generic helper premises (`hp`, `hf`, `same`, and length inequalities) are
+explicit local induction/composition preconditions, not additional premises
+of the security transport. `absorb_bounded` has the caller obligation
+`payload.val.length ≤ 55815`; `public_bounded` has
+`pub.length ≤ 1524`. These local preconditions are not asserted discharged
+for all full-verifier call sites. No external contract is used by the new
+proofs. All accepted axioms audits contain only propext, Classical.choice,
+and Quot.sound (some length results use only propext and Quot.sound).
+
+### Full statements, locations and classification
+
+The following are the complete new theorem statements; definitions and proof
+bodies are in the named source files. LengthDomain and Transport are model/
+mathematical results, not full source refinements. RequestLengths contains
+local source-helper results and their model frame consequences. None is a
+complete frozen-artifact security theorem.
+
+`adversary_bounded` — `lean/refine/AspisDigLengthDomain.lean:25`.
+
+```lean
+theorem adversary_bounded (P : Prover) : Bounded (adversaryLength P) P
+```
+
+`bounded_done` — `lean/refine/AspisDigLengthDomain.lean:29`.
+
+```lean
+theorem bounded_done {O : Type} (n : Nat) (o : O) : Bounded n (.done o)
+```
+
+`bounded_bind` — `lean/refine/AspisDigLengthDomain.lean:32`.
+
+```lean
+theorem bounded_bind {A B : Type} (n : Nat) (p : Program Bytes State A)
+    (f : A → Program Bytes State B) (hp : Bounded n p)
+    (hf : ∀ a, Bounded n (f a)) : Bounded n (bind p f)
+```
+
+`bounded_mono` — `lean/refine/AspisDigLengthDomain.lean:51`.
+
+```lean
+theorem bounded_mono {O : Type} {n m : Nat} (h : n ≤ m)
+    {p : Program Bytes State O} (hp : Bounded n p) : Bounded m p
+```
+
+`bounded_record` — `lean/refine/AspisDigLengthDomain.lean:55`.
+
+```lean
+theorem bounded_record {O : Type} (n : Nat) (p : Program Bytes State O)
+    (hp : Bounded n p) : Bounded n (OracleProgramRecording.record p)
+```
+
+`bounded_rename` — `lean/refine/AspisDigLengthDomain.lean:74`.
+
+```lean
+theorem bounded_rename {O : Type} (p : Program (Addr SelectedTranscriptParams.L) State O) :
+    Bounded verifierLength (rename Addr.toBytes p)
+```
+
+`rows_bounded` — `lean/refine/AspisDigLengthDomain.lean:88`.
+
+```lean
+theorem rows_bounded (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+    (pf : LiteralByteProtocol.Proof) (k i : Nat) (P : LiteralTranscript.Prefix) :
+    Bounded verifierLength (AspisR33.rowsR33 (AspisR33.pr D) stored pf k i P)
+```
+
+`decision_bounded` — `lean/refine/AspisDigLengthDomain.lean:99`.
+
+```lean
+theorem decision_bounded (MerkleFact_inputLength : MerkleFact_inputLength)
+    (stored : Bytes) (tr : RawCutTranscriptRun.ErasedPrefix)
+    (m : RawCutTranscriptRun.ErasedMessage) :
+    Bounded verifierLength (AspisR33.dV_aspisR33 stored tr m)
+```
+
+`verifier_bounded` — `lean/refine/AspisDigLengthDomain.lean:110`.
+
+```lean
+theorem verifier_bounded (MerkleFact_inputLength : MerkleFact_inputLength)
+    (D : LiteralByteProtocol.Decoder) (input : Input) :
+    Bounded verifierLength (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 input)
+```
+
+`experiment_bounded` — `lean/refine/AspisDigLengthDomain.lean:121`.
+
+```lean
+theorem experiment_bounded (MerkleFact_inputLength : MerkleFact_inputLength)
+    (D : LiteralByteProtocol.Decoder) (P : Prover) :
+    Bounded (lengthLimit P) (AspisR33.exp D P)
+```
+
+`mem_domain` — `lean/refine/AspisDigLengthDomain.lean:147`.
+
+```lean
+theorem mem_domain (n : Nat) (q : Bytes) : q ∈ domain n ↔ q.length ≤ n
+```
+
+`experiment_domain` — `lean/refine/AspisDigLengthDomain.lean:157`.
+
+```lean
+theorem experiment_domain (MerkleFact_inputLength : MerkleFact_inputLength)
+    (D : LiteralByteProtocol.Decoder) (P : Prover) :
+    support (AspisR33.exp D P) ⊆ domain (lengthLimit P)
+```
+
+`verifier_erasure` — `lean/refine/AspisDigTransport.lean:20`.
+
+```lean
+theorem verifier_erasure (D : LiteralByteProtocol.Decoder) (stored : Bytes)
+    (pub : LiteralTranscript.Public) (pf pf' : LiteralByteProtocol.Proof)
+    (same : ∀ i, LiteralTranscript.erase (pf' i) = LiteralTranscript.erase (pf i)) :
+    AspisR33.Decision.verifier D stored (AspisR33.dV_aspisR33 stored) pub pf' =
+      AspisR33.Decision.verifier D stored (AspisR33.dV_aspisR33 stored) pub pf
+```
+
+`experiment_acceptance` — `lean/refine/AspisDigTransport.lean:59`.
+
+```lean
+theorem experiment_acceptance (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (H : Bytes → State) :
+    (eval H (AspisR33.exp D P)).2.2 = true ↔ ModelAccepts D H (eval H P).2
+```
+
+`settling_statement` — `lean/refine/AspisDigTransport.lean:72`.
+
+```lean
+theorem settling_statement (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (H : Bytes → State) :
+    (eval H (AspisR33.exp D P)).2.1.1 = (eval H P).2.statement
+```
+
+`transport` — `lean/refine/AspisDigTransport.lean:91`.
+
+```lean
+theorem transport {Context : Type}
+    (RustAccepts : Context → (Bytes → State) → Input → Prop)
+    (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (MerkleFact_inputLength : LengthDomain.MerkleFact_inputLength)
+    (refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input)
+    (context : Context) (fallback : State) :
+    mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
+      rustFailureMass RustAccepts context D P
+        (extend (domain (lengthLimit P)) H fallback)) ≤
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        RawRecordedOracleExtractionMassBin.failureMass
+```
+
+`same_query_budget` — `lean/refine/AspisDigTransport.lean:124`.
+
+```lean
+theorem same_query_budget (D : LiteralByteProtocol.Decoder) (P : Prover) (Q : Nat)
+    (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q) (H : Bytes → State) :
+    FS.firstReads (fun _ => none)
+      (eval H (AspisR33.exp D P)).1 ≤ Q+1111
+```
+
+`arrayBytes_length` — `lean/refine/AspisDigRequestLengths.lean:12`.
+
+```lean
+theorem arrayBytes_length (state : DigestBytes) : (Transcript.arrayBytes state).length = 32
+```
+
+`tagged_length` — `lean/refine/AspisDigRequestLengths.lean:15`.
+
+```lean
+theorem tagged_length (state : DigestBytes) (tag : U8) :
+    (flatten (Transcript.taggedParts state tag)).length = 33
+```
+
+`start_length` — `lean/refine/AspisDigRequestLengths.lean:20`.
+
+```lean
+theorem start_length (state : DigestBytes) (variant : Transcript.Variant) :
+    (flatten (Transcript.newParts state variant)).length = 62
+```
+
+`absorb_length` — `lean/refine/AspisDigRequestLengths.lean:25`.
+
+```lean
+theorem absorb_length (s : State) (row : U8) (payload : Slice U8) :
+    (flatten (Transcript.absorbParts ⟨bytesOf s, ()⟩ row payload)).length =
+      38 + payload.val.length
+```
+
+`absorb_bounded` — `lean/refine/AspisDigRequestLengths.lean:34`.
+
+```lean
+theorem absorb_bounded (s : State) (row : U8) (payload : Slice U8)
+    (h : payload.val.length ≤ 55815) :
+    (flatten (Transcript.absorbParts ⟨bytesOf s, ()⟩ row payload)).length ≤
+      LengthDomain.verifierLength
+```
+
+`public_length` — `lean/refine/AspisDigRequestLengths.lean:43`.
+
+```lean
+theorem public_length (pub : Bytes) (root : State) :
+    (RawTranscriptFrameBytes.publicInit pub root).length = 75 + pub.length
+```
+
+`public_bounded` — `lean/refine/AspisDigRequestLengths.lean:49`.
+
+```lean
+theorem public_bounded (pub : Bytes) (root : State) (h : pub.length ≤ 1524) :
+    (RawTranscriptFrameBytes.publicInit pub root).length ≤ LengthDomain.verifierLength
+```
+
+`model_absorb_bounded` — `lean/refine/AspisDigRequestLengths.lean:57`.
+
+```lean
+theorem model_absorb_bounded (s : State) (row : Nat) (m : SelectedTranscriptParams.Message) :
+    (RawTranscriptFrameBytes.absorb s row m.val).length ≤ 3751
+```
+
+### Validation, reused evidence, and source identity
+
+Ran `bash W/p0/env/check_env.sh` once at start; all four pinned emission
+SHA-256 checks matched. HOLD was absent at every compile launch, checked
+immediately before each scope. Each compile used a fresh attempt name and
+`FV_CAP_G=8 bash W/fv_slot.sh <attempt> 180 env LEAN_PATH=W/p0/dig/objs:$(cat W/p0/lead/lean_path_verifier.txt) /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o W/p0/dig/objs/<module>.olean.new W/p0/dig/src/<module>.lean`.
+
+The smallest new module LengthDomain compiled first; Transport and
+RequestLengths were checked only after it passed. All scopes ran sequentially.
+Every scope had MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. No memory
+pressure failure occurred. Dependencies were reused by reference on the
+verifier-only environment path; no object tree was copied. Sources replaced
+on the host were retained in lane quarantine. Lane footprint was 22 MiB at
+handoff. No package build, full manifest replay, Rust gate, or runtime suite
+was launched. The existing sampler/supplier proofs and round-9 finite-support
+law were reused, not replayed unchanged.
+
+`P0-DIG-R10-COMPILES.json` preserves **every** attempt's exact argv/LEAN_PATH,
+source hash, exit, wall time, peak RSS, swaps, limits, admission/reservation
+state, scope timing, memory events, full diagnostics and full axioms output.
+Source revision is `f0009e3303745f3c863e0562bf0b47906abb8d30` plus each
+attempt's source hash. This is focused cached-object validation, not a formal
+release replay. Final sources and hashes:
+
+| Module | SHA-256 |
+| --- | --- |
+| AspisDigLengthDomain | cac4f472161b8277a2d4dcf78229802430999a5101f6396fdaa312ec6e19a027 |
+| AspisDigTransport | 0f56d496fd0d9e5430fe830bf507c830d115a698037cc0565eeec0e5cf66171c |
+| AspisDigRequestLengths | cb27d283fab265592eda6a76b35144575b45767cbdfda27ffdf26273d5f3a23e |
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| DIG10-length-1 | 1 | 0:05.38 | 4393408 | 0 |
+| DIG10-length-2 | 1 | 0:06.52 | 4392652 | 0 |
+| DIG10-length-3 | 1 | 0:04.82 | 4391524 | 0 |
+| DIG10-length-4 | 1 | 0:05.30 | 4392236 | 0 |
+| DIG10-length-5 | 1 | 0:04.39 | 4392016 | 0 |
+| DIG10-length-6 | 1 | 0:04.53 | 4392256 | 0 |
+| DIG10-length-7 | 0 | 0:04.68 | 4402900 | 0 |
+| DIG10-length-8 | 0 | 0:07.92 | 4408056 | 0 |
+| DIG10-requests-1 | 1 | 0:05.70 | 4372004 | 0 |
+| DIG10-requests-2 | 0 | 0:03.67 | 4399984 | 0 |
+| DIG10-transport-1 | 1 | 0:03.23 | 4387112 | 0 |
+| DIG10-transport-2 | 1 | 0:06.36 | 4387168 | 0 |
+| DIG10-transport-3 | 1 | 0:04.29 | 4374356 | 0 |
+| DIG10-transport-4 | 0 | 0:05.64 | 4384596 | 0 |
+
+Failed attempts were elaboration/style-linter diagnostics, not mathematical
+counterexamples or memory failures. Length attempts 1–5 corrected name
+resolution, address-list projections, finite-domain witnesses, and explicit
+support-membership proofs. Attempt 6 had valid kernel proofs but the
+constructor-name style linter exceeded recursion depth traversing State's
+large finite type. Attempt 7 disabled that one style linter; attempt 8 removed
+an unnecessary local DecidableEq instance to retain the existing model's
+firstReads instance. No kernel check or axioms audit was disabled. Transport
+attempts 1–3 corrected namespaces, the DecidableEq mismatch, bind unfolding,
+and the final definitional projection. Request attempt 1 corrected a length
+projection's syntax. Complete diagnostics are retained in the JSON. Failed
+attempt `sorryAx` reports are not accepted evidence. Final LengthDomain-8,
+Transport-4 and RequestLengths-2 all exit 0 and all new top-theorem audits
+contain only the accepted three logical axioms (or a subset).
+
+### Next deliverable
+
+Discharge the emitted full-path request inventory: every reached digest call
+of bounded-input `verify_hooked`, including malformed-input/early-return
+paths, must be assigned its proven bounded request shape. Connect the
+existing supplier equations to each reached transcript call; instantiate the
+Merkle leaf/node bounds from P1-MERKLE and prove coverage of those source
+calls. Then establish the emitted predicate's dependence only on this finite
+domain and instantiate the universal acceptance-refinement premise. The
+model bound, exact finite averaging transport, unchanged Q, and settling
+statement identity are available now; the complete emitted L_ver and source
+acceptance instance remain open.
+Status: target not yet established.
+
+
+## Round 11 — arbitrary extensions and discharged model Merkle lengths
+
+### Result and scope correction
+
+`Transport.transport` now quantifies over an arbitrary function
+`g : Bytes → State`. `Extension.extendWith s h g` answers a query in `s`
+from the sampled total table `h`, and every query outside `s` from `g`.
+`Transport.transport_constant` retains the previous constant-fallback form
+as a corollary, with the model Merkle length premise discharged.
+
+`LengthDomain.MerkleFact_inputLength` was a **model-side** fact about
+`AspisOneTx.verifyMergedAll`, not a fact about the emitted verifier. It is
+now a theorem from the unchanged model definitions, not a Prop-valued
+assumption. Every selected leaf input has length at most 514 (two tag bytes,
+at most 480 packed bytes and at most 32 salt bytes); every binary node input
+has length exactly 65 by `BinMerkle32Path.nodeInput_length`. Structural
+induction covers every leaf reply branch, duplicate rejection, short sibling
+rejection, every level, the merged-slot guards, and tree short-circuiting.
+This holds for **all** `Parsed` values, including short wires; no parse-success,
+acceptance, canonical-input, or oracle-outcome premise was added. The bound
+131072 is unchanged. The fact is propagated through `decision_bounded`,
+`verifier_bounded`, `experiment_bounded`, and `experiment_domain`, which now
+have no Merkle premise.
+
+This supersedes Round 10's “Next deliverable” paragraph: full emitted
+`verify_hooked` digest-call coverage is **optional**, a stronger presentation
+that would make the emitted verifier's own queries uniform too. It is not
+required for this bound and was not pursued in Round 11. Emitted queries
+outside the finite model domain are answered by arbitrary `g`. The required
+next source deliverable is the concrete pointwise acceptance implication
+for every total oracle and every relevant input/context, using the pinned
+emission. This round proves model length and probability transport facts;
+it does not instantiate that source-refinement premise or establish the
+release security target.
+
+### Statement-level quantifiers and assumptions
+
+For every adversary program `P`, and for every fixed extension `g`, the
+upper bound is the **same**
+`lazyMean (AspisR33.exp D P) (fun _ => none) failureMass`.
+It has no dependence on `g` or on the finite domain. The selected domain
+remains all byte strings of length at most
+`max (adversaryLength P) 131072`; it contains every branch of the model
+experiment. `finite_support_extension_law` also holds for every finite
+superset of a program's support, with the same lazyMean. The table average
+ranges over every total table on the domain. No oracle outcome is excluded
+or conditioned. The pointwise comparison is made for every total oracle,
+before taking the mean. Replacing `g` outside model support preserves the
+**entire model view**, including the ordered query/reply log, not just its
+acceptance bit. The emitted predicate is not required to be independent of
+`g`.
+
+The sole source-refinement hypothesis of `transport` is the unchanged
+`refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input`.
+It is the named pointwise bridge requested by the brief, and remains an
+uninstantiated interface, not a new trust assumption or a discharged source
+proof. `RustAccepts`, `Context`, `D`, `P`, `context`, and `g` are universally
+quantified parameters. No external contract or `PlatformWord64` premise is
+used. The existing `same_query_budget` and `settling_statement` statements
+are unchanged: the same `P`, the same adversary budget `Q`, model first-read
+charge `Q+1111`, and the same public statement. They were audited again as
+part of compiling the changed transport module.
+
+Before (Round 10): `transport` took
+`(MerkleFact_inputLength : LengthDomain.MerkleFact_inputLength)` and
+`(fallback : State)`, then averaged the failure event under
+`extend (domain (lengthLimit P)) H fallback`.
+After: it takes no Merkle length premise and takes `(g : Bytes → State)`,
+then averages the same event under `extendWith (domain (lengthLimit P)) H g`.
+The decoder, adversary, event, carriers, settling statement, lazyMean, and
+query-count accounting are unchanged. The constant form follows by
+`g := fun _ => fallback`. No model or emitted source definition was modified.
+
+### Full new and changed theorem statements
+
+All declarations below are model/helper results or conditional probability
+transport results, not a complete emitted verifier refinement. Arguments
+that express `Bounded`, support containment, or a request-length bound in
+the generic compositional helpers are local mathematical premises discharged
+in the concrete model theorem. The finite-support premises in the extension
+helpers are discharged by `experiment_domain` in `transport`.
+
+`bounded_ask` — `lean/refine/AspisDigLengthDomain.lean:95`.
+
+```lean
+theorem bounded_ask {O : Type} (n : Nat) (q : Bytes)
+    (next : State → Program Bytes State O) (hq : q.length ≤ n)
+    (hn : ∀ a, Bounded n (next a)) : Bounded n (.ask q next)
+```
+
+`merkle_level_bounded` — `lean/refine/AspisDigLengthDomain.lean:106`.
+
+```lean
+theorem merkle_level_bounded (fuel : Nat) (live : Live) (nodes : Bytes) :
+    Bounded verifierLength (runLevel fuel live nodes)
+```
+
+`merkle_levels_bounded` — `lean/refine/AspisDigLengthDomain.lean:140`.
+
+```lean
+theorem merkle_levels_bounded (h : Nat) (live : Live) (nodes : Bytes) :
+    Bounded verifierLength (runLevels h live nodes)
+```
+
+`merkle_leaf_length` — `lean/refine/AspisDigLengthDomain.lean:151`.
+
+```lean
+theorem merkle_leaf_length (p : OraclePortCompactDraft.Parsed) (kind pos : Nat) :
+    (OraclePortSelectedDraft.leaf p kind pos).length ≤ 514
+```
+
+`merkle_leaves_bounded` — `lean/refine/AspisDigLengthDomain.lean:171`.
+
+```lean
+theorem merkle_leaves_bounded (p : OraclePortCompactDraft.Parsed)
+    (q : Fin 22 → Fin 262144) (kind : Nat) (ps : List Nat) (rev : Live) :
+    Bounded verifierLength (hashLeaves p q kind ps rev)
+```
+
+`MerkleFact_inputLength` — `lean/refine/AspisDigLengthDomain.lean:193`.
+
+```lean
+theorem MerkleFact_inputLength (p : OraclePortCompactDraft.Parsed)
+    (q : Fin 22 → Fin 262144) :
+    Bounded verifierLength (AspisOneTx.verifyMergedAll p q)
+```
+
+`decision_bounded` — `lean/refine/AspisDigLengthDomain.lean:233`.
+
+```lean
+theorem decision_bounded (stored : Bytes) (tr : RawCutTranscriptRun.ErasedPrefix)
+    (m : RawCutTranscriptRun.ErasedMessage) :
+    Bounded verifierLength (AspisR33.dV_aspisR33 stored tr m)
+```
+
+`verifier_bounded` — `lean/refine/AspisDigLengthDomain.lean:243`.
+
+```lean
+theorem verifier_bounded (D : LiteralByteProtocol.Decoder) (input : Input) :
+    Bounded verifierLength (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 input)
+```
+
+`experiment_bounded` — `lean/refine/AspisDigLengthDomain.lean:253`.
+
+```lean
+theorem experiment_bounded (D : LiteralByteProtocol.Decoder) (P : Prover) :
+    Bounded (lengthLimit P) (AspisR33.exp D P)
+```
+
+`experiment_domain` — `lean/refine/AspisDigLengthDomain.lean:288`.
+
+```lean
+theorem experiment_domain (D : LiteralByteProtocol.Decoder) (P : Prover) :
+    support (AspisR33.exp D P) ⊆ domain (lengthLimit P)
+```
+
+`extendWith_constant` — `lean/refine/AspisDigExtension.lean:16`.
+
+```lean
+theorem extendWith_constant (s : Finset Bytes) (h : {q // q ∈ s} → State)
+    (fallback : State) : extendWith s h (fun _ => fallback) = extend s h fallback
+```
+
+`eval_extendWith` — `lean/refine/AspisDigExtension.lean:21`.
+
+```lean
+theorem eval_extendWith {O : Type} (p : Program Bytes State O)
+    (s : Finset Bytes) (hs : support p ⊆ s) (h : {q // q ∈ s} → State)
+    (g : Bytes → State) (fallback : State) :
+    eval (extendWith s h g) p = eval (extend s h fallback) p
+```
+
+`finite_support_extension_law` — `lean/refine/AspisDigExtension.lean:32`.
+
+```lean
+theorem finite_support_extension_law {O : Type} (p : Program Bytes State O)
+    (s : Finset Bytes) (hs : support p ⊆ s) (g : Bytes → State)
+    (observe : View Bytes State O → ℚ) :
+    mean (fun h : {q // q ∈ s} → State => observe (eval (extendWith s h g) p)) =
+      lazyMean p (fun _ => none) observe
+```
+
+`transport` — `lean/refine/AspisDigTransport.lean:93`.
+
+```lean
+theorem transport {Context : Type}
+    (RustAccepts : Context → (Bytes → State) → Input → Prop)
+    (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input)
+    (context : Context) (g : Bytes → State) :
+    mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
+      rustFailureMass RustAccepts context D P
+        (extendWith (domain (lengthLimit P)) H g)) ≤
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        RawRecordedOracleExtractionMassBin.failureMass
+```
+
+`transport_constant` — `lean/refine/AspisDigTransport.lean:123`.
+
+```lean
+theorem transport_constant {Context : Type}
+    (RustAccepts : Context → (Bytes → State) → Input → Prop)
+    (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input)
+    (context : Context) (fallback : State) :
+    mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
+      rustFailureMass RustAccepts context D P
+        (extend (domain (lengthLimit P)) H fallback)) ≤
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        RawRecordedOracleExtractionMassBin.failureMass
+```
+
+### Validation and evidence
+
+Ran `bash W/p0/env/check_env.sh` once at round start: all four pinned
+verifier/Pool source hashes matched. The only model files read were the
+read-only `W/x6/ported-src` definitions; compiled dependencies were reused
+from the verifier environment. HOLD was checked immediately before every
+compile launch and was absent. Each compile used a fresh attempt name,
+ran sequentially, and used the exact command pattern:
+
+```text
+FV_CAP_G=8 bash W/fv_slot.sh ATTEMPT 180 env LEAN_PATH=W/p0/dig/objs:$(cat W/p0/lead/lean_path_verifier.txt) /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o W/p0/dig/objs/MODULE.olean.new W/p0/dig/src/MODULE.lean
+```
+
+The smallest changed model length module passed first, then the independent
+new extension helper, then dependent Transport. Every scope used
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0; the wrapper recorded host
+admission/reservation state. No memory pressure failure occurred. Sources
+and objects replaced on the host were retained under the lane's quarantine;
+new sources were written to `.new` then renamed. Final lane footprint was
+23 MiB, below 3 GB. No object tree was copied.
+No package build, full manifest/release replay, runtime/adversarial suite,
+Rust gate, or unchanged dependency regression was launched. Prior transcript,
+sampler, finite-support, model R33 and emission evidence was reused.
+
+`P0-DIG-R11-COMPILES.json` records every attempt's exact target and argv,
+LEAN_PATH, source hash, base source revision, exit, wall, peak RSS, swaps,
+limits, admission log, cgroup peak/events, diagnostics, and full `#print axioms`
+output. Source identity is base revision
+`60dfe276658c05d0606e5692d92f19757f249512` plus the exact per-attempt source hash.
+This is focused cached-object validation, not a formal release replay.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| DIG11-extension-1 | 0 | 0:01.60 | 4378556 | 0 |
+| DIG11-length-1 | 1 | 0:01.95 | 4405144 | 0 |
+| DIG11-length-2 | 1 | 0:02.02 | 4399404 | 0 |
+| DIG11-length-3 | 1 | 0:02.09 | 4406268 | 0 |
+| DIG11-length-4 | 0 | 0:02.08 | 4414840 | 0 |
+| DIG11-transport-1 | 0 | 0:01.85 | 4402420 | 0 |
+
+Length attempts 1–3 were elaboration failures, not counterexamples or memory
+failures. Attempt 1 exposed a match/conditional split mismatch and a tactic
+sequencing error in the leaf proof. Attempt 2 tested a local recursion-depth
+increase and zeta simplification; this did not fix the split mismatch.
+Attempt 3 fixed the leaf tactic sequence and printed the residual level
+case, identifying that the first split was the inner list match, not the
+conditional. Attempt 4 replaced that approach with explicit list cases and
+a named bounded node-continuation step. The final source uses no increased
+recursion limit, no trace diagnostics, and no concrete tree normalization.
+Failed-attempt `sorryAx` diagnostics are not accepted evidence.
+
+Final accepted audits: LengthDomain-4 (all 18 printed declarations),
+Extension-1 (all 3), Transport-1 (all 6), each exit 0. Every printed theorem
+has only `propext`, `Classical.choice`, `Quot.sound`, or a subset. No emission
+external axiom appears, so no additional trust row is required.
+
+| Final module | SHA-256 |
+| --- | --- |
+| AspisDigLengthDomain | bc1396385a7beb27c0bd71200efd46f12d26409cd82cd067ed17914d00cbaf97 |
+| AspisDigExtension | 20c8bb39a4c0d1fc5f4a41b1815610377befb5b906f8a69d8a93f236acd714b1 |
+| AspisDigTransport | 0942dc4f1f1f4da2fbdea2cdc60dc16c7614598f9948a7a0cd3a30b8e5a801db |
+
+### Remaining blocker and next deliverable
+
+The transport theorem is ready for a concrete proof of its universal
+pointwise acceptance-refinement premise for the pinned emitted verifier.
+That instance remains open. Full emitted digest-call coverage is optional
+and not a blocker for this bound. No host-only finding was needed this round.
+Status: target not yet established.
+
+## Lead review of rounds 9-11 (zk-11, 16 November 2026)
+
+Accepted. The transport theorem of the top join (plan item 18, route (a)) is proved at model level.
+- The adversary's query length is program-dependent, with a counterexample to the transaction-derived version; the plan is corrected in research cd559c6ffd6.
+- The finite-support averaging equality holds for AspisR33.exp and failureMass.
+- The model verifier's queries are bounded by 131072, with MerkleFact_inputLength proved from the model.
+- `transport` (AspisDigTransport.lean:93): for every adversary program P and every answer function g outside the domain max(L_adv(P), 131072), the mean of the Rust failure mass is at most lazyMean (AspisR33.exp D P) emptyTable failureMass. Q is the same, and no oracle outcome is excluded or conditioned.
+The single remaining premise is the pointwise implication RustAccepts -> ModelAccepts, which the acceptance join (item 17) supplies. Coverage of the emitted digest calls is optional for this bound, and is now pursued for S3 accounting.
+Status: target not yet established.
