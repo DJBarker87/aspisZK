@@ -958,3 +958,53 @@ AspisRefine.Semantic.state_interpolated_internal_pair_refines: propext,  Classic
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonGroupSlice
+
+Prove projected-oracle group slices and packing. Local source helpers establish exact no-wrap start and endpoint addresses, actual range-index success with exactly the four addressed source words, and actual qm31_pack_base4 success with canonical output equal to the existing model packing formula. The active group less than four is the exact from_fn caller domain; canonical array inputs are needed only by packing. All slice-length and packing-prefix domains are discharged internally, on either supported word width. No width or external contract hypothesis is used. Attempt 1 fixed a local inhabited instance and replaced a dependent getElem rewrite by equality of option reads.
+
+AspisSemanticPoseidonGroupSlice.lean:18
+
+```lean
+theorem state_group_slice_end (g : Usize) (hg : g.val<4) :
+    (Usize.wrapping_add (Usize.wrapping_mul 4#usize g) 4#usize).val = 4*g.val+4
+```
+
+AspisSemanticPoseidonGroupSlice.lean:30
+
+```lean
+theorem state_group_slice (a : Array aspis_core.field.QM31 16#usize) (g : Usize) (hg : g.val<4) :
+    ∃ s, core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeUsizeSlice aspis_core.field.QM31)) a
+        {start:=Usize.wrapping_mul 4#usize g,
+         «end»:=Usize.wrapping_add (Usize.wrapping_mul 4#usize g) 4#usize} = .ok s ∧
+      s.val = List.ofFn (fun k : Fin 4 => arrayAt a ⟨4*g.val+k.val,by have := k.isLt; scalar_tac⟩)
+```
+
+AspisSemanticPoseidonGroupSlice.lean:63
+
+```lean
+theorem state_group_pack_refines (a : Array aspis_core.field.QM31 16#usize) (g : Usize) (hg : g.val<4)
+    (hc : ∀ j, CanonQM31 (arrayAt a j)) :
+    ∃ s out, core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeUsizeSlice aspis_core.field.QM31)) a
+        {start:=Usize.wrapping_mul 4#usize g,
+         «end»:=Usize.wrapping_add (Usize.wrapping_mul 4#usize g) 4#usize} = .ok s ∧
+      aspis_core.field.qm31_pack_base4 s = .ok out ∧ CanonQM31 out ∧
+      absQM31 out = R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+        (fun k : Fin 4 => absQM31 (arrayAt a ⟨4*g.val+k.val,by have := k.isLt; scalar_tac⟩))
+```
+
+Validation: P2-SEM-r6-groupslice-2: exit 0, wall 0:06.68, peak RSS 4188608 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_group_slice_end: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_group_slice: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_group_pack_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
