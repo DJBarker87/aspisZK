@@ -69,3 +69,15 @@ These gates are **required, not claimed complete by this design**. The generic r
 3. **Emitted byte equation.** P2-SEM branch `974a0882977ef9b6db1e33e6cb75252d2d6daf79`, `P2-SEM-ROUND2.md`, currently proves `public_fields_loop_bytes` and `public_fields_bytes` for canonical fields under explicit vector-capacity bounds. Its record explicitly says the complete serializer/model-codec equation is still open. Reuse these results and any subsequently landed full equation after hash-checking sources and emission pins. Required endpoint: actual successful emitted `Public.public_bytes` returns exactly the corrected model's bytes, including binding tail, with canonicality/capacity caller obligations proved or explicitly propagated. No full emitted equation is assumed in the port or smuggled into a structure.
 
 The next deliverable after lead review is the coherent affected-dependency overlay and compiled real-fixture acceptance check, followed by the byte-refinement join when P2-SEM supplies it. No claim about deployed acceptance-probability security is established here.
+
+## Lead review (zk-11, 16 November 2026): rebuild APPROVED
+
+Accepted:
+- the byte-for-byte layout check (suffix layouts agree);
+- the 14-module port with zero proof patches and zero statement edits relative to PIN2;
+- the impact count (550 modules, about 49 min serial);
+- the staged topological rebuild design, with its explicit affected-module success ledger. A stale X6 or P0-ENV object must never satisfy an affected edge.
+The top statements failure_bound40P_model and failure_le_per_query_model, and the R33-NV correspondence statements, must stay byte-identical. Any required change stops the lane and comes to the lead with its exact before/after type.
+Acceptance gates 1-3 above are binding as written. For gate 1, the fixture is from the freeze deployment (3d700effcab, 12 November). Record whether pair_forest_semantic_terminal.rs public_bytes and its callees are text-identical between 3d700effcab and the pin 3df10bfced17 (git diff over the function span). If they differ, the fixture still validates the corrected model parser on real deployed bytes, but the record must say which serializer produced them.
+Resources: one capped scope at a time, as designed; the rebuild runs as a series of focused compiles, not a package-wide replay. Stop and review at 24 GiB or ten minutes without a new compiled target.
+Status: target not yet established.
