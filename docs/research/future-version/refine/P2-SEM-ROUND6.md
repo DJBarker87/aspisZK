@@ -92,3 +92,31 @@ Attempts 1–2 failed only at the final row-identity rewrite; replacement explic
 composes the four row equalities. Full receipts in ROUND6-COMPILES.json.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInterpolateLimb
+
+Prove exact three-product constant interpolation. Local source-helper refinement of interpolate_three_constant_limb: canonical input limbs and constants imply actual success, canonical output, and the ordered model three-product sum. These six canonical bounds are the arithmetic domain named by the brief; column/table callers must discharge them. Every multiply and sum wrapping site is proved below u64 size. No external contract is needed. Attempts 1–2 failed only at reducer-wrapper composition; attempt 1 waited 163 seconds for admission. The corrected proof names the source wrapper argument before applying the underlying reducer result.
+
+AspisSemanticPoseidonInterpolateLimb.lean:11
+
+```lean
+theorem state_interpolate_three_limb (w0 w1 w2 k0 k1 k2 : U32)
+    (hw0 : w0.val<2147483647) (hw1 : w1.val<2147483647) (hw2 : w2.val<2147483647)
+    (hk0 : k0.val<2147483647) (hk1 : k1.val<2147483647) (hk2 : k2.val<2147483647) :
+    ∃ out, interpolate_three_constant_limb w0 w1 w2 k0 k1 k2 = .ok out ∧ CanonM31 out ∧
+      absM31 out = (w0.val : M31Exact)*(k0.val : M31Exact) +
+        (w1.val : M31Exact)*(k1.val : M31Exact) +
+        (w2.val : M31Exact)*(k2.val : M31Exact)
+```
+
+Validation: P2-SEM-r6-interplimb-3: exit 0, wall 0:06.17, peak RSS 4177940 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_interpolate_three_limb: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
