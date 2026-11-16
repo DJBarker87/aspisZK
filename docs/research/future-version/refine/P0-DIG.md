@@ -7396,3 +7396,72 @@ comes from the actual source functions in the success antecedent. These
 state projections use no behavioural property of any of them, so introduce
 no external contract premise or new axiom. The successful audit contains
 no other axiom, sorryAx or ofReduceBool. Status: target not yet established.
+
+### Sixth compiled piece: actual verify_unobserved state and public initializer
+
+`lean/refine/AspisDigPublicState.lean:15` (local source-helper):
+
+```lean
+theorem abstract_public_bytes (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
+    (h : Semantic.absPublic pub = .ok (some mpub)) :
+    ∃ out : alloc.vec.Vec U8,
+      aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.public_bytes pub =
+        .ok (.Ok out) ∧ mpub.pubBytes = codecModelBytes (alloc.vec.Vec.deref out) ∧ mpub.tag = 2
+```
+
+`lean/refine/AspisDigPublicState.lean:32` (local source-helper):
+
+```lean
+theorem public_transcript_value (H : Oracle) (pub : Semantic.EmittedPublic)
+    (mpub : Semantic.ModelPublic) (root : DigestBytes)
+    (h : Semantic.absPublic pub = .ok (some mpub)) :
+    r1_semantic.public_transcript (dig H) pub () root =
+      .ok (.Ok (⟨bytesOf (H (RawTranscriptFrameBytes.publicInit mpub.pubBytes
+        (FinalRows.stateOfBytes root))),(),0#u8⟩ : T))
+```
+
+`lean/refine/AspisDigSemanticVerifiedState.lean:19` (local source-helper):
+
+```lean
+theorem verified_state (H : Oracle) (pub : Semantic.EmittedPublic)
+    (bytes : Slice U8) (sem : r1_semantic.Verified Unit)
+    (h : r1_semantic.verify_unobserved (dig H) pub bytes () = .ok (.Ok sem)) :
+    ∃ p : r1_wire.Prefix, ∃ initial : T,
+      r1_wire.Prefix.parse bytes = .ok (.Ok p) ∧
+      r1_semantic.public_transcript (dig H) pub () p.c1_root = .ok (.Ok initial) ∧
+      sem.transcript = semanticRows.foldl (prefixStep H p) initial
+```
+
+`lean/refine/AspisDigSemanticVerifiedState.lean:59` (local source-helper):
+
+```lean
+theorem verified_public_state (H : Oracle) (pub : Semantic.EmittedPublic)
+    (mpub : Semantic.ModelPublic) (bytes : Slice U8) (sem : r1_semantic.Verified Unit)
+    (hpub : Semantic.absPublic pub = .ok (some mpub))
+    (h : r1_semantic.verify_unobserved (dig H) pub bytes () = .ok (.Ok sem)) :
+    ∃ p : r1_wire.Prefix,
+      r1_wire.Prefix.parse bytes = .ok (.Ok p) ∧
+      sem.transcript = semanticRows.foldl (prefixStep H p)
+        ⟨bytesOf (H (AspisR1.RawTranscriptFrameBytes.publicInit mpub.pubBytes
+          (FinalRows.stateOfBytes p.c1_root))),(),0#u8⟩
+```
+
+`semanticRows` is beginRows ++ roundRows ++ [25,26]. The actual returned
+Verified transcript now has the full native 27-record state, initialized
+with exactly the checked abstraction's public bytes and native root. The
+public length check follows from mpub.initFits (L=131072, below U32.max);
+no public parse, canonicality or word-width hypothesis is added. Only the
+displayed actual source success and checked public abstraction are retained.
+These statements do not yet identify the native record recurrence with
+msgsOf, nor construct matching data.
+
+PublicState attempts 1–4 exposed only byte-carrier/map and slice-deref
+normalization issues (including one missing optional map lemma, replaced
+by direct pointwise Fin.ext); attempt 5 passed: exit 0, 0:04.55, peak RSS
+4423480 KiB, swaps 0. VerifiedState attempt 1 passed: exit 0, 0:04.01,
+peak RSS 4419872 KiB, swaps 0. All attempt inputs/outputs are retained.
+The successful public helper audits have only the three logical axioms.
+The two successful VerifiedState audits add exactly the eight pinned
+externals already enumerated for verify_finish_success above, with the
+same trust rows and no new behavioural contract. No other axiom occurs.
+Status: target not yet established.
