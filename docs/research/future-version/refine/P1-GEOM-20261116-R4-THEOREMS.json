@@ -70,5 +70,11 @@
     "file": "docs/research/future-version/lean/refine/AspisSecondFoldFinish.lean",
     "line": 39,
     "full_statement": "theorem second_finish_cubic (dots : SecondDots)\n    (bd : \u2200 k : Fin 4, finalEDotBound (dots.val[k.val]'(by simp)))\n    (alpha : aspis_core.field.wide_exact.WideExact) (ca : CanonE alpha) :\n    \u2203 v z, finish_e4 dots = .ok v \u2227 cubic alpha v = .ok z \u2227 CanonE z \u2227\n      absE z = finalCubic (absE alpha) (fun k => finalAbsEDot (dots.val[k.val]'(by simp)))"
+  },
+  {
+    "name": "AspisRefine.second_fold_model",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldModel.lean",
+    "line": 18,
+    "full_statement": "theorem second_fold_model (openings : Slice U8) (queries : Array U32 22#usize)\n    (rho : aspis_core.field.QM31) (cr : CanonQM31 rho)\n    (g : aspis_r1_cost_probe.verifier.QueryGeometry)\n    (q : Fin 22 \u2192 Fin 262144) (d : AspisR1.MatchingSupport.Data AspisWideTower.WideExact)\n    (hlen : openings.val.length = 22*832)\n    (hg : \u2200 (i : Usize) (hi : i.val < 22), \u2203 a : Array aspis_core.field.M31 5#usize,\n      aspis_r1_cost_probe.verifier.QueryGeometry.for_query g i = .ok a \u2227\n      \u2200 k : Fin 5, CanonM31 (a.val[k.val]'(by simp)) \u2227\n        absM31 (a.val[k.val]'(by simp)) = (modelGeometry (q \u27e8i.val,hi\u27e9) k)\u207b\u00b9)\n    (hf : \u2200 i : Fin 22, \u2200 k : Fin 4, AspisR1.FoldedLeafCodec.decodeWide\n      (codecModelBytes (finalMessageCell (finalSecondLeaf (finalSecondRecord openings i.val)) k.val)) =\n        some (d.V (AspisR1.childIndex (AspisR1.parentIndex (n := 65536) (q i)) k)))\n    (c : Coefficients) (hc : coefficients rho g = .ok (.Ok c))\n    (alpha : aspis_core.field.wide_exact.WideExact) (ca : CanonE alpha)\n    (ea : absE alpha = d.alpha1) :\n    \u2203 fresh second right values z,\n      EbyKDot.new = .ok fresh \u2227\n      second_fold openings queries c g (Array.make 4#usize [fresh,fresh,fresh,fresh]) fresh =\n        .ok (.Ok (),second,right) \u2227\n      finish_e4 second = .ok values \u2227 cubic alpha values = .ok z \u2227 CanonE z \u2227\n      absE z = AspisFuture.StageD.rhs2Of\n        (algebraMap QM31Exact AspisWideTower.WideExact) (absQM31 rho)\n        (AspisR1.QueryResidualBridge.values d q)"
   }
 ]
