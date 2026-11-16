@@ -603,3 +603,35 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete schedule accumulation consumer
+
+Source-helper refinement of complete add_schedule_lanes: composes the actual setup with both complete bounded add_preweighted calls, at slots 0 and 16, with exact source ordering and canonical output. Output is the old packed value plus the two named exact source formulas packed through the unchanged packing formula. Hypotheses: canonical native high/low selectors, opened z and packed lanes; the named TrustedStd.rangeClone contract. No width, assumed source success or model result. The g2-marginal selector identification and remaining semantic_packed families are still open. scheduleacc-named-1 passed in 1.62 seconds after naming the pure formulas and directly proving setup against them; earlier default-heartbeat failures were not rerun with larger limits. Range.clone remains the pinned TrustedStd external.
+
+AspisSemanticScheduleAccumulate.lean:13
+
+```lean
+theorem add_schedule_refines (contract : AspisContracts.TrustedStd.rangeClone)
+    (pub : SemanticPublic)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
+    (packed : Array aspis_core.field.QM31 24#usize)
+    (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
+    (cz : ∀ j, CanonQM31 (arrayAt o.z j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ out, add_schedule_lanes packed pub o s = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j)=
+        (absQM31 (arrayAt packed j)+packedWindow (List.ofFn (scheduleInitialValues pub.variant o s)) 0 j.val)+
+          packedWindow (List.ofFn (scheduleAbsorptionValues pub.variant o s)) 16 j.val)
+```
+
+Validation: P2-SEM-r7-scheduleacc-named-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.62.
+Maximum resident set size (kbytes): 4180556.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.add_schedule_refines' depends on axioms: [propext,
+```
+
+Status: target not yet established.
