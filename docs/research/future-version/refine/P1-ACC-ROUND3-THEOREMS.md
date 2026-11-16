@@ -128,3 +128,44 @@ theorem prepared_new_refines_canonical (H : Oracle) (sem : r1_semantic.Verified 
       (do let r ← preparedSamples (dig H) sem v ()
           .ok (match r with | .Err e => .Err e | .Ok s => .Ok (preparedModelValue sem v ys s)))
 ```
+
+## AspisAdapterScan.lean:10 — afterstate_bytes
+
+```lean
+theorem afterstate_bytes : POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES = .ok 688#usize
+```
+
+## AspisAdapterScan.lean:14 — proof_bytes
+
+```lean
+theorem proof_bytes : aspis_r1_cost_probe.verifier.candidate.one_tx.format.PROOF_BYTES =
+    .ok 55815#usize
+```
+
+## AspisAdapterScan.lean:17 — slice_eq_of_ne_false
+
+```lean
+theorem slice_eq_of_ne_false (a b : Slice U8)
+    (h : core.cmp.impls.PartialEqShared.ne
+      (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) a b = .ok false) :
+    a.val = b.val
+```
+
+## AspisAdapterScan.lean:36 — scan_proof_buffer_success
+
+```lean
+theorem scan_proof_buffer_success (bytes : Slice U8) (s : r1_pool_adapter.ScannedAsqaProof)
+    (h : r1_pool_adapter.scan_proof_buffer bytes = .ok (.Ok s)) :
+    bytes.val.length = 56503 ∧ s.proof_length = 55815#usize ∧
+    decode_pool_v1_pair_verified_afterstate_v1 (afterstatePrefix bytes) = .ok (.Ok s.candidate_afterstate) ∧
+    (∃ encoded, encode_pool_v1_pair_verified_afterstate_v1 s.candidate_afterstate = .ok (.Ok encoded) ∧
+      encoded.val = (afterstatePrefix bytes).val) ∧ bytes.val[696]? = some 2#u8
+```
+
+## AspisAdapterScan.lean:116 — scan_proof_buffer_wrong_length
+
+```lean
+theorem scan_proof_buffer_wrong_length (bytes : Slice U8) (h : bytes.val.length ≠ 56503) :
+    r1_pool_adapter.scan_proof_buffer bytes =
+      .ok (.Err solana_program_error.ProgramError.InvalidAccountData)
+```
