@@ -1,6 +1,7 @@
 import AspisSecondFoldStep
+import AspisWeightsScalarRefine
 
-set_option maxHeartbeats 600000
+set_option maxHeartbeats 200000
 namespace AspisRefine
 open Aeneas Aeneas.Std AspisX1 AspisV8R15.ExactTowerBase
 open aspis_r1_cost_probe
@@ -9,18 +10,7 @@ open aspis_r1_cost_probe
 theorem second_quarter :
     algebraMap CM31Exact QM31Exact (algebraMap M31Exact CM31Exact (absM31 weights.QUARTER)) =
       (4 : QM31Exact)⁻¹ := by
-  have h : (4 : M31Exact) * absM31 weights.QUARTER = 1 := by
-    have hv : weights.QUARTER.val = 536870912 := by simp [weights.QUARTER]
-    change (4 : M31Exact) * (weights.QUARTER.val : M31Exact) = 1
-    rw [hv]
-    change (4 : ZMod P) * (536870912 : ZMod P) = 1
-    have hn : ((4*536870912 : Nat) : ZMod P) = ((1 : Nat) : ZMod P) :=
-      (ZMod.natCast_eq_natCast_iff' _ _ _).2 (by decide)
-    simpa only [Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one] using hn
-  have hm := congrArg (fun z : M31Exact => algebraMap CM31Exact QM31Exact
-    (algebraMap M31Exact CM31Exact z)) h
-  simp only [map_mul,map_ofNat,map_one] at hm
-  exact eq_inv_of_mul_eq_one_right hm
+  rw [weights_quarter_abs, map_inv₀, map_ofNat, map_inv₀, map_ofNat]
 
 /-- All arithmetic of one coefficient iteration, including the unused circle
 entries, is executed on canonical inputs. The line entries have exact quarter
@@ -42,11 +32,7 @@ theorem second_coefficients_arithmetic (power rho : aspis_core.field.QM31)
       absQM31 rz = absQM31 power / 4 *
         algebraMap M31Exact QM31Exact (absM31 (a.val[4]'(by simp))) ∧
       absQM31 power' = absQM31 power * absQM31 rho := by
-  have cq : CanonM31 weights.QUARTER := by
-    unfold CanonM31
-    have hv : weights.QUARTER.val = 536870912 := by simp [weights.QUARTER]
-    rw [hv]
-    decide
+  have cq : CanonM31 weights.QUARTER := weights_quarter_canon
   obtain ⟨r,hr,cr',er⟩ := qm31_mul_m31_refines power weights.QUARTER cp cq
   obtain ⟨q,hq,cq',eq⟩ := qm31_mul_m31_refines r _ cr' (ca 1)
   obtain ⟨q1,hq1,cq1,eq1⟩ := qm31_mul_m31_refines r _ cr' (ca 0)
