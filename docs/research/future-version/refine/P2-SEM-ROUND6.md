@@ -929,3 +929,32 @@ AspisRefine.Semantic.state_internal_odd_refines: propext, Classical.choice, Quot
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInternalPair
+
+Refine complete interpolated internal Poseidon pair. Actual interpolated_internal_pair succeeds canonically and equals unchanged R0P.poseidonInterpolatedInternalPair for arbitrary canonical state and low-selector arrays. The only library premise is the unchanged named arrayMap contract; all row maps, wrapping offsets, seven-term scalar dots, constant transcriptions, interpolation sums and both internal rounds are discharged by compiled predecessors. No selector Booleanity, dot success, model equation or width premise is assumed. This small composition replaces the recorded memory-heavy monolithic attempt 1, using separate cached even and odd interpolation theorems and opaque symbolic model folds at the same resource cap.
+
+AspisSemanticPoseidonInternalPair.lean:13
+
+```lean
+theorem state_interpolated_internal_pair_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state low : Array aspis_core.field.QM31 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hl : ∀ j, CanonQM31 (arrayAt low j)) :
+    ∃ out, interpolated_internal_pair state low = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j : Fin 16, absQM31 (arrayAt out j) =
+        R0P.poseidonInterpolatedInternalPair (fun k => absQM31 (arrayAt state k))
+          (fun k => absQM31 (arrayAt low k)) j)
+```
+
+Validation: P2-SEM-r6-internalpair-2: exit 0, wall 0:04.61, peak RSS 4178384 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_interpolated_internal_pair_refines: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
