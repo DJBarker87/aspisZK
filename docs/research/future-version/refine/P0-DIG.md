@@ -8627,3 +8627,147 @@ Accepted, on the corrected objects.
 - DigFact_queryIdentity in the exact Context form P1-MERKLE's hmerkle consumes (AspisMerkleHmerkle, landed). With it, the Merkle endpoint is discharged once composed.
 Remaining for this lane: DigFact_preparedAlignment (the seven fields P2-WTS needs, exact shapes in the landed P2-WTS record), and the arithmetic EquationEndpoint / RelationInputs parts of SemEndpoint, shared with P2-SEM.
 Status: target not yet established.
+
+## Round 16 — exact prepared alignment and discharged endpoint wrappers
+
+Merged `origin/future-version` at `c7b44e9e75163ade99ab68ea61b9f06a67b2239d` first; merge revision `baabcf0b331aff69a64f9f4e34faf6627db6e73d`. This includes the landed conditional Merkle and WTS families and the off-collision Stage2 composition. Read `/Users/dominic/ZK/AGENTS.md` completely, including security sections 1–8. No model, emitted Lean, Rust, Aeneas or library source was changed.
+
+### Claims and before/after hypotheses
+
+`AspisRefine.Messages.DigFact_preparedAlignment` in `lean/refine/AspisDigPreparedAlignment.lean:16` proves **the existing** `AspisRefine.Join.DigFact_preparedAlignment`, without redefining it. The complete seven-field definition is printed in the final audit receipt and the complete theorem statements (including all helper binders) are in [P0-DIG-R16-STATEMENTS.md](P0-DIG-R16-STATEMENTS.md). Its top statement is:
+
+```lean
+theorem DigFact_preparedAlignment
+    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) :
+    Join.DigFact_preparedAlignment
+```
+
+On every exact `Context D X pub proof H mpub parsed p g q i`, for every `v` successfully read from the exact `typedRows parsed q (AspisOneTx.take33 (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40))`, it supplies, in the landed consumer's order:
+
+1. Canonicality of every returned `p.semantic_alpha` QM31.
+2. Canonicality of both coordinates of every returned `p.z` circle point.
+3. Embedded semantic-alpha equality with `SelectedOpeningFunctionals.alpha (v.semantic.map Prod.snd)`.
+4. Embedded circle-coordinate equality with the same `v.circlePoints`.
+5. Native alpha slot 0 equals `i.data.alpha0` after abstraction.
+6. Native alpha slot 1 equals `i.data.alpha1` after abstraction.
+7. Native kappa equals `i.data.kappa` after abstraction.
+
+These are successful-source-to-model value refinements. The proof derives the native calls from Context, propagates the actual semantic round updates, uses the checked public initializer and parser-derived framed records, identifies the symbolic record states with the causal transcript states, and projects the successful strict readers. It does not assume any alpha/circle/data equality, canonicality, endpoint conclusion, or semantic arithmetic conclusion. The scratch array is the exact zero scratch in Context. Native calls elsewhere in the helper lemmas allow arbitrary scratch.
+
+`AspisRefine.Messages.hmerkle`, `lean/refine/AspisDigHmerkle.lean:9`:
+
+```lean
+theorem hmerkle
+    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8) :
+    ∀ D X pub proof H mpub parsed p g q i,
+      Join.Context D X pub proof H mpub parsed p g q i →
+      Join.MerkleEndpoint pub proof H p parsed q
+```
+
+Before: landed `Merkle.hmerkle` also required `Merkle.DigFact_queryIdentity`. After: the existing Round-15 `Messages.DigFact_queryIdentity ContractNe ContractMap` instantiates that premise. Quantifiers, exact Context, native queries, and endpoint conclusion are unchanged. Only the three landed external behaviour contracts remain; no query-identity premise is repackaged.
+
+`AspisRefine.Messages.hweights`, `lean/refine/AspisDigHweights.lean:8`:
+
+```lean
+theorem hweights
+    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+    (D : AspisR1.LiteralByteProtocol.Decoder) (X : AspisR1.LiteralByteProtocol.Extractor)
+    (geom : GeomFact_equalityTables) :
+    ∀ pub proof H mpub parsed p g q i,
+      Join.Context D X pub proof H mpub parsed p g q i → Join.WeightsEndpoint p i.data
+```
+
+Before: landed `Join.hweights D X` required both `Join.DigFact_preparedAlignment` and `GeomFact_equalityTables`. After: the alignment premise is discharged by the theorem above. The same geometry fact remains explicit, with its definition printed in the final audit; it concerns canonicality and values of the actual equality/digit tables, not a Weights endpoint conclusion. This is exactly the guarded weights family used by `AspisStage2TransportOC`. No off-collision composition or numerical security claim is newly asserted here.
+
+### Helper classifications and all hypotheses
+
+Every complete statement and file:line is recorded in the statement companion; the final audit also checks their elaborated types.
+
+| Declarations | Classification and premises |
+| --- | --- |
+| `semantic_success_value`, `semantic_round_values`, `semantic_rounds_values` | Local successful-source sample/update refinements. Only the specified successful emitted call; arbitrary native input state and arithmetic inputs. Source checks remain in the antecedent. |
+| `circle_row_value`, `verify_finish_values` | Local successful-source sample refinements. Existing unwrapOrElse contract and successful actual circle/finish call; the row-specific circle sampler is the existing model sampler. |
+| `recordBlock_fold`, `begin_round_prefix`, `begin_rounds`, `begin_rounds_first` | Symbolic representation/schedule lemmas. Only `n ≤ 27` for the fold lemma, and finite indices for the list identities. They are not source-refinement or endpoint theorems. |
+| `verified_values` | Successful-source values at indexed record states. Existing unwrapOrElse contract, checked `absPublic`, and actual semantic verifier success. No public-parse or matching-data assumption. |
+| `readRows_challenge` | Model transcript/reader projection. Existing parser row bounds and `0 < i < 31`, not any native value premise. |
+| `recordChallenge_causal` | Symbolic model/state correspondence. Existing exact model packed-parser success and `1 ≤ n ≤ 26`. |
+| `packed_semantic_values` | Successful-source-to-causal values. Existing sliceArrayNe and unwrapOrElse contracts; checked public abstraction; actual packed buffered parse path and actual semantic verifier success. |
+| `scalar_ordinary_success_value`, `prepared_end_scalars`, `prepared_new_scalar_fields` | Local successful-source projections. Actual successful native call; ordinary scalar also needs the named source row bound `< 96`. No model-data equality. |
+| `prepared_samples_causal_values` | Successful-source-to-causal values. Existing sliceArrayNe contract, checked public abstraction, actual packed parse path, actual semantic success and Prepared sampler success. |
+| `semantic_read_challenge`, `opening_view_values`, `matching_read_scalars` | Model-reader projection lemmas, conditional only on successful existing strict readers and, for the first, the indexed ordinary challenge read. They assert no native correspondence. |
+| `DigFact_preparedAlignment`, `hmerkle`, `hweights` | Exact Context-guarded source-to-model family refinements as stated above. Only named landed external contracts and, for hweights, the authorized GEOM implementation fact remain. |
+
+All source-success and parser/public premises in the helpers are the actual calls/preconditions in the brief; the final guarded families obtain them from Context. No new structure, class, axiom, or hypothesis field carries a requested conclusion. No PlatformWord64 hypothesis is used. The semantic-round U8 cast/add uses the existing width-generic `semantic_round_row`; the opening proof uses the existing bounded row, fold-count and payload-concatenation lemmas. State recurrences remain symbolic; only small schedules and arrays of at most ten slots are normalized.
+
+### Corrected environment, resources and validation
+
+`bash W/p0/env/check_env.sh` passed at the start: all four raw emission Funs/Types SHA256 values matched the brief. The verifier LEAN_PATH is `W/p0/dig/objs : W/p0/bind/objs : W/p0/{acc,abs,codec,parse,sem,wts,merkle,geom}/objs :` the remaining corrected `lean_path_verifier_bind.txt` entries (`env`, `x6`, pinned verifier native objects, Aeneas/Mathlib). The complete expanded path is retained with **every attempt** in [P0-DIG-R16-COMPILES.json](P0-DIG-R16-COMPILES.json), including argv, source SHA256, source revision and full receipt files. Pool objects are absent.
+
+All 37 attempts ran through `FV_CAP_G=8 bash W/fv_slot.sh <unique-attempt> 180 env LEAN_PATH=… lean -j1 -M7000 -DElab.async=false -o <module>.olean.new <module>.lean`, one scope at a time. Each launch checked `W/p0/HOLD`; it was absent. Receipts include admission reservations and explicit MemoryHigh/MemoryMax/MemorySwapMax. Writes stayed under `W/p0/dig`; replaced objects moved to quarantine. The missing `CoreIteratorAny_chunksExactU8` contract object was added to the existing DIG contracts overlay by symlink to the accepted Merkle object, without copying an object tree.
+
+Smallest helpers were compiled before their dependent value/reader and endpoint modules. The final `AspisDigRound16Audit` imports both completed wrapper closures and checks all 23 new theorem types and axioms. It is a focused combined import/audit, not a package-wide release replay. Existing accepted corrected-environment dependencies were reused: Round-15 DIG, landed Merkle Round-7 and WTS Round-7 receipts/closure audits. [P0-DIG-R16-DEPENDENCIES.json](P0-DIG-R16-DEPENDENCIES.json) records the resolved object path/hash and matching host source for all 358 refinement modules in the recursive source import closure. No object or matching source is missing. This source/object identity inventory does not itself replace the earlier compile evidence.
+
+Final successful receipts (all exit 0; RSS in KiB; swap column is the recorded swap count):
+
+| Target | Attempt | Wall | Peak RSS | Swap |
+| --- | --- | --- | --- | --- |
+| AspisDigCausalChallenges | DIG16-AspisDigCausalChallenges-2 | 0:01.77 | 4445280 | 0 |
+| AspisDigCircleValues | DIG16-AspisDigCircleValues-1 | 0:01.90 | 4425948 | 0 |
+| AspisDigHmerkle | DIG16-AspisDigHmerkle-2 | 0:01.80 | 4448240 | 0 |
+| AspisDigHweights | DIG16-AspisDigHweights-2 | 0:01.85 | 4462080 | 0 |
+| AspisDigMatchingValues | DIG16-AspisDigMatchingValues-1 | 0:02.39 | 4472784 | 0 |
+| AspisDigOpeningSampleValues | DIG16-AspisDigOpeningSampleValues-1 | 0:01.69 | 4441912 | 0 |
+| AspisDigOpeningViewValues | DIG16-AspisDigOpeningViewValues-4 | 0:02.43 | 4474368 | 0 |
+| AspisDigPackedValues | DIG16-AspisDigPackedValues-2 | 0:01.90 | 4450468 | 0 |
+| AspisDigPreparedAlignment | DIG16-AspisDigPreparedAlignment-1 | 0:03.90 | 4496344 | 0 |
+| AspisDigPreparedScalarFields | DIG16-AspisDigPreparedScalarFields-1 | 0:01.66 | 4444464 | 0 |
+| AspisDigPreparedScalarValues | DIG16-AspisDigPreparedScalarValues-1 | 0:02.21 | 4454200 | 0 |
+| AspisDigRecordValues | DIG16-AspisDigRecordValues-1 | 0:01.81 | 4426264 | 0 |
+| AspisDigRound16Audit | DIG16-AspisDigRound16Audit-2 | 0:01.73 | 4475212 | 0 |
+| AspisDigSemanticFinishValues | DIG16-AspisDigSemanticFinishValues-2 | 0:03.44 | 4458852 | 0 |
+| AspisDigSemanticRoundValues | DIG16-AspisDigSemanticRoundValues-2 | 0:01.87 | 4423464 | 0 |
+| AspisDigSemanticRoundsValues | DIG16-AspisDigSemanticRoundsValues-4 | 0:05.01 | 4528012 | 0 |
+| AspisDigSemanticSampleValues | DIG16-AspisDigSemanticSampleValues-5 | 0:01.59 | 4422860 | 0 |
+| AspisDigVerifiedValues | DIG16-AspisDigVerifiedValues-3 | 0:02.20 | 4429276 | 0 |
+
+The final audit passed on attempt 2 after removing an unavailable pretty-printer option (`pp.width`); no theorem statement changed. Other failed attempts are retained in the compile JSON: missing contract overlay entry, byte-map rewrite syntax/representation alignment, tiny list normalization, missing namespace/explicit finite bounds, strict-reader dependent-match projections, and the initially overqualified geometry-fact name. A dependent import was attempted before its predecessor had passed and immediately failed to find that object; it performed no replay. These were elaboration/environment failures, not mathematical counterexamples or memory failures. There was no memory/OOM kill and no swap. The final maximum reported RSS was 4,528,012 KiB. All 18 final source SHA256 values match successful receipts; the forbidden-proof-mechanism and file-size scans passed, as recorded in [P0-DIG-R16-FINAL.json](P0-DIG-R16-FINAL.json).
+
+### Axioms and trust rows
+
+The complete final audit output is in the final audit receipt; [P0-DIG-R16-AXIOMS.json](P0-DIG-R16-AXIOMS.json) contains each theorem's exact list and the pinned external declaration file/line. Only `propext`, `Classical.choice`, `Quot.sound` and the following pinned externals appear. Their declarations were checked against `verifier/native/src/AspisX1/{TypesExternal,FunsExternal}.lean`; external registry hashes are recorded. No sorryAx, ofReduceBool or non-emission axiom appears in the final successful audit.
+
+| External constant | Trust row in ASPIS-VERIFIER-TRUST-MAP-d634ff96a62.tsv (research 3dbb6b35d88) |
+| --- | --- |
+| `alloc.collections.TryReserveError` | AllocatorABICompilerSourceToELF + TrustedStd |
+| `BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from` | AllocatorABICompilerSourceToELF + TrustedStd |
+| `alloc.vec.Vec.into_boxed_slice` | AllocatorABICompilerSourceToELF + TrustedStd |
+| `alloc.vec.Vec.try_reserve_exact` | AllocatorABICompilerSourceToELF + TrustedStd |
+| `Slice.Insts.CoreCmpPartialEqArray.eq` | CoreArraySliceOps (HM-D) |
+| `Slice.Insts.CoreCmpPartialEqArray.ne` | CoreArraySliceOps (HM-D) |
+| `core.array.Array.map` | CoreArraySliceOps (HM-D) |
+| `core.result.Result.unwrap_or_else` | CoreOptionResultCombinators (HM-C) |
+| `core.option.Option.Insts.CoreCmpPartialEqOption.eq` | CoreOptionResultCombinators (HM-C) |
+| `core.iter.traits.iterator.Iterator.any.default` | CoreIteratorAny (hmerkle only) |
+| `core.ops.range.Range.Insts.CoreCloneClone.clone` | TrustedStd |
+
+Behaviour is used only through the existing named Prop contracts where needed. In particular circle fallback uses the landed standard Result unwrapOrElse contract; Merkle's iterator behaviour uses its landed chunksExactU8 contract. The other opaque constants remain visible in successful-source terms at the existing external trust boundary. No new external contract is declared. These ideal-oracle `dig H` statements do not assert a deployed SHA-256 realization; the existing separate runtime contract is unchanged.
+
+### Handoff
+
+Established: the exact seven-field `DigFact_preparedAlignment`; Context-guarded `hmerkle` with only the landed external contracts; Context-guarded `hweights` with only `GeomFact_equalityTables` plus existing external contracts. Quantifiers and conclusions match the landed consumers. No model weakening, additional canonicality premise or hidden implementation-alignment premise was introduced.
+
+Validation: focused successful compiles of all 18 final modules, a combined 23-theorem statement/axioms audit, exact-source/receipt matching, and reused corrected predecessor evidence. The host DIG footprint is 66 MiB, below the 3 GiB limit. No unchanged package-wide regression ran. Remaining blockers: GEOM equality-table fact for weights, semantic EquationEndpoint/RelationInputs and the other open composed soundness obligations. Next deliverable for DIG/SEM is source arithmetic-to-model EquationEndpoint and RelationInputs on the same exact causal data. Status: target not yet established.
+
+## Lead review of round 16 (zk-11, 16 November 2026)
+
+Accepted.
+- DigFact_preparedAlignment is proved in the exact seven-field shape P2-WTS's hweights consumes.
+- hmerkle's query-identity premise is discharged, leaving only the landed external contracts, so the MERKLE endpoint is closed.
+- hweights's alignment premise is discharged, leaving GeomFact_equalityTables (P1-GEOM) and the external contracts.
+review_landing.py at 1f6e410c590: 18/18 clean, all bind-first; no unsound constructs; no raised limits; no sorryAx on any clean compile; the record append removes nothing.
+Next: the semantic EquationEndpoint / RelationInputs arithmetic, shared with P2-SEM.
+Status: target not yet established.
