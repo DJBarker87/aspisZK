@@ -1417,3 +1417,35 @@ AspisRefine.Semantic.path_factored_refines: propext, Classical.choice, Quot.soun
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. Every PreparedInv displayed in a local helper is the previously proved arithmetic representation invariant, and must be discharged by the complete caller theorem. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is an additional corrected-environment source-helper refinement toward freeze item 7 and hsem; the already compiled projected oracle remains unchanged.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticOccupancyKernel
+
+Refine the complete called factored occupancy kernel to the literal model. This source-to-model theorem proves actual success, canonical output values, and equality of the ordered twelve-lane result with unchanged R0P.occupancyLanesLiteral. Its only hypotheses are canonical input and output selectors, canonical expected M31 value, and canonical opened array. It constructs and discharges PreparedInv internally. It does not assume Booleanity of the occupied opening or any inverse equation. The expected M31 value is embedded in the existing tower in c0.a order. The complete digest loop is consumed through occupancy_loop_refines; no large native reduction or resource-limit change is used.
+
+AspisSemanticOccupancyKernel.lean:13
+
+```lean
+theorem occupancy_factored_refines (input output : aspis_core.field.QM31)
+    (expected : aspis_core.field.M31) (opened : Array aspis_core.field.QM31 16#usize)
+    (hi : CanonQM31 input) (ho : CanonQM31 output) (he : CanonM31 expected)
+    (hc : ∀ j, CanonQM31 (arrayAt opened j)) :
+    ∃ out : Array aspis_core.field.QM31 12#usize,
+      occupancy_lanes_factored input output expected opened = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      List.ofFn (fun j : Fin 12 => absQM31 (arrayAt out j)) =
+        R0P.occupancyLanesLiteral (absQM31 input) (absQM31 output)
+          ((⟨⟨absM31 expected,0⟩,0⟩ : QM31Exact))
+          (fun j => absQM31 (arrayAt opened j))
+```
+
+Validation: P2-SEM-r6-occupancy-4: exit 0, wall 0:09.00, peak RSS 4199104 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-BIND-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.occupancy_factored_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. Every PreparedInv displayed in a local helper is the previously proved arithmetic representation invariant, and must be discharged by the complete caller theorem. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is an additional corrected-environment source-helper refinement toward freeze item 7 and hsem; the already compiled projected oracle remains unchanged.
+
+Status: target not yet established.
