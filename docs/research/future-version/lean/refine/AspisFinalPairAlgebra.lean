@@ -9,7 +9,7 @@ theorem final_doubled_shift {K : Type} [CommRing K] (x : K) (m n : Nat) :
     doubledFactor (doubledFactor x m) n = doubledFactor x (m+n) := by
   induction n with
   | zero => simp only [doubledFactor,Nat.add_zero]
-  | succ n ih => simp only [doubledFactor,ih,Nat.add_succ]
+  | succ n ih => simp only [doubledFactor,ih,Nat.add_succ]; rfl
 
 theorem final_doubled_next {K : Type} [CommRing K] (x : K) (n : Nat) :
     2*(doubledFactor x n)^2-1 = doubledFactor x (n+1) := rfl
