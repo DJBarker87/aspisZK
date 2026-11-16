@@ -26,21 +26,59 @@ elab "source_head" h:ident : tactic => withMainContext do
     let decl ← fv.getDecl
     let args := decl.type.getAppArgs
     let old := args[1]!
-    let lhs := match old with
-      | .letE _ _ v body _ => body.instantiate1 v
-      | _ => old.headBeta
+    let lhs ← match old with
+      | .letE _ _ v body _ => pure (body.instantiate1 v)
+      | _ => do
+        let beta := old.headBeta
+        if beta != old then pure beta
+        else if let some red ← reduceRecMatcher? old then pure red
+        else if old.isAppOf ``core.result.Result.map_err ||
+            old.isAppOf ``core.result.Result.Insts.CoreOpsTry.branch ||
+            old.isAppOf ``core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual ||
+            old.isAppOf ``Aeneas.Std.lift then
+          let some red ← unfoldDefinition? old | throwError "no head definition"
+          pure red
+        else throwError "head is stable"
     if lhs == old then throwError "no head let or beta redex"
     let newType ← mkEq lhs args[2]!
     if newType == decl.type then throwError "source head unchanged"
     return [← goal.changeLocalDecl fv newType]
 
+open Lean Meta Elab Tactic in
+elab "guard_source_if" h:ident : tactic => withMainContext do
+  let decl ← (← getFVarId h).getDecl
+  unless decl.type.getAppArgs[1]!.isAppOf ``ite do
+    throwError "source is not an if"
+
+open Lean Meta Elab Tactic in
+elab "source_if" h:ident : tactic => withMainContext do
+  let decl ← (← getFVarId h).getDecl
+  let lhs := decl.type.getAppArgs[1]!
+  unless lhs.isAppOf ``ite do throwError "source is not an if"
+  let cond ← PrettyPrinter.delab lhs.getAppArgs[1]!
+  evalTactic (← `(tactic| (
+    by_cases hc : $cond <;> first
+    | rw [ite_eq_left hc] at $h:ident
+    | rw [ite_eq_right hc] at $h:ident)))
+
+open Lean Meta Elab Tactic in
+elab "source_match" h:ident : tactic => withMainContext do
+  let decl ← (← getFVarId h).getDecl
+  let lhs := decl.type.getAppArgs[1]!
+  let some app ← matchMatcherApp? lhs true | throwError "no head matcher"
+  let some d := app.discrs.find? Expr.isFVar | throwError "no symbolic discriminant"
+  let ds ← PrettyPrinter.delab d
+  evalTactic (← `(tactic| cases ($ds)))
+
 /-- A failed source branch cannot be part of an accepted execution. -/
 macro "accepted_steps" h:ident : tactic => `(tactic|
-  repeat first
+  repeat' first
   | source_head $h
   | (guard_source_ok $h; solve | (have he := Result.ok_injective $h; cases he))
   | (guard_source_bind $h; obtain ⟨x, hx, $h⟩ := bind_ok_inv _ _ _ $h)
-  | split at $h:ident)
+  | source_if $h
+  | source_match $h
+  | contradiction)
 
 /-- Array comparison is implemented by the Aeneas library, not an opaque SDK item. -/
 theorem array_eq_of_ne_false {n : Usize} (a b : Array U8 n)
