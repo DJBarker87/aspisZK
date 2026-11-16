@@ -1181,3 +1181,47 @@ AspisRefine.Semantic.absorption_factored_refines: propext, Classical.choice, Quo
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Scope correction from the pinned definitions
+
+The round-1 inventory's statement that `path_lanes_factored` and
+`occupancy_lanes_factored` are outside the root closure must not be used to
+skip their caller obligations. The checked pinned Funs.lean (SHA256
+7f1be3f7d253e6aadbc02e4716d33259daa288e91bab61327dff507911f662b3) defines
+`semantic_packed` at line 18942 calling `add_path_lanes` and
+`add_occupancy_lanes`. Their actual definitions at lines 18570 and 17862
+call `path_lanes_factored` and `occupancy_lanes_factored`, respectively.
+Thus a refinement of this whole `semantic_packed` function must cover those
+calls (or separately prove them unreachable on its caller domain). No such
+unreachability proof is supplied here. The older inventory is a static work
+record, not a discharged source-reachability theorem. The remaining item-7
+obligations include these called factored kernels. No emission or model changed.
+
+## Compiled AspisSemanticScheduleVariant
+
+Refine schedule variant selector setup. Actual initial_variant_selectors succeeds, preserves canonicality of all four returned coefficients, and equals unchanged R0P.scheduleVariantSelectors under the existing absVariant projection, in both PrivateTransfer and Withdrawal cases. Only the three canonical source high-selector inputs are premises; native additions and literal zero values are discharged with existing arithmetic theorems. No external contract, source success, model coefficient equation or amount-presence restriction is assumed. This closes the variant helper, not the full schedule selector setup or semantic_packed.
+
+AspisSemanticScheduleVariant.lean:9
+
+```lean
+theorem initial_variant_selectors_refines (variant : CompiledVariant)
+    (h27 h28 h29 : aspis_core.field.QM31)
+    (hc27 : CanonQM31 h27) (hc28 : CanonQM31 h28) (hc29 : CanonQM31 h29) :
+    ∃ a b c d : aspis_core.field.QM31,
+      initial_variant_selectors variant h27 h28 h29 = .ok (a,b,c,d) ∧
+      CanonQM31 a ∧ CanonQM31 b ∧ CanonQM31 c ∧ CanonQM31 d ∧
+      (absQM31 a,absQM31 b,absQM31 c,absQM31 d) =
+        R0P.scheduleVariantSelectors (absVariant variant) (absQM31 h27) (absQM31 h28) (absQM31 h29)
+```
+
+Validation: P2-SEM-r6-schedulevariant-1: exit 0, wall 0:04.73, peak RSS 3938360 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.initial_variant_selectors_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
