@@ -32,6 +32,26 @@ def SecondFoldEndpointOC (H : Bytes → State) (parsed : Parsed) (openings : Sli
   ¬ Collision.LeafDupColl H parsed q →
   SecondFoldEndpoint openings queries rho alpha g geometry hook d q modelRho
 
+/-- Authenticated first-fold guard. The OC family is retained for the historical
+record; composition uses this family with model authentication success. -/
+def FirstFoldEndpointOCA (H : Bytes → State) (parsed : Parsed)
+    (openings : Slice U8) (p : verifier.Prepared) (g : G)
+    (geometry : verifier.QueryGeometry) (d : Relation.ModelData)
+    (q : Fin 22 → Fin 262144) (rho : KQ) : Prop :=
+  (eval H (AspisOneTx.verifyMergedAll parsed q)).2 = true →
+  ¬ Collision.LeafDupColl H parsed q →
+  FirstFoldEndpoint openings p g geometry d q rho
+
+/-- Authenticated second-fold guard, with the same unchanged collision event. -/
+def SecondFoldEndpointOCA (H : Bytes → State) (parsed : Parsed) (openings : Slice U8)
+    (queries : Array U32 22#usize) (rho : aspis_core.field.QM31)
+    (alpha : Array E 2#usize) (g : G) (geometry : verifier.QueryGeometry)
+    (hook : verifier.candidate.one_tx.Hook) (d : Relation.ModelData)
+    (q : Fin 22 → Fin 262144) (modelRho : KQ) : Prop :=
+  (eval H (AspisOneTx.verifyMergedAll parsed q)).2 = true →
+  ¬ Collision.LeafDupColl H parsed q →
+  SecondFoldEndpoint openings queries rho alpha g geometry hook d q modelRho
+
 /-- Successful authentication supplies payload consistency off the three-tree event. -/
 theorem second_payload_consistent (H : Bytes → State) (stored : Bytes) (parsed : Parsed)
     (hp : AspisOneTx.parseSummed stored = some parsed) (q : Fin 22 → Fin 262144)
