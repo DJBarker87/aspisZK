@@ -122,6 +122,11 @@ Results:
   - LEAD-checka3-allow-wrong-1: a different replacement. Exit 1, "listed exception not found exactly".
 - Superseded first version: LEAD-checka-self-1 (header lines only, 0 differences) and LEAD-checka-ctrl2i-1 (the
   four changed signatures).
+- Fix (16 November). The first allow check also required equal whole-file line counts. That rejected the privacy
+  lead's candidate ad495646973, which appends lines after the function (outside its extent). The condition is now
+  that the span's own lines exist in both trees. A shift inside the span still makes the following lines differ, so
+  it still fails. Retested: LEAD-checka4-allow-ok-1 exit 0, LEAD-checka4-allow-extra-1 exit 1,
+  LEAD-checka4-allow-wrong-1 exit 1 (`check-a/tests-v4-allow.txt`).
 
 Limit: the entry's emitted body also changed in R2I-B while its source did not. That kind of change is caught by
 check (c), re-emission byte-identity, not by (a). Source outside every item's extent (imports, module attributes,

@@ -108,7 +108,9 @@ def compare(spans, A, B, cache, allowed=None):
         if lb is None: bad.append((kind, rel, b, e, name, 'missing in candidate')); continue
         if la[b-1:e] != lb[b-1:e]:
             diff = [n for n in range(b, e+1) if (la[n-1] if n-1 < len(la) else None) != (lb[n-1] if n-1 < len(lb) else None)]
-            if len(la) == len(lb) and diff and all(ALLOW.get((rel, n)) == (la[n-1], lb[n-1]) for n in diff):
+            # same span lines in both trees, every differing line listed with its exact texts (a shift inside the
+            # span makes the following lines differ, so it fails here)
+            if e <= len(la) and e <= len(lb) and diff and all(ALLOW.get((rel, n)) == (la[n-1], lb[n-1]) for n in diff):
                 if allowed is not None: allowed.append((kind, rel, b, e, name, diff))
             else:
                 bad.append((kind, rel, b, e, name, 'text or line differs'))
