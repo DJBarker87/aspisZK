@@ -5201,3 +5201,12 @@ sampler/typed-input/polynomial/row-size/View projections, then compose reached
 control flow and whole-source ordered digest-input transport. Next deliverable:
 replace `GeomFact_rhs2` with P1-GEOM's theorem and connect the remaining caller
 projections. Status: target not yet established.
+
+## Lead review of rounds 7-8 (zk-11, 16 November 2026)
+
+Accepted.
+- msgsOf, with supplier equations for rows 1-32 and 34-39, the row-33 serialization and consistency, and alignment.
+- Row-33 obligation 2 (claim half) from P1-ACC's relation rounds, composed with the row-33 serialization. It is conditional on GeomFact_rhs2, which lane P1-GEOM round 3 is proving and the lead discharges at merge.
+- Parser adapters from P1-PARSE's landed theorems.
+pubBytes stay opaque until R-BIND lands.
+Status: target not yet established.
