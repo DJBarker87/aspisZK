@@ -181,3 +181,57 @@ theorem emit_result_success (statement : PoolV1PairForestTerminalStatementV1)
     encode_pool_v1_pair_forest_terminal_result_v1 (statementResult statement) = .ok (.Ok bytes) ∧
     bytes.val.length = 792
 ```
+
+## AspisAdapterStatement.lean:46 — asq8_common_refines
+
+```lean
+theorem asq8_common_refines (a : r1_pool_adapter.AuthenticatedAsq8Accounts)
+    (c : PoolV1PairVerifiedAfterstateV1) :
+    r1_pool_adapter.asq8_common a c = .ok (authenticatedCommon a c)
+```
+
+## AspisAdapterStatement.lean:50 — transfer_statement_box_success
+
+```lean
+theorem transfer_statement_box_success (common : PoolV1PairForestTerminalCommonV1)
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1)
+    (s : PoolV1PairForestTerminalStatementV1)
+    (h : r1_pool_adapter.transfer_statement_box common p = .ok (.Ok s)) :
+    s = .PrivateTransfer common p
+```
+
+## AspisAdapterStatement.lean:66 — withdrawal_statement_box_success
+
+```lean
+theorem withdrawal_statement_box_success (common : PoolV1PairForestTerminalCommonV1)
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
+    (s : PoolV1PairForestTerminalStatementV1)
+    (h : r1_pool_adapter.withdrawal_statement_box common p = .ok (.Ok s)) :
+    s = .Withdrawal common p
+```
+
+## AspisAdapterStatement.lean:82 — reconstruct_asq8_statement_success
+
+```lean
+theorem reconstruct_asq8_statement_success (request : PoolV1PairForestTerminalRequestV1)
+    (a : r1_pool_adapter.AuthenticatedAsq8Accounts) (c : PoolV1PairVerifiedAfterstateV1)
+    (s : PoolV1PairForestTerminalStatementV1)
+    (h : r1_pool_adapter.reconstruct_asq8_statement request a c = .ok (.Ok s)) :
+    s = reconstructedStatement request a c
+```
+
+## AspisAdapterStatement.lean:110 — reconstructed_payout
+
+```lean
+theorem reconstructed_payout (request : PoolV1PairForestTerminalRequestV1)
+    (a : r1_pool_adapter.AuthenticatedAsq8Accounts) (c : PoolV1PairVerifiedAfterstateV1) :
+    statementPayout (reconstructedStatement request a c) = requestStatement request
+```
+
+## AspisAdapterStatement.lean:115 — semantic_public_payout
+
+```lean
+theorem semantic_public_payout (s : PoolV1PairForestTerminalStatementV1) :
+    (do let p ← PoolV1PairForestTerminalStatementV1.semantic_public s
+        Result.ok (semanticPayout p)) = .ok (statementPayout s)
+```
