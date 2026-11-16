@@ -14,16 +14,22 @@ open RawCutTranscriptRun (ErasedPrefix)
 open RecordedBinaryExperimentBin (SourceInputs)
 attribute [local instance] Classical.propDecidable
 
-/-- The second-fold obligation with exactly the duplicate-parent payload
-consistency premise. All other endpoints retain their landed definitions. -/
-def SecondFoldEndpointOC (parsed : Parsed) (openings : Slice U8)
+/-- First-fold refinement off the all-three-tree duplicate-leaf collision event.
+This covers C1 base/tail, C2 extension lanes, and the tree-2 RHS accumulator. -/
+def FirstFoldEndpointOC (H : Bytes → State) (parsed : Parsed)
+    (openings : Slice U8) (p : verifier.Prepared) (g : G)
+    (geometry : verifier.QueryGeometry) (d : Relation.ModelData)
+    (q : Fin 22 → Fin 262144) (rho : KQ) : Prop :=
+  ¬ Collision.LeafDupColl H parsed q →
+  FirstFoldEndpoint openings p g geometry d q rho
+
+/-- Second-fold refinement under the same all-three-tree off-collision premise. -/
+def SecondFoldEndpointOC (H : Bytes → State) (parsed : Parsed) (openings : Slice U8)
     (queries : Array U32 22#usize) (rho : aspis_core.field.QM31)
     (alpha : Array E 2#usize) (g : G) (geometry : verifier.QueryGeometry)
     (hook : verifier.candidate.one_tx.Hook) (d : Relation.ModelData)
     (q : Fin 22 → Fin 262144) (modelRho : KQ) : Prop :=
-  (∀ i j : Fin 22, (q i).val / 4 = (q j).val / 4 →
-    OraclePortPackedChoiceC4.payload parsed 2 i.val =
-      OraclePortPackedChoiceC4.payload parsed 2 j.val) →
+  ¬ Collision.LeafDupColl H parsed q →
   SecondFoldEndpoint openings queries rho alpha g geometry hook d q modelRho
 
 /-- Successful authentication supplies payload consistency off the three-tree event. -/

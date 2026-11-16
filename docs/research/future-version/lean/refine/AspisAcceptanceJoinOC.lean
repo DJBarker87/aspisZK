@@ -72,10 +72,10 @@ theorem acceptance_join_oc
       SemEndpoint pub proof H (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40) parsed)
     (hfirst : ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       ∀ geometry openings, FoldContext proof p geometry openings →
-        FirstFoldEndpoint openings p g geometry i.data q (SelectedChallengeMap.rhoOf i.rho))
+        FirstFoldEndpointOC H parsed openings p g geometry i.data q (SelectedChallengeMap.rhoOf i.rho))
     (hsecond : ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       ∀ geometry openings, FoldContext proof p geometry openings →
-        SecondFoldEndpointOC parsed openings p.queries p.rho p.alpha g geometry .NONE i.data q
+        SecondFoldEndpointOC H parsed openings p.queries p.rho p.alpha g geometry .NONE i.data q
           (SelectedChallengeMap.rhoOf i.rho))
     (hweights : ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       WeightsEndpoint p i.data)
@@ -123,11 +123,9 @@ theorem acceptance_join_oc
     hgeometry,hopenings,hsums,htest,hv,ha0,h0,ha1,h1,hcert,hfinalcall,hmerklecall⟩ :=
     Parser.native_tail_of_success (dig H) pub proof () .NONE g p htail
   have fc : FoldContext proof p geometry openings := ⟨hgeometry,hopenings⟩
-  have hm := hmerkle mpub parsed p g q i ctx hmerklecall
-  have consistent := second_payload_consistent H (codecModelBytes proof) parsed hp q hm
-    (clean mpub parsed q hpub hp hq)
-  have first := hfirst mpub parsed p g q i ctx geometry openings fc sums hsums htest
-  obtain ⟨crhs,erhs⟩ := hsecond mpub parsed p g q i ctx geometry openings fc consistent sums hsums
+  have offCollision := clean mpub parsed q hpub hp hq
+  have first := hfirst mpub parsed p g q i ctx geometry openings fc offCollision sums hsums htest
+  obtain ⟨crhs,erhs⟩ := hsecond mpub parsed p g q i ctx geometry openings fc offCollision sums hsums
   obtain ⟨boundaries,cclaim,eclaim⟩ := relation_join proof p i.data hrel v a0 a1 claim0 claim1 hv ha0 ha1 h0 h1
   have pieces := hfinal mpub parsed p g q i ctx geometry openings fc v hv certificate hcert
     claim1 sums.rhs2 cclaim crhs eclaim erhs (hweights mpub parsed p g q i ctx) hfinalcall

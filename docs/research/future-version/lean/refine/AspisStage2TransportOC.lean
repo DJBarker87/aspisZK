@@ -23,10 +23,10 @@ variable
       SemEndpoint pub proof H (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40) parsed)
     (hfirst : ∀ pub proof H, ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       ∀ geometry openings, FoldContext proof p geometry openings →
-        FirstFoldEndpoint openings p g geometry i.data q (SelectedChallengeMap.rhoOf i.rho))
+        FirstFoldEndpointOC H parsed openings p g geometry i.data q (SelectedChallengeMap.rhoOf i.rho))
     (hsecond : ∀ pub proof H, ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       ∀ geometry openings, FoldContext proof p geometry openings →
-        SecondFoldEndpointOC parsed openings p.queries p.rho p.alpha g geometry .NONE i.data q
+        SecondFoldEndpointOC H parsed openings p.queries p.rho p.alpha g geometry .NONE i.data q
           (SelectedChallengeMap.rhoOf i.rho))
     (hweights : ∀ pub proof H, ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       WeightsEndpoint p i.data)
