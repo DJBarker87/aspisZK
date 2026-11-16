@@ -245,3 +245,43 @@ AspisRefine.Semantic.state_external_packed_refines: propext,  Classical.choice, 
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonPackedRound
+
+Refine complete packed Poseidon full round. The source nonlinear-loop equality identifies identical emitted bodies without evaluating a concrete state. The top source-to-model theorem proves full_round_packed succeeds canonically and equals the four group packings of unchanged R0P.poseidonFullRound for arbitrary canonical state and constant arrays. The only additional premise is the unchanged named arrayMap contract inherited by the packed external layer. All range and array bounds are discharged internally. This is not yet the leading or interpolated round pairs or projected oracle.
+
+AspisSemanticPoseidonPackedRound.lean:11
+
+```lean
+theorem state_packed_nonlinear_eq (state constants : Array aspis_core.field.QM31 16#usize)
+    (iter : core.ops.range.Range Usize) :
+    full_round_packed_loop iter state constants = full_round_loop iter state constants
+```
+
+AspisSemanticPoseidonPackedRound.lean:16
+
+```lean
+theorem state_full_round_packed_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state constants : Array aspis_core.field.QM31 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, CanonQM31 (arrayAt constants j)) :
+    ∃ out, full_round_packed state constants = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ g : Fin 4, absQM31 (arrayAt out g) =
+        R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+          (fun k : Fin 4 => R0P.poseidonFullRound (fun j => absQM31 (arrayAt state j))
+            (fun j => absQM31 (arrayAt constants j))
+            ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩))
+```
+
+Validation: P2-SEM-r6-packedround-1: exit 0, wall 0:03.70, peak RSS 4179824 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_packed_nonlinear_eq: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_full_round_packed_refines: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
