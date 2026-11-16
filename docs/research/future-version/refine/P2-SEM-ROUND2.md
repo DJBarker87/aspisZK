@@ -182,3 +182,83 @@ all four audits exactly propext, Classical.choice, Quot.sound. Attempts 1–2
 failed on higher-order map rewriting and a redundant dsimp, with receipts
 retained. The field codec and exact frontier helpers were reused by reference.
 All source hashes, revisions, commands and resource receipts are in compile JSON.
+
+## Cache and host admission review
+
+[P2-SEM-ROUND2-ABS-CACHE.json](P2-SEM-ROUND2-ABS-CACHE.json) independently
+rechecks all ten transitive local arithmetic dependencies used this round
+against W/p0/abs/src; all hashes match. Existing objects remain referenced,
+not copied. Publicbytes-3 and publicbytes-4 waited at the host load gate;
+publicbytes-4 was admitted at 08:10:13 UTC after load fell below 20. At the
+ten-minute review, no compile scope had been allocated and no cap was raised.
+The admission receipts retain the complete wait history.
+
+The early compile collector records HEAD at receipt collection and an exact
+source SHA256; newly written modules were uncommitted overlays. Later launches
+freeze the source hash and base HEAD before upload. Receipt argv identifies
+all object sets. The imported theorem sources did not change during admission
+waits; intervening commits added independent modules/records only.
+
+## Full emitted public byte lists
+
+AspisSemanticPublicSerialization.lean proves public_transfer_bytes and
+public_withdrawal_bytes against the actual pinned Public.public_bytes.
+transferByteList and withdrawalByteList are explicit ordered concatenations:
+variant, anchor, nullifier, asset, recipient flag and optional recipient,
+change, amount flag and optional amount, eight-byte next index, snapshot
+frontier, next root and next frontier, then pool ++ deployment_domain ++
+[destination flag] ++ optional destination. Transfer appends flag 0 and no
+destination; withdrawal appends flag 1 and all 32 destination bytes.
+
+These are full emitted serializer refinements to literal source byte lists.
+The R1 field/frontier codec equations are proved separately; the final R1
+semantic encoding equation still needs the index codec/join. Neither theorem
+asserts parsePublic success, validation success, absPublic modification or
+any publicParsed join. They require only canonicality of exactly the fields
+serialized. All other metadata and byte bindings are arbitrary.
+
+CanonicalTransitionBytes requires canonical live frontier, candidate next root
+and candidate next frontier; it says nothing about a serializer result.
+The public hc quantifies anchor/nullifier/asset/recipient (transfer)/change/
+amount (withdrawal). These are the named canonical arithmetic/encoder domain;
+callers owe them. The proof discharges capacity internally: total fixed lengths
+are below 1600, below either Usize maximum. No PlatformWord64 or external
+contract hypothesis is used; no direct wrapping site occurs in this serializer.
+
+Full statements:
+
+```lean
+-- AspisSemanticPublicSerialization.lean:16
+theorem frontierByteList_length (f : FrontierArray) : (frontierByteList f).length = 640
+
+-- AspisSemanticPublicSerialization.lean:21
+theorem push_byte (out : alloc.vec.Vec U8) (b : U8) (hb : out.val.length < Usize.max) :
+    ∃ out', alloc.vec.Vec.push out b = .ok out' ∧ out'.val = out.val ++ [b]
+
+-- AspisSemanticPublicSerialization.lean:46
+theorem public_transfer_bytes
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1)
+    (t : Transition)
+    (hc : ∀ x ∈ p.anchor_root.val ++ p.nullifier.val ++ [p.asset_id] ++ p.recipient_commitment.val ++ p.change_commitment.val, CanonM31 x)
+    (ht : CanonTransitionBytes t) :
+    ∃ out, r0.Public.public_bytes (.Transfer p t) = .ok (.Ok out) ∧
+      out.val = transferByteList p t
+
+-- AspisSemanticPublicSerialization.lean:221
+theorem public_withdrawal_bytes
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
+    (t : Transition)
+    (hc : ∀ x ∈ p.anchor_root.val ++ p.nullifier.val ++ [p.asset_id] ++ p.change_commitment.val ++ [p.amount], CanonM31 x)
+    (ht : CanonTransitionBytes t) :
+    ∃ out, r0.Public.public_bytes (.Withdrawal p t) = .ok (.Ok out) ∧
+      out.val = withdrawalByteList p t
+
+```
+
+publicbytes-5 passed: exit 0, wall 10.01 s, peak RSS 3,997,784 KiB, swaps 0.
+All four axiom audits exactly propext, Classical.choice, Quot.sound. The source
+hash matches the host .sha256 file. Receipt collection initially raised a
+Python NameError; the existing receipt was recovered without rerunning Lean.
+Previous failed attempts exposed literal-width bounds, Bool reduction and a
+local Vec.new alias; all retained. No memory failure or counterexample.
+Full commands/resource limits/source hashes/revisions are in compile JSON.
