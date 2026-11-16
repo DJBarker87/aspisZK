@@ -902,3 +902,30 @@ AspisRefine.Semantic.state_internal_even_refines: propext, Classical.choice, Quo
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInternalOdd
+
+Refine actual odd internal interpolation separately. The actual seven-term qm31_m31_dot succeeds canonically and equals the exact odd-constant model fold, under canonical low inputs only. Canonical membership, seven-term accumulator bounds, literal constant correspondence and ordered model fold identity are discharged through the compiled vector, dot, constant and generic-fold lemmas. No source-success, model-result, platform-width or external contract hypothesis is used. This completes the second dot component of the restructured internal-pair proof.
+
+AspisSemanticPoseidonInternalOdd.lean:13
+
+```lean
+theorem state_internal_odd_refines (low : Array aspis_core.field.QM31 16#usize)
+    (hl : ∀ j, CanonQM31 (arrayAt low j)) :
+    ∃ out, aspis_core.field.qm31_m31_dot (stateInternalWeights low).to_slice stateInternalOdd.to_slice = .ok out ∧
+      CanonQM31 out ∧ absQM31 out =
+      (List.ofFn (fun i : Fin 7 => (fun j : Fin 16 => absQM31 (arrayAt low j)) ⟨i.val+2,by omega⟩ *
+        R0P.poseidonInternalConstants ⟨2*i.val+1,by omega⟩)).foldl (·+·) 0
+```
+
+Validation: P2-SEM-r6-internalodd-1: exit 0, wall 0:07.03, peak RSS 4183376 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_internal_odd_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
