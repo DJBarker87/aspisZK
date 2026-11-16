@@ -4,12 +4,13 @@
 Existing round-one successes are reused only with matching source and object.
 Every affected predecessor must be in the success ledger before launch.
 """
-import csv, hashlib, json, os, pathlib, re, subprocess, time
+import csv, hashlib, json, os, pathlib, re, subprocess, time, sys
 
 W = pathlib.Path('/home/dombarker/project-offloads/future-version-20261111')
 L = W / 'p0/bind'
-if (L/'STOP-raw-serializer-obstruction').exists():
-    raise SystemExit('STOP: raw serializer correction exceeds proof-only scope; see R-BIND-ROUND2.md')
+# Raw correction authorised by the round-2 lead ruling (16 November).
+if (L/'STOP-decode-shape-obstruction').exists() and '--safe' not in sys.argv:
+    raise SystemExit('STOP: false decode-only helpers; use --safe for the independent model closure; see R-BIND-ROUND3.md')
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def put(p, data):
     q = p.with_name(p.name + '.new'); q.write_text(data); q.replace(p)
@@ -20,8 +21,20 @@ def visit(m):
     if m in order: return
     for d in sorted(deps[m]): visit(d)
     order.append(m)
-for m in sorted(rows): visit(m)
-assert len(order) == 550
+args=sys.argv[1:]
+blocked=set()
+if '--safe' in args:
+    args.remove('--safe')
+    blocked={'R1PublicSourceRawSuccess','PublicRawAmountGuardAgreement'}
+    while True:
+        more={m for m in rows if deps[m] & blocked} - blocked
+        if not more: break
+        blocked |= more
+    put(L/'records/round3-blocked-modules.json',json.dumps(sorted(blocked),indent=2)+'\n')
+priority = [m for m in ['R1PublicSourceRawEncodingSuccess','PublicRawCoreAgreement','BindRound3Audit']
+            if m in rows and m not in blocked] if '--safe' in sys.argv else []
+targets = args or priority + sorted(rows.keys()-blocked-set(priority))
+for m in targets: visit(m)
 for m in order:
     p = L/'src'/(m.replace('.', '/')+'.lean')
     if not p.exists():
@@ -57,11 +70,23 @@ for m in order:
         assert d in success and success[d]['source_sha256']==sha(dp) and do.exists(), ('stale affected edge',m,d)
     while (W/'p0/HOLD').exists():
         print('HOLD: no compile launched',flush=True);time.sleep(180)
-    a='R-BIND2-'+m.replace('.','_')+'-'+str(time.time_ns())
+    a='R-BIND3-'+m.replace('.','_')+'-'+str(time.time_ns())
     tmp=L/'staging'/a;tmp.mkdir(parents=True)
     cmd=[lean,'-j1','-M7000','-DElab.async=false','-R',str(L/'src'),'-o',str(tmp/'target.olean'),str(p)]
     print('START',len(success),m,a,flush=True)
-    rc=subprocess.run(['bash',str(W/'fv_slot.sh'),a,'600']+cmd,env=env).returncode
+    for retry in range(11):
+        while (W/'p0/HOLD').exists():
+            print('HOLD: no compile launched',flush=True);time.sleep(180)
+        if retry:
+            a='R-BIND3-'+m.replace('.','_')+'-'+str(time.time_ns())
+        rc=subprocess.run(['bash',str(W/'fv_slot.sh'),a,'600']+cmd,env=env).returncode
+        if rc != 75: break
+        with (L/'records/admission-retries.jsonl').open('a') as f:
+            f.write(json.dumps(dict(module=m,attempt=a,exit=rc,retry=retry))+'\n')
+        if retry < 10:
+            print('ADMISSION REFUSED; retry in 180 seconds',flush=True);time.sleep(180)
+    if not (W/'receipts'/a/'time.log').exists():
+        raise SystemExit('No compile receipt: '+a+' exit '+str(rc))
     rec=dict(module=m,attempt=a,source_sha256=sha(p),command=cmd,exit=rc,LEAN_PATH=env['LEAN_PATH'])
     with (L/'records/compiles.jsonl').open('a') as f: f.write(json.dumps(rec)+'\n')
     if rc==0:
