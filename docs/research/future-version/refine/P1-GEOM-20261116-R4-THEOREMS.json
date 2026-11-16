@@ -22,5 +22,17 @@
     "file": "docs/research/future-version/lean/refine/AspisSecondCoefficientsLoop.lean",
     "line": 18,
     "full_statement": "theorem second_coefficients_loop (rho : aspis_core.field.QM31)\n    (g : aspis_r1_cost_probe.verifier.QueryGeometry) (iz : Nat \u2192 QM31Exact)\n    (cr : CanonQM31 rho)\n    (hg : \u2200 i : Usize, i.val < 22 \u2192 \u2203 a : Array aspis_core.field.M31 5#usize,\n      aspis_r1_cost_probe.verifier.QueryGeometry.for_query g i = .ok a \u2227\n      (\u2200 k : Fin 5, CanonM31 (a.val[k.val]'(by simp))) \u2227\n      algebraMap M31Exact QM31Exact (absM31 (a.val[4]'(by simp))) = iz i.val)\n    (it : core.ops.range.Range Usize)\n    (line : alloc.vec.Vec CoeffLine) (circle : alloc.vec.Vec CoeffCircle)\n    (powers : alloc.vec.Vec aspis_core.field.QM31) (power : aspis_core.field.QM31)\n    (he : it.end = 22#usize) (hi : it.start.val \u2264 22)\n    (ll : line.val.length = 22) (lc : circle.val.length = 22) (lp : powers.val.length = 22)\n    (cp : CanonQM31 power) (ep : absQM31 power = absQM31 rho ^ it.start.val)\n    (hpref : \u2200 j (hj : j < it.start.val),\n      secondCoefficientRow (line.val[j]'(by omega)) (powers.val[j]'(by omega))\n        (absQM31 rho ^ j) (iz j)) :\n    \u2203 line' circle' powers', coefficients_loop it rho g line circle powers power =\n        .ok (line',circle',powers') \u2227\n      \u2203 (ll' : line'.val.length = 22) (_lc' : circle'.val.length = 22)\n        (lp' : powers'.val.length = 22),\n      \u2200 j (hj : j < 22), secondCoefficientRow\n        (line'.val[j]'(by omega)) (powers'.val[j]'(by omega)) (absQM31 rho ^ j) (iz j)"
+  },
+  {
+    "name": "AspisRefine.second_bind_eq_ok_iff",
+    "file": "docs/research/future-version/lean/refine/AspisSecondCoefficientAllocation.lean",
+    "line": 7,
+    "full_statement": "theorem second_bind_eq_ok_iff {\u03b1 \u03b2 : Type} (m : Result \u03b1) (f : \u03b1 \u2192 Result \u03b2) (y : \u03b2) :\n    Aeneas.Std.bind m f = .ok y \u2194 \u2203 x, m = .ok x \u2227 f x = .ok y"
+  },
+  {
+    "name": "AspisRefine.second_filled_length",
+    "file": "docs/research/future-version/lean/refine/AspisSecondCoefficientAllocation.lean",
+    "line": 14,
+    "full_statement": "theorem second_filled_length {T : Type} (inst : core.marker.Copy T)\n    (clone : \u2200 x, inst.cloneInst.clone x = .ok x) (n : Usize) (value : T)\n    (v : alloc.vec.Vec T) (ha : aspis_core.r0.heap.filled inst n value = .ok (.Ok v)) :\n    v.val.length = n.val"
   }
 ]
