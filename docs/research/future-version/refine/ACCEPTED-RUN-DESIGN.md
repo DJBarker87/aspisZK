@@ -260,3 +260,49 @@ No full replay, large reduction, generated certificate, Rust/SBF build or key
 action occurred. No new hypotheses, axioms or proof declarations were added.
 
 Status: target not yet established.
+
+## Round 20 milestone ledger — route (a)
+
+The target above is unchanged. Sizes below are estimates of new proof/source
+lines (including supporting definitions), not proofs by normalization or
+resource requests. The order is a dependency order; each row is reviewed by
+its statement and independently compiled before its consumer. “Closed” here
+means only the particular local obligation, never model acceptance.
+
+| Order | Named obligation / intended lemma | Estimated size | Round 20 state and scope |
+|---|---|---:|---|
+| 1 | `scanOut_finish`, `blocks_success_iff`: block-only terminal accumulator characterizes success, length, distinctness and range | 100–180 lines | Closed in `AspisAcceptedQueryBlocks`. `GoodBlocks` is an executable condition on squeezed blocks, using the unchanged capped scanner; it mentions no acceptance/read/check predicate. |
+| 2 | `row31_success_iff`, `row31_zero_error`: actual sampler evaluation and the zero-oracle abort | 60–120 lines | Closed in `AspisAcceptedQueryRow31`. Generic Params; a single function H supplies all answers. Does not construct good blocks or a good H. |
+| 3 | `mask_parse`, `mask_read`: construct row 14 bytes and read back its arbitrary low-wide claim | 40–80 lines | Closed in `AspisHonestMaskReader`. First forward semantic row slice only; no full honest input or valid spend yet. |
+| 4 | `honest_semantic_messages_read`: encode all 25 semantic rows with valid literal constructors; read to `SemanticPayloadView.pairs` | 150–300 lines | Open. Include row-zero synthesis, C2 callback metadata, all coefficient rows; replace no field by an assumed successful parse. |
+| 5 | `honest_compact_rows_read`: construct the corrected compact stored semantic bytes, expand/read to the same messages | 200–400 lines | Open. Prove per-row lengths/canonicality and assemble symbolically. Old R1 zero-wire parser witnesses are not corrected-layout witnesses. |
+| 6 | `honest_public_spend`: explicit witness, statement and corrected public encoding, with public round trip and actual spend relation | 200–450 lines | Open. Audit all decoder-D uses; if D is used on this path, establish required facts for arbitrary D rather than adding a decoder-completeness hypothesis. |
+| 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Open. Prove algebraic identities before serialized assembly; identify zero/inverse exceptional cases explicitly. |
+| 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Open. Retain all extra lanes and both batch orders. |
+| 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Open. Establish equations from polynomials and folds, never assume `Checks` or final acceptance. |
+| 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | Open. Proof by tree recursion; no concrete universe enumeration. |
+| 11 | `honest_causal_program`: compose the constructed rows with actual transcript/state transitions and explicit abort branches | 350–700 lines | Open. All challenge-dependent messages must use preceding challenges only. Rows 33–39 require their exact R33 schedule. |
+| 12 | `successful_oracle_table_consistent`: construct one address/value table, prove equal-address answers agree, and extend it to a total H | 300–900 lines | Open, high integration risk. Include absorb/squeeze/advance/Merkle address coincidences and all exceptional challenge conditions. No noncollision hypothesis. |
+| 13 | `constructed_blocks_good`: prove `GoodBlocks` on that H's actual eight blocks (and remaining exceptional challenges) | 100–250 lines | Open. Use named symbolic scanner facts; choosing 22 indices independently is insufficient. |
+| 14 | `honest_successful_sampling_accepts`: assemble the proven guards, parses, semantic/opening/Merkle/arithmetic identities and successful sampler into `ModelAccepts` | 250–500 lines | Open. May have an intermediate block-success implication, but instantiate it from 12–13 for the existential. No acceptance/check endpoint as an assumption. |
+| 15 | `model_accepted_run`: choose the constructed H/input and apply `Transport.experiment_acceptance` for the experiment flag | 20–50 lines | Open. Exact existential target above, with D as data and no added hypotheses. |
+
+These are named proof obligations, not promises that each will fit a single
+Lean declaration. Split any large row into small independent algebra/codec
+lemmas, compiling the smallest changed file first. Total planning range is
+roughly 4–9 thousand lines; the earlier 2–6+ person-week estimate remains a
+range with substantial uncertainty, especially milestones 6 and 12. Track
+closure by these obligations and their concrete sublemmas, not raw theorem
+counts. The full pinned SHA-256/proof-provenance gate remains separate from
+milestone 15 and remains open.
+
+Round 20's `GoodBlocks` deliberately keeps scanner order and boundary semantics
+explicit. It is the length-22 test on a block-only accumulator, independent of
+advance values and model decision predicates. It is not yet the alternative
+closed form “at least 22 distinct masked candidates in the first 64 draws”.
+An equivalence to that cardinality test can be proved later if useful; no such
+cardinality theorem is claimed in this round. Eight available advances suffice;
+short advance lists have the model's existing early-finish behavior, covered
+by the unchanged definition, and are not actual outputs of the eight-pair
+sampler. The generic bridge records this length precondition; the row-31
+specialization discharges it rather than assuming it.
