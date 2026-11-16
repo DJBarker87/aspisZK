@@ -7245,9 +7245,13 @@ on syntax/Result-bind elaboration, with no memory-pressure event; retained
 failed diagnostic audits containing sorryAx are not accepted evidence.
 Attempt 4 (adding uncurry normalization after pair bind inversion) passed:
 exit 0, 0:04.57, RSS 4422460 KiB, swaps 0. The cap and heartbeat settings
-were unchanged. All four successful final theorem audits list exactly
-propext, Classical.choice, Quot.sound; no emitted external occurs in these
-proofs. Complete success/failure receipts and hashes are in R15-COMPILES.
+were unchanged. The first three successful final theorem audits list exactly
+propext, Classical.choice, Quot.sound. The circle_success audit additionally
+contains pinned FunsExternal_Template.lean:127 `core.result.Result.unwrap_or_else`,
+trust-map row CoreOptionResultCombinators (HM-C), source caller
+sampler.rs:145. It occurs through the source function referenced by the
+statement; no behavioural property of it is used and no new contract is
+assumed. Complete success/failure receipts and hashes are in R15-COMPILES.
 Status: target not yet established.
 
 ### Third compiled piece: native records and begin
@@ -7286,3 +7290,53 @@ then isolated and compiled first: SemanticRecordState attempt 1 passed
 passed (exit 0, 0:36.59, RSS 4599596 KiB, swaps 0). Limits were unchanged.
 Failure diagnostics remain in the receipts; only the final audits are
 accepted. Status: target not yet established.
+
+### Fourth compiled piece: ten semantic rounds and no-wrap
+
+`lean/refine/AspisDigSemanticRoundState.lean:13` (local source-helper):
+
+```lean
+theorem semantic_round_success (H : Oracle) (p : r1_wire.Prefix)
+    (t out : T) (alpha alpha' : Array aspis_core.field.QM31 10#usize)
+    (running running' : aspis_core.field.QM31) (round : Usize)
+    (h : r1_semantic.semantic_round (dig H) p t alpha running round =
+      .ok (.Ok (running',alpha',out))) :
+    out = prefixStep H p t (U8.wrapping_add 15#u8 (UScalar.cast .U8 round))
+```
+
+`lean/refine/AspisDigSemanticRoundState.lean:62` (local source-helper):
+
+```lean
+theorem semantic_round_row (round : Usize) (h : round.val < 10) :
+    (U8.wrapping_add 15#u8 (UScalar.cast .U8 round)).val = 15 + round.val
+```
+
+`lean/refine/AspisDigSemanticRoundsState.lean:16` (local source-helper):
+
+```lean
+theorem semantic_rounds_success (H : Oracle) (p : r1_wire.Prefix) (t out : T)
+    (running : aspis_core.field.QM31) (alpha : Array aspis_core.field.QM31 10#usize)
+    (h : r1_semantic.semantic_rounds (dig H) p t = .ok (.Ok (running,alpha,out))) :
+    out = roundRows.foldl (prefixStep H p) t
+```
+
+The arbitrary-round state result retains the actual emitted Usize-to-U8
+cast and wrapping addition; semantic_round_row proves they are ordinary
+addition for selected indices below ten, without PlatformWord64.
+roundRows is exactly the native U8 list [15,...,24]. The other premises are
+only the displayed successful source calls. No arithmetic boundary identity,
+canonical field value, model reader or desired state alignment is assumed.
+All three final audits list only propext, Classical.choice, Quot.sound.
+
+RoundsState attempts 1/2 hit the default 200000-heartbeat limit while
+`change` tried definitional equality through the state transition and row
+cast. The generic source projection was isolated (RoundState attempt 1,
+exit 0). The replacement keeps larger functions locally irreducible and
+rewrites a named width-generic no-wrap fact. An intermediate fixed-numeral
+`decide` attempt failed to reduce the opaque wrapping operation; the generic
+row lemma's first attempt needed explicit U8 width/size rewrites. Final
+RoundState attempt 3: exit 0, 0:03.62, RSS 4419304 KiB, swaps 0. Final
+RoundsState attempt 4: exit 0, 0:06.56, RSS 4434812 KiB, swaps 0. No cap or
+heartbeat limit was raised; no memory-pressure event occurred. Every
+intermediate attempt, exact source hash, and diagnostic is retained.
+Status: target not yet established.
