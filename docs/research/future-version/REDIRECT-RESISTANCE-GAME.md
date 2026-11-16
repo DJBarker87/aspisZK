@@ -261,3 +261,23 @@ leakage event established; a public rank check may settle it.
 3. A candidate until proved.
 The ledger figure in 11.1 (Q_P ≤ 2^11) is the current ledger's. With zk-72's corrected additive per-proof charge of
 2^-114.3 (pending their written derivation), the additive route reaches Q_P ≲ 2^14.
+
+## 12. Corrections to section 4 after RR-LEAN round 3 (16 November 2026; the earlier text is superseded where it differs)
+
+- L1 as stated in section 4 ("every challenge address has the absorbed public statement as a prefix") is FALSE.
+  The public bytes are hashed into a 33-byte duplex state and are not carried verbatim in later addresses. A
+  constant table aliases the first-challenge addresses of any two statements (AspisRRFreshnessCounterexample,
+  compiled). Corrected L1: freshness of x*'s challenge addresses relative to every address S read or programmed for
+  x_j ≠ x*, on the complement of a CHARGED duplex state-collision/alias event, under the read-scope hypothesis S6.
+- S6 (new simulator hypothesis): S reads only (i) public-prefix addresses, which are deterministic in public input
+  and identical to Real's; (ii) addresses built from labels and roots S drew in this call; nothing else. Coincidence
+  with another call's addresses is a charged collision. S3 restricts programming; S6 restricts reads.
+- The coin-rejecting simulator (section 11 discussion, RR-LEAN round 2 review) is necessary but NOT sufficient. If a
+  rejected attempt's record keeps its challenge, the pointwise ratio fails (retained_challenge_counterexample).
+  Sufficient (erased_reject_density): the rejected attempt's challenge-bearing entries are unreachable by any later
+  query except on a charged salt-guess/alias event, so they can be erased. The public transcript prefix is excluded
+  from erasure; it is predictable but not challenge-bearing, PROVIDED the pole challenges (lambda, chi) are derived
+  after a salted root is absorbed (named premise PoleAfterCommit, pending the privacy lead's source citation). Real's
+  seed/mask-expansion reads sit at private-seed addresses and are charged with the seed term.
+- Open named premises on the simulator side: PoleSetBound (|P(w)| ≤ 856 for every witness, on the EMITTED
+  predicate), PoleAfterCommit, S1-S6.

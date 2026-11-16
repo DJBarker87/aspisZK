@@ -1,0 +1,11 @@
+--- a/Aeneas/Data/Discriminant.lean
++++ b/Aeneas/Data/Discriminant.lean
+@@ -130,7 +130,7 @@
+   -- Generate the syntax for the instance
+   let binders := binders.extract 0 indVal.numParams
+   let args := header.argNames.map mkIdent
+-  let instStx ← `(@[expose] public instance $binders:bracketedBinder* :
++  let instStx ← `(@[expose] public instance $(mkIdent (Name.mkStr declName "instDiscriminant")):ident $binders:bracketedBinder* :
+       Aeneas.Std.Discriminant ($header.targetType) ($ty) where
+       read_discriminant := @$(mkIdent auxFunName):ident $args*)
+ 
