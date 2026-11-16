@@ -58,3 +58,19 @@ Packaging the external templates cannot reach these names. Every route changes s
 
 The change in (A) is to a pinned, trusted tool, so it goes to the owner. It is needed before Phase 3's payment
 join, not before.
+
+## Soundness lead's review (zk-11, 16 November)
+
+- Trust rows approved for all six shared names, each checked against both maps of record (research 3dbb6b35d88):
+  Hash, Pubkey and Pubkey's eq and as_ref are SdkTypeModels (HM-A); bpf_loader_upgradeable.id is SdkConstant; hashv
+  is RuntimeSha256Value, on both sides.
+- Sharing hashv identifies the two programs' digest as one SHA-256. The RuntimeSha256Value contract already asserts
+  this for each program, so no new trust enters.
+- The 20 unshared names are correctly per program.
+- lead-name-map.tsv will be used for the contract re-key.
+- On the blocker, the soundness lead also recommends (A). It is a name-only library change with no change to the
+  emitted Lean, the trust inventory or the model, and it gives one Lean theorem naming both programs, the coherent
+  replay of the final dependency closure that AGENTS.md section 8 asks for. (B) is sound as a fallback, but every link
+  joined outside Lean would need a hand audit. (C) is not worth it.
+- Timing of a rebuild under (A): between lane rounds, with about 30 minutes' notice so that W/p0/HOLD can go up.
+  Phase 1 needs only the verifier environment.
