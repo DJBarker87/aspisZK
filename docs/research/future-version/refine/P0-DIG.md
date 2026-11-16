@@ -7249,3 +7249,40 @@ were unchanged. All four successful final theorem audits list exactly
 propext, Classical.choice, Quot.sound; no emitted external occurs in these
 proofs. Complete success/failure receipts and hashes are in R15-COMPILES.
 Status: target not yet established.
+
+### Third compiled piece: native records and begin
+
+`lean/refine/AspisDigSemanticRecordState.lean:14` (local source-helper theorem):
+
+```lean
+theorem validated_record_success (p : r1_wire.Prefix) (row : U8)
+    (vr : r1_wire.ValidatedRecord)
+    (h : r1_wire.Prefix.validated_record p row = .ok (.Ok vr)) :
+    vr = ⟨row,recordAt p row⟩
+```
+
+`lean/refine/AspisDigSemanticPrefixState.lean:18` (local source-helper theorem):
+
+```lean
+theorem begin_success (H : Oracle) (p : r1_wire.Prefix) (t out : T)
+    (challenges : aspis_core.state_only_prefix.r0.Challenges)
+    (h : r1_wire.begin (dig H) p t = .ok (.Ok challenges,out)) :
+    out = beginRows.foldl (prefixStep H p) t
+```
+
+`recordAt` is the source record array entry with an unused empty default;
+success proves that the actual indexed entry exists. `prefixStep` is the
+previous `next` transition applied to that record. `beginRows` is exactly
+[0,1,...,14] as native U8 values. Both statements retain only actual source
+success as their proof premise. They establish no semantic arithmetic or
+matching-data assertion, and do not assume a final or intermediate state
+equation. Both audits contain exactly propext, Classical.choice, Quot.sound.
+
+The first three combined PrefixState attempts failed at the generic native
+record-index projection (Result bind association, then simplification of
+U8-to-Usize cast values); no memory failure occurred. The generic lemma was
+then isolated and compiled first: SemanticRecordState attempt 1 passed
+(exit 0, 0:03.48, RSS 4417184 KiB, swaps 0). The dependent PrefixState attempt 4
+passed (exit 0, 0:36.59, RSS 4599596 KiB, swaps 0). Limits were unchanged.
+Failure diagnostics remain in the receipts; only the final audits are
+accepted. Status: target not yet established.
