@@ -824,3 +824,31 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Third value bit-range loop
+
+Local source-loop refinement of add_value_lanes_loop2: actual xor12_z bit polynomials are written to slots 20–29 with canonicality, exact wrapping offsets/increments and unchanged exhausted behavior. Hypotheses: canonical xor12_z and range-array words only. No Booleanity, source-success, width or library-contract premise. First focused check passed.
+
+AspisSemanticValueBits2.lean:12
+
+```lean
+theorem value_bits2_refines (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
+    (a : Array aspis_core.field.QM31 33#usize) (i : Usize)
+    (hc : ∀ j, CanonQM31 (arrayAt o.xor12_z j)) (ca : ∀ j, CanonQM31 (arrayAt a j)) :
+    ∃ out, add_value_lanes_loop2 o a i = .ok (o,out) ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j)=if 20+i.val≤j.val ∧ j.val<30 then
+        valueBit o.xor12_z (j.val-20) else absQM31 (arrayAt a j))
+```
+
+Validation: P2-SEM-r7-bits2-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.68.
+Maximum resident set size (kbytes): 4198564.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.value_bits2_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
