@@ -1134,3 +1134,50 @@ AspisRefine.Semantic.state_projected_poseidon_oracle_refines: propext,  Classica
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticAbsorptionKernel
+
+Refine the optimized absorption kernel to the existing literal schedule model. Actual absorption_lanes_factored succeeds canonically and equals unchanged R0P.scheduleAbsorptionLiteral at every lane for arbitrary canonical low, fixed, chunk-two, chunk-eight, node coefficients and opened array. The three scale products, both intermediate coefficient additions and all prepared states are derived from actual constructors. No map contract, source success, prepared invariant or model-result premise remains in the complete kernel theorem. The local cell has only canonical opened values, the active lane bound and P0-ABS arithmetic channel invariants, all discharged by the full wrapper. This closes this optimized kernel, not schedule selector setup, the full semantic_packed array or freeze item 7 as a whole. Attempt 1 fixed only the final dependent source-index equality by composing it directly.
+
+AspisSemanticAbsorptionKernel.lean:13
+
+```lean
+theorem absorption_cell_refines (opened : Array aspis_core.field.QM31 16#usize)
+    (x0 x1 x2 : aspis_core.field.QM31) (p0 p1 p2 : aspis_core.field.PreparedQm31Multiplier)
+    (hp0 : PreparedInv p0 x0) (hp1 : PreparedInv p1 x1) (hp2 : PreparedInv p2 x2)
+    (hc : ∀ j, CanonQM31 (arrayAt opened j)) (i : Usize) (hi : i.val<16) :
+    ∃ out, absorption_lanes_factored.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
+        (Array.make 3#usize [p0,p1,p2],opened) i = .ok (out,(Array.make 3#usize [p0,p1,p2],opened)) ∧
+      CanonQM31 out ∧ absQM31 out =
+        (if i.val<2 then absQM31 x0 else if i.val<8 then absQM31 x1 else absQM31 x2) *
+          absQM31 (arrayAt opened ⟨i.val,by scalar_tac⟩)
+```
+
+AspisSemanticAbsorptionKernel.lean:62
+
+```lean
+theorem absorption_factored_refines (low fixed two eight nodes : aspis_core.field.QM31)
+    (opened : Array aspis_core.field.QM31 16#usize)
+    (hl : CanonQM31 low) (hf : CanonQM31 fixed) (ht : CanonQM31 two)
+    (he : CanonQM31 eight) (hn : CanonQM31 nodes)
+    (hc : ∀ j, CanonQM31 (arrayAt opened j)) :
+    ∃ out : Array aspis_core.field.QM31 16#usize,
+      absorption_lanes_factored low fixed two eight nodes opened = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j : Fin 16, absQM31 (arrayAt out j) =
+        R0P.scheduleAbsorptionLiteral (absQM31 low) (absQM31 fixed) (absQM31 two)
+          (absQM31 eight) (absQM31 nodes) (fun k => absQM31 (arrayAt opened k)) j)
+```
+
+Validation: P2-SEM-r6-abskernel-2: exit 0, wall 0:06.49, peak RSS 4179588 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.absorption_cell_refines: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.absorption_factored_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
