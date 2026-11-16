@@ -1,7 +1,6 @@
 import AspisAdapterE1d
 import AspisAdapterSnapshot
 import AspisAdapterPoolIdentity
-import contracts.S2TrustedSdkBorrow_entryDomain
 
 namespace AspisRefine.Adapter
 open Aeneas Aeneas.Std AspisX1
@@ -52,13 +51,14 @@ theorem stage2_runtime_source (program : solana_pubkey.Pubkey)
 /-- Runtime e1d, on the named S2-ENTRY domain. The pool identity is decoded from
 the SDK master-account data, and the checked public deployment is that identity's. -/
 theorem stage2_e1d
+    (entryDomain : solana_account_info.AccountInfo → Prop)
     (cellBytes : alloc.rc.Rc (core.cell.RefCell (Slice U8)) → Slice U8)
     (refBytes : core.cell.Ref (Slice U8) → Slice U8)
-    (borrow : AspisContracts.S2TrustedSdkBorrow.tryBorrowData AspisContracts.S2TrustedSdkBorrow.S2Entry.domain cellBytes refBytes)
+    (borrow : AspisContracts.S2TrustedSdkBorrow.tryBorrowData entryDomain cellBytes refBytes)
     (deref : AspisContracts.S2TrustedSdkBorrow.refDeref refBytes)
     (eqContract : AspisContracts.SdkTypeModels.pubkeyEq)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
-    (entry : ∀ i a, Slice.index_usize accounts i = .ok a → AspisContracts.S2TrustedSdkBorrow.S2Entry.domain a)
+    (entry : ∀ i a, Slice.index_usize accounts i = .ok a → entryDomain a)
     (data : Slice U8) (bytes : Array U8 792#usize)
     (h : r1_pool_adapter.owned.stage2 program accounts data = .ok (.Ok bytes)) :
     ∃ owned current v pub proofSlice rawMaster master poolId,
@@ -79,7 +79,7 @@ theorem stage2_e1d
     stage2_owned_e1d program owned data current bytes ho
   have he : ma = ownedMaster := ok_outputs_eq _ _ _ hma hio
   subst ma
-  have hb := snapshot_data AspisContracts.S2TrustedSdkBorrow.S2Entry.domain cellBytes refBytes borrow deref rawMaster
+  have hb := snapshot_data entryDomain cellBytes refBytes borrow deref rawMaster
     (entry 1#usize rawMaster hi) _ _ ownedMaster mb hs hmd
   have hk := (snapshot_metadata rawMaster _ _ ownedMaster hs).1
   obtain ⟨ma,pool,poolId,hmai,hro,hpid,hpoolBytes⟩ :=

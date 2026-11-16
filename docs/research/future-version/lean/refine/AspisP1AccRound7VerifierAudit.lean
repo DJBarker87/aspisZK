@@ -1,6 +1,6 @@
-import AspisAdapterRuntimeE1d
+import AspisAdapterRuntimeE1dS2Entry
 import contracts.S2TrustedSdkBorrow_entryDomain
 
-#check @AspisRefine.Adapter.stage2_e1d
+#check @AspisRefine.Adapter.stage2_e1d_s2entry
 #print axioms AspisContracts.S2TrustedSdkBorrow.S2Entry.domain
-#print axioms AspisRefine.Adapter.stage2_e1d
+#print axioms AspisRefine.Adapter.stage2_e1d_s2entry
