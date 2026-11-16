@@ -294,3 +294,29 @@ Axiom output: propext, Quot.sound, and the pinned Range.clone external
 (TrustedStd). rangeclone-1 upload failed before any compile or scope launch;
 created the lane's src/contracts and objs/contracts directories, then retried.
 This definition states a library trust contract; it does not prove it.
+
+## One-range high selector runner
+
+Local source-helper refinement of the complete actual one-range sum_high slice runner. It proves successful execution, canonical output and exact high-word sum. Hypotheses: end≤64 and canonical high words (caller and arithmetic domains), plus AspisContracts.TrustedStd.rangeClone, the pinned library identity-clone contract justified above. External axiom Range.clone is TrustedStd. The initial attempt exposed the opaque clone; attempts 2/3 fixed module lookup and explicit contract application; attempt 4 passed. To keep bind/objs first, the new contract is compiled with src/contracts as its module root and imported as TrustedStd_rangeClone; its repository file remains contracts/TrustedStd_rangeClone.lean. The nested contracts import would resolve the first bind/objs/contracts directory and cannot find the new lane module. The root-module environment rebuild rangeclone-root-1 passed: exit 0, wall 1.00s, RSS 2,722,468 KiB, swap 0, same axiom audit. No object tree is copied or modified.
+
+AspisSemanticHighRanges.lean:12
+
+```lean
+theorem sum_high_one_refines (contract : AspisContracts.TrustedStd.rangeClone) (s : Selectors) (a b : Usize) (he : b.val≤64)
+    (hc : ∀ j, CanonQM31 (arrayAt s.high j)) :
+    ∃ out, sum_high s (Array.to_slice (Array.make 1#usize
+        [({start:=a,«end»:=b} : core.ops.range.Range Usize)])) = .ok out ∧
+      CanonQM31 out ∧ absQM31 out=highSum s a.val (b.val-a.val)
+```
+
+Validation: P2-SEM-r7-highranges-4, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.60.
+Maximum resident set size (kbytes): 4179044.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.sum_high_one_refines' depends on axioms: [propext,
+```
+
+Status: target not yet established.
