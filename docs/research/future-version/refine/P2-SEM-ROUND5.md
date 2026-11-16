@@ -42,3 +42,32 @@ P2-SEM-ROUND5-COMPILES.json. Every launch checks HOLD, uses fv_slot with
 from the round-4 source-matched cache; no full replay.
 
 Status: target not yet established.
+
+## Complete four-group loop
+
+AspisSemanticPoseidonGroupLoop.lean:11 establishes actual execution of the
+complete group loop with every processed block equal to existing model mat4.
+Exhausted starts (including >4) return unchanged. The proof establishes that
+later groups read lanes untouched by earlier updates. This closes the entire
+four-group update, before the column sums; the full external layer is pending.
+Hypotheses: only canonical input and the same named arrayMap contract as above.
+No group-bound premise; loop progress and all active-group bounds discharged.
+
+```lean
+theorem state_external_group_loop (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state : Array aspis_core.field.QM31 16#usize) (g : Usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) :
+    ∃ b, external_linear_lazy_loop0 state g = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if g.val ≤ j.val / 4 then
+        stateGroupMat state ⟨j.val/4,by have := j.isLt; scalar_tac⟩
+          ⟨j.val%4,Nat.mod_lt _ (by decide)⟩ else absQM31 (arrayAt state j))
+```
+
+P2-SEM-r5-grouploop-2: exit 0, wall 1.91s, peak RSS 4,184,576 KiB,
+swap 0. Axioms exactly propext, Classical.choice, Quot.sound,
+core.array.Array.map (CoreArraySliceOps HM-D, explicit contract above).
+Attempt 1 failed solely on a redundant tactic after scalar_tac solved the
+bound. Full command/hash/revision/receipts in ROUND5-COMPILES.json.
+Focused compile only, reused dependencies, same 8 GiB/no-swap cap and HOLD
+check. Status: target not yet established.
