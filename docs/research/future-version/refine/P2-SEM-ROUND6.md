@@ -700,3 +700,45 @@ AspisRefine.Semantic.state_internal_odd_closure: propext, Classical.choice, Quot
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInternalMaps
+
+Prove actual internal-pair ordered maps. All three actual Array.map calls over ROWS succeed and return exactly the seven source weights and the even and odd INTERNAL constants in source order. No canonicality or row-domain premise remains: the literal ROWS array discharges each closure bound and its no-wrap offsets internally. Only the unchanged named arrayMap contract is assumed. These are local source-helper refinements, before the seven-product dot and round composition; no native dot output or model equation is assumed.
+
+AspisSemanticPoseidonInternalMaps.lean:11
+
+```lean
+theorem state_internal_weights_map (contract : AspisContracts.CoreArraySliceOps.arrayMap) (low : Array aspis_core.field.QM31 16#usize) :
+    core.array.Array.map interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+      interpolated_internal_pair.ROWS low = .ok (Array.make 7#usize [arrayAt low ⟨2,by scalar_tac⟩,arrayAt low ⟨3,by scalar_tac⟩,arrayAt low ⟨4,by scalar_tac⟩,arrayAt low ⟨5,by scalar_tac⟩,arrayAt low ⟨6,by scalar_tac⟩,arrayAt low ⟨7,by scalar_tac⟩,arrayAt low ⟨8,by scalar_tac⟩])
+```
+
+AspisSemanticPoseidonInternalMaps.lean:46
+
+```lean
+theorem state_internal_even_map (contract : AspisContracts.CoreArraySliceOps.arrayMap) :
+    core.array.Array.map interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+      interpolated_internal_pair.ROWS () = .ok (Array.make 7#usize [arrayAt aspis_statement.poseidon2.INTERNAL ⟨0,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨2,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨4,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨6,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨8,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨10,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨12,by scalar_tac⟩])
+```
+
+AspisSemanticPoseidonInternalMaps.lean:81
+
+```lean
+theorem state_internal_odd_map (contract : AspisContracts.CoreArraySliceOps.arrayMap) :
+    core.array.Array.map interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+      interpolated_internal_pair.ROWS () = .ok (Array.make 7#usize [arrayAt aspis_statement.poseidon2.INTERNAL ⟨1,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨3,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨5,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨7,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨9,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨11,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨13,by scalar_tac⟩])
+```
+
+Validation: P2-SEM-r6-internalmaps-1: exit 0, wall 0:05.60, peak RSS 4183520 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_internal_weights_map: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+AspisRefine.Semantic.state_internal_even_map: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+AspisRefine.Semantic.state_internal_odd_map: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
