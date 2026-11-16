@@ -194,3 +194,27 @@ What this needs, all to be proved:
 (iii) the domination holds conditionally at each adaptive step, not only marginally.
 zk-72's option (a), masking the denominators, changes the relation and therefore the on-chain programs. It is an
 owner decision and is not proposed here.
+
+## 10. The Prove oracle, fixed (supersedes 8.2 where they differ; facts relayed by zk-73 from zk-72, 16 November 2026)
+
+- One Prove/Prove_h call is one invocation of the library prover entry. It returns the accepted attempt's statement
+  and proof bytes, or ⊥.
+  - PROVED against the emitted publication entry: a rejected attempt reaches no publication step and error paths
+    return no proof bytes. This is complete for the first check. For the second, its placement before publication is
+    proved and its internals are in progress.
+- Named gap G-BROADCAST: "broadcast bytes = returned bytes" is a source reading of the planner/devnet_spend glue,
+  which is outside the translated closure. It is not a theorem.
+- Re-proofs after an on-chain failure are further calls, with fresh reservations and masks. This is a modelling
+  choice of the game, stated as such.
+- The retry count is not modelled as hidden. The earlier wording "visible only through timing" is withdrawn as
+  unestablished. The emitted LogicalProof carries no nonce field. Whether a public function of the attempt key appears
+  in the broadcast bytes is pending (zk-72, slice-2 job). Until then the game assumes nothing beyond what success
+  implies: the accepted attempt passed the public checks and avoided P(w).
+- Retry cap: at most 8 reservations per call, then AttemptsExhausted; PROVED against the emitted loop. So
+  c_P = 8 × (maximum digest calls of one attempt), a maximum to be proved.
+- Failure is OBSERVABLE: Prove returns ⊥. This is the conservative choice, because a user whose proving fails
+  broadcasts nothing and an observer may notice the absence. Since exhaustion and P(w) are witness-dependent, the ⊥
+  event's law must be covered by the per-call simulator or charged. This ties RR to closing the open residual refusal
+  class.
+- Simulator alignment: zk-72's privacy observation (logical outcome, error kinds, attempt metadata) is wider than
+  {proof bytes, ⊥}. Prove's output is a projection of it, so the per-call simulator covers it.
