@@ -119,6 +119,38 @@ theorem transport {Context : Type}
     _ = _ := finite_support_extension_law (AspisR33.exp D P) _
       (experiment_domain D P) g _
 
+/-- Chain context may be an arbitrary function of the same total oracle used
+by the experiment. The refinement premise remains uniform in every context,
+oracle and input; the average is not conditioned on a context value. -/
+theorem transport_ctx {Context : Type}
+    (RustAccepts : Context → (Bytes → State) → Input → Prop)
+    (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input)
+    (ctx : (Bytes → State) → Context) (g : Bytes → State) :
+    mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
+      rustFailureMass RustAccepts (ctx (extendWith (domain (lengthLimit P)) H g)) D P
+        (extendWith (domain (lengthLimit P)) H g)) ≤
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        RawRecordedOracleExtractionMassBin.failureMass := by
+  have pointwise : ∀ H : Bytes → State,
+      rustFailureMass RustAccepts (ctx H) D P H ≤
+        RawRecordedOracleExtractionMassBin.failureMass (eval H (AspisR33.exp D P)) := by
+    intro H
+    apply mean_mono
+    intro coins
+    apply indicator_mono
+    rintro ⟨ha,hf⟩
+    exact ⟨(experiment_acceptance D P H).mpr (refines (ctx H) H _ ha),hf⟩
+  calc
+    _ ≤ mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
+        RawRecordedOracleExtractionMassBin.failureMass
+          (eval (extendWith (domain (lengthLimit P)) H g) (AspisR33.exp D P))) := by
+      apply mean_mono
+      intro H
+      exact pointwise _
+    _ = _ := finite_support_extension_law (AspisR33.exp D P) _
+      (experiment_domain D P) g _
+
 /-- The former constant-fallback form, now without a Merkle length premise. -/
 theorem transport_constant {Context : Type}
     (RustAccepts : Context → (Bytes → State) → Input → Prop)
@@ -145,6 +177,7 @@ theorem same_query_budget (D : LiteralByteProtocol.Decoder) (P : Prover) (Q : Na
 #print axioms experiment_acceptance
 #print axioms settling_statement
 #print axioms transport
+#print axioms transport_ctx
 #print axioms transport_constant
 #print axioms same_query_budget
 end AspisRefine.Transport
