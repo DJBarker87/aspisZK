@@ -1,7 +1,7 @@
 import AspisSecondFoldStep
 import AspisWeightsScalarRefine
 
-set_option maxHeartbeats 200000
+set_option maxHeartbeats 400000
 namespace AspisRefine
 open Aeneas Aeneas.Std AspisX1 AspisV8R15.ExactTowerBase
 open aspis_r1_cost_probe
