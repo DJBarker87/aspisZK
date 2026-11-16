@@ -875,3 +875,30 @@ AspisRefine.Semantic.state_internal_odd_canon: propext, Classical.choice, Quot.s
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInternalEven
+
+Refine actual even internal interpolation separately. The actual seven-term qm31_m31_dot succeeds canonically and equals the exact even-constant model fold, under canonical low inputs only. Canonical vector membership, seven-term accumulator bounds, literal table equality and model fold equality are all discharged using named compiled lemmas. No dot-success or model-result hypothesis is assumed and no external contract is needed by this dot declaration. This is the resource-safe replacement for the corresponding part of the failed monolithic pair proof. Attempt 1 was a calc-layout syntax failure; attempt 2 compiles without raising caps or heartbeat limits.
+
+AspisSemanticPoseidonInternalEven.lean:13
+
+```lean
+theorem state_internal_even_refines (low : Array aspis_core.field.QM31 16#usize)
+    (hl : ∀ j, CanonQM31 (arrayAt low j)) :
+    ∃ out, aspis_core.field.qm31_m31_dot (stateInternalWeights low).to_slice stateInternalEven.to_slice = .ok out ∧
+      CanonQM31 out ∧ absQM31 out =
+      (List.ofFn (fun i : Fin 7 => (fun j : Fin 16 => absQM31 (arrayAt low j)) ⟨i.val+2,by omega⟩ *
+        R0P.poseidonInternalConstants ⟨2*i.val+0,by omega⟩)).foldl (·+·) 0
+```
+
+Validation: P2-SEM-r6-internaleven-2: exit 0, wall 0:05.41, peak RSS 4183480 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_internal_even_refines: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
