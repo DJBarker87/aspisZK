@@ -226,3 +226,44 @@ theorem mask_scatter_degree23 (a : Array aspis_core.field.QM31 16#usize)
 masksparsity-1 passed: exit 0, wall 3.85s, peak RSS 4,172,488 KiB,
 swap 0. Axioms: uniqueness propext/Quot.sound; other two exactly the accepted
 three logical axioms. Full exact receipts in ROUND3-COMPILES.json.
+
+## Full selected-mask execution to scatter/Horner expression
+
+AspisSemanticSelectedMask.lean composes both complete scatter loops, the
+existing symbolic prepared Horner refinement, the model linear forms, the
+power chain, and final arithmetic into actual successful execution of the
+whole pinned state_only_selected_mask_value. It proves canonical output and
+the exact scatter/Horner expression plus the explicit-g term. This is a
+whole source-function refinement to that explicit polynomial representation;
+it does NOT yet identify the scatter/Horner expression with R0P.Mask.maskValue
+or instantiate the acceptance model's PackBasis/wide carrier.
+
+All premises are canonicality of source columns, g and point entries, exactly
+the named field domain. Initial coefficient zero/canonicality, source bounds,
+preparation behavior and every intermediate canonicality are proved inside.
+No function-success hypothesis, external contract or platform width premise.
+
+```lean
+-- line 15
+theorem coefficientView_list (b : MaskCoefficients) :
+    b.val.map absQM31 = List.ofFn (coefficientView b)
+
+-- line 22
+theorem selected_mask_scatter_horner_refines
+    (a : Array aspis_core.field.QM31 16#usize)
+    (m : Array aspis_core.field.QM31 10#usize) (g : aspis_core.field.QM31)
+    (point : Array aspis_core.field.QM31 10#usize)
+    (ha : ∀ j, CanonQM31 (arrayAt a j)) (hm : ∀ j, CanonQM31 (arrayAt m j))
+    (hg : CanonQM31 g) (hp : ∀ j, CanonQM31 (arrayAt point j)) :
+    ∃ out, state_only_selected_mask_value a m g point = .ok out ∧ CanonQM31 out ∧
+      absQM31 out = maskHorner
+        (scatterApply (onlyScatterTerms m) (scatterApply (c1ScatterTerms a) (fun _ => 0)))
+        (R0P.Mask.maskLinear 0 (fun j => absQM31 (arrayAt point j))) +
+        (1 + R0P.Mask.maskLinear 16 (fun j => absQM31 (arrayAt point j)) ^ 26) * absQM31 g
+```
+
+selectedmask-3 passed: exit 0, wall 4.11s, peak RSS 4,176,592 KiB,
+swap 0. Both audits exactly propext, Classical.choice, Quot.sound.
+Attempts 1-2 failed on array-repeat simplification, list take/map lemmas,
+Fin numeral instances and a let alias; replacement uses symbolic repeat reads
+and explicit list bounds, not concrete evaluation. Receipts retained.
