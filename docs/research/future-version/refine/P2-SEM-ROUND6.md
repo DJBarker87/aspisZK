@@ -1,0 +1,64 @@
+# P2-SEM round 6
+
+Continuation from source-only 96cbc4bca3e, record head 9cb1cf9cfb1.
+Read /Users/dominic/ZK/AGENTS.md completely and host W/p0/sem/LEAD-NOTES.md.
+The initial check_env.sh passed all four pinned emission hashes. No HOLD at
+first launch. No Rust, emission, model, library or wallet/account key changed.
+
+The binding endpoint target is the hypothesis `hsem` of acceptance_join,
+with `Messages.transcript D X mpub (codecModelBytes proof) parsed H 40`.
+It is not the bare all-transcript SemEndpoint. DigFact_guard is authorized
+only for tag = 2 ∧ Schedule ∧ ∃ i, Fields, pending P0-DIG's producer theorem.
+No such hypothesis has yet been used by the arithmetic lemmas below.
+
+All compile attempts are focused single-module jobs through FV_CAP_G=8
+fv_slot.sh, lean -j1 -M7000 -DElab.async=false, one lane scope at a time,
+with HOLD checked immediately before launch. Sources are replaced by
+write-new/rename. ROUND6-COMPILES.json records exact source hashes/revisions,
+commands, admission, cgroup limits, status, time/RSS/swap and all axiom output.
+Dependencies are reused by reference from the existing lane and named overlays.
+No package-wide or frozen-manifest replay has run.
+
+## Packed arithmetic tail (work in progress)
+
+Attempts packedtail-1 and -2 were admitted immediately. They failed on local
+numeral-cast normalization, definitional equality of let-bound limbs, and
+coordinate simplification. Neither failure was a counterexample or a memory
+kill. The arithmetic site inequalities themselves elaborated. The replacement
+keeps the explicit per-site no-wrap proofs and narrows coordinate simplification.
+
+Status: target not yet established.
+
+## Compiled packed tail
+
+AspisSemanticPoseidonPackedTail.lean:69 (statement below).
+
+```lean
+theorem state_packed_tail (a : Array (Array U64 4#usize) 4#usize)
+    (hs : ∀ o j, (arrayAt (arrayAt a o) j).val < 15032385529) :
+    (∀ j, (arrayAt (statePackedTail a) j).val < 2^62) ∧
+      stateTower (fun j => ((arrayAt (statePackedTail a) j).val : M31Exact)) =
+        stateTower (fun j => ((arrayAt (arrayAt a ⟨0,by scalar_tac⟩) j).val : M31Exact)) +
+        (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) *
+          stateTower (fun j => ((arrayAt (arrayAt a ⟨1,by scalar_tac⟩) j).val : M31Exact)) +
+        AspisWideTower.wideU *
+          stateTower (fun j => ((arrayAt (arrayAt a ⟨2,by scalar_tac⟩) j).val : M31Exact)) +
+        ((⟨AspisWideTower.cm31I,0⟩ : QM31Exact)*AspisWideTower.wideU) *
+          stateTower (fun j => ((arrayAt (arrayAt a ⟨3,by scalar_tac⟩) j).val : M31Exact))
+```
+
+Local arithmetic/source-helper theorem. Under the strict 7P raw matrix bound,
+every emitted tail multiplication, addition and subtraction is exact (proved
+site by site), each output is below 2^62, and its tower value equals the existing
+i/u packing of the four symbolic raw rows. The matrix bound is the only
+hypothesis; the compiled state_packed_matrix_bound supplies it for canonical
+inputs. It is not yet the whole local packed source function or projected oracle.
+No external contract or platform-width premise. Audit: propext, Classical.choice,
+Quot.sound only. P2-SEM-r6-packedtail-6: exit 0, wall 41.51s, peak RSS
+4,290,252 KiB, swap 0. Full command/source hash/revision/cgroup receipt in
+ROUND6-COMPILES.json. Attempts 3–5 also failed locally; final replacement clears
+proved let definitions and uses the Fin bound directly rather than applying
+scalar_tac to the accumulated context. No resource cap was increased.
+ROUND6-DEPENDENCIES.json source-matches all 41 reused local dependencies.
+
+Status: target not yet established.
