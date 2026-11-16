@@ -166,3 +166,31 @@ into ONE-TRANSACTION-GAME.md as a new section, the single authoritative contract
 ### 8.4 The per-call charges apply to RR-honest too
 Section 7's consequence carries over: the pole charge is paid per honest proof, so 100 bits needs Q_P ≤ 2^11 on the
 current ledger. The residual witness-dependent refusal class (open, ≤1) blocks any non-trivial bound.
+
+## 9. The pole term: what it is, and a candidate non-compounding route (planning; nothing proved)
+
+The privacy lead's analysis (zk-72, 16 November 2026; their analysis, to be written and checked in their
+residual-refusal job). An attempt is refused (ActivePole → Rejected) when a public challenge lands in a set P(w) of at
+most 4 × 214 = 856 values of K, determined by the witness. The published challenge is therefore uniform on K \ P(w),
+where a witness-free simulator samples it uniformly on K. The statistical distance is |P|/|K| ≈ 856/2^124 ≈ 2^-114.3
+per proof. The ledger's 2^-111.26, which multiplies by eight attempt positions, overcounts; zk-72 will correct it.
+This is a property of the challenge field size and of unmasked values in denominators, not of how refusals are
+reported. With the additive hybrid it limits 100-bit RR to Q_P ≲ 2^14.
+
+Candidate route on the soundness side (to be proved, not claimed): a ratio (max-divergence) argument instead of an
+additive one. Conditioned on any prior history, the real law of the published challenge has density at most
+|K| / (|K| − |P|) ≤ 1 + 2^-113 relative to the simulator's uniform law. If every real-world step is dominated
+pointwise by (1+δ_j) times the ideal step, then for ANY event E (here Win_h),
+  Pr_real[E] ≤ ∏_j (1+δ_j) · Pr_ideal[E] ≤ exp(Σ_j δ_j) · Pr_ideal[E].
+With Σ δ_j ≤ 8 · Q_P · 2^-113, the factor is at most 2 (one bit) for Q_P ≤ 2^109. So the pole leakage would cost a
+constant factor instead of an additive Q_P · 2^-114, and the adversary's success in the ideal game still has to be
+below 2^-101.
+What this needs, all to be proved:
+(i) pointwise domination of the whole real Prove_h output by the ideal one for the pole component, including the
+    table entries rejected attempts leave behind. Those sit at addresses with fresh salts the adversary has not
+    seen; that unpredictability is charged additively, not assumed;
+(ii) the remaining simulation differences stay additive, so the bound has the form
+    Pr_real ≤ e^{Σδ} · (Pr_ideal + additive terms);
+(iii) the domination holds conditionally at each adaptive step, not only marginally.
+zk-72's option (a), masking the denominators, changes the relation and therefore the on-chain programs. It is an
+owner decision and is not proposed here.
