@@ -214,3 +214,22 @@ DEPENDENCIES inventories hash-matching reused source/object pairs by reference;
 no object tree was copied and no cache evidence is represented as a new build.
 
 Status: target not yet established.
+
+## Landing review
+
+New sources and their exact checked hashes are committed at d3fa1d7030b.
+Read-only review from /Users/dominic/ZK/.worktrees/future-version:
+`python3 -I /Users/dominic/aspis-lead-infra/review_landing.py d3fa1d7030b`.
+Exit 0: 16/16 new Lean files have a clean exit-zero entry and 16/16 have
+bind-first evidence. Both “without” lists are empty; every source hash is
+recorded. No successful final-source entry contains sorryAx. No unsound
+source constructs, raised limits, outside-scope change, co-author line, or
+trial-merge conflict is reported. Largest new blob is 436,108 bytes.
+The dependency inventory covers 445 matching cached refinement/model source
+pairs by reference, with zero mismatches. This evidence commit changes records
+only and requires no repeated proof compilation.
+
+The review is a landing/evidence check. EquationEndpoint, wide terminal
+transport and the exact hsem remain open as described above.
+
+Status: target not yet established.
