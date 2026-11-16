@@ -363,3 +363,38 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete path accumulation consumer
+
+Source-to-model refinement of add_path_lanes: actual range 57..63 high sum, low selectors 1/5/9/13, selector multiplication, complete factored path kernel, and bounded packing at scalar slot 32. Output is canonical and equals the old value plus packed unchanged R0P.pathLanes at the exact computed selector. Hypotheses: canonical high/low selector arrays, opened z and succ_z, packed array (arithmetic domains), and the named TrustedStd.rangeClone identity library contract. No Booleanity, source-success, model-value or width premise. External Range.clone uses the TrustedStd row described above. First focused check passed. Not yet complete semantic_packed or EquationEndpoint.
+
+AspisSemanticPathAccumulate.lean:13
+
+```lean
+theorem add_path_refines (contract : AspisContracts.TrustedStd.rangeClone)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
+    (packed : Array aspis_core.field.QM31 24#usize)
+    (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
+    (cz : ∀ j, CanonQM31 (arrayAt o.z j)) (cu : ∀ j, CanonQM31 (arrayAt o.succ_z j))
+    (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ out, add_path_lanes packed o s = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j) = absQM31 (arrayAt packed j) + packedWindow
+        (R0P.pathLanes (highSum s 57 6 *
+          (((absQM31 (arrayAt s.low ⟨1,by scalar_tac⟩)+absQM31 (arrayAt s.low ⟨5,by scalar_tac⟩))+
+            absQM31 (arrayAt s.low ⟨9,by scalar_tac⟩))+absQM31 (arrayAt s.low ⟨13,by scalar_tac⟩)))
+          ⟨fun k => absQM31 (arrayAt o.z k),fun k => absQM31 (arrayAt o.succ_z k),
+            fun k => absQM31 (arrayAt o.xor12_z k)⟩) 32 j.val)
+```
+
+Validation: P2-SEM-r7-pathacc-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.77.
+Maximum resident set size (kbytes): 4184712.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.add_path_refines' depends on axioms: [propext,
+```
+
+Status: target not yet established.
