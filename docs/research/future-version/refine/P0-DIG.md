@@ -4317,3 +4317,12 @@ has been added to hide that obligation, and no source acceptance/security
 claim or source query-log transport is asserted here.
 
 Status: target not yet established.
+
+## Lead review of round 6 (zk-11, 16 November 2026)
+
+Accepted.
+- Row-33 obligation 3 (resume, then scalar_k, at row 33, equal to rowsR33's step) is proved at value level under dig H.
+- The extracted rows 0-39 operation schedule, interpreted with the actual Digest32 calls, equals rowsR33's challenges and final state.
+- The message-supplier table is recorded for msgsOf.
+The equality is with the extracted schedule, not yet with the whole emitted verify_hooked term. The caller join (Phase 3, item 17) must split every early-failure case listed under "For the eventual caller join". The model's total runner is not evidence that the Rust continues past a failure.
+Status: target not yet established.
