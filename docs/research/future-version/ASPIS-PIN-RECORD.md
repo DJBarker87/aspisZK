@@ -7,7 +7,21 @@ privacy.
 
 ## The commit
 
-- **Current pin (16 November, later the same day): `df52e7c2fb5605594022be85618039da45a7a7e5`**, pushed; origin/aspis-next equals it.
+- **Current pin (16 November): `ea976ef67b607cd4895de3663cc24d4e05965f87`**, pushed; origin/aspis-next equals it.
+  - It is a second client-side prover change, owner-approved. The parent is df52e7c2fb56 and the tree is 6c7d990fda3f9126970f243b94abcae8da5b4692, equal on every top-level entry to the privacy lead's candidate 39eb1bdfa4ae845f4c265e3925a041c0cae35b2f.
+  - Against df52e7c2fb56: crates/aspis-r1-cost-probe/src/prover.rs, with two lines changed in place in prover-only functions and helpers appended, and a new test file compiled only under test with r1p-check.
+  - On-chain checks on the candidate's host tree (`lead-pin-checks/cand-39eb1bdfa4a/`):
+    - (a) 0 differences, apart from the same two listed lines;
+    - (b) all five ELFs equal;
+    - (c) all eight on-chain Lean files and both externals tables byte-identical to X7-d634ff96a62, the rows equal apart from the one listed hash, and the same gate set.
+  - **The on-chain emission of record is unchanged.**
+  - The client emission of record was produced from the candidate commit, whose tree equals the pin commit's, and was not re-emitted (owner's instruction). Raw sha256:
+    - Funs.lean bf061146a60190112042dbaf7994d3e47dda9416c55d977286c658f20ea6e947
+    - Types.lean 494f2f976a728752dc369f17f95f4845401f1a754b999c5ebcbfb41b5f9290c4
+    - FunsExternal_Template.lean 8300f2f50960f25fb3a7ce521a30ceb579ec8d251da15d9158960a4818c903b6
+    - TypesExternal_Template.lean 9ea928acb0e5d0e5bfd1d47650bc43c50b75b8a149602736b4b337ee5724ac82
+  - The prover timing gate was not run for this move (owner's instruction). It is open and does not block.
+- Previous pin, the first client-side prover change: `df52e7c2fb5605594022be85618039da45a7a7e5`, pushed.
   - It is a client-side prover change, owner-approved. The parent is the first pin, 3df10bfced17. The tree is 4441e8c32cb5c881975a421c597ba930f02abcf3, equal on every top-level entry to the privacy lead's candidate 4d19b312746e56243d82857b990acf20f4b5aef8 (`lead-pin-checks/pin3-tree-equality.tsv`).
   - Against 3df10bfced17, two prover files change: crates/aspis-r1-cost-probe/src/prover.rs, with lines appended after the end of the file, and crates/aspis-r1-cost-probe/src/host_sumcheck.rs, with line 116 changed in place.
   - On-chain checks on the candidate's host tree (`lead-pin-checks/cand-4d19b312746/`, check script v2):
