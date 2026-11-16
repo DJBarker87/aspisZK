@@ -173,7 +173,9 @@ the window algebra to identify semanticPackedValue with the exact existing
 scalarLaneAt packing. The full native composition is proved, but this final
 model packing identity is not yet claimed. The assigned digest producer is
 retained as the exact SemBFact_public_digest_packed hypothesis above. No
-AspisSemB-prefixed source was written or edited, and no copy kernel was proved.
+AspisSemB-prefixed source was written or edited. No copy window, pattern,
+active-mask, endpoint tensor-basis or finish kernel was proved. The ordinary
+point-expansion constructor is used for this lane’s marginal-selector bridge.
 No additional SemB hypothesis has been used to carry a P2-SEM-owned conclusion.
 
 Tasks 2–4 remain open: complete composition_parts and terminal_parts (including
@@ -184,3 +186,28 @@ domain counterexample was found. The next deliverable is the model window-
 packing identity, followed by the composition consumer.
 
 Status: target not yet established.
+
+## Landing review and corrected-environment catch-up
+
+Ran read-only from /Users/dominic/ZK/.worktrees/future-version:
+`python3 -I /Users/dominic/aspis-lead-infra/review_landing.py 57e0cb2288f`.
+The review finds 101/101 Lean sources with recorded SHA256 and clean exit-0
+evidence, no unapproved source constructs, no raised limits, no outside-scope
+changes, no co-author lines, and no merge conflict. Its corrected-environment
+list identifies nine earlier mask modules (round three), which are being
+recompiled unchanged in dependency order under the corrected LEAN_PATH.
+This is an environment-driven catch-up, not a repeated unchanged full suite.
+These modules are not in the new round-eight audit/packing/selector or landed
+DigFact_relationInputs import closure; their recompilation therefore does not
+invalidate or require repetition of those already-corrected focused compiles.
+The import-closure check used P2-SEM-ROUND8-DEPENDENCIES.json.
+
+All nine identified mask modules now pass unchanged against corrected bind
+objects, in dependency order (corrected-mask-1-1 through corrected-mask-9-1).
+Their exact receipts and source hashes are in COMPILES and selected in FINAL;
+their audits use only the standard three axioms. No source theorem was edited.
+The final dependency inventory includes this closure: 381/381 refinement
+sources match the selected cached source hashes. These nine earlier modules
+are additional reused declarations, not new round-eight theorem claims.
+The new Lean sources are committed at 57e0cb2288f; FINAL ties their exact
+checked hashes to that revision, distinct from their launch parent revision.
