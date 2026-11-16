@@ -22,6 +22,17 @@ theorem compact_header_length (encoded : Slice U8) (row : Nat)
   simp only [List.length_take,List.length_drop,modelBytes,List.length_map,he]
   omega
 
+/-- Direct use of the emitted below-fourteen path: no field validator is
+called and no payload canonicality condition is imposed. -/
+theorem parse_record_plain_header (row : U8) (frame : Slice U8)
+    (hr : row.val<14) (hl : frame.val.length=5+(rowShape row.val).2) :
+    r1_wire.parse_record row frame=.ok (.Ok (byteSlice frame 5 (rowShape row.val).2)) ↔
+      (modelBytes frame).take 5=
+        (⟨(rowShape row.val).1%256,Nat.mod_lt _ (by decide)⟩ :: le32 (rowShape row.val).2) := by
+  have h := parse_record_accepts row frame (by omega) hl
+  rw [parse_record_below14 row frame hr] at h ⊢
+  simpa only [show ¬14≤row.val by omega,false_implies,and_true] using h
+
 /-- The compact row's logical payload is exactly what the emitted validator
 receives; its validation condition is canonicality on the stored limbs. -/
 theorem expanded_frame_check (encoded : Slice U8) (row : U8) (frame : Slice U8)
@@ -83,7 +94,25 @@ theorem expanded_frame_check (encoded : Slice U8) (row : U8) (frame : Slice U8)
       exact hvm.trans hout.symm
     subst v
     rw [hvalid,hpm]
-  · simp only [hc,false_implies]
+  · obtain ⟨hss,hds,hse,hde,h32⟩ := semantic_offsets_step row.val hr
+    have hp : (compactRowPayload encoded row.val).length=(rowShape row.val).2 := by
+      have hstored : rowStored row.val=(rowShape row.val).2 := by simp [rowStored,hc]
+      simp only [compactRowPayload,slice,List.length_take,List.length_drop,
+        modelBytes,List.length_map,he]
+      rw [hstored] at hss
+      omega
+    have hlen : frame.val.length=5+(rowShape row.val).2 := by
+      have h := congrArg List.length hf
+      simp only [modelBytes,List.length_map,compactRowFrame,if_neg hc,List.length_append] at h
+      change frame.val.length=5+(rowShape row.val).2
+      have hh' : (List.take 5 (List.drop (semanticSrc row.val) (modelBytes encoded))).length=5 := hh
+      simp only [modelBytes] at hh' hp
+      rw [hh',hp] at h
+      exact h
+    have hparse := parse_record_accepts row frame hr hlen
+    have hplain := parse_record_plain_header row frame (by omega) hlen
+    rw [hhead] at hparse hplain
+    exact (hparse.symm.trans hplain).trans (by simp only [hc,false_implies,and_true])
 
 /-- Source checks and source frame values joined to model checks/frames. -/
 theorem wire_compact_collection (encoded bytes : Slice U8) (fuel : Nat) (row : U8)
@@ -106,6 +135,7 @@ theorem wire_compact_collection (encoded bytes : Slice U8) (fuel : Nat) (row : U
 
 #print axioms u8_successor_val
 #print axioms compact_header_length
+#print axioms parse_record_plain_header
 #print axioms expanded_frame_check
 #print axioms wire_compact_collection
 end
