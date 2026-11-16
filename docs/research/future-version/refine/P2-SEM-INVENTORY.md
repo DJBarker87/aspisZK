@@ -149,7 +149,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.P` (189).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:200 [iii]: both < P=2^31-1 => sum < 2^32, no u32 wrap; verifier:202 [iii]: guarded by s >= P.
 
 ### `aspis_core.field.CM31.add` — Funs.lean:678
 - Model: none.
@@ -173,19 +173,19 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.num.U64.wrapping_add`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:570 [i]: shift amount compile-time constant 31 < 64; verifier:571 [iii]: holds for EVERY u64 x: (x&P) < 2^31 and x>>31 < 2^33, sum < 2^34.
 
 ### `aspis_core.field.reduce_u64` — Funs.lean:247
 - Model: none.
 - Calls: `aspis_core.field.P` (189).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:250 [i]: shift amount is the literal 31 < 64; a right shift by a constant in range cannot wrap; verifier:251 [iii]: (x & P) <= 2^31-1 = P (attained at x = P) plus (x >> 31) <= 2^33-1 for any u64 x: sum <= 2^31-1 + 2^33-1 < 2^34, no wrap; holds for every u64 input; verifier:254 [i]: shift amount is the literal 31 < 64; a right shift by a constant in range cannot wrap; verifier:255 [iii]: after the first fold x1 <= 2^34, so (x1 & P) + (x1 >> 31) <= 2^31 + 8: no wrap; holds for every u64 input; verifier:258 [ii]: guarded by `x >= P` (Lean line 257, Rust field.rs:38) in the same function; x was cast from u64 after two folds so x <= P+3 fits u32.
 
 ### `aspis_core.field.QM31.mul` — Funs.lean:588
 - Model: none.
 - Calls: `aspis_core.field.P` (189); `aspis_core.field.QM31.mul.PP` (578); `aspis_core.field.QM31.mul.closure.Insts.CoreOpsFunctionFnTupleU64U64.call` (565); `aspis_core.field.reduce_u64` (247).
 - Externals/interfaces: `core.num.U64.wrapping_add`; `core.num.U64.wrapping_sub`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:609 [iii]: u-input cg+PP-dh: each product <= (P-1)^2 < 2^62, PP=P^2 > dh so subtraction stays >= 0, sum < 2P^2 < 2^63; verifier:611 [iii]: u-input cg+PP-dh: each product <= (P-1)^2 < 2^62, PP=P^2 > dh so subtraction stays >= 0, sum < 2P^2 < 2^63; verifier:612 [iii]: u-input cg+PP-dh: each product <= (P-1)^2 < 2^62, PP=P^2 > dh so subtraction stays >= 0, sum < 2P^2 < 2^63; verifier:613 [iii]: u-input cg+PP-dh: each product <= (P-1)^2 < 2^62, PP=P^2 > dh so subtraction stays >= 0, sum < 2P^2 < 2^63; verifier:617 [iii]: ch+dg <= 2(P-1)^2 < 2^63; verifier:618 [iii]: ch+dg <= 2(P-1)^2 < 2^63; verifier:619 [iii]: ch+dg <= 2(P-1)^2 < 2^63; verifier:623 [iii]: c0.a accumulation ae+PP-bf+2u+3p-v on canonical limbs: u,v = partial(n) <= 3P for n <= 2P^2 (the u-input contains PP, so it is not bounded by two canonical products); every partial sum is < 2^63 + 2^35 < 2^64 (the maximum reaches 2^63 + 2^31, e.g. at a=e=c=g=P-1, b=f=d=h=0), so no wrap; the final subtraction of v <= 3P from a term containing 3P is >= 0; verifier:624 [iii]: c0.a accumulation ae+PP-bf+2u+3p-v on canonical limbs: u,v = partial(n) <= 3P for n <= 2P^2 (the u-input contains PP, so it is not bounded by two canonical products); every partial sum is < 2^63 + 2^35 < 2^64 (the maximum reaches 2^63 + 2^31, e.g. at a=e=c=g=P-1, b=f=d=h=0), so no wrap; the final subtraction of v <= 3P from a term containing 3P is >= 0; verifier:625 [iii]: c0.a accumulation ae+PP-bf+2u+3p-v on canonical limbs: u,v = partial(n) <= 3P for n <= 2P^2 (the u-input contains PP, so it is not bounded by two canonical products); every partial sum is < 2^63 + 2^35 < 2^64 (the maximum reaches 2^63 + 2^31, e.g. at a=e=c=g=P-1, b=f=d=h=0), so no wrap; the final subtraction of v <= 3P from a term containing 3P is >= 0; verifier:626 [iii]: c0.a accumulation ae+PP-bf+2u+3p-v on canonical limbs: u,v = partial(n) <= 3P for n <= 2P^2 (the u-input contains PP, so it is not bounded by two canonical products); every partial sum is < 2^63 + 2^35 < 2^64 (the maximum reaches 2^63 + 2^31, e.g. at a=e=c=g=P-1, b=f=d=h=0), so no wrap; the final subtraction of v <= 3P from a term containing 3P is >= 0; verifier:627 [iii]: c0.a accumulation ae+PP-bf+2u+3p-v on canonical limbs: u,v = partial(n) <= 3P for n <= 2P^2 (the u-input contains PP, so it is not bounded by two canonical products); every partial sum is < 2^63 + 2^35 < 2^64 (the maximum reaches 2^63 + 2^31, e.g. at a=e=c=g=P-1, b=f=d=h=0), so no wrap; the final subtraction of v <= 3P from a term containing 3P is >= 0; verifier:628 [iii]: c0.a accumulation ae+PP-bf+2u+3p-v on canonical limbs: u,v = partial(n) <= 3P for n <= 2P^2 (the u-input contains PP, so it is not bounded by two canonical products); every partial sum is < 2^63 + 2^35 < 2^64 (the maximum reaches 2^63 + 2^31, e.g. at a=e=c=g=P-1, b=f=d=h=0), so no wrap; the final subtraction of v <= 3P from a term containing 3P is >= 0; verifier:629 [i]: compile-time constant (3*P or 2*P^2 = 2*PP; P=2^31-1); verifier:630 [iii]: c0.a accumulation ae+PP-bf+2u+3p-v on canonical limbs: u,v = partial(n) <= 3P for n <= 2P^2 (the u-input contains PP, so it is not bounded by two canonical products); every partial sum is < 2^63 + 2^35 < 2^64 (the maximum reaches 2^63 + 2^31, e.g. at a=e=c=g=P-1, b=f=d=h=0), so no wrap; the final subtraction of v <= 3P from a term containing 3P is >= 0; verifier:631 [iii]: c0.a accumulation ae+PP-bf+2u+3p-v on canonical limbs: u,v = partial(n) <= 3P for n <= 2P^2 (the u-input contains PP, so it is not bounded by two canonical products); every partial sum is < 2^63 + 2^35 < 2^64 (the maximum reaches 2^63 + 2^31, e.g. at a=e=c=g=P-1, b=f=d=h=0), so no wrap; the final subtraction of v <= 3P from a term containing 3P is >= 0; verifier:633 [iii]: c0.b accumulation af+be+u+2v <= 2(P-1)^2 + 9P < 2^63 + 2^35 < 2^64 (u,v <= 3P); no wrap; verifier:634 [iii]: c0.b accumulation af+be+u+2v <= 2(P-1)^2 + 9P < 2^63 + 2^35 < 2^64 (u,v <= 3P); no wrap; verifier:635 [iii]: c0.b accumulation af+be+u+2v <= 2(P-1)^2 + 9P < 2^63 + 2^35 < 2^64 (u,v <= 3P); no wrap; verifier:636 [iii]: c0.b accumulation af+be+u+2v <= 2(P-1)^2 + 9P < 2^63 + 2^35 < 2^64 (u,v <= 3P); no wrap; verifier:637 [iii]: c0.b accumulation af+be+u+2v <= 2(P-1)^2 + 9P < 2^63 + 2^35 < 2^64 (u,v <= 3P); no wrap; verifier:638 [iii]: c0.b accumulation af+be+u+2v <= 2(P-1)^2 + 9P < 2^63 + 2^35 < 2^64 (u,v <= 3P); no wrap; verifier:640 [iii]: c1.a accumulation ag+ce+2PP-bh-df: <= 2(P-1)^2+2P^2 < 4P^2 < 2^64, subtractions leave >= 2PP-2(P-1)^2 > 0; verifier:641 [iii]: c1.a accumulation ag+ce+2PP-bh-df: <= 2(P-1)^2+2P^2 < 4P^2 < 2^64, subtractions leave >= 2PP-2(P-1)^2 > 0; verifier:642 [iii]: c1.a accumulation ag+ce+2PP-bh-df: <= 2(P-1)^2+2P^2 < 4P^2 < 2^64, subtractions leave >= 2PP-2(P-1)^2 > 0; verifier:643 [i]: compile-time constant (3*P or 2*P^2 = 2*PP; P=2^31-1); verifier:644 [iii]: c1.a accumulation ag+ce+2PP-bh-df: <= 2(P-1)^2+2P^2 < 4P^2 < 2^64, subtractions leave >= 2PP-2(P-1)^2 > 0; verifier:645 [iii]: c1.a accumulation ag+ce+2PP-bh-df: <= 2(P-1)^2+2P^2 < 4P^2 < 2^64, subtractions leave >= 2PP-2(P-1)^2 > 0; verifier:646 [iii]: c1.a accumulation ag+ce+2PP-bh-df: <= 2(P-1)^2+2P^2 < 4P^2 < 2^64, subtractions leave >= 2PP-2(P-1)^2 > 0; verifier:647 [iii]: c1.a accumulation ag+ce+2PP-bh-df: <= 2(P-1)^2+2P^2 < 4P^2 < 2^64, subtractions leave >= 2PP-2(P-1)^2 > 0; verifier:648 [iii]: c1.a accumulation ag+ce+2PP-bh-df: <= 2(P-1)^2+2P^2 < 4P^2 < 2^64, subtractions leave >= 2PP-2(P-1)^2 > 0; verifier:650 [iii]: c1.b accumulation ah+bg+cf+de <= 4(P-1)^2 < 2^64; verifier:651 [iii]: c1.b accumulation ah+bg+cf+de <= 4(P-1)^2 < 2^64; verifier:652 [iii]: c1.b accumulation ah+bg+cf+de <= 4(P-1)^2 < 2^64; verifier:653 [iii]: c1.b accumulation ah+bg+cf+de <= 4(P-1)^2 < 2^64; verifier:654 [iii]: c1.b accumulation ah+bg+cf+de <= 4(P-1)^2 < 2^64; verifier:655 [iii]: c1.b accumulation ah+bg+cf+de <= 4(P-1)^2 < 2^64; verifier:656 [iii]: c1.b accumulation ah+bg+cf+de <= 4(P-1)^2 < 2^64.
 
 ### `aspis_core.field.PreparedQm31Multiplier.new.closure.Insts.CoreOpsFunctionFnTupleCM31ArrayM313.call` — Funs.lean:1524
 - Model: none.
@@ -239,13 +239,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.num.U64.wrapping_add`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:486 [i]: shift amount literal 31 < 64; a right shift cannot overflow; verifier:487 [iii]: (x & P) + (x >> 31) <= (2^31-1) + (2^33-1) < 2^34 for any u64 x.
 
 ### `aspis_core.field.QM31.square` — Funs.lean:504
 - Model: none.
 - Calls: `aspis_core.field.P` (189); `aspis_core.field.QM31.square.PP` (494); `aspis_core.field.QM31.square.closure.Insts.CoreOpsFunctionFnTupleU64U64.call` (480); `aspis_core.field.reduce_u64` (247).
 - Externals/interfaces: `core.num.U64.wrapping_add`; `core.num.U64.wrapping_sub`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:515 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:517 [iii]: a^2 + PP < 2^63; verifier:518 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:519 [iii]: minuend >= subtrahend: PP > (P-1)^2 >= sub-product (and for the -v step, minuend >= 5P-1 > v where v < 3*2^31); verifier:523 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:524 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:528 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:529 [iii]: a^2 + PP < 2^63; verifier:530 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:531 [iii]: minuend >= subtrahend: PP > (P-1)^2 >= sub-product (and for the -v step, minuend >= 5P-1 > v where v < 3*2^31); verifier:532 [iii]: u,v = partial(.) < 2^31+2^33 so 2u, 2v < 2^35; verifier:533 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:534 [i]: constant operands: 3*P and 2*PP; verifier:535 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:536 [iii]: minuend >= subtrahend: PP > (P-1)^2 >= sub-product (and for the -v step, minuend >= 5P-1 > v where v < 3*2^31); verifier:538 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:539 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:540 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:541 [iii]: u,v = partial(.) < 2^31+2^33 so 2u, 2v < 2^35; verifier:542 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:544 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:545 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:546 [i]: constant operands: 3*P and 2*PP; verifier:547 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:548 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:549 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:550 [iii]: minuend >= subtrahend: PP > (P-1)^2 >= sub-product (and for the -v step, minuend >= 5P-1 > v where v < 3*2^31); verifier:552 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:553 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:554 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:555 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034); verifier:556 [iii]: limbs<P so each product <= (P-1)^2 < 2^62 (PP=P^2<2^62); every intermediate is in [0,2^64) (field.rs:1033-1034).
 
 ### `aspis_core.state_only_hiding.mask_power_26` — Funs.lean:3227
 - Model: none.
@@ -257,7 +257,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.reduce_u64` (247).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:272 [iii]: u32 * u32 widened to u64 cannot wrap for any pair (max (2^32-1)^2 < 2^64); reduce_u64 accepts any u64.
 
 ### `aspis_core.field.CM31.mul_m31` — Funs.lean:1045
 - Model: none.
@@ -281,7 +281,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:3177 [ii]: variable>0 tested first.
 
 ### `aspis_core.state_only_hiding.selected_mask_linears_loop` — Funs.lean:3191
 - Model: none.
@@ -311,7 +311,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.P` (189).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:350 [iii]: else-branch of `self.0 == 0` (field.rs:125); P - self cannot underflow because self <= P (canonical).
 
 ### `aspis_core.state_only_hiding.cm31_mul_i` — Funs.lean:3122
 - Model: none.
@@ -329,7 +329,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.P` (189).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:224 [iii]: self < P so self + P < 2P < 2^32 (u32 does not wrap); verifier:225 [iii]: rhs < P <= self + P, so (self+P) - rhs >= 1, no underflow; verifier:227 [ii]: guarded by `s >= P` in the same branch (Lean line 226; Rust field.rs:118), so s - P cannot underflow.
 
 ### `aspis_core.state_only_hiding.cm31_mul_r` — Funs.lean:3131
 - Model: none.
@@ -383,7 +383,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.QM31.add` (691).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:3342 [ii]: guard `while exponent > 0` immediately before the decrement (state_only_hiding.rs:666).
 
 ### `aspis_core.state_only_hiding.state_only_selected_mask_value_loop2` — Funs.lean:3356
 - Model: none.
@@ -479,13 +479,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.num.U32.from_le_bytes`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22878 [ii]: only callers pass at in {0,4,8,12} (r1_wire.rs:199,200); verifier:22880 [ii]: same; verifier:22882 [ii]: same.
 
 ### `aspis_r1_cost_probe.r1_wire.validated_values_loop.body` — Funs.lean:22892
 - Model: none.
 - Calls: `aspis_r1_cost_probe.r1_wire.validated_limb` (22873).
 - Externals/interfaces: `aspis_core.field.QM31`; `core.slice.index.Slice.index`; `core.slice.index.SliceIndexRangeUsizeSlice`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22900 [ii]: value < N (rs:196); 32*value+32 <= 32*N, and 32*N is computed with checked_mul at r1_wire.rs:281, slice get(byte_offset..end) at :287 range-checks the payload; verifier:22901 [ii]: value < N (rs:196); 32*value+32 <= 32*N, and 32*N is computed with checked_mul at r1_wire.rs:281, slice get(byte_offset..end) at :287 range-checks the payload; verifier:22902 [ii]: value < N (rs:196); 32*value+32 <= 32*N, and 32*N is computed with checked_mul at r1_wire.rs:281, slice get(byte_offset..end) at :287 range-checks the payload; verifier:22914 [ii]: value < N (rs:196); 32*value+32 <= 32*N, and 32*N is computed with checked_mul at r1_wire.rs:281, slice get(byte_offset..end) at :287 range-checks the payload.
 
 ### `aspis_r1_cost_probe.r1_wire.validated_values_loop` — Funs.lean:22922
 - Model: none.
@@ -521,7 +521,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:23221 [iii]: 29 canonical limbs sum < 2^36 (r1_semantic.rs:129-130; 29*(P-1)); verifier:23226 [iii]: 29 canonical limbs sum < 2^36 (r1_semantic.rs:129-130; 29*(P-1)); verifier:23231 [iii]: 29 canonical limbs sum < 2^36 (r1_semantic.rs:129-130; 29*(P-1)); verifier:23236 [iii]: 29 canonical limbs sum < 2^36 (r1_semantic.rs:129-130; 29*(P-1)); verifier:23238 [ii]: i<28.
 
 ### `aspis_r1_cost_probe.r1_semantic.semantic_boundary_loop` — Funs.lean:23246
 - Model: none.
@@ -545,19 +545,19 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.num.U64.wrapping_add`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:2071 [i]: constant shift 31; verifier:2072 [iii]: none needed: (x&P)<2^31 and (x>>31)<2^33 for every u64, so the sum is < 2^34.
 
 ### `aspis_core.field.QM31.mul_add` — Funs.lean:2089
 - Model: none.
 - Calls: `aspis_core.field.P` (189); `aspis_core.field.QM31.mul_add.PP` (2079); `aspis_core.field.QM31.mul_add.closure.Insts.CoreOpsFunctionFnTupleU64U64.call` (2065); `aspis_core.field.reduce_u64` (247).
 - Externals/interfaces: `core.num.U64.wrapping_add`; `core.num.U64.wrapping_sub`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:2111 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2113 [iii]: c*g + PP <= 2*PP < 2^63 (PP = P^2 constant); verifier:2114 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2115 [iii]: c*g + PP - d*h: PP > d*h since d < P, no underflow; verifier:2119 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2120 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2121 [iii]: c*h + d*g <= 2(P-1)^2 < 2^63; verifier:2125 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2126 [iii]: a*e + PP <= 2*PP < 2^63; verifier:2127 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2128 [iii]: a*e + PP - b*f: PP > b*f since b,f < P, no underflow; verifier:2129 [iii]: 2 * u with u = partial(c*g + PP - d*h) <= (P-1) + 2^32 (fold of a value < 2^63): 2u < 2^34, no wrap; verifier:2130 [iii]: running sum a*e + PP - b*f + 2u < 2^63 + 2^34; verifier:2131 [i]: 3 * p with p = P as u64 a compile-time constant: constant-operand product; verifier:2132 [iii]: running sum + 3p < 2^63 + 2^35; verifier:2133 [iii]: subtracting v <= 3p: partial sum >= 3p >= v (v = partial(c*h + d*g) <= (P-1) + 2^32 - 1 = 3p), so no underflow; this is why the constant 3*p is added; verifier:2136 [iii]: adds the addend limb < P: total < 2^64; verifier:2138 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2139 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2140 [iii]: a*f + b*e <= 2(P-1)^2 < 2^63; verifier:2141 [iii]: running sum of two products plus u (< 3*2^31) plus 2v (< 3*2^32): < 2^64; verifier:2142 [iii]: running sum of two products plus u (< 3*2^31) plus 2v (< 3*2^32): < 2^64; verifier:2143 [iii]: running sum of two products plus u (< 3*2^31) plus 2v (< 3*2^32): < 2^64; verifier:2146 [iii]: adds the addend limb < P: total < 2^64; verifier:2148 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2149 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2150 [iii]: a*g + c*e <= 2(P-1)^2 < 2^63; verifier:2151 [i]: 2 * PP: product of literal 2 and the compile-time constant PP = P*P; verifier:2152 [iii]: a*g + c*e + 2PP <= 4PP - 4P + 2 < 2^64; verifier:2153 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2154 [iii]: subtracting b*h then d*f (each <= (P-1)^2) from a sum >= 2PP: stays >= 0 (2PP - 2(P-1)^2 > 0); verifier:2155 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2156 [iii]: subtracting b*h then d*f (each <= (P-1)^2) from a sum >= 2PP: stays >= 0 (2PP - 2(P-1)^2 > 0); verifier:2159 [iii]: adds the addend limb < P: total < 4P^2 + P < 2^64; verifier:2161 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2162 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2163 [iii]: sum of up to four products each <= (P-1)^2: <= 4(P-1)^2 < 2^64; verifier:2164 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2165 [iii]: sum of up to four products each <= (P-1)^2: <= 4(P-1)^2 < 2^64; verifier:2166 [iii]: each u64 limb product of two limbs < P is <= (P-1)^2 < 2^62 (u32 widened to u64 before the product); verifier:2167 [iii]: sum of up to four products each <= (P-1)^2: <= 4(P-1)^2 < 2^64; verifier:2170 [iii]: adds the addend limb < P: 4(P-1)^2 + P < 2^64.
 
 ### `aspis_r1_cost_probe.r1_semantic.semantic_value_loop.body` — Funs.lean:23160
 - Model: none.
 - Calls: `aspis_core.field.QM31.mul_add` (2089).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:23169 [ii]: i > 0 (rs:197); i starts at 28.
 
 ### `aspis_r1_cost_probe.r1_semantic.semantic_value_loop` — Funs.lean:23180
 - Model: none.
@@ -575,7 +575,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `aspis_r1_cost_probe.r1_wire.Error.RowOrder`; `core.result.Result.Err`; `core.result.Result.Ok`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:12550 [ii]: row <= 26 < 96 at EVERY caller: semantic_validated checks row<=24 (r1_wire.rs:357); circle_validated matches only 25|26 (r1_wire.rs:370-373); sample_block calls parse_record(row,..) first, row_shape accepts only 0..=26 (r1_wire.rs:39-48, :348); r1_wire.rs:944 guards row>24 before :949; verifier:12562 [ii]: next_row == row (check r1_wire.rs:327) and row <= 26 as above => next_row+1 <= 27.
 
 ### `aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.framed` — Funs.lean:12570
 - Model: none.
@@ -593,7 +593,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.num.U32.from_le_bytes`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:9603 [ii]: i < 8 by guard sampler.rs:24; verifier:9605 [ii]: 4*i+1 <= 29; verifier:9607 [ii]: <=30; verifier:9609 [ii]: <=31; verifier:9614 [ii]: i < 8 guard.
 
 ### `aspis_r1_cost_probe.sampler.qm31_digits_loop0` — Funs.lean:9622
 - Model: none.
@@ -605,7 +605,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.P` (189).
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:9551 [ii]: j - 1 under `while j > 0` (sampler.rs:11; Lean `j > 0` guard); j starts at 8; verifier:9552 [iii]: the shift amount is the literal 32 (< 64) and remainder < P < 2^31, so remainder << 32 loses no bits (< 2^63); remainder starts 0 and is reassigned `dividend % P` (sampler.rs:15) so remainder < P at every entry.
 
 ### `aspis_r1_cost_probe.sampler.qm31_div_pass_loop` — Funs.lean:9569
 - Model: none.
@@ -623,7 +623,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_r1_cost_probe.sampler.qm31_div_pass` (9582).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:9646 [ii]: i + 1 with i < 4 (`while i < 4`, sampler.rs:36).
 
 ### `aspis_r1_cost_probe.sampler.qm31_digits_loop1` — Funs.lean:9654
 - Model: none.
@@ -653,7 +653,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_r1_cost_probe.r1_semantic.semantic_boundary` (23261); `aspis_r1_cost_probe.r1_semantic.semantic_value` (23196); `aspis_r1_cost_probe.r1_wire.Prefix.validated_record` (12516); `aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated` (12590); `aspis_r1_cost_probe.r1_wire.ValidatedRecord.decode_k` (22948).
 - Externals/interfaces: `aspis_core.field.QM31`; `aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31`; `aspis_r1_cost_probe.r1_wire.Error`; `aspis_r1_cost_probe.r1_wire.Error.Boundary`; `aspis_r1_cost_probe.r1_wire.SemanticTranscript`; `core.cmp.PartialEq.ne.trait_default`; `core.convert.FromSame`; `core.ops.control_flow.ControlFlow.Break`; `core.ops.control_flow.ControlFlow.Continue`; `core.result.Result.Err`; `core.result.Result.Insts.CoreOpsTry.branch`; `core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual`; `core.result.Result.Ok`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:23303 [ii]: round is a literal 0..9 at all ten call sites (r1_semantic.rs:248-285 and the prover variant 299-327) => row <= 24.
 
 ### `aspis_r1_cost_probe.r1_semantic.semantic_rounds` — Funs.lean:23361
 - Model: R3SemanticEquationCore.lean (Equations; no emitted loop counterpart).
@@ -701,7 +701,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:23000 [ii]: i<10 (from_fn over the 10-element mask array), so <=25; claims[0] indexed with bounds check.
 
 ### `aspis_r1_cost_probe.r1_semantic.verify_finish_unobserved.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:23010
 - Model: none.
@@ -773,7 +773,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.M31.mul` (266); `aspis_core.field.M31.reduce_u64` (374); `aspis_core.field.M31.sub` (220).
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:417 [iii]: u64::from(u32)+u64::from(u32): cannot wrap for any u32 inputs (type bound); verifier:422 [iii]: u64::from(u32)+u64::from(u32): cannot wrap for any u32 inputs (type bound); verifier:423 [iii]: (a+b)*(c+d) with a,b,c,d < P: each sum < 2P < 2^32, product < 2^64 (field.rs:311-314 comment). Requires components < 2^31 (canonical); fails for arbitrary u32.
 
 ### `aspis_core.field.CM31.neg` — Funs.lean:435
 - Model: none.
@@ -785,7 +785,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.M31.double` (211); `aspis_core.field.M31.mul` (266); `aspis_core.field.M31.reduce_u64` (374); `aspis_core.field.P` (189).
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:390 [iii]: a, b < P so a + b < 2P fits u64 (u32 values widened to u64 first); verifier:393 [iii]: a, b < P so a + b < 2P fits u64 (u32 values widened to u64 first); verifier:395 [iii]: a + P - b: (a + P) >= b since b < P, no underflow; verifier:396 [iii]: (a+b) <= 2P-2 and (a+P-b) <= 2P-1, product <= (2P-2)(2P-1) < 4P^2 = 2^64 - 2^34 + 4 < 2^64: no wrap (the Rust comment at field.rs:327-328 states 'product strictly below 2^64').
 
 ### `aspis_core.field.M31.is_zero` — Funs.lean:156
 - Model: none.
@@ -935,7 +935,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.QM31.sub` (665).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22273 [ii]: index - 1 under `while index > 0` (Selectors::expand, :152); verifier:22277 [ii]: 2 * index with index < len <= N/2 (len doubles per coordinate from 1; Selectors::expand is called only from Selectors::at_point (:163-164) with 6 coordinates for N = 64 and 4 coordinates for N = 16), so 2*index + 1 < N; verifier:22279 [ii]: 2 * index with index < len <= N/2 (len doubles per coordinate from 1; Selectors::expand is called only from Selectors::at_point (:163-164) with 6 coordinates for N = 64 and 4 coordinates for N = 16), so 2*index + 1 < N; verifier:22280 [ii]: 2 * index + 1 <= N - 1 as above.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.expand_loop0_loop0` — Funs.lean:22290
 - Model: none.
@@ -947,7 +947,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.new` (1539); `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.expand_loop0_loop0` (22290).
 - Externals/interfaces: `core.slice.iter.IteratorSliceIter.next`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22322 [ii]: len * 2 with len <= 32 before the last doubling (<= 6 coordinates) so len <= 64.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.expand_loop0` — Funs.lean:22330
 - Model: none.
@@ -989,7 +989,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691); `aspis_statement.pool_v1.pair_forest_copy_terminal.constants.ACTIVE_ROW_MASKS` (21914).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21979 [ii]: block + 1 under `while block < constants::ACTIVE_ROW_MASKS.len()` (64) in Selectors::active_mask_basis.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.active_mask_basis_loop0` — Funs.lean:21988
 - Model: none.
@@ -1007,7 +1007,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691); `aspis_core.field.QM31.mul` (588); `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.active_mask_basis.MASKS` (21935).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22081 [ii]: coordinate + 1 under `while coordinate < MASKS.len()` (7).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.active_mask_basis_loop1` — Funs.lean:22090
 - Model: none.
@@ -1055,7 +1055,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_GROUP_LOCAL_COORDINATE_GROUPS` (20510); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_GROUP_LOCAL_COORDINATE_LOCALS` (20234).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20549 [i]: coordinate + 1 under `while coordinate < COPY_GROUP_LOCAL_COORDINATE_GROUPS.len()`; const-evaluated.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.build_group_local_coordinates_loop` — Funs.lean:20559
 - Model: none.
@@ -1097,7 +1097,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_LOCAL_COORDINATE_GROUPS` (20219); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_LOCAL_COORDINATE_LOCALS` (21197); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_LOCAL_COORDINATE_PATTERNS` (21449).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21496 [i]: coordinate + 1 under `while coordinate < COPY_PATTERN_LOCAL_COORDINATE_GROUPS.len()`; const fn used only in the const COPY_PATTERN_LOCAL_COORDINATES (:622).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.build_pattern_local_coordinates_loop` — Funs.lean:21507
 - Model: none.
@@ -1139,7 +1139,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_GROUP_LOCAL_COORDINATES` (20588); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_LOCAL_COORDINATES` (21538); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_SELECTOR_TENSOR_PATTERN_OFFSET` (21172); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_SELECTOR_TENSOR_WEIGHT_OFFSET` (20321); `aspis_statement.pool_v1.pair_forest_copy_terminal.selected_binary_weight` (21436).
 - Externals/interfaces: `core.convert.num.FromUsizeU16.from`; `core.convert.num.FromUsizeU8.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21558 [ii]: side + usize::from(endpoint.slot): side is the literal 0 or 2 at both callers (pair_forest_copy_terminal.rs:1054-1068), slot is a u8 from the generated link table with values 0 or 1; verifier:21561 [i]: row >> 4: shift by the literal 4 (< 64) cannot wrap; verifier:21569 [ii]: COPY_SELECTOR_TENSOR_WEIGHT_OFFSET (30) + group_local, group_local is a u8 widened to usize (<= 255): sum <= 285; verifier:21587 [ii]: COPY_SELECTOR_TENSOR_PATTERN_OFFSET (60) + pattern_local, pattern_local is a u8 widened to usize (<= 255): sum <= 315; verifier:21593 [ii]: COPY_SELECTOR_TENSOR_PATTERN_OFFSET (60) + pattern_local, pattern_local is a u8 widened to usize (<= 255): sum <= 315.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.constants.COPY_LINKS` — Funs.lean:19253
 - Model: none.
@@ -1163,13 +1163,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.M31.ONE` (1384); `aspis_statement.pool_v1.pair_forest_copy_terminal.PoolV1PairForestCompiledVariantV1.Insts.CoreCmpPartialEqPoolV1PairForestCompiledVariantV1.eq` (21614).
 - Externals/interfaces: `aspis_statement.pool_v1.pair_forest_copy_terminal.PoolV1PairForestCompiledVariantV1.PrivateTransfer`; `aspis_statement.pool_v1.pair_forest_copy_terminal.PoolV1PairForestCompiledVariantV1.Withdrawal`; `core.convert.num.FromU32Bool.from`; `core.convert.num.FromU32U8.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21658 [ii]: shift amount weight_level < 64 (wrapping_shr masks the amount to 6 bits); I counted the generated table: weight_level in 0..=19 over all entries; verifier:21661 [ii]: 1 - bit where bit = (x >> k) & 1 in {0,1} (mask in the same expression), so no wrap; verifier:21665 [ii]: shift amount weight_level < 64 (wrapping_shr masks the amount to 6 bits); I counted the generated table: weight_level in 0..=19 over all entries.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.evaluate_with_selectors_loop.body` — Funs.lean:22148
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.POOL_V1_PAIR_FOREST_COPY_TERMINAL_LINKS_V1` (22138); `aspis_statement.pool_v1.pair_forest_copy_terminal.accumulate_endpoint_selector_tensor_basis` (21548); `aspis_statement.pool_v1.pair_forest_copy_terminal.constants.COPY_LINKS` (19253); `aspis_statement.pool_v1.pair_forest_copy_terminal.link_weight` (21631).
 - Externals/interfaces: `alloc.vec.Vec.deref_mut`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22180 [ii]: link_index<136.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.evaluate_with_selectors_loop` — Funs.lean:22190
 - Model: none.
@@ -1193,7 +1193,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691); `aspis_core.field.QM31.mul` (588); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_COORDINATE_PATTERNS` (21009); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_GROUP_OFFSETS` (20999).
 - Externals/interfaces: `core.convert.num.FromUsizeU8.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21031 [ii]: group + 1 under `while group < values.len()` (4); verifier:21049 [ii]: coordinate + 1 under `while coordinate < COPY_PATTERN_GROUP_OFFSETS[group+1]` (const table, <= 26).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_pattern_basis_values_loop0_loop0` — Funs.lean:21058
 - Model: none.
@@ -1205,7 +1205,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_GROUP_OFFSETS` (20999); `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_pattern_basis_values_loop0_loop0` (21058).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21096 [ii]: group + 1 under `while group < values.len()` (4).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_pattern_basis_values_loop0` — Funs.lean:21105
 - Model: none.
@@ -1235,7 +1235,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_GROUP_LOCAL_COORDINATES` (20588); `aspis_statement.pool_v1.pair_forest_copy_terminal.constants.COPY_LINKS` (19253).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20623 [i]: counts[..] += 1 (u16): at most 2 * 136 = 272 increments over 30 counters (COPY_LINKS has 136 entries); const-evaluated; verifier:20626 [i]: 2 + link.consumer.slot (slot is a small constant in the generated table); const-evaluated; verifier:20633 [i]: counts[..] += 1 (u16): at most 2 * 136 = 272 increments over 30 counters (COPY_LINKS has 136 entries); const-evaluated; verifier:20635 [i]: link_index + 1 under `while link_index < COPY_LINKS.len()` (136); const-evaluated.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.build_copy_tag_coordinate_offsets_loop0` — Funs.lean:20644
 - Model: none.
@@ -1247,7 +1247,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20673 [i]: coordinate + 1 under `while coordinate < counts.len()` (30); const-evaluated; verifier:20674 [i]: offsets[c] + counts[c] (u16): prefix sums <= 272; const-evaluated; verifier:20676 [i]: coordinate + 1 under `while coordinate < counts.len()` (30); const-evaluated.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.build_copy_tag_coordinate_offsets_loop1` — Funs.lean:20685
 - Model: none.
@@ -1277,7 +1277,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_TAG_TERMS` (20403).
 - Externals/interfaces: `core.convert.num.FromU64U32.from`; `core.convert.num.FromUsizeU8.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20749 [iii]: limb < P times tag <= 1124073607: <= (P-1)*1.13e9 < 2^62; verifier:20751 [iii]: raw[k] accumulates at most four such products: <= 4*(P-1)*1.13e9 ~ 9.7e18 < 2^64 = 1.8e19; verifier:20755 [iii]: limb < P times tag <= 1124073607: <= (P-1)*1.13e9 < 2^62; verifier:20757 [iii]: raw[k] accumulates at most four such products: <= 4*(P-1)*1.13e9 ~ 9.7e18 < 2^64 = 1.8e19; verifier:20761 [iii]: limb < P times tag <= 1124073607: <= (P-1)*1.13e9 < 2^62; verifier:20763 [iii]: raw[k] accumulates at most four such products: <= 4*(P-1)*1.13e9 ~ 9.7e18 < 2^64 = 1.8e19; verifier:20767 [iii]: limb < P times tag <= 1124073607: <= (P-1)*1.13e9 < 2^62; verifier:20769 [iii]: raw[k] accumulates at most four such products: <= 4*(P-1)*1.13e9 ~ 9.7e18 < 2^64 = 1.8e19; verifier:20771 [ii]: index + 1 with index < chunk_end <= end <= 272 (end from COPY_TAG_COORDINATE_OFFSETS, a const table of u16 prefix sums <= 272).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_dot_loop0_loop0` — Funs.lean:20780
 - Model: none.
@@ -1289,7 +1289,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.M31.add` (196); `aspis_core.field.M31.reduce_u64` (374).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20814 [ii]: limb + 1 under `while limb < output.len()` (4).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_dot_loop0_loop1` — Funs.lean:20823
 - Model: none.
@@ -1301,7 +1301,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_dot_loop0_loop0` (20780); `aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_dot_loop0_loop1` (20823).
 - Externals/interfaces: `core.cmp.OrdUsize`; `core.cmp.min`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20852 [ii]: index + 4 with index < end <= 272 (`while index < end`, :706; end from the const table COPY_TAG_COORDINATE_OFFSETS <= 272).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_dot_loop0` — Funs.lean:20869
 - Model: none.
@@ -1313,7 +1313,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.CM31.new` (1431); `aspis_core.field.M31.ZERO` (1376); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_TAG_COORDINATE_OFFSETS` (20718); `aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_dot_loop0` (20869).
 - Externals/interfaces: `core.convert.num.FromUsizeU16.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20897 [ii]: coordinate + 1 indexes COPY_TAG_COORDINATE_OFFSETS; coordinate is below the caller's loop bound (rs:869-872 coordinate < COPY_GROUP_LOCAL_COORDINATE_GROUPS.len(); rs:889 coordinate+index < end <= 30).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_value` — Funs.lean:20916
 - Model: none.
@@ -1325,7 +1325,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.ZERO` (855); `aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_value` (20916).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20940 [ii]: coordinate + index with index < 4 (from_fn over [QM31;4], `index < count`) and coordinate < end <= 30 (COPY_GROUP_LOCAL_GROUP_OFFSETS const table, :876).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:20952
 - Model: none.
@@ -1349,7 +1349,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.ZERO` (855); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_SELECTOR_TENSOR_WEIGHT_OFFSET` (20321).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20343 [ii]: index<count so coordinate+index<end; COPY_SELECTOR_TENSOR_WEIGHT_OFFSET const; result indexes scratch (bounds-checked); verifier:20346 [ii]: index<count so coordinate+index<end; COPY_SELECTOR_TENSOR_WEIGHT_OFFSET const; result indexes scratch (bounds-checked).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:20356
 - Model: none.
@@ -1373,7 +1373,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.ZERO` (855); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_GROUP_LOCAL_COORDINATE_LOCALS` (20234).
 - Externals/interfaces: `core.convert.num.FromUsizeU8.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:20259 [ii]: index<count=min(4,end-coordinate) so coordinate+index<end; end from const table COPY_GROUP_LOCAL_GROUP_OFFSETS.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:20274
 - Model: none.
@@ -1409,7 +1409,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.iter.range.IteratorRange.next`; `core.iter.range.StepUsize`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:1702 [iii]: u32 canonical components widened: product < 2^62 (any u32 pair fits u64); verifier:1705 [iii]: sums[component][channel] accumulates N products each <= (P-1)^2; N <= 4 gives 4*(P-1)^2 < 2^64 (doc comment on qm31_accumulate_product_channels, field.rs:515-520).
 
 ### `aspis_core.field.qm31_accumulate_product_channels_loop0_loop0` — Funs.lean:1715
 - Model: none.
@@ -1439,7 +1439,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.qm31_accumulate_product_channels` (1774).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:1816 [ii]: index < N (rs:553).
 
 ### `aspis_core.field.qm31_sum_products_small_loop` — Funs.lean:1824
 - Model: none.
@@ -1481,7 +1481,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691); `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31` (20983); `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeQM31` (20387); `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31` (20305); `aspis_statement.pool_v1.pair_forest_copy_terminal.qm31_sum_products_up_to4` (21138).
 - Externals/interfaces: `core.array.from_fn`; `core.cmp.OrdUsize`; `core.cmp.min`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21235 [ii]: coordinate < end (Lean line 'if coordinate < end'; rs:885) so end - coordinate > 0; verifier:21261 [ii]: count = min(4, end-coordinate) <= end-coordinate, so coordinate+count <= end <= 30 (COPY_GROUP_LOCAL_GROUP_OFFSETS rs:564 = [0,9,15,26,30]).
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis_loop0_loop0` — Funs.lean:21270
 - Model: none.
@@ -1493,7 +1493,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_GROUP_LOCAL_GROUP_OFFSETS` (21212); `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis_loop0_loop0` (21270).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21305 [ii]: group < values.len() = 4 (rs:882); group+1 <= 4 indexes the 5-entry COPY_GROUP_LOCAL_GROUP_OFFSETS; verifier:21317 [ii]: group < values.len() = 4 (rs:882); group+1 <= 4 indexes the 5-entry COPY_GROUP_LOCAL_GROUP_OFFSETS.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis_loop0` — Funs.lean:21326
 - Model: none.
@@ -1511,7 +1511,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691); `aspis_core.field.QM31.mul` (588); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_LOCAL_COORDINATE_GROUPS` (20219); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_LOCAL_COORDINATE_LOCALS` (21197); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_PATTERN_LOCAL_OUTPUT_COORDINATES` (21182); `aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_SELECTOR_TENSOR_PATTERN_OFFSET` (21172).
 - Externals/interfaces: `core.convert.num.FromUsizeU8.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21374 [ii]: coordinate < COPY_PATTERN_LOCAL_COORDINATE_GROUPS.len() = 43 (rs:920, table rs:566); 60 + coordinate <= 102; verifier:21381 [ii]: coordinate < COPY_PATTERN_LOCAL_COORDINATE_GROUPS.len() = 43 (rs:920, table rs:566); 60 + coordinate <= 102.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_basis_loop1` — Funs.lean:21390
 - Model: none.
@@ -1571,7 +1571,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.mul` (588).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21792 [ii]: slot + 1 under `while slot < powers.len()` (8) in pattern_values_windowed.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed_loop` — Funs.lean:21801
 - Model: none.
@@ -1583,7 +1583,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.QM31.add` (691).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:21726 [ii]: start in {0,1,2,8} (callers :314-317), slot<8, so <=15<16=openings.len(); verifier:21730 [ii]: slot<8.
 
 ### `aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_window_loop` — Funs.lean:21739
 - Model: none.
@@ -1643,7 +1643,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_semantic_terminal.POOL_V1_PAIR_FOREST_SELECTED_TERMINAL_COLUMNS_V1` (16365).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:16385 [ii]: point in {0,1,2}, COLUMNS=28 => <=56; verifier:16386 [ii]: column<28 at all callers (from_fn over 16-element arrays z/succ_z/xor12_z; 16+column with column<10; SELECTED_H1/G constants), so index<=83<84=claims.len().
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut` — Funs.lean:16593
 - Model: none.
@@ -1721,7 +1721,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_semantic_terminal.POOL_V1_PAIR_FOREST_TERMINAL_C1_COLUMNS_V1` (16354); `aspis_statement.pool_v1.pair_forest_semantic_terminal.selected_claim` (16378).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:16403 [ii]: column<10 = STATE_ONLY_HIDING_MASK_ONLY_C1_COLUMNS (from_fn array length), so <=25.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts.closure_3.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:16416
 - Model: none.
@@ -1745,7 +1745,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.QM31.add` (691).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22409 [ii]: guard `while index > 0` (SF:1294).
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts_loop0` — Funs.lean:22422
 - Model: none.
@@ -1757,7 +1757,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.QM31.add` (691).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22450 [ii]: guard `while index > 0` (SF:1297).
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts_loop1` — Funs.lean:22463
 - Model: none.
@@ -1775,7 +1775,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:16666 [i]: constant shift 30 < 32.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high_loop0_loop0.body` — Funs.lean:18472
 - Model: none.
@@ -1817,7 +1817,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: R0P/Copy.lean:25 (copySelectorRow).
 - Calls: `aspis_core.field.QM31.mul` (588).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17851 [i]: shift amount constant 4.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK` — Funs.lean:17893
 - Model: none.
@@ -1847,13 +1847,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.CM31.new` (1431); `aspis_core.field.M31.reduce_u64` (374); `aspis_core.field.P` (189); `aspis_core.field.QM31.Insts.CoreMarkerCopy` (1502); `aspis_core.field.QM31.ZERO` (855); `aspis_core.field.qm31_pack_base4.closure.Insts.CoreOpsFunctionFnTupleM31U64.call` (2201).
 - Externals/interfaces: `aspis_core.field.QM31`; `core.array.Array.index_mut`; `core.convert.num.FromU64U32.from`; `core.ops.index.IndexMutSlice`; `core.slice.Slice.copy_from_slice`; `core.slice.index.SliceIndexRangeToUsizeSlice`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:2239 [iii]: p - limb with limb < P <= p: no underflow; verifier:2240 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2244 [iii]: 2*limb with limb < P: below 2^32, u64 does not wrap; verifier:2245 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2249 [iii]: p - limb with limb < P <= p: no underflow; verifier:2250 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2254 [iii]: p - limb with limb < P <= p: no underflow; verifier:2255 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2256 [i]: 2 * p: literal 2 times the compile-time constant p = P as u64; verifier:2260 [iii]: 2*limb with limb < P: below 2^32, u64 does not wrap; verifier:2261 [iii]: 2*p - 2*limb: limb < P so 2p >= 2limb, no underflow; verifier:2262 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2269 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2270 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2271 [iii]: 2*limb with limb < P: below 2^32, u64 does not wrap; verifier:2272 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2273 [iii]: 2*limb with limb < P: below 2^32, u64 does not wrap; verifier:2274 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2275 [iii]: p - limb with limb < P <= p: no underflow; verifier:2276 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2283 [iii]: p - limb with limb < P <= p: no underflow; verifier:2284 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2288 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2292 [iii]: p - limb with limb < P <= p: no underflow; verifier:2293 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2300 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2304 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap; verifier:2308 [iii]: running sum of at most six terms each <= 2P: accumulator < 8P < 2^34, no wrap.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut` — Funs.lean:17672
 - Model: none.
 - Calls: `aspis_core.field.QM31.ZERO` (855).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17683 [ii]: group in first..=last, last=(start+N-1)/4 (SF:128-130); packed[group] index-checked at SF:139; every caller passes constant start and N (SF:406,407,426,525,535,570,1171,1198; test :1813); verifier:17684 [ii]: slot < 4 (from_fn over [_;4]); same bound; verifier:17687 [i]: start and N are literals at every call site (see 132); verifier:17690 [ii]: guarded by `source >= start` (SF:133) in the same branch.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:17701
 - Model: none.
@@ -1889,7 +1889,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted_loop` (17780).
 - Externals/interfaces: `core.ops.range.RangeInclusive.new`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17803 [i]: start + N - 1 with start a literal at every call site and N a fixed array length >= 2 (16,17,33,2,12,DIGEST_ELEMS,scalars); no empty array so N-1 never underflows; verifier:17804 [i]: start + N - 1 with start a literal at every call site and N a fixed array length >= 2 (16,17,33,2,12,DIGEST_ELEMS,scalars); no empty array so N-1 never underflows.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.lift_m31` — Funs.lean:16727
 - Model: none.
@@ -1901,7 +1901,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616).
 - Externals/interfaces: `core.iter.range.IteratorRange.next`; `core.iter.range.StepUsize`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17573 [ii]: lane in 0..DIGEST_ELEMS (=8) (for loop SF:615); verifier:17576 [ii]: same.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.occupancy_lanes_factored_loop` — Funs.lean:17585
 - Model: none.
@@ -1943,7 +1943,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.PreparedQm31Multiplier.new` (1539); `aspis_core.field.QM31.ONE` (705); `aspis_core.field.QM31.ZERO` (855); `aspis_core.field.QM31.mul` (588); `aspis_core.field.QM31.sub` (665); `aspis_statement.poseidon2.RATE` (16232).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18395 [i]: RATE and the literal are consts (RATE=8, poseidon2); verifier:18406 [i]: RATE and the literal are consts (RATE=8, poseidon2); verifier:18417 [i]: RATE and the literal are consts (RATE=8, poseidon2); verifier:18428 [i]: RATE and the literal are consts (RATE=8, poseidon2); verifier:18439 [i]: RATE and the literal are consts (RATE=8, poseidon2); verifier:18450 [i]: RATE and the literal are consts (RATE=8, poseidon2); verifier:18461 [i]: RATE and the literal are consts (RATE=8, poseidon2).
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_path_lanes` — Funs.lean:18570
 - Model: none.
@@ -2033,7 +2033,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.new` (1539); `aspis_core.field.QM31.add` (691); `aspis_core.field.QM31.mul` (588); `aspis_core.field.QM31.mul_m31` (1058); `aspis_core.field.QM31.sub` (665); `aspis_statement.pool_v1.pair_forest_semantic_terminal.absorption_lanes_factored` (18697); `aspis_statement.pool_v1.pair_forest_semantic_terminal.initial_variant_selectors` (18794); `aspis_statement.pool_v1.pair_forest_semantic_terminal.semantic_initial_and_absorption.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31` (18778); `aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high` (18554); `aspis_statement.poseidon2.RATE` (16232); `aspis_statement.spend.DOMAIN_NOTE` (18602); `aspis_statement.spend.DOMAIN_NULLIFIER` (18609); `aspis_statement.spend.DOMAIN_OWNER_KEY` (18617).
 - Externals/interfaces: `core.array.from_fn`; `core.ops.range.Range`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18887 [i]: poseidon2::RATE + 1 = 9: RATE is the const 8 (poseidon2.rs:57), both operands constant; verifier:18892 [i]: poseidon2::RATE + 1 = 9: RATE is the const 8 (poseidon2.rs:57), both operands constant.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_schedule_lanes` — Funs.lean:18920
 - Model: none.
@@ -2045,7 +2045,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.ZERO` (855).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18031 [ii]: group in first..=last = 12..=20 (start=49,N=33) so 4*group<=80; verifier:18032 [ii]: slot<4 (from_fn over [QM31;4]), group<=20: source<=83; verifier:18035 [i]: start=49 at the only non-test caller (semantic_terminal.rs:528; test caller :1814 also 49), N=33; verifier:18038 [ii]: source>=start checked first.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted_shared_selector.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:18049
 - Model: none.
@@ -2081,13 +2081,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted_shared_selector_loop` (18130).
 - Externals/interfaces: `core.ops.range.RangeInclusive.new`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18156 [i]: start=49,N=33 at every call site (:528,:1814); N>=1 so subtraction safe; verifier:18157 [i]: start=49,N=33 at every call site (:528,:1814); N>=1 so subtraction safe.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut` — Funs.lean:17902
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row` (17846); `aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK` (17893).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17911 [i]: both const (VALUE_AUXILIARY_BLOCK=63, SF:59); verifier:17913 [i]: local from the literal array [0,2,4] (SF:489): values 1008,1010,1012.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:17923
 - Model: none.
@@ -2111,7 +2111,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.square` (504); `aspis_core.field.QM31.sub` (665).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18182 [ii]: index<10.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop0` — Funs.lean:18191
 - Model: none.
@@ -2123,7 +2123,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.square` (504); `aspis_core.field.QM31.sub` (665).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18221 [ii]: 10 + index with index < 10 (`while index < 10`, :501): <= 19 < 33 = range.len(); verifier:18223 [ii]: index + 1 with index < 10.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop1` — Funs.lean:18232
 - Model: none.
@@ -2135,7 +2135,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.square` (504); `aspis_core.field.QM31.sub` (665).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18262 [ii]: index<10 so <=29<33=range.len(); verifier:18264 [ii]: index<10.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop2` — Funs.lean:18273
 - Model: none.
@@ -2147,7 +2147,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17979 [ii]: guard `while i > 0` (SF:187).
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.reconstruct_10_loop` — Funs.lean:17991
 - Model: none.
@@ -2165,7 +2165,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.ZERO` (855); `aspis_core.field.QM31.add` (691); `aspis_core.field.QM31.mul` (588); `aspis_core.field.QM31.mul_m31` (1058); `aspis_core.field.QM31.sub` (665); `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row` (17846); `aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK` (17893); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted` (17797); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted_shared_selector` (18148); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31` (17954); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop0` (18191); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop1` (18232); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop2` (18273); `aspis_statement.pool_v1.pair_forest_semantic_terminal.reconstruct_10` (18007).
 - Externals/interfaces: `core.array.Array.map`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18322 [i]: shift amount constant 10, value constant 1; verifier:18328 [i]: shift amount constant 20; verifier:18342 [i]: consts (VAB=63); verifier:18344 [i]: consts.
 
 ### `aspis_core.field.M31.constructor` — Funs.lean:1322
 - Model: none.
@@ -2219,13 +2219,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.M31.add` (196); `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.PreparedQm31Multiplier.new` (1539); `aspis_core.field.QM31.ZERO` (855); `aspis_core.field.QM31.sub` (665); `aspis_core.field.qm31_pack_base4` (2214); `aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root` (16907); `aspis_statement.pool_v1.pair_forest_semantic_terminal.lift_m31` (16727); `aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK` (16802); `aspis_statement.poseidon2.RATE` (16232).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:16932 [ii]: `next_pair_index >> (level as u32)` with level < 20: the only caller append_levels_packed_selector_tensor loops `while level < 20` (:977); shift amount < 64 so wrapping_shr does not mask; verifier:16943 [i]: poseidon2::RATE + k for the literals k = 1..7 and RATE = 8 (poseidon2.rs:57): all operands compile-time constants (index <= 15 < POSEIDON2_WIDTH); verifier:16950 [i]: poseidon2::RATE + k for the literals k = 1..7 and RATE = 8 (poseidon2.rs:57): all operands compile-time constants (index <= 15 < POSEIDON2_WIDTH); verifier:16957 [i]: poseidon2::RATE + k for the literals k = 1..7 and RATE = 8 (poseidon2.rs:57): all operands compile-time constants (index <= 15 < POSEIDON2_WIDTH); verifier:16964 [i]: poseidon2::RATE + k for the literals k = 1..7 and RATE = 8 (poseidon2.rs:57): all operands compile-time constants (index <= 15 < POSEIDON2_WIDTH); verifier:16971 [i]: poseidon2::RATE + k for the literals k = 1..7 and RATE = 8 (poseidon2.rs:57): all operands compile-time constants (index <= 15 < POSEIDON2_WIDTH); verifier:16978 [i]: poseidon2::RATE + k for the literals k = 1..7 and RATE = 8 (poseidon2.rs:57): all operands compile-time constants (index <= 15 < POSEIDON2_WIDTH); verifier:16985 [i]: poseidon2::RATE + k for the literals k = 1..7 and RATE = 8 (poseidon2.rs:57): all operands compile-time constants (index <= 15 < POSEIDON2_WIDTH).
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.append_levels_packed_selector_tensor_loop.body` — Funs.lean:17058
 - Model: none.
 - Calls: `aspis_core.field.QM31.add` (691); `aspis_statement.pool_v1.pair_forest_semantic_terminal.append_level_packed_selector_tensor` (16921).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17073 [ii]: 34 + level with level < 20 (`while level < 20`, :977): <= 53 < 64 = selector_high.len(); verifier:17094 [ii]: level + 1 with level < 20.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.append_levels_packed_selector_tensor_loop` — Funs.lean:17103
 - Model: none.
@@ -2243,7 +2243,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17306 [i]: shift amount constant 1; verifier:17307 [ii]: guard `while carry < 20` (SF:112).
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.bounded_append_carry_loop` — Funs.lean:17316
 - Model: none.
@@ -2273,7 +2273,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.QM31.sub` (665); `aspis_core.field.qm31_pack_base4` (2214); `aspis_statement.pool_v1.pair_forest_semantic_terminal.lift_m31` (16727); `aspis_statement.poseidon2.DIGEST_ELEMS` (17145).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17164 [ii]: group < DIGEST_ELEMS/4 = 2 (guard SF:882); verifier:17169 [ii]: lane <= 4; verifier:17171 [ii]: second use; verifier:17176 [ii]: ; verifier:17178 [ii]: ; verifier:17183 [ii]: ; verifier:17185 [ii]: ; verifier:17194 [ii]: guard SF:882.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.optional_recipient_packed_selector_tensor_loop` — Funs.lean:17203
 - Model: none.
@@ -2291,7 +2291,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.PreparedQm31Multiplier.new` (1539); `aspis_core.field.QM31.ZERO` (855); `aspis_core.field.QM31.add` (691); `aspis_statement.pool_v1.pair_forest_semantic_terminal.append_levels_packed_selector_tensor` (17125); `aspis_statement.pool_v1.pair_forest_semantic_terminal.bounded_append_carry` (17330); `aspis_statement.pool_v1.pair_forest_semantic_terminal.left_digest_packed_selector_tensor` (17242); `aspis_statement.pool_v1.pair_forest_semantic_terminal.optional_carry_packed_selector_tensor` (16737); `aspis_statement.pool_v1.pair_forest_semantic_terminal.optional_recipient_packed_selector_tensor` (17222).
 - Externals/interfaces: `core.cmp.OrdUsize`; `core.cmp.min`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:17475 [ii]: carry_index = min(carry,19) (rs:1102): 33 + carry_index <= 52.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.public_digest_packed` — Funs.lean:17544
 - Model: none.
@@ -2309,13 +2309,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: R0P/LaneMap.lean:503 (semanticPackedLane).
 - Calls: `aspis_core.field.QM31.ZERO` (855); `aspis_core.field.QM31.add` (691); `aspis_core.field.QM31.mul` (588); `aspis_core.field.QM31.sub` (665); `aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row` (17846); `aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK` (17893); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_occupancy_lanes` (17862); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_path_lanes` (18570); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted` (17797); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_schedule_lanes` (18920); `aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes` (18290); `aspis_statement.pool_v1.pair_forest_semantic_terminal.lift_m31` (16727); `aspis_statement.pool_v1.pair_forest_semantic_terminal.public_digest_packed` (17544); `aspis_statement.pool_v1.pair_forest_semantic_terminal.scalar_lanes` (16697).
 - Externals/interfaces: `core.option.Option.is_some`; `core.option.Option.unwrap_or`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:18970 [i]: constants 21+1; verifier:18974 [i]: constants; verifier:18981 [i]: constants; verifier:18982 [i]: constants; verifier:18987 [i]: constants; verifier:18988 [i]: constants; verifier:18993 [i]: constants; verifier:18994 [i]: constants; verifier:19002 [i]: constants (pair_forest_semantic_terminal.rs:59); verifier:19004 [i]: constants.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.validate_transition_loop.body` — Funs.lean:19066
 - Model: none.
 - Calls: `aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root` (16907).
 - Externals/interfaces: `aspis_core.field.M31.Insts.CoreCmpPartialEqM31`; `aspis_statement.pool_v1.pair_forest_semantic_terminal.PoolV1PairForestSemanticTerminalErrorV1.InvalidAppendTransition`; `core.array.equality.PartialEqArray.ne`; `core.iter.range.IteratorRange.next`; `core.iter.range.StepUsize`; `core.result.Result.Err`; `core.result.Result.Ok`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:19095 [ii]: shift amount level in 0..20 (for level in 0..20, rs:212) < 64; verifier:19125 [ii]: shift amount level in 0..20 (for level in 0..20, rs:212) < 64.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.validate_transition_loop` — Funs.lean:19149
 - Model: none.
@@ -2345,7 +2345,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.iter.range.IteratorRange.next`; `core.iter.range.StepUsize`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:1912 [iii]: one product of a prepared-left channel (< P) and a right component (< P, including a.add(b) canonical) is <= (P-1)^2 < 2^62; verifier:1915 [iii]: accumulation of at most 3 products per channel (outer loop `for index in 0..3`, field.rs:696): 3*(P-1)^2 < 2^64, as the doc comment at field.rs:688-690 states.
 
 ### `aspis_core.field.qm31_sum_products3_prepared_loop0_loop0_loop0` — Funs.lean:1926
 - Model: none.
@@ -2387,7 +2387,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.PreparedQm31Multiplier.mul` (1616); `aspis_core.field.QM31.sub` (665); `aspis_core.field.qm31_pack_base4` (2214); `aspis_core.field.qm31_sum_products3_prepared` (2039).
 - Externals/interfaces: `aspis_core.field.QM31`; `core.array.Array.index`; `core.ops.index.IndexSlice`; `core.slice.index.SliceIndexRangeUsizeSlice`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14037 [ii]: 4 * group with group in 0..4 (from_fn over [QM31; STATE_ONLY_POSEIDON_PACKED_LANES], which is 4 by const assert state_only_poseidon.rs:39): <= 12; verifier:14038 [ii]: 4*group + 4 <= 16 = POSEIDON2_WIDTH, slice end for `succ_z[start..start+4]` and `internal[start..start+4]`; verifier:14044 [ii]: 4*group + 4 <= 16 = POSEIDON2_WIDTH, slice end for `succ_z[start..start+4]` and `internal[start..start+4]`.
 
 ### `aspis_statement.state_only_poseidon.evaluate_state_only_poseidon_oracle_projected.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once` — Funs.lean:14066
 - Model: none.
@@ -2429,7 +2429,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15621 [ii]: i < N (lib.rs:23).
 
 ### `aspis_statement.array_from_fn_copy_loop` — Funs.lean:15629
 - Model: none.
@@ -2453,7 +2453,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.state_only_poseidon.extension_limbs` (14560).
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15540 [ii]: column index < 4 (4+column, 8+column, 12+column <= 15 = state.len()-1); verifier:15545 [iii]: sum of up to four widened u32 limbs < 2^34, cannot wrap; verifier:15546 [ii]: column index < 4 (4+column, 8+column, 12+column <= 15 = state.len()-1); verifier:15551 [iii]: sum of up to four widened u32 limbs < 2^34, cannot wrap; verifier:15552 [ii]: column index < 4 (4+column, 8+column, 12+column <= 15 = state.len()-1); verifier:15557 [iii]: sum of up to four widened u32 limbs < 2^34, cannot wrap.
 
 ### `aspis_statement.state_only_poseidon.external_linear_lazy.closure.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once` — Funs.lean:15565
 - Model: none.
@@ -2537,7 +2537,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15745 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15746 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15747 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15748 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15749 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15752 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15753 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15754 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15755 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15756 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15759 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15760 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15761 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15762 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15763 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15766 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15767 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15768 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15769 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs; verifier:15770 [iii]: a,b,c,d are u32 limbs widened to u64 (state_only_poseidon.rs:145-148): every output <= 7*(2^32-1) < 2^35, no wrap for ANY u32 limbs.
 
 ### `aspis_statement.state_only_poseidon.external_linear_lazy_row.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once` — Funs.lean:15779
 - Model: none.
@@ -2567,7 +2567,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324` (15170); `aspis_statement.state_only_poseidon.extension_limbs` (14560); `aspis_statement.state_only_poseidon.external_linear_lazy_row` (15824).
 - Externals/interfaces: `core.array.Array.map`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15846 [ii]: group<4 so start<=12, start+3<=15<16=POSEIDON2_WIDTH; verifier:15848 [ii]: group<4 so start<=12, start+3<=15<16=POSEIDON2_WIDTH; verifier:15850 [ii]: group<4 so start<=12, start+3<=15<16=POSEIDON2_WIDTH; verifier:15852 [ii]: group<4 so start<=12, start+3<=15<16=POSEIDON2_WIDTH; verifier:15865 [ii]: group<4 so start<=12, start+3<=15<16=POSEIDON2_WIDTH; verifier:15870 [ii]: group<4 so start<=12, start+3<=15<16=POSEIDON2_WIDTH; verifier:15875 [ii]: group<4 so start<=12, start+3<=15<16=POSEIDON2_WIDTH; verifier:15877 [ii]: group<4 so start<=12, start+3<=15<16=POSEIDON2_WIDTH.
 
 ### `aspis_statement.state_only_poseidon.external_linear_lazy_loop0` — Funs.lean:15886
 - Model: none.
@@ -2579,7 +2579,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15473 [iii]: u64::from(u32 limb) + sums[i&3][limb], where sums entry is a sum of four widened u32 limbs (< 2^34): result < 2^35, cannot wrap for any u32 inputs.
 
 ### `aspis_statement.state_only_poseidon.external_linear_lazy.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once` — Funs.lean:15481
 - Model: none.
@@ -2603,7 +2603,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.array_from_fn_copy` (15644); `aspis_statement.poseidon2.POSEIDON2_WIDTH` (14574); `aspis_statement.state_only_poseidon.extension_from_raw_limbs` (14542); `aspis_statement.state_only_poseidon.extension_limbs` (14560); `aspis_statement.state_only_poseidon.external_linear_lazy.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeU64` (15511).
 - Externals/interfaces: `core.marker.CopyU64`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15917 [ii]: index < POSEIDON2_WIDTH = 16 (rs:189).
 
 ### `aspis_statement.state_only_poseidon.external_linear_lazy_loop1` — Funs.lean:15926
 - Model: none.
@@ -2675,7 +2675,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14978 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14979 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14980 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14981 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14982 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14985 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14986 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14987 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14988 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14989 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14992 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14993 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14994 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14995 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14996 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:14999 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:15000 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:15001 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:15002 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants; verifier:15003 [iii]: a,b,c,d < P so every partial sum <= 7(P-1) < 2^34, no u64 wrap; scalar multipliers 2,3 are constants.
 
 ### `aspis_statement.state_only_poseidon.external_local_packed_raw.closure.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once` — Funs.lean:15012
 - Model: none.
@@ -2723,7 +2723,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.state_only_poseidon.EXTERNAL_LOCAL_LIMB_MODULUS_BOUND` (15123).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15194 [ii]: guard `while limb < 4` (state_only_poseidon.rs:242).
 
 ### `aspis_statement.state_only_poseidon.external_local_packed_raw_loop0_loop0` — Funs.lean:15203
 - Model: none.
@@ -2735,7 +2735,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.state_only_poseidon.external_local_packed_raw_loop0_loop0` (15203).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15229 [ii]: output + 1 under `while output < 4` (state_only_poseidon.rs:240).
 
 ### `aspis_statement.state_only_poseidon.external_local_packed_raw_loop0` — Funs.lean:15238
 - Model: none.
@@ -2747,7 +2747,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324` (15170); `aspis_statement.state_only_poseidon.EXTERNAL_LOCAL_LIMB_MODULUS_BOUND` (15123); `aspis_statement.state_only_poseidon.extension_limbs` (14560); `aspis_statement.state_only_poseidon.external_local_packed_raw.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayU644` (15107); `aspis_statement.state_only_poseidon.external_local_packed_raw_loop0` (15238).
 - Externals/interfaces: `core.array.Array.map`; `core.array.from_fn`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15270 [i]: constants: 5*bound, 2*bound with bound=7P; const assert 8*bound < 2^62 (:215); verifier:15271 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15274 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15277 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15278 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15280 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15283 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15285 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15286 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15289 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15291 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15293 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15294 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15296 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15297 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15298 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15300 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15302 [i]: constants: 5*bound, 2*bound with bound=7P; const assert 8*bound < 2^62 (:215); verifier:15303 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15305 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15307 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15309 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15312 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15314 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0; verifier:15316 [iii]: local[o][l] < 7P (inputs < P, row coefficient sum 7; :208-215, debug_assert :243,248); packed[0],[1] < 8*bound, [2],[3] < 4*bound < 2^62 (:261-264); offsets 5*bound/2*bound/bound dominate the subtracted terms so subtraction never goes below 0.
 
 ### `aspis_statement.state_only_poseidon.external_local_packed` — Funs.lean:15323
 - Model: none.
@@ -2759,7 +2759,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.state_only_poseidon.external_local_packed` (15323).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:15343 [ii]: group < 4 (Lean 'if group < 4'; rs:288): 4*group+3 <= 15 < state.len(); verifier:15345 [ii]: group < 4 (Lean 'if group < 4'; rs:288): 4*group+3 <= 15 < state.len(); verifier:15347 [ii]: group < 4 (Lean 'if group < 4'; rs:288): 4*group+3 <= 15 < state.len(); verifier:15349 [ii]: group < 4 (Lean 'if group < 4'; rs:288): 4*group+3 <= 15 < state.len(); verifier:15355 [ii]: group < 4 (Lean 'if group < 4'; rs:288): 4*group+3 <= 15 < state.len().
 
 ### `aspis_statement.state_only_poseidon.external_linear_packed_loop` — Funs.lean:15364
 - Model: none.
@@ -2795,13 +2795,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.M31.reduce_u64` (374).
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14791 [iii]: u32 * u32 widened to u64, each product <= (P-1)^2 < 2^62; verifier:14794 [iii]: u32 * u32 widened to u64, each product <= (P-1)^2 < 2^62; verifier:14795 [iii]: sum of three products <= 3*(P-1)^2 < 1.39e19 < 2^64 = 1.84e19; verifier:14798 [iii]: u32 * u32 widened to u64, each product <= (P-1)^2 < 2^62; verifier:14799 [iii]: sum of three products <= 3*(P-1)^2 < 1.39e19 < 2^64 = 1.84e19.
 
 ### `aspis_statement.state_only_poseidon.interpolate_three_constant_columns_loop.body` — Funs.lean:14807
 - Model: none.
 - Calls: `aspis_core.field.CM31.new` (1431); `aspis_statement.poseidon2.POSEIDON2_WIDTH` (14574); `aspis_statement.state_only_poseidon.interpolate_three_constant_limb` (14784).
 - Externals/interfaces: `aspis_core.field.QM31`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14852 [ii]: lane < POSEIDON2_WIDTH = 16 (Lean 'if lane < POSEIDON2_WIDTH'; rs:444).
 
 ### `aspis_statement.state_only_poseidon.interpolate_three_constant_columns_loop` — Funs.lean:14861
 - Model: none.
@@ -2825,7 +2825,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:2336 [iii]: u64::from(u32 limb) * u64::from(u32 value) with both < P: product < 2^62 (in fact fits u64 for any u32 pair); verifier:2338 [iii]: raw[j] accumulates at most 4 products each < (P-1)^2: 4*(P-1)^2 < 2^64; needs <=4 iterations; verifier:2342 [iii]: u64::from(u32 limb) * u64::from(u32 value) with both < P: product < 2^62 (in fact fits u64 for any u32 pair); verifier:2344 [iii]: raw[j] accumulates at most 4 products each < (P-1)^2: 4*(P-1)^2 < 2^64; needs <=4 iterations; verifier:2348 [iii]: u64::from(u32 limb) * u64::from(u32 value) with both < P: product < 2^62 (in fact fits u64 for any u32 pair); verifier:2350 [iii]: raw[j] accumulates at most 4 products each < (P-1)^2: 4*(P-1)^2 < 2^64; needs <=4 iterations; verifier:2354 [iii]: u64::from(u32 limb) * u64::from(u32 value) with both < P: product < 2^62 (in fact fits u64 for any u32 pair); verifier:2356 [iii]: raw[j] accumulates at most 4 products each < (P-1)^2: 4*(P-1)^2 < 2^64; needs <=4 iterations; verifier:2358 [ii]: index < weights.len() (Lean line 2343; field.rs:1559).
 
 ### `aspis_core.field.qm31_m31_dot_loop0` — Funs.lean:2367
 - Model: none.
@@ -2837,7 +2837,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.iter.range.IteratorRange.next`; `core.iter.range.StepUsize`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:2398 [iii]: weight limb * value, both < P: <= (P-1)^2 < 2^62; verifier:2400 [iii]: raw[k] accumulates at most four products (block size bound field.rs:1575 `end = min(start+4,len)`): 4(P-1)^2 < 2^64, as the Rust comment field.rs:1548-1550 states; verifier:2404 [iii]: weight limb * value, both < P: <= (P-1)^2 < 2^62; verifier:2406 [iii]: raw[k] accumulates at most four products (block size bound field.rs:1575 `end = min(start+4,len)`): 4(P-1)^2 < 2^64, as the Rust comment field.rs:1548-1550 states; verifier:2410 [iii]: weight limb * value, both < P: <= (P-1)^2 < 2^62; verifier:2412 [iii]: raw[k] accumulates at most four products (block size bound field.rs:1575 `end = min(start+4,len)`): 4(P-1)^2 < 2^64, as the Rust comment field.rs:1548-1550 states; verifier:2416 [iii]: weight limb * value, both < P: <= (P-1)^2 < 2^62; verifier:2418 [iii]: raw[k] accumulates at most four products (block size bound field.rs:1575 `end = min(start+4,len)`): 4(P-1)^2 < 2^64, as the Rust comment field.rs:1548-1550 states.
 
 ### `aspis_core.field.qm31_m31_dot_loop1_loop0` — Funs.lean:2427
 - Model: none.
@@ -2849,7 +2849,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.M31.reduce_u64` (374).
 - Externals/interfaces: `core.iter.range.IteratorRange.next`; `core.iter.range.StepUsize`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:2458 [iii]: each term < P (reduce_u64 result canonical, field.rs:34-44) and there are ceil(len/4) terms: no wrap while len < 2^35 (any in-memory slice).
 
 ### `aspis_core.field.qm31_m31_dot_loop1_loop1` — Funs.lean:2467
 - Model: none.
@@ -2861,7 +2861,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.qm31_m31_dot_loop1_loop0` (2427); `aspis_core.field.qm31_m31_dot_loop1_loop1` (2467).
 - Externals/interfaces: `core.cmp.OrdUsize`; `core.cmp.min`; `core.iter.adapters.step_by.IteratorStepBy.next`; `core.iter.range.StepUsize`; `core.iter.traits.iterator.IteratorRange`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:2495 [ii]: start ranges over (0..weights.len()).step_by(4) (field.rs:1574) so start < weights.len().
 
 ### `aspis_core.field.qm31_m31_dot_loop1` — Funs.lean:2512
 - Model: none.
@@ -2879,7 +2879,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14489 [iii]: part_sum + old_zero <= 16(P-1) < 2^35.
 
 ### `aspis_statement.state_only_poseidon.internal_linear_lazy.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once` — Funs.lean:14497
 - Model: none.
@@ -2903,7 +2903,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.P` (189).
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14421 [iii]: part_sum <= 15(P-1) < 2^35; verifier:14424 [iii]: part_sum+P >= P > old_zero (old_zero < P).
 
 ### `aspis_statement.state_only_poseidon.internal_linear_lazy.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once` — Funs.lean:14432
 - Model: none.
@@ -2927,7 +2927,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: none.
 - Externals/interfaces: `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14592 [iii]: at most 15 canonical limbs summed: < 15*2^31 < 2^35; verifier:14594 [ii]: limb<4.
 
 ### `aspis_statement.state_only_poseidon.internal_linear_lazy_loop0_loop0` — Funs.lean:14603
 - Model: none.
@@ -2939,7 +2939,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.poseidon2.POSEIDON2_WIDTH` (14574); `aspis_statement.state_only_poseidon.extension_limbs` (14560); `aspis_statement.state_only_poseidon.internal_linear_lazy_loop0_loop0` (14603).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14632 [ii]: lane<16.
 
 ### `aspis_statement.state_only_poseidon.internal_linear_lazy_loop0` — Funs.lean:14641
 - Model: none.
@@ -2957,7 +2957,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.state_only_poseidon.internal_linear_lazy.SHIFTS` (14328).
 - Externals/interfaces: `core.convert.num.FromU32U8.from`; `core.convert.num.FromU64U32.from`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14351 [ii]: lane>=1; verifier:14356 [iii]: limb < 2^31 and shift <= 16 (const table :309) so < 2^47; shift amount < 64; verifier:14357 [iii]: full_sum < 16P < 2^35, shifted limb < 2^47.
 
 ### `aspis_statement.state_only_poseidon.internal_linear_lazy.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once` — Funs.lean:14365
 - Model: none.
@@ -3041,7 +3041,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.poseidon2.INTERNAL` (14112).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14199 [i]: row ranges over the const array ROWS=[2..8] (:532); verifier:14200 [i]: <=12.
 
 ### `aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeM31.call_once` — Funs.lean:14209
 - Model: none.
@@ -3065,7 +3065,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_statement.poseidon2.INTERNAL` (14112).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:14133 [i]: row ranges over the const array ROWS=[2..8] (:532); verifier:14134 [i]: <=12; verifier:14135 [i]: <=13 < INTERNAL.len().
 
 ### `aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnOnceTupleUsizeM31.call_once` — Funs.lean:14144
 - Model: none.
@@ -3167,7 +3167,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_core.field.QM31.mul` (588); `aspis_statement.pool_v1.pair_forest_semantic_terminal.equality_value.closure.Insts.CoreOpsFunctionFnPairQM31QM31QM31.call` (22578).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:22615 [ii]: index + 1 under `while index < left.len()` (10, left: &[QM31;10]) in equality_value.
 
 ### `aspis_statement.pool_v1.pair_forest_semantic_terminal.equality_value_loop` — Funs.lean:22624
 - Model: none.
@@ -3221,7 +3221,7 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_r1_cost_probe.r1_wire.CLAIMS` (4455); `aspis_r1_cost_probe.r1_wire.LANES` (4448).
 - Externals/interfaces: none.
-- S1 direct: none in worklist.
+- S1 direct: verifier:4473 [i]: CLAIMS = POINTS*LANES, LANES = 29 (r1_wire.rs:13-15); (CLAIMS+LANES)*32, LANES*32, 28*32 are all small literals; verifier:4474 [i]: CLAIMS = POINTS*LANES, LANES = 29 (r1_wire.rs:13-15); (CLAIMS+LANES)*32, LANES*32, 28*32 are all small literals; verifier:4478 [i]: CLAIMS = POINTS*LANES, LANES = 29 (r1_wire.rs:13-15); (CLAIMS+LANES)*32, LANES*32, 28*32 are all small literals; verifier:4490 [i]: CLAIMS = POINTS*LANES, LANES = 29 (r1_wire.rs:13-15); (CLAIMS+LANES)*32, LANES*32, 28*32 are all small literals; verifier:4499 [i]: CLAIMS = POINTS*LANES, LANES = 29 (r1_wire.rs:13-15); (CLAIMS+LANES)*32, LANES*32, 28*32 are all small literals.
 
 ### `aspis_core.field.wide_exact.WideExact.BYTE_LEN` — Funs.lean:847
 - Model: none.
@@ -3269,13 +3269,13 @@ Each node lists direct emitted dependencies; external/interface references are l
 - Model: none.
 - Calls: `aspis_r1_cost_probe.r1_wire.row_shape` (4463); `aspis_r1_cost_probe.r1_wire.validate_record_fields` (13242).
 - Externals/interfaces: `aspis_r1_cost_probe.r1_wire.Error`; `aspis_r1_cost_probe.r1_wire.Error.InvalidRow`; `aspis_r1_cost_probe.r1_wire.Error.Length`; `aspis_r1_cost_probe.r1_wire.Error.Tag`; `core.convert.FromSame`; `core.num.U32.from_le_bytes`; `core.ops.control_flow.ControlFlow.Break`; `core.ops.control_flow.ControlFlow.Continue`; `core.result.Result.Err`; `core.result.Result.Insts.CoreOpsTry.branch`; `core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual`; `core.result.Result.Ok`; `core.slice.index.Slice.index`; `core.slice.index.SliceIndexRangeFromUsizeSlice`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:13268 [ii]: 5 + size where size is the second component of row_shape(row) (r1_wire.rs:39-49): constants 0, 32, 896, (CLAIMS+LANES)*32, LANES*32; the `_ => None` arm returns before the addition.
 
 ### `aspis_r1_cost_probe.r1_wire.parse_record_at` — Funs.lean:13314
 - Model: none.
 - Calls: `aspis_r1_cost_probe.r1_wire.parse_record` (13257); `aspis_r1_cost_probe.r1_wire.row_shape` (4463).
 - Externals/interfaces: `aspis_r1_cost_probe.r1_wire.Error`; `aspis_r1_cost_probe.r1_wire.Error.Length`; `core.convert.FromSame`; `core.ops.control_flow.ControlFlow.Break`; `core.ops.control_flow.ControlFlow.Continue`; `core.option.Option.unwrap`; `core.result.Result.Err`; `core.result.Result.Insts.CoreOpsTry.branch`; `core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual`; `core.result.Result.Ok`; `core.slice.Slice.get`; `core.slice.index.SliceIndexRangeUsizeSlice`.
-- S1 direct: none in worklist.
+- S1 direct: verifier:13321 [ii]: 5 + row_shape(row).unwrap().1: row is a literal 0..26 at every call in Prefix::parse (r1_wire.rs:430-460), size a table constant (r1_wire.rs:39-49); verifier:13322 [ii]: offset + length: offset starts at 32 and is the running sum of constant record lengths of previously accepted records (each `bytes.get(offset..offset+length)` succeeded), so offset <= bytes.len() and offset <= 32 + the constant total of the 27 rows; length <= 5 + 896; verifier:13334 [ii]: offset + length: offset starts at 32 and is the running sum of constant record lengths of previously accepted records (each `bytes.get(offset..offset+length)` succeeded), so offset <= bytes.len() and offset <= 32 + the constant total of the 27 rows; length <= 5 + 896.
 
 ### `aspis_r1_cost_probe.r1_wire.Prefix.parse` — Funs.lean:13347
 - Model: none.
