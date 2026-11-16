@@ -975,3 +975,39 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete value accumulation consumer
+
+Source-to-model refinement of complete actual add_value_lanes. Composes the real external selector map and ordered selector accumulation, the whole native unweighted range, shared-selector packing at slot 49, actual conservation row and arithmetic, and the two conservation lanes at slot 82. Proves success, canonicality and exact existing R0P.valueRange plus conservation contribution, retaining both padding cells. Hypotheses: canonical high/low selectors, all three opening arrays, packed words, and the unchanged CoreArraySliceOps.arrayMap sequential-map contract (HM-D). No Booleanity, width, assumed native success or assumed model value. Attempts 1/2 corrected dependent array-list rewriting; attempt 3 localized the conservation-row comparison; attempt 4 passed. The pinned external is core.array.Array.map under HM-D. This does not close semantic_packed, composition_parts, EquationEndpoint or hsem.
+
+AspisSemanticValueAccumulate.lean:12
+
+```lean
+theorem add_value_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
+    (packed : Array aspis_core.field.QM31 24#usize)
+    (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
+    (cz : ∀ j, CanonQM31 (arrayAt o.z j)) (cu : ∀ j, CanonQM31 (arrayAt o.succ_z j))
+    (cv : ∀ j, CanonQM31 (arrayAt o.xor12_z j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    let row := R0P.copySelectorRow (absSelectors s)
+    let weight := ((0+row 1008)+row 1010)+row 1012
+    let model := (⟨fun j => absQM31 (arrayAt o.z j),fun j => absQM31 (arrayAt o.succ_z j),
+      fun j => absQM31 (arrayAt o.xor12_z j)⟩ : R0P.Openings _)
+    ∃ out, add_value_lanes packed o s = .ok out ∧ (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j)=(absQM31 (arrayAt packed j)+
+        weight*packedWindow (R0P.valueRange model) 49 j.val)+
+        packedWindow [row 1014*((model.z 0-model.z 1)-model.z 2),
+          row 1014*(model.succ 0-model.succ 1)] 82 j.val)
+```
+
+Validation: P2-SEM-r7-valueacc-4, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.49.
+Maximum resident set size (kbytes): 4170488.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.add_value_refines' depends on axioms: [propext,
+```
+
+Status: target not yet established.
