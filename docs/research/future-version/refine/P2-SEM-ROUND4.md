@@ -660,3 +660,64 @@ attempt 3 failed array/list-value normalization. No resource-limit increase.
 Full receipts in ROUND4-COMPILES.json.
 
 Status: target not yet established.
+
+## Final source/receipt audit and handoff
+
+P2-SEM-ROUND4-FINAL-AUDIT.json records the exact final source hash, complete
+statement and line of every one of the 38 top declarations in 11 modules,
+its source-hash-matching successful compile, full command, source revision,
+wall/RSS/swap receipt, cap and complete axiom output. The source-only head is
+1977f3a8a46. The per-attempt source_revision field is the workspace HEAD
+captured at receipt collection; targets were uncommitted new files during
+focused compilation and are identified exactly by source_sha256. The final
+source-only head and matching hashes identify their committed versions.
+No final theorem contains sorry/admit, native_decide/ofReduceBool or a new
+axiom. Accepted axiom sets are the three logical axioms, with only the
+explicitly contracted state_extension_map4 additionally using pinned
+core.array.Array.map (CoreArraySliceOps HM-D). No other external appears.
+
+P2-SEM-ROUND4-DEPENDENCIES.json verifies all 33 local transitive source files
+against the selected host source and existing object on the referenced path,
+including the existing map contract/AspisDig. This is source-hash/cache
+validation, not a new dependency rebuild or coherent release replay.
+No object tree was copied. The final environment check again passed all four
+pinned source hashes. Host sem footprint: 17,254,873 bytes, below 3 GB.
+No wallet/account keys created, removed or changed. git diff --check passed.
+No full frozen manifest or unrelated runtime/adversarial suite was run:
+the complete oracle and dependent bridges are not yet green. The manually
+stopped combined-zero attempt and its replacement are retained above.
+
+Established: complete pinned internal_linear_lazy refinement to unchanged
+R0P.poseidonInternalLinear, and internal_round to R0P.poseidonInternalRound,
+with actual successful execution and canonical output. Bounds for ordered
+sums, shifts, decrement/increment, zero subtraction and reducer domains are
+discharged internally from canonical input. Complete external matrix raw-cell
+and external_linear_lazy_row refinements to existing R0P.poseidonMat4 hold on
+every u32 input matrix, with exact out-of-domain aborts. Group addressing is
+width-generic. The four-element extension map is conditional only on the
+existing named external-library contract, justified and audited above.
+
+Retained caller obligations: canonical state/constant inputs for internal
+field arithmetic; bounded output/index/range domains for generic helpers,
+discharged by their whole-function compositions where stated. No model
+permutation, source success, field equality, honest-run property, cryptographic
+premise or platform-width axiom has been added as a hypothesis.
+
+Remaining in prescribed order: complete external four-group/column-sum layer,
+packed external layer and full rounds, constant interpolation and round-pair
+joins, then the complete projected state-only oracle against the existing
+Poseidon model. Item 7's factored/packed-selector-tensor/tensor-basis/windowed
+kernels remain open. composition_parts and terminal_parts remain open. The
+carried fields sem.claims, sem.extra, sem.before_z1, sem.roots, sem.alpha,
+sem.z and EquationEndpoint remain open. The final join must accept the decoded
+public statement; public parse stays with R-BIND. No genuine counterexample
+was found. The external map boundary is an explicit named trust hypothesis,
+not an unproved mathematical equality hidden in a structure.
+
+Next concrete deliverable: compose the four matrix rows into the actual
+external_linear_lazy_loop0 group update (the offsets, exact map under
+CoreArraySliceOps.arrayMap, and whole row theorem are now available), then
+prove the four column-sum closures and output loop against
+R0P.poseidonExternalLinear. This precedes the packed/full-round oracle join.
+
+Status: target not yet established.
