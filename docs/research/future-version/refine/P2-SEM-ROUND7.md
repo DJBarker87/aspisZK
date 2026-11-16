@@ -1036,3 +1036,225 @@ printed in the audit receipt, confirming the exact tr and Guard shape.
 The current dependency inventory source-matches all 227 checked refinement
 sources, resolving the bind/objs reference symlinks to their owning source
 roots. No object tree is copied. It includes the landed reader closure.
+
+## Definitions used in the statements
+
+These are pure local representations or literal source segments, not new
+protocol-model definitions or hypothesis fields. Their exact definitions are
+retained here to make the statement audit self-contained.
+
+AspisSemanticHighSum.lean:11
+
+```lean
+def highValue (s : Selectors) (k : Nat) : QM31Exact :=
+  if h : k<64 then absQM31 (arrayAt s.high ⟨k,by scalar_tac⟩) else 0
+```
+
+AspisSemanticHighSum.lean:15
+
+```lean
+def highSum (s : Selectors) (start count : Nat) : QM31Exact :=
+  (List.ofFn (fun k : Fin count => highValue s (start+k.val))).sum
+```
+
+AspisSemanticPackedWindow.lean:10
+
+```lean
+def packedWindow (xs : List QM31Exact) (start g : Nat) : QM31Exact :=
+  R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+    (fun k : Fin 4 => if start≤4*g+k.val then (xs[4*g+k.val-start]?).getD 0 else 0)
+```
+
+AspisSemanticPreweightedCells.lean:11
+
+```lean
+def preweightedLane {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (start source : Nat) : aspis_core.field.QM31 :=
+  if h : start ≤ source ∧ source < start+N.val then
+    arrayAt a ⟨source-start,by omega⟩ else aspis_core.field.QM31.ZERO
+```
+
+AspisSemanticPreweightedPack.lean:39
+
+```lean
+def preweightedGroup {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (start g : Nat) : QM31Exact :=
+  R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+    (fun k : Fin 4 => absQM31 (preweightedLane a start (4*g+k.val)))
+```
+
+AspisSemanticScheduleValues.lean:13
+
+```lean
+def scheduleInitialValues (v : CompiledVariant)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors) :
+    Fin (16#usize).val → QM31Exact :=
+    let high := fun j : Fin (64#usize).val => absQM31 (arrayAt s.high j)
+    let low := fun j : Fin (16#usize).val => absQM31 (arrayAt s.low j)
+    let nodes := highSum s 4 21+highSum s 33 24
+    let (transfer,fixed,eight,two) := R0P.scheduleVariantSelectors (absVariant v)
+      (high ⟨27,by scalar_tac⟩) (high ⟨28,by scalar_tac⟩) (high ⟨29,by scalar_tac⟩)
+    let full := low ⟨0,by scalar_tac⟩*((((high ⟨0,by scalar_tac⟩+high ⟨1,by scalar_tac⟩)+high ⟨25,by scalar_tac⟩)+high ⟨30,by scalar_tac⟩)+transfer+fixed)
+    let rate := low ⟨0,by scalar_tac⟩*nodes
+    let note := (high ⟨1,by scalar_tac⟩+high ⟨30,by scalar_tac⟩)+transfer
+    let domain := (high ⟨0,by scalar_tac⟩*1095958529+note*1095958531)+high ⟨25,by scalar_tac⟩*1095958530
+    let length := (high ⟨0,by scalar_tac⟩*8+note*18)+high ⟨25,by scalar_tac⟩*16
+    let initial := fun j : Fin (16#usize).val =>
+      (if j.val<8 then full+rate else full)*absQM31 (arrayAt o.z j)
+    fun j : Fin (16#usize).val =>
+      if j.val=9 then initial j-low ⟨0,by scalar_tac⟩*length
+      else if j.val=8 then initial j-low ⟨0,by scalar_tac⟩*domain else initial j
+```
+
+AspisSemanticScheduleValues.lean:32
+
+```lean
+def scheduleAbsorptionValues (v : CompiledVariant)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors) :
+    Fin (16#usize).val → QM31Exact :=
+    let high := fun j : Fin (64#usize).val => absQM31 (arrayAt s.high j)
+    let low := fun j : Fin (16#usize).val => absQM31 (arrayAt s.low j)
+    let nodes := highSum s 4 21+highSum s 33 24
+    let (transfer,fixed,eight,two) := R0P.scheduleVariantSelectors (absVariant v)
+      (high ⟨27,by scalar_tac⟩) (high ⟨28,by scalar_tac⟩) (high ⟨29,by scalar_tac⟩)
+    let full := low ⟨0,by scalar_tac⟩*((((high ⟨0,by scalar_tac⟩+high ⟨1,by scalar_tac⟩)+high ⟨25,by scalar_tac⟩)+high ⟨30,by scalar_tac⟩)+transfer+fixed)
+    let rate := low ⟨0,by scalar_tac⟩*nodes
+    let note := (high ⟨1,by scalar_tac⟩+high ⟨30,by scalar_tac⟩)+transfer
+    let domain := (high ⟨0,by scalar_tac⟩*1095958529+note*1095958531)+high ⟨25,by scalar_tac⟩*1095958530
+    let length := (high ⟨0,by scalar_tac⟩*8+note*18)+high ⟨25,by scalar_tac⟩*16
+    let initial := fun j : Fin (16#usize).val =>
+      (if j.val<8 then full+rate else full)*absQM31 (arrayAt o.z j)
+    fun j : Fin (16#usize).val => R0P.scheduleAbsorptionLiteral
+      (low ⟨12,by scalar_tac⟩) fixed ((high ⟨3,by scalar_tac⟩+high ⟨32,by scalar_tac⟩)+two)
+      (((((((high ⟨0,by scalar_tac⟩+high ⟨1,by scalar_tac⟩)+high ⟨2,by scalar_tac⟩)+
+        high ⟨25,by scalar_tac⟩)+high ⟨26,by scalar_tac⟩)+high ⟨30,by scalar_tac⟩)+high ⟨31,by scalar_tac⟩)+eight)
+      nodes (fun k => absQM31 (arrayAt o.z k)) j
+```
+
+AspisSemanticValueBits0.lean:12
+
+```lean
+def valueBit (view : Array aspis_core.field.QM31 16#usize) (k : Nat) : QM31Exact :=
+  if h : k<16 then
+    (absQM31 (arrayAt view ⟨k,by scalar_tac⟩))^2-absQM31 (arrayAt view ⟨k,by scalar_tac⟩) else 0
+```
+
+AspisSemanticValueFactor.lean:9
+
+```lean
+noncomputable def valueAccumulationSource (packed : Array aspis_core.field.QM31 24#usize)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors) :
+    Result (Array aspis_core.field.QM31 24#usize) := do
+  let selectors ← core.array.Array.map
+    add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+    (Array.make 3#usize [0#usize,2#usize,4#usize]) s
+  let q0 ← Array.index_usize selectors 0#usize
+  let a ← aspis_core.field.QM31.add aspis_core.field.QM31.ZERO q0
+  let q1 ← Array.index_usize selectors 1#usize
+  let b ← aspis_core.field.QM31.add a q1
+  let q2 ← Array.index_usize selectors 2#usize
+  let rangeSelector ← aspis_core.field.QM31.add b q2
+  let (o3,range) ← valueRangeSource o
+  let packed1 ← add_preweighted_shared_selector packed 49#usize range rangeSelector
+  let row := Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUXILIARY_BLOCK) 6#usize
+  let conservationSelector ← aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row s row
+  let x0 ← Array.index_usize o3.z 0#usize
+  let x1 ← Array.index_usize o3.z 1#usize
+  let d0 ← aspis_core.field.QM31.sub x0 x1
+  let x2 ← Array.index_usize o3.z 2#usize
+  let d1 ← aspis_core.field.QM31.sub d0 x2
+  let r0 ← aspis_core.field.QM31.mul conservationSelector d1
+  let y0 ← Array.index_usize o3.succ_z 0#usize
+  let y1 ← Array.index_usize o3.succ_z 1#usize
+  let d2 ← aspis_core.field.QM31.sub y0 y1
+  let r1 ← aspis_core.field.QM31.mul conservationSelector d2
+  add_preweighted packed1 82#usize (Array.make 2#usize [r0,r1])
+```
+
+AspisSemanticValueRange.lean:15
+
+```lean
+def valueRangeSource (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) :
+    Result (aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings × Array aspis_core.field.QM31 33#usize) := do
+  let a := Array.repeat 33#usize aspis_core.field.QM31.ZERO
+  let (o1,a1) ← add_value_lanes_loop0 o a 0#usize
+  let (o2,a2) ← add_value_lanes_loop1 o1 a1 0#usize
+  let (o3,a3) ← add_value_lanes_loop2 o2 a2 0#usize
+  let z ← reconstruct_10 o3.z
+  let u ← reconstruct_10 o3.succ_z
+  let hi := U32.wrapping_shl 1#u32 10#u32
+  let u1 ← aspis_core.field.QM31.mul_m31 u hi
+  let sum ← aspis_core.field.QM31.add z u1
+  let v ← reconstruct_10 o3.xor12_z
+  let hi1 := U32.wrapping_shl 1#u32 20#u32
+  let v1 ← aspis_core.field.QM31.mul_m31 v hi1
+  let total ← aspis_core.field.QM31.add sum v1
+  let opened ← Array.index_usize o3.z 10#usize
+  let diff ← aspis_core.field.QM31.sub opened total
+  let a4 ← Array.update a3 30#usize diff
+  let x ← Array.index_usize o3.succ_z 10#usize
+  let a5 ← Array.update a4 31#usize x
+  let y ← Array.index_usize o3.xor12_z 10#usize
+  let out ← Array.update a5 32#usize y
+  .ok (o3,out)
+```
+
+TrustedStd_rangeClone.lean:12
+
+```lean
+def _root_.AspisContracts.TrustedStd.rangeClone : Prop :=
+  ∀ r : core.ops.range.Range Usize,
+    core.ops.range.Range.Insts.CoreCloneClone.clone core.clone.CloneUsize r = .ok r
+```
+
+## Closing state and handoff
+
+The final dependency inventory checks 247 local refinement sources, including
+the audit and SemEndpoint interface closure, against the selected cached
+objects and their resolved source roots; every source hash matches.
+CLOSING.json ties each of the 29 compiled files (audit included) to its exact
+committed source revision and matching successful receipt. A receipt's
+source_revision is the workspace parent when the check was launched; the
+separate source_sha256 is the exact then-working file content. The closing
+mapping supplies the eventual committed revision, avoiding any claim that
+uncommitted file content was already present at its parent revision.
+
+The closing host check again passes all four pinned emission hashes. Lane
+footprint is 66,637,450 bytes, including retained quarantine; no keys or source
+artifacts were deleted. Maximum RSS of a successful round-seven check is
+4,446,680 KiB (focused audit), with swap zero throughout. No package build,
+adversarial/runtime/reproducible-build suite, or frozen-manifest replay ran.
+The source-matched shared dependencies and round-six proof objects are reused
+by reference, not represented as newly rebuilt.
+
+Established: bounded nonempty add_preweighted and its shared-selector variant;
+complete actual path, occupancy, schedule and value accumulation consumers;
+complete schedule initial/absorption source formulas; exact high-range sums,
+bit loops and reconstruction; whole-domain source factoring for the value
+consumer. The schedule formulas remain local tensor expressions; their
+identification with the model's marginal selectors is not claimed.
+
+Hypotheses retained: canonical source arithmetic domains and explicit bounded
+nonempty window/range domains. The unchanged arrayMap contract is HM-D.
+The new rangeClone contract is the existing TrustedStd library identity clone
+for Range<usize>, not a new cryptographic assumption. No PlatformWord64,
+source-success or assumed arithmetic-model-result hypothesis was added to
+these refinement producers.
+
+DigFact_guard is no longer a proposed hypothesis: the landed transcript_guard
+and DigFact_readers producer types/axioms are imported and audited against the
+corrected public environment. Their final consumption into SemEndpoint still
+awaits the missing equation and relation-input producers; no completed hsem
+or premise-removal theorem is asserted here.
+
+Remaining in item 1: public-digest selector tensors, windowed copy consumers,
+selector construction/marginal identities, scalar/tensor finish and complete
+semantic_packed. The empty/out-of-range preweighted branches remain separate
+whole-emitted-domain cases before any total-domain claim. Items 2–4 remain:
+composition_parts and terminal_parts; carried sem.claims/extra/before_z1/roots/
+alpha/z, EquationEndpoint and RelationInputs; then the exact transcript-linked
+hsem of acceptance_join and Stage2TransportOCA. No model-domain counterexample
+was found. The next concrete deliverable is the public_digest_packed selector
+tensor bridge followed by full semantic_packed composition.
+
+Status: target not yet established.
