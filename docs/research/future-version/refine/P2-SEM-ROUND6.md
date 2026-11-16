@@ -31,7 +31,7 @@ Status: target not yet established.
 
 ## Compiled packed tail
 
-AspisSemanticPoseidonPackedTail.lean:69 (statement below).
+AspisSemanticPoseidonPackedTail.lean:61 (statement below).
 
 ```lean
 theorem state_packed_tail (a : Array (Array U64 4#usize) 4#usize)
@@ -60,5 +60,35 @@ ROUND6-COMPILES.json. Attempts 3–5 also failed locally; final replacement clea
 proved let definitions and uses the Fin bound directly rather than applying
 scalar_tac to the accumulated context. No resource cap was increased.
 ROUND6-DEPENDENCIES.json source-matches all 41 reused local dependencies.
+
+Status: target not yet established.
+
+## Complete local packed source bridge
+
+AspisSemanticPoseidonLocalPacked.lean:11
+
+```lean
+theorem state_external_local_packed_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (a b c d : aspis_core.field.QM31)
+    (ha : CanonQM31 a) (hb : CanonQM31 b) (hc : CanonQM31 c) (hd : CanonQM31 d) :
+    ∃ out, external_local_packed (Array.make 4#usize [a,b,c,d]) = .ok out ∧ CanonQM31 out ∧
+      absQM31 out = R0P.poseidonPackingFormula
+        (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+        (R0P.poseidonMat4 ![absQM31 a,absQM31 b,absQM31 c,absQM31 d])
+```
+
+Source-to-model refinement of the actual external_local_packed on arbitrary
+canonical four-lane input. Proves successful source execution, canonical output,
+and equality with unchanged R0P.poseidonMat4 followed by poseidonPackingFormula.
+All matrix row bounds and tail reducer/wrapping domains are discharged internally.
+Premises: canonicality of each source input (named arithmetic domain) and the
+existing AspisContracts.CoreArraySliceOps.arrayMap library contract, CoreArraySliceOps
+HM-D trust row, same sequential ordered FnMut map contract used in round 5.
+No source-success/model-equation/width premise. It is not the full external packed
+layer, round pair or projected oracle. Audit: propext, Classical.choice, Quot.sound,
+core.array.Array.map (pinned external; CoreArraySliceOps HM-D under explicit contract).
+P2-SEM-r6-localpacked-3: exit 0, wall 32.66s, peak RSS 4,200,080 KiB, swap 0.
+Attempts 1–2 failed only at the final row-identity rewrite; replacement explicitly
+composes the four row equalities. Full receipts in ROUND6-COMPILES.json.
 
 Status: target not yet established.
