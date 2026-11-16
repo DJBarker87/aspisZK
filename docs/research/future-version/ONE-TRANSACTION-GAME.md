@@ -1682,3 +1682,32 @@ bottom_kernel_counterexample proves that A^8 is sharp in general. The campaign f
 rejects only on public predicates cannot meet them on pole-rejected records, so the simulator design must change (see
 RR-LEAN-20261116.md, lead review of round 2). The ratio route remains a candidate. RR_honest remains NOT YET
 REACHABLE.
+
+### 12.6 The honest client RR_honest quantifies over does not exist at the pin (16 November 2026)
+
+(1) Facts at the client pin aspis-next ea976ef67b6. Source readings, cited in refine/RR-GAPS-INVENTORY.md
+(P1-ACC round 13, 77 pinned citations):
+- No production wallet/client path takes the R1 prover entry's output to chain submission. The only caller is the
+  devnet_spend fixture planner.
+- The prover API exposes the attempt count: RetriedProof { proof, audit, attempts } (crates/aspis-r1-cost-probe/src/
+  prover.rs:790, :939) and Publication { proof, selected_account_index, attempts, audit } (RealR1_publication.rs:16).
+- No getrandom-based note/nullifier-key generator exists except the test tool create_live_operation_secrets, whose
+  same-lane selection is a test convenience. The devnet_spend planner is deterministic, with public witnesses.
+
+(2) Consequence. RR_honest cannot be closed against the pinned implementation, because the honest party it
+quantifies over has no implementation at the pin. Knowledge soundness (the top theorems of sections 1-11) and the
+per-proof privacy statement are unaffected, since neither quantifies over the client.
+
+(3) Until a production client exists, RR_honest is proved against a written honest-wallet specification, HW-SPEC.
+HW-SPEC states key generation (OS randomness, with the stated entropy per field), the exact bytes broadcast, the
+retry policy, and re-proof behaviour. Release gate: before any release claim covers redirect resistance, the
+production wallet's conformance to HW-SPEC is checked against its source. HW-SPEC supersedes section 12.4's
+"getrandom-based" line.
+
+Attempt count: modelled as OBSERVABLE (supersedes "returns no attempt count" in 12.1). This is the conservative
+choice, because the pinned API exposes it. The A^8 per-call factor (12.5) was derived on full per-attempt records
+that already include how many attempts were entered, so an observable count does not change that factor. HW-SPEC
+will forbid publishing the count only if a later analysis shows that hiding it is needed. Any such clause would come
+under the same conformance gate.
+The scope question (build the production wallet now, or keep RR spec-based until a wallet exists before mainnet) is
+with the owner.
