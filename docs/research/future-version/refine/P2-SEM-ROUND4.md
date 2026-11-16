@@ -443,3 +443,80 @@ failed on a Fin numeral instance, a source let alias and a redundant tactic;
 no limit increase or domain change. Full receipts in ROUND4-COMPILES.json.
 
 Status: target not yet established.
+
+## External matrix raw cells
+
+AspisSemanticPoseidonMat4.lean proves every multiplication and addition
+prefix bound in the four emitted external matrix rows, the natural matrix
+identity against unchanged R0P.poseidonMat4, and exact actual raw-cell
+closure execution with <2^62 output. Prefix bounds and model identity have
+no hypotheses. The closure only requires the model's four output/limb
+indices; all u32 input matrices are covered, without canonicality.
+Output>=4 with bounded limb panics; limb>=4 aborts arrayOutOfBounds before
+output dispatch. These cases cover the entire emitted closure domain.
+Callers owe bounded output/limb indices for successful model refinement.
+This closes the raw-cell helper, not the full external linear layer/oracle.
+No width or external contract premise. All u64 no-wrap bounds follow from
+the unconditional u32 bound; no large field term is evaluated.
+
+AspisSemanticPoseidonMat4.lean:16
+
+```lean
+theorem state_mat4_prefix_bounds (a b c d : U32) :
+    (∀ x ∈ [2*a.val,3*a.val,2*b.val,3*b.val,2*c.val,3*c.val,2*d.val,3*d.val,
+      2*a.val+3*b.val,2*a.val+3*b.val+c.val,2*a.val+3*b.val+c.val+d.val,
+      a.val+2*b.val,a.val+2*b.val+3*c.val,a.val+2*b.val+3*c.val+d.val,
+      a.val+b.val,a.val+b.val+2*c.val,a.val+b.val+2*c.val+3*d.val,
+      3*a.val+b.val,3*a.val+b.val+c.val,3*a.val+b.val+c.val+2*d.val], x < 2^64) ∧
+    (∀ j, stateMat4Nat a.val b.val c.val d.val j < 2^62)
+```
+
+AspisSemanticPoseidonMat4.lean:38
+
+```lean
+theorem state_mat4_model (a b c d : Nat) (o : Fin 4) :
+    (stateMat4Nat a b c d o : M31Exact) =
+      R0P.poseidonMat4 ![(a:M31Exact),(b:M31Exact),(c:M31Exact),(d:M31Exact)] o
+```
+
+AspisSemanticPoseidonMat4.lean:44
+
+```lean
+theorem state_external_mat4_closure (input : Array (Array U32 4#usize) 4#usize)
+    (output limb : Usize) (ho : output.val < 4) (hl : limb.val < 4) :
+    ∃ raw, external_linear_lazy_row.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+        (input,output) limb = .ok (raw,(input,output)) ∧
+      raw.val = stateMat4Nat
+        (arrayAt (arrayAt input ⟨0,by scalar_tac⟩) ⟨limb.val,by scalar_tac⟩).val
+        (arrayAt (arrayAt input ⟨1,by scalar_tac⟩) ⟨limb.val,by scalar_tac⟩).val
+        (arrayAt (arrayAt input ⟨2,by scalar_tac⟩) ⟨limb.val,by scalar_tac⟩).val
+        (arrayAt (arrayAt input ⟨3,by scalar_tac⟩) ⟨limb.val,by scalar_tac⟩).val
+        ⟨output.val,ho⟩ ∧ raw.val < 2^62
+```
+
+AspisSemanticPoseidonMat4.lean:102
+
+```lean
+theorem state_external_mat4_output_outside (input : Array (Array U32 4#usize) 4#usize)
+    (output limb : Usize) (ho : 4 ≤ output.val) (hl : limb.val < 4) :
+    external_linear_lazy_row.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+      (input,output) limb = Result.fail .panic
+```
+
+AspisSemanticPoseidonMat4.lean:118
+
+```lean
+theorem state_external_mat4_limb_outside (input : Array (Array U32 4#usize) 4#usize)
+    (output limb : Usize) (hl : 4 ≤ limb.val) :
+    external_linear_lazy_row.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+      (input,output) limb = Result.fail .arrayOutOfBounds
+```
+
+P2-SEM-r4-poseidonmat4-5: exit 0, wall 10.81s, peak RSS 4,176,156 KiB,
+swap 0; all five audits exactly propext, Classical.choice, Quot.sound.
+Attempts 1-4 failed on Fin-function evaluation, explicit raw result types,
+u64 size normalization, phased array-read simplification and a modulo bound.
+Replacement uses Nat.mod_le for the final output bound; no resource limit
+increase or source-domain weakening. Receipts in ROUND4-COMPILES.json.
+
+Status: target not yet established.
