@@ -98,3 +98,34 @@ scalarkernel-1 passed: exit 0, wall 4.92 s, peak RSS 3,915,076 KiB, swaps 0;
 axioms exactly propext, Classical.choice, Quot.sound. Existing qm31_add_refines
 was reused from the hash-checked ABS overlay. No full manifest replay.
 Full capped receipt, source hash/revision and exact command in compile JSON.
+
+## Exact frontier serializer
+
+AspisSemanticFrontierBytes.lean:13 fieldBytes_length, :24 array_index_at and
+:52 public_frontier_bytes establish respectively symbolic byte length,
+bounded emitted array reads and the exact full 20-row emitted frontier
+serializer. frontierByteList concatenates fieldBytes of rows 0 through 19 in
+ascending order; it evaluates no field values. This is a local emitted helper
+refinement, not a full public serializer or R1 parser join.
+
+```lean
+theorem public_frontier_bytes (out : alloc.vec.Vec U8) (f : FrontierArray)
+    (hc : ∀ i, ∀ x ∈ (arrayAt f i).val, CanonM31 x)
+    (hb : out.val.length + 640 ≤ Usize.max) :
+    ∃ out', r0.Public.public_bytes.frontier out f = .ok (.Ok (), out') ∧
+      out'.val = out.val ++ frontierByteList f
+```
+
+Hypotheses: all frontier fields canonical; exact capacity out.length+640 <=
+Usize.max. Array-index helper requires its natural model domain i.val<n.val.
+No platform-width or external contract hypotheses; no direct wrapping sites.
+fieldBytes_length has no hypotheses. All three audited axioms are exactly
+propext, Classical.choice, Quot.sound.
+
+frontierbytes-12 passed: exit 0, 36.35 s, peak RSS 3,994,400 KiB, swaps 0.
+Attempts 1–11 failed on rewrite exposure, mainly Aeneas.Std.uncurry around
+emitted tuple binds; attempt 11 had only a redundant final rfl after the proof
+already closed. No memory failure or counterexample. All receipts, including
+the diagnostic inspect-1 (which failed only on unsupported #print prefix syntax),
+are retained in the compile JSON. The diagnostic source is quarantined and
+is not a committed theorem module. No full manifest replay.
