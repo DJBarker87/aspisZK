@@ -141,3 +141,59 @@ publicfinding-2: exit 0, wall 3.63 s, peak RSS 3,416,992 KiB, swaps 0;
 all four axiom audits standard. Attempt 1 required an explicit symbolic iota
 simplification after the variant case split; retained with its source hash.
 No manifest replay. Exact commands and limits are in P2-SEM-COMPILES.json.
+
+## Checked public abstraction and its limits
+
+[AspisSemanticPublic.lean](../lean/refine/AspisSemanticPublic.lean) defines
+`publicOfBytes : Bytes -> Option LiteralTranscript.Public`,
+`absPublic : emitted Public -> Result (Option LiteralTranscript.Public)`,
+and `absStatement` composed with the emitted statement.semantic_public.
+It uses the **complete emitted Public.public_bytes**, with no re-encoding or
+suffix truncation. Outer Aeneas abort/divergence is preserved. Inner serializer
+error or an oversized model frame has no abstraction (none). Returned model
+values have the same bytes and tag 2 (the selected one_tx S2 opening tag,
+not the transfer/withdrawal byte); the exact defined domain is
+`75 + bs.length <= SelectedTranscriptParams.L`.
+
+Full theorem statements: `absStatement_transfer`, `absStatement_withdrawal`
+prove the two emitted projection cases with no hypotheses;
+`publicOfBytes_domain` proves the iff above;
+`publicOfBytes_values` proves identical bytes/tag for every result;
+`publicOfBytes_satisfiable` explicitly witnesses the bounded carrier on [].
+The last is a frame-carrier satisfiability check only: [] does not parse as a
+semantic public statement. It is NOT successful serialization of a validated
+emitted statement. Successful source-domain satisfiability and the model's
+publicParsed compatibility check remain open, and the suffix finding above
+prevents claiming that compatibility from the current strict codec.
+
+publicabs-2 passed, exit 0, wall 3.05 s, RSS 4,158,080 KiB, swaps 0.
+All five theorem audits (and both abstraction-definition audits) are within
+propext/Classical.choice/Quot.sound; some use a subset. No emitted external
+axiom occurs. Attempt 1 only failed on an ambiguous Byte identifier; the
+qualified model byte fixed it. Exact hashes, commands and receipts retained.
+No source behaviour is taken as a contract hypothesis in these definitions.
+
+## Round-1 handoff
+
+Established: static pinned call-tree/S1/interface inventory; symbolic model
+Poseidon projection; emitted tensor row-selector equality to copySelectorRow
+on Fin 1024 and exact abort elsewhere; canonical public-field serializer
+termination/length; checked complete-byte public abstraction and statement
+projection; nonvacuous strict-model rejection of a binding-suffixed canonical
+wire. All committed proofs compiled individually, with permitted axioms.
+Only the arithmetic lane's already proved multiplication theorem was reused;
+its source cache hashes match. No full replay, runtime, Rust or manifest test
+was run or claimed. No Rust/emission/model/toolchain source was changed.
+
+Still owed: full emitted Poseidon oracle projection; every remaining optimised
+statement-kernel equivalence; full serialization equation and validated-source
+witness; all semantic reader/handed-on-field joins and EquationEndpoint.
+No named other-lane hypothesis, new axiom or sorry was introduced. The public
+codec mismatch needs the lead's decision; no silent model repair is made.
+The concrete next independent proof is the Poseidon projected closure using
+pack_three_residuals plus arithmetic lane pack/prepared-dot facts. For the
+public finding, next prove the complete emitted byte/length equation using
+public_fields_length and a symbolic frontier lemma, then produce a validated
+source witness (or reconcile the model binding representation through the lead).
+
+Status: target not yet established.
