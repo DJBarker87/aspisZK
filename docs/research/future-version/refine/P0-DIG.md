@@ -8771,3 +8771,137 @@ Accepted.
 review_landing.py at 1f6e410c590: 18/18 clean, all bind-first; no unsound constructs; no raised limits; no sorryAx on any clean compile; the record append removes nothing.
 Next: the semantic EquationEndpoint / RelationInputs arithmetic, shared with P2-SEM.
 Status: target not yet established.
+
+
+## Round 17 — RelationInputs for SemEndpoint (16 November 2026)
+
+Merged `origin/future-version` first, fast-forwarding the clean lane from `ff3ab7ce1c3` to `1360593d790`. The source revision in every Round-17 compile receipt is `1360593d790` plus the recorded module SHA256. Read `W/p0/dig/LEAD-NOTES.md`, including **SPLIT OF SemEndpoint WORK**, and the complete repository AGENTS.md. The split is unchanged: DIG establishes RelationInputs and rho; P2-SEM owns EquationEndpoint, carried semantic fields and hsem assembly.
+
+### Exact result and hypotheses
+
+`AspisRefine.Messages.DigFact_relationInputs` is proved in [AspisDigRelationInputs.lean](../lean/refine/AspisDigRelationInputs.lean:14):
+
+```lean
+theorem DigFact_relationInputs
+    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+    (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
+    (pub : Join.Public) (proof : Slice U8) (H : Oracle)
+    (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
+    (q : Fin 22 → Fin 262144) (i : RecordedBinaryExperimentBin.SourceInputs)
+    (ctx : Join.Context D X pub proof H mpub parsed p g q i) :
+    Join.RelationInputs proof p i.data ∧ CanonQM31 p.rho ∧
+      absQM31 p.rho = SelectedChallengeMap.rhoOf i.rho
+```
+
+`Join.RelationInputs` is the unchanged definition in AspisJoinInterface, expanded in [P0-DIG-R17-STATEMENTS.txt](P0-DIG-R17-STATEMENTS.txt). For **every** successful `relation_view` v and both actual alpha array reads a0/a1, it provides c0/c1 with `Relation.Coefficients v.round0 c0` and `Relation.Coefficients v.round1 c1`; `CanonE a0`, `CanonE a1`, `CanonE p.claim`; `i.data.p0/p1 = OpeningPolynomialView.polynomial c0/c1`; `i.data.alpha0/alpha1 = absE a0/a1`; and `absE p.claim = JointFunctionalBinding.claimedValue i.data.Y i.data.c0 i.data.gamma i.data.kappa`. The remaining conjuncts are exactly `CanonQM31 p.rho` and `absQM31 p.rho = SelectedChallengeMap.rhoOf i.rho`.
+
+The only hypotheses beyond unchanged Context are:
+
+- `ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe`: the existing library inequality contract needed by the packed parse/source cut.
+- `ContractMap : AspisContracts.CoreArraySliceOps.arrayMap`: the existing library map contract needed by the native query/rho producer refinement.
+- `ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse`: the existing library Result fallback contract used by landed preparedAlignment/circle sampling.
+- `ctx : Join.Context ...`: checked public abstraction, actual model compact parse, actual emitted prepare_packed success, and the actual query/input reader equations, exactly as already authorized by the lead. Its full definition is printed in the statement artifact. It contains no relation arithmetic or canonicality conclusion.
+
+D/X, the total oracle H, native/model public values, proof, parsed, prepared p, scratch result g, q and i are universally quantified data. No PublicPre, additional public-parse premise, PlatformWord64, sampler-value hypothesis, CanonSem hypothesis or relation-input assumption is added to the final statement. All helper premises below are derived at their final call sites. No new contract, axiom, structure or class is introduced.
+
+### Construction and scope
+
+The strict MatchingData reader exposes its actual row-25/26 circle payloads, row-27 low sequence, row-28 inactive value and row-29/30 coefficients. Successful semantic verification exposes the exact claims/extra/before-Z1 decoders. The source `claims` routine overwrites all three heap-backed blocks; the proof does not assume allocation seed values. A bounded symbolic invariant refines `validated_values_loop`, including all wrapping index arithmetic; counts are at most 116, so its largest byte window is 3712 bytes. `decode_k_low` proves all 29 returned values canonical and equal to the relevant strict payload window. These facts prove CanonSem and identify the six claimY vectors with the unchanged `SelectedOpeningClaims.Y`.
+
+P1-ACC's `prepared_finish_refines` / `prepared_claim_refines` supply claim arithmetic for the actual Prepared.new result. All sampler canonicality comes from its landed `SamplerFact_*` theorems. The new gamma projection aligns row 27 with the existing model gamma sampler; landed `DigFact_preparedAlignment` supplies alpha0/alpha1/kappa alignment. Codec encoding identities identify the two relation polynomials, including dropping exactly the second payload's 32-byte root. The existing prepared_model_tail and actual input row 32 identify rho. This is the rho slice of the landed DigFact_readers argument on Context; it avoids adding the low-level readers theorem's public-decoding premise.
+
+The result is an ideal-oracle successful-source-to-model refinement for the pinned packed two-fold path. It does not establish EquationEndpoint, relation boundary checks, final acceptance, deployed SHA-256 realization or the security target. The unchanged P1-ACC finish_relation_round results remain available to P2-SEM/acceptance consumers once these inputs are supplied; no boundary/evaluation conclusion is included in this lane's result.
+
+### Complete theorem inventory
+
+Every theorem's full elaborated statement and exact `#print axioms` output is retained in [P0-DIG-R17-STATEMENTS.txt](P0-DIG-R17-STATEMENTS.txt), generated by the committed [AspisDigRound17Audit.lean](../lean/refine/AspisDigRound17Audit.lean). Each entry below identifies its source and all hypothesis categories, classification, and scope. The final JSON also records each declaration's precise source line.
+
+| Theorem and source | Classification, hypotheses and established scope |
+| --- | --- |
+| `circle_low_sequence` — [AspisDigCircleClaims.lean:14](../lean/refine/AspisDigCircleClaims.lean:14) | Model codec/source byte representation. Strict circle decode only; supplies exact frame length and strict low sequence after the five-byte header. |
+| `semantic_claims_values` — [AspisDigCircleClaims.lean:31](../lean/refine/AspisDigCircleClaims.lean:31) | Successful-source-to-codec refinement. Actual verify_unobserved success; under strict decodes of the returned prefix circle records, proves CanonSem and all claim/extra/before-Z1 values. Its conditional record-decode premises are discharged from the Context reader in DigFact_relationInputs. |
+| `claims_decode_fields` — [AspisDigClaimsFields.lean:11](../lean/refine/AspisDigClaimsFields.lean:11) | Local successful-source control-flow projection. Actual claims success only; proves all three returned claim blocks are the reached decode_k outputs, independently of allocation seed contents. |
+| `low_sequence_window` — [AspisDigDecodeK.lean:12](../lean/refine/AspisDigDecodeK.lean:12) | Model codec identity. Strict sequence decode and off+count ≤ n; preserves the selected ordered window. |
+| `checked_mul_small` — [AspisDigDecodeK.lean:27](../lean/refine/AspisDigDecodeK.lean:27) | Width-generic library arithmetic helper. Product ≤ 65535; establishes checked multiplication success and exact value. |
+| `checked_add_small` — [AspisDigDecodeK.lean:38](../lean/refine/AspisDigDecodeK.lean:38) | Width-generic library arithmetic helper. Sum ≤ 65535; establishes checked addition success and exact value. |
+| `decode_k_low` — [AspisDigDecodeK.lean:49](../lean/refine/AspisDigDecodeK.lean:49) | Local emitted-record refinement. Count ≤ 116, exact framed length, strict low-sequence payload, off+29 ≤ count and successful native decode_k; proves canonical values of the 29-entry output. The final theorem derives all these caller-domain premises. |
+| `prepared_new_claim_value` — [AspisDigPreparedClaimValue.lean:11](../lean/refine/AspisDigPreparedClaimValue.lean:11) | Local source-to-model arithmetic composition. CanonSem, strict Y1 cell decodes and sufficient length, canonical inactive value, actual Prepared.new success. Uses P1-ACC prepared_finish_refines and discharges all five sampler canonicality conditions internally; proves the actual returned claim. Its caller-domain premises are discharged in DigFact_relationInputs. |
+| `scalar_gamma_success_value` — [AspisDigPreparedGammaValues.lean:12](../lean/refine/AspisDigPreparedGammaValues.lean:12) | Local successful-source sampler refinement. Actual gamma scalar success and row < 96; exact existing modulo-field gamma sampler at the absorbed causal block. |
+| `prepared_end_gamma` — [AspisDigPreparedGammaValues.lean:23](../lean/refine/AspisDigPreparedGammaValues.lean:23) | Local successful-source projection. Actual preparedSampleEnd success only; retains its supplied gamma. |
+| `prepared_samples_causal_gamma_values` — [AspisDigPreparedGammaValues.lean:41](../lean/refine/AspisDigPreparedGammaValues.lean:41) | Successful-source-to-causal sampler refinement. Existing sliceArrayNe contract, checked public abstraction, actual packed path, actual semantic success and actual Prepared sampler success. Proves gamma/kappa/alpha values at causal blocks; assumes no model-field identity. |
+| `readRows_decode` — [AspisDigRelationBytes.lean:10](../lean/refine/AspisDigRelationBytes.lean:10) | Model reader/byte projection. Actual model compact parse, row 0 < j < 33; equates readAt to decoding that actual row, without assuming readAt success. |
+| `framed_injective` — [AspisDigRelationBytes.lean:26](../lean/refine/AspisDigRelationBytes.lean:26) | Model framing identity. Equal tagless length frames imply equal payloads. |
+| `opening_payload_bytes` — [AspisDigRelationBytes.lean:31](../lean/refine/AspisDigRelationBytes.lean:31) | Model codec identity. Successful strict opening frame decode; recovers the exact encoded payload bytes. |
+| `coefficients_of_encoding` — [AspisDigRelationBytes.lean:39](../lean/refine/AspisDigRelationBytes.lean:39) | Local byte/codec helper. Native bytes equal the existing wide-sequence encoding; derives Relation.Coefficients with every cell decode. |
+| `relation_view_bytes` — [AspisDigRelationBytes.lean:51](../lean/refine/AspisDigRelationBytes.lean:51) | Local successful-source projection. Exact packed wire length and actual relation_view success; identifies its two coefficient slices at the pinned offsets. |
+| `DigFact_relationInputs` — [AspisDigRelationInputs.lean:14](../lean/refine/AspisDigRelationInputs.lean:14) | Exact Context-guarded source-to-model refinement. Only the three existing external contracts and unchanged Context. Establishes the requested RelationInputs conjunct and rho canonicality/alignment; does not prove EquationEndpoint, relation boundaries or whole-verifier soundness. |
+| `low_decode_wide` — [AspisDigRelationModelValues.lean:14](../lean/refine/AspisDigRelationModelValues.lean:14) | Model codec implication. Strict low decode implies the existing wide decode of the same value. |
+| `low_sequence_wide` — [AspisDigRelationModelValues.lean:23](../lean/refine/AspisDigRelationModelValues.lean:23) | Model codec implication. Strict low sequence implies the existing pointwise wide sequence. |
+| `low_embed` — [AspisDigRelationModelValues.lean:31](../lean/refine/AspisDigRelationModelValues.lean:31) | Model algebra identity. For any LowWide subtype value, embedding its lower coordinate reconstructs the value; uses only its defining zero-upper-coordinate property. |
+| `claimY_selected` — [AspisDigRelationModelValues.lean:35](../lean/refine/AspisDigRelationModelValues.lean:35) | Model/source-value algebra join. Pointwise claim/extra/before-Z1 identities only; equates the P1-ACC claimY function with the existing selected six-vector Y. These equalities are derived from semantic_claims_values at the final call. |
+| `context_rho` — [AspisDigRelationModelValues.lean:50](../lean/refine/AspisDigRelationModelValues.lean:50) | Exact Context-guarded source-to-model refinement. Existing sliceArrayNe and arrayMap contracts plus unchanged Context; derives canonical p.rho and its identity with i.rho from the actual row-32 field, without a new public-admission premise. |
+| `matching_relation_payloads` — [AspisDigRelationRead.lean:9](../lean/refine/AspisDigRelationRead.lean:9) | Model-reader projection. Successful LiteralMatchingData.read only; exposes the strict payloads and existing data fields, with no source equality premise. |
+| `verify_finish_claim_fields` — [AspisDigSemanticClaimFields.lean:9](../lean/refine/AspisDigSemanticClaimFields.lean:9) | Local successful-source control-flow projection. Actual verify_finish_unobserved success only; retains the reached claims/extra/before-Z1 decoders and returned field identities. |
+| `validated_cell_native` — [AspisDigValidatedCell.lean:17](../lean/refine/AspisDigValidatedCell.lean:17) | Local source/codec helper. Exactly 32 bytes and successful emitted wide decoder; identifies the four unchecked low-limb reads with its lower coordinate. |
+| `validated_cell_low` — [AspisDigValidatedCell.lean:45](../lean/refine/AspisDigValidatedCell.lean:45) | Local source-to-codec refinement. Strict low decoder success supplies canonicality and the low-field embedding identity. |
+| `validated_values_loop_refines` — [AspisDigValidatedValues.lean:9](../lean/refine/AspisDigValidatedValues.lean:9) | Local emitted-loop refinement. N ≤ 116, sufficient byte length, pointwise cell returns, bounded remaining count and the processed-prefix invariant; proves the whole returned array. These generic invariant premises are discharged by validated_values_low. |
+| `validated_values_low` — [AspisDigValidatedValues.lean:79](../lean/refine/AspisDigValidatedValues.lean:79) | Local source-to-codec refinement. N ≤ 116 and strict low-sequence decoding; derives cell returns, canonicality and each output value internally. |
+| `verified_finish_source` — [AspisDigVerifiedClaimSource.lean:8](../lean/refine/AspisDigVerifiedClaimSource.lean:8) | Local successful-source control-flow projection. Actual verify_unobserved success only; exposes its real Prefix.parse and finish calls. |
+
+### Corrected environment and validation
+
+`bash W/p0/env/check_env.sh` passed at the start, matching all four pinned verifier/Pool Funs/Types SHA256 values. The verifier environment is `W/p0/dig/objs : W/p0/bind/objs : W/p0/{acc,abs,codec,parse,sem,wts,merkle,geom}/objs :` the remaining entries of `lean_path_verifier_bind.txt`. Bind objects precede env/x6. The complete expanded LEAN_PATH appears in **every** [P0-DIG-R17-COMPILES.json](P0-DIG-R17-COMPILES.json) attempt, with command argv, source hash/revision, exit, wall, RSS, swap, admission and cgroup receipts. Pool objects are absent.
+
+All 41 attempts used a unique `DIG17-*` receipt through `FV_CAP_G=8 bash W/fv_slot.sh <attempt> 180 env LEAN_PATH=... /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o W/p0/dig/objs/<module>.olean.new W/p0/dig/src/<module>.lean`. The runner checked HOLD before every launch; no HOLD wait occurred. Only one DIG scope ran at once; each had MemoryHigh 6 GiB, MemoryMax 8 GiB and MemorySwapMax=0, under fv_slot admission reservations. Successful objects were promoted by rename; replaced objects were retained in lane quarantine.
+
+Source-upload deviation: iterative source replacements used direct scp instead of the requested write-new-and-rename protocol. Before handoff all 14 final source files were resealed by writing new files, moving the existing files into lane quarantine and renaming the new files into place. SHA256 equality with the successful compile receipts was confirmed. No object tree was copied and no file was deleted. This reseal changed no source bytes and did not trigger an unchanged regression.
+
+The smallest changed generic modules were compiled first, then their dependent source/claim/reader joins, then DigFact_relationInputs, then one combined 29-theorem statement/axioms audit. The 27 unsuccessful attempts were elaboration/proof-representation issues (if/bind normal forms, scalar-width definitional transparency, finite indices, dependent payload pairs and array/reader projections). Their exact diagnostics remain in the compile artifact; they are not passing evidence. There was no memory/OOM kill, increased limit, swap or mathematical counterexample. The largest final RSS was 4,504,028 KiB. No package-wide replay or unchanged full regression ran.
+
+Final focused successes (all exit 0; swap 0):
+
+| Target | Receipt | Wall | Peak RSS (KiB) |
+| --- | --- | --- | --- |
+| AspisDigCircleClaims | DIG17-AspisDigCircleClaims-3 | 0:01.95 | 4483912 |
+| AspisDigClaimsFields | DIG17-AspisDigClaimsFields-3 | 0:02.29 | 4484304 |
+| AspisDigDecodeK | DIG17-AspisDigDecodeK-4 | 0:02.44 | 4492600 |
+| AspisDigPreparedClaimValue | DIG17-AspisDigPreparedClaimValue-2 | 0:01.69 | 4451012 |
+| AspisDigPreparedGammaValues | DIG17-AspisDigPreparedGammaValues-1 | 0:01.95 | 4459192 |
+| AspisDigRelationBytes | DIG17-AspisDigRelationBytes-2 | 0:01.78 | 4473520 |
+| AspisDigRelationInputs | DIG17-AspisDigRelationInputs-2 | 0:02.50 | 4490828 |
+| AspisDigRelationModelValues | DIG17-AspisDigRelationModelValues-2 | 0:02.06 | 4486568 |
+| AspisDigRelationRead | DIG17-AspisDigRelationRead-1 | 0:02.18 | 4478524 |
+| AspisDigRound17Audit | DIG17-AspisDigRound17Audit-1 | 0:01.75 | 4464960 |
+| AspisDigSemanticClaimFields | DIG17-AspisDigSemanticClaimFields-1 | 0:02.83 | 4498520 |
+| AspisDigValidatedCell | DIG17-AspisDigValidatedCell-10 | 0:06.33 | 4504028 |
+| AspisDigValidatedValues | DIG17-AspisDigValidatedValues-8 | 0:02.25 | 4486448 |
+| AspisDigVerifiedClaimSource | DIG17-AspisDigVerifiedClaimSource-1 | 0:01.70 | 4470896 |
+
+[P0-DIG-R17-FINAL.json](P0-DIG-R17-FINAL.json) confirms every final local source hash matches a successful receipt, all 14 modules are present, all 29 declarations were audited, and forbidden Lean mechanisms/file-size checks passed. [P0-DIG-R17-DEPENDENCIES.json](P0-DIG-R17-DEPENDENCIES.json) inventories all 301 refinement modules in the recursive final audit closure: every resolved object exists and every local source hash has a matching host source. This is an identity inventory, not a replacement for predecessor compile evidence. Reused corrected-environment evidence is the accepted DIG Round-15/16 closure and P1-ACC Round-6/landed CODEC/PARSER/WTS predecessors. No model, Rust, emission or library file was edited. The DIG host footprint is approximately 72 MiB, well below 3 GiB.
+
+### Axioms and trust rows
+
+[P0-DIG-R17-AXIOMS.json](P0-DIG-R17-AXIOMS.json) retains each theorem's exact audit list and the external registry mapping. Every final list contains only `propext`, `Classical.choice`, `Quot.sound` and the following pinned external constants. The verifier native TypesExternal/FunsExternal SHA256 values were rechecked and equal the accepted Round-16 registry hashes. No sorryAx, ofReduceBool or non-emission axiom occurs in any final theorem. Failed compile diagnostics containing sorryAx are retained as failures only.
+
+| External constant | Trust row; pinned declaration |
+| --- | --- |
+| `BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from` | AllocatorABICompilerSourceToELF + TrustedStd; FunsExternal.lean:191 |
+| `Slice.Insts.CoreCmpPartialEqArray.eq` | CoreArraySliceOps (HM-D); FunsExternal.lean:39 |
+| `Slice.Insts.CoreCmpPartialEqArray.ne` | CoreArraySliceOps (HM-D); FunsExternal.lean:29 |
+| `alloc.collections.TryReserveError` | AllocatorABICompilerSourceToELF + TrustedStd; TypesExternal.lean:48 |
+| `alloc.vec.Vec.into_boxed_slice` | AllocatorABICompilerSourceToELF + TrustedStd; FunsExternal.lean:210 |
+| `alloc.vec.Vec.try_reserve_exact` | AllocatorABICompilerSourceToELF + TrustedStd; FunsExternal.lean:200 |
+| `core.array.Array.map` | CoreArraySliceOps (HM-D); FunsExternal.lean:60 |
+| `core.ops.range.Range.Insts.CoreCloneClone.clone` | TrustedStd; FunsExternal.lean:99 |
+| `core.option.Option.Insts.CoreCmpPartialEqOption.eq` | CoreOptionResultCombinators (HM-C); FunsExternal.lean:118 |
+| `core.result.Result.unwrap_or_else` | CoreOptionResultCombinators (HM-C); FunsExternal.lean:127 |
+
+Trust mapping is the same verifier map of record, `ASPIS-VERIFIER-TRUST-MAP-d634ff96a62.tsv` (research `3dbb6b35d88`), and its accepted Round-16 mapping. Behavioural use of inequality, array mapping and fallback goes through the three existing named Prop contracts. The other opaque constants occur at the actual successful-source trust boundary; allocation contents are not inferred from an opaque external. No new runtime digest assumption is introduced by this ideal-oracle theorem.
+
+### Handoff
+
+Established: `AspisRefine.Messages.DigFact_relationInputs` on unchanged exact Context, including both Relation.Coefficients parses, canonical a0/a1/p.claim, both model polynomial identities, both alpha identities, the model claimedValue identity, and canonical/aligned rho. Only existing sliceArrayNe, arrayMap and unwrapOrElse library contracts remain; no arithmetic or reader-alignment hypothesis is retained.
+
+Validation: 14 final focused module compiles including one combined statement/axioms audit, exact local/host source hash matching, and a 301-module dependency identity inventory. Corrected predecessor compile evidence was reused; no full frozen-manifest/security replay ran. Remaining blocker: P2-SEM's EquationEndpoint/carried semantic fields and hsem assembly, followed by the other open composed soundness obligations. Next deliverable: instantiate this theorem in the Context-scoped semantic endpoint using the already landed readers/Guard. Status: target not yet established.
