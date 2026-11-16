@@ -3678,3 +3678,63 @@ verifier map research 3dbb6b35d88. Inspected installed pinned nightly source
 `library/core/src/result.rs:1613-1623`: the Ok arm returns t, Err calls op(e).
 DIG5-unwrap-1: exit 0, wall 2.78 s, peak RSS 2712660 KiB, swap 0;
 no theorem audit for this definitions-only piece.
+
+### AspisDigCircleSampler
+
+Complete one-block circle sampler value refinement on every model State and either CircleRow. circle_sample_model returns a canonical emitted point whose embedded wide-field coordinate pair equals selectedSample row s.val; selectedSample selects the existing unchanged R0P.SemSource.circleSample0/1. ood_good and ood_rejected split the canonical domain; fallback_model proves that both concrete fallback parameters succeed and equal the existing distinct fallback rational points, so the identity fallback in the emitted helper is unreachable here. The only sampler hypothesis is the named CoreOptionResultCombinators.unwrapOrElse library contract, justified in the preceding section. No field, inverse, canonicality, nonzero, or sampler-correctness hypothesis remains at circle_sample_model. Modulo by 2 is proved width generically, without PlatformWord64. Axioms: only the three logical axioms plus pinned core.result.Result.unwrap_or_else / CoreOptionResultCombinators for sample_model and circle_sample_model; fallback and field map helpers use only the three. DIG5-circle-sampler-7: exit 0, wall 4.87 s, peak RSS 4157004 KiB, swap 0. Semantic wrapper and deployment transfer are the next piece.
+
+`ood_good` — `lean/refine/AspisDigCircleSampler.lean:14`. Full statement:
+
+```lean
+theorem ood_good (t : CircleK) (ht : CanonQM31 t) (hi : (absQM31 t).im≠0) :
+    ∃ p, aspis_core.circle.secure_ood_circle_point_from_parameter t = .ok (.Ok p) ∧
+      CanonPoint p ∧ absPoint p=point (absQM31 t)
+```
+
+`ood_rejected` — `lean/refine/AspisDigCircleSampler.lean:23`. Full statement:
+
+```lean
+theorem ood_rejected (t : CircleK) (ht : CanonQM31 t) (hi : (absQM31 t).im=0) :
+    ∃ e, aspis_core.circle.secure_ood_circle_point_from_parameter t = .ok (.Err e)
+```
+
+`fallback_parameter` — `lean/refine/AspisDigCircleSampler.lean:41`. Full statement:
+
+```lean
+theorem fallback_parameter (row : Row) :
+    CanonQM31 (fallbackParameter row) ∧
+    absQM31 (fallbackParameter row)=modelParameter row ∧
+    (modelParameter row).im≠0
+```
+
+`fallback_model` — `lean/refine/AspisDigCircleSampler.lean:49`. Full statement:
+
+```lean
+theorem fallback_model (row : Row) :
+    ∃ p, aspis_core.transcript.circle_fallback_point (rowIndex row) = .ok p ∧
+      CanonPoint p ∧ absPoint p=point (modelParameter row)
+```
+
+`sample_model` — `lean/refine/AspisDigCircleSampler.lean:75`. Full statement:
+
+```lean
+theorem sample_model (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) (s : State) (row : Row) :
+    ∃ p, aspis_r1_cost_probe.sampler.circle_sample (bytesOf s) row = .ok p ∧
+      CanonPoint p ∧ absPoint p=sampleCoords row (qm31Sample s)
+```
+
+`coords_model` — `lean/refine/AspisDigCircleSampler.lean:102`. Full statement:
+
+```lean
+theorem coords_model (row : Row) (s : State) :
+    embedPair (sampleCoords row (qm31Sample s)) = (selectedSample row s).val
+```
+
+`circle_sample_model` — `lean/refine/AspisDigCircleSampler.lean:109`. Full statement:
+
+```lean
+theorem circle_sample_model (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) (s : State) (row : Row) :
+    ∃ p, aspis_r1_cost_probe.sampler.circle_sample (bytesOf s) row = .ok p ∧
+      CanonPoint p ∧ widePoint p=(selectedSample row s).val
+```
+
