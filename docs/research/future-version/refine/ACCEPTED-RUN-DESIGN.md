@@ -277,7 +277,7 @@ means only the particular local obligation, never model acceptance.
 | 4 | `honest_semantic_messages_read`: encode all 25 semantic rows with valid literal constructors; read to `SemanticPayloadView.pairs` | 150–300 lines | Closed in Round 21: `AspisHonestSemanticReader.honest_semantic_messages_read`. Arbitrary typed payloads, initial/C2 metadata and ordinary challenges; row-zero synthesis and all coefficient rows read to the existing pair view. No assumed parse/read success. |
 | 5 | `honest_compact_rows_read`: construct the corrected compact stored semantic bytes, expand/read to the same messages | 200–400 lines | Closed in Round 21 for the semantic section: `AspisHonestCompactReadback.honest_compact_rows_read`. All 27 stored semantic rows (6983 bytes), per-row lengths/canonicality, unchanged compact expansion, strict prefix decoding and the same 25-message readback. Full stored-proof/input construction remains outside this milestone. |
 | 6 | `honest_public_spend`: explicit witness, statement and corrected public encoding, with public round trip and actual spend relation | 200–450 lines | Closed in Round 22: `AspisRefine.HonestPublic.honest_public_spend`, `explicit_public_spend`. Positive withdrawal 2 = 1 + 1, actual `Rspend`, corrected 1524-byte public round trip and `LiteralProtocol.relation`. D is not used on this relation/codec path; no decoder hypothesis. |
-| 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Open; partial Round 23. One constructed trace satisfies value/path/schedule/Poseidon/asset. The selected mask claim is identified symbolically. `originalTotal = 0` and correct-claim sumcheck are compiled for an explicit theta = mu = 0 prefix only. Occupancy inverse-zero behavior is an exact iff/residual split. Still need digest/hash/copy linkage, the chosen commitment occupancy fact, coefficient descent and serialization; arbitrary-prefix full-family construction is not closed. |
+| 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Open; partial Rounds 23–25. Round 25 compiles the retained membership/anchor and chosen-pair occupancy drafts, places all chosen hash outputs on one scalar-Poseidon trace, proves the complete digest family and membership/append/intra-sponge copy cells, and joins that same placed trace to coefficient descent and compact serialization at eta = 0 (theta = mu = 0 retained). Complete production copy-registry/LogUp helper composition, transfer of the other families to the placed trace and committed-word binding remain open. No whole numbered milestone closes in Round 25. |
 | 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Open. Retain all extra lanes and both batch orders. |
 | 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Open. Establish equations from polynomials and folds, never assume `Checks` or final acceptance. |
 | 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | Open. Proof by tree recursion; no concrete universe enumeration. |
@@ -379,5 +379,117 @@ the hash/path/occupancy/asset/copy trace over the value region, handle exception
 LogUp/inverse cases, and prove the required original-total and mask identities.
 Then descend/serialize the constructed polynomial coefficients into the existing
 row codecs. Milestones 7–15 and the separate pinned SHA/proof gate remain open.
+
+Status: target not yet established.
+
+
+## Round 24 progress — selected serialization; milestone 7 still open
+
+No whole numbered milestone is newly closed. The target `model_accepted_run`
+above, its quantifiers and both acceptance conjuncts are unchanged. All seven
+landing modules were compiled bind-first before the lead's X20 HOLD; this is
+pre-switchover evidence, not X20 validation. Details and the exact boundary are
+in [P3-JOIN-20261116.md](P3-JOIN-20261116.md) under Round 24.
+
+The coefficient/serialization sub-obligation is closed for an **additional
+explicit eta = 0 option**, keeping the selected theta = mu = 0 prefix.
+`HonestCoefficientDescent.polys_coeff_mem` derives coefficients from function
+closure and a symbolic degree/cardinality argument. `HonestMaskSubfield` proves
+the mask's closure at eta zero; `HonestSelectedSerialized.closed` discharges its
+trace and basis conditions from LowWide data and the actual concrete basis.
+`selected_serialized_sumcheck` constructs the correct mask claim and decoded
+polynomial equations without any check or acceptance hypothesis. `compact_read`
+uses the unchanged 6983-byte semantic-section codec/reader pipeline. This does
+not prove arbitrary-eta descent, actual C2/word binding, a full stored input,
+a transcript, or model acceptance. The previous arbitrary-eta, selected-prefix
+original-total theorem is retained; this additional construction does not
+replace its statement or assert arbitrary-challenge completeness.
+
+`HonestHashChain` proves copy/state recurrence and exact owner/note/nullifier
+outputs, including the chosen spend commitment and nullifier. The chains are
+not yet embedded together in the production registry. `HonestNodeTrace.output`
+connects an actual scheduled node block and its scalar Poseidon fill to
+`nodeCompress`, including its right tweak; it is not a full digest-family or
+copy-balance theorem. The membership/anchor and combined six-family continuation
+is retained as an **uncompiled draft**, not a milestone closure.
+
+The occupancy audit corrects the interpretation of Round 23's generic occupied
+row split. The chosen spend selects the first slot, and its second slot is
+empty. `InputPair.leaf` uses row 1017 for that second slot; the copy link from
+row 913 column 0 supplies row 1017 column 10's direction gate. This is zero
+for `HonestSpend.path`, rather than the positive value at row 1008 column 10.
+Thus a nonzero seventh limb of the chosen first commitment is not a prerequisite
+for this witness's occupancy. The generic occupied-row iff remains true; it
+applies to a different assignment. The draft constructs the exact empty row
+and canonical pair on the linked trace, but HOLD prevented its focused compile.
+Do not mark occupancy closed until that draft passes.
+
+Milestone 12 must realize the chosen **theta = mu = 0 at their actual transcript
+addresses**, consistently with every other oracle answer and repeated address.
+If the new eta-zero serialization option is used, it must likewise realize
+**eta = 0** at its actual row-14 address. `challenges` and `selected_challenges`
+record the intended values only. They are not an oracle, address-disjointness
+proof, noncollision assumption, or transcript witness. No oracle obligation has
+been discharged or moved into a hypothesis.
+
+Resume after X20 HOLD clears: adopt the lead's final environment and audit the
+changed dependency identities; replay affected focused sources once for that
+environment change. Compile the retained membership module first, then its
+combined chosen-pair/occupancy consumer. Next complete the other public-digest
+calls and full copy registry/LogUp helper construction. Milestones 7–15 and the
+separate pinned SHA/proof-provenance gate remain open.
+
+Status: target not yet established.
+
+
+## Round 25 progress — placed public hashes and copy cells
+
+The unchanged existential target remains open. **Milestone 7 is not closed**;
+there is no new closed numbered milestone. The retained membership and
+chosen-pair occupancy sub-obligations now compile. Round 25 uses the OLD
+library/emission environment of record, with corrected bind objects first;
+X20 failed and HOLD was lifted, as the round instruction specifies. Earlier
+instructions to adopt the proposed X20 switch are superseded by that ruling.
+
+Closed local sub-obligations on `HonestDigestPlacement.trace d`:
+
+- All scalar Poseidon transitions and all enabled production public-digest
+  calls, including anchor, nullifier, change, every frozen frontier target,
+  next root and carry. The M31 right tweak uses the named characteristic
+  cancellation theorem; the empty-root table and permutation remain opaque.
+- Exact chosen first-slot commitment and empty second slot, with occupancy
+  proved rather than assumed. No nonzero commitment-limb condition is needed.
+- Owner-to-note copy; both input-note and both change-note full-state carries;
+  nullifier carry; all 24 membership left/right copies; all 23 nonfinal
+  membership-output copies; chosen commitment to first path current; all
+  20 append-output carries. These are actual cells on one placed trace,
+  not a premise asserting the complete registry.
+- The same trace is embedded using `ExactBaseProjection.embed` and the same
+  public statement using `SpendDataMap.mapPublic`. The existing coefficient
+  descent is instantiated to these cells, and the decoded degree-27
+  polynomials satisfy the selected eta-zero sumcheck. The unchanged compact
+  semantic-section reader returns those exact payloads. No C2/committed-word
+  correspondence is inferred from that codec result.
+
+Remaining within milestone 7: compose all enabled entries of the production
+136-link registry (including salt/value/positivity/occupancy links), construct
+and prove its LogUp/H1 helper equations and sums, transfer/prove the remaining
+original families on this placed trace, and join the actual committed words.
+The old six-family result concerns `HonestLinkedTrace.trace`; it must not be
+silently attributed to the new placed trace. Milestones 8–15 therefore remain
+open in this dependency order. No full-family or acceptance premise is added
+to bypass these obligations.
+
+The final oracle in milestone 12 must answer **theta = mu = 0 at the actual
+transcript addresses**, and **eta = 0 at its actual row-14 address** for this
+serialization option. It must agree on repeated addresses and with all other
+answers, including successful row-31 sampling. Challenge data/readback is not
+an oracle table, a noncollision premise or a consistency proof. This round
+adds no new exceptional lambda/chi restriction.
+
+Exact declarations, scopes and hypotheses are in
+[P3-JOIN-R25-STATEMENTS.md](P3-JOIN-R25-STATEMENTS.md); attempts, final hashes,
+axioms and dependency identities are recorded in the corresponding R25 JSON
+files. The separate pinned-proof/SHA provenance gate remains open.
 
 Status: target not yet established.
