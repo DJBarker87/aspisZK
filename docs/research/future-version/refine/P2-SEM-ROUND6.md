@@ -1099,3 +1099,38 @@ AspisRefine.Semantic.state_oracle_projection_algebra: propext, Quot.sound
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonOracle
+
+Refine the whole pinned projected Poseidon oracle. The actual evaluate_state_only_poseidon_oracle_projected succeeds with canonical outputs equal, group by group, to the existing i/u packing formula applied to unchanged R0P.poseidonScalarResidual on the exact source opening abstractions, block and local selectors. The complete statement below retains only canonical z, successor, xor12 and local-selector arrays, canonical block, and the unchanged named arrayMap contract. All full/internal selector sums, three round-array model identities, native constructor successes, four PreparedInv states, actual ordered prepared map, exact slices, packing domains and final prepared dot/multiply are discharged internally. No source success, round result, prepared invariant, model residual equation, Boolean selector or platform-width premise remains. This proves projection equality; it does not prove componentwise scalar equivalence, freeze-item-7 kernels, composition_parts, terminal_parts, EquationEndpoint or hsem. Attempts 1–2 fixed map-case normalization, explicit fold-function conversion and final model-view matching; the final proof rewrites the named symbolic projection before substitution, keeping every round opaque. No memory cap or heartbeat limit was raised.
+
+AspisSemanticPoseidonOracle.lean:23
+
+```lean
+theorem state_projected_poseidon_oracle_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (openings : StateOnlyPoseidonOpenings) (selectors : StateOnlyPoseidonSelectors)
+    (hz : ∀ j, CanonQM31 (arrayAt openings.z j))
+    (hs : ∀ j, CanonQM31 (arrayAt openings.succ_z j))
+    (hx : ∀ j, CanonQM31 (arrayAt openings.xor12_z j))
+    (hl : ∀ j, CanonQM31 (arrayAt selectors.local j)) (hb : CanonQM31 selectors.block) :
+    ∃ out : Array aspis_core.field.QM31 4#usize,
+      evaluate_state_only_poseidon_oracle_projected openings selectors = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ g : Fin 4, absQM31 (arrayAt out g) =
+        R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+          (fun k : Fin 4 => R0P.poseidonScalarResidual (stateOnlyOpeningsModel openings)
+            (absQM31 selectors.block) (fun j => absQM31 (arrayAt selectors.local j))
+            ⟨4*g.val+k.val,by omega⟩))
+```
+
+Validation: P2-SEM-r6-oracle-3: exit 0, wall 0:25.33, peak RSS 4203532 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_projected_poseidon_oracle_refines: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
