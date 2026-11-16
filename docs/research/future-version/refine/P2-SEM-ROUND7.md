@@ -1,0 +1,66 @@
+# P2-SEM round 7
+
+Merged origin/future-version in one git operation, merge cdef2afd5ca,
+from round-six b6715726127. Read /Users/dominic/ZK/AGENTS.md completely.
+The initial host check_env.sh passed all four pinned emission hashes.
+No Rust, emitted source, model, library, or wallet/account key was changed.
+
+The endpoint target remains the exact hsem parameter of acceptance_join,
+AspisAcceptanceJoin.lean:63–66, and the corresponding Stage2TransportOCA
+section variable. The transcript is Messages.transcript D X mpub
+(codecModelBytes proof) parsed H 40, built by msgsOf. Despite the brief's
+wording “Context-guarded”, these lines quantify mpub/parsed and guard by
+absPublic and parseSummed; Context is the subsequent endpoint families'
+guard. No change to the requested statement is made.
+
+P0-DIG's landed DigFact_readers (AspisDigFactReaders.lean:13) supplies Guard,
+queries/input/read, query decoding, and native rho canonicality/value.
+It replaces the round-six pending DigFact_guard assumption in the planned
+composition. No DigFact_guard hypothesis is authorized or needed henceforth.
+Its requirements include the named sliceArrayNe/arrayMap trust contracts,
+public abstraction and decoded corrected public parse, actual buffered parser
+path and abstraction, verify_unobserved success, and Prepared.new success.
+EquationEndpoint and RelationInputs remain arithmetic obligations here.
+
+All new compiles use bind/objs FIRST, then sem/objs and referenced lane
+objects, then lean_path_verifier_bind.txt. Exact LEAN_PATH, argv, source hash,
+source revision, exit, wall time, peak RSS, swap, admission and scope limits,
+and complete axiom output are retained in P2-SEM-ROUND7-COMPILES.json.
+Every launch checks HOLD, uses a unique FV_CAP_G=8 fv_slot scope, no swap,
+and lean -j1 -M7000 -DElab.async=false. One lane compile runs at a time.
+No package or frozen-manifest replay has been run.
+
+Status: target not yet established.
+
+## Bounded preweighted closure
+
+Local source-helper refinement. `preweighted_offsets` proves all multiplication
+and addition addresses exact on either supported word width. `preweighted_cell`
+proves the actual closure returns exactly the zero-extended window lane.
+Hypotheses: start+N≤96 (semantic 96-lane caller domain), group<24
+(packed destination domain), lane<4 (packing domain). No canonicality,
+contract, platform-width, success or assumed model-result premise.
+The complete loop and accumulation are not established by this file.
+Attempts cells-1/2 failed at local subtraction/index rewriting; cells-3
+passed: exit 0, wall 1.81s, peak RSS 4,192,348 KiB, swap 0. Both axiom
+audits contain only propext, Classical.choice, Quot.sound.
+
+AspisSemanticPreweightedCells.lean:17
+
+```lean
+theorem preweighted_offsets {N : Usize} (start g k : Usize)
+    (h : start.val+N.val≤96) (hg : g.val<24) (hk : k.val<4) :
+    (Usize.wrapping_mul 4#usize g).val=4*g.val ∧
+    (Usize.wrapping_add (Usize.wrapping_mul 4#usize g) k).val=4*g.val+k.val ∧
+    (Usize.wrapping_add start N).val=start.val+N.val
+```
+
+AspisSemanticPreweightedCells.lean:37
+
+```lean
+theorem preweighted_cell {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (start g k : Usize) (h : start.val+N.val≤96) (hg : g.val<24) (hk : k.val<4) :
+    add_preweighted.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
+      (g,start,a) k = .ok (preweightedLane a start.val (4*g.val+k.val),(g,start,a))
+```
+
