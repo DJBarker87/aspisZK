@@ -398,3 +398,49 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Schedule initial-state map
+
+Local source-helper refinement: actual initial closure chooses the prepared multiplier by lane<8, and the actual from_fn constructs all sixteen canonical products with the exact low/high lane split. Hypotheses: PreparedInv for the two prepared multipliers (named representation invariant; the complete schedule caller must construct them), canonical opened z, and lane<16 for the cell only. No Booleanity, field equation, source-success, width or contract premise. This does not yet include domain/length correction writes or the complete schedule consumer. First focused check passed.
+
+AspisSemanticScheduleInitialMap.lean:11
+
+```lean
+theorem initial_cell_refines
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
+    (p0 p1 : aspis_core.field.PreparedQm31Multiplier) (x0 x1 : aspis_core.field.QM31)
+    (hp0 : PreparedInv p0 x0) (hp1 : PreparedInv p1 x1)
+    (hc : ∀ j, CanonQM31 (arrayAt o.z j)) (i : Usize) (hi : i.val<16) :
+    ∃ out, semantic_initial_and_absorption.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
+        (p0,o,p1) i = .ok (out,(p0,o,p1)) ∧ CanonQM31 out ∧
+      absQM31 out=(if i.val<8 then absQM31 x0 else absQM31 x1)*
+        absQM31 (arrayAt o.z ⟨i.val,by scalar_tac⟩)
+```
+
+AspisSemanticScheduleInitialMap.lean:45
+
+```lean
+theorem initial_map_refines
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
+    (p0 p1 : aspis_core.field.PreparedQm31Multiplier) (x0 x1 : aspis_core.field.QM31)
+    (hp0 : PreparedInv p0 x0) (hp1 : PreparedInv p1 x1)
+    (hc : ∀ j, CanonQM31 (arrayAt o.z j)) :
+    ∃ out : Array aspis_core.field.QM31 16#usize, core.array.from_fn 16#usize
+        semantic_initial_and_absorption.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+        (p0,o,p1) = .ok out ∧ (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j)=(if j.val<8 then absQM31 x0 else absQM31 x1)*
+        absQM31 (arrayAt o.z j))
+```
+
+Validation: P2-SEM-r7-initialmap-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.60.
+Maximum resident set size (kbytes): 4177944.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.initial_cell_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AspisRefine.Semantic.initial_map_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
