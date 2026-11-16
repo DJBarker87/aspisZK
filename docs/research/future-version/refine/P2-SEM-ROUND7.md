@@ -796,3 +796,31 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Second value bit-range loop
+
+Local source-loop refinement of add_value_lanes_loop1: actual succ_z bit polynomials are written to slots 10–19, canonicality is preserved, and exhausted starts retain the array. Hypotheses: canonical succ_z and range-array words only. Each wrapping offset 10+index and increment is exact on both supported machine widths. No Booleanity, source-success, width or library contract premise. First focused check passed.
+
+AspisSemanticValueBits1.lean:12
+
+```lean
+theorem value_bits1_refines (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
+    (a : Array aspis_core.field.QM31 33#usize) (i : Usize)
+    (hc : ∀ j, CanonQM31 (arrayAt o.succ_z j)) (ca : ∀ j, CanonQM31 (arrayAt a j)) :
+    ∃ out, add_value_lanes_loop1 o a i = .ok (o,out) ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j)=if 10+i.val≤j.val ∧ j.val<20 then
+        valueBit o.succ_z (j.val-10) else absQM31 (arrayAt a j))
+```
+
+Validation: P2-SEM-r7-bits1-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.74.
+Maximum resident set size (kbytes): 4198580.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.value_bits1_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
