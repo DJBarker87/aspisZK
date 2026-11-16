@@ -238,3 +238,22 @@ obligations when these facts are instantiated. No SemB implementation proof
 is claimed in this lane.
 
 Status: target not yet established.
+
+## Landing review
+
+Read-only review from `/Users/dominic/ZK/.worktrees/future-version`:
+`python3 -I /Users/dominic/aspis-lead-infra/review_landing.py 8c54363f2ec`.
+Exit 0. The reviewed head adds 10 Lean files and 9 records. All 10 sources
+have a matching clean exit-zero compile entry and bind-first evidence.
+Both “without” lists are empty. No final-source exit-zero entry contains
+sorryAx. No forbidden source construct, raised limit, out-of-scope change,
+co-author line, or trial-merge conflict is reported. Largest blob: 616,291
+bytes. The failed-attempt axiom diagnostics remain in the complete receipts;
+they are not accepted proof evidence.
+
+The review is an evidence/landing check of the pre-X20 results. It does not
+remove the documented HOLD, certify a post-switchover replay, or establish
+EquationEndpoint/hsem. This follow-up changes records only and does not
+justify repeating an unchanged proof regression.
+
+Status: target not yet established.
