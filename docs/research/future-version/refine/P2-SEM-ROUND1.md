@@ -96,3 +96,48 @@ pressure. No constant array or concrete table was reduced. The output byte
 length is proved by induction, and the byte clone uses Aeneas's real library
 clone_spec. Same pinned objects, 8 GiB/no-swap cap, one module per launch;
 HOLD checked before each launch. No full regression.
+
+## Finding: PIN2 public binding suffix versus strict model codec
+
+Pinned `Public.public_bytes` appends `pool[32]`, `deployment_domain[32]`, a
+one-byte destination-option tag, and (for Withdrawal) destination[32]. See
+Funs.lean:24360–24380 (transfer), 24931–24954 (withdrawal; locate by final
+`p.pool`/`p.deployment_domain` references). The bytes are passed without slicing
+to SemanticTranscript.new (Funs.lean:25109–25119). Public.semantic fixes no
+destination for Transfer, and some destination for Withdrawal (13953–14024).
+The semantic section before that binding suffix has the model's layout.
+
+The existing R1SemanticPublicWire.encode (ported source:50) ends after
+nextFrontier. decodeAfter (ported source:68) rejects trailing bytes. The R1
+reader uses parsePublic on the WHOLE statement.pubBytes
+(R1LiteralSemanticView.lean:46), and AspisR33Checks.lean:33 requires that parse.
+No suffix-consuming model layer was found on that path. Model encoded lengths
+are 1455 (transfer), 1427 (withdrawal); the source's additional bindings are
+65 and 97 bytes respectively. These are distinct from the opening S2 tag 2.
+
+[AspisSemanticPublicFinding.lean](../lean/refine/AspisSemanticPublicFinding.lean)
+proves full statements for `public_oversized_rejected`,
+`public_binding_suffix_rejected`, `canonical_public_binding_mismatch`, and
+`public_binding_mismatch_satisfiable`. These show symbolically that the strict
+model parser rejects any bytes longer than 1455, in particular a model wire
+encoding followed by any >=65-byte suffix. For canonical wires the unextended
+encoding succeeds; an explicit all-zero canonical transfer wire witnesses
+nonvacuity. No fields, digests or frontier tables are evaluated. The canonical
+option-shape hypothesis is the existing model domain; it does not assume a
+parse result. The satisfiability theorem has no hypotheses.
+
+Classification: proved model-domain counterexample to the suffix-preservation
+join, plus static pinned-source evidence for the appended suffix. A complete
+emitted Public.public_bytes equation has NOT yet been proved, so this record
+does not mislabel that as a compiled emitted counterexample or an accepted
+validated on-chain fixture. The source-to-model public serialization join is
+STOPPED pending lead reconciliation of the actual binding-byte model. Do not
+remove the suffix from abs(pub), weaken decodeAfter, or replace the model to
+fit a local lemma. Statement validation does not delete those serialized bytes.
+This finding does not invalidate the independently proved selector or packing
+identities.
+
+publicfinding-2: exit 0, wall 3.63 s, peak RSS 3,416,992 KiB, swaps 0;
+all four axiom audits standard. Attempt 1 required an explicit symbolic iota
+simplification after the variant case split; retained with its source hash.
+No manifest replay. Exact commands and limits are in P2-SEM-COMPILES.json.
