@@ -564,3 +564,47 @@ before this predecessor was green and failed immediately on the absent
 object (0.20 s); its receipt is retained. There was no dependency rebuild,
 resource escalation, memory failure or full regression. Further dependent
 validation resumed only after equalityfactor-2 passed.
+
+## Complete emitted equality-value helper
+
+AspisSemanticEqualityValue.lean proves the entire pinned equality_value against
+R0P.SemSource.eqValue, instantiated at QM31Exact. It establishes actual
+successful return, canonical output and equality to the model's ten-factor
+product for arbitrary canonical source point arrays. Transport into the
+acceptance model's wide carrier and terminal_parts remains a separate join.
+No Boolean-point restriction or honest-run input hypothesis is used.
+
+The loop theorem covers every Usize start index: below 10 it evaluates the
+remaining factor product, at or beyond 10 it returns the starting product.
+Hypotheses are canonicality of all point-array entries and the starting
+accumulator, exactly the named field domain. The top theorem requires only
+point canonicality. The increment no-wrap proof derives i+1<size from i<10
+and either supported word width; no PlatformWord64 or external contract.
+No caller point-canonicality fact or terminal/composition refinement is
+claimed discharged by this helper.
+
+```lean
+-- AspisSemanticEqualityValue.lean:17
+theorem equality_loop_refines (a b : PointArray) (product : aspis_core.field.QM31) (i : Usize)
+    (ha : ∀ j, CanonQM31 (arrayAt a j)) (hb : ∀ j, CanonQM31 (arrayAt b j))
+    (hp : CanonQM31 product) :
+    ∃ z, equality_value_loop a b product i = .ok z ∧ CanonQM31 z ∧
+      absQM31 z = absQM31 product * ((equalityFactors a b).drop i.val).prod
+
+-- AspisSemanticEqualityValue.lean:65
+theorem equality_value_refines (a b : PointArray)
+    (ha : ∀ j, CanonQM31 (arrayAt a j)) (hb : ∀ j, CanonQM31 (arrayAt b j)) :
+    ∃ z, equality_value a b = .ok z ∧ CanonQM31 z ∧
+      absQM31 z = R0P.SemSource.eqValue
+        (fun j => absQM31 (arrayAt a j)) (fun j => absQM31 (arrayAt b j))
+
+```
+
+equalityvalue-5 passed: exit 0, wall 9.95 s, peak RSS 4,170,732 KiB, swaps 0;
+both audits exactly propext, Classical.choice, Quot.sound. Attempt 2 hit a
+200000-heartbeat timeout after broad simplification exposed a ten-factor list
+inside a length proof. The replacement uses symbolic List.length_ofFn and a
+named decreasing-measure fact; the heartbeat/memory cap was not raised.
+Other failures were index-instance exposure, termination normalization and
+redundant final tactics. Every receipt/source hash/base revision retained.
+The equality factor compiled first; no full manifest or runtime suite ran.
