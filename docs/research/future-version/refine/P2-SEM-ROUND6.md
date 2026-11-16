@@ -1225,3 +1225,21 @@ AspisRefine.Semantic.initial_variant_selectors_refines: propext, Classical.choic
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Binding environment update discovered during final evidence collection
+
+The final read of W/p0/sem/LEAD-NOTES.md supplied a new binding instruction:
+R-BIND landed at future-version d8556ab09fa; next compiles must use
+W/p0/sem/objs followed by lean_path_verifier_bind.txt, with bind objects ahead
+of env/x6, after merging origin/future-version. Results compiled only against
+the pre-correction objects must be replayed before landing. All round-6 results
+through source head 02045518346 were compiled before this instruction was read.
+They remain historical component proof evidence; they are not landing validation
+against the corrected object closure. PREBIND-AUDIT.json identifies their exact
+compiled statements, hashes, commands, caps, axioms and resources. The final
+pre-update dependency check source-matched all 86 selected local imports. All
+four pinned emission hashes still matched, and the lane footprint was
+33,563,092 bytes. The next step is the mandated merge and corrected-environment
+focused replay; no older receipt is relabeled as a corrected-environment run.
+
+Status: target not yet established.
