@@ -1,0 +1,383 @@
+# Model accepted-run witness — Round 19 design
+
+16 November 2026; P1-PARSE; source base `ec90a76b500ebda4aca79c4e6bde01dab325c2c4`,
+after fetching origin and fast-forwarding `aspis/p1-parse-20261116` to
+`origin/future-version`. Scoping and source inspection only. No new Lean
+source, theorem, compilation, concrete verifier evaluation, or runtime test.
+
+## Obligation and recommendation
+
+The accepted-run row in [ASPIS-PIN-READINESS.md](../ASPIS-PIN-READINESS.md:160)
+asks for a compiled accepted model run from a pinned proof. The mathematical
+sub-obligation is that the **corrected** model accepts some input. Its precise
+predicate is `AspisRefine.Transport.ModelAccepts`, defined at
+[AspisDigTransport](../lean/refine/AspisDigTransport.lean:57) (module
+`AspisDigTransport`):
+
+```lean
+(eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 input)).2 = true
+```
+
+Use the corrected public carrier from `lean/refine/bind`, ahead of the old
+model objects. A parser witness, a first-fold witness, an accepted Boolean in
+a constructed record, or non-vacuity of the query-budget premise is insufficient.
+
+**Recommend route (a), symbolic construction of an honest run, with an explicit
+sampler-abort split. Stop the requested unconditional EVERY-H acceptance item:
+it is false.** First prove symbolic completeness on successful sampling and
+construct one successful oracle/run jointly. This is the most reusable way to
+establish model nonemptiness without evaluating a 55,815-byte verifier term.
+It is a substantial new proof project, not a small wrapper around a located
+completeness theorem. Do not mark the readiness row closed from a conditional
+completeness theorem or from an artificial-oracle witness alone: the row also
+requires pinned-proof provenance. Preserve that as a separate final gate.
+
+The source-level counterexample to unconditional completeness is the oracle
+`Hz : Bytes → State := fun _ _ => 0` (State is a 32-byte function).
+Every squeezed block has eight zero words. At row 31, the scanner retains only
+index 0, reaches 64 draws, and returns `.error 1`, never 22 distinct indices.
+`OraclePortSelectedDraft.queries` accepts only `.queries (.ok bs)`, so
+`dV_aspisR33` rejects regardless of the honest witness or proof messages. An
+invalid row constructor also rejects. This is a mathematical source analysis,
+not a newly compiled counterexample. No universal-H theorem should be attempted
+or silently restated as one with acceptance assumed.
+
+## Exact deliverables and scope
+
+The following is the exact proposed **model nonemptiness** theorem, in the
+existing namespaces (specification only; not elaborated in this round):
+
+```lean
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisR1 OraclePortStoredExperimentC4
+
+theorem model_accepted_run (D : LiteralByteProtocol.Decoder) :
+    ∃ (H : Bytes → State) (input : Input),
+      AspisRefine.Transport.ModelAccepts D H input ∧
+      (eval H (AspisR33.exp D (Program.done input : Prover))).2.2 = true
+```
+
+There is no acceptance, Checks, semantic-endpoint, collision-free, runtime,
+completeness, or honest-run hypothesis. `D` is the decoder parameter already
+present in the model; it is data, not a completeness contract. Construct the
+input on the corrected carrier and prove its public decode and valid spend
+independently. The second conjunct follows from the first using
+`Transport.experiment_acceptance` (`AspisDigTransport.lean:60`), not by replaying
+the recorded experiment. `hq_of_done` gives query budget zero but contributes
+no acceptance fact. A constant prover here witnesses pointwise existence; it
+is not an honest prover algorithm working for all H.
+
+This establishes that the exact model acceptance event used by `AspisR33.exp`
+is inhabited. It does not establish SHA-256 acceptance, a real deployed run,
+universal honest-prover success, an acceptance probability lower bound, source
+refinement, or the security/release target. The existential H must be constructed
+with consistent answers at repeated addresses; a list of independently chosen
+challenge values is not an oracle witness.
+
+For the full readiness row, retain a second, stronger, exact target:
+
+```lean
+theorem pinned_model_accepted_run (D : LiteralByteProtocol.Decoder) :
+    AspisRefine.Transport.ModelAccepts D pinnedH pinnedInput
+```
+
+Here `pinnedH : Bytes → State` and `pinnedInput : Input` are future transparent
+data definitions, not new hypotheses or opaque acceptance constants. Their
+required specification is: `pinnedH` is the actual SHA-256 value oracle;
+`pinnedInput.stored` is the independently retained full pinned proof;
+`pinnedInput.statement` is its byte-preserving corrected public abstraction;
+and its proof messages are the existing `Messages.baseMsgs` for the parsed
+stored proof. The data definitions, proof/public hashes, artifact identity and
+stage-2 context must be supplied before this target is reviewable. No such
+full pinned fixture has been selected or proved here. This target is stronger
+than an arbitrary-H nonemptiness witness; do not substitute one for the other.
+
+A future completeness statement must quantify a **causal oracle Program**
+constructed from a valid spend witness, and split outcomes: successful sampling
+implies acceptance; exhausted/invalid sampling implies the actual rejection.
+Its good-sampling condition must mention only independently defined sampler
+outputs, not `ModelAccepts`, `FinalPartR33`, or a structure containing the desired
+checks. Prove that condition for the chosen oracle/run; merely assuming it leaves
+nonemptiness open. This is a proposed intermediate interface, not a compiled
+statement or an additional allowed release hypothesis.
+
+## Route comparison
+
+Engineering estimates below are planning ranges for an experienced proof
+worker using warm cached objects, not measurements or resource authorizations.
+Every eventual compile still uses the lane slot, HOLD check, bind-first
+LEAN_PATH, 8 GiB/no-swap cap, and smallest-target-first cadence.
+
+| Route | Existing evidence and missing work | Estimated cost / risk |
+|---|---|---|
+| (a) Symbolic model completeness | No end-to-end honest-prover acceptance lemma found. Build witness-to-trace, polynomial/fold/sumcheck identities, serialization/readback, authenticated openings, and causal sampler composition; then exhibit successful sampling. | Initial interface/abort lemmas: 1–3 days. Full construction: roughly 2–6+ person-weeks; high integration uncertainty. Small generic modules should be feasible with the existing cap, but no whole-proof resource estimate is yet measured. Unconditional every-H acceptance is false. |
+| (b) Tiny synthetic spend | A small semantic statement does not shrink this proof format, tree universe, query count or 40-row schedule. Zero fields can simplify algebra symbolically; they do not remove parsing, semantic constraints or authentication. | Syntax witness: perhaps 1–3 days using round-trip lemmas; full acceptance still days to weeks of symbolic work. High risk of mistaking parser/first-fold inhabitation for a valid spend. No justified cheap normalization route. |
+| (c) Recorded deployed run | Need pinned full bytes/context, actual emitted stage-2 acceptance, runtime hash contracts, open semantic endpoint, five library contracts, and exclusion of the OCA collision alternative on this run. A chain receipt is not the Lean equation. | Provenance inventory: 1–3 days if artifacts exist. Certified hash/evaluation infrastructure and stage-2 composition: weeks, plausibly longer; no honest bounded kernel-evaluation estimate from byte length alone. High dependency and trust-boundary risk. |
+| (d) OLD witness + R33-NV | Correspondence already compiled; no accepted OLD Aspis witness found. Need an OLD accepted proof satisfying the exact row-33 shape equation. | Transport wrapper: hours after such evidence exists, with a small focused compile. Producing the missing witness costs essentially (a) or (c); currently no shortcut. |
+
+### (a) What was actually found
+
+Inspected `AspisR33*`, `AspisRec40*`, corrected bind copies, readiness and
+R33-NV records, plus R1 completeness/honest/non-vacuity candidates in the Git
+tree and read-only host `W/x6/ported-src`. Relevant statements:
+
+- `AspisR33Decision.lean:83`, `accepted_detailsSR33`, decomposes an acceptance
+  hypothesis into guard, parse, queries, Merkle and arithmetic successes. It
+  does not build any of them. `verifySR33_accepted` at line 50 also runs in the
+  acceptance-to-checks direction.
+- `AspisR33Checks.SelChecks` and its transport theorems carry boundaries,
+  semantic equations, first batch and final sumcheck facts. Assuming that
+  structure as an honest-prover premise would carry much of the target.
+- `AspisR33FailureBoundModel.hq_of_done` proves only a query budget.
+  `ASPIS-FAILURE-BOUND.md:572` explicitly records missing completeness;
+  `RECORDED-EXPERIMENT-40.md:1120` explicitly records no compiled honest run.
+- R1 `OraclePortHonestRowsC4.roundtrip` is a symbolic semantic framing
+  encoder/parser theorem. `OraclePortHonestStoredC4.parser_nonvacuous` at
+  line 78 witnesses parsing a zero-field **old R1-format** wire, not spend or
+  Merkle acceptance. Its module comment states this limitation.
+- `GSByteJointSpendExtractorCompleteness.extract_of_read_noHit` assumes
+  matching/semantic checks, accepted pairing, no classifier hit and successful
+  decoder bank; it proves extraction, not prover/verifier completeness.
+  `RawRecordedPublicSpendExtractorCompleteness.extract_of_checks_noHit_bank`
+  similarly requires terminal `Checks`.
+- `R16DecisionCheckpoint.honest_accepts` at line 94 accepts a construction-owned
+  first-match checkpoint only. It omits the full semantic/parser/Merkle/final
+  verifier and cannot be used as an OLD Aspis witness.
+- `ActualAllocationNonvacuousM10.literal_count` concerns an accepted-flag
+  `RunView` manufactured by `ActualAllocationExtractorM10.acceptedRun`; the
+  latter explicitly disclaims production by a protocol experiment.
+  `R1FinalSoundnessBinPerQueryDecision.true_decision_counterexample` uses a
+  freely chosen always-true decision, not the fixed Aspis decision.
+
+The readiness/R33-NV reference to R1's “joint accepted fixture” does not supply
+an importable Aspis completeness theorem or witness in this inspected closure.
+No theorem with that exact role was located. This is a bounded search result,
+not a claim about every untracked artifact or historical branch. If that fixture
+is supplied, audit its entire decision/public carrier and hypotheses first;
+its name alone is no reuse evidence.
+
+Abort evidence was inspected directly in host sources `R1UnifiedSampler.samp`
+(row 31), `R1QuerySamplerBridge.sampler`, `R1QuerySampler.chain`,
+`AspisV8R19/SamplerWords.words`, `AspisV8R19/Q22WordScan.{keep,scan,finish}`,
+and `R0C/V3/Q22Law.scanOut`. A future completeness construction also needs to
+inspect all other exceptional challenge/domain cases; removing the query
+obstruction alone is not a proof of completeness.
+
+### (b) Why a tiny statement is not a tiny verifier run
+
+`AspisOneTxSummedLayout.acceptsSummed` at line 26 requires exactly 55,815 bytes;
+`parsedSummed_length` at line 72 proves that length. The layout retains 22
+openings of 832 bytes, node capacities 296/296/254, and a 384-byte six-round
+certificate. Queries range over `Fin 262144`; the model runs 40 rows. A minimal
+spend cannot set these dimensions to zero. Shortening the wire rejects before
+arithmetic. An all-zero wire is not an honest spend proof; even a header-correct
+zero-field parse leaves all substantive checks open. A symbolic repeated-zero
+construction may be useful for algebra/parser lemmas, but its full verifier
+must not be normalized as one giant term. Do not change model parameters or
+public binding to fit a synthetic fixture.
+
+### (c) Deployment transport has two additional qualifications
+
+The actual conclusion of
+`AspisStage2TransportOCASix.deployed_acceptance_oca_six` (line 105) is:
+
+```lean
+∃ input, RustAccepts c H input ∧
+  (Transport.ModelAccepts D H input ∨ Bad D X c H input)
+```
+
+It requires data D/X/c/H; the still-open guarded `hsem` family; contracts
+`sliceArrayNe`, `arrayMap`, `chunksExactU8`, `unwrapOrElse`, `tryReserveExact`;
+`RuntimeSha256Value.digest H`; and the actual emitted equation
+`∃ out, stage2_owned c.program_id c.accounts c.data c.current_slot = .ok (.Ok out)`.
+The contract justifications/trust rows remain those in the Round 18 record.
+No query-budget hypothesis is needed for this pointwise deployment theorem.
+
+Thus recorded devnet acceptance plus this theorem alone does **not** give
+ModelAccepts. `Bad` (`AspisJoinCollisionImage.lean:58`) is an existential
+`Collision.LeafDupColl` over all three authenticated payload trees of the
+actual parsed/query image. Prove its negation for the image, e.g. by certified
+finite address/value checks and the definition's exact collision criterion;
+a generic SHA collision-resistance assertion or a probability upper bound
+cannot discharge this pointwise obligation. Open `hsem` also cannot be filled
+by assuming the fixture's desired semantic checks as a new contract.
+
+Rust/native execution or chain finalization can find/check data externally,
+but cannot certify the Lean emitted-acceptance equation. With opaque emitted
+hash externals even concrete reduction is not a closed evaluation: contracts
+and certified digest facts are needed. Feasible proof engineering would use
+symbolic loop/codec/arithmetic lemmas and independently checked small
+certificates for concrete operations, never whole-verifier kernel reduction.
+SHA-256 blocks, Merkle hashing, fields and full account/context assembly may
+dominate despite a fast native runtime. No CPU/RSS number is claimed here.
+
+R-BIND gate 1 (`R-BIND-ROUND3.md:174–210`) proves corrected PUBLIC-PARSE acceptance
+of extracted public bytes (1520/1524), from the 12-Nov freeze deployment
+`3d700effcab`. It proves neither the 55,815-byte proof nor emitted stage-2
+acceptance at the 16-Nov pin `3df10bfced17a0b4a4ef65c638c03291e0d46cc5`.
+Byte/artifact correspondence must be established before promoting those
+historical fixtures to the pin.
+
+### (d) Exact transport requirement
+
+Corrected `bind/AspisR33Correspondence.lean:160`, `old_accepts_new`, requires
+both OLD acceptance and
+
+```lean
+pf 33 = AspisR33.derived33 stored
+  (AspisR33.transcriptR33 (AspisR33.pr D) stored H pub pf 33)
+```
+
+and concludes NEW acceptance on the same input/H. `run_effective` at line 140
+instead identifies NEW with OLD on `effectiveProof`; it does not turn arbitrary
+OLD acceptance into NEW acceptance. The pointwise H-dependent effective proof
+is not a causal prover transformation. Bare OLD existential acceptance without
+shape does not suffice. The R33-NV search record at
+`R33-CORRESPONDENCE.md:71–92` agrees with this round's search: the missing OLD
+Aspis accepted-run theorem remains open.
+
+## Next work and validation boundary
+
+1. Prove the small all-zero query-failure lemma and its R33 rejection corollary;
+   compile the generic sampler lemma first. This documents the false universal
+   target without touching a large proof or weakening the verifier.
+2. Specify a witness-holding causal prover and prove symbolic forward identities
+   through one row/reader, then the dependent bridge. Reuse parser round trips
+   and first-fold algebra with their exact scopes. Audit sampler success and
+   repeated-address consistency before committing to a full constructor.
+3. Construct a valid spend/public/input and one consistent successful oracle;
+   prove `model_accepted_run` with no assumed check bundle. Audit axioms and
+   corrected dependency identity. Separately discharge the pinned-input/SHA
+   target using retained fixture provenance and certified small facts.
+
+No compile launched in Round 19: targets, commands, source hashes, exit/wall/RSS,
+swap and new `#print axioms` outputs are **not applicable**, not zero-valued
+measurements. No host HOLD/admission check or environment/emission hash check
+was needed for a launch. Host access was read-only source inspection. Existing
+Round 18/R-BIND/R33-NV results are cited as prior evidence, not revalidated.
+No full replay, large reduction, generated certificate, Rust/SBF build or key
+action occurred. No new hypotheses, axioms or proof declarations were added.
+
+Status: target not yet established.
+
+## Round 20 milestone ledger — route (a)
+
+The target above is unchanged. Sizes below are estimates of new proof/source
+lines (including supporting definitions), not proofs by normalization or
+resource requests. The order is a dependency order; each row is reviewed by
+its statement and independently compiled before its consumer. “Closed” here
+means only the particular local obligation, never model acceptance.
+
+| Order | Named obligation / intended lemma | Estimated size | Round 20 state and scope |
+|---|---|---:|---|
+| 1 | `scanOut_finish`, `blocks_success_iff`: block-only terminal accumulator characterizes success, length, distinctness and range | 100–180 lines | Closed in `AspisAcceptedQueryBlocks`. `GoodBlocks` is an executable condition on squeezed blocks, using the unchanged capped scanner; it mentions no acceptance/read/check predicate. |
+| 2 | `row31_success_iff`, `row31_zero_error`: actual sampler evaluation and the zero-oracle abort | 60–120 lines | Closed in `AspisAcceptedQueryRow31`. Generic Params; a single function H supplies all answers. Does not construct good blocks or a good H. |
+| 3 | `mask_parse`, `mask_read`: construct row 14 bytes and read back its arbitrary low-wide claim | 40–80 lines | Closed in `AspisHonestMaskReader`. First forward semantic row slice only; no full honest input or valid spend yet. |
+| 4 | `honest_semantic_messages_read`: encode all 25 semantic rows with valid literal constructors; read to `SemanticPayloadView.pairs` | 150–300 lines | Closed in Round 21: `AspisHonestSemanticReader.honest_semantic_messages_read`. Arbitrary typed payloads, initial/C2 metadata and ordinary challenges; row-zero synthesis and all coefficient rows read to the existing pair view. No assumed parse/read success. |
+| 5 | `honest_compact_rows_read`: construct the corrected compact stored semantic bytes, expand/read to the same messages | 200–400 lines | Closed in Round 21 for the semantic section: `AspisHonestCompactReadback.honest_compact_rows_read`. All 27 stored semantic rows (6983 bytes), per-row lengths/canonicality, unchanged compact expansion, strict prefix decoding and the same 25-message readback. Full stored-proof/input construction remains outside this milestone. |
+| 6 | `honest_public_spend`: explicit witness, statement and corrected public encoding, with public round trip and actual spend relation | 200–450 lines | Closed in Round 22: `AspisRefine.HonestPublic.honest_public_spend`, `explicit_public_spend`. Positive withdrawal 2 = 1 + 1, actual `Rspend`, corrected 1524-byte public round trip and `LiteralProtocol.relation`. D is not used on this relation/codec path; no decoder hypothesis. |
+| 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Open; partial Round 23. One constructed trace satisfies value/path/schedule/Poseidon/asset. The selected mask claim is identified symbolically. `originalTotal = 0` and correct-claim sumcheck are compiled for an explicit theta = mu = 0 prefix only. Occupancy inverse-zero behavior is an exact iff/residual split. Still need digest/hash/copy linkage, the chosen commitment occupancy fact, coefficient descent and serialization; arbitrary-prefix full-family construction is not closed. |
+| 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Open. Retain all extra lanes and both batch orders. |
+| 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Open. Establish equations from polynomials and folds, never assume `Checks` or final acceptance. |
+| 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | Open. Proof by tree recursion; no concrete universe enumeration. |
+| 11 | `honest_causal_program`: compose the constructed rows with actual transcript/state transitions and explicit abort branches | 350–700 lines | Open. All challenge-dependent messages must use preceding challenges only. Rows 33–39 require their exact R33 schedule. |
+| 12 | `successful_oracle_table_consistent`: construct one address/value table, prove equal-address answers agree, and extend it to a total H | 300–900 lines | Open, high integration risk. Include absorb/squeeze/advance/Merkle address coincidences and all exceptional challenge conditions. No noncollision hypothesis. |
+| 13 | `constructed_blocks_good`: prove `GoodBlocks` on that H's actual eight blocks (and remaining exceptional challenges) | 100–250 lines | Open. Use named symbolic scanner facts; choosing 22 indices independently is insufficient. |
+| 14 | `honest_successful_sampling_accepts`: assemble the proven guards, parses, semantic/opening/Merkle/arithmetic identities and successful sampler into `ModelAccepts` | 250–500 lines | Open. May have an intermediate block-success implication, but instantiate it from 12–13 for the existential. No acceptance/check endpoint as an assumption. |
+| 15 | `model_accepted_run`: choose the constructed H/input and apply `Transport.experiment_acceptance` for the experiment flag | 20–50 lines | Open. Exact existential target above, with D as data and no added hypotheses. |
+
+These are named proof obligations, not promises that each will fit a single
+Lean declaration. Split any large row into small independent algebra/codec
+lemmas, compiling the smallest changed file first. Total planning range is
+roughly 4–9 thousand lines; the earlier 2–6+ person-week estimate remains a
+range with substantial uncertainty, especially milestones 6 and 12. Track
+closure by these obligations and their concrete sublemmas, not raw theorem
+counts. The full pinned SHA-256/proof-provenance gate remains separate from
+milestone 15 and remains open.
+
+Round 20's `GoodBlocks` deliberately keeps scanner order and boundary semantics
+explicit. It is the length-22 test on a block-only accumulator, independent of
+advance values and model decision predicates. It is not yet the alternative
+closed form “at least 22 distinct masked candidates in the first 64 draws”.
+An equivalence to that cardinality test can be proved later if useful; no such
+cardinality theorem is claimed in this round. Eight available advances suffice;
+short advance lists have the model's existing early-finish behavior, covered
+by the unchanged definition, and are not actual outputs of the eight-pair
+sampler. The generic bridge records this length precondition; the row-31
+specialization discharges it rather than assuming it.
+
+## Round 21 closure — milestones 4 and 5
+
+Milestone 4 is closed by `AspisHonestSemanticReader.honest_semantic_messages_read`.
+It constructs all 25 constructor-valid literal semantic messages from arbitrary
+`SemanticPrefixCodec.Full` data, initial root/C1 word and a literal C2 word;
+the actual reader returns `SemanticPayloadView.pairs` with the callback from
+that same C2 word. Row zero uses the fixed synthesized empty record. The proof
+is induction on symbolic row count, after generic per-row codec readback.
+
+Milestone 5 is closed for the compact semantic section by
+`AspisHonestCompactReadback.honest_compact_rows_read`. The physical section
+has 6983 bytes: 4653 for rows 0–24 plus rows 25–26 with arbitrary 116/29 low-wide
+values. Named codec/slice lemmas prove canonicality and exact zero-half padding;
+`storedSemantic_parse` proves the unchanged `semanticRows 27 0` result.
+`readCompact` consumes that result through strict `decodeFull` on its first 25
+records and the constructed literal reader. This is a codec pipeline, not yet
+`Messages.baseMsgs` from a complete parsed stored proof or a transcript
+produced by H. Neither opening authentication nor semantic equations are
+asserted about these arbitrary values. Milestones 6–15 remain open.
+
+Five new modules compiled individually in dependency order, bind-first, with
+one 8 GiB/no-swap scope at a time. All 28 theorem axioms audits contain only
+subsets of `propext`, `Classical.choice`, `Quot.sound`. See
+[P3-JOIN-R21-STATEMENTS.md](P3-JOIN-R21-STATEMENTS.md) for statements/hypotheses,
+[P3-JOIN-R21-COMPILES.json](P3-JOIN-R21-COMPILES.json) for every attempt and
+[P3-JOIN-R21-AXIOMS.json](P3-JOIN-R21-AXIOMS.json) for final audits.
+No verifier term, field-value table or large recurrence was evaluated. The
+small fixed row-size schedule is used only to count bytes; it never unfolds
+payload encodings. The existential target and pinned-proof/SHA gate are
+unchanged and unproved. Next: explicit valid spend plus corrected public
+encoding/round trip (milestone 6), followed by the independent semantic
+identities (milestone 7).
+
+Status: target not yet established.
+
+## Round 22 closure — milestone 6; milestone 7 remains open
+
+`AspisRefine.HonestSpend.honest_public_spend` constructs a positive-value
+withdrawal (input 2, withdrawal 1, change 1), with a valid occupied first input
+slot, symbolic membership root/nullifier and forward append binding.
+`AspisRefine.HonestPublic.honest_public_spend` additionally proves the corrected
+public byte round trip. The wire is 1524 bytes and includes pool, deployment
+domain and withdrawal destination. `explicit_public_spend` is a no-argument
+inhabitant of the unchanged `LiteralProtocol.relation`, using explicit data.
+The decoder D is absent from that definition; no D assumption is needed.
+Hash and path terms remain symbolic. This proves model spend/public inhabitation,
+not full-trace satisfiability, tree chronology, a pinned account state or verifier
+acceptance. Only milestone 6 is newly closed.
+
+Milestone 7 progresses through three independent local obligations.
+`HonestSumcheck.honest_accept` constructs the honest degree-bounded polynomials
+by dimension induction and proves the recursive sumcheck equations for the
+correct Boolean sum. `polys_causal` proves each polynomial uses only earlier
+challenges. `HonestSemanticSumcheck` discharges the degree precondition for the
+existing selected mask/virtual polynomial, and proves the exact initial sum is
+`maskTotal + eta * originalTotal`. This is not a proof that `originalTotal = 0`
+or that the initial sum equals the required mask claim. The choices are
+mathematical, not an efficient executable prover.
+`HonestValueTrace.putValues` assigns the named sparse value region for 2,1,1;
+`value_holds` proves all actual value-family constraints, including zero high
+chunks/padding and integer-value conservation in the field. Other trace cells
+remain arbitrary. No complete trace or combined family theorem is claimed.
+
+Six final modules compiled individually bind-first under sequential 8 GiB/no-swap
+scopes. All 29 final declarations audited use only permitted logical axioms.
+See [P3-JOIN-R22-STATEMENTS.md](P3-JOIN-R22-STATEMENTS.md),
+[P3-JOIN-R22-COMPILES.json](P3-JOIN-R22-COMPILES.json) and
+[P3-JOIN-R22-AXIOMS.json](P3-JOIN-R22-AXIOMS.json). Next deliverable: construct
+the hash/path/occupancy/asset/copy trace over the value region, handle exceptional
+LogUp/inverse cases, and prove the required original-total and mask identities.
+Then descend/serialize the constructed polynomial coefficients into the existing
+row codecs. Milestones 7–15 and the separate pinned SHA/proof gate remain open.
+
+Status: target not yet established.
