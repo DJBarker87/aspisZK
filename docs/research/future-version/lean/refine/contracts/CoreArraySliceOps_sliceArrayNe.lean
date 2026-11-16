@@ -16,7 +16,8 @@ open Aeneas Aeneas.Std
 /-- Byte slice/array PartialEq::ne returns list inequality, without abort. -/
 def sliceArrayNe : Prop :=
   ∀ {n : Usize} (s : Slice U8) (a : Array U8 n),
-    AspisX1.Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s a =
+    Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s a =
       .ok (decide (s.val ≠ a.val))
 
+#print axioms sliceArrayNe
 end AspisContracts.CoreArraySliceOps
