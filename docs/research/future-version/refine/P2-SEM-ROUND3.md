@@ -267,3 +267,37 @@ swap 0. Both audits exactly propext, Classical.choice, Quot.sound.
 Attempts 1-2 failed on array-repeat simplification, list take/map lemmas,
 Fin numeral instances and a let alias; replacement uses symbolic repeat reads
 and explicit list bounds, not concrete evaluation. Receipts retained.
+
+## Symbolic polynomial algebra
+
+AspisSemanticMaskPolynomial.lean identifies the 27-coefficient symbolic Horner
+expression with its mathematical power sum, and proves a generic weighted-sum
+law for distinct writes into zero coordinates. This is model/list algebra,
+not an assumed source result. Generic hypotheses: the coordinate overwritten
+is initially zero; or the write list has distinct keys and all overwritten
+coordinates are initially zero. These are the sparse polynomial domain, to be
+discharged at the actual two scatter tables. No hypotheses in maskHorner_sum.
+The polynomial keeps all field values symbolic; expanding 27 formal
+coefficients does not evaluate any concrete recurrence cell.
+
+```lean
+-- line 11
+theorem maskHorner_sum (f : Fin 27 → QM31Exact) (x : QM31Exact) :
+    maskHorner f x = ∑ e : Fin 27, x^e.val * f e
+
+-- line 17
+theorem coefficient_sum_write (f : Fin 27 → QM31Exact) (w : Fin 27 → QM31Exact)
+    (j : Fin 27) (v : QM31Exact) (hz : f j = 0) :
+    (∑ e, w e * (if e=j then v else f e)) = (∑ e, w e * f e) + w j * v
+
+-- line 29
+theorem scatterApply_sum (terms : List (Fin 27 × QM31Exact))
+    (f w : Fin 27 → QM31Exact)
+    (hd : terms.Pairwise (fun a b => a.1 ≠ b.1))
+    (hz : ∀ t ∈ terms, f t.1 = 0) :
+    (∑ e, w e * scatterApply terms f e) = (∑ e, w e * f e) +
+      (terms.map (fun t => w t.1 * t.2)).sum
+```
+
+maskpoly-1 passed: exit 0, wall 7.74s, peak RSS 4,160,612 KiB,
+swap 0; all three axiom audits exactly propext, Classical.choice, Quot.sound.
