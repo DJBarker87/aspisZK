@@ -449,3 +449,118 @@ AspisRefine.Semantic.state_final_constant_model: propext, Classical.choice, Quot
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonM31Round
+
+Refine both M31-constant Poseidon full rounds. Actual ordinary and packed full_round_m31_constants succeed canonically and equal unchanged model full-round operations with the source constants embedded in the existing tower. Canonical state and constants are the named arithmetic domain; the unchanged named arrayMap contract is used by the external layers. The mutable coordinate write, subsequent sbox read, output write, exclusive range and all iteration bounds are proved internally. Generic mutable-array helpers and the literal c0 real-coordinate addition are separately proved. Packed and ordinary nonlinear loops are definitionally identical. Attempts 1–3 fixed the fully qualified Std.Array.set name, the range-record type, and typeclass-monad normalization. No source-success or model equation premise was added.
+
+AspisSemanticPoseidonM31Round.lean:11
+
+```lean
+theorem state_array_mut_at {α : Type} {N : Usize} (a : Array α N) (i : Usize) (hi : i.val<N.val) :
+    Array.index_mut_usize a i = .ok (arrayAt a ⟨i.val,hi⟩,Aeneas.Std.Array.set a i)
+```
+
+AspisSemanticPoseidonM31Round.lean:16
+
+```lean
+theorem state_arrayAt_set {α : Type} {N : Usize} (a : Array α N) (i : Usize) (x : α) (j : Fin N.val) :
+    arrayAt (Aeneas.Std.Array.set a i x) j = if j.val=i.val then x else arrayAt a j
+```
+
+AspisSemanticPoseidonM31Round.lean:21
+
+```lean
+theorem state_qm31_add_m31 (x : aspis_core.field.QM31) (k : U32)
+    (hx : CanonQM31 x) (hk : k.val<2147483647) :
+    ∃ m, aspis_core.field.M31.add x.c0.a k = .ok m ∧
+      CanonQM31 ({x with c0:={x.c0 with a:=m}} : aspis_core.field.QM31) ∧
+      absQM31 ({x with c0:={x.c0 with a:=m}} : aspis_core.field.QM31) =
+        absQM31 x+(k.val : QM31Exact)
+```
+
+AspisSemanticPoseidonM31Round.lean:33
+
+```lean
+theorem state_m31_nonlinear_step (state : Array aspis_core.field.QM31 16#usize)
+    (constants : Array U32 16#usize) (s e : Usize) (hs : s.val<e.val) (he : e.val≤16)
+    (hc : ∀ j, CanonQM31 (arrayAt state j))
+    (hk : ∀ j, (arrayAt constants j).val<2147483647) :
+    ∃ t b, t.val=s.val+1 ∧
+      full_round_m31_constants_loop.body constants {start:=s,«end»:=e} state =
+        .ok (.cont ({start:=t,«end»:=e},b)) ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if j.val=s.val then
+        R0P.poseidonPow5 (absQM31 (arrayAt state j)+((arrayAt constants j).val : QM31Exact))
+        else absQM31 (arrayAt state j))
+```
+
+AspisSemanticPoseidonM31Round.lean:75
+
+```lean
+theorem state_packed_m31_nonlinear_eq (state : Array aspis_core.field.QM31 16#usize)
+    (constants : Array U32 16#usize) (iter : core.ops.range.Range Usize) :
+    full_round_m31_constants_packed_loop iter state constants =
+      full_round_m31_constants_loop iter state constants
+```
+
+AspisSemanticPoseidonM31Round.lean:81
+
+```lean
+theorem state_m31_nonlinear_loop (state : Array aspis_core.field.QM31 16#usize) (constants : Array U32 16#usize)
+    (s e : Usize) (he : e.val ≤ 16)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, (arrayAt constants j).val<2147483647) :
+    ∃ b, full_round_m31_constants_loop {start:=s,«end»:=e} state constants = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if s.val ≤ j.val ∧ j.val < e.val then
+        R0P.poseidonPow5 (absQM31 (arrayAt state j)+((arrayAt constants j).val : QM31Exact))
+        else absQM31 (arrayAt state j))
+```
+
+AspisSemanticPoseidonM31Round.lean:115
+
+```lean
+theorem state_full_round_m31_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state : Array aspis_core.field.QM31 16#usize) (constants : Array U32 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j))
+    (hk : ∀ j, (arrayAt constants j).val<2147483647) :
+    ∃ out, full_round_m31_constants state constants = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j : Fin 16, absQM31 (arrayAt out j) =
+        R0P.poseidonFullRound (fun k => absQM31 (arrayAt state k))
+          (fun k => ((arrayAt constants k).val : QM31Exact)) j)
+```
+
+AspisSemanticPoseidonM31Round.lean:138
+
+```lean
+theorem state_full_round_m31_packed_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state : Array aspis_core.field.QM31 16#usize) (constants : Array U32 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, (arrayAt constants j).val<2147483647) :
+    ∃ out, full_round_m31_constants_packed state constants = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ g : Fin 4, absQM31 (arrayAt out g) =
+        R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+          (fun k : Fin 4 => R0P.poseidonFullRound (fun j => absQM31 (arrayAt state j))
+            (fun j => ((arrayAt constants j).val : QM31Exact))
+            ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩))
+```
+
+Validation: P2-SEM-r6-m31round-4: exit 0, wall 0:04.76, peak RSS 4191336 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_full_round_m31_packed_refines: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+AspisRefine.Semantic.state_array_mut_at: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_arrayAt_set: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_qm31_add_m31: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_m31_nonlinear_step: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_packed_m31_nonlinear_eq: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_m31_nonlinear_loop: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_full_round_m31_refines: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
