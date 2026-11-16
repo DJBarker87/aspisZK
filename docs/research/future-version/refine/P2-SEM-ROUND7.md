@@ -106,3 +106,38 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Single destination accumulation
+
+Local source-helper refinement: the actual bounded read/pack/add/write tail succeeds, preserves canonicality, and adds the group contribution to exactly its destination. Hypotheses: start+N≤96 and group<24 (caller address domains), and canonicality of all source and packed lanes (arithmetic domains). No external contract or width premise. The inclusive iterator and complete function are not yet included. update-1 failed on let-bound index rewriting; update-2 passed.
+
+AspisSemanticPreweightedUpdate.lean:11
+
+```lean
+theorem preweighted_update {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (packed : Array aspis_core.field.QM31 24#usize) (start g : Usize)
+    (h : start.val+N.val≤96) (hg : g.val<24)
+    (hc : ∀ j, CanonQM31 (arrayAt a j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ b, (do
+      let lanes ← core.array.from_fn 4#usize
+        (add_preweighted.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 N) (g,start,a)
+      let q ← Array.index_usize packed g
+      let q1 ← aspis_core.field.qm31_pack_base4 (Array.to_slice lanes)
+      let q2 ← aspis_core.field.QM31.add q q1
+      Array.update packed g q2) = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = absQM31 (arrayAt packed j) +
+        if j.val=g.val then preweightedGroup a start.val g.val else 0)
+```
+
+Validation: P2-SEM-r7-update-2, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.65.
+Maximum resident set size (kbytes): 4179300.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.preweighted_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
