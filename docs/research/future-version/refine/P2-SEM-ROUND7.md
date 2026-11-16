@@ -952,3 +952,26 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Native array-to-list order
+
+Generic local representation theorem: List.ofFn of the native array abstraction equals mapping the native backing list in order, at every source size. No hypotheses or contracts. First focused check passed. Used to normalize the two conservation lanes without concrete field evaluation.
+
+AspisSemanticArrayValues.lean:7
+
+```lean
+theorem array_value_list {N : Usize} (a : Array aspis_core.field.QM31 N) :
+    List.ofFn (fun j => absQM31 (arrayAt a j))=a.val.map absQM31
+```
+
+Validation: P2-SEM-r7-arrayvalues-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.32.
+Maximum resident set size (kbytes): 4146808.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.array_value_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
