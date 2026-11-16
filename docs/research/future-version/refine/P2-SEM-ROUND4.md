@@ -520,3 +520,65 @@ Replacement uses Nat.mod_le for the final output bound; no resource limit
 increase or source-domain weakening. Receipts in ROUND4-COMPILES.json.
 
 Status: target not yet established.
+
+## Complete external matrix row
+
+AspisSemanticPoseidonMat4Row.lean refines the actual entire
+external_linear_lazy_row, including its emitted array_from_fn_copy loop,
+against unchanged R0P.poseidonMat4 over the existing exact tower. Successful
+refinement requires only output<4, exactly the model row index; every input
+u32 matrix is covered. Output>=4 panics, with no input canonicality premise.
+The complete copy loop accepts arbitrary starting output array/index, proves
+exact overwritten raw natural cells, and returns exhausted arrays unchanged.
+The private stateMatCell merely names the four raw matrix polynomials.
+The tower commutation theorem is unconditional symbolic algebra. No external
+contract, width premise or success/model-result assumption. This closes the
+entire matrix-row helper, not the four-group external layer and its column sums.
+
+AspisSemanticPoseidonMat4Row.lean:19
+
+```lean
+theorem state_external_mat4_loop (input : StateMatInput) (output : Usize)
+    (ho : output.val < 4) (a : Array U64 4#usize) (i : Usize) :
+    ∃ b, aspis_statement.array_from_fn_copy_loop
+        external_linear_lazy_row.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64
+        (input,output) a i = .ok b ∧
+      (∀ j, (arrayAt b j).val = if i.val ≤ j.val then
+        stateMatCell input ⟨output.val,ho⟩ j else (arrayAt a j).val)
+```
+
+AspisSemanticPoseidonMat4Row.lean:60
+
+```lean
+theorem stateTower_mat4 (input : StateMatInput) (o : Fin 4) :
+    stateTower (fun j => ((stateMatCell input o j : Nat) : M31Exact)) =
+      R0P.poseidonMat4 (fun k => stateTower (fun j =>
+        ((arrayAt (arrayAt input ⟨k.val,by have := k.isLt; scalar_tac⟩) j).val : M31Exact))) o
+```
+
+AspisSemanticPoseidonMat4Row.lean:75
+
+```lean
+theorem state_external_mat4_row_refines (input : StateMatInput) (output : Usize)
+    (ho : output.val < 4) :
+    ∃ q, external_linear_lazy_row input output = .ok q ∧ CanonQM31 q ∧
+      absQM31 q = R0P.poseidonMat4 (fun k : Fin 4 => stateTower (fun j =>
+        ((arrayAt (arrayAt input ⟨k.val,by have := k.isLt; scalar_tac⟩) j).val : M31Exact)))
+        ⟨output.val,ho⟩
+```
+
+AspisSemanticPoseidonMat4Row.lean:94
+
+```lean
+theorem state_external_mat4_row_outside (input : StateMatInput) (output : Usize)
+    (ho : 4 ≤ output.val) : external_linear_lazy_row input output = Result.fail .panic
+```
+
+P2-SEM-r4-poseidonmat4row-2: exit 0, wall 9.08s, peak RSS 4,191,908 KiB,
+swap 0; all four audits exactly propext, Classical.choice, Quot.sound.
+Attempt 1 failed on globally unfolding the loop continuation, a dependent
+index substitution and a redundant tactic. Replacement exposes one named
+body equality before the recursive call. No resource-limit increase.
+Full receipts in ROUND4-COMPILES.json; no full replay.
+
+Status: target not yet established.
