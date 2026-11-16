@@ -271,6 +271,14 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - Weights: GeomFact_equalityTables follows from the landed final_equality_tables_refines after unfolding its abbreviations, but the one-line wrapper theorem is not yet compiled. Until it is, Weights stays modulo that wrapper.
       - SecondFoldOCA: with P1-GEOM.
       - FirstFoldOCA and Sem: open.
+    - **Rust-level bound proved modulo hsem and five named library contracts (P1-PARSE round 18, 16 November).** rust_failure_bound_oca_six_ctx (`AspisStage2TransportOCASix.lean`) states:
+      - for every adversary program P with query budget Q (hq), every oracle-dependent entry context and every extension, the deployed stage-2 entry's failure mass plus the scan term is at most kappa(Q+1111) + (Q·capMax + verifierCharge40) + 2^-126 + 2^-454, exactly failure_bound40P_model's right-hand side;
+      - the six proved endpoints are applied inside it;
+      - its remaining parameters are D and X (the model's decoder and extractor), hsem (the semantic endpoint, open), and the contracts sliceArrayNe, arrayMap, chunksExactU8, unwrapOrElse and tryReserveExact.
+      The lead checked this list against the recorded #check output (P3-JOIN-R18-STATEMENTS.txt). The axioms are propext, Classical.choice and Quot.sound plus the emitted std/SDK externals the code references; those are mapped to trust rows in the maps of record, and their behaviour enters only through the five named contracts. RuntimeSha256Value.digest, the random-oracle identification, enters only in deployed_acceptance_oca_six.
+    - **Endpoint status after P0-ABS rounds 6-7 (16 November): six of seven proved, from named library contracts only.**
+      - Public, Merkle, FinalSumcheck, Weights, SecondFoldOCA and FirstFoldOCA (hfirst_oca_proved) are proved. The library contracts are sliceArrayNe, arrayMap, chunksExactU8, unwrapOrElse and tryReserveExact. tryReserveExact asserts only that a returned reservation preserves the vector's contents; it makes no allocation-success assumption (LF-2).
+      - Open: Sem (P2-SEM round 8 and lane P2-SEM-B). P0-DIG's share (readers, Guard, relation inputs) is landed.
     - **Endpoint status after P1-GEOM round 8 (16 November): five of seven proved, from named library contracts only.**
       - Public, Merkle, FinalSumcheck, Weights (geomFact_equalityTables, hweights_proved) and SecondFoldOCA (hsecond_oca_proved) are proved. The library contracts are sliceArrayNe, arrayMap, chunksExactU8 and unwrapOrElse.
       - Open: FirstFoldOCA (P0-ABS) and Sem (P2-SEM, with P0-DIG's relation inputs).
