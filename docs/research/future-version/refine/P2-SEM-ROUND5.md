@@ -490,3 +490,90 @@ ROUND5-COMPILES.json. Same focused capped/HOLD workflow; no full replay.
 Full packed arithmetic and oracle remain pending.
 
 Status: target not yet established.
+
+## Shared endpoint statement inspection (compile-free)
+
+Inspected future-version 56165654f414682d2d8d7f3dbbf1d03de3379518,
+lean/refine/AspisJoinInterface.lean, SHA256 31414d0e5129af5c32ea56709279cca99838d317510825c76fd11fb6ba62260a.
+The final intended conclusion remains exactly AspisRefine.Join.SemEndpoint;
+no alternate endpoint has been defined in this lane. The current definition
+accepts tr as an argument but has no explicit premise relating tr to the
+actual verify_unobserved/Prepared.new executions in its antecedent. Its
+conclusion requires queries (take33 tr)=some q and input ...=some i. The
+parser/source antecedents mention proof/source/sem/p/g, while tr is absent.
+This is a statement-level join issue to resolve before an unconditional
+all-tr SemEndpoint theorem can be claimed. No accepting-run counterexample
+has been constructed in this lane, and no model or shared interface was
+modified. It is not discharged by the arithmetic work above.
+
+## Final audit, host admission review and handoff
+
+Source-only head for the compiled results: 96cbc4bca3e. ROUND5-FINAL-AUDIT.json
+records all 29 public theorem declarations in ten new modules, full statements
+and lines, final hashes and matching successful compile receipts, exact commands,
+source revisions, exit/wall/RSS/swap, limits and complete axiom outputs. The
+per-attempt source_revision is HEAD at receipt collection; the exact compiled
+uncommitted source is identified by source_sha256 and matches the committed
+source. Final source/cache validation in ROUND5-DEPENDENCIES.json checks 43
+local transitive sources against the selected host object/source paths. This
+reuses source-matched caches by reference, not a coherent release rebuild.
+All compiled new sources exclude sorry/admit, new axioms, native_decide and
+ofReduceBool. All axiom audits contain only propext, Classical.choice,
+Quot.sound, with core.array.Array.map additionally appearing only under the
+explicit named CoreArraySliceOps.arrayMap contract (CoreArraySliceOps HM-D).
+
+P2-SEM-r5-packedtail-1 did NOT launch Lean. fv_slot's admission policy withheld
+admission from 15:49:25 UTC through the review/stop at 15:59:29 UTC, with
+one-minute load 20–23. Its admission log/slot reservation are in
+ROUND5-COMPILES.json; no limits.txt, Lean exit status, compile wall/RSS/swap
+or axiom output exists because no compile started. At the ten-minute review,
+stopped only this lane's identified queued fv_slot wrapper (PID 454843), after
+checking the exact attempt command and absence of limits.txt. No owner or
+other lane process was changed. No resource limit was raised or bypassed.
+
+Three uncompiled drafts are retained at
+W/p0/sem/quarantine/round5-uncompiled/, with local copies in
+/tmp/p2-sem-round5-uncompiled/. Exact hashes/paths are in ROUND5-DRAFTS.json.
+They are not committed Lean results. They prepare the per-site no-wrap/cast
+proof of the packed arithmetic tail, the whole local matrix-and-pack bridge,
+and the three-product constant interpolator. The exact uploaded queued tail
+is also retained as AspisSemanticPoseidonPackedTail.uploaded.lean there.
+Before resuming, inspect the tail's proof shape, check HOLD/admission, restore
+it by write-new/rename into lane src, and use a new attempt name. The tail
+statement is a local arithmetic lemma under the matrix's already-proved 7P
+bound; it is not the full projected oracle.
+
+The final environment check passed all four pinned emission hashes again.
+Lane footprint was 21,435,701 bytes before draft retention, far below 3 GB.
+No Rust, pinned emission, model, library, wallet/account key or toolchain was
+modified. git diff --check passed. No frozen manifest, unrelated runtime,
+adversarial or reproducible-build suite was run: the full oracle is not green.
+
+Established this round: complete actual external four-group updates and
+column-sum construction; complete final state-plus-column output loop; whole
+pinned external_linear_lazy against unchanged R0P.poseidonExternalLinear;
+ordinary full_round against unchanged R0P.poseidonFullRound. Both whole
+refinements prove source success and canonical output. Their retained premises
+are canonical source state/constants as applicable and the existing named
+arrayMap library contract. Every intermediate address, progress, u64 sum,
+subtraction/reduction-domain obligation used by these completed layers is
+proved from its stated input domain. No source-success or model-equation
+hypothesis is added. Packed-path raw matrix execution and its strict 7P bound,
+and actual bound-inspection loops, are separately compiled local helpers.
+
+Remaining in prescribed order: finish packed external arithmetic/layer,
+constant interpolation/table joins and leading/full/internal pairs, then
+actual evaluate_state_only_poseidon_oracle_projected against existing model
+permutation/projection. Item 7's optimized statement kernels remain open;
+composition_parts and terminal_parts remain open; carried fields sem.claims,
+sem.extra, sem.before_z1, sem.roots, sem.alpha, sem.z and EquationEndpoint
+remain open. Final conclusion must be exactly the shared SemEndpoint; its
+currently unlinked transcript argument is recorded above for interface review.
+Decoded public statement remains the endpoint input; public parse stays with
+R-BIND. No model-domain counterexample was established this round.
+
+Immediate validation blocker: host admission prevented the next focused proof
+from starting. Next concrete deliverable: compile/fix the retained symbolic
+packed-tail lemma, then compile its prepared external_local_packed bridge.
+
+Status: target not yet established.
