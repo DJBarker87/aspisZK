@@ -193,3 +193,36 @@ swap 0; both axiom audits exactly propext, Classical.choice, Quot.sound.
 Attempt 1 hit simplifier recursion while rewriting Fin.ext_iff globally;
 replacement uses one explicit equality-of-index proposition at the changed
 coordinate. No recursion/resource limit was raised. No full manifest replay.
+
+## Scatter sparsity before polynomial evaluation
+
+AspisSemanticMaskSparsity.lean proves that both exponent maps are injective,
+their images are disjoint, and the full combined overwrite fold preserves
+cell 23 exactly for arbitrary initial coefficient functions. These are
+mathematical shape results about the unchanged tables and proven scatter
+fold; they do not by themselves assert the final emitted mask equation.
+The only generic premise is absence of a coordinate from the input terms
+in scatterApply_absent, its named sparse-coordinate domain. Both specialized
+table/degree-23 theorems have no hypotheses. No external or width contracts.
+
+```lean
+-- line 9
+theorem mask_scatter_exponents_unique :
+    Function.Injective R0P.Mask.factorExponent ∧
+    Function.Injective R0P.Mask.maskOnlyFactorExponent ∧
+    (∀ i j, R0P.Mask.factorExponent i ≠ R0P.Mask.maskOnlyFactorExponent j)
+
+-- line 30
+theorem scatterApply_absent (terms : List (Fin 27 × QM31Exact))
+    (f : Fin 27 → QM31Exact) (j : Fin 27) (h : ∀ t ∈ terms, j ≠ t.1) :
+    scatterApply terms f j = f j
+
+-- line 41
+theorem mask_scatter_degree23 (a : Array aspis_core.field.QM31 16#usize)
+    (m : Array aspis_core.field.QM31 10#usize) (f : Fin 27 → QM31Exact) :
+    scatterApply (onlyScatterTerms m) (scatterApply (c1ScatterTerms a) f) 23 = f 23
+```
+
+masksparsity-1 passed: exit 0, wall 3.85s, peak RSS 4,172,488 KiB,
+swap 0. Axioms: uniqueness propext/Quot.sound; other two exactly the accepted
+three logical axioms. Full exact receipts in ROUND3-COMPILES.json.
