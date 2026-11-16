@@ -1,0 +1,47 @@
+'AspisX1.solana_program_error.ProgramError.Insts.CoreConvertFromPubkeyError' depends on axioms: [propext,
+ Quot.sound,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreConvertFromPubkeyError.from]
+'AspisX1.SolanaDigest.Insts.Aspis_coreDigestDigest32.digest_into' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_hash.Hash,
+ solana_sha256_hasher.hashv,
+ AspisX1.solana_hash.Hash.to_bytes]
+'AspisX1.SolanaDigest.Insts.Aspis_coreDigestDigest32.digest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_hash.Hash,
+ solana_sha256_hasher.hashv,
+ AspisX1.solana_hash.Hash.to_bytes]
+'AspisX2.aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne]
+'AspisX2.history.pool_v1_root_page_address' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX2.solana_pubkey.Pubkey.find_program_address,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref]
+'AspisX2.history.require_root_page_address' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX2.alloc.rc.Rc,
+ AspisX2.core.cell.RefCell,
+ AspisX2.solana_pubkey.Pubkey.find_program_address,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref]
+'solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq' depends on axioms: [propext,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq]
+'solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref' depends on axioms: [propext,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref]
+'solana_sdk_ids.bpf_loader_upgradeable.id' depends on axioms: [propext,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ solana_sdk_ids.bpf_loader_upgradeable.id]
+'solana_sha256_hasher.hashv' depends on axioms: [propext, Quot.sound, solana_hash.Hash, solana_sha256_hasher.hashv]
