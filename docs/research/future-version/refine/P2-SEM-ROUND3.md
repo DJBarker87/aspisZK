@@ -389,3 +389,47 @@ axioms. The dependent maskmodel launch waited on the exclusive local lane lock
 until predecessor completion. There was no scope overlap or dependent missing
 object run. This deviation is retained rather than hidden; future commits wait
 for the collected receipt.
+
+## Poseidon arithmetic start
+
+AspisSemanticPoseidonArithmetic.lean proves the actual state-only pow5 helper
+against existing R0P.poseidonPow5, exact output limb order, total pinned
+reduce_u62-wrapper behavior, and raw reconstruction on every four-u64 array.
+These are local source-helper refinements, not the complete projected oracle,
+internal/external linear kernels, raw-producing bounds or freeze item 7.
+
+pow5 requires canonical input, the named field domain. Other theorems have no
+hypotheses: the pinned reduce_u62 wrapper calls the total reduce_u64 helper.
+The Rust debug-domain bound <2^62 is not silently imposed or assumed and
+remains a caller arithmetic obligation in the raw-producing kernels. Total
+emitted reduction outside that domain is proved rather than omitted.
+No external or width contract is used; no direct wrapping site is introduced.
+
+```lean
+-- line 12
+theorem state_poseidon_pow5_refines (x : aspis_core.field.QM31) (hx : CanonQM31 x) :
+    ∃ z, pow5 x = .ok z ∧ CanonQM31 z ∧ absQM31 z = R0P.poseidonPow5 (absQM31 x)
+
+-- line 22
+theorem state_extension_limbs (x : aspis_core.field.QM31) :
+    extension_limbs x = .ok (Array.make 4#usize [x.c0.a,x.c0.b,x.c1.a,x.c1.b])
+
+-- line 28
+theorem state_reduce_u62_total (x : U64) :
+    ∃ z, aspis_core.field.M31.reduce_u62 x = .ok z ∧ CanonM31 z ∧
+      absM31 z = (x.val : M31Exact)
+
+-- line 36
+theorem state_extension_from_raw_refines (a : Array U64 4#usize) :
+    ∃ z, extension_from_raw_limbs a = .ok z ∧ CanonQM31 z ∧
+      absQM31 z = (⟨⟨((arrayAt a ⟨0,by scalar_tac⟩).val : M31Exact),
+        ((arrayAt a ⟨1,by scalar_tac⟩).val : M31Exact)⟩,
+        ⟨((arrayAt a ⟨2,by scalar_tac⟩).val : M31Exact),
+        ((arrayAt a ⟨3,by scalar_tac⟩).val : M31Exact)⟩⟩ : QM31Exact)
+```
+
+poseidonarith-2 passed: exit 0, wall 4.29s, peak RSS 3,947,200 KiB,
+swap 0; all four axiom audits exactly propext, Classical.choice, Quot.sound.
+Attempt 1 needed explicit small Usize index-value normalization. No resource
+failure, cap increase or counterexample. Final pinned environment check again
+passed all four hashes; lane disk footprint 12,832,284 bytes (<3 GiB).
