@@ -64,3 +64,45 @@ theorem preweighted_cell {N : Usize} (a : Array aspis_core.field.QM31 N)
       (g,start,a) k = .ok (preweightedLane a start.val (4*g.val+k.val),(g,start,a))
 ```
 
+
+## Four-lane preweighted pack
+
+Local source-helper refinement: the actual from_fn and pack succeed and equal the existing poseidonPackingFormula on the zero-extended lanes. Hypotheses: start+N≤96 and group<24 are caller address domains; canonicality of each input lane is the arithmetic domain. No contract, width, source-success or assumed model-value premise. Does not yet establish add_preweighted or accumulation. pack-1 failed only at WP and slice/numeral normalization; pack-2 passed.
+
+AspisSemanticPreweightedPack.lean:18
+
+```lean
+theorem preweighted_lanes {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (start g : Usize) (h : start.val+N.val≤96) (hg : g.val<24) :
+    ∃ lanes : Array aspis_core.field.QM31 4#usize,
+      core.array.from_fn 4#usize
+        (add_preweighted.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 N)
+        (g,start,a) = .ok lanes ∧
+      ∀ j, arrayAt lanes j = preweightedLane a start.val (4*g.val+j.val)
+```
+
+AspisSemanticPreweightedPack.lean:45
+
+```lean
+theorem preweighted_pack {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (start g : Usize) (h : start.val+N.val≤96) (hg : g.val<24)
+    (hc : ∀ j, CanonQM31 (arrayAt a j)) :
+    ∃ lanes out, core.array.from_fn 4#usize
+        (add_preweighted.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 N)
+        (g,start,a) = .ok lanes ∧
+      aspis_core.field.qm31_pack_base4 (Array.to_slice lanes) = .ok out ∧
+      CanonQM31 out ∧ absQM31 out=preweightedGroup a start.val g.val
+```
+
+Validation: P2-SEM-r7-pack-2, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.67.
+Maximum resident set size (kbytes): 4187348.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.preweighted_lanes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AspisRefine.Semantic.preweighted_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
