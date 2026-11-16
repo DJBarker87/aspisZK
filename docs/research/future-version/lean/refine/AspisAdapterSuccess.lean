@@ -61,7 +61,7 @@ elab "source_if" h:ident : tactic => withMainContext do
   let decl ← (← getFVarId h).getDecl
   let lhs := decl.type.getAppArgs[1]!
   unless lhs.isAppOf ``ite do throwError "source is not an if"
-  let cond ← PrettyPrinter.delab lhs.getAppArgs[1]!
+  let cond ← Term.exprToSyntax lhs.getAppArgs[1]!
   evalTactic (← `(tactic| (
     by_cases hc : $cond <;> first
     | rw [ite_eq_left hc] at $h:ident
@@ -81,7 +81,7 @@ elab "source_match" h:ident : tactic => withMainContext do
   let lhs := decl.type.getAppArgs[1]!
   let some app ← matchMatcherApp? lhs true | throwError "no head matcher"
   let some d := app.discrs.findSome? sourceDiscrBase | throwError "no symbolic discriminant"
-  let ds ← PrettyPrinter.delab d
+  let ds ← Term.exprToSyntax d
   evalTactic (← `(tactic| cases ($ds)))
 
 /-- A failed source branch cannot be part of an accepted execution. -/
