@@ -210,3 +210,29 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Selector high-range accumulation
+
+Local source-loop refinement of the actual high-selector range accumulator. It succeeds, preserves the selector object and canonicality, and adds the exact bounded abstract high-word sum, including descending/exhausted ranges. Hypotheses: end≤64 (source high-array domain), canonical initial sum and high selector words (arithmetic domains). No source-success, model-result, width or contract premise. The outer slice runner and schedule/path consumers remain separate. highsum-1 failed on targeted unfolding and highsum-2 on an extra completed-goal tactic; highsum-3 passed.
+
+AspisSemanticHighSum.lean:19
+
+```lean
+theorem sum_high_range_refines (s : Selectors) (sum : aspis_core.field.QM31)
+    (a b : Usize) (he : b.val≤64) (cs : CanonQM31 sum)
+    (hc : ∀ j, CanonQM31 (arrayAt s.high j)) :
+    ∃ out, sum_high_loop0_loop0 {start:=a,«end»:=b} s sum = .ok (s,out) ∧
+      CanonQM31 out ∧ absQM31 out=absQM31 sum+highSum s a.val (b.val-a.val)
+```
+
+Validation: P2-SEM-r7-highsum-3, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.80.
+Maximum resident set size (kbytes): 4191820.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.sum_high_range_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
