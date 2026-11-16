@@ -768,3 +768,31 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## First value bit-range loop
+
+Local source-loop refinement of add_value_lanes_loop0. The actual ten opened z words are squared, subtracted and written to slots 0–9, retaining canonicality and preserving other slots; exhausted starts are exact identity. Hypotheses: canonical opened z and range-array inputs. Every increment and source/write index bound is proved; no Booleanity, source-success, width or contract premise. The bit polynomial is exactly x^2-x, the unchanged valueRange component. Attempts 1–3 fixed let-bound address/index normalization; attempt 4 passed.
+
+AspisSemanticValueBits0.lean:17
+
+```lean
+theorem value_bits0_refines (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
+    (a : Array aspis_core.field.QM31 33#usize) (i : Usize)
+    (hc : ∀ j, CanonQM31 (arrayAt o.z j)) (ca : ∀ j, CanonQM31 (arrayAt a j)) :
+    ∃ out, add_value_lanes_loop0 o a i = .ok (o,out) ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j)=if i.val≤j.val ∧ j.val<10 then
+        valueBit o.z (j.val-0) else absQM31 (arrayAt a j))
+```
+
+Validation: P2-SEM-r7-bits0-4, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.69.
+Maximum resident set size (kbytes): 4199316.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.value_bits0_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
