@@ -1659,3 +1659,16 @@ established".
   in its own right.
 - The simulator obligations S1-S5 and its open items (residual refusal class, the 16 last-step limbs) are tracked in
   REDIRECT-RESISTANCE-GAME.md.
+
+### 12.4 Correction to 12.3 (16 November 2026; source readings at ea976ef67b6 by the one-tx lead, confirmed by zk-11)
+- The same-lane selection in create_live_operation_secrets.rs:69 is a TEST-TOOL convenience, not protocol. On chain,
+  pair_forest_terminal.rs:281 checks only output_lane(nullifier). The wallet library's
+  live_pool_witness_adapter_v2.rs keeps the input lane separate and proves the input up to the global root
+  (super_root_path, :358-375, :445). The lane density (about 1/8, or 1/64 with a required lane) and the ≈2^-23 failure
+  probability in 12.3 belong to that tool only; they are not part of εWH. The honest sampler for εWH is a
+  getrandom-based generator with no lane conditioning, cited against its own source.
+- The devnet_spend planner (tools/r1-cost-probe/src/bin/devnet_spend/plan.rs:24-27) derives notes DETERMINISTICALLY:
+  digest(seed) = M31((seed+17i+1) mod P), key digest(10+j), salt digest(100+j). Its witnesses are public. It is a
+  fixture, never an honest sampler. G-HONEST-SAMPLE: the honest sampler must be cited against a getrandom-based
+  generator, never the planner.
+- G-BROADCAST: the devnet planner is fixture glue. A production client's broadcast path is still to be identified.
