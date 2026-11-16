@@ -172,3 +172,41 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Bounded add_preweighted bridge
+
+Source-to-model refinement of the complete emitted add_preweighted on the named bounded nonempty window domain. Actual execution succeeds, every destination remains canonical, and its abstract value is the old value plus the existing four-way packing of its zero-extended source window. All wrapping add/subtract/multiply and inclusive iterator preconditions are discharged internally. Hypotheses: start+N≤96 (semantic lane bound), N>0 (all current call-site arrays are nonempty), canonical source/destination lanes. No contract, width, source-success or model-result premise. Callers must establish those domains. This theorem makes no whole-emitted-domain claim for empty or out-of-range windows; those branches remain separate domain-case obligations before claiming such total coverage. The helper proves groups outside the nonempty window contribute zero symbolically. bridge-1 passed on first focused check. It does not yet establish semantic_packed, EquationEndpoint or hsem.
+
+AspisSemanticPreweighted.lean:11
+
+```lean
+theorem preweighted_group_zero {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (start g : Nat) (h : g < start/4 ∨ (start+N.val-1)/4 < g) (hn : 0<N.val) :
+    preweightedGroup a start g = 0
+```
+
+AspisSemanticPreweighted.lean:24
+
+```lean
+theorem add_preweighted_refines {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (packed : Array aspis_core.field.QM31 24#usize) (start : Usize)
+    (h : start.val+N.val≤96) (hn : 0<N.val)
+    (hc : ∀ j, CanonQM31 (arrayAt a j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ out, add_preweighted packed start a = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j) = absQM31 (arrayAt packed j) +
+        preweightedGroup a start.val j.val)
+```
+
+Validation: P2-SEM-r7-bridge-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.73.
+Maximum resident set size (kbytes): 4185968.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.preweighted_group_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AspisRefine.Semantic.add_preweighted_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
