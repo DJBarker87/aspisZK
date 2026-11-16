@@ -880,3 +880,51 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Value selector map
+
+Local source-helper refinement of the actual three-element external map. Computes auxiliary-block addresses exactly on both machine widths, proves each source selector callback succeeds canonically, and proves the external ordered map returns precisely model tensor rows 1008, 1010 and 1012. Hypotheses: canonical high/low selector arrays and the existing AspisContracts.CoreArraySliceOps.arrayMap contract (CoreArraySliceOps HM-D, sequential stateful map, same contract as rounds 5/6). External core.array.Array.map is the pinned HM-D item; no new contract is introduced. Attempt 1 fixed a let-bound row rewrite and dependent finite cases; attempt 2 passed. Does not yet compose all of add_value_lanes.
+
+AspisSemanticValueSelectors.lean:10
+
+```lean
+theorem value_row_address (k : Usize) (hk : k.val<16) :
+    (Usize.wrapping_mul 16#usize VALUE_AUXILIARY_BLOCK).val=1008 ∧
+    (Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUXILIARY_BLOCK) k).val=1008+k.val
+```
+
+AspisSemanticValueSelectors.lean:27
+
+```lean
+theorem value_selector_cell (s : Selectors) (k : Usize) (hk : k.val<16)
+    (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j)) :
+    ∃ out, add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut s k = .ok (out,s) ∧
+      CanonQM31 out ∧ absQM31 out=R0P.copySelectorRow (absSelectors s) ⟨1008+k.val,by omega⟩
+```
+
+AspisSemanticValueSelectors.lean:42
+
+```lean
+theorem value_selectors_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (s : Selectors) (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j)) :
+    ∃ out : Array aspis_core.field.QM31 3#usize, core.array.Array.map
+        add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+        (Array.make 3#usize [0#usize,2#usize,4#usize]) s = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j)=R0P.copySelectorRow (absSelectors s)
+        ⟨1008+2*j.val,by have := j.isLt; scalar_tac⟩)
+```
+
+Validation: P2-SEM-r7-valueselectors-2, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.64.
+Maximum resident set size (kbytes): 4162692.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.value_row_address' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AspisRefine.Semantic.value_selector_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AspisRefine.Semantic.value_selectors_refines' depends on axioms: [propext,
+```
+
+Status: target not yet established.
