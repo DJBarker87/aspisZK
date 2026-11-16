@@ -114,7 +114,13 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
     - the c0.b arithmetic was wrong; its sum is below 2^63+2^35.
     All three values stay below 2^64, so every class and no-wrap conclusion stands.
   - Erratum 2 corrected 28 rows: verifier:623-638, and the identical kernel in fast_pairing.canonical.Q.raw at verifier:5410-5427. Research dde67af04a3005b95ffa7cec8c2648b6f73e8749 has them; its commit message says 26, which is a miscount. The lead checked that only the bounding_precondition and rekey columns change, and that the class column and the row count (1,291 lines) are unchanged.
-  - The S1 file of record is now ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at dde67af04a3, sha256 763b1e84ddc3c7272e3bb1cce1fdb448deeaa17532a4c5356a8af627e4f9b9bf.
+  - After erratum 2 the S1 file of record was ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at dde67af04a3, sha256 763b1e84ddc3c7272e3bb1cce1fdb448deeaa17532a4c5356a8af627e4f9b9bf (superseded by erratum 3).
+  - S1 erratum 3 (16 November, F-ABS-4, found by lane P0-ABS round 4 with compiled witnesses). Rows verifier:2458 and 2495 (qm31_m31_dot) rested on slice-length bounds that the emitted Slice carrier does not carry:
+    - "start < len" does not bound start+4;
+    - "len < 2^35 for any in-memory slice" is a Rust allocation fact.
+    Both rows now state the bound as an explicit caller obligation. Deployed callers pass at most 8 weights. The classes are unchanged (iii and ii).
+  - Erratum 3 is research 90fd0362906d25d928893660db8d0cb45759a0e3. The lead checked that exactly 2 rows change, in the bounding_precondition and rekey columns only, and that the row count (1,291 lines) is unchanged.
+  - The S1 file of record is now ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at 90fd0362906, sha256 2f75e4bd44698f7a250413da1d5f5db59c3d0e555dce2e65bb99d959ca37c12b.
   - Earlier maps of record: research e0bc86d6672, for 80a44547ef4, now SUPERSEDED.
 - Trust rows: research `evidence/pin2-replay-20261111/ASPIS-TRUST-ROWS-20261112.md` at c293f2d2d38 or later. They include:
   - S2-ENTRY;
