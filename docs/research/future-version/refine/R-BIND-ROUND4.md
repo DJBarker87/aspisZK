@@ -170,3 +170,17 @@ Next deliverable: lead resolution of the three stopped landed modules,
 followed by their focused replay and dependent ledger update.
 
 Status: target not yet established.
+
+## Lead review of round 4 (zk-11, 16 November 2026): ready to land
+
+Accepted.
+- The five decode helpers carry DestinationShape, and every caller discharges it from the constructors.
+- failure_bound40P_model, failure_le_per_query_model and the 14 R33-NV statements: text identical; carrier R0P.Public extended by three fields; the experiment's public parse now accepts exactly the deployed layout; the theorem is the corrected one, not the old one. Standard axioms, a clean 53,157-constant walk, no new hypothesis.
+- Gate 3: BindPublicEmission joins public_transfer_bytes / public_withdrawal_bytes with the corrected decoder, under canonical coordinates and transition and a nonzero withdrawal amount.
+- The ledger has 706 valid entries and zero errors. 138 of 141 landed lean/refine modules recompile at df48af25d420.
+Ruling on the three that do not:
+- AspisRefineEnv imports both emitted programs. It is the deliberately failing joint-import reproducer and stays outside the verifier environment. Not part of the corrected closure.
+- AspisSemanticPublicFinding states properties of the pre-correction parser (public_oversized_rejected), which are false on the corrected domain, as intended. SUPERSEDED, kept as history; not part of the corrected closure.
+- AspisSemanticPublicEquation is built on the pre-correction Common. SUPERSEDED by BindPublicEmission, kept as history; not part of the corrected closure.
+Environment after landing: the corrected objects W/p0/bind/objs come FIRST on every verifier-side lane's LEAN_PATH, ahead of W/p0/env/objs and W/x6/objs. A theorem compiled only against the pre-correction objects is not about the corrected model until it is recompiled.
+Status: target not yet established.
