@@ -6,7 +6,7 @@ decodeAfter and finding modules unchanged. No keys created or destroyed.
 Read /Users/dominic/ZK/AGENTS.md completely, Round 1 and inventory. Environment
 check passed all four pinned source hashes before use. No HOLD before launches.
 Reuse: pinned model/emission/environment objects and the hash-checked Round 1
-ABS cache by reference. One capped module at a time; no full manifest replay.
+ABS cache by reference. Subsequent launches are serialized; the diagnostic overlap below is recorded. No full manifest replay.
 
 ## Exact field bytes
 
@@ -129,3 +129,56 @@ already closed. No memory failure or counterexample. All receipts, including
 the diagnostic inspect-1 (which failed only on unsupported #print prefix syntax),
 are retained in the compile JSON. The diagnostic source is quarantined and
 is not a committed theorem module. No full manifest replay.
+
+## Resource-cadence deviation
+
+The scope_wall receipts show frontierbytes-2 and bytecodec-1 overlapped for
+8.195 s (both failed elaborations). Each had its own 8 GiB cap and zero swap,
+but this violated the lane's one-scope rule. No memory pressure occurred.
+Subsequent calls explicitly collected completion before launching the next;
+the task's local compile harness now additionally holds an exclusive lane lock
+through upload, capped compile and receipt collection. No unchanged successful
+module or full regression was rerun in response. This deviation is retained,
+not omitted from the validation record.
+
+## Existing R1 field-block codecs
+
+AspisSemanticFieldBlockCodec.lean identifies the source lists with the existing
+model field-block encoders. arrayAt_ofFn is an array representation identity;
+fieldBytes_model and fieldArrayBytes_model establish canonical list/array byte
+encoding; frontierByteList_model establishes the full frontier byte encoding.
+These are codec refinements only, with no parser or terminal-acceptance claim.
+The only hypotheses are canonicality of every source field, the named encoder
+domain. No width hypothesis or opaque external contract is used.
+
+Full statements:
+
+```lean
+-- AspisSemanticFieldBlockCodec.lean:7
+theorem arrayAt_ofFn {α : Type} {n : Usize} (a : Array α n) :
+    List.ofFn (arrayAt a) = a.val
+
+-- AspisSemanticFieldBlockCodec.lean:14
+theorem fieldBytes_model (xs : List aspis_core.field.M31)
+    (hc : ∀ x ∈ xs, CanonM31 x) :
+    (fieldBytes xs).map byteAbs =
+      xs.flatMap (fun x => ExactLeafFieldCodec.encodeM31 (absM31 x))
+
+-- AspisSemanticFieldBlockCodec.lean:25
+theorem fieldArrayBytes_model {n : Usize} (a : Array aspis_core.field.M31 n)
+    (hc : ∀ x ∈ a.val, CanonM31 x) :
+    (fieldBytes a.val).map byteAbs = PublicFieldBlockCodec.encodeFields
+      (fun i => absM31 (arrayAt a i))
+
+-- AspisSemanticFieldBlockCodec.lean:42
+theorem frontierByteList_model (f : FrontierArray)
+    (hc : ∀ i, ∀ x ∈ (arrayAt f i).val, CanonM31 x) :
+    (frontierByteList f).map byteAbs = PublicFieldBlockCodec.encodeFrontier (absFrontier f)
+
+```
+
+fieldblock-3 passed: exit 0, wall 12.20 s, peak RSS 3,928,128 KiB, swaps 0;
+all four audits exactly propext, Classical.choice, Quot.sound. Attempts 1–2
+failed on higher-order map rewriting and a redundant dsimp, with receipts
+retained. The field codec and exact frontier helpers were reused by reference.
+All source hashes, revisions, commands and resource receipts are in compile JSON.
