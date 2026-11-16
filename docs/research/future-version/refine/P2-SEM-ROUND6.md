@@ -626,3 +626,34 @@ AspisRefine.Semantic.state_leading_pair_refines: propext,  Classical.choice,  Qu
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonFullPair
+
+Refine complete interpolated full Poseidon pair. Actual interpolated_full_pair_packed succeeds canonically and equals the four group packings of unchanged R0P.poseidonInterpolatedFullPair for arbitrary canonical state and low-selector arrays. Premises are only those canonical input domains and the unchanged named arrayMap contract. The three selected weights, all six source constant-column reads, column bounds, three-product interpolations and both rounds are discharged internally from compiled helper and literal-table theorems. No selector Booleanity, constant-table equality, source success or model-result premise is assumed. Attempt 1 fixed explicit canonical read indices and composed literal table equalities directly to avoid tactic-level index matching.
+
+AspisSemanticPoseidonFullPair.lean:13
+
+```lean
+theorem state_interpolated_full_pair_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state low : Array aspis_core.field.QM31 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hl : ∀ j, CanonQM31 (arrayAt low j)) :
+    ∃ out, interpolated_full_pair_packed state low = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ g : Fin 4, absQM31 (arrayAt out g) =
+        R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+          (fun k : Fin 4 => R0P.poseidonInterpolatedFullPair
+            (fun j => absQM31 (arrayAt state j)) (fun j => absQM31 (arrayAt low j))
+            ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩))
+```
+
+Validation: P2-SEM-r6-fullpair-2: exit 0, wall 0:06.00, peak RSS 4193332 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_interpolated_full_pair_refines: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
