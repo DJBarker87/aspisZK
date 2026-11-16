@@ -507,3 +507,49 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete initial and absorption setup
+
+Local source-helper refinement of semantic_initial_and_absorption on arbitrary canonical native tensor selectors. Proves actual success, canonicality of both returned arrays, exact initial selector/domain/length corrections, and the existing scheduleAbsorptionLiteral after the actual variant-selector and high-range computations. Hypotheses: canonical high/low selector words and opened z (arithmetic domains), plus the named TrustedStd.rangeClone identity contract. All prepared invariants and wrapping RATE+1 bounds are constructed internally; no Booleanity, source-success, width or model-result premise. This is a local tensor formula, not yet identification with the model g2 marginal selectors or the complete semantic_packed endpoint. Attempts 1–10 corrected finite numeral instances, scalar domains, duplicate source additions, and symbolic projection rewriting. An unconstrained apply_ite rewrite hit recursion depth (setup-6); replacement restricts it to absQM31. setup-8 hit the default heartbeat limit during repeated case congruence; replacement prunes impossible branches before the finite-index rewrite. No resource or heartbeat cap was increased. setup-11 passed. External Range.clone is TrustedStd.
+
+AspisSemanticScheduleSetup.lean:17
+
+```lean
+theorem initial_absorption_refines (contract : AspisContracts.TrustedStd.rangeClone)
+    (pub : SemanticPublic)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
+    (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
+    (cz : ∀ j, CanonQM31 (arrayAt o.z j)) :
+    let high := fun j : Fin (64#usize).val => absQM31 (arrayAt s.high j)
+    let low := fun j : Fin (16#usize).val => absQM31 (arrayAt s.low j)
+    let nodes := highSum s 4 21+highSum s 33 24
+    let (transfer,fixed,eight,two) := R0P.scheduleVariantSelectors (absVariant pub.variant)
+      (high ⟨27,by scalar_tac⟩) (high ⟨28,by scalar_tac⟩) (high ⟨29,by scalar_tac⟩)
+    let full := low ⟨0,by scalar_tac⟩*((((high ⟨0,by scalar_tac⟩+high ⟨1,by scalar_tac⟩)+high ⟨25,by scalar_tac⟩)+high ⟨30,by scalar_tac⟩)+transfer+fixed)
+    let rate := low ⟨0,by scalar_tac⟩*nodes
+    let note := (high ⟨1,by scalar_tac⟩+high ⟨30,by scalar_tac⟩)+transfer
+    let domain := (high ⟨0,by scalar_tac⟩*1095958529+note*1095958531)+high ⟨25,by scalar_tac⟩*1095958530
+    let length := (high ⟨0,by scalar_tac⟩*8+note*18)+high ⟨25,by scalar_tac⟩*16
+    let initial := fun j : Fin (16#usize).val =>
+      (if j.val<8 then full+rate else full)*absQM31 (arrayAt o.z j)
+    ∃ a b, semantic_initial_and_absorption pub o s = .ok (a,b) ∧
+      (∀ j, CanonQM31 (arrayAt a j)) ∧ (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt a j)=if j.val=9 then initial j-low ⟨0,by scalar_tac⟩*length
+        else if j.val=8 then initial j-low ⟨0,by scalar_tac⟩*domain else initial j) ∧
+      (∀ j, absQM31 (arrayAt b j)=R0P.scheduleAbsorptionLiteral (low ⟨12,by scalar_tac⟩) fixed
+        ((high ⟨3,by scalar_tac⟩+high ⟨32,by scalar_tac⟩)+two)
+        (((((((high ⟨0,by scalar_tac⟩+high ⟨1,by scalar_tac⟩)+high ⟨2,by scalar_tac⟩)+high ⟨25,by scalar_tac⟩)+high ⟨26,by scalar_tac⟩)+high ⟨30,by scalar_tac⟩)+high ⟨31,by scalar_tac⟩)+eight)
+        nodes (fun k => absQM31 (arrayAt o.z k)) j)
+```
+
+Validation: P2-SEM-r7-setup-11, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.60.
+Maximum resident set size (kbytes): 4235772.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.initial_absorption_refines' depends on axioms: [propext,
+```
+
+Status: target not yet established.
