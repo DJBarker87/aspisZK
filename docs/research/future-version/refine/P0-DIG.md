@@ -3442,3 +3442,62 @@ query types. Reference documentation: https://doc.rust-lang.org/src/core/array/m
 (the installed pinned source, rather than changing online line numbers, is
 our fidelity evidence). DIG5-map-1: exit 0, wall 2.42 s, peak RSS 2702356 KiB,
 swap 0; definitions only, so no theorem axioms audit in this first piece.
+
+### AspisDigQueryCandidates
+
+Source-helper refinement, not a composed security result. `query_words_total` establishes totality on every 32-byte emitted array; `query_words_model` identifies its output with the unchanged model SamplerWords.words 18. All machine-word offsets and increments are proved bounded using round-4 width-generic lemmas. `rank_closure` discharges the block_rank from_fn callback; Aeneas from_fn is implemented, so no new from_fn external contract. `map_stateless` is a generic consequence of the map contract. Hypotheses: arrayMap is the named CoreArraySliceOps library trust boundary; callback equations in the generic helper are discharged by mask_closure at its concrete use. The only external axiom in the audit is core.array.Array.map (CoreArraySliceOps); all other axioms are propext, Classical.choice, Quot.sound. DIG5-candidates-5: exit 0, wall 2.09 s, peak RSS 3108096 KiB, swap 0. No whole query or circle claim in this piece.
+
+`mapList_stateless` — `lean/refine/AspisDigQueryCandidates.lean:16`. Full statement:
+
+```lean
+theorem mapList_stateless {T F U : Type} (inst : core.ops.function.FnMut F T U)
+    (g : T → U) (f : F) (h : ∀ x, inst.call_mut f x = .ok (g x,f)) (xs : List T) :
+    mapList inst xs f = .ok (xs.map g,f)
+```
+
+`map_stateless` — `lean/refine/AspisDigQueryCandidates.lean:23`. Full statement:
+
+```lean
+theorem map_stateless (contract : arrayMap) {T F U : Type} {N : Usize}
+    (inst : core.ops.function.FnMut F T U) (g : T → U) (f : F)
+    (h : ∀ x, inst.call_mut f x = .ok (g x,f)) (a : Array T N) :
+    core.array.Array.map inst a f = .ok (Array.from (a.val.map g) (by simp))
+```
+
+`rank_closure` — `lean/refine/AspisDigQueryCandidates.lean:39`. Full statement:
+
+```lean
+theorem rank_closure (b : DigestBytes) (i : Usize) (hi : i.val<8) :
+    aspis_core.r0_transcript.block_rank.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut b i =
+      .ok (SamplerWords.word b ⟨i.val,hi⟩,b)
+```
+
+`block_rank_total` — `lean/refine/AspisDigQueryCandidates.lean:58`. Full statement:
+
+```lean
+theorem block_rank_total (b : DigestBytes) :
+    aspis_core.r0_transcript.block_rank b = .ok (ranked b)
+```
+
+`mask_closure` — `lean/refine/AspisDigQueryCandidates.lean:76`. Full statement:
+
+```lean
+theorem mask_closure (w : U32) :
+    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32.call_mut () w =
+      .ok (mask w,())
+```
+
+`query_words_total` — `lean/refine/AspisDigQueryCandidates.lean:91`. Full statement:
+
+```lean
+theorem query_words_total (contract : arrayMap) (b : DigestBytes) :
+    aspis_core.r0_transcript.query_words b = .ok (candidates b)
+```
+
+`query_words_model` — `lean/refine/AspisDigQueryCandidates.lean:97`. Full statement:
+
+```lean
+theorem query_words_model (s : AspisV8R19.SourceDuplexStep.State) :
+    (candidates (bytesOf s)).val.map UScalar.val = AspisV8R19.SamplerWords.words 18 s
+```
+
