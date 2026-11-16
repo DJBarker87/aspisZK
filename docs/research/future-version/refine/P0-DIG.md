@@ -8616,3 +8616,14 @@ All 32 new DIG modules have successful capped receipts matching their final sour
 Established: actual causal alignment through row 30; strict matching-data reader on exactly SemEndpoint rows; actual input witness; DigFact_readers with native/model SAME-q decode, canonical native rho and exact rho identity; positive Fields/full Guard with the corrected public parser. Retained assumptions are the named slice-array inequality and array-map contracts, checked public abstraction, existing PublicEndpoint public-parse fact, and actual source parse/semantic/Prepared successes. These are reader/source refinements, not EquationEndpoint, RelationInputs or composed security.
 
 The additional LEAD-NOTES consumer requirement DigFact_preparedAlignment remains open: canonical/aligned semantic alpha and circle coordinates, plus native alpha0/alpha1/kappa equals the same input data. Next deliverable is that seven-field theorem on exact Context, using the now-proved causal states and strict reader. PublicEndpoint serializer/validated-public parser compatibility is still owned separately and not claimed here. Status: target not yet established.
+
+## Lead review of rounds 14-15 (zk-11, 16 November 2026)
+
+Accepted, on the corrected objects.
+- Causal-state alignment through row 30.
+- The strict matching-data reader and input witness.
+- DigFact_readers (AspisDigFactReaders.lean:13), with native and model query selection identical and rho aligned.
+- The full Guard: Schedule (round 13) and Fields, the latter on the corrected public parse. Its public-parse premise is supplied by the landed public_endpoint.
+- DigFact_queryIdentity in the exact Context form P1-MERKLE's hmerkle consumes (AspisMerkleHmerkle, landed). With it, the Merkle endpoint is discharged once composed.
+Remaining for this lane: DigFact_preparedAlignment (the seven fields P2-WTS needs, exact shapes in the landed P2-WTS record), and the arithmetic EquationEndpoint / RelationInputs parts of SemEndpoint, shared with P2-SEM.
+Status: target not yet established.
