@@ -6804,3 +6804,279 @@ Accepted.
 - Round 12: the model composition's digest calls are bounded at 1,390 (136 transcript + 1,254 Merkle), with an input-only campaign charge. The emitted all-input call-count join is PARKED: value or membership equality cannot fix call multiplicities, so it needs a syntactic count over the emitted call structure, or measurement. The campaign-accounting decision is still with the owner.
 - Round 13: transport_ctx, with an oracle-dependent context and the unchanged premise. Schedule is proved unconditionally for the msgsOf transcript. The Guard finding is confirmed: Fields needs a public parse that accepts the deployed 1520/1524-byte frames. This is the pre-binding parser that lane R-BIND is correcting, OraclePortAdmission is in R-BIND's affected set, and Fields becomes provable once the corrected carrier lands. Later checks cannot repair it, so this is not an endpoint split.
 Status: target not yet established.
+
+
+## Round 14 — transcript-reader composition (partial)
+
+Merged `origin/future-version` first: already up to date, source base
+`f90fe76d4f1d29351f3010f01346bfd0a80c274a`. Read
+`/Users/dominic/ZK/AGENTS.md` completely and the host lane lead notes.
+`p0/env/check_env.sh` passed all four pinned emission hashes. No Rust,
+emission, Aeneas, or model source was edited. The emitted all-input count
+join remains parked.
+
+### Exact result and remaining requested theorem
+
+The requested `DigFact_readers` is **not established** by this round's
+source-tail results. In particular, do not substitute
+`prepared_new_native_readers` for the reader clauses of
+`AspisJoinInterface.SemEndpoint`. It proves legality of the native query
+list and canonicality of native rho, but does not identify either with the
+causal `Messages.transcript` or construct `input parsed q (take33 tr)`.
+No theorem named `DigFact_readers` is supplied with a weaker statement or
+with these missing facts hidden in premises.
+
+The new source-helper module is `lean/refine/AspisDigPreparedReaders.lean`,
+namespace `AspisRefine.Messages`. `prepared_end_readers` composes the
+actual emitted query/rho tail on the two-fold row-31 path: its ordered
+query list and stopping continuation state are the existing Q22 program's;
+rho is sampled at row 32 from precisely that continuation, without a
+reseed. `prepared_new_sampler_fields` extracts the actual returned native
+fields from successful Prepared.new without assuming successful arithmetic
+at unrelated model data. `prepared_new_native_readers` derives both native
+query legality and native rho canonicality on the entire successful
+Prepared.new domain, including its one-fold branch. These are local
+source-to-model sampler/helper refinements, not full transcript refinement,
+Guard, acceptance, or a composed security theorem.
+
+### R-BIND dependency and reader audit
+
+The lead ruling supersedes the round-13 public finding as an outstanding
+R-BIND repair, not a reason to work around Fields. Fields will be re-proved
+over the corrected carrier after R-BIND lands. No parser, carrier, Guard,
+or public statement was changed here. No public parse was inferred from
+`absPublic` alone.
+
+The requested final theorem must take the corrected public statement as
+an explicit R-BIND input, alongside `absPublic pub = .ok (some mpub)`,
+`parseSummed = some parsed`, the exact buffered parser cut and its abstract
+parse equality, and the named successful verify_unobserved/Prepared.new
+producers. It must return a single shared pair q/i with the SemEndpoint
+reader equations and rho identity. Two proof steps remain in this lane:
+
+1. Identify the native Prepared query-input state with the causal state
+after model row 30, composing the semantic public initialization, begin,
+semantic_rounds, circle rows 25/26, the reseed and Prepared rows 27–30.
+The present source-tail theorem deliberately starts at an arbitrary State
+and assumes no such equality.
+2. Establish successful `LiteralMatchingData.read` on the parser-derived
+`typedRows`, then construct the model `input` witness using the corrected
+public parse and causal rows 31/32. `input` is not merely a projection of
+Fields: OraclePortStoredDecisionDraftC4.lean:44 also executes
+`LiteralMatchingData.read`. That reader executes LiteralOpeningView.read,
+readSecond, the strict final payload decoder, vAt, and the four ordinary
+challenge readers. Parser success and the causal sampler schedule must
+supply those subreads; they are not added as endpoint hypotheses here.
+
+### Full new statements and hypotheses
+
+All data arguments are arbitrary native/model values. Source success
+premises are exact emitted computations or the source decomposition
+`preparedSamples`/`preparedSampleEnd`, proved equivalent to the relevant
+part of Prepared.new by the existing `prepared_new_split`. Helpers with a
+row bound state the transcript byte-frame domain; actual caller rows are
+30/31 and satisfy it. No whole-verifier success is inferred from subcall
+success. `digest_state_exists` has no Prop premise. The only behavioural
+contract is the existing named `CoreArraySliceOps.arrayMap` contract,
+needed for the pinned opaque external's ordered FnMut semantics.
+No public parse, CanonSem, canonical claim, arithmetic/model matching,
+reader success, causal state equality, or conclusion-bearing structure is
+assumed by the new theorems.
+
+`AspisDigPreparedReaders.lean:22`:
+
+```lean
+theorem prepared_end_readers
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (s : State) (v : verifier.View)
+    (gamma kappa alpha0 alpha1 : aspis_core.field.wide_exact.WideExact)
+    (out : Relation.PreparedSamples)
+    (h : Relation.preparedSampleEnd (dig H) v ⟨bytesOf s,()⟩ 31#u8
+      gamma kappa alpha0 alpha1 = .ok (.Ok out)) :
+    let a := H (RawTranscriptFrameBytes.absorb s 31 (FinalRows.framed v.final_message))
+    let qr := (Q22SamplerProgram.challengeRun H a).2
+    let b := (step H (H (RawTranscriptFrameBytes.absorb qr.2 32 (FinalRows.framed
+      (Array.to_slice (Aeneas.Std.Array.empty U8)))))).1
+    ∃ q : Fin 22 → Fin 262144,
+      qr.1 = .ok (out.queries.val.map UScalar.val) ∧
+      LiteralQueryRead.decode (out.queries.val.map UScalar.val) = some q ∧
+      CanonQM31 out.rho ∧ absQM31 out.rho = SelectedChallengeMap.rhoOf (R0P.SemSource.semChal b) ∧
+      out.gamma = gamma ∧ out.kappa = kappa ∧ out.alpha0 = alpha0 ∧ out.alpha1 = alpha1
+```
+
+`AspisDigPreparedReaders.lean:80`:
+
+```lean
+theorem digest_state_exists (a : DigestBytes) : ∃ s : State, bytesOf s = a
+```
+
+`AspisDigPreparedReaders.lean:94`:
+
+```lean
+theorem queries_success_decode
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (t t' : transcript.Transcript Unit) (row : U8) (hr : row.val < 96)
+    (payload : Slice U8) (qs : Array U32 22#usize)
+    (h : transcript.Transcript.queries (dig H) t row payload = .ok (.Ok qs,t')) :
+    ∃ q : Fin 22 → Fin 262144, LiteralQueryRead.decode (qs.val.map UScalar.val) = some q
+```
+
+`AspisDigPreparedReaders.lean:127`:
+
+```lean
+theorem prepared_end_decode
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (v : verifier.View) (t : transcript.Transcript Unit)
+    (row : U8) (hr : row.val < 96)
+    (gamma kappa alpha0 alpha1 : aspis_core.field.wide_exact.WideExact)
+    (out : Relation.PreparedSamples)
+    (h : Relation.preparedSampleEnd (dig H) v t row gamma kappa alpha0 alpha1 = .ok (.Ok out)) :
+    ∃ q : Fin 22 → Fin 262144, LiteralQueryRead.decode (out.queries.val.map UScalar.val) = some q
+```
+
+`AspisDigPreparedReaders.lean:147`:
+
+```lean
+theorem prepared_samples_decode
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (sem : r1_semantic.Verified Unit) (v : verifier.View)
+    (out : Relation.PreparedSamples)
+    (h : Relation.preparedSamples (dig H) sem v () = .ok (.Ok out)) :
+    ∃ q : Fin 22 → Fin 262144, LiteralQueryRead.decode (out.queries.val.map UScalar.val) = some q
+```
+
+`AspisDigPreparedReaders.lean:167`:
+
+```lean
+theorem prepared_new_sampler_fields (H : Oracle) (sem : r1_semantic.Verified Unit)
+    (v : verifier.View) (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (p : verifier.Prepared)
+    (h : verifier.Prepared.new (dig H) sem v () scratch = .ok (.Ok p,g)) :
+    ∃ out : Relation.PreparedSamples,
+      Relation.preparedSamples (dig H) sem v () = .ok (.Ok out) ∧
+      p.rho = out.rho ∧ p.queries = out.queries ∧ p.state = out.state
+```
+
+`AspisDigPreparedReaders.lean:191`:
+
+```lean
+theorem prepared_new_rho_canonical (H : Oracle) (sem : r1_semantic.Verified Unit)
+    (v : verifier.View) (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (p : verifier.Prepared)
+    (h : verifier.Prepared.new (dig H) sem v () scratch = .ok (.Ok p,g)) :
+    CanonQM31 p.rho
+```
+
+`AspisDigPreparedReaders.lean:202`:
+
+```lean
+theorem prepared_new_native_readers
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (sem : r1_semantic.Verified Unit)
+    (v : verifier.View) (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (p : verifier.Prepared)
+    (h : verifier.Prepared.new (dig H) sem v () scratch = .ok (.Ok p,g)) :
+    CanonQM31 p.rho ∧ ∃ q : Fin 22 → Fin 262144,
+      LiteralQueryRead.decode (p.queries.val.map UScalar.val) = some q
+```
+
+### Reused dependencies and trust boundary
+
+The direct imported source/decomposition files were compared against their
+cached lane source copies; all six SHA-256 values agree with this worktree:
+
+| Module | SHA-256 |
+| --- | --- |
+| AspisPreparedSamplerFacts | b4a44b341cec17c8795d8774c956279d3a892402cdcb027e32137398b8897ba7 |
+| AspisPreparedValues | 1f9a2d24e7fc322b52963daed4a0173eea88b361994af9707d97940db57571ef |
+| AspisDigQueriesModel | cef52a3c189513f16a4864eef44248687088ddd3c3b59a0706f73196c1d991c9 |
+| AspisDigFinalRows | dff91e5c3ab7f43917c1355f3f692382110bb0d63d2102ae53ca598468c7f2bc |
+| AspisSamplerCanonical | 7ca3902fc30be638ae8f912c016a611daa4840e9965a1bd44b61863660cbba52 |
+| contracts/CoreArraySliceOps_arrayMap | d54a9b79c05d86481e03831c7e404cbe22f9d4faac70b1f67ef81610e2e5926e |
+
+The only emitted external in the successful audits is
+`core.array.Array.map`, pinned FunsExternal, trust-map row
+`CoreArraySliceOps`. Its existing Prop contract
+`AspisContracts.CoreArraySliceOps.arrayMap` is reused unchanged; it states
+ordered sequential FnMut application while preserving closure state and
+outer Result failures. Native field-extraction/canonicality theorems need
+no behavioural hypothesis about map: they never evaluate its result, but
+the symbol remains in the source computation that their statements mention.
+Query legality/refinement uses the explicit named contract. No new external
+contract or axiom was introduced. The prior contract justification and
+DIG query-scanner evidence are reused, not newly replayed here.
+
+Only the new module is a fresh compile target. Prior DIG, P1-ACC, P0-ABS,
+and P0-CODEC objects, the verifier emission, R33 environment, ported model,
+Aeneas and Mathlib are reused by reference. No dependency object tree was
+copied. This is focused validation against cached objects, not a coherent
+release rebuild or frozen manifest replay. No package-wide build,
+runtime/adversarial suite or Rust gate ran; none of their covered sources
+or artifacts was changed.
+
+### Focused validation
+
+`P0-DIG-R14-COMPILES.json` retains each exact target/argv, LEAN_PATH,
+source hash, source revision, exit status, wall time, peak RSS, swaps,
+stdout/stderr, limits, admission log, and cgroup events. All attempts were
+sequential. HOLD was absent at each wrapper launch. Every compile used:
+
+```text
+FV_CAP_G=8 bash W/fv_slot.sh ATTEMPT 180 env LEAN_PATH=OVERLAY /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o W/p0/dig/objs/AspisDigPreparedReaders.olean.new W/p0/dig/src/AspisDigPreparedReaders.lean
+```
+
+The first overlay was DIG / ACC / the verifier environment of record.
+Attempt 2 added P0-ABS by reference; attempts 3–5 added P0-CODEC by
+reference as well. These additions resolved missing cached dependency
+imports; no dependency was rebuilt or copied. Exact expanded paths are
+in each receipt's argv.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| DIG14-prepared-readers-1 | 1 | 0:00.37 | 203656 | 0 |
+| DIG14-prepared-readers-2 | 1 | 0:00.88 | 1056912 | 0 |
+| DIG14-prepared-readers-3 | 1 | 0:40.26 | 4406704 | 0 |
+| DIG14-prepared-readers-4 | 0 | 0:06.02 | 4417724 | 0 |
+| DIG14-prepared-readers-5 | 0 | 0:07.20 | 4423168 | 0 |
+
+Attempts 1/2 failed before elaboration because the ACC import closure also
+needed ABS and CODEC objects. Attempt 3 exposed the explicit frame/numeral
+normalization and unfolded ResultValid needed at the decoder, plus a
+heartbeat timeout when Lean tried reducing the symbolic Q22 result.
+Attempt 4 made challengeRun locally irreducible and used explicit frame,
+ResultValid and numeral rewrites, and passed the tail/field/canonicality
+proofs. Attempt 5 extended the module with arbitrary-buffer representability,
+strict query-decoder legality and the whole Prepared.new native-reader
+handoff, and passed. No cap or heartbeat limit was raised. No memory-pressure
+failure occurred. Attempt 5 waited for a slot and the wrapper's load admission;
+no admission check was bypassed. No unchanged successful target was repeated.
+
+All eight final theorem audits contain only `propext`, `Classical.choice`,
+`Quot.sound`, and (except digest_state_exists) the pinned
+`core.array.Array.map` external mapped above. There is no sorryAx,
+ofReduceBool, new axiom, or native_decide in the accepted result. Attempt-3
+failed diagnostics are retained only as failure evidence, not as accepted
+audits. The successful object is installed only in the DIG overlay. All
+replaced source versions were moved to the lane quarantine. Footprint:
+25 MiB. Final static checks: `git diff --check` and a forbidden-proof-mechanism
+search on the new Lean source passed.
+
+Final source SHA-256: `2ffa02118639e77053446e77a2af5ad4da1a77cd5d5fb8afd7ec267fad669cde`.
+
+### Handoff
+
+Established: source query/rho-tail composition, native query legality,
+returned sampler-field extraction and canonical rho on successful
+Prepared.new, at the precise statements above. Retained assumptions: exact
+source success and, where query semantics is evaluated, the existing
+CoreArraySliceOps.arrayMap trust contract. No public hypothesis or new
+model-data restriction was introduced into these local helper results.
+Validation: one focused new module, five recorded attempts, final eight
+axioms audits; prior dependencies reused by reference. Remaining local
+proof gaps: causal-prefix/native-state identification and strict
+matching-data reader construction. R-BIND still owns the corrected public
+carrier/parse; no workaround was made. Next deliverable: compose those
+steps into the requested single `DigFact_readers`, with the explicit
+corrected public-parse input, on the exact SemEndpoint source-success
+antecedents. This round does not supply that theorem.
+Status: target not yet established.
