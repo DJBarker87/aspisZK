@@ -7598,3 +7598,77 @@ lane overlay; the separately recorded target SHA-256 identifies the exact
 compiled source. The initial environment-closure receipts used the
 content-identical merge identifier noted above. Later source commits are
 identified in the repository history. Status: target not yet established.
+
+### Eighth compiled piece: concrete semantic/opening causal join
+
+`lean/refine/AspisDigPackedSemanticState.lean:16`:
+
+```lean
+theorem wide_view_variant (proof semantic y1 : Slice U8) (v : verifier.View)
+    (h : verifier.candidate.wide_view proof semantic y1 = .ok (.Ok v)) : v.variant = .S2
+```
+
+`lean/refine/AspisDigPackedSemanticState.lean:40`:
+
+```lean
+theorem root_state_of_bytes (b : Bytes) (root : DigestBytes)
+    (hr : root.val.map byteOf = slice b 16 32) :
+    FinalRows.stateOfBytes root = rootState b
+```
+
+`lean/refine/AspisDigPackedSemanticState.lean:50`:
+
+```lean
+theorem native_opening_start (H : Oracle) (s : State) (variant : transport.Variant) :
+    transcript.Transcript.new (dig H) () (bytesOf s) variant =
+      .ok (⟨bytesOf (H (RawTranscriptFrameBytes.reseed
+        (byteOf (AspisRefine.Transcript.variantTag variant)) s)),()⟩ : transcript.Transcript Unit)
+```
+
+`lean/refine/AspisDigPackedSemanticState.lean:62`:
+
+```lean
+theorem packed_semantic_opening_state
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
+    (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
+    (sem : r1_semantic.Verified Unit)
+    (hpub : Semantic.absPublic pub = .ok (some mpub))
+    (hsource : Parser.packedBufferedParsePath proof source)
+    (hsem : r1_semantic.verify_unobserved (dig H) pub source.1.semantic () = .ok (.Ok sem)) :
+    transcript.Transcript.new (dig H) () sem.transcript.state source.1.variant =
+      .ok (⟨bytesOf (UnifiedSampler.stateOf SelectedTranscriptParams.params
+        (transcript D E mpub (codecModelBytes proof)
+          (Parser.abstractPackedParsed proof source) H 27)),()⟩ : transcript.Transcript Unit)
+```
+
+wide_view_variant, root_state_of_bytes and native_opening_start are
+local source/helper results. packed_semantic_opening_state is a concrete
+state refinement at the parser/semantic cut: the actual emitted Transcript.new
+receives the actual Verified state and the actual source View's variant,
+and returns the state of the actual msgsOf causal transcript after row 26.
+The starting state, source S2 variant, native root bytes, exact ordered
+semantic record bytes and the single opening reseed are all derived.
+
+Retained hypotheses: the existing sliceArrayNe trust contract (used by
+packed parser equivalence, CoreArraySliceOps HM-D); exact checked public
+abstraction; exact packedBufferedParsePath source success; and exact
+verify_unobserved source success. All are existing SemEndpoint/context
+antecedents or the named emitted-external contract. There is no model
+reader, matching-data, canonicality, public-parse or state-equation premise.
+D/E are arbitrary model decoder/extractor values. This closes the semantic
+prefix/opening constructor alignment; it does not yet compose the four
+opening samples through row 30 or establish strict readers or Guard.
+
+MsgsClaims and MsgsParser were recompiled once against the corrected
+environment (exits 0, walls 0:04.22/0:03.65, RSS 4403324/4412516 KiB,
+zero swaps). PackedSemanticState attempt 1 failed only on normalization of
+Parser.modelByte versus byteOf/codecModelBytes; attempt 2 uses explicit
+pointwise Fin equality and the byte-derived Parsed identity and passed:
+exit 0, 0:04.93, RSS 4437252 KiB, zero swaps, unchanged limits.
+The first three theorem audits have only the three logical axioms. The
+concrete join has the eight previously mapped pinned externals plus the
+pinned slice/array inequality item from its explicit contract; all exact
+constants are retained in the receipt. No new axiom or contract was added.
+Status: target not yet established.
