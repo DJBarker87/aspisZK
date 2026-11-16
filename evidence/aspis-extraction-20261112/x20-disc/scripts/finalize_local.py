@@ -21,7 +21,7 @@ with (E/'download-validation.txt').open('w') as out:
     for line in f:
      assert line.startswith('X20JSON ');r=json.loads(line.removeprefix('X20JSON '));assert set(r)=={'name','type'};n+=1
    assert n==count,(p,n);out.write(f'{p.name}: valid gzip/JSONL, {n} constants\n')
-(E/'STATUS.txt').write_text('Status: target not yet established. Tool record, nothing proved. Every artifact inherits this status. Strict G-inventory FAIL. Final host archive collection was queued at download; local collection uses completed immutable run artifacts.\n')
+(E/'STATUS.txt').write_text('Status: target not yet established. Tool record, nothing proved. Every artifact inherits this status. Strict G-inventory FAIL. All 19 host attempts completed; the delayed archive-only scope finished after the initial local download. No Lean ran on the Mac.\n')
 with (E/'collected.sha256').open('w') as out:
  for p in sorted(E.rglob('*')):
   if not p.is_file() or p==E/'collected.sha256':continue
