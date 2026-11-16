@@ -3660,3 +3660,21 @@ theorem ood_model (t : CircleK) (ht : CanonQM31 t) :
       (∀ p, r=.Ok p → CanonPoint p)
 ```
 
+
+### Additional circle external: unwrap_or_else
+
+`contracts/CoreOptionResultCombinators_unwrapOrElse.lean:11` defines
+`AspisContracts.CoreOptionResultCombinators.unwrapOrElse : Prop`, inside
+AspisX1 with exactly the emitted unqualified item name. Full contract:
+for every Type-level T, E, F, FnOnce instance inst, Result r and closure f,
+`core.result.Result.unwrap_or_else inst r f = match r with | .Ok x => .ok x | .Err e => inst.call_once f e`.
+This is a named library hypothesis, never an axiom. It contains neither
+circle correctness nor a callback success assumption; callbacks may abort.
+New trust boundary finding: unlike the implemented map/map_err helpers,
+this combinator is opaque in the pinned emission and needs this explicit
+contract. Trust row text: `core::result::{core::result::Result<T, E>}::unwrap_or_else`,
+function, std, `CoreOptionResultCombinators (HM-C)`, caller sampler.rs:145,
+verifier map research 3dbb6b35d88. Inspected installed pinned nightly source
+`library/core/src/result.rs:1613-1623`: the Ok arm returns t, Err calls op(e).
+DIG5-unwrap-1: exit 0, wall 2.78 s, peak RSS 2712660 KiB, swap 0;
+no theorem audit for this definitions-only piece.
