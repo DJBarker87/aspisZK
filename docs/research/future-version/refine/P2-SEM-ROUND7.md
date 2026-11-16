@@ -714,3 +714,32 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete bounded shared-selector bridge
+
+Source-to-model refinement of complete add_preweighted_shared_selector on canonical nonempty windows within the 96 semantic lanes. It proves success and canonicality, with each abstract destination equal to its old value plus selector times the unchanged four-lane packing of the zero-extended window. Hypotheses: canonical selector/source/destination lanes, start+N≤96 and N>0 (caller arithmetic/address domains). All wrapping and loop obligations are discharged internally. No contract, width, source-success or assumed model-result premise. Empty/out-of-range windows remain separate whole-emitted-domain cases; the theorem does not claim them. First focused check passed.
+
+AspisSemanticSharedPreweighted.lean:13
+
+```lean
+theorem add_shared_preweighted_refines {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (packed : Array aspis_core.field.QM31 24#usize) (start : Usize)
+    (selector : aspis_core.field.QM31) (cs : CanonQM31 selector) (h : start.val+N.val≤96) (hn : 0<N.val)
+    (hc : ∀ j, CanonQM31 (arrayAt a j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ out, add_preweighted_shared_selector packed start a selector = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j) = absQM31 (arrayAt packed j) +
+        absQM31 selector*preweightedGroup a start.val j.val)
+```
+
+Validation: P2-SEM-r7-sharedbridge-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.82.
+Maximum resident set size (kbytes): 4186488.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.add_shared_preweighted_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
