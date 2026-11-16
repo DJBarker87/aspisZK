@@ -11,6 +11,18 @@ noncomputable section
 def weightsR (r : Array aspis_core.field.QM31 6#usize) (j : Fin 6) : WideExact :=
   algebraMap QM31Exact WideExact (absQM31 (arrayAt r j))
 
+/-- The model reader uses the same lower-field embedding as the source abstraction. -/
+theorem weights_reader_embedding : AspisR1.LiteralOpeningView.eK = algebraMap QM31Exact WideExact := rfl
+
+/-- Coordinate normalization is proved at the index, keeping the full MLE opaque. -/
+theorem weights_r_index (r : Array aspis_core.field.QM31 6#usize)
+    (i : Fin 6) (j : Fin (6#usize).val) (hij : i.val = j.val) :
+    weightsR r i = AspisR1.LiteralOpeningView.eK (absQM31 (arrayAt r j)) := by
+  rw [weights_reader_embedding]
+  unfold weightsR
+  apply congrArg (fun q => algebraMap QM31Exact WideExact (absQM31 q))
+  exact congrArg (arrayAt r) (Fin.ext hij)
+
 /-- Exact preconditions on the equality-table outputs consumed by Weights.
 These are retained caller obligations, not a proved equality_tables refinement. -/
 def WeightsTableInputs (r : Array aspis_core.field.QM31 6#usize)
@@ -62,6 +74,8 @@ theorem weights_r_list (r : Array aspis_core.field.QM31 6#usize) :
     have hil : i < 6 := by simpa [hn] using hi
     interval_cases i <;> simp [arrayAt]
 
+#print axioms weights_reader_embedding
+#print axioms weights_r_index
 #print axioms weights_array_two_eta
 #print axioms weights_alpha_prefix
 #print axioms weights_r_list
