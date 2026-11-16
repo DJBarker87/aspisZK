@@ -221,3 +221,72 @@ Fin-index alias in read simplification. Full receipts in ROUND5-COMPILES.json.
 Focused only, same HOLD check/8 GiB/no-swap scope. Full layer/oracle pending.
 
 Status: target not yet established.
+
+## Complete final state-plus-column loop
+
+AspisSemanticPoseidonOutput.lean:16
+
+```lean
+theorem state_external_output_array_loop (xs : Array U32 4#usize) (sums : Array (Array U64 4#usize) 4#usize) (index : Usize)
+    (hs : ∀ c j, (arrayAt (arrayAt sums c) j).val < 2^34) (a : Array U64 4#usize) (i : Usize) :
+    ∃ b, aspis_statement.array_from_fn_copy_loop
+        external_linear_lazy.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeU64
+        (xs,sums,index) a i = .ok b ∧
+      (∀ j, (arrayAt b j).val = if i.val ≤ j.val then
+        (arrayAt xs j).val + (arrayAt (arrayAt sums
+          ⟨index.val%4,by have := Nat.mod_lt index.val (by decide : 0<4); scalar_tac⟩) j).val else (arrayAt a j).val)
+```
+
+AspisSemanticPoseidonOutput.lean:60
+
+```lean
+theorem state_external_output_value (q : aspis_core.field.QM31)
+    (sums : Array (Array U64 4#usize) 4#usize) (index : Usize)
+    (hs : ∀ c j, (arrayAt (arrayAt sums c) j).val < 2^34) :
+    ∃ raw out, aspis_statement.array_from_fn_copy 4#usize core.marker.CopyU64
+        external_linear_lazy.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeU64
+        0#u64 (stateLimbs q,sums,index) = .ok raw ∧
+      extension_from_raw_limbs raw = .ok out ∧ CanonQM31 out ∧
+      absQM31 out = absQM31 q + stateColumnTower sums index.val
+```
+
+AspisSemanticPoseidonOutput.lean:82
+
+```lean
+theorem state_external_output_step (state : Array aspis_core.field.QM31 16#usize)
+    (sums : Array (Array U64 4#usize) 4#usize) (i : Usize) (hi : i.val < 16)
+    (hc : ∀ j, CanonQM31 (arrayAt state j))
+    (hs : ∀ c j, (arrayAt (arrayAt sums c) j).val < 2^34) :
+    ∃ b, external_linear_lazy_loop1.body sums state i =
+        .ok (.cont (b,Usize.wrapping_add i 1#usize)) ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if j.val=i.val then
+        absQM31 (arrayAt state j)+stateColumnTower sums j.val else absQM31 (arrayAt state j))
+```
+
+AspisSemanticPoseidonOutput.lean:106
+
+```lean
+theorem state_external_output_loop (state : Array aspis_core.field.QM31 16#usize)
+    (sums : Array (Array U64 4#usize) 4#usize) (i : Usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j))
+    (hs : ∀ c j, (arrayAt (arrayAt sums c) j).val < 2^34) :
+    ∃ b, external_linear_lazy_loop1 state sums i = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if i.val ≤ j.val then
+        absQM31 (arrayAt state j)+stateColumnTower sums j.val else absQM31 (arrayAt state j))
+```
+
+Complete actual output-array construction, raw reduction, state update and
+suffix loop. stateColumnTower names the existing coordinate reconstruction,
+not a changed model. Output value needs only sums<2^34; step/loop additionally
+need canonical input to preserve untouched lanes. Step needs i<16; loop proves
+all active bounds and accepts arbitrary exhausted starts. These arithmetic
+helper domains are discharged by the upcoming external-layer composition.
+No width/external contract premise. All audits exactly propext,
+Classical.choice, Quot.sound. P2-SEM-r5-output-2: exit 0, wall 2.48s,
+peak RSS 4,189,192 KiB, swap 0. Attempt 1 failed on a local index alias and
+a tactic that left reflexive case goals. Full receipts in ROUND5-COMPILES.json.
+Focused only, same HOLD check/cap; no full replay. Full oracle remains open.
+
+Status: target not yet established.
