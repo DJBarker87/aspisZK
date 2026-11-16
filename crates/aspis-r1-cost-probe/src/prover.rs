@@ -453,7 +453,7 @@ fn prove_from_semantics<H:Digest32,C:AttemptCheck>(public:Public<'_>,variant:Var
     let alpha1=t.scalar(30,&payload,false);
     let final_message=fold(&q1,alpha1,false);
     let fbytes=encoded_slice(&final_message);
-    let queries=t.queries(31,&fbytes)?;let _rho=t.scalar_k(32,&[]);
+    let queries=t.queries(31,&fbytes)?;let _rho=t.scalar_k(32,&[]); trace_guard(&w,&sem.alpha,&queries)?;
     #[cfg(feature="r1p-check")]
     public_check(variant,&R1PublicChallenges{
         alpha:sem.alpha,z:[[sem.z[0].x,sem.z[0].y],[sem.z[1].x,sem.z[1].y]],
@@ -1391,7 +1391,7 @@ mod pv_testgaps_20261115 {
 /// ActivePole is the existing detail-free semantic refusal transport; the
 /// attempt boundary maps it to Error::Rejected. No new wire error is added.
 pub(crate) fn check_extra_mask_challenges(round:u32, point:&[K;10])->Result<(),SError> {
-    if round == 9 && !extra_mask_full_rank(point[8],point[9]) {
+    if round == 9 && (!extra_mask_full_rank(point[8],point[9]) || !trace_guard_early16(point)) {
         #[cfg(feature="r1p-check")]
         return Err(SError::ActivePole);
         #[cfg(not(feature="r1p-check"))]
@@ -1613,3 +1613,203 @@ fn extra_mask_eliminate_row_pin(matrix:&mut [[M31;5];4],rank:usize,row:usize,col
         }
     }
 }
+
+
+// Public trace-record containment over M31. Only the prover reaches this text.
+// The last inactive eligible row (1023) is the overwritten balancing draw.
+// Array capacities are fixed; unused matrix entries are zero, never extra draws.
+type GuardColumn = [M31;112];
+type GuardRaw = [GuardColumn;1024];
+type GuardMatrix = [[M31;258];112];
+struct GuardBasis { columns:[GuardColumn;112], used:[bool;112], rank:usize }
+
+fn trace_guard(w:&Weights,alpha:&[K;10],queries:&[u32;22])->Result<(),Error> {
+    let mut raw=[[M31::ZERO;112];1024];
+    guard_weight_columns(&mut raw,w,7);
+    guard_query_columns(&mut raw,alpha,queries)?;
+    if guard_covered(&raw,112) {Ok(())} else {Err(Error::Rejected)}
+}
+
+// Claims and extra only: no terminal oracle or row-25 work has run yet.
+// Keep the separate 4x5 guard: no universal subsumption claim is needed.
+fn trace_guard_early16(alpha:&[K;10])->bool {
+    let z=aspis_core::circle::SecureCirclePoint{x:K::ZERO,y:K::ZERO};
+    match Weights::new(Variant::S2,alpha,&[z,z]) {
+        Ok(w)=>{
+            let mut raw=[[M31::ZERO;112];1024];
+            guard_weight_columns(&mut raw,&w,5);
+            guard_covered(&raw,16)
+        },
+        Err(_)=>false,
+    }
+}
+
+fn guard_weight_columns(raw:&mut GuardRaw,w:&Weights,end:usize) {
+    let mut j=0;
+    while j<1024 {
+        let row=Variant::S2.row(j);
+        let mut column=raw[row];
+        let mut kind=1;
+        while kind<end {guard_write_limbs(&mut column,4*(kind-1),w.raw(kind,j));kind+=1;}
+        raw[row]=column;
+        j+=1;
+    }
+}
+fn guard_write_limbs(column:&mut GuardColumn,at:usize,value:K) {
+    column[at]=value.c0.a;column[at+1]=value.c0.b;
+    column[at+2]=value.c1.a;column[at+3]=value.c1.b;
+}
+fn guard_query_columns(raw:&mut GuardRaw,alpha:&[K;10],queries:&[u32;22])->Result<(),Error> {
+    let mut i=0;
+    let mut result=Ok(());
+    while i<88 {
+        result=match result {
+            Ok(())=>guard_query_column(raw,alpha,queries[i/4],24+i,i%4),
+            Err(error)=>Err(error),
+        };
+        i+=1;
+    }
+    result
+}
+fn guard_query_column(raw:&mut GuardRaw,alpha:&[K;10],query:u32,at:usize,s:usize)->Result<(),Error> {
+    let index=match r0::domain::InitialIndex::new(4*(query as usize)+s) {Ok(index)=>index,Err(_)=>return Err(Error::Rejected)};
+    let p=r0::domain::stored_point::<K>(index);
+    let z=aspis_core::circle::SecureCirclePoint{x:p.x,y:p.y};
+    let w=Weights::new(Variant::S2,alpha,&[z,z])?;
+    let mut j=0;
+    while j<1024 {
+        let mut column=raw[Variant::S2.row(j)];
+        column[at]=w.raw(5,j).c0.a;
+        raw[Variant::S2.row(j)]=column;
+        j+=1;
+    }
+    Ok(())
+}
+
+// Fixed public eligibility layout. Exhaustively compared with the production
+// relation-free inventory in the test; the dependent row is excluded by callers.
+fn guard_eligible(row:usize,lane:usize)->bool {
+    if row<912 {row%16>=13}
+    else if row<1008 {row%4==0 || row%4==3 || (row%4==1 && lane>8)}
+    else {
+        let local=row-1008;
+        let value_used=(local<6 || local==8 || local==12 || local==14) && lane<=10;
+        let sum_used=(local==6 && lane<3) || (local==7 && lane<2);
+        let occupancy_used=(local==9 && lane<=10) || (local==10 && lane<10);
+        !(value_used || sum_used || occupancy_used)
+    }
+}
+fn guard_balanced_column(raw:&GuardRaw,row:usize,n:usize)->GuardColumn {
+    let mut column=raw[row];
+    let masks=aspis_core::r0::opening::COPY_ACTIVE_ROW_MASKS;
+    // The shift counter has type u32 throughout; no narrowing conversion.
+    let mut bit=0u32;
+    let mut k=0;
+    while k<row%16 {bit+=1;k+=1;}
+    if masks[row/16]&(1u16<<bit)==0 {
+        let dependent=raw[1023];
+        let mut i=0;
+        while i<n {guard_subtract_cell(&mut column,&dependent,M31::ONE,i);i+=1;}
+    }
+    column
+}
+fn guard_lane_matrix(raw:&GuardRaw,lane:usize,n:usize,matrix:&mut GuardMatrix)->usize {
+    let mut count=0;
+    let mut row=0;
+    while row<1023 {
+        if guard_eligible(row,lane) {
+            let column=guard_balanced_column(raw,row,n);
+            guard_matrix_column(matrix,&column,count,n);
+            count+=1;
+        }
+        row+=1;
+    }
+    count
+}
+fn guard_matrix_column(matrix:&mut GuardMatrix,column:&GuardColumn,at:usize,n:usize) {
+    let mut i=0;
+    while i<n {guard_matrix_cell(matrix,column,at,i);i+=1;}
+}
+fn guard_matrix_cell(matrix:&mut GuardMatrix,column:&GuardColumn,at:usize,i:usize) {
+    let mut row=matrix[i];row[at]=column[i];matrix[i]=row;
+}
+fn guard_covered(raw:&GuardRaw,n:usize)->bool {
+    let mut full=n;
+    let mut computed=false;
+    let mut accepted=true;
+    let mut lane=0;
+    while lane<16 && accepted {
+        let mut matrix=[[M31::ZERO;258];112];
+        let count=guard_lane_matrix(raw,lane,n,&mut matrix);
+        let rank=guard_lane_rank(&matrix,count,n);
+        if rank<n {
+            if !computed {full=guard_private_rank(raw,n);computed=true;}
+            accepted=rank==full;
+        }
+        lane+=1;
+    }
+    accepted
+}
+fn guard_lane_rank(matrix:&GuardMatrix,count:usize,n:usize)->usize {
+    let mut basis=GuardBasis{columns:[[M31::ZERO;112];112],used:[false;112],rank:0};
+    let mut j=0;
+    while j<count && basis.rank<n {
+        let mut column=[M31::ZERO;112];
+        guard_read_column(&mut column,matrix,j,n);
+        guard_insert_column(&mut basis,&mut column,n);
+        j+=1;
+    }
+    basis.rank
+}
+fn guard_read_column(column:&mut GuardColumn,matrix:&GuardMatrix,j:usize,n:usize) {
+    let mut i=0;
+    while i<n {column[i]=matrix[i][j];i+=1;}
+}
+fn guard_private_rank(raw:&GuardRaw,n:usize)->usize {
+    let mut basis=GuardBasis{columns:[[M31::ZERO;112];112],used:[false;112],rank:0};
+    let mut row=0;
+    while row<1023 && basis.rank<n {
+        let mut column=guard_balanced_column(raw,row,n);
+        guard_insert_column(&mut basis,&mut column,n);
+        row+=1;
+    }
+    basis.rank
+}
+fn guard_insert_column(basis:&mut GuardBasis,column:&mut GuardColumn,n:usize) {
+    let mut p=0;
+    let mut inserted=false;
+    while p<n && !inserted {
+        let factor=column[p];
+        if factor!=M31::ZERO {
+            if basis.used[p] {
+                let pivot=basis.columns[p];
+                guard_reduce_column(column,&pivot,factor,p,n);
+            } else {
+                let inverse=guard_pivot_inverse(column,p);
+                guard_normalize_column(column,inverse,p,n);
+                basis.columns[p]=*column;basis.used[p]=true;basis.rank+=1;
+                inserted=true;
+            }
+        }
+        p+=1;
+    }
+}
+fn guard_pivot_inverse(column:&GuardColumn,p:usize)->M31 {column[p].inv()}
+fn guard_reduce_column(column:&mut GuardColumn,pivot:&GuardColumn,factor:M31,p:usize,n:usize) {
+    let mut i=p;
+    while i<n {guard_subtract_cell(column,pivot,factor,i);i+=1;}
+}
+fn guard_normalize_column(column:&mut GuardColumn,inverse:M31,p:usize,n:usize) {
+    let mut i=p;
+    while i<n {guard_scale_cell(column,inverse,i);i+=1;}
+}
+fn guard_subtract_cell(column:&mut GuardColumn,pivot:&GuardColumn,factor:M31,i:usize) {
+    let next=column[i].sub(factor.mul(pivot[i]));column[i]=next;
+}
+fn guard_scale_cell(column:&mut GuardColumn,inverse:M31,i:usize) {
+    let next=column[i].mul(inverse);column[i]=next;
+}
+
+#[cfg(all(test,feature="r1p-check"))]
+#[path="prover_guard2_tests.rs"]
+mod guard2_tests;
