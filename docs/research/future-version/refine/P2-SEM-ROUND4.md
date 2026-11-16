@@ -259,3 +259,72 @@ WP syntax and explicit output types. No resource-limit increase. Full
 receipts in ROUND4-COMPILES.json; no full replay.
 
 Status: target not yet established.
+
+## Coordinate algebra to the existing model sum
+
+AspisSemanticPoseidonCoordinates.lean reconstructs the exact tower from four
+coordinates, proves its add/subtract/scale/sum laws, and identifies the
+natural nonzero-lane sum with the unchanged model's ordered fold. These are
+mathematical coordinate identities and a total source raw-reconstruction
+refinement, with no hypotheses. The generic finite sum is arbitrary; no
+source behavior is assumed. This does not yet compose the whole linear layer.
+
+AspisSemanticPoseidonCoordinates.lean:18
+
+```lean
+theorem stateTower_limbs (x : aspis_core.field.QM31) :
+    stateTower (fun j => ((arrayAt (stateLimbs x) j).val : M31Exact)) = absQM31 x
+```
+
+AspisSemanticPoseidonCoordinates.lean:22
+
+```lean
+theorem stateTower_add (f g : Fin (4#usize).val → M31Exact) :
+    stateTower (fun j => f j+g j) = stateTower f+stateTower g
+```
+
+AspisSemanticPoseidonCoordinates.lean:25
+
+```lean
+theorem stateTower_sub (f g : Fin (4#usize).val → M31Exact) :
+    stateTower (fun j => f j-g j) = stateTower f-stateTower g
+```
+
+AspisSemanticPoseidonCoordinates.lean:28
+
+```lean
+theorem stateTower_scale (f : Fin (4#usize).val → M31Exact) (n : Nat) :
+    stateTower (fun j => f j*(n:M31Exact)) = stateTower f*(n:QM31Exact)
+```
+
+AspisSemanticPoseidonCoordinates.lean:32
+
+```lean
+theorem stateTower_sum {ι : Type} (s : Finset ι) (f : ι → Fin (4#usize).val → M31Exact) :
+    stateTower (fun j => ∑ i ∈ s, f i j) = ∑ i ∈ s, stateTower (f i)
+```
+
+AspisSemanticPoseidonCoordinates.lean:40
+
+```lean
+theorem state_raw_tower (a : Array U64 4#usize) :
+    ∃ z, extension_from_raw_limbs a = .ok z ∧ CanonQM31 z ∧
+      absQM31 z = stateTower (fun j => ((arrayAt a j).val : M31Exact))
+```
+
+AspisSemanticPoseidonCoordinates.lean:46
+
+```lean
+theorem state_part_sum_model (a : Array aspis_core.field.QM31 16#usize) :
+    stateTower (fun j => ((∑ k ∈ Finset.Ico 1 16, stateNat a k j : Nat) : M31Exact)) =
+      (List.ofFn (fun i : Fin 15 => absQM31 (arrayAt a
+        ⟨i.val+1,by have := i.isLt; scalar_tac⟩))).foldl (·+·) 0
+```
+
+P2-SEM-r4-poseidoncoordinates-2: exit 0, wall 5.72s, peak RSS 4,185,112 KiB,
+swap 0; all seven audits exactly propext, Classical.choice, Quot.sound.
+Attempt 1 hit the default heartbeat bound in AC simplification of symbolic
+terms. Replacement removes commutative sorting and uses source order; no
+limit was raised. Exact receipts in ROUND4-COMPILES.json; no full replay.
+
+Status: target not yet established.
