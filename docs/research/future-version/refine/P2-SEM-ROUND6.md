@@ -1065,3 +1065,37 @@ AspisRefine.Semantic.state_oracle_output_array: propext, Classical.choice, Quot.
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonOracleProjection
+
+Prove exact symbolic projection of the model Poseidon residual. Generic field algebra proves the literal i/u packing of unchanged R0P.poseidonScalarResidual equals its ordered three-branch packed expression. All model round functions and the literal internal table stay opaque. The only algebraic context is the standard Field instance; there is no source execution, round equation, selector Booleanity, basis or oracle premise. This is a model algebra theorem, not by itself a source refinement.
+
+AspisSemanticPoseidonOracleProjection.lean:8
+
+```lean
+theorem state_oracle_projection_algebra {K : Type} [Field K] (i u : K)
+    (o : R0P.Openings K) (block : K) (low : Fin 16 → K) (g : Fin 4) :
+    R0P.poseidonPackingFormula i u (fun k : Fin 4 => R0P.poseidonScalarResidual o block low
+      ⟨4*g.val+k.val,by omega⟩) =
+    let atGroup := fun (v : Fin 16 → K) (k : Fin 4) => v ⟨4*g.val+k.val,by omega⟩
+    let fullLow := ([1,9,10] : List (Fin 16)).foldl (fun sum row => sum+low row) 0
+    let internalLow := (List.ofFn (fun j : Fin 7 => low ⟨j.val+2,by omega⟩)).foldl (·+·) 0
+    block * (low 0 * (R0P.poseidonPackingFormula i u (atGroup o.succ) -
+      R0P.poseidonPackingFormula i u (atGroup (R0P.poseidonLeadingPair o.z o.xor12))) +
+      fullLow * (R0P.poseidonPackingFormula i u (atGroup o.succ) -
+        R0P.poseidonPackingFormula i u (atGroup (R0P.poseidonInterpolatedFullPair o.z low))) +
+      internalLow * (R0P.poseidonPackingFormula i u (atGroup o.succ) -
+        R0P.poseidonPackingFormula i u (atGroup (R0P.poseidonInterpolatedInternalPair o.z low))))
+```
+
+Validation: P2-SEM-r6-oracleprojection-1: exit 0, wall 0:03.03, peak RSS 3438020 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_oracle_projection_algebra: propext, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
