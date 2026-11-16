@@ -291,3 +291,55 @@ getElem! internally under the proved i<n bound, then transports to the actual
 in-bounds byte read. No field/word enumeration: the byte lemma is inductive;
 only the eight byte positions of the model index encoder are dispatched.
 All failures and final command/source hash/revision/resource receipt retained.
+
+## Symbolic prepared Horner kernel
+
+AspisSemanticHorner.lean proves usize_sub_no_wrap, prepared_horner_refines and
+prepared_horner_outside. The generic recurrence is shared by the actual mask,
+semantic and Poseidon aggregation loops; the emitted-loop identities and
+model composition join are separate next steps. This file is a local arithmetic
+recurrence refinement, not complete state_only_selected_mask_value or
+composition_parts. It evaluates no concrete coefficient sequence.
+
+Preparation's multiplication invariant is derived from the already proved
+prepared_qm31_multiplier_refines, inside the proof. It is never a theorem
+hypothesis. Hypotheses: canonical theta and starting accumulator; canonical
+coefficient entries and i.val<=n.val on the model's bounded-prefix domain.
+The complementary i.val>n.val case aborts at the first coefficient read after
+successful multiplication, with no coefficient-canonicality requirement.
+All are named arithmetic/index domain preconditions. No external contract or
+PlatformWord64 hypothesis occurs. usize_sub_no_wrap requires y.val<=x.val and
+proves no unsigned wrap from that order bound, for either platform word width.
+The actual loops' decrement guard and index bound supply that order fact.
+
+Full statements:
+
+```lean
+-- AspisSemanticHorner.lean:7
+theorem usize_sub_no_wrap (x y : Usize) (h : y.val ≤ x.val) :
+    (Usize.wrapping_sub x y).val = x.val - y.val
+
+-- AspisSemanticHorner.lean:32
+theorem prepared_horner_refines (theta : aspis_core.field.QM31) (ht : CanonQM31 theta) :
+    ∃ p, aspis_core.field.PreparedQm31Multiplier.new theta = .ok p ∧
+      ∀ (n : Usize) (a : Array aspis_core.field.QM31 n)
+        (c : aspis_core.field.QM31) (i : Usize),
+        (∀ x ∈ a.val, CanonQM31 x) → CanonQM31 c → i.val ≤ n.val →
+        ∃ z, hornerLoop a p c i = .ok z ∧ CanonQM31 z ∧
+          absQM31 z = (a.val.take i.val).foldr
+            (fun x acc => absQM31 theta * acc + absQM31 x) (absQM31 c)
+
+-- AspisSemanticHorner.lean:105
+theorem prepared_horner_outside (theta c : aspis_core.field.QM31)
+    (ht : CanonQM31 theta) (hc : CanonQM31 c)
+    (n : Usize) (a : Array aspis_core.field.QM31 n) (i : Usize) (hi : n.val < i.val) :
+    (do let p ← aspis_core.field.PreparedQm31Multiplier.new theta
+        hornerLoop a p c i) = Result.fail .arrayOutOfBounds
+
+```
+
+horner-5 passed: exit 0, wall 5.84 s, peak RSS 3,956,516 KiB, swaps 0;
+all three audits exactly propext, Classical.choice, Quot.sound. Attempts 1–4
+failed on size aliases, constructor elaboration and typeclass/raw monad bind
+normalization, not mathematical counterexamples or memory pressure. All
+receipts/commands/source hashes/base revisions are retained in compile JSON.
