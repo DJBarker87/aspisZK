@@ -271,6 +271,9 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - Weights: GeomFact_equalityTables follows from the landed final_equality_tables_refines after unfolding its abbreviations, but the one-line wrapper theorem is not yet compiled. Until it is, Weights stays modulo that wrapper.
       - SecondFoldOCA: with P1-GEOM.
       - FirstFoldOCA and Sem: open.
+    - **Endpoint status after P0-ABS rounds 6-7 (16 November): six of seven proved, from named library contracts only.**
+      - Public, Merkle, FinalSumcheck, Weights, SecondFoldOCA and FirstFoldOCA (hfirst_oca_proved) are proved. The library contracts are sliceArrayNe, arrayMap, chunksExactU8, unwrapOrElse and tryReserveExact. tryReserveExact asserts only that a returned reservation preserves the vector's contents; it makes no allocation-success assumption (LF-2).
+      - Open: Sem (P2-SEM round 8 and lane P2-SEM-B). P0-DIG's share (readers, Guard, relation inputs) is landed.
     - **Endpoint status after P1-GEOM round 8 (16 November): five of seven proved, from named library contracts only.**
       - Public, Merkle, FinalSumcheck, Weights (geomFact_equalityTables, hweights_proved) and SecondFoldOCA (hsecond_oca_proved) are proved. The library contracts are sliceArrayNe, arrayMap, chunksExactU8 and unwrapOrElse.
       - Open: FirstFoldOCA (P0-ABS) and Sem (P2-SEM, with P0-DIG's relation inputs).
