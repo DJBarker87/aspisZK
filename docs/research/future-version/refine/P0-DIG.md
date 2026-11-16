@@ -3501,3 +3501,66 @@ theorem query_words_model (s : AspisV8R19.SourceDuplexStep.State) :
     (candidates (bytesOf s)).val.map UScalar.val = AspisV8R19.SamplerWords.words 18 s
 ```
 
+
+### AspisDigQueryPairs
+
+Source-to-model loop refinement. scan_model composes the candidate and scanner proofs. loop_model proves equality of finish value and exact continuation state with the existing Q22SamplerProgram.loopRun; it makes no equality claim for the eager/lazy oracle logs. Hypotheses: named arrayMap library contract; private-state Invariant, index+fuel=8 and draws=8*index are loop induction preconditions, discharged by Default at the full-call use. No oracle restriction or platform width hypothesis. The only external axiom is core.array.Array.map / CoreArraySliceOps. DIG5-pairs-3: exit 0, wall 3.45 s, peak RSS 4162172 KiB, swap 0.
+
+`next_some` — `lean/refine/AspisDigQueryPairs.lean:19`. Full statement:
+
+```lean
+theorem next_some (i : Usize) (hi : i.val<8) :
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize
+      {start:=i, «end»:=8#usize} =
+      .ok (some i, {start:=Usize.wrapping_add i 1#usize, «end»:=8#usize})
+```
+
+`next_none` — `lean/refine/AspisDigQueryPairs.lean:38`. Full statement:
+
+```lean
+theorem next_none (i : Usize) (hi : i.val=8) :
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize
+      {start:=i, «end»:=8#usize} =
+      .ok (none, {start:=i, «end»:=8#usize})
+```
+
+`index_blocks` — `lean/refine/AspisDigQueryPairs.lean:57`. Full statement:
+
+```lean
+theorem index_blocks (H : Oracle) (a : State) (i : Usize) (hi : i.val<8) :
+    Array.index_usize (blocks H a) i =
+      .ok (bytesOf (step H (Transcript.queryStates H a i.val)).1)
+```
+
+`index_advances` — `lean/refine/AspisDigQueryPairs.lean:64`. Full statement:
+
+```lean
+theorem index_advances (H : Oracle) (a : State) (i : Usize) (hi : i.val<8) :
+    Array.index_usize (advances H a) i =
+      .ok (bytesOf (Transcript.queryStates H a (i.val+1)))
+```
+
+`scan_model` — `lean/refine/AspisDigQueryPairs.lean:71`. Full statement:
+
+```lean
+theorem scan_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (s : S) (h : Invariant s) (b : State) :
+    ∃ stop out, aspis_core.r0_transcript.QueryScan.scan s (bytesOf b) = .ok (stop,out) ∧
+      Invariant out ∧ (absScan out,stop) = Q22WordScan.scan (absScan s) (SamplerWords.words 18 b)
+```
+
+`loop_model` — `lean/refine/AspisDigQueryPairs.lean:83`. Full statement:
+
+```lean
+theorem loop_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (a : State) (n : Nat) (i : Usize) (s : S)
+    (hi : i.val+n=8) (hs : Invariant s) (hd : (absScan s).draws=8*i.val) :
+    ∃ out st,
+      aspis_core.r0_transcript.queries_from_pairs_loop
+        {start:=i, «end»:=8#usize} (blocks H a) (advances H a) s
+          (bytesOf (Transcript.queryStates H a 8)) = .ok (out,bytesOf st) ∧
+      Invariant out ∧
+      (Q22WordScan.finish (absScan out),st) =
+        (Q22SamplerProgram.loopRun H n (Transcript.queryStates H a i.val) (absScan s)).2
+```
+
