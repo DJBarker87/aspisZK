@@ -3615,3 +3615,48 @@ theorem queries_deployed_model (contract : AspisContracts.CoreArraySliceOps.arra
     let a
 ```
 
+
+### AspisDigCircleMap
+
+Source-to-model refinement of secure_ood_circle_point_from_parameter on the entire canonical field domain. The singular branch returns SingularParameter, followed by the CM31-subfield branch; regular output coordinates equal the unchanged SamplerCirclePolicy.point rational map. Canonical output closure is proved. All five field facts are imported discharged P0-ABS theorems, never new contract hypotheses. The only hypotheses are canonical representation and the explicitly split singular/non-singular domains; ood_model covers both branches with no denominator assumption. The canonicality premise is discharged for all digest blocks by qm31_sample_refines downstream. Axioms: only propext, Classical.choice, Quot.sound. DIG5-circle-map-1 identified a missing dependency search path, not a proof failure; from DIG5-circle-map-2 onward the path includes the read-only p0/abs/objs before the lead environment, exactly as round 4. DIG5-circle-map-4: exit 0, wall 11.94 s, peak RSS 4156896 KiB, swap 0. No complete sampler or wrapper claim in this piece.
+
+`cm_zero_iff` — `lean/refine/AspisDigCircleMap.lean:19`. Full statement:
+
+```lean
+theorem cm_zero_iff (x : aspis_core.field.CM31) (hx : CanonCM31 x) :
+    x = aspis_core.field.CM31.ZERO ↔ absCM31 x=0
+```
+
+`cm_eq` — `lean/refine/AspisDigCircleMap.lean:31`. Full statement:
+
+```lean
+theorem cm_eq (x y : aspis_core.field.CM31) :
+    aspis_core.field.CM31.Insts.CoreCmpPartialEqCM31.eq x y = .ok (decide (x=y))
+```
+
+`parameter_singular` — `lean/refine/AspisDigCircleMap.lean:39`. Full statement:
+
+```lean
+theorem parameter_singular (t : CircleK) (ht : CanonQM31 t)
+    (hd : 1+absQM31 t^2=0) :
+    aspis_core.circle.secure_circle_point_from_parameter t = .ok (.Err .SingularParameter)
+```
+
+`parameter_regular` — `lean/refine/AspisDigCircleMap.lean:48`. Full statement:
+
+```lean
+theorem parameter_regular (t : CircleK) (ht : CanonQM31 t)
+    (hd : 1+absQM31 t^2≠0) :
+    ∃ p, aspis_core.circle.secure_circle_point_from_parameter t = .ok (.Ok p) ∧
+      CanonPoint p ∧ absPoint p=point (absQM31 t)
+```
+
+`ood_model` — `lean/refine/AspisDigCircleMap.lean:75`. Full statement:
+
+```lean
+theorem ood_model (t : CircleK) (ht : CanonQM31 t) :
+    ∃ r, aspis_core.circle.secure_ood_circle_point_from_parameter t = .ok r ∧
+      mapValue r = pureMap (absQM31 t) ∧
+      (∀ p, r=.Ok p → CanonPoint p)
+```
+
