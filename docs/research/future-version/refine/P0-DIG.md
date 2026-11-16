@@ -7774,3 +7774,64 @@ uses the named enum result and explicit no-wrap rewrite and passed: exit 0,
 0:05.06, peak RSS 4442880 KiB, swaps 0. All source hashes, failures and
 final audits retained. No cap/heartbeat change or memory-pressure failure.
 Status: target not yet established.
+
+### Eleventh compiled piece: actual Prepared causal state through row 30
+
+`lean/refine/AspisDigPreparedCausalState.lean:15`:
+
+```lean
+theorem packed_viewSupplier_bytes
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (proof : Slice U8)
+    (source : verifier.View × r1_wire.Prefix) (H : Oracle)
+    (hsource : Parser.packedBufferedParsePath proof source)
+    (i : Nat) (hlo : 27 ≤ i) (hhi : i < 33) :
+    viewSupplier source.1 i = rowBytes (storedView (codecModelBytes proof)
+      (Parser.abstractPackedParsed proof source)) i
+```
+
+`lean/refine/AspisDigPreparedCausalState.lean:37`:
+
+```lean
+theorem prepared_samples_causal_tail
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
+    (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
+    (sem : r1_semantic.Verified Unit) (out : Relation.PreparedSamples)
+    (hpub : Semantic.absPublic pub = .ok (some mpub))
+    (hsource : Parser.packedBufferedParsePath proof source)
+    (hsem : r1_semantic.verify_unobserved (dig H) pub source.1.semantic () = .ok (.Ok sem))
+    (h : Relation.preparedSamples (dig H) sem source.1 () = .ok (.Ok out)) :
+    ∃ gamma kappa alpha0 alpha1 : aspis_core.field.wide_exact.WideExact,
+      Relation.preparedSampleEnd (dig H) source.1
+        ⟨bytesOf (causalState H mpub (codecModelBytes proof)
+          (Parser.abstractPackedParsed proof source) 31),()⟩ 31#u8 gamma kappa alpha0 alpha1 =
+        .ok (.Ok out)
+```
+
+packed_viewSupplier_bytes is a local source/byte supplier projection.
+prepared_samples_causal_tail is the concrete causal-prefix state refinement:
+the actual Prepared sampler success implies an actual query/rho-tail call
+whose incoming state is the actual msgsOf causal state after row 30.
+The scalar source success equations, native inactive writer, emitted S2 fold
+count and second-alpha payload are all used. The earlier four sampler values
+remain actual native values; no field-value matching claim is made here.
+
+Hypotheses are exactly the existing sliceArrayNe external contract, checked
+public abstraction, packed source-parser success, semantic verifier success,
+and actual preparedSamples success. The last is extracted from Prepared.new
+by the round-14 prepared_new_sampler_fields theorem. No state equation,
+frame equation, canonicality, model reader or matching-data fact is assumed.
+This closes requested item (1), causal state alignment through row 30.
+
+Attempt 1 failed only on explicit to_slice normalization of the actual
+folded-root array. Attempt 2 passed: exit 0, 0:04.98, peak RSS 4446984 KiB,
+swaps 0. Hash states stay symbolic; causalState and the query/rho tail are
+locally irreducible during source inversion. No limit was raised. The final
+axioms audits contain only logical axioms and already mapped pinned
+externals (the eight semantic producer externals and the two CoreArraySliceOps
+eq/ne declarations). Exact audit outputs are retained in the receipt.
+Remaining: strict matching-data and input witness, exact DigFact_readers,
+and corrected Fields/full Guard. Status: target not yet established.
