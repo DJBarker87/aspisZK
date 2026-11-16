@@ -52,7 +52,7 @@ The deployable verifier embeds Pool 4hxEyoU8… and registry 9pWwAcBg…, the co
 - The lead's run at the merge (X7-d634ff96a62, consolidated driver W/x7/bin, manifest 4af4760d…) emits all eight raw Lean files byte-identical to R2I-B's emission of the same source.
 - Earlier, 677d4b17d78: verifier Funs 69cebbeb…, Pool Funs 0d92e6ef… (superseded by round 2i).
 - Re-emission of the candidate's on-chain programs, check (c): X7-cand-ad4956469732, a fresh emission with the trust root of record. Every phase exit 0.
-  - All eight raw Lean files and both externals tables are byte-identical to X7-d634ff96a62, so the hashes above are the pin's.
+  - All eight raw Lean files and both externals tables are byte-identical to X7-d634ff96a62, so the hashes above are the pin's. This identity does not depend on the tree directory: Charon runs with the tree root as cwd, so every Source comment carries a tree-relative path (crates/…, programs/…, /rustc/…, /cargo/…; none contains /home/). The two runs used different tree directories, lead/src-merge-d634ff96a62 and lead/src-cand-ad4956469732.
   - The gate summary is the same set of lines (42 pass).
   - The rows tables are equal except for the source_sha256 of verify_finish_unobserved, the span that holds the listed line (`rows_cmp.py`, which recomputes both hashes from their trees).
   - The LLBC differs from e653c389b5b's, the candidate without the M31::pow token, only in M31::pow's declaration.
@@ -108,6 +108,7 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - Verifier 0c712150… (45 rows); Pool 449a328f… (74 rows); 0 unmapped.
   - Changelog section "Round 2i", with the merge paragraph.
   - S1 and the refinement plan are re-keyed to d634ff96a62 in research 8149aa2cdef9f0959b0def966b910d39403c275a. All 1,289 S1 sites keep their class; 24 Lean site numbers and one Rust line move.
+  - S1 erratum (16 November, found by lane P0-ABS, `refine/P0-ABS-20261116.md`). The precondition text at verifier:251 (reduce_u64's first fold) read (x & P) <= 2^31-2, which is false at x = P. It is corrected to (x & P) <= 2^31-1 in research 0dab6164890a2fecb8b0b7e5a337412aaeaa7621. The class and the no-wrap conclusion are unchanged. The S1 file of record is now ASPIS-WRAPPING-SITES-S1-WORKLIST-d634ff96a62.tsv at 0dab6164890, sha256 bdd2bd36bbfcc98856fda55baa714afe41c8cdb9a80ffa78192f6d0d14e260cb.
   - Earlier maps of record: research e0bc86d6672, for 80a44547ef4, now SUPERSEDED.
 - Trust rows: research `evidence/pin2-replay-20261111/ASPIS-TRUST-ROWS-20261112.md` at c293f2d2d38 or later. They include:
   - S2-ENTRY;
