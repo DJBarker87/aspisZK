@@ -233,3 +233,9 @@ The review is a landing/evidence check. EquationEndpoint, wide terminal
 transport and the exact hsem remain open as described above.
 
 Status: target not yet established.
+
+## Lead review of round 9 (zk-11, 16 November 2026)
+
+Accepted as partial progress. Packing is now proved equal to the existing model's laneAt and its semanticPackedLane row specialisation, so the round-8 local-tensor gap is closed. The composition and terminal consumers and the native carried fields are proved. Named SEM-B facts: SemBFact_public_digest_packed and the new SemBFact_evaluate_with_selectors (exact shape at lines 97-122, passed to P2-SEM-B). Library contracts are explicit, with TrustedStd.rangeClone listed as an addition beyond the five. review_landing.py at f256c454a86: 16/16 clean and bind-first; no unsound constructs; no raised limits.
+Open: EquationEndpoint (symbolic sumcheck boundary/evaluation refinements, wide-terminal transport) and the exact transcript-linked hsem.
+Status: target not yet established.
