@@ -240,13 +240,7 @@ publicParsed : SemanticPublicWire.parsePublic pub.pubBytes = some decoded
 Its meaning changes because both decoded and the parser refer to the corrected
 model. The source text identity is not identity of the old theorem/event.
 
-As [ONE-TRANSACTION-GAME.md §1.2a](../ONE-TRANSACTION-GAME.md) specifies, the relation remains **absorb-only**
-on pool/domain/destination. PayoutBound and redirect resistance of observed
-proofs remain open as before. The earlier tops were **vacuous for the deployed
-verifier until this correction lands**: the old parser rejected the deployed
-binding-tail layout. The port/gates fix this parser mismatch in the model;
-the corrected model tops have now replayed, while source-to-model joins,
-PayoutBound and the deployed security target remain open.
+The corrected model tops have replayed on the corrected carrier: statement text identical; carrier R0P.Public extended by three fields; the experiment's public parse now accepts exactly the deployed layout; the theorem is the corrected one, not the old one. Source-to-model joins and the deployed security target remain open.
 
 
 ### Exact definition blocks for requirement (a)
@@ -405,7 +399,7 @@ proposal above. A lane STOP marker prevents an accidental full-helper retry;
 lead direction on that explicit DestinationShape propagation, proof of the
 actual constructor/caller shape, and repair/replay of those three modules.
 The old decoder module must re-export the encoding prefix rather than duplicate
-its names. The later emitted serializer/model join (gate 3) and payout/redirect
+its names. The later emitted serializer/model join (gate 3) and the payout
 obligations remain open; no old cached object supplies them. Source/fidelity,
 query game and release target have not been weakened.
 
