@@ -683,3 +683,34 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete shared-selector inclusive loop
+
+Local source-loop refinement of the complete shared-selector inclusive iterator. It scales each actual packed group by the canonical selector, updates exactly its destination once, and preserves canonicality; descending/exhausted starts preserve the input. Hypotheses: canonical selector and input/destination words, bounded window start+N≤96 and end<24. All address and range-step facts are discharged; no contract, width or success premise. First focused check passed. The complete shared-selector top-level first/last calculation is next.
+
+AspisSemanticSharedPreweightedLoop.lean:18
+
+```lean
+theorem shared_preweighted_loop {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (packed : Array aspis_core.field.QM31 24#usize) (start : Usize)
+    (iter : core.ops.range.RangeInclusive Usize)
+    (selector : aspis_core.field.QM31) (cs : CanonQM31 selector) (h : start.val+N.val≤96) (he : iter.«end».val<24)
+    (hc : ∀ j, CanonQM31 (arrayAt a j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ out, add_preweighted_shared_selector_loop iter packed start a selector = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j) = absQM31 (arrayAt packed j) +
+        if iter.exhausted=false ∧ iter.start.val≤j.val ∧ j.val≤ iter.«end».val then
+          absQM31 selector*preweightedGroup a start.val j.val else 0)
+```
+
+Validation: P2-SEM-r7-sharedloop-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.92.
+Maximum resident set size (kbytes): 4191264.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.shared_preweighted_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
