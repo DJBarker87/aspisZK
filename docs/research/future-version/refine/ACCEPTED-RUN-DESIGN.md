@@ -277,8 +277,8 @@ means only the particular local obligation, never model acceptance.
 | 4 | `honest_semantic_messages_read`: encode all 25 semantic rows with valid literal constructors; read to `SemanticPayloadView.pairs` | 150–300 lines | Closed in Round 21: `AspisHonestSemanticReader.honest_semantic_messages_read`. Arbitrary typed payloads, initial/C2 metadata and ordinary challenges; row-zero synthesis and all coefficient rows read to the existing pair view. No assumed parse/read success. |
 | 5 | `honest_compact_rows_read`: construct the corrected compact stored semantic bytes, expand/read to the same messages | 200–400 lines | Closed in Round 21 for the semantic section: `AspisHonestCompactReadback.honest_compact_rows_read`. All 27 stored semantic rows (6983 bytes), per-row lengths/canonicality, unchanged compact expansion, strict prefix decoding and the same 25-message readback. Full stored-proof/input construction remains outside this milestone. |
 | 6 | `honest_public_spend`: explicit witness, statement and corrected public encoding, with public round trip and actual spend relation | 200–450 lines | Closed in Round 22: `AspisRefine.HonestPublic.honest_public_spend`, `explicit_public_spend`. Positive withdrawal 2 = 1 + 1, actual `Rspend`, corrected 1524-byte public round trip and `LiteralProtocol.relation`. D is not used on this relation/codec path; no decoder hypothesis. |
-| 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Open; partial Rounds 23–25. Round 25 compiles the retained membership/anchor and chosen-pair occupancy drafts, places all chosen hash outputs on one scalar-Poseidon trace, proves the complete digest family and membership/append/intra-sponge copy cells, and joins that same placed trace to coefficient descent and compact serialization at eta = 0 (theta = mu = 0 retained). Complete production copy-registry/LogUp helper composition, transfer of the other families to the placed trace and committed-word binding remain open. No whole numbered milestone closes in Round 25. |
-| 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Open. Retain all extra lanes and both batch orders. |
+| 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Closed for the local construction in Round 26: `HonestSemanticIdentities.honest_semantic_identities` joins all M31 production families, direct full 136-link registry balance, actual H1 sums, exact typed C1/C2 encoding of the embedded coefficients, and every Wide flat semantic sumcheck check on the decoded constructed polynomials. R25 coefficient descent/6983-byte compact readback are reused on those cells. Selected chi = theta = mu = eta = 0 remain actual-address oracle obligations. No full stored proof, authentication, transcript or acceptance is concluded. |
+| 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | In progress, Round 26: typed C1/C2 words and exact encoder binding compile; `HonestOpeningReader` constructs literal rows 25–30 and proves all four strict staged readers, retaining all 116 first-circle values and the supplied V word. Honest functional values, actual V, both ordered fold/batch joins remain open. No whole milestone 8 closure. |
 | 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Open. Establish equations from polynomials and folds, never assume `Checks` or final acceptance. |
 | 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | Open. Proof by tree recursion; no concrete universe enumeration. |
 | 11 | `honest_causal_program`: compose the constructed rows with actual transcript/state transitions and explicit abort branches | 350–700 lines | Open. All challenge-dependent messages must use preceding challenges only. Rows 33–39 require their exact R33 schedule. |
@@ -491,5 +491,48 @@ Exact declarations, scopes and hypotheses are in
 [P3-JOIN-R25-STATEMENTS.md](P3-JOIN-R25-STATEMENTS.md); attempts, final hashes,
 axioms and dependency identities are recorded in the corresponding R25 JSON
 files. The separate pinned-proof/SHA provenance gate remains open.
+
+Status: target not yet established.
+
+
+## Round 26 closure — milestone 7; opening stages in progress
+
+**Milestone 7's local mathematical construction is closed** by
+`HonestSemanticIdentities.honest_semantic_identities`. It has construction-data
+parameters only and joins the complete M31 production families, direct
+136-entry copy registry balance and actual H1 sums on one placed trace;
+typed literal C1/C2 words whose full 29-lane word is the exact circle encoding
+of that trace's embedded coefficients; and every Wide flat semantic sumcheck
+check on the decoded constructed polynomials and honest claims. R25's
+coefficient descent and compact semantic-section readback are reused on the
+same cells. `rows_read` proves their coefficient-to-row identity. This states
+its carriers explicitly; it asserts no blanket `ProductionHolds` transport
+to Wide, candidate-list membership, root authentication, full stored proof,
+semantic endpoint, causal transcript or model acceptance.
+
+Copy/LogUp composition for this selected branch uses chi zero and the actual
+cleared-denominator family. Named sparse-slot support lemmas prove the Copy
+row equations, and `high_zero`/`helper_sums` prove both H1 sums. The direct
+registry balance is independently proved from the hash/path/value/occupancy
+links. No inverse-at-zero or off-pole implication is assumed or asserted.
+This does not remove `BadLogUp` from any soundness theorem.
+
+Milestone 8 progresses through `HonestOpeningReader`: all six literal rows
+25–30 are constructed and every strict staged reader reads their exact typed
+payloads. All first-circle extra lanes and the row-30 attached V word are
+retained. Payload algebra, both ordered OCA/batch joins and construction of
+the actual V remain open, so milestone 8 is not closed. Milestones 9–15 and
+the separate pinned-proof/SHA gate remain open.
+
+The final oracle **must answer theta = mu = 0 at their actual transcript
+addresses**, and this construction also selects **chi = 0** and **eta = 0**
+at their actual row-1 and row-14 addresses. Equal addresses must have equal
+answers consistent with all other answers and successful row-31 sampling.
+`selected_values` is only a theorem about the selected challenge vector.
+There is no assumed oracle table, collision exclusion or runtime fact.
+`model_accepted_run (D : Decoder)` and both existential acceptance conclusions
+remain unchanged and unproved. OLD bind-first environment of record only;
+X20 failed and is not claimed. See the Round 26 record and exact statement,
+compile, final-axioms and source/object identity files.
 
 Status: target not yet established.
