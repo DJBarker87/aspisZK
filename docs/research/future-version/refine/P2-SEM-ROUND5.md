@@ -451,3 +451,42 @@ swap 0. Attempt 1 failed on Fin numeral normalization in the bound proof.
 Full receipts in ROUND5-COMPILES.json. Same focused capped/HOLD workflow.
 
 Status: target not yet established.
+
+## Packed raw-bound inspection loops
+
+AspisSemanticPoseidonPackedCheck.lean:10
+
+```lean
+theorem state_packed_bound_constant : EXTERNAL_LOCAL_LIMB_MODULUS_BOUND = .ok 15032385529#u64
+```
+
+AspisSemanticPoseidonPackedCheck.lean:15
+
+```lean
+theorem state_packed_check_inner (a : Array (Array U64 4#usize) 4#usize)
+    (flag : Bool) (o i : Usize) (ho : o.val < 4) :
+    ∃ b, external_local_packed_raw_loop0_loop0 a flag o i = .ok b
+```
+
+AspisSemanticPoseidonPackedCheck.lean:15
+
+```lean
+theorem state_packed_check_inner (a : Array (Array U64 4#usize) 4#usize)
+    (flag : Bool) (o i : Usize) (ho : o.val < 4) :
+    ∃ b, external_local_packed_raw_loop0_loop0 a flag o i = .ok b
+```
+
+These local source helpers prove the literal bound constant and actual
+nested inspection-loop termination. The outer source returns unit; the inner
+Boolean is not a returned assertion of the outer function. Matrix bounds
+are proved separately above. Inner helper requires only output<4; outer
+source discharges it and accepts arbitrary exhausted starts. No canonicality,
+width/external contract premise. All three audits exactly propext,
+Classical.choice, Quot.sound. P2-SEM-r5-packedcheck-4: exit 0, wall 7.06s,
+peak RSS 4,184,172 KiB, swap 0. Attempts 1–3 failed on simplification of the
+single checked literal multiplication; replacement computes just that small
+constant, not a recurrence or field expression. Full receipts in
+ROUND5-COMPILES.json. Same focused capped/HOLD workflow; no full replay.
+Full packed arithmetic and oracle remain pending.
+
+Status: target not yet established.
