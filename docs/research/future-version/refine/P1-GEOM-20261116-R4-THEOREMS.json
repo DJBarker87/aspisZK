@@ -100,5 +100,11 @@
     "file": "docs/research/future-version/lean/refine/AspisResultTupleCut.lean",
     "line": 46,
     "full_statement": "theorem second_triple_bind_std_eq_ok_iff {\u03b1 \u03b2 \u03b3 \u03b4 : Type} (m : Result (\u03b1 \u00d7 \u03b2 \u00d7 \u03b3))\n    (f : \u03b1 \u2192 \u03b2 \u2192 \u03b3 \u2192 Result \u03b4) (z : \u03b4) :\n    Aeneas.Std.bind m (fun p => let (a,b,c) := p; f a b c) = .ok z \u2194\n      \u2203 a b c, m = .ok (a,b,c) \u2227 f a b c = .ok z"
+  },
+  {
+    "name": "AspisRefine.second_fold_cut",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldCut.lean",
+    "line": 12,
+    "full_statement": "theorem second_fold_cut (openings : Slice U8) (queries : Array U32 22#usize)\n    (rho : aspis_core.field.QM31) (alpha : Array aspis_core.field.wide_exact.WideExact 2#usize)\n    (g : Array aspis_core.field.wide_exact.WideExact 29#usize)\n    (geometry : aspis_r1_cost_probe.verifier.QueryGeometry) (hook : Hook)\n    (sums : FoldSums) (h : fold_sums openings queries rho alpha g geometry hook = .ok (.Ok sums)) :\n    \u2203 c fresh second right a values,\n      coefficients rho geometry = .ok (.Ok c) \u2227 EbyKDot.new = .ok fresh \u2227\n      second_fold openings queries c geometry (Array.make 4#usize [fresh,fresh,fresh,fresh]) fresh =\n        .ok (.Ok (),second,right) \u2227 Array.index_usize alpha 1#usize = .ok a \u2227\n      finish_e4 second = .ok values \u2227 cubic a values = .ok sums.rhs2"
   }
 ]
