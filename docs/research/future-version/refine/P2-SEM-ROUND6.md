@@ -790,3 +790,50 @@ AspisRefine.Semantic.state_seven_fold: propext, Quot.sound
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInternalSum
+
+Prove model internal interpolation fold identities symbolically. Both unchanged model constant sequences equal the exact ordered seven-term sums, for arbitrary model low values, with no hypotheses. The proof applies the compiled generic fold lemma with an explicit function; the literal model table stays locally opaque. No literal field constant is evaluated. This replaces the failed memory-heavy attempt 1; attempt 2 reduced peak RSS to 4161492 KiB but left the private Fin equality unsolved and timed out at inference of an implicit fold function. The generic lemma and explicit function avoid that inference. No cap or heartbeat limit was raised.
+
+AspisSemanticPoseidonInternalSum.lean:9
+
+```lean
+theorem state_internal_even_sum_model (low : Fin 16 → QM31Exact) :
+    low 2 * R0P.poseidonInternalConstants 0 +
+      low 3 * R0P.poseidonInternalConstants 2 +
+      low 4 * R0P.poseidonInternalConstants 4 +
+      low 5 * R0P.poseidonInternalConstants 6 +
+      low 6 * R0P.poseidonInternalConstants 8 +
+      low 7 * R0P.poseidonInternalConstants 10 +
+      low 8 * R0P.poseidonInternalConstants 12 =
+      (List.ofFn (fun i : Fin 7 => low ⟨i.val+2,by omega⟩ *
+        R0P.poseidonInternalConstants ⟨2*i.val+0,by omega⟩)).foldl (·+·) 0
+```
+
+AspisSemanticPoseidonInternalSum.lean:23
+
+```lean
+theorem state_internal_odd_sum_model (low : Fin 16 → QM31Exact) :
+    low 2 * R0P.poseidonInternalConstants 1 +
+      low 3 * R0P.poseidonInternalConstants 3 +
+      low 4 * R0P.poseidonInternalConstants 5 +
+      low 5 * R0P.poseidonInternalConstants 7 +
+      low 6 * R0P.poseidonInternalConstants 9 +
+      low 7 * R0P.poseidonInternalConstants 11 +
+      low 8 * R0P.poseidonInternalConstants 13 =
+      (List.ofFn (fun i : Fin 7 => low ⟨i.val+2,by omega⟩ *
+        R0P.poseidonInternalConstants ⟨2*i.val+1,by omega⟩)).foldl (·+·) 0
+```
+
+Validation: P2-SEM-r6-internalsum-3: exit 0, wall 0:04.92, peak RSS 4172072 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_internal_even_sum_model: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_internal_odd_sum_model: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
