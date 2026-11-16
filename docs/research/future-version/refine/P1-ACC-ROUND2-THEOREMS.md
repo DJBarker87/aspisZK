@@ -4,7 +4,7 @@ These are the complete source signatures, including all input hypotheses. Defini
 
 ## `wide_semiring_instances` — AspisPolynomialInstances.lean:15
 
-Local source-helper theorem; not a verifier acceptance or security theorem. The exact established claim and every hypothesis are displayed below; no stronger closure is claimed.
+Mathematical/list identity; no source-to-model or acceptance claim. The exact established claim and every hypothesis are displayed below; no stronger closure is claimed.
 
 ```lean
 theorem wide_semiring_instances : wideFieldSemiring = wideDirectSemiring
@@ -21,7 +21,7 @@ theorem polynomial_eval_field_agrees (p : @Polynomial WideExact wideDirectSemiri
 
 ## `boundaries_direct_eval` — AspisPolynomialInstances.lean:28
 
-Local source-helper theorem; not a verifier acceptance or security theorem. The exact established claim and every hypothesis are displayed below; no stronger closure is claimed.
+Mathematical/list identity; no source-to-model or acceptance claim. The exact established claim and every hypothesis are displayed below; no stronger closure is claimed.
 
 ```lean
 theorem boundaries_direct_eval (data : BoundaryData) :
@@ -176,7 +176,7 @@ theorem matching_data_relation_rounds (base : ModelData)
 
 ## `matching_data_poly_boundaries` — AspisPreparedModelData.lean:40
 
-Local source-helper theorem; not a verifier acceptance or security theorem. The exact established claim and every hypothesis are displayed below; no stronger closure is claimed.
+Mathematical/list identity; no source-to-model or acceptance claim. The exact established claim and every hypothesis are displayed below; no stronger closure is claimed.
 
 ```lean
 theorem matching_data_poly_boundaries (base : ModelData) {H : Type}
@@ -732,7 +732,7 @@ theorem two_relation_rounds (b0 b1 : Slice U8) (c0 c1 : Fin 7 → WideExact)
 
 ## `two_relation_rounds_boundaries` — AspisRelationRound.lean:108
 
-Local source-helper theorem; not a verifier acceptance or security theorem. The exact established claim and every hypothesis are displayed below; no stronger closure is claimed.
+Local source-to-model value refinement; not a composed verifier or security theorem. The exact established claim and every hypothesis are displayed below; no stronger closure is claimed.
 
 ```lean
 theorem two_relation_rounds_boundaries (b0 b1 : Slice U8) (c0 c1 : Fin 7 → WideExact)
