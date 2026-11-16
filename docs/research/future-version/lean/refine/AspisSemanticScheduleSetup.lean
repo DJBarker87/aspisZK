@@ -2,6 +2,7 @@ import AspisSemanticScheduleInitialMap
 import AspisSemanticScheduleVariant
 import AspisSemanticHighRanges
 import AspisSemanticBaseMultiply
+import AspisSemanticScheduleValues
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
@@ -19,27 +20,11 @@ theorem initial_absorption_refines (contract : AspisContracts.TrustedStd.rangeCl
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
     (cz : ∀ j, CanonQM31 (arrayAt o.z j)) :
-    let high := fun j : Fin (64#usize).val => absQM31 (arrayAt s.high j)
-    let low := fun j : Fin (16#usize).val => absQM31 (arrayAt s.low j)
-    let nodes := highSum s 4 21+highSum s 33 24
-    let (transfer,fixed,eight,two) := R0P.scheduleVariantSelectors (absVariant pub.variant)
-      (high ⟨27,by scalar_tac⟩) (high ⟨28,by scalar_tac⟩) (high ⟨29,by scalar_tac⟩)
-    let full := low ⟨0,by scalar_tac⟩*((((high ⟨0,by scalar_tac⟩+high ⟨1,by scalar_tac⟩)+high ⟨25,by scalar_tac⟩)+high ⟨30,by scalar_tac⟩)+transfer+fixed)
-    let rate := low ⟨0,by scalar_tac⟩*nodes
-    let note := (high ⟨1,by scalar_tac⟩+high ⟨30,by scalar_tac⟩)+transfer
-    let domain := (high ⟨0,by scalar_tac⟩*1095958529+note*1095958531)+high ⟨25,by scalar_tac⟩*1095958530
-    let length := (high ⟨0,by scalar_tac⟩*8+note*18)+high ⟨25,by scalar_tac⟩*16
-    let initial := fun j : Fin (16#usize).val =>
-      (if j.val<8 then full+rate else full)*absQM31 (arrayAt o.z j)
     ∃ a b, semantic_initial_and_absorption pub o s = .ok (a,b) ∧
       (∀ j, CanonQM31 (arrayAt a j)) ∧ (∀ j, CanonQM31 (arrayAt b j)) ∧
-      (∀ j, absQM31 (arrayAt a j)=if j.val=9 then initial j-low ⟨0,by scalar_tac⟩*length
-        else if j.val=8 then initial j-low ⟨0,by scalar_tac⟩*domain else initial j) ∧
-      (∀ j, absQM31 (arrayAt b j)=R0P.scheduleAbsorptionLiteral (low ⟨12,by scalar_tac⟩) fixed
-        ((high ⟨3,by scalar_tac⟩+high ⟨32,by scalar_tac⟩)+two)
-        (((((((high ⟨0,by scalar_tac⟩+high ⟨1,by scalar_tac⟩)+high ⟨2,by scalar_tac⟩)+high ⟨25,by scalar_tac⟩)+high ⟨26,by scalar_tac⟩)+high ⟨30,by scalar_tac⟩)+high ⟨31,by scalar_tac⟩)+eight)
-        nodes (fun k => absQM31 (arrayAt o.z k)) j) := by
-  dsimp only
+      (∀ j, absQM31 (arrayAt a j)=scheduleInitialValues pub.variant o s j) ∧
+      (∀ j, absQM31 (arrayAt b j)=scheduleAbsorptionValues pub.variant o s j) := by
+  simp only [scheduleInitialValues,scheduleAbsorptionValues]
   have hw : 96 < UScalar.size UScalarTy.Usize := by
     rw [UScalar.size_def]
     change 96 < 2^System.Platform.numBits

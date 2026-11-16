@@ -573,3 +573,33 @@ wall 2.28s, RSS 4,195,816 KiB, swap 0. Each definition's axiom audit is only
 propext, Classical.choice, Quot.sound. The named setup keeps precisely the
 same quantifiers and canonical-input/library-contract hypotheses; the earlier
 full formula statement above remains the before statement for comparison.
+
+## Named setup statement: same obligations
+
+Recompiled the complete setup theorem with scheduleInitialValues/scheduleAbsorptionValues naming exactly its earlier printed formulas. The proof unfolds only these pure definitions and establishes the same actual source success, canonicality and two value functions. No quantifier, carrier, hypothesis, failure event or source/model definition was changed. Named attempt 1 found an extra completed-goal dsimp; named attempt 2 passed. This direct proof replaces the failed large definitional-equality wrapper; all failed evidence is retained. TrustedStd.rangeClone remains the only contract, with the same pinned external audit.
+
+AspisSemanticScheduleSetup.lean:18
+
+```lean
+theorem initial_absorption_refines (contract : AspisContracts.TrustedStd.rangeClone)
+    (pub : SemanticPublic)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
+    (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
+    (cz : ∀ j, CanonQM31 (arrayAt o.z j)) :
+    ∃ a b, semantic_initial_and_absorption pub o s = .ok (a,b) ∧
+      (∀ j, CanonQM31 (arrayAt a j)) ∧ (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt a j)=scheduleInitialValues pub.variant o s j) ∧
+      (∀ j, absQM31 (arrayAt b j)=scheduleAbsorptionValues pub.variant o s j)
+```
+
+Validation: P2-SEM-r7-setup-named-2, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.10.
+Maximum resident set size (kbytes): 4223768.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.initial_absorption_refines' depends on axioms: [propext,
+```
+
+Status: target not yet established.
