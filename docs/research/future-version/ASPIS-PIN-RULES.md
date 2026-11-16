@@ -136,6 +136,21 @@ All of the following, for each of the three programs, on the candidate commit:
 - The fidelity run is a gate like the others: a pin needs it clean for both on-chain programs (lanes F1 to F3 on
   14 November), not only checks i to x. It found what none of them did (section 5, reads after a cross-program
   call).
+- Joint verifier and Pool environment (16 November 2026, owner option A; lanes X19-PKG, X20-DISC, X21-INSTALL). Any Lean
+  module that imports both programs is compiled only after the joint step,
+  `W/x7/bin/fv_package_joint.sh W/x7/runs/<label>`, completes its gates. Its
+  `<label>/joint/gates.json` must record that:
+  - the packaged sources reconstruct, cover and preserve types;
+  - the raw emission files are unchanged;
+  - the joint import of AspisX1.Funs and AspisX2.Funs exits 0 with no errors.
+
+  Compilation is against the patched Aeneas library objects `W/x20/aeneas-objs`, with the per-module recipe
+  (`lean -j1 -M7000 -DElab.async=false` under `fv_slot.sh`). Never use `lake`, and never mix in objects built against
+  the unpatched x3 library cache.
+
+  The step admits only raw files and externals tables that X19's audit covers. A changed emission needs a new reviewed
+  audit, and an explicit update of the step's input record, before packaging is accepted. The step does not replace any
+  emission gate and does not by itself authorise a proof-lane switchover.
 
 ## 4. Rewrite rounds
 
@@ -251,6 +266,18 @@ declaration of the vendored polynomial package that the new Mathlib declares wit
 statement is removed in favour of Mathlib's, recorded with both statements. The ported tree will
 live in the repository beside the chain with a per-module manifest (hash of the original, of the
 trimmed text, of the ported text, and the edit list).
+
+Library change of 16 November 2026 (owner option A). The pinned library's `@[discriminant]` attribute now names each
+generated instance `<decl>.instDiscriminant` instead of leaving it anonymous. This is one line of
+`Aeneas/Data/Discriminant.lean`, built as a new copy (`W/x20/aeneas-lib`, objects `W/x20/aeneas-objs`). The library
+remains a toolchain trust item. The change touches instance names only:
+- emitted Lean is byte-identical;
+- `read_discriminant` names and types are unchanged;
+- axioms are unchanged;
+- the constant inventory differs from a same-recipe unpatched control only by the renamed instances.
+
+Record: evidence/aspis-extraction-20261112/x20-disc/ (README.md and LEAD-DISPOSITION.md). The pinned x3 copy, and every
+object built on it, stays as the record of earlier work.
 
 ## 8. Open for the owner
 
