@@ -203,7 +203,7 @@ impl M31 {
                 acc = acc.mul(base);
             }
             base = base.mul(base);
-            exp >>= 1;
+            exp >>= 1u32;
         }
         acc
     }
@@ -381,7 +381,7 @@ impl CM31 {
                 acc = acc.mul(base);
             }
             base = base.square();
-            exp >>= 1;
+            exp >>= 1u32;
         }
         acc
     }
@@ -1097,7 +1097,7 @@ impl QM31 {
                 acc = acc.mul(base);
             }
             base = base.square();
-            exp >>= 1;
+            exp >>= 1u32;
         }
         acc
     }
@@ -3946,5 +3946,130 @@ mod r2h_from_le_bytes_differential {
             cases += 1;
         }
         std::println!("r2h QM31::from_le_bytes: {cases} cases ({band_cases} band, short-slice and trailing, 1000000 random at length 16, 100000 random lengths 0..=40), {panics} with both panicking");
+    }
+}
+
+/// pv-aspis-r3c: `M31::pow` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_m31_pow {
+    use super::*;
+
+    fn pow_pinned(this: M31, mut exp: u64) -> M31 {
+        let mut base = this;
+        let mut acc = M31::ONE;
+        while exp > 0 {
+            if exp & 1 == 1 {
+                acc = acc.mul(base);
+            }
+            base = base.mul(base);
+            exp >>= 1;
+        }
+        acc
+    }
+
+    #[test]
+    fn pv_aspis_r3c_m31_pow_matches_pinned() {
+        let exps = [0u64, 1, 2, 3, 31, 32, 63, 64, u64::from(P - 2), u64::from(P - 1), u64::from(P), u64::from(u32::MAX), 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX];
+        let bases = [0u32, 1, 2, 3, P - 2, P - 1, 0x1234_5678 % P];
+        for b in bases {
+            for e in exps {
+                assert_eq!(M31(b).pow(e), pow_pinned(M31(b), e), "{b} {e}");
+            }
+        }
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        for _ in 0..4096 {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            let b = M31(((state >> 33) % u64::from(P)) as u32);
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            assert_eq!(b.pow(state), pow_pinned(b, state), "{b:?} {state}");
+        }
+    }
+}
+
+/// pv-aspis-r3c: `CM31::pow` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_cm31_pow {
+    use super::*;
+
+    fn pow_pinned(this: CM31, mut exp: u64) -> CM31 {
+        let mut base = this;
+        let mut acc = CM31::ONE;
+        while exp > 0 {
+            if exp & 1 == 1 {
+                acc = acc.mul(base);
+            }
+            base = base.square();
+            exp >>= 1;
+        }
+        acc
+    }
+
+    #[test]
+    fn pv_aspis_r3c_cm31_pow_matches_pinned() {
+        let exps = [0u64, 1, 2, 3, 31, 32, 63, 64, u64::from(P - 2), u64::from(P), u64::from(u32::MAX), 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX];
+        let coords = [0u32, 1, 2, P - 1];
+        for a in coords {
+            for b in coords {
+                for e in exps {
+                    let x = CM31::new(M31(a), M31(b));
+                    assert_eq!(x.pow(e), pow_pinned(x, e), "{a} {b} {e}");
+                }
+            }
+        }
+        let mut state = 0x243f_6a88_85a3_08d3u64;
+        let mut next = || {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            state
+        };
+        for _ in 0..4096 {
+            let x = CM31::new(M31(((next() >> 33) % u64::from(P)) as u32), M31(((next() >> 33) % u64::from(P)) as u32));
+            let e = next();
+            assert_eq!(x.pow(e), pow_pinned(x, e), "{x:?} {e}");
+        }
+    }
+}
+
+/// pv-aspis-r3c: `QM31::pow` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_qm31_pow {
+    use super::*;
+
+    fn pow_pinned(this: QM31, mut exp: u64) -> QM31 {
+        let mut base = this;
+        let mut acc = QM31::ONE;
+        while exp > 0 {
+            if exp & 1 == 1 {
+                acc = acc.mul(base);
+            }
+            base = base.square();
+            exp >>= 1;
+        }
+        acc
+    }
+
+    #[test]
+    fn pv_aspis_r3c_qm31_pow_matches_pinned() {
+        let exps = [0u64, 1, 2, 3, 31, 32, 63, 64, u64::from(P - 2), u64::from(P), u64::from(u32::MAX), 1 << 32, 1 << 63, u64::MAX - 1, u64::MAX];
+        let mut state = 0x1319_8a2e_0370_7344u64;
+        let mut next = || {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            M31(((state >> 33) % u64::from(P)) as u32)
+        };
+        let edge = [M31::ZERO, M31::ONE, M31(P - 1)];
+        for a in edge {
+            for b in edge {
+                for e in exps {
+                    let x = QM31::from_cm31(CM31::new(a, b));
+                    assert_eq!(x.pow(e), pow_pinned(x, e), "{a:?} {b:?} {e}");
+                    let y = QM31 { c0: CM31::new(b, a), c1: CM31::new(a, b) };
+                    assert_eq!(y.pow(e), pow_pinned(y, e), "{a:?} {b:?} {e}");
+                }
+            }
+        }
+        for i in 0..2048u64 {
+            let x = QM31 { c0: CM31::new(next(), next()), c1: CM31::new(next(), next()) };
+            let e = u64::from(next().0) << 32 | u64::from(next().0) | (i << 62);
+            assert_eq!(x.pow(e), pow_pinned(x, e), "{x:?} {e}");
+        }
     }
 }

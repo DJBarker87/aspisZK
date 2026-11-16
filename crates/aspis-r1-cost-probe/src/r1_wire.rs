@@ -157,7 +157,7 @@ pub fn parse_record(row: u8, record: &[u8]) -> Result<&[u8], Error> { let (tag, 
 }
 
 pub fn record(row: u8, payload: &[u8]) -> Result<Vec<u8>, Error> {
-    let (tag, size) = row_shape(row).ok_or(Error::InvalidRow)?;
+    let (tag, size) = match row_shape(row) { Some(shape) => shape, None => return Err(Error::InvalidRow) };
     if payload.len() != size {
         return Err(Error::Length { row });
     }
@@ -239,28 +239,28 @@ impl<'a> ValidatedRecord<'a> {
         &self,
         offset_values: usize,
     ) -> Result<[QM31; N], Error> {
-        if self.row < 14 {
-            return Err(Error::InvalidRow);
-        }
-        let byte_offset = offset_values
-            .checked_mul(32)
-            .ok_or(Error::Length { row: self.row })?;
-        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: self.row })?;
-        let end = byte_offset
-            .checked_add(byte_len)
-            .ok_or(Error::Length { row: self.row })?;
-        let bytes = self
-            .payload()
-            .get(byte_offset..end)
-            .ok_or(Error::Length { row: self.row })?;
-        let mut out = [QM31::ZERO; N];
-        for (value, part) in bytes.chunks_exact(32).enumerate() {
-            out[value] = QM31::from_le_bytes(&part[..16]).ok_or(Error::NonCanonical {
-                row: self.row,
-                value: offset_values + value,
-            })?;
-        }
-        Ok(out)
+        if self.row < 14 { return Err(Error::InvalidRow); }
+        let byte_offset = match offset_values.checked_mul(32) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        let byte_len = match N.checked_mul(32) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        let end = match byte_offset.checked_add(byte_len) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        let bytes = match self.payload().get(byte_offset..end) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
+        decode_checked_k_bytes(bytes, self.row, offset_values)
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
+        // Preserve the deployed alternative method's source lines.
     }
     /// Aspis new gate (replaces the pinned `decode_k` when `validated-decode` is on); equality with the pinned function is owed.
     #[cfg(feature = "validated-decode")]
@@ -1247,5 +1247,171 @@ mod differential_decode_k {
         std::println!("decode_k feature validated-decode={} TOTAL cases={} ok={} invalid_row={} length={} noncanonical={} panics={} canon_cross={}",
             cfg!(feature = "validated-decode"), total.cases, total.ok, total.invalid_row, total.length, total.noncanon, total.panics, total.canon_cross);
         assert!(total.ok > 1000 && total.invalid_row > 100 && total.length > 1000 && total.panics > 100);
+    }
+}
+
+/// pv-r3a: `encode_values` for a slice: the 32 bytes of each value, concatenated in index order, by a counted
+/// loop. The translated callers pass `&array` here; passing the array by value to the `impl IntoIterator`
+/// parameter of `encode_values` made the emission build the std iterator instance of `core::array::IntoIter`,
+/// which does not elaborate. The output starts as `Vec::new()` and grows by `extend_from_slice`, as in
+/// `encode_values` (evidence/pv-aspis-r3a-20261114/notes/17-encode_value_slice.md).
+pub fn encode_value_slice(values: &[WideExact]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut index = 0;
+    while index < values.len() {
+        out.extend_from_slice(&values[index].to_le_bytes());
+        index += 1;
+    }
+    out
+}
+
+/// pv-r3a: `encode_value_slice(&array)` against `encode_values(array)` on the three array sizes of the
+/// translated callers (28, 116, 29), on other lengths and on edge and generated values: bytes and length.
+#[cfg(test)]
+mod pv_r3a_encode_value_slice {
+    extern crate std;
+    use super::*;
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    fn value(s: &mut u64, case: usize) -> WideExact {
+        let limb = |s: &mut u64| match case % 5 { 0 => 0, 1 => 1, 2 => 0x7fff_fffe, _ => (next(s) % 0x7fff_ffff) as u32 };
+        WideExact::from_limbs(core::array::from_fn(|_| limb(s))).unwrap()
+    }
+    #[test]
+    fn slice_form_matches_encode_values() {
+        let mut s = 53u64;
+        for case in 0..40usize {
+            let a: [WideExact; 28] = core::array::from_fn(|_| value(&mut s, case));
+            let b: [WideExact; 116] = core::array::from_fn(|_| value(&mut s, case));
+            let c: [WideExact; 29] = core::array::from_fn(|_| value(&mut s, case));
+            assert_eq!(encode_value_slice(&a), encode_values(a));
+            assert_eq!(encode_value_slice(&b), encode_values(b));
+            assert_eq!(encode_value_slice(&c), encode_values(c));
+            assert_eq!(encode_value_slice(&b).len(), 116 * 32);
+            for len in [0usize, 1, 2, 7, 64, 255] {
+                let v: std::vec::Vec<WideExact> = (0..len).map(|_| value(&mut s, case)).collect();
+                assert_eq!(encode_value_slice(&v), encode_values(v.iter().copied()), "len {len}");
+            }
+        }
+    }
+}
+
+/// pv-r3a: `record` against its body at 4e8dec876c7, kept verbatim (`ok_or` became an explicit match;
+/// evidence/pv-aspis-r3a-20261114/notes/03-ok_or.md).
+#[cfg(test)]
+mod pv_r3a_record_pinned {
+    extern crate std;
+    use super::*;
+    fn record_pinned(row: u8, payload: &[u8]) -> Result<Vec<u8>, Error> {
+        let (tag, size) = row_shape(row).ok_or(Error::InvalidRow)?;
+        if payload.len() != size {
+            return Err(Error::Length { row });
+        }
+        let mut out = Vec::with_capacity(5 + size);
+        out.push(tag);
+        out.extend_from_slice(&(size as u32).to_le_bytes());
+        out.extend_from_slice(payload);
+        parse_record(row, &out)?;
+        Ok(out)
+    }
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    #[test]
+    fn same_result() {
+        let mut s = 31u64;
+        let mut seen = [0usize; 2];
+        for n in 0..4_000usize {
+            let row = (n % 32) as u8;
+            let size = row_shape(row).map(|shape| shape.1).unwrap_or(32);
+            let len = match next(&mut s) % 8 { 0 => size + 1, 1 => size.saturating_sub(1), _ => size };
+            // Limbs: mostly canonical with a zero high half; sometimes an edge limb or a nonzero high byte.
+            let mut payload = std::vec![0u8; len];
+            for chunk in payload.chunks_mut(32) {
+                for (i, limb) in chunk.chunks_mut(4).enumerate() {
+                    if i >= 4 { break; }
+                    let v = match next(&mut s) % 40 { 0 => 0x7fff_ffff, 1 => 0x8000_0000, 2 => u32::MAX, 3 => 0, _ => (next(&mut s) as u32) % 0x7fff_ffff };
+                    let bytes = v.to_le_bytes();
+                    let m = limb.len();
+                    limb.copy_from_slice(&bytes[..m]);
+                }
+                if next(&mut s) % 50 == 0 && chunk.len() == 32 { chunk[16 + (next(&mut s) as usize) % 16] = 1; }
+            }
+            let r = record(row, &payload);
+            seen[r.is_ok() as usize] += 1;
+            assert_eq!(r, record_pinned(row, &payload), "row {row} len {len}");
+        }
+        assert!(seen[0] > 200 && seen[1] > 200);
+    }
+}
+
+#[cfg(not(feature = "validated-decode"))]
+fn checked_k_at(bytes:&[u8],value:usize)->Option<QM31> {
+    QM31::from_le_bytes(&bytes[32*value..32*value+16])
+}
+#[cfg(not(feature = "validated-decode"))]
+fn decode_checked_k_bytes<const N:usize>(bytes:&[u8],row:u8,offset_values:usize)->Result<[QM31;N],Error> {
+    let mut out=[QM31::ZERO;N]; let mut value=0; let mut failed=None;
+    while value<N && failed.is_none() {
+        match checked_k_at(bytes,value) {
+            Some(x)=>out[value]=x,
+            None=>failed=Some(Error::NonCanonical{row,value:offset_values+value}),
+        }
+        value+=1;
+    }
+    match failed {Some(e)=>Err(e),None=>Ok(out)}
+}
+#[cfg(all(test,not(feature = "validated-decode")))]
+impl<'a> ValidatedRecord<'a> {
+    pub(crate) fn decode_k_pinned<const N: usize>(
+        &self,
+        offset_values: usize,
+    ) -> Result<[QM31; N], Error> {
+        if self.row < 14 {
+            return Err(Error::InvalidRow);
+        }
+        let byte_offset = offset_values
+            .checked_mul(32)
+            .ok_or(Error::Length { row: self.row })?;
+        let byte_len = N.checked_mul(32).ok_or(Error::Length { row: self.row })?;
+        let end = byte_offset
+            .checked_add(byte_len)
+            .ok_or(Error::Length { row: self.row })?;
+        let bytes = self
+            .payload()
+            .get(byte_offset..end)
+            .ok_or(Error::Length { row: self.row })?;
+        let mut out = [QM31::ZERO; N];
+        for (value, part) in bytes.chunks_exact(32).enumerate() {
+            out[value] = QM31::from_le_bytes(&part[..16]).ok_or(Error::NonCanonical {
+                row: self.row,
+                value: offset_values + value,
+            })?;
+        }
+        Ok(out)
+    }
+}
+#[cfg(all(test,not(feature = "validated-decode")))]
+#[test]
+fn publication_default_decode_matches_pin() {
+    for row in [0,13,14,15,25,27] {
+        for len in [5,6,20,36,37,68,69,133] {
+            for mode in [0,1,2] {
+                let mut framed=alloc::vec![0;len];
+                if mode==1 { framed.fill(0xff); }
+                if mode==2 && len>5 { framed[5..].fill(1); }
+                let record=ValidatedRecord{row,framed:&framed};
+                for offset in [0,1,2,3,usize::MAX/32,usize::MAX] {
+                    assert_eq!(record.decode_k::<0>(offset),record.decode_k_pinned::<0>(offset));
+                    assert_eq!(record.decode_k::<1>(offset),record.decode_k_pinned::<1>(offset));
+                    assert_eq!(record.decode_k::<2>(offset),record.decode_k_pinned::<2>(offset));
+                }
+            }
+        }
+    }
+}
+#[cfg(all(test,not(feature = "validated-decode")))]
+pub(crate) fn publication_compare_default_decode(bytes:&[u8]) {
+    let prefix=Prefix::parse(bytes).unwrap();
+    for row in 15..25 {
+        let record=prefix.validated_record(row).unwrap();
+        assert_eq!(record.decode_k::<28>(0),record.decode_k_pinned::<28>(0));
     }
 }

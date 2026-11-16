@@ -1011,7 +1011,8 @@ pub struct PoolV1PairCopyLinkV1 {
 
 #[inline]
 fn bank_for_row(row: usize) -> PoolV1PairTraceBankV1 {
-    if (544..864).contains(&row) {
+    // pv-aspis-r3d: `(544..864).contains(&row)` as the two comparisons it stands for.
+    if 544 <= row && row < 864 {
         PoolV1PairTraceBankV1::Late
     } else {
         PoolV1PairTraceBankV1::Stable
@@ -1486,5 +1487,32 @@ mod tests {
             QM31::from_cm31(CM31::from_m31(M31(31))),
         )
         .unwrap();
+    }
+}
+
+/// pv-aspis-r3d: the body of `bank_for_row` at 4e8dec876c7, kept verbatim only
+/// for the differential test below.
+#[cfg(test)]
+fn bank_for_row_pin(row: usize) -> PoolV1PairTraceBankV1 {
+    if (544..864).contains(&row) {
+        PoolV1PairTraceBankV1::Late
+    } else {
+        PoolV1PairTraceBankV1::Stable
+    }
+}
+
+#[cfg(test)]
+mod pv_aspis_r3d_bank_for_row {
+    use super::*;
+
+    /// Every row 0..=70_000 and edge values of `usize`.
+    #[test]
+    fn pv_aspis_r3d_bank_for_row_matches_pin_body() {
+        let mut late = 0usize;
+        for row in (0..=70_000usize).chain([1 << 32, (1 << 32) + 600, usize::MAX - 1, usize::MAX]) {
+            assert_eq!(bank_for_row(row), bank_for_row_pin(row), "row {row}");
+            late += usize::from(bank_for_row(row) == PoolV1PairTraceBankV1::Late);
+        }
+        assert_eq!(late, 320);
     }
 }

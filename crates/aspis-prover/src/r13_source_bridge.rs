@@ -46,7 +46,7 @@ fn material(hash: aspis_core::HashFn)->StateOnlyMaskMaterial {
     let cells=pool_v1_pair_forest_relation_free_mask_cells_v1().unwrap();
     let active=pool_v1_pair_forest_copy_active_rows().unwrap();
     let mut nonces=InMemoryStateOnlyMaskNonceStore::default();
-    build_mask_material_for_layout(hash,[0xab;32],context,&[0x67;32],&mut nonces,&cells,&active).unwrap()
+    build_mask_material_for_layout(LegacyHashFn(hash),[0xab;32],context,&[0x67;32],&mut nonces,&cells,&active).unwrap()
 }
 fn digest(values:&[QM31])->[u8;32] {
     let mut h=Sha256::new();for q in values {

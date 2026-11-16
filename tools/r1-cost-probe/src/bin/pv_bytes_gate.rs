@@ -45,6 +45,15 @@ fn sha(bytes: &[u8]) -> String {
 }
 
 fn describe(fixture: &r0_fixture::Fixture, proof: &[u8]) -> String {
+    // Optional retained public corpus for the packing differential test.
+    if let Some(directory) = std::env::var_os("PV_PUBLICATION_CORPUS") {
+        let directory = std::path::PathBuf::from(directory);
+        std::fs::create_dir_all(&directory).expect("public corpus directory");
+        let name = sha(proof);
+        std::fs::write(directory.join(format!("{name}.proof")),proof).expect("public proof corpus");
+        let statement = aspis_statement::pool_v1::encode_pool_v1_pair_forest_terminal_statement_v1(&fixture.statement).unwrap();
+        std::fs::write(directory.join(format!("{name}.statement")),statement).expect("public statement corpus");
+    }
     match one_tx::pack(fixture.statement.semantic_public(), proof, LegacyHashFn(HOST_HASH)) {
         Ok(packed) => format!(
             "pinned_len={} pinned_sha256={} packed_len={} packed_sha256={}",

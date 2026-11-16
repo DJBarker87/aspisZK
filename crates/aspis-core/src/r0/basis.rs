@@ -26,7 +26,7 @@ pub fn natural<E: CodeField>(mut j: usize, x: E) -> E {
         if j & 1 != 0 {
             out = out.mul(factor);
         }
-        j >>= 1;
+        j >>= 1u32;
         if j != 0 {
             factor = double(factor);
         }
@@ -216,5 +216,53 @@ impl NaturalBasis {
             }
         }
         Ok(())
+    }
+}
+
+/// pv-aspis-r3c: `natural` against its body at 4e8dec876c7 (shift amount `1` in place of `1u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_natural {
+    use super::*;
+    use crate::field::{WideExact, QM31};
+
+    fn natural_pinned<E: CodeField>(mut j: usize, x: E) -> E {
+        let mut factor = x;
+        let mut out = E::ONE;
+        while j != 0 {
+            if j & 1 != 0 {
+                out = out.mul(factor);
+            }
+            j >>= 1;
+            if j != 0 {
+                factor = double(factor);
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn pv_aspis_r3c_natural_matches_pinned() {
+        let mut state = 0x082e_fa98_ec4e_6c89u64;
+        let mut next = || {
+            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            state
+        };
+        let p = u64::from(crate::field::P);
+        let indices = [0usize, 1, 2, 3, 255, 256, 1023, 1024, (1 << 18) - 1, 1 << 18, (1 << 20) - 1, usize::MAX >> 1, usize::MAX - 1, usize::MAX];
+        for case in 0..512u64 {
+            let m = M31(match case { 0 => 0, 1 => 1, 2 => (p - 1) as u32, _ => ((next() >> 33) % p) as u32 });
+            let q = <QM31 as CodeField>::from_m31(m).add(if case % 2 == 0 { QM31::ONE } else { QM31::ZERO });
+            let mut limbs = [0u32; 8];
+            for limb in &mut limbs {
+                *limb = ((next() >> 33) % p) as u32;
+            }
+            let w = WideExact::from_limbs(limbs).expect("canonical limbs");
+            let random = next() as usize;
+            for j in indices.into_iter().chain([random, random >> 44, random >> 54]) {
+                assert!(natural(j, m) == natural_pinned(j, m), "M31 {j} {m:?}");
+                assert!(natural(j, q) == natural_pinned(j, q), "QM31 {j} {q:?}");
+                assert!(natural(j, w) == natural_pinned(j, w), "WideExact {j} {limbs:?}");
+            }
+        }
     }
 }

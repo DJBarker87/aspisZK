@@ -599,15 +599,15 @@ fn eq_row(point: &[QM31; 10], row: usize) -> QM31 {
 }
 
 fn sparse_eq_weights(point: &[QM31; 10]) -> Vec<(usize, QM31)> {
-    let trailing_boolean = point
-        .iter()
-        .rev()
-        .take_while(|value| **value == QM31::ZERO || **value == QM31::ONE)
-        .count();
-    let prefix_len = point.len() - trailing_boolean;
+    // pv-aspis-r2s: `point.iter().rev().take_while(|value| **value == ZERO ||
+    // **value == ONE).count()` is the counted loop of `trailing_boolean_count`
+    // (at the end of this file). pv-aspis-r3d: the two counts are u32 from
+    // their source (they are shift amounts); `point` has ten coordinates.
+    let trailing_boolean = trailing_boolean_count(point);
+    let prefix_len = 10u32 - trailing_boolean;
     let mut suffix = 0usize;
-    for coordinate in &point[prefix_len..] {
-        suffix = (suffix << 1) | usize::from(*coordinate == QM31::ONE);
+    for coordinate in &point[prefix_len as usize..] {
+        suffix = (suffix << 1u32) | usize::from(*coordinate == QM31::ONE);
     }
     // pv-aspis-rw (extraction rewrite, behaviour unchanged): the loop over the
     // prefixes is `sparse_eq_weight_rows` and its inner loop
@@ -626,8 +626,8 @@ fn sparse_eq_weights(point: &[QM31; 10]) -> Vec<(usize, QM31)> {
 #[inline]
 fn sparse_eq_weight_rows(
     point: &[QM31; 10],
-    prefix_len: usize,
-    trailing_boolean: usize,
+    prefix_len: u32,
+    trailing_boolean: u32,
     suffix: usize,
 ) -> Vec<(usize, QM31)> {
     let count = 1usize << prefix_len;
@@ -647,11 +647,11 @@ fn sparse_eq_weight_rows(
 /// `sparse_eq_weight_step` (the former inner loop, as a function of its own so
 /// that no loop is nested).
 #[inline]
-fn sparse_eq_prefix_weight(point: &[QM31; 10], prefix: usize, prefix_len: usize) -> QM31 {
+fn sparse_eq_prefix_weight(point: &[QM31; 10], prefix: usize, prefix_len: u32) -> QM31 {
     let mut weight = QM31::ONE;
-    let mut coordinate = 0;
+    let mut coordinate = 0u32;
     while coordinate < prefix_len {
-        weight = sparse_eq_weight_step(weight, prefix, prefix_len, coordinate, point[coordinate]);
+        weight = sparse_eq_weight_step(weight, prefix, prefix_len, coordinate, point[coordinate as usize]);
         coordinate += 1;
     }
     weight
@@ -664,8 +664,8 @@ fn sparse_eq_prefix_weight(point: &[QM31; 10], prefix: usize, prefix_len: usize)
 fn sparse_eq_weight_step(
     weight: QM31,
     prefix: usize,
-    prefix_len: usize,
-    coordinate: usize,
+    prefix_len: u32,
+    coordinate: u32,
     value: QM31,
 ) -> QM31 {
     let bit = (prefix >> (prefix_len - 1 - coordinate)) & 1;
@@ -913,13 +913,13 @@ pub fn multilinear_evaluate_qm31(column: &[QM31], point: &[QM31; 10]) -> Option<
     if column.len() != TRACE_ROWS {
         return None;
     }
-    Some(
-        sparse_eq_weights(point)
-            .into_iter()
-            .fold(QM31::ZERO, |sum, (row, weight)| {
-                sum.add(weight.mul(column[row]))
-            }),
-    )
+    // pv-aspis-r2s: counted loop in place of `.into_iter().fold(QM31::ZERO, ..)`
+    // over the (row, weight) pairs, in the same order.
+    let weights = sparse_eq_weights(point);
+    let mut sum = QM31::ZERO;
+    let mut index = 0usize;
+    while index < weights.len() { sum = sum.add(weights[index].1.mul(column[weights[index].0])); index += 1; }
+    Some(sum)
 }
 
 #[inline(always)]
@@ -4119,5 +4119,98 @@ mod tests {
             .unwrap();
             assert_eq!(terminal, table[row], "Boolean row {row}");
         }
+    }
+}
+
+/// pv-aspis-r2s: the number of trailing coordinates of `point` that are zero
+/// or one: `point.iter().rev().take_while(|value| **value == QM31::ZERO ||
+/// **value == QM31::ONE).count()` as a counted loop from the last coordinate
+/// that stops at the first other value. pv-aspis-r3d: the result is a u32,
+/// counted next to the index (`count32` and `count` are equal throughout), so
+/// that the shift amounts derived from it need no cast.
+fn trailing_boolean_count(point: &[QM31; 10]) -> u32 {
+    let mut count = 0usize;
+    let mut count32 = 0u32;
+    let mut scanning = true;
+    while count < point.len() && scanning {
+        let value = point[point.len() - 1 - count];
+        if value == QM31::ZERO || value == QM31::ONE {
+            count += 1;
+            count32 += 1;
+        } else {
+            scanning = false;
+        }
+    }
+    count32
+}
+
+/// Bodies at 6eccfb5dfa2, kept only for the differential test of the
+/// pv-aspis-r2s rewrites (`sparse_eq_weights` itself is compared with its pin
+/// body by `pv_aspis_rw_sparse_eq_weights_matches_pin_body`).
+#[cfg(test)]
+mod pv_aspis_r2s_tests {
+    use super::*;
+    use aspis_core::field::{CM31, P};
+
+    fn multilinear_evaluate_qm31_pin(column: &[QM31], point: &[QM31; 10]) -> Option<QM31> {
+        if column.len() != TRACE_ROWS {
+            return None;
+        }
+        Some(
+            sparse_eq_weights_pin(point)
+                .into_iter()
+                .fold(QM31::ZERO, |sum, (row, weight)| {
+                    sum.add(weight.mul(column[row]))
+                }),
+        )
+    }
+
+    #[test]
+    fn pv_aspis_r2s_trailing_count_and_multilinear_match_old_bodies() {
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let m = |s: u64| M31((s % u64::from(P)) as u32);
+            QM31 {
+                c0: CM31::new(m(state), m(state >> 20)),
+                c1: CM31::new(m(state >> 7), m(state >> 31)),
+            }
+        };
+        let column: alloc::vec::Vec<QM31> = (0..TRACE_ROWS).map(|_| next()).collect();
+        for trailing in 0..=10usize {
+            for pattern in 0..1usize << trailing {
+                for interior in [false, true] {
+                    let mut point = [QM31::ZERO; 10];
+                    for (index, value) in point.iter_mut().enumerate() {
+                        *value = if index >= 10 - trailing {
+                            if (pattern >> (index + trailing - 10)) & 1 == 0 {
+                                QM31::ZERO
+                            } else {
+                                QM31::ONE
+                            }
+                        } else if interior && index % 2 == 0 && index + 1 < 10 - trailing {
+                            QM31::ONE
+                        } else {
+                            next()
+                        };
+                    }
+                    let old_count = point
+                        .iter()
+                        .rev()
+                        .take_while(|value| **value == QM31::ZERO || **value == QM31::ONE)
+                        .count();
+                    assert_eq!(trailing_boolean_count(&point) as usize, old_count);
+                    if trailing >= 4 || pattern == 0 {
+                        assert_eq!(
+                            multilinear_evaluate_qm31(&column, &point),
+                            multilinear_evaluate_qm31_pin(&column, &point)
+                        );
+                    }
+                }
+            }
+        }
+        assert_eq!(multilinear_evaluate_qm31(&column[1..], &[QM31::ZERO; 10]), None);
     }
 }

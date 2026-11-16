@@ -161,7 +161,7 @@ fn push_rel_list(out: &mut Vec<Vec<u32>>, rs: &[Vec<(usize, W)>], bw: usize) {
 fn any_out_of_range(qs: &[usize]) -> bool {
     let mut i = 0;
     while i < qs.len() {
-        if qs[i] >= 1 << 18 {
+        if qs[i] >= 1 << 18u32 {
             return true;
         }
         i += 1;
@@ -297,10 +297,10 @@ fn extracted_builders(p: &Pub, cert: &Cert, ln: &Lanes, pb: &mut ck::Pub, transp
     let sel1 = c1_selections(&cert.lifts);
     let selh: Vec<u32> = cert.lifts[16].sel.clone();
     pb.lo = aspis_r1_cert_build::fill_lo(&al, &zz, &tr, &sx, &sy, &inact, &sel1, &selh, nq);
-    let fq = family(ln, &cert.qp, false)?;
+    let fq = family(&p.cx, ln, &cert.qp, false)?;
     let (kq, rq, lq) = fam_desc(&fq);
     pb.own = aspis_r1_cert_build::fill_own(&al, &zz, &tr, &sx, &sy, &inact, &kq, &rq, &lq, kq.len(), 376, nq);
-    let fg = family_single(ln, &cert.bc_g, true)?;
+    let fg = family_single(&p.cx, ln, &cert.bc_g, true)?;
     let (_, rg, lg) = fam_desc(&fg);
     let kg = vec![10u32; rg.len()];
     pb.gown = aspis_r1_cert_build::fill_own(&al, &zz, &tr, &sx, &sy, &inact, &kg, &rg, &lg, kg.len(), 376, nq);
@@ -611,4 +611,584 @@ pub fn p_r1_check(ch: &R1PublicChallenges) -> (bool, R1CheckTimes) {
     let verdict = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| transport_gate(d18_transport()) && p_r1_stages(ch, &mut clk)));
     QUIET.with(|q| q.set(false));
     (matches!(verdict, Ok(true)), clk.tm)
+}
+
+/// pv-aspis-z4 (2026-11-12): the functions whose shift amounts were retyped
+/// `u32` and `axpy_acc` (remainder bound before the store), each against its
+/// body at d78cbfaa403 copied verbatim (`*_pinned`).  Fixed vectors, edge
+/// values and generated inputs (xorshift64*, fixed seeds).  These are tests on
+/// the listed inputs; they state nothing about other inputs.
+#[cfg(test)]
+mod pv_aspis_z4_unit {
+    use super::*;
+
+    struct G(u64);
+    impl G {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 >> 12;
+            self.0 ^= self.0 << 25;
+            self.0 ^= self.0 >> 27;
+            self.0 = self.0.wrapping_mul(0x2545_f491_4f6c_dd1d);
+            self.0
+        }
+        fn m(&mut self) -> M31 {
+            M31(((self.next() >> 33) as u32) % P)
+        }
+        fn q(&mut self) -> QM31 {
+            QM31 { c0: CM31::new(self.m(), self.m()), c1: CM31::new(self.m(), self.m()) }
+        }
+        fn qs(&mut self) -> [QM31; 10] {
+            core::array::from_fn(|_| self.q())
+        }
+        fn ms(&mut self) -> [M31; 10] {
+            core::array::from_fn(|_| self.m())
+        }
+    }
+
+    fn inactive_pinned(r: usize) -> bool {
+        ACTIVE[r / 16] & (1 << (r % 16)) == 0
+    }
+    fn eq_pinned(a: &[QM31; 10], r: usize) -> QM31 {
+        let mut v = QM31::ONE;
+        let mut i = 0;
+        while i < 10 {
+            let x = a[i];
+            v = v.mul(if r >> (9 - i) & 1 == 1 { x } else { QM31::ONE.sub(x) });
+            i += 1;
+        }
+        v
+    }
+    fn boolean_sum_pinned(w: &[M31; 10], r: usize) -> M31 {
+        let mut boolean = M31::ZERO;
+        let mut i = 0;
+        while i < 10 {
+            if r >> (9 - i) & 1 == 1 {
+                boolean = boolean.add(w[i]);
+            }
+            i += 1;
+        }
+        boolean
+    }
+    fn round_b_pinned(a: &[QM31; 10], w: &[M31; 10], r: usize, j: usize) -> QM31 {
+        let mut b = QM31::ZERO;
+        let mut i = 0;
+        while i < j {
+            b = b.add(a[i].mul_m31(w[i]));
+            i += 1;
+        }
+        let mut i = j + 1;
+        while i < 10 {
+            if r >> (9 - i) & 1 == 1 {
+                b = b.add(QM31::from_m31(w[i]));
+            }
+            i += 1;
+        }
+        b
+    }
+    fn round_row_step_pinned(a: &[QM31; 10], w: &[M31; 10], r: usize, c: usize, e: usize, rot: QM31, j: usize, pref: QM31, out: Vec<QM31>) -> (Vec<QM31>, QM31) {
+        let b = round_b_pinned(a, w, r, j);
+        let p = bump_first(poly_power(b, w[j], e), c == 10);
+        let bit = r >> (9 - j) & 1;
+        let full = spread(&p, pref, rot, bit);
+        let out = push_round(out, &full);
+        (out, next_pref(pref, a[j], bit))
+    }
+    fn tail_row_co_pinned(a: &[QM31; 10], co: usize) -> Vec<QM31> {
+        let mut out = vec![QM31::ZERO; 271];
+        if co >= 56 {
+            return out;
+        }
+        let m = if co < 28 { 8 } else { 9 };
+        let d = co % 28;
+        let endpoint_sum = q(if d == 0 { 2 } else { 1 });
+        out[0] = endpoint_sum.mul_m31(M31(512));
+        for j in 0..10 {
+            if j < m {
+                out[1 + 27 * j] = endpoint_sum.mul_m31(M31(1 << (8 - j)));
+            } else if j == m {
+                if d != 1 {
+                    out[1 + 27 * j + if d == 0 { 0 } else { d - 1 }] = q(1 << (9 - j));
+                }
+            } else {
+                out[1 + 27 * j] = a[m].pow(d as u64).mul_m31(M31(1 << (9 - j)));
+            }
+        }
+        out
+    }
+    fn row_pinned(j: usize) -> usize {
+        let mut out = 0;
+        for d in 0..5 {
+            out |= ((j >> (2 * d)) & 3) << (2 * r1::TAU[d]);
+        }
+        out
+    }
+    fn tensor_entry_pinned(f: &[[QM31; 4]; 5], j: usize) -> QM31 {
+        let mut v = QM31::ONE;
+        let mut d = 0;
+        while d < 5 {
+            v = v.mul(f[d][(j >> (2 * d)) & 3]);
+            d += 1;
+        }
+        v
+    }
+    fn d18_entry_pinned(r: usize) -> u16 {
+        ((r >> 6 & 3) + 4 * (r >> 8 & 3) + 16 * (r >> 4 & 3) + 64 * (r & 3) + 256 * (r >> 2 & 3)) as u16
+    }
+    fn unit_eval_step_pinned(levels: &[Vec<M31>], d: usize, i: usize, b: usize, v: M31) -> M31 {
+        if d >> b & 1 == 1 {
+            v.mul(levels[b][i >> b])
+        } else {
+            v
+        }
+    }
+    fn rev_pinned(width: usize, x: usize) -> usize {
+        let mut acc = 0;
+        let mut b = 0;
+        while b < width {
+            acc |= ((x >> b) & 1) << (width - 1 - b);
+            b += 1;
+        }
+        acc
+    }
+    fn nat_line_pinned(x: M31, j: usize) -> M31 {
+        let mut out = M31::ONE;
+        let mut t = x;
+        let mut j = j;
+        while j > 0 {
+            if j & 1 == 1 {
+                out = out.mul(t);
+            }
+            t = t2(t);
+            j >>= 1;
+        }
+        out
+    }
+    fn red_pinned(x: u64) -> u32 {
+        let x = (x & PM) + (x >> 31);
+        let x = (x & PM) + (x >> 31);
+        let x = x as u32;
+        if x >= PU { x - PU } else { x }
+    }
+    fn any_out_of_range_pinned(qs: &[usize]) -> bool {
+        let mut i = 0;
+        while i < qs.len() {
+            if qs[i] >= 1 << 18 {
+                return true;
+            }
+            i += 1;
+        }
+        false
+    }
+    fn axpy_acc_pinned(mut acc: Vec<u64>, x: u32, b: &[u32], off: usize, nj: usize) -> Vec<u64> {
+        assert!(off + nj <= b.len());
+        let mut j = 0;
+        while j < nj {
+            acc[j] = (acc[j] + x as u64 * b[off + j] as u64) % PM;
+            j += 1;
+        }
+        acc
+    }
+
+    #[test]
+    fn pv_aspis_z4_integer_functions_match_pinned_bodies() {
+        for r in 0..N {
+            assert_eq!(inactive(r), inactive_pinned(r), "inactive r={r}");
+            assert_eq!(d18_entry(r), d18_entry_pinned(r), "d18_entry r={r}");
+        }
+        for j in 0..(1usize << 16) {
+            assert_eq!(d18_entry(j), d18_entry_pinned(j), "d18_entry r={j}");
+            assert_eq!(r1::row(j), row_pinned(j), "row j={j}");
+        }
+        for width in 0..=24usize {
+            let top = if width < 12 { 1usize << width } else { 4096 };
+            for x in 0..top {
+                assert_eq!(rev(width as u32, x), rev_pinned(width, x), "rev width={width} x={x}");
+            }
+        }
+        let mut g = G(0x0123_4567_89ab_cdef);
+        for _ in 0..4096 {
+            let (width, x) = ((g.next() % 40) as usize, g.next() as usize);
+            assert_eq!(rev(width as u32, x), rev_pinned(width, x), "rev width={width} x={x}");
+        }
+        let edges: [u64; 12] = [0, 1, PM - 1, PM, PM + 1, 2 * PM, (1 << 31) - 1, 1 << 31, (1 << 62) - 1, 1 << 62, u64::MAX - 1, u64::MAX];
+        for x in edges {
+            assert_eq!(red(x), red_pinned(x), "red x={x}");
+        }
+        for _ in 0..100_000 {
+            let x = g.next();
+            assert_eq!(red(x), red_pinned(x), "red x={x}");
+        }
+        let lists: [&[usize]; 7] = [&[], &[0], &[(1 << 18) - 1], &[1 << 18], &[5, 7, 1 << 18], &[usize::MAX, 0], &[1, 2, 3, (1 << 18) + 1, 4]];
+        for qs in lists {
+            assert_eq!(any_out_of_range(qs), any_out_of_range_pinned(qs), "any_out_of_range {qs:?}");
+        }
+        for _ in 0..2048 {
+            let n = (g.next() % 30) as usize;
+            let qs: Vec<usize> = (0..n).map(|_| (g.next() % ((1 << 18) + 3)) as usize).collect();
+            assert_eq!(any_out_of_range(&qs), any_out_of_range_pinned(&qs), "any_out_of_range {qs:?}");
+        }
+    }
+
+    #[test]
+    fn pv_aspis_z4_axpy_acc_matches_pinned_body() {
+        let mut g = G(0xfeed_face_cafe_beef);
+        let mut cases: Vec<(Vec<u64>, u32, Vec<u32>, usize, usize)> = vec![
+            (vec![], 0, vec![], 0, 0),
+            (vec![0; 4], 0, vec![0; 4], 0, 4),
+            (vec![PM - 1; 4], PU - 1, vec![PU - 1; 6], 2, 4),
+            (vec![PM; 3], PU, vec![PU; 3], 0, 3),
+            (vec![u32::MAX as u64; 3], u32::MAX, vec![u32::MAX; 5], 1, 3),
+            (vec![1, 2, 3, 4, 5], 7, vec![9, 8, 7, 6], 1, 3),
+        ];
+        for _ in 0..2048 {
+            let nj = (g.next() % 20) as usize;
+            let off = (g.next() % 5) as usize;
+            let extra = (g.next() % 4) as usize;
+            let acc: Vec<u64> = (0..nj + extra).map(|_| g.next() % PM).collect();
+            let b: Vec<u32> = (0..off + nj + extra).map(|_| g.m().0).collect();
+            cases.push((acc, g.m().0, b, off, nj));
+        }
+        for (n, (acc, x, b, off, nj)) in cases.into_iter().enumerate() {
+            assert_eq!(axpy_acc(acc.clone(), x, &b, off, nj), axpy_acc_pinned(acc, x, &b, off, nj), "case {n}");
+        }
+    }
+
+    #[test]
+    fn pv_aspis_z4_field_functions_match_pinned_bodies() {
+        let mut g = G(0x9e37_79b9_7f4a_7c15);
+        let mut alphas: Vec<[QM31; 10]> = vec![[QM31::ZERO; 10], [QM31::ONE; 10]];
+        for _ in 0..6 {
+            alphas.push(g.qs());
+        }
+        for (n, a) in alphas.iter().enumerate() {
+            let w = if n == 0 { [M31::ZERO; 10] } else { g.ms() };
+            for r in 0..N {
+                assert!(eq(a, r) == eq_pinned(a, r), "eq case {n} r={r}");
+                assert!(boolean_sum(&w, r) == boolean_sum_pinned(&w, r), "boolean_sum case {n} r={r}");
+            }
+            for r in [0usize, 1, 2, 341, 682, 1022, 1023] {
+                for j in 0..10 {
+                    assert!(round_b(a, &w, r, j) == round_b_pinned(a, &w, r, j), "round_b case {n} r={r} j={j}");
+                    for (c, e) in [(0usize, 1usize), (3, 7), (10, 21)] {
+                        let (rot, pref) = (g.q(), g.q());
+                        let out = vec![g.q(); 3];
+                        let got = round_row_step(a, &w, r, c, e, rot, j, pref, out.clone());
+                        let want = round_row_step_pinned(a, &w, r, c, e, rot, j, pref, out);
+                        assert!(got == want, "round_row_step case {n} r={r} j={j} c={c} e={e}");
+                    }
+                }
+            }
+            for co in 0..60 {
+                assert!(tail_row_co(a, co) == tail_row_co_pinned(a, co), "tail_row_co case {n} co={co}");
+            }
+            let f: [[QM31; 4]; 5] = core::array::from_fn(|_| core::array::from_fn(|_| g.q()));
+            for j in 0..N {
+                assert!(r1::tensor_entry_for_test(&f, j) == tensor_entry_pinned(&f, j), "tensor_entry case {n} j={j}");
+            }
+        }
+        for _ in 0..64 {
+            let levels: Vec<Vec<M31>> = (0..9usize).map(|b| (0..(512usize >> b)).map(|_| g.m()).collect()).collect();
+            let v = g.m();
+            for b in 0..9usize {
+                for (d, i) in [(0usize, 0usize), (1, 0), (511, 511), (341, 170), (256, 511), ((g.next() % 512) as usize, (g.next() % 512) as usize)] {
+                    assert!(unit_eval_step(&levels, d, i, b as u32, v) == unit_eval_step_pinned(&levels, d, i, b, v), "unit_eval_step d={d} i={i} b={b}");
+                }
+            }
+        }
+        for _ in 0..256 {
+            let x = g.m();
+            for j in (0..64usize).chain([255, 256, 511, 1023, 1024, 4095, 65535]) {
+                assert!(nat_line(x, j) == nat_line_pinned(x, j), "nat_line j={j}");
+            }
+        }
+        for (x, j) in [(M31::ZERO, 0usize), (M31::ZERO, 5), (M31::ONE, 1023), (M31(P - 1), 1023), (M31(P - 1), usize::MAX)] {
+            assert!(nat_line(x, j) == nat_line_pinned(x, j), "nat_line edge j={j}");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // pv-aspis-z4 (2026-11-14, after the reading review sc-z4review-20261114):
+    // panics are compared, not only values.  `caught` maps a panic to None;
+    // old and new must both panic or both return the same value.  Under the
+    // z4 manifest (overflow checks on) a shift at or above the bit width and
+    // an integer overflow panic; under the client manifest (checks off) they
+    // wrap, and the same assertions then compare the wrapped values.
+
+    fn caught<T>(f: impl FnOnce() -> T) -> Option<T> {
+        install_quiet_hook();
+        QUIET.with(|q| q.set(true));
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).ok();
+        QUIET.with(|q| q.set(false));
+        r
+    }
+    /// True when this build panics on a shift at the bit width.
+    fn checks_on() -> bool {
+        caught(|| 1u32 << std::hint::black_box(32u32)).is_none()
+    }
+    /// Amounts and indices around every width, around 2^31 and 2^32 and at the
+    /// top of the type (those that fit `usize`).
+    fn big_edges() -> Vec<usize> {
+        let mut v: Vec<u64> = (0..=70).collect();
+        for k in [31u32, 32, 33, 40, 63] {
+            let p = 1u64 << k;
+            v.extend([p - 2, p - 1, p, p + 1, p + 2, p + 5, p + 9, p + 15, p + 31, p + 32, p + 63, p + 64, p + 65]);
+        }
+        v.extend([1023, 1024, 1025, 65535, 65536, u64::MAX - 64, u64::MAX - 1, u64::MAX]);
+        v.into_iter().filter_map(|x| usize::try_from(x).ok()).collect()
+    }
+
+    /// `sh`: a shift by `sh(n)` against the shift by the `usize` amount `n`
+    /// (the text before 89b4480741a), both directions, on u32, u64 and usize.
+    #[test]
+    fn pv_aspis_z4_sh_matches_usize_shift_amount() {
+        for n in big_edges() {
+            if n <= 0xffff_ffff {
+                assert_eq!(sh(n) as usize, n, "sh n={n}");
+            } else {
+                assert!(sh(n) >= 0x8000_0000 && sh(n) & 63 == (n & 63) as u32, "sh n={n}");
+            }
+            for x in [0u32, 1, 2, 0x8000_0001, 0x1234_5678, u32::MAX] {
+                assert_eq!(caught(|| x >> sh(n)), caught(|| x >> n), "u32 >> x={x} n={n}");
+                assert_eq!(caught(|| x << sh(n)), caught(|| x << n), "u32 << x={x} n={n}");
+            }
+            for x in [0u64, 1, 2, 0x8000_0000_0000_0001, 0x0123_4567_89ab_cdef, u64::MAX] {
+                assert_eq!(caught(|| x >> sh(n)), caught(|| x >> n), "u64 >> x={x} n={n}");
+                assert_eq!(caught(|| x << sh(n)), caught(|| x << n), "u64 << x={x} n={n}");
+                let y = x as usize;
+                assert_eq!(caught(|| y >> sh(n)), caught(|| y >> n), "usize >> x={y} n={n}");
+                assert_eq!(caught(|| y << sh(n)), caught(|| y << n), "usize << x={y} n={n}");
+            }
+        }
+    }
+
+    /// Every function with a changed shift, on inputs that reach amounts at
+    /// and above the bit width and indices outside the tables.
+    #[test]
+    fn pv_aspis_z4_shift_functions_match_pinned_bodies_with_panics() {
+        let mut g = G(0x5bd1_e995_0f0f_3c3c);
+        let big = big_edges();
+        for &r in &big {
+            assert_eq!(caught(|| inactive(r)), caught(|| inactive_pinned(r)), "inactive r={r}");
+            assert_eq!(caught(|| d18_entry(r)), caught(|| d18_entry_pinned(r)), "d18_entry r={r}");
+            assert_eq!(caught(|| r1::row(r)), caught(|| row_pinned(r)), "row j={r}");
+        }
+        let (a, w) = (g.qs(), g.ms());
+        let f: [[QM31; 4]; 5] = core::array::from_fn(|_| core::array::from_fn(|_| g.q()));
+        let (rot, pref) = (g.q(), g.q());
+        for &r in &big {
+            assert!(caught(|| eq(&a, r)) == caught(|| eq_pinned(&a, r)), "eq r={r}");
+            assert!(caught(|| boolean_sum(&w, r)) == caught(|| boolean_sum_pinned(&w, r)), "boolean_sum r={r}");
+            assert!(caught(|| r1::tensor_entry_for_test(&f, r)) == caught(|| tensor_entry_pinned(&f, r)), "tensor_entry j={r}");
+            assert!(caught(|| tail_row_co(&a, r)) == caught(|| tail_row_co_pinned(&a, r)), "tail_row_co co={r}");
+            assert!(caught(|| nat_line(M31(P - 2), r)) == caught(|| nat_line_pinned(M31(P - 2), r)), "nat_line j={r}");
+        }
+        for co in 0..80usize {
+            assert!(caught(|| tail_row_co(&a, co)) == caught(|| tail_row_co_pinned(&a, co)), "tail_row_co co={co}");
+        }
+        let js: Vec<usize> = (0..14).chain([63, 64, 65, usize::MAX - 1, usize::MAX]).chain(big.iter().copied().filter(|&x| x > 0xffff_0000)).collect();
+        for &j in &js {
+            for r in [0usize, 1, 682, 1023, 1024, usize::MAX] {
+                assert!(caught(|| round_b(&a, &w, r, j)) == caught(|| round_b_pinned(&a, &w, r, j)), "round_b r={r} j={j}");
+                for (c, e) in [(0usize, 0usize), (0, 1), (3, 7), (10, 21), (10, 27)] {
+                    let out = vec![rot; 2];
+                    let got = caught(|| round_row_step(&a, &w, r, c, e, rot, j, pref, out.clone()));
+                    let want = caught(|| round_row_step_pinned(&a, &w, r, c, e, rot, j, pref, out.clone()));
+                    assert!(got == want, "round_row_step r={r} j={j} c={c} e={e}");
+                }
+            }
+        }
+        // unit_eval_step: the bit index is now a u32; every u32 edge against
+        // the pinned body at the same value.  levels has 9 entries, so b >= 9
+        // panics at the index or at the shift in both.
+        let levels: Vec<Vec<M31>> = (0..9usize).map(|b| (0..(512usize >> b)).map(|_| g.m()).collect()).collect();
+        let v = g.m();
+        let bs: Vec<u32> = (0..=80).chain([0x7fff_ffff, 0x8000_0000, 0x8000_0005, u32::MAX - 1, u32::MAX]).collect();
+        for &b in &bs {
+            for d in [0usize, 1, 2, 255, 256, 511, usize::MAX] {
+                for i in [0usize, 1, 511, 512, usize::MAX] {
+                    let got = caught(|| unit_eval_step(&levels, d, i, b, v));
+                    let want = caught(|| unit_eval_step_pinned(&levels, d, i, b as usize, v));
+                    assert!(got == want, "unit_eval_step d={d} i={i} b={b}");
+                }
+            }
+        }
+        // rev: width is now a u32.  Widths through and above the bit width;
+        // the largest widths only where the first shift panics (checks on),
+        // since without checks the loop would run width times.
+        let mut widths: Vec<u32> = (0..=70).chain([100, 127, 128, 129, 200]).collect();
+        if checks_on() {
+            widths.extend([0x7fff_ffff, 0x8000_0000, 0xffff_fffe, u32::MAX]);
+        }
+        for &width in &widths {
+            for x in [0usize, 1, 2, 3, 0x5555, 0xffff, 0x2_aaaa, 0x3_ffff, 1 << 31, usize::MAX >> 1, usize::MAX - 1, usize::MAX] {
+                assert_eq!(caught(|| rev(width, x)), caught(|| rev_pinned(width as usize, x)), "rev width={width} x={x}");
+            }
+        }
+    }
+
+    /// axpy_acc on inputs where the old text panics or wraps: the sum over
+    /// u64, a short `acc`, a short `b`, and `off + nj` over usize.
+    #[test]
+    fn pv_aspis_z4_axpy_acc_matches_pinned_body_with_panics() {
+        let m = u32::MAX;
+        let cases: Vec<(Vec<u64>, u32, Vec<u32>, usize, usize)> = vec![
+            (vec![u64::MAX], m, vec![m], 0, 1),
+            (vec![u64::MAX], 1, vec![1], 0, 1),
+            (vec![u64::MAX], 0, vec![0], 0, 1),
+            (vec![u64::MAX - 5], 1, vec![5], 0, 1),
+            (vec![u64::MAX - 5], 1, vec![6], 0, 1),
+            (vec![(1 << 33) - 1], m, vec![m], 0, 1),
+            (vec![1 << 33], m, vec![m], 0, 1),
+            (vec![7, u64::MAX, 9], m, vec![3, m, 4], 0, 3),
+            (vec![7, 8, u64::MAX - 1], PU - 1, vec![1, 2, PU - 1, 5], 1, 3),
+            (vec![1, 2], 3, vec![4, 5, 6], 0, 3),
+            (vec![], 3, vec![4, 5, 6], 0, 1),
+            (vec![1, 2, 3], 3, vec![4, 5], 0, 3),
+            (vec![1, 2, 3], 3, vec![4, 5, 6], 1, 3),
+            (vec![1, 2, 3], 3, vec![4, 5, 6], 3, 1),
+            (vec![1, 2, 3], 3, vec![4, 5, 6], 4, 0),
+            (vec![1, 2, 3], 3, vec![4, 5, 6], usize::MAX, 0),
+            (vec![1, 2, 3], 3, vec![4, 5, 6], usize::MAX, 1),
+            (vec![1, 2, 3], 3, vec![4, 5, 6], usize::MAX, 2),
+            (vec![1, 2, 3], 3, vec![4, 5, 6], 0, usize::MAX),
+            (vec![1, 2, 3], 3, vec![4, 5, 6], 1, usize::MAX),
+            (vec![], 0, vec![], usize::MAX, usize::MAX),
+        ];
+        for (n, (acc, x, b, off, nj)) in cases.into_iter().enumerate() {
+            let got = caught(|| axpy_acc(acc.clone(), x, &b, off, nj));
+            let want = caught(|| axpy_acc_pinned(acc.clone(), x, &b, off, nj));
+            assert_eq!(got, want, "case {n}");
+        }
+        let mut g = G(0x1357_9bdf_2468_ace0);
+        for n in 0..4096 {
+            let nj = (g.next() % 6) as usize;
+            let off = (g.next() % 4) as usize;
+            let acc: Vec<u64> = (0..(g.next() % 7) as usize).map(|_| if g.next() % 3 == 0 { u64::MAX - g.next() % (1 << 34) } else { g.next() % PM }).collect();
+            let b: Vec<u32> = (0..(g.next() % 9) as usize).map(|_| if g.next() % 2 == 0 { m - (g.next() % 4) as u32 } else { g.m().0 }).collect();
+            let x = if g.next() % 2 == 0 { m } else { g.m().0 };
+            let got = caught(|| axpy_acc(acc.clone(), x, &b, off, nj));
+            let want = caught(|| axpy_acc_pinned(acc.clone(), x, &b, off, nj));
+            assert_eq!(got, want, "generated case {n}");
+        }
+    }
+
+    /// `Lanes` at d78cbfaa403, verbatim except the type name: the context is
+    /// a stored borrow.
+    struct LanesPinned<'a> {
+        cx: &'a Ctx,
+        rr: Vec<Vec<Vec<QM31>>>,
+        zero: Vec<Vec<Src>>,
+    }
+    impl<'a> LanesPinned<'a> {
+        fn new_with(cx: &'a Ctx, tr: &[u16; N]) -> Self {
+            let rr = all_lane_rows(&cx.a, tr);
+            let mut l = LanesPinned { cx, rr, zero: Vec::new() };
+            l.zero = l.zero_sources();
+            l
+        }
+        /// zero[li][k] = raw(li, 0, k).
+        fn zero_sources(&self) -> Vec<Vec<Src>> {
+            let mut zero: Vec<Vec<Src>> = Vec::with_capacity(LANES);
+            let mut li = 0;
+            while li < LANES {
+                zero.push(self.zero_lane(li));
+                li += 1;
+            }
+            zero
+        }
+        fn zero_lane(&self, li: usize) -> Vec<Src> {
+            let mut zk: Vec<Src> = Vec::new();
+            let mut k = 0;
+            while k < per_row(li) {
+                zk.push(self.raw(li, 0, k));
+                k += 1;
+            }
+            zk
+        }
+        fn raw(&self, li: usize, r: usize, k: usize) -> Src {
+            let cx = self.cx;
+            if li < 10 {
+                (cx.br[r][1..].to_vec(), cx.batched(phys(li), W::ONE, r), self.rr[li][r].clone())
+            } else {
+                let x = tower(k);
+                (d_own(cx, r, x), cx.batched(phys(li), wq(x), r), scale(&self.rr[li][r], x))
+            }
+        }
+        fn row_of(&self, li: usize, i: usize) -> (usize, usize) {
+            (i / per_row(li) + 1, i % per_row(li))
+        }
+        fn bal(&self, li: usize, i: usize) -> Src {
+            let (r, k) = self.row_of(li, i);
+            let s = self.raw(li, r, k);
+            if !inactive(r) {
+                return s;
+            }
+            let z = &self.zero[li][k];
+            (sub_m31s(&s.0, &z.0), sub_ws(&s.1, &z.1), sub_qm31s(&s.2, &z.2))
+        }
+    }
+
+    /// Challenges for a context (xorshift inputs; the two points on the circle).
+    fn lanes_case(seed: u64) -> R1PublicChallenges {
+        #[allow(unused_imports)]
+        use aspis_core::r0::CodeField as _;
+        let mut g = G(seed);
+        let alpha = g.qs();
+        let mut z = [[QM31::ZERO; 2]; 2];
+        let mut n = 0;
+        while n < 2 {
+            let t = g.q();
+            if let Some(den) = QM31::ONE.add(t.mul(t)).try_inv() {
+                z[n] = [QM31::ONE.sub(t.mul(t)).mul(den), t.add(t).mul(den)];
+                n += 1;
+            }
+        }
+        let (gamma, kappa, alpha0, alpha1) = (W::new(g.q(), g.q()), W::new(g.q(), g.q()), W::new(g.q(), g.q()), W::new(g.q(), g.q()));
+        let mut queries: Vec<u32> = vec![];
+        while queries.len() < 22 {
+            let u = (g.next() % (1 << 18)) as u32;
+            if !queries.contains(&u) {
+                queries.push(u);
+            }
+        }
+        R1PublicChallenges { alpha, z, gamma, kappa, alpha0, alpha1, queries }
+    }
+
+    /// A `Lanes` built from a context and used with that context against the
+    /// d78cbfaa403 `Lanes` built from the same context: `rr`, `zero`, and
+    /// `raw` / `bal` on listed (lane, row, k) for every lane, on two
+    /// different contexts.  Also shows what the type system no longer
+    /// prevents: lanes of one context used with the other context differ from
+    /// the old result.
+    #[test]
+    fn pv_aspis_z4_lanes_match_pinned_on_two_contexts() {
+        let tr = d18_transport();
+        let ps: Vec<Pub> = [0x00c0_ffee_1234_5678u64, 0x0bad_5eed_8765_4321].iter().map(|&s| public_data_core(&lanes_case(s), &tr).expect("public data")).collect();
+        let lns: Vec<Lanes> = ps.iter().map(|p| Lanes::new_with(&p.cx, &tr)).collect();
+        let rows: Vec<usize> = [0usize, 1, 2, 3, 15, 16, 400, 401, 847, 848, 1000, 1022, 1023].into_iter().chain((0..N).filter(|&r| inactive(r)).take(6)).collect();
+        assert!(rows.iter().any(|&r| inactive(r)) && rows.iter().any(|&r| !inactive(r)));
+        for (n, p) in ps.iter().enumerate() {
+            let (new, old) = (&lns[n], LanesPinned::new_with(&p.cx, &tr));
+            assert!(new.rr == old.rr, "context {n}: rr");
+            assert!(new.zero == old.zero, "context {n}: zero");
+            for li in 0..LANES {
+                for &r in &rows {
+                    for k in 0..per_row(li) {
+                        assert!(new.raw(&p.cx, li, r, k) == old.raw(li, r, k), "context {n}: raw li={li} r={r} k={k}");
+                        if r >= 1 {
+                            let i = (r - 1) * per_row(li) + k;
+                            assert!(new.row_of(li, i) == old.row_of(li, i), "context {n}: row_of li={li} i={i}");
+                            assert!(new.bal(&p.cx, li, i) == old.bal(li, i), "context {n}: bal li={li} i={i}");
+                        }
+                    }
+                }
+                let last = new.count(li) - 1;
+                assert!(new.bal(&p.cx, li, last) == old.bal(li, last), "context {n}: bal li={li} last");
+            }
+        }
+        // The two contexts are different, and a mismatched pair is not the old value.
+        let old0 = LanesPinned::new_with(&ps[0].cx, &tr);
+        assert!(lns[0].raw(&ps[0].cx, 0, 1, 0) != lns[1].raw(&ps[1].cx, 0, 1, 0), "the two contexts give the same source");
+        assert!(lns[0].raw(&ps[1].cx, 0, 1, 0) != old0.raw(0, 1, 0), "a mismatched context was not visible");
+    }
 }

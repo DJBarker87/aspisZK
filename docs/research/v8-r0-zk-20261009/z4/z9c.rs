@@ -16,8 +16,8 @@ const PU: u32 = 0x7fff_ffff;
 const PM: u64 = 0x7fff_ffff;
 #[inline(always)]
 fn red(x: u64) -> u32 {
-    let x = (x & PM) + (x >> 31);
-    let x = (x & PM) + (x >> 31);
+    let x = (x & PM) + (x >> 31u32);
+    let x = (x & PM) + (x >> 31u32);
     let x = x as u32;
     if x >= PU { x - PU } else { x }
 }
@@ -322,8 +322,8 @@ fn build_pub(s: &str, v: usize, qspec: &str, gi: usize) -> Pub {
     let rels = rl.iter().flat_map(|r| r.limb_functionals(lay.bw)).map(|f| u(&f[BAT0..])).collect();
     Pub { a, qs, lay, cx, rels, z: t.z, op }
 }
-fn src3(ln: &Lanes, li: usize, i: usize) -> Src3 {
-    let (o, b, r) = ln.bal(li, i);
+fn src3(cx: &Ctx, ln: &Lanes, li: usize, i: usize) -> Src3 {
+    let (o, b, r) = ln.bal(cx, li, i);
     Src3 { own: u(&o), round: u(&flatten(&r)), bat: u(&wflat(&b)[BAT0..]) }
 }
 /// ChainT0K4 generators b_i = normalize_d(e_i) in the Z4c round coordinates.
@@ -697,9 +697,9 @@ struct LaneSt {
 }
 /// One source i of lane li (by value).  Some(y) = the targets were expressed
 /// after this source (the former `return (lk, Some(y))`).
-fn qlane_step(ln: &Lanes, li: usize, i: usize, rech: &mut TagEch, targets: &[Vec<u32>], st: LaneSt) -> (LaneSt, Option<Vec<Vec<u32>>>) {
+fn qlane_step(cx: &Ctx, ln: &Lanes, li: usize, i: usize, rech: &mut TagEch, targets: &[Vec<u32>], st: LaneSt) -> (LaneSt, Option<Vec<Vec<u32>>>) {
     let mut st = st;
-    let s = src3(ln, li, i);
+    let s = src3(cx, ln, li, i);
     match st.own.insert(s.own.clone()) {
         Ins::Pivot => {
             st.piv.push(i as u32);
@@ -728,14 +728,14 @@ fn qlane_step(ln: &Lanes, li: usize, i: usize, rech: &mut TagEch, targets: &[Vec
 /// pv-rw-d: one lane of `emit`'s QPrime loop.  Returns the lane kernel and
 /// `Some(y)` when the target expression succeeded inside this lane (the
 /// original `break 'lanes`).  Step function by value, `done` flag.
-fn emit_qprime_lane(ln: &Lanes, li: usize, rech: &mut TagEch, targets: &[Vec<u32>]) -> (LaneKer, Option<Vec<Vec<u32>>>) {
+fn emit_qprime_lane(cx: &Ctx, ln: &Lanes, li: usize, rech: &mut TagEch, targets: &[Vec<u32>]) -> (LaneKer, Option<Vec<Vec<u32>>>) {
     let mut st = LaneSt { own: TagEch::new(own_width(li)), piv: Vec::new(), piv_round: Vec::new(), ents: Vec::new() };
     let mut y: Option<Vec<Vec<u32>>> = None;
     let mut done = false;
     let count = ln.count(li);
     let mut i = 0;
     while i < count && !done {
-        let (st2, yy) = qlane_step(ln, li, i, rech, targets, st);
+        let (st2, yy) = qlane_step(cx, ln, li, i, rech, targets, st);
         st = st2;
         match yy {
             Some(v) => {
@@ -772,9 +772,9 @@ fn emit_lifts(cx: &Ctx, info: &mut EmitStats) -> Option<Vec<Lift>> {
 /// (inside a lane, else after all lanes).  Records rank_r.
 /// One lane of the QPrime loop: kept by value, the echelon by &mut; Some(y) =
 /// the targets were expressed in this lane (stop).
-fn emit_qprime_step(ln: &Lanes, li: usize, targets: &[Vec<u32>], rech: &mut TagEch, kept: Vec<LaneKer>) -> (Vec<LaneKer>, Option<Vec<Vec<u32>>>) {
+fn emit_qprime_step(cx: &Ctx, ln: &Lanes, li: usize, targets: &[Vec<u32>], rech: &mut TagEch, kept: Vec<LaneKer>) -> (Vec<LaneKer>, Option<Vec<Vec<u32>>>) {
     let mut kept = kept;
-    let (lk, y) = emit_qprime_lane(ln, li, rech, targets);
+    let (lk, y) = emit_qprime_lane(cx, ln, li, rech, targets);
     match y {
         Some(y) => {
             kept.push(lk);
@@ -790,9 +790,9 @@ fn emit_qprime_step(ln: &Lanes, li: usize, targets: &[Vec<u32>], rech: &mut TagE
 }
 /// pv-rw-d: returns (kept, target expression, rank of R); the caller records
 /// the rank (writing `info` here failed "Inconsistent state").
-fn emit_qprime(ln: &Lanes, targets: &[Vec<u32>]) -> (Vec<LaneKer>, Option<Vec<Vec<u32>>>, usize) {
+fn emit_qprime(cx: &Ctx, ln: &Lanes, targets: &[Vec<u32>]) -> (Vec<LaneKer>, Option<Vec<Vec<u32>>>, usize) {
     let mut rech = TagEch::new(RW);
-    let (kept, qp_y) = emit_qprime_lanes(ln, targets, &mut rech);
+    let (kept, qp_y) = emit_qprime_lanes(cx, ln, targets, &mut rech);
     let rank = rech.rank();
     let qp_y = targets_or_retry(&rech, targets, qp_y);
     (kept, qp_y, rank)
@@ -807,27 +807,27 @@ fn targets_or_retry(rech: &TagEch, targets: &[Vec<u32>], qp_y: Option<Vec<Vec<u3
 /// pv-rw-d: the lane loop unrolled over the 12 lanes (LANES = 12; lane C
 /// pattern A5).  A lane is processed only while no lane has expressed the
 /// targets yet (the former `break`); the loop forms failed "match contexts".
-fn emit_qprime_lanes(ln: &Lanes, targets: &[Vec<u32>], rech: &mut TagEch) -> (Vec<LaneKer>, Option<Vec<Vec<u32>>>) {
+fn emit_qprime_lanes(cx: &Ctx, ln: &Lanes, targets: &[Vec<u32>], rech: &mut TagEch) -> (Vec<LaneKer>, Option<Vec<Vec<u32>>>) {
     let st: (Vec<LaneKer>, Option<Vec<Vec<u32>>>) = (Vec::new(), None);
-    let st = qp_lane_if(ln, 0, targets, rech, st);
-    let st = qp_lane_if(ln, 1, targets, rech, st);
-    let st = qp_lane_if(ln, 2, targets, rech, st);
-    let st = qp_lane_if(ln, 3, targets, rech, st);
-    let st = qp_lane_if(ln, 4, targets, rech, st);
-    let st = qp_lane_if(ln, 5, targets, rech, st);
-    let st = qp_lane_if(ln, 6, targets, rech, st);
-    let st = qp_lane_if(ln, 7, targets, rech, st);
-    let st = qp_lane_if(ln, 8, targets, rech, st);
-    let st = qp_lane_if(ln, 9, targets, rech, st);
-    let st = qp_lane_if(ln, 10, targets, rech, st);
-    qp_lane_if(ln, 11, targets, rech, st)
+    let st = qp_lane_if(cx, ln, 0, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 1, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 2, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 3, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 4, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 5, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 6, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 7, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 8, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 9, targets, rech, st);
+    let st = qp_lane_if(cx, ln, 10, targets, rech, st);
+    qp_lane_if(cx, ln, 11, targets, rech, st)
 }
 // The unrolled chain above covers exactly LANES lanes.
 const _: () = assert!(LANES == 12);
-fn qp_lane_if(ln: &Lanes, li: usize, targets: &[Vec<u32>], rech: &mut TagEch, st: (Vec<LaneKer>, Option<Vec<Vec<u32>>>)) -> (Vec<LaneKer>, Option<Vec<Vec<u32>>>) {
+fn qp_lane_if(cx: &Ctx, ln: &Lanes, li: usize, targets: &[Vec<u32>], rech: &mut TagEch, st: (Vec<LaneKer>, Option<Vec<Vec<u32>>>)) -> (Vec<LaneKer>, Option<Vec<Vec<u32>>>) {
     match st.1 {
         Some(y) => (st.0, Some(y)),
-        None => emit_qprime_step(ln, li, targets, rech, st.0),
+        None => emit_qprime_step(cx, ln, li, targets, rech, st.0),
     }
 }
 fn count_ents(kept: &[LaneKer]) -> usize {
@@ -958,7 +958,7 @@ fn emit_rel_elim(rels: &[Vec<u32>], bwr: usize) -> (usize, Vec<Vec<u32>>, Vec<u3
 }
 /// pv-rw-d: the V_G stage: G lane kernel of [own; round], bat images into a
 /// tagged echelon, until the null vectors are expressed.  Records g_piv, vg_rank.
-fn emit_vg(ln: &Lanes, nvec: &[Vec<u32>], bwr: usize, info: &mut EmitStats) -> (LaneKer, Option<Vec<Vec<u32>>>) {
+fn emit_vg(cx: &Ctx, ln: &Lanes, nvec: &[Vec<u32>], bwr: usize, info: &mut EmitStats) -> (LaneKer, Option<Vec<Vec<u32>>>) {
     let g = 10;
     let mut zero = TagEch::new(own_width(g) + RW);
     let mut gpiv: Vec<u32> = Vec::new();
@@ -969,7 +969,7 @@ fn emit_vg(ln: &Lanes, nvec: &[Vec<u32>], bwr: usize, info: &mut EmitStats) -> (
     let gcount = ln.count(g);
     let mut i = 0;
     while i < gcount {
-        let s = src3(ln, g, i);
+        let s = src3(cx, ln, g, i);
         let mut zv = s.own.clone();
         zv.extend_from_slice(&s.round);
         match zero.insert(zv) {
@@ -1040,7 +1040,7 @@ fn emit_with<L: Laps>(p: &Pub, tr: &[u16; N], laps: &mut L) -> (Option<Cert>, Em
     laps.start();
     // QPrime: per-lane own kernel vectors, round images into a tagged echelon R.
     let targets = chain_targets(a);
-    let (kept, qp_y, rank_r) = emit_qprime(&ln, &targets);
+    let (kept, qp_y, rank_r) = emit_qprime(&p.cx, &ln, &targets);
     info.rank_r = rank_r;
     let qp_y = match qp_y {
         Some(y) => y,
@@ -1059,7 +1059,7 @@ fn emit_with<L: Laps>(p: &Pub, tr: &[u16; N], laps: &mut L) -> (Option<Cert>, Em
     let bwr = p.lay.bw - BAT0;
     let (r, bc_u, bc_piv, bc_fr, nvec) = emit_rel_elim(&p.rels, bwr);
     info.rel_rank = r;
-    let (gk, bc_y) = emit_vg(&ln, &nvec, bwr, &mut info);
+    let (gk, bc_y) = emit_vg(&p.cx, &ln, &nvec, bwr, &mut info);
     laps.lap(2);
     let bc_y = match bc_y {
         Some(y) => y,
@@ -1143,7 +1143,7 @@ fn check(p: &Pub, c: &Cert, tm: &mut CheckTimes) -> (bool, &'static str) {
             return (false, "qprime index");
         }
         let ow = own_width(li);
-        let ps: Vec<Src3> = l.piv.iter().map(|&j| src3(&ln, li, j as usize)).collect();
+        let ps: Vec<Src3> = l.piv.iter().map(|&j| src3(&p.cx, &ln, li, j as usize)).collect();
         let own_t = transpose(&ps.iter().map(|s| s.own.as_slice()).collect::<Vec<_>>(), ow);
         let rnd_t = transpose(&ps.iter().map(|s| s.round.as_slice()).collect::<Vec<_>>(), RW);
         for (j, cc) in &l.ents {
@@ -1153,7 +1153,7 @@ fn check(p: &Pub, c: &Cert, tm: &mut CheckTimes) -> (bool, &'static str) {
             if n > l.piv.len() {
                 return (false, "qprime shape");
             }
-            let s = src3(&ln, li, *j as usize);
+            let s = src3(&p.cx, &ln, li, *j as usize);
             if (0..ow).any(|t| addm(s.own[t], dot(&own_t[t][..n], cc)) != 0) {
                 return (false, "qprime kernel");
             }
@@ -1206,7 +1206,7 @@ fn check(p: &Pub, c: &Cert, tm: &mut CheckTimes) -> (bool, &'static str) {
         return (false, "bcond G index");
     }
     let zw = own_width(10) + RW;
-    let ps: Vec<Src3> = c.bc_g.piv.iter().map(|&j| src3(&ln, 10, j as usize)).collect();
+    let ps: Vec<Src3> = c.bc_g.piv.iter().map(|&j| src3(&p.cx, &ln, 10, j as usize)).collect();
     let zcols: Vec<Vec<u32>> = ps.iter().map(|s| { let mut z = s.own.clone(); z.extend(&s.round); z }).collect();
     let z_t = transpose(&zcols.iter().map(|x| x.as_slice()).collect::<Vec<_>>(), zw);
     let b_t = transpose(&ps.iter().map(|s| s.bat.as_slice()).collect::<Vec<_>>(), bwr);
@@ -1216,7 +1216,7 @@ fn check(p: &Pub, c: &Cert, tm: &mut CheckTimes) -> (bool, &'static str) {
         if n > c.bc_g.piv.len() {
             return (false, "bcond G shape");
         }
-        let s = src3(&ln, 10, *j as usize);
+        let s = src3(&p.cx, &ln, 10, *j as usize);
         let mut zj = s.own.clone();
         zj.extend(&s.round);
         if (0..zw).any(|t| addm(zj[t], dot(&z_t[t][..n], cc)) != 0) {

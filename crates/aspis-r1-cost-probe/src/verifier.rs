@@ -294,10 +294,10 @@ impl BatchedWeights {
     }
 
     fn value(&self,index:usize)->K {
-        let [a,b,c,d]=self.raw[index].map(M31::reduce_u64);
-        K{c0:aspis_core::field::CM31{a,b},c1:aspis_core::field::CM31{a:c,b:d}}
+        let [a,b,c,d]=self.raw[index];
+        K{c0:aspis_core::field::CM31{a:M31::reduce_u64(a),b:M31::reduce_u64(b)},c1:aspis_core::field::CM31{a:M31::reduce_u64(c),b:M31::reduce_u64(d)}}
     }
-    fn finish(&self,weights:&mut[K]) {for (i,w) in weights.iter_mut().enumerate(){*w=self.value(i);}}
+    fn finish(&self,weights:&mut[K]) {let mut i=0;while i<weights.len(){weights[i]=self.value(i);i+=1;}}
 }
 
 
@@ -314,7 +314,7 @@ fn update_residue_row(row:&mut [u64;4],power:K,basis:M31,flush:bool) {
         row[j]=old+u64::from(limb)*u64::from(basis.0);
     }
     if flush {
-        for limb in row {*limb=(*limb&0x7fff_ffff)+(*limb>>31);}
+        for limb in row {*limb=(*limb&0x7fff_ffff)+(*limb>>31u32);}
     }
 }
 
@@ -787,5 +787,72 @@ mod differential_polynomial_full_range {
             seen[1],
             start.elapsed().as_millis()
         );
+    }
+}
+
+#[cfg(test)]
+mod publication_batched_value_pin {
+    extern crate std;
+    use super::*;
+    fn value_pinned(weights:&BatchedWeights,index:usize)->K {
+        let [a,b,c,d]=weights.raw[index].map(M31::reduce_u64);
+        K{c0:aspis_core::field::CM31{a,b},c1:aspis_core::field::CM31{a:c,b:d}}
+    }
+    impl BatchedWeights {
+        fn finish_pinned(&self,weights:&mut[K]) {for (i,w) in weights.iter_mut().enumerate(){*w=self.value(i);}}
+    }
+    #[test]
+    fn publication_batched_value_matches_pin() {
+        let mut values = alloc::vec![[0;4],[u64::MAX;4],[0x7fff_ffff;4],[1<<34;4]];
+        let mut state=0x8912_7364_1234_5678u64;
+        for _ in 0..4096 {
+            values.push(core::array::from_fn(|_| {state^=state<<13;state^=state>>7;state^=state<<17;state}));
+        }
+        let weights=BatchedWeights{raw:values,terms:0};
+        for i in 0..weights.raw.len() { assert_eq!(weights.value(i),value_pinned(&weights,i)); }
+        let mut new=alloc::vec![K::ONE;weights.raw.len()]; let mut old=new.clone();
+        weights.finish(&mut new);weights.finish_pinned(&mut old);assert_eq!(new,old);
+        for n in 0..4 {
+            let weights=BatchedWeights{raw:alloc::vec![[1;4];n],terms:0};
+            for length in 0..6 {
+                let mut new=alloc::vec![K::ONE;length];let mut old=new.clone();
+                let a=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||weights.finish(&mut new)));
+                let b=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||weights.finish_pinned(&mut old)));
+                assert_eq!(a.is_err(),b.is_err());assert_eq!(new,old);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod publication_batched_update_pin {
+    use super::*;
+    fn pin_k(w:[u32;4])->K {K{c0:aspis_core::field::CM31{a:M31(w[0]),b:M31(w[1])},c1:aspis_core::field::CM31{a:M31(w[2]),b:M31(w[3])}}}
+fn update_residue_row_pinned(row:&mut [u64;4],power:K,basis:M31,flush:bool) {
+    let limbs=[power.c0.a.0,power.c0.b.0,power.c1.a.0,power.c1.b.0];
+    for j in 0..4 {
+        let old=residue_limb_at(row,j);
+        let limb=power_limb_at(&limbs,j);
+        row[j]=old+u64::from(limb)*u64::from(basis.0);
+    }
+    if flush {
+        for limb in row {*limb=(*limb&0x7fff_ffff)+(*limb>>31);}
+    }
+}
+    #[test]
+    fn publication_batched_update_matches_pin() {
+        let mut seed=0x4281_9872_aec9_1743u64;
+        for _ in 0..4096 {
+            let mut next=|| {seed=seed.wrapping_mul(6364136223846793005).wrapping_add(1);seed};
+            let row=core::array::from_fn(|_|next()&((1u64<<34)-1));
+            let power=pin_k(core::array::from_fn(|_|(next()%u64::from(aspis_core::field::P)) as u32));
+            let basis=M31((next()%u64::from(aspis_core::field::P)) as u32);
+            for flush in [false,true] {
+                let mut new=row;let mut old=row;
+                update_residue_row(&mut new,power,basis,flush);
+                update_residue_row_pinned(&mut old,power,basis,flush);
+                assert_eq!(new,old);
+            }
+        }
     }
 }

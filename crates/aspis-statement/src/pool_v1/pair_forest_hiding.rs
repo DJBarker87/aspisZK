@@ -146,55 +146,43 @@ fn endpoint_counts_pin(
 
 pub fn build_pool_v1_pair_forest_copy_row_schedule_v1(
 ) -> Result<Vec<PoolV1PairCopyRowLinkV1>, PoolV1PairHidingLayoutErrorV1> {
-    let mut links = build_pool_v1_pair_copy_row_schedule_v1()?
-        .into_iter()
-        .filter(|scheduled| {
-            !matches!(
-                scheduled.kind,
-                PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { .. }
-                    | PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { .. }
-                    | PoolV1PairCopyRowLinkKindV1::PrivatePathRight { .. }
-            )
-        })
-        .collect::<Vec<_>>();
+    // pv-aspis-r2s (extraction rewrite, behaviour unchanged): counted loops in
+    // place of `.into_iter().filter(..).collect()` and of `for .. in &mut links`;
+    // the three links of one level are built by `forest_private_path_links`, so
+    // that the level loop has no early return: it stops at the first level that
+    // fails and that error is returned after the loop
+    // (evidence/pv-aspis-r2s-20261112/README.md).
+    let legacy = build_pool_v1_pair_copy_row_schedule_v1()?;
+    let mut links = links_without_private_paths(&legacy);
     // The existing schedule's auxiliary endpoints live in rows 864..975.
     // Move that complete seven-block region forward by three blocks while
     // leaving every existing Poseidon endpoint unchanged.
-    for scheduled in &mut links {
-        if usize::from(scheduled.producer_row) >= 54 * POOL_V1_PAIR_TRACE_BLOCK_ROWS {
-            scheduled.producer_row += 3 * POOL_V1_PAIR_TRACE_BLOCK_ROWS as u16;
+    let mut index = 0usize;
+    while index < links.len() {
+        if usize::from(links[index].producer_row) >= 54 * POOL_V1_PAIR_TRACE_BLOCK_ROWS {
+            links[index].producer_row += 3 * POOL_V1_PAIR_TRACE_BLOCK_ROWS as u16;
         }
-        if usize::from(scheduled.consumer_row) >= 54 * POOL_V1_PAIR_TRACE_BLOCK_ROWS {
-            scheduled.consumer_row += 3 * POOL_V1_PAIR_TRACE_BLOCK_ROWS as u16;
+        if usize::from(links[index].consumer_row) >= 54 * POOL_V1_PAIR_TRACE_BLOCK_ROWS {
+            links[index].consumer_row += 3 * POOL_V1_PAIR_TRACE_BLOCK_ROWS as u16;
         }
+        index += 1;
     }
     links.reserve(3 * POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1);
-    for level in 0..POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 {
-        let auxiliary = pool_v1_pair_forest_path_base_row_v1(level)
-            .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?;
-        let target_block = pool_v1_pair_forest_membership_hash_block_v1(level)
-            .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?;
-        let previous_block = if level == 0 {
-            3
-        } else {
-            pool_v1_pair_forest_membership_hash_block_v1(level - 1)
-                .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?
-        };
-        links.push(link(
-            PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { level: level as u8 },
-            previous_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS + 11,
-            auxiliary,
-        ));
-        links.push(link(
-            PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { level: level as u8 },
-            auxiliary + 1,
-            target_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS + 12,
-        ));
-        links.push(link(
-            PoolV1PairCopyRowLinkKindV1::PrivatePathRight { level: level as u8 },
-            auxiliary + 1,
-            target_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS,
-        ));
+    let mut failure = None;
+    let mut level = 0usize;
+    while level < POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 && failure.is_none() {
+        match forest_private_path_links(level) {
+            Ok(path_links) => {
+                links.push(path_links[0]);
+                links.push(path_links[1]);
+                links.push(path_links[2]);
+            }
+            Err(error) => failure = Some(error),
+        }
+        level += 1;
+    }
+    if let Some(error) = failure {
+        return Err(error);
     }
     if links.len() != POOL_V1_PAIR_FOREST_COPY_ROW_LINKS_V1 {
         return Err(PoolV1PairHidingLayoutErrorV1::Shape);
@@ -203,12 +191,82 @@ pub fn build_pool_v1_pair_forest_copy_row_schedule_v1(
     Ok(links)
 }
 
+/// pv-aspis-r2s: the links of `scheduled`, in order, whose kind is not one of
+/// the three private-path kinds (the former `filter(..).collect()`).
+fn links_without_private_paths(
+    scheduled: &[PoolV1PairCopyRowLinkV1],
+) -> Vec<PoolV1PairCopyRowLinkV1> {
+    let mut links = Vec::new();
+    let mut index = 0usize;
+    while index < scheduled.len() {
+        let link = scheduled[index];
+        if !matches!(
+            link.kind,
+            PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { .. }
+                | PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { .. }
+                | PoolV1PairCopyRowLinkKindV1::PrivatePathRight { .. }
+        ) {
+            links.push(link);
+        }
+        index += 1;
+    }
+    links
+}
+
+/// pv-aspis-r2s: the three links of one private-path level, in the order the
+/// schedule lists them (current, left, right), or the first error of the three
+/// row lookups, in the order auxiliary row, target block, previous block (the
+/// former body of the level loop, with each `.ok_or(e)?` as a match).
+fn forest_private_path_links(
+    level: usize,
+) -> Result<[PoolV1PairCopyRowLinkV1; 3], PoolV1PairHidingLayoutErrorV1> {
+    let auxiliary = match pool_v1_pair_forest_path_base_row_v1(level) {
+        Some(row) => row,
+        None => return Err(PoolV1PairHidingLayoutErrorV1::Shape),
+    };
+    let target_block = match pool_v1_pair_forest_membership_hash_block_v1(level) {
+        Some(block) => block,
+        None => return Err(PoolV1PairHidingLayoutErrorV1::Shape),
+    };
+    let previous_block = if level == 0 {
+        3
+    } else {
+        match pool_v1_pair_forest_membership_hash_block_v1(level - 1) {
+            Some(block) => block,
+            None => return Err(PoolV1PairHidingLayoutErrorV1::Shape),
+        }
+    };
+    Ok([
+        link(
+            PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { level: level as u8 },
+            previous_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS + 11,
+            auxiliary,
+        ),
+        link(
+            PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { level: level as u8 },
+            auxiliary + 1,
+            target_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS + 12,
+        ),
+        link(
+            PoolV1PairCopyRowLinkKindV1::PrivatePathRight { level: level as u8 },
+            auxiliary + 1,
+            target_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS,
+        ),
+    ])
+}
+
 pub fn pool_v1_pair_forest_copy_active_rows_v1() -> Result<Vec<u16>, PoolV1PairHidingLayoutErrorV1>
 {
-    let mut rows = build_pool_v1_pair_forest_copy_row_schedule_v1()?
-        .into_iter()
-        .flat_map(|link| [link.producer_row, link.consumer_row])
-        .collect::<Vec<_>>();
+    // pv-aspis-r2s: counted loop in place of `.into_iter().flat_map(..).collect()`;
+    // producer row then consumer row of every link, in schedule order.
+    let schedule = build_pool_v1_pair_forest_copy_row_schedule_v1()?;
+    let mut rows = Vec::new();
+    let mut index = 0usize;
+    while index < schedule.len() {
+        rows.push(schedule[index].producer_row);
+        rows.push(schedule[index].consumer_row);
+        index += 1;
+    }
     rows.sort_unstable();
     rows.dedup();
     Ok(rows)
@@ -218,7 +276,8 @@ pub fn pool_v1_pair_forest_copy_active_row_masks_v1(
 ) -> Result<[u16; 64], PoolV1PairHidingLayoutErrorV1> {
     let mut masks = [0u16; 64];
     for row in pool_v1_pair_forest_copy_active_rows_v1()? {
-        masks[usize::from(row) >> 4] |= 1 << (usize::from(row) & 15);
+        // pv-aspis-r3d: the shift amount is a u32 from the u16 row (no narrowing cast).
+        masks[usize::from(row) >> 4u32] |= 1 << (u32::from(row) & 15);
     }
     Ok(masks)
 }
@@ -257,18 +316,30 @@ fn forest_aux_cell_is_used(row: usize, column: usize) -> bool {
     }
 }
 
+/// pv-aspis-r2s: whether the cell is free of the relation: a padding row of
+/// a Poseidon block (`padding`), or an auxiliary cell that the relation does
+/// not use (`auxiliary`). The former two Boolean locals of the loop below:
+/// `padding = poseidon && row % BLOCK_ROWS >= START`,
+/// `auxiliary = !poseidon && !forest_aux_cell_is_used(row, column)`, tested as
+/// `padding || auxiliary`; exactly one of the two can hold, by `poseidon`.
+fn forest_cell_is_relation_free(row: usize, column: usize) -> bool {
+    if forest_poseidon_row(row) {
+        row % POOL_V1_PAIR_TRACE_BLOCK_ROWS
+            >= POOL_V1_PAIR_RELATION_FREE_PADDING_LOCAL_ROW_START_V1
+    } else {
+        !forest_aux_cell_is_used(row, column)
+    }
+}
+
 pub fn pool_v1_pair_forest_relation_free_mask_cells_v1(
 ) -> Result<Vec<TraceCell>, PoolV1PairHidingLayoutErrorV1> {
     let _ = build_pool_v1_pair_forest_copy_row_schedule_v1()?;
     let mut cells = Vec::new();
     for column in 0..POOL_V1_PAIR_TRACE_COLUMNS {
         for row in 0..POOL_V1_PAIR_TRACE_ROWS {
-            let poseidon = forest_poseidon_row(row);
-            let padding = poseidon
-                && row % POOL_V1_PAIR_TRACE_BLOCK_ROWS
-                    >= POOL_V1_PAIR_RELATION_FREE_PADDING_LOCAL_ROW_START_V1;
-            let auxiliary = !poseidon && !forest_aux_cell_is_used(row, column);
-            if padding || auxiliary {
+            // pv-aspis-r2s: the test `padding || auxiliary` is the function
+            // `forest_cell_is_relation_free` (same calls, same order).
+            if forest_cell_is_relation_free(row, column) {
                 cells.push(TraceCell {
                     row: row as u16,
                     column: column as u8,
@@ -473,5 +544,330 @@ mod tests {
             pool_v1_pair_forest_copy_active_rows_fingerprint_v1().unwrap(),
             pool_v1_pair_forest_relation_free_mask_fingerprint_v1().unwrap(),
         );
+    }
+}
+
+/// Bodies at 6eccfb5dfa2 of the functions rewritten by pv-aspis-r2s, kept only
+/// for the differential tests below.
+#[cfg(test)]
+mod pv_aspis_r2s_tests {
+    use super::*;
+
+    // Verbatim schedule body at 4e8dec876c7, with only its function name changed.
+    use super::super::pair_tree_hiding::POOL_V1_PAIR_COPY_ROW_LINKS_V1;
+    use super::super::pair_tree_profile::{
+        pool_v1_pair_path_base_row_v1, POOL_V1_PAIR_PRIVATE_DIRECTIONS,
+        POOL_V1_PAIR_INPUT_OCCUPANCY_AUX_ROW, POOL_V1_PAIR_OUTPUT_OCCUPANCY_AUX_ROW,
+    };
+
+fn build_pool_v1_pair_copy_row_schedule_v1_pin(
+) -> Result<Vec<PoolV1PairCopyRowLinkV1>, PoolV1PairHidingLayoutErrorV1> {
+    let mut links = Vec::with_capacity(POOL_V1_PAIR_COPY_ROW_LINKS_V1);
+
+    for (from, to) in [
+        (1usize, 2usize),
+        (2, 3),
+        (25, 26),
+        (27, 28),
+        (28, 29),
+        (30, 31),
+        (31, 32),
+    ] {
+        links.push(link(
+            PoolV1PairCopyRowLinkKindV1::SpongeCarry {
+                from: from as u8,
+                to: to as u8,
+            },
+            from * 16 + 11,
+            to * 16,
+        ));
+    }
+
+    links.push(link(PoolV1PairCopyRowLinkKindV1::OwnerOutput, 11, 28));
+    links.push(link(PoolV1PairCopyRowLinkKindV1::NullifierKey, 12, 412));
+    links.push(link(PoolV1PairCopyRowLinkKindV1::InputSaltHead, 44, 428));
+    links.push(link(PoolV1PairCopyRowLinkKindV1::InputSaltTail, 60, 428));
+
+    for level in 0..POOL_V1_PAIR_PRIVATE_DIRECTIONS {
+        let aux =
+            pool_v1_pair_path_base_row_v1(level).ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?;
+        let previous_output = (3 + level) * 16 + 11;
+        let target_block = 4 + level;
+        links.push(link(
+            PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { level: level as u8 },
+            previous_output,
+            aux,
+        ));
+        links.push(link(
+            PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { level: level as u8 },
+            aux + 1,
+            target_block * 16 + 12,
+        ));
+        links.push(link(
+            PoolV1PairCopyRowLinkKindV1::PrivatePathRight { level: level as u8 },
+            aux + 1,
+            target_block * 16,
+        ));
+    }
+
+    for (value, source_row, destination_row) in
+        [(0u8, 44usize, 960usize), (1, 460, 962), (2, 508, 964)]
+    {
+        links.push(link(
+            PoolV1PairCopyRowLinkKindV1::ValueSource { value },
+            source_row,
+            destination_row,
+        ));
+    }
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::ConservationInput,
+        960,
+        966,
+    ));
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::ConservationRecipient,
+        962,
+        966,
+    ));
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::ConservationChange,
+        964,
+        967,
+    ));
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::ConservationPartial,
+        966,
+        967,
+    ));
+
+    // Historical input-pair occupancy: duplicate the committed right child
+    // and private selected-side bit into one row-local certificate.
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::InputSecondCommitment,
+        64,
+        POOL_V1_PAIR_INPUT_OCCUPANCY_AUX_ROW,
+    ));
+    let input_selected_side_row =
+        pool_v1_pair_path_base_row_v1(0).ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?;
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::InputSelectedSide,
+        input_selected_side_row,
+        POOL_V1_PAIR_INPUT_OCCUPANCY_AUX_ROW,
+    ));
+
+    // Newly appended output pair: the change commitment is certified in its
+    // own occupancy row before that same complete digest enters the right
+    // child of block 33. The recipient is the always-occupied left child.
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::OutputSecondCommitment,
+        32 * 16 + 11,
+        POOL_V1_PAIR_OUTPUT_OCCUPANCY_AUX_ROW,
+    ));
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::OutputPairFirst,
+        29 * 16 + 11,
+        33 * 16 + 12,
+    ));
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::OutputPairFirstWithdrawal,
+        32 * 16 + 11,
+        33 * 16 + 12,
+    ));
+    links.push(link(
+        PoolV1PairCopyRowLinkKindV1::OutputPairSecond,
+        POOL_V1_PAIR_OUTPUT_OCCUPANCY_AUX_ROW,
+        33 * 16,
+    ));
+
+    for level in 0..20usize {
+        let previous_output = (33 + level) * 16 + 11;
+        let target_block = 34 + level;
+        links.push(link(
+            PoolV1PairCopyRowLinkKindV1::AppendCurrentLeft { level: level as u8 },
+            previous_output,
+            target_block * 16 + 12,
+        ));
+        links.push(link(
+            PoolV1PairCopyRowLinkKindV1::AppendCurrentRight { level: level as u8 },
+            previous_output,
+            target_block * 16,
+        ));
+    }
+
+    if links.len() != POOL_V1_PAIR_COPY_ROW_LINKS_V1 {
+        return Err(PoolV1PairHidingLayoutErrorV1::Shape);
+    }
+    endpoint_counts(&links)?;
+    Ok(links)
+}
+
+    fn build_schedule_pin() -> Result<Vec<PoolV1PairCopyRowLinkV1>, PoolV1PairHidingLayoutErrorV1> {
+        let mut links = build_pool_v1_pair_copy_row_schedule_v1_pin()?
+            .into_iter()
+            .filter(|scheduled| {
+                !matches!(
+                    scheduled.kind,
+                    PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { .. }
+                        | PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { .. }
+                        | PoolV1PairCopyRowLinkKindV1::PrivatePathRight { .. }
+                )
+            })
+            .collect::<Vec<_>>();
+        for scheduled in &mut links {
+            if usize::from(scheduled.producer_row) >= 54 * POOL_V1_PAIR_TRACE_BLOCK_ROWS {
+                scheduled.producer_row += 3 * POOL_V1_PAIR_TRACE_BLOCK_ROWS as u16;
+            }
+            if usize::from(scheduled.consumer_row) >= 54 * POOL_V1_PAIR_TRACE_BLOCK_ROWS {
+                scheduled.consumer_row += 3 * POOL_V1_PAIR_TRACE_BLOCK_ROWS as u16;
+            }
+        }
+        links.reserve(3 * POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1);
+        for level in 0..POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 {
+            let auxiliary = pool_v1_pair_forest_path_base_row_v1(level)
+                .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?;
+            let target_block = pool_v1_pair_forest_membership_hash_block_v1(level)
+                .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?;
+            let previous_block = if level == 0 {
+                3
+            } else {
+                pool_v1_pair_forest_membership_hash_block_v1(level - 1)
+                    .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?
+            };
+            links.push(link(
+                PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { level: level as u8 },
+                previous_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS + 11,
+                auxiliary,
+            ));
+            links.push(link(
+                PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { level: level as u8 },
+                auxiliary + 1,
+                target_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS + 12,
+            ));
+            links.push(link(
+                PoolV1PairCopyRowLinkKindV1::PrivatePathRight { level: level as u8 },
+                auxiliary + 1,
+                target_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS,
+            ));
+        }
+        if links.len() != POOL_V1_PAIR_FOREST_COPY_ROW_LINKS_V1 {
+            return Err(PoolV1PairHidingLayoutErrorV1::Shape);
+        }
+        endpoint_counts(&links)?;
+        Ok(links)
+    }
+
+    fn active_rows_pin() -> Result<Vec<u16>, PoolV1PairHidingLayoutErrorV1> {
+        let mut rows = build_schedule_pin()?
+            .into_iter()
+            .flat_map(|link| [link.producer_row, link.consumer_row])
+            .collect::<Vec<_>>();
+        rows.sort_unstable();
+        rows.dedup();
+        Ok(rows)
+    }
+
+    fn active_row_masks_pin() -> Result<[u16; 64], PoolV1PairHidingLayoutErrorV1> {
+        let mut masks = [0u16; 64];
+        for row in active_rows_pin()? {
+            masks[usize::from(row) >> 4] |= 1 << (usize::from(row) & 15);
+        }
+        Ok(masks)
+    }
+
+    fn relation_free_mask_cells_pin() -> Result<Vec<TraceCell>, PoolV1PairHidingLayoutErrorV1> {
+        let _ = build_schedule_pin()?;
+        let mut cells = Vec::new();
+        for column in 0..POOL_V1_PAIR_TRACE_COLUMNS {
+            for row in 0..POOL_V1_PAIR_TRACE_ROWS {
+                let poseidon = forest_poseidon_row(row);
+                let padding = poseidon
+                    && row % POOL_V1_PAIR_TRACE_BLOCK_ROWS
+                        >= POOL_V1_PAIR_RELATION_FREE_PADDING_LOCAL_ROW_START_V1;
+                let auxiliary = !poseidon && !forest_aux_cell_is_used(row, column);
+                if padding || auxiliary {
+                    cells.push(TraceCell {
+                        row: row as u16,
+                        column: column as u8,
+                    });
+                }
+            }
+        }
+        Ok(cells)
+    }
+
+    /// These functions take no input: the comparison is on their one output,
+    /// and for the per-cell and per-level helpers on every argument in and a
+    /// little beyond the range the callers use.
+    #[test]
+    fn pv_aspis_r2s_forest_hiding_rewrites_match_old_bodies() {
+        assert_eq!(build_pool_v1_pair_forest_copy_row_schedule_v1(), build_schedule_pin());
+        assert!(build_schedule_pin().is_ok());
+        assert_eq!(pool_v1_pair_forest_copy_active_rows_v1(), active_rows_pin());
+        assert_eq!(pool_v1_pair_forest_copy_active_row_masks_v1(), active_row_masks_pin());
+        assert_eq!(
+            pool_v1_pair_forest_relation_free_mask_cells_v1(),
+            relation_free_mask_cells_pin()
+        );
+        for column in 0..POOL_V1_PAIR_TRACE_COLUMNS + 2 {
+            for row in 0..POOL_V1_PAIR_TRACE_ROWS + 64 {
+                let poseidon = forest_poseidon_row(row);
+                let padding = poseidon
+                    && row % POOL_V1_PAIR_TRACE_BLOCK_ROWS
+                        >= POOL_V1_PAIR_RELATION_FREE_PADDING_LOCAL_ROW_START_V1;
+                let auxiliary = !poseidon && !forest_aux_cell_is_used(row, column);
+                assert_eq!(forest_cell_is_relation_free(row, column), padding || auxiliary);
+            }
+        }
+        // Levels beyond the private directions: the old loop body's first
+        // `ok_or` fails there, and so does the helper, with the same error.
+        for level in 0..POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 + 8 {
+            let old = (|| {
+                let auxiliary = pool_v1_pair_forest_path_base_row_v1(level)
+                    .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?;
+                let target_block = pool_v1_pair_forest_membership_hash_block_v1(level)
+                    .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?;
+                let previous_block = if level == 0 {
+                    3
+                } else {
+                    pool_v1_pair_forest_membership_hash_block_v1(level - 1)
+                        .ok_or(PoolV1PairHidingLayoutErrorV1::Shape)?
+                };
+                Ok::<_, PoolV1PairHidingLayoutErrorV1>([
+                    link(
+                        PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { level: level as u8 },
+                        previous_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS + 11,
+                        auxiliary,
+                    ),
+                    link(
+                        PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { level: level as u8 },
+                        auxiliary + 1,
+                        target_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS + 12,
+                    ),
+                    link(
+                        PoolV1PairCopyRowLinkKindV1::PrivatePathRight { level: level as u8 },
+                        auxiliary + 1,
+                        target_block * POOL_V1_PAIR_TRACE_BLOCK_ROWS,
+                    ),
+                ])
+            })();
+            assert_eq!(forest_private_path_links(level), old, "level {level}");
+        }
+        // The retained links are the old `filter` on arbitrary link lists.
+        let schedule = build_pool_v1_pair_copy_row_schedule_v1().unwrap();
+        for end in 0..=schedule.len() {
+            let old: Vec<_> = schedule[..end]
+                .iter()
+                .copied()
+                .filter(|scheduled| {
+                    !matches!(
+                        scheduled.kind,
+                        PoolV1PairCopyRowLinkKindV1::PrivatePathCurrent { .. }
+                            | PoolV1PairCopyRowLinkKindV1::PrivatePathLeft { .. }
+                            | PoolV1PairCopyRowLinkKindV1::PrivatePathRight { .. }
+                    )
+                })
+                .collect();
+            assert_eq!(links_without_private_paths(&schedule[..end]), old);
+        }
     }
 }

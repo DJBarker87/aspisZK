@@ -211,7 +211,7 @@ fn base_lane(openings: &[u8], circle: &[[K; 4]], lane: usize) -> [K; 4] {
         let signed = [u + w, x + y, u + 2 * P64 - w, x + 2 * P64 - y];
         let c = &circle[i];
         for k in 0..4 {
-            let mut s = (signed[k] & P64) + (signed[k] >> 31);
+            let mut s = (signed[k] & P64) + (signed[k] >> 31u32);
             if s >= P64 {
                 s -= P64;
             }
@@ -223,13 +223,13 @@ fn base_lane(openings: &[u8], circle: &[[K; 4]], lane: usize) -> [K; 4] {
         if i & 3 == 3 {
             for row in &mut acc {
                 for limb in row {
-                    *limb = (*limb & P64) + (*limb >> 31);
+                    *limb = (*limb & P64) + (*limb >> 31u32);
                 }
             }
         }
     }
     core::array::from_fn(|k| {
-        let [a, b, c, d] = acc[k].map(M31::reduce_u64);
+        let [a, b, c, d] = acc[k]; let (a,b,c,d) = (M31::reduce_u64(a),M31::reduce_u64(b),M31::reduce_u64(c),M31::reduce_u64(d));
         K { c0: aspis_core::field::CM31 { a, b }, c1: aspis_core::field::CM31 { a: c, b: d } }
     })
 }
@@ -761,70 +761,70 @@ fn query_weight_mle_pairs(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) ->
     Ok(dot.finish())
 }
 
-/// The explicit 64-entry vectors of stage D for an accepting-shape proof:
-/// `(claim, rhs2, f, W, w)`. Host and test use only.
-#[cfg(any(test, feature = "prover"))]
-#[allow(clippy::type_complexity)]
-fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<(Box<Prepared>, E, E, Vec<E>, Vec<E>, Vec<K>), Error> {
-    parse_shape(proof)?;
-    canonical_scan(proof)?;
-    let mut g = [E::ZERO; 29];
-    let p = prepare(public, proof, hash, None, &mut g)?;
-    let geometry = QueryGeometry::for_range(&p.queries, 0, QUERIES)?;
-    let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
-    let sums = fold_sums(openings, &p.queries, p.rho, &p.alpha, &g, &geometry, Hook::NONE)?;
-    let v = relation_view(proof)?;
-    let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
-    claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
-    let weights = Weights::new(p.variant, &p.semantic_alpha, &p.z)?;
-    let kp = powers::<7>(p.kappa);
-    let f: Vec<E> = (0..64).map(|j| field(v.final_message, j)).collect();
-    let relation: Vec<E> = (0..64)
-        .map(|j| (0..7).fold(E::ZERO, |w, kind| w.add(kp[kind].mul(weights.dual_raw(kind, j, &p.alpha[..2])))))
-        .collect();
-    let mut a = Accumulator::new(Variant::S2)?;
-    let mut pending = BatchedWeights::new(&a.weights)?;
-    accumulate_weights(&p, &mut a, &geometry, &mut pending);
-    pending.finish(&mut a.weights);
-    Ok((p, claim, sums.rhs2, f, relation, a.weights))
-}
-
-/// Honest sumcheck prover for `sum_j f_j u_j` with `u = W + lambda w`, on the
-/// transcript the verifier uses, given the claims the verifier will bind.
-#[cfg(any(test, feature = "prover"))]
-fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[K], hash: H) -> Vec<u8> {
-    // The final sumcheck continues the opening transcript after rho; it does not start a new one.
-    let mut t = Transcript::resume(hash, p.state);
-    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
-    let mut u: Vec<E> = (0..64).map(|j| relation[j].add(E::from_qm31(query[j].mul(lambda)))).collect();
-    let half = M31(1 << 30);
-    let mut out = Vec::new();
-    for b in 0..6 {
-        let n = f.len() / 2;
-        let (mut s0, mut s1, mut s2) = (E::ZERO, E::ZERO, E::ZERO);
-        for m in 0..n {
-            s0 = s0.add(f[2 * m].mul(u[2 * m]));
-            s1 = s1.add(f[2 * m + 1].mul(u[2 * m + 1]));
-            s2 = s2.add(f[2 * m + 1].add(f[2 * m + 1]).sub(f[2 * m]).mul(u[2 * m + 1].add(u[2 * m + 1]).sub(u[2 * m])));
-        }
-        let c2 = s2.sub(s1).sub(s1).add(s0).mul_m31(half);
-        out.extend_from_slice(&s0.to_le_bytes());
-        out.extend_from_slice(&c2.to_le_bytes());
-        let r = t.scalar_k(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64]);
-        f = (0..n).map(|m| f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul_qm31(r))).collect();
-        u = (0..n).map(|m| u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul_qm31(r))).collect();
-    }
-    out
-}
-
-/// The honest stage D certificate of a proof. It is a function of public
-/// proof data only (no witness).
-#[cfg(any(test, feature = "prover"))]
-pub fn final_message_certificate<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Vec<u8>, Error> {
-    let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(public, proof, hash)?;
-    Ok(final_sumcheck_rounds(&p, claim, rhs2, f, &relation, &query, hash))
-}
-
+// Prover-only certificate code is below the deployed section.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
+// Line retained for deployed source locations.
 /// The Aspis proof format. The two-transaction verifier's compact
 /// layout up to the end of the 22 openings (same offsets), then one multiproof
 /// per tree over all 22 queries in a fixed zero-padded slot, then the final-sumcheck
@@ -1004,7 +1004,7 @@ fn supplied_positions(indices: &[u32]) -> Vec<(u32, u32)> {
                 out.push((depth, level[i] ^ 1));
                 i += 1;
             }
-            next.push(level[i - 1] >> 1);
+            next.push(level[i - 1] >> 1u32);
         }
         level = next;
     }
@@ -1013,7 +1013,13 @@ fn supplied_positions(indices: &[u32]) -> Vec<(u32, u32)> {
 
 #[cfg(any(test, feature = "prover"))]
 fn distinct_sorted(queries: &[u32], folded: bool) -> Vec<u32> {
-    let mut out: Vec<u32> = queries.iter().map(|&u| if folded { u / 4 } else { u }).collect();
+    let mut out = Vec::with_capacity(queries.len());
+    let mut i = 0;
+    while i < queries.len() {
+        let u = queries[i];
+        out.push(if folded { u / 4 } else { u });
+        i += 1;
+    }
     out.sort_unstable();
     out.dedup();
     out
@@ -1029,37 +1035,82 @@ fn distinct_sorted(queries: &[u32], folded: bool) -> Vec<u32> {
 pub fn pack<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Vec<u8>, Error> {
     let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(public, proof, hash)?;
     let certificate = final_sumcheck_rounds(&p, claim, rhs2, f, &relation, &query, hash);
+    pack_nodes(proof, &p.queries, &certificate)
+}
+
+// Keep the node-copy loops outside the context containing Public's borrows.
+// This is the existing packing body, moved once, with no alternate packer.
+#[cfg(any(test, feature = "prover"))]
+fn pack_nodes(proof: &[u8], queries: &[u32; 22], certificate: &[u8]) -> Result<Vec<u8>, Error> {
     let mut out = Vec::with_capacity(format::PROOF_BYTES);
     out.extend_from_slice(&proof[..compact::OFF_NODES]);
     out[..8].copy_from_slice(format::MAGIC);
-    for tree in 0..3 {
-        let mut known: Vec<((u32, u32), [u8; 32])> = Vec::new();
-        for batch in 0..2 {
-            let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 22) };
-            let positions = supplied_positions(&distinct_sorted(&p.queries[lo..hi], tree == 2));
-            let nodes = slot(proof, 3 * batch + tree);
-            if 32 * positions.len() > nodes.len() {
-                return Err(Error::Merkle);
-            }
-            for (k, position) in positions.into_iter().enumerate() {
-                known.push((position, nodes[32 * k..32 * k + 32].try_into().unwrap()));
-            }
-        }
-        let merged = supplied_positions(&distinct_sorted(&p.queries, tree == 2));
-        if merged.len() > format::SLOT_NODES[tree] {
-            return Err(Error::Merkle);
-        }
-        for position in &merged {
-            let node = known.iter().find(|(at, _)| at == position).ok_or(Error::Merkle)?;
-            out.extend_from_slice(&node.1);
-        }
-        out.resize(format::slot_offset(tree + 1), 0);
-    }
-    out.extend_from_slice(&certificate);
-    if out.len() != format::PROOF_BYTES {
-        return Err(Error::Parse);
-    }
+    pack_tree(&mut out, proof, queries, 0)?;
+    pack_tree(&mut out, proof, queries, 1)?;
+    pack_tree(&mut out, proof, queries, 2)?;
+    out.extend_from_slice(certificate);
+    if out.len() != format::PROOF_BYTES { return Err(Error::Parse); }
     Ok(out)
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn pack_tree(out:&mut Vec<u8>, proof:&[u8], queries:&[u32;22], tree:usize)->Result<(),Error> {
+    let mut known=Vec::new();
+    collect_batch_nodes(&mut known,proof,queries,tree,0)?;
+    collect_batch_nodes(&mut known,proof,queries,tree,1)?;
+    let merged=supplied_positions(&distinct_sorted(queries,tree==2));
+    if merged.len()>format::SLOT_NODES[tree] {return Err(Error::Merkle);}
+    append_merged_nodes(out,&known,merged)?;
+    out.resize(format::slot_offset(tree+1),0);
+    Ok(())
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn collect_batch_nodes(known:&mut Vec<((u32,u32),[u8;32])>,proof:&[u8],queries:&[u32;22],tree:usize,batch:usize)->Result<(),Error> {
+    let (lo,hi)=if batch==0 {(0,SPLIT)}else{(SPLIT,22)};
+    let positions=supplied_positions(&distinct_sorted(&queries[lo..hi],tree==2));
+    let nodes_len=slot(proof,3*batch+tree).len();
+    if 32*positions.len()>nodes_len {return Err(Error::Merkle);}
+    append_known_nodes(known,positions,proof,3*batch+tree);
+    Ok(())
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn packed_node_at(proof: &[u8], slot_index: usize, node_index: usize) -> [u8;32] {
+    let nodes = slot(proof, slot_index);
+    let mut node=[0u8;32];
+    node.copy_from_slice(&nodes[32*node_index..32*node_index+32]);
+    node
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn append_known_nodes(known:&mut Vec<((u32,u32),[u8;32])>, positions:Vec<(u32,u32)>, proof:&[u8], slot_index:usize) {
+    let mut k=0;
+    while k<positions.len() {
+        known.push((positions[k],packed_node_at(proof,slot_index,k)));
+        k+=1;
+    }
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn known_node(known:&[((u32,u32),[u8;32])],position:(u32,u32))->Option<[u8;32]> {
+    let mut k=0;
+    while k<known.len() && known[k].0!=position { k+=1; }
+    if k==known.len() { return None; }
+    Some(known[k].1)
+}
+
+#[cfg(any(test, feature = "prover"))]
+fn append_merged_nodes(out:&mut Vec<u8>,known:&[((u32,u32),[u8;32])],merged:Vec<(u32,u32)>)->Result<(),Error> {
+    let mut m=0;let mut failed=false;
+    while m<merged.len() && !failed {
+        match known_node(known,merged[m]) {
+            Some(node)=>out.extend_from_slice(&node),
+            None=>failed=true,
+        }
+        m+=1;
+    }
+    if failed {Err(Error::Merkle)}else{Ok(())}
 }
 
 /// MEASUREMENT PROBE ONLY: it verifies nothing and its result has no meaning.
@@ -1860,6 +1911,86 @@ mod tests {
             }
         }
         assert!(rejected > 100);
+    }
+
+    #[cfg(feature = "r1p-check")]
+    #[test]
+    fn publication_packing_differential_saved_and_malformed() {
+        use aspis_core::digest::LegacyHashFn;
+        use crate::prover::HostSha256;
+        for (name, proof, public) in FIXTURES {
+            let statement = decode(public);
+            let p = statement.semantic_public();
+            let expected = super::publication_pack_pin::pack(p, proof, HostSha256);
+            assert_eq!(pack(p, proof, HostSha256), expected, "{name}");
+            assert_eq!(pack(p, proof, LegacyHashFn(aspis_prover::HOST_HASH)), expected, "{name}");
+            assert_eq!(super::publication_pack_pin::pack(p, proof, LegacyHashFn(aspis_prover::HOST_HASH)), expected);
+            for len in [0, 1, 7, 8, compact::OFF_NODES - 1, proof.len() - 1] {
+                let bad = &proof[..len];
+                assert_eq!(pack(p, bad, HostSha256), super::publication_pack_pin::pack(p, bad, HostSha256));
+            }
+            for at in mutation_offsets() {
+                let mut bad = proof.to_vec();
+                bad[at] ^= 1;
+                assert_eq!(pack(p, &bad, HostSha256), super::publication_pack_pin::pack(p, &bad, HostSha256), "{name} at {at}");
+                assert_eq!(pack(p, &bad, LegacyHashFn(aspis_prover::HOST_HASH)), super::publication_pack_pin::pack(p, &bad, LegacyHashFn(aspis_prover::HOST_HASH)));
+            }
+        }
+    }
+
+    #[cfg(feature = "r1p-check")]
+    #[test]
+    #[ignore = "requires the retained proof-table corpus"]
+    fn publication_packing_differential_proof_table_corpus() {
+        use aspis_core::digest::LegacyHashFn;
+        use crate::prover::HostSha256;
+        let directory = std::path::PathBuf::from(std::env::var_os("PV_PUBLICATION_CORPUS").expect("public corpus"));
+        let mut count = 0;
+        for entry in std::fs::read_dir(directory).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|s| s.to_str()) != Some("proof") { continue; }
+            let proof = std::fs::read(&path).unwrap();
+            let statement = std::fs::read(path.with_extension("statement")).unwrap();
+            let statement = decode(&statement);
+            let public = statement.semantic_public();
+            let mut semantic = vec![0;compact::LOGICAL_SEMANTIC];
+            compact::expand_semantic(&proof[compact::OFF_SEMANTIC..compact::OFF_Y1],&mut semantic).unwrap();
+            crate::r1_semantic::publication_compare_default_helpers(public,&semantic,HostSha256);
+            let mut g = [E::ZERO;29];
+            let prepared = prepare(public,&proof,HostSha256,None,&mut g).unwrap();
+            let geometry = QueryGeometry::for_range(&prepared.queries,0,QUERIES).unwrap();
+            let c = coefficients(prepared.rho,&geometry).unwrap();
+            let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
+            for lane in 0..26 {
+                assert_eq!(base_lane(openings,&c.circle,lane),super::publication_base_lane_pin::base_lane_pinned(openings,&c.circle,lane));
+            }
+            let expected = super::publication_pack_pin::pack(public, &proof, HostSha256);
+            let actual = pack(public, &proof, HostSha256);
+            assert_eq!(actual, expected);
+            assert_eq!(pack(public,&proof,LegacyHashFn(aspis_prover::HOST_HASH)),expected);
+            assert_eq!(super::publication_pack_pin::pack(public,&proof,LegacyHashFn(aspis_prover::HOST_HASH)),expected);
+            if let Ok(packed) = actual {
+                verify(public,&packed,HostSha256,None).unwrap();
+                let afterstate=&statement.common().lane_transition.candidate_afterstate;
+                let mut framed=aspis_statement::pool_v1::encode_pool_v1_pair_verified_afterstate_v1(afterstate).unwrap().to_vec();framed.extend_from_slice(&packed);
+                assert_eq!(crate::RealR1_client::publication::frame_for_publication(afterstate,&packed).unwrap(),framed);
+            }
+            count += 1;
+        }
+        assert!(count > 0);
+        std::println!("publication corpus: {count} distinct proof/statement pairs");
+    }
+
+    #[test]
+    fn publication_base_lane_edges_match_pin() {
+        for limb in [0,1,aspis_core::field::P-1] {
+            let mut openings = vec![0;QUERIES*OPENING];
+            for chunk in openings.chunks_exact_mut(4) { chunk.copy_from_slice(&limb.to_le_bytes()); }
+            for k in [K::ZERO,K::ONE,K{c0:aspis_core::field::CM31{a:M31(limb),b:M31(limb)},c1:aspis_core::field::CM31{a:M31(limb),b:M31(limb)}}] {
+                let circle = vec![[k;4];QUERIES];
+                for lane in 0..26 { assert_eq!(base_lane(&openings,&circle,lane),super::publication_base_lane_pin::base_lane_pinned(&openings,&circle,lane)); }
+            }
+        }
     }
 
     fn packed_fixture(index: usize) -> (Vec<u8>, &'static [u8]) {
@@ -2927,4 +3058,236 @@ mod differential_merged_tree {
         assert!(seen[0] >= 18 && seen[1] > 1000, "{seen:?}");
         std::println!("differential_merged_tree: {cases} cases (Ok {}, Merkle {}, Parse {}), {} ms", seen[0], seen[1], seen[2], start.elapsed().as_millis());
     }
+}
+
+
+#[cfg(test)]
+mod publication_pack_pin {
+    use super::*;
+fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<(Box<Prepared>, E, E, Vec<E>, Vec<E>, Vec<K>), Error> {
+    parse_shape(proof)?;
+    canonical_scan(proof)?;
+    let mut g = [E::ZERO; 29];
+    let p = prepare(public, proof, hash, None, &mut g)?;
+    let geometry = QueryGeometry::for_range(&p.queries, 0, QUERIES)?;
+    let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
+    let sums = fold_sums(openings, &p.queries, p.rho, &p.alpha, &g, &geometry, Hook::NONE)?;
+    let v = relation_view(proof)?;
+    let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
+    claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
+    let weights = Weights::new(p.variant, &p.semantic_alpha, &p.z)?;
+    let kp = powers::<7>(p.kappa);
+    let f: Vec<E> = (0..64).map(|j| field(v.final_message, j)).collect();
+    let relation: Vec<E> = (0..64)
+        .map(|j| (0..7).fold(E::ZERO, |w, kind| w.add(kp[kind].mul(weights.dual_raw(kind, j, &p.alpha[..2])))))
+        .collect();
+    let mut a = Accumulator::new(Variant::S2)?;
+    let mut pending = BatchedWeights::new(&a.weights)?;
+    accumulate_weights(&p, &mut a, &geometry, &mut pending);
+    pending.finish(&mut a.weights);
+    Ok((p, claim, sums.rhs2, f, relation, a.weights))
+}
+
+fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[K], hash: H) -> Vec<u8> {
+    // The final sumcheck continues the opening transcript after rho; it does not start a new one.
+    let mut t = Transcript::resume(hash, p.state);
+    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
+    let mut u: Vec<E> = (0..64).map(|j| relation[j].add(E::from_qm31(query[j].mul(lambda)))).collect();
+    let half = M31(1 << 30);
+    let mut out = Vec::new();
+    for b in 0..6 {
+        let n = f.len() / 2;
+        let (mut s0, mut s1, mut s2) = (E::ZERO, E::ZERO, E::ZERO);
+        for m in 0..n {
+            s0 = s0.add(f[2 * m].mul(u[2 * m]));
+            s1 = s1.add(f[2 * m + 1].mul(u[2 * m + 1]));
+            s2 = s2.add(f[2 * m + 1].add(f[2 * m + 1]).sub(f[2 * m]).mul(u[2 * m + 1].add(u[2 * m + 1]).sub(u[2 * m])));
+        }
+        let c2 = s2.sub(s1).sub(s1).add(s0).mul_m31(half);
+        out.extend_from_slice(&s0.to_le_bytes());
+        out.extend_from_slice(&c2.to_le_bytes());
+        let r = t.scalar_k(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64]);
+        f = (0..n).map(|m| f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul_qm31(r))).collect();
+        u = (0..n).map(|m| u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul_qm31(r))).collect();
+    }
+    out
+}
+
+fn distinct_sorted(queries: &[u32], folded: bool) -> Vec<u32> {
+    let mut out: Vec<u32> = queries.iter().map(|&u| if folded { u / 4 } else { u }).collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+pub(super) fn pack<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Vec<u8>, Error> {
+    let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(public, proof, hash)?;
+    let certificate = final_sumcheck_rounds(&p, claim, rhs2, f, &relation, &query, hash);
+    let mut out = Vec::with_capacity(format::PROOF_BYTES);
+    out.extend_from_slice(&proof[..compact::OFF_NODES]);
+    out[..8].copy_from_slice(format::MAGIC);
+    for tree in 0..3 {
+        let mut known: Vec<((u32, u32), [u8; 32])> = Vec::new();
+        for batch in 0..2 {
+            let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 22) };
+            let positions = supplied_positions(&distinct_sorted(&p.queries[lo..hi], tree == 2));
+            let nodes = slot(proof, 3 * batch + tree);
+            if 32 * positions.len() > nodes.len() {
+                return Err(Error::Merkle);
+            }
+            for (k, position) in positions.into_iter().enumerate() {
+                known.push((position, nodes[32 * k..32 * k + 32].try_into().unwrap()));
+            }
+        }
+        let merged = supplied_positions(&distinct_sorted(&p.queries, tree == 2));
+        if merged.len() > format::SLOT_NODES[tree] {
+            return Err(Error::Merkle);
+        }
+        for position in &merged {
+            let node = known.iter().find(|(at, _)| at == position).ok_or(Error::Merkle)?;
+            out.extend_from_slice(&node.1);
+        }
+        out.resize(format::slot_offset(tree + 1), 0);
+    }
+    out.extend_from_slice(&certificate);
+    if out.len() != format::PROOF_BYTES {
+        return Err(Error::Parse);
+    }
+    Ok(out)
+}
+}
+
+/// The explicit 64-entry vectors of stage D for an accepting-shape proof:
+/// `(claim, rhs2, f, W, w)`. Host and test use only.
+#[cfg(any(test, feature = "prover"))]
+#[allow(clippy::type_complexity)]
+fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<(Box<Prepared>, E, E, Vec<E>, Vec<E>, Vec<K>), Error> {
+    parse_shape(proof)?;
+    canonical_scan(proof)?;
+    let mut g = [E::ZERO; 29];
+    let p = prepare_packed(public, proof, hash, Hook::NONE, &mut g)?;
+    let geometry = QueryGeometry::for_range(&p.queries, 0, QUERIES)?;
+    let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
+    let sums = fold_sums(openings, &p.queries, p.rho, &p.alpha, &g, &geometry, Hook::NONE)?;
+    let v = relation_view(proof)?;
+    let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
+    claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
+    let dual_weights = Weights::new(p.variant, &p.semantic_alpha, &p.z)?;
+    let kp = powers::<7>(p.kappa);
+    let mut f = Vec::with_capacity(64);
+    let mut j = 0;
+    while j < 64 { f.push(field(v.final_message, j)); j += 1; }
+    let mut relation = Vec::with_capacity(64);
+    let mut j = 0;
+    while j < 64 {
+        let mut w = E::ZERO;
+        let mut kind = 0;
+        while kind < 7 {
+            w = w.add(kp[kind].mul(dual_weights.dual_raw(kind, j, &p.alpha[..2])));
+            kind += 1;
+        }
+        relation.push(w);
+        j += 1;
+    }
+    let mut a = Accumulator::new(Variant::S2)?;
+    let mut pending = BatchedWeights::new(&a.weights)?;
+    accumulate_weights(&p, &mut a, &geometry, &mut pending);
+    pending.finish(&mut a.weights);
+    Ok((p, claim, sums.rhs2, f, relation, a.weights))
+}
+
+/// Honest sumcheck prover for `sum_j f_j u_j` with `u = W + lambda w`, on the
+/// transcript the verifier uses, given the claims the verifier will bind.
+#[cfg(any(test, feature = "prover"))]
+fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[K], hash: H) -> Vec<u8> {
+    // The final sumcheck continues the opening transcript after rho; it does not start a new one.
+    let mut t = Transcript::resume(hash, p.state);
+    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
+    let mut u = Vec::with_capacity(64);
+    let mut j = 0;
+    while j < 64 {
+        u.push(relation[j].add(E::from_qm31(query[j].mul(lambda))));
+        j += 1;
+    }
+    let half = M31(1 << 30u32);
+    let mut out = Vec::new();
+    for b in 0..6 {
+        let n = f.len() / 2;
+        let (mut s0, mut s1, mut s2) = (E::ZERO, E::ZERO, E::ZERO);
+        for m in 0..n {
+            s0 = s0.add(f[2 * m].mul(u[2 * m]));
+            s1 = s1.add(f[2 * m + 1].mul(u[2 * m + 1]));
+            s2 = s2.add(f[2 * m + 1].add(f[2 * m + 1]).sub(f[2 * m]).mul(u[2 * m + 1].add(u[2 * m + 1]).sub(u[2 * m])));
+        }
+        let c2 = s2.sub(s1).sub(s1).add(s0).mul_m31(half);
+        out.extend_from_slice(&s0.to_le_bytes());
+        out.extend_from_slice(&c2.to_le_bytes());
+        let r = t.scalar_k(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64]);
+        let mut next_f = Vec::with_capacity(n);
+        let mut m = 0;
+        while m < n {
+            next_f.push(f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul_qm31(r)));
+            m += 1;
+        }
+        f = next_f;
+        let mut next_u = Vec::with_capacity(n);
+        let mut m = 0;
+        while m < n {
+            next_u.push(u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul_qm31(r)));
+            m += 1;
+        }
+        u = next_u;
+    }
+    out
+}
+
+/// The honest stage D certificate of a proof. It is a function of public
+/// proof data only (no witness).
+#[cfg(any(test, feature = "prover"))]
+pub fn final_message_certificate<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Vec<u8>, Error> {
+    let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(public, proof, hash)?;
+    Ok(final_sumcheck_rounds(&p, claim, rhs2, f, &relation, &query, hash))
+}
+
+
+#[cfg(test)]
+mod publication_base_lane_pin {
+    use super::*;
+pub(super) fn base_lane_pinned(openings: &[u8], circle: &[[K; 4]], lane: usize) -> [K; 4] {
+    let mut acc = [[0u64; 4]; 4];
+    let at = 4 * lane;
+    for i in 0..QUERIES {
+        let q = &openings[i * OPENING..i * OPENING + 480];
+        let read = |s: usize| u64::from(u32::from_le_bytes(q[s * 120 + at..s * 120 + at + 4].try_into().unwrap()));
+        let (v0, v1, v2, v3) = (read(0), read(1), read(2), read(3));
+        let u = v0 + v1;
+        let w = v2 + v3;
+        let x = v0 + P64 - v1;
+        let y = v3 + P64 - v2;
+        let signed = [u + w, x + y, u + 2 * P64 - w, x + 2 * P64 - y];
+        let c = &circle[i];
+        for k in 0..4 {
+            let mut s = (signed[k] & P64) + (signed[k] >> 31);
+            if s >= P64 {
+                s -= P64;
+            }
+            acc[k][0] += u64::from(c[k].c0.a.0) * s;
+            acc[k][1] += u64::from(c[k].c0.b.0) * s;
+            acc[k][2] += u64::from(c[k].c1.a.0) * s;
+            acc[k][3] += u64::from(c[k].c1.b.0) * s;
+        }
+        if i & 3 == 3 {
+            for row in &mut acc {
+                for limb in row {
+                    *limb = (*limb & P64) + (*limb >> 31);
+                }
+            }
+        }
+    }
+    core::array::from_fn(|k| {
+        let [a, b, c, d] = acc[k].map(M31::reduce_u64);
+        K { c0: aspis_core::field::CM31 { a, b }, c1: aspis_core::field::CM31 { a: c, b: d } }
+    })
+}
+
 }

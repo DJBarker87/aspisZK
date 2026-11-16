@@ -665,10 +665,10 @@ fn public_digest_lanes(
     );
 
     let source = public.transition.live_snapshot;
-    let after = public.transition.candidate_afterstate;
+    let after = public.transition.candidate_afterstate; let mut level_shift = 0u32; // pv-aspis-r3d: `level` as a u32
     for level in 0..20 {
         let block = 34 + level;
-        if ((source.next_pair_index >> level) & 1) == 0 {
+        if ((source.next_pair_index >> level_shift) & 1) == 0 {
             add_digest_binding(
                 &mut digests,
                 selectors.row(block * 16),
@@ -686,7 +686,7 @@ fn public_digest_lanes(
                 &source.frontier[level],
                 false,
             );
-        }
+        } level_shift += 1;
     }
     add_digest_binding(
         &mut digests,
@@ -2913,5 +2913,160 @@ mod differential_composition_parts {
             outcomes[2],
             start.elapsed().as_millis()
         );
+    }
+}
+
+/// pv-aspis-r3d: differential test of `public_digest_lanes` (shift amount spelled `level as u32`) against its
+/// body at 4e8dec876c7 (lines 626-711 there), kept verbatim below as `public_digest_lanes_pin`.
+#[cfg(test)]
+mod pv_aspis_r3d_public_digest_lanes {
+    use super::*;
+    use crate::pool_v1::{PoolV1PairLiveSnapshotV1, PoolV1PairVerifiedAfterstateV1};
+
+    fn public_digest_lanes_pin(
+        public: SemanticPublic<'_>,
+        openings: &StateOnlyPoseidonOpenings,
+        selectors: &Selectors,
+    ) -> [QM31; DIGEST_ELEMS] {
+        let mut digests = [QM31::ZERO; DIGEST_ELEMS];
+        add_digest_binding(
+            &mut digests,
+            selectors.row(56 * 16 + 11),
+            &openings.z,
+            0,
+            &public.anchor,
+            false,
+        );
+        add_digest_binding(
+            &mut digests,
+            selectors.row(26 * 16 + 11),
+            &openings.z,
+            0,
+            &public.nullifier,
+            false,
+        );
+        if let Some(recipient) = public.recipient {
+            add_digest_binding(
+                &mut digests,
+                selectors.row(29 * 16 + 11),
+                &openings.z,
+                0,
+                &recipient,
+                false,
+            );
+        }
+        add_digest_binding(
+            &mut digests,
+            selectors.row(32 * 16 + 11),
+            &openings.z,
+            0,
+            &public.change,
+            false,
+        );
+
+        let source = public.transition.live_snapshot;
+        let after = public.transition.candidate_afterstate;
+        for level in 0..20 {
+            let block = 34 + level;
+            if ((source.next_pair_index >> level) & 1) == 0 {
+                add_digest_binding(
+                    &mut digests,
+                    selectors.row(block * 16),
+                    &openings.z,
+                    RATE,
+                    &empty_root(level),
+                    true,
+                );
+            } else {
+                add_digest_binding(
+                    &mut digests,
+                    selectors.row(block * 16 + 12),
+                    &openings.z,
+                    0,
+                    &source.frontier[level],
+                    false,
+                );
+            }
+        }
+        add_digest_binding(
+            &mut digests,
+            selectors.row(53 * 16 + 11),
+            &openings.z,
+            0,
+            &after.next_root,
+            false,
+        );
+        let carry = bounded_append_carry(source.next_pair_index);
+        if carry < 20 {
+            add_digest_binding(
+                &mut digests,
+                selectors.row((33 + carry) * 16 + 11),
+                &openings.z,
+                0,
+                &after.next_frontier[carry],
+                false,
+            );
+        }
+        digests
+    }
+
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    fn m(s: &mut u64) -> M31 { M31(match next(s) % 8 { 0 => 0, 1 => 1, 2 => 0x7fff_fffe, _ => (next(s) as u32) % 0x7fff_ffff }) }
+    fn q(s: &mut u64) -> QM31 { QM31 { c0: CM31::new(m(s), m(s)), c1: CM31::new(m(s), m(s)) } }
+    fn d(s: &mut u64) -> Digest { core::array::from_fn(|_| m(s)) }
+
+    /// Edge indices (0, 1, all twenty low bits set, one bit set at each level, bits above the twenty levels,
+    /// u64::MAX) and generated ones; both variants of `recipient`; generated digests, openings and selectors.
+    #[test]
+    fn pv_aspis_r3d_public_digest_lanes_matches_pin_body() {
+        let mut s = 0x7233_6400_0000_0001u64;
+        let mut indices = alloc::vec![0u64, 1, 2, 3, (1 << 20) - 1, (1 << 20) - 2, 1 << 20, (1 << 20) + 5, u64::MAX, u64::MAX - 1, 1 << 63];
+        for level in 0..20 { indices.push(1 << level); indices.push((1 << level) - 1); indices.push(!(1u64 << level)); }
+        for _ in 0..400 { let v = next(&mut s) ^ (next(&mut s) << 32); indices.push(v); indices.push(v & ((1 << 20) - 1)); }
+        let (mut some, mut none) = (0usize, 0usize);
+        for (case, index) in indices.into_iter().enumerate() {
+            let transition = PoolV1PairLatePublicStatementV1 {
+                live_snapshot: PoolV1PairLiveSnapshotV1 {
+                    pool: [3; 32],
+                    deployment_domain: [4; 32],
+                    sequence: index,
+                    next_pair_index: index,
+                    current_root: d(&mut s),
+                    frontier: core::array::from_fn(|_| d(&mut s)),
+                },
+                candidate_afterstate: PoolV1PairVerifiedAfterstateV1 {
+                    next_pair_index: index.wrapping_add(1),
+                    next_root: d(&mut s),
+                    next_frontier: core::array::from_fn(|_| d(&mut s)),
+                },
+            };
+            let recipient = if case % 2 == 0 { some += 1; Some(d(&mut s)) } else { none += 1; None };
+            let public = SemanticPublic {
+                variant: if recipient.is_some() { CompiledVariant::PrivateTransfer } else { CompiledVariant::Withdrawal },
+                pool: [3; 32],
+                deployment_domain: [4; 32],
+                anchor: d(&mut s),
+                nullifier: d(&mut s),
+                asset_id: m(&mut s),
+                recipient,
+                change: d(&mut s),
+                withdrawal_amount: if recipient.is_some() { None } else { Some(7) },
+                destination: None,
+                transition: &transition,
+            };
+            let openings = StateOnlyPoseidonOpenings {
+                z: core::array::from_fn(|_| q(&mut s)),
+                succ_z: core::array::from_fn(|_| q(&mut s)),
+                xor12_z: core::array::from_fn(|_| q(&mut s)),
+            };
+            let point: [QM31; 10] = core::array::from_fn(|_| q(&mut s));
+            let selectors = Selectors::boxed_at_point(&point);
+            assert_eq!(
+                public_digest_lanes(public, &openings, &selectors),
+                public_digest_lanes_pin(public, &openings, &selectors),
+                "case {case} index {index:#x}"
+            );
+        }
+        assert!(some > 400 && none > 400);
     }
 }

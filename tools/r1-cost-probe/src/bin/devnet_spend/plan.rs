@@ -116,17 +116,26 @@ fn prove(q:&Value,pool:Pubkey,master:Pubkey,lanes:&[Pubkey],reg:Pubkey,entry:Pub
  let recovery=json!({"input_nullifier_key":super::hex(&encode_digest_canonical(&k)),"input_salt":super::hex(&encode_digest_canonical(&salt)),"input_value":1000,"asset_id":77,"output_lane":output_lane,"output_pair_index":lane.tree.next_leaf_index,"change":{"nullifier_key":super::hex(&encode_digest_canonical(&digest(500+n))),"salt":super::hex(&encode_digest_canonical(&change.salt)),"value":change.value,"selected_second":!withdrawal},"recipient":if withdrawal{Value::Null}else{json!({"nullifier_key":super::hex(&encode_digest_canonical(&digest(300))),"salt":super::hex(&encode_digest_canonical(&recipient.salt)),"value":recipient.value,"selected_second":false})}});
  {use std::io::Write;use std::os::unix::fs::OpenOptionsExt;let mut file=fs::OpenOptions::new().create_new(true).write(true).mode(0o600).open(dir.join("note-recovery.json"))?;file.write_all(serde_json::to_string_pretty(&recovery)?.as_bytes())?;file.sync_all()?;}
  let public=encode_pool_v1_pair_forest_terminal_statement_v1(&statement).map_err(err)?;
- let mut store=DurableStateOnlyMaskNonceStore::open(dir.join("mask-nonce-ledger"))?;
- let result=RealR1_client::prove_for_proof_accounts(statement.semantic_public(),&compiled,HOST_HASH,&mut store,|k| accounts.nonce(k)).map_err(err)?;
- let (attempt_index,proof_account)=accounts.selected(result.attempts)?;
- // Aspis ("one_tx": true): publish the Aspis proof format. The pinned proof is
- // re-packed from public data alone (one multiproof per tree, then the 384-byte certificate) and
- // checked with the one-transaction verifier's own function before anything is uploaded. The
- // stage1 instruction stays in the plan so the retained-mapping checks are unchanged; this route
- // never sends it and never creates the statement account.
  let one_tx=q.get("one_tx").and_then(Value::as_bool).unwrap_or(false);
- let body:Vec<u8>=if one_tx{use aspis_r1_cost_probe::verifier::candidate::one_tx;let h=aspis_core::digest::LegacyHashFn(HOST_HASH);let packed=one_tx::pack(statement.semantic_public(),&result.proof,h).map_err(err)?;one_tx::verify(statement.semantic_public(),&packed,h,None).map_err(err)?;ensure!(packed.len()==one_tx::format::PROOF_BYTES,"summed proof length");packed}else{result.proof.to_vec()};
- let mut proof=encode_pool_v1_pair_verified_afterstate_v1(&compiled.public_statement.candidate_afterstate).map_err(err)?.to_vec();proof.extend_from_slice(&body);
+ let (proof,attempt_index,attempts,audit)=if one_tx {
+   let result=RealR1_client::prove_for_publication_os(statement.semantic_public(),&compiled,dir.join("mask-nonce-ledger"),accounts.key_bytes()).map_err(|e| match e {
+     RealR1_client::DurablePublicationError::Open(e)=>anyhow::Error::from(e),
+     RealR1_client::DurablePublicationError::Publication{error,..}=>match error {
+       RealR1_client::PublicationError::Prover(e)=>err(e),
+       RealR1_client::PublicationError::Afterstate(e)=>err(e),
+       RealR1_client::PublicationError::InvalidSuccessfulCount=>anyhow!("invalid successful attempt count"),
+       RealR1_client::PublicationError::PackedLength=>anyhow!("summed proof length"),
+     }
+   })?;
+   (result.proof,result.selected_account_index,result.attempts,result.audit)
+ }else{
+   let mut store=DurableStateOnlyMaskNonceStore::open(dir.join("mask-nonce-ledger"))?;
+   let result=RealR1_client::prove_for_proof_accounts_sha256(statement.semantic_public(),&compiled,&mut store,|k| accounts.nonce(k)).map_err(err)?;
+   let (index,_)=accounts.selected(result.attempts)?;
+   let mut proof=encode_pool_v1_pair_verified_afterstate_v1(&compiled.public_statement.candidate_afterstate).map_err(err)?.to_vec();proof.extend_from_slice(&result.proof);
+   (proof,index,result.attempts,result.audit)
+ };
+ let proof_account=accounts.key_at(attempt_index);
  fs::write(dir.join("proof.bin"),&proof)?;fs::write(dir.join("statement.bin"),public)?;
  let request=PoolV1PairForestTerminalRequestV1{verifier_profile:PROFILE,verifier_release:RELEASE,pool_program:pool.to_bytes(),public:payment};
  let hints=pool_v1_pair_forest_terminal_bump_hints_v1(&pool,&master,&lanes[output_lane as usize],lane.tree.next_leaf_index,withdrawal);
@@ -134,8 +143,12 @@ fn prove(q:&Value,pool:Pubkey,master:Pubkey,lanes:&[Pubkey],reg:Pubkey,entry:Pub
  let page=pool_v1_root_page_address(&pool,&lanes[output_lane as usize],0).0;
  let marker=pool_v1_pair_forest_nullifier_marker_address(&pool,&master,&encode_digest_canonical(&nf))?.0;
  let mut a=vec![ro(master),ro(pk(q,"checkpoint")),rw(lanes[output_lane as usize]),rw(page),rw(marker),meta(pk(q,"payer"),true,true),ro(system),ro(reg),ro(entry),ro(pk(q,"verifier"))];
- let stage1_accounts=accounts.publication(result.attempts,&mut a,pk(q,"public_account"),pk(q,"verifier_checkpoint"))?;
+ let stage1_accounts=accounts.publication_at(attempt_index,&mut a,pk(q,"public_account"),pk(q,"verifier_checkpoint"))?;
  if withdrawal{a.extend([ro(pk(q,"mint")),rw(vault),rw(pk(q,"destination")),ro(authority),ro(token)]);}
  a.push(ro(pk(q,"verifier_checkpoint")));
- Ok(json!({"client_route":"selected64-proof-account-v1","one_tx":one_tx,"off_nodes":aspis_r1_cost_probe::verifier::candidate::one_tx::format::OFF_NODES,"off_certificate":aspis_r1_cost_probe::verifier::candidate::one_tx::format::OFF_CERTIFICATE,"proof_account":proof_account.to_string(),"attempt_index":attempt_index,"prove_wall_seconds":started.elapsed().as_secs_f64(),"attempts":result.attempts,"p_r1":true,"mask_audit":format!("{:?}",result.audit),"proof_bytes":proof.len(),"proof_upload_count":proof.len().div_ceil(3763),"statement_upload_count":1,"marker":marker.to_string(),"output_lane":lanes[output_lane as usize].to_string(),"page":page.to_string(),"needs_zero_page":lane.tree.next_leaf_index==0,"settle":ix(pool,a,data),"stage1":ix(pk(q,"verifier"),stage1_accounts.as_array().unwrap().clone(),[3,10])}))
+ Ok(json!({"client_route":"selected64-proof-account-v1","one_tx":one_tx,"off_nodes":aspis_r1_cost_probe::verifier::candidate::one_tx::format::OFF_NODES,"off_certificate":aspis_r1_cost_probe::verifier::candidate::one_tx::format::OFF_CERTIFICATE,"proof_account":proof_account.to_string(),"attempt_index":attempt_index,"prove_wall_seconds":started.elapsed().as_secs_f64(),"attempts":attempts,"p_r1":true,"mask_audit":format!("{:?}",audit),"proof_bytes":proof.len(),"proof_upload_count":proof.len().div_ceil(3763),"statement_upload_count":1,"marker":marker.to_string(),"output_lane":lanes[output_lane as usize].to_string(),"page":page.to_string(),"needs_zero_page":lane.tree.next_leaf_index==0,"settle":ix(pool,a,data),"stage1":ix(pk(q,"verifier"),stage1_accounts.as_array().unwrap().clone(),[3,10])}))
 }
+
+#[cfg(test)]
+#[path = "Client64_publication_tests.rs"]
+mod publication_tests;

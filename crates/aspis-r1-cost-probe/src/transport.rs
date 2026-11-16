@@ -10,7 +10,7 @@ impl Variant {
     pub fn row(self, j:usize) -> usize {
         if self == Self::D { return aspis_core::r0::transport::COEFFICIENT_TO_ROW[j] as usize; }
         let mut out=0;
-        for d in 0..5 { out |= ((j>>(2*d))&3) << (2*TAU[d]); }
+        for d in 0..5 { out |= ((j>>((2*d) as u32))&3) << ((2*TAU[d]) as u32); }
         out
     }
     pub fn coefficients<T:Copy>(self, rows: &[T;1024]) -> [T;1024] {
@@ -51,5 +51,35 @@ mod differential_final_len {
         }
         assert_eq!(cases, 6);
         std::println!("differential_final_len: {cases} cases (all equal)");
+    }
+}
+
+/// pv-r3a: `Variant::row` against its body at 4e8dec876c7, kept verbatim (the two shift amounts were `usize` and are cast to `u32` in `row`;
+/// evidence/pv-aspis-r3a-20261114/notes/07-shift-amounts.md). Every `j` below 1024, the three variants.
+#[cfg(test)]
+mod pv_r3a_row_pinned {
+    use super::*;
+    /// The two shift amounts of `row` are `2*d` with `d < 5` and `2*TAU[d]`: at most 8, so the casts to `u32`
+    /// in `row` (round 2's line, kept for ELF identity of the verifier) lose nothing.
+    #[test]
+    fn row_shift_amounts_are_at_most_eight() {
+        for d in 0..5 { assert!(2 * d <= 8 && 2 * TAU[d] <= 8); }
+    }
+    fn row_pinned(v:Variant, j:usize) -> usize {
+        if v == Variant::D { return aspis_core::r0::transport::COEFFICIENT_TO_ROW[j] as usize; }
+        let mut out=0;
+        for d in 0..5 { out |= ((j>>(2*d))&3) << (2*TAU[d]); }
+        out
+    }
+    #[test]
+    fn row_matches_pinned() {
+        for v in [Variant::S1,Variant::S2,Variant::D] {
+            for j in 0..1024 { assert_eq!(v.row(j),row_pinned(v,j)); }
+        }
+        // Outside the table the D variant panics in both; S1/S2 are defined for every `j`.
+        for j in [1024usize,1025,4095,1<<20,usize::MAX] {
+            assert_eq!(Variant::S1.row(j),row_pinned(Variant::S1,j));
+            assert_eq!(Variant::S2.row(j),row_pinned(Variant::S2,j));
+        }
     }
 }

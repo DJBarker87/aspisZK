@@ -52,10 +52,10 @@ pub fn binary_parent<H: Digest32>(hash: H, left: &[u8; 32], right: &[u8; 32]) ->
 
 /// Strictly increasing and inside the leaf domain.
 fn well_formed(indices: &[u32]) -> bool {
+    // pv-aspis-r2s: the two `all` scans are the counted loops of `strictly_increasing` and `inside_leaf_domain` (end of this file).
     !indices.is_empty()
         && indices.len() <= MAX_BATCH
-        && indices.windows(2).all(|w| w[0] < w[1])
-        && indices.iter().all(|&i| i < 1 << LEAF_BITS)
+        && strictly_increasing(indices) && inside_leaf_domain(indices)
 }
 
 #[inline(always)]
@@ -432,7 +432,7 @@ pub fn generate(
     indices: &[u32],
     mut node: impl FnMut(u32, u32) -> [u8; 32],
 ) -> Option<Vec<u8>> {
-    let count = node_count(arity, indices)?;
+    let count = match node_count(arity, indices) { Some(count) => count, None => return None }; // pv-r3a: was `?`
     let mut out = Vec::with_capacity(32 * count);
     let mut level: Vec<u32> = indices.to_vec();
     for depth in 0..arity.levels() {
@@ -452,7 +452,7 @@ pub fn generate(
         }
         level = next;
     }
-    (out.len() == 32 * count).then_some(out)
+    if out.len() == 32 * count { Some(out) } else { None } // pv-r3a: was `then_some`
 }
 
 /// Host-side complete binary tree over 2^18 leaves.
@@ -469,7 +469,7 @@ impl BinaryTree {
         let mut levels = Vec::with_capacity(LEAF_BITS as usize + 1);
         levels.push(leaves);
         for depth in 0..LEAF_BITS as usize {
-            let next = levels[depth].chunks_exact(2).map(|c| binary_parent(hash, &c[0], &c[1])).collect();
+            let next = binary_parent_level(hash, &levels[depth]); // pv-aspis-r2s: the former `chunks_exact(2).map(..).collect()`, a counted loop at the end of this file
             levels.push(next);
         }
         Some(Self { levels })
@@ -916,5 +916,270 @@ mod differential_merged_level {
             "differential_merged_level: {cases} cases (Some {}, None {}, panic in both {}), {} ms",
             seen[0], seen[1], seen[2], start.elapsed().as_millis()
         );
+    }
+}
+
+/// pv-aspis-r2s: `indices.windows(2).all(|w| w[0] < w[1])` as a counted loop
+/// that stops at the first pair out of order (true for fewer than two indices).
+fn strictly_increasing(indices: &[u32]) -> bool {
+    let mut ordered = true;
+    let mut i = 1usize;
+    while i < indices.len() && ordered {
+        if indices[i - 1] >= indices[i] {
+            ordered = false;
+        }
+        i += 1;
+    }
+    ordered
+}
+
+/// pv-aspis-r2s: `indices.iter().all(|&i| i < 1 << LEAF_BITS)` as a counted
+/// loop that stops at the first index outside the leaf domain.
+fn inside_leaf_domain(indices: &[u32]) -> bool {
+    let mut inside = true;
+    let mut i = 0usize;
+    while i < indices.len() && inside {
+        if indices[i] >= 1 << LEAF_BITS {
+            inside = false;
+        }
+        i += 1;
+    }
+    inside
+}
+
+/// pv-aspis-r2s: the parents of one level of `BinaryTree::new`, pair by pair
+/// in order: `level.chunks_exact(2).map(|c| binary_parent(hash, &c[0],
+/// &c[1])).collect()` as a counted loop (an unpaired last node is left out, as
+/// `chunks_exact` leaves it out).
+#[cfg(feature = "prover")]
+fn binary_parent_level<H: Digest32>(hash: H, level: &[[u8; 32]]) -> Vec<[u8; 32]> {
+    let mut next = Vec::with_capacity(level.len() / 2);
+    let mut i = 0usize;
+    while i + 1 < level.len() {
+        next.push(binary_parent(hash, &level[i], &level[i + 1]));
+        i += 2;
+    }
+    next
+}
+
+/// Body of `well_formed` at 6eccfb5dfa2, kept only for the differential test
+/// of the pv-aspis-r2s rewrite.
+#[cfg(test)]
+mod pv_aspis_r2s_tests {
+    use super::*;
+
+    fn well_formed_old(indices: &[u32]) -> bool {
+        !indices.is_empty()
+            && indices.len() <= MAX_BATCH
+            && indices.windows(2).all(|w| w[0] < w[1])
+            && indices.iter().all(|&i| i < 1 << LEAF_BITS)
+    }
+
+    #[test]
+    fn pv_aspis_r2s_well_formed_matches_old_body() {
+        let mut state = 0x243f_6a88_85a3_08d3u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let (mut yes, mut no) = (0usize, 0usize);
+        for case in 0..40_000usize {
+            let len = (next() % (MAX_BATCH as u64 + 3)) as usize;
+            let span = [4u64, 64, 1 << LEAF_BITS, (1 << LEAF_BITS) + 2, u64::from(u32::MAX) + 1][case % 5];
+            let mut indices: Vec<u32> = (0..len).map(|_| (next() % span) as u32).collect();
+            if case % 3 != 0 {
+                indices.sort_unstable();
+                if case % 3 == 1 {
+                    indices.dedup();
+                }
+            }
+            let new = well_formed(&indices);
+            assert_eq!(new, well_formed_old(&indices), "{indices:?}");
+            if new { yes += 1 } else { no += 1 }
+        }
+        assert!(yes > 2_000 && no > 2_000, "{yes} {no}");
+    }
+
+    /// `binary_parent_level` against the expression it replaces in
+    /// `BinaryTree::new`, on levels of every length 0..=33.
+    #[cfg(feature = "prover")]
+    #[test]
+    fn pv_aspis_r2s_binary_parent_level_matches_old_expression() {
+        fn mix(parts: &[&[u8]]) -> [u8; 32] {
+            let mut out = [0u8; 32];
+            let mut k = 0usize;
+            for part in parts {
+                for byte in *part {
+                    out[k % 32] = out[k % 32].wrapping_mul(31).wrapping_add(*byte).rotate_left(3) ^ (k as u8);
+                    k += 1;
+                }
+            }
+            out
+        }
+        let hash = aspis_core::digest::LegacyHashFn(mix);
+        for len in 0..=33usize {
+            let level: Vec<[u8; 32]> = (0..len).map(|i| [(7 * i + len) as u8; 32]).collect();
+            let old: Vec<[u8; 32]> =
+                level.chunks_exact(2).map(|c| binary_parent(hash, &c[0], &c[1])).collect();
+            assert_eq!(binary_parent_level(hash, &level), old, "length {len}");
+        }
+    }
+}
+
+/// pv-r3a: `BinaryTree::new` against its body at 4e8dec876c7, kept verbatim: every level of the tree on the
+/// full leaf count, `None` on the other lengths, and the level helper on odd and short levels.
+#[cfg(all(test, feature = "prover"))]
+mod pv_r3a_binary_tree_pinned {
+    use super::*;
+    use aspis_core::digest::LegacyHashFn;
+    fn h(parts: &[&[u8]]) -> [u8; 32] {
+        use sha2::{Digest, Sha256};
+        let mut s = Sha256::new();
+        for p in parts {
+            s.update(p);
+        }
+        s.finalize().into()
+    }
+    fn new_pinned<H: Digest32>(hash: H, leaves: Vec<[u8; 32]>) -> Option<BinaryTree> {
+        if leaves.len() != 1 << LEAF_BITS {
+            return None;
+        }
+        let mut levels = Vec::with_capacity(LEAF_BITS as usize + 1);
+        levels.push(leaves);
+        for depth in 0..LEAF_BITS as usize {
+            let next = levels[depth].chunks_exact(2).map(|c| binary_parent(hash, &c[0], &c[1])).collect();
+            levels.push(next);
+        }
+        Some(BinaryTree { levels })
+    }
+    fn leaves(n: usize, salt: u8) -> Vec<[u8; 32]> {
+        (0..n as u32).map(|i| h(&[b"pv-r3a-leaf", &[salt], &i.to_le_bytes()])).collect()
+    }
+    #[test]
+    fn new_matches_pinned() {
+        let hash = LegacyHashFn(h);
+        for salt in 0..2u8 {
+            let l = leaves(1 << LEAF_BITS, salt);
+            let a = BinaryTree::new(hash, l.clone()).unwrap();
+            let b = new_pinned(hash, l).unwrap();
+            assert_eq!(a.levels.len(), LEAF_BITS as usize + 1);
+            assert!(a.levels == b.levels);
+            assert_eq!(a.root(), b.root());
+        }
+        for n in [0usize, 1, 2, 3, (1 << LEAF_BITS) - 1, (1 << LEAF_BITS) + 1, 1 << (LEAF_BITS - 1)] {
+            let l = leaves(n, 7);
+            assert!(BinaryTree::new(hash, l.clone()).is_none());
+            assert!(new_pinned(hash, l).is_none());
+        }
+        for n in [0usize, 1, 2, 3, 4, 5, 8, 9, 1023] {
+            let l = leaves(n, 9);
+            let want: Vec<[u8; 32]> = l.chunks_exact(2).map(|c| binary_parent(hash, &c[0], &c[1])).collect();
+            assert_eq!(binary_parent_level(hash, &l), want);
+        }
+    }
+}
+
+/// pv-r3a: `well_formed` against its body at 4e8dec876c7, kept verbatim (notes/13-iterators.md).
+#[cfg(test)]
+mod pv_r3a_well_formed_pinned {
+    use super::*;
+    fn well_formed_pinned(indices: &[u32]) -> bool {
+        !indices.is_empty()
+            && indices.len() <= MAX_BATCH
+            && indices.windows(2).all(|w| w[0] < w[1])
+            && indices.iter().all(|&i| i < 1 << LEAF_BITS)
+    }
+    #[test]
+    fn well_formed_matches_pinned() {
+        let top = (1u32 << LEAF_BITS) - 1;
+        let mut cases: Vec<Vec<u32>> = alloc::vec![
+            alloc::vec![], alloc::vec![0], alloc::vec![top], alloc::vec![top + 1], alloc::vec![u32::MAX],
+            alloc::vec![0, 0], alloc::vec![1, 0], alloc::vec![0, 1], alloc::vec![0, top], alloc::vec![0, top + 1],
+            alloc::vec![5, 6, 7, 7], alloc::vec![5, 6, 8, 7], alloc::vec![top - 1, top, top + 1],
+            (0..MAX_BATCH as u32).collect(), (0..MAX_BATCH as u32 + 1).collect(), (0..MAX_BATCH as u32).rev().collect(),
+        ];
+        let mut state = 0x1234_5678_9abc_def0u64;
+        for n in 0..4000usize {
+            let len = n % (MAX_BATCH + 3);
+            let mut v: Vec<u32> = (0..len).map(|_| { state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); ((state >> 33) as u32) % (if n % 7 == 0 { 1 << 19 } else { 1 << 18 }) }).collect();
+            if n % 3 != 0 { v.sort(); }
+            if n % 5 == 0 { v.dedup(); }
+            cases.push(v);
+        }
+        let mut seen = [0usize; 2];
+        for case in &cases {
+            let got = well_formed(case);
+            seen[got as usize] += 1;
+            assert_eq!(got, well_formed_pinned(case), "{case:?}");
+        }
+        assert!(seen[0] > 100 && seen[1] > 100);
+    }
+}
+
+/// pv-r3a: `generate` against its body at 4e8dec876c7, kept verbatim (the `?` on an `Option` and `then_some`
+/// written as plain code; notes/13-iterators.md): the node sequence on valid and invalid index sets.
+#[cfg(test)]
+mod pv_r3a_generate_pinned {
+    use super::*;
+    fn generate_pinned(
+        arity: Arity,
+        indices: &[u32],
+        mut node: impl FnMut(u32, u32) -> [u8; 32],
+    ) -> Option<Vec<u8>> {
+        let count = node_count(arity, indices)?;
+        let mut out = Vec::with_capacity(32 * count);
+        let mut level: Vec<u32> = indices.to_vec();
+        for depth in 0..arity.levels() {
+            let mut next = Vec::new();
+            let mut i = 0;
+            while i < level.len() {
+                let parent = level[i] >> arity.bits();
+                for slot in 0..arity.width() as u32 {
+                    let child = (parent << arity.bits()) | slot;
+                    if i < level.len() && level[i] == child {
+                        i += 1;
+                    } else {
+                        out.extend_from_slice(&node(depth, child));
+                    }
+                }
+                next.push(parent);
+            }
+            level = next;
+        }
+        (out.len() == 32 * count).then_some(out)
+    }
+    fn node(level: u32, index: u32) -> [u8; 32] {
+        let mut out = [0u8; 32];
+        out[..4].copy_from_slice(&level.to_le_bytes());
+        out[4..8].copy_from_slice(&index.to_le_bytes());
+        out[8] = (level as u8).wrapping_mul(31) ^ (index as u8);
+        out
+    }
+    #[test]
+    fn generate_matches_pinned() {
+        let top = (1u32 << LEAF_BITS) - 1;
+        let mut cases: Vec<Vec<u32>> = alloc::vec![
+            alloc::vec![], alloc::vec![0], alloc::vec![top], alloc::vec![top + 1], alloc::vec![3, 3], alloc::vec![4, 3],
+            alloc::vec![0, 1, 2, 3, 4, 5, 6, 7], alloc::vec![0, 8, 64, 512, 4096, 32768, top],
+            (0..MAX_BATCH as u32).collect(), (0..MAX_BATCH as u32 + 1).collect(),
+        ];
+        let mut state = 0x0f1e_2d3c_4b5a_6978u64;
+        for n in 0..300usize {
+            let len = 1 + n % MAX_BATCH;
+            let mut v: Vec<u32> = (0..len).map(|_| { state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); ((state >> 33) as u32) % (1 << 18) }).collect();
+            if n % 9 != 0 { v.sort(); v.dedup(); }
+            cases.push(v);
+        }
+        let mut seen = [0usize; 2];
+        for arity in [Arity::Two, Arity::Eight] {
+            for case in &cases {
+                let got = generate(arity, case, node);
+                seen[got.is_some() as usize] += 1;
+                assert_eq!(got, generate_pinned(arity, case, node), "{case:?}");
+            }
+        }
+        assert!(seen[0] > 10 && seen[1] > 100);
     }
 }

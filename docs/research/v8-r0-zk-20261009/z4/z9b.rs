@@ -11,10 +11,11 @@
 use super::*;
 use aspis_core::r0::{encoder, opening};
 
-fn rev(width: usize, x: usize) -> usize {
+fn rev(width: u32, x: usize) -> usize {
     // pv-rw-d: index loop (former fold closure).
+    // pv-aspis-z4: width and the bit index are u32 (both are shift amounts).
     let mut acc = 0;
-    let mut b = 0;
+    let mut b: u32 = 0;
     while b < width {
         acc |= ((x >> b) & 1) << (width - 1 - b);
         b += 1;
@@ -46,7 +47,7 @@ fn nat_line(x: M31, j: usize) -> M31 {
             out = out.mul(t);
         }
         t = t2(t);
-        j >>= 1;
+        j >>= 1u32;
     }
     out
 }
@@ -479,7 +480,7 @@ pub(crate) fn main() {
         // Pass 1 (batched carry only): bat(ker own).
         let mut b0own = Ech::new(bw);
         for li in 0..LANES {
-            lane_elim(ln.count(li), |i| { let (o, b, _) = ln.bal(li, i); (o, wflat(&b)) }, |c| { b0own.insert(c); });
+            lane_elim(ln.count(li), |i| { let (o, b, _) = ln.bal(&cx, li, i); (o, wflat(&b)) }, |c| { b0own.insert(c); });
         }
         let ia_piv = (0..8).filter(|&i| b0own.p[i].is_some()).count();
         let un = explain(&glabel, "design_relR1_on_bat_ker_own", lay, &b0own, &groups);
@@ -502,7 +503,7 @@ pub(crate) fn main() {
         lane_elim(
             ln.count(10),
             |i| {
-                let (o, b, rd) = ln.bal(10, i);
+                let (o, b, rd) = ln.bal(&cx, 10, i);
                 let mut vv = o;
                 vv.extend(flatten(&rd));
                 (vv, wflat(&b))
@@ -588,7 +589,7 @@ pub(crate) fn main_r1p() {
     let t_lifts = lap(&mut tt);
     // §1.4 BCondG_R1.
     let mut vg = Ech::new(bw);
-    lane_elim(ln.count(10), |i| { let (o, b, rd) = ln.bal(10, i); let mut vv = o; vv.extend(flatten(&rd)); (vv, wflat(&b)) }, |c| { vg.insert(c); });
+    lane_elim(ln.count(10), |i| { let (o, b, rd) = ln.bal(&cx, 10, i); let mut vv = o; vv.extend(flatten(&rd)); (vv, wflat(&b)) }, |c| { vg.insert(c); });
     let wd = weights_design(&a, &t.z, op.kappa);
     let dr = design_relations(&wd, &op, &qs, &cx.lay);
     let mut relset = Ech::new(bw);
@@ -609,7 +610,7 @@ pub(crate) fn main_r1p() {
     // §1.3 QPrime_R1.
     let mut rimg = Ech::new(RW);
     for li in 0..LANES {
-        lane_elim(ln.count(li), |i| { let (o, _, r) = ln.bal(li, i); (o, flatten(&r)) }, |c| { rimg.insert(c); });
+        lane_elim(ln.count(li), |i| { let (o, _, r) = ln.bal(&cx, li, i); (o, flatten(&r)) }, |c| { rimg.insert(c); });
     }
     let chain: Vec<Vec<M31>> = (0..RW)
         .map(|i| {

@@ -18,8 +18,22 @@ const ACTIVE: [u16; 64] = [
     6145, 6145, 6145, 6145, 6145, 4097, 6145, 6145, 4097, 26214, 26214, 26214, 26214, 26214, 26214,
     1749,
 ];
+/// pv-aspis-z4: a `usize` shift amount as the `u32` the translator's shift
+/// operators take, without the truncation of a bare `as u32`.  For n < 2^32
+/// it is n.  For n >= 2^32 it keeps the low 31 bits of n and sets bit 31: the
+/// result is then >= 2^31, at or above every bit width, so under overflow
+/// checks the shift panics as the shift by n did; and it has the low 6 bits of
+/// n, so without overflow checks the shift wraps to the amount the shift by n
+/// wrapped to.
+fn sh(n: usize) -> u32 {
+    if n > 0xffff_ffff {
+        (n as u32) | 0x8000_0000
+    } else {
+        n as u32
+    }
+}
 fn inactive(r: usize) -> bool {
-    ACTIVE[r / 16] & (1 << (r % 16)) == 0
+    ACTIVE[r / 16] & (1 << sh(r % 16)) == 0
 }
 fn eligible(c: usize, r: usize) -> bool {
     if r < 912 {
@@ -107,7 +121,7 @@ fn eq(a: &[QM31; 10], r: usize) -> QM31 {
     let mut i = 0;
     while i < 10 {
         let x = a[i];
-        v = v.mul(if r >> (9 - i) & 1 == 1 { x } else { QM31::ONE.sub(x) });
+        v = v.mul(if r >> sh(9 - i) & 1 == 1 { x } else { QM31::ONE.sub(x) });
         i += 1;
     }
     v
@@ -115,10 +129,15 @@ fn eq(a: &[QM31; 10], r: usize) -> QM31 {
 fn points(a: &[QM31; 10]) -> [[QM31; 10]; 3] {
     let mut b = *a;
     let mut carry = QM31::ONE;
-    for i in (0..10).rev() {
+    // pv-aspis-z4: counted loop over i = 9, 8, .., 0 (former `for i in (0..10).rev()`;
+    // the translator's Lean library has no `rev` on iterators).
+    let mut k = 10;
+    while k > 0 {
+        let i = k - 1;
         let ac = a[i].mul(carry);
         b[i] = a[i].add(carry).sub(ac.add(ac));
         carry = ac;
+        k -= 1;
     }
     let mut c = *a;
     c[6] = QM31::ONE.sub(c[6]);
@@ -328,7 +347,7 @@ fn boolean_sum(w: &[M31; 10], r: usize) -> M31 {
     let mut boolean = M31::ZERO;
     let mut i = 0;
     while i < 10 {
-        if r >> (9 - i) & 1 == 1 {
+        if r >> sh(9 - i) & 1 == 1 {
             boolean = boolean.add(w[i]);
         }
         i += 1;
@@ -345,7 +364,7 @@ fn round_b(a: &[QM31; 10], w: &[M31; 10], r: usize, j: usize) -> QM31 {
     }
     let mut i = j + 1;
     while i < 10 {
-        if r >> (9 - i) & 1 == 1 {
+        if r >> sh(9 - i) & 1 == 1 {
             b = b.add(QM31::from_m31(w[i]));
         }
         i += 1;
@@ -400,7 +419,7 @@ fn push_round(mut out: Vec<QM31>, full: &[QM31]) -> Vec<QM31> {
 fn round_row_step(a: &[QM31; 10], w: &[M31; 10], r: usize, c: usize, e: usize, rot: QM31, j: usize, pref: QM31, out: Vec<QM31>) -> (Vec<QM31>, QM31) {
     let b = round_b(a, w, r, j);
     let p = bump_first(poly_power(b, w[j], e), c == 10);
-    let bit = r >> (9 - j) & 1;
+    let bit = r >> sh(9 - j) & 1;
     let full = spread(&p, pref, rot, bit);
     let out = push_round(out, &full);
     (out, next_pref(pref, a[j], bit))
@@ -2436,13 +2455,13 @@ fn tail_row_co(a: &[QM31; 10], co: usize) -> Vec<QM31> {
     out[0] = endpoint_sum.mul_m31(M31(512));
     for j in 0..10 {
         if j < m {
-            out[1 + 27 * j] = endpoint_sum.mul_m31(M31(1 << (8 - j)));
+            out[1 + 27 * j] = endpoint_sum.mul_m31(M31(1 << sh(8 - j)));
         } else if j == m {
             if d != 1 {
-                out[1 + 27 * j + if d == 0 { 0 } else { d - 1 }] = q(1 << (9 - j));
+                out[1 + 27 * j + if d == 0 { 0 } else { d - 1 }] = q(1 << sh(9 - j));
             }
         } else {
-            out[1 + 27 * j] = a[m].pow(d as u64).mul_m31(M31(1 << (9 - j)));
+            out[1 + 27 * j] = a[m].pow(d as u64).mul_m31(M31(1 << sh(9 - j)));
         }
     }
     out
@@ -2471,7 +2490,7 @@ fn normalize_d(v: &[QM31], phi: QM31, a: &[QM31; 10]) -> Option<Vec<QM31>> {
     let inv = a[9].sub(half).try_inv()?;
     let mut out = v.to_vec();
     out[244] = out[244].add(phi.mul(inv).mul(half));
-    assert_eq!(final_value(&out, a), final_value(v, a).sub(phi));
+    assert!(final_value(&out, a) == final_value(v, a).sub(phi), "normalize_d final value");
     Some(out)
 }
 fn normalized(
@@ -3121,11 +3140,81 @@ mod pv_rw_d_unit {
             || (r == 969 && c <= 10)
             || (r == 970 && c < 10))
     }
+    /// pv-aspis-z4: the body of `points` at d78cbfaa403, copied verbatim.
+    fn points_pinned(a: &[super::QM31; 10]) -> [[super::QM31; 10]; 3] {
+        use super::QM31;
+        let mut b = *a;
+        let mut carry = QM31::ONE;
+        for i in (0..10).rev() {
+            let ac = a[i].mul(carry);
+            b[i] = a[i].add(carry).sub(ac.add(ac));
+            carry = ac;
+        }
+        let mut c = *a;
+        c[6] = QM31::ONE.sub(c[6]);
+        c[7] = QM31::ONE.sub(c[7]);
+        [*a, b, c]
+    }
+    /// Fixed vectors (all zero, all one, one coordinate set, p - 1 limbs) and
+    /// 4,096 generated inputs (xorshift64*, fixed seed).
+    #[test]
+    fn pv_aspis_z4_points_matches_pinned_body() {
+        use super::{CM31, M31, P, QM31};
+        let q = |a: u32, b: u32, c: u32, d: u32| QM31 { c0: CM31::new(M31(a), M31(b)), c1: CM31::new(M31(c), M31(d)) };
+        let mut cases: Vec<[QM31; 10]> = vec![[QM31::ZERO; 10], [QM31::ONE; 10], [q(P - 1, P - 1, P - 1, P - 1); 10], [q(0, 1, 0, 0); 10], [q(0, 0, 1, 0); 10]];
+        for j in 0..10 {
+            let mut v = [QM31::ZERO; 10];
+            v[j] = QM31::ONE;
+            cases.push(v);
+            let mut w = [QM31::ONE; 10];
+            w[j] = q(P - 1, 0, 0, P - 1);
+            cases.push(w);
+        }
+        let mut st: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next = move || {
+            st ^= st >> 12;
+            st ^= st << 25;
+            st ^= st >> 27;
+            (st.wrapping_mul(0x2545_f491_4f6c_dd1d) >> 33) as u32 % P
+        };
+        for _ in 0..4096 {
+            cases.push(core::array::from_fn(|_| q(next(), next(), next(), next())));
+        }
+        for (n, a) in cases.iter().enumerate() {
+            assert!(super::points(a) == points_pinned(a), "case {n}");
+        }
+    }
     #[test]
     fn eligible_matches_pinned_exhaustively() {
         for c in 0..64 {
             for r in 0..super::N {
                 assert_eq!(super::eligible(c, r), eligible_pinned(c, r), "c={c} r={r}");
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+fn normalize_d_pin(v: &[QM31], phi: QM31, a: &[QM31; 10]) -> Option<Vec<QM31>> {
+    let half = QM31::from_m31(M31(2).inv());
+    let inv = a[9].sub(half).try_inv()?;
+    let mut out = v.to_vec();
+    out[244] = out[244].add(phi.mul(inv).mul(half));
+    assert_eq!(final_value(&out, a), final_value(v, a).sub(phi));
+    Some(out)
+}
+
+#[test]
+fn publication_normalize_d_matches_pin() {
+    for last in [QM31::ZERO, QM31::ONE, QM31::from_m31(M31(2).inv())] {
+        let mut a = [QM31::ZERO;10]; a[9] = last;
+        for phi in [QM31::ZERO, QM31::ONE] {
+            for j in [0, 17, 244] {
+                let mut v = vec![QM31::ZERO;256]; v[j] = QM31::ONE;
+                let old = std::panic::catch_unwind(|| normalize_d_pin(&v,phi,&a));
+                let new = std::panic::catch_unwind(|| normalize_d(&v,phi,&a));
+                assert_eq!(old.is_err(),new.is_err());
+                if let (Ok(old),Ok(new)) = (old,new) { assert!(old == new); }
             }
         }
     }

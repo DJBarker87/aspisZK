@@ -226,11 +226,11 @@ impl Weights {
             4=>if j<56 { self.extra[j/28].pow((j%28) as u64) } else {K::ZERO},
             1..=3 if self.variant==Variant::D => {
                 let r=self.variant.row(j);
-                (0..10).fold(K::ONE,|v,b|v.mul(if r&(1<<b)==0 {K::ONE.sub(self.points[kind-1][9-b])}else{self.points[kind-1][9-b]}))
+                raw_point_product(&self.points[kind-1],r) // pv-aspis-r2s: the former `(0..10).fold(..)`, a counted loop at the end of this file
             },
             _=> {
                 let k=if kind<4 {kind-1}else{kind-2};
-                (0..5).fold(K::ONE,|v,d|v.mul(self.factors[k][d][(j>>(2*d))&3]))
+                raw_factor_product(&self.factors[k],j) // pv-aspis-r2s: the former `(0..5).fold(..)`, a counted loop at the end of this file
             }
         }
     }
@@ -253,7 +253,7 @@ impl Weights {
     pub fn dual_raw(&self,kind:usize,j:usize,alpha:&[E])->E {
         let p0=powers::<4>(alpha[0]);
         let p1=if alpha.len()==2 {powers::<4>(alpha[1])}else{[E::ONE;4]};
-        let width=1<<(2*alpha.len());
+        let width=1usize<<((2*alpha.len()) as u32);
         let mut sum=E::ZERO;
         for s in 0..width {
             let p=p0[PERM[s%4]].mul(p1[PERM[s/4]]);
@@ -350,7 +350,7 @@ impl Weights {
     pub fn materialize(&self,kappa:E)->Result<Vec<E>,Error> {
         let kp=powers::<7>(kappa);
         let mut w=match aspis_core::r0::heap::filled(1024,E::ZERO) { Ok(v) => v, Err(_) => return Err(Error::Allocation) };
-        for (j,v) in w.iter_mut().enumerate() {for kind in 0..7 {*v=v.add(kp[kind].mul_qm31(self.raw(kind,j)));}}
+        let mut j=0usize; while j<w.len() { w[j]=self.materialize_at(&kp,j,w[j]); j+=1; } // pv-aspis-r2s: counted loops; one entry is `materialize_at` (end of this file)
         Ok(w)
     }
 }
@@ -722,5 +722,193 @@ mod differential_inactive_tensor {
         assert_eq!(cases, 12 * 8 + 60_000);
         assert!(seen[0] > 20_000, "{seen:?}");
         std::println!("differential_inactive_tensor: {cases} cases (Ok {}, Err {}, panic in both {}), {} ms", seen[0], seen[1], seen[2], start.elapsed().as_millis());
+    }
+}
+
+/// pv-aspis-r2s: the product of `Weights::raw` for kinds 1..=3 of variant D
+/// (the former `(0..10).fold(K::ONE, ..)`): over b = 0..10 in order, the factor
+/// `1 - points[9-b]` when bit b of `r` is zero and `points[9-b]` otherwise.
+fn raw_point_product(points:&[K;10],r:usize)->K {
+    let mut v=K::ONE;
+    let mut b=0usize;
+    // pv-r3a (merge): `shift` is `b` counted as a `u32`; the shift amount is not a cast of the index.
+    let mut shift=0u32;
+    while b<10 {
+        v=v.mul(if r&(1usize<<shift)==0 {K::ONE.sub(points[9-b])}else{points[9-b]});
+        b+=1;
+        shift+=1;
+    }
+    v
+}
+/// pv-aspis-r2s: the product of `Weights::raw` for the factored kinds (the
+/// former `(0..5).fold(K::ONE, ..)`): over d = 0..5 in order, the entry of
+/// `factors[d]` selected by base-4 digit d of `j`.
+fn raw_factor_product(factors:&[[K;4];5],j:usize)->K {
+    let mut v=K::ONE;
+    let mut d=0usize;
+    // pv-r3a (merge): `shift` is `2*d` counted as a `u32`; the shift amount is not a cast of the index.
+    let mut shift=0u32;
+    while d<5 {
+        v=v.mul(factors[d][(j>>shift)&3]);
+        d+=1;
+        shift+=2;
+    }
+    v
+}
+impl Weights {
+    /// pv-aspis-r2s: one entry of `materialize` (the former inner loop over
+    /// the seven kinds): `start` plus, in order of kind, `kp[kind] * raw(kind, j)`.
+    fn materialize_at(&self,kp:&[E;7],j:usize,start:E)->E {
+        let mut v=start;
+        let mut kind=0usize;
+        while kind<7 {
+            v=v.add(kp[kind].mul_qm31(self.raw(kind,j)));
+            kind+=1;
+        }
+        v
+    }
+    /// Bodies of `raw` and `materialize` at 6eccfb5dfa2, kept only for the
+    /// differential test of the pv-aspis-r2s rewrites.
+    #[cfg(test)]
+    fn raw_old(&self,kind:usize,j:usize)->K {
+        match kind {
+            0=>if aspis_core::r0::opening::inactive(self.variant.row(j)).unwrap() {K::ONE} else {K::ZERO},
+            4=>if j<56 { self.extra[j/28].pow((j%28) as u64) } else {K::ZERO},
+            1..=3 if self.variant==Variant::D => {
+                let r=self.variant.row(j);
+                (0..10).fold(K::ONE,|v,b|v.mul(if r&(1<<b)==0 {K::ONE.sub(self.points[kind-1][9-b])}else{self.points[kind-1][9-b]}))
+            },
+            _=> {
+                let k=if kind<4 {kind-1}else{kind-2};
+                (0..5).fold(K::ONE,|v,d|v.mul(self.factors[k][d][(j>>(2*d))&3]))
+            }
+        }
+    }
+    #[cfg(test)]
+    fn materialize_old(&self,kappa:E)->Result<Vec<E>,Error> {
+        let kp=powers::<7>(kappa);
+        let mut w=match aspis_core::r0::heap::filled(1024,E::ZERO) { Ok(v) => v, Err(_) => return Err(Error::Allocation) };
+        for (j,v) in w.iter_mut().enumerate() {for kind in 0..7 {*v=v.add(kp[kind].mul_qm31(self.raw_old(kind,j)));}}
+        Ok(w)
+    }
+}
+#[cfg(test)]
+mod pv_aspis_r2s_tests {
+    use super::*;
+    /// `raw` for every kind and index and `materialize`, for the three
+    /// variants, on weights with pseudo-random factors, points and extras.
+    #[test]
+    fn pv_aspis_r2s_raw_and_materialize_match_old_bodies() {
+        let mut state=0x9e37_79b9_7f4a_7c15u64;
+        let mut next=move|| { state^=state<<13; state^=state>>7; state^=state<<17; M31((state%u64::from(aspis_core::field::P)) as u32) };
+        for case in 0..6 {
+            let mut k=|| K { c0: aspis_core::field::CM31::new(next(),next()), c1: aspis_core::field::CM31::new(next(),next()) };
+            let factors:[[[K;4];5];5]=core::array::from_fn(|_|core::array::from_fn(|_|core::array::from_fn(|_|k())));
+            let points:[[K;10];3]=core::array::from_fn(|_|core::array::from_fn(|_|k()));
+            let extra=[k(),k()];
+            let kappa=E::from_limbs(core::array::from_fn(|_|(k().c0.a.0))).unwrap();
+            let weights=Weights { variant:[Variant::S1,Variant::S2,Variant::D][case%3], factors, points, extra };
+            for kind in 0..7 { for j in 0..1024 { assert!(weights.raw(kind,j)==weights.raw_old(kind,j),"case {case} kind {kind} j {j}"); } }
+            assert!(weights.materialize(kappa).unwrap()==weights.materialize_old(kappa).unwrap(),"case {case}");
+        }
+    }
+}
+
+/// pv-r3a: `Weights::raw` and `Weights::materialize` against their bodies at 4e8dec876c7, kept verbatim
+/// (with `self` written `w`).
+#[cfg(test)]
+mod pv_r3a_weights_pinned {
+    use super::*;
+    /// `Variant::row` at 4e8dec876c7 (with `self` written `v`), so that the pinned `raw` shares no rewritten
+    /// callee with `raw`.
+    fn row_base(v:Variant, j:usize) -> usize {
+        if v == Variant::D { return aspis_core::r0::transport::COEFFICIENT_TO_ROW[j] as usize; }
+        let mut out=0;
+        for d in 0..5 { out |= ((j>>(2*d))&3) << (2*TAU[d]); }
+        out
+    }
+    /// `aspis_core::r0::opening::inactive` at 4e8dec876c7 (the error value written as `()`).
+    fn inactive_base(r: usize) -> Result<bool, ()> {
+        if r >= 1024 {
+            return Err(());
+        }
+        Ok((aspis_core::r0::opening::COPY_ACTIVE_ROW_MASKS[r / 16] >> (r % 16)) & 1 == 0)
+    }
+    fn raw_pinned(w:&Weights,kind:usize,j:usize)->K {
+        match kind {
+            0=>if inactive_base(row_base(w.variant,j)).unwrap() {K::ONE} else {K::ZERO},
+            4=>if j<56 { w.extra[j/28].pow((j%28) as u64) } else {K::ZERO},
+            1..=3 if w.variant==Variant::D => {
+                let r=row_base(w.variant,j);
+                (0..10).fold(K::ONE,|v,b|v.mul(if r&(1<<b)==0 {K::ONE.sub(w.points[kind-1][9-b])}else{w.points[kind-1][9-b]}))
+            },
+            _=> {
+                let k=if kind<4 {kind-1}else{kind-2};
+                (0..5).fold(K::ONE,|v,d|v.mul(w.factors[k][d][(j>>(2*d))&3]))
+            }
+        }
+    }
+    fn materialize_pinned(this:&Weights,kappa:E)->Result<Vec<E>,Error> {
+        let kp=powers::<7>(kappa);
+        let mut w=match aspis_core::r0::heap::filled(1024,E::ZERO) { Ok(v) => v, Err(_) => return Err(Error::Allocation) };
+        for (j,v) in w.iter_mut().enumerate() {for kind in 0..7 {*v=v.add(kp[kind].mul_qm31(raw_pinned(this,kind,j)));}}
+        Ok(w)
+    }
+    #[test]
+    fn raw_and_materialize_match_pinned() {
+        let mut state=0x243f6a8885a308d3u64;
+        let mut limb=move|| {state=state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);((state>>20)%u64::from(aspis_core::field::P)) as u32};
+        for case in 0..12usize {
+            let mut value=|| E::from_limbs(core::array::from_fn(|_|match case {0=>0,1=>1,2=>aspis_core::field::P-1,_=>limb()})).unwrap();
+            let alpha:[K;10]=core::array::from_fn(|_|value().c0());
+            let z=[SecureCirclePoint{x:value().c0(),y:value().c0()},SecureCirclePoint{x:value().c0(),y:value().c0()}];
+            let kappa=value();
+            for variant in [Variant::S1,Variant::S2,Variant::D] {
+                let w=Weights::new(variant,&alpha,&z).unwrap();
+                for kind in 0..7 {
+                    for j in 0..1024 { assert_eq!(w.raw(kind,j),raw_pinned(&w,kind,j),"case {case} kind {kind} j {j}"); }
+                }
+                let got=w.materialize(kappa).unwrap();
+                let want=materialize_pinned(&w,kappa).unwrap();
+                assert_eq!(got.len(),1024);
+                assert!(got==want,"case {case}");
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod publication_weights_shift_pin {
+    use super::*;
+    fn pin_k(w:[u32;4])->K {K{c0:aspis_core::field::CM31{a:M31(w[0]),b:M31(w[1])},c1:aspis_core::field::CM31{a:M31(w[2]),b:M31(w[3])}}}
+    impl Weights {
+    fn dual_raw_pinned(&self,kind:usize,j:usize,alpha:&[E])->E {
+        let p0=powers::<4>(alpha[0]);
+        let p1=if alpha.len()==2 {powers::<4>(alpha[1])}else{[E::ONE;4]};
+        let width=1<<(2*alpha.len());
+        let mut sum=E::ZERO;
+        for s in 0..width {
+            let p=p0[PERM[s%4]].mul(p1[PERM[s/4]]);
+            sum=sum.add(p.mul_qm31(self.raw(kind,width*j+s)));
+        }
+        for _ in alpha { sum=sum.mul_m31(QUARTER); }
+        sum
+    }
+    }
+    #[test]
+    fn publication_weights_dual_matches_pin() {
+        let mut seed=0xa751_be34_c927_1863u64;
+        for _ in 0..8 {
+            let mut next=|| {seed=seed.wrapping_mul(6364136223846793005).wrapping_add(1);M31((seed%u64::from(aspis_core::field::P)) as u32)};
+            let alpha=core::array::from_fn(|_|pin_k(core::array::from_fn(|_|next().0)));
+            let z=core::array::from_fn(|_|SecureCirclePoint{x:pin_k(core::array::from_fn(|_|next().0)),y:pin_k(core::array::from_fn(|_|next().0))});
+            let challenges=core::array::from_fn::<_,2,_>(|_|E::from_qm31(pin_k(core::array::from_fn(|_|next().0))));
+            for variant in [Variant::S1,Variant::S2,Variant::D] {
+                let table=Weights::new(variant,&alpha,&z).unwrap();
+                for n in [1usize,2] {for kind in 0..7 {for j in 0..(1024>>(2*n)) {
+                    assert_eq!(table.dual_raw(kind,j,&challenges[..n]),table.dual_raw_pinned(kind,j,&challenges[..n]));
+                }}}
+            }
+        }
     }
 }

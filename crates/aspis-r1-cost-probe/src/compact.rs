@@ -90,7 +90,7 @@ pub fn compact_semantic(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecEr
     out.extend_from_slice(&logical[..32]);
     let mut at = 32;
     for row in 0..SEMANTIC_ROWS {
-        let size = row_shape(row).ok_or(CodecError::Length)?.1;
+        let size = match row_shape(row) { Some(shape) => shape.1, None => return Err(CodecError::Length) };
         out.extend_from_slice(&logical[at..at + 5]);
         at += 5;
         if compact_row(row) {
@@ -110,12 +110,12 @@ pub fn compact_values(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecErro
     if logical.len() % 32 != 0 {
         return Err(CodecError::Length);
     }
-    for v in logical.chunks_exact(32) {
-        if v[16..].iter().any(|&b| b != 0) {
-            return Err(CodecError::NonZeroHigh);
-        }
-        out.extend_from_slice(&v[..16]);
+    let mut failed = false; let mut at = 0usize; // pv-aspis-r2s: counted loop over the 32-byte values, no early return
+    while at < logical.len() && !failed {
+        if high_half_nonzero(&logical[at..at + 32]) { failed = true; } else { out.extend_from_slice(&logical[at..at + 16]); }
+        at += 32;
     }
+    if failed { return Err(CodecError::NonZeroHigh); }
     Ok(())
 }
 
@@ -309,4 +309,278 @@ mod expand_values_indexed {
             }
         }
     }
+}
+
+/// pv-aspis-r2s: whether a byte of the high half (bytes 16 and up) of one
+/// 32-byte value is not zero: `v[16..].iter().any(|&b| b != 0)` as a counted
+/// loop that stops at the first such byte.
+fn high_half_nonzero(v: &[u8]) -> bool {
+    let mut nonzero = false;
+    let mut k = 16usize;
+    while k < v.len() && !nonzero {
+        if v[k] != 0 {
+            nonzero = true;
+        }
+        k += 1;
+    }
+    nonzero
+}
+
+/// Body of `compact_values` at 6eccfb5dfa2, kept only for the differential
+/// test of the pv-aspis-r2s rewrite.
+#[cfg(test)]
+mod pv_aspis_r2s_tests {
+    use super::*;
+
+    fn compact_values_old(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecError> {
+        if logical.len() % 32 != 0 {
+            return Err(CodecError::Length);
+        }
+        for v in logical.chunks_exact(32) {
+            if v[16..].iter().any(|&b| b != 0) {
+                return Err(CodecError::NonZeroHigh);
+            }
+            out.extend_from_slice(&v[..16]);
+        }
+        Ok(())
+    }
+
+    /// Result and output buffer (also after a failure) on pseudo-random
+    /// inputs of every length 0..=200, with zero, one or several non-zero
+    /// high-half bytes at pseudo-random places.
+    #[test]
+    fn pv_aspis_r2s_compact_values_matches_old_body() {
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let (mut ok, mut high, mut length) = (0usize, 0usize, 0usize);
+        for case in 0..4_000usize {
+            let len = if case % 5 == 0 { (next() % 201) as usize } else { 32 * (next() % 7) as usize };
+            let mut logical = alloc::vec![0u8; len];
+            for (i, byte) in logical.iter_mut().enumerate() {
+                if i % 32 < 16 {
+                    *byte = next() as u8;
+                }
+            }
+            if len != 0 {
+                for _ in 0..next() % 3 {
+                    let i = (next() % len as u64) as usize;
+                    logical[i] = 1 + (next() % 255) as u8;
+                }
+            }
+            let (mut new_out, mut old_out) = (alloc::vec![7u8], alloc::vec![7u8]);
+            let new = compact_values(&logical, &mut new_out);
+            assert_eq!(new, compact_values_old(&logical, &mut old_out), "case {case}");
+            assert_eq!(new_out, old_out, "case {case}");
+            match new {
+                Ok(()) => ok += 1,
+                Err(CodecError::NonZeroHigh) => high += 1,
+                Err(_) => length += 1,
+            }
+        }
+        assert!(ok > 300 && high > 300 && length > 300, "{ok} {high} {length}");
+    }
+}
+
+/// pv-r3a: `compact_semantic` against its body at 4e8dec876c7, kept verbatim (`ok_or` became an explicit
+/// match; evidence/pv-aspis-r3a-20261114/notes/03-ok_or.md), comparing the result and the whole output.
+#[cfg(test)]
+mod pv_r3a_compact_semantic_pinned {
+    extern crate std;
+    use super::*;
+    fn compact_semantic_pinned(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecError> {
+        if logical.len() != LOGICAL_SEMANTIC {
+            return Err(CodecError::Length);
+        }
+        out.extend_from_slice(&logical[..32]);
+        let mut at = 32;
+        for row in 0..SEMANTIC_ROWS {
+            let size = row_shape(row).ok_or(CodecError::Length)?.1;
+            out.extend_from_slice(&logical[at..at + 5]);
+            at += 5;
+            if compact_row(row) {
+                compact_values_base(&logical[at..at + size], out)?;
+            } else {
+                out.extend_from_slice(&logical[at..at + size]);
+            }
+            at += size;
+        }
+        if at != logical.len() {
+            return Err(CodecError::Length);
+        }
+        Ok(())
+    }
+    /// The callee of the pinned body, at 4e8dec876c7 (the body differs from that commit only in this name).
+    fn compact_values_base(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecError> {
+        if logical.len() % 32 != 0 {
+            return Err(CodecError::Length);
+        }
+        for v in logical.chunks_exact(32) {
+            if v[16..].iter().any(|&b| b != 0) {
+                return Err(CodecError::NonZeroHigh);
+            }
+            out.extend_from_slice(&v[..16]);
+        }
+        Ok(())
+    }
+    fn next(s: &mut u64) -> u64 { *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s >> 11 }
+    #[test]
+    fn same_result_and_output() {
+        let mut s = 29u64;
+        let mut seen = [0usize; 2];
+        for n in 0..300usize {
+            let len = match n % 10 { 8 => LOGICAL_SEMANTIC - 1, 9 => LOGICAL_SEMANTIC + 32, 7 => 0, _ => LOGICAL_SEMANTIC };
+            // Bytes: every 32-byte value has a zero high half except, in one case out of three, one value
+            // chosen at random (which the encoder refuses when it lies in a compact row).
+            let mut logical: std::vec::Vec<u8> = (0..len).map(|_| (next(&mut s) >> 3) as u8).collect();
+            let mut at = 32;
+            let mut values = std::vec::Vec::new();
+            for row in 0..SEMANTIC_ROWS {
+                let size = row_shape(row).unwrap().1;
+                at += 5;
+                if compact_row(row) { for v in 0..size / 32 { values.push(at + 32 * v); } }
+                at += size;
+            }
+            for &v in &values { if v + 32 <= logical.len() { logical[v + 16..v + 32].fill(0); } }
+            if n % 3 == 0 && len >= LOGICAL_SEMANTIC {
+                let v = values[(next(&mut s) as usize) % values.len()];
+                logical[v + 16 + (next(&mut s) as usize) % 16] = 1 + (next(&mut s) % 255) as u8;
+            }
+            let prefix = (n % 4) * 7;
+            let mut a = std::vec![0x5au8; prefix];
+            let mut b = a.clone();
+            let r = compact_semantic(&logical, &mut a);
+            seen[r.is_ok() as usize] += 1;
+            assert_eq!(r, compact_semantic_pinned(&logical, &mut b), "case {n}");
+            assert_eq!(a, b, "case {n}");
+            if r.is_ok() { assert_eq!(a.len(), prefix + COMPACT_SEMANTIC); }
+        }
+        assert!(seen[0] > 50 && seen[1] > 50);
+    }
+}
+
+/// pv-r3a: `compact_values` against its body at 4e8dec876c7, kept verbatim: the result and the whole output.
+#[cfg(test)]
+mod pv_r3a_compact_values_pinned {
+    extern crate std;
+    use super::*;
+    fn compact_values_pinned(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecError> {
+        if logical.len() % 32 != 0 {
+            return Err(CodecError::Length);
+        }
+        for v in logical.chunks_exact(32) {
+            if v[16..].iter().any(|&b| b != 0) {
+                return Err(CodecError::NonZeroHigh);
+            }
+            out.extend_from_slice(&v[..16]);
+        }
+        Ok(())
+    }
+    #[test]
+    fn same_result_and_output() {
+        let mut s = 41u64;
+        let mut next = move || { s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); s >> 11 };
+        let mut seen = [0usize; 3];
+        for n in 0..3000usize {
+            let values = n % 9;
+            let len = 32 * values + if n % 11 == 0 { 1 + (next() % 31) as usize } else { 0 };
+            let mut logical: std::vec::Vec<u8> = (0..len).map(|_| (next() >> 5) as u8).collect();
+            for v in 0..values { logical[32 * v + 16..32 * v + 32].fill(0); }
+            if n % 4 == 0 && values > 0 {
+                let v = (next() as usize) % values;
+                logical[32 * v + 16 + (next() as usize) % 16] = 1 + (next() % 255) as u8;
+            }
+            let mut a = std::vec![0xa5u8; n % 5];
+            let mut b = a.clone();
+            let r = compact_values(&logical, &mut a);
+            seen[match r { Ok(()) => 0, Err(CodecError::Length) => 1, _ => 2 }] += 1;
+            assert_eq!(r, compact_values_pinned(&logical, &mut b), "case {n}");
+            assert_eq!(a, b, "case {n}");
+        }
+        assert!(seen.iter().all(|&c| c > 100), "{seen:?}");
+    }
+}
+
+#[cfg(test)]
+mod pv_testgaps_20261115 {
+    use super::*;
+    use alloc::{vec, string::{String, ToString}};
+pub fn compact_semantic_pin(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecError> {
+    if logical.len() != LOGICAL_SEMANTIC {
+        return Err(CodecError::Length);
+    }
+    out.extend_from_slice(&logical[..32]);
+    let mut at = 32;
+    for row in 0..SEMANTIC_ROWS {
+        let size = row_shape(row).ok_or(CodecError::Length)?.1;
+        out.extend_from_slice(&logical[at..at + 5]);
+        at += 5;
+        if compact_row_pin(row) {
+            compact_values_pin(&logical[at..at + size], out)?;
+        } else {
+            out.extend_from_slice(&logical[at..at + size]);
+        }
+        at += size;
+    }
+    if at != logical.len() {
+        return Err(CodecError::Length);
+    }
+    Ok(())
+}
+pub fn compact_values_pin(logical: &[u8], out: &mut Vec<u8>) -> Result<(), CodecError> {
+    if logical.len() % 32 != 0 {
+        return Err(CodecError::Length);
+    }
+    for v in logical.chunks_exact(32) {
+        if v[16..].iter().any(|&b| b != 0) {
+            return Err(CodecError::NonZeroHigh);
+        }
+        out.extend_from_slice(&v[..16]);
+    }
+    Ok(())
+}
+fn compact_row_pin(row: u8) -> bool {
+    row >= 14
+}
+    fn next(s: &mut u64) -> u64 { *s=s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s }
+    #[test]
+    fn independent_compact_semantic() {
+        let mut seed=0x7467_20261115;
+        let mut cases=vec![vec![],vec![0],vec![0;LOGICAL_SEMANTIC-1],vec![0;LOGICAL_SEMANTIC+1],vec![0;LOGICAL_SEMANTIC],vec![255;LOGICAL_SEMANTIC]];
+        for case in 0..80 {
+            let mut bytes=vec![0;LOGICAL_SEMANTIC];
+            for b in &mut bytes { *b=next(&mut seed) as u8; }
+            let mut at=32;
+            for row in 0..SEMANTIC_ROWS {
+                let size=row_shape(row).unwrap().1;at+=5;
+                if compact_row_pin(row) { for chunk in bytes[at..at+size].chunks_exact_mut(32) { chunk[16..].fill(0); } }
+                at+=size;
+            }
+            if case%2==1 { let mut at=32; for row in 0..SEMANTIC_ROWS {let size=row_shape(row).unwrap().1;at+=5;if row==14+(case%13) as u8 {bytes[at+size-1]=1;}at+=size;} }
+            cases.push(bytes);
+        }
+        for (i,bytes) in cases.iter().enumerate() {
+            let mut a=vec![7; i%7];let mut b=a.clone();
+            assert_eq!(compact_semantic(bytes,&mut a),compact_semantic_pin(bytes,&mut b),"case {i}");
+            assert_eq!(a,b,"case {i} output after error");
+        }
+    }
+    #[test]
+    fn high_half_short_slice_difference_record() {
+        // The replaced expression was v[16..].iter().any(|&b| b != 0).
+        // Pin the known difference explicitly; no production repair in this job.
+        for n in 0..16 {
+            let v=vec![0;n];
+            assert!(!high_half_nonzero(&v));
+            let panic=std::panic::catch_unwind(||v[16..].iter().any(|&b|b!=0)).unwrap_err();
+            let message=panic.downcast_ref::<String>().unwrap();
+            assert_eq!(message,&alloc::format!("range start index 16 out of range for slice of length {n}"));
+        }
+        for n in 16..65 { for byte in [0,1,255] {let v=vec![byte;n];assert_eq!(high_half_nonzero(&v),v[16..].iter().any(|&b|b!=0));} }
+    }
+
 }

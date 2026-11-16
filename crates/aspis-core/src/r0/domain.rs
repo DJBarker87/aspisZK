@@ -50,7 +50,7 @@ pub const fn slot_index(i: InitialIndex) -> SlotIndex {
     SlotIndex(i.0 % 4)
 }
 pub fn rev18(u: FibreIndex) -> usize {
-    (u.0 as u32).reverse_bits() as usize >> 14
+    (u.0 as u32).reverse_bits() as usize >> 14u32
 }
 
 /// SPEC §3: the natural index n(i), before the stored permutation.
@@ -96,4 +96,26 @@ pub fn stored_point<E: CodeField>(i: InitialIndex) -> Point<E> {
 /// SPEC §§3–4: X(g^(2048+8192 rev18(u))) = 2*x_u²−1.
 pub fn line_node<E: CodeField>(u: FibreIndex) -> E {
     basis::double(exact_circle_x::<E>(u))
+}
+
+/// pv-aspis-r3c: `rev18` against its body at 4e8dec876c7 (shift amount `14` in place of `14u32`).
+#[cfg(test)]
+mod pv_aspis_r3c_rev18 {
+    use super::*;
+
+    fn rev18_pinned(u: FibreIndex) -> usize {
+        (u.0 as u32).reverse_bits() as usize >> 14
+    }
+
+    /// Every fibre index, and raw values outside the range `new` accepts (the field is module-private).
+    #[test]
+    fn pv_aspis_r3c_rev18_matches_pinned() {
+        for u in 0..FIBRE_COUNT {
+            let index = FibreIndex::new(u).expect("in range");
+            assert_eq!(rev18(index), rev18_pinned(index), "{u}");
+        }
+        for raw in [FIBRE_COUNT, FIBRE_COUNT + 1, u32::MAX as usize, u32::MAX as usize + 1, usize::MAX - 1, usize::MAX] {
+            assert_eq!(rev18(FibreIndex(raw)), rev18_pinned(FibreIndex(raw)), "{raw}");
+        }
+    }
 }

@@ -90,6 +90,94 @@ pub fn host_hashv(inputs: &[&[u8]]) -> [u8; 32] {
 
 pub const HOST_HASH: HashFn = host_hashv;
 
+/// pv-hashfn (Kani contracts only; NOT compiled outside `cfg(kani)`): the precondition
+/// `self.hash == HOST_HASH` of the two expander contracts, for an expander whose hash is a
+/// `Digest32` type parameter.
+/// pv-r3b: stated without `transmute_copy` and without a layout assumption on `LegacyHashFn`.
+/// True exactly when `H` is the type `LegacyHashFn` (by `type_name`; `H` is not `'static`, so
+/// `TypeId` is not available) and the pointer it wraps is `HOST_HASH`. For any other `H`,
+/// pointer-sized or not, it is false.
+#[cfg(kani)]
+pub(crate) fn kani_hash_is_host<H: aspis_core::Digest32>(hash: &H) -> bool {
+    use aspis_core::digest::LegacyHashFn;
+    if core::any::type_name::<H>() != core::any::type_name::<LegacyHashFn>() {
+        return false;
+    }
+    // SAFETY: `H` is `LegacyHashFn` (the test above), so `hash` refers to a `LegacyHashFn`;
+    // the reference is re-typed to the type it already has.
+    let legacy: &LegacyHashFn = unsafe { &*(hash as *const H as *const LegacyHashFn) };
+    legacy.0 == HOST_HASH
+}
+
+/// pv-r3b (tests only; nothing here is compiled outside `cfg(test)`): the test
+/// binary's allocator, which is the system allocator plus one probe. A test
+/// names one heap block (`watch`); when that block is freed, its bytes are
+/// copied aside first (`seen`). This is how the drop-guard tests look at a
+/// buffer after `Drop::drop` has run and before the memory is released,
+/// without reading freed memory and without any change to non-test code.
+#[cfg(test)]
+pub(crate) mod pv_r3b_dealloc_probe {
+    use std::alloc::{GlobalAlloc, Layout, System};
+    use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+    use std::sync::Mutex;
+
+    const CAPACITY: usize = 1 << 15;
+    static WATCH_PTR: AtomicUsize = AtomicUsize::new(0);
+    static WATCH_LEN: AtomicUsize = AtomicUsize::new(0);
+    static SEEN_LEN: AtomicUsize = AtomicUsize::new(usize::MAX);
+    static mut SEEN: [u8; CAPACITY] = [0; CAPACITY];
+    /// Held by a test for as long as it uses `watch` / `seen`.
+    pub(crate) static USER: Mutex<()> = Mutex::new(());
+
+    pub(crate) struct Probe;
+
+    unsafe impl GlobalAlloc for Probe {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+            System.alloc(layout)
+        }
+        unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+            System.alloc_zeroed(layout)
+        }
+        unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+            System.realloc(ptr, layout, new_size)
+        }
+        unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+            let watched = WATCH_PTR.load(SeqCst);
+            if watched != 0
+                && watched == ptr as usize
+                && WATCH_PTR.compare_exchange(watched, 0, SeqCst, SeqCst).is_ok()
+            {
+                let len = WATCH_LEN.load(SeqCst).min(CAPACITY).min(layout.size());
+                core::ptr::copy_nonoverlapping(ptr, core::ptr::addr_of_mut!(SEEN) as *mut u8, len);
+                SEEN_LEN.store(len, SeqCst);
+            }
+            System.dealloc(ptr, layout)
+        }
+    }
+
+    #[global_allocator]
+    static PROBE: Probe = Probe;
+
+    /// Watch the heap block at `ptr` (`len` bytes of it). Call with `USER` held.
+    pub(crate) fn watch(ptr: *const u8, len: usize) {
+        assert!(len <= CAPACITY && !ptr.is_null());
+        SEEN_LEN.store(usize::MAX, SeqCst);
+        WATCH_LEN.store(len, SeqCst);
+        WATCH_PTR.store(ptr as usize, SeqCst);
+    }
+
+    /// The bytes the watched block held when it was freed, if it was freed.
+    pub(crate) fn seen() -> Option<Vec<u8>> {
+        let len = SEEN_LEN.load(SeqCst);
+        if len == usize::MAX {
+            return None;
+        }
+        // SAFETY: `SEEN` is written only inside `dealloc` for the one watched
+        // block, which has happened; `USER` keeps other tests away.
+        Some(unsafe { core::slice::from_raw_parts(core::ptr::addr_of!(SEEN) as *const u8, len) }.to_vec())
+    }
+}
+
 fn find_grinding_nonce(transcript: &Transcript, bits: u8) -> u64 {
     pow::find_grinding_nonce(transcript, bits)
 }
