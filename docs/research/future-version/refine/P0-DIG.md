@@ -1919,3 +1919,2410 @@ no-wrap facts, then qm31_digits versus blockRank modulo P^4. Reuse the existing
 field decoder bridge. Continue with low_base_p_digits/gamma and QueryScan.
 Do not replace this work by a sampler-correctness hypothesis or promote the
 inspected traces to emittedTrace uniqueness. Status: target not yet established.
+
+
+## Round 3
+
+16 November 2026. Base and source revision: `9484482b523c40bc53d5aa513b180215cd199cf3`.
+The new files below are the round-3 overlay. No model, emitted source, Rust,
+Aeneas library, wallet or key was changed. Read `/Users/dominic/ZK/AGENTS.md`
+completely and reused the pinned verifier-only environment. At the start,
+`bash W/p0/env/check_env.sh` passed all four supplied source SHA-256 checks.
+`W = /home/dombarker/project-offloads/future-version-20261111` throughout.
+
+### Binding interface and outcome
+
+The lead's research `839047d2afe` pointwise-value ruling supersedes the earlier
+ordered-trace requirement. No new trace theorem or trace-adequacy work was done.
+Round-2 trace results are retained only as recorded material for S3 call bounds.
+The separate Phase 3 top-join transport is not claimed here.
+
+**The first deliverable is established:** the pinned emitted `qm31_div_pass`
+returns success for EVERY eight-u32 input; its output's little-endian positional
+rank is the input rank divided by P, and its returned residue is the input rank
+modulo P, strictly below P. `AspisRefine.qm31_div_pass_value` is the direct Result
+value equality after numeric abstraction. It is a complete refinement of this
+SOURCE HELPER to natural-number division, not the full qm31 sampler/model bridge.
+The proof is symbolic induction on the number of remaining limbs. No concrete
+256-bit recurrence was unfolded. The array recursion is tied to the actual
+pinned loop with `loop_eq_pass`, and `pass_rank` proves the array invariant.
+
+S1 `verifier:9551` decrement and `verifier:9552` remainder shift are discharged
+from `j > 0` and remainder < P. The OR operation is proved to concatenate the
+low limb exactly, both division and modulo have a nonzero divisor, quotient
+narrowing is exact, and final residue narrowing is exact. These properties
+hold without PlatformWord64 and without a field-operation hypothesis.
+`div_body` is deliberately stronger in a different direction: its exact modular
+source equation holds for arbitrary u64 remainder; the arithmetic interpretation
+requires the remainder invariant, which the initial zero and every modulo step
+establish. No canonicality assumption is placed on the original u32 limbs.
+
+Gamma arithmetic is advanced: the high quotient of a 256-bit rank after eight
+divisions is < 257, its increment cannot wrap, and the end-around correction is
+exactly `n % (P^8-1) + 1`. `carry_add_exact` discharges S1 `verifier:11538` for ALL
+u32 operands. `gamma_increment_exact` discharges the actual operation at S1
+`verifier:11701` CONDITIONAL ON the small-quotient bound; connecting that operand
+to `floor(blockRank/P^8)` still requires the eight-pass rank loop. The gamma
+natural-number lemmas are mathematical/local helper results, NOT refinement of
+the emitted carry loop or gamma_sample.
+
+Width-generic `small_increment`, `word_offset`, and `word_byte_offset` give the
+arithmetic bounds for S1 9603/9605/9607/9609/9614/9646, 11546,
+11611/11613/11615/11617/11622/11654 and the query scanner increments 2925/2937/2938
+where their guards/invariants supply the displayed bounds. They do NOT prove
+the caller loop invariants or identify the loop's value by themselves.
+
+The new circle deployed transport is universal in its input state and record,
+and preserves the entire Result, including aborts and clean errors. It uses
+ONLY the named RuntimeSha256Value contract. This is an instance transport, not
+a circle source-to-model theorem.
+
+**Round-3 sampling target remains incomplete.** No full `Transcript.scalar`,
+`scalar_k`, or `queries` equality to the model's sampled value is claimed. No
+counterexample to those obligations has been found. Remaining work is proof
+work; the environment is not blocking it. No sampler-correctness assumption was
+introduced as a substitute.
+
+### Model counterparts actually used by R33 / Rec40
+
+The following references are to the read-only ported model sources
+`W/x6/ported-src`; they name the existing model, not newly invented substitutes:
+
+- `AspisRows40Protocol.lean:34` fixes `p := SelectedTranscriptParams.params`;
+  lines 40–53 reuse `LiteralTranscript.samp` for the first 33 rows. Its final-row
+  construction uses the same sigma map and `final_sigma_rho` at line 246.
+- `R1LiteralTranscript.lean:68` calls `UnifiedSampler.samp` with the selected
+  parameters. `R1SelectedTranscriptParams.lean:39` defines params; line 47 installs sigma and line 49 sets
+  `rounds := 33`. `R1UnifiedSampler.lean:50` is the sampler schedule; lines 64–66
+  select the row-31 query chain versus ordinary duplex sampling.
+- `R1SelectedChallengeMapCore.lean:8`: row 27 is `R0C.ModuloField.gamma`, rows
+  28/29/30 are `ordinary`, row 31's field placeholder is zero, and all other
+  rows are `R0P.SemSource.semChal`. Thus qm31 is a FOUR-coordinate positional
+  sample, not a natural-number cast into the field.
+- `R0P/SemD2.lean:180` defines `qm31Rank`; line 183 defines `qm31Sample` as
+  reduction of `blockRank` modulo P^4 followed by that rank equivalence;
+  line 206 defines `semChal`. `R0C/ModuloField.lean:20` defines little-endian
+  `blockRank`, line 22 gives the byte-weight sum, lines 35/44 define the wide
+  positional decoder/equivalence, and lines 76/79/82 define ordinary/gammaNZ/gamma.
+  `R1SelectedSamplerRanks.lean:12,18,25,32` supplies the selected rank links.
+- `R0P/CircleSampler.lean:175` is the TOTAL parameter map with row fallback;
+  lines 182/185 are row-specific versions; lines 188/189 are `circleSample0/1`
+  applied to `qm31Sample`. `R1SelectedChallengeMap.lean:31,36,41` identifies the
+  row-25/26 parameters and typed circle views. The emitted singular/subfield
+  paths must refine the fallback, not be discarded as a nonzero precondition.
+- `R1QuerySamplerBridge.lean:17` asks the absorb address then eagerly issues
+  eight squeeze/advance pairs; lines 23–29 identify its value.
+  `R1QueryFirstRead.lean:21` calls `R0C.V3.Q22.scanOut 8 q0`.
+  `R0C/V3/Q22Law.lean:22` is the bounded query derivation and line 95 its empty
+  initial scanner. `AspisV8R19/Q22WordScan.lean:13,14,21` defines keep, scan and
+  finish; `AspisV8R19/SamplerWords.lean:9,23,32` defines LE words, masking and
+  eight candidates. `scan []` returns false even at a stop boundary, matching
+  the emitted scan's after-eight-words branch; the next block detects it.
+  No early-stop oracle program was substituted for the eager model chain.
+
+Pinned emission references: `AspisX1/Funs.lean:9544,9569,9582` division body,
+loop and pass; `9595,9636,9668` qm31 rank loops; `11603,11644,11677` eight-digit
+rank loops; `11528` carry body; `11695` gamma; `22792` circle; `22807`
+semantic circle; `2910,2963,3036` bounded scanner, scan and query-pair wrapper.
+These are the source files whose verifier hashes the environment check verified.
+
+### Hypotheses, trust and domain audit
+
+- Main `qm31_div_pass_refines` and `qm31_div_pass_value`: NO hypotheses beyond
+  their arbitrary eight-word input. They prove total success, so no fail/div
+  branch is hidden. Their local division lemmas use the named loop bounds
+  `n ≤ 8`, `j.val = n`, positive j, word < 2^32 and remainder < P. Fixed entry
+  values discharge them, and modulo preserves the invariant.
+- Generic natural-number `divide_invariant` assumes only its displayed prefix
+  equation, bounded words and bounded remainder. `prefix_step` assumes its
+  algebraic prefix equation. They are local generic lemmas, not assumptions
+  of the final emitted refinement.
+- Gamma's displayed n < 2^256, d < P^8, q < 257 and n=q*P^8+d are mathematical
+  preconditions. Their connection to emitted `low_base_p_digits` is still owed;
+  they are not retained assumptions of a claimed full sampler theorem.
+- `circle_validated_deployed_eq` retains exactly
+  `AspisContracts.RuntimeSha256Value.digest H`, the allowed runtime trust row.
+  It assumes no circle outcome, parser fact or field-operation fact.
+- `AspisDigFieldNeeds.lean` states the exact **undischarged P0-ABS merge needs**
+  as Prop-valued defs `FieldFact_QM31_{mul,square,add,sub,try_inv}`. Every operation
+  requests canonical closure plus its existing model-field value. try_inv
+  separately states zero -> ok none and nonzero -> ok (some inverse).
+  These defs are not axioms, are not assumed by any established round-3 theorem,
+  and do not carry a sampler-refinement conclusion. No lower-level reduce_u64
+  hypothesis is needed directly in this lane if P0-ABS supplies those operation
+  facts. The definitions list the exact shapes for lead discharge at merge.
+- The remaining QueryScan proof must handle success versus clean exhaustion,
+  including selected continuation state. The private scanner invariants
+  accepted_len ≤ 22 and draws ≤ 64 must be established from Default and
+  preserved. Arbitrary malformed emitted scanner states also need the common
+  ruling's exact case split; do not silently assume all exported Lean states
+  satisfy the Rust private-field invariant. The whole sampler starts from
+  Default, so this is proof work rather than an additional trust assumption.
+- circle_validated additionally owes InvalidRow and RowOrder paths and the
+  validated-record representation/caller obligations. Inverse zero and subfield
+  membership go to the row-specific fallback in circle_sample. No branch was
+  erased or claimed proved by importing field-need definitions.
+
+All new arithmetic/source theorems audit to a subset of propext,
+Classical.choice, Quot.sound. The deployed circle equality additionally prints
+`solana_hash.Hash` and `solana_hash.Hash.to_bytes` (SdkTypeModels / HM-A),
+`solana_sha256_hasher.hashv` (RuntimeSha256Value), and
+`core.result.Result.unwrap_or_else` (CoreOptionResultCombinators / HM-C).
+These are pinned external declarations, with rows in
+`ASPIS-VERIFIER-TRUST-MAP-d634ff96a62.tsv` (research `3dbb6b35d88`). The latter
+combinator is not evaluated by this transport proof: rewriting the identical
+Digest32 argument gives equality of the whole term. No behaviour contract for
+unwrap_or_else is assumed or inferred here; a circle execution refinement will
+need its ordinary Result combinator contract. No other external or new axiom
+appears in a successful new theorem's audit.
+
+### Validation and evidence
+
+Every launch checked `test ! -e W/p0/HOLD` first; HOLD was absent. Every attempt
+used `FV_CAP_G=8 bash W/fv_slot.sh <attempt> 180 ...` and the pinned lean binary
+with `-j1 -M7000 -DElab.async=false`. The verifier-only LEAN_PATH is
+`W/p0/dig/objs:$(cat W/p0/lead/lean_path_verifier.txt)`. Every scope recorded
+MemoryHigh=6442450944, MemoryMax=8589934592, MemorySwapMax=0. There was at most one
+lane compile scope at a time; lane footprint after this round was 9.8 MiB.
+Dependencies were referenced from the pinned cached object sets; no cold build,
+package replay, generated certificate build, runtime gate or unchanged full
+regression ran. The second join imported the subsequently added bounds/field
+need modules; it was a changed source, not an unchanged replay.
+
+Full argv, exit, wall time, peak RSS, no-swap limits, cgroup peak/admission,
+source revision/hash where captured, stdout/axiom audit and stderr for EVERY
+attempt are in `P0-DIG-R3-COMPILES.json`. Failed development attempts are retained,
+including compiler-produced sorryAx diagnostics; none is acceptance evidence.
+**Evidence limitation:** early failed development source overlays were replaced
+before per-attempt hashes were saved. Their JSON source hashes are explicitly
+null; they must not be treated as reproducible release results. Every final
+successful module and both joins have exact source hashes. No missing failed
+hash is replaced by a hash of a different source. Attempt DIG3-division-1 did
+not invoke Lean (wrong binary path, exit 127); the corrected path was taken
+from the prior round's receipt before further compilation.
+
+Successful final module checks (wall / peak RSS KiB, zero swaps in time.log):
+
+- `DIG3-division-4`: exit 0, 0:02.56, 3119644 KiB; source `5aa5e7dd165486f5bd3b4cf778ef1ed1321d4eff021a87ee5070c0f954e66ea9`.
+- `DIG3-division-loop-3`: exit 0, 0:01.73, 3113260 KiB; source `b7b3e6f3c42b7b7d0119054a5b55fd124baf1938961b850b7192e096222aaeec`.
+- `DIG3-division-rank-3`: exit 0, 0:04.19, 3125088 KiB; source `57ca25a66eb118548bb1a05d170fabc6043ddb6880054f83b4f455405a092dc0`.
+- `DIG3-division-source-10`: exit 0, 0:01.70, 3111832 KiB; source `ea5da10a91b5f1bf21f423aea6ec725dc9a1254f1601e37989e2780f405fac85`.
+- `DIG3-field-needs-1`: exit 0, 0:01.30, 3092352 KiB; source `c2806e2eaf8e90eeefc703c6d5ee25314d3a4f96a78ae1ae0a05c2b62c4a4c82`.
+- `DIG3-gamma-arithmetic-3`: exit 0, 0:01.70, 3114584 KiB; source `3407bf5ccc02b84e564fb27c41351f57c80ce8b9cc28ab3f1def452ea03fb513`.
+- `DIG3-join-2`: exit 0, 0:01.77, 4157996 KiB; source `45fb22d269c5508aea93e72f60aa7d899ee36cfa6760174c573fd71423989960`.
+- `DIG3-sampler-bounds-1`: exit 0, 0:01.43, 3100620 KiB; source `61757d376c0b054d5015fd7bc3eaadf4daf52de5c96e7b3be377d6344aec1d74`.
+
+### Complete statements and locations
+
+All references below are within namespace `AspisRefine.SamplerDivision` unless
+explicitly marked otherwise. Definitions in the linked source files fix every
+abbreviation; B=2^32, P=2^31−1, prefixValue is the little-endian weighted rank of
+the first n words. The formal sources are the authoritative statements.
+
+#### AspisDigDivision.lean
+
+Source SHA-256: `5aa5e7dd165486f5bd3b4cf778ef1ed1321d4eff021a87ee5070c0f954e66ea9`.
+
+`step_bounds` — [AspisDigDivision.lean:15](../lean/refine/AspisDigDivision.lean#L15). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem step_bounds (r w : Nat) (hr : r < P) (hw : w < B) :
+    r * B < 2^64 ∧ dividend r w < P * B ∧
+    dividend r w < 2^64 ∧ dividend r w / P < B ∧
+    dividend r w % P < P
+```
+
+`prefix_step` — [AspisDigDivision.lean:25](../lean/refine/AspisDigDivision.lean#L25). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem prefix_step (n q r w : Nat) (inv : n = P*q+r) :
+    n*B+w = P*(q*B + dividend r w / P) + dividend r w % P
+```
+
+`divide_invariant` — [AspisDigDivision.lean:43](../lean/refine/AspisDigDivision.lean#L43). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem divide_invariant (ws : List Nat) (n q r : Nat)
+    (inv : n = P*q+r) (hr : r < P) (hw : ∀ w ∈ ws, w < B) :
+    rank n ws = P*(divide q r ws).1 + (divide q r ws).2 ∧
+    (divide q r ws).2 < P
+```
+
+`divide_correct` — [AspisDigDivision.lean:55](../lean/refine/AspisDigDivision.lean#L55). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem divide_correct (ws : List Nat) (hw : ∀ w ∈ ws, w < B) :
+    divide 0 0 ws = (rank 0 ws / P, rank 0 ws % P)
+```
+
+`remainder_shift_no_wrap` — [AspisDigDivision.lean:65](../lean/refine/AspisDigDivision.lean#L65). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem remainder_shift_no_wrap (r : U64) (hr : r.val < P) :
+    (U64.wrapping_shl r 32#u32).val = r.val * B
+```
+
+`quotient_cast_no_wrap` — [AspisDigDivision.lean:74](../lean/refine/AspisDigDivision.lean#L74). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem quotient_cast_no_wrap (r w : Nat) (hr : r < P) (hw : w < B)
+    (d : U64) (hd : d.val = dividend r w / P) :
+    (UScalar.cast .U32 d).val = dividend r w / P
+```
+
+#### AspisDigDivisionSource.lean
+
+Source SHA-256: `ea5da10a91b5f1bf21f423aea6ec725dc9a1254f1601e37989e2780f405fac85`.
+
+`wordJoin_val` — [AspisDigDivisionSource.lean:14](../lean/refine/AspisDigDivisionSource.lean#L14). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem wordJoin_val (r : U64) (w : U32) (hr : r.val < P) :
+    (wordJoin r w).val = dividend r.val w.val
+```
+
+`wordQuot_val` — [AspisDigDivisionSource.lean:24](../lean/refine/AspisDigDivisionSource.lean#L24). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem wordQuot_val (r : U64) (w : U32) (hr : r.val < P) :
+    (wordQuot r w).val = dividend r.val w.val / P
+```
+
+`wordRem_val` — [AspisDigDivisionSource.lean:32](../lean/refine/AspisDigDivisionSource.lean#L32). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem wordRem_val (r : U64) (w : U32) (hr : r.val < P) :
+    (wordRem r w).val = dividend r.val w.val % P
+```
+
+`wordRem_bound` — [AspisDigDivisionSource.lean:37](../lean/refine/AspisDigDivisionSource.lean#L37). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem wordRem_bound (r : U64) (w : U32) (hr : r.val < P) :
+    (wordRem r w).val < P
+```
+
+`index_sub_no_wrap` — [AspisDigDivisionSource.lean:43](../lean/refine/AspisDigDivisionSource.lean#L43). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem index_sub_no_wrap (j : Usize) (hj : 0 < j.val) :
+    (Usize.wrapping_sub j 1#usize).val = j.val-1
+```
+
+`divP_eq` — [AspisDigDivisionSource.lean:53](../lean/refine/AspisDigDivisionSource.lean#L53). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem divP_eq (d : U64) :
+    (d / 2147483647#u64 : Result U64) =
+      .ok ⟨BitVec.udiv d.bv (2147483647#u64).bv⟩
+```
+
+`remP_eq` — [AspisDigDivisionSource.lean:59](../lean/refine/AspisDigDivisionSource.lean#L59). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem remP_eq (d : U64) :
+    (d % 2147483647#u64 : Result U64) =
+      .ok ⟨BitVec.umod d.bv (2147483647#u64).bv⟩
+```
+
+`div_body` — [AspisDigDivisionSource.lean:67](../lean/refine/AspisDigDivisionSource.lean#L67). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem div_body (rank : Aeneas.Std.Array U32 8#usize) (r : U64) (j : Usize)
+    (hj : 0 < j.val) (h8 : j.val ≤ 8) :
+    let j' := Usize.wrapping_sub j 1#usize
+    let w := SamplerDecode.limb rank ⟨j'.val, by rw [index_sub_no_wrap j hj]; omega⟩
+    aspis_r1_cost_probe.sampler.qm31_div_pass_loop.body rank r j =
+      .ok (.cont (Array.from (rank.val.set j'.val (wordQuot r w)) (by simp),
+        wordRem r w, j'))
+```
+
+#### AspisDigDivisionLoop.lean
+
+Source SHA-256: `b7b3e6f3c42b7b7d0119054a5b55fd124baf1938961b850b7192e096222aaeec`.
+
+`pass_remainder_bound` — [AspisDigDivisionLoop.lean:16](../lean/refine/AspisDigDivisionLoop.lean#L16). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem pass_remainder_bound (n : Nat) (h : n ≤ 8) (a : Words) (r : U64)
+    (hr : r.val < P) : (pass n h a r).2.val < P
+```
+
+`loop_eq_pass` — [AspisDigDivisionLoop.lean:24](../lean/refine/AspisDigDivisionLoop.lean#L24). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem loop_eq_pass (n : Nat) (h : n ≤ 8) (a : Words) (r : U64) (j : Usize)
+    (hj : j.val = n) :
+    aspis_r1_cost_probe.sampler.qm31_div_pass_loop a r j = .ok (pass n h a r)
+```
+
+`div_pass_total` — [AspisDigDivisionLoop.lean:50](../lean/refine/AspisDigDivisionLoop.lean#L50). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem div_pass_total (a : Words) :
+    aspis_r1_cost_probe.sampler.qm31_div_pass a =
+      .ok ((pass 8 (by omega) a 0#u64).1,
+        UScalar.cast .U32 (pass 8 (by omega) a 0#u64).2) ∧
+    (UScalar.cast .U32 (pass 8 (by omega) a 0#u64).2).val =
+        (pass 8 (by omega) a 0#u64).2.val ∧
+    (pass 8 (by omega) a 0#u64).2.val < P
+```
+
+#### AspisDigDivisionRank.lean
+
+Source SHA-256: `57ca25a66eb118548bb1a05d170fabc6043ddb6880054f83b4f455405a092dc0`.
+
+`value_append` — [AspisDigDivisionRank.lean:11](../lean/refine/AspisDigDivisionRank.lean#L11). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem value_append (xs ys : List U32) :
+    value (xs++ys) = value xs + B^xs.length*value ys
+```
+
+`prefix_succ` — [AspisDigDivisionRank.lean:19](../lean/refine/AspisDigDivisionRank.lean#L19). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem prefix_succ (a : Words) (n : Nat) (hn : n < 8) :
+    prefixValue a (n+1) = prefixValue a n + B^n*(SamplerDecode.limb a ⟨n,hn⟩).val
+```
+
+`pass_high` — [AspisDigDivisionRank.lean:27](../lean/refine/AspisDigDivisionRank.lean#L27). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem pass_high (n : Nat) (h : n ≤ 8) (a : Words) (r : U64) (i : Fin 8)
+    (hi : n ≤ i.val) :
+    SamplerDecode.limb (pass n h a r).1 i = SamplerDecode.limb a i
+```
+
+`prefix_set` — [AspisDigDivisionRank.lean:38](../lean/refine/AspisDigDivisionRank.lean#L38). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem prefix_set (a : Words) (n : Nat) (w : U32) :
+    prefixValue (Array.from (a.val.set n w) (by simp)) n = prefixValue a n
+```
+
+`pass_rank` — [AspisDigDivisionRank.lean:46](../lean/refine/AspisDigDivisionRank.lean#L46). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem pass_rank (n : Nat) (h : n ≤ 8) (a : Words) (r : U64) (hr : r.val < P) :
+    r.val*B^n + prefixValue a n =
+      P*prefixValue (pass n h a r).1 n + (pass n h a r).2.val
+```
+
+`div_pass_rank` — [AspisDigDivisionRank.lean:73](../lean/refine/AspisDigDivisionRank.lean#L73). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem div_pass_rank (a : Words) :
+    let out := pass 8 (by omega) a 0#u64
+    prefixValue out.1 8 = prefixValue a 8 / P ∧
+    out.2.val = prefixValue a 8 % P
+```
+
+`qm31_div_pass_refines` — [AspisDigDivisionRank.lean:86](../lean/refine/AspisDigDivisionRank.lean#L86). Complete emitted division-helper refinement to natural-number quotient/remainder; no byte-to-model sampler equality.
+
+```lean
+theorem qm31_div_pass_refines (a : Words) :
+    ∃ (out : Words) (rem : U32),
+      aspis_r1_cost_probe.sampler.qm31_div_pass a = .ok (out, rem) ∧
+      prefixValue out 8 = prefixValue a 8 / P ∧
+      rem.val = prefixValue a 8 % P ∧ rem.val < P
+```
+
+#### AspisDigGammaArithmetic.lean
+
+Source SHA-256: `3407bf5ccc02b84e564fb27c41351f57c80ce8b9cc28ab3f1def452ea03fb513`.
+
+`gamma_quotient_bound` — [AspisDigGammaArithmetic.lean:9](../lean/refine/AspisDigGammaArithmetic.lean#L9). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_quotient_bound (n : Nat) (hn : n < 2^256) : n / P^8 < 257
+```
+
+`gamma_increment_no_wrap` — [AspisDigGammaArithmetic.lean:15](../lean/refine/AspisDigGammaArithmetic.lean#L15). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_increment_no_wrap (n : Nat) (hn : n < 2^256) :
+    n / P^8 + 1 < 2^32
+```
+
+`gamma_digit_sum_no_wrap` — [AspisDigGammaArithmetic.lean:22](../lean/refine/AspisDigGammaArithmetic.lean#L22). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_digit_sum_no_wrap (digit carry : Nat) (hd : digit < P)
+    (hc : carry ≤ 257) : digit + carry < 2^32
+```
+
+`gamma_fold` — [AspisDigGammaArithmetic.lean:29](../lean/refine/AspisDigGammaArithmetic.lean#L29). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_fold (n d q : Nat) (hinv : n = q*P^8+d)
+    (hd : d < P^8) (hq : q < 257) :
+    (if P^8 ≤ d+q+1 then d+q+2-P^8 else d+q+1) = n % (P^8-1)+1
+```
+
+`gamma_increment_exact` — [AspisDigGammaArithmetic.lean:39](../lean/refine/AspisDigGammaArithmetic.lean#L39). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_increment_exact (q : U32) (hq : q.val < 257) :
+    (U32.wrapping_add q 1#u32).val = q.val+1
+```
+
+`carry_add_exact` — [AspisDigGammaArithmetic.lean:47](../lean/refine/AspisDigGammaArithmetic.lean#L47). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem carry_add_exact (d c : U32) :
+    (U64.wrapping_add (core.convert.num.FromU64U32.from d)
+      (core.convert.num.FromU64U32.from c)).val = d.val+c.val
+```
+
+#### AspisDigSamplerBounds.lean
+
+Source SHA-256: `61757d376c0b054d5015fd7bc3eaadf4daf52de5c96e7b3be377d6344aec1d74`.
+
+`small_increment` — [AspisDigSamplerBounds.lean:9](../lean/refine/AspisDigSamplerBounds.lean#L9). AspisRefine.SamplerBounds namespace; width-generic local S1 bound; caller invariants are separate.
+
+```lean
+theorem small_increment (i : Usize) (hi : i.val < 64) :
+    (Usize.wrapping_add i 1#usize).val = i.val+1
+```
+
+`word_offset` — [AspisDigSamplerBounds.lean:17](../lean/refine/AspisDigSamplerBounds.lean#L17). AspisRefine.SamplerBounds namespace; width-generic local S1 bound; caller invariants are separate.
+
+```lean
+theorem word_offset (i : Usize) (hi : i.val < 8) :
+    (Usize.wrapping_mul 4#usize i).val = 4*i.val
+```
+
+`word_byte_offset` — [AspisDigSamplerBounds.lean:25](../lean/refine/AspisDigSamplerBounds.lean#L25). AspisRefine.SamplerBounds namespace; width-generic local S1 bound; caller invariants are separate.
+
+```lean
+theorem word_byte_offset (i k : Usize) (hi : i.val < 8) (hk : k.val ≤ 3) :
+    (Usize.wrapping_add (Usize.wrapping_mul 4#usize i) k).val = 4*i.val+k.val ∧
+    4*i.val+k.val < 32
+```
+
+#### AspisDigFieldNeeds.lean
+
+Source SHA-256: `c2806e2eaf8e90eeefc703c6d5ee25314d3a4f96a78ae1ae0a05c2b62c4a4c82`.
+
+Exact field needs, definitions only; no established theorem takes them as hypotheses.
+
+```lean
+def FieldFact_QM31_mul : Prop :=
+  ∀ x y : CircleK, CanonQM31 x → CanonQM31 y →
+    ∃ z, aspis_core.field.QM31.mul x y = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x * absQM31 y
+
+def FieldFact_QM31_square : Prop :=
+  ∀ x : CircleK, CanonQM31 x →
+    ∃ z, aspis_core.field.QM31.square x = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x ^ 2
+
+def FieldFact_QM31_add : Prop :=
+  ∀ x y : CircleK, CanonQM31 x → CanonQM31 y →
+    ∃ z, aspis_core.field.QM31.add x y = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x + absQM31 y
+
+def FieldFact_QM31_sub : Prop :=
+  ∀ x y : CircleK, CanonQM31 x → CanonQM31 y →
+    ∃ z, aspis_core.field.QM31.sub x y = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x - absQM31 y
+
+/-- Includes the zero case, rather than presupposing inverse totality. -/
+def FieldFact_QM31_try_inv : Prop :=
+  ∀ x : CircleK, CanonQM31 x →
+    (absQM31 x = 0 → aspis_core.field.QM31.try_inv x = .ok none) ∧
+    (absQM31 x ≠ 0 → ∃ z, aspis_core.field.QM31.try_inv x = .ok (some z) ∧
+      CanonQM31 z ∧ absQM31 z = (absQM31 x)⁻¹)
+```
+
+#### AspisDigRound3.lean
+
+Source SHA-256: `45fb22d269c5508aea93e72f60aa7d899ee36cfa6760174c573fd71423989960`.
+
+`qm31_div_pass_value` — [AspisDigRound3.lean:16](../lean/refine/AspisDigRound3.lean#L16). Complete emitted division-helper refinement to natural-number quotient/remainder; no byte-to-model sampler equality.
+
+```lean
+theorem qm31_div_pass_value (a : Words) :
+    (do let (out, rem) ← aspis_r1_cost_probe.sampler.qm31_div_pass a
+        Result.ok (prefixValue out 8, rem.val)) =
+      .ok (prefixValue a 8 / P, prefixValue a 8 % P)
+```
+
+`circle_validated_deployed_eq` — [AspisDigRound3.lean:26](../lean/refine/AspisDigRound3.lean#L26). AspisRefine namespace; conditional deployed-to-ideal instance transport; no circle model equality.
+
+```lean
+theorem circle_validated_deployed_eq (H : Oracle)
+    (runtime : AspisContracts.RuntimeSha256Value.digest H)
+    (self : SemanticTranscript.T)
+    (record : aspis_r1_cost_probe.r1_wire.ValidatedRecord) :
+    aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated
+      SolanaDigest.Insts.Aspis_coreDigestDigest32 self record =
+    aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated (dig H) self record
+```
+
+### Round-3 handoff
+
+Established: unconditional value refinement of the pinned qm31_div_pass over
+all eight-u32 inputs, including total success, array positional quotient,
+residue and its bound; symbolic loop invariant; exact decrement, shift, OR,
+quotient/residue casts; gamma quotient/end-around-carry arithmetic and actual
+u32/u64 additions; width-generic sampler/scanner index bounds; conditional
+whole-Result circle deployed transport. No new ordered-trace work.
+
+Assumptions: none for the final division theorem; the existing named runtime
+contract for the deployed transport. Local math bounds are displayed above.
+Five exact field-operation needs are definitions for P0-ABS, unused as premises
+of established results. No sampler equality was assumed.
+
+Validation: smallest new modules, dependent source/loop/rank bridges and changed
+final join compiled in capped scopes against cached pinned dependencies. All
+successful axioms audits are accepted. Earlier failed development hashes were
+not all retained; this evidence limitation is explicit in the JSON.
+
+Remaining: qm31_digits and low_base_p_digits byte initialisation, four/eight-pass
+base-P output identification and decoder/model rank correspondence; source carry
+loop to gamma arithmetic; QueryScan/query_words/queries_from_pairs success and
+exhaustion plus continuation-state equality; circle parameter/row fallback and
+SemanticTranscript.circle_validated model refinement using the named field
+facts and external combinator contract. These are unfinished proof obligations,
+not a claimed counterexample or environment block. Scalar/scalar_k/queries have
+not reached their requested full model value equalities.
+
+Next concrete deliverable: prove each initial u32 word equals SamplerWords.word,
+then induct the four/eight base-P digit loops using qm31_div_pass_value and
+reuse the Round-2 decoder bridge. Status: target not yet established.
+
+
+## Round 4
+
+16 November 2026. Round-3 base `c3e18ea85fd`; merged `origin/future-version`
+in one merge operation, without conflicts. Merge/source revision for all
+round-4 compile receipts: `cd543b62f5756e87e0501b1738e51e191d1ea38b`.
+Read `/Users/dominic/ZK/AGENTS.md` completely. The opening
+`bash W/p0/env/check_env.sh` passed all four pinned emission SHA-256 checks.
+No Rust, emission, model, Aeneas library, wallet, or key was changed.
+
+### Claims established and limits
+
+The interface is pointwise value equality under `dig H`, following research
+`839047d2afe`. No new ordered-query-log or Phase 3 experiment transport is claimed.
+
+1. **All five field needs are discharged.** `AspisDigFieldFacts.lean` proves
+   `fieldFact_QM31_{mul,square,add,sub,try_inv}` directly from merged P0-ABS.
+   The before/after statements are exactly the unchanged `FieldFact` definitions
+   recorded in round 3: canonical inputs, successful canonical outputs, model
+   operation equality, and separate zero/nonzero inverse branches. No corrected
+   shape, extra canonicality premise, or renamed field assumption is needed.
+   These are operation refinements packaged as the original Prop definitions,
+   not newly assumed contracts. The existing circle deployed-instance transport
+   already retained only RuntimeSha256Value; field needs are now proved facts.
+   **This does not establish a circle source-to-model theorem.**
+2. **Byte-word and digit loops.** `word_model` identifies the exact U32 LE
+   reader with `AspisV8R19.SamplerWords.word`. `load_total` / `loaded_rank`
+   connect both identical emitted byte-loading loops to the existing model's
+   blockRank. `four_loop`, `eight_loop`, `iterate_rank`, and `iterate_digit`
+   prove the actual emitted four/eight-pass loops, including exact increments,
+   arbitrary-u32 input domain, quotient rank, digit order, and remainder bounds.
+   No PlatformWord64 or input-field canonicality hypothesis is required.
+3. **QM31 and ordinary models.** `qm31_sample_refines` gives total successful
+   canonical QM31 output with abstraction equal to `R0P.SemSource.qm31Sample`.
+   `ordinary_sample_model` gives the pointwise abstract Result equality to
+   `R0C.ModuloField.ordinary`. The model is unchanged: positional tuple decoding,
+   rather than casting the whole rank into a field.
+4. **Gamma.** `loop_carry` ties structural carry recursion to the emitted
+   add_small_base_p loop. `carry_equation`, `carry_canon`, and `add_division`
+   prove its exact positional equation, canonical closure, and quotient/remainder.
+   `gamma_total` is a total source return equation on every 32-byte emitted array.
+   `gamma_digits_rank` proves final rank = blockRank mod (P^8-1) + 1;
+   `gamma_sample_model` gives the exact existing `R0C.ModuloField.gamma` value.
+   Both source carry branches are covered, not replaced by a non-wrap premise.
+5. **Transcript scalar values.** `scalar_k_model` gives the QM31 model value
+   and exact emitted continuation state. `scalar_model` gives both Bool modes
+   of scalar, including gamma, with exact continuation state. Each assumes only
+   arbitrary H/state/payload and the byte-frame row bound row.val < 96 already
+   used by the transcript byte refinement. These are pointwise local transcript
+   refinements, not a full selected-protocol row schedule or top security join.
+6. **Bounded scanner loop.** `body_next` and `body_stop` cover duplicate,
+   append, and terminal branches. `loop_refines` proves exact accepted-word
+   order, draw count, stop flag, and invariant preservation against the existing
+   Q22WordScan.scan, for any eight U32 words and a valid private scanner state.
+   `default_initial` and `initial_loop_refines` discharge the private-state
+   bounds from the actual emitted Default state, with no hypotheses on words.
+   `finish_refines` covers successful finish versus clean exhaustion. Its
+   observation returns `some` for Ok and DrawLimitExhausted; the other two
+   QuerySampleError constructors map to none, and the theorem proves the finish
+   method never emits them on the covered domain. The constant source draw-limit
+   metadata is not part of the model's Except Nat value.
+
+**Round 4 is incomplete.** There is no full Transcript.queries / queries_from_pairs
+model equality or circle model refinement. The scanner-loop theorem is a complete
+local source-helper refinement, not a proof of byte-to-candidate production,
+block-pair selection, selected continuation state, or transcript wrapper.
+No counterexample on a model-covered domain was found. No missing proof has been
+replaced by a correctness hypothesis.
+
+### Hypotheses and caller obligations
+
+All full sampler theorems (`qm31_sample_refines`, `ordinary_sample_model`,
+`gamma_sample_model`) quantify only over arbitrary model State, represented by
+bytesOf. This representation is exactly 32 bytes, the entire emitted sampler
+input type. No nonzero-input, retry, canonical-input, randomness, independence,
+or fresh-oracle assumption is added. `dig H` supports arbitrary H, including
+constant and adversarial response functions.
+
+The field-fact Props have canonical-input implications, justified by P0-ABS's
+actual operation domain. Output canonicality is proved. The inverse's zero
+case returns successful none and is not identified with a field inverse.
+Scalar theorem row.val < 96 is the explicitly recorded emitted byte-frame domain;
+callers owe the selected row schedule and its row bound. Payload length is arbitrary
+within the emitted Slice type; no new exact-length parser premise was introduced.
+
+Generic arithmetic lemmas quantify over their displayed natural-number bounds
+and algebraic equations; these are local mathematical lemmas. Generic source-loop
+lemmas use displayed loop-index bounds and state bounds, not a field/source-model
+conclusion. `QueryScan.Invariant` means accepted_len.val <= 22 and draws.val <= 64;
+it contains no refinement fact. `next_invariant`, `initial_invariant`,
+`default_initial`, and `initial_loop_refines` prove/preserve it from the actual
+entry state. Arbitrary manually constructed malformed scanner states are not
+silently included in `loop_refines`: their exact whole-domain classification is
+still owed if that helper is exposed independently. From Default, the whole scan
+path requires no such additional assumption.
+
+No new runtime contract is assumed by any round-4 theorem. All newly proved
+claims audit to a subset of propext, Classical.choice, Quot.sound. No pinned
+external axiom occurs in their successful audit output. Existing RuntimeSha256Value
+transport evidence from previous rounds is reused, not reproved or strengthened.
+
+### Remaining proof work and external-boundary finding
+
+The exact next deliverable is the query candidate producer: prove the emitted
+r0_transcript.block_rank closure/from_fn result equals the loaded words, then
+identify query_words' eighteen-bit mask. Unlike the scalar digit loops,
+query_words calls opaque `core.array.Array.map`. This is declared at pinned
+verifier native/src/AspisX1/FunsExternal.lean:60 and appears in trust-map line 5,
+`core::array::{[T; N]}::map`, **CoreArraySliceOps (HM-D)**, with query_words as a
+caller. It cannot be evaluated from an opaque declaration alone. Supply a named
+Prop-valued stateless-map contract in the lead's per-row contract format before
+using its behavior. No such contract or new axiom was smuggled into this round.
+After candidate identification, compose the established scanner/finish results
+through queries_from_pairs (including exhaustion and selected state) and the
+already-reified seventeen digest calls in Transcript.queries.
+
+Circle remains separate proof work: parameter-to-point arithmetic and canonical
+constants, denominator-zero/subfield cases, both row-specific fallback points,
+then sampler.circle_sample and SemanticTranscript.circle_validated error and
+row-order branches. Its opaque Result.unwrap_or_else needs the ordinary combinator
+contract from **CoreOptionResultCombinators (HM-C)**, trust-map line 12 (pinned
+sampler.rs:145 caller). This was already identified in round 3. These facts do not
+make the Rust obligations false; they mark the emitted external trust boundary.
+The full circle result is not claimed unconditional by this record.
+
+### Validation and resource evidence
+
+Every compile used a fresh attempt name and checked HOLD immediately before launch;
+HOLD was absent. Commands used FV_CAP_G=8, fv_slot.sh with timeout 180 seconds,
+and Lean 4.36.0-rc2 `-j1 -M7000 -DElab.async=false`. LEAN_PATH was
+`W/p0/dig/objs:W/p0/abs/objs:$(cat W/p0/lead/lean_path_verifier.txt)`.
+The additional abs path references the merged lane's cached objects; no object
+sets were copied. `P0-DIG-R4-DEPENDENCIES.json` records a SHA-256 comparison of all
+46 repository-local modules in the final overlay closure against host dig/abs
+sources: all match. Mathlib, Aeneas, model, environment and emission objects are
+reused from the supplied pinned environment; no coherent release rebuild is claimed.
+
+`P0-DIG-R4-COMPILES.json` records EVERY attempt, its exact argv/target, source
+SHA-256 and source revision, exit, wall time, peak RSS, swaps, admission/cgroup
+limits, stdout including #print axioms, and stderr. Failed development diagnostics
+(including compiler-inserted sorryAx from errors) are retained as failures, never
+as accepted proofs. Each attempt has its own hash, including failed attempts;
+no failed hash was substituted with a later source's hash.
+
+Development exception: DIG4-digit-loops-1 was launched before AspisDigWords
+had a successful object; it failed immediately on the missing import (0.08 s),
+with no theorem validation. Subsequent dependent attempts used the green
+predecessor. This failed attempt is retained in the receipts.
+
+The successful cadence was smallest changed module, dependent module, then one final overlay
+join/audit (`DIG4-join-1`). No unchanged full regression or package-wide replay ran.
+No build was memory-killed or rerun under a larger cap. Failed slow elaborations
+were replaced with generic abstract-array/rank joins that prevent concrete
+recurrence normalization. No source recurrence or large generated numerical cell
+was discharged by native_decide, ofReduceBool, broad concrete simplification, or
+new trust assumption. Final host lane footprint: 15 MiB, below 3 GiB.
+
+Successful final checks (exit 0; peak RSS is KiB; each time.log reports zero swaps):
+
+- `DIG4-field-facts-1`: `AspisDigFieldFacts.lean`; wall 0:01.45; peak RSS 3095320; SHA-256 `421eed2263cd9f6ae347d7998398e5c9d2e5d721277263c7393e05d979dceec3`.
+- `DIG4-words-7`: `AspisDigWords.lean`; wall 0:02.49; peak RSS 3111268; SHA-256 `61d53bc64251f285cab4c9d585fd1e0f87bfbf3fad57ce9d32136e37c27edbb3`.
+- `DIG4-word-rank-4`: `AspisDigWordRank.lean`; wall 0:04.39; peak RSS 3118600; SHA-256 `fbc4c9f7837eca6db16a64a80092cb1c1ec972d4d8a764f6d5a53b7b134f8988`.
+- `DIG4-digit-loops-4`: `AspisDigDigitLoops.lean`; wall 0:03.27; peak RSS 3107788; SHA-256 `806124d1721b70d97d8b7da743fb2b6309a5f8b3c15e636668e2459166727836`.
+- `DIG4-sampler-values-2`: `AspisDigSamplerValues.lean`; wall 0:02.71; peak RSS 4157200; SHA-256 `5af68982a148adb6bf824da54fd47d00cb88d5e50c0bda6aa7b99ab3923efdb7`.
+- `DIG4-scalar-values-4`: `AspisDigScalarValues.lean`; wall 0:02.09; peak RSS 4157220; SHA-256 `0fd1f6f8518b027a15c9ac925cd89e5a4a03690affb35bd884e5229392cb910d`.
+- `DIG4-carry-3`: `AspisDigCarry.lean`; wall 0:11.26; peak RSS 4176972; SHA-256 `e62e1716d5e16c184c3b220f2d989dbd4eb3d9493c07e475bffaa44720b90264`.
+- `DIG4-carry-rank-8`: `AspisDigCarryRank.lean`; wall 0:04.41; peak RSS 4151384; SHA-256 `2524ecbbbad00f299c25fe097be0257c6612f2aecf9763445a6388e80ae9345e`.
+- `DIG4-gamma-11`: `AspisDigGamma.lean`; wall 0:07.01; peak RSS 4160296; SHA-256 `710cb125e87ba127ff345af11b437911264807938de647cba63aee0142cf1dff`.
+- `DIG4-scalar-model-1`: `AspisDigScalarModel.lean`; wall 0:05.15; peak RSS 4138364; SHA-256 `50f8e06795340d8a3722bfc5ce07c691b9cfcabe120b823556bd29c24a043bc8`.
+- `DIG4-query-scan-5`: `AspisDigQueryScan.lean`; wall 0:04.36; peak RSS 3108844; SHA-256 `b65912f1eec51b954d89b7ccefe95af38c761811fa15d26904485ddbe3720148`.
+- `DIG4-query-loop-4`: `AspisDigQueryLoop.lean`; wall 0:05.42; peak RSS 3100528; SHA-256 `45858949e05e438b064d04376e2d27a67bab5cd057c005f91006a471ca79310b`.
+- `DIG4-join-1`: `AspisDigRound4.lean`; wall 0:06.84; peak RSS 4132772; SHA-256 `eb1777d59c67a9277ec3ac233ba73691363688cce748213ee99cdc7f083d0ce0`.
+
+### Complete theorem statements and source locations
+
+All statements below are new round-4 theorems. Their displayed arguments list
+all hypotheses; the definitions and scope audit above explain the carriers and
+local invariants. `AspisDigFieldFacts` establishes the original operation Props;
+`AspisDigWords`, `AspisDigWordRank`, `AspisDigDigitLoops`, `AspisDigSamplerValues`,
+`AspisDigCarry`, `AspisDigCarryRank`, `AspisDigGamma` establish the word/digit/field
+source refinements and the explicitly generic mathematical steps described above.
+`AspisDigScalarValues`/`AspisDigScalarModel` establish local transcript value/state
+refinements. `AspisDigQueryScan`/`AspisDigQueryLoop` establish only the local scanner
+claims described above, not the full query wrapper. None is a security theorem.
+
+`fieldFact_QM31_mul` — [AspisDigFieldFacts.lean:10](../lean/refine/AspisDigFieldFacts.lean#L10). Scope and non-claims: module classification above.
+
+```lean
+theorem fieldFact_QM31_mul : FieldFact_QM31_mul
+```
+
+`fieldFact_QM31_square` — [AspisDigFieldFacts.lean:12](../lean/refine/AspisDigFieldFacts.lean#L12). Scope and non-claims: module classification above.
+
+```lean
+theorem fieldFact_QM31_square : FieldFact_QM31_square
+```
+
+`fieldFact_QM31_add` — [AspisDigFieldFacts.lean:14](../lean/refine/AspisDigFieldFacts.lean#L14). Scope and non-claims: module classification above.
+
+```lean
+theorem fieldFact_QM31_add : FieldFact_QM31_add
+```
+
+`fieldFact_QM31_sub` — [AspisDigFieldFacts.lean:16](../lean/refine/AspisDigFieldFacts.lean#L16). Scope and non-claims: module classification above.
+
+```lean
+theorem fieldFact_QM31_sub : FieldFact_QM31_sub
+```
+
+`fieldFact_QM31_try_inv` — [AspisDigFieldFacts.lean:18](../lean/refine/AspisDigFieldFacts.lean#L18). Scope and non-claims: module classification above.
+
+```lean
+theorem fieldFact_QM31_try_inv : FieldFact_QM31_try_inv
+```
+
+`fromLE_cons` — [AspisDigWords.lean:18](../lean/refine/AspisDigWords.lean#L18). Scope and non-claims: module classification above.
+
+```lean
+private theorem fromLE_cons (b : BitVec 8) (bs : List (BitVec 8)) :
+    (BitVec.fromLEBytes (b :: bs)).toNat =
+      b.toNat + 256 * (BitVec.fromLEBytes bs).toNat
+```
+
+`word_value` — [AspisDigWords.lean:30](../lean/refine/AspisDigWords.lean#L30). Scope and non-claims: module classification above.
+
+```lean
+theorem word_value (b : DigestBytes) (j : Fin 8) :
+    (word b j).val = (atByte b ⟨4*j.val,by omega⟩).val +
+      256*(atByte b ⟨4*j.val+1,by omega⟩).val +
+      65536*(atByte b ⟨4*j.val+2,by omega⟩).val +
+      16777216*(atByte b ⟨4*j.val+3,by omega⟩).val
+```
+
+`atByte_bytesOf` — [AspisDigWords.lean:46](../lean/refine/AspisDigWords.lean#L46). Scope and non-claims: module classification above.
+
+```lean
+theorem atByte_bytesOf (s : State) (i : Fin 32) : atByte (bytesOf s) i = u8Of (s i)
+```
+
+`word_model` — [AspisDigWords.lean:49](../lean/refine/AspisDigWords.lean#L49). Scope and non-claims: module classification above.
+
+```lean
+theorem word_model (s : State) (j : Fin 8) :
+    (word (bytesOf s) j).val = AspisV8R19.SamplerWords.word s j
+```
+
+`index32` — [AspisDigWords.lean:55](../lean/refine/AspisDigWords.lean#L55). Scope and non-claims: module classification above.
+
+```lean
+theorem index32 (b : DigestBytes) (i : Usize) (hi : i.val < 32) :
+    Array.index_usize b i = .ok (atByte b ⟨i.val,hi⟩)
+```
+
+`body` — [AspisDigWords.lean:60](../lean/refine/AspisDigWords.lean#L60). Scope and non-claims: module classification above.
+
+```lean
+theorem body (b : DigestBytes) (a : SamplerDivision.Words) (i : Usize) (hi : i.val < 8) :
+    aspis_r1_cost_probe.sampler.qm31_digits_loop0.body b a i =
+      .ok (.cont (Array.from (a.val.set i.val (word b ⟨i.val,hi⟩)) (by simp),
+        Usize.wrapping_add i 1#usize))
+```
+
+`loop_fill` — [AspisDigWords.lean:83](../lean/refine/AspisDigWords.lean#L83). Scope and non-claims: module classification above.
+
+```lean
+theorem loop_fill (b : DigestBytes) (n : Nat) (a : SamplerDivision.Words)
+    (i : Usize) (h : i.val+n=8) :
+    aspis_r1_cost_probe.sampler.qm31_digits_loop0 b a i =
+      .ok (fill b n i.val (by omega) a)
+```
+
+`low_loop_eq` — [AspisDigWords.lean:104](../lean/refine/AspisDigWords.lean#L104). Scope and non-claims: module classification above.
+
+```lean
+theorem low_loop_eq (b : DigestBytes) (a : SamplerDivision.Words) (i : Usize) :
+    aspis_r1_cost_probe.sampler.low_base_p_digits_loop0 b a i =
+      aspis_r1_cost_probe.sampler.qm31_digits_loop0 b a i
+```
+
+`fill_low` — [AspisDigWordRank.lean:10](../lean/refine/AspisDigWordRank.lean#L10). Scope and non-claims: module classification above.
+
+```lean
+theorem fill_low (b : DigestBytes) (n i j : Nat) (h : i+n ≤ 8) (a : Words)
+    (hj : j < i) (h8 : j < 8) :
+    SamplerDecode.limb (fill b n i h a) ⟨j,h8⟩ = SamplerDecode.limb a ⟨j,h8⟩
+```
+
+`fill_digit` — [AspisDigWordRank.lean:21](../lean/refine/AspisDigWordRank.lean#L21). Scope and non-claims: module classification above.
+
+```lean
+theorem fill_digit (b : DigestBytes) (n i j : Nat) (h : i+n ≤ 8) (a : Words)
+    (hij : i ≤ j) (hjn : j < i+n) :
+    SamplerDecode.limb (fill b n i h a) ⟨j,by omega⟩ = word b ⟨j,by omega⟩
+```
+
+`loaded_limb` — [AspisDigWordRank.lean:38](../lean/refine/AspisDigWordRank.lean#L38). Scope and non-claims: module classification above.
+
+```lean
+theorem loaded_limb (b : DigestBytes) (i : Fin 8) :
+    SamplerDecode.limb (loaded b) i = word b i
+```
+
+`filled` — [AspisDigWordRank.lean:42](../lean/refine/AspisDigWordRank.lean#L42). Scope and non-claims: module classification above.
+
+```lean
+theorem filled (b : DigestBytes) :
+    fill b 8 0 (by omega) (Array.repeat 8#usize 0#u32) = loaded b
+```
+
+`load_total` — [AspisDigWordRank.lean:52](../lean/refine/AspisDigWordRank.lean#L52). Scope and non-claims: module classification above.
+
+```lean
+theorem load_total (b : DigestBytes) :
+    aspis_r1_cost_probe.sampler.qm31_digits_loop0 b (Array.repeat 8#usize 0#u32) 0#usize =
+      .ok (loaded b)
+```
+
+`value_ofFn` — [AspisDigWordRank.lean:58](../lean/refine/AspisDigWordRank.lean#L58). Scope and non-claims: module classification above.
+
+```lean
+theorem value_ofFn {n : Nat} (w : Fin n → U32) :
+    value (List.ofFn w) = ∑ j : Fin n, (w j).val * B^j.val
+```
+
+`loaded_rank` — [AspisDigWordRank.lean:73](../lean/refine/AspisDigWordRank.lean#L73). Scope and non-claims: module classification above.
+
+```lean
+theorem loaded_rank (s : State) : prefixValue (loaded (bytesOf s)) 8 =
+    (R0C.ModuloField.blockRank s).val
+```
+
+`pass_eq` — [AspisDigDigitLoops.lean:13](../lean/refine/AspisDigDigitLoops.lean#L13). Scope and non-claims: module classification above.
+
+```lean
+theorem pass_eq (a : Words) : aspis_r1_cost_probe.sampler.qm31_div_pass a =
+    .ok (quotient a, residue a) := (div_pass_total a).1
+
+theorem quotient_rank (a : Words) : prefixValue (quotient a) 8 = prefixValue a 8 / P
+```
+
+`quotient_rank` — [AspisDigDigitLoops.lean:16](../lean/refine/AspisDigDigitLoops.lean#L16). Scope and non-claims: module classification above.
+
+```lean
+theorem quotient_rank (a : Words) : prefixValue (quotient a) 8 = prefixValue a 8 / P
+```
+
+`residue_value` — [AspisDigDigitLoops.lean:19](../lean/refine/AspisDigDigitLoops.lean#L19). Scope and non-claims: module classification above.
+
+```lean
+theorem residue_value (a : Words) : (residue a).val = prefixValue a 8 % P
+```
+
+`residue_bound` — [AspisDigDigitLoops.lean:22](../lean/refine/AspisDigDigitLoops.lean#L22). Scope and non-claims: module classification above.
+
+```lean
+theorem residue_bound (a : Words) : (residue a).val < P
+```
+
+`four_body` — [AspisDigDigitLoops.lean:30](../lean/refine/AspisDigDigitLoops.lean#L30). Scope and non-claims: module classification above.
+
+```lean
+theorem four_body (a : Words) (ds : Array U32 4#usize) (i : Usize) (hi : i.val < 4) :
+    aspis_r1_cost_probe.sampler.qm31_digits_loop1.body a ds i =
+      .ok (.cont (quotient a, Array.from (ds.val.set i.val (residue a)) (by simp),
+        Usize.wrapping_add i 1#usize))
+```
+
+`eight_body` — [AspisDigDigitLoops.lean:41](../lean/refine/AspisDigDigitLoops.lean#L41). Scope and non-claims: module classification above.
+
+```lean
+theorem eight_body (a ds : Words) (i : Usize) (hi : i.val < 8) :
+    aspis_r1_cost_probe.sampler.low_base_p_digits_loop1.body a ds i =
+      .ok (.cont (quotient a, Array.from (ds.val.set i.val (residue a)) (by simp),
+        Usize.wrapping_add i 1#usize))
+```
+
+`four_loop` — [AspisDigDigitLoops.lean:52](../lean/refine/AspisDigDigitLoops.lean#L52). Scope and non-claims: module classification above.
+
+```lean
+theorem four_loop (n : Nat) (a : Words) (ds : Array U32 4#usize) (i : Usize)
+    (h : i.val+n=4) : aspis_r1_cost_probe.sampler.qm31_digits_loop1 a ds i =
+      .ok (iterate n i.val a ds).2
+```
+
+`eight_loop` — [AspisDigDigitLoops.lean:72](../lean/refine/AspisDigDigitLoops.lean#L72). Scope and non-claims: module classification above.
+
+```lean
+theorem eight_loop (n : Nat) (a ds : Words) (i : Usize)
+    (h : i.val+n=8) : aspis_r1_cost_probe.sampler.low_base_p_digits_loop1 a ds i =
+      .ok (iterate n i.val a ds)
+```
+
+`iterate_rank` — [AspisDigDigitLoops.lean:92](../lean/refine/AspisDigDigitLoops.lean#L92). Scope and non-claims: module classification above.
+
+```lean
+theorem iterate_rank {m : Usize} (n i : Nat) (a : Words) (ds : Array U32 m) :
+    prefixValue (iterate n i a ds).1 8 = prefixValue a 8 / P^n
+```
+
+`iterate_low` — [AspisDigDigitLoops.lean:101](../lean/refine/AspisDigDigitLoops.lean#L101). Scope and non-claims: module classification above.
+
+```lean
+theorem iterate_low {m : Usize} (n i j : Nat) (a : Words) (ds : Array U32 m)
+    (hj : j < i) (hm : j < m.val) :
+    (iterate n i a ds).2.val[j]'(by simpa using hm) = ds.val[j]'(by simpa using hm)
+```
+
+`iterate_digit` — [AspisDigDigitLoops.lean:112](../lean/refine/AspisDigDigitLoops.lean#L112). Scope and non-claims: module classification above.
+
+```lean
+theorem iterate_digit {m : Usize} (n i j : Nat) (a : Words) (ds : Array U32 m)
+    (hij : i ≤ j) (hjn : j < i+n) (hm : j < m.val) :
+    ((iterate n i a ds).2.val[j]'(by simpa using hm)).val =
+      (prefixValue a 8 / P^(j-i)) % P
+```
+
+`qm31_digits_total` — [AspisDigSamplerValues.lean:22](../lean/refine/AspisDigSamplerValues.lean#L22). Scope and non-claims: module classification above.
+
+```lean
+theorem qm31_digits_total (b : DigestBytes) :
+    aspis_r1_cost_probe.sampler.qm31_digits b = .ok (digits4 b)
+```
+
+`low_digits_total` — [AspisDigSamplerValues.lean:28](../lean/refine/AspisDigSamplerValues.lean#L28). Scope and non-claims: module classification above.
+
+```lean
+theorem low_digits_total (b : DigestBytes) :
+    aspis_r1_cost_probe.sampler.low_base_p_digits b =
+      .ok (digits8 b, SamplerDecode.limb (remaining b) 0)
+```
+
+`digit4` — [AspisDigSamplerValues.lean:38](../lean/refine/AspisDigSamplerValues.lean#L38). Scope and non-claims: module classification above.
+
+```lean
+theorem digit4 (s : State) (j : Fin 4) :
+    (SamplerDecode.limb4 (digits4 (bytesOf s)) j).val =
+      (R0C.ModuloField.blockRank s).val / P^j.val % P
+```
+
+`digit8` — [AspisDigSamplerValues.lean:45](../lean/refine/AspisDigSamplerValues.lean#L45). Scope and non-claims: module classification above.
+
+```lean
+theorem digit8 (s : State) (j : Fin 8) :
+    (SamplerDecode.limb (digits8 (bytesOf s)) j).val =
+      (R0C.ModuloField.blockRank s).val / P^j.val % P
+```
+
+`remaining_rank` — [AspisDigSamplerValues.lean:52](../lean/refine/AspisDigSamplerValues.lean#L52). Scope and non-claims: module classification above.
+
+```lean
+theorem remaining_rank (s : State) : prefixValue (remaining (bytesOf s)) 8 =
+    (R0C.ModuloField.blockRank s).val / P^8
+```
+
+`low_digit` — [AspisDigSamplerValues.lean:56](../lean/refine/AspisDigSamplerValues.lean#L56). Scope and non-claims: module classification above.
+
+```lean
+theorem low_digit (n m j : Nat) (hj : j < m) :
+    (n % P^m / P^j) % P = n / P^j % P
+```
+
+`qm31_sample_total` — [AspisDigSamplerValues.lean:70](../lean/refine/AspisDigSamplerValues.lean#L70). Scope and non-claims: module classification above.
+
+```lean
+theorem qm31_sample_total (b : DigestBytes) :
+    aspis_r1_cost_probe.sampler.qm31_sample b = .ok (raw4 (digits4 b))
+```
+
+`qm31_sample_canon` — [AspisDigSamplerValues.lean:78](../lean/refine/AspisDigSamplerValues.lean#L78). Scope and non-claims: module classification above.
+
+```lean
+theorem qm31_sample_canon (s : State) : CanonQM31 (raw4 (digits4 (bytesOf s)))
+```
+
+`qm31_sample_model` — [AspisDigSamplerValues.lean:86](../lean/refine/AspisDigSamplerValues.lean#L86). Scope and non-claims: module classification above.
+
+```lean
+theorem qm31_sample_model (s : State) :
+    absQM31 (raw4 (digits4 (bytesOf s))) = R0P.SemSource.qm31Sample s
+```
+
+`qm31_sample_refines` — [AspisDigSamplerValues.lean:98](../lean/refine/AspisDigSamplerValues.lean#L98). Scope and non-claims: module classification above.
+
+```lean
+theorem qm31_sample_refines (s : State) :
+    ∃ q, aspis_r1_cost_probe.sampler.qm31_sample (bytesOf s) = .ok q ∧
+      CanonQM31 q ∧ absQM31 q = R0P.SemSource.qm31Sample s
+```
+
+`ordinary_sample_model` — [AspisDigSamplerValues.lean:103](../lean/refine/AspisDigSamplerValues.lean#L103). Scope and non-claims: module classification above.
+
+```lean
+theorem ordinary_sample_model (s : State) :
+    (do let q ← aspis_r1_cost_probe.sampler.ordinary_sample (bytesOf s)
+        Result.ok (absE q)) = .ok (R0C.ModuloField.ordinary s)
+```
+
+`scalar_k_model` — [AspisDigScalarValues.lean:11](../lean/refine/AspisDigScalarValues.lean#L11). Scope and non-claims: module classification above.
+
+```lean
+theorem scalar_k_model (H : Oracle) (s : State) (row : U8)
+    (bounded : row.val < 96) (payload : Slice U8) :
+    let a := H (AspisR1.RawTranscriptFrameBytes.absorb s row.val
+      (AspisR1.RawTranscriptFrameBytes.lengthBytes payload.val.length ++ payload.val.map byteOf))
+    (do let (q,t) ← aspis_r1_cost_probe.transcript.Transcript.scalar_k
+          (dig H) ⟨bytesOf s, ()⟩ row payload
+        Result.ok (absQM31 q,t)) =
+      .ok (R0P.SemSource.qm31Sample (step H a).1, (⟨bytesOf (step H a).2,()⟩ : T))
+```
+
+`scalar_ordinary_model` — [AspisDigScalarValues.lean:28](../lean/refine/AspisDigScalarValues.lean#L28). Scope and non-claims: module classification above.
+
+```lean
+theorem scalar_ordinary_model (H : Oracle) (s : State) (row : U8)
+    (bounded : row.val < 96) (payload : Slice U8) :
+    let a := H (AspisR1.RawTranscriptFrameBytes.absorb s row.val
+      (AspisR1.RawTranscriptFrameBytes.lengthBytes payload.val.length ++ payload.val.map byteOf))
+    (do let (q,t) ← aspis_r1_cost_probe.transcript.Transcript.scalar
+          (dig H) ⟨bytesOf s, ()⟩ row payload false
+        Result.ok (absE q,t)) =
+      .ok (R0C.ModuloField.ordinary (step H a).1, (⟨bytesOf (step H a).2,()⟩ : T))
+```
+
+`digit_value` — [AspisDigCarry.lean:16](../lean/refine/AspisDigCarry.lean#L16). Scope and non-claims: module classification above.
+
+```lean
+theorem digit_value (d c : U32) : (digit d c).val = (d.val+c.val)%P
+```
+
+`next_value` — [AspisDigCarry.lean:25](../lean/refine/AspisDigCarry.lean#L25). Scope and non-claims: module classification above.
+
+```lean
+theorem next_value (d c : U32) : (next d c).val = (d.val+c.val)/P
+```
+
+`digit_bound` — [AspisDigCarry.lean:39](../lean/refine/AspisDigCarry.lean#L39). Scope and non-claims: module classification above.
+
+```lean
+theorem digit_bound (d c : U32) : (digit d c).val < P
+```
+
+`step_equation` — [AspisDigCarry.lean:42](../lean/refine/AspisDigCarry.lean#L42). Scope and non-claims: module classification above.
+
+```lean
+theorem step_equation (d c : U32) : d.val+c.val = (digit d c).val+P*(next d c).val
+```
+
+`body` — [AspisDigCarry.lean:51](../lean/refine/AspisDigCarry.lean#L51). Scope and non-claims: module classification above.
+
+```lean
+theorem body (a : Words) (c : U32) (i : Usize) (hi : i.val < 8) :
+    aspis_r1_cost_probe.sampler.add_small_base_p_loop.body a c i =
+      .ok (.cont (Array.from (a.val.set i.val (digit (SamplerDecode.limb a ⟨i.val,hi⟩) c)) (by simp),
+        next (SamplerDecode.limb a ⟨i.val,hi⟩) c, Usize.wrapping_add i 1#usize))
+```
+
+`loop_carry` — [AspisDigCarry.lean:66](../lean/refine/AspisDigCarry.lean#L66). Scope and non-claims: module classification above.
+
+```lean
+theorem loop_carry (n : Nat) (i : Usize) (h : i.val+n=8) (a : Words) (c : U32) :
+    aspis_r1_cost_probe.sampler.add_small_base_p_loop a c i =
+      .ok (carry n i.val a c)
+```
+
+`value_set` — [AspisDigCarry.lean:95](../lean/refine/AspisDigCarry.lean#L95). Scope and non-claims: module classification above.
+
+```lean
+theorem value_set (xs : List U32) (i : Nat) (hi : i < xs.length) (w : U32) :
+    value (xs.set i w) + xs[i].val * P^i = value xs + w.val*P^i
+```
+
+`carry_equation` — [AspisDigCarry.lean:107](../lean/refine/AspisDigCarry.lean#L107). Scope and non-claims: module classification above.
+
+```lean
+theorem carry_equation (n i : Nat) (h : i+n=8) (a : Words) (c : U32) :
+    rank (carry n i a c).1 + (carry n i a c).2.val*P^8 = rank a+c.val*P^i
+```
+
+`carry_canon` — [AspisDigCarryRank.lean:10](../lean/refine/AspisDigCarryRank.lean#L10). Scope and non-claims: module classification above.
+
+```lean
+theorem carry_canon (n i : Nat) (h : i+n ≤ 8) (a : Words) (c : U32) (ha : Canon a) :
+    Canon (carry n i a c).1
+```
+
+`value_ofFn` — [AspisDigCarryRank.lean:27](../lean/refine/AspisDigCarryRank.lean#L27). Scope and non-claims: module classification above.
+
+```lean
+theorem value_ofFn {n : Nat} (w : Fin n → U32) :
+    value (List.ofFn w) = ∑ j : Fin n, (w j).val * P^j.val
+```
+
+`list_of_limbs` — [AspisDigCarryRank.lean:40](../lean/refine/AspisDigCarryRank.lean#L40). Scope and non-claims: module classification above.
+
+```lean
+theorem list_of_limbs (a : Words) : List.ofFn (SamplerDecode.limb a) = a.val
+```
+
+`rank_equiv` — [AspisDigCarryRank.lean:47](../lean/refine/AspisDigCarryRank.lean#L47). Scope and non-claims: module classification above.
+
+```lean
+theorem rank_equiv (a : Words) (ha : Canon a) :
+    (finFunctionFinEquiv (fun j : Fin 8 => (⟨(SamplerDecode.limb a j).val,ha j⟩ : Fin P))).val =
+      rank a
+```
+
+`rank_bound` — [AspisDigCarryRank.lean:54](../lean/refine/AspisDigCarryRank.lean#L54). Scope and non-claims: module classification above.
+
+```lean
+theorem rank_bound (a : Words) (ha : Canon a) : rank a < P^8
+```
+
+`add_total` — [AspisDigCarryRank.lean:60](../lean/refine/AspisDigCarryRank.lean#L60). Scope and non-claims: module classification above.
+
+```lean
+theorem add_total (a : Words) (c : U32) :
+    aspis_r1_cost_probe.sampler.add_small_base_p a c =
+      .ok ((carry 8 0 a c).2 != 0#u32, (carry 8 0 a c).1)
+```
+
+`add_rank` — [AspisDigCarryRank.lean:67](../lean/refine/AspisDigCarryRank.lean#L67). Scope and non-claims: module classification above.
+
+```lean
+theorem add_rank (a : Words) (c : U32) :
+    rank (carry 8 0 a c).1 + (carry 8 0 a c).2.val * P^8 = rank a+c.val
+```
+
+`decode8_rank` — [AspisDigCarryRank.lean:71](../lean/refine/AspisDigCarryRank.lean#L71). Scope and non-claims: module classification above.
+
+```lean
+theorem decode8_rank (a : Words) (ha : Canon a) :
+    absE ⟨SamplerDecode.canonQ (SamplerDecode.lowQ a), SamplerDecode.canonQ (SamplerDecode.highQ a)⟩ =
+      R0C.ModuloField.fieldRank ⟨rank a,rank_bound a ha⟩
+```
+
+`rank_of_decode` — [AspisDigCarryRank.lean:84](../lean/refine/AspisDigCarryRank.lean#L84). Scope and non-claims: module classification above.
+
+```lean
+theorem rank_of_decode (a : Words) (ha : Canon a) (x : Fin (P^8))
+    (he : absE ⟨SamplerDecode.canonQ (SamplerDecode.lowQ a),
+      SamplerDecode.canonQ (SamplerDecode.highQ a)⟩ = R0C.ModuloField.fieldRank x) :
+    rank a = x.val
+```
+
+`digits8_canon` — [AspisDigCarryRank.lean:91](../lean/refine/AspisDigCarryRank.lean#L91). Scope and non-claims: module classification above.
+
+```lean
+theorem digits8_canon (s : AspisV8R19.SourceDuplexStep.State) : Canon (SamplerValues.digits8 (bytesOf s))
+```
+
+`digits8_rank` — [AspisDigCarryRank.lean:96](../lean/refine/AspisDigCarryRank.lean#L96). Scope and non-claims: module classification above.
+
+```lean
+theorem digits8_rank (s : AspisV8R19.SourceDuplexStep.State) :
+    rank (SamplerValues.digits8 (bytesOf s)) = (R0C.ModuloField.blockRank s).val % P^8
+```
+
+`add_division` — [AspisDigCarryRank.lean:112](../lean/refine/AspisDigCarryRank.lean#L112). Scope and non-claims: module classification above.
+
+```lean
+theorem add_division (a : Words) (c : U32) (ha : Canon a) :
+    rank (carry 8 0 a c).1 = (rank a+c.val)%P^8 ∧
+    (carry 8 0 a c).2.val = (rank a+c.val)/P^8
+```
+
+`low_word_of_rank_lt` — [AspisDigGamma.lean:10](../lean/refine/AspisDigGamma.lean#L10). Scope and non-claims: module classification above.
+
+```lean
+theorem low_word_of_rank_lt (a : Words) (hb : prefixValue a 8 < B) :
+    (SamplerDecode.limb a 0).val = prefixValue a 8
+```
+
+`block_bound` — [AspisDigGamma.lean:28](../lean/refine/AspisDigGamma.lean#L28). Scope and non-claims: module classification above.
+
+```lean
+theorem block_bound (s : State) : (R0C.ModuloField.blockRank s).val < 2^256
+```
+
+`quotient_value` — [AspisDigGamma.lean:31](../lean/refine/AspisDigGamma.lean#L31). Scope and non-claims: module classification above.
+
+```lean
+theorem quotient_value (s : State) :
+    (SamplerDecode.limb (SamplerValues.remaining (bytesOf s)) 0).val =
+      (R0C.ModuloField.blockRank s).val / P^8
+```
+
+`finish_total` — [AspisDigGamma.lean:53](../lean/refine/AspisDigGamma.lean#L53). Scope and non-claims: module classification above.
+
+```lean
+theorem finish_total (a : Words) (q : U32) : finish a q =
+    .ok ⟨SamplerDecode.canonQ (SamplerDecode.lowQ (foldDigits a q)),
+      SamplerDecode.canonQ (SamplerDecode.highQ (foldDigits a q))⟩
+```
+
+`gamma_total` — [AspisDigGamma.lean:70](../lean/refine/AspisDigGamma.lean#L70). Scope and non-claims: module classification above.
+
+```lean
+theorem gamma_total (b : DigestBytes) :
+    aspis_r1_cost_probe.sampler.gamma_sample b =
+      .ok ⟨SamplerDecode.canonQ (SamplerDecode.lowQ (gammaDigits b)),
+        SamplerDecode.canonQ (SamplerDecode.highQ (gammaDigits b))⟩
+```
+
+`gamma_digits_canon` — [AspisDigGamma.lean:78](../lean/refine/AspisDigGamma.lean#L78). Scope and non-claims: module classification above.
+
+```lean
+theorem gamma_digits_canon (b : DigestBytes) (h : Canon (SamplerValues.digits8 b)) :
+    Canon (gammaDigits b)
+```
+
+`folded_rank` — [AspisDigGamma.lean:87](../lean/refine/AspisDigGamma.lean#L87). Scope and non-claims: module classification above.
+
+```lean
+theorem folded_rank (n d q r c r2 : Nat) (hn : n=q*P^8+d)
+    (hd : d<P^8) (hq : q<257) (hr : r<P^8)
+    (hadd : r+c*P^8=d+q+1) (hr2 : r2=(r+1)%P^8) :
+    (if c=0 then r else r2) = n%(P^8-1)+1
+```
+
+`fold_digits_rank` — [AspisDigGamma.lean:95](../lean/refine/AspisDigGamma.lean#L95). Scope and non-claims: module classification above.
+
+```lean
+theorem fold_digits_rank (a : Words) (q : U32) (ca : Canon a) (bq : q.val<257) :
+    rank (foldDigits a q) = (q.val*P^8+rank a)%(P^8-1)+1
+```
+
+`fold_digits_join` — [AspisDigGamma.lean:125](../lean/refine/AspisDigGamma.lean#L125). Scope and non-claims: module classification above.
+
+```lean
+theorem fold_digits_join (a : Words) (q : U32) (n : Nat) (ca : Canon a)
+    (hq : q.val=n/P^8) (ha : rank a=n%P^8) (hn : n<2^256) :
+    rank (foldDigits a q) = n%(P^8-1)+1
+```
+
+`gamma_digits_rank` — [AspisDigGamma.lean:132](../lean/refine/AspisDigGamma.lean#L132). Scope and non-claims: module classification above.
+
+```lean
+theorem gamma_digits_rank (s : State) : rank (gammaDigits (bytesOf s)) =
+    (R0C.ModuloField.blockRank s).val % (P^8-1)+1
+```
+
+`gamma_sample_model` — [AspisDigGamma.lean:139](../lean/refine/AspisDigGamma.lean#L139). Scope and non-claims: module classification above.
+
+```lean
+theorem gamma_sample_model (s : State) :
+    (do let q ← aspis_r1_cost_probe.sampler.gamma_sample (bytesOf s)
+        Result.ok (absE q)) = .ok (R0C.ModuloField.gamma s)
+```
+
+`scalar_gamma_model` — [AspisDigScalarModel.lean:10](../lean/refine/AspisDigScalarModel.lean#L10). Scope and non-claims: module classification above.
+
+```lean
+theorem scalar_gamma_model (H : Oracle) (s : State) (row : U8)
+    (bounded : row.val < 96) (payload : Slice U8) :
+    let a := H (AspisR1.RawTranscriptFrameBytes.absorb s row.val
+      (AspisR1.RawTranscriptFrameBytes.lengthBytes payload.val.length ++ payload.val.map byteOf))
+    (do let (q,t) ← aspis_r1_cost_probe.transcript.Transcript.scalar
+          (dig H) ⟨bytesOf s, ()⟩ row payload true
+        Result.ok (absE q,t)) =
+      .ok (R0C.ModuloField.gamma (step H a).1, (⟨bytesOf (step H a).2,()⟩ : T))
+```
+
+`scalar_model` — [AspisDigScalarModel.lean:33](../lean/refine/AspisDigScalarModel.lean#L33). Scope and non-claims: module classification above.
+
+```lean
+theorem scalar_model (H : Oracle) (s : State) (row : U8)
+    (bounded : row.val < 96) (payload : Slice U8) (nonzero : Bool) :
+    let a := H (AspisR1.RawTranscriptFrameBytes.absorb s row.val
+      (AspisR1.RawTranscriptFrameBytes.lengthBytes payload.val.length ++ payload.val.map byteOf))
+    (do let (q,t) ← aspis_r1_cost_probe.transcript.Transcript.scalar
+          (dig H) ⟨bytesOf s, ()⟩ row payload nonzero
+        Result.ok (absE q,t)) =
+      .ok ((if nonzero then R0C.ModuloField.gamma (step H a).1
+        else R0C.ModuloField.ordinary (step H a).1), (⟨bytesOf (step H a).2,()⟩ : T))
+```
+
+`contains` — [AspisDigQueryScan.lean:16](../lean/refine/AspisDigQueryScan.lean#L16). Scope and non-claims: module classification above.
+
+```lean
+theorem contains (xs : List U32) (x : U32) :
+    List.anyM (core.cmp.PartialEqU32.eq x) xs = .ok (decide (x ∈ xs))
+```
+
+`slice_contains` — [AspisDigQueryScan.lean:24](../lean/refine/AspisDigQueryScan.lean#L24). Scope and non-claims: module classification above.
+
+```lean
+theorem slice_contains (s : Slice U32) (x : U32) :
+    core.slice.Slice.contains core.cmp.PartialEqU32 s x = .ok (decide (x ∈ s.val))
+```
+
+`accepted_length` — [AspisDigQueryScan.lean:28](../lean/refine/AspisDigQueryScan.lean#L28). Scope and non-claims: module classification above.
+
+```lean
+theorem accepted_length (s : S) (h : Invariant s) : (accepted s).length=s.accepted_len.val
+```
+
+`accepted_prefix` — [AspisDigQueryScan.lean:32](../lean/refine/AspisDigQueryScan.lean#L32). Scope and non-claims: module classification above.
+
+```lean
+theorem accepted_prefix (s : S) (h : Invariant s) :
+    core.array.Array.index (core.ops.index.IndexSlice
+      (core.slice.index.SliceIndexRangeToUsizeSlice U32)) s.accepted
+      { «end» := s.accepted_len } =
+    .ok (Slice.from (accepted s) (by
+      rw [accepted_length s h]
+      have hh := s.accepted_len.hBounds
+      scalar_tac))
+```
+
+`val_mem` — [AspisDigQueryScan.lean:48](../lean/refine/AspisDigQueryScan.lean#L48). Scope and non-claims: module classification above.
+
+```lean
+theorem val_mem (xs : List U32) (x : U32) : x.val ∈ xs.map UScalar.val ↔ x ∈ xs
+```
+
+`take_set_push` — [AspisDigQueryScan.lean:56](../lean/refine/AspisDigQueryScan.lean#L56). Scope and non-claims: module classification above.
+
+```lean
+theorem take_set_push (xs : List U32) (i : Nat) (hi : i<xs.length) (w : U32) :
+    (xs.set i w).take (i+1) = xs.take i ++ [w]
+```
+
+`next_invariant` — [AspisDigQueryScan.lean:70](../lean/refine/AspisDigQueryScan.lean#L70). Scope and non-claims: module classification above.
+
+```lean
+theorem next_invariant (s : S) (w : U32) (h : Invariant s)
+    (hc : s.accepted_len.val ≠ 22) (hd : s.draws.val ≠ 64) : Invariant (nextScan s w)
+```
+
+`next_abs` — [AspisDigQueryScan.lean:79](../lean/refine/AspisDigQueryScan.lean#L79). Scope and non-claims: module classification above.
+
+```lean
+theorem next_abs (s : S) (w : U32) (h : Invariant s)
+    (hc : s.accepted_len.val ≠ 22) (hd : s.draws.val ≠ 64) :
+    absScan (nextScan s w) =
+      ⟨AspisV8R19.Q22WordScan.keep (absScan s).accepted w.val, (absScan s).draws+1⟩
+```
+
+`body_next` — [AspisDigQueryScan.lean:104](../lean/refine/AspisDigQueryScan.lean#L104). Scope and non-claims: module classification above.
+
+```lean
+theorem body_next (s : S) (ws : SamplerDivision.Words) (i : Usize) (hi : i.val<8)
+    (h : Invariant s) (hc : s.accepted_len.val ≠22) (hd : s.draws.val ≠64) :
+    aspis_core.r0_transcript.QueryScan.scan_loop.body ws s i =
+      .ok (.cont (nextScan s (SamplerDecode.limb ws ⟨i.val,hi⟩), Usize.wrapping_add i 1#usize))
+```
+
+`body_stop` — [AspisDigQueryScan.lean:129](../lean/refine/AspisDigQueryScan.lean#L129). Scope and non-claims: module classification above.
+
+```lean
+theorem body_stop (s : S) (ws : SamplerDivision.Words) (i : Usize) (hi : i.val<8)
+    (hstop : s.accepted_len=22#usize ∨ s.draws=64#usize) :
+    aspis_core.r0_transcript.QueryScan.scan_loop.body ws s i = .ok (.done (true,s))
+```
+
+`abs_accepted_length` — [AspisDigQueryLoop.lean:8](../lean/refine/AspisDigQueryLoop.lean#L8). Scope and non-claims: module classification above.
+
+```lean
+theorem abs_accepted_length (s : S) (h : Invariant s) :
+    (absScan s).accepted.length = s.accepted_len.val
+```
+
+`loop_refines` — [AspisDigQueryLoop.lean:14](../lean/refine/AspisDigQueryLoop.lean#L14). Scope and non-claims: module classification above.
+
+```lean
+theorem loop_refines (n : Nat) (ws : SamplerDivision.Words) (s : S) (i : Usize)
+    (hi : i.val+n=8) (h : Invariant s) :
+    ∃ (stop : Bool) (out : S),
+      aspis_core.r0_transcript.QueryScan.scan_loop s ws i = .ok (stop,out) ∧
+      Invariant out ∧
+      (absScan out,stop) = Q22WordScan.scan (absScan s) ((ws.val.drop i.val).map UScalar.val)
+```
+
+`initial_invariant` — [AspisDigQueryLoop.lean:69](../lean/refine/AspisDigQueryLoop.lean#L69). Scope and non-claims: module classification above.
+
+```lean
+theorem initial_invariant : Invariant initial
+```
+
+`initial_abs` — [AspisDigQueryLoop.lean:72](../lean/refine/AspisDigQueryLoop.lean#L72). Scope and non-claims: module classification above.
+
+```lean
+theorem initial_abs : absScan initial = ⟨[],0⟩
+```
+
+`default_initial` — [AspisDigQueryLoop.lean:74](../lean/refine/AspisDigQueryLoop.lean#L74). Scope and non-claims: module classification above.
+
+```lean
+theorem default_initial : aspis_core.r0_transcript.QueryScan.Insts.CoreDefaultDefault.default =
+    .ok initial
+```
+
+`initial_loop_refines` — [AspisDigQueryLoop.lean:82](../lean/refine/AspisDigQueryLoop.lean#L82). Scope and non-claims: module classification above.
+
+```lean
+theorem initial_loop_refines (ws : SamplerDivision.Words) :
+    ∃ (stop : Bool) (out : S),
+      aspis_core.r0_transcript.QueryScan.scan_loop initial ws 0#usize = .ok (stop,out) ∧
+      Invariant out ∧
+      (absScan out,stop) = Q22WordScan.scan ⟨[],0⟩ (ws.val.map UScalar.val)
+```
+
+`finish_refines` — [AspisDigQueryLoop.lean:98](../lean/refine/AspisDigQueryLoop.lean#L98). Scope and non-claims: module classification above.
+
+```lean
+theorem finish_refines (s : S) (h : Invariant s) :
+    (do let r ← aspis_core.r0_transcript.QueryScan.finish s
+        Result.ok (finishValue r)) = .ok (some (Q22WordScan.finish (absScan s)))
+```
+
+Status: target not yet established.
+
+## Round 5
+
+Base: 641798c93b3, pinned Rust 3df10bfced17. Read /Users/dominic/ZK/AGENTS.md
+completely; environment check passed and both verifier emission SHA256 hashes
+match the pin. Existing round-4 proof objects are reused, not replayed.
+Every new compile uses the verifier path with this lane overlay first, one
+8-GiB scope at a time, MemoryHigh 6 GiB, MemorySwapMax 0, Lean 4.36.0-rc2
+`-j1 -M7000 -DElab.async=false`; HOLD checked before each launch.
+Exact commands, source SHA256/revision, exits, wall, peak RSS, swap,
+limits, admission reservations and complete axioms output (including failed
+attempt diagnostics) are in P0-DIG-R5-COMPILES.json.
+
+### Array map contract
+
+`contracts/CoreArraySliceOps_arrayMap.lean:23` defines the Prop-valued
+`AspisContracts.CoreArraySliceOps.arrayMap` INSIDE namespace AspisX1 using
+`core.array.Array.map` exactly as emitted. It equates the returned list to
+`mapList`, which sequentially calls FnMut, passes its updated closure to the
+next element, preserves output order, and propagates closure aborts. No
+closure abort implies no map abort; the final owned closure is discarded.
+This is a library contract hypothesis, not a proved Rust refinement or axiom.
+The contract ranges over all Type-level element/closure types and all Usize
+lengths; no platform-width assumption. There is no hidden query-correctness
+premise. It is needed because the emission declares map opaque.
+
+Trust row: CoreArraySliceOps, verifier trust map research 3dbb6b35d88;
+the row covers core array/slice operations. Pinned external declaration is
+FunsExternal_Template.lean:60, source core/array/mod.rs:609-613.
+Inspected actual installed emission toolchain source:
+`~/.rustup/toolchains/nightly-2026-09-17-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/array/mod.rs`,
+lines 609-616 map delegates to try_map(NeverShortCircuit::wrap_mut_1(f)).0;
+650-662 try_map drains the input in order through try_from_fn. This supports
+stateful sequential application and no additional abort on these primitive
+query types. Reference documentation: https://doc.rust-lang.org/src/core/array/mod.rs.html
+(the installed pinned source, rather than changing online line numbers, is
+our fidelity evidence). DIG5-map-1: exit 0, wall 2.42 s, peak RSS 2702356 KiB,
+swap 0; definitions only, so no theorem axioms audit in this first piece.
+
+### AspisDigQueryCandidates
+
+Source-helper refinement, not a composed security result. `query_words_total` establishes totality on every 32-byte emitted array; `query_words_model` identifies its output with the unchanged model SamplerWords.words 18. All machine-word offsets and increments are proved bounded using round-4 width-generic lemmas. `rank_closure` discharges the block_rank from_fn callback; Aeneas from_fn is implemented, so no new from_fn external contract. `map_stateless` is a generic consequence of the map contract. Hypotheses: arrayMap is the named CoreArraySliceOps library trust boundary; callback equations in the generic helper are discharged by mask_closure at its concrete use. The only external axiom in the audit is core.array.Array.map (CoreArraySliceOps); all other axioms are propext, Classical.choice, Quot.sound. DIG5-candidates-5: exit 0, wall 2.09 s, peak RSS 3108096 KiB, swap 0. No whole query or circle claim in this piece.
+
+`mapList_stateless` — `lean/refine/AspisDigQueryCandidates.lean:16`. Full statement:
+
+```lean
+theorem mapList_stateless {T F U : Type} (inst : core.ops.function.FnMut F T U)
+    (g : T → U) (f : F) (h : ∀ x, inst.call_mut f x = .ok (g x,f)) (xs : List T) :
+    mapList inst xs f = .ok (xs.map g,f)
+```
+
+`map_stateless` — `lean/refine/AspisDigQueryCandidates.lean:23`. Full statement:
+
+```lean
+theorem map_stateless (contract : arrayMap) {T F U : Type} {N : Usize}
+    (inst : core.ops.function.FnMut F T U) (g : T → U) (f : F)
+    (h : ∀ x, inst.call_mut f x = .ok (g x,f)) (a : Array T N) :
+    core.array.Array.map inst a f = .ok (Array.from (a.val.map g) (by simp))
+```
+
+`rank_closure` — `lean/refine/AspisDigQueryCandidates.lean:39`. Full statement:
+
+```lean
+theorem rank_closure (b : DigestBytes) (i : Usize) (hi : i.val<8) :
+    aspis_core.r0_transcript.block_rank.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut b i =
+      .ok (SamplerWords.word b ⟨i.val,hi⟩,b)
+```
+
+`block_rank_total` — `lean/refine/AspisDigQueryCandidates.lean:58`. Full statement:
+
+```lean
+theorem block_rank_total (b : DigestBytes) :
+    aspis_core.r0_transcript.block_rank b = .ok (ranked b)
+```
+
+`mask_closure` — `lean/refine/AspisDigQueryCandidates.lean:76`. Full statement:
+
+```lean
+theorem mask_closure (w : U32) :
+    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32.call_mut () w =
+      .ok (mask w,())
+```
+
+`query_words_total` — `lean/refine/AspisDigQueryCandidates.lean:91`. Full statement:
+
+```lean
+theorem query_words_total (contract : arrayMap) (b : DigestBytes) :
+    aspis_core.r0_transcript.query_words b = .ok (candidates b)
+```
+
+`query_words_model` — `lean/refine/AspisDigQueryCandidates.lean:97`. Full statement:
+
+```lean
+theorem query_words_model (s : AspisV8R19.SourceDuplexStep.State) :
+    (candidates (bytesOf s)).val.map UScalar.val = AspisV8R19.SamplerWords.words 18 s
+```
+
+
+### AspisDigQueryPairs
+
+Source-to-model loop refinement. scan_model composes the candidate and scanner proofs. loop_model proves equality of finish value and exact continuation state with the existing Q22SamplerProgram.loopRun; it makes no equality claim for the eager/lazy oracle logs. Hypotheses: named arrayMap library contract; private-state Invariant, index+fuel=8 and draws=8*index are loop induction preconditions, discharged by Default at the full-call use. No oracle restriction or platform width hypothesis. The only external axiom is core.array.Array.map / CoreArraySliceOps. DIG5-pairs-3: exit 0, wall 3.45 s, peak RSS 4162172 KiB, swap 0.
+
+`next_some` — `lean/refine/AspisDigQueryPairs.lean:19`. Full statement:
+
+```lean
+theorem next_some (i : Usize) (hi : i.val<8) :
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize
+      {start:=i, «end»:=8#usize} =
+      .ok (some i, {start:=Usize.wrapping_add i 1#usize, «end»:=8#usize})
+```
+
+`next_none` — `lean/refine/AspisDigQueryPairs.lean:38`. Full statement:
+
+```lean
+theorem next_none (i : Usize) (hi : i.val=8) :
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize
+      {start:=i, «end»:=8#usize} =
+      .ok (none, {start:=i, «end»:=8#usize})
+```
+
+`index_blocks` — `lean/refine/AspisDigQueryPairs.lean:57`. Full statement:
+
+```lean
+theorem index_blocks (H : Oracle) (a : State) (i : Usize) (hi : i.val<8) :
+    Array.index_usize (blocks H a) i =
+      .ok (bytesOf (step H (Transcript.queryStates H a i.val)).1)
+```
+
+`index_advances` — `lean/refine/AspisDigQueryPairs.lean:64`. Full statement:
+
+```lean
+theorem index_advances (H : Oracle) (a : State) (i : Usize) (hi : i.val<8) :
+    Array.index_usize (advances H a) i =
+      .ok (bytesOf (Transcript.queryStates H a (i.val+1)))
+```
+
+`scan_model` — `lean/refine/AspisDigQueryPairs.lean:71`. Full statement:
+
+```lean
+theorem scan_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (s : S) (h : Invariant s) (b : State) :
+    ∃ stop out, aspis_core.r0_transcript.QueryScan.scan s (bytesOf b) = .ok (stop,out) ∧
+      Invariant out ∧ (absScan out,stop) = Q22WordScan.scan (absScan s) (SamplerWords.words 18 b)
+```
+
+`loop_model` — `lean/refine/AspisDigQueryPairs.lean:83`. Full statement:
+
+```lean
+theorem loop_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (a : State) (n : Nat) (i : Usize) (s : S)
+    (hi : i.val+n=8) (hs : Invariant s) (hd : (absScan s).draws=8*i.val) :
+    ∃ out st,
+      aspis_core.r0_transcript.queries_from_pairs_loop
+        {start:=i, «end»:=8#usize} (blocks H a) (advances H a) s
+          (bytesOf (Transcript.queryStates H a 8)) = .ok (out,bytesOf st) ∧
+      Invariant out ∧
+      (Q22WordScan.finish (absScan out),st) =
+        (Q22SamplerProgram.loopRun H n (Transcript.queryStates H a i.val) (absScan s)).2
+```
+
+
+### AspisDigQueriesModel
+
+Full Transcript.queries value refinement under dig H, transferred to SolanaDigest under RuntimeSha256Value.digest H. queries_model has only the named arrayMap contract and row.val<96 caller bound; the latter discharges the label no-wrap fact. H is arbitrary. pairs_model discharges all private scanner invariants and fuel/index/draw premises from Default; no scanner-correctness premise remains. The existential r is constrained by finishValue r = some modelResult: successful index lists agree exactly, and the model exhaustion count agrees with the emitted QuerySampleError. queryFinishValue makes the public wrapper mapping explicit: success installs the model continuation state; exhaustion returns Transcript and keeps the absorbed state. The existential st is equated to the model continuation, not an assumption. This is value refinement, not ordered-log equality to the lazy challenge model: emitted wrapper always issues all 17 calls (round-2 queries_byte_behavior), and this difference remains a downstream oracle-log transport obligation. Model eval/challenge equality is the existing challenge_exact theorem; challengeRun is unchanged. External axioms: core.array.Array.map / CoreArraySliceOps; deployed theorem additionally solana_hash.Hash / SdkTypeModels, hashv / RuntimeSha256Value and Hash.to_bytes / SdkTypeModels (composed under RuntimeSha256Value.digest). All remaining axioms are the accepted three. DIG5-queries-3: exit 0, wall 4.77 s, peak RSS 4146752 KiB, swap 0. No circle or security claim.
+
+`finish_exact` — `lean/refine/AspisDigQueriesModel.lean:17`. Full statement:
+
+```lean
+theorem finish_exact (s : S) (h : Invariant s) :
+    ∃ r, aspis_core.r0_transcript.QueryScan.finish s = .ok r ∧
+      finishValue r = some (Q22WordScan.finish (absScan s))
+```
+
+`pairs_model` — `lean/refine/AspisDigQueriesModel.lean:26`. Full statement:
+
+```lean
+theorem pairs_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (a : State) :
+    ∃ r st,
+      aspis_core.r0_transcript.queries_from_pairs (blocks H a) (advances H a) =
+        .ok (pairFinish r (bytesOf st)) ∧
+      finishValue r = some (Q22SamplerProgram.challengeRun H a).2.1 ∧
+      st = (Q22SamplerProgram.challengeRun H a).2.2
+```
+
+`queriesFinish_exact` — `lean/refine/AspisDigQueriesModel.lean:59`. Full statement:
+
+```lean
+theorem queriesFinish_exact (a st : DigestBytes) (bs xs : Array DigestBytes 8#usize)
+    (r : core.result.Result Indices QueryError)
+    (hr : aspis_core.r0_transcript.queries_from_pairs bs xs = .ok (pairFinish r st)) :
+    queriesFinish ⟨a,()⟩ bs xs = .ok (queryFinishValue a r st)
+```
+
+`queries_model` — `lean/refine/AspisDigQueriesModel.lean:91`. Full statement:
+
+```lean
+theorem queries_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
+    let a
+```
+
+`queries_deployed_model` — `lean/refine/AspisDigQueriesModel.lean:109`. Full statement:
+
+```lean
+theorem queries_deployed_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (runtime : AspisContracts.RuntimeSha256Value.digest H)
+    (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
+    let a
+```
+
+
+### AspisDigCircleMap
+
+Source-to-model refinement of secure_ood_circle_point_from_parameter on the entire canonical field domain. The singular branch returns SingularParameter, followed by the CM31-subfield branch; regular output coordinates equal the unchanged SamplerCirclePolicy.point rational map. Canonical output closure is proved. All five field facts are imported discharged P0-ABS theorems, never new contract hypotheses. The only hypotheses are canonical representation and the explicitly split singular/non-singular domains; ood_model covers both branches with no denominator assumption. The canonicality premise is discharged for all digest blocks by qm31_sample_refines downstream. Axioms: only propext, Classical.choice, Quot.sound. DIG5-circle-map-1 identified a missing dependency search path, not a proof failure; from DIG5-circle-map-2 onward the path includes the read-only p0/abs/objs before the lead environment, exactly as round 4. DIG5-circle-map-4: exit 0, wall 11.94 s, peak RSS 4156896 KiB, swap 0. No complete sampler or wrapper claim in this piece.
+
+`cm_zero_iff` — `lean/refine/AspisDigCircleMap.lean:19`. Full statement:
+
+```lean
+theorem cm_zero_iff (x : aspis_core.field.CM31) (hx : CanonCM31 x) :
+    x = aspis_core.field.CM31.ZERO ↔ absCM31 x=0
+```
+
+`cm_eq` — `lean/refine/AspisDigCircleMap.lean:31`. Full statement:
+
+```lean
+theorem cm_eq (x y : aspis_core.field.CM31) :
+    aspis_core.field.CM31.Insts.CoreCmpPartialEqCM31.eq x y = .ok (decide (x=y))
+```
+
+`parameter_singular` — `lean/refine/AspisDigCircleMap.lean:39`. Full statement:
+
+```lean
+theorem parameter_singular (t : CircleK) (ht : CanonQM31 t)
+    (hd : 1+absQM31 t^2=0) :
+    aspis_core.circle.secure_circle_point_from_parameter t = .ok (.Err .SingularParameter)
+```
+
+`parameter_regular` — `lean/refine/AspisDigCircleMap.lean:48`. Full statement:
+
+```lean
+theorem parameter_regular (t : CircleK) (ht : CanonQM31 t)
+    (hd : 1+absQM31 t^2≠0) :
+    ∃ p, aspis_core.circle.secure_circle_point_from_parameter t = .ok (.Ok p) ∧
+      CanonPoint p ∧ absPoint p=point (absQM31 t)
+```
+
+`ood_model` — `lean/refine/AspisDigCircleMap.lean:75`. Full statement:
+
+```lean
+theorem ood_model (t : CircleK) (ht : CanonQM31 t) :
+    ∃ r, aspis_core.circle.secure_ood_circle_point_from_parameter t = .ok r ∧
+      mapValue r = pureMap (absQM31 t) ∧
+      (∀ p, r=.Ok p → CanonPoint p)
+```
+
+
+### Additional circle external: unwrap_or_else
+
+`contracts/CoreOptionResultCombinators_unwrapOrElse.lean:11` defines
+`AspisContracts.CoreOptionResultCombinators.unwrapOrElse : Prop`, inside
+AspisX1 with exactly the emitted unqualified item name. Full contract:
+for every Type-level T, E, F, FnOnce instance inst, Result r and closure f,
+`core.result.Result.unwrap_or_else inst r f = match r with | .Ok x => .ok x | .Err e => inst.call_once f e`.
+This is a named library hypothesis, never an axiom. It contains neither
+circle correctness nor a callback success assumption; callbacks may abort.
+New trust boundary finding: unlike the implemented map/map_err helpers,
+this combinator is opaque in the pinned emission and needs this explicit
+contract. Trust row text: `core::result::{core::result::Result<T, E>}::unwrap_or_else`,
+function, std, `CoreOptionResultCombinators (HM-C)`, caller sampler.rs:145,
+verifier map research 3dbb6b35d88. Inspected installed pinned nightly source
+`library/core/src/result.rs:1613-1623`: the Ok arm returns t, Err calls op(e).
+DIG5-unwrap-1: exit 0, wall 2.78 s, peak RSS 2712660 KiB, swap 0;
+no theorem audit for this definitions-only piece.
+
+### AspisDigCircleSampler
+
+Complete one-block circle sampler value refinement on every model State and either CircleRow. circle_sample_model returns a canonical emitted point whose embedded wide-field coordinate pair equals selectedSample row s.val; selectedSample selects the existing unchanged R0P.SemSource.circleSample0/1. ood_good and ood_rejected split the canonical domain; fallback_model proves that both concrete fallback parameters succeed and equal the existing distinct fallback rational points, so the identity fallback in the emitted helper is unreachable here. The only sampler hypothesis is the named CoreOptionResultCombinators.unwrapOrElse library contract, justified in the preceding section. No field, inverse, canonicality, nonzero, or sampler-correctness hypothesis remains at circle_sample_model. Modulo by 2 is proved width generically, without PlatformWord64. Axioms: only the three logical axioms plus pinned core.result.Result.unwrap_or_else / CoreOptionResultCombinators for sample_model and circle_sample_model; fallback and field map helpers use only the three. DIG5-circle-sampler-7: exit 0, wall 4.87 s, peak RSS 4157004 KiB, swap 0. Semantic wrapper and deployment transfer are the next piece.
+
+`ood_good` — `lean/refine/AspisDigCircleSampler.lean:14`. Full statement:
+
+```lean
+theorem ood_good (t : CircleK) (ht : CanonQM31 t) (hi : (absQM31 t).im≠0) :
+    ∃ p, aspis_core.circle.secure_ood_circle_point_from_parameter t = .ok (.Ok p) ∧
+      CanonPoint p ∧ absPoint p=point (absQM31 t)
+```
+
+`ood_rejected` — `lean/refine/AspisDigCircleSampler.lean:23`. Full statement:
+
+```lean
+theorem ood_rejected (t : CircleK) (ht : CanonQM31 t) (hi : (absQM31 t).im=0) :
+    ∃ e, aspis_core.circle.secure_ood_circle_point_from_parameter t = .ok (.Err e)
+```
+
+`fallback_parameter` — `lean/refine/AspisDigCircleSampler.lean:41`. Full statement:
+
+```lean
+theorem fallback_parameter (row : Row) :
+    CanonQM31 (fallbackParameter row) ∧
+    absQM31 (fallbackParameter row)=modelParameter row ∧
+    (modelParameter row).im≠0
+```
+
+`fallback_model` — `lean/refine/AspisDigCircleSampler.lean:49`. Full statement:
+
+```lean
+theorem fallback_model (row : Row) :
+    ∃ p, aspis_core.transcript.circle_fallback_point (rowIndex row) = .ok p ∧
+      CanonPoint p ∧ absPoint p=point (modelParameter row)
+```
+
+`sample_model` — `lean/refine/AspisDigCircleSampler.lean:75`. Full statement:
+
+```lean
+theorem sample_model (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) (s : State) (row : Row) :
+    ∃ p, aspis_r1_cost_probe.sampler.circle_sample (bytesOf s) row = .ok p ∧
+      CanonPoint p ∧ absPoint p=sampleCoords row (qm31Sample s)
+```
+
+`coords_model` — `lean/refine/AspisDigCircleSampler.lean:102`. Full statement:
+
+```lean
+theorem coords_model (row : Row) (s : State) :
+    embedPair (sampleCoords row (qm31Sample s)) = (selectedSample row s).val
+```
+
+`circle_sample_model` — `lean/refine/AspisDigCircleSampler.lean:109`. Full statement:
+
+```lean
+theorem circle_sample_model (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) (s : State) (row : Row) :
+    ∃ p, aspis_r1_cost_probe.sampler.circle_sample (bytesOf s) row = .ok p ∧
+      CanonPoint p ∧ widePoint p=(selectedSample row s).val
+```
+
+
+### AspisDigCircleSemantic
+
+Whole emitted-domain SemanticTranscript.circle_validated value refinement under dig H, plus transfer to deployed SolanaDigest. The abstract output is exactly the existing R0P circle sampler wide-field coordinate pair, with exact emitted continuation bytes and row state; invalid rows and row-order errors retain the original state and return their precise clean error. No parser-validation or record-length premise is introduced: record.framed is read as given, matching the existing semantic block refinement. Downstream caller obligation remains proving those framed bytes encode the intended model record; this file does not refine the parser. Hypotheses: only CoreOptionResultCombinators.unwrapOrElse for the ideal theorem; deployed transfer additionally RuntimeSha256Value.digest H. circle_rows_no_wrap derives both label and row-increment bounds from the two accepted circle rows and the order check, without platform-width assumptions. All field and canonicality preconditions are discharged by the sampler proof. Axioms: only the accepted three plus pinned unwrap_or_else / CoreOptionResultCombinators; deployed transfer additionally solana_hash.Hash / SdkTypeModels, solana_sha256_hasher.hashv / RuntimeSha256Value, Hash.to_bytes / SdkTypeModels. DIG5-circle-semantic-4: exit 0, wall 7.12 s, peak RSS 4158456 KiB, swap 0. This proves value equality; it does not claim the final verifier security target or eliminate the query eager/lazy log discrepancy.
+
+`circle_rows_no_wrap` — `lean/refine/AspisDigCircleSemantic.lean:19`. Full statement:
+
+```lean
+theorem circle_rows_no_wrap (row next : U8)
+    (valid : row=25#u8 ∨ row=26#u8) (ordered : row=next) :
+    (U8.wrapping_add 160#u8 row).val=160+row.val ∧
+      (U8.wrapping_add next 1#u8).val=row.val+1
+```
+
+`circle_validated_model` — `lean/refine/AspisDigCircleSemantic.lean:34`. Full statement:
+
+```lean
+theorem circle_validated_model
+    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+    (H : Oracle) (s : State) (next : U8) (record : Record) :
+    let self : T
+```
+
+`circle_validated_deployed_model` — `lean/refine/AspisDigCircleSemantic.lean:94`. Full statement:
+
+```lean
+theorem circle_validated_deployed_model
+    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+    (H : Oracle) (runtime : AspisContracts.RuntimeSha256Value.digest H)
+    (s : State) (next : U8) (record : Record) :
+    let self : T
+```
+
+
+### AspisDigQueriesEval
+
+Direct whole-wrapper equality to MemoizedProgramLaw.eval H (Q22SamplerProgram.challengeProgram a). This strengthens the consumable interface from the witness-based theorem to a Result equality: queryValue preserves successful index order and the public verifier error; modelQueryValue maps model exhaustion to Transcript and its absorbed-state continuation exactly as the Rust wrapper does. It is a value-only projection of the existing model program; no model is edited and no query-log equality is inferred. Hypotheses are unchanged: CoreArraySliceOps.arrayMap plus row.val<96; deployed adds RuntimeSha256Value.digest H. Axioms are the same as queries_model / queries_deployed_model. DIG5-query-eval-1: exit 0, wall 4.75 s, peak RSS 4146256 KiB, swap 0.
+
+`queries_eval_model` — `lean/refine/AspisDigQueriesEval.lean:21`. Full statement:
+
+```lean
+theorem queries_eval_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
+    let a
+```
+
+`queries_eval_deployed_model` — `lean/refine/AspisDigQueriesEval.lean:41`. Full statement:
+
+```lean
+theorem queries_eval_deployed_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (runtime : AspisContracts.RuntimeSha256Value.digest H)
+    (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
+    let a
+```
+
+
+### Round-5 final validation and handoff
+
+The private `result_of_spec` helper is duplicated locally at
+`AspisDigQueryCandidates.lean:10` and `AspisDigQueryPairs.lean:12` to avoid
+importing an unrelated parser lane. Its full statement is:
+
+```lean
+private theorem result_of_spec {α : Type} (m : Result α) (p : α → Prop)
+    (hm : WP.spec m p) : ∃ a, m = .ok a ∧ p a
+```
+
+It is a generic WP-to-success elimination lemma, proved by all three Result
+constructors; hm is a WP hypothesis, discharged by Aeneas library specifications
+at every use. It asserts no concrete source correctness itself. Its axioms are
+contained in the public consuming theorem audits; no extra axiom occurs.
+
+The mapList definition at contracts/CoreArraySliceOps_arrayMap.lean:12 is the
+explicit recursive sequential semantics printed in that file; arrayMap begins
+at line 20 (line 23 is its returned-list equation). Trust-row text from
+ASPIS-TRUST-ROWS-20261112.md:29-31: core::array::map is already an HM-D member
+("Array::map, slice/array PartialEq, slice windows, slice first, RangeFull").
+The map lists the query_words caller at r0_transcript.rs:187. The row does not
+itself prove this contract; pinned core source inspection above justifies its
+standard-library meaning, retained as a named hypothesis.
+
+Final overlay: `lean/refine/AspisDigRound5.lean`, importing round 4, direct
+query eval equality, and semantic circle refinement. DIG5-join-1 passed before
+the additional direct eval interface was added. DIG5-join-2 is the only final
+join of the changed import closure: exit 0, wall 4.95 s, peak RSS 4138748 KiB,
+swap 0, 8-GiB MemoryMax and no swap. Its complete commands/hashes/axioms are in
+P0-DIG-R5-COMPILES.json. No package-wide replay, Rust/adversarial gate, or
+unchanged full regression was run. Existing round-4 dependency objects and
+read-only model/emission/Aeneas objects were reused. The source/object hash
+snapshot in P0-DIG-R5-DEPENDENCIES.json covers the 57 local modules reachable
+from the final overlay; all 57 local source hashes match host sources. The
+host lane footprint after the work was 17 MiB, below the 3-GB limit. No source
+or model or wallet/key artifact was changed outside the authorized lane files.
+
+Established: exact query candidate words; full Transcript.queries value
+(including success order, exhaustion mapping, continuation state) equal to
+the unchanged model program's evaluated value; complete canonical circle map
+with singular/subfield order; both total row-specific circle samplers; whole
+SemanticTranscript.circle_validated value equality including invalid-row and
+row-order failures; deployed query and semantic-circle transfers.
+
+Retained hypotheses: standard-library arrayMap and unwrapOrElse contracts;
+RuntimeSha256Value.digest H for deployed results; row.val<96 for the generic
+Transcript.queries label (all private scanner/field conditions discharged).
+No new mathematical or cryptographic assumption, PlatformWord64, field
+contract, sorry, or non-emission axiom. All printed axioms are the accepted
+logical three and the explicitly listed pinned externals/trust rows.
+
+Remaining blocker: equality of values does not transport the eager emitted
+query log to the lazy model query log. The wrapper emits 17 calls even on an
+early scanner stop, while the model can issue fewer. The next deliverable is
+an ordered-query-log/charge transport theorem or an independently justified
+composition consuming the exact eager trace already proved in round 2. The
+parser/framed-record correspondence remains a caller-lane obligation. No
+100-bit or composed source-security claim is made.
+
+Status: target not yet established.
+
+## Lead review of rounds 3-5 (zk-11, 16 November 2026)
+
+Accepted. The transcript samplers are complete at value level:
+- qm31_div_pass, the digit loops, and the QM31, ordinary and gamma samplers;
+- scalar_k and both scalar modes;
+- the scanner loop, query candidates, and the full Transcript.queries, including continuation and exhaustion;
+- both circle samplers and circle_validated;
+- transfers to the deployed instance.
+Contracts audited:
+- CoreArraySliceOps_arrayMap.lean: sequential FnMut application in index order, state threaded, failure propagated, final closure state discarded. This matches core::array::map.
+- CoreOptionResultCombinators_unwrapOrElse.lean: Ok x gives x, Err e gives one call_once. This matches Result::unwrap_or_else.
+Both are written inside namespace AspisX1, the pattern to follow.
+"Transport of the eager query log to the lazy model" is trace transport, which the interface decision (research 839047d2afe) does not require. It stays optional material for S3.
+Status: target not yet established.
+
+## Round 6 — verifier transcript schedule (16 November 2026)
+
+Scope: pinned packed two-fold `verify_hooked`, source pin
+`3df10bfced17a0b4a4ef65c638c03291e0d46cc5`; base lane/review revisions
+`06aca7792f2` and `124d6110767`. Public bytes and every row's message are inputs.
+No Rust, emitted Lean, model, parser, public codec, or wallet/key is changed.
+The governing `/Users/dominic/ZK/AGENTS.md` was read completely. The host
+`p0/env/check_env.sh` passed at start, checking all four pinned emission hashes;
+the verifier Funs/Types hashes independently matched the brief. Only the
+verifier LEAN_PATH is used, with the existing lane overlay first. No Pool import.
+
+### Message suppliers for msgsOf (source inspection, not codec refinement)
+
+All Rust line references below are at the pin. Emitted line references are
+in the pinned verifier `AspisX1/Funs.lean` (sha256
+`7f1be3f7d253e6aadbc02e4716d33259daa288e91bab61327dff507911f662b3`).
+The deployed chain starts at `verifier.candidate.one_tx.verify_hooked`
+(emitted 25340; Rust one_tx.rs:930), then `prepare_packed` (25233;
+one_tx.rs:979), then `r1_semantic.verify_unobserved` and
+`verifier.Prepared.new` (12373; verifier.rs:89).
+
+| Row / boundary | Byte supplier and emitted consumer | Exact input to absorption / action |
+|---|---|---|
+| Before row 0 | `r1_semantic.public_transcript` (25100; r1_semantic.rs:101) → `r1_wire.SemanticTranscript.new` (25034; r1_wire.rs:311) | Opaque `public.public_bytes()` input, C1 root from `Prefix.parse`; digest `DOMAIN ‖ 00 ‖ u32le(pubBytes.len) ‖ pubBytes ‖ c1_root`. No public parsing is asserted here. |
+| 0 | `r1_wire.begin` (12625; r1_wire.rs:522) → `Prefix.validated_record(0)` (12516) → `semantic_validated` (12590) | Complete record 0, including its tag and length: five zero bytes on parsed inputs. The initial model message supplies C1, not a second copy of its root in the absorb record. |
+| 1 | Same `begin`, `validated_record(1)`, `semantic_validated` | Full five-byte empty record 1. |
+| 2 | Same `begin`, `validated_record(2)`, `semantic_validated` | Full record 2: tag 1, u32le(32), C2 root. |
+| 3–12 | Same `begin`, one `validated_record(row)` call per row | Full five-byte empty record at each row. |
+| 13 | Same `begin`, `validated_record(13)` | Full five-byte empty record (mu). |
+| 14 | Same `begin`, `validated_record(14)` | Full record 14: tag 3, u32le(32), initial semantic claim. |
+| 15–24 | `r1_semantic.semantic_rounds` (23361) → `semantic_round` (23291; r1_semantic.rs:205), `row = 15+round` | `prefix.validated_record(row).framed()`, not its decoded polynomial or payload alone: tag 2, u32le(896), 28 expanded 32-byte field values. Boundary check precedes sampling. |
+| 25 | `r1_semantic.verify_finish_unobserved` (23681; r1_semantic.rs:441) → `circle_validated` (22807) | `prefix.validated_record(25).framed()`: tag 4, u32le(3712), 116 expanded field values. Terminal check precedes sampling. |
+| 26 | Same `verify_finish_unobserved`, `circle_validated` | Full record 26: tag 5, u32le(928), 29 expanded field values. |
+| After row 26 | `verifier.Prepared.new` → `transcript.Transcript.new` (12334; transcript.rs:7) | Opening-domain reseed `openingDomain ‖ variant.tag ‖ state26`. The R33 sampler attaches this reseeded state to row 26's challenge; it does not change that challenge's field value. |
+| 27 | `verifier.Prepared.new`, `Transcript.scalar(27,v.y1,true)` | Length frame plus expanded `v.y1` (29 × 32 bytes), gamma sampler. |
+| 28 | Same, `scalar(28,&v.inactive.to_le_bytes(),false)` | Length frame plus 32-byte reserialization of parsed inactive E, ordinary sampler. It is not simply an arbitrary borrowed input slice. |
+| 29 | Same, `scalar(29,v.round0,false)` | Length frame plus 224-byte first relation round. |
+| 30 | `verifier.second_alpha` (11754; verifier.rs:79), two-fold branch | Length frame plus `folded_root ‖ v.round1` (32+224 bytes), ordinary sampler. |
+| 31 | `verifier.Prepared.new`, `Transcript.queries(31,v.final_message)` | Length frame plus final message (64 × 32 bytes); eager eight squeeze/advance pairs, index selection; exhaustion rejects. |
+| 32 | Same, `Transcript.scalar_k(32,&[])` | Four-byte zero length frame; empty payload. `Prepared.state = t.state` after this advance. |
+| 33 | `verifier.candidate.one_tx.final_sumcheck_checks` (10433; one_tx.rs:623), `Transcript.resume(hash,p.state)`, `scalar_k(ROW_CLAIMS,&claims_bytes(claim,rhs2))` | No resume digest. Length frame plus 64 bytes from `claims_bytes` (10236; one_tx.rs:677), first `claim.to_le_bytes()`, then `rhs2.to_le_bytes()`. Equality to `claimsMessage` belongs to P1-CODEC's `claims_bytes_protocol_refines`. |
+| 34–39 | `verifier.candidate.one_tx.final_rounds` (10414) → `final_rounds_loop` (10393) → `final_rounds_loop.body` (10326; one_tx.rs:651–664), b=0..5 | Borrow exactly `certificate[64*b .. 64*b+64]`; parse c0 from first 32 and c2 from second 32 before sampling; `scalar_k(34+b,bytes)`. Length frame plus the original 64 bytes, not a reserialization of c0/c2 or c1. |
+
+The compact path is essential: `prepare_packed` calls
+`compact.expand_semantic` (4623; compact.rs:148) on
+`proof[OFF_SEMANTIC..OFF_Y1]` and `compact.expand_values` (4409) on
+`proof[OFF_Y1..OFF_INACTIVE]`, then builds `wide_view`. `Prefix.record`
+(12500) returns those expanded records; `validated_record` retains the full
+framed record. For rows 0–26 `sample_block_validated` (12536) does NOT append
+another four-byte length. For rows 27–39 `Transcript.absorb` DOES prepend
+its four-byte payload length. This distinction must be preserved by msgsOf.
+No transcript row is absorbed by `finish_relation_round`, `fold_sums`, or the
+Merkle verifier. Early failures can prevent subsequent rows; the all-row schedule
+is the transcript continuation, not an assertion that every verifier input
+reaches row 39.
+
+### Round-6 interfaces and scope audit
+
+`FinalRows.framed` is exactly four little-endian length bytes followed by the
+input slice's byte values. `FinalRows.resumed` calls the actual emitted
+`Transcript.resume` followed by the actual emitted `Transcript.scalar_k`.
+`resumed_final_model` equates the embedded QM31 challenge and the **actual**
+returned state's bytes with the existing final-row byte sampler's challenge
+and state. It does not manufacture a continuation state from the model result.
+`observed` uses the proved 32-byte representation inverse to retain the full
+model challenge, including the continuation state.
+
+`state32_saved` identifies the state in prefix 33 with chain row 32's
+continuation. The row-33 bridge does not assert that an arbitrary source
+`Prepared.state` equals it: the caller must connect its saved state via the
+preceding schedule. Neither resume nor this representation map hashes anything.
+`row33_rowsR33` uses the supplied-byte equation to the model's derived message;
+P1-CODEC and the later arithmetic/message join must discharge that equation.
+It does not assume a challenge or transcript equality.
+
+The suffix composition accepts a **causal** payload callback
+`Nat → LiteralTranscript.Prefix → Slice U8`. This matters at row 33: the
+claims bytes depend on the prefix. Requiring one fixed byte slice to match
+`derived33 stored Q` for every arbitrary Q would impose an unjustified
+restriction. The messages premise instead compares the two input-byte views
+at the very same Q. The bounds `33 ≤ i` and `i+k ≤ 40` are the named final-row
+schedule domain. The natural/byte index equality discharges the label and row
+counter bounds; no wrapping fact is assumed.
+
+`Operations.row` explicitly lists public initialization, plain duplex rows,
+post-row-26 opening reseed, and the query row's eight eager paired reads.
+The challenge maps are the existing selected maps already covered by the
+rounds 3–5 primitive value refinements. At circle rows the model challenge is
+the embedded sampled QM31 parameter; its point view is the existing circle
+map, not an assertion that the parameter equals a returned point coordinate.
+`Operations.run` takes the causal message function of ProtocolR33 unchanged;
+there is no precomputed H-dependent prover or replacement model. The equality
+with rowsR33 is an equality of the extracted **operation schedule**, not a
+formal equality to the full emitted verify_hooked expression. Its model-only
+invalid-constructor totalization is explicitly retained; it is not claimed as
+the emitted parser's error behavior.
+
+`ScheduleRun.reify` interprets that explicit schedule using actual Digest32
+calls and the 32-byte representation map. One flattened request is represented
+as one slice: under dig H, repartitioning slices has no value-level effect.
+The interpreter's oversized-request branch is auxiliary and is unreachable for
+the selected model's bounded address carrier. Its size proof handles both
+standard platform widths; Usize width is not an axiom. No new runtime,
+cryptographic, field, parser, arrayMap, or unwrapOrElse contract is introduced
+by the round-6 theorems. The only byte-correspondence premises are the explicit
+same-input framing equations. No claims codec or public codec is discharged.
+
+For the eventual caller join, the exact partial-domain obligations remain:
+`SemanticTranscript.new` rejects public lengths not representable in u32;
+semantic rows validate row/order and their framed record before sampling;
+semantic boundary/terminal checks can stop the schedule; query exhaustion
+rejects before row 32; final-round certificate slicing can abort and either
+noncanonical half rejects before its row's absorb. The model's total runner
+is not evidence that the source continues past any such failure. These cases
+must be split in the caller refinement, not replaced by a blanket successful-
+query or successful-parser hypothesis in a security theorem.
+
+### Hypothesis inventory and exact theorem statements
+
+All H parameters are universally quantified; no injectivity, randomness,
+freshness, SHA-256, successful-query, accepted-proof, or noncollision premise is
+assumed. D and E are decoder/extractor **values**, not correctness hypotheses.
+The following are the only propositional premises in new public interfaces:
+
+- `33 ≤ i`, `i < 40`, or `i+k ≤ 40`: the final-row range named in the brief.
+- `row.val = i`: the natural/byte indexing correspondence. In the composed
+  suffix, `rowByte i` is proved equal to i because i < 40; it is not assumed.
+- `m.val = framed payload`: the explicit same-message input interface. It
+  does not assert any challenge result. The model's bounded message type also
+  carries its existing length bound; no source parser fact is inferred from it.
+- `derived33 stored P = .payload m`: the model-side choice of the supplied
+  row-33 message. The source claims-bytes/claimsMessage composition is deferred
+  exactly as the brief requests; it is not counted as discharged.
+- `messages`: that same input-byte correspondence at each row and prefix of
+  a final suffix. It is causal, and contains no state/challenge refinement.
+
+`public_init_behavior` has **no** length hypothesis: it proves the successful
+frame and the exact `.Err .Public` branch on the entire emitted slice domain.
+`Operations.*` and `ScheduleRun.*` have no propositional premises. In particular,
+`reify_rename_value` derives slice representability from the selected address
+cap and the library's two platform alternatives, with no width axiom or
+PlatformWord64 premise. The generic private normalization helpers quantify
+functions/data only and assume no concrete implementation result.
+
+The statements below are copied in full from the final sources. The shared
+scope exclusions above apply to each: no parser, msgsOf, acceptance, security,
+or full verify_hooked control-flow refinement is inferred from a local result.
+
+`final_value` — `lean/refine/AspisDigFinalRows.lean:27`. Model theorem: normalizes the existing final-row sampler into byte coordinates.
+
+```lean
+theorem final_value (H : Oracle) (i : Nat) (lo : 33 ≤ i) (hi : i < 40)
+    (P : LiteralTranscript.Prefix) (m : SelectedTranscriptParams.Message) :
+    (eval H (LiteralByteSampler.samp i P (.payload m)).toProgram).2 =
+      let a := H (RawTranscriptFrameBytes.absorb (UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P)) i m.val)
+      (TranscriptView.Value.ordinary (R0P.SemSource.semChal (step H a).1), (step H a).2)
+```
+
+`resumed_final_model` — `lean/refine/AspisDigFinalRows.lean:45`. Local emitted-to-model refinement: actual resume/scalar_k challenge and continuation bytes.
+
+```lean
+theorem resumed_final_model (H : Oracle) (i : Nat) (lo : 33 ≤ i) (hi : i < 40)
+    (row : U8) (hr : row.val = i) (P : LiteralTranscript.Prefix)
+    (payload : Slice U8) (m : SelectedTranscriptParams.Message)
+    (hm : m.val = framed payload) :
+    let s := UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P)
+    (do let (q,t) ← resumed H (bytesOf s) row payload
+        Result.ok (TranscriptView.Value.ordinary (algebraMap AspisV8R15.ExactTowerBase.QM31Exact AspisWideTower.WideExact q), t.state)) =
+      .ok ((eval H (LiteralByteSampler.samp i P (.payload m)).toProgram).2.1,
+        bytesOf (eval H (LiteralByteSampler.samp i P (.payload m)).toProgram).2.2)
+```
+
+`state_roundtrip` — `lean/refine/AspisDigSchedule.lean:20`. Representation helper: the 32-byte inverse is exact.
+
+```lean
+theorem state_roundtrip (s : State) : stateOfBytes (bytesOf s) = s
+```
+
+`observed_model` — `lean/refine/AspisDigSchedule.lean:32`. Local emitted-to-model refinement: complete challenge, including actual continuation state.
+
+```lean
+theorem observed_model (H : Oracle) (i : Nat) (lo : 33 ≤ i) (hi : i < 40)
+    (row : U8) (hr : row.val = i) (P : LiteralTranscript.Prefix)
+    (payload : Slice U8) (m : SelectedTranscriptParams.Message)
+    (hm : m.val = framed payload) :
+    observed H (bytesOf (UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P))) row payload =
+      .ok (eval H (LiteralByteSampler.samp i P (.payload m)).toProgram).2
+```
+
+`row33_model` — `lean/refine/AspisDigSchedule.lean:45`. Row-33 specialization of the local emitted-to-model refinement.
+
+```lean
+theorem row33_model (H : Oracle) (P : LiteralTranscript.Prefix)
+    (payload : Slice U8) (m : SelectedTranscriptParams.Message)
+    (hm : m.val = framed payload) :
+    observed H (bytesOf (UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P))) 33#u8 payload =
+      .ok (eval H (LiteralByteSampler.samp 33 P (.payload m)).toProgram).2
+```
+
+`state32_saved` — `lean/refine/AspisDigSchedule.lean:54`. Model theorem: prefix 33 selects row 32’s continuation state.
+
+```lean
+theorem state32_saved (pr : AspisR33.ProtocolR33) (stored : Bytes) (H : Oracle)
+    (pub : LiteralTranscript.Public) (pf : LiteralByteProtocol.Proof) :
+    UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix
+      (AspisR33.transcriptR33 pr stored H pub pf 33)) =
+      (eval H (AspisR33.chainR33 pr stored H pub pf 32).toProgram).2.2
+```
+
+`row33_rowsR33` — `lean/refine/AspisDigSchedule.lean:66`. Row-33 obligation 3 at the same-input/saved-state interface to rowsR33.
+
+```lean
+theorem row33_rowsR33 (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (H : Oracle)
+    (P : LiteralTranscript.Prefix) (payload : Slice U8) (m : SelectedTranscriptParams.Message)
+    (message : AspisR33.derived33 stored P = .payload m)
+    (hm : m.val = framed payload) :
+    (do let c ← observed H (bytesOf (UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix P)))
+          33#u8 payload
+        Result.ok (P.ext (.payload m) c)) =
+      .ok (eval H (AspisR33.rowsR33 (AspisR33.protocolR33 D E) stored pf 1 33 P)).2
+```
+
+`scheduledRows_model` — `lean/refine/AspisDigSchedule.lean:95`. Composition refinement for the emitted final suffix, given its input-byte interface.
+
+```lean
+theorem scheduledRows_model (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (H : Oracle) (stored : Bytes) (pf : LiteralByteProtocol.Proof)
+    (payload : Nat → LiteralTranscript.Prefix → Slice U8) (k i : Nat) (P : LiteralTranscript.Prefix)
+    (lo : 33 ≤ i) (hi : i+k ≤ 40)
+    (messages : ∀ j, i ≤ j → j < i+k → ∀ Q : LiteralTranscript.Prefix,
+      ∃ m : SelectedTranscriptParams.Message,
+        (AspisR33.protocolR33 D E).msg stored pf j Q = .payload m ∧ m.val = framed (payload j Q)) :
+    scheduledRows H payload ((AspisR33.protocolR33 D E).msg stored pf) k i P =
+      .ok (eval H (AspisR33.rowsR33 (AspisR33.protocolR33 D E) stored pf k i P)).2
+```
+
+`pairs_eq` — `lean/refine/AspisDigOperations.lean:56`. Generic helper: eager paired-read byte program equals the bounded-coordinate chain.
+
+```lean
+private theorem pairs_eq (out : List State → List State → C)
+    (k : Nat) (s : State) (bs xs : List State) :
+    pairs out k s bs xs = rename Addr.toBytes (QuerySampler.chain p out k s bs xs).toProgram
+```
+
+`row_eq` — `lean/refine/AspisDigOperations.lean:72`. Schedule normalization: explicit byte-operation row equals the unchanged model row program.
+
+```lean
+theorem row_eq (i : Nat) (P : LiteralTranscript.Prefix) (m : LiteralTranscript.Message) :
+    row i P m = (LiteralByteSampler.samp i P m).toProgram
+```
+
+`run_eq` — `lean/refine/AspisDigOperations.lean:126`. Schedule normalization: causal byte-operation sequence equals rowsR33.
+
+```lean
+theorem run_eq (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (k i : Nat) (P : LiteralTranscript.Prefix) :
+    run (AspisR33.protocolR33 D E) stored pf k i P =
+      AspisR33.rowsR33 (AspisR33.protocolR33 D E) stored pf k i P
+```
+
+`run40_value` — `lean/refine/AspisDigOperations.lean:140`. Schedule value theorem for rows 0–39.
+
+```lean
+theorem run40_value (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (H : Oracle)
+    (pub : LiteralTranscript.Public) :
+    (eval H (run (AspisR33.protocolR33 D E) stored pf 40 0 ⟨pub,[]⟩)).2 =
+      AspisR33.transcriptR33 (AspisR33.protocolR33 D E) stored H pub pf 40
+```
+
+`chain_value` — `lean/refine/AspisDigOperations.lean:149`. Pointwise per-row schedule value equality to chainR33.
+
+```lean
+theorem chain_value (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (H : Oracle)
+    (pub : LiteralTranscript.Public) (i : Nat) :
+    let pr := AspisR33.protocolR33 D E
+    let P := AspisR33.transcriptR33 pr stored H pub pf i
+    (eval H (row i P (pr.msg stored pf i P))).2 =
+      (eval H (AspisR33.chainR33 pr stored H pub pf i).toProgram).2
+```
+
+`run40_outputs` — `lean/refine/AspisDigOperations.lean:161`. Explicit challenge-list and final-state projection of the schedule value theorem.
+
+```lean
+theorem run40_outputs (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (H : Oracle)
+    (pub : LiteralTranscript.Public) :
+    let actual := (eval H (run (AspisR33.protocolR33 D E) stored pf 40 0 ⟨pub,[]⟩)).2
+    let model := AspisR33.transcriptR33 (AspisR33.protocolR33 D E) stored H pub pf 40
+    (actual.rounds.map (fun mc => mc.2.1), UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix actual)) =
+      (model.rounds.map (fun mc => mc.2.1), UnifiedSampler.stateOf p (LiteralTranscript.erasePrefix model))
+```
+
+`max_fits` — `lean/refine/AspisDigScheduleRun.lean:16`. Arithmetic helper: the existing address cap fits either supported platform width.
+
+```lean
+private theorem max_fits : SelectedTranscriptParams.L ≤ Usize.max
+```
+
+`parts_flat` — `lean/refine/AspisDigScheduleRun.lean:26`. Representation helper: single-slice requests flatten to their original bytes.
+
+```lean
+theorem parts_flat (q : Bytes) (h : q.length ≤ Usize.max) : flatten (parts q h) = q
+```
+
+`addr_fits` — `lean/refine/AspisDigScheduleRun.lean:39`. Representation helper: every bounded address is a representable emitted slice.
+
+```lean
+private theorem addr_fits (q : Addr SelectedTranscriptParams.L) :
+    q.toBytes.length ≤ Usize.max
+```
+
+`reify_rename_value` — `lean/refine/AspisDigScheduleRun.lean:46`. Generic interpreter refinement: actual dig H calls realize bounded oracle programs.
+
+```lean
+theorem reify_rename_value {α : Type} (H : Oracle)
+    (P : Program (Addr SelectedTranscriptParams.L) State α) :
+    (reify (rename Addr.toBytes P)).run (dig H) =
+      .ok (eval (fun a => H a.toBytes) P).2
+```
+
+`rename_bind'` — `lean/refine/AspisDigScheduleRun.lean:66`. Generic structural helper: address renaming commutes with sequencing.
+
+```lean
+private theorem rename_bind' {I J A B C : Type} (f : I → J)
+    (P : Program I A B) (k : B → Program I A C) :
+    rename f (bind P k) = bind (rename f P) (fun b => rename f (k b))
+```
+
+`bounded_eq` — `lean/refine/AspisDigScheduleRun.lean:77`. Representation helper: bounded coordinates rename to the explicit byte-operation schedule.
+
+```lean
+theorem bounded_eq (pr : AspisR33.ProtocolR33) (stored : Bytes)
+    (pf : LiteralByteProtocol.Proof) (k i : Nat) (P : LiteralTranscript.Prefix) :
+    rename Addr.toBytes (bounded pr stored pf k i P) = Operations.run pr stored pf k i P
+```
+
+`schedule_dig_value` — `lean/refine/AspisDigScheduleRun.lean:92`. Pointwise dig H refinement of the extracted operation schedule to rowsR33, for every row range.
+
+```lean
+theorem schedule_dig_value (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (stored : Bytes) (pf : LiteralByteProtocol.Proof) (k i : Nat)
+    (P : LiteralTranscript.Prefix) (H : Oracle) :
+    (reify (Operations.run (AspisR33.protocolR33 D E) stored pf k i P)).run (dig H) =
+      .ok (eval H (AspisR33.rowsR33 (AspisR33.protocolR33 D E) stored pf k i P)).2
+```
+
+`public_init_behavior` — `lean/refine/AspisDigPublicInit.lean:11`. Local emitted-source helper/refinement: exact opaque public frame or clean length rejection.
+
+```lean
+theorem public_init_behavior (H : Oracle) (pub : Slice U8) (root : State) :
+    aspis_r1_cost_probe.r1_wire.SemanticTranscript.new (dig H) () pub (bytesOf root) =
+      if pub.val.length ≤ U32.max then
+        .ok (.Ok (⟨bytesOf (H (AspisR1.RawTranscriptFrameBytes.publicInit
+          (pub.val.map byteOf) root)), (), 0#u8⟩ : T))
+      else .ok (.Err .Public)
+```
+
+### Round-6 validation receipts and handoff
+
+Complete per-attempt commands, source SHA-256, source revision, exit status,
+wall time, peak RSS, swap, cgroup limits, admission history, diagnostics and
+axioms output are in `P0-DIG-R6-COMPILES.json`. Every compiler invocation was
+Lean 4.36.0-rc2, `-j1 -M7000 -DElab.async=false`, through `FV_CAP_G=8 bash
+W/fv_slot.sh`, with MemoryHigh 6 GiB, MemoryMax 8 GiB and MemorySwapMax 0.
+The final passing targets were:
+
+| Attempt | Target | Exit | Wall | Peak RSS (KiB) | Swaps |
+|---|---|---:|---:|---:|---:|
+| DIG6-final-7 | AspisDigFinalRows.lean | 0 | 0:06.30 | 4381124 | 0 |
+| DIG6-suffix-5 | AspisDigSchedule.lean | 0 | 0:04.36 | 4394156 | 0 |
+| DIG6-ops-4 | AspisDigOperations.lean | 0 | 0:04.38 | 4399704 | 0 |
+| DIG6-run-2 | AspisDigScheduleRun.lean | 0 | 0:03.19 | 4403428 | 0 |
+| DIG6-public-4 | AspisDigPublicInit.lean | 0 | 0:04.00 | 4171916 | 0 |
+| DIG6-join-2 | AspisDigRound6.lean | 0 | 0:03.27 | 4392216 | 0 |
+
+All eighteen new public theorem audits in the final overlay report exactly
+`[propext, Classical.choice, Quot.sound]`. No external axiom appears in these
+new audits, so there is no new external trust row to list. The older emitted
+sampler refinements retain their already-audited arrayMap/unwrapOrElse
+contracts when used in a caller composition; schedule normalization does not
+prove those standard-library contracts. RuntimeSha256Value is still required
+for a deployed-instance transfer, not for these universally quantified dig H
+results.
+
+Failed focused attempts are retained rather than suppressed. DIG6-final-1..5
+were namespace, unfolding and elaboration corrections; final-6 passed and
+final-7 strengthened the interface to project actual returned state bytes.
+The first six final-row source snapshots were reconstructed from the exact
+editing commands after the fact; their hashes are explicitly marked with
+that provenance in the receipt JSON. The authoritative final source and every
+later attempted source were retained/hashed on the host. Failed compiler
+elaboration can print sorryAx in an attempted theorem's audit; those attempts
+are failures, not accepted evidence. No committed Lean source contains a
+sorry, admit, axiom, native_decide or ofReduceBool.
+
+DIG6-suffix-1 was cancelled before any compiler/capped scope launched after
+about ten minutes waiting for shared-host load admission; compile-free source
+review had changed the pending statement. Only that lane-owned waiting process
+was stopped. Its receipt says cancelled, not passed. Suffix-2..4 corrected the
+32-byte inverse proof, monadic bind presentation, and byte-index construction;
+suffix-5 passed. The causal payload callback correction was made before the
+accepted suffix theorem.
+
+DIG6-ops-3 hit elaborator recursion depth at generic `congr` on the query
+continuation. The shape was inspected: an opaque bounded address should not
+be compared by expanding its padded representation. Ops-4 instead applies
+`congrArg` to the already-proved generic paired-read lemma. No recursion limit
+or resource cap was raised, and no memory-pressure failure occurred.
+Run-1 and public-1..3 were focused arithmetic/qualification/elaboration errors,
+not counterexamples. Join-1 exposed the previously known ABS dependency of
+the reused round-5 circle closure (`AspisQM31InverseRefine`). Join-2 uses the
+same ABS object reference as the accepted round-5 join:
+`W/p0/dig/objs:W/p0/abs/objs:$(cat W/p0/lead/lean_path_verifier.txt)`.
+No object tree was copied and no ABS source/object was modified. All new leaf
+checks before the join used the brief's canonical verifier path.
+
+`P0-DIG-R6-DEPENDENCIES.json` snapshots the final overlay's 66 lane/environment
+source and object modules; all 66 sources match this worktree. Read-only
+emission, ported-model and Aeneas/Mathlib object sets were reused, as were
+unchanged round-5 primitive proofs. The lane footprint is 19 MiB. No package-
+wide/frozen-manifest replay, Rust/SBF rebuild, adversarial suite, or unchanged
+full regression was run. The final overlay is the focused coherence check;
+its only rerun was justified by the missing ABS reference. No source changed
+after the final successful checks.
+
+Established: the emitted resume+scalar_k row-33 value bridge, saved-state32
+identification and one-row rowsR33 interface; emitted final-suffix composition
+on the same causal input bytes; an explicit 0–39 byte-operation schedule with
+challenge/final-state equality to chainR33/rowsR33; its Digest32 execution
+under dig H for every H; the exact opaque-public initialization/length-reject
+behavior; and the row-message supplier inventory above.
+
+The operation schedule is a source-inspected extraction and a proved
+normalization, not an equality to the entire emitted verify_hooked term.
+The remaining caller deliverable is to compose the emitted primitive equations
+with msgsOf (including claims_bytes_protocol_refines and corrected public
+bytes), and split the real parser/arithmetic/query/certificate early returns.
+In particular a model totalization after query exhaustion must not be
+reported as actual source continuation to row 39. No successful-query premise
+has been added to hide that obligation, and no source acceptance/security
+claim or source query-log transport is asserted here.
+
+Status: target not yet established.
+
+## Lead review of round 6 (zk-11, 16 November 2026)
+
+Accepted.
+- Row-33 obligation 3 (resume, then scalar_k, at row 33, equal to rowsR33's step) is proved at value level under dig H.
+- The extracted rows 0-39 operation schedule, interpreted with the actual Digest32 calls, equals rowsR33's challenges and final state.
+- The message-supplier table is recorded for msgsOf.
+The equality is with the extracted schedule, not yet with the whole emitted verify_hooked term. The caller join (Phase 3, item 17) must split every early-failure case listed under "For the eventual caller join". The model's total runner is not evidence that the Rust continues past a failure.
+Status: target not yet established.
