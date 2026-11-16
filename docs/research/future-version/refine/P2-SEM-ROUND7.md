@@ -635,3 +635,51 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Shared-selector destination update
+
+Local source-helper refinement of the actual shared-selector update. The two source from_fn lane builders are proved identical as symbolic functions; the already refined four-lane pack is then multiplied by the canonical shared selector before the actual destination addition/write. Output canonicality and exact scaled contribution are proved. Hypotheses: canonical selector, source/destination lanes, start+N≤96 and group<24 (the named arithmetic/address domains). No new contract or model/source-result premise. First focused check passed; the inclusive loop and top-level shared consumer are next.
+
+AspisSemanticSharedPreweightedUpdate.lean:11
+
+```lean
+theorem shared_preweighted_lanes_eq {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (start g : Usize) :
+    core.array.from_fn 4#usize
+      (add_preweighted_shared_selector.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 N) (g,start,a) =
+    core.array.from_fn 4#usize
+      (add_preweighted.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 N) (g,start,a)
+```
+
+AspisSemanticSharedPreweightedUpdate.lean:19
+
+```lean
+theorem shared_preweighted_update {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (packed : Array aspis_core.field.QM31 24#usize) (start g : Usize) (selector : aspis_core.field.QM31)
+    (cs : CanonQM31 selector) (h : start.val+N.val≤96) (hg : g.val<24)
+    (hc : ∀ j, CanonQM31 (arrayAt a j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ b, (do
+      let lanes ← core.array.from_fn 4#usize
+        (add_preweighted_shared_selector.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 N) (g,start,a)
+      let q ← Array.index_usize packed g
+      let q1 ← aspis_core.field.qm31_pack_base4 (Array.to_slice lanes)
+      let weighted ← aspis_core.field.QM31.mul selector q1
+      let q2 ← aspis_core.field.QM31.add q weighted
+      Array.update packed g q2) = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = absQM31 (arrayAt packed j) +
+        if j.val=g.val then absQM31 selector*preweightedGroup a start.val g.val else 0)
+```
+
+Validation: P2-SEM-r7-sharedupdate-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.49.
+Maximum resident set size (kbytes): 4182180.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.shared_preweighted_lanes_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AspisRefine.Semantic.shared_preweighted_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
