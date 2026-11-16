@@ -539,3 +539,28 @@ hornerloops-2 passed: exit 0, wall 4.00 s, peak RSS 3,935,652 KiB, swaps 0;
 all six audits exactly propext, Classical.choice, Quot.sound. Attempt 1 needed
 bind_tc_ok for the new preparation bind, retained in compile JSON. The generic
 lemma compiled first, then these emitted consumers; no manifest replay.
+
+## Equality-factor arithmetic for terminal_parts
+
+AspisSemanticEqualityFactor.lean:8 equality_factor_refines proves the exact
+emitted callback result and canonicality, with its abstraction equal to one
+factor of the model eqValue product. Inputs a and b must be canonical, the
+named arithmetic domain; no other hypotheses or external contracts. This is
+one source helper, not the complete equality product or terminal_parts.
+
+```lean
+theorem equality_factor_refines (a b : aspis_core.field.QM31)
+    (ha : CanonQM31 a) (hb : CanonQM31 b) :
+    ∃ z, equality_value.closure.Insts.CoreOpsFunctionFnPairQM31QM31QM31.call () (a,b) =
+        .ok z ∧ CanonQM31 z ∧
+      absQM31 z = 1 - absQM31 a - absQM31 b + absQM31 a * absQM31 b +
+        absQM31 a * absQM31 b
+```
+
+equalityfactor-2 passed: exit 0, wall 4.32 s, peak RSS 3,104,496 KiB, swaps 0;
+audit exactly propext, Classical.choice, Quot.sound. Attempt 1 needed exposure
+of Aeneas.Std.uncurry. A dependent equalityvalue-1 was mistakenly launched
+before this predecessor was green and failed immediately on the absent
+object (0.20 s); its receipt is retained. There was no dependency rebuild,
+resource escalation, memory failure or full regression. Further dependent
+validation resumed only after equalityfactor-2 passed.
