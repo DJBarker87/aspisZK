@@ -31,6 +31,12 @@ elab "source_head" h:ident : tactic => withMainContext do
       | _ => do
         let beta := old.headBeta
         if beta != old then pure beta
+        else if let some app ← matchMatcherApp? old true then
+          let ds ← app.discrs.mapM fun d => withReducible (whnf d)
+          if ds != app.discrs then pure ({ app with discrs := ds }.toExpr)
+          else if let some red ← reduceRecMatcher? old then pure red
+          else throwError "symbolic matcher head"
+        else if let some red ← reduceProj? old then pure red
         else if let some red ← reduceRecMatcher? old then pure red
         else if old.isAppOf ``core.result.Result.map_err ||
             old.isAppOf ``core.result.Result.Insts.CoreOpsTry.branch ||
@@ -61,12 +67,20 @@ elab "source_if" h:ident : tactic => withMainContext do
     | rw [ite_eq_left hc] at $h:ident
     | rw [ite_eq_right hc] at $h:ident)))
 
+open Lean in
+private partial def sourceDiscrBase : Expr → Option Expr
+  | e@(.fvar _) => some e
+  | .proj _ _ e => sourceDiscrBase e
+  | .mdata _ e => sourceDiscrBase e
+  | e => if e.isAppOf ``Prod.fst || e.isAppOf ``Prod.snd then
+      sourceDiscrBase e.getAppArgs.back! else none
+
 open Lean Meta Elab Tactic in
 elab "source_match" h:ident : tactic => withMainContext do
   let decl ← (← getFVarId h).getDecl
   let lhs := decl.type.getAppArgs[1]!
   let some app ← matchMatcherApp? lhs true | throwError "no head matcher"
-  let some d := app.discrs.find? Expr.isFVar | throwError "no symbolic discriminant"
+  let some d := app.discrs.findSome? sourceDiscrBase | throwError "no symbolic discriminant"
   let ds ← PrettyPrinter.delab d
   evalTactic (← `(tactic| cases ($ds)))
 
