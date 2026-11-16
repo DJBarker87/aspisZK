@@ -88,5 +88,17 @@
     "file": "docs/research/future-version/lean/refine/AspisResultTupleCut.lean",
     "line": 21,
     "full_statement": "theorem second_triple_bind_eq_ok_iff {\u03b1 \u03b2 \u03b3 \u03b4 : Type} (m : Result (\u03b1 \u00d7 \u03b2 \u00d7 \u03b3))\n    (f : \u03b1 \u2192 \u03b2 \u2192 \u03b3 \u2192 Result \u03b4) (z : \u03b4) :\n    (do let (a,b,c) \u2190 m; f a b c) = .ok z \u2194\n      \u2203 a b c, m = .ok (a,b,c) \u2227 f a b c = .ok z"
+  },
+  {
+    "name": "AspisRefine.second_pair_bind_std_eq_ok_iff",
+    "file": "docs/research/future-version/lean/refine/AspisResultTupleCut.lean",
+    "line": 35,
+    "full_statement": "theorem second_pair_bind_std_eq_ok_iff {\u03b1 \u03b2 \u03b3 : Type} (m : Result (\u03b1 \u00d7 \u03b2))\n    (f : \u03b1 \u2192 \u03b2 \u2192 Result \u03b3) (z : \u03b3) :\n    Aeneas.Std.bind m (fun p => let (a,b) := p; f a b) = .ok z \u2194\n      \u2203 a b, m = .ok (a,b) \u2227 f a b = .ok z"
+  },
+  {
+    "name": "AspisRefine.second_triple_bind_std_eq_ok_iff",
+    "file": "docs/research/future-version/lean/refine/AspisResultTupleCut.lean",
+    "line": 46,
+    "full_statement": "theorem second_triple_bind_std_eq_ok_iff {\u03b1 \u03b2 \u03b3 \u03b4 : Type} (m : Result (\u03b1 \u00d7 \u03b2 \u00d7 \u03b3))\n    (f : \u03b1 \u2192 \u03b2 \u2192 \u03b3 \u2192 Result \u03b4) (z : \u03b4) :\n    Aeneas.Std.bind m (fun p => let (a,b,c) := p; f a b c) = .ok z \u2194\n      \u2203 a b c, m = .ok (a,b,c) \u2227 f a b c = .ok z"
   }
 ]
