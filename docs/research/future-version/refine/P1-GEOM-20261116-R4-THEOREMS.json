@@ -112,5 +112,29 @@
     "file": "docs/research/future-version/lean/refine/AspisSecondFoldRhs2.lean",
     "line": 12,
     "full_statement": "theorem second_fold_rhs2 (openings : Slice U8) (queries : Array U32 22#usize)\n    (rho : aspis_core.field.QM31) (cr : CanonQM31 rho)\n    (alpha : Array aspis_core.field.wide_exact.WideExact 2#usize)\n    (g : Array aspis_core.field.wide_exact.WideExact 29#usize)\n    (geometry : aspis_r1_cost_probe.verifier.QueryGeometry) (hook : Hook)\n    (q : Fin 22 \u2192 Fin 262144) (d : AspisR1.MatchingSupport.Data AspisWideTower.WideExact)\n    (hlen : openings.val.length = 22*832)\n    (hg : \u2200 (i : Usize) (hi : i.val < 22), \u2203 a : Array aspis_core.field.M31 5#usize,\n      aspis_r1_cost_probe.verifier.QueryGeometry.for_query geometry i = .ok a \u2227\n      \u2200 k : Fin 5, CanonM31 (a.val[k.val]'(by simp)) \u2227\n        absM31 (a.val[k.val]'(by simp)) = (modelGeometry (q \u27e8i.val,hi\u27e9) k)\u207b\u00b9)\n    (hf : \u2200 i : Fin 22, \u2200 k : Fin 4, AspisR1.FoldedLeafCodec.decodeWide\n      (codecModelBytes (finalMessageCell (finalSecondLeaf (finalSecondRecord openings i.val)) k.val)) =\n        some (d.V (AspisR1.childIndex (AspisR1.parentIndex (n := 65536) (q i)) k)))\n    (ca : CanonE (alpha.val[1]'(by simp)))\n    (ea : absE (alpha.val[1]'(by simp)) = d.alpha1)\n    (sums : FoldSums) (hsums : fold_sums openings queries rho alpha g geometry hook = .ok (.Ok sums)) :\n    CanonE sums.rhs2 \u2227 absE sums.rhs2 = AspisFuture.StageD.rhs2Of\n      (algebraMap QM31Exact AspisWideTower.WideExact) (absQM31 rho)\n      (AspisR1.QueryResidualBridge.values d q)"
+  },
+  {
+    "name": "AspisRefine.second_sibling_injective",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldConflict.lean",
+    "line": 13,
+    "full_statement": "theorem second_sibling_injective : Function.Injective secondSiblingQueries"
+  },
+  {
+    "name": "AspisRefine.second_sibling_parent",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldConflict.lean",
+    "line": 18,
+    "full_statement": "theorem second_sibling_parent :\n    parentIndex (n := 65536) (secondSiblingQueries 0) = parentIndex (n := 65536) (secondSiblingQueries 1)"
+  },
+  {
+    "name": "AspisRefine.second_sibling_first_occurrence",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldConflict.lean",
+    "line": 24,
+    "full_statement": "theorem second_sibling_first_occurrence :\n    OraclePortStoredDecisionDraftC4.selectedPosition secondSiblingQueries 2 0 = some 0"
+  },
+  {
+    "name": "AspisRefine.second_constant_payload_conflict",
+    "file": "docs/research/future-version/lean/refine/AspisSecondFoldConflict.lean",
+    "line": 30,
+    "full_statement": "theorem second_constant_payload_conflict (ix iy iz : AspisWideTower.WideExact) :\n    finalCubic 0 (finalSharedChannels ix iy iz (fun _ => 0)) = 0 \u2227\n    finalCubic 0 (finalSharedChannels ix iy iz (fun _ => 1)) = 1"
   }
 ]
