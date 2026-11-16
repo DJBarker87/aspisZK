@@ -107,3 +107,22 @@ are not privacy figures; privacy records stay per proof (owner rule).
 6. Instantiate S with zk-72's simulator when its open obligations close (PublicChartConstruction, PublicNormalForm,
    PublicScheduleLaw, and the remaining limbs).
 Until all of that is done: "redirect resistance of observed proofs: not established".
+
+## 7. The privacy lead's reading of S1-S5 (zk-72, 16 November 2026; model level, local branches, nothing established)
+
+- S1 fits. The commitment lane's simulator works over an existing table it never overwrites, with the conflict charged per prior entry: about |T|·(opened leaves)/2^256, plus salt-hit and collision terms. Owed by zk-72: one explicit single-call bound in |T|, including entries S defined in earlier calls.
+- S2. The only points S defines are the OPENED salted-leaf points, with grammar 10 || tag || payload || salt32. The answer at each is the uniform leaf label S committed to earlier. Unopened leaves define no oracle point. Nodes, roots, absorptions and challenge derivations are ordinary lazy reads. S does not run the seed or expansion derivation: masks are ideal uniform, and the seed/sampler terms are charged on the Real side of the hybrid (seed term about 2^-188.7). This simplifies L2: the only programmed entries are opened-leaf labels, already set when read.
+- S3 holds by construction, and the lemma is owed. S never chooses a challenge and back-fills the oracle.
+- S4. Up to eight attempts per proof; attempt k uses the caller's public key k as nonce. Rejection sources: nonce-reservation refusal, the public challenge checks, mask-sample exhaustion, and pole events. c_S and the Real count are owed.
+- S5 is the statement's quantifier.
+
+### Consequence for the bound (recorded now; this changes the expected headroom)
+Two refusal sources are charged, not simulated exactly, and RR inherits both PER PROVE CALL:
+1. Pole events, which are witness-dependent: about 2^-111 per proof in the current ledger, the largest term. In εRR
+   this is Q_P·2^-111. That alone stays below 2^-100 only for Q_P ≤ 2^11 = 2048 observed proofs. Over a lifetime
+   campaign of honest withdrawals this is not enough, so the 100-bit target for RR is NOT reachable on the current
+   simulator ledger unless (a) the pole charge shrinks, (b) poles are simulated exactly, or (c) the per-call
+   distance is shown not to compound across calls. This must be resolved, not hidden. It is not decided here.
+2. A residual class of witness-dependent refusals is OPEN, bounded only by 1. Until it closes, εSim_j ≤ 1 and RR has
+   no non-trivial bound.
+Also still open on the privacy side: round-message coverage (a third prover check) and 16 limbs of the last step.
