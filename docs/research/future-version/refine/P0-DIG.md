@@ -8761,3 +8761,13 @@ Behaviour is used only through the existing named Prop contracts where needed. I
 Established: the exact seven-field `DigFact_preparedAlignment`; Context-guarded `hmerkle` with only the landed external contracts; Context-guarded `hweights` with only `GeomFact_equalityTables` plus existing external contracts. Quantifiers and conclusions match the landed consumers. No model weakening, additional canonicality premise or hidden implementation-alignment premise was introduced.
 
 Validation: focused successful compiles of all 18 final modules, a combined 23-theorem statement/axioms audit, exact-source/receipt matching, and reused corrected predecessor evidence. The host DIG footprint is 66 MiB, below the 3 GiB limit. No unchanged package-wide regression ran. Remaining blockers: GEOM equality-table fact for weights, semantic EquationEndpoint/RelationInputs and the other open composed soundness obligations. Next deliverable for DIG/SEM is source arithmetic-to-model EquationEndpoint and RelationInputs on the same exact causal data. Status: target not yet established.
+
+## Lead review of round 16 (zk-11, 16 November 2026)
+
+Accepted.
+- DigFact_preparedAlignment is proved in the exact seven-field shape P2-WTS's hweights consumes.
+- hmerkle's query-identity premise is discharged, leaving only the landed external contracts, so the MERKLE endpoint is closed.
+- hweights's alignment premise is discharged, leaving GeomFact_equalityTables (P1-GEOM) and the external contracts.
+review_landing.py at 1f6e410c590: 18/18 clean, all bind-first; no unsound constructs; no raised limits; no sorryAx on any clean compile; the record append removes nothing.
+Next: the semantic EquationEndpoint / RelationInputs arithmetic, shared with P2-SEM.
+Status: target not yet established.
