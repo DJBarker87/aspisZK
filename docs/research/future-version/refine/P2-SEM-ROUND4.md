@@ -382,3 +382,36 @@ collection hashes the uploaded host source. No proof claim used that failed
 attempt. Full receipts in ROUND4-COMPILES.json. No full replay.
 
 Status: target not yet established.
+
+## Complete internal_linear_lazy source-to-model refinement
+
+AspisSemanticPoseidonInternal.lean closes actual pinned internal_linear_lazy
+against unchanged R0P.poseidonInternalLinear: actual successful execution,
+canonical output, and every model lane equality. The only hypothesis is
+canonical input state, the named field arithmetic domain. All inner/outer
+loop bounds, intermediate canonicality, Usize progress/decrement, u64 sums,
+shift-count and shifted-value bounds, zero subtraction safety, and <2^62 raw
+reducer domains are proved inside the composed dependency closure. The
+coordinate transport does not assume source success or a model equation.
+No PlatformWord64, external axiom or external contract is used.
+This closes the requested internal linear helper, not the complete state-only
+Poseidon oracle, item 7, composition_parts, terminal_parts or EquationEndpoint.
+
+AspisSemanticPoseidonInternal.lean:13
+
+```lean
+theorem state_internal_linear_refines (state : Array aspis_core.field.QM31 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) :
+    ∃ out, internal_linear_lazy state = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j : Fin 16, absQM31 (arrayAt out j) =
+        R0P.poseidonInternalLinear (fun k => absQM31 (arrayAt state k)) j)
+```
+
+P2-SEM-r4-poseidoninternal-2: exit 0, wall 7.79s, peak RSS 4,184,264 KiB,
+swap 0; audit exactly propext, Classical.choice, Quot.sound. Attempt 1 failed
+on Nat-cast versus OfNat syntax, an initial-array let alias, and ambiguous
+dite tactic names. No source-domain change or counterexample. Exact receipts,
+command, source hash/revision in ROUND4-COMPILES.json. No full replay.
+
+Status: target not yet established.
