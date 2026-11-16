@@ -172,3 +172,52 @@ This closes source column-sum construction, before the final state-plus-sum
 loop and model external-layer composition.
 
 Status: target not yet established.
+
+## Output raw-cell arithmetic
+
+AspisSemanticPoseidonOutputCell.lean:11
+
+```lean
+theorem state_column_index (i : Usize) : (i &&& 3#usize).val = i.val%4
+```
+
+AspisSemanticPoseidonOutputCell.lean:17
+
+```lean
+theorem state_nat_bound (state : Array aspis_core.field.QM31 16#usize)
+    (k : Nat) (j : Fin (4#usize).val) : stateNat state k j < 2^32
+```
+
+AspisSemanticPoseidonOutputCell.lean:26
+
+```lean
+theorem state_column_bound (state : Array aspis_core.field.QM31 16#usize)
+    (c : Fin 4) (j : Fin (4#usize).val) : stateColumnNat state c j < 2^34
+```
+
+AspisSemanticPoseidonOutputCell.lean:36
+
+```lean
+theorem state_external_output_cell (xs : Array U32 4#usize)
+    (sums : Array (Array U64 4#usize) 4#usize) (index limb : Usize)
+    (hl : limb.val < 4) (hs : ∀ c j, (arrayAt (arrayAt sums c) j).val < 2^34) :
+    ∃ raw, external_linear_lazy.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+        (xs,sums,index) limb = .ok (raw,(xs,sums,index)) ∧
+      raw.val = (arrayAt xs ⟨limb.val,by scalar_tac⟩).val +
+        (arrayAt (arrayAt sums ⟨index.val%4,by have := Nat.mod_lt index.val (by decide : 0<4); scalar_tac⟩)
+          ⟨limb.val,by scalar_tac⟩).val ∧ raw.val < 2^35
+```
+
+Local source helpers: low-bit/modulo-four agreement is width-generic;
+total source limbs and four-limb column sums have unconditional u32-derived
+bounds. Actual final raw-cell execution and no-wrap addition require only
+limb<4 (model limb domain) and sums<2^34, the bound proved for the constructed
+columns. Every source index is covered; masking always yields a bounded column.
+The complete output loop must discharge the sum premise using column_bound.
+No canonicality, width or external contract premise. Four audits exactly
+propext, Classical.choice, Quot.sound. P2-SEM-r5-outputcell-2: exit 0,
+wall 1.91s, peak RSS 4,185,540 KiB, swap 0. Attempt 1 failed on a local
+Fin-index alias in read simplification. Full receipts in ROUND5-COMPILES.json.
+Focused only, same HOLD check/8 GiB/no-swap scope. Full layer/oracle pending.
+
+Status: target not yet established.
