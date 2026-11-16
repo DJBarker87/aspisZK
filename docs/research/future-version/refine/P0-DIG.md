@@ -8321,3 +8321,35 @@ theorem readRows_semantic_prefix (D : LiteralByteProtocol.Decoder) (E : LiteralB
 ```
 
 These results derive the actual erased and restored entries, ordinary challenges, strict semantic-prefix read, word slots and payload readAt values. Actual parseSummed success is the only parsing premise; row bounds are derived from it. Generic readAt accepts a payload decode already proved by the strict codec theorems; the concrete reader discharges it. No native success, Guard, input existence or matching-data conclusion is assumed. They do not prove arithmetic matching or EquationEndpoint. All final audits use only propext, Classical.choice and Quot.sound. CausalEntries attempt 1 and TypedEntries attempts 1–2 were elaboration diagnostics; successful attempts 2 and 3 plus StrictReaderComponents attempt 1 are recorded with exact commands, source hashes, base revisions, corrected LEAN_PATH, zero exits, wall/RSS/swap and audit output in P0-DIG-R15-COMPILES.json. No resource limit changed.
+
+### Seventeenth compiled piece: strict matching-data reader
+
+`lean/refine/AspisDigOpeningViewRead.lean:7` (model reader theorem):
+
+```lean
+theorem opening_view_exists
+    (rs : LiteralAcceptanceTerminal.TranscriptRounds)
+    (hlen : (rs.take 25).length = 25)
+    (c1 : LiteralTranscript.C1Word) (c2 : LiteralTranscript.C2Word)
+    (hc1 : LiteralTranscript.c1At rs = some c1)
+    (hc2 : LiteralTranscript.c2At rs = some c2)
+    (semantic : List (R0P.Mask.SemMsgZ LiteralSemanticPrefix.E × LiteralSemanticPrefix.E))
+    (hs : LiteralSemanticPrefix.read LiteralOpeningView.eK 0 (rs.take 25) = some semantic)
+    (z0 z1 : LiteralChallengeRead.E)
+    (hz0 : LiteralChallengeRead.ordinaryAt rs 25 = some z0)
+    (hz1 : LiteralChallengeRead.ordinaryAt rs 26 = some z1) :
+    ∃ v, LiteralOpeningView.read rs = some v
+```
+
+`lean/refine/AspisDigStrictReaders.lean:14` (model reader theorem):
+
+```lean
+theorem strict_matching_read (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (pub : LiteralTranscript.Public) (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (q : Fin 22 → Fin 262144) (hp : AspisOneTx.parseSummed b = some parsed) :
+    ∃ data, LiteralMatchingData.read (readRows D E pub b parsed H q) = some data
+```
+
+strict_matching_read proves the existing LiteralMatchingData.read succeeds on (typedRows parsed q (transcript ... 40)).take 33, the exact strict reader expression in SemEndpoint. Its sole non-parameter hypothesis is actual parseSummed success. It proves no arithmetic matching equations or native RelationInputs. The generic opening_view_exists premises are the actual component reader equations and fixed first-25 length, all discharged in strict_matching_read. No Guard, Fields, input witness, public parse or native success is assumed.
+
+StrictReaders attempts 1–4 encountered component elaboration issues and then deterministic 200000-heartbeat normalization while using the concrete causal transcript under a dependent match. The replacement isolates the same match into opening_view_exists over an arbitrary row list; it never unfolds the transcript or raises a limit. OpeningViewRead attempt 1 corrected the two distinct existing C1Word/C2Word types. Final OpeningViewRead attempt 2 and StrictReaders attempt 5 passed (wall 0:05.54 / 0:06.34, RSS 4440544 / 4445816 KiB, swap 0). Both final audits list only propext, Classical.choice, Quot.sound. Exact commands, hashes, base revisions and corrected path are in the compile JSON.
