@@ -410,3 +410,52 @@ all four audits exactly propext, Classical.choice, Quot.sound. This dependent
 bridge reused the focused serializer/index/field-block proofs; no full replay.
 The complete exact command, source hash/base revision and capped receipt are
 in the compile JSON. No model/Rust/emission/library/toolchain source changed.
+
+## Selected-mask exponent tables and sparse coefficient shape
+
+AspisSemanticMaskExponents.lean identifies both emitted exponent arrays with
+R0P.Mask.factorExponent and maskOnlyFactorExponent on all bounded indices,
+and proves exact .arrayOutOfBounds abort for the complementary Usize domain.
+The only hypotheses are i.val<16 / i.val<10 (model Fin domains) or their
+complements; callers of the lookup must meet the bounded domain. No field
+canonicality, width or external contract hypothesis is used.
+
+mask_exponent_23_absent proves the model table-shape fact that neither map
+hits 23. Together with the source lookup equations it rules out that target
+in either scatter table. It does not yet prove the initialized coefficient
+array remains zero there through the full emitted loops; that update invariant
+remains owed. No field powers, coefficient arrays or Horner cells are reduced.
+Classification: source-to-existing-model lookup refinement plus model sparsity
+lemma, not complete maskValue refinement.
+
+```lean
+-- AspisSemanticMaskExponents.lean:10
+theorem factor_exponents_refines (i : Usize) (hi : i.val < 16) :
+    ∃ e, Array.index_usize FACTOR_EXPONENTS i = .ok e ∧
+      e.val = (R0P.Mask.factorExponent ⟨i.val, hi⟩).val
+
+-- AspisSemanticMaskExponents.lean:19
+theorem mask_only_exponents_refines (i : Usize) (hi : i.val < 10) :
+    ∃ e, Array.index_usize MASK_ONLY_FACTOR_EXPONENTS i = .ok e ∧
+      e.val = (R0P.Mask.maskOnlyFactorExponent ⟨i.val, hi⟩).val
+
+-- AspisSemanticMaskExponents.lean:27
+theorem factor_exponents_outside (i : Usize) (hi : 16 ≤ i.val) :
+    Array.index_usize FACTOR_EXPONENTS i = Result.fail .arrayOutOfBounds
+
+-- AspisSemanticMaskExponents.lean:34
+theorem mask_only_exponents_outside (i : Usize) (hi : 10 ≤ i.val) :
+    Array.index_usize MASK_ONLY_FACTOR_EXPONENTS i = Result.fail .arrayOutOfBounds
+
+-- AspisSemanticMaskExponents.lean:42
+theorem mask_exponent_23_absent :
+    (∀ i : Fin 16, (R0P.Mask.factorExponent i).val ≠ 23) ∧
+    (∀ i : Fin 10, (R0P.Mask.maskOnlyFactorExponent i).val ≠ 23)
+
+```
+
+maskexponents-1 passed: exit 0, wall 5.92 s, peak RSS 4,170,768 KiB, swaps 0.
+All five audits are subsets of propext, Classical.choice, Quot.sound; the
+sparsity theorem uses only propext and Quot.sound. The small 16/10-way table
+index dispatches are evaluated; no large recurrence or generated certificate.
+Exact command/source hash/base revision/resource receipt is in compile JSON.
