@@ -7340,3 +7340,59 @@ RoundsState attempt 4: exit 0, 0:06.56, RSS 4434812 KiB, swaps 0. No cap or
 heartbeat limit was raised; no memory-pressure event occurred. Every
 intermediate attempt, exact source hash, and diagnostic is retained.
 Status: target not yet established.
+
+### Fifth compiled piece: verify_finish_unobserved state
+
+`lean/refine/AspisDigSemanticFinishState.lean:11` (local source-helper):
+
+```lean
+theorem prefix_circle_success (H : Oracle) (p : r1_wire.Prefix) (t out : T)
+    (row : U8) (vr : r1_wire.ValidatedRecord) (q : aspis_core.circle.SecureCirclePoint)
+    (hr : r1_wire.Prefix.validated_record p row = .ok (.Ok vr))
+    (hc : r1_wire.SemanticTranscript.circle_validated (dig H) t vr = .ok (.Ok q,out)) :
+    out = prefixStep H p t row
+```
+
+`lean/refine/AspisDigSemanticFinishState.lean:25` (local source-helper):
+
+```lean
+theorem verify_finish_success (H : Oracle)
+    (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
+    (p : r1_wire.Prefix) (t : T)
+    (challenges : aspis_core.state_only_prefix.r0.Challenges)
+    (sem : r1_semantic.Verified Unit)
+    (h : r1_semantic.verify_finish_unobserved (dig H) pub p t challenges = .ok (.Ok sem)) :
+    sem.transcript = prefixStep H p
+      (prefixStep H p (roundRows.foldl (prefixStep H p) t) 25#u8) 26#u8
+```
+
+These statements use only the displayed actual source success equations.
+The verify_finish theorem handles the claims, terminal, masked-terminal and
+circle checks by inversion of their actual successful control flow; it does
+not assume any arithmetic identity or state equation. Its conclusion includes
+the ten semantic rows followed by native circle rows 25 and 26, before the
+opening reseed in Transcript.new. Attempts 1/2 failed on no-progress
+simplification at already-reduced source branches; attempt 3 passed: exit 0,
+0:07.19, peak RSS 4434908 KiB, swaps 0, unchanged cap/heartbeat limit.
+
+The final prefix_circle_success audit has the three logical axioms and
+`core.result.Result.unwrap_or_else` (CoreOptionResultCombinators, HM-C).
+The final verify_finish_success audit additionally lists these pinned
+externals, each matched to the verifier trust map:
+
+| Emitted external | Trust row |
+| --- | --- |
+| alloc.collections.TryReserveError | AllocatorABICompilerSourceToELF + TrustedStd (type) |
+| BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from | AllocatorABICompilerSourceToELF + TrustedStd |
+| alloc.vec.Vec.into_boxed_slice | AllocatorABICompilerSourceToELF + TrustedStd |
+| alloc.vec.Vec.try_reserve_exact | AllocatorABICompilerSourceToELF + TrustedStd |
+| core.array.Array.map | CoreArraySliceOps (HM-D) |
+| core.option.Option.Insts.CoreCmpPartialEqOption.eq | CoreOptionResultCombinators (HM-C) |
+| core.ops.range.Range.Insts.CoreCloneClone.clone | TrustedStd |
+
+All are declarations in pinned TypesExternal_Template/FunsExternal_Template;
+the map is research's ASPIS-VERIFIER-TRUST-MAP-d634ff96a62.tsv. Their presence
+comes from the actual source functions in the success antecedent. These
+state projections use no behavioural property of any of them, so introduce
+no external contract premise or new axiom. The successful audit contains
+no other axiom, sorryAx or ofReduceBool. Status: target not yet established.
