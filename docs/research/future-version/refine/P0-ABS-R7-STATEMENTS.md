@@ -312,3 +312,59 @@ theorem first_selected_context
       FirstSelectedRepresentation openings p.queries q i.data
 ```
 
+## Published interface definitions
+
+These are copied for statement audit from the unchanged interface files.
+
+`AspisJoinInterface.lean:34`
+
+```lean
+def Context (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
+    (pub : Public) (proof : Slice U8) (H : Bytes → State) (mpub : Semantic.ModelPublic)
+    (parsed : Parsed) (p : verifier.Prepared) (g : G)
+    (q : Fin 22 → Fin 262144) (i : SourceInputs) : Prop :=
+  Semantic.absPublic pub = .ok (some mpub) ∧
+  AspisOneTx.parseSummed (codecModelBytes proof) = some parsed ∧
+  verifier.candidate.one_tx.prepare_packed (dig H) pub proof () .NONE
+    (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO) = .ok (.Ok p,g) ∧
+  queries (AspisOneTx.take33 (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40)) = some q ∧
+  input parsed q (AspisOneTx.take33 (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40)) = some i
+```
+
+`AspisJoinInterface.lean:45`
+
+```lean
+def FoldContext (proof : Slice U8) (p : verifier.Prepared)
+    (geometry : verifier.QueryGeometry) (openings : Slice U8) : Prop :=
+  verifier.QueryGeometry.for_range p.queries 0#usize compact.QUERIES = .ok (.Ok geometry) ∧
+  ∃ a b, compact.OFF_OPENINGS = .ok a ∧ compact.OFF_NODES = .ok b ∧
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8)
+      proof { start := a, «end» := b } = .ok openings
+```
+
+`AspisJoinInterface.lean:109`
+
+```lean
+def FirstFoldEndpoint (openings : Slice U8) (p : verifier.Prepared) (g : G)
+    (geometry : verifier.QueryGeometry) (d : Relation.ModelData)
+    (q : Fin 22 → Fin 262144) (rho : KQ) : Prop :=
+  ∀ sums, verifier.candidate.one_tx.fold_sums openings p.queries p.rho p.alpha g geometry .NONE =
+      .ok (.Ok sums) →
+    core.cmp.PartialEq.ne.trait_default
+      aspis_core.field.wide_exact.WideExact.Insts.CoreCmpPartialEqWideExact
+      sums.lhs1 sums.rhs1 = .ok false →
+    AspisAcceptance.FirstBatch LiteralOpeningView.eK rho d q
+```
+
+`AspisJoinInterfaceOC.lean:37`
+
+```lean
+def FirstFoldEndpointOCA (H : Bytes → State) (parsed : Parsed)
+    (openings : Slice U8) (p : verifier.Prepared) (g : G)
+    (geometry : verifier.QueryGeometry) (d : Relation.ModelData)
+    (q : Fin 22 → Fin 262144) (rho : KQ) : Prop :=
+  (eval H (AspisOneTx.verifyMergedAll parsed q)).2 = true →
+  ¬ Collision.LeafDupColl H parsed q →
+  FirstFoldEndpoint openings p g geometry d q rho
+```
+
