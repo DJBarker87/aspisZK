@@ -173,8 +173,12 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
 
 - Proof obligations named during extraction: O-BORROW; the stored-root/frontier Pool invariant (set at initialize, kept by check A and the append, used by settlement); the 2g append's precondition; the S1 wrapping sites (1,289); the shift-cast bounds.
 - Row 33: closed at model level before the pin, under the owner's single-item exception (future-version a4ea930a10a and e14965423ad: AspisR33 top theorems with unchanged statements apart from the experiment; OLD/NEW acceptance correspondence). Open: Rust refinement of row 33, the artifact connection, campaign accounting, and downstream users still naming the old experiment.
-- Owed by the privacy lead, not blocking the pin:
-  - the prover timing gate (+10 % stop rule): before = 3d700effcabe, after = the pin, interleaved runs, in the quiet hour from 16 November;
+- Owed by the privacy lead at the pin (both now closed):
+  - CLOSED (16 November): the prover timing gate (+10 % stop rule) passes, recorded as NOISY-PASS.
+    - Setup: base 3d700effcabe against the pin 3df10bfced17; seven interleaved pairs per case after a discarded warm-up; release build, Rust 1.94.1; each run in its own 4 GiB scope; in the quiet hour.
+    - Transfer median 39.94 s → 39.78 s (ratio 0.9960). Withdrawal median 38.92 s → 39.23 s (ratio 1.0080). Ratios of the minimums: 0.9997 and 0.9992. The pin's span includes the durable nonce reservation, about 0.01 s.
+    - Why "noisy": the host's 1-minute load never fell below 2 before the first run, because of the privacy lead's own proof jobs. No pair had load above 4, and none was discarded or repeated.
+    - Record: PIN-TIMING.md and receipts under evidence/pv-aspis-pin-20261116/pin-timing/ on codex/pv-aspis-pin-20261116 (privacy lead's branch, not pushed). These are measurements of these runs on the build host, not a guarantee.
   - CLOSED (16 November): the candidate's release suites have all finished, the probe suites' last long case included. The only failures anywhere are the two known prover ones, and no existing test outcome changed. The three table hashes and the twelve planner cases match their pins. Evidence head 7c4ffa9d58e7 on codex/pv-aspis-cand-20261115 (privacy lead's branch, not pushed; compiled source ad4956469732, which is the pin's source outside evidence/), report FINAL2.md. This is a fixture test record and proves nothing.
 - The joint import of the verifier and Pool emissions, needed before the payment-level join (refinement plan Phase 3, item 19). Lean refuses the joint import: the two external templates declare 26 identical global names. Until the lead installs a gated packaging step in the driver, verifier-Pool relations go through model-level statements proved in separate environments. The step's rules:
   - the step changes only the external templates;
