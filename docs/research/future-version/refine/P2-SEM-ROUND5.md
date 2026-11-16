@@ -397,3 +397,57 @@ Full receipts in ROUND5-COMPILES.json; focused only, same HOLD check/cap.
 This closes ordinary full_round, before packed rounds and interpolated pairs.
 
 Status: target not yet established.
+
+## Packed-path matrix construction
+
+AspisSemanticPoseidonPackedMatrix.lean:18
+
+```lean
+theorem state_packed_matrix_cell_eq (input : StateMatInput) (output limb : Usize) :
+    external_local_packed_raw.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+      (input,output) limb =
+    external_linear_lazy_row.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+      (input,output) limb
+```
+
+AspisSemanticPoseidonPackedMatrix.lean:25
+
+```lean
+theorem state_packed_matrix_row (input : StateMatInput) (output : Usize) (ho : output.val<4) :
+    ∃ a : Array U64 4#usize, core.array.from_fn 4#usize
+        external_local_packed_raw.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64
+        (input,output) = .ok a ∧
+      ∀ j, (arrayAt a j).val = stateMatCell input ⟨output.val,ho⟩ j
+```
+
+AspisSemanticPoseidonPackedMatrix.lean:18
+
+```lean
+theorem state_packed_matrix_cell_eq (input : StateMatInput) (output limb : Usize) :
+    external_local_packed_raw.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+      (input,output) limb =
+    external_linear_lazy_row.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+      (input,output) limb
+```
+
+AspisSemanticPoseidonPackedMatrix.lean:75
+
+```lean
+theorem state_packed_matrix_bound (input : StateMatInput)
+    (hc : ∀ k j, (arrayAt (arrayAt input k) j).val < 2147483647)
+    (o : Fin 4) (j : Fin (4#usize).val) :
+    stateMatCell input o j < 7*2147483647
+```
+
+Local source helpers identify the packed-path raw matrix cell with the
+already-refined matrix cell on its entire emitted domain, and prove actual
+nested from_fn execution and exact natural cells. Row helper needs output<4;
+outer theorem discharges every row bound. The strict 7P bound requires only
+canonical input limbs; callers owe it. No external contract/width premise.
+These do not yet close external_local_packed_raw or packed rounds.
+All four audits: propext, Classical.choice, Quot.sound.
+P2-SEM-r5-packedmatrix-2: exit 0, wall 2.79s, peak RSS 4,186,292 KiB,
+swap 0. Attempt 1 failed on Fin numeral normalization in the bound proof.
+Full receipts in ROUND5-COMPILES.json. Same focused capped/HOLD workflow.
+
+Status: target not yet established.
