@@ -6570,3 +6570,230 @@ There is no counterexample here to the actual S3 obligation, and it has not
 been weakened to successful or accepted executions.
 
 No host-only finding was needed. Status: target not yet established.
+
+
+## Round 13 — oracle-dependent context and the SemEndpoint guard
+
+Merged `origin/future-version` first, in one git operation. Round-12 head
+`da24333e901`; post-merge source base `79716ba3461ca00ff1d1c71284ab2d120e84dfae`.
+The merge message was amended after validation to add the required suffix;
+its source tree is unchanged. Final merge commit:
+`2d36d40da2f5f8d7f13e31c0385b89ddab8bcd09`; receipts retain the original
+compile-time base revision above.
+Read both addenda in `W/p0/dig/LEAD-NOTES.md` and all of
+`/Users/dominic/ZK/AGENTS.md`. The environment check passed all four pinned
+emission hashes. No Rust, emitted Lean, Aeneas or model source was changed.
+The emitted all-input call-count join remains parked; no further work on it
+was done. Campaign accounting remains with the owner. Round 12's next-cost
+work paragraph is historical and is not this round's next deliverable.
+
+### Oracle-dependent context
+
+`AspisRefine.Transport.transport_ctx`, `lean/refine/AspisDigTransport.lean:125`,
+is a model transport theorem, not discharge of the Rust refinement premise.
+Its full statement is:
+
+```lean
+theorem transport_ctx {Context : Type}
+    (RustAccepts : Context → (Bytes → State) → Input → Prop)
+    (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input)
+    (ctx : (Bytes → State) → Context) (g : Bytes → State) :
+    mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
+      rustFailureMass RustAccepts (ctx (extendWith (domain (lengthLimit P)) H g)) D P
+        (extendWith (domain (lengthLimit P)) H g)) ≤
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        RawRecordedOracleExtractionMassBin.failureMass
+```
+
+The only Prop hypothesis is the brief's unchanged all-context/all-oracle/
+all-input pointwise acceptance refinement. `ctx` and `g` are arbitrary
+functions; no independence, distribution, or constant-context premise is
+introduced. The proof applies the same indicator inclusion at `(ctx H,H)`
+and the unchanged finite-support extension law. It preserves the experiment,
+private-coin failure event and right-hand side. It does not establish the
+pointwise emitted acceptance implication or decide campaign accounting.
+
+### Guard check: construction succeeds; the public Fields conjunct obstructs the endpoint
+
+Audit the definitions, rather than the word “Fields”. In the recorded host
+source `x6/ported-src/AspisLib_Guard.lean:41` (the OraclePortAdmission module),
+`Guard p` is exactly tag 2, Schedule, and existence of a Fields witness.
+`D0InstanceAdmission.lean:17` defines Fields as:
+
+```lean
+SemanticPublicWire.parsePublic p.statement.pubBytes = some i.decoded ∧
+p.rounds[31]? = some (LiteralTranscript.erase i.m31,
+  (TranscriptView.Value.queries (.ok i.queryBytes), i.state31)) ∧
+p.rounds[32]? = some (LiteralTranscript.erase i.m32,
+  (TranscriptView.Value.ordinary i.rho, i.state32)) ∧
+LiteralTranscript.valid 31 i.m31 ∧ LiteralTranscript.valid 32 i.m32
+```
+
+There is no relation, fold, opening, Merkle, query-decoding, or matching-data
+condition in Fields. In particular it places **no constraint on i.data**;
+`OraclePortDataChoiceDraft.erased_fields_ignore_data` already records this.
+`Prepared.new`, pinned Funs.lean:12373–12504, branches on the emitted query
+result before returning Ok, and samples rho next. On the parser's two-fold
+path those rows are 31 and 32. Those two checks are early, not later fold or
+Merkle checks. Their equality to the corresponding model causal states
+still requires the emitted semantic-prefix/Prepared sampler composition;
+this round does not claim that missing composition has been proved.
+
+The important additional finding is Fields' **first** conjunct. The model
+parser consumes all of statement.pubBytes and accepts at most 1455 bytes
+(`SemanticPublicCodecComplete.parsed_length_bound`). `Messages.transcript`
+preserves those public bytes exactly. P2-SEM's already committed
+`AspisSemanticPublicSerialization.public_transfer_bytes` and
+`public_withdrawal_bytes` give the actual serialized lists on their explicit
+canonical field/transition domains; `AspisSemanticPublicEquation` gives
+lengths **1520 / 1524** (lines 135 / 140). `Semantic.absPublic` preserves all
+of these bytes. Thus the strict Fields public parse cannot hold for these
+public frames, independently of H, proof contents, successful samplers, or
+any later fold/Merkle checks. This reuses the existing public-binding suffix
+finding (`P2-SEM-ROUND1.md:100–137`); it does not remove the suffix or change
+the model. The tag 2 itself is fixed by `publicOfBytes`.
+
+Consequently the requested positive Guard theorem is not established: the
+obstruction is **not** a Fields check deferred until folds/Merkle. Splitting
+early/late relation endpoints alone cannot solve this public-codec mismatch.
+`PublicEndpoint` also asks for the same strict model public parse, so that
+conditional endpoint must not be treated as discharged on the pinned public
+serialization. Lead/P2-SEM must reconcile this already recorded codec join.
+This is recorded as an exact public-codec domain difference, not a reason
+to abandon the other obligations or silently restrict the emitted caller to
+shorter public frames. On the oversized model-frame subdomain, the strict
+public parse and hence Fields/Guard reject. No complete emitted
+successful-execution counterexample or accepted runtime fixture is claimed here; the new negative theorems are unconditional model
+facts on the oversized-public subdomain, and the serializer connection uses
+the prior P2-SEM theorem statements with their canonicality restrictions.
+
+### New guard-audit theorems
+
+All declarations are in `lean/refine/AspisDigGuard.lean`, namespace
+`AspisRefine.Messages`. These are model/construction facts, not complete
+source-to-model refinements. Full statements:
+
+```lean
+theorem msgsOf_schedule_shape (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (i : Nat) (hi : i < 33) :
+    UnifiedSampler.messageValid i (LiteralTranscript.erase (msgsOf D E pub b parsed H i))
+
+theorem transcript_schedule (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State) :
+    D0ScheduleAdmission.Schedule (AspisOneTx.take33 (transcript D E pub b parsed H 40))
+
+theorem transcript_not_fields_of_public_oversized (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hl : 1455 < pub.pubBytes.length) :
+    ¬ ∃ i, D0InstanceAdmission.Fields
+      (AspisOneTx.take33 (transcript D E pub b parsed H 40)) i
+
+theorem transcript_not_guard_of_public_oversized (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hl : 1455 < pub.pubBytes.length) :
+    ¬ OraclePortAdmission.Guard
+      (AspisOneTx.take33 (transcript D E pub b parsed H 40))
+```
+
+Locations: lines 16, 30, 48, 65 respectively. The shape lemma's `i < 33`
+selects the brief's first-33 prefix. Schedule has no Prop hypotheses at all.
+The negative lemmas' size hypothesis names the rejected model subdomain;
+it does not assume any acceptance or desired refinement conclusion. No
+trust contract or word-width hypothesis is introduced. No fields from later
+Rust checks are taken as premises. All byte and parser inputs are arbitrary,
+including rejected/short proof inputs. These results do not assert Fields
+on the remaining public-size domain or establish sampler/source-state joins.
+
+`oversized_public_domain_nonempty`, `AspisDigGuard.lean:76`, additionally
+proves (without hypotheses):
+
+```lean
+∃ pub : LiteralTranscript.Public, pub.tag = 2 ∧ pub.pubBytes.length = 1520
+```
+
+It establishes nonemptiness of the rejected size regime within the actual
+model frame carrier, without evaluating concrete oracle outputs or codec
+byte lists. It is not a claim that a full emitted verifier succeeds on that
+particular public value.
+
+### Validation
+
+`P0-DIG-R13-COMPILES.json` records every fresh attempt: exact target/argv,
+LEAN_PATH, source SHA-256, base revision, exit, wall time, peak RSS, swaps,
+cgroup limits/peak/events, admission log and full axioms output. Commands were
+sequential, with HOLD absent at each launch:
+
+```text
+FV_CAP_G=8 bash W/fv_slot.sh ATTEMPT 180 env LEAN_PATH=W/p0/dig/objs:$(cat W/p0/lead/lean_path_verifier.txt) /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o W/p0/dig/objs/MODULE.olean.new W/p0/dig/src/MODULE.lean
+```
+
+| Attempt / target | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| DIG13-transport-1 / AspisDigTransport | 1 | 0:08.98 | 4393860 | 0 |
+| DIG13-transport-2 / AspisDigTransport | 0 | 0:04.55 | 4401252 | 0 |
+| DIG13-guard-1 / AspisDigGuard | 1 | 0:08.11 | 4393008 | 0 |
+| DIG13-guard-2 / AspisDigGuard | 1 | 0:06.52 | 4388832 | 0 |
+| DIG13-guard-3 / AspisDigGuard | 0 | 0:06.75 | 4402796 | 0 |
+
+Transport attempt 1 tried specializing `transport` at function-valued Context;
+its definitional unification hit maxRecDepth. Attempt 2 used the direct
+pointwise indicator proof instead and passed. Guard attempt 1 found an
+unavailable List lemma name and maxRecDepth while simplifying the concrete
+1520-byte witness length. Attempt 2 used `getElem?_eq_some_iff` and a symbolic
+`List.length_replicate` rewrite; it exposed an ambiguous Byte annotation.
+Attempt 3 qualified the byte type and passed. No recursion limit or memory
+cap was raised. The final witness proof rewrites length symbolically and
+does not normalize a concrete byte list or recurrence.
+Failed-attempt `sorryAx` diagnostics are retained only as failure evidence;
+they are not accepted theorem audits. Final successful sources contain no
+sorry/admit, new axiom, native_decide or ofReduceBool.
+
+Accepted audits: all seven declarations printed by Transport attempt 2 use
+only `propext, Classical.choice, Quot.sound`. All five Guard attempt-3
+statements use only that set or a subset; `oversized_public_domain_nonempty`
+uses only `propext`. There are **no emitted external axioms** in these final
+audit outputs and no new behavioural contract hypotheses.
+
+| Final module | SHA-256 |
+| --- | --- |
+| AspisDigTransport | c3cf3ab4397e39a071b3c0ae092e3dce6127765ee4ab8a3a4fc5c3c1e96378d3 |
+| AspisDigGuard | eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369 |
+
+Transport attempt 2 waited in the wrapper's load admission loop before Lean
+started (exact times in the receipt); at the ten-minute review the job was
+still waiting, with no Lean reduction running. No admission rule was
+bypassed. All scopes used 8 GiB / 6 GiB high / swap max 0; no memory-pressure
+failure occurred. The lane footprint is 25 MiB. Old source/object versions
+were retained under `W/p0/dig/quarantine`; replacements were written to new
+files and renamed. Successful objects were installed only in the lane overlay.
+
+Read-only cached emission/model/Aeneas/Mathlib and prior DIG dependency objects
+were reused by reference. P2-SEM public serializer/length proofs were inspected
+and reused as recorded source evidence; they were **not** imported through a
+new lane overlay or recompiled here. The new guard audit depends on the
+existing model public-codec length lemma directly. No package-wide replay,
+full-manifest replay, runtime/adversarial suite or Rust gate ran: this is
+focused cached-object validation, not a formal release replay. Final static
+checks included `git diff --check` and a forbidden-mechanism source search.
+
+### Remaining blocker and next deliverable
+
+P2-SEM/lead must reconcile the pinned serializer's full public bytes with the
+strict model parser used by both PublicEndpoint and Fields. Moving relation,
+fold or Merkle conditions out of SemEndpoint will not discharge this exact
+public-parse conjunct. The separate early semantic-prefix/Prepared-to-model
+sampler join remains open; source query success cannot simply be identified
+with model row-31 success by equality of final outputs or query membership.
+Use the unconditional `transcript_schedule` now, and retain the exact negative
+Guard theorem when checking the public codec domain. No caller restriction,
+model rewrite, positive Guard theorem, full emitted success counterexample,
+or complete source-to-model acceptance refinement is claimed.
+
+The emitted all-input count join remains parked, and the owner retains the
+campaign-accounting decision. Status: target not yet established.
