@@ -236,3 +236,28 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Abstract packing window
+
+Local representation bridge: the source group packing equals the unchanged packing formula on the ordered abstract list, zero-extended at the window boundaries. No hypotheses beyond the displayed source array and natural addresses. Does not assert whole semantic residual correctness. window-1 failed on a dependent list-bound elaboration; window-2 passed.
+
+AspisSemanticPackedWindow.lean:15
+
+```lean
+theorem preweighted_group_window {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (start g : Nat) :
+    preweightedGroup a start g =
+      packedWindow (List.ofFn (fun j => absQM31 (arrayAt a j))) start g
+```
+
+Validation: P2-SEM-r7-window-2, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.59.
+Maximum resident set size (kbytes): 4179620.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.preweighted_group_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
