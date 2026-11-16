@@ -928,3 +928,27 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Whole-domain source factoring
+
+Local source-helper theorem: actual add_value_lanes equals valueAccumulationSource on its entire emitted domain, preserving aborts/divergence as well as successful results. The factored code uses the exact native unweighted-range segment and retains its returned openings in the surrounding continuation. No hypotheses, arithmetic facts or library behavior are assumed. The pinned external array.map occurs identically on both sides (CoreArraySliceOps HM-D); this syntactic equality does not use a behavioral contract. Attempts 1/2 corrected noncomputability and tuple eta normalization; attempt 3 passed.
+
+AspisSemanticValueFactor.lean:38
+
+```lean
+theorem add_value_factor (packed : Array aspis_core.field.QM31 24#usize)
+    (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors) :
+    add_value_lanes packed o s=valueAccumulationSource packed o s
+```
+
+Validation: P2-SEM-r7-valuefactor-3, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.67.
+Maximum resident set size (kbytes): 4155976.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.add_value_factor' depends on axioms: [propext, Classical.choice, Quot.sound, core.array.Array.map]
+```
+
+Status: target not yet established.
