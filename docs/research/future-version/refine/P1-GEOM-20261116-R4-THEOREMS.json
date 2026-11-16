@@ -34,5 +34,11 @@
     "file": "docs/research/future-version/lean/refine/AspisSecondCoefficientAllocation.lean",
     "line": 14,
     "full_statement": "theorem second_filled_length {T : Type} (inst : core.marker.Copy T)\n    (clone : \u2200 x, inst.cloneInst.clone x = .ok x) (n : Usize) (value : T)\n    (v : alloc.vec.Vec T) (ha : aspis_core.r0.heap.filled inst n value = .ok (.Ok v)) :\n    v.val.length = n.val"
+  },
+  {
+    "name": "AspisRefine.second_coefficients_refines",
+    "file": "docs/research/future-version/lean/refine/AspisSecondCoefficients.lean",
+    "line": 11,
+    "full_statement": "theorem second_coefficients_refines (rho : aspis_core.field.QM31)\n    (g : aspis_r1_cost_probe.verifier.QueryGeometry) (iz : Nat \u2192 QM31Exact)\n    (cr : CanonQM31 rho)\n    (hg : \u2200 i : Usize, i.val < 22 \u2192 \u2203 a : Array aspis_core.field.M31 5#usize,\n      aspis_r1_cost_probe.verifier.QueryGeometry.for_query g i = .ok a \u2227\n      (\u2200 k : Fin 5, CanonM31 (a.val[k.val]'(by simp))) \u2227\n      algebraMap M31Exact QM31Exact (absM31 (a.val[4]'(by simp))) = iz i.val)\n    (c : Coefficients) (hc : coefficients rho g = .ok (.Ok c)) :\n    \u2203 (ll : c.line.val.length = 22) (lp : c.rho.val.length = 22),\n      \u2200 j (hj : j < 22), secondCoefficientRow\n        (c.line.val[j]'(by omega)) (c.rho.val[j]'(by omega)) (absQM31 rho ^ j) (iz j)"
   }
 ]
