@@ -3771,3 +3771,25 @@ theorem circle_validated_deployed_model
     let self : T
 ```
 
+
+### AspisDigQueriesEval
+
+Direct whole-wrapper equality to MemoizedProgramLaw.eval H (Q22SamplerProgram.challengeProgram a). This strengthens the consumable interface from the witness-based theorem to a Result equality: queryValue preserves successful index order and the public verifier error; modelQueryValue maps model exhaustion to Transcript and its absorbed-state continuation exactly as the Rust wrapper does. It is a value-only projection of the existing model program; no model is edited and no query-log equality is inferred. Hypotheses are unchanged: CoreArraySliceOps.arrayMap plus row.val<96; deployed adds RuntimeSha256Value.digest H. Axioms are the same as queries_model / queries_deployed_model. DIG5-query-eval-1: exit 0, wall 4.75 s, peak RSS 4146256 KiB, swap 0.
+
+`queries_eval_model` — `lean/refine/AspisDigQueriesEval.lean:21`. Full statement:
+
+```lean
+theorem queries_eval_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
+    let a
+```
+
+`queries_eval_deployed_model` — `lean/refine/AspisDigQueriesEval.lean:41`. Full statement:
+
+```lean
+theorem queries_eval_deployed_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (runtime : AspisContracts.RuntimeSha256Value.digest H)
+    (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
+    let a
+```
+
