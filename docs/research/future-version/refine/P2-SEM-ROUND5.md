@@ -107,3 +107,68 @@ No resource increase. Full receipts/hashes/revisions/commands are in
 ROUND5-COMPILES.json; focused only, same HOLD check and capped scope.
 
 Status: target not yet established.
+
+## Complete column-sum construction
+
+AspisSemanticPoseidonColumns.lean:11
+
+```lean
+theorem state_external_column_loop (state : Array aspis_core.field.QM31 16#usize) (output : Usize)
+    (ho : output.val < 4) (a : Array U64 4#usize) (i : Usize) :
+    ∃ b, aspis_statement.array_from_fn_copy_loop
+        external_linear_lazy.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64
+        (state,output) a i = .ok b ∧
+      (∀ j, (arrayAt b j).val = if i.val ≤ j.val then
+        stateColumnNat state ⟨output.val,ho⟩ j else (arrayAt a j).val)
+```
+
+AspisSemanticPoseidonColumns.lean:11
+
+```lean
+theorem state_external_column_loop (state : Array aspis_core.field.QM31 16#usize) (output : Usize)
+    (ho : output.val < 4) (a : Array U64 4#usize) (i : Usize) :
+    ∃ b, aspis_statement.array_from_fn_copy_loop
+        external_linear_lazy.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64
+        (state,output) a i = .ok b ∧
+      (∀ j, (arrayAt b j).val = if i.val ≤ j.val then
+        stateColumnNat state ⟨output.val,ho⟩ j else (arrayAt a j).val)
+```
+
+AspisSemanticPoseidonColumns.lean:65
+
+```lean
+theorem state_external_columns_loop (state : Array aspis_core.field.QM31 16#usize)
+    (a : Array (Array U64 4#usize) 4#usize) (i : Usize) :
+    ∃ b, aspis_statement.array_from_fn_copy_loop
+        external_linear_lazy.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayU644
+        state a i = .ok b ∧
+      (∀ c j, (arrayAt (arrayAt b c) j).val = if i.val ≤ c.val then
+        stateColumnNat state ⟨c.val,by have := c.isLt; scalar_tac⟩ j
+        else (arrayAt (arrayAt a c) j).val)
+```
+
+AspisSemanticPoseidonColumns.lean:65
+
+```lean
+theorem state_external_columns_loop (state : Array aspis_core.field.QM31 16#usize)
+    (a : Array (Array U64 4#usize) 4#usize) (i : Usize) :
+    ∃ b, aspis_statement.array_from_fn_copy_loop
+        external_linear_lazy.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayU644
+        state a i = .ok b ∧
+      (∀ c j, (arrayAt (arrayAt b c) j).val = if i.val ≤ c.val then
+        stateColumnNat state ⟨c.val,by have := c.isLt; scalar_tac⟩ j
+        else (arrayAt (arrayAt a c) j).val)
+```
+
+The actual nested array_from_fn_copy loops construct all sixteen exact raw
+column limbs. Inner helper assumes output<4, the model column domain;
+the outer theorem discharges this bound at every call. No canonicality,
+width or external contract hypothesis. Arbitrary exhausted loop starts
+preserve the original arrays. All four audits exactly propext,
+Classical.choice, Quot.sound. P2-SEM-r5-columns-2: exit 0, wall 2.06s,
+peak RSS 4,186,776 KiB, swap 0. Attempt 1 failed on an implicit result type
+annotation. No cap increase or full replay; receipts in ROUND5-COMPILES.json.
+This closes source column-sum construction, before the final state-plus-sum
+loop and model external-layer composition.
+
+Status: target not yet established.
