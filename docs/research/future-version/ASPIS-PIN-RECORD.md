@@ -234,6 +234,13 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
     - The emitted second_fold accumulates every occurrence, and the Rust links duplicate occurrences only by equality of their 32-byte leaf digests.
     - With a leaf-digest collision (two payloads, one digest), the Rust accepts where the model's rhs2 differs. So ∀ H, RustAccepts → ModelAccepts is false off the collision-free event.
     - rust_failure_bound(_ctx) remains a correct Lean theorem, but its premises cannot all be discharged.
+    - P1-GEOM round 5's site inventory (c0cb5a4d152) widens this to the FIRST-fold endpoint as well. The Rust reads every occurrence and the model the first, linked only by leaf-digest equality, at these sites:
+      - tree 0: the first-fold C1 accumulation and its extension-lane tail;
+      - tree 1: the C2 extension lanes;
+      - tree 2: second_fold and the first-fold RHS accumulator.
+      Both fold endpoints are therefore unprovable as originally stated.
+    - Route A holds (R-COLL, future-version 60e27e236c4). The model reads every occurrence of all three trees on accepted runs, so one leaf-duplicate collision event over the three trees lies inside the model's binary collision event. The model's failure-or-collision mass is bounded by the UNCHANGED bound40P right-hand side, and the per-query figure (Q+1)/2^100 is unchanged.
+    - What remains: collision-qualified versions of both fold endpoints, and the deployed instantiation (P1-PARSE round 15).
   - Lane R-COLL (aspis/r-coll-20261116) replaces the premise with a collision-qualified refinement (Rust acceptance off a leaf-duplicate collision implies model acceptance). It first tries to keep the model bound unchanged, by showing that the model's existing collision term kappa(Q+1111) = 6(Q+1111)^2/2^256 already covers the event (failure ∨ collision). If that fails, it adds an explicit term and re-derives the per-query figure, reporting with numbers if it falls below (Q+1)/2^100 for any Q ≤ 2^150.
 - Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
 - Model public statement corrected (16 November, lane R-BIND, future-version d8556ab09fa, `lean/refine/bind/`). The model's R0P.Public lacked the binding suffix that the deployed public_bytes carries (pool, deployment domain, destination flag and, for a withdrawal, destination: 1520 and 1524 bytes), so its strict public parse rejected every deployed statement. The PIN2 binding model (research, pin2-public-binding-20261110) is ported to 4.36:
