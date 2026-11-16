@@ -10,7 +10,7 @@ ABS cache by reference. Subsequent launches are serialized; the diagnostic overl
 
 ## Exact field bytes
 
-AspisSemanticPublicBytes.lean:13 public_fields_loop_bytes and :63
+AspisSemanticPublicBytes.lean:13 public_fields_loop_bytes and :64
 public_fields_bytes are local emitted serializer refinements, for arbitrary
 canonical field iterator/slice and arbitrary output vector. They prove actual
 successful return and exact bytes (append four-byte little-endian encodings in
@@ -101,8 +101,8 @@ Full capped receipt, source hash/revision and exact command in compile JSON.
 
 ## Exact frontier serializer
 
-AspisSemanticFrontierBytes.lean:13 fieldBytes_length, :24 array_index_at and
-:52 public_frontier_bytes establish respectively symbolic byte length,
+AspisSemanticFrontierBytes.lean:10 fieldBytes_length, :22 array_index_at and
+:53 public_frontier_bytes establish respectively symbolic byte length,
 bounded emitted array reads and the exact full 20-row emitted frontier
 serializer. frontierByteList concatenates fieldBytes of rows 0 through 19 in
 ascending order; it evaluates no field values. This is a local emitted helper
@@ -630,3 +630,82 @@ or its model maskValue join. maskpower-1 passed: exit 0, wall 2.69 s, peak RSS
 3,110,600 KiB, swaps 0; audit exactly propext, Classical.choice, Quot.sound.
 No concrete powers, generated certificate or full regression were evaluated.
 Exact command/source hash/base revision/capped receipt retained in compile JSON.
+
+## Final source and axiom audit
+
+[P2-SEM-ROUND2-FINAL-AUDIT.json](P2-SEM-ROUND2-FINAL-AUDIT.json) records the
+full statement, exact final source line, source SHA256, passing attempt and
+accepted axiom set for every new theorem, plus the source-only head revision.
+It also verifies every final local source hash against both its passing
+receipt and the host overlay. This is a compile-free audit, not a rerun.
+All theorem axiom sets are subsets of propext, Classical.choice, Quot.sound;
+no pinned external axiom appears and no external contract hypothesis is used.
+No axiom/opaque declaration, sorry/admit, native_decide or ofReduceBool proof
+construct occurs in the new sources. Both verifier emission source hashes
+were rechecked against the pin. The lane occupies 8,720,347 bytes, below 3 GiB.
+The diagnostic source was moved to the lane quarantine, not deleted.
+
+Final declaration index (full statements and audit output are in the linked JSON):
+
+| Source | Declarations |
+|---|---|
+| AspisSemanticByteCodec.lean | [m31_le_bytes_model](../lean/refine/AspisSemanticByteCodec.lean#L12) |
+| AspisSemanticEqualityFactor.lean | [equality_factor_refines](../lean/refine/AspisSemanticEqualityFactor.lean#L8) |
+| AspisSemanticEqualityValue.lean | [equality_loop_refines](../lean/refine/AspisSemanticEqualityValue.lean#L17), [equality_value_refines](../lean/refine/AspisSemanticEqualityValue.lean#L65) |
+| AspisSemanticFieldBlockCodec.lean | [arrayAt_ofFn](../lean/refine/AspisSemanticFieldBlockCodec.lean#L7), [fieldBytes_model](../lean/refine/AspisSemanticFieldBlockCodec.lean#L14), [fieldArrayBytes_model](../lean/refine/AspisSemanticFieldBlockCodec.lean#L25), [frontierByteList_model](../lean/refine/AspisSemanticFieldBlockCodec.lean#L42) |
+| AspisSemanticFrontierBytes.lean | [fieldBytes_length](../lean/refine/AspisSemanticFrontierBytes.lean#L10), [array_index_at](../lean/refine/AspisSemanticFrontierBytes.lean#L22), [public_frontier_bytes](../lean/refine/AspisSemanticFrontierBytes.lean#L53) |
+| AspisSemanticHorner.lean | [usize_sub_no_wrap](../lean/refine/AspisSemanticHorner.lean#L7), [prepared_horner_refines](../lean/refine/AspisSemanticHorner.lean#L32), [prepared_horner_outside](../lean/refine/AspisSemanticHorner.lean#L105) |
+| AspisSemanticHornerLoops.lean | [composition_semantic_loop_eq](../lean/refine/AspisSemanticHornerLoops.lean#L7), [composition_poseidon_loop_eq](../lean/refine/AspisSemanticHornerLoops.lean#L11), [mask_horner_loop_eq](../lean/refine/AspisSemanticHornerLoops.lean#L15), [composition_semantic_horner_refines](../lean/refine/AspisSemanticHornerLoops.lean#L20), [composition_poseidon_horner_refines](../lean/refine/AspisSemanticHornerLoops.lean#L32), [selected_mask_horner_refines](../lean/refine/AspisSemanticHornerLoops.lean#L44) |
+| AspisSemanticIndexCodec.lean | [le_byte_nat](../lean/refine/AspisSemanticIndexCodec.lean#L7), [u64_le_bytes_model](../lean/refine/AspisSemanticIndexCodec.lean#L41) |
+| AspisSemanticMaskExponents.lean | [factor_exponents_refines](../lean/refine/AspisSemanticMaskExponents.lean#L10), [mask_only_exponents_refines](../lean/refine/AspisSemanticMaskExponents.lean#L19), [factor_exponents_outside](../lean/refine/AspisSemanticMaskExponents.lean#L27), [mask_only_exponents_outside](../lean/refine/AspisSemanticMaskExponents.lean#L34), [mask_exponent_23_absent](../lean/refine/AspisSemanticMaskExponents.lean#L42) |
+| AspisSemanticMaskPower.lean | [mask_power_26_refines](../lean/refine/AspisSemanticMaskPower.lean#L9) |
+| AspisSemanticPublicBytes.lean | [public_fields_loop_bytes](../lean/refine/AspisSemanticPublicBytes.lean#L13), [public_fields_bytes](../lean/refine/AspisSemanticPublicBytes.lean#L62) |
+| AspisSemanticPublicEquation.lean | [public_transfer_model_bytes](../lean/refine/AspisSemanticPublicEquation.lean#L25), [public_withdrawal_model_bytes](../lean/refine/AspisSemanticPublicEquation.lean#L88), [transferByteList_length](../lean/refine/AspisSemanticPublicEquation.lean#L135), [withdrawalByteList_length](../lean/refine/AspisSemanticPublicEquation.lean#L140) |
+| AspisSemanticPublicSerialization.lean | [frontierByteList_length](../lean/refine/AspisSemanticPublicSerialization.lean#L16), [push_byte](../lean/refine/AspisSemanticPublicSerialization.lean#L21), [public_transfer_bytes](../lean/refine/AspisSemanticPublicSerialization.lean#L46), [public_withdrawal_bytes](../lean/refine/AspisSemanticPublicSerialization.lean#L221) |
+| AspisSemanticScalarKernel.lean | [scalar_lanes_refines](../lean/refine/AspisSemanticScalarKernel.lean#L14) |
+
+## Round-2 handoff and remaining obligations
+
+Established: complete canonical emitted Public.public_bytes equations for both
+variants as unchanged R1 SemanticPublicWire.encode followed by the exact
+binding suffix, with complete list lengths 1520/1524. Also established:
+scalar_lanes against assetScalarLanes; model-matching mask exponent lookups
+and complementary aborts; symbolic degree-26 mask power; the three actual
+mask/composition Horner loops against the exact prefix fold, including the
+complementary index abort via the generic recurrence; complete equality_value
+against eqValue at QM31Exact. Earlier Round-1 selector/projection/finding
+results are reused unchanged, not rerun or relabelled as full kernels.
+
+Retained assumptions are explicit canonical-field domains and bounded indices
+for their named model carriers. Preparation behavior, iterator progress,
+capacity and the arithmetic no-wrap facts used here are proved, not packaged
+as contract hypotheses. Canonicality at actual callers and wide-carrier
+transport remain caller/composition obligations. No new cryptographic,
+external-library or platform-width assumption was introduced.
+
+Still OPEN: freeze item 7 as a whole, copy tensor finish/endpoint accumulation,
+windowed patterns, public-digest and absorption/path/occupancy optimizations,
+semantic_packed, boxed point selectors, all raw-limb Poseidon round/prepared-dot
+refinements and the complete state-only projected oracle. For the mask,
+mul_tower_basis, selected_mask_linears and the exact coefficient scatter-to-
+polynomial identity remain, including the source degree-23 zero invariant.
+The full state_only_selected_mask_value, composition_parts and terminal_parts
+model joins, carried fields and EquationEndpoint remain unproved. The public
+parse join remains STOPPED awaiting the separate R-BIND model correction;
+that is not a blocker for the independent source kernels.
+
+Next concrete deliverable: prove mask tower-basis multiplication and the two
+selected linear forms, then the scatter invariant and compose the already
+compiled power/Horner/table lemmas into maskValue. In parallel in the inventory
+order (without parallel host scopes), the optimized copy/Poseidon kernels
+still need their own source-to-model refinements before composition_parts can
+be closed. No success of those joins is assumed here.
+
+Validation actually run: individual focused 4.36.0-rc2 module compiles and
+per-theorem axiom audits under 8 GiB/no-swap scopes. Reused: hash-checked ABS,
+codec, pinned emission, model and environment objects by reference. No full
+frozen manifest, Rust/runtime/adversarial or reproducible-build suite was run.
+The diagnostic overlap and early dependent import launch are recorded above.
+No Rust, emitted/model/library/toolchain code or wallet key was changed.
+
+Status: target not yet established.
