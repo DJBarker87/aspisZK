@@ -1243,3 +1243,85 @@ four pinned emission hashes still matched, and the lane footprint was
 focused replay; no older receipt is relabeled as a corrected-environment run.
 
 Status: target not yet established.
+
+## Corrected-environment replay and final handoff
+
+Merged origin/future-version db36a02f65f4b01dc18698834e3fd1507cce4c62 as
+04db4dffe5a4d10d8a942ca2ff21d718c14740a1, as required by the new environment
+note. All 27 round-6 Lean sources are byte-identical to the sources in the
+pre-update audit. The selected affected closure was replayed in dependency
+order: 49 individual module compiles, all exit 0, same 8 GiB/no-swap scopes,
+-j1 -M7000 -DElab.async=false. Every launch checked HOLD. No package-wide
+build or complete frozen-manifest replay was run. The environment change is
+the reason for this replay; it is not an unchanged regression rerun.
+
+Every corrected command uses exactly W/p0/sem/objs followed by the contents
+of W/p0/lead/lean_path_verifier_bind.txt. The bind overlay precedes env and x6;
+no direct dig/abs/codec object roots were prepended. BIND-PREFLIGHT.json
+validates six corrected local predecessors against the source/receipt ledger
+and 33 unchanged references against the merged sources. It records the 73
+stale lane objects moved to lane quarantine and the four objects preserved
+because the central corrected overlay references them. No shared object or
+source tree was copied or modified. BIND-ORDER.json names the 49 exact targets.
+
+statement text identical; carrier R0P.Public extended by three fields; the experiment's public parse now accepts exactly the deployed layout; the theorem is the corrected one, not the old one.
+
+BIND-COMPILES.json contains every corrected compile's complete command,
+source SHA256/revision, exit, wall time, peak RSS, swap, cgroup limits/events
+and full axiom output. FINAL-AUDIT.json checks all 49 successful hashes and
+the 129 audited public declarations, including the 58 new declarations in
+27 round-6 source files; it preserves their full statements and lines. The
+maximum corrected-replay RSS was 4,290,964 KiB; every swap count was zero.
+All new source hashes match the committed files and all current local
+transitive imports, including the nested contract module, source-match their
+selected objects (88 modules, DEPENDENCIES.json). This reuses corrected and
+unaffected compiled dependencies by reference, not a new coherent release
+rebuild of the entire model. The final emission check again passed all four
+user-specified hashes. Lane footprint including quarantine: 54,153,909 bytes.
+
+Every successful axiom audit contains only propext, Classical.choice and
+Quot.sound, with core.array.Array.map additionally present exactly under the
+unchanged AspisContracts.CoreArraySliceOps.arrayMap contract (CoreArraySliceOps
+HM-D). No new axiom, sorry/admit, native_decide, ofReduceBool, width axiom or
+conclusion-carrying hypothesis was introduced. The retained monolithic failed
+internal-pair draft is outside the import path at
+W/p0/sem/quarantine/round6-internalpair-monolithic.lean and locally at
+/tmp/p2-sem-round6-retained/AspisSemanticPoseidonInternalPair.monolithic.lean.
+The named generic fold and split interpolation proofs are its permanent
+replacement; neither the memory cap nor heartbeat limit was increased.
+
+Established against the corrected environment: the three retained drafts;
+complete packed external layer and full round; all literal constant joins;
+complete leading, interpolated full and interpolated internal pairs; complete
+evaluate_state_only_poseidon_oracle_projected against the unchanged packed
+R0P.poseidonScalarResidual (AspisSemanticPoseidonOracle.lean:23). The oracle
+theorem proves actual success and canonical outputs, with only canonical
+input arrays/block and the named arrayMap contract. Prepared-state invariants,
+all intermediate round identities, native source successes, array/slice
+domains and wrapping bounds are discharged internally. This is projection
+equality, not componentwise scalar equivalence or acceptance soundness.
+Also established: the actual optimized absorption kernel against unchanged
+R0P.scheduleAbsorptionLiteral (AspisSemanticAbsorptionKernel.lean:62), and
+variant selector setup against unchanged R0P.scheduleVariantSelectors
+(AspisSemanticScheduleVariant.lean:9); their complete theorems retain only
+canonical arithmetic-domain inputs and no library contract.
+
+Remaining proof obligations: the rest of freeze item 7 (full schedule setup,
+called path/occupancy factored kernels, public digest selector tensor, windowed
+copy patterns, tensor finish/endpoint accumulation, semantic packing), then
+composition_parts and terminal_parts. The carried sem.claims, sem.extra,
+sem.before_z1, sem.roots, sem.alpha and sem.z, EquationEndpoint and the exact
+acceptance_join hsem form on Messages.transcript ... 40 are not proved here.
+DigFact_guard is authorized only for tag = 2 ∧ Schedule ∧ ∃ i, Fields; it was
+not used by these component theorems. No alternate/bare all-transcript
+SemEndpoint theorem was introduced. No new model-domain counterexample was
+established in this run.
+
+Next concrete deliverable: refine the called occupancy/path factored kernels
+and the remaining schedule/tensor setup to the existing model dictionaries,
+with canonical source inputs and without assuming Booleanity or an inverse
+equation that those residuals are meant to enforce. The blocking verification
+work is those unproved source-to-model kernels and their consumers, not host
+admission or the corrected environment; the required replay is complete.
+
+Status: target not yet established.
