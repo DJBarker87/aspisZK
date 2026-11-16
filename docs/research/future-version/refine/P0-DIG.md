@@ -7669,6 +7669,58 @@ pointwise Fin equality and the byte-derived Parsed identity and passed:
 exit 0, 0:04.93, RSS 4437252 KiB, zero swaps, unchanged limits.
 The first three theorem audits have only the three logical axioms. The
 concrete join has the eight previously mapped pinned externals plus the
-pinned slice/array inequality item from its explicit contract; all exact
+pinned Slice.Insts.CoreCmpPartialEqArray.eq and
+Slice.Insts.CoreCmpPartialEqArray.ne items (both CoreArraySliceOps HM-D)
+from its explicit sliceArrayNe contract; all exact
 constants are retained in the receipt. No new axiom or contract was added.
+Status: target not yet established.
+
+### Ninth compiled piece: parser-derived opening suppliers
+
+`lean/refine/AspisDigPackedSuppliers.lean:13` (local source-helper):
+
+```lean
+theorem wide_view_suppliers (proof semantic y1 : Slice U8) (v : verifier.View)
+    (hp : proof.val.length = 55815)
+    (h : verifier.candidate.wide_view proof semantic y1 = .ok (.Ok v)) :
+    v.y1 = y1 ∧ ∃ raw : Slice U8,
+      ParseFact_inactiveBytes (codecModelBytes proof) raw ∧
+      aspis_core.field.wide_exact.WideExact.from_le_bytes raw = .ok (some v.inactive) ∧
+      ParseFact_round0 (codecModelBytes proof) v ∧
+      ParseFact_foldedRoot (codecModelBytes proof) v ∧
+      ParseFact_round1 (codecModelBytes proof) v ∧
+      ParseFact_final (codecModelBytes proof) v
+```
+
+`lean/refine/AspisDigPackedSuppliers.lean:69` (local source-helper):
+
+```lean
+theorem packed_view_suppliers
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
+    (hsource : Parser.packedBufferedParsePath proof source) :
+    ParseFact_y1 (codecModelBytes proof) source.1 ∧ ∃ raw : Slice U8,
+      ParseFact_inactiveBytes (codecModelBytes proof) raw ∧
+      aspis_core.field.wide_exact.WideExact.from_le_bytes raw = .ok (some source.1.inactive) ∧
+      ParseFact_round0 (codecModelBytes proof) source.1 ∧
+      ParseFact_foldedRoot (codecModelBytes proof) source.1 ∧
+      ParseFact_round1 (codecModelBytes proof) source.1 ∧
+      ParseFact_final (codecModelBytes proof) source.1
+```
+
+These discharge the previous individual ParseFact supplier premises
+for y1, inactive bytes/read, round0, folded root, round1 and final message.
+wide_view_suppliers retains only the exact native width and actual wide_view
+success; packed_view_suppliers derives that width and all projections from
+actual packedBufferedParsePath under the existing sliceArrayNe contract.
+Expanded y1 comes from the actual expand_values call. No serialized-field
+or native/model payload equation is assumed. These are supplier projections,
+not strict reader or acceptance claims.
+
+Attempts 1/2 needed explicit Array.from_val/to_slice normalization on the
+folded-root array and removal of an already-closed scalar-size subgoal.
+Attempt 3 passed: exit 0, 0:05.73, peak RSS 4439308 KiB, swaps 0. Caps and
+heartbeat limit unchanged. wide_view_suppliers uses only the three logical
+axioms; packed_view_suppliers additionally lists the two pinned slice/array
+eq/ne declarations (CoreArraySliceOps HM-D). No new contract or axiom.
 Status: target not yet established.
