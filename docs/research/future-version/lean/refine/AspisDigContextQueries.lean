@@ -26,9 +26,9 @@ theorem context_prepared_source
   have checks := (Parser.parseSummed_source_checks_iff ContractNe
     Parser.codecFact_M31_accepts Parser.codecFact_QM31_accepts_prefix
     Parser.codecFact_WideExact_accepts_exact proof parsed).mp hp
-  have admit : Parser.PackedCallerAdmitted proof := ⟨checks.1,checks.2.1⟩
+  have hadmitted : Parser.PackedCallerAdmitted proof := ⟨checks.1,checks.2.1⟩
   obtain ⟨scratch,parsed',source,ha,hparse,hpath,habs,hcont⟩ :=
-    (Parser.prepare_packed_ok_iff ContractNe (dig H) pub proof () .NONE _ g p admit).mp h.2.2.1
+    (Parser.prepare_packed_ok_iff ContractNe (dig H) pub proof () .NONE _ g p hadmitted).mp h.2.2.1
   have equal : parsed' = parsed := Option.some.inj (hparse.symm.trans hp)
   have abstracted := habs.trans equal
   have buffered := Parser.allocated_cut_buffered proof scratch source hpath
