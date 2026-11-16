@@ -7910,3 +7910,79 @@ and the explicit already-proved D≥5 sampler bound. Attempt 2 passed: exit 0,
 0:13.64, peak RSS 4418668 KiB, swaps 0, unchanged resource/heartbeat settings.
 All seven final audits contain only permitted logical axioms; no external
 occurs. Status: target not yet established.
+
+### Thirteenth compiled piece: strict low/wide payload coverage
+
+`lean/refine/AspisDigStrictLowPayload.lean:15`:
+
+```lean
+theorem codec_bytes_map (s : Slice U8) : codecModelBytes s = s.val.map byteOf
+```
+
+`lean/refine/AspisDigStrictLowPayload.lean:24`:
+
+```lean
+theorem sourceSlice_bytes (b : Bytes) (h : b.length ≤ Usize.max) :
+    codecModelBytes (sourceSlice b h) = b
+```
+
+`lean/refine/AspisDigStrictLowPayload.lean:36`:
+
+```lean
+theorem native_padded_low_decode (c : Slice U8) (hc : c.val.length = 16)
+    (hcanon : canonical (Parser.modelBytes c)) :
+    ∃ x : SemanticCoefficientCodec.LowWide,
+      SemanticCoefficientCodec.decodeLow (codecModelBytes (Parser.paddedValueSlice c hc)) = some x
+```
+
+`lean/refine/AspisDigStrictLowPayload.lean:52`:
+
+```lean
+theorem padded_low_decode (b : Bytes) (hl : b.length = 16) (hc : canonical b) :
+    ∃ x : SemanticCoefficientCodec.LowWide,
+      SemanticCoefficientCodec.decodeLow (b ++ List.replicate 16 0) = some x
+```
+
+`lean/refine/AspisDigStrictSequences.lean:14`:
+
+```lean
+theorem canonical_wide_decode (b : Bytes) (hl : b.length = 32) (hc : canonical b) :
+    ∃ x, FoldedLeafCodec.decodeWide b = some x
+```
+
+`lean/refine/AspisDigStrictSequences.lean:27`:
+
+```lean
+theorem canonical_wide_sequence (b : Bytes) (n : Nat)
+    (hl : b.length = 32*n) (hc : canonical b) :
+    ∃ xs : Fin n → FoldedLeafCodec.Wide,
+      SelectedFieldSequenceCodec.decodeWide n b = some xs
+```
+
+`lean/refine/AspisDigStrictSequences.lean:45`:
+
+```lean
+theorem expanded_low_sequence (b : Bytes) (n : Nat)
+    (hl : b.length = 16*n) (hc : canonical b) :
+    ∃ xs : Fin n → SemanticCoefficientCodec.LowWide,
+      SelectedFieldSequenceCodec.decodeLow n (expand n b) = some xs
+```
+
+The byte conversion and native padded decoder results are local source
+helpers. padded_low_decode and the sequence results establish strict model
+decoder existence on exact-width canonical compact/wide inputs. The low-wide
+upper coordinate is proved zero from the actual padded native decoder.
+Sequence lengths remain symbolic; ordered values are constructed from each
+exact canonical chunk, then the existing encoder/decoder laws are applied.
+No reader success, polynomial equality, native/model field equation or
+distributional fact is assumed. Exact widths/canonicality are parser-domain
+preconditions; they remain to be derived at each transcript row in the
+reader composition. sourceSlice preserves every byte and is used only on
+representable 16/32-byte chunks, independently of PlatformWord64.
+
+StrictLowPayload attempts 1–3 fixed a Byte namespace ambiguity and symbolic
+map-composition/identity normalization. Attempt 4 passed: exit 0, 0:04.11,
+peak RSS 4443396 KiB, swaps 0. StrictSequences attempt 1 passed: exit 0,
+0:03.83, peak RSS 4440428 KiB, swaps 0. All seven audits contain only
+permitted logical axioms. No new contract, axiom, cap or heartbeat change.
+Status: target not yet established.
