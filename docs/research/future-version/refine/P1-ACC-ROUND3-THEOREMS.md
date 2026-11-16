@@ -284,3 +284,43 @@ theorem validated_proof_length (program : solana_pubkey.Pubkey)
     (h : r1_pool_adapter.owned.validate_asq8 program accounts data slot = .ok (.Ok v)) :
     v.proof_length = 55815#usize
 ```
+
+## AspisAdapterEntry.lean:11 — stage2_owned_success
+
+```lean
+theorem stage2_owned_success (program : solana_pubkey.Pubkey)
+    (accounts : Slice r1_pool_adapter.owned.OwnedAccount) (data : Slice U8)
+    (slot : core.result.Result U64 solana_program_error.ProgramError)
+    (bytes : Array U8 792#usize)
+    (h : r1_pool_adapter.owned.stage2_owned program accounts data slot = .ok (.Ok bytes)) :
+    ∃ validated pub proofData proofSlice,
+      r1_pool_adapter.owned.validate_asq8 program accounts data slot = .ok (.Ok validated) ∧
+      PoolV1PairForestTerminalStatementV1.semantic_public validated.statement = .ok pub ∧
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8)
+        proofData {start
+```
+
+## AspisAdapterEntry.lean:78 — semantic_public_payout_success
+
+```lean
+theorem semantic_public_payout_success (s : PoolV1PairForestTerminalStatementV1) (p : r0.Public)
+    (h : PoolV1PairForestTerminalStatementV1.semantic_public s = .ok p) :
+    semanticPayout p = statementPayout s
+```
+
+## AspisAdapterEntry.lean:89 — stage2_e1
+
+```lean
+theorem stage2_e1 (program : solana_pubkey.Pubkey)
+    (accounts : Slice r1_pool_adapter.owned.OwnedAccount) (data : Slice U8)
+    (slot : core.result.Result U64 solana_program_error.ProgramError)
+    (bytes : Array U8 792#usize)
+    (h : r1_pool_adapter.owned.stage2_owned program accounts data slot = .ok (.Ok bytes)) :
+    ∃ request validated pub proofData proofSlice,
+      decode_pool_v1_pair_forest_terminal_request_v1 data = .ok (.Ok request) ∧
+      r1_pool_adapter.owned.validate_asq8 program accounts data slot = .ok (.Ok validated) ∧
+      PoolV1PairForestTerminalStatementV1.semantic_public validated.statement = .ok pub ∧
+      semanticPayout pub = requestStatement request ∧
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8)
+        proofData {start
+```
