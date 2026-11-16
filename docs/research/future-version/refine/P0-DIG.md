@@ -5210,3 +5210,213 @@ Accepted.
 - Parser adapters from P1-PARSE's landed theorems.
 pubBytes stay opaque until R-BIND lands.
 Status: target not yet established.
+
+
+## Round 9 — probability-space prerequisite audit
+
+Source base: `2841e2bfd11` on `aspis/p0-dig-20261116` (including
+`ad445d697e1`). Model-only work; no Rust, emitted Lean, or existing model
+source changed. The lead's pointwise-value interface supersedes the earlier
+ordered-log requirement for the top join.
+
+### Finding and stop boundary
+
+The requested derivation of a common adversary-query byte-length limit from
+transaction/proof-size limits is false for the current model interface.
+`OraclePortStoredExperimentC4.lean:16-21` defines the output `Input` and
+`Prover := Program Bytes State Input`; `AspisV8R19/MemoizedProgramLaw.lean:13-15`
+allows `.ask` at any byte-list address. The `hq` of
+`AspisR33FailureBoundModel.failure_bound40P_model` bounds only query count.
+For any proposed length bound B and any fixed input, the counterexample asks
+for B+1 zero bytes, discards the answer, and returns that exact input. It
+satisfies hq at Q=1 for every H. Its output is unchanged, so any property or
+size restriction on that output is preserved. This is a counterexample to
+a bound uniform over admissible provers derived solely from output limits;
+it is NOT a claim that an individual program has infinite support.
+
+Following the false-obligation rule, the transaction-derived adversary bound
+is stopped and reported, without restricting the prover or changing Q.
+The other probability-space prerequisite was investigated and its exact
+model-only identity proved below. The requested all-H Rust transport theorem
+is not proved or asserted by this round.
+
+### Existing oracle laws, checked by statement
+
+Read-only host sources under `W/x6/ported-src`:
+
+- `AspisV8R19/MemoizedProgramLaw.lean:61`: `exact_oracle_law`, for finite
+  address AND reply types, averages `observe (eval (complete t H) p)` over
+  uniform total H and equals `lazyMean p t observe`.
+- Same file `:87`: `empty_oracle_law` gives the empty-table identity. At `:92`,
+  `outcome_event_law` specializes it to an indicator. These do not directly
+  instantiate with `I = Bytes`, which is an infinite type.
+- `AspisV8R19/OracleFiniteSupport.lean:13-15`: `support` takes the union over
+  ALL reply branches, not just one realized execution. At `:25-40`,
+  restriction and renaming preserve the original program. At `:49-70`,
+  `eval_restrict` and `finite_support_oracle_law` give the exact identity for
+  arbitrary address types and any finite superset of program support. At
+  `:72`, the average is independent of the fallback value.
+- `R1AllAddressFiatShamir.lean:89-100`: `lazyMean_mono_of_eval` already uses
+  that finite-support law; it compares two observables of the MODEL run.
+  It does not itself turn an arbitrary total-oracle Rust predicate into
+  such an observable.
+
+Thus the model averaging lemma is already present outside
+`MemoizedProgramLaw`, in `OracleFiniteSupport`. The new specialization uses
+`p = AspisR33.exp D P` and exactly `failureMass`, including its private
+extractor-coin mean. No event is replaced by a terminal-output-only event;
+the full recorded run is retained. Every finite H on the model support is
+averaged, and the fallback is universally quantified. The model's result
+cannot read the fallback. This is a model identity, not the probability law
+for extra emitted-verifier queries.
+
+### New full statements and scope
+
+All declarations below are in `lean/refine/AspisDigOracleDomain.lean`,
+namespace `AspisRefine.OracleDomain`. `Bytes`, `State`, `Prover`, `Input`,
+`eval`, and `lazyMean` are the existing model definitions. Empty table is
+written `(fun _ => none)`.
+
+`longQuery_eval` — `AspisDigOracleDomain.lean:17`.
+
+```lean
+theorem longQuery_eval (n : Nat) (input : Input) (H : Bytes → State) :
+    eval H (longQuery n input) =
+      ([(List.replicate n (0 : Fin 256), H (List.replicate n (0 : Fin 256)))], input)
+```
+
+`longQuery_budget` — `AspisDigOracleDomain.lean:21`.
+
+```lean
+theorem longQuery_budget (n : Nat) (input : Input) :
+    ∀ H : Bytes → State, (eval H (longQuery n input)).1.length ≤ 1
+```
+
+`query_length_exceeds` — `AspisDigOracleDomain.lean:30`.
+
+```lean
+theorem query_length_exceeds (bound : Nat) (input : Input) :
+    ∃ P : Prover,
+      (∀ H : Bytes → State, (eval H P).1.length ≤ 1) ∧
+      (∀ H : Bytes → State, (eval H P).2 = input) ∧
+      (∀ H : Bytes → State, ∃ q a,
+        (q,a) ∈ (eval H P).1 ∧ bound < q.length)
+```
+
+`no_uniform_query_length_bound` — `AspisDigOracleDomain.lean:49`.
+
+```lean
+theorem no_uniform_query_length_bound (input : Input) :
+    ¬ ∃ bound : Nat, ∀ P : Prover,
+      (∀ H : Bytes → State, (eval H P).1.length ≤ 1) →
+      (∀ H : Bytes → State, (eval H P).2 = input) →
+      ∀ (H : Bytes → State) (q : Bytes) (a : State),
+        (q,a) ∈ (eval H P).1 → q.length ≤ bound
+```
+
+`program_query_length_bound` — `AspisDigOracleDomain.lean:64`.
+
+```lean
+theorem program_query_length_bound {O : Type} (P : Program Bytes State O) :
+    ∃ bound : Nat, ∀ (H : Bytes → State) (q : Bytes) (a : State),
+      (q,a) ∈ (eval H P).1 → q.length ≤ bound
+```
+
+`model_failure_oracle_law` — `AspisDigOracleDomain.lean:88`.
+
+```lean
+theorem model_failure_oracle_law
+    (D : AspisR1.LiteralByteProtocol.Decoder) (P : Prover) (fallback : State) :
+    AspisV8R19.OracleResampling.mean
+      (fun H : {q // q ∈ AspisV8R19.OracleFiniteSupport.support (AspisR33.exp D P)} → State =>
+        AspisR1.RawRecordedOracleExtractionMassBin.failureMass
+          (eval (AspisV8R19.OracleFiniteSupport.extend
+            (AspisV8R19.OracleFiniteSupport.support (AspisR33.exp D P)) H fallback)
+            (AspisR33.exp D P))) =
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        AspisR1.RawRecordedOracleExtractionMassBin.failureMass
+```
+
+`longQuery_eval` and `longQuery_budget` compute the counterexample;
+`query_length_exceeds` and `no_uniform_query_length_bound` refute the stated
+uniform derivation. `program_query_length_bound` derives a different,
+program-dependent bound by induction and a finite maximum over all replies;
+it neither changes the model nor supplies an emitted-verifier bound.
+`model_failure_oracle_law` supplies exactly the model equality described
+above. All are mathematical/model theorems, not source refinement or a
+composed security theorem.
+
+Hypothesis audit: there are no new proposition-valued hypotheses or external
+contracts. `n`, `bound`, `input`, H, P, D, O, and `fallback` are universally
+quantified data. The length/output premises inside
+`no_uniform_query_length_bound` are within the proposition being refuted,
+not assumptions of a security theorem. Existing finite reply-type instances
+are used. No added axiom, structure carrying a conclusion, or oracle
+restriction is introduced. All six new theorems report exactly
+`[propext, Classical.choice, Quot.sound]`; no emitted external appears.
+
+### Validation and receipts
+
+Ran `bash W/p0/env/check_env.sh` once at start: all four pinned emission
+hashes matched. Checked HOLD before every compile launch; absent each time.
+One lane scope at a time, `FV_CAP_G=8 bash W/fv_slot.sh DIG9-domain-N 180`,
+Lean 4.36.0-rc2 `-j1 -M7000 -DElab.async=false`. The smallest and only changed
+module was compiled directly. Existing model/environment objects were reused
+by reference; no package build, manifest replay, Rust gate, or runtime suite
+was run. No unchanged full regression was repeated.
+
+Every compile targets
+`W/p0/dig/src/AspisDigOracleDomain.lean`, output
+`W/p0/dig/objs/AspisDigOracleDomain.olean.new`. Exact commands, source SHA-256,
+source revision, admissions/reservations, exit, timing, RSS, swap, scope
+limits, diagnostics, and complete `#print axioms` output for EVERY attempt
+are preserved in `P0-DIG-R9-COMPILES.json`. Sources and replaced attempts
+were retained in lane quarantine. MemoryHigh = 6 GiB, MemoryMax = 8 GiB,
+MemorySwapMax = 0 for every attempt. No memory-pressure failure occurred.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps | Result |
+| --- | --- | --- | --- | --- | --- |
+| DIG9-domain-1 | 1 | 0:06.38 | 4364400 | 0 | Diagnostic: ambiguous Byte name; replaced by Fin 256 |
+| DIG9-domain-2 | 0 | 0:05.08 | 4373160 | 0 | Counterexample and program-bound proofs passed |
+| DIG9-domain-3 | 1 | 0:04.76 | 4359836 | 0 | Diagnostic: wrong namespace for empty table; replaced by its definition |
+| DIG9-domain-4 | 0 | 0:06.32 | 4373044 | 0 | Final module and all six axioms audits passed |
+
+Failed-attempt `sorryAx` diagnostics are not accepted evidence. The final
+successful source and its audits contain none. No formal release or full
+closure replay is claimed.
+
+### Remaining top-join obligations and next deliverable
+
+Do not infer a uniform adversary-query length limit from transaction limits.
+A possible repair to route (a), requiring lead reconciliation with the stated
+prerequisite, is to use the derived finite support of the particular model
+program and union it with a derived domain for the emitted verifier's
+queries. The latter domain, its dependence on the prover's possible outputs,
+and total-oracle restriction/extension independence for the Rust event still
+need proofs. A model-only support with a fixed fallback does not establish
+the requested all-H Rust probability law; this round does not use it that
+way. Route (b) remains the stated fallback. No repair has been silently
+substituted for the requested theorem.
+
+For either route the eventual transport must quantify all determinism inputs
+(account state, clock/slot where reached, compiled ids, instruction layout)
+unless already included in the public model input. Its permitted acceptance
+premise is the pointwise `RustAccepts H input → ModelAccepts H input` for
+EVERY H and input. Its failure observable must refer to the same statement
+that settles, with the parser/adapter correspondence and statement validity
+join discharged by their lanes. It must preserve the model's Q, and cannot
+exclude or condition oracle outcomes. Private extractor coins in
+`failureMass` must remain part of the averaging. No acceptance join or
+settlement-event identification is established here. Campaign outcomes and
+per-submission call-count charging remain S3 obligations.
+
+The deployed hash-value contract and the assumption that SHA-256 behaves as
+a uniformly random function on the eventual derived finite domain are
+distinct. The latter is the random-oracle assumption of the top security
+statement; neither this model law nor the digest refinement proves it.
+
+Next deliverable: lead reconciliation of the false transaction-derived
+adversary limit, followed by a derived domain covering the emitted predicate
+as well as the model and the actual all-H transport. No public-input,
+settlement, or oracle hypotheses were strengthened in this round.
+Status: target not yet established.
