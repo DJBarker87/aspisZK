@@ -1,4 +1,5 @@
 import AspisDigLengthDomain
+import AspisDigExtension
 
 /-! Pointwise acceptance transport and uniform total-oracle averaging.
 Context is arbitrary: callers may include accounts, slot, ids and instruction
@@ -12,7 +13,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleFiniteSupport
 open AspisV8R19.OracleResampling AspisV8R19.CausalFirstHitUnionBound
 open AspisR1 OraclePortStoredExperimentC4 OraclePortStoredAdmissionC4
-open LengthDomain
+open LengthDomain Extension
 attribute [local instance] Classical.propDecidable
 
 /-- Erased-message congruence for R33's actual effectful model verifier,
@@ -87,16 +88,16 @@ def rustFailureMass {Context : Type} (RustAccepts : Context → (Bytes → State
 
 /-- All H and all input/context values in the refinement premise. The finite
 average ranges over EVERY total table on lengthLimit P, without conditioning.
-The fallback is arbitrary and universally quantified. -/
+For every P and every extension g, the right side is the same model lazyMean.
+No oracle outcome is excluded or conditioned. -/
 theorem transport {Context : Type}
     (RustAccepts : Context → (Bytes → State) → Input → Prop)
     (D : LiteralByteProtocol.Decoder) (P : Prover)
-    (MerkleFact_inputLength : LengthDomain.MerkleFact_inputLength)
     (refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input)
-    (context : Context) (fallback : State) :
+    (context : Context) (g : Bytes → State) :
     mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
       rustFailureMass RustAccepts context D P
-        (extend (domain (lengthLimit P)) H fallback)) ≤
+        (extendWith (domain (lengthLimit P)) H g)) ≤
       lazyMean (AspisR33.exp D P) (fun _ => none)
         RawRecordedOracleExtractionMassBin.failureMass := by
   have pointwise : ∀ H : Bytes → State,
@@ -111,12 +112,25 @@ theorem transport {Context : Type}
   calc
     _ ≤ mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
         RawRecordedOracleExtractionMassBin.failureMass
-          (eval (extend (domain (lengthLimit P)) H fallback) (AspisR33.exp D P))) := by
+          (eval (extendWith (domain (lengthLimit P)) H g) (AspisR33.exp D P))) := by
       apply mean_mono
       intro H
       exact pointwise _
-    _ = _ := finite_support_oracle_law (AspisR33.exp D P) _
-      (experiment_domain MerkleFact_inputLength D P) fallback _
+    _ = _ := finite_support_extension_law (AspisR33.exp D P) _
+      (experiment_domain D P) g _
+
+/-- The former constant-fallback form, now without a Merkle length premise. -/
+theorem transport_constant {Context : Type}
+    (RustAccepts : Context → (Bytes → State) → Input → Prop)
+    (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input)
+    (context : Context) (fallback : State) :
+    mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
+      rustFailureMass RustAccepts context D P
+        (extend (domain (lengthLimit P)) H fallback)) ≤
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        RawRecordedOracleExtractionMassBin.failureMass :=
+  transport RustAccepts D P refines context (fun _ => fallback)
 
 /-- The transport does not change P or its budget Q. The established model
 first-read charge remains Q+1111 on every oracle, including every finite table
@@ -131,5 +145,6 @@ theorem same_query_budget (D : LiteralByteProtocol.Decoder) (P : Prover) (Q : Na
 #print axioms experiment_acceptance
 #print axioms settling_statement
 #print axioms transport
+#print axioms transport_constant
 #print axioms same_query_budget
 end AspisRefine.Transport
