@@ -7189,3 +7189,63 @@ Remaining: connect emitted semantic success to the causal state, compose
 opening samplers through row 30, construct strict matching-data/input readers,
 prove DigFact_readers at SemEndpoint's exact antecedents, and establish Fields
 and full Guard with the corrected public parse. Status: target not yet established.
+
+### Second compiled piece: native semantic sampling state
+
+`lean/refine/AspisDigSemanticState.lean` supplies these local source-helper
+statements (the definition `next` is the explicit absorbed/squeezed/advanced
+state, not a proof field):
+
+`AspisDigSemanticState.lean:16`:
+
+```lean
+theorem bytes_stateOfBytes (a : DigestBytes) : bytesOf (FinalRows.stateOfBytes a) = a
+```
+
+`AspisDigSemanticState.lean:29`:
+
+```lean
+theorem sample_success (H : Oracle) (self out : T) (row : U8)
+    (framed : Slice U8) (block : DigestBytes)
+    (h : r1_wire.SemanticTranscript.sample_block_validated (dig H) self row framed =
+      .ok (.Ok block,out)) :
+    row = self.next_row ∧ out = next H self row framed
+```
+
+`AspisDigSemanticState.lean:48`:
+
+```lean
+theorem semantic_success (H : Oracle) (self out : T)
+    (record : r1_wire.ValidatedRecord) (q : aspis_core.field.QM31)
+    (h : r1_wire.SemanticTranscript.semantic_validated (dig H) self record =
+      .ok (.Ok q,out)) :
+    record.row = self.next_row ∧ out = next H self record.row record.framed
+```
+
+`AspisDigSemanticState.lean:75`:
+
+```lean
+theorem circle_success (H : Oracle) (self out : T)
+    (record : r1_wire.ValidatedRecord) (q : aspis_core.circle.SecureCirclePoint)
+    (h : r1_wire.SemanticTranscript.circle_validated (dig H) self record =
+      .ok (.Ok q,out)) :
+    record.row = self.next_row ∧ out = next H self record.row record.framed
+```
+
+Every state producer theorem assumes only its displayed actual source-call
+success. It proves the row equality and exact returned transcript, including
+the original hash carrier and incremented row. The representation inverse
+has no hypothesis. No model-prefix state, public parse, sampler distribution,
+canonical input or source-refinement equation is assumed. These primitive
+results do not yet connect verify_unobserved to causalState.
+
+Schedule was recompiled once against the corrected environment (exit 0,
+0:05.25, RSS 4405740 KiB, swaps 0). SemanticState attempts 1–3 failed
+on syntax/Result-bind elaboration, with no memory-pressure event; retained
+failed diagnostic audits containing sorryAx are not accepted evidence.
+Attempt 4 (adding uncurry normalization after pair bind inversion) passed:
+exit 0, 0:04.57, RSS 4422460 KiB, swaps 0. The cap and heartbeat settings
+were unchanged. All four successful final theorem audits list exactly
+propext, Classical.choice, Quot.sound; no emitted external occurs in these
+proofs. Complete success/failure receipts and hashes are in R15-COMPILES.
+Status: target not yet established.
