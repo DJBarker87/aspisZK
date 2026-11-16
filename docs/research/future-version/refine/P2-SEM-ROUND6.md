@@ -564,3 +564,65 @@ AspisRefine.Semantic.state_full_round_m31_refines: propext,  Classical.choice,  
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonLeading
+
+Refine complete leading Poseidon pair. Actual leading_pair_packed succeeds canonically and equals the four group projections of unchanged R0P.poseidonLeadingPair for arbitrary canonical state and absorption arrays. The only library premise is the unchanged named arrayMap contract. Exactly the first eight lanes absorb; the external layer and both initial rounds are composed using compiled literal table joins. The absorption step and arbitrary-range loop separately prove source success and untouched-lane preservation, with range bounds discharged by the leading wrapper. Attempt 1 failed only because named local constant arrays needed explicit unfolding in the final source execution rewrite. No model definition or input-domain restriction changed.
+
+AspisSemanticPoseidonLeading.lean:12
+
+```lean
+theorem state_absorb_step (state absorption : Array aspis_core.field.QM31 16#usize)
+    (s e : Usize) (hs : s.val<e.val) (he : e.val≤16)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, CanonQM31 (arrayAt absorption j)) :
+    ∃ t b, t.val=s.val+1 ∧
+      leading_pair_packed_loop.body absorption {start:=s,«end»:=e} state =
+        .ok (.cont ({start:=t,«end»:=e},b)) ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if j.val=s.val then
+        absQM31 (arrayAt state j)+absQM31 (arrayAt absorption j) else absQM31 (arrayAt state j))
+```
+
+AspisSemanticPoseidonLeading.lean:36
+
+```lean
+theorem state_absorb_loop (state absorption : Array aspis_core.field.QM31 16#usize)
+    (s e : Usize) (he : e.val ≤ 16)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, CanonQM31 (arrayAt absorption j)) :
+    ∃ b, leading_pair_packed_loop {start:=s,«end»:=e} absorption state = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if s.val ≤ j.val ∧ j.val < e.val then
+        (absQM31 (arrayAt state j)+absQM31 (arrayAt absorption j))
+        else absQM31 (arrayAt state j))
+```
+
+AspisSemanticPoseidonLeading.lean:70
+
+```lean
+theorem state_leading_pair_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (openings : StateOnlyPoseidonOpenings)
+    (hc : ∀ j, CanonQM31 (arrayAt openings.z j))
+    (ha : ∀ j, CanonQM31 (arrayAt openings.xor12_z j)) :
+    ∃ out, leading_pair_packed openings = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ g : Fin 4, absQM31 (arrayAt out g) =
+        R0P.poseidonPackingFormula (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
+          (fun k : Fin 4 => R0P.poseidonLeadingPair
+            (fun j => absQM31 (arrayAt openings.z j))
+            (fun j => absQM31 (arrayAt openings.xor12_z j))
+            ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩))
+```
+
+Validation: P2-SEM-r6-leading-2: exit 0, wall 0:03.32, peak RSS 4198768 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_absorb_step: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_absorb_loop: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_leading_pair_refines: propext,  Classical.choice,  Quot.sound,  core.array.Array.map
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
