@@ -852,3 +852,31 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete unweighted value-range segment
+
+Local source-helper refinement of the exact unweighted range segment of add_value_lanes, factored as valueRangeSource. It composes all three actual bit loops, actual reconstruct_10 calls, exact u32 shifts by 10/20, base-word multiplication, reconstruction comparison and both padding cells. Proves the openings object is carried unchanged, successful execution, canonical range output and ordered list equality to unchanged R0P.valueRange. Hypotheses: canonical z/succ_z/xor12_z words only. No Booleanity, width, source-success, model-result or contract premise. valuerange-1 failed on a reserved identifier before a valid source helper was parsed; valuerange-2 passed. The carried-source version strengthens the helper result to return the unchanged openings object so the actual surrounding source can factor through it; valuerange-carry-1 passed. Whole add_value_lanes selector/packing composition remains next.
+
+AspisSemanticValueRange.lean:40
+
+```lean
+theorem value_range_refines (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
+    (cz : ∀ j, CanonQM31 (arrayAt o.z j)) (cu : ∀ j, CanonQM31 (arrayAt o.succ_z j))
+    (cv : ∀ j, CanonQM31 (arrayAt o.xor12_z j)) :
+    ∃ out, valueRangeSource o = .ok (o,out) ∧ (∀ j, CanonQM31 (arrayAt out j)) ∧
+      List.ofFn (fun j : Fin 33 => absQM31 (arrayAt out j)) = R0P.valueRange
+        ⟨fun j => absQM31 (arrayAt o.z j),fun j => absQM31 (arrayAt o.succ_z j),
+          fun j => absQM31 (arrayAt o.xor12_z j)⟩
+```
+
+Validation: P2-SEM-r7-valuerange-carry-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.20.
+Maximum resident set size (kbytes): 4187484.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.value_range_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
