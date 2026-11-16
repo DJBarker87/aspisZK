@@ -341,3 +341,59 @@ and receipt in ROUND5-COMPILES.json. Focused dependent bridge only; no full
 manifest. The full projected oracle, item 7 and semantic endpoint remain open.
 
 Status: target not yet established.
+
+## Complete ordinary full round
+
+AspisSemanticPoseidonFullRound.lean:12
+
+```lean
+theorem state_full_nonlinear_step (state constants : Array aspis_core.field.QM31 16#usize)
+    (s e : Usize) (hs : s.val < e.val) (he : e.val ≤ 16)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, CanonQM31 (arrayAt constants j)) :
+    ∃ t b, t.val=s.val+1 ∧
+      full_round_loop.body constants {start:=s,«end»:=e} state =
+        .ok (.cont ({start:=t,«end»:=e},b)) ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if j.val=s.val then
+        R0P.poseidonPow5 (absQM31 (arrayAt state j)+absQM31 (arrayAt constants j))
+        else absQM31 (arrayAt state j))
+```
+
+AspisSemanticPoseidonFullRound.lean:38
+
+```lean
+theorem state_full_nonlinear_loop (state constants : Array aspis_core.field.QM31 16#usize)
+    (s e : Usize) (he : e.val ≤ 16)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, CanonQM31 (arrayAt constants j)) :
+    ∃ b, full_round_loop {start:=s,«end»:=e} state constants = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if s.val ≤ j.val ∧ j.val < e.val then
+        R0P.poseidonPow5 (absQM31 (arrayAt state j)+absQM31 (arrayAt constants j))
+        else absQM31 (arrayAt state j))
+```
+
+AspisSemanticPoseidonFullRound.lean:71
+
+```lean
+theorem state_full_round_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state constants : Array aspis_core.field.QM31 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, CanonQM31 (arrayAt constants j)) :
+    ∃ out, full_round state constants = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j : Fin 16, absQM31 (arrayAt out j) =
+        R0P.poseidonFullRound (fun k => absQM31 (arrayAt state k))
+          (fun k => absQM31 (arrayAt constants k)) j)
+```
+
+Actual full_round refines unchanged R0P.poseidonFullRound for arbitrary
+canonical state/constant arrays, with successful execution and canonical
+output. Range helpers require only active/exclusive end<=16 as shown; the
+full-round theorem discharges them. The named arrayMap contract is inherited
+only from the actual external layer. No constant-table/model-result premise.
+Nonlinear helpers audit only three logical axioms; full-round audit additionally
+core.array.Array.map (CoreArraySliceOps HM-D, same explicit contract).
+P2-SEM-r5-fullround-1: exit 0, wall 2.06s, peak RSS 4,193,252 KiB, swap 0.
+Full receipts in ROUND5-COMPILES.json; focused only, same HOLD check/cap.
+This closes ordinary full_round, before packed rounds and interpolated pairs.
+
+Status: target not yet established.
