@@ -415,3 +415,31 @@ dite tactic names. No source-domain change or counterexample. Exact receipts,
 command, source hash/revision in ROUND4-COMPILES.json. No full replay.
 
 Status: target not yet established.
+
+## Complete internal round
+
+AspisSemanticPoseidonInternalRound.lean composes actual lane-zero addition,
+sbox, array write and complete internal linear execution against the unchanged
+R0P.poseidonInternalRound. Hypotheses: canonical state and canonical arbitrary
+round constant, the named field domain. All intermediate canonicality and
+source success are proved. No constant-table or model-result premise.
+This closes one internal round, not interpolated pair selection or the oracle.
+
+AspisSemanticPoseidonInternalRound.lean:12
+
+```lean
+theorem state_internal_round_refines (state : Array aspis_core.field.QM31 16#usize)
+    (constant : aspis_core.field.QM31)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : CanonQM31 constant) :
+    ∃ out, internal_round state constant = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j : Fin 16, absQM31 (arrayAt out j) =
+        R0P.poseidonInternalRound (fun k => absQM31 (arrayAt state k)) (absQM31 constant) j)
+```
+
+P2-SEM-r4-poseidoninternalround-3: exit 0, wall 3.57s, peak RSS 4,171,028 KiB,
+swap 0; audit exactly propext, Classical.choice, Quot.sound. Attempts 1/2
+failed on a Fin numeral instance, a source let alias and a redundant tactic;
+no limit increase or domain change. Full receipts in ROUND4-COMPILES.json.
+
+Status: target not yet established.
