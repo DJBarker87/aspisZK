@@ -71,3 +71,30 @@ against its source. Items marked OPEN need a decision or a figure before the spe
 The honest sampler of Prove_h is K1-K5. Prove_h returns the B1 bytes and the attempt count, or ⊥ (R2). εWH is
 derived over the K1-K3 law, with ≈248 bits per field before the protocol's derivations, using the actual commitment
 and nullifier derivations.
+
+## 6. Prover-entry inputs (added after the privacy lead's review, 16 November 2026)
+
+- E1. Nonce keys. The library publication entry takes keys: [[u8; 32]; 8] from its caller, and attempt k uses key k
+  as the nonce separating that attempt's mask and salt derivation. For every entry call the wallet draws the eight keys
+  FRESH from the OS CSPRNG. It never derives them from secrets or from the statement and never reuses a key across
+  calls. The keys are not secrets. Whether any public function of a key appears in the broadcast bytes or the
+  transcript prefix is OPEN (the privacy lead's slice-2 job). If one does, the attempt index becomes observable through
+  the proof, which is already covered by B3.
+- E2. Nonce ledger. The wallet keeps exactly one durable nonce-ledger directory per device, exclusive to the wallet,
+  satisfying the owner-approved file-system clauses (directory not redirected, no record removed or truncated, sync
+  durability, crash interpretation: the privacy statement's "Owner-approved additions to E2, 16 November 2026"). The
+  wallet never restores the ledger from an older backup and never shares it between devices running concurrently.
+- E1 and E2 are two independent protections against nonce reuse. The spec RELIES ON E2: the no-reuse result, proved
+  against the emitted entry, is conditional on the ledger clauses. E1 (fresh random keys) is defence in depth, which
+  excludes a duplicate except with probability about (8·Q_P)^2/2^257 even if E2 fails.
+- E3. Entropy provider. The wallet passes the OS entropy provider (getrandom) to the entry and nothing else. It never
+  passes a deterministic or test provider (the planner and fixtures use deterministic ones). Errors are allowed, but
+  whether, when and which error occurs must be independent of secrets (the privacy environment clause E1), which K7
+  satisfies.
+
+## 7. Relation to the per-proof privacy statement
+
+The privacy statement covers the prover entry's output (the proof bytes and the entry's logical outcome): for each
+fixed (x, w) it is simulatable from x alone. It is statistical per fixed (x, w), so it composes with auxiliary
+information correlated with w, including the encrypted note payload or the recipient's own note opening. It is NOT
+cited for anything the payload reveals to the recipient (salt, owner key, value); that is the scope of K6 and K8.
