@@ -608,3 +608,25 @@ named decreasing-measure fact; the heartbeat/memory cap was not raised.
 Other failures were index-instance exposure, termination normalization and
 redundant final tactics. Every receipt/source hash/base revision retained.
 The equality factor compiled first; no full manifest or runtime suite ran.
+
+## Selected-mask degree-26 power chain
+
+AspisSemanticMaskPower.lean:9 mask_power_26_refines identifies the entire
+emitted addition chain with mathematical exponent 26, retaining symbolic
+field values throughout. It proves actual successful return and canonicality.
+The only hypothesis is canonical input, the named field arithmetic domain.
+No external contract or width fact is assumed. Existing square and multiply
+refinements discharge the arithmetic sites; the additional square module's
+source hash was checked against the ABS cache and added to the cache record.
+
+```lean
+theorem mask_power_26_refines (x : aspis_core.field.QM31) (hx : CanonQM31 x) :
+    ∃ z, aspis_core.state_only_hiding.mask_power_26 x = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x ^ 26
+```
+
+This closes the explicit mask power helper, not state_only_selected_mask_value
+or its model maskValue join. maskpower-1 passed: exit 0, wall 2.69 s, peak RSS
+3,110,600 KiB, swaps 0; audit exactly propext, Classical.choice, Quot.sound.
+No concrete powers, generated certificate or full regression were evaluated.
+Exact command/source hash/base revision/capped receipt retained in compile JSON.
