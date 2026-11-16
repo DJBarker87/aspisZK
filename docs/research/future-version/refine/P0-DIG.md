@@ -8018,3 +8018,119 @@ checked. Attempt 2 needed the local root-payload definition in simplification.
 Attempt 3 passed: exit 0, 0:04.55, peak RSS 4444156 KiB, swaps 0. No memory,
 heartbeat or recursion limit was raised. The final audit contains only
 propext, Classical.choice, Quot.sound. Status: target not yet established.
+
+### Fifteenth compiled piece: strict parser records through row 32
+
+`lean/refine/AspisDigStrictSemanticParse.lean:12` (model theorem):
+
+```lean
+theorem row_size_aligned (row : Nat) :
+    (rowShape row).2 = 32*((rowShape row).2/32)
+```
+
+`lean/refine/AspisDigStrictSemanticParse.lean:17` (model theorem):
+
+```lean
+theorem logicalPayload_length (row : Nat) (c : Bytes)
+    (hl : c.length = if 14 ≤ row then (rowShape row).2/2 else (rowShape row).2) :
+    (logicalPayload row c).length = (rowShape row).2
+```
+
+`lean/refine/AspisDigStrictSemanticParse.lean:28` (model theorem):
+
+```lean
+theorem logicalFrame_header (row : Nat) (c : Bytes)
+    (hl : c.length = if 14 ≤ row then (rowShape row).2/2 else (rowShape row).2) :
+    logicalFrame row c =
+      (⟨(rowShape row).1%256,Nat.mod_lt _ (by decide)⟩ :: le32 (rowShape row).2) ++
+        logicalPayload row c
+```
+
+`lean/refine/AspisDigStrictSemanticParse.lean:38` (model theorem):
+
+```lean
+theorem semanticRows_strict (fuel row : Nat) (b : Bytes) (rs : List Bytes)
+    (hbound : row+fuel ≤ 27)
+    (h : OraclePortCompactDraft.semanticRows fuel row b = some rs) :
+    ∀ i, i < fuel → StrictRecord (row+i) (rs[i]?.getD [])
+```
+
+`lean/refine/AspisDigStrictSemanticParse.lean:93` (model theorem):
+
+```lean
+theorem parsed_strict_records (b : Bytes) (parsed : Parsed)
+    (hp : AspisOneTx.parseSummed b = some parsed) :
+    ∀ i, i < 27 → StrictRecord i (parsed.semantic[i]?.getD [])
+```
+
+`lean/refine/AspisDigStrictOpeningParse.lean:15` (model theorem):
+
+```lean
+theorem canonical_subslice (b : Bytes) (start count : Nat)
+    (hb : 4*start+4*count ≤ b.length) (hc : canonical b) :
+    canonical (slice b (4*start) (4*count))
+```
+
+`lean/refine/AspisDigStrictOpeningParse.lean:24` (model theorem):
+
+```lean
+theorem parsed_scan (b : Bytes) (parsed : Parsed)
+    (hp : AspisOneTx.parseSummed b = some parsed) : scan b
+```
+
+`lean/refine/AspisDigStrictOpeningParse.lean:34` (model theorem):
+
+```lean
+theorem slice_adjacent (b : Bytes) (off n m : Nat) :
+    slice b off n ++ slice b (off+n) m = slice b off (n+m)
+```
+
+`lean/refine/AspisDigStrictOpeningParse.lean:42` (model theorem):
+
+```lean
+theorem length_frame (b : Bytes) : framed b = LengthFrameCodec.frame b
+```
+
+`lean/refine/AspisDigStrictOpeningParse.lean:50` (model theorem):
+
+```lean
+theorem opening_row_bytes (parsed : Parsed) (row : OpeningRecordCodec.Row) :
+    rowBytes parsed (openingIndex row) = (match row with
+      | .gamma => framed (expand 29 (slice parsed.wire 7031 464))
+      | .kappa => framed (slice parsed.wire 7495 32)
+      | .first => framed (slice parsed.wire 7527 224)
+      | .second => framed (slice parsed.wire 7751 256)
+      | .final => framed (slice parsed.wire 8007 2048)
+      | .rho => framed [])
+```
+
+`lean/refine/AspisDigStrictOpeningParse.lean:62` (model theorem):
+
+```lean
+theorem parsed_opening_records (b : Bytes) (parsed : Parsed)
+    (hp : AspisOneTx.parseSummed b = some parsed) :
+    ∀ row, ∃ p : OpeningRecordCodec.Payload row,
+      OpeningRecordCodec.decode row (rowBytes parsed (openingIndex row)) = some p
+```
+
+The compact parser now implies strict decoder existence for every
+semantic/circle record and every opening record through rho. The hypotheses
+of the two parsed_* results are only actual parseSummed success. Header
+lengths, padding, canonical subwindows, folded-root bytes and original
+coefficient order are proved from that success, never supplied as a reader
+premise. openingIndex is exactly gamma=27, kappa=28, first=29, second=30,
+final=31, rho=32. No arithmetic or matching-data conclusion is asserted by
+these payload-decoding results. They will be composed with actual typed
+transcript entries next.
+
+SemanticParse attempts 1–3 fixed split order for the parser's compact-length
+if, extraction of canonicality from successful guards, and safe elimination
+of the returned row-list equality. Attempt 4 passed: exit 0, 0:05.64, peak
+RSS 4449340 KiB, swaps 0. OpeningParse attempts 1–3 fixed the returned-wire
+length rewrite and isolated the six small row selectors into opening_row_bytes
+(the only numeric normalization is of row selector comparisons below 33).
+Dependent Payload aliases use the same elaboration transparency settings as
+the strict semantic codec result. Attempt 4 passed: exit 0, 0:04.51, RSS
+4449708 KiB, swaps 0. No cap, heartbeat or recursion limit changed. All
+eleven final audits use only permitted logical axioms. No external contract
+is introduced. Status: target not yet established.
