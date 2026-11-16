@@ -141,3 +141,34 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete preweighted inclusive loop
+
+Local source-loop refinement: every actual from_fn/read/pack/add/write succeeds, canonicality is preserved, and each destination in the nonexhausted inclusive interval receives its own group contribution exactly once. Descending and exhausted ranges return the original array. Hypotheses: start+N≤96 (source window), end<24 (destination bound), canonicality of input and destination arrays (arithmetic domains). No external contract, width, source-success or model-value premise. The top-level first/last calculation remains. loop-1/2/3 failed on notation, last-element propositional proof, and monadic associativity; loop-4 passed. No memory kill or cap increase.
+
+AspisSemanticPreweightedLoop.lean:18
+
+```lean
+theorem preweighted_loop {N : Usize} (a : Array aspis_core.field.QM31 N)
+    (packed : Array aspis_core.field.QM31 24#usize) (start : Usize)
+    (iter : core.ops.range.RangeInclusive Usize)
+    (h : start.val+N.val≤96) (he : iter.«end».val<24)
+    (hc : ∀ j, CanonQM31 (arrayAt a j)) (cp : ∀ j, CanonQM31 (arrayAt packed j)) :
+    ∃ out, add_preweighted_loop iter packed start a = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j, absQM31 (arrayAt out j) = absQM31 (arrayAt packed j) +
+        if iter.exhausted=false ∧ iter.start.val≤j.val ∧ j.val≤ iter.«end».val then
+          preweightedGroup a start.val j.val else 0)
+```
+
+Validation: P2-SEM-r7-loop-4, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.16.
+Maximum resident set size (kbytes): 4191344.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.preweighted_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
