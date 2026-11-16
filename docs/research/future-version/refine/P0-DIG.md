@@ -7986,3 +7986,35 @@ peak RSS 4443396 KiB, swaps 0. StrictSequences attempt 1 passed: exit 0,
 0:03.83, peak RSS 4440428 KiB, swaps 0. All seven audits contain only
 permitted logical axioms. No new contract, axiom, cap or heartbeat change.
 Status: target not yet established.
+
+### Fourteenth compiled piece: strict semantic/circle row shapes
+
+`lean/refine/AspisDigStrictSemanticRecords.lean:33` (model theorem):
+
+```lean
+theorem strict_record_shape (row : Nat) (hr : row < 27) (c : Bytes)
+    (hlen : c.length = if 14 ≤ row then (rowShape row).2/2 else (rowShape row).2)
+    (hcanon : 14 ≤ row → canonical c) : StrictRecord row (logicalFrame row c)
+```
+
+StrictRecord selects the existing SemanticRecordCodec at rows 0..24 and
+the existing CircleRecordCodec at rows 25/26. It is a proved output
+predicate, never an assumed contract. logicalPayload/logicalFrame reproduce
+the compact parser's expansion and original tagged length frame. The
+theorem constructs actual typed payloads for every covered shape, including
+C2's arbitrary 32-byte root, the mask-sum low-wide, 28 semantic coefficients,
+all 116 first-circle values and all 29 second-circle values. The only proof
+preconditions are the concrete row bound, exact compact payload width and
+canonicality for rows at/after 14. No strict reader success or matching-data
+fact is assumed. Parser composition discharges these preconditions next.
+
+Attempt 1 failed on a nonexistent qualified stateOfBytes name and implicit
+CircleRecordCodec.count elaboration/recursion. The replacement constructs
+the state from the actual exact-width decoder, gives explicit circle row
+arguments, and uses the same backward.isDefEq.respectTransparency=false
+(and .types=false) elaboration settings already used by the source byte
+codec helpers. These options affect elaboration only; the proof is kernel
+checked. Attempt 2 needed the local root-payload definition in simplification.
+Attempt 3 passed: exit 0, 0:04.55, peak RSS 4444156 KiB, swaps 0. No memory,
+heartbeat or recursion limit was raised. The final audit contains only
+propext, Classical.choice, Quot.sound. Status: target not yet established.
