@@ -126,6 +126,18 @@
     "statement": "theorem semB_add2 (a b : Array aspis_core.field.QM31 2#usize)\n    (ca : \u2200 j, CanonQM31 (arrayAt a j)) (cb : \u2200 j, CanonQM31 (arrayAt b j)) :\n    \u2203 out, semBAdd2 a b=.ok out \u2227 (\u2200 j, CanonQM31 (arrayAt out j)) \u2227\n      (\u2200 j, absQM31 (arrayAt out j)=absQM31 (arrayAt a j)+absQM31 (arrayAt b j))"
   },
   {
+    "name": "SemBFact_Selectors_boxed_at_point",
+    "file": "docs/research/future-version/lean/refine/AspisSemBPointSelectors.lean",
+    "line": 10,
+    "statement": "theorem SemBFact_Selectors_boxed_at_point (point : Array aspis_core.field.QM31 10#usize)\n    (hc : \u2200 j, CanonQM31 (arrayAt point j)) :\n    \u2203 s, Selectors.boxed_at_point point=.ok s \u2227\n      (\u2200 j, CanonQM31 (arrayAt s.high j)) \u2227 (\u2200 j, CanonQM31 (arrayAt s.low j)) \u2227\n      absSelectors s=R0P.copySelectors (R0P.SemSource.selAt (fun j => absQM31 (arrayAt point j))) \u2227\n      R0P.copySelectorRow (absSelectors s)=R0P.SemSource.selAt (fun j => absQM31 (arrayAt point j))"
+  },
+  {
+    "name": "SemBFact_Selectors_at_point",
+    "file": "docs/research/future-version/lean/refine/AspisSemBPointSelectors.lean",
+    "line": 18,
+    "statement": "theorem SemBFact_Selectors_at_point (point : Array aspis_core.field.QM31 10#usize)\n    (hc : \u2200 j, CanonQM31 (arrayAt point j)) :\n    \u2203 s, Selectors.at_point point=.ok s \u2227\n      (\u2200 j, CanonQM31 (arrayAt s.high j)) \u2227 (\u2200 j, CanonQM31 (arrayAt s.low j)) \u2227\n      absSelectors s=R0P.copySelectors (R0P.SemSource.selAt (fun j => absQM31 (arrayAt point j))) \u2227\n      R0P.copySelectorRow (absSelectors s)=R0P.SemSource.selAt (fun j => absQM31 (arrayAt point j))"
+  },
+  {
     "name": "SemBFact_public_digest_packed",
     "file": "docs/research/future-version/lean/refine/AspisSemBPublicDigest.lean",
     "line": 11,
