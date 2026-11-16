@@ -262,3 +262,32 @@ Python NameError; the existing receipt was recovered without rerunning Lean.
 Previous failed attempts exposed literal-width bounds, Bool reduction and a
 local Vec.new alias; all retained. No memory failure or counterexample.
 Full commands/resource limits/source hashes/revisions are in compile JSON.
+
+## Exact 64-bit public index encoding
+
+AspisSemanticIndexCodec.lean proves a symbolic byte extraction lemma for n-byte
+bit-vectors and identifies U64.to_le_bytes with the existing PublicIndexListCodec.
+absIndex retains x.val in Fin(2^64); it is independent of Usize width. These are
+source/library codec refinements, not public parsing or caller validation.
+No external contracts or PlatformWord64 assumption are used. le_byte_nat requires
+i<n, exactly its byte-index domain; u64_le_bytes_model has no hypotheses.
+
+```lean
+-- AspisSemanticIndexCodec.lean:7
+theorem le_byte_nat (n : Nat) (v : BitVec (8*n)) (i : Nat) (hi : i < n) :
+    (v.toLEBytes[i]!).toNat =
+      (v.toNat / 256^i) % 256
+
+-- AspisSemanticIndexCodec.lean:41
+theorem u64_le_bytes_model (x : U64) :
+    (core.num.U64.to_le_bytes x).val.map byteAbs = PublicIndexListCodec.encode (absIndex x)
+
+```
+
+indexcodec-5 passed: exit 0, wall 5.34 s, peak RSS 3,956,512 KiB, swaps 0;
+both audits exactly propext, Classical.choice, Quot.sound. Earlier attempts
+failed on dependent byte-index proof rewriting; the replacement uses total
+getElem! internally under the proved i<n bound, then transports to the actual
+in-bounds byte read. No field/word enumeration: the byte lemma is inductive;
+only the eight byte positions of the model index encoder are dispatched.
+All failures and final command/source hash/revision/resource receipt retained.
