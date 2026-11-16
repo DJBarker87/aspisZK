@@ -459,3 +459,83 @@ All five audits are subsets of propext, Classical.choice, Quot.sound; the
 sparsity theorem uses only propext and Quot.sound. The small 16/10-way table
 index dispatches are evaluated; no large recurrence or generated certificate.
 Exact command/source hash/base revision/resource receipt is in compile JSON.
+
+## Emitted mask/composition Horner loops
+
+AspisSemanticHornerLoops.lean identifies each of the pinned composition
+semantic loop (24 cells), composition Poseidon loop (4 cells) and selected
+mask Horner loop (27 cells) with the compiled generic recurrence. The three
+unconditional loop identities cover arbitrary prepared states, accumulators
+and indices; they make no arithmetic correctness claim alone.
+
+The three refinement theorems include actual emitted multiplier preparation
+and prove successful canonical output equal to the exact prefix foldr for
+all canonical theta/linear, accumulator and coefficient arrays and indices
+in their respective <=24, <=4, <=27 domains. Those canonicality/index bounds
+are caller obligations; none assumes a kernel output, prepared multiplier
+contract or the desired result. The complementary index-domain abort follows
+by transporting prepared_horner_outside through the unconditional identities.
+The decrement no-wrap fact is proved from the positive-index guard, and the
+coefficient read is bounded by the stated prefix domain. No width or external
+contract hypothesis occurs.
+
+Classification: local emitted aggregation-kernel refinements. They do not
+establish the semantic/Poseidon arrays supplied to composition_parts, the
+mask coefficient scatter or selected_mask_linears, the entire functions,
+or the model terminal equation. The theta-lane order/model polynomial join
+remains owed separately.
+
+```lean
+-- AspisSemanticHornerLoops.lean:7
+theorem composition_semantic_loop_eq (a : Array aspis_core.field.QM31 24#usize)
+    (p : aspis_core.field.PreparedQm31Multiplier) (c : aspis_core.field.QM31) (i : Usize) :
+    composition_parts_loop0 a p c i = hornerLoop a p c i
+
+-- AspisSemanticHornerLoops.lean:11
+theorem composition_poseidon_loop_eq (a : Array aspis_core.field.QM31 4#usize)
+    (p : aspis_core.field.PreparedQm31Multiplier) (c : aspis_core.field.QM31) (i : Usize) :
+    composition_parts_loop1 a p c i = hornerLoop a p c i
+
+-- AspisSemanticHornerLoops.lean:15
+theorem mask_horner_loop_eq (a : Array aspis_core.field.QM31 27#usize)
+    (p : aspis_core.field.PreparedQm31Multiplier) (c : aspis_core.field.QM31) (i : Usize) :
+    aspis_core.state_only_hiding.state_only_selected_mask_value_loop2 a p c i =
+      hornerLoop a p c i
+
+-- AspisSemanticHornerLoops.lean:20
+theorem composition_semantic_horner_refines
+    (theta c : aspis_core.field.QM31) (a : Array aspis_core.field.QM31 24#usize)
+    (i : Usize) (ht : CanonQM31 theta) (hc : CanonQM31 c)
+    (ha : ∀ x ∈ a.val, CanonQM31 x) (hi : i.val ≤ 24) :
+    ∃ z, (do let p ← aspis_core.field.PreparedQm31Multiplier.new theta
+             composition_parts_loop0 a p c i) = .ok z ∧ CanonQM31 z ∧
+      absQM31 z = (a.val.take i.val).foldr
+        (fun x acc => absQM31 theta * acc + absQM31 x) (absQM31 c)
+
+-- AspisSemanticHornerLoops.lean:32
+theorem composition_poseidon_horner_refines
+    (theta c : aspis_core.field.QM31) (a : Array aspis_core.field.QM31 4#usize)
+    (i : Usize) (ht : CanonQM31 theta) (hc : CanonQM31 c)
+    (ha : ∀ x ∈ a.val, CanonQM31 x) (hi : i.val ≤ 4) :
+    ∃ z, (do let p ← aspis_core.field.PreparedQm31Multiplier.new theta
+             composition_parts_loop1 a p c i) = .ok z ∧ CanonQM31 z ∧
+      absQM31 z = (a.val.take i.val).foldr
+        (fun x acc => absQM31 theta * acc + absQM31 x) (absQM31 c)
+
+-- AspisSemanticHornerLoops.lean:44
+theorem selected_mask_horner_refines
+    (linear c : aspis_core.field.QM31) (a : Array aspis_core.field.QM31 27#usize)
+    (i : Usize) (ht : CanonQM31 linear) (hc : CanonQM31 c)
+    (ha : ∀ x ∈ a.val, CanonQM31 x) (hi : i.val ≤ 27) :
+    ∃ z, (do let p ← aspis_core.field.PreparedQm31Multiplier.new linear
+             aspis_core.state_only_hiding.state_only_selected_mask_value_loop2 a p c i) =
+        .ok z ∧ CanonQM31 z ∧
+      absQM31 z = (a.val.take i.val).foldr
+        (fun x acc => absQM31 linear * acc + absQM31 x) (absQM31 c)
+
+```
+
+hornerloops-2 passed: exit 0, wall 4.00 s, peak RSS 3,935,652 KiB, swaps 0;
+all six audits exactly propext, Classical.choice, Quot.sound. Attempt 1 needed
+bind_tc_ok for the new preparation bind, retained in compile JSON. The generic
+lemma compiled first, then these emitted consumers; no manifest replay.
