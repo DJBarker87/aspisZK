@@ -7,7 +7,21 @@ privacy.
 
 ## The commit
 
-- **Current pin (16 November, later the same day): `df52e7c2fb5605594022be85618039da45a7a7e5`**, pushed; origin/aspis-next equals it.
+- **Current pin (16 November): `ea976ef67b607cd4895de3663cc24d4e05965f87`**, pushed; origin/aspis-next equals it.
+  - It is a second client-side prover change, owner-approved. The parent is df52e7c2fb56 and the tree is 6c7d990fda3f9126970f243b94abcae8da5b4692, equal on every top-level entry to the privacy lead's candidate 39eb1bdfa4ae845f4c265e3925a041c0cae35b2f.
+  - Against df52e7c2fb56: crates/aspis-r1-cost-probe/src/prover.rs, with two lines changed in place in prover-only functions and helpers appended, and a new test file compiled only under test with r1p-check.
+  - On-chain checks on the candidate's host tree (`lead-pin-checks/cand-39eb1bdfa4a/`):
+    - (a) 0 differences, apart from the same two listed lines;
+    - (b) all five ELFs equal;
+    - (c) all eight on-chain Lean files and both externals tables byte-identical to X7-d634ff96a62, the rows equal apart from the one listed hash, and the same gate set.
+  - **The on-chain emission of record is unchanged.**
+  - The client emission of record was produced from the candidate commit, whose tree equals the pin commit's, and was not re-emitted (owner's instruction). Raw sha256:
+    - Funs.lean bf061146a60190112042dbaf7994d3e47dda9416c55d977286c658f20ea6e947
+    - Types.lean 494f2f976a728752dc369f17f95f4845401f1a754b999c5ebcbfb41b5f9290c4
+    - FunsExternal_Template.lean 8300f2f50960f25fb3a7ce521a30ceb579ec8d251da15d9158960a4818c903b6
+    - TypesExternal_Template.lean 9ea928acb0e5d0e5bfd1d47650bc43c50b75b8a149602736b4b337ee5724ac82
+  - The prover timing gate was not run for this move (owner's instruction). It is open and does not block.
+- Previous pin, the first client-side prover change: `df52e7c2fb5605594022be85618039da45a7a7e5`, pushed.
   - It is a client-side prover change, owner-approved. The parent is the first pin, 3df10bfced17. The tree is 4441e8c32cb5c881975a421c597ba930f02abcf3, equal on every top-level entry to the privacy lead's candidate 4d19b312746e56243d82857b990acf20f4b5aef8 (`lead-pin-checks/pin3-tree-equality.tsv`).
   - Against 3df10bfced17, two prover files change: crates/aspis-r1-cost-probe/src/prover.rs, with lines appended after the end of the file, and crates/aspis-r1-cost-probe/src/host_sumcheck.rs, with line 116 changed in place.
   - On-chain checks on the candidate's host tree (`lead-pin-checks/cand-4d19b312746/`, check script v2):
@@ -229,6 +243,28 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - Remaining hypotheses: the seven endpoint families of the acceptance join, in their run-guarded forms, owned by the refinement lanes, and the sliceArrayNe contract. Landed library contracts enter only through the endpoint proofs.
   - The bound needs no runtime contract, because it holds for every oracle H. RuntimeSha256Value.digest, which identifies the deployed SHA-256 with the oracle (the random-oracle step), enters only in deployed_acceptance.
   - Target not yet established: the endpoints are open.
+  - Correction (16 November, P1-GEOM round 4, bafea658ea3): the bound is NOT established by this route as stated. One of its hypothesis families, the second-fold endpoint, cannot hold for every oracle H.
+    - The model uses the first occurrence of a duplicate tree-2 parent's leaf payload.
+    - The emitted second_fold accumulates every occurrence, and the Rust links duplicate occurrences only by equality of their 32-byte leaf digests.
+    - With a leaf-digest collision (two payloads, one digest), the Rust accepts where the model's rhs2 differs. So ∀ H, RustAccepts → ModelAccepts is false off the collision-free event.
+    - rust_failure_bound(_ctx) remains a correct Lean theorem, but its premises cannot all be discharged.
+    - P1-GEOM round 5's site inventory (c0cb5a4d152) widens this to the FIRST-fold endpoint as well. The Rust reads every occurrence and the model the first, linked only by leaf-digest equality, at these sites:
+      - tree 0: the first-fold C1 accumulation and its extension-lane tail;
+      - tree 1: the C2 extension lanes;
+      - tree 2: second_fold and the first-fold RHS accumulator.
+      Both fold endpoints are therefore unprovable as originally stated.
+    - Route A holds (R-COLL, future-version 60e27e236c4). The model reads every occurrence of all three trees on accepted runs, so one leaf-duplicate collision event over the three trees lies inside the model's binary collision event. The model's failure-or-collision mass is bounded by the UNCHANGED bound40P right-hand side, and the per-query figure (Q+1)/2^100 is unchanged.
+    - What remains: collision-qualified versions of both fold endpoints, and the deployed instantiation (P1-PARSE round 15).
+  - **Status after P1-PARSE rounds 15-16 (16 November): established modulo the endpoints, collision-qualified, bound unchanged.**
+    - rust_failure_bound_oc (`AspisStage2TransportOC.lean`): for every adversary program with query budget Q, every oracle-dependent entry context and every extension, the deployed stage-2 entry's failure mass plus the scan term is at most kappa(Q+1111) + (Q·capMax + verifierCharge40) + 2^-126 + 2^-454. That is exactly failure_bound40P_model's right-hand side.
+    - Its hypotheses are the seven endpoint families in their run-guarded forms, with both fold endpoints in collision-qualified form (FirstFoldEndpointOC and SecondFoldEndpointOC: the original endpoint under the premise of no leaf-duplicate collision over the three trees), plus sliceArrayNe. The lead checked that no original fold endpoint remains in the composition.
+    - Endpoint status:
+      - Public: proved.
+      - Merkle: modulo DigFact_queryIdentity.
+      - Weights: modulo DigFact_preparedAlignment and GeomFact_equalityTables.
+      - Sem, FirstFoldOC, SecondFoldOC and FinalSumcheck: open.
+    - Target not yet established.
+  - Lane R-COLL (aspis/r-coll-20261116) replaces the premise with a collision-qualified refinement (Rust acceptance off a leaf-duplicate collision implies model acceptance). It first tries to keep the model bound unchanged, by showing that the model's existing collision term kappa(Q+1111) = 6(Q+1111)^2/2^256 already covers the event (failure ∨ collision). If that fails, it adds an explicit term and re-derives the per-query figure, reporting with numbers if it falls below (Q+1)/2^100 for any Q ≤ 2^150.
 - Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
 - Model public statement corrected (16 November, lane R-BIND, future-version d8556ab09fa, `lean/refine/bind/`). The model's R0P.Public lacked the binding suffix that the deployed public_bytes carries (pool, deployment domain, destination flag and, for a withdrawal, destination: 1520 and 1524 bytes), so its strict public parse rejected every deployed statement. The PIN2 binding model (research, pin2-public-binding-20261110) is ported to 4.36:
   - R0P.Public gains `pool`, `deploymentDomain` and `destination`;
