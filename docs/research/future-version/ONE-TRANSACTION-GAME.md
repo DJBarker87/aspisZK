@@ -1672,3 +1672,13 @@ established".
   fixture, never an honest sampler. G-HONEST-SAMPLE: the honest sampler must be cited against a getrandom-based
   generator, never the planner.
 - G-BROADCAST: the devnet planner is fixture glue. A production client's broadcast path is still to be identified.
+
+### 12.5 Correction to 12.2: the pole factor is A^8 per Prove call (16 November 2026)
+Section 12.2 wrote A = (1−δ)^-1 per Prove call. That is wrong in general. Because ⊥ is observable, the factor compounds
+over the eight attempt positions. The generic whole-call bound derived from per-attempt full-record densities is
+Pr_real ≤ A^8 · (Pr_ideal + 8ε) (RR-LEAN round 2, AspisRR attempt-density module), and
+bottom_kernel_counterexample proves that A^8 is sharp in general. The campaign factor is therefore A^(8·Q_P), at most
+2 for Q_P up to about 2^109.5. This holds only if the per-attempt density hypotheses can be met. A simulator that
+rejects only on public predicates cannot meet them on pole-rejected records, so the simulator design must change (see
+RR-LEAN-20261116.md, lead review of round 2). The ratio route remains a candidate. RR_honest remains NOT YET
+REACHABLE.
