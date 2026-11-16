@@ -8508,3 +8508,33 @@ theorem actual_input_exists (D : LiteralByteProtocol.Decoder)
 The actual row-31 query and row-32 rho entries now coincide with queryTail/rhoTail, including failed query results. The input theorem constructs the existing stored-decision input and proves its exact reader result, queryBytes decode, and rho equality; it does not replace the Classical choice with an assumed native representative. Fields and full Guard are now positive results against the corrected public parser. The earlier round-13 oversized-public negative results remain historical evidence only and are not imported or recompiled.
 
 Hypotheses: D/E/pub/b/parsed/H/q are parameters; actual compact parse supplies row bounds and strict payload validity. Public parse success is the existing PublicEndpoint/public-domain obligation, passed explicitly (not inferred merely from absPublic or serializer success); pub.tag=2 is the existing S2 domain fact. The successful query result and legal query decode are intermediate tail hypotheses, to be discharged next from actual Prepared.new. Generic typedRows_take33 has no premises. No arithmetic EquationEndpoint, native RelationInputs or semantic-to-model value alignment is asserted here. All final audits list only propext, Classical.choice, Quot.sound. TailEntries attempt 1 removed an extra rfl after a closing rewrite; ReaderGuard attempt 1 corrected structure constructor layout; successful TailEntries 2 (0:04.76 / 4401060 KiB), ReaderGuard 2 (0:05.92 / 4437288 KiB), InputWitness 1 (0:05.60 / 4446772 KiB) all exit 0 and swap 0. Full evidence is in the compile JSON.
+
+### Nineteenth compiled piece: actual Prepared.new tail
+
+`lean/refine/AspisDigPreparedModelTail.lean:13` (successful-source-to-model tail refinement):
+
+```lean
+theorem prepared_model_tail
+    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
+    (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
+    (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
+    (sem : r1_semantic.Verified Unit)
+    (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (p : verifier.Prepared)
+    (hpub : Semantic.absPublic pub = .ok (some mpub))
+    (hsource : Parser.packedBufferedParsePath proof source)
+    (hsem : r1_semantic.verify_unobserved (dig H) pub source.1.semantic () = .ok (.Ok sem))
+    (h : verifier.Prepared.new (dig H) sem source.1 () scratch = .ok (.Ok p,g)) :
+    let b := codecModelBytes proof
+    let parsed := Parser.abstractPackedParsed proof source
+    (queryTail H mpub b parsed).1 = .ok (p.queries.val.map UScalar.val) ∧
+    CanonQM31 p.rho ∧
+    absQM31 p.rho = SelectedChallengeMap.rhoOf (rhoTail H mpub b parsed).1 ∧
+    ∃ q : Fin 22 → Fin 262144, LiteralQueryRead.decode (p.queries.val.map UScalar.val) = some q
+```
+
+The query result and rho used by the actual causal transcript are identified with the actual returned Prepared.new fields, in order. This discharges the successful-query and native decoder premises needed by the input/Guard composition; the earlier arbitrary-start tail theorem is no longer the endpoint. All native states and supplier equations are derived from the parser and successful producers. Hypotheses are the existing sliceArrayNe and arrayMap external contracts, exact checked public abstraction, actual packedBufferedParsePath, actual semantic success and actual Prepared.new success. No canonicality or model-data hypothesis remains. This is a tail/value refinement, not a complete emitted-query-log theorem, EquationEndpoint, or RelationInputs proof.
+
+Attempt 1 required an explicit RHS type for the empty rho frame; attempt 2 passed exit 0, 0:03.97, RSS 4438284 KiB, swap 0. The audit has only permitted logical axioms and the pinned external constants already mapped in the Round-15 state/supplier entries above (AllocatorABICompilerSourceToELF + TrustedStd; CoreArraySliceOps HM-D; CoreOptionResultCombinators HM-C; Range.clone TrustedStd). The JSON retains the complete audit output and exact source identity/path. No new external contract is introduced.
