@@ -20,8 +20,10 @@ codex/pv-aspis-cand-20261115, tree af11d709ab5e3f9d724cf68b54f30a66584278f1) as 
 - A git archive of a commit embeds the commit id and time, so archive sha256s differ per commit. The pin commit's
   equality with the checked candidate is stated by tree ids.
 
-**Final for privacy:** only after the privacy lead's re-emission of the client from 3df10bfced17 (T-pin-reemit) is
-byte-identical to the ad4956469732 emission. PENDING.
+**Final for privacy (16 November):** the privacy lead's re-emission of the client from 3df10bfced17 (T-pin-reemit)
+passed. It is identical in every declaration to the ad4956469732 emission. Only the source-tree directory prefix in
+Source comments differs, because the client driver gives Charon absolute paths. The pin's own emission is the client
+emission of record (ASPIS-PIN-RECORD.md).
 
 ## Checks on the candidate (`tools/lead_cand_checks.sh`, `tools/rows_cmp.py`)
 
