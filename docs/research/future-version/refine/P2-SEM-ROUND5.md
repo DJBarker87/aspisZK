@@ -290,3 +290,54 @@ a tactic that left reflexive case goals. Full receipts in ROUND5-COMPILES.json.
 Focused only, same HOLD check/cap; no full replay. Full oracle remains open.
 
 Status: target not yet established.
+
+## Complete external_linear_lazy source-to-model refinement
+
+AspisSemanticPoseidonExternal.lean:11
+
+```lean
+theorem state_nat_tower (state : Array aspis_core.field.QM31 16#usize)
+    (k : Nat) (hk : k < 16) :
+    stateTower (fun j => (stateNat state k j : M31Exact)) =
+      absQM31 (arrayAt state ⟨k,by scalar_tac⟩)
+```
+
+AspisSemanticPoseidonExternal.lean:19
+
+```lean
+theorem state_column_nat_tower (state : Array aspis_core.field.QM31 16#usize) (c : Fin 4) :
+    stateTower (fun j => (stateColumnNat state c j : M31Exact)) =
+      absQM31 (arrayAt state ⟨c.val,by have := c.isLt; scalar_tac⟩) +
+      absQM31 (arrayAt state ⟨4+c.val,by have := c.isLt; scalar_tac⟩) +
+      absQM31 (arrayAt state ⟨8+c.val,by have := c.isLt; scalar_tac⟩) +
+      absQM31 (arrayAt state ⟨12+c.val,by have := c.isLt; scalar_tac⟩)
+```
+
+AspisSemanticPoseidonExternal.lean:32
+
+```lean
+theorem state_external_linear_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+    (state : Array aspis_core.field.QM31 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) :
+    ∃ out, external_linear_lazy state = .ok out ∧
+      (∀ j, CanonQM31 (arrayAt out j)) ∧
+      (∀ j : Fin 16, absQM31 (arrayAt out j) =
+        R0P.poseidonExternalLinear (fun k => absQM31 (arrayAt state k)) j)
+```
+
+The first two are symbolic coordinate/model helper theorems; the first
+has exactly its in-bounds lane domain, the second no premise. The top theorem
+closes actual pinned external_linear_lazy against unchanged
+R0P.poseidonExternalLinear, with successful execution and canonical output.
+Only canonical input and the existing named arrayMap contract remain.
+All group, offset, limb, raw-sum, output-addition and progress bounds are
+discharged internally; no PlatformWord64, source-success or model-equation
+premise. The map external is CoreArraySliceOps HM-D, under the same contract
+and Rust justification recorded above/round 4. Top audit: propext,
+Classical.choice, Quot.sound, core.array.Array.map; helper audits only the
+three logical axioms. P2-SEM-r5-external-1: exit 0, wall 3.09s,
+peak RSS 4,193,804 KiB, swap 0. Full exact command, hashes/revision, admission
+and receipt in ROUND5-COMPILES.json. Focused dependent bridge only; no full
+manifest. The full projected oracle, item 7 and semantic endpoint remain open.
+
+Status: target not yet established.
