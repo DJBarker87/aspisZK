@@ -3738,3 +3738,36 @@ theorem circle_sample_model (contract : AspisContracts.CoreOptionResultCombinato
       CanonPoint p ∧ widePoint p=(selectedSample row s).val
 ```
 
+
+### AspisDigCircleSemantic
+
+Whole emitted-domain SemanticTranscript.circle_validated value refinement under dig H, plus transfer to deployed SolanaDigest. The abstract output is exactly the existing R0P circle sampler wide-field coordinate pair, with exact emitted continuation bytes and row state; invalid rows and row-order errors retain the original state and return their precise clean error. No parser-validation or record-length premise is introduced: record.framed is read as given, matching the existing semantic block refinement. Downstream caller obligation remains proving those framed bytes encode the intended model record; this file does not refine the parser. Hypotheses: only CoreOptionResultCombinators.unwrapOrElse for the ideal theorem; deployed transfer additionally RuntimeSha256Value.digest H. circle_rows_no_wrap derives both label and row-increment bounds from the two accepted circle rows and the order check, without platform-width assumptions. All field and canonicality preconditions are discharged by the sampler proof. Axioms: only the accepted three plus pinned unwrap_or_else / CoreOptionResultCombinators; deployed transfer additionally solana_hash.Hash / SdkTypeModels, solana_sha256_hasher.hashv / RuntimeSha256Value, Hash.to_bytes / SdkTypeModels. DIG5-circle-semantic-4: exit 0, wall 7.12 s, peak RSS 4158456 KiB, swap 0. This proves value equality; it does not claim the final verifier security target or eliminate the query eager/lazy log discrepancy.
+
+`circle_rows_no_wrap` — `lean/refine/AspisDigCircleSemantic.lean:19`. Full statement:
+
+```lean
+theorem circle_rows_no_wrap (row next : U8)
+    (valid : row=25#u8 ∨ row=26#u8) (ordered : row=next) :
+    (U8.wrapping_add 160#u8 row).val=160+row.val ∧
+      (U8.wrapping_add next 1#u8).val=row.val+1
+```
+
+`circle_validated_model` — `lean/refine/AspisDigCircleSemantic.lean:34`. Full statement:
+
+```lean
+theorem circle_validated_model
+    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+    (H : Oracle) (s : State) (next : U8) (record : Record) :
+    let self : T
+```
+
+`circle_validated_deployed_model` — `lean/refine/AspisDigCircleSemantic.lean:94`. Full statement:
+
+```lean
+theorem circle_validated_deployed_model
+    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+    (H : Oracle) (runtime : AspisContracts.RuntimeSha256Value.digest H)
+    (s : State) (next : U8) (record : Record) :
+    let self : T
+```
+
