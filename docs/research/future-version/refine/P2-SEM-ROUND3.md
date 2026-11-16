@@ -1,7 +1,7 @@
 # P2-SEM round 3
 
-Merged origin/future-version first (merge 9ea history: exact revision in compile
-receipts). Read /Users/dominic/ZK/AGENTS.md completely. Pinned environment
+Merged origin/future-version first (9b8456a81ece1fc5a30747306287ca60d3449a48, incoming
+28cf5dae021e2f194b8c5e53e086e95c88ec3ec2). Read /Users/dominic/ZK/AGENTS.md completely. Pinned environment
 check passed all four emission hashes. No Rust, emitted source, model, library,
 keys or toolchain changed. Public parse join remains with R-BIND; decoded
 public statement is the intended input of the future semantic join.
@@ -330,3 +330,62 @@ theorem mask_scatter_horner_sum (a : Array aspis_core.field.QM31 16#usize)
 masksum-2 passed: exit 0 (exact wall/RSS/swap in compile JSON), logical
 axioms only. Attempt 1 needed a final definitional function-composition
 reduction; no counterexample or resource failure. No full replay.
+
+## Complete selected-mask source-to-model refinement
+
+AspisSemanticMaskModel.lean closes state_only_selected_mask_value against the
+unchanged R0P.Mask.maskValue, instantiated in the model WideExact carrier with
+the existing AspisR1.ConcretePackBasis.basis. The result is actual successful
+execution, canonical output, and equality under the exact QM31-to-WideExact
+algebra map. exact_mask_basis_model identifies every literal basis element;
+mask_linear_embed transports the existing model linear form. Independence
+is supplied by the existing concrete model basis theorem, not a hypothesis or
+a new structure carrying the needed result.
+
+Hypotheses: canonical a/m/g/point inputs only, the named field domain. These
+remain obligations on callers. No precondition on field values, no honest-run
+restriction, no external contract, no PlatformWord64, no success/equality
+assumption. This closes the selected-mask helper, not semantic_packed,
+composition_parts, terminal_parts, carried transcript fields or EquationEndpoint.
+
+```lean
+-- line 11
+theorem exact_mask_basis_model (j : Fin 4) :
+    maskEmbed (exactMaskBasis j) = R0P.Mask.towerBasis AspisR1.ConcretePackBasis.basis j
+
+-- line 19
+theorem mask_linear_embed (family : Nat) (alpha : Fin 10 → QM31Exact) :
+    maskEmbed (R0P.Mask.maskLinear family alpha) =
+      R0P.Mask.maskLinear family (fun j => maskEmbed (alpha j))
+
+-- line 26
+theorem state_only_selected_mask_value_refines
+    (a : Array aspis_core.field.QM31 16#usize)
+    (m : Array aspis_core.field.QM31 10#usize) (g : aspis_core.field.QM31)
+    (point : Array aspis_core.field.QM31 10#usize)
+    (ha : ∀ j, CanonQM31 (arrayAt a j)) (hm : ∀ j, CanonQM31 (arrayAt m j))
+    (hg : CanonQM31 g) (hp : ∀ j, CanonQM31 (arrayAt point j)) :
+    ∃ out, aspis_core.state_only_hiding.state_only_selected_mask_value a m g point = .ok out ∧
+      CanonQM31 out ∧ maskEmbed (absQM31 out) =
+        R0P.Mask.maskValue AspisR1.ConcretePackBasis.basis
+          (fun c => maskEmbed (absQM31 (arrayAt a ⟨c.val,by have := c.isLt; scalar_tac⟩)))
+          (fun c => maskEmbed (absQM31 (arrayAt m ⟨c.val,by have := c.isLt; scalar_tac⟩)))
+          (maskEmbed (absQM31 g)) (fun j => maskEmbed (absQM31 (arrayAt point j)))
+```
+
+maskmodel-2 passed: exit 0, wall 36.61s, peak RSS 4,187,444 KiB,
+swap 0; all three audits exactly propext, Classical.choice, Quot.sound.
+Attempt 1 needed numeral transport through the algebra map. The complete
+34-module local dependency closure source-hash matches the reused host source
+sets: ROUND3-DEPENDENCIES.json. No objects copied, no dependency rebuild.
+
+## Cadence correction
+
+The masksum source/record commit 2126809a11b was made before collecting its
+final receipt. The statement in that commit that it passed was premature.
+The subsequently collected masksum-2 result is exit 0, wall 9.61s, peak RSS
+4,174,188 KiB, swap 0; both axioms audits exactly the accepted three logical
+axioms. The dependent maskmodel launch waited on the exclusive local lane lock
+until predecessor completion. There was no scope overlap or dependent missing
+object run. This deviation is retained rather than hidden; future commits wait
+for the collected receipt.
