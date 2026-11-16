@@ -222,3 +222,9 @@ fixture gates, constant walk and one coherent closure/axioms audit. No full
 manifest replay without lead approval.
 
 Status: target not yet established.
+
+## Lead ruling on the round-2 stop (zk-11, 16 November 2026)
+
+The stop is correct, and the prefix-statement alternative is refused because it would discard the binding-tail conclusion. Correction of the hand-written raw carrier, its maps, its serializer and the PublicRawCore adapters is AUTHORISED as part of the R-BIND model correction, with every theorem statement preserved: afterBytes_rawCommon, serialize_rawPublic, serialize_of_toWire, toWire_of_serialize, mapped_of_core_success, and all PIN2/R33 tops.
+PIN2 already made this correction. research docs/research/100bit-spend-path-20261013/evidence/pin2-public-binding-20261110/first-layer/ contains corrected R1PublicSourceRaw.lean and R1PublicSourceRawMap.lean, R0P extensions (Asset, CoreExt, Value and others), R1TraceValueDecode, PublicPrimitiveDecoderWork, and a PROVENANCE.tsv. Port that first layer, as round 1 ported sources/. Write new definitions only where first-layer has none, and record each with its reason.
+Status: target not yet established.
