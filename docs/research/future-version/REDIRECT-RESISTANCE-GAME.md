@@ -126,3 +126,43 @@ Two refusal sources are charged, not simulated exactly, and RR inherits both PER
 2. A residual class of witness-dependent refusals is OPEN, bounded only by 1. Until it closes, εSim_j ≤ 1 and RR has
    no non-trivial bound.
 Also still open on the privacy side: round-message coverage (a third prover check) and 16 limbs of the last step.
+
+## 8. Revision after the one-tx lead's review (zk-73, 16 November 2026)
+
+### 8.1 RR-weak alone does not exclude the redirect (accepted; the draft was wrong to present it as sufficient)
+The relation only absorbs pool, domain and destination (ONE-TRANSACTION-GAME 1.2a). An honest user's witness w for x
+therefore also satisfies x*, the same spend paying a different destination. An attacker who turns the honest proof
+into an accepted proof for x* can be "explained" by the extractor recovering w. That is not WinRR, but it is the theft
+the owner's decision is about. RR-weak only says whoever proves a new statement knows a witness. It does not say the
+attacker cannot come to know an honest user's witness.
+
+The target property is therefore RR-honest:
+- Oracle Prove_h(i): samples (x_i, w_i) the honest way (the client's note generation and spend, with the adversary
+  choosing the public, attacker-influenceable fields, such as destination and amount, per the client source) and
+  returns only the published proof bytes, never w_i.
+- Win_h: the model verifier accepts (x*, π*), x* ∉ {x_i}, and x* shares a spend (the nullifier) with some honest x_i.
+- Bound: εRR-honest ≤ εRR-weak + εWH. εWH is the probability of computing a valid witness for some honest x_i from the
+  x_i and SIMULATED proofs. Since S carries no information about w_i, εWH is a one-wayness/preimage bound in the ROM
+  on the note secrets x_i commits to. It is derived from the actual commitment and nullifier derivations, the
+  secrets' entropy and Q_H, not assumed.
+- Prove(x, w) (adversary-chosen witness) is kept as the stronger SE oracle for RR-weak. RR-honest is the property the
+  owner decision names. Proof step added: SE + ZK + witness hardness gives RR-honest.
+
+### 8.2 Prove's observable output (corrected)
+The client broadcasts only the accepted attempt's proof. Rejected internal attempts are never broadcast. Prove and
+Prove_h return exactly the broadcast bytes, or ⊥ if the client gives up. They do not return intermediate attempts. An
+observer may also see further proofs for the same x after a failed on-chain submission and a re-prove; that is modelled
+as further oracle calls. The retry count is visible only through timing, a side channel measured under privacy route
+B, not proved, and outside this game. Owed by zk-72: confirm the exact broadcast set and whether the transcript
+carries an attempt index (S4 says attempt k uses public key k as nonce).
+c_P counts the digest calls of rejected attempts too. zk-72 reports a cap of eight attempts per proof (S4). Owed: that
+cap proved from the client source, so c_P = 8 × (per-attempt calls) is a proved maximum.
+
+### 8.3 Placement
+At landing, the statement (game RR, Prove, Prove_h, both win events, RR-weak, RR-honest and the bound shape) is folded
+into ONE-TRANSACTION-GAME.md as a new section, the single authoritative contract. This file keeps the proof plan
+(hybrids, L1-L3, the SE+ZK+WH step, S1-S5) and cross-references it.
+
+### 8.4 The per-call charges apply to RR-honest too
+Section 7's consequence carries over: the pole charge is paid per honest proof, so 100 bits needs Q_P ≤ 2^11 on the
+current ledger. The residual witness-dependent refusal class (open, ≤1) blocks any non-trivial bound.
