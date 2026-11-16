@@ -328,3 +328,57 @@ terms. Replacement removes commutative sorting and uses source order; no
 limit was raised. Exact receipts in ROUND4-COMPILES.json; no full replay.
 
 Status: target not yet established.
+
+## Complete nonzero-lane update loop
+
+AspisSemanticPoseidonDiagonal.lean proves the emitted complete diagonal
+suffix loop and each step, canonical outputs, unchanged outside coordinates,
+and exact tower full-sum plus model diagonal within the range. This closes
+the output loop, not yet the assembled whole linear layer. Domains: 1<=start,
+end<=16, canonical input state, full-sum limbs<=16*(P-1). Exhausted ranges
+including start>end return unchanged. All range, decrement, shift/add and
+reducer-domain bounds are discharged from these arithmetic/index domains
+and earlier proved helpers. No external contract or width premise.
+stateDiagonal names the existing full-sum/shift arithmetic; its zero branch
+is a total-view identity and is never used for an active source update.
+
+AspisSemanticPoseidonDiagonal.lean:19
+
+```lean
+theorem state_internal_diagonal_step (full : Array U64 4#usize)
+    (state : Array aspis_core.field.QM31 16#usize) (s e : Usize)
+    (hl : 1 ≤ s.val) (hs : s.val < e.val) (he : e.val ≤ 16)
+    (hf : ∀ j, (arrayAt full j).val ≤ 16*2147483646)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) :
+    ∃ t b, t.val=s.val+1 ∧
+      internal_linear_lazy_loop1.body full {start:=s,«end»:=e} state =
+        .ok (.cont ({start:=t,«end»:=e},b)) ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if j.val=s.val then
+        stateDiagonal full (arrayAt state j) j else absQM31 (arrayAt state j))
+```
+
+AspisSemanticPoseidonDiagonal.lean:57
+
+```lean
+theorem state_internal_diagonal_loop (full : Array U64 4#usize)
+    (state : Array aspis_core.field.QM31 16#usize) (s e : Usize)
+    (hl : 1 ≤ s.val) (he : e.val ≤ 16)
+    (hf : ∀ j, (arrayAt full j).val ≤ 16*2147483646)
+    (hc : ∀ j, CanonQM31 (arrayAt state j)) :
+    ∃ b, internal_linear_lazy_loop1 {start:=s,«end»:=e} state full = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      (∀ j, absQM31 (arrayAt b j) = if s.val ≤ j.val ∧ j.val < e.val then
+        stateDiagonal full (arrayAt state j) j else absQM31 (arrayAt state j))
+```
+
+P2-SEM-r4-poseidondiagonal-2: exit 0, wall 5.03s, peak RSS 4,187,020 KiB,
+swap 0; both audits exactly propext, Classical.choice, Quot.sound. Attempt 1
+failed on an ambiguous tactic lemma name and an unnecessary source-injectivity
+lemma; replacement uses the already-proved abstraction equality directly.
+The attempt-1 hash was corrected to the exact uploaded source before the next
+launch (the local file had been edited during compilation). Subsequent receipt
+collection hashes the uploaded host source. No proof claim used that failed
+attempt. Full receipts in ROUND4-COMPILES.json. No full replay.
+
+Status: target not yet established.
