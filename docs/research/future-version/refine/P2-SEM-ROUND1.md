@@ -72,3 +72,27 @@ used an 8 GiB no-swap scope and compiled only this module. No full replay.
 
 The ABS cache was reused by reference; the 20 shared branch source files
 hash-match W/p0/abs/src (P2-SEM-ABS-CACHE.json). No object tree was copied.
+
+## Symbolic public field serializer
+
+[AspisSemanticPublicFields.lean](../lean/refine/AspisSemanticPublicFields.lean)
+proves `extend_bytes`, `public_fields_loop_length` and `public_fields_length`.
+Their complete statements quantify arbitrary output Vec, arbitrary source
+slice/iterator, canonicality of every source field, and the exact capacity
+bound `out.length + 4 * remaining_fields <= Usize.max`. The result is an
+actual successful emitted serializer return with exact output length. Iterator
+exhaustion includes i >= length; the proof recurses on remaining length.
+Classification: local source-helper refinement (length/termination); it does
+not yet identify the bytes with the model encoding or establish complete
+Public.public_bytes serialization. Canonicality and Vec-capacity are explicit
+source domain preconditions; neither carries the conclusion. No wrap site
+occurs directly in this helper. No opaque external behaviour is used.
+
+Attempt publicfields-7 passed (3.33 s, 3,094,328 KiB RSS, swaps 0); its three
+axiom audits contain exactly propext, Classical.choice, Quot.sound. Earlier
+focused attempts and the inspect-only diagnostic are retained in the compile
+JSON; failures were import/exposure and tactic matching errors, not memory
+pressure. No constant array or concrete table was reduced. The output byte
+length is proved by induction, and the byte clone uses Aeneas's real library
+clone_spec. Same pinned objects, 8 GiB/no-swap cap, one module per launch;
+HOLD checked before each launch. No full regression.
