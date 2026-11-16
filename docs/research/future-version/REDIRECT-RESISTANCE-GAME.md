@@ -251,3 +251,13 @@ Rejected attempts' table entries sit at fresh-salt addresses and are charged add
 the ⊥ outcome (8 rejections) also satisfies the density bound.
 Also open on the simulator side: the joint coverage of 16 last-step limbs (claims[0..2][26], extras[26]), with no
 leakage event established; a public rank check may settle it.
+
+### 11.4 Conditions on the ratio route (the one-tx lead, 16 November 2026)
+1. POINTWISE (max-divergence) and conditional on each Prove call's history on the shared table, for every adversary-chosen
+   field. The chain rule then gives a total ratio ≤ (1+2^-113)^Q_P ≤ e^(Q_P·2^-113), which is ≤ 2 for Q_P up to
+   about 2^112. A statistical-distance bound does not compose multiplicatively.
+2. The factor is shown, not absorbed: εRR ≤ (1−δ)^(−Q_P) · (ideal-side bound + additive). For 100 bits overall,
+   the ideal-side bound has to be ≤ 2^-101 when the factor is 2.
+3. A candidate until proved.
+The ledger figure in 11.1 (Q_P ≤ 2^11) is the current ledger's. With zk-72's corrected additive per-proof charge of
+2^-114.3 (pending their written derivation), the additive route reaches Q_P ≲ 2^14.
