@@ -255,6 +255,15 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       Both fold endpoints are therefore unprovable as originally stated.
     - Route A holds (R-COLL, future-version 60e27e236c4). The model reads every occurrence of all three trees on accepted runs, so one leaf-duplicate collision event over the three trees lies inside the model's binary collision event. The model's failure-or-collision mass is bounded by the UNCHANGED bound40P right-hand side, and the per-query figure (Q+1)/2^100 is unchanged.
     - What remains: collision-qualified versions of both fold endpoints, and the deployed instantiation (P1-PARSE round 15).
+  - **Status after P1-PARSE rounds 15-16 (16 November): established modulo the endpoints, collision-qualified, bound unchanged.**
+    - rust_failure_bound_oc (`AspisStage2TransportOC.lean`): for every adversary program with query budget Q, every oracle-dependent entry context and every extension, the deployed stage-2 entry's failure mass plus the scan term is at most kappa(Q+1111) + (Q·capMax + verifierCharge40) + 2^-126 + 2^-454. That is exactly failure_bound40P_model's right-hand side.
+    - Its hypotheses are the seven endpoint families in their run-guarded forms, with both fold endpoints in collision-qualified form (FirstFoldEndpointOC and SecondFoldEndpointOC: the original endpoint under the premise of no leaf-duplicate collision over the three trees), plus sliceArrayNe. The lead checked that no original fold endpoint remains in the composition.
+    - Endpoint status:
+      - Public: proved.
+      - Merkle: modulo DigFact_queryIdentity.
+      - Weights: modulo DigFact_preparedAlignment and GeomFact_equalityTables.
+      - Sem, FirstFoldOC, SecondFoldOC and FinalSumcheck: open.
+    - Target not yet established.
   - Lane R-COLL (aspis/r-coll-20261116) replaces the premise with a collision-qualified refinement (Rust acceptance off a leaf-duplicate collision implies model acceptance). It first tries to keep the model bound unchanged, by showing that the model's existing collision term kappa(Q+1111) = 6(Q+1111)^2/2^256 already covers the event (failure ∨ collision). If that fails, it adds an explicit term and re-derives the per-query figure, reporting with numbers if it falls below (Q+1)/2^100 for any Q ≤ 2^150.
 - Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
 - Model public statement corrected (16 November, lane R-BIND, future-version d8556ab09fa, `lean/refine/bind/`). The model's R0P.Public lacked the binding suffix that the deployed public_bytes carries (pool, deployment domain, destination flag and, for a withdrawal, destination: 1520 and 1524 bytes), so its strict public parse rejected every deployed statement. The PIN2 binding model (research, pin2-public-binding-20261110) is ported to 4.36:
