@@ -40,5 +40,11 @@
     "file": "docs/research/future-version/lean/refine/AspisSecondCoefficients.lean",
     "line": 11,
     "full_statement": "theorem second_coefficients_refines (rho : aspis_core.field.QM31)\n    (g : aspis_r1_cost_probe.verifier.QueryGeometry) (iz : Nat \u2192 QM31Exact)\n    (cr : CanonQM31 rho)\n    (hg : \u2200 i : Usize, i.val < 22 \u2192 \u2203 a : Array aspis_core.field.M31 5#usize,\n      aspis_r1_cost_probe.verifier.QueryGeometry.for_query g i = .ok a \u2227\n      (\u2200 k : Fin 5, CanonM31 (a.val[k.val]'(by simp))) \u2227\n      algebraMap M31Exact QM31Exact (absM31 (a.val[4]'(by simp))) = iz i.val)\n    (c : Coefficients) (hc : coefficients rho g = .ok (.Ok c)) :\n    \u2203 (ll : c.line.val.length = 22) (lp : c.rho.val.length = 22),\n      \u2200 j (hj : j < 22), secondCoefficientRow\n        (c.line.val[j]'(by omega)) (c.rho.val[j]'(by omega)) (absQM31 rho ^ j) (iz j)"
+  },
+  {
+    "name": "AspisRefine.second_coefficient_channel",
+    "file": "docs/research/future-version/lean/refine/AspisSecondCoefficientChannels.lean",
+    "line": 8,
+    "full_statement": "theorem second_coefficient_channel (u : Fin 262144)\n    (v : Fin 4 \u2192 AspisWideTower.WideExact) (weight : QM31Exact) (l : CoeffLine)\n    (h0 : absQM31 (l.val[0]'(by simp)) = weight/4)\n    (h3 : absQM31 (l.val[3]'(by simp)) = weight/4 *\n      algebraMap M31Exact QM31Exact ((modelGeometry u \u27e84,by decide\u27e9)\u207b\u00b9))\n    (k : Fin 4) :\n    finalSecondRaw ((modelGeometry u \u27e82,by decide\u27e9)\u207b\u00b9)\n      ((modelGeometry u \u27e83,by decide\u27e9)\u207b\u00b9) v k *\n      algebraMap QM31Exact AspisWideTower.WideExact\n        (absQM31 (l.val[if k.val < 2 then 0 else 3]'(by split <;> simp))) =\n      algebraMap QM31Exact AspisWideTower.WideExact weight *\n        AspisR1.SecondFoldRestoration.transform (AspisR1.parentIndex u) v k"
   }
 ]
