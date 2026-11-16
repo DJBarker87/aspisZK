@@ -10,14 +10,14 @@ nightly-2026-09-17. library/core/src/array/equality.rs:43-67 implements ne
 by returning true for a length mismatch and array inequality otherwise.
 https://github.com/rust-lang/rust/blob/923c95cdf/library/core/src/array/equality.rs
 -/
-namespace AspisContracts.CoreArraySliceOps
+namespace AspisX1
 open Aeneas Aeneas.Std
 
 /-- Byte slice/array PartialEq::ne returns list inequality, without abort. -/
-def sliceArrayNe : Prop :=
+def _root_.AspisContracts.CoreArraySliceOps.sliceArrayNe : Prop :=
   ∀ {n : Usize} (s : Slice U8) (a : Array U8 n),
     Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s a =
       .ok (decide (s.val ≠ a.val))
 
-#print axioms sliceArrayNe
-end AspisContracts.CoreArraySliceOps
+#print axioms AspisContracts.CoreArraySliceOps.sliceArrayNe
+end AspisX1
