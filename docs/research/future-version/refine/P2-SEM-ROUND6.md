@@ -837,3 +837,41 @@ AspisRefine.Semantic.state_internal_odd_sum_model: propext, Classical.choice, Qu
 Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
 
 Status: target not yet established.
+
+## Compiled AspisSemanticPoseidonInternalVectors
+
+Prove canonical internal interpolation source vectors. The shared vector definitions name exactly the seven previously proved source map outputs. Canonical low inputs imply all seven selected source weights are canonical; both literal constant vectors are canonical without hypotheses, by the compiled table bounds. These local source-data helpers contain no output equation or assumed source execution and share fixed native index proofs across the separate dot refinements. The definitions do not change the model or emission.
+
+AspisSemanticPoseidonInternalVectors.lean:18
+
+```lean
+theorem state_internal_weights_canon (low : Array aspis_core.field.QM31 16#usize)
+    (hl : ∀ j, CanonQM31 (arrayAt low j)) :
+    ∀ w ∈ (stateInternalWeights low).val, CanonQM31 w
+```
+
+AspisSemanticPoseidonInternalVectors.lean:26
+
+```lean
+theorem state_internal_even_canon : ∀ v ∈ stateInternalEven.val, CanonM31 v
+```
+
+AspisSemanticPoseidonInternalVectors.lean:32
+
+```lean
+theorem state_internal_odd_canon : ∀ v ∈ stateInternalOdd.val, CanonM31 v
+```
+
+Validation: P2-SEM-r6-internalvectors-1: exit 0, wall 0:09.71, peak RSS 4183416 KiB, swap 0. Exact command, source hash/revision, HOLD/admission and capped-scope receipts are in ROUND6-COMPILES.json. Focused compile only; source-matched dependencies reused by reference.
+
+Axioms audit:
+
+```text
+AspisRefine.Semantic.state_internal_weights_canon: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_internal_even_canon: propext, Classical.choice, Quot.sound
+AspisRefine.Semantic.state_internal_odd_canon: propext, Classical.choice, Quot.sound
+```
+
+Any core.array.Array.map above is the pinned external, CoreArraySliceOps HM-D, used under the unchanged explicit ordered FnMut map contract. All displayed input-domain hypotheses are recorded in the full statements above; no width, source-success or assumed model-result premise is introduced. This is progress toward the projected oracle and hsem, not closure of those targets.
+
+Status: target not yet established.
