@@ -3845,3 +3845,28 @@ Each node lists direct emitted dependencies; external/interface references are l
 Named other-lane facts, if needed in future compositions, must use P0ABSFact_*, P0DIGFact_*, P1ACCFact_*, P1PARSEFact_*, P1GEOMFact_* or P1MERKLEFact_* and state the exact pointwise value equality for every H. None is introduced as an axiom or bundled closure premise here. No proof, compile or full replay is claimed by this inventory.
 
 Status: target not yet established.
+
+## Independent optimisation baselines (item 7 remains open)
+
+| Emitted optimised node | Independent emitted baseline | Existing model definition |
+|---|---|---|
+| evaluate_state_only_poseidon_oracle_projected | none (no unprojected oracle in this emission) | Poseidon.lean:778 poseidonPackedFamily |
+| leading_pair_packed | none | Poseidon.lean:202 poseidonLeadingPair |
+| interpolated_full_pair_packed | none at pair level | Poseidon.lean:323 poseidonInterpolatedFullPair |
+| full_round_packed / full_round_m31_constants_packed | full_round / full_round_m31_constants (these still use lazy field kernels) | Poseidon.lean:65 poseidonFullRound |
+| external_linear_packed | external_linear_lazy (still optimised, not a scalar specification) | Poseidon.lean:45 poseidonExternalLinear |
+| semantic_packed | none | LaneMap.lean:503 semanticPackedLane, SemDecision.lean:29 scalarLaneAt |
+| public_digest_packed_selector_tensor | none; public_digest_packed is its wrapper | Digest.lean:82 publicDigestLanes, packed with CoreExt.lean:38 pack4 |
+| optional_carry / append_level(s) / optional_recipient / left_digest packed_selector_tensor | none at helper level | Digest.lean:43–87 existing key/binding/lane definitions, no same-form tensor helper |
+| absorption_lanes_factored | none | Schedule.lean:50 scheduleAbsorptionLiteral |
+| finish_selector_tensor_basis / accumulate_endpoint_selector_tensor_basis | none | Copy.lean:100 copyAccumulateEndpoint, :126 copyEvaluateWithSelectors |
+| pattern_values_windowed | none; pattern_values is its wrapper | Copy.lean:57 copyPatternValuesLiteral |
+| path_lanes_factored / occupancy_lanes_factored | not reached from this root | Path.lean:118 pathLanes / Occupancy.lean:17 occupancyLanesLiteral |
+
+Model paths in this table are relative to R0P/. Baseline existence is not an
+equivalence proof. The compiled row-selector helper closes only Selectors.row,
+not any whole tensor-basis or statement kernel in this table. The symbolic
+Poseidon projection theorem closes algebra only, not the emitted oracle.
+See P2-SEM-ROUND1.md for exact proved scopes, compile evidence and the public
+binding suffix finding. In particular Public.public_bytes and the model's
+strict encode/parsePublic are not currently interchangeable.

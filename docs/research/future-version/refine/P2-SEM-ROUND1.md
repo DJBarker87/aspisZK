@@ -197,3 +197,200 @@ public_fields_length and a symbolic frontier lemma, then produce a validated
 source witness (or reconcile the model binding representation through the lead).
 
 Status: target not yet established.
+
+## Full theorem statements and source locations
+
+The statements below are copied from the compiled final sources. Names resolve
+in the source namespaces/imports; `arrayAt`, `absSelectors`, `publicOfBytes`,
+`EmittedPublic` and `ModelPublic` are the explicit definitions in those files.
+The projection file has ambient `{K : Type} [Field K]`; all other quantifiers
+are shown. No omitted structure or hypothesis carries a refinement conclusion.
+
+### AspisSemanticProjection.lean
+
+[AspisSemanticProjection.lean:12](../lean/refine/AspisSemanticProjection.lean#L12)
+
+```lean
+theorem pack_three_residuals {F : Subfield K} (B : PackBasis F)
+    (target leading full internal : Fin 4 → K) (block l f i : K) :
+    pack4 B (fun j => block * (((0 + l * (target j - leading j)) +
+        f * (target j - full j)) + i * (target j - internal j))) =
+      block * (((0 + l * (pack4 B target - pack4 B leading)) +
+        f * (pack4 B target - pack4 B full)) +
+        i * (pack4 B target - pack4 B internal))
+```
+
+[AspisSemanticProjection.lean:24](../lean/refine/AspisSemanticProjection.lean#L24)
+
+```lean
+theorem poseidon_projection {F : Subfield K} (B : PackBasis F)
+    (o : Openings K) (block : K) (low : Fin 16 → K) (group : Fin 4) :
+    pack4 B (fun limb : Fin 4 => poseidonScalarResidual o block low
+      ⟨4 * group.val + limb.val, by omega⟩) =
+    let atGroup := fun (v : Fin 16 → K) (limb : Fin 4) =>
+      v ⟨4 * group.val + limb.val, by omega⟩
+    let fullLow := ([1, 9, 10] : List (Fin 16)).foldl (fun sum row => sum + low row) 0
+    let internalLow := (List.ofFn (fun i : Fin 7 => low ⟨i.val + 2, by omega⟩)).foldl (· + ·) 0
+    block * (((0 + low 0 * (pack4 B (atGroup o.succ) -
+      pack4 B (atGroup (poseidonLeadingPair o.z o.xor12)))) +
+      fullLow * (pack4 B (atGroup o.succ) -
+        pack4 B (atGroup (poseidonInterpolatedFullPair o.z low)))) +
+      internalLow * (pack4 B (atGroup o.succ) -
+        pack4 B (atGroup (poseidonInterpolatedInternalPair o.z low))))
+```
+
+### AspisSemanticSelectors.lean
+
+[AspisSemanticSelectors.lean:19](../lean/refine/AspisSemanticSelectors.lean#L19)
+
+```lean
+theorem selector_shift (row : Usize) :
+    (Usize.wrapping_shr row 4#u32).val = row.val / 16
+```
+
+[AspisSemanticSelectors.lean:28](../lean/refine/AspisSemanticSelectors.lean#L28)
+
+```lean
+theorem selector_low (row : Usize) : (row &&& 15#usize).val = row.val % 16
+```
+
+[AspisSemanticSelectors.lean:36](../lean/refine/AspisSemanticSelectors.lean#L36)
+
+```lean
+theorem selector_row_refines (s : Selectors) (row : Usize) (hr : row.val < 1024)
+    (hcH : ∀ i, CanonQM31 (arrayAt s.high i))
+    (hcL : ∀ i, CanonQM31 (arrayAt s.low i)) :
+    ∃ z, aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row s row =
+        Result.ok z ∧ CanonQM31 z ∧
+      absQM31 z = R0P.copySelectorRow (absSelectors s) ⟨row.val, hr⟩
+```
+
+[AspisSemanticSelectors.lean:67](../lean/refine/AspisSemanticSelectors.lean#L67)
+
+```lean
+theorem selector_row_outside (s : Selectors) (row : Usize) (hr : 1024 ≤ row.val) :
+    aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row s row =
+      Result.fail .arrayOutOfBounds
+```
+
+### AspisSemanticPublicFields.lean
+
+[AspisSemanticPublicFields.lean:22](../lean/refine/AspisSemanticPublicFields.lean#L22)
+
+```lean
+theorem extend_bytes (out : alloc.vec.Vec U8) (s : Slice U8)
+    (hb : out.val.length + s.val.length ≤ Usize.max) :
+    ∃ out', alloc.vec.Vec.extend_from_slice core.clone.CloneU8 out s = .ok out' ∧
+      out'.val = out.val ++ s.val
+```
+
+[AspisSemanticPublicFields.lean:36](../lean/refine/AspisSemanticPublicFields.lean#L36)
+
+```lean
+theorem public_fields_loop_length (it : core.slice.iter.Iter aspis_core.field.M31)
+    (out : alloc.vec.Vec U8)
+    (hc : ∀ x ∈ it.slice.val, CanonM31 x)
+    (hb : out.val.length + 4 * (it.slice.val.length - it.i) ≤ Usize.max) :
+    ∃ out', r0.Public.public_bytes.fields_loop it out = .ok (.Ok (), out') ∧
+      out'.val.length = out.val.length + 4 * (it.slice.val.length - it.i)
+```
+
+[AspisSemanticPublicFields.lean:78](../lean/refine/AspisSemanticPublicFields.lean#L78)
+
+```lean
+theorem public_fields_length (out : alloc.vec.Vec U8) (values : Slice aspis_core.field.M31)
+    (hc : ∀ x ∈ values.val, CanonM31 x)
+    (hb : out.val.length + 4 * values.val.length ≤ Usize.max) :
+    ∃ out', r0.Public.public_bytes.fields out values = .ok (.Ok (), out') ∧
+      out'.val.length = out.val.length + 4 * values.val.length
+```
+
+### AspisSemanticPublicFinding.lean
+
+[AspisSemanticPublicFinding.lean:11](../lean/refine/AspisSemanticPublicFinding.lean#L11)
+
+```lean
+theorem public_oversized_rejected (bytes : List SemanticPublicWire.Byte)
+    (hl : 1455 < bytes.length) : SemanticPublicWire.parsePublic bytes = none
+```
+
+[AspisSemanticPublicFinding.lean:22](../lean/refine/AspisSemanticPublicFinding.lean#L22)
+
+```lean
+theorem public_binding_suffix_rejected (wire : SemanticPublicWire.Wire)
+    (suffix : List SemanticPublicWire.Byte) (hs : 65 ≤ suffix.length) :
+    SemanticPublicWire.parsePublic (SemanticPublicWire.encode wire ++ suffix) = none
+```
+
+[AspisSemanticPublicFinding.lean:32](../lean/refine/AspisSemanticPublicFinding.lean#L32)
+
+```lean
+theorem canonical_public_binding_mismatch (wire : SemanticPublicWire.Wire)
+    (hc : PublicOptionShape.canonical (SemanticPublicWire.toPublic wire))
+    (suffix : List SemanticPublicWire.Byte) (hs : 65 ≤ suffix.length) :
+    SemanticPublicWire.parsePublic (SemanticPublicWire.encode wire) =
+        some (SemanticPublicWire.toPublic wire) ∧
+      SemanticPublicWire.parsePublic (SemanticPublicWire.encode wire ++ suffix) = none
+```
+
+[AspisSemanticPublicFinding.lean:43](../lean/refine/AspisSemanticPublicFinding.lean#L43)
+
+```lean
+theorem public_binding_mismatch_satisfiable :
+    ∃ wire : SemanticPublicWire.Wire,
+      PublicOptionShape.canonical (SemanticPublicWire.toPublic wire) ∧
+      SemanticPublicWire.parsePublic (SemanticPublicWire.encode wire) =
+        some (SemanticPublicWire.toPublic wire) ∧
+      SemanticPublicWire.parsePublic
+        (SemanticPublicWire.encode wire ++ List.replicate 65 0) = none
+```
+
+### AspisSemanticPublic.lean
+
+[AspisSemanticPublic.lean:40](../lean/refine/AspisSemanticPublic.lean#L40)
+
+```lean
+theorem absStatement_transfer
+    (c : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalCommonV1)
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1) :
+    absStatement (.PrivateTransfer c p) = absPublic (.Transfer p c.lane_transition)
+```
+
+[AspisSemanticPublic.lean:47](../lean/refine/AspisSemanticPublic.lean#L47)
+
+```lean
+theorem absStatement_withdrawal
+    (c : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalCommonV1)
+    (p : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1) :
+    absStatement (.Withdrawal c p) = absPublic (.Withdrawal p c.lane_transition)
+```
+
+[AspisSemanticPublic.lean:55](../lean/refine/AspisSemanticPublic.lean#L55)
+
+```lean
+theorem publicOfBytes_domain (bs : Bytes) :
+    (∃ p, publicOfBytes bs = some p) ↔
+      75 + bs.length ≤ AspisR1.SelectedTranscriptParams.L
+```
+
+[AspisSemanticPublic.lean:61](../lean/refine/AspisSemanticPublic.lean#L61)
+
+```lean
+theorem publicOfBytes_values (bs : Bytes) :
+    ∀ p, publicOfBytes bs = some p → p.pubBytes = bs ∧ p.tag = 2
+```
+
+[AspisSemanticPublic.lean:73](../lean/refine/AspisSemanticPublic.lean#L73)
+
+```lean
+theorem publicOfBytes_satisfiable : ∃ p, publicOfBytes [] = some p
+```
+
+
+Final compile-free checks: all five committed lane source SHA256 values match
+their final passing receipts; no axiom/sorry/admit/native_decide/ofReduceBool
+proof constructs occur in lane sources. Host lane footprint is 1.7 MiB, below
+the 3 GiB budget. Read-only source pins were checked by check_env.sh before
+use; no complete manifest was rerun. The inventory's final table distinguishes
+independent emitted baselines from wrapper aliases. All final source objects
+remain under W/p0/sem/objs for the lead to reuse by reference.
