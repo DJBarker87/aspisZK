@@ -444,3 +444,41 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Two-range high selector runner
+
+Extended the same source runner with sum_high_pair_refines: both actual ranges share one accumulator and occur in source order. Hypotheses: each end≤64, canonical high words, and the unchanged TrustedStd.rangeClone contract. Exact abstract output is the sum of the two highSum ranges, not an assumed selector identity. This supplies the schedule node ranges 4..25 then 33..57. First focused pair check passed. External Range.clone remains TrustedStd.
+
+AspisSemanticHighRanges.lean:12
+
+```lean
+theorem sum_high_one_refines (contract : AspisContracts.TrustedStd.rangeClone) (s : Selectors) (a b : Usize) (he : b.val≤64)
+    (hc : ∀ j, CanonQM31 (arrayAt s.high j)) :
+    ∃ out, sum_high s (Array.to_slice (Array.make 1#usize
+        [({start:=a,«end»:=b} : core.ops.range.Range Usize)])) = .ok out ∧
+      CanonQM31 out ∧ absQM31 out=highSum s a.val (b.val-a.val)
+```
+
+AspisSemanticHighRanges.lean:40
+
+```lean
+theorem sum_high_pair_refines (contract : AspisContracts.TrustedStd.rangeClone)
+    (s : Selectors) (a b c d : Usize) (hb : b.val≤64) (hd : d.val≤64)
+    (hc : ∀ j, CanonQM31 (arrayAt s.high j)) :
+    ∃ out, sum_high s (Array.to_slice (Array.make 2#usize
+        [({start:=a,«end»:=b} : core.ops.range.Range Usize),{start:=c,«end»:=d}])) = .ok out ∧
+      CanonQM31 out ∧ absQM31 out=highSum s a.val (b.val-a.val)+highSum s c.val (d.val-c.val)
+```
+
+Validation: P2-SEM-r7-highranges-pair-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.64.
+Maximum resident set size (kbytes): 4182972.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.sum_high_one_refines' depends on axioms: [propext,
+'AspisRefine.Semantic.sum_high_pair_refines' depends on axioms: [propext,
+```
+
+Status: target not yet established.
