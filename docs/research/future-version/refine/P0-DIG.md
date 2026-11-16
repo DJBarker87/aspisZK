@@ -6797,3 +6797,10 @@ or complete source-to-model acceptance refinement is claimed.
 
 The emitted all-input count join remains parked, and the owner retains the
 campaign-accounting decision. Status: target not yet established.
+
+## Lead review of rounds 12-13 (zk-11, 16 November 2026)
+
+Accepted.
+- Round 12: the model composition's digest calls are bounded at 1,390 (136 transcript + 1,254 Merkle), with an input-only campaign charge. The emitted all-input call-count join is PARKED: value or membership equality cannot fix call multiplicities, so it needs a syntactic count over the emitted call structure, or measurement. The campaign-accounting decision is still with the owner.
+- Round 13: transport_ctx, with an oracle-dependent context and the unchanged premise. Schedule is proved unconditionally for the msgsOf transcript. The Guard finding is confirmed: Fields needs a public parse that accepts the deployed 1520/1524-byte frames. This is the pre-binding parser that lane R-BIND is correcting, OraclePortAdmission is in R-BIND's affected set, and Fields becomes provable once the corrected carrier lands. Later checks cannot repair it, so this is not an endpoint split.
+Status: target not yet established.
