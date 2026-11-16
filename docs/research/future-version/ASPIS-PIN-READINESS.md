@@ -118,8 +118,9 @@ Host memory (15 November): admission by real use. The owner told the privacy lea
   - (b) all five ELFs equal;
   - (c) all eight Lean files, both externals and the gate set identical. The rows are equal apart from the one
     listed span's source hash.
-- Final for the on-chain programs. Final for privacy once the privacy lead's re-emission of the client from the pin
-  commit is byte-identical to the candidate's (T-pin-reemit, pending).
+- Final for the on-chain programs and for privacy. The privacy lead's T-pin-reemit passed. The client emission
+  from the pin is identical in every declaration to the candidate's; only the Source-comment tree prefix differs. The
+  client emission of record is the pin's own, with raw Funs 0300f2b03698… (ASPIS-PIN-RECORD.md, "Client of record").
 
 When every row above is done, the lead writes the pin record: the commit; the ELF hashes; the emission
 hashes and tool versions; the gate outputs; the fidelity results; and the trust inventory version (the
