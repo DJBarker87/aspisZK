@@ -274,8 +274,8 @@ means only the particular local obligation, never model acceptance.
 | 1 | `scanOut_finish`, `blocks_success_iff`: block-only terminal accumulator characterizes success, length, distinctness and range | 100–180 lines | Closed in `AspisAcceptedQueryBlocks`. `GoodBlocks` is an executable condition on squeezed blocks, using the unchanged capped scanner; it mentions no acceptance/read/check predicate. |
 | 2 | `row31_success_iff`, `row31_zero_error`: actual sampler evaluation and the zero-oracle abort | 60–120 lines | Closed in `AspisAcceptedQueryRow31`. Generic Params; a single function H supplies all answers. Does not construct good blocks or a good H. |
 | 3 | `mask_parse`, `mask_read`: construct row 14 bytes and read back its arbitrary low-wide claim | 40–80 lines | Closed in `AspisHonestMaskReader`. First forward semantic row slice only; no full honest input or valid spend yet. |
-| 4 | `honest_semantic_messages_read`: encode all 25 semantic rows with valid literal constructors; read to `SemanticPayloadView.pairs` | 150–300 lines | Open. Include row-zero synthesis, C2 callback metadata, all coefficient rows; replace no field by an assumed successful parse. |
-| 5 | `honest_compact_rows_read`: construct the corrected compact stored semantic bytes, expand/read to the same messages | 200–400 lines | Open. Prove per-row lengths/canonicality and assemble symbolically. Old R1 zero-wire parser witnesses are not corrected-layout witnesses. |
+| 4 | `honest_semantic_messages_read`: encode all 25 semantic rows with valid literal constructors; read to `SemanticPayloadView.pairs` | 150–300 lines | Closed in Round 21: `AspisHonestSemanticReader.honest_semantic_messages_read`. Arbitrary typed payloads, initial/C2 metadata and ordinary challenges; row-zero synthesis and all coefficient rows read to the existing pair view. No assumed parse/read success. |
+| 5 | `honest_compact_rows_read`: construct the corrected compact stored semantic bytes, expand/read to the same messages | 200–400 lines | Closed in Round 21 for the semantic section: `AspisHonestCompactReadback.honest_compact_rows_read`. All 27 stored semantic rows (6983 bytes), per-row lengths/canonicality, unchanged compact expansion, strict prefix decoding and the same 25-message readback. Full stored-proof/input construction remains outside this milestone. |
 | 6 | `honest_public_spend`: explicit witness, statement and corrected public encoding, with public round trip and actual spend relation | 200–450 lines | Open. Audit all decoder-D uses; if D is used on this path, establish required facts for arbitrary D rather than adding a decoder-completeness hypothesis. |
 | 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Open. Prove algebraic identities before serialized assembly; identify zero/inverse exceptional cases explicitly. |
 | 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Open. Retain all extra lanes and both batch orders. |
@@ -306,3 +306,38 @@ short advance lists have the model's existing early-finish behavior, covered
 by the unchanged definition, and are not actual outputs of the eight-pair
 sampler. The generic bridge records this length precondition; the row-31
 specialization discharges it rather than assuming it.
+
+## Round 21 closure — milestones 4 and 5
+
+Milestone 4 is closed by `AspisHonestSemanticReader.honest_semantic_messages_read`.
+It constructs all 25 constructor-valid literal semantic messages from arbitrary
+`SemanticPrefixCodec.Full` data, initial root/C1 word and a literal C2 word;
+the actual reader returns `SemanticPayloadView.pairs` with the callback from
+that same C2 word. Row zero uses the fixed synthesized empty record. The proof
+is induction on symbolic row count, after generic per-row codec readback.
+
+Milestone 5 is closed for the compact semantic section by
+`AspisHonestCompactReadback.honest_compact_rows_read`. The physical section
+has 6983 bytes: 4653 for rows 0–24 plus rows 25–26 with arbitrary 116/29 low-wide
+values. Named codec/slice lemmas prove canonicality and exact zero-half padding;
+`storedSemantic_parse` proves the unchanged `semanticRows 27 0` result.
+`readCompact` consumes that result through strict `decodeFull` on its first 25
+records and the constructed literal reader. This is a codec pipeline, not yet
+`Messages.baseMsgs` from a complete parsed stored proof or a transcript
+produced by H. Neither opening authentication nor semantic equations are
+asserted about these arbitrary values. Milestones 6–15 remain open.
+
+Five new modules compiled individually in dependency order, bind-first, with
+one 8 GiB/no-swap scope at a time. All 28 theorem axioms audits contain only
+subsets of `propext`, `Classical.choice`, `Quot.sound`. See
+[P3-JOIN-R21-STATEMENTS.md](P3-JOIN-R21-STATEMENTS.md) for statements/hypotheses,
+[P3-JOIN-R21-COMPILES.json](P3-JOIN-R21-COMPILES.json) for every attempt and
+[P3-JOIN-R21-AXIOMS.json](P3-JOIN-R21-AXIOMS.json) for final audits.
+No verifier term, field-value table or large recurrence was evaluated. The
+small fixed row-size schedule is used only to count bytes; it never unfolds
+payload encodings. The existential target and pinned-proof/SHA gate are
+unchanged and unproved. Next: explicit valid spend plus corrected public
+encoding/round trip (milestone 6), followed by the independent semantic
+identities (milestone 7).
+
+Status: target not yet established.
