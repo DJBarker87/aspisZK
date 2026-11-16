@@ -3793,3 +3793,65 @@ theorem queries_eval_deployed_model (contract : AspisContracts.CoreArraySliceOps
     let a
 ```
 
+
+### Round-5 final validation and handoff
+
+The private `result_of_spec` helper is duplicated locally at
+`AspisDigQueryCandidates.lean:10` and `AspisDigQueryPairs.lean:12` to avoid
+importing an unrelated parser lane. Its full statement is:
+
+```lean
+private theorem result_of_spec {α : Type} (m : Result α) (p : α → Prop)
+    (hm : WP.spec m p) : ∃ a, m = .ok a ∧ p a
+```
+
+It is a generic WP-to-success elimination lemma, proved by all three Result
+constructors; hm is a WP hypothesis, discharged by Aeneas library specifications
+at every use. It asserts no concrete source correctness itself. Its axioms are
+contained in the public consuming theorem audits; no extra axiom occurs.
+
+The mapList definition at contracts/CoreArraySliceOps_arrayMap.lean:12 is the
+explicit recursive sequential semantics printed in that file; arrayMap begins
+at line 20 (line 23 is its returned-list equation). Trust-row text from
+ASPIS-TRUST-ROWS-20261112.md:29-31: core::array::map is already an HM-D member
+("Array::map, slice/array PartialEq, slice windows, slice first, RangeFull").
+The map lists the query_words caller at r0_transcript.rs:187. The row does not
+itself prove this contract; pinned core source inspection above justifies its
+standard-library meaning, retained as a named hypothesis.
+
+Final overlay: `lean/refine/AspisDigRound5.lean`, importing round 4, direct
+query eval equality, and semantic circle refinement. DIG5-join-1 passed before
+the additional direct eval interface was added. DIG5-join-2 is the only final
+join of the changed import closure: exit 0, wall 4.95 s, peak RSS 4138748 KiB,
+swap 0, 8-GiB MemoryMax and no swap. Its complete commands/hashes/axioms are in
+P0-DIG-R5-COMPILES.json. No package-wide replay, Rust/adversarial gate, or
+unchanged full regression was run. Existing round-4 dependency objects and
+read-only model/emission/Aeneas objects were reused. The source/object hash
+snapshot in P0-DIG-R5-DEPENDENCIES.json covers the 57 local modules reachable
+from the final overlay; all 57 local source hashes match host sources. The
+host lane footprint after the work was 17 MiB, below the 3-GB limit. No source
+or model or wallet/key artifact was changed outside the authorized lane files.
+
+Established: exact query candidate words; full Transcript.queries value
+(including success order, exhaustion mapping, continuation state) equal to
+the unchanged model program's evaluated value; complete canonical circle map
+with singular/subfield order; both total row-specific circle samplers; whole
+SemanticTranscript.circle_validated value equality including invalid-row and
+row-order failures; deployed query and semantic-circle transfers.
+
+Retained hypotheses: standard-library arrayMap and unwrapOrElse contracts;
+RuntimeSha256Value.digest H for deployed results; row.val<96 for the generic
+Transcript.queries label (all private scanner/field conditions discharged).
+No new mathematical or cryptographic assumption, PlatformWord64, field
+contract, sorry, or non-emission axiom. All printed axioms are the accepted
+logical three and the explicitly listed pinned externals/trust rows.
+
+Remaining blocker: equality of values does not transport the eager emitted
+query log to the lazy model query log. The wrapper emits 17 calls even on an
+early scanner stop, while the model can issue fewer. The next deliverable is
+an ordered-query-log/charge transport theorem or an independently justified
+composition consuming the exact eager trace already proved in round 2. The
+parser/framed-record correspondence remains a caller-lane obligation. No
+100-bit or composed source-security claim is made.
+
+Status: target not yet established.
