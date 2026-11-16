@@ -743,3 +743,28 @@ Axioms:
 ```
 
 Status: target not yet established.
+
+## Complete ten-bit reconstruction
+
+Source-to-model refinement of actual reconstruct_10 with its nine reverse-fold steps. Proves success, canonical output and equality to unchanged R0P.valueReconstruct10 on arbitrary canonical view words. Every wrapping decrement is exact; the eighteen field additions stay symbolic. The only hypothesis is canonicality of view words (named arithmetic domain). No Booleanity, width, source-success or model-result premise, and no external contract. First focused check passed.
+
+AspisSemanticReconstruct10.lean:12
+
+```lean
+theorem reconstruct10_refines (view : Array aspis_core.field.QM31 16#usize)
+    (hc : ∀ j, CanonQM31 (arrayAt view j)) :
+    ∃ out, reconstruct_10 view = .ok out ∧ CanonQM31 out ∧
+      absQM31 out=R0P.valueReconstruct10 (fun j => absQM31 (arrayAt view j))
+```
+
+Validation: P2-SEM-r7-reconstruct10-1, exit 0.
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.48.
+Maximum resident set size (kbytes): 3962344.
+Swaps: 0.
+Axioms:
+
+```text
+'AspisRefine.Semantic.reconstruct10_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Status: target not yet established.
