@@ -6103,3 +6103,980 @@ Accepted. The transport theorem of the top join (plan item 18, route (a)) is pro
 - `transport` (AspisDigTransport.lean:93): for every adversary program P and every answer function g outside the domain max(L_adv(P), 131072), the mean of the Rust failure mass is at most lazyMean (AspisR33.exp D P) emptyTable failureMass. Q is the same, and no oracle outcome is excluded or conditioned.
 The single remaining premise is the pointwise implication RustAccepts -> ModelAccepts, which the acceptance join (item 17) supplies. Coverage of the emitted digest calls is optional for this bound, and is now pursued for S3 accounting.
 Status: target not yet established.
+
+
+## Round 12 — S3 campaign call-count accounting
+
+### Result and scope
+
+**S3 for the emitted verifier remains open.** This round proves the explicit
+40-row transcript schedule costs at most **136** requests and the unchanged
+three-tree merged Merkle model costs at most **1,254** requests, for every
+oracle and every model input, including rejected model executions. Their
+sequential composition costs at most **N = 1,390**. It also proves uniform
+budgets for the existing bind-by-bind transcript source reifications,
+including their failing and aborting sampler continuations.
+
+This is a model count theorem plus local source-helper count theorems. It
+is not the requested all-input count theorem for emitted `verify_hooked`.
+No successful-parse, accepted-proof, sampler-success, fixed oracle outcome,
+account validity, message-content, native/model arithmetic equality, or
+platform-width assumption is added to the count theorems. The entry-domain
+claim cannot yet be charged as a proved emitted-verifier cost bound.
+
+### Explicit derivation
+
+One call means one invocation of `Digest32.digest` or `digest_into`; duplicate
+inputs are charged repeatedly. Model `count H p` is `(eval H p).1.length`,
+not the support cardinality or the number of supplied sibling words.
+
+| Transcript rows | Budget per row | Subtotal | Explanation |
+| --- | --- | --- | --- |
+| 0 | 4 | 4 | public initialization plus absorb, squeeze, advance |
+| 1–25 | 3 | 75 | absorb, squeeze, advance |
+| 26 | 4 | 4 | ordinary triple plus reseed |
+| 27–30 | 3 | 12 | ordinary triples |
+| 31 | 17 | 17 | absorb plus eight squeeze/advance pairs |
+| 32–39 | 3 | 24 | ordinary triples; resume at row 33 costs zero |
+| Total | | **136** | |
+
+This is an upper bound even for the schedule's nonstandard message
+constructors: the invalid constructor path has one query. The row suppliers
+are arbitrary at the cost layer. The earlier supplier table is reused for
+identifying intended bytes; no supplier byte equality is needed to count
+these schedule operations. The present theorem does not assert that every
+emitted control path follows this schedule.
+
+For each of the three trees, every one of the 22 positions can issue a leaf
+hash, including duplicate positions. `merkle_level_count` proves directly
+that a level with fuel `f` issues at most `f` parent hashes and returns at
+most `f` live parents. `runLevels` supplies the current frontier length as
+fuel, so induction proves at most `height * initial_live.length` hashes.
+Thus each of levels 0–17 costs at most 22, giving 396 parent hashes per tree.
+Short sibling input exits before its hash; duplicate-leaf mismatch and all
+other model guards preserve their issued prefix. Each tree costs at most
+22 + 18*22 = 418, and three short-circuited trees cost at most 1,254.
+The final sum is 136 + 3*(22 + 18*22) = **1,390**.
+
+P1-MERKLE's host `AspisMerkleCounting.lean` was inspected. Its `nodeCount`
+counts supplied siblings, as confirmed by `runLevels_exact_bytes`; that
+number alone is not the parent hash count because occupied sibling pairs
+also hash. The mutable emitted traversal join has not landed in that result.
+This round supplies the requested alternative with the exact shape:
+
+```lean
+AspisRefine.CallCount.MerkleFact_nodeCount
+  (H : Oracle) (p : OraclePortCompactDraft.Parsed)
+  (q : Fin 22 → Fin 262144) :
+  count H (AspisOneTx.verifyMergedAll p q) ≤ 1254
+```
+
+It concerns the existing `AspisOneTx.verifyMergedAll` definition, without
+changing that model or presuming a source refinement.
+
+### Campaign interface and observable determinism
+
+`submissionCharge {Input : Type} (_ : Input) : Nat := 1390` is a function of
+the input alone, constant over both inputs and H. Its carrier can include
+proof bytes, public bytes, program ids, account images and runtime state.
+`schedule_merkle_count` proves the model schedule-plus-trees composition is
+bounded by this charge for any input carrier and any oracle. Queries for
+the Merkle stage may depend on the observed transcript prefix.
+`campaign_charge` proves summing the charge over any submission list gives
+1390 times its length. There is no acceptance filter: a submission receives
+the same conservative charge whether it accepts, rejects, or terminates
+with an error. Applying that charge to the actual emitted campaign still
+requires the missing all-input source cost join; it is not a premise silently
+assumed here.
+
+At the level of the emitted Lean, fixing H, the inputs, and state (including
+the values exposed by account/runtime external functions) fixes the pure
+`Result` computation. In particular the accept/reject result and error code
+are deterministic. The emitted handler `r1_pool_adapter.process` returns
+`Option (Array U8 792)`; the constructed output bytes and the choice to return
+`none`/`some` are likewise deterministic. The entry at Funs.lean:37948 calls
+`set_return_data_v1` on those bytes. The actual runtime return-data observation
+uses the named **RuntimeReturnData** boundary contract: this external's
+side effect is not itself represented as a Lean return-data state. Fixing
+state must also fix the sysvar/clock values; fixing account byte images alone
+is insufficient to describe the deployed entry's runtime state.
+
+**Compute units are outside the Lean emission.** No theorem here claims a
+CU value, CU bound, or CU determinism from the emitted `Result`. A deterministic
+runtime CU observation would additionally require a pinned execution/cost
+semantics and complete runtime state. It is therefore not part of the
+formal emitted-model observable claim. The trust-row source is
+`ASPIS-TRUST-ROWS-20261112.md`, RuntimeReturnData boundary decision B (form 5),
+and the verifier trust map's RuntimeReturnData/RuntimeClockSlotBinding rows.
+No new external contract is assumed or discharged in this round.
+
+### Why existing value/membership results cannot close S3
+
+`no_value_cost_bound` proves an explicit general obstruction: for every N,
+there is a finite DigCode returning the same Result as one stateless digest
+call for **every** digest instance, yet making N+1 requests under `dig H`.
+`repeat_value` includes error/div results, and `repeat_count` counts the
+repeated requests. Consequently a universally correct value reification,
+or its membership consequence, cannot supply a multiplicity bound. This
+is not a counterexample to the proposed emitted bound of 1,390; it is a
+counterexample to inferring that bound from the existing value interface.
+
+The source transcript `queries_budget` instead uses `queries_eq_chain`, an
+equality of **call syntax**. The new `Within` predicate recursively counts
+each `.call` once and retains all reply branches. It contains no emitted
+verifier conclusion. Its terminal cases include `.fail` and `.div`, so
+`within_bind` correctly permits early termination without running a suffix.
+`source_sampler_counts` has no sampler-success or row-range precondition.
+
+### Full theorem statements, locations and classification
+
+All following declarations are in `AspisRefine.CallCount`. Types and
+abbreviations resolve under the imports and open namespaces of the linked
+source file. These are the full statements as written, without their proofs.
+The concrete model and local source-helper results have no proposition
+hypotheses. The reusable algebra lemmas take only the explicit syntactic
+budget inequalities/predicates shown below: `within_trace` takes `hp`;
+`within_mono` takes `h,hp`; `within_bind` takes `hp,hf`. These are generic
+compositional lemmas, not assumed budgets of the verifier or any concrete
+stage. No structure, axiom, or source-cost contract supplies the missing
+S3 conclusion.
+
+`count_bind` — `lean/refine/AspisDigCallCount.lean:18`.
+
+Generic model algebra: add costs in evaluation order.
+
+```lean
+theorem count_bind {A B : Type} (H : Oracle) (p : Program Bytes State A)
+    (f : A → Program Bytes State B) :
+    count H (bind p f) = count H p + count H (f (eval H p).2)
+```
+
+`terminal_counts` — `lean/refine/AspisDigCallCount.lean:24`.
+
+Generic digest syntax: terminal success, failure and abort spend zero further calls.
+
+```lean
+theorem terminal_counts {A : Type} (H : Oracle) (a : A) (e : Error) :
+    (DigCode.trace H (.done a)).length = 0 ∧
+    (DigCode.trace H (.fail e : DigCode A)).length = 0 ∧
+    (DigCode.trace H (.div : DigCode A)).length = 0
+```
+
+`within_trace` — `lean/refine/AspisDigCallCount.lean:38`.
+
+Generic digest syntax: discharge an explicit recursive budget into an all-oracle trace bound.
+
+```lean
+theorem within_trace {A : Type} (n : Nat) (p : DigCode A) (hp : Within n p)
+    (H : Oracle) : (DigCode.trace H p).length ≤ n
+```
+
+`repeat_value` — `lean/refine/AspisDigCallCount.lean:56`.
+
+Generic digest syntax: repeated stateless calls have the same Result for every instance.
+
+```lean
+theorem repeat_value (ps : Parts) (n : Nat) (D : aspis_core.digest.Digest32 Unit) :
+    DigCode.run D (repeatCall ps (n+1)) = DigCode.run D (DigCode.once ps)
+```
+
+`repeat_count` — `lean/refine/AspisDigCallCount.lean:65`.
+
+Generic digest syntax: repetitions are still separately charged.
+
+```lean
+theorem repeat_count (ps : Parts) (n : Nat) (H : Oracle) :
+    (DigCode.trace H (repeatCall ps n)).length = n
+```
+
+`no_value_cost_bound` — `lean/refine/AspisDigCallCount.lean:73`.
+
+Generic interface obstruction; not a counterexample to the source upper bound.
+
+```lean
+theorem no_value_cost_bound (ps : Parts) (N : Nat) (H : Oracle) :
+    ∃ p : DigCode Unit,
+      (∀ D, DigCode.run D p = DigCode.run D (DigCode.once ps)) ∧
+      N < (DigCode.trace H p).length
+```
+
+`pairs_count` — `lean/refine/AspisDigCallCount.lean:86`.
+
+Model schedule: exact two calls per squeeze/advance pair.
+
+```lean
+theorem pairs_count (H : Oracle) (out : List State → List State → Operations.C)
+    (k : Nat) (s : State) (bs xs : List State) :
+    count H (Operations.pairs out k s bs xs) = 2*k
+```
+
+`row_count` — `lean/refine/AspisDigCallCount.lean:97`.
+
+Model schedule: row-dependent upper bound on every message constructor.
+
+```lean
+theorem row_count (H : Oracle) (i : Nat) (P : LiteralTranscript.Prefix)
+    (m : LiteralTranscript.Message) : count H (Operations.row i P m) ≤ rowBudget i
+```
+
+`rows_count` — `lean/refine/AspisDigCallCount.lean:120`.
+
+Model schedule: compose row budgets over any range.
+
+```lean
+theorem rows_count (H : Oracle) (pr : AspisR33.ProtocolR33) (stored : Bytes)
+    (pf : LiteralByteProtocol.Proof) (k i : Nat) (P : LiteralTranscript.Prefix) :
+    count H (Operations.run pr stored pf k i P) ≤ rowsBudget k i
+```
+
+`rowsBudget40` — `lean/refine/AspisDigCallCount.lean:129`.
+
+Small arithmetic fact: the explicit forty row budgets sum to 136.
+
+```lean
+theorem rowsBudget40 : rowsBudget 40 0 = 136
+```
+
+`schedule40_count` — `lean/refine/AspisDigCallCount.lean:131`.
+
+Model schedule: all-oracle, all-message upper bound of 136; no verify_hooked join.
+
+```lean
+theorem schedule40_count (H : Oracle) (pr : AspisR33.ProtocolR33) (stored : Bytes)
+    (pf : LiteralByteProtocol.Proof) (P : LiteralTranscript.Prefix) :
+    count H (Operations.run pr stored pf 40 0 P) ≤ 136
+```
+
+`merkle_level_count` — `lean/refine/AspisDigMerkleCount.lean:19`.
+
+Merkle model: bound calls and the next frontier simultaneously, including rejection.
+
+```lean
+theorem merkle_level_count (H : Oracle) (fuel : Nat) (live : Live) (nodes : Bytes) :
+    count H (runLevel fuel live nodes) ≤ fuel ∧
+    frontierSize (eval H (runLevel fuel live nodes)).2 ≤ fuel
+```
+
+`merkle_levels_count` — `lean/refine/AspisDigMerkleCount.lean:64`.
+
+Merkle model: bound every level using the shrinking frontier; no node-availability premise.
+
+```lean
+theorem merkle_levels_count (H : Oracle) (height : Nat) (live : Live) (nodes : Bytes) :
+    count H (runLevels height live nodes) ≤ height * live.length
+```
+
+`MerkleFact_nodeCount` — `lean/refine/AspisDigMerkleCount.lean:90`.
+
+Merkle model: all three merged trees cost at most 1,254 on arbitrary Parsed values.
+
+```lean
+theorem MerkleFact_nodeCount (H : Oracle) (p : OraclePortCompactDraft.Parsed)
+    (q : Fin 22 → Fin 262144) :
+    count H (AspisOneTx.verifyMergedAll p q) ≤ 1254
+```
+
+`schedule_merkle_count` — `lean/refine/AspisDigMerkleCount.lean:147`.
+
+Composed model theorem: transcript and dependent merged trees cost at most 1,390.
+
+```lean
+theorem schedule_merkle_count {Input : Type} (input : Input) (H : Oracle)
+    (pr : AspisR33.ProtocolR33) (stored : Bytes) (pf : LiteralByteProtocol.Proof)
+    (P : LiteralTranscript.Prefix) (p : OraclePortCompactDraft.Parsed)
+    (queries : LiteralTranscript.Prefix → Fin 22 → Fin 262144) :
+    count H (bind (Operations.run pr stored pf 40 0 P)
+      (fun Q => AspisOneTx.verifyMergedAll p (queries Q))) ≤ submissionCharge input
+```
+
+`campaign_charge` — `lean/refine/AspisDigMerkleCount.lean:159`.
+
+Input-only charge arithmetic; does not prove an emitted campaign bound.
+
+```lean
+theorem campaign_charge {Input : Type} (inputs : List Input) :
+    (inputs.map submissionCharge).sum = 1390 * inputs.length
+```
+
+`within_mono` — `lean/refine/AspisDigSourceCount.lean:13`.
+
+Generic digest syntax: weaken a budget.
+
+```lean
+theorem within_mono {A : Type} (p : DigCode A) (n m : Nat)
+    (h : n ≤ m) (hp : Within n p) : Within m p
+```
+
+`within_bind` — `lean/refine/AspisDigSourceCount.lean:27`.
+
+Generic digest syntax: compose budgets with failure/abort short-circuiting.
+
+```lean
+theorem within_bind {A B : Type} (p : DigCode A) (f : A → DigCode B)
+    (n m : Nat) (hp : Within n p) (hf : ∀ a, Within m (f a)) :
+    Within (n+m) (p.bind f)
+```
+
+`within_ofResult` — `lean/refine/AspisDigSourceCount.lean:42`.
+
+Generic source-helper syntax: a digest-free Result continuation costs zero.
+
+```lean
+theorem within_ofResult {A : Type} (r : Result A) : Within 0 (DigCode.ofResult r)
+```
+
+`byte_method_budgets` — `lean/refine/AspisDigSourceCount.lean:50`.
+
+Local source-helper syntax: absorb/block/resume/start budgets 1/3/0/1.
+
+```lean
+theorem byte_method_budgets (self : Transcript.T) (row : U8) (payload : Slice U8)
+    (state : DigestBytes) (variant : Transcript.Variant) :
+    Within 1 (Transcript.absorb self row payload) ∧
+    Within 3 (Transcript.block self row payload) ∧
+    Within 0 (Transcript.resume state) ∧
+    Within 1 (Transcript.start state variant)
+```
+
+`scalar_budgets` — `lean/refine/AspisDigSourceCount.lean:61`.
+
+Local source-helper syntax: scalar_k and scalar cost at most three, including sampler failure.
+
+```lean
+theorem scalar_budgets (self : Transcript.T) (row : U8) (payload : Slice U8)
+    (nonzero : Bool) :
+    Within 3 (Transcript.scalar_k self row payload) ∧
+    Within 3 (Transcript.scalar self row payload nonzero)
+```
+
+`queries_budget` — `lean/refine/AspisDigSourceCount.lean:73`.
+
+Local source-helper syntax: the emitted queries reification costs at most seventeen.
+
+```lean
+theorem queries_budget (self : Transcript.T) (row : U8) (payload : Slice U8) :
+    Within 17 (Transcript.queries self row payload)
+```
+
+`semantic_budget` — `lean/refine/AspisDigSourceCount.lean:81`.
+
+Local source-helper syntax: row-order failure or three digest calls.
+
+```lean
+theorem semantic_budget (self : SemanticTranscript.T) (row : U8) (framed : Slice U8) :
+    Within 3 (SemanticTranscript.sample_block_validated self row framed)
+```
+
+`source_sampler_counts` — `lean/refine/AspisDigSourceCount.lean:89`.
+
+Local source-helper trace bounds, not a verifier control-flow theorem.
+
+```lean
+theorem source_sampler_counts (H : Oracle) (self : Transcript.T) (row : U8)
+    (payload : Slice U8) (nonzero : Bool) :
+    (DigCode.trace H (Transcript.scalar_k self row payload)).length ≤ 3 ∧
+    (DigCode.trace H (Transcript.scalar self row payload nonzero)).length ≤ 3 ∧
+    (DigCode.trace H (Transcript.queries self row payload)).length ≤ 17
+```
+
+### Validation and evidence
+
+The round started by reading `/Users/dominic/ZK/AGENTS.md` in full and running
+`bash W/p0/env/check_env.sh`. All four pinned emission source hashes matched.
+The verifier Funs used for source inspection has the expected SHA-256
+7f1be3f7d253e6aadbc02e4716d33259daa288e91bab61327dff507911f662b3.
+No Rust, emitted Lean, Aeneas library, or model source was edited.
+
+Each compile checked HOLD immediately before launch; it was absent. Each
+fresh attempt ran sequentially through the required wrapper:
+
+```text
+FV_CAP_G=8 bash W/fv_slot.sh ATTEMPT 180 env LEAN_PATH=W/p0/dig/objs:$(cat W/p0/lead/lean_path_verifier.txt) /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o W/p0/dig/objs/MODULE.olean.new W/p0/dig/src/MODULE.lean
+```
+
+The smallest new module CallCount passed before dependent MerkleCount and
+SourceCount. Successful objects were installed under the lane overlay only.
+Source replacements were written to `.new` and renamed, retaining old
+sources in the lane quarantine. Read-only cached model, emission, sampler,
+and supplier dependencies were reused. No object tree was copied, no
+package-wide build, full-manifest replay, runtime suite, or Rust gate ran.
+No memory-pressure failure occurred and no cap was raised.
+
+`P0-DIG-R12-COMPILES.json` contains exact argv, LEAN_PATH, source SHA-256,
+exit, wall time, peak RSS, swaps, cgroup admission/limits/events and all
+axioms diagnostics for **every** compile attempt. Source identity is base
+revision `ea5cd1626ff9433f61f7830ba16067da9c5c6f95` plus the per-attempt source
+hash. This is focused cached-object validation, not a formal release replay.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| DIG12-count-1 | 1 | 0:01.84 | 4393896 | 0 |
+| DIG12-count-2 | 0 | 0:01.82 | 4405804 | 0 |
+| DIG12-merkle-1 | 1 | 0:02.07 | 4397220 | 0 |
+| DIG12-merkle-2 | 1 | 0:01.95 | 4395864 | 0 |
+| DIG12-merkle-3 | 0 | 0:02.07 | 4408456 | 0 |
+| DIG12-source-1 | 1 | 0:02.00 | 4394160 | 0 |
+| DIG12-source-2 | 1 | 0:01.80 | 4393272 | 0 |
+| DIG12-source-3 | 1 | 0:01.83 | 4393684 | 0 |
+| DIG12-source-4 | 0 | 0:01.91 | 4401420 | 0 |
+
+CallCount attempt 1 exposed an unsplit conditional in the invalid-message
+cost case; attempt 2 split the small row-budget condition and passed.
+MerkleCount attempt 1 exposed missing definition simplification, Boolean
+conditional reduction, and an unspecified transcript prefix; attempt 2
+resolved those and exposed a multiplication-normalization mismatch;
+attempt 3 normalized that inequality and passed. SourceCount attempts 1–3
+resolved recursive-predicate unfolding, successor-addition normalization,
+and a terminal match tactic; attempt 4 passed. These were proof elaboration
+failures, not source counterexamples or resource failures. Failed-attempt
+axioms diagnostics are retained for provenance and are not accepted audits.
+
+Accepted final audits: CallCount-2 (11 declarations), MerkleCount-3 (5),
+SourceCount-4 (8). CallCount and MerkleCount use only propext,
+Classical.choice, Quot.sound or subsets. SourceCount's `queries_budget` and
+`source_sampler_counts` additionally list the pinned external
+`core.array.Array.map`: trust map `core::array::{[T; N]}::map`, row
+**CoreArraySliceOps (HM-D)**. This comes through the reused
+`queries_eq_chain` and its opaque sampler continuation; the count proof
+uses no behavioural equation for Array.map and needs no new contract.
+All other SourceCount audits contain only the three logical axioms or
+subsets. No new non-emission axiom or forbidden reduction mechanism occurs.
+
+| Final module | SHA-256 |
+| --- | --- |
+| AspisDigCallCount | fb535d7813817e6225439de3d9c883344d0d365ecae5d153d76a9ea2953627c2 |
+| AspisDigMerkleCount | ad71a71b05b2b1bc95742f783a2107d3cd1c8efb8030e10cf0b7ba68b1c262b4 |
+| AspisDigSourceCount | 5922c578fd2e7e760a6a8c101dde245cdbb43ff05c78773caf42ca6c51f6df09 |
+
+### Remaining blocker and next deliverable
+
+No all-input emitted digest-cost semantics is connected to `verify_hooked`.
+The existing transcript reifications cover local calls, while the schedule
+and supplier results do not prove that all calls reached on rejected paths
+are dominated by the schedule. The mutable Merkle loop's stored-sibling
+count does not supply a digest-call cost join. Wrapping integer progress
+in those emitted loops must be established from the checked bounds when
+building that join; this round's Nat-model proof does not discharge it.
+
+Next deliverable: a cost-preserving structural instrumentation of the
+emitted digest-bearing bind/loop control flow (including `prepare_packed`,
+`final_sumcheck_checks`, `merged_tree`, and `verify_counting_merged`), with
+failure/abort prefixes retained; prove the local budgets against that
+instrumentation and compose at `verify_hooked`. The runtime entry/caller
+join must then show arbitrary entry-domain inputs either reject before the
+hooked call or invoke it within the same bound. Do not use universal Result
+equality or query membership as a replacement for that source cost proof.
+There is no counterexample here to the actual S3 obligation, and it has not
+been weakened to successful or accepted executions.
+
+No host-only finding was needed. Status: target not yet established.
+
+
+## Round 13 — oracle-dependent context and the SemEndpoint guard
+
+Merged `origin/future-version` first, in one git operation. Round-12 head
+`da24333e901`; post-merge source base `79716ba3461ca00ff1d1c71284ab2d120e84dfae`.
+The merge message was amended after validation to add the required suffix;
+its source tree is unchanged. Final merge commit:
+`2d36d40da2f5f8d7f13e31c0385b89ddab8bcd09`; receipts retain the original
+compile-time base revision above.
+Read both addenda in `W/p0/dig/LEAD-NOTES.md` and all of
+`/Users/dominic/ZK/AGENTS.md`. The environment check passed all four pinned
+emission hashes. No Rust, emitted Lean, Aeneas or model source was changed.
+The emitted all-input call-count join remains parked; no further work on it
+was done. Campaign accounting remains with the owner. Round 12's next-cost
+work paragraph is historical and is not this round's next deliverable.
+
+### Oracle-dependent context
+
+`AspisRefine.Transport.transport_ctx`, `lean/refine/AspisDigTransport.lean:125`,
+is a model transport theorem, not discharge of the Rust refinement premise.
+Its full statement is:
+
+```lean
+theorem transport_ctx {Context : Type}
+    (RustAccepts : Context → (Bytes → State) → Input → Prop)
+    (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (refines : ∀ context H input, RustAccepts context H input → ModelAccepts D H input)
+    (ctx : (Bytes → State) → Context) (g : Bytes → State) :
+    mean (fun H : {q // q ∈ domain (lengthLimit P)} → State =>
+      rustFailureMass RustAccepts (ctx (extendWith (domain (lengthLimit P)) H g)) D P
+        (extendWith (domain (lengthLimit P)) H g)) ≤
+      lazyMean (AspisR33.exp D P) (fun _ => none)
+        RawRecordedOracleExtractionMassBin.failureMass
+```
+
+The only Prop hypothesis is the brief's unchanged all-context/all-oracle/
+all-input pointwise acceptance refinement. `ctx` and `g` are arbitrary
+functions; no independence, distribution, or constant-context premise is
+introduced. The proof applies the same indicator inclusion at `(ctx H,H)`
+and the unchanged finite-support extension law. It preserves the experiment,
+private-coin failure event and right-hand side. It does not establish the
+pointwise emitted acceptance implication or decide campaign accounting.
+
+### Guard check: construction succeeds; the public Fields conjunct obstructs the endpoint
+
+Audit the definitions, rather than the word “Fields”. In the recorded host
+source `x6/ported-src/AspisLib_Guard.lean:41` (the OraclePortAdmission module),
+`Guard p` is exactly tag 2, Schedule, and existence of a Fields witness.
+`D0InstanceAdmission.lean:17` defines Fields as:
+
+```lean
+SemanticPublicWire.parsePublic p.statement.pubBytes = some i.decoded ∧
+p.rounds[31]? = some (LiteralTranscript.erase i.m31,
+  (TranscriptView.Value.queries (.ok i.queryBytes), i.state31)) ∧
+p.rounds[32]? = some (LiteralTranscript.erase i.m32,
+  (TranscriptView.Value.ordinary i.rho, i.state32)) ∧
+LiteralTranscript.valid 31 i.m31 ∧ LiteralTranscript.valid 32 i.m32
+```
+
+There is no relation, fold, opening, Merkle, query-decoding, or matching-data
+condition in Fields. In particular it places **no constraint on i.data**;
+`OraclePortDataChoiceDraft.erased_fields_ignore_data` already records this.
+`Prepared.new`, pinned Funs.lean:12373–12504, branches on the emitted query
+result before returning Ok, and samples rho next. On the parser's two-fold
+path those rows are 31 and 32. Those two checks are early, not later fold or
+Merkle checks. Their equality to the corresponding model causal states
+still requires the emitted semantic-prefix/Prepared sampler composition;
+this round does not claim that missing composition has been proved.
+
+The important additional finding is Fields' **first** conjunct. The model
+parser consumes all of statement.pubBytes and accepts at most 1455 bytes
+(`SemanticPublicCodecComplete.parsed_length_bound`). `Messages.transcript`
+preserves those public bytes exactly. P2-SEM's already committed
+`AspisSemanticPublicSerialization.public_transfer_bytes` and
+`public_withdrawal_bytes` give the actual serialized lists on their explicit
+canonical field/transition domains; `AspisSemanticPublicEquation` gives
+lengths **1520 / 1524** (lines 135 / 140). `Semantic.absPublic` preserves all
+of these bytes. Thus the strict Fields public parse cannot hold for these
+public frames, independently of H, proof contents, successful samplers, or
+any later fold/Merkle checks. This reuses the existing public-binding suffix
+finding (`P2-SEM-ROUND1.md:100–137`); it does not remove the suffix or change
+the model. The tag 2 itself is fixed by `publicOfBytes`.
+
+Consequently the requested positive Guard theorem is not established: the
+obstruction is **not** a Fields check deferred until folds/Merkle. Splitting
+early/late relation endpoints alone cannot solve this public-codec mismatch.
+`PublicEndpoint` also asks for the same strict model public parse, so that
+conditional endpoint must not be treated as discharged on the pinned public
+serialization. Lead/P2-SEM must reconcile this already recorded codec join.
+This is recorded as an exact public-codec domain difference, not a reason
+to abandon the other obligations or silently restrict the emitted caller to
+shorter public frames. On the oversized model-frame subdomain, the strict
+public parse and hence Fields/Guard reject. No complete emitted
+successful-execution counterexample or accepted runtime fixture is claimed here; the new negative theorems are unconditional model
+facts on the oversized-public subdomain, and the serializer connection uses
+the prior P2-SEM theorem statements with their canonicality restrictions.
+
+### New guard-audit theorems
+
+All declarations are in `lean/refine/AspisDigGuard.lean`, namespace
+`AspisRefine.Messages`. These are model/construction facts, not complete
+source-to-model refinements. Full statements:
+
+```lean
+theorem msgsOf_schedule_shape (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (i : Nat) (hi : i < 33) :
+    UnifiedSampler.messageValid i (LiteralTranscript.erase (msgsOf D E pub b parsed H i))
+
+theorem transcript_schedule (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State) :
+    D0ScheduleAdmission.Schedule (AspisOneTx.take33 (transcript D E pub b parsed H 40))
+
+theorem transcript_not_fields_of_public_oversized (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hl : 1455 < pub.pubBytes.length) :
+    ¬ ∃ i, D0InstanceAdmission.Fields
+      (AspisOneTx.take33 (transcript D E pub b parsed H 40)) i
+
+theorem transcript_not_guard_of_public_oversized (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (pub : LiteralTranscript.Public)
+    (b : Bytes) (parsed : Parsed) (H : Bytes → State)
+    (hl : 1455 < pub.pubBytes.length) :
+    ¬ OraclePortAdmission.Guard
+      (AspisOneTx.take33 (transcript D E pub b parsed H 40))
+```
+
+Locations: lines 16, 30, 48, 65 respectively. The shape lemma's `i < 33`
+selects the brief's first-33 prefix. Schedule has no Prop hypotheses at all.
+The negative lemmas' size hypothesis names the rejected model subdomain;
+it does not assume any acceptance or desired refinement conclusion. No
+trust contract or word-width hypothesis is introduced. No fields from later
+Rust checks are taken as premises. All byte and parser inputs are arbitrary,
+including rejected/short proof inputs. These results do not assert Fields
+on the remaining public-size domain or establish sampler/source-state joins.
+
+`oversized_public_domain_nonempty`, `AspisDigGuard.lean:76`, additionally
+proves (without hypotheses):
+
+```lean
+∃ pub : LiteralTranscript.Public, pub.tag = 2 ∧ pub.pubBytes.length = 1520
+```
+
+It establishes nonemptiness of the rejected size regime within the actual
+model frame carrier, without evaluating concrete oracle outputs or codec
+byte lists. It is not a claim that a full emitted verifier succeeds on that
+particular public value.
+
+### Validation
+
+`P0-DIG-R13-COMPILES.json` records every fresh attempt: exact target/argv,
+LEAN_PATH, source SHA-256, base revision, exit, wall time, peak RSS, swaps,
+cgroup limits/peak/events, admission log and full axioms output. Commands were
+sequential, with HOLD absent at each launch:
+
+```text
+FV_CAP_G=8 bash W/fv_slot.sh ATTEMPT 180 env LEAN_PATH=W/p0/dig/objs:$(cat W/p0/lead/lean_path_verifier.txt) /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o W/p0/dig/objs/MODULE.olean.new W/p0/dig/src/MODULE.lean
+```
+
+| Attempt / target | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| DIG13-transport-1 / AspisDigTransport | 1 | 0:08.98 | 4393860 | 0 |
+| DIG13-transport-2 / AspisDigTransport | 0 | 0:04.55 | 4401252 | 0 |
+| DIG13-guard-1 / AspisDigGuard | 1 | 0:08.11 | 4393008 | 0 |
+| DIG13-guard-2 / AspisDigGuard | 1 | 0:06.52 | 4388832 | 0 |
+| DIG13-guard-3 / AspisDigGuard | 0 | 0:06.75 | 4402796 | 0 |
+
+Transport attempt 1 tried specializing `transport` at function-valued Context;
+its definitional unification hit maxRecDepth. Attempt 2 used the direct
+pointwise indicator proof instead and passed. Guard attempt 1 found an
+unavailable List lemma name and maxRecDepth while simplifying the concrete
+1520-byte witness length. Attempt 2 used `getElem?_eq_some_iff` and a symbolic
+`List.length_replicate` rewrite; it exposed an ambiguous Byte annotation.
+Attempt 3 qualified the byte type and passed. No recursion limit or memory
+cap was raised. The final witness proof rewrites length symbolically and
+does not normalize a concrete byte list or recurrence.
+Failed-attempt `sorryAx` diagnostics are retained only as failure evidence;
+they are not accepted theorem audits. Final successful sources contain no
+sorry/admit, new axiom, native_decide or ofReduceBool.
+
+Accepted audits: all seven declarations printed by Transport attempt 2 use
+only `propext, Classical.choice, Quot.sound`. All five Guard attempt-3
+statements use only that set or a subset; `oversized_public_domain_nonempty`
+uses only `propext`. There are **no emitted external axioms** in these final
+audit outputs and no new behavioural contract hypotheses.
+
+| Final module | SHA-256 |
+| --- | --- |
+| AspisDigTransport | c3cf3ab4397e39a071b3c0ae092e3dce6127765ee4ab8a3a4fc5c3c1e96378d3 |
+| AspisDigGuard | eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369 |
+
+Transport attempt 2 waited in the wrapper's load admission loop before Lean
+started (exact times in the receipt); at the ten-minute review the job was
+still waiting, with no Lean reduction running. No admission rule was
+bypassed. All scopes used 8 GiB / 6 GiB high / swap max 0; no memory-pressure
+failure occurred. The lane footprint is 25 MiB. Old source/object versions
+were retained under `W/p0/dig/quarantine`; replacements were written to new
+files and renamed. Successful objects were installed only in the lane overlay.
+
+Read-only cached emission/model/Aeneas/Mathlib and prior DIG dependency objects
+were reused by reference. P2-SEM public serializer/length proofs were inspected
+and reused as recorded source evidence; they were **not** imported through a
+new lane overlay or recompiled here. The new guard audit depends on the
+existing model public-codec length lemma directly. No package-wide replay,
+full-manifest replay, runtime/adversarial suite or Rust gate ran: this is
+focused cached-object validation, not a formal release replay. Final static
+checks included `git diff --check` and a forbidden-mechanism source search.
+
+### Remaining blocker and next deliverable
+
+P2-SEM/lead must reconcile the pinned serializer's full public bytes with the
+strict model parser used by both PublicEndpoint and Fields. Moving relation,
+fold or Merkle conditions out of SemEndpoint will not discharge this exact
+public-parse conjunct. The separate early semantic-prefix/Prepared-to-model
+sampler join remains open; source query success cannot simply be identified
+with model row-31 success by equality of final outputs or query membership.
+Use the unconditional `transcript_schedule` now, and retain the exact negative
+Guard theorem when checking the public codec domain. No caller restriction,
+model rewrite, positive Guard theorem, full emitted success counterexample,
+or complete source-to-model acceptance refinement is claimed.
+
+The emitted all-input count join remains parked, and the owner retains the
+campaign-accounting decision. Status: target not yet established.
+
+## Lead review of rounds 12-13 (zk-11, 16 November 2026)
+
+Accepted.
+- Round 12: the model composition's digest calls are bounded at 1,390 (136 transcript + 1,254 Merkle), with an input-only campaign charge. The emitted all-input call-count join is PARKED: value or membership equality cannot fix call multiplicities, so it needs a syntactic count over the emitted call structure, or measurement. The campaign-accounting decision is still with the owner.
+- Round 13: transport_ctx, with an oracle-dependent context and the unchanged premise. Schedule is proved unconditionally for the msgsOf transcript. The Guard finding is confirmed: Fields needs a public parse that accepts the deployed 1520/1524-byte frames. This is the pre-binding parser that lane R-BIND is correcting, OraclePortAdmission is in R-BIND's affected set, and Fields becomes provable once the corrected carrier lands. Later checks cannot repair it, so this is not an endpoint split.
+Status: target not yet established.
+
+
+## Round 14 — transcript-reader composition (partial)
+
+Merged `origin/future-version` first: already up to date, source base
+`f90fe76d4f1d29351f3010f01346bfd0a80c274a`. Read
+`/Users/dominic/ZK/AGENTS.md` completely and the host lane lead notes.
+`p0/env/check_env.sh` passed all four pinned emission hashes. No Rust,
+emission, Aeneas, or model source was edited. The emitted all-input count
+join remains parked.
+
+### Exact result and remaining requested theorem
+
+The requested `DigFact_readers` is **not established** by this round's
+source-tail results. In particular, do not substitute
+`prepared_new_native_readers` for the reader clauses of
+`AspisJoinInterface.SemEndpoint`. It proves legality of the native query
+list and canonicality of native rho, but does not identify either with the
+causal `Messages.transcript` or construct `input parsed q (take33 tr)`.
+No theorem named `DigFact_readers` is supplied with a weaker statement or
+with these missing facts hidden in premises.
+
+The new source-helper module is `lean/refine/AspisDigPreparedReaders.lean`,
+namespace `AspisRefine.Messages`. `prepared_end_readers` composes the
+actual emitted query/rho tail on the two-fold row-31 path: its ordered
+query list and stopping continuation state are the existing Q22 program's;
+rho is sampled at row 32 from precisely that continuation, without a
+reseed. `prepared_new_sampler_fields` extracts the actual returned native
+fields from successful Prepared.new without assuming successful arithmetic
+at unrelated model data. `prepared_new_native_readers` derives both native
+query legality and native rho canonicality on the entire successful
+Prepared.new domain, including its one-fold branch. These are local
+source-to-model sampler/helper refinements, not full transcript refinement,
+Guard, acceptance, or a composed security theorem.
+
+### R-BIND dependency and reader audit
+
+The lead ruling supersedes the round-13 public finding as an outstanding
+R-BIND repair, not a reason to work around Fields. Fields will be re-proved
+over the corrected carrier after R-BIND lands. No parser, carrier, Guard,
+or public statement was changed here. No public parse was inferred from
+`absPublic` alone.
+
+The requested final theorem must take the corrected public statement as
+an explicit R-BIND input, alongside `absPublic pub = .ok (some mpub)`,
+`parseSummed = some parsed`, the exact buffered parser cut and its abstract
+parse equality, and the named successful verify_unobserved/Prepared.new
+producers. It must return a single shared pair q/i with the SemEndpoint
+reader equations and rho identity. Two proof steps remain in this lane:
+
+1. Identify the native Prepared query-input state with the causal state
+after model row 30, composing the semantic public initialization, begin,
+semantic_rounds, circle rows 25/26, the reseed and Prepared rows 27–30.
+The present source-tail theorem deliberately starts at an arbitrary State
+and assumes no such equality.
+2. Establish successful `LiteralMatchingData.read` on the parser-derived
+`typedRows`, then construct the model `input` witness using the corrected
+public parse and causal rows 31/32. `input` is not merely a projection of
+Fields: OraclePortStoredDecisionDraftC4.lean:44 also executes
+`LiteralMatchingData.read`. That reader executes LiteralOpeningView.read,
+readSecond, the strict final payload decoder, vAt, and the four ordinary
+challenge readers. Parser success and the causal sampler schedule must
+supply those subreads; they are not added as endpoint hypotheses here.
+
+### Full new statements and hypotheses
+
+All data arguments are arbitrary native/model values. Source success
+premises are exact emitted computations or the source decomposition
+`preparedSamples`/`preparedSampleEnd`, proved equivalent to the relevant
+part of Prepared.new by the existing `prepared_new_split`. Helpers with a
+row bound state the transcript byte-frame domain; actual caller rows are
+30/31 and satisfy it. No whole-verifier success is inferred from subcall
+success. `digest_state_exists` has no Prop premise. The only behavioural
+contract is the existing named `CoreArraySliceOps.arrayMap` contract,
+needed for the pinned opaque external's ordered FnMut semantics.
+No public parse, CanonSem, canonical claim, arithmetic/model matching,
+reader success, causal state equality, or conclusion-bearing structure is
+assumed by the new theorems.
+
+`AspisDigPreparedReaders.lean:22`:
+
+```lean
+theorem prepared_end_readers
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (s : State) (v : verifier.View)
+    (gamma kappa alpha0 alpha1 : aspis_core.field.wide_exact.WideExact)
+    (out : Relation.PreparedSamples)
+    (h : Relation.preparedSampleEnd (dig H) v ⟨bytesOf s,()⟩ 31#u8
+      gamma kappa alpha0 alpha1 = .ok (.Ok out)) :
+    let a := H (RawTranscriptFrameBytes.absorb s 31 (FinalRows.framed v.final_message))
+    let qr := (Q22SamplerProgram.challengeRun H a).2
+    let b := (step H (H (RawTranscriptFrameBytes.absorb qr.2 32 (FinalRows.framed
+      (Array.to_slice (Aeneas.Std.Array.empty U8)))))).1
+    ∃ q : Fin 22 → Fin 262144,
+      qr.1 = .ok (out.queries.val.map UScalar.val) ∧
+      LiteralQueryRead.decode (out.queries.val.map UScalar.val) = some q ∧
+      CanonQM31 out.rho ∧ absQM31 out.rho = SelectedChallengeMap.rhoOf (R0P.SemSource.semChal b) ∧
+      out.gamma = gamma ∧ out.kappa = kappa ∧ out.alpha0 = alpha0 ∧ out.alpha1 = alpha1
+```
+
+`AspisDigPreparedReaders.lean:80`:
+
+```lean
+theorem digest_state_exists (a : DigestBytes) : ∃ s : State, bytesOf s = a
+```
+
+`AspisDigPreparedReaders.lean:94`:
+
+```lean
+theorem queries_success_decode
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (t t' : transcript.Transcript Unit) (row : U8) (hr : row.val < 96)
+    (payload : Slice U8) (qs : Array U32 22#usize)
+    (h : transcript.Transcript.queries (dig H) t row payload = .ok (.Ok qs,t')) :
+    ∃ q : Fin 22 → Fin 262144, LiteralQueryRead.decode (qs.val.map UScalar.val) = some q
+```
+
+`AspisDigPreparedReaders.lean:127`:
+
+```lean
+theorem prepared_end_decode
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (v : verifier.View) (t : transcript.Transcript Unit)
+    (row : U8) (hr : row.val < 96)
+    (gamma kappa alpha0 alpha1 : aspis_core.field.wide_exact.WideExact)
+    (out : Relation.PreparedSamples)
+    (h : Relation.preparedSampleEnd (dig H) v t row gamma kappa alpha0 alpha1 = .ok (.Ok out)) :
+    ∃ q : Fin 22 → Fin 262144, LiteralQueryRead.decode (out.queries.val.map UScalar.val) = some q
+```
+
+`AspisDigPreparedReaders.lean:147`:
+
+```lean
+theorem prepared_samples_decode
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (sem : r1_semantic.Verified Unit) (v : verifier.View)
+    (out : Relation.PreparedSamples)
+    (h : Relation.preparedSamples (dig H) sem v () = .ok (.Ok out)) :
+    ∃ q : Fin 22 → Fin 262144, LiteralQueryRead.decode (out.queries.val.map UScalar.val) = some q
+```
+
+`AspisDigPreparedReaders.lean:167`:
+
+```lean
+theorem prepared_new_sampler_fields (H : Oracle) (sem : r1_semantic.Verified Unit)
+    (v : verifier.View) (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (p : verifier.Prepared)
+    (h : verifier.Prepared.new (dig H) sem v () scratch = .ok (.Ok p,g)) :
+    ∃ out : Relation.PreparedSamples,
+      Relation.preparedSamples (dig H) sem v () = .ok (.Ok out) ∧
+      p.rho = out.rho ∧ p.queries = out.queries ∧ p.state = out.state
+```
+
+`AspisDigPreparedReaders.lean:191`:
+
+```lean
+theorem prepared_new_rho_canonical (H : Oracle) (sem : r1_semantic.Verified Unit)
+    (v : verifier.View) (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (p : verifier.Prepared)
+    (h : verifier.Prepared.new (dig H) sem v () scratch = .ok (.Ok p,g)) :
+    CanonQM31 p.rho
+```
+
+`AspisDigPreparedReaders.lean:202`:
+
+```lean
+theorem prepared_new_native_readers
+    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (H : Oracle) (sem : r1_semantic.Verified Unit)
+    (v : verifier.View) (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
+    (p : verifier.Prepared)
+    (h : verifier.Prepared.new (dig H) sem v () scratch = .ok (.Ok p,g)) :
+    CanonQM31 p.rho ∧ ∃ q : Fin 22 → Fin 262144,
+      LiteralQueryRead.decode (p.queries.val.map UScalar.val) = some q
+```
+
+### Reused dependencies and trust boundary
+
+The direct imported source/decomposition files were compared against their
+cached lane source copies; all six SHA-256 values agree with this worktree:
+
+| Module | SHA-256 |
+| --- | --- |
+| AspisPreparedSamplerFacts | b4a44b341cec17c8795d8774c956279d3a892402cdcb027e32137398b8897ba7 |
+| AspisPreparedValues | 1f9a2d24e7fc322b52963daed4a0173eea88b361994af9707d97940db57571ef |
+| AspisDigQueriesModel | cef52a3c189513f16a4864eef44248687088ddd3c3b59a0706f73196c1d991c9 |
+| AspisDigFinalRows | dff91e5c3ab7f43917c1355f3f692382110bb0d63d2102ae53ca598468c7f2bc |
+| AspisSamplerCanonical | 7ca3902fc30be638ae8f912c016a611daa4840e9965a1bd44b61863660cbba52 |
+| contracts/CoreArraySliceOps_arrayMap | d54a9b79c05d86481e03831c7e404cbe22f9d4faac70b1f67ef81610e2e5926e |
+
+The only emitted external in the successful audits is
+`core.array.Array.map`, pinned FunsExternal, trust-map row
+`CoreArraySliceOps`. Its existing Prop contract
+`AspisContracts.CoreArraySliceOps.arrayMap` is reused unchanged; it states
+ordered sequential FnMut application while preserving closure state and
+outer Result failures. Native field-extraction/canonicality theorems need
+no behavioural hypothesis about map: they never evaluate its result, but
+the symbol remains in the source computation that their statements mention.
+Query legality/refinement uses the explicit named contract. No new external
+contract or axiom was introduced. The prior contract justification and
+DIG query-scanner evidence are reused, not newly replayed here.
+
+Only the new module is a fresh compile target. Prior DIG, P1-ACC, P0-ABS,
+and P0-CODEC objects, the verifier emission, R33 environment, ported model,
+Aeneas and Mathlib are reused by reference. No dependency object tree was
+copied. This is focused validation against cached objects, not a coherent
+release rebuild or frozen manifest replay. No package-wide build,
+runtime/adversarial suite or Rust gate ran; none of their covered sources
+or artifacts was changed.
+
+### Focused validation
+
+`P0-DIG-R14-COMPILES.json` retains each exact target/argv, LEAN_PATH,
+source hash, source revision, exit status, wall time, peak RSS, swaps,
+stdout/stderr, limits, admission log, and cgroup events. All attempts were
+sequential. HOLD was absent at each wrapper launch. Every compile used:
+
+```text
+FV_CAP_G=8 bash W/fv_slot.sh ATTEMPT 180 env LEAN_PATH=OVERLAY /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o W/p0/dig/objs/AspisDigPreparedReaders.olean.new W/p0/dig/src/AspisDigPreparedReaders.lean
+```
+
+The first overlay was DIG / ACC / the verifier environment of record.
+Attempt 2 added P0-ABS by reference; attempts 3–5 added P0-CODEC by
+reference as well. These additions resolved missing cached dependency
+imports; no dependency was rebuilt or copied. Exact expanded paths are
+in each receipt's argv.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| DIG14-prepared-readers-1 | 1 | 0:00.37 | 203656 | 0 |
+| DIG14-prepared-readers-2 | 1 | 0:00.88 | 1056912 | 0 |
+| DIG14-prepared-readers-3 | 1 | 0:40.26 | 4406704 | 0 |
+| DIG14-prepared-readers-4 | 0 | 0:06.02 | 4417724 | 0 |
+| DIG14-prepared-readers-5 | 0 | 0:07.20 | 4423168 | 0 |
+
+Attempts 1/2 failed before elaboration because the ACC import closure also
+needed ABS and CODEC objects. Attempt 3 exposed the explicit frame/numeral
+normalization and unfolded ResultValid needed at the decoder, plus a
+heartbeat timeout when Lean tried reducing the symbolic Q22 result.
+Attempt 4 made challengeRun locally irreducible and used explicit frame,
+ResultValid and numeral rewrites, and passed the tail/field/canonicality
+proofs. Attempt 5 extended the module with arbitrary-buffer representability,
+strict query-decoder legality and the whole Prepared.new native-reader
+handoff, and passed. No cap or heartbeat limit was raised. No memory-pressure
+failure occurred. Attempt 5 waited for a slot and the wrapper's load admission;
+no admission check was bypassed. No unchanged successful target was repeated.
+
+All eight final theorem audits contain only `propext`, `Classical.choice`,
+`Quot.sound`, and (except digest_state_exists) the pinned
+`core.array.Array.map` external mapped above. There is no sorryAx,
+ofReduceBool, new axiom, or native_decide in the accepted result. Attempt-3
+failed diagnostics are retained only as failure evidence, not as accepted
+audits. The successful object is installed only in the DIG overlay. All
+replaced source versions were moved to the lane quarantine. Footprint:
+25 MiB. Final static checks: `git diff --check` and a forbidden-proof-mechanism
+search on the new Lean source passed.
+
+Final source SHA-256: `2ffa02118639e77053446e77a2af5ad4da1a77cd5d5fb8afd7ec267fad669cde`.
+
+### Handoff
+
+Established: source query/rho-tail composition, native query legality,
+returned sampler-field extraction and canonical rho on successful
+Prepared.new, at the precise statements above. Retained assumptions: exact
+source success and, where query semantics is evaluated, the existing
+CoreArraySliceOps.arrayMap trust contract. No public hypothesis or new
+model-data restriction was introduced into these local helper results.
+Validation: one focused new module, five recorded attempts, final eight
+axioms audits; prior dependencies reused by reference. Remaining local
+proof gaps: causal-prefix/native-state identification and strict
+matching-data reader construction. R-BIND still owns the corrected public
+carrier/parse; no workaround was made. Next deliverable: compose those
+steps into the requested single `DigFact_readers`, with the explicit
+corrected public-parse input, on the exact SemEndpoint source-success
+antecedents. This round does not supply that theorem.
+Status: target not yet established.
