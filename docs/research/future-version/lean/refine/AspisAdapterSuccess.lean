@@ -35,10 +35,10 @@ elab "source_head" h:ident : tactic => withMainContext do
         else if old.isAppOf ``core.result.Result.map_err ||
             old.isAppOf ``core.result.Result.Insts.CoreOpsTry.branch ||
             old.isAppOf ``core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual ||
-            old.isAppOf ``Aeneas.Std.lift then
+            old.isAppOf ``Aeneas.Std.lift || old.isAppOf ``Prod.casesOn || old.isAppOf ``Aeneas.Std.uncurry then
           let some red ← unfoldDefinition? old | throwError "no head definition"
           pure red
-        else throwError "head is stable"
+        else throwError "head is stable: {old.getAppFn}"
     if lhs == old then throwError "no head let or beta redex"
     let newType ← mkEq lhs args[2]!
     if newType == decl.type then throwError "source head unchanged"
