@@ -152,3 +152,44 @@ swap 0. All four axioms audits exactly propext, Classical.choice, Quot.sound.
 Attempts 1-3 exposed tuple-bind simplification, a let alias, implication
 parentheses and library theorem naming; all failures retained, no resource
 failure. Exact commands/hashes/revisions/receipts are in ROUND3-COMPILES.json.
+
+## Complete scatter loops
+
+AspisSemanticMaskScatterLoops.lean proves successful return, canonicality and
+exact pointwise sequential-overwrite semantics for each complete emitted
+scatter loop, from arbitrary starting range and coefficient array. The result
+is the mathematical fold over the corresponding existing exponent map and
+literal tower products. This is a complete source-loop refinement to the
+explicit overwrite fold; conversion of that fold to the polynomial/maskValue
+sum is separate. Hypotheses: range end<=16 (or 10), canonical input columns
+and starting coefficients. An exhausted range returns its input, including
+start>end. No success, prepared-state or final polynomial equation is assumed.
+No width or external-contract premise; range progress safety is reused.
+
+```lean
+-- line 23
+theorem mask_scatter_c1_loop (a : Array aspis_core.field.QM31 16#usize)
+    (coeff : MaskCoefficients) (s e : Usize) (he : e.val ≤ 16)
+    (ha : ∀ j, CanonQM31 (arrayAt a j))
+    (hc : ∀ j, CanonQM31 (arrayAt coeff j)) :
+    ∃ b, state_only_selected_mask_value_loop0 {start:=s, «end»:=e} a coeff = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      coefficientView b = scatterApply
+        ((c1ScatterTerms a).drop s.val |>.take (e.val-s.val)) (coefficientView coeff)
+
+-- line 74
+theorem mask_scatter_only_loop (a : Array aspis_core.field.QM31 10#usize)
+    (coeff : MaskCoefficients) (s e : Usize) (he : e.val ≤ 10)
+    (ha : ∀ j, CanonQM31 (arrayAt a j))
+    (hc : ∀ j, CanonQM31 (arrayAt coeff j)) :
+    ∃ b, state_only_selected_mask_value_loop1 {start:=s, «end»:=e} a coeff = .ok b ∧
+      (∀ j, CanonQM31 (arrayAt b j)) ∧
+      coefficientView b = scatterApply
+        ((onlyScatterTerms a).drop s.val |>.take (e.val-s.val)) (coefficientView coeff)
+```
+
+scatterloops-2 passed: exit 0, wall 5.74s, peak RSS 4,180,888 KiB,
+swap 0; both axiom audits exactly propext, Classical.choice, Quot.sound.
+Attempt 1 hit simplifier recursion while rewriting Fin.ext_iff globally;
+replacement uses one explicit equality-of-index proposition at the changed
+coordinate. No recursion/resource limit was raised. No full manifest replay.
