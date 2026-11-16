@@ -68,3 +68,33 @@ with the existing symbolic inverse-law codec proof; all failed receipts retained
 bytecodec-5 passed: exit 0, wall 3.96 s, peak RSS 3,908,372 KiB, swap 0;
 axioms exactly propext, Classical.choice, Quot.sound. Exact command, revision,
 source hash and capped-scope receipt are in the compile JSON.
+
+## Scalar statement kernel
+
+AspisSemanticScalarKernel.lean:14 `scalar_lanes_refines` identifies the pinned
+emitted scalar slots 92–93 with existing R0P.assetScalarLanes. It quantifies
+every variant and presence bit, including withdrawal without amount, and
+arbitrary canonical four input values. It proves actual successful emitted
+return, canonicality of every output cell and literal list equality under
+absQM31. This closes this scalar helper only: constructing its inputs from
+openings/selectors, packing, full semantic_packed and freeze item 7 remain open.
+
+All four canonicality hypotheses are the named arithmetic domain, required
+of callers; unused terms in some branches remain canonical parameters. No
+platform-width or external contract hypotheses and no direct wrap sites.
+
+```lean
+theorem scalar_lanes_refines (variant : CompiledVariant) (present : Bool)
+    (input output privateTerm withdrawalTerm : aspis_core.field.QM31)
+    (hi : CanonQM31 input) (ho : CanonQM31 output)
+    (hp : CanonQM31 privateTerm) (hw : CanonQM31 withdrawalTerm) :
+    ∃ out, scalar_lanes variant present input output privateTerm withdrawalTerm = .ok out ∧
+      (∀ x ∈ out.val, CanonQM31 x) ∧
+      out.val.map absQM31 = R0P.assetScalarLanes (absVariant variant) present
+        (absQM31 input) (absQM31 output) (absQM31 privateTerm) (absQM31 withdrawalTerm)
+```
+
+scalarkernel-1 passed: exit 0, wall 4.92 s, peak RSS 3,915,076 KiB, swaps 0;
+axioms exactly propext, Classical.choice, Quot.sound. Existing qm31_add_refines
+was reused from the hash-checked ABS overlay. No full manifest replay.
+Full capped receipt, source hash/revision and exact command in compile JSON.
