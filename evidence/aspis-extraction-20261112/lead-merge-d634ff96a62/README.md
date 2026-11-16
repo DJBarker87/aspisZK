@@ -97,3 +97,21 @@ The relaxed check (a) requires no text or line change to any emitted item.
 - No proof work.
 - No deployment.
 - No check of the client candidate yet: it has not been rebased.
+
+## Trust root of record (16 November)
+
+The soundness lead committed the maps for d634ff96a62 on research: 3dbb6b35d880f5124de55a9e48595aa34515a849, with the
+S1 and refinement re-key in 8149aa2cdef9f0959b0def966b910d39403c275a.
+- The committed maps were regenerated from this run's externals. Against the f75314f3394 maps the merge run used,
+  exactly one cell moves: the descriptive x7_class of the two boundary rows (verifier line 39, Pool line 65). The
+  lead checked this by diff; trust classes and notes are unchanged.
+- Committed map hashes: verifier 0c712150618d55ab2944672f4b28da3771655585dd1cf754015cd7a5bdd1a6d3 (45 rows),
+  Pool 449a328fb9a21fd6b33339b6ac70550a67e617deded48b35c9b91901a0993e3a (74 rows).
+- The f75314f3394 maps are committed unedited, so the merge run's trust-root hashes resolve in the repository.
+
+The lead reran the driver's four trust-map gate steps (ix-C rows, ix-C2, ix-C3, ix-teeth) with these committed maps
+(LEAD-trustpin-d634ff96a62-1, exit 0, `trust-of-record/`).
+- Commands: exactly the driver's, run on a mirror of this run's inputs: externals, listings and raw Lean.
+- C3: against the committed 80a44547ef4 maps (now with a SUPERSEDED first line) and section "Round 2i".
+- Result: all pass for both programs, and ix-teeth 24 of 24.
+- These committed maps are the trust root of record for the pin's on-chain programs.
