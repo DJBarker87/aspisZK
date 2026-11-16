@@ -1919,3 +1919,576 @@ no-wrap facts, then qm31_digits versus blockRank modulo P^4. Reuse the existing
 field decoder bridge. Continue with low_base_p_digits/gamma and QueryScan.
 Do not replace this work by a sampler-correctness hypothesis or promote the
 inspected traces to emittedTrace uniqueness. Status: target not yet established.
+
+
+## Round 3
+
+16 November 2026. Base and source revision: `9484482b523c40bc53d5aa513b180215cd199cf3`.
+The new files below are the round-3 overlay. No model, emitted source, Rust,
+Aeneas library, wallet or key was changed. Read `/Users/dominic/ZK/AGENTS.md`
+completely and reused the pinned verifier-only environment. At the start,
+`bash W/p0/env/check_env.sh` passed all four supplied source SHA-256 checks.
+`W = /home/dombarker/project-offloads/future-version-20261111` throughout.
+
+### Binding interface and outcome
+
+The lead's research `839047d2afe` pointwise-value ruling supersedes the earlier
+ordered-trace requirement. No new trace theorem or trace-adequacy work was done.
+Round-2 trace results are retained only as recorded material for S3 call bounds.
+The separate Phase 3 top-join transport is not claimed here.
+
+**The first deliverable is established:** the pinned emitted `qm31_div_pass`
+returns success for EVERY eight-u32 input; its output's little-endian positional
+rank is the input rank divided by P, and its returned residue is the input rank
+modulo P, strictly below P. `AspisRefine.qm31_div_pass_value` is the direct Result
+value equality after numeric abstraction. It is a complete refinement of this
+SOURCE HELPER to natural-number division, not the full qm31 sampler/model bridge.
+The proof is symbolic induction on the number of remaining limbs. No concrete
+256-bit recurrence was unfolded. The array recursion is tied to the actual
+pinned loop with `loop_eq_pass`, and `pass_rank` proves the array invariant.
+
+S1 `verifier:9551` decrement and `verifier:9552` remainder shift are discharged
+from `j > 0` and remainder < P. The OR operation is proved to concatenate the
+low limb exactly, both division and modulo have a nonzero divisor, quotient
+narrowing is exact, and final residue narrowing is exact. These properties
+hold without PlatformWord64 and without a field-operation hypothesis.
+`div_body` is deliberately stronger in a different direction: its exact modular
+source equation holds for arbitrary u64 remainder; the arithmetic interpretation
+requires the remainder invariant, which the initial zero and every modulo step
+establish. No canonicality assumption is placed on the original u32 limbs.
+
+Gamma arithmetic is advanced: the high quotient of a 256-bit rank after eight
+divisions is < 257, its increment cannot wrap, and the end-around correction is
+exactly `n % (P^8-1) + 1`. `carry_add_exact` discharges S1 `verifier:11538` for ALL
+u32 operands. `gamma_increment_exact` discharges the actual operation at S1
+`verifier:11701` CONDITIONAL ON the small-quotient bound; connecting that operand
+to `floor(blockRank/P^8)` still requires the eight-pass rank loop. The gamma
+natural-number lemmas are mathematical/local helper results, NOT refinement of
+the emitted carry loop or gamma_sample.
+
+Width-generic `small_increment`, `word_offset`, and `word_byte_offset` give the
+arithmetic bounds for S1 9603/9605/9607/9609/9614/9646, 11546,
+11611/11613/11615/11617/11622/11654 and the query scanner increments 2925/2937/2938
+where their guards/invariants supply the displayed bounds. They do NOT prove
+the caller loop invariants or identify the loop's value by themselves.
+
+The new circle deployed transport is universal in its input state and record,
+and preserves the entire Result, including aborts and clean errors. It uses
+ONLY the named RuntimeSha256Value contract. This is an instance transport, not
+a circle source-to-model theorem.
+
+**Round-3 sampling target remains incomplete.** No full `Transcript.scalar`,
+`scalar_k`, or `queries` equality to the model's sampled value is claimed. No
+counterexample to those obligations has been found. Remaining work is proof
+work; the environment is not blocking it. No sampler-correctness assumption was
+introduced as a substitute.
+
+### Model counterparts actually used by R33 / Rec40
+
+The following references are to the read-only ported model sources
+`W/x6/ported-src`; they name the existing model, not newly invented substitutes:
+
+- `AspisRows40Protocol.lean:34` fixes `p := SelectedTranscriptParams.params`;
+  lines 40–53 reuse `LiteralTranscript.samp` for the first 33 rows. Its final-row
+  construction uses the same sigma map and `final_sigma_rho` at line 246.
+- `R1LiteralTranscript.lean:68` calls `UnifiedSampler.samp` with the selected
+  parameters. `R1SelectedTranscriptParams.lean:39` defines params; line 47 installs sigma and line 49 sets
+  `rounds := 33`. `R1UnifiedSampler.lean:50` is the sampler schedule; lines 64–66
+  select the row-31 query chain versus ordinary duplex sampling.
+- `R1SelectedChallengeMapCore.lean:8`: row 27 is `R0C.ModuloField.gamma`, rows
+  28/29/30 are `ordinary`, row 31's field placeholder is zero, and all other
+  rows are `R0P.SemSource.semChal`. Thus qm31 is a FOUR-coordinate positional
+  sample, not a natural-number cast into the field.
+- `R0P/SemD2.lean:180` defines `qm31Rank`; line 183 defines `qm31Sample` as
+  reduction of `blockRank` modulo P^4 followed by that rank equivalence;
+  line 206 defines `semChal`. `R0C/ModuloField.lean:20` defines little-endian
+  `blockRank`, line 22 gives the byte-weight sum, lines 35/44 define the wide
+  positional decoder/equivalence, and lines 76/79/82 define ordinary/gammaNZ/gamma.
+  `R1SelectedSamplerRanks.lean:12,18,25,32` supplies the selected rank links.
+- `R0P/CircleSampler.lean:175` is the TOTAL parameter map with row fallback;
+  lines 182/185 are row-specific versions; lines 188/189 are `circleSample0/1`
+  applied to `qm31Sample`. `R1SelectedChallengeMap.lean:31,36,41` identifies the
+  row-25/26 parameters and typed circle views. The emitted singular/subfield
+  paths must refine the fallback, not be discarded as a nonzero precondition.
+- `R1QuerySamplerBridge.lean:17` asks the absorb address then eagerly issues
+  eight squeeze/advance pairs; lines 23–29 identify its value.
+  `R1QueryFirstRead.lean:21` calls `R0C.V3.Q22.scanOut 8 q0`.
+  `R0C/V3/Q22Law.lean:22` is the bounded query derivation and line 95 its empty
+  initial scanner. `AspisV8R19/Q22WordScan.lean:13,14,21` defines keep, scan and
+  finish; `AspisV8R19/SamplerWords.lean:9,23,32` defines LE words, masking and
+  eight candidates. `scan []` returns false even at a stop boundary, matching
+  the emitted scan's after-eight-words branch; the next block detects it.
+  No early-stop oracle program was substituted for the eager model chain.
+
+Pinned emission references: `AspisX1/Funs.lean:9544,9569,9582` division body,
+loop and pass; `9595,9636,9668` qm31 rank loops; `11603,11644,11677` eight-digit
+rank loops; `11528` carry body; `11695` gamma; `22792` circle; `22807`
+semantic circle; `2910,2963,3036` bounded scanner, scan and query-pair wrapper.
+These are the source files whose verifier hashes the environment check verified.
+
+### Hypotheses, trust and domain audit
+
+- Main `qm31_div_pass_refines` and `qm31_div_pass_value`: NO hypotheses beyond
+  their arbitrary eight-word input. They prove total success, so no fail/div
+  branch is hidden. Their local division lemmas use the named loop bounds
+  `n ≤ 8`, `j.val = n`, positive j, word < 2^32 and remainder < P. Fixed entry
+  values discharge them, and modulo preserves the invariant.
+- Generic natural-number `divide_invariant` assumes only its displayed prefix
+  equation, bounded words and bounded remainder. `prefix_step` assumes its
+  algebraic prefix equation. They are local generic lemmas, not assumptions
+  of the final emitted refinement.
+- Gamma's displayed n < 2^256, d < P^8, q < 257 and n=q*P^8+d are mathematical
+  preconditions. Their connection to emitted `low_base_p_digits` is still owed;
+  they are not retained assumptions of a claimed full sampler theorem.
+- `circle_validated_deployed_eq` retains exactly
+  `AspisContracts.RuntimeSha256Value.digest H`, the allowed runtime trust row.
+  It assumes no circle outcome, parser fact or field-operation fact.
+- `AspisDigFieldNeeds.lean` states the exact **undischarged P0-ABS merge needs**
+  as Prop-valued defs `FieldFact_QM31_{mul,square,add,sub,try_inv}`. Every operation
+  requests canonical closure plus its existing model-field value. try_inv
+  separately states zero -> ok none and nonzero -> ok (some inverse).
+  These defs are not axioms, are not assumed by any established round-3 theorem,
+  and do not carry a sampler-refinement conclusion. No lower-level reduce_u64
+  hypothesis is needed directly in this lane if P0-ABS supplies those operation
+  facts. The definitions list the exact shapes for lead discharge at merge.
+- The remaining QueryScan proof must handle success versus clean exhaustion,
+  including selected continuation state. The private scanner invariants
+  accepted_len ≤ 22 and draws ≤ 64 must be established from Default and
+  preserved. Arbitrary malformed emitted scanner states also need the common
+  ruling's exact case split; do not silently assume all exported Lean states
+  satisfy the Rust private-field invariant. The whole sampler starts from
+  Default, so this is proof work rather than an additional trust assumption.
+- circle_validated additionally owes InvalidRow and RowOrder paths and the
+  validated-record representation/caller obligations. Inverse zero and subfield
+  membership go to the row-specific fallback in circle_sample. No branch was
+  erased or claimed proved by importing field-need definitions.
+
+All new arithmetic/source theorems audit to a subset of propext,
+Classical.choice, Quot.sound. The deployed circle equality additionally prints
+`solana_hash.Hash` and `solana_hash.Hash.to_bytes` (SdkTypeModels / HM-A),
+`solana_sha256_hasher.hashv` (RuntimeSha256Value), and
+`core.result.Result.unwrap_or_else` (CoreOptionResultCombinators / HM-C).
+These are pinned external declarations, with rows in
+`ASPIS-VERIFIER-TRUST-MAP-d634ff96a62.tsv` (research `3dbb6b35d88`). The latter
+combinator is not evaluated by this transport proof: rewriting the identical
+Digest32 argument gives equality of the whole term. No behaviour contract for
+unwrap_or_else is assumed or inferred here; a circle execution refinement will
+need its ordinary Result combinator contract. No other external or new axiom
+appears in a successful new theorem's audit.
+
+### Validation and evidence
+
+Every launch checked `test ! -e W/p0/HOLD` first; HOLD was absent. Every attempt
+used `FV_CAP_G=8 bash W/fv_slot.sh <attempt> 180 ...` and the pinned lean binary
+with `-j1 -M7000 -DElab.async=false`. The verifier-only LEAN_PATH is
+`W/p0/dig/objs:$(cat W/p0/lead/lean_path_verifier.txt)`. Every scope recorded
+MemoryHigh=6442450944, MemoryMax=8589934592, MemorySwapMax=0. There was at most one
+lane compile scope at a time; lane footprint after this round was 9.8 MiB.
+Dependencies were referenced from the pinned cached object sets; no cold build,
+package replay, generated certificate build, runtime gate or unchanged full
+regression ran. The second join imported the subsequently added bounds/field
+need modules; it was a changed source, not an unchanged replay.
+
+Full argv, exit, wall time, peak RSS, no-swap limits, cgroup peak/admission,
+source revision/hash where captured, stdout/axiom audit and stderr for EVERY
+attempt are in `P0-DIG-R3-COMPILES.json`. Failed development attempts are retained,
+including compiler-produced sorryAx diagnostics; none is acceptance evidence.
+**Evidence limitation:** early failed development source overlays were replaced
+before per-attempt hashes were saved. Their JSON source hashes are explicitly
+null; they must not be treated as reproducible release results. Every final
+successful module and both joins have exact source hashes. No missing failed
+hash is replaced by a hash of a different source. Attempt DIG3-division-1 did
+not invoke Lean (wrong binary path, exit 127); the corrected path was taken
+from the prior round's receipt before further compilation.
+
+Successful final module checks (wall / peak RSS KiB, zero swaps in time.log):
+
+- `DIG3-division-4`: exit 0, 0:02.56, 3119644 KiB; source `5aa5e7dd165486f5bd3b4cf778ef1ed1321d4eff021a87ee5070c0f954e66ea9`.
+- `DIG3-division-loop-3`: exit 0, 0:01.73, 3113260 KiB; source `b7b3e6f3c42b7b7d0119054a5b55fd124baf1938961b850b7192e096222aaeec`.
+- `DIG3-division-rank-3`: exit 0, 0:04.19, 3125088 KiB; source `57ca25a66eb118548bb1a05d170fabc6043ddb6880054f83b4f455405a092dc0`.
+- `DIG3-division-source-10`: exit 0, 0:01.70, 3111832 KiB; source `ea5da10a91b5f1bf21f423aea6ec725dc9a1254f1601e37989e2780f405fac85`.
+- `DIG3-field-needs-1`: exit 0, 0:01.30, 3092352 KiB; source `c2806e2eaf8e90eeefc703c6d5ee25314d3a4f96a78ae1ae0a05c2b62c4a4c82`.
+- `DIG3-gamma-arithmetic-3`: exit 0, 0:01.70, 3114584 KiB; source `3407bf5ccc02b84e564fb27c41351f57c80ce8b9cc28ab3f1def452ea03fb513`.
+- `DIG3-join-2`: exit 0, 0:01.77, 4157996 KiB; source `45fb22d269c5508aea93e72f60aa7d899ee36cfa6760174c573fd71423989960`.
+- `DIG3-sampler-bounds-1`: exit 0, 0:01.43, 3100620 KiB; source `61757d376c0b054d5015fd7bc3eaadf4daf52de5c96e7b3be377d6344aec1d74`.
+
+### Complete statements and locations
+
+All references below are within namespace `AspisRefine.SamplerDivision` unless
+explicitly marked otherwise. Definitions in the linked source files fix every
+abbreviation; B=2^32, P=2^31−1, prefixValue is the little-endian weighted rank of
+the first n words. The formal sources are the authoritative statements.
+
+#### AspisDigDivision.lean
+
+Source SHA-256: `5aa5e7dd165486f5bd3b4cf778ef1ed1321d4eff021a87ee5070c0f954e66ea9`.
+
+`step_bounds` — [AspisDigDivision.lean:15](../lean/refine/AspisDigDivision.lean#L15). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem step_bounds (r w : Nat) (hr : r < P) (hw : w < B) :
+    r * B < 2^64 ∧ dividend r w < P * B ∧
+    dividend r w < 2^64 ∧ dividend r w / P < B ∧
+    dividend r w % P < P
+```
+
+`prefix_step` — [AspisDigDivision.lean:25](../lean/refine/AspisDigDivision.lean#L25). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem prefix_step (n q r w : Nat) (inv : n = P*q+r) :
+    n*B+w = P*(q*B + dividend r w / P) + dividend r w % P
+```
+
+`divide_invariant` — [AspisDigDivision.lean:43](../lean/refine/AspisDigDivision.lean#L43). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem divide_invariant (ws : List Nat) (n q r : Nat)
+    (inv : n = P*q+r) (hr : r < P) (hw : ∀ w ∈ ws, w < B) :
+    rank n ws = P*(divide q r ws).1 + (divide q r ws).2 ∧
+    (divide q r ws).2 < P
+```
+
+`divide_correct` — [AspisDigDivision.lean:55](../lean/refine/AspisDigDivision.lean#L55). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem divide_correct (ws : List Nat) (hw : ∀ w ∈ ws, w < B) :
+    divide 0 0 ws = (rank 0 ws / P, rank 0 ws % P)
+```
+
+`remainder_shift_no_wrap` — [AspisDigDivision.lean:65](../lean/refine/AspisDigDivision.lean#L65). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem remainder_shift_no_wrap (r : U64) (hr : r.val < P) :
+    (U64.wrapping_shl r 32#u32).val = r.val * B
+```
+
+`quotient_cast_no_wrap` — [AspisDigDivision.lean:74](../lean/refine/AspisDigDivision.lean#L74). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem quotient_cast_no_wrap (r w : Nat) (hr : r < P) (hw : w < B)
+    (d : U64) (hd : d.val = dividend r w / P) :
+    (UScalar.cast .U32 d).val = dividend r w / P
+```
+
+#### AspisDigDivisionSource.lean
+
+Source SHA-256: `ea5da10a91b5f1bf21f423aea6ec725dc9a1254f1601e37989e2780f405fac85`.
+
+`wordJoin_val` — [AspisDigDivisionSource.lean:14](../lean/refine/AspisDigDivisionSource.lean#L14). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem wordJoin_val (r : U64) (w : U32) (hr : r.val < P) :
+    (wordJoin r w).val = dividend r.val w.val
+```
+
+`wordQuot_val` — [AspisDigDivisionSource.lean:24](../lean/refine/AspisDigDivisionSource.lean#L24). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem wordQuot_val (r : U64) (w : U32) (hr : r.val < P) :
+    (wordQuot r w).val = dividend r.val w.val / P
+```
+
+`wordRem_val` — [AspisDigDivisionSource.lean:32](../lean/refine/AspisDigDivisionSource.lean#L32). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem wordRem_val (r : U64) (w : U32) (hr : r.val < P) :
+    (wordRem r w).val = dividend r.val w.val % P
+```
+
+`wordRem_bound` — [AspisDigDivisionSource.lean:37](../lean/refine/AspisDigDivisionSource.lean#L37). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem wordRem_bound (r : U64) (w : U32) (hr : r.val < P) :
+    (wordRem r w).val < P
+```
+
+`index_sub_no_wrap` — [AspisDigDivisionSource.lean:43](../lean/refine/AspisDigDivisionSource.lean#L43). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem index_sub_no_wrap (j : Usize) (hj : 0 < j.val) :
+    (Usize.wrapping_sub j 1#usize).val = j.val-1
+```
+
+`divP_eq` — [AspisDigDivisionSource.lean:53](../lean/refine/AspisDigDivisionSource.lean#L53). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem divP_eq (d : U64) :
+    (d / 2147483647#u64 : Result U64) =
+      .ok ⟨BitVec.udiv d.bv (2147483647#u64).bv⟩
+```
+
+`remP_eq` — [AspisDigDivisionSource.lean:59](../lean/refine/AspisDigDivisionSource.lean#L59). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem remP_eq (d : U64) :
+    (d % 2147483647#u64 : Result U64) =
+      .ok ⟨BitVec.umod d.bv (2147483647#u64).bv⟩
+```
+
+`div_body` — [AspisDigDivisionSource.lean:67](../lean/refine/AspisDigDivisionSource.lean#L67). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem div_body (rank : Aeneas.Std.Array U32 8#usize) (r : U64) (j : Usize)
+    (hj : 0 < j.val) (h8 : j.val ≤ 8) :
+    let j' := Usize.wrapping_sub j 1#usize
+    let w := SamplerDecode.limb rank ⟨j'.val, by rw [index_sub_no_wrap j hj]; omega⟩
+    aspis_r1_cost_probe.sampler.qm31_div_pass_loop.body rank r j =
+      .ok (.cont (Array.from (rank.val.set j'.val (wordQuot r w)) (by simp),
+        wordRem r w, j'))
+```
+
+#### AspisDigDivisionLoop.lean
+
+Source SHA-256: `b7b3e6f3c42b7b7d0119054a5b55fd124baf1938961b850b7192e096222aaeec`.
+
+`pass_remainder_bound` — [AspisDigDivisionLoop.lean:16](../lean/refine/AspisDigDivisionLoop.lean#L16). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem pass_remainder_bound (n : Nat) (h : n ≤ 8) (a : Words) (r : U64)
+    (hr : r.val < P) : (pass n h a r).2.val < P
+```
+
+`loop_eq_pass` — [AspisDigDivisionLoop.lean:24](../lean/refine/AspisDigDivisionLoop.lean#L24). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem loop_eq_pass (n : Nat) (h : n ≤ 8) (a : Words) (r : U64) (j : Usize)
+    (hj : j.val = n) :
+    aspis_r1_cost_probe.sampler.qm31_div_pass_loop a r j = .ok (pass n h a r)
+```
+
+`div_pass_total` — [AspisDigDivisionLoop.lean:50](../lean/refine/AspisDigDivisionLoop.lean#L50). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem div_pass_total (a : Words) :
+    aspis_r1_cost_probe.sampler.qm31_div_pass a =
+      .ok ((pass 8 (by omega) a 0#u64).1,
+        UScalar.cast .U32 (pass 8 (by omega) a 0#u64).2) ∧
+    (UScalar.cast .U32 (pass 8 (by omega) a 0#u64).2).val =
+        (pass 8 (by omega) a 0#u64).2.val ∧
+    (pass 8 (by omega) a 0#u64).2.val < P
+```
+
+#### AspisDigDivisionRank.lean
+
+Source SHA-256: `57ca25a66eb118548bb1a05d170fabc6043ddb6880054f83b4f455405a092dc0`.
+
+`value_append` — [AspisDigDivisionRank.lean:11](../lean/refine/AspisDigDivisionRank.lean#L11). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem value_append (xs ys : List U32) :
+    value (xs++ys) = value xs + B^xs.length*value ys
+```
+
+`prefix_succ` — [AspisDigDivisionRank.lean:19](../lean/refine/AspisDigDivisionRank.lean#L19). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem prefix_succ (a : Words) (n : Nat) (hn : n < 8) :
+    prefixValue a (n+1) = prefixValue a n + B^n*(SamplerDecode.limb a ⟨n,hn⟩).val
+```
+
+`pass_high` — [AspisDigDivisionRank.lean:27](../lean/refine/AspisDigDivisionRank.lean#L27). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem pass_high (n : Nat) (h : n ≤ 8) (a : Words) (r : U64) (i : Fin 8)
+    (hi : n ≤ i.val) :
+    SamplerDecode.limb (pass n h a r).1 i = SamplerDecode.limb a i
+```
+
+`prefix_set` — [AspisDigDivisionRank.lean:38](../lean/refine/AspisDigDivisionRank.lean#L38). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem prefix_set (a : Words) (n : Nat) (w : U32) :
+    prefixValue (Array.from (a.val.set n w) (by simp)) n = prefixValue a n
+```
+
+`pass_rank` — [AspisDigDivisionRank.lean:46](../lean/refine/AspisDigDivisionRank.lean#L46). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem pass_rank (n : Nat) (h : n ≤ 8) (a : Words) (r : U64) (hr : r.val < P) :
+    r.val*B^n + prefixValue a n =
+      P*prefixValue (pass n h a r).1 n + (pass n h a r).2.val
+```
+
+`div_pass_rank` — [AspisDigDivisionRank.lean:73](../lean/refine/AspisDigDivisionRank.lean#L73). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem div_pass_rank (a : Words) :
+    let out := pass 8 (by omega) a 0#u64
+    prefixValue out.1 8 = prefixValue a 8 / P ∧
+    out.2.val = prefixValue a 8 % P
+```
+
+`qm31_div_pass_refines` — [AspisDigDivisionRank.lean:86](../lean/refine/AspisDigDivisionRank.lean#L86). Complete emitted division-helper refinement to natural-number quotient/remainder; no byte-to-model sampler equality.
+
+```lean
+theorem qm31_div_pass_refines (a : Words) :
+    ∃ (out : Words) (rem : U32),
+      aspis_r1_cost_probe.sampler.qm31_div_pass a = .ok (out, rem) ∧
+      prefixValue out 8 = prefixValue a 8 / P ∧
+      rem.val = prefixValue a 8 % P ∧ rem.val < P
+```
+
+#### AspisDigGammaArithmetic.lean
+
+Source SHA-256: `3407bf5ccc02b84e564fb27c41351f57c80ce8b9cc28ab3f1def452ea03fb513`.
+
+`gamma_quotient_bound` — [AspisDigGammaArithmetic.lean:9](../lean/refine/AspisDigGammaArithmetic.lean#L9). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_quotient_bound (n : Nat) (hn : n < 2^256) : n / P^8 < 257
+```
+
+`gamma_increment_no_wrap` — [AspisDigGammaArithmetic.lean:15](../lean/refine/AspisDigGammaArithmetic.lean#L15). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_increment_no_wrap (n : Nat) (hn : n < 2^256) :
+    n / P^8 + 1 < 2^32
+```
+
+`gamma_digit_sum_no_wrap` — [AspisDigGammaArithmetic.lean:22](../lean/refine/AspisDigGammaArithmetic.lean#L22). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_digit_sum_no_wrap (digit carry : Nat) (hd : digit < P)
+    (hc : carry ≤ 257) : digit + carry < 2^32
+```
+
+`gamma_fold` — [AspisDigGammaArithmetic.lean:29](../lean/refine/AspisDigGammaArithmetic.lean#L29). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_fold (n d q : Nat) (hinv : n = q*P^8+d)
+    (hd : d < P^8) (hq : q < 257) :
+    (if P^8 ≤ d+q+1 then d+q+2-P^8 else d+q+1) = n % (P^8-1)+1
+```
+
+`gamma_increment_exact` — [AspisDigGammaArithmetic.lean:39](../lean/refine/AspisDigGammaArithmetic.lean#L39). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem gamma_increment_exact (q : U32) (hq : q.val < 257) :
+    (U32.wrapping_add q 1#u32).val = q.val+1
+```
+
+`carry_add_exact` — [AspisDigGammaArithmetic.lean:47](../lean/refine/AspisDigGammaArithmetic.lean#L47). Local mathematical or source-helper theorem; not a full sampler/model refinement.
+
+```lean
+theorem carry_add_exact (d c : U32) :
+    (U64.wrapping_add (core.convert.num.FromU64U32.from d)
+      (core.convert.num.FromU64U32.from c)).val = d.val+c.val
+```
+
+#### AspisDigSamplerBounds.lean
+
+Source SHA-256: `61757d376c0b054d5015fd7bc3eaadf4daf52de5c96e7b3be377d6344aec1d74`.
+
+`small_increment` — [AspisDigSamplerBounds.lean:9](../lean/refine/AspisDigSamplerBounds.lean#L9). AspisRefine.SamplerBounds namespace; width-generic local S1 bound; caller invariants are separate.
+
+```lean
+theorem small_increment (i : Usize) (hi : i.val < 64) :
+    (Usize.wrapping_add i 1#usize).val = i.val+1
+```
+
+`word_offset` — [AspisDigSamplerBounds.lean:17](../lean/refine/AspisDigSamplerBounds.lean#L17). AspisRefine.SamplerBounds namespace; width-generic local S1 bound; caller invariants are separate.
+
+```lean
+theorem word_offset (i : Usize) (hi : i.val < 8) :
+    (Usize.wrapping_mul 4#usize i).val = 4*i.val
+```
+
+`word_byte_offset` — [AspisDigSamplerBounds.lean:25](../lean/refine/AspisDigSamplerBounds.lean#L25). AspisRefine.SamplerBounds namespace; width-generic local S1 bound; caller invariants are separate.
+
+```lean
+theorem word_byte_offset (i k : Usize) (hi : i.val < 8) (hk : k.val ≤ 3) :
+    (Usize.wrapping_add (Usize.wrapping_mul 4#usize i) k).val = 4*i.val+k.val ∧
+    4*i.val+k.val < 32
+```
+
+#### AspisDigFieldNeeds.lean
+
+Source SHA-256: `c2806e2eaf8e90eeefc703c6d5ee25314d3a4f96a78ae1ae0a05c2b62c4a4c82`.
+
+Exact field needs, definitions only; no established theorem takes them as hypotheses.
+
+```lean
+def FieldFact_QM31_mul : Prop :=
+  ∀ x y : CircleK, CanonQM31 x → CanonQM31 y →
+    ∃ z, aspis_core.field.QM31.mul x y = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x * absQM31 y
+
+def FieldFact_QM31_square : Prop :=
+  ∀ x : CircleK, CanonQM31 x →
+    ∃ z, aspis_core.field.QM31.square x = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x ^ 2
+
+def FieldFact_QM31_add : Prop :=
+  ∀ x y : CircleK, CanonQM31 x → CanonQM31 y →
+    ∃ z, aspis_core.field.QM31.add x y = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x + absQM31 y
+
+def FieldFact_QM31_sub : Prop :=
+  ∀ x y : CircleK, CanonQM31 x → CanonQM31 y →
+    ∃ z, aspis_core.field.QM31.sub x y = .ok z ∧
+      CanonQM31 z ∧ absQM31 z = absQM31 x - absQM31 y
+
+/-- Includes the zero case, rather than presupposing inverse totality. -/
+def FieldFact_QM31_try_inv : Prop :=
+  ∀ x : CircleK, CanonQM31 x →
+    (absQM31 x = 0 → aspis_core.field.QM31.try_inv x = .ok none) ∧
+    (absQM31 x ≠ 0 → ∃ z, aspis_core.field.QM31.try_inv x = .ok (some z) ∧
+      CanonQM31 z ∧ absQM31 z = (absQM31 x)⁻¹)
+```
+
+#### AspisDigRound3.lean
+
+Source SHA-256: `45fb22d269c5508aea93e72f60aa7d899ee36cfa6760174c573fd71423989960`.
+
+`qm31_div_pass_value` — [AspisDigRound3.lean:16](../lean/refine/AspisDigRound3.lean#L16). Complete emitted division-helper refinement to natural-number quotient/remainder; no byte-to-model sampler equality.
+
+```lean
+theorem qm31_div_pass_value (a : Words) :
+    (do let (out, rem) ← aspis_r1_cost_probe.sampler.qm31_div_pass a
+        Result.ok (prefixValue out 8, rem.val)) =
+      .ok (prefixValue a 8 / P, prefixValue a 8 % P)
+```
+
+`circle_validated_deployed_eq` — [AspisDigRound3.lean:26](../lean/refine/AspisDigRound3.lean#L26). AspisRefine namespace; conditional deployed-to-ideal instance transport; no circle model equality.
+
+```lean
+theorem circle_validated_deployed_eq (H : Oracle)
+    (runtime : AspisContracts.RuntimeSha256Value.digest H)
+    (self : SemanticTranscript.T)
+    (record : aspis_r1_cost_probe.r1_wire.ValidatedRecord) :
+    aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated
+      SolanaDigest.Insts.Aspis_coreDigestDigest32 self record =
+    aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated (dig H) self record
+```
+
+### Round-3 handoff
+
+Established: unconditional value refinement of the pinned qm31_div_pass over
+all eight-u32 inputs, including total success, array positional quotient,
+residue and its bound; symbolic loop invariant; exact decrement, shift, OR,
+quotient/residue casts; gamma quotient/end-around-carry arithmetic and actual
+u32/u64 additions; width-generic sampler/scanner index bounds; conditional
+whole-Result circle deployed transport. No new ordered-trace work.
+
+Assumptions: none for the final division theorem; the existing named runtime
+contract for the deployed transport. Local math bounds are displayed above.
+Five exact field-operation needs are definitions for P0-ABS, unused as premises
+of established results. No sampler equality was assumed.
+
+Validation: smallest new modules, dependent source/loop/rank bridges and changed
+final join compiled in capped scopes against cached pinned dependencies. All
+successful axioms audits are accepted. Earlier failed development hashes were
+not all retained; this evidence limitation is explicit in the JSON.
+
+Remaining: qm31_digits and low_base_p_digits byte initialisation, four/eight-pass
+base-P output identification and decoder/model rank correspondence; source carry
+loop to gamma arithmetic; QueryScan/query_words/queries_from_pairs success and
+exhaustion plus continuation-state equality; circle parameter/row fallback and
+SemanticTranscript.circle_validated model refinement using the named field
+facts and external combinator contract. These are unfinished proof obligations,
+not a claimed counterexample or environment block. Scalar/scalar_k/queries have
+not reached their requested full model value equalities.
+
+Next concrete deliverable: prove each initial u32 word equals SamplerWords.word,
+then induct the four/eight base-P digit loops using qm31_div_pass_value and
+reuse the Round-2 decoder bridge. Status: target not yet established.
