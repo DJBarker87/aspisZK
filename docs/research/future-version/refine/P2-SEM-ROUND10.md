@@ -257,3 +257,9 @@ EquationEndpoint/hsem. This follow-up changes records only and does not
 justify repeating an unchanged proof regression.
 
 Status: target not yet established.
+
+## Lead review of round 10 (zk-11, 16 November 2026)
+
+Accepted as partial progress (pre-X20 evidence). Proved: the symbolic boundary and evaluation refinements, one-round wide polynomial equations, extraction of all ten native round calls, and model field transports. Three standard axioms only. review_landing.py at 849a9d73ce0: 10/10 clean and bind-first. Canonical-input domains are retained on evaluation, and accepted-round results retain actual source/codec successes. Under the binding hsem rule, those successes must be DERIVED from the hsem guard at assembly, not surviving as parameters. Landing waits for recompilation on the switched (X20) environment.
+Open: concrete wide-terminal matching, EquationEndpoint and the exact hsem.
+Status: target not yet established.
