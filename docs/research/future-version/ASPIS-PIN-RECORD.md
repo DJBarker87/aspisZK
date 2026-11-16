@@ -229,6 +229,12 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
   - Remaining hypotheses: the seven endpoint families of the acceptance join, in their run-guarded forms, owned by the refinement lanes, and the sliceArrayNe contract. Landed library contracts enter only through the endpoint proofs.
   - The bound needs no runtime contract, because it holds for every oracle H. RuntimeSha256Value.digest, which identifies the deployed SHA-256 with the oracle (the random-oracle step), enters only in deployed_acceptance.
   - Target not yet established: the endpoints are open.
+  - Correction (16 November, P1-GEOM round 4, bafea658ea3): the bound is NOT established by this route as stated. One of its hypothesis families, the second-fold endpoint, cannot hold for every oracle H.
+    - The model uses the first occurrence of a duplicate tree-2 parent's leaf payload.
+    - The emitted second_fold accumulates every occurrence, and the Rust links duplicate occurrences only by equality of their 32-byte leaf digests.
+    - With a leaf-digest collision (two payloads, one digest), the Rust accepts where the model's rhs2 differs. So ∀ H, RustAccepts → ModelAccepts is false off the collision-free event.
+    - rust_failure_bound(_ctx) remains a correct Lean theorem, but its premises cannot all be discharged.
+  - Lane R-COLL (aspis/r-coll-20261116) replaces the premise with a collision-qualified refinement (Rust acceptance off a leaf-duplicate collision implies model acceptance). It first tries to keep the model bound unchanged, by showing that the model's existing collision term kappa(Q+1111) = 6(Q+1111)^2/2^256 already covers the event (failure ∨ collision). If that fails, it adds an explicit term and re-derives the per-query figure, reporting with numbers if it falls below (Q+1)/2^100 for any Q ≤ 2^150.
 - Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
 - Model public statement corrected (16 November, lane R-BIND, future-version d8556ab09fa, `lean/refine/bind/`). The model's R0P.Public lacked the binding suffix that the deployed public_bytes carries (pool, deployment domain, destination flag and, for a withdrawal, destination: 1520 and 1524 bytes), so its strict public parse rejected every deployed statement. The PIN2 binding model (research, pin2-public-binding-20261110) is ported to 4.36:
   - R0P.Public gains `pool`, `deploymentDomain` and `destination`;
