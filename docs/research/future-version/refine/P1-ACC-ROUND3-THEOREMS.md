@@ -235,3 +235,52 @@ theorem semantic_public_payout (s : PoolV1PairForestTerminalStatementV1) :
     (do let p ← PoolV1PairForestTerminalStatementV1.semantic_public s
         Result.ok (semanticPayout p)) = .ok (statementPayout s)
 ```
+
+## AspisAdapterValidate.lean:10 — validate_asq8_success
+
+```lean
+theorem validate_asq8_success (program : solana_pubkey.Pubkey)
+    (accounts : Slice r1_pool_adapter.owned.OwnedAccount) (data : Slice U8)
+    (current_slot : core.result.Result U64 solana_program_error.ProgramError)
+    (v : r1_pool_adapter.ValidatedAsqa)
+    (h : r1_pool_adapter.owned.validate_asq8 program accounts data current_slot = .ok (.Ok v)) :
+    ∃ request auth scanned proofData,
+      decode_pool_v1_pair_forest_terminal_request_v1 data = .ok (.Ok request) ∧
+      r1_pool_adapter.scan_proof_buffer proofData = .ok (.Ok scanned) ∧
+      r1_pool_adapter.reconstruct_asq8_statement request auth scanned.candidate_afterstate = .ok (.Ok v.statement) ∧
+      v.proof_length = scanned.proof_length
+```
+
+## AspisAdapterValidate.lean:85 — request_statement_fields
+
+```lean
+theorem request_statement_fields (request : PoolV1PairForestTerminalRequestV1) :
+    (requestStatement request).pool = (payoutRequest request).pool ∧
+    (requestStatement request).deployment = (payoutRequest request).deployment ∧
+    (requestStatement request).destination =
+      (if (payoutRequest request).withdrawal then some (payoutRequest request).destination else none) ∧
+    (requestStatement request).amount = (payoutRequest request).amount
+```
+
+## AspisAdapterValidate.lean:94 — validated_statement_payout
+
+```lean
+theorem validated_statement_payout (program : solana_pubkey.Pubkey)
+    (accounts : Slice r1_pool_adapter.owned.OwnedAccount) (data : Slice U8)
+    (slot : core.result.Result U64 solana_program_error.ProgramError)
+    (v : r1_pool_adapter.ValidatedAsqa)
+    (h : r1_pool_adapter.owned.validate_asq8 program accounts data slot = .ok (.Ok v)) :
+    ∃ request, decode_pool_v1_pair_forest_terminal_request_v1 data = .ok (.Ok request) ∧
+      statementPayout v.statement = requestStatement request
+```
+
+## AspisAdapterValidate.lean:106 — validated_proof_length
+
+```lean
+theorem validated_proof_length (program : solana_pubkey.Pubkey)
+    (accounts : Slice r1_pool_adapter.owned.OwnedAccount) (data : Slice U8)
+    (slot : core.result.Result U64 solana_program_error.ProgramError)
+    (v : r1_pool_adapter.ValidatedAsqa)
+    (h : r1_pool_adapter.owned.validate_asq8 program accounts data slot = .ok (.Ok v)) :
+    v.proof_length = 55815#usize
+```
