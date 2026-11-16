@@ -3404,3 +3404,41 @@ theorem finish_refines (s : S) (h : Invariant s) :
 ```
 
 Status: target not yet established.
+
+## Round 5
+
+Base: 641798c93b3, pinned Rust 3df10bfced17. Read /Users/dominic/ZK/AGENTS.md
+completely; environment check passed and both verifier emission SHA256 hashes
+match the pin. Existing round-4 proof objects are reused, not replayed.
+Every new compile uses the verifier path with this lane overlay first, one
+8-GiB scope at a time, MemoryHigh 6 GiB, MemorySwapMax 0, Lean 4.36.0-rc2
+`-j1 -M7000 -DElab.async=false`; HOLD checked before each launch.
+Exact commands, source SHA256/revision, exits, wall, peak RSS, swap,
+limits, admission reservations and complete axioms output (including failed
+attempt diagnostics) are in P0-DIG-R5-COMPILES.json.
+
+### Array map contract
+
+`contracts/CoreArraySliceOps_arrayMap.lean:23` defines the Prop-valued
+`AspisContracts.CoreArraySliceOps.arrayMap` INSIDE namespace AspisX1 using
+`core.array.Array.map` exactly as emitted. It equates the returned list to
+`mapList`, which sequentially calls FnMut, passes its updated closure to the
+next element, preserves output order, and propagates closure aborts. No
+closure abort implies no map abort; the final owned closure is discarded.
+This is a library contract hypothesis, not a proved Rust refinement or axiom.
+The contract ranges over all Type-level element/closure types and all Usize
+lengths; no platform-width assumption. There is no hidden query-correctness
+premise. It is needed because the emission declares map opaque.
+
+Trust row: CoreArraySliceOps, verifier trust map research 3dbb6b35d88;
+the row covers core array/slice operations. Pinned external declaration is
+FunsExternal_Template.lean:60, source core/array/mod.rs:609-613.
+Inspected actual installed emission toolchain source:
+`~/.rustup/toolchains/nightly-2026-09-17-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/array/mod.rs`,
+lines 609-616 map delegates to try_map(NeverShortCircuit::wrap_mut_1(f)).0;
+650-662 try_map drains the input in order through try_from_fn. This supports
+stateful sequential application and no additional abort on these primitive
+query types. Reference documentation: https://doc.rust-lang.org/src/core/array/mod.rs.html
+(the installed pinned source, rather than changing online line numbers, is
+our fidelity evidence). DIG5-map-1: exit 0, wall 2.42 s, peak RSS 2702356 KiB,
+swap 0; definitions only, so no theorem axioms audit in this first piece.
