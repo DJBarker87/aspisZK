@@ -71,3 +71,39 @@ Attempt 1 failed solely on a redundant tactic after scalar_tac solved the
 bound. Full command/hash/revision/receipts in ROUND5-COMPILES.json.
 Focused compile only, reused dependencies, same 8 GiB/no-swap cap and HOLD
 check. Status: target not yet established.
+
+## Exact column-sum raw cells
+
+AspisSemanticPoseidonColumnCell.lean:16
+
+```lean
+theorem state_column_offsets (c : Usize) (hc : c.val < 4) :
+    (Usize.wrapping_add 4#usize c).val = 4+c.val ∧
+    (Usize.wrapping_add 8#usize c).val = 8+c.val ∧
+    (Usize.wrapping_add 12#usize c).val = 12+c.val
+```
+
+AspisSemanticPoseidonColumnCell.lean:31
+
+```lean
+theorem state_external_column_cell (state : Array aspis_core.field.QM31 16#usize)
+    (c limb : Usize) (hc : c.val < 4) (hl : limb.val < 4) :
+    ∃ raw, external_linear_lazy.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
+        (state,c) limb = .ok (raw,(state,c)) ∧
+      raw.val = stateColumnNat state ⟨c.val,hc⟩ ⟨limb.val,by scalar_tac⟩ ∧
+      raw.val < 2^34
+```
+
+These local source helpers prove exact addresses and each complete column
+raw-cell execution with three no-wrap additions and output below 2^34.
+All u32 limb values are covered, without canonicality. The only hypotheses
+are column<4 and limb<4 (the successful model index domains); callers owe
+those bounds. This does not yet close the column arrays or the external layer.
+No width or external contract premise. Both audits: propext,
+Classical.choice, Quot.sound only. P2-SEM-r5-columncell-5: exit 0,
+wall 2.62s, peak RSS 4,202,004 KiB, swap 0. Attempts 1–4 failed on local
+let/monad simplification, implicit array-size inference and total-view bounds.
+No resource increase. Full receipts/hashes/revisions/commands are in
+ROUND5-COMPILES.json; focused only, same HOLD check and capped scope.
+
+Status: target not yet established.
