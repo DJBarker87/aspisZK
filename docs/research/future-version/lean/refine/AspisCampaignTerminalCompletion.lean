@@ -102,7 +102,7 @@ theorem component_bound_terminal (p : Params SelectedTranscriptParams.Message Li
                   PrefixRecordLength.fromAnswers_length, hlen]
               exact hfixed 31 (UnifiedSemanticLaw.mkPrefix p pub T ctx ans)
                 (.payload ctx.message) (by decide) hround rfl
-                ⟨ctx.message, rfl, semantic_message pub.pubBytes a T ctx ha (hparams ▸ hparse)⟩)
+                ⟨ctx.message, rfl, opening_message pub a T ctx ha (hparams ▸ hparse)⟩)
         · by_cases hrho : n = 32
           · subst n
             rw [UnifiedDecoder.component_rho] at hcomponent
