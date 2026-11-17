@@ -275,36 +275,31 @@ theorem completed_single_wellformed (x : Public) (t : Tree) (l : Leaf)
     (root : l.label = l.root) (pos : l.position = 0) :
     WellFormedTree x Provenance.empty.history (completedSingle t l) := by
   have valid := completed_single_valid x t l root pos
+  have only : ∀ j q, (∃ v p c o, (completedSingle t l).eventAt j =
+      some (.commit t q v p c o)) ↔ j = 0 ∧ q = l := by
+    intro j q
+    cases j with
+    | zero => simp [SRun.eventAt,completedSingle,eq_comm]
+    | succ j =>
+      cases j with
+      | zero => simp [SRun.eventAt,completedSingle]
+      | succ j => simp [SRun.eventAt,completedSingle]
   refine ⟨?_,?_,?_⟩
   · intro u q saved
     have eq : u = t ∧ q = l := by simpa [Round49.Saved,completedSingle] using saved
     rcases eq with ⟨eu,eq⟩
     subst u
     subst q
-    refine ⟨0,.leaf 0 l,1,root,valid,by decide,rfl,?_⟩
+    refine ⟨0,.leaf 0 l,1,root,valid,by change 0 < 1; omega,rfl,?_⟩
     intro j q
-    cases j with
-    | zero =>
-      simp only [SRun.eventAt,completedSingle,List.getElem?_cons_zero,Option.some.injEq,
-        SEvent.commit.injEq,TreeBuild.leaves,List.mem_singleton,Prod.mk.injEq,true_and]
-      constructor
-      · rintro ⟨v,p,c,o,⟨_,eq,_,_,_,_⟩,same⟩
-        exact ⟨rfl,eq.symm⟩
-      · rintro ⟨_,eq⟩
-        subst q
-        exact ⟨l.label,false,false,(l.label,[]),⟨rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl⟩
-    | succ j =>
-      cases j with
-      | zero =>
-      simp only [SRun.eventAt,completedSingle,List.getElem?_cons_zero,Option.some.injEq,
-        SEvent.commit.injEq,TreeBuild.leaves,List.mem_singleton,Prod.mk.injEq,true_and]
-      constructor
-      · rintro ⟨v,p,c,o,⟨_,eq,_,_,_,_⟩,same⟩
-        exact ⟨rfl,eq.symm⟩
-      · rintro ⟨_,eq⟩
-        subst q
-        exact ⟨l.label,false,false,(l.label,[]),⟨rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl⟩
-      | succ j => simp [SRun.eventAt,completedSingle,TreeBuild.leaves]
+    constructor
+    · rintro ⟨v,p,c,o,hit,_⟩
+      obtain ⟨ej,eq⟩ := (only j q).mp ⟨v,p,c,o,hit⟩
+      simp [TreeBuild.leaves,ej,eq]
+    · intro mem
+      have eq : j = 0 ∧ q = l := by simpa [TreeBuild.leaves] using mem
+      rcases eq with ⟨rfl,rfl⟩
+      exact ⟨l.label,false,false,(l.label,[]),rfl,rfl⟩
   · intro j id u level index le re a b answer pole commit origin atEvent
     cases j with
     | zero => simp [SRun.eventAt,completedSingle] at atEvent
@@ -321,7 +316,7 @@ theorem completed_single_wellformed (x : Public) (t : Tree) (l : Leaf)
         have eq : l.instanceId = id ∧ t = u ∧ 0 = n ∧ 0 = rootEvent ∧ l.root = value := by
           simpa [SRun.eventAt,completedSingle] using atEvent
         rcases eq with ⟨rfl,rfl,rfl,rfl,rfl⟩
-        exact ⟨.leaf 0 l,rfl,root,valid,by decide⟩
+        exact ⟨.leaf 0 l,rfl,root,valid,by omega⟩
       | succ done => simp [SRun.eventAt,completedSingle] at atEvent
 
 #print axioms completed_single_valid
