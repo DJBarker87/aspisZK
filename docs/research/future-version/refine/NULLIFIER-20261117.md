@@ -918,3 +918,12 @@ obligations. The next deliverable belongs to STATE/P1-ACC's marker composition;
 the client derivation link remains separate.
 
 Status: target not yet established.
+
+## Lead review of round 3 (zk-11, 17 November 2026)
+
+Accepted. 2/2 clean in X20; 702 unchanged sources were matched to their receipts.
+- returned_nullifier_model (AspisPublishedNullifier.lean:99): on the accepted return-buffer route, bytes [72,104) of the returned form-5 result encode the nullifier whose field abstraction equals the decoded model public's `nullifier`.
+- returned_nullifier_accepted_replay (AspisCampaignPublishedNullifier.lean:17) adds the accepted replay and the successful-extraction equation to nullifierHash sk salt. It keeps those results' explicit premises.
+This is the theorem the STATE lane can cite, linking the Pool's marker invariant (no two committed spends share a nullifier) to rounds 1-2 (one note, one nullifier, under the adopted Poseidon2 assumption).
+The lane is PAUSED again; its deliverables are done. The composition into a "no double spend" statement belongs to the STATE lane. The client derive_nullifier link at dd3a383a63f remains for later.
+Status: target not yet established.
