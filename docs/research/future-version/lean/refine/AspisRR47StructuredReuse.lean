@@ -95,6 +95,7 @@ theorem same_instance_reuse (x : Public) (t : Tree) (l : Leaf) (v : State) :
       twice,callLedger,eventLedger,SEvent.erase,eventReads,eventOrigin,SEvent.tag,
       first,frameAddress,Leaf.address]
   · right
+    left
     refine ⟨0,0,⟨l.instanceId,t,l.position⟩,rfl,?_⟩
     simp [Receipt.owner]
 
