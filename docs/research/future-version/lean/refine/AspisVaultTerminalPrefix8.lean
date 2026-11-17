@@ -117,6 +117,8 @@ theorem settlement_config8
     have ok := raw_copy_two8 copySuccess _ _ _ _ _ _ _ _ call
     have executeOk : execute p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p)
         0#usize 2#usize = .ok (.Ok (va,da)) := by
+      change processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1
+        r p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p) 0#usize 2#usize = _ at call
       unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1 at call
       rw [← boundary]
       raw_success8 call
