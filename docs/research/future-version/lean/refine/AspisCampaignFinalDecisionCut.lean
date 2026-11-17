@@ -68,7 +68,8 @@ theorem verifier_query_final_decision_cut
       (callerQueryPrefix inst pub proof hook >>= afterQueryDecision inst pub proof hook) := by
   rw [admitted_decision_cut inst pub proof hook admitted,
     caller_query_source_cut ContractNe inst pub proof input image hook]
-  simp only [afterQueryDecision,bind_tc_eq,Aeneas.Std.bind_assoc]
+  simp only [bind_tc_eq,Aeneas.Std.bind_assoc]
+  rfl
 
 set_option pp.fullNames true
 #check @admitted_decision_cut
