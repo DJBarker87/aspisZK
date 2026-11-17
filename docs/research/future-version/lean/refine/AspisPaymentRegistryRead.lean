@@ -37,6 +37,17 @@ macro "registry_walk" : tactic => `(tactic|
   | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
   | (split at h))
 
+set_option hygiene false in
+macro "registry_try" : tactic => `(tactic| (
+  obtain ⟨res,hres,h⟩ := bind_ok_inv _ _ _ h
+  cases res
+  case Err error =>
+    simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+    obtain ⟨pe,hpe,h⟩ := bind_ok_inv _ _ _ h
+    simp at h
+  simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h))
+
 /-- V2's checked equality, independently of all loader/PDA checks. -/
 theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
     (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
@@ -51,7 +62,7 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
   pool_take
   simp only [Aeneas.Std.lift,bind_ok] at h
   pool_take
-  pool_try
+  registry_try
   pool_take
   pool_reject_true
   pool_reject_true
