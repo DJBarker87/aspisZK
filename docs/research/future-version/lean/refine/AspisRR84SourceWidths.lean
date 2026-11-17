@@ -182,7 +182,7 @@ Only the first 37 literal bytes are compared, never the large payload. -/
 theorem private_tags_separate (t u : Fin 8) (a b : Bytes) (different : t ≠ u) :
     privateTag t ++ a ≠ privateTag u ++ b := by
   intro eq
-  have prefix := congrArg (fun bytes : Bytes => bytes.take 37) eq
+  have firstBytes := congrArg (fun bytes : Bytes => bytes.take 37) eq
   fin_cases t <;> fin_cases u <;> simp_all [privateTag]
 
 theorem leaf_source_layout (t : Tree) (l : Leaf) (width : SourceLeaf t l) :
@@ -191,6 +191,7 @@ theorem leaf_source_layout (t : Tree) (l : Leaf) (width : SourceLeaf t l) :
     l.address.length = 34 + valueWidth t := by
   simp [Leaf.address,Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput,
     width.1,width.2,bytes_length,Nat.add_comm]
+  omega
 
 theorem source_leaf_exists (base : Leaf) (t : Tree) : ∃ l, SourceLeaf t l := by
   exact ⟨{ base with tag := treeTag t, payload := List.replicate (valueWidth t) 0 },
