@@ -63,7 +63,11 @@ theorem route_positions (x : Public) (h : History) (r : SRun)
 theorem position_index (depth index : Nat) (bound : index < 2^depth) :
     position (BinMultiproof.slots depth index) 0 = index := by
   induction depth generalizing index with
-  | zero => simp only [pow_zero] at bound; have : index = 0 := by omega; subst index; rfl
+  | zero =>
+    simp only [pow_zero] at bound
+    have eq : index = 0 := by omega
+    subst index
+    rfl
   | succ depth ih =>
     have half : index/2 < 2^depth := by
       rw [pow_succ] at bound
