@@ -1,0 +1,18 @@
+{
+  "preflight": {
+    "state_objects_verified": 25,
+    "terminal_bounds9_present": false,
+    "source": "read-only host preflight before Round 6 launch",
+    "hold_absent": true
+  },
+  "first_final_guard": {
+    "exit": 1,
+    "error": "AssertionError: TerminalBounds9 absence assertion",
+    "reason": "TerminalBounds9 appeared in the other lead overlay after preflight; none of the requested closure imports it"
+  },
+  "replacement": {
+    "change": "Observe TerminalBounds9 presence/hash without requiring absence; retain assertion that requested closure does not reach it",
+    "exit": 0,
+    "recompiled_modules": 0
+  }
+}
