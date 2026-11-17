@@ -5,6 +5,7 @@ namespace AspisRefine.Payment.Codecs
 open Aeneas Aeneas.Std
 
 /-- Whole-domain comparison, including the exactly-320-byte branch. -/
+set_option maxHeartbeats 1000000 in
 theorem request_read_agreement
     (hn1 : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (hn2 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
