@@ -38,7 +38,9 @@ theorem erasing_choice_fails {Tape : Type} (root : State)
   have same := congrArg (fun d : AspisRR.ReadScope.Draws => d.roots)
     (congrFun (congrFun (congrFun eq x) h) call)
   change [] = [root] at same
-  exact List.noConfusion same
+  have lengths := congrArg List.length same
+  simp only [List.length_nil, List.length_cons] at lengths
+  omega
 
 /-- Same erased execution, different root lists, even with both draw
 observers passing the current admissibility definition for their source data. -/
