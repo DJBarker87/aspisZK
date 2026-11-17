@@ -90,6 +90,7 @@ def instructionOp3 (r : Receipt1) : Option AmountOp3 :=
   match decodedFlow1 r with
   | some (false, some source, dest, n) => some (.transfer source dest n)
   | some (true, _, dest, n) => some (.mint dest n)
+  | some (false, none, dest, n) => some (.mint dest n) -- unreachable for decodedFlow1
   | _ => fallbackOp3 r
 
 /-- (credit,debit), before ancestry accounting. No truncated subtraction. -/
