@@ -7061,3 +7061,13 @@ Accepted as partial. 2/2 clean in X20. Proved:
 Open in obligation 8: attaching EVERY actual challenge candidate to its prior cut. The lane checked, as round 69 taught, that obligation 9 really consumes this attachment; it is not over-strong. No premise was added.
 Next, round 73, ONE deliverable: finish obligation 8 by attaching each challenge candidate (each oracle query whose answer could become the Q22 challenge of an accepted reuse) to the chronological cut before it, using round 57's occurrence stream and round 58's cuts.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 73 (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20. Proved: the actual row-31 query read, and attachment of its FIRST DEFINITION to a strict prior cut. The round was honest about why that is not enough: the accepted witness's instance id is chosen AFTER the answer, so it is not a pre-answer selection, and a first definition may be an honest, sampler or simulator query rather than a paid adversary query.
+Lead guidance for round 74 (principles; the lane has discretion on the route):
+(1) SELECTOR FROM THE QUERY INPUT. A Fiat–Shamir query's INPUT bytes contain the commitment root being challenged, and the input is fixed before the answer. Define the selector as: decode the root from the query input, and match it to an honest instance whose root was PUBLISHED before the query (the prior cut). That is a function of pre-answer history by construction. If the decoded root matches no previously published honest root, the case belongs to the existing Outside or Collision events, not to coverage. Check that each of these is already charged; do not add a new one silently.
+(2) HONEST, SAMPLER AND SIMULATOR FIRST DEFINITIONS. If the challenge's first definition is the honest prover's own query, the attacker did not grind it: it is replaying that honest proof's challenge, whose opened positions are exactly the honest revealed ones. Route this case to the existing event that covers reuse of a whole honest transcript (Owned, or the observer-fixed RR event of round 23), or show it is excluded by the accepted-event definition. Name which. Only adversary first definitions are in the Q_H+1 paid family.
+(3) Coverage transport: prove the accepted openings are among the revealed positions at the prior cut of the selected instance (round 69's Available' at the cut, not at the terminal inventory).
+If (2) has no existing event to go to, STOP and report it as a design gap; do not invent an event.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
