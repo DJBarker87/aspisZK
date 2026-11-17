@@ -37,6 +37,42 @@ theorem occurrence25_satisfier (read : Reads) :
     · intro h; cases h
     · simp only [rejectingObservation, rejectingAttempt, finish, List.append_nil]
 
+/-- Independent successful test interpreter. Its callee has no descendants
+and leaves accounts unchanged. It is not an actual validator instance. -/
+def enteringAttempt (parent : List Nat) (k : Nat) (i : Invocation) (s : State) : Attempt :=
+  let entry := beforeInvoke i s
+  let f : Frame := ⟨i.instruction, i.infos, [], entry.accounts, entry.accounts,
+    .ok (), .atom entry.accounts entry.accounts⟩
+  ⟨parent ++ [k], i.caller, i.instruction, i.infos, i.method.seeds,
+    entry, entry, .ok (), some f⟩
+
+def enteringObservation (read : Reads) (parent : List Nat) (k : Nat)
+    (op : Operation) (s : State) : Observation :=
+  match op with
+  | .silent result after => ⟨result, after, [], k, []⟩
+  | .invoke i =>
+    let a := enteringAttempt parent k i s
+    ⟨(finish read i a).1, a.after, [a], k+1,
+      actionsBefore i ++ [.attempt a] ++ (finish read i a).2⟩
+
+def enteringStep (read : Reads) : Step := fun parent k op s out =>
+  out = enteringObservation read parent k op s
+
+theorem entering_step_total (read : Reads) (parent : List Nat) (k : Nat)
+    (op : Operation) (s : State) : ∃ out, enteringStep read parent k op s out := ⟨_, rfl⟩
+
+theorem entering_step_satisfier (read : Reads) :
+    AspisContracts.RuntimeCpi.occurrence25 read (enteringStep read) := by
+  intro parent k op s out h
+  change out = enteringObservation read parent k op s at h
+  subst out
+  cases op with
+  | silent result after => exact ⟨rfl,rfl,rfl,rfl,rfl⟩
+  | invoke i =>
+    refine ⟨enteringAttempt parent k i s,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,?_,?_,rfl,rfl,rfl⟩
+    · exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+    · intro _; exact ⟨_,rfl⟩
+
 /-- Incorrect observation interpreter: erases an invocation attempt. -/
 def erasingStep : Step := fun parent k op s out =>
   out = { rejectingObservation parent k op s with segment := [] }
@@ -228,6 +264,10 @@ set_option pp.piBinderNames true
 #print axioms operational_paths26
 #check @operational_attempt_attribution26
 #print axioms operational_attempt_attribution26
+#check @entering_step_total
+#print axioms entering_step_total
+#check @entering_step_satisfier
+#print axioms entering_step_satisfier
 #check @rejecting_step_total
 #check @occurrence25_satisfier
 #check @occurrence25_violator

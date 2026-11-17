@@ -238,13 +238,21 @@ def Conforms (read : Reads) (parent : List Nat) (k : Nat)
     out.after = a.after ∧ out.result = (finish read i a).1 ∧
     out.actions = actionsBefore i ++ [.attempt a] ++ (finish read i a).2
 
+end AspisRefine.Occurrence25
+namespace AspisX2
+open AspisRefine.Occurrence25
+
 /-- RuntimeCpi-Occurrence25: NOT an axiom and NOT adopted. `Step` is supplied
 by the validator/emission execution correspondence, independently of Conforms.
 Coverage is for reached operations represented by Step, not for arbitrary
 successful pure function equations. Clause 5 is implemented by Sequence below.
 No whole-handler child-list or settlement-attribution equation occurs here. -/
-def _root_.AspisContracts.RuntimeCpi.occurrence25 (read : Reads) (step : Step) : Prop :=
+def _root_.AspisContracts.RuntimeCpi.occurrence25
+    (read : AspisRefine.Occurrence25.Reads) (step : AspisRefine.Occurrence25.Step) : Prop :=
   ∀ parent k op before out, step parent k op before out → Conforms read parent k op before out
+
+end AspisX2
+namespace AspisRefine.Occurrence25
 
 /-- Composition of operational observations (clause 5). A failed step can only
 end a reached prefix. No rule skips a failed step and continues evaluating.
