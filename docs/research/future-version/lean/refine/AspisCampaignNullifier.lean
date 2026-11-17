@@ -126,10 +126,10 @@ attribute [local irreducible] failureProbability noteReuseProbability
 /-- Round-7 model campaign extraction bound plus the exact named open binding row. -/
 theorem noteReuse_campaign_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
     (Q k : Nat) (budget : Budget D s Q k) :
-    noteReuseProbability D s k ≤ min 1 (Terminal.candidateRhs Q k) +
+    noteReuseProbability D s k ≤ Terminal.candidateRhs Q k +
       commitmentBindingFailureProbability D s k := by
-  have bound : failureProbability D s k ≤ min 1 (Terminal.candidateRhs Q k) :=
-    (Round7.failureProbability_100bit D s Q k budget).1
+  have bound : failureProbability D s k ≤ Terminal.candidateRhs Q k :=
+    Round7.failureProbability_bound D s Q k budget
   exact (noteReuse_le_failure_add_binding D s k).trans (add_le_add_right bound _)
 
 set_option pp.fullNames true
