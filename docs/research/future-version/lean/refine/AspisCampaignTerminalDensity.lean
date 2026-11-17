@@ -9,7 +9,7 @@ namespace AspisCampaign.Terminal
 open FS FS2 AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.OracleResampling AspisV8R19.CausalFirstHitUnionBound
-open AspisV8R19.AdaptiveFirstReadLaw
+open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.R572SequentialWordMass
 attribute [local instance] Classical.propDecidable
 
 theorem circleCeiling_eq : circleCeiling =
@@ -38,16 +38,16 @@ theorem bad1_mean_le (P : LiteralTranscript.Prefix) :
     mean (fun s : State => indicator
       (LiteralCircleEvents.bad1 P (SelectedChallengeMap.sigma 26 s))) ≤ circleCeiling := by
   cases hr : LiteralChallengeRead.ordinaryAt P.rounds 25 with
-  | none => simpa [LiteralCircleEvents.bad1, hr, mean_const] using circleCeiling_nonneg
+  | none => simpa [LiteralCircleEvents.bad1, hr, mean_const, indicator_false] using circleCeiling_nonneg
   | some z =>
     let z0 := R0P.SemSource.circleSampleParameter0 (SelectedChallengeMap.rhoOf z)
     by_cases hz : z0 = R0P.SemSource.circleFallback1
     · simpa [LiteralCircleEvents.bad1, hr, LiteralCircleDensity.bad1, z0, hz,
-        mean_const] using circleCeiling_nonneg
+        mean_const, indicator_false] using circleCeiling_nonneg
     · have he (s : State) : LiteralCircleEvents.bad1 P (SelectedChallengeMap.sigma 26 s) ↔
           R0P.SemSource.circleBad1Pred z0 (R0P.SemSource.qm31Sample s) := by
         simp only [LiteralCircleEvents.bad1, hr, LiteralCircleDensity.bad1]
-        rw [SelectedChallengeMap.second_circle_view]
+        rw [(SelectedChallengeMap.circle_parameter_rows s).2]
         exact and_iff_right hz
       rw [mean_congr (fun s => indicator_iff (he s))]
       exact circle1_mass_le z0 hz
