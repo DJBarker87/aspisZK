@@ -533,6 +533,17 @@ end AspisRR.KSDomain
 end
 ```
 
+## Landing review
+
+review_landing.py ran against origin/future-version at efcdf1e9238; exit 0,
+3/3 committed new Lean sources have hash-matched clean bind-first compiles.
+No unsound constructs, raised limits, missing hashes or successful sorryAx
+entries. RR-LEAN-ROUND14-LANDING.json retains the exact command and output.
+The sole non-add change reported is the inherited lead correction in
+RR-LEAN-ROUND13.md from 2616d0bd931; this round's own authored changes are
+new modules and round-14 records only. The following evidence-only commit
+adds the landing receipt and this paragraph without changing Lean sources.
+
 ## Handoff
 
 Established: exact RR-to-KS failure-event inclusion through both probability
