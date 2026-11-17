@@ -11,7 +11,8 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace Round57 Round58 Round50
-open AspisR1 OraclePortStoredExperimentC4
+open AspisR1 BinMerkle32Path OraclePortStoredExperimentC4
+open OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft OraclePortAllSelectedRecoveryC6
 attribute [local instance] Classical.propDecidable
 
 /-- Same accepted parse, reused builds, typed associations and all 22 openings.
