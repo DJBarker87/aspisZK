@@ -36,7 +36,7 @@ theorem full_weight (D : LiteralByteProtocol.Decoder) (s : Strategy)
     decoderFirstWeight AspisRows40.FinalStarts.decFinal campaignCharge T
       (eval H (run D s pre)).1 ≤
       ((counts D H s).1 : ℚ) * capMax +
-        ((counts D H s).2 : ℚ) * verifierFullCharge := by
+        ((counts D H s).2 : ℚ) * AspisCampaign.Round7.verifierFullCharge := by
   induction s generalizing pre T with
   | done => simp [run, eval, counts, decoderFirstWeight]
   | ask a next ih =>
@@ -47,7 +47,7 @@ theorem full_weight (D : LiteralByteProtocol.Decoder) (s : Strategy)
   | submit input next ih =>
       simp only [run, counts, eval_bind, OracleProgramRecording.eval_record, eval,
         List.append_nil, decoderFirstWeight_append]
-      have hv := verifier_full_weight D input H T
+      have hv := AspisCampaign.Round7.verifier_full_weight D input H T
       have h := ih (eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 input))
         (pre ++ label .verifier
           (eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 input)).1)
@@ -60,7 +60,7 @@ theorem global_decoded_mass (D : LiteralByteProtocol.Decoder) (s : Strategy)
     lazyMean (bind (run D s []) (fun _ => .done ((),true))) emptyTable
       (fun v => indicator (hitsChain3 AspisRows40.FinalStarts.decFinal
         (classifier40 AspisOneTx.decodePairS) emptyTable v.1)) ≤
-          (Q : ℚ)*capMax + (k : ℚ)*verifierFullCharge := by
+          (Q : ℚ)*capMax + (k : ℚ)*AspisCampaign.Round7.verifierFullCharge := by
   apply weighted_decoded_first_read_bound _ _ campaignCharge
   · exact decFinal_le_campaignCharge
   · apply weightedReadsBound_of_traces
@@ -71,7 +71,7 @@ theorem global_decoded_mass (D : LiteralByteProtocol.Decoder) (s : Strategy)
     have hk : ((counts D H s).2 : ℚ) ≤ k := by exact_mod_cast (budget H).2
     exact hw.trans (add_le_add
       (mul_le_mul_of_nonneg_right hq capMax_nonneg)
-      (mul_le_mul_of_nonneg_right hk fullCharge_nonneg))
+      (mul_le_mul_of_nonneg_right hk AspisCampaign.Round7.fullCharge_nonneg))
 
 theorem failureProbability_terminal (D : LiteralByteProtocol.Decoder) (s : Strategy)
     (Q k : Nat) (budget : Budget D s Q k) :
@@ -114,7 +114,7 @@ theorem failureProbability_bound (D : LiteralByteProtocol.Decoder) (s : Strategy
     (Q k : Nat) (budget : Budget D s Q k) :
     failureProbability D s k ≤ candidateRhs Q k := by
   have hb := failureProbability_terminal D s Q k budget
-  unfold candidateRhs Numeric.rhs verifierFullCharge at *
+  unfold candidateRhs Numeric.rhs AspisCampaign.Round7.verifierFullCharge at *
   have hs : 0 ≤ (k:ℚ)*(1/(2:ℚ)^454) := by positivity
   linarith
 
