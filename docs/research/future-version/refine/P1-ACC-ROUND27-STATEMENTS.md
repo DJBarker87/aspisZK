@@ -245,7 +245,9 @@ nonvacuous successful occurrence interpreter. The second theorem is that exact
 conditional countermodel. The first shows why merely adding a generic Sequence
 premise would not identify the independently supplied body either.
 
-This refutes a universal implication over the existing abstract relations.
+For any supplied successful source root, this gives a countermodel to
+identifying its independently supplied validator body from the current
+abstract premises. Existence of a successful pinned input is not proved here.
 It does NOT refute the intended statement restricted to an independently
 specified actual source/validator evaluator, and does not prove that such an
 evaluator cannot be defined and refined. In particular, comments describing
