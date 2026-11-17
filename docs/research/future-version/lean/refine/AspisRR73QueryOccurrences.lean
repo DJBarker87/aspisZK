@@ -64,6 +64,46 @@ theorem read_attachment (H : Bytes → State) (T : Trace SRun O)
       by simpa using info.1,info.2.2.2,
       by simpa [pair] using pref.1,by simpa using pref.2⟩
 
+/-- Non-simulator reads have exactly their Round57 occurrence and prior
+completed calls. Simulator reads remain inside the structured call ledger. -/
+theorem occurrence_cut (H : Bytes → State) (T : Trace SRun O)
+    (log : List (Bytes × State)) (calls : List (Invocation SRun))
+    (f : Round72.QueryCut) (member : f ∈ Round72.cuts H T log calls)
+    (outside : f.origin ≠ .simulator) :
+    ∃ before after,
+      Round57.scan H T = before ++ .outside f.origin f.address f.answer :: after ∧
+      f.beforeCalls.map Round57.invocationData =
+        calls.map Round57.invocationData ++ Round57.calls before := by
+  induction T generalizing log calls with
+  | done o => cases member
+  | ask origin a next ih =>
+    rcases List.mem_cons.mp member with head | tail
+    · subst f
+      exact ⟨[],Round57.scan H (next (H a)),by simp [Round57.scan,outside],by simp [Round57.calls]⟩
+    · obtain ⟨before,after,split,prior⟩ := ih (H a) (log ++ [(a,H a)]) calls tail
+      by_cases sim : origin = .simulator
+      · exact ⟨before,after,by simpa [Round57.scan,sim] using split,prior⟩
+      · exact ⟨.outside origin a (H a) :: before,after,
+          by simp [Round57.scan,sim,split],by simpa [Round57.calls] using prior⟩
+  | visit x h c next ih =>
+    change f ∈ Round72.cuts H next log (calls ++ [⟨x,h,c,(VisitTrace.run H next).1⟩]) at member
+    obtain ⟨before,after,split,prior⟩ := ih log _ member
+    refine ⟨.call x h c :: before,after,by simp [Round57.scan,split],?_⟩
+    simpa [List.map_append,List.append_assoc,Round57.invocationData,Round57.calls] using prior
+
+/-- Round58's information cut on that SAME stream excludes the read itself
+and all later occurrences. No final-inventory equality is asserted. -/
+theorem occurrence_information (H : Bytes → State) (T : Trace SRun O)
+    (f : Round72.QueryCut) (member : f ∈ Round72.cuts H T [] [])
+    (outside : f.origin ≠ .simulator) (id : CommitmentId) (root : State) :
+    ∃ before after,
+      Round57.scan H T = before ++ .outside f.origin f.address f.answer :: after ∧
+      f.beforeCalls.map Round57.invocationData = Round57.calls before ∧
+      Round58.information (Round57.scan H T) before.length id root =
+        Round58.information before before.length id root := by
+  obtain ⟨before,after,split,prior⟩ := occurrence_cut H T [] [] f member outside
+  exact ⟨before,after,split,by simpa using prior,by rw [split]; exact Round58.information_prefix _ _ _ _⟩
+
 /-- Exact carrier-shaped prior inventory. Root here retains the historical
 instance AND accepted kind; choosing it before the draw is still required. -/
 def opened (f : Round72.QueryCut) (root : CommitmentId × Nat) : Finset Round70.Raw :=
@@ -80,6 +120,8 @@ theorem opened_cap (H : Bytes → State) (T : Trace SRun O)
 
 #print axioms indexed_cut
 #print axioms read_attachment
+#print axioms occurrence_cut
+#print axioms occurrence_information
 #print axioms opened_cap
 end AspisRR.Round73
 end

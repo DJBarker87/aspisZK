@@ -11,7 +11,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 OraclePortStoredExperimentC4
-open AspisRR.Round50
+open AspisRR.Round50 AspisRR.Round51
 attribute [local instance] Classical.propDecidable
 
 /-- The complete actual Q22 sampler chain, not a freely supplied decoder. -/
@@ -26,7 +26,7 @@ theorem transcript_query_attachment (D : LiteralByteProtocol.Decoder)
     (H : Bytes → State) (G : Trace SRun Outcome) (a : Bytes)
     (query : a ∈ (eval H (queryChain D H G).toProgram).1.map Prod.fst) :
     let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G
-    ∃ i f, (Round72.cuts H T [] [])[i]? = some f ∧
+    ∃ (i : Nat) (f : Round72.QueryCut), (Round72.cuts H T [] [])[i]? = some f ∧
       f.address = a ∧ f.answer = H a ∧ f.beforeLog.length = i ∧
       (VisitTrace.run H T).2.2.1[i]? = some f.origin ∧
       (∃ suffix, (VisitTrace.run H T).1 = f.beforeLog ++ (a,H a) :: suffix) ∧
