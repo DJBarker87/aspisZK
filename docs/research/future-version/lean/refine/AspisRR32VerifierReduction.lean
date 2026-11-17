@@ -23,7 +23,7 @@ def rowCampaign (D : LiteralByteProtocol.Decoder) (P : Prover) :=
 theorem rowCampaign_trace (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State) :
     (eval H (rowCampaign D P)).1 = (eval H (AspisR33.ChargePrefix.charged D P)).1 := by
-  simp only [rowCampaign, campaign, suffix, rows, eval_bind, AspisRR.Operational.track_eval,
+  simp only [rowCampaign, campaign, suffix, VerifierPrefix.rows, eval_bind, AspisRR.Operational.track_eval,
     eval, List.append_nil, AspisR33.ChargePrefix.charged_eval,
     AspisR33.ChargePrefix.base_trace]
   rfl
@@ -46,7 +46,7 @@ theorem verifier_one_charge (D : LiteralByteProtocol.Decoder) (P : Prover)
     intro H
     unfold verifierRowScore
     have replay := OracleProgramReplay.eval_oracleOf H
-      (AspisR33.HitMass.projected D d P) (rowCampaign D P)
+      (rowCampaign D P) (eval H (AspisR33.HitMass.projected D d P)).1
       (FS.eval_consistent H _) (by
         intro a ha
         rw [rowCampaign_trace] at ha
