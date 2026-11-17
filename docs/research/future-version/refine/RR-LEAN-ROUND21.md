@@ -2423,3 +2423,212 @@ Accepted as partial. Proved: the paid mass and the residual join use ONE runtime
 On the requested input ("the selected honest-sampler definition or source declaration"): the model's sampler bounds already exist. Use them rather than a new definition: R1OpeningSamplerBound.openingCap (x6-ported-src/R1OpeningSamplerBound.lean:141, committed evidence copy), QueryScanModelFailure.failureProbability (x6-ported-src/QueryScanModelFailure.lean:74), and the row-start budgets in AspisRowStarts (LiteralClassifier.budget / capMax), which bound40P already consumes.
 Open: the selected-sampler estimate from those, full verifier-event localisation, KS failure transport, adaptive reuse (m = 88), and the endpoint with its admissible (Q_H, Q_P, c) region.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 29 — selected opening estimate and exact verifier-block split (partial)
+
+Merged `origin/future-version` FIRST (lead parent `99a048feb332`), before
+inspection or compilation. The merge's original compile revision is
+`03cc3b1afb91af14a4c20f1526fd9914bc29b81a`; its message was amended to the
+required suffix, yielding `a225be3cfa1`, with IDENTICAL source tree. Read the
+parent AGENTS.md in full, the round-23 and round-28 lead reviews, the lane's
+host LEAD-NOTES.md, pin record, trust rows and refinement-plan material.
+Retained OLD Lean 4.36.0-rc2, rr overlay then corrected bind objects before
+env/x6. No model, Rust, emitted Lean or library was modified.
+
+This is PARTIAL. The independent-answer selected opening estimate is proved
+from the EXISTING bounds; the actual full-log sampler-origin residual is not
+yet attached to that estimate. The full verifier-origin event is localised
+EXACTLY to the complete verifier block and split at the row/terminal boundary.
+Its mass is not yet reduced to the saved-row event of round 28. Fresh-KS
+failure transport, chronological adaptive reuse and the absolute/normalised
+RR_honest endpoint are NOT established. No endpoint #check is claimed.
+
+### Exact results, assumptions and limits
+
+`RR-LEAN-ROUND29-STATEMENTS.md` contains the FULL numbered sources/statements,
+proofs, hashes, and verbatim final #check/#print axioms. All new results are
+MODEL/interpreter theorems, not local emitted source-helper refinements,
+source-to-model refinements, actual-client instances or release results.
+
+`lean/refine/AspisRR29SamplerBounds.lean`:
+
+- `openingEvent` uses exactly ConcreteBinding.gammaBad, kappaBad, firstBad
+  and secondBad, with the EXISTING OpeningSamplerBound.sample / gammaSample.
+- `selected_opening_mass` proves that ANY answer-dependent selection among
+  those four fixed-parameter events has mass <= OpeningSamplerBound.openingCap.
+  It derives the bound from gamma_mass_le, kappa_mass_le, first_mass_le and
+  second_mass_le. There is no selected-event mass/inclusion hypothesis and
+  no assumption of independence between the four tests.
+- `opening_le_capMax` proves that this allowance is already one of the
+  maxima defining AspisPerStep.RowStarts.capMax. No new numerical cap.
+- `opening_scan_allowance` uses the existing openingCap_lt_two_neg_199 and
+  QueryScanModelFailure.exhaustion_bound to prove
+  `openingCap + failureProbability (2^18) < 2^-199 + 2^-454`.
+- `selected_opening_with_scan` composes the selected-event estimate with
+  that separate query-scan allowance. It is an answer-event mean PLUS the
+  model's finite-word exhaustion probability, not an identification of the
+  scan event with a decoded-start event.
+
+All algebraic parameters (W, F, F0, Y, V, c0, gamma, alpha0, w, p0, p1) and
+encoding equivalences are DATA fixed before averaging over the answer.
+The only Prop preconditions of the selected estimate are the EXISTING library
+conditions `p0.natDegree <= 6` and `p1.natDegree <= 6`; the field/finite/algebra
+instances and the three equivalences are the library's carriers/encodings.
+`select : A -> Fin 4` may depend on the answer. This does NOT allow the bad
+set's algebraic parameters to be selected after seeing that answer, and does
+not instantiate an implementation's field encoding or private randomness.
+The two closed cap/allowance results have no Prop hypotheses.
+
+The precise remaining sampler join is still
+
+`lazyMean (observe P) emptyTable (fun r => indicator (FinalOriginHit .sampler whole r.2))`.
+
+The new estimate does not identify this mass with the displayed answer mean.
+In particular, the Program parameter `sample : Nat -> Fin n -> Program ... Public`
+in final_classifier_mass_semantic remains arbitrary; publicOnly/ValidSample
+retain arbitrary oracle prefixes (round-26 proved facts). The lead's cited
+bounds are now explicitly consumed, rather than treated as missing constants.
+They do not, in their statements, contain this Program, its origin tags,
+finalTranscript attachment or a law for its oracle-query prefixes. No new
+sampler definition, zero-query substitute, small-mass premise, or event
+inclusion premise has been inserted to bridge that difference. A request for
+an existing operational attachment declaration was made during the round;
+no answer was received before this record. This is an OPEN attachment, not a
+counterexample to the actual honest sampler and not a licence to weaken it.
+
+`lean/refine/AspisRR29VerifierLocalization.lean`:
+
+- `hits_append_exact` is an iff: hits on pre++after are either starts IN pre
+  with the ENTIRE after retained for bfollow, or starts IN after at the table
+  advanced by pre. No table reset or deletion of rejected/cached reads.
+- `originHit_other_lift_seq` proves the exact origin split for a differently
+  marked lifted prefix. Its sole Prop condition is actual != origin, which
+  the operational consumers discharge by constructor distinction.
+- `game_no_verifier_start` proves syntactically that the actual game has no
+  verifier-origin starts, for ANY sample/code and ANY completion suffix. No
+  provider, validity, freshness, collision or query-count assumption.
+- `final_verifier_block` identifies the EXACT FinalOriginHit .verifier from
+  round 28 with hitsChain3 on the WHOLE actual verifier block, at the table
+  after the SAME game. The classifier still contains the SAME final outcome
+  and whole transcript. No new conformance or coverage premise.
+- `final_verifier_rows_terminal` gives its EXACT two-arm decomposition:
+  (i) PrefixHit on the forty row log, retaining the terminal decision log as
+  completion suffix, OR (ii) hitsChain3 starting in the terminal decision,
+  at the table after those rows. This follows by evaluation of the actual
+  AspisR33.HitMass.verifier / Decision.verifier, not by replacing it by the
+  pure-terminal Starts.verifier.
+
+These results have no additional security hypotheses. In particular, they
+are equalities valid even for arbitrary oracle-valued d and arbitrary whole.
+They do NOT imply that arm (ii) vanishes, or that arm (i) is bounded by the
+round-28 rows_mass (which tests the saved row log with NO completion suffix).
+The next verifier step must justify those reductions for the concrete final
+transcript and decision/recovered-log contracts. Merely dropping the terminal
+log would change both the event and its possible completions. This round
+proves the complete-block/row-terminal localisation, not the final charged-
+prefix probability localisation requested for the endpoint.
+
+### Component #check / guard mapping (not an endpoint mapping)
+
+The full emitted checks are in STATEMENTS. The following follows binder
+order; no extra endpoint guard was introduced or presumed discharged.
+
+| Component binder | Existing row / role | Status |
+|---|---|---|
+| A, E and instances | Existing OpeningSamplerBound answer and field carriers | Mathematical DATA; implementation encoding attachment OPEN |
+| input, output, outputNZ | Existing digest/field encoding equivalences | DATA; their source instance OPEN |
+| W, F, F0, Y, V, c0, gamma, alpha0, w, p0, p1 | Existing fixed algebraic context of opening bounds | DATA fixed before the mean; not final-adaptive context |
+| degree0, degree1 | first_mass_le / second_mass_le degree preconditions | Same <=6 conditions; not a security estimate |
+| select | Choice of one of the four tests after the answer | Arbitrary DATA; bounded by a proved union |
+| Tape, Seed | Repaired private carrier and external schedule type | DATA, unchanged; no private tape leaks into query origins |
+| sample | Existing public sampler Program | DATA; final sampler residual attachment OPEN |
+| code | Existing joint operational code | DATA; no provider guard needed for the syntactic verifier split |
+| nc, pc | Existing schedules | DATA; no independence inferred |
+| adv | Existing full adaptive adversary | DATA; no constructor restriction or HashLimit added |
+| D, d | Existing decoder and oracle-valued terminal decision | DATA; concrete KS/final-decoding attachment OPEN |
+| whole | Existing final transcript observer | DATA; equality retains it exactly; actual transcript attachment OPEN |
+| H | Same total oracle throughout evaluation | Universally quantified DATA, not a new distribution assumption |
+| G, E, input, rows, after, t, cls lets | Exact SAME operational evaluation and chronological table | Definitions, no attachment premises |
+
+Round-23 repairs remain in force; round-19/22 remain SUPERSEDED on those five
+interface points. The complete remaining simulator/observer/KS guard table
+has the same status as round 28. No source instance of provider, JointLaw,
+SourcePathsFixed, DecoderPathsFixed, observer admissibility, freshness,
+S1/S2+/S3/S4/S5/S6', PoleSetBound, PoleAfterCommit,
+HonestCompilerIdentities or PublicHybridLawFixed is supplied by these facts.
+Round-28's ONE runtime hq still governs the paid component. Neither new
+module introduces a second adversary budget or claims HashLimit equivalence.
+
+### KS, reuse, endpoint and next deliverable
+
+Fresh-KS transport still needs the clean accepted/final-decoding/extractor
+and recovered-log link on the SAME combined operational interpreter. Plain
+KSFailure in the S world is not claimed small. The selected opening answer
+estimate and the verifier-block equality alone do not discharge that link.
+
+Reuse still retains ONE conservative coverage count: **m = 88 original
+indices** in the pulled-back opened set. This is not 88 distinct openings,
+not a leaf-label count and not multiplied by a second coverage count. No
+operational conditional uniform-position law, adversarial root-selection law,
+saved-label preimage alternative, or adaptive reuse mass has been established
+here. The finite coverage formulas are reused evidence, not a composed bound.
+
+There is NO absolute or normalised RR_honest endpoint in this round, and no
+claim to remove Q_H >= Q_P*c. The contract normalises by Q_H+1 and leaves
+Q_P as free observations, with its own range. Once the joins close, its
+admissible region must be recomputed from the entire rhs_per_query margin,
+including capMax, constant allowances, reuse, additive hybrid/WH terms, the
+explicit pole factor, and kappa(Q_H+Q_P*c+1111); bounding kappa alone is not
+sufficient. c_P/c_S remain symbolic and the region must be recomputed when
+c_P is proved. No numerical security row or endpoint guard-table mapping is
+manufactured from these component results.
+
+Next deliverable: attach the existing independent-answer/row-cap bounds to
+FinalOriginHit .sampler on the actual Program; use final_verifier_rows_terminal
+with the concrete final transcript/decision to bound both arms by one
+verifierCharge40; then transport the fresh KS event and compose chronological
+reuse (m=88), WH and public hybrids. These are still required for the asked
+absolute/normalised theorem and its full guard-table #check mapping.
+
+### Validation and retained failures
+
+`RR-LEAN-ROUND29-COMPILES.json` records ALL ten attempts, with exact commands,
+source revision/hash, OLD corrected bind-first LEAN_PATH, exit, wall, peak RSS,
+swap, stdout/#check/#print axioms, cgroup limits/peak/events, admission and scope
+intervals. HOLD was checked before EVERY launch. Every compile used
+FV_CAP_G=8 fv_slot, timeout 180, lean -j1 -M7000 -DElab.async=false.
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. RESOURCE.json verifies
+strictly non-overlapping scopes. No memory kill or cap/heartbeat increase.
+
+| Final target | Clean attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| AspisRR29SamplerBounds | RR29-sampler-6 | 0 | 0:03.36 | 4339368 | 0 |
+| AspisRR29VerifierLocalization | RR29-verifier-4 | 0 | 0:03.92 | 4391780 | 0 |
+
+Retained sampler drafts: missing namespace (1); recursion-depth from applying
+a propositional tactic to expanded bad sets (2), replaced by an abstract
+four-predicate lemma (3, green intermediate); implicit-cap elaboration hit
+200000 heartbeats (4), replaced by explicit arguments and locally irreducible
+symbolic caps, then corrected a shadowed add_le_add_right orientation (5).
+Final (6) uses add_le_add with an explicit reflexive scan term. Retained
+verifier drafts: missing Tape argument (1), green complete-block stage (2),
+rewrite over uninstantiated let-bound theorem (3), explicit instantiated iff
+composition (4, final). All retries changed proof source. The initial receipt
+collection had a local Python formatting error AFTER compile 1; its existing
+host receipt was recovered, with no rerun. Historical failed diagnostics are
+not final axiom evidence.
+
+Final axiom sets are subsets of propext, Classical.choice, Quot.sound, with
+no emission externals. Both clean final source hashes are in FINAL.json.
+ENV.json records the OLD toolchain/path, all **113/113** local/host lane-source
+hash matches, all four pinned emission hash checks, and the 25,276 KiB lane
+footprint. The two imported bound source hashes match the committed evidence
+copies under evidence/aspis-extraction-20261112/x6-ported-src exactly.
+All dependencies/objects were reused by reference. No object tree copied.
+Only the smallest changed files were compiled; no unchanged regression,
+package-wide replay, full manifest, Rust/SBF, adversarial/runtime or privacy
+suite was launched. This is focused model evidence, not a coherent release
+replay. review_landing.py is run on the source landing and recorded separately.
+
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
