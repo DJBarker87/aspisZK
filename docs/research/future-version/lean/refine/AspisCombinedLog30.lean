@@ -17,12 +17,12 @@ theorem rootWrites_log {R : Type} (page : solana_account_info.AccountInfo)
   all_goals
     have he := Result.ok_injective h
     cases he
-    first
-    | (match goal with
-       | ⊢ ∃ ws, ((initial ++ [?a]) ++ [?b]) = _ ∧ _ =>
-         exact ⟨[a,b],by simp only [List.append_assoc,List.singleton_append],rfl⟩)
-    | (match goal with
-       | ⊢ ∃ ws, (initial ++ ?xs) = _ ∧ _ => exact ⟨xs,rfl,rfl⟩)
+    simp only [List.append_assoc]
+    refine ⟨?_, ?_, ?_⟩
+    rotate_left
+    · apply congrArg (List.append initial)
+      rfl
+    · rfl
 
 theorem terminalWrites_log {R : Type} (accounts : Slice solana_account_info.AccountInfo)
     (layout : pair_forest.PairForestSpendLayoutV1)
@@ -38,11 +38,13 @@ theorem terminalWrites_log {R : Type} (accounts : Slice solana_account_info.Acco
     try casesm* _ × _
     cases he
     obtain ⟨writes,hl,hw⟩ := rootWrites_log _ _ _ _ (by assumption)
-    match goal with
-    | hl : ?mid = (initial ++ [?firstWrite]) ++ writes ⊢ ∃ ws, (?mid ++ [?lastWrite]) = _ ∧ _ =>
-      refine ⟨[firstWrite] ++ writes ++ [lastWrite], ?_, ?_⟩
-      · simp only [hl,List.append_assoc]
-      · simp only [List.all_append,List.all_cons,List.all_nil,Entry.isWrite,hw,Bool.and_true,Bool.true_and]
+    rw [hl]
+    simp only [List.append_assoc]
+    refine ⟨?_, ?_, ?_⟩
+    rotate_left
+    · apply congrArg (List.append initial)
+      rfl
+    · simp only [List.all_append,List.all_cons,List.all_nil,Entry.isWrite,hw,Bool.and_true,Bool.true_and]
 
 /-- Source-derived phase equations and intermediate log endpoints. -/
 theorem terminal_stages {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
