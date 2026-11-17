@@ -13,7 +13,7 @@ attribute [local irreducible] word TerminalChallenges Opening0Point Opening1Poin
 attribute [local irreducible] HAdd.hAdd HSub.hSub HMul.hMul HPow.hPow Inv.inv HDiv.hDiv Neg.neg
 theorem ProductEq00OperatorPreflight : eqw (RingHom.id WideExact) ProductRoundList 0 = ProductNode0011 := by
   simp only [ProductNode0000,ProductNode0001,ProductNode0002,ProductNode0003,ProductNode0004,ProductNode0005,ProductNode0006,ProductNode0007,ProductNode0008,ProductNode0009,ProductNode0010,ProductNode0011,eqw,ProductRoundList,RingHom.id_apply,product_word_zero,product_word_one]
-  trace_state
+  simp only [Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,ite_true,ite_false]
   rfl
 #print axioms ProductEq00OperatorPreflight
 end AspisRefine.PinnedArithmetic
