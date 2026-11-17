@@ -33,6 +33,7 @@ open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisRefine.Pinned
 open scoped BigOperators
 attribute [local irreducible] words proofBytes PinnedOpeningPayloads word PinnedGamma Opening0Point
+  FirstFold.foldWord TwoFoldExtraction.batchedWord AspisPairResidual.firstResiduals
 
 theorem pinned_first_fold_values (j : Fin 22) :
     FirstFold.foldWord Opening0Point
