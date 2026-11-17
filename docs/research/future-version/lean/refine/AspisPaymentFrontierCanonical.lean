@@ -1,4 +1,5 @@
 import AspisPaymentFrontierStep
+import AspisPaymentDigestAgreement
 import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
@@ -20,7 +21,7 @@ theorem frontier_validation_next (a : Array (Array U32 8#usize) 20#usize)
   unfold validate_verified_afterstate_loop at h
   rw [loop.eq_1] at h
   simp only [validate_verified_afterstate_loop.body,Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.lift,Aeneas.Std.bind_ok,
-    Array.to_slice,Slice.len,Slice.length,UScalar.lt_equiv,UScalar.ofNatCore_val_eq,hl,hi,ite_true] at h
+    AspisRefine.Payment.Codecs.itree_to_std,Array.to_slice,Slice.len,Slice.length,UScalar.lt_equiv,UScalar.ofNatCore_val_eq,hl,hi,ite_true] at h
   rw [hindex] at h
   simp only [Aeneas.Std.bind_ok] at h
   trace_state
