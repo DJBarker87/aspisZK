@@ -10,14 +10,19 @@ def cell(name,c,x,a):
   return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(c)} := by\n  rw [show {w(zero)} = (0:WideExact) from rfl,mul_zero,add_zero]\n',c
  if x==zero:
   return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(c)} := by\n  rw [show {w(zero)} = (0:WideExact) from rfl,zero_mul,add_zero]\n',c
- return ordinary(name,c,x,a)
+ assert x[1:]==(0,)*7
+ z=tuple((cc+x[0]*aa)%p for cc,aa in zip(c,a))
+ s=f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(z)} := by\n'
+ s+='  exact scalar_horner_cells '+' '.join(map(str,(x[0],)+c+a+z))+'\n'
+ for cc,aa,zz in zip(c,a,z):s+=f'    {scalar(cc+x[0]*aa,zz)}\n'
+ return s,z
 known={int(n) for f in out.glob('AspisPinnedSecondGeometry*.lean') for n in re.findall(r'theorem CirclePower(\d+)',f.read_text())}
 mods=[];summary=[]
 f=[wide(8007+32*j) for j in range(64)]
 values=json.loads((rec/'P3-JOIN-R39-SECOND-DATA.json').read_text())
 prev='AspisPinnedSecondGeometry21'
 for i,q in enumerate(qs):
- s=f'import {prev}\nimport AspisPinnedNaturalEvalCells\nimport R1NaturalEmbedding\nimport AspisPinnedFinalCoordinates\nimport AspisPinnedSecondValue{i:02}\n'+head
+ s=f'import {prev}\nimport AspisPinnedNaturalEvalCells\nimport AspisPinnedScalarHornerCells\nimport R1NaturalEmbedding\nimport AspisPinnedFinalCoordinates\nimport AspisPinnedSecondValue{i:02}\n'+head
  s+='set_option backward.isDefEq.respectTransparency false\nset_option backward.isDefEq.respectTransparency.types false\nopen AspisR1 AspisCircleTensorBinding AspisCircleGroupOrder\nopen AspisRefine.Pinned\nattribute [local irreducible] naturalEval FinalMessageValues word\n'
  n=8192+32768*rev(q//4,16)
  def certify(n):
