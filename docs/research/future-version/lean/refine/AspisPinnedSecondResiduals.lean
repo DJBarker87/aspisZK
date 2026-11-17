@@ -13,11 +13,6 @@ open AspisR1 AspisWideTower OraclePortCompactDraft OraclePortSelectedDraft Oracl
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisRefine.Pinned
 open scoped BigOperators
-local instance r40M31Field : Field AspisV8R15.ExactTowerBase.M31Exact := inferInstance
-local instance r40CM31Field : Field AspisV8R15.ExactTowerBase.CM31Exact := inferInstance
-local instance r40QM31Field : Field AspisV8R15.ExactTowerBase.QM31Exact := inferInstance
-local instance r40WideField : Field WideExact := inferInstance
-attribute [local irreducible] QuadraticAlgebra.instField ZMod.instField
 attribute [local irreducible] words proofBytes PinnedOpeningPayloads FinalMessageValues
   PinnedSecondValues word SelectedOpeningData.data ConcreteProjection.secondEncoder
 
@@ -97,7 +92,7 @@ theorem pinned_payload_second_closed_sum (view : LiteralOpeningView.View) :
     let d := SelectedOpeningData.data PinnedOpeningPayloads view.word (words pinnedParsed pinnedQueries).final
       view.functionals view.baseFunctional PinnedGamma PinnedKappa Opening0Point Opening1Point
     ∑ j : Fin 64, d.f j * LiteralOpeningView.eK
-      (∑ k : Fin 22, PinnedRho^k.val * QueryResidualBridge.basis pinnedQueries k j) = FinalRhs2 := by
+      (∑ k : Fin 22, PinnedRho^k.val * QueryResidualBridge.basis (K := AspisV8R15.ExactTowerBase.QM31Exact) pinnedQueries k j) = FinalRhs2 := by
   dsimp only
   have hb := pinned_payload_second_batch view PinnedRho
   rw [QueryResidualBridge.residuals_eq LiteralOpeningView.eK _ _,
@@ -115,7 +110,7 @@ theorem pinned_input_second_closed_sum_of_recorded (D : LiteralByteProtocol.Deco
       QueryResidualBridge.residuals i.data pinnedQueries = (fun _ => 0) ∧
       (∑ j : Fin 64, i.data.f j * LiteralOpeningView.eK
         (∑ k : Fin 22, (SelectedChallengeMap.rhoOf i.rho)^k.val *
-          QueryResidualBridge.basis pinnedQueries k j)) = FinalRhs2 := by
+          QueryResidualBridge.basis (K := AspisV8R15.ExactTowerBase.QM31Exact) pinnedQueries k j)) = FinalRhs2 := by
   dsimp only
   obtain ⟨i,hq,hi,hzero⟩ := pinned_input_second_residuals_of_recorded D E H hrecord
   obtain ⟨j,_,hj,hrhs⟩ := pinned_input_rhs2_of_recorded D E H hrecord
