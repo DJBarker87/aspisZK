@@ -1939,3 +1939,10 @@ blobs, co-author lines or final exit-0 sorryAx entries. Historical failed
 attempt diagnostics remain in the receipts. Full review output is
 `RR-LEAN-ROUND26-LANDING.json`. This metadata-only addition changes no Lean
 source and does not complete the mixed KS/reuse/RR_honest endpoint.
+
+## Lead review of round 26 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved: operational simulator visits with exact history/call/suffix decomposition, positive visit support from the joint law, the four-origin KS start partition with exact attachment to the round-25 paid tree, and the restricted simulator-visit hit mass bounded by one full-log collision charge. review_landing.py at 022a5d0de8c: 9/9 clean.
+On the structural hash budget (the other lead's guard request): the record classifies the round-25 HashLimit as a structural ADVERSARY work domain, the bound on the adversary's own queries, playing the role of hq in the KS bound. It is not a simulator Prop, and it is not tied to c_S. Accepted on that reading. It belongs in the endpoint's hypothesis list beside hq, as the adversary's budget, so no violator/satisfier guard applies. If any later step uses it to bound S's calls, that changes, and c_S comes in.
+Open: simulator-start-to-visit localisation, the sampler/verifier final-event bounds, the KS failure join, adaptive reuse composition (m = 88), and the RR_honest endpoint without the overhead condition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
