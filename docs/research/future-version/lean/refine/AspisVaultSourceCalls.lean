@@ -82,7 +82,7 @@ theorem invoke_signed_copy_two_v1_good {R : Type} (inst : processor.PoolCpiRunti
   exact hx
 
 macro "system_good" : tactic => `(tactic|
-  (apply Or.inl; solve_by_elim (maxDepth := 2)
+  (unfold SafeIx; apply Or.inl; solve_by_elim (maxDepth := 2)
     [SystemBuilt.create, SystemBuilt.transfer, SystemBuilt.allocate, SystemBuilt.assign,
      SystemBuilt.createSeed, SystemBuilt.allocateSeed, SystemBuilt.assignSeed]))
 
@@ -127,7 +127,6 @@ elab "source_chain" : tactic => withMainContext do
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_v1, ``invoke_signed_copy_v1_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_owner_and_account_v1, ``invoke_signed_copy_owner_and_account_v1_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_two_v1, ``invoke_signed_copy_two_v1_good)]
-    if f.toString.endsWith "invoke_signed" then logInfo m!"candidate {f}, args {args.size} out {ret} state {state}"
     let some (_,thm) := table.find? (fun x => x.1 == f) | continue
     let saved ← saveState
     try
