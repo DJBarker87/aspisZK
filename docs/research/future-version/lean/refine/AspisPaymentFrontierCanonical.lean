@@ -89,4 +89,24 @@ theorem frontier_validation_all (a : Array (Array U32 8#usize) 20#usize)
   fin_cases i <;> assumption
 
 #print axioms frontier_validation_all
+/-- Successful native afterstate validation checks the root and every frontier node. -/
+theorem afterstate_validation_digests (a : PoolV1PairVerifiedAfterstateV1)
+    (h : validate_verified_afterstate a = .ok (.Ok ())) :
+    aspis_statement.pool_v1.pair_tree_profile.digest_is_canonical a.next_root = .ok true ∧
+    ∀ i : Fin 20, aspis_statement.pool_v1.pair_tree_profile.digest_is_canonical
+      (a.next_frontier.val[i.val]'(by have := a.next_frontier.property; scalar_tac)) = .ok true := by
+  unfold validate_verified_afterstate at h
+  split at h
+  · simp at h
+  · obtain ⟨capacity,hcapacity,h⟩ := bind_ok_inv _ _ _ h
+    split at h
+    · simp at h
+    · obtain ⟨b,hroot,h⟩ := bind_ok_inv _ _ _ h
+      cases b with
+      | false => simp at h
+      | true =>
+        simp only [ite_true] at h
+        exact ⟨hroot,frontier_validation_all a.next_frontier h⟩
+
+#print axioms afterstate_validation_digests
 end AspisRefine.Payment.Codecs
