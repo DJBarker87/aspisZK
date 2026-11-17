@@ -87,18 +87,29 @@ def candidates (a b : Opening) : List Collision :=
   [(.note (noteInput a.1 a.2), .note (noteInput b.1 b.2)),
    (.owner a.2.sk, .owner b.2.sk)]
 
+theorem noteInput_ne (p q : Public) (w z : Wspend)
+    (h : ¬(R0P.ownerKey w.sk = R0P.ownerKey z.sk ∧
+      (w.inputValue.val : M31Exact) = (z.inputValue.val : M31Exact) ∧
+      p.assetId = q.assetId ∧ w.salt = z.salt)) : noteInput p w ≠ noteInput q z := by
+  simpa only [ne_eq, noteInput, Prod.mk.injEq] using h
+
+theorem note_valid (x y : NoteInput) (hn : x ≠ y)
+    (he : hash (.note x) = hash (.note y)) : Valid (.note x, .note y) :=
+  ⟨fun e => hn (Input.note.inj e), rfl, he⟩
+
+theorem owner_valid (x y : Key) (hn : x ≠ y)
+    (he : R0P.ownerKey x = R0P.ownerKey y) : Valid (.owner x, .owner y) :=
+  ⟨fun e => hn (Input.owner.inj e), rfl, he⟩
+
 theorem collision_candidate (p q : Public) (w z : Wspend)
     (h : NoteCommitmentCollision p q w z ∨ OwnerKeyCollision w z) :
     ∃ c ∈ candidates (p,w) (q,z), Valid c := by
   rcases h with h | h
   · refine ⟨(.note (noteInput p w), .note (noteInput q z)), List.mem_cons_self, ?_⟩
-    have hn : noteInput p w ≠ noteInput q z := by
-      simpa only [ne_eq, noteInput, Prod.mk.injEq] using h.2
-    refine ⟨fun e => hn (Input.note.inj e), rfl, ?_⟩
-    rw [hash_noteInput, hash_noteInput]
-    exact h.1
+    apply note_valid _ _ (noteInput_ne p q w z h.2)
+    exact (hash_noteInput p w).trans (h.1.trans (hash_noteInput q z).symm)
   · exact ⟨(.owner w.sk, .owner z.sk), List.mem_cons_of_mem _ List.mem_cons_self,
-      fun e => h.1 (Input.owner.inj e), rfl, h.2⟩
+      owner_valid w.sk z.sk h.1 h.2⟩
 
 /-- One extractor invocation for an existing accepted position, using exactly
 its private coordinate. Parse and extraction use the same recorded view. -/
@@ -247,6 +258,9 @@ theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
 #check @B_succeeds
 #check @B_query_budget
 #check @extractionCalls_le
+#check @noteInput_ne
+#check @note_valid
+#check @owner_valid
 #check @collision_candidate
 #check @opening_mem
 #check @scan_complete
@@ -262,6 +276,9 @@ theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
 #print axioms B_succeeds
 #print axioms B_query_budget
 #print axioms extractionCalls_le
+#print axioms noteInput_ne
+#print axioms note_valid
+#print axioms owner_valid
 #print axioms collision_candidate
 #print axioms opening_mem
 #print axioms scan_complete
