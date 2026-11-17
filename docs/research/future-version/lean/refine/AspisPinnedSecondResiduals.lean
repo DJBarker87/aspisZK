@@ -13,7 +13,10 @@ open AspisR1 AspisWideTower OraclePortCompactDraft OraclePortSelectedDraft Oracl
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisRefine.Pinned
 open scoped BigOperators
-local instance pinnedWideField : Field WideExact := inferInstance
+local instance r40M31Field : Field AspisV8R15.ExactTowerBase.M31Exact := inferInstance
+local instance r40CM31Field : Field AspisV8R15.ExactTowerBase.CM31Exact := inferInstance
+local instance r40QM31Field : Field AspisV8R15.ExactTowerBase.QM31Exact := inferInstance
+local instance r40WideField : Field WideExact := inferInstance
 attribute [local irreducible] QuadraticAlgebra.instField ZMod.instField
 attribute [local irreducible] words proofBytes PinnedOpeningPayloads FinalMessageValues
   PinnedSecondValues word SelectedOpeningData.data ConcreteProjection.secondEncoder
