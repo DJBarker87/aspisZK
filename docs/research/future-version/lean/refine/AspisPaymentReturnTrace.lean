@@ -8,6 +8,56 @@ noncomputable section
 namespace AspisRefine.Payment
 open Aeneas Aeneas.Std
 
+/-- Instrument only the pinned entry wrapper: its real setter call is
+retained, and its output value is recorded at that call. This definition is
+NOT an implementation of the validator and is not substituted for it. -/
+def sourceReturnTrace (program : solana_pubkey.Pubkey)
+    (accounts : Slice AspisX1.solana_account_info.AccountInfo) (data : Slice U8) :
+    Result (core.result.Result ReturnWrites AspisX1.solana_program_error.ProgramError) := do
+  let admitted ← AspisX1.pool_route.admitted data
+  if admitted then
+    let r ← AspisX1.r1_pool_adapter.process program accounts data
+    match r with
+    | .Err e => .ok (.Err e)
+    | .Ok none => .ok (.Ok [])
+    | .Ok (some output) =>
+      AspisX1.set_return_data_v1 (Array.to_slice output)
+      .ok (.Ok [(program,alloc.slice.Slice.into_vec (Array.to_slice output))])
+  else .ok (.Err .InvalidInstructionData)
+
+/-- Successful returned bytes have exactly one final setter in the entry
+wrapper, immediately followed by return. Earlier adapter effects are not
+included in this wrapper-only trace; its last setter overrides them. -/
+theorem source_trace_of_bytes (program : solana_pubkey.Pubkey)
+    (accounts : Slice AspisX1.solana_account_info.AccountInfo) (data : Slice U8)
+    (bytes : Array U8 792#usize)
+    (hp : AspisX1.r1_pool_adapter.process program accounts data = .ok (.Ok (some bytes)))
+    (h : AspisX1.process_r1_cost_probe_instruction program accounts data = .ok (.Ok ())) :
+    sourceReturnTrace program accounts data =
+      .ok (.Ok [(program,alloc.slice.Slice.into_vec (Array.to_slice bytes))]) := by
+  obtain ⟨ha,hs⟩ := AspisRefine.Adapter.instruction_emits_buffer program accounts data bytes hp h
+  simp [sourceReturnTrace,ha,hp,hs]
+
+/-- The exact source setter, plus the atomic form-5 contract, produces a
+single byte-preserving boundary write. This is not yet the whole runtime
+invocation trace; that identification is P1ACC-JOIN-EXEC/RETURN-LAST. -/
+theorem payment_form5_write
+    (setWrites : solana_pubkey.Pubkey → Slice U8 → Result ReturnWrites)
+    (form5 : AspisContracts.RuntimeReturnData.paymentSetWrite setWrites)
+    (program : solana_pubkey.Pubkey)
+    (accounts : Slice AspisX1.solana_account_info.AccountInfo) (data : Slice U8)
+    (bytes : Array U8 792#usize)
+    (hp : AspisX1.r1_pool_adapter.process program accounts data = .ok (.Ok (some bytes)))
+    (h : AspisX1.process_r1_cost_probe_instruction program accounts data = .ok (.Ok ())) :
+    ∃ returned : alloc.vec.Vec U8,
+      returned.slice.val = bytes.val ∧
+      setWrites program (Array.to_slice bytes) = .ok [(program,returned)] := by
+  apply form5 program (Array.to_slice bytes)
+  · change bytes.val.length ≤ 1024
+    have hb : bytes.val.length = 792 := bytes.property
+    omega
+  · exact (AspisRefine.Adapter.instruction_emits_buffer program accounts data bytes hp h).2
+
 /-- Conditional RETURN assembly from the actual last-setter event. Neither
 successful source computation nor form 5 alone supplies `trace`: its deployed
 execution instance is P1ACC-JOIN-EXEC/RETURN-LAST, explicitly open below. -/
@@ -48,6 +98,8 @@ theorem payment_runtime_graph (dc : DataCells) (lc : LamportCells)
     concrete_of_execution dc lc instruction infos bytes data hp h hbytes,
     (AspisRefine.Adapter.instruction_emits_buffer _ _ _ bytes hp h).2⟩
 
+#print axioms source_trace_of_bytes
+#print axioms payment_form5_write
 #print axioms payment_return_from_trace
 #print axioms payment_runtime_graph
 end AspisRefine.Payment
