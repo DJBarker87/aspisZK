@@ -12,12 +12,12 @@ def mapOuter {α β : Type} (f : α → β) (r : Result α) : Result β := do
   .ok (f x)
 
 theorem mapOuter_bind {α β γ : Type} (f : β → γ) (r : Result α) (k : α → Result β) :
-    mapOuter f (r >>= k) = r >>= fun x => mapOuter f (k x) := by
-  simp only [mapOuter,bind_assoc,bind_ok]
+    mapOuter f (Aeneas.Std.bind r k) = Aeneas.Std.bind r (fun x => mapOuter f (k x)) := by
+  simp only [mapOuter,Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok]
 
 theorem bind_mapOuter {α β γ : Type} (f : α → β) (r : Result α) (k : β → Result γ) :
-    (mapOuter f r >>= k) = r >>= fun x => k (f x) := by
-  simp only [mapOuter,bind_assoc,bind_ok]
+    Aeneas.Std.bind (mapOuter f r) k = Aeneas.Std.bind r (fun x => k (f x)) := by
+  simp only [mapOuter,Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok]
 
 theorem mapOuter_ok {α β : Type} (f : α → β) (x : α) :
     mapOuter f (.ok x) = .ok (f x) := by simp only [mapOuter,bind_ok]
@@ -30,13 +30,13 @@ def mapInner {α β ε δ : Type} (f : α → β) (g : ε → δ) :
 theorem mapDecoded_outer {α β ε δ : Type} (f : α → β) (g : ε → δ)
     (r : Result (core.result.Result α ε)) : mapDecoded f g r = mapOuter (mapInner f g) r := by
   unfold mapDecoded mapOuter
-  apply congrArg (fun k => r >>= k)
+  apply congrArg (fun k => Aeneas.Std.bind r k)
   funext x
   cases x <;> rfl
 
 theorem bind_same {α β : Type} (r : Result α) (k l : α → Result β)
-    (h : ∀ x, k x = l x) : (r >>= k) = (r >>= l) := by
-  exact congrArg (fun k => r >>= k) (funext h)
+    (h : ∀ x, k x = l x) : Aeneas.Std.bind r k = Aeneas.Std.bind r l := by
+  exact congrArg (fun k => Aeneas.Std.bind r k) (funext h)
 
 #print axioms mapOuter_bind
 #print axioms mapOuter_ok
