@@ -367,7 +367,7 @@ theorem frontier_image_block (a : Array (Array U32 8#usize) 20#usize)
     simp only [Array.getElem!_Nat_eq] at hnode
     have he := (List.getElem!_slice (48+32*i.val) (80+32*i.val) j
       (frontierImage a bytes).val (by omega)).trans hnode
-    simpa only [List.getElem!_eq_getElem hj,List.getElem!_eq_getElem hj2] using he
+    simpa only [getElem!_pos, hj, hj2] using he
 
 #print axioms frontier_image_block
 #print axioms frontier_put_get
