@@ -19,12 +19,16 @@ def terminalLane (k : Fin 29) : WideExact := R0P.SemSource.laneAt terminalPublic
 def terminalMask : WideExact := R0P.Mask.maskClaimsR0 ConcretePackBasis.basis
   (PinnedY 0) (PinnedY 3) terminalAlpha
 
+attribute [local irreducible] TerminalChallenges PinnedY word
+
 theorem terminal_parts : terminalArithmetic = terminalMask + TerminalChallenges 14 *
     (R0P.SemSource.eqValue terminalZc terminalAlpha *
       (∑ k : Fin 29, TerminalChallenges 2 ^ k.val * terminalLane k) +
       TerminalChallenges 13 * PinnedY 0 26 +
       TerminalChallenges 13 * TerminalChallenges 13 *
         ((1 - R0P.SemSource.activeAt terminalAlpha) * PinnedY 0 26)) := by
+  unfold terminalArithmetic R0P.Mask.terminalZ R0P.SemSource.terminalValue
+  unfold terminalMask terminalLane terminalPublic terminalAlpha terminalZc terminalOpenings terminalSelector
   rfl
 #print axioms terminal_parts
 end AspisRefine.PinnedArithmetic
