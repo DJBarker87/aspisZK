@@ -141,6 +141,49 @@ theorem freshKS_simulator_mass (iv : State) (Q n c : Nat)
   rw [← eq]
   exact fresh.2
 
+/-- Original RR FreshKS reaches the exact round-36 origin arms, retaining
+its collision and private-bank alternatives. In the simulator arm the SAME
+freshness is now against actual invocation draws, with no inclusion premise. -/
+theorem freshKS_origin_split (D : LiteralByteProtocol.Decoder)
+    (P : Program Bytes State Outcome) (T : Trace Tape (Outcome × Bool))
+    (same : erase T = AspisRR.experiment D AspisR33.dV_aspisR33 P)
+    (drawn : DrawsObserver Tape) (B : Nat)
+    (budget : ∀ H : Bytes → State, (eval H P).1.length ≤ B)
+    (H : Bytes → State) (coins : HonestIdeal.Coins)
+    (fresh : RootSplit.FreshKS (produced T drawn)
+      (eval H (AspisRR.experiment D AspisR33.dV_aspisR33 P)) coins)
+    (clean : ¬ RecordedBinaryExperimentBin.binaryCollision (B+1111)
+      (eval H (AspisR33.exp D (Round34.forgeryProver P)))) :
+    let whole : FinalWhole := fun _ => Round35.exactWhole D (Round34.forgeryProver P) (snapshot H T)
+    FinalOriginHit .adversary whole (snapshot H T) ∨
+    FinalOriginHit .sampler whole (snapshot H T) ∨
+    FreshSimulatorStart drawn whole (snapshot H T) ∨
+    FinalOriginHit .verifier whole (snapshot H T) ∨
+    GSConcreteByteDecoderBank.failed
+      (AspisWide.GSConcreteReceivedWordInputs.fromWords
+        (RawCutWordsFromRunExecutableBin.initialWordsFromRun
+          (eval H (AspisR33.exp D (Round34.forgeryProver P))))
+        (fun _ => RawCutWordsFromRunExecutableBin.finalWordFromRun
+          (eval H (AspisR33.exp D (Round34.forgeryProver P))))) coins := by
+  intro whole
+  obtain (⟨unused,hit⟩ | bank) := Round34.freshKS_prefix_or_bank D P B budget
+    (produced T drawn) H coins fresh clean
+  · have roots : ∀ v ∈ (run H T).2.2.2,
+        ∀ root ∈ ParsedAttachment.parsedRoots (run H T).2.1.1.forgery.stored,
+          root ∉ (drawn v.publicInput v.history v.call).roots := by
+      apply (fresh_roots_iff T drawn H).mp
+      rw [same]
+      exact unused
+    rcases Round35.exact_prefix_origins D P T same H hit with adv | sampler | sim | verifier
+    · exact Or.inl adv
+    · exact Or.inr (Or.inl sampler)
+    · exact Or.inr (Or.inr (Or.inl ⟨roots,sim⟩))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl verifier)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr bank)))
+
+#print axioms freshKS_origin_split
+#check @freshKS_origin_split
+
 #print axioms call_hit_root
 #print axioms simulator_hit_root
 #print axioms freshKS_simulator_mass
