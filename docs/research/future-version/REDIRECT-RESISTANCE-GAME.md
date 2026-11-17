@@ -296,3 +296,12 @@ on origin and replayed from the pushed commit.
 - codex/pv-c5a2-20261116 acc4109dfdb: traversal association, partial. Local.
 - codex/pv-sim-20261116 and lanes 1g (89f4416422f), 4 (7670f064a2a), 5 (2edc1da252c), 23g (40cbd1426c7): simulator
   and prover-check slices. Local.
+
+### 13.1 Update (17 November 2026): commitment-tree re-key done
+codex/pv-c56-20261115 is re-keyed and replayed against the CURRENT pin's emission (ea976ef67b6): "C56 REKEY OK" at
+af721f32bf3, still LOCAL, NOT ON ORIGIN. Of 327 emitted declarations in the transitive closure of its 91 modules, all
+327 are textually identical apart from the normalised source-directory prefix. The one non-identical caller,
+prover.prove_from_semantics, gained a second prover-check call outside the consumed fragment. All 91 modules exit 0,
+and all 329 axiom lists match the earlier ledger, with no proof text changed. Hypotheses: HostHashvReadsModelOracle,
+PlatformWord64. Externals: aspis_prover.host_hashv, TryReserveError, Vec.try_reserve_exact. The section-13 entry's
+caveat "pin 3df10 emission, re-key pending" is superseded by "current pin, local commit af721f32bf3, pending push".
