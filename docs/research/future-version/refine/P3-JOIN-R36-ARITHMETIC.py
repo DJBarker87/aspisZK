@@ -54,7 +54,7 @@ for stem,cs,x,meta in specs:
   text,acc=cell(stem+f'Cell{i:02}',cs[i],x,acc);s+=text;results[i]=acc
  s+='attribute [local irreducible] horner word\n'
  s+=f'def {stem}Tail{len(cs)} : List WideExact := []\n'
- s+=f'theorem {stem}Horner{len(cs)} : horner {stem}Point {stem}Tail{len(cs)} = {w(zero)} := by rw [horner,word]; rfl\n'
+ s+=f'theorem {stem}Horner{len(cs)} : horner {stem}Point {stem}Tail{len(cs)} = {w(zero)} := by rw [{stem}Tail{len(cs)},horner,word]; rfl\n'
  for i in reversed(range(len(cs))):
   s+=f'def {stem}Tail{i} : List WideExact := {w(cs[i])} :: {stem}Tail{i+1}\n'
   s+=f'theorem {stem}Horner{i} : horner {stem}Point {stem}Tail{i} = {w(results[i])} := by\n'

@@ -69,7 +69,7 @@ theorem Opening0Cell00 : (word 863329223 1007486469 1721116756 997706120 1834414
   · exact (ZMod.intCast_eq_intCast_iff' (8414415435744564500) 1235900825 2147483647).mpr (by norm_num)
 attribute [local irreducible] horner word
 def Opening0Tail7 : List WideExact := []
-theorem Opening0Horner7 : horner Opening0Point Opening0Tail7 = (word 0 0 0 0 0 0 0 0) := by rw [horner,word]; rfl
+theorem Opening0Horner7 : horner Opening0Point Opening0Tail7 = (word 0 0 0 0 0 0 0 0) := by rw [Opening0Tail7,horner,word]; rfl
 def Opening0Tail6 : List WideExact := (word 984789774 311596910 655651083 1961483256 844261772 128083469 1601503095 780112270) :: Opening0Tail7
 theorem Opening0Horner6 : horner Opening0Point Opening0Tail6 = (word 984789774 311596910 655651083 1961483256 844261772 128083469 1601503095 780112270) := by
   rw [Opening0Tail6]

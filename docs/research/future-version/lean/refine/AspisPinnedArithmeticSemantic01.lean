@@ -171,7 +171,7 @@ theorem Semantic01Cell00 : (word 1590618916 1579218560 355396973 907345019 0 0 0
   · exact (ZMod.intCast_eq_intCast_iff' (5363848824893578463) 1905134860 2147483647).mpr (by norm_num)
 attribute [local irreducible] horner word
 def Semantic01Tail28 : List WideExact := []
-theorem Semantic01Horner28 : horner Semantic01Point Semantic01Tail28 = (word 0 0 0 0 0 0 0 0) := by rw [horner,word]; rfl
+theorem Semantic01Horner28 : horner Semantic01Point Semantic01Tail28 = (word 0 0 0 0 0 0 0 0) := by rw [Semantic01Tail28,horner,word]; rfl
 def Semantic01Tail27 : List WideExact := (word 1072199687 47755270 1756636756 338743889 0 0 0 0) :: Semantic01Tail28
 theorem Semantic01Horner27 : horner Semantic01Point Semantic01Tail27 = (word 1072199687 47755270 1756636756 338743889 0 0 0 0) := by
   rw [Semantic01Tail27]
