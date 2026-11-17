@@ -3552,3 +3552,16 @@ mapping, and its full numerical four-parameter region be stated honestly.
 
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+## Lead review of round 33 (zk-11, 17 November 2026)
+
+Accepted as partial. 6/6 clean, all compiled in X20. Proved:
+- accepted_decodes: Decodes40 follows from acceptance, collision cleanliness and the total pre-verifier budget, with no decoding premise on the caller;
+- the exact accepted-prefix transcript attachment;
+- the model work ledger;
+- the conditional m = 88 coverage kernel (rho88 ≈ 2^-258.03);
+- the fallback arithmetic, stated with poleCap as a parameter and the deployment-facing candidate at 1088, tied to the client pin.
+The (a)/(b)/(c) rule: (c) APPLIES for now. The join of accepted_hit_in_prefix to FreshKS is not proved, so 975·capMax stays. fallback_fails_through_27 proves the expression fails for EVERY Q_H ≤ 27, for all call budgets and all nonnegative residuals. baseline_minimum gives 28 as the first passing value ONLY for the optimistic baseline (Q_P = 0, unknown residuals set to zero). The record correctly refuses to call 28 a threshold for the full endpoint.
+Consequence for the contract (AGENTS.md section 2): under (c), RR_honest CANNOT meet the per-query metric ε ≤ (Q_H+1)/2^100 for Q_H ≤ 27, whatever else is proved. So for the RR row to meet the release target at every Q, the join of type (a) is REQUIRED, not an optimisation. If it cannot be proved, the RR row is reported with its exact failing range. The target is not redefined to start at 28.
+Next: the extractor-view transport of FreshKS into the repaired prefix classifier (the join); then attaching the source costs to B; the chronological reuse and preimage joins; and the endpoint.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
