@@ -196,9 +196,16 @@ theorem all_occurrences10 (path : List Nat) (ancestors : List solana_pubkey.Pubk
     allReceipts10 ancestors e = (occurrences6 path ancestors e).map Occurrence6.receipt := by
   induction e generalizing path ancestors with
   | atom => rfl
-  | seq x y hx hy => simp [allReceipts10,occurrences6,List.map_append,hx,hy]
+  | seq x y hx hy =>
+    simp only [allReceipts10,occurrences6,List.map_append]
+    rw [← hx (path ++ [0]) ancestors,← hy (path ++ [1]) ancestors]
   | call ix infos signers b a success body ih =>
-    cases success <;> simp [allReceipts10,occurrences6,ih]
+    cases success with
+    | false => rfl
+    | true =>
+      simp only [allReceipts10,occurrences6,ite_true,List.map_cons]
+      rw [← ih (path ++ [0]) (ancestors ++ [ix.program_id])]
+      rfl
 
 theorem direct_receipts10 (ix : solana_instruction.Instruction) (e : Execution21)
     (source : TokenWrites8 ix e) (ancestors : List solana_pubkey.Pubkey) :
@@ -239,6 +246,7 @@ theorem receipt_prefix10 (token key : solana_pubkey.Pubkey) (e : Execution21)
     | true =>
       by_cases program : ix.program_id = token
       · have noChildren := direct_receipts10 ix body (source.1 program) (ancestors ++ [ix.program_id])
+        simp only [program] at noChildren
         by_cases close : Closes8 ix key
         · refine ⟨⟨[(ix,ancestors)],?_⟩,?_⟩
           · simp [allReceipts10,prefixReceipts8,program,close,noChildren]
