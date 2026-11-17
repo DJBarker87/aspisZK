@@ -73,7 +73,7 @@ theorem payment_cpi_call {R : Type}
   have := clone _ _ _ hr1'; subst r1'
   have := clone _ _ _ hvc'; subst vc'
   have := clone _ _ _ hvp; subst vp'
-  simp only [Aeneas.Std.lift,bind_ok] at h
+  try simp only [Aeneas.Std.lift,bind_ok] at h
   obtain ⟨⟨returned,nextRuntime⟩,hinvoke,h⟩ := bind_ok_inv _ _ _ h
   cases returned with
   | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
