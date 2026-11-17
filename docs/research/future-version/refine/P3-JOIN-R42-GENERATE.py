@@ -108,7 +108,7 @@ for row in summary:
  for coord,proj in [('X','fst'),('Y','snd')]:
   v=row[coord.lower()]
   s+=f'theorem FirstGeometry{i:02}{coord} : AspisWide.FinalEncoder.exactCircle{coord} (K := WideExact) ⟨{q},by omega⟩ = {w((v,)+(0,)*7)} := by\n'
-  s+=f'  unfold AspisWide.FinalEncoder.exactCircle{coord}\n  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^({n}:Int)).val.{1 if coord=="X" else 2}) = _\n  rw [congrArg Prod.{proj} (first_circle_coordinates {n} {row['x']} {row['y']} CirclePower{n})]\n  rfl\n#print axioms FirstGeometry{i:02}{coord}\n'
+  s+=f'  unfold AspisWide.FinalEncoder.exactCircle{coord}\n  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^({n}:Int)).val.{1 if coord=="X" else 2}) = _\n  exact first_circle_{coord} {n} {row['x']} {row['y']} CirclePower{n}\n#print axioms FirstGeometry{i:02}{coord}\n'
  m=f'AspisPinnedFirstGeometry{i:02}';emit(m,s+end);mods.append(m);prev=m
 # Remaining first-fold arithmetic and residual consumers generated separately.
 f=rec/'P3-JOIN-R42-DATA.json';data=json.dumps(summary,indent=2)+'\n'

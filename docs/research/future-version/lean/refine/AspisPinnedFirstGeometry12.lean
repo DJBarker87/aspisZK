@@ -63,13 +63,11 @@ theorem CirclePower817280000 : (g^(817280000:Nat)).val = (1890884281,1922104497)
 theorem FirstGeometry12X : AspisWide.FinalEncoder.exactCircleX (K := WideExact) ⟨219971,by omega⟩ = (word 1890884281 0 0 0 0 0 0 0) := by
   unfold AspisWide.FinalEncoder.exactCircleX
   change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^(817280000:Int)).val.1) = _
-  rw [congrArg Prod.fst (first_circle_coordinates 817280000 1890884281 1922104497 CirclePower817280000)]
-  rfl
+  exact first_circle_X 817280000 1890884281 1922104497 CirclePower817280000
 #print axioms FirstGeometry12X
 theorem FirstGeometry12Y : AspisWide.FinalEncoder.exactCircleY (K := WideExact) ⟨219971,by omega⟩ = (word 1922104497 0 0 0 0 0 0 0) := by
   unfold AspisWide.FinalEncoder.exactCircleY
   change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^(817280000:Int)).val.2) = _
-  rw [congrArg Prod.snd (first_circle_coordinates 817280000 1890884281 1922104497 CirclePower817280000)]
-  rfl
+  exact first_circle_Y 817280000 1890884281 1922104497 CirclePower817280000
 #print axioms FirstGeometry12Y
 end AspisRefine.PinnedArithmetic
