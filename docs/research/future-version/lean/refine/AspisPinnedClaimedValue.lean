@@ -6,6 +6,7 @@ import AspisPinnedArithmeticGammaSum4
 import AspisPinnedArithmeticGammaSum5
 import AspisPinnedArithmeticKappaSum
 import AspisPinnedOpeningBoundaryArithmetic
+import AspisPinnedZeroWord
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
@@ -44,7 +45,7 @@ theorem FirstOpeningBoundaryJoin : TwoRoundComparison.boundary
       JointFunctionalBinding.claimedValue PinnedY PinnedC0 PinnedGamma PinnedKappa := by
   rw [Opening0BoundaryValue,PinnedClaimedValue,QuarterValue]
   have h := FirstBoundaryQuarterCell
-  rw [show (word 0 0 0 0 0 0 0 0) = (0 : WideExact) from rfl,zero_add] at h
+  rw [zero_word,zero_add] at h
   exact h.symm
 #print axioms PinnedClaimedValue
 #print axioms FirstOpeningBoundaryJoin

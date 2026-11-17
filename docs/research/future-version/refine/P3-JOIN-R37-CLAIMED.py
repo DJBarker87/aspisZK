@@ -29,7 +29,7 @@ def generate(stem,cs,x):
 for i,a in enumerate([4706,5170,5634,6098,6567,7031]):
  cs=[low(a+16*k) for k in range(29)];Y.append(cs);sums.append(generate(f'GammaSum{i}',cs,G))
 val=generate('KappaSum',[wide(7495)]+sums,K)
-s=''.join('import '+m+'\n' for m in mods)+'import AspisPinnedOpeningBoundaryArithmetic\n'+head
+s=''.join('import '+m+'\n' for m in mods)+'import AspisPinnedOpeningBoundaryArithmetic\nimport AspisPinnedZeroWord\n'+head
 s+='open AspisR1\n'
 s+='def PinnedY : Fin 6 → Fin 29 → WideExact := !['+','.join(f'GammaSum{i}Coefficients' for i in range(6))+']\n'
 s+=f'def PinnedGamma : WideExact := {w(G)}\ndef PinnedKappa : WideExact := {w(K)}\ndef PinnedC0 : WideExact := {w(wide(7495))}\n'
@@ -45,7 +45,7 @@ s+=f'''theorem FirstOpeningBoundaryJoin : TwoRoundComparison.boundary
       JointFunctionalBinding.claimedValue PinnedY PinnedC0 PinnedGamma PinnedKappa := by
   rw [Opening0BoundaryValue,PinnedClaimedValue,QuarterValue]
   have h := FirstBoundaryQuarterCell
-  rw [show {w(zero)} = (0 : WideExact) from rfl,zero_add] at h
+  rw [zero_word,zero_add] at h
   exact h.symm
 #print axioms PinnedClaimedValue
 #print axioms FirstOpeningBoundaryJoin
