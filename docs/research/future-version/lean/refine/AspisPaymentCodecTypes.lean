@@ -165,8 +165,8 @@ def mapDecoded {α β ε δ : Type} (f : α → β) (g : ε → δ)
     (r : Result (core.result.Result α ε)) : Result (core.result.Result β δ) := do
   let inner ← r
   match inner with
-  | .Ok x => pure (.Ok (f x))
-  | .Err e => pure (.Err (g e))
+  | .Ok x => .ok (.Ok (f x))
+  | .Err e => .ok (.Err (g e))
 
 /-- P1ACC-JOIN-CODECS-REQUEST: preserves success, exact format error,
 Aeneas failure and divergence, on the entire emitted slice domain. OPEN. -/
