@@ -206,3 +206,12 @@ saving calls per instance (proved, round 42). The wallet MUST:
   re-proofs.
 Under O1-O4 the reuse parameter is k = 1, and the coverage term is C(264,22)/C(2^18,22), about 2^-220.3. Conformance
 is checked against the wallet source (lane WALLET), and the source-to-model event attachment is proved on the RR side.
+
+## 12. Quiet panic hook around proving (added 17 November 2026, from the privacy lead's leak inventory)
+
+- Q1. The prover's checker catches a panic (prover.rs 782-792 at dd3a383a63f), but the process panic hook still prints
+  it. That output is unbounded and visible outside the process. Installing a hook is process-global, and doing it in
+  the library would add std externals to the translated closure. So this is a wallet requirement: the wallet binary's
+  entry installs a silent process panic hook before any prove call and keeps it in place for the whole call. Nothing a
+  panic produces during proving is written to stdout, stderr, logs or crash reports, or leaves the device. This is
+  the privacy lead's LEAK-RESULT.md, rows P:788 and V. It is a conformance item for the wallet lane.
