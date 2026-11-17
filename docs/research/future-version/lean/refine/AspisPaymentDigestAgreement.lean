@@ -26,8 +26,6 @@ open Lean Elab Tactic Meta in
 elab "codec_pure" : tactic => withoutRecover <| withMainContext do
   let type ← whnf (← getMainTarget)
   let some (_,lhs,rhs) := type.eq? | throwError "not equality"
-  unless lhs.isAppOf ``Aeneas.Std.Result.ok && rhs.isAppOf ``Aeneas.Std.Result.ok do
-    throwError "not pure result shape"
   evalTactic (← `(tactic| rfl))
 
 open Lean Elab Tactic Meta in
