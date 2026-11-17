@@ -63,14 +63,14 @@ theorem every_write_source {R : Type}
       (a.owner = program ∨ a.owner = system) ∧ Checked len start stop bytes ∧
       answer = .Ok () ∧ account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ()) := by
   cases source with
-  | initialize data rent r s log h =>
+  | «initialize» data rent r s log h =>
     obtain ⟨created,master,lanes,pre,writes,_,_,logEq,facts⟩ :=
       initialize_source_facts eqRow inst program system accounts data rent r s log systemId h
     rw [logEq] at member
     rcases List.mem_append.mp member with old | write
     · obtain ⟨call,_,bad⟩ := List.mem_map.mp old
       cases bad
-    · obtain ⟨slot,index,len,bound,hidx,input,owner,range,answerEq,success⟩ :=
+    · obtain ⟨slot,index,len,bound,hidx,input,owner,_,range,answerEq,success⟩ :=
         facts a start stop bytes answer write
       have same : index = slot := Result.ok_injective (hidx.symm.trans (initialize_index slot bound))
       have values := congrArg UScalar.val same
