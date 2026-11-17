@@ -2416,3 +2416,10 @@ oversized blobs, co-author lines or exit-0 sorryAx entries. Historical failed
 draft diagnostics remain in the records. Full output is in
 `RR-LEAN-ROUND28-LANDING.json`. This metadata-only addition changes no Lean
 source and does not close the remaining sampler/failure/reuse/endpoint joins.
+
+## Lead review of round 28 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved: the paid mass and the residual join use ONE runtime hq, with no HashLimit. That meets the other lead's single-budget requirement: Q_H is the same quantity the contract's per-query metric divides by. The conditional verifier-prefix mass is bounded by one verifierCharge40, with arbitrary prior and later reads retained. review_landing.py at a6c8a3e8b04: 5/5 clean.
+On the requested input ("the selected honest-sampler definition or source declaration"): the model's sampler bounds already exist. Use them rather than a new definition: R1OpeningSamplerBound.openingCap (x6-ported-src/R1OpeningSamplerBound.lean:141, committed evidence copy), QueryScanModelFailure.failureProbability (x6-ported-src/QueryScanModelFailure.lean:74), and the row-start budgets in AspisRowStarts (LiteralClassifier.budget / capMax), which bound40P already consumes.
+Open: the selected-sampler estimate from those, full verifier-event localisation, KS failure transport, adaptive reuse (m = 88), and the endpoint with its admissible (Q_H, Q_P, c) region.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
