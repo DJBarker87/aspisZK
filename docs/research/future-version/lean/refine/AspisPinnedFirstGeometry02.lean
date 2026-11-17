@@ -1,5 +1,5 @@
 import AspisPinnedFirstGeometry01
-import AspisPinnedFirstFoldCertificates
+import AspisPinnedFirstGeometryCertificates
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
@@ -65,15 +65,13 @@ theorem CirclePower622101504 : (g^(622101504:Nat)).val = (239529550,287440375) :
 theorem FirstGeometry02X : AspisWide.FinalEncoder.exactCircleX (K := WideExact) ⟨18985,by omega⟩ = (word 239529550 0 0 0 0 0 0 0) := by
   unfold AspisWide.FinalEncoder.exactCircleX
   change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^(622101504:Int)).val.1) = _
-  rw [zpow_natCast]
-  rw [congrArg Prod.fst CirclePower622101504]
+  rw [congrArg Prod.fst (first_circle_coordinates 622101504 239529550 287440375 CirclePower622101504)]
   rfl
 #print axioms FirstGeometry02X
 theorem FirstGeometry02Y : AspisWide.FinalEncoder.exactCircleY (K := WideExact) ⟨18985,by omega⟩ = (word 287440375 0 0 0 0 0 0 0) := by
   unfold AspisWide.FinalEncoder.exactCircleY
   change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^(622101504:Int)).val.2) = _
-  rw [zpow_natCast]
-  rw [congrArg Prod.snd CirclePower622101504]
+  rw [congrArg Prod.snd (first_circle_coordinates 622101504 239529550 287440375 CirclePower622101504)]
   rfl
 #print axioms FirstGeometry02Y
 end AspisRefine.PinnedArithmetic
