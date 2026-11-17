@@ -121,7 +121,7 @@ theorem overlap_alone_not_coll :
       change some 16 = some 1 at eq
       cases eq
   intro bad
-  rcases bad with ⟨_, equal | old | target⟩ | bad
+  rcases bad with ⟨_, _, equal | old | target⟩ | bad
   · have eq := congrArg (fun s : State => s 0) equal
     cases eq
   · obtain ⟨b,hit⟩ := old
