@@ -1,7 +1,7 @@
 import contracts.RuntimeFaithful31
-import AspisStateMarkerPost
+import AspisPoolMarkerCreationCalls
+import contracts.SdkTypeModels_poolPubkeyEq
 import AspisPoolWriteRanges
-import AspisStateWriteModel
 
 /-! Local marker size facts. RuntimeFaithful31 remains an explicit,
 unadopted endpoint hypothesis. -/
