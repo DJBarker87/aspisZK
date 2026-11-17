@@ -13,6 +13,7 @@ open AspisV8R19.UniformStateFirstHit
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 BinMerkle32Path OraclePortStoredExperimentC4
 open OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
+open OraclePortAllSelectedRecoveryC6
 open AspisRR.Operational VisitTrace Round50 Round51
 attribute [local instance] Classical.propDecidable
 
@@ -41,7 +42,7 @@ def OpeningAlignment (H : Bytes → State) (x : Public) (h : History) (r : SRun)
     r.eventAt j = some (.commit t l fallback pole commit origin) ∧
     receivedAt x h r j address fallback = H address ∧
     eventOrigin k j (.commit t l fallback pole commit origin) = .owned k j ⟨id,t,index⟩) ∧
-  ∀ level, level < 18 → ∃ (q : NodeReceipt) le re fallback pole commit origin,
+  ∀ level, level < 18 → ∃ q : NodeReceipt, ∃ le re fallback pole commit origin,
     q ∈ b.nodes k id t 0 ∧ q.call = k ∧ q.instanceId = id ∧ q.tree = t ∧
     q.level = level ∧ q.index = index / 2^(level+1) ∧
     inputs[level]? = some (q.address x) ∧
@@ -170,8 +171,8 @@ theorem accepted_build_alignment (H : Bytes → State) (iv : State) (n c Q : Nat
   refine ⟨ap,root,reads,opening_alignment H v.publicInput v.history v.call.privateRun
     consistent k id t _ b valid (index q kind pos) ?_ _ _ route⟩
   have bound := (q ⟨pos%22,Nat.mod_lt _ (by omega)⟩).isLt
-  unfold index
-  split <;> omega
+  dsimp only [index]
+  split <;> dsimp only <;> omega
 
 #print axioms nodes_metadata
 #print axioms opening_alignment
