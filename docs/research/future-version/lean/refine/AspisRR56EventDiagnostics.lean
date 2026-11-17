@@ -11,7 +11,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
-open AspisR1
+open AspisR1 AspisRR.VisitTrace
 attribute [local instance] Classical.propDecidable
 
 /-- A private save followed by an actual opening. The read is a cache hit. -/
@@ -26,7 +26,7 @@ def hidden (x : Public) (l : Leaf) : Invocation SRun :=
 
 theorem visible_satisfier (x : Public) (l : Leaf) : Visible (shown x l) l := by
   simp [Visible,shown,Round47.opened,Round47.trace,Round47.eraseCall,Round47.replay,
-    SRun.erase,SEvent.erase,opened,execute,step,readOne,Provenance.empty,
+    SRun.erase,SEvent.erase,opened,execute,PVSim.Round23.step,readOne,Provenance.empty,
     frameAddress,Leaf.address]
 
 theorem visible_violator (x : Public) (l : Leaf) : ¬ Visible (hidden x l) l := by
@@ -53,7 +53,7 @@ theorem hidden_read (o : Outcome) (x : Public) (l : Leaf) :
       (hidden x l) 0 .C1 l := by
   refine ⟨l.label,false,false,(l.label,[]),rfl,?_,rfl⟩
   simp [Round50.receivedAt,hidden,Round47.replay,Provenance.empty,
-    Round50.before,readOffset]
+    readOffset]
 
 theorem reuse_satisfier (o : Outcome) (x : Public) (l : Leaf) :
     ReuseAt (testObservation o [(l.address,l.label)] [.simulator] [hidden x l])
@@ -108,10 +108,10 @@ theorem supplied_violator (label : State) : ¬ SuppliedLabel [] label := by
 /-- A complete event-level collision satisfier/violator, on the same view type. -/
 theorem collision_satisfier (o : Outcome) (iv : State) :
     Collision iv 1 (testObservation o [([],iv)] [.adversary] []) := by
-  change FS.Oracle.hitsBad _ _ _
+  change hitsBad _ _ _
   left
   refine ⟨rfl,?_,Or.inl rfl⟩
-  exact ⟨∅,by simp,by simp [FS.Oracle.emptyTable]⟩
+  exact ⟨∅,by simp,by simp [emptyTable]⟩
 
 theorem collision_violator (o : Outcome) (iv : State) (Q : Nat) :
     ¬ Collision iv Q (testObservation o [] [] []) := by
