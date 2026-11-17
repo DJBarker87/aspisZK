@@ -112,18 +112,15 @@ open Lean Meta Elab Tactic in
 elab "source_chain" : tactic => withMainContext do
   let goal ← getMainGoal
   let target := (← instantiateMVars (← goal.getType)).consumeMData
-  unless target.isAppOf ``GoodLog do throwError "not a log goal {target}, repr {repr target}"
+  unless target.isAppOf ``GoodLog do throwError "not a log goal"
   let state := target.getAppArgs.back!
-  let mut diagnostic := ""
   for d in (← getLCtx).decls.toList.reverse do
     let some d := d | continue
     let t := (← instantiateMVars d.type).consumeMData
     unless t.isAppOf ``Eq do continue
-    diagnostic := diagnostic ++ " EQ"
     let lhs := t.getAppArgs[1]!
     let rhs := t.getAppArgs[2]!
     unless rhs.isAppOf ``Aeneas.Std.Result.ok do continue
-    diagnostic := diagnostic ++ " OK"
     let ret := rhs.getAppArgs.back!
     let mut args := lhs.getAppArgs
     let mut fn := lhs.getAppFn
@@ -140,7 +137,6 @@ elab "source_chain" : tactic => withMainContext do
       let rt := (← inferType inst).getAppArgs.back!
       args := #[rt,inst] ++ args
     let some f := fn.constName? | continue
-    diagnostic := diagnostic ++ " " ++ f.toString
     let table : List (Name × Name) := [
       (``processor.PoolCpiRuntimeV1.invoke, ``invoke_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed, ``invoke_signed_good),
@@ -149,26 +145,35 @@ elab "source_chain" : tactic => withMainContext do
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_v1, ``invoke_signed_copy_v1_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_owner_and_account_v1, ``invoke_signed_copy_owner_and_account_v1_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_two_v1, ``invoke_signed_copy_two_v1_good)]
-    let some (_,thm) := table.find? (fun x => x.1 == f) | continue
+    let primitive := table.find? (fun x => x.1 == f)
+    let generic := Name.str `AspisRefine.Pool.VaultConfig
+      ("safe_" ++ (f.toString.replace "AspisX2." "").replace "." "_")
+    let thm := match primitive with
+      | some (_,name) => name
+      | none => if f == ``processor.create_or_allocate_pda_v1 then
+          `AspisRefine.Pool.VaultConfig.safe_create_pda_placeholder else generic
+    let thm := if thm == `AspisRefine.Pool.VaultConfig.safe_create_pda_placeholder then
+      `AspisRefine.Pool.VaultConfig.safe_create_pda else thm
+    unless (← getEnv).contains thm do continue
     let saved ← saveState
     try
       let out ← mkAppM ``Prod.snd #[ret]
       unless ← isDefEq out state do saved.restore; continue
       let inst := args[1]!
       unless inst.isAppOf ``logged do
-        logInfo m!"not logged {repr inst}"
         saved.restore
         continue
       let original := inst.getAppArgs.back!
       let answer ← mkAppM ``Prod.fst #[ret]
-      let proof ← mkAppM thm (#[original,args[2]!,out] ++ args.extract 3 args.size ++ #[answer,mkFVar d.fvarId])
+      let proofArgs := match primitive with
+        | some _ => #[original,args[2]!,out] ++ args.extract 3 args.size ++ #[answer,mkFVar d.fvarId]
+        | none => #[original] ++ args.extract 2 args.size ++ #[answer,out,mkFVar d.fvarId]
+      let proof ← mkAppM thm proofArgs
       let gs ← goal.apply proof
       replaceMainGoal gs
       return
-    catch err =>
-      logInfo m!"source_chain failed at {f}: {err.toMessageData}"
-      saved.restore
-  throwError "no source call returning this runtime: {diagnostic}"
+    catch _ => saved.restore
+  throwError "no source call returning this runtime"
 
 macro "chain_good" : tactic => `(tactic|
   (repeat' first | assumption | source_chain | system_good))
@@ -184,7 +189,6 @@ theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     have he := Result.ok_injective h
     cases he
     chain_good
-  all_goals system_good
 
 #check @safe_create_pda
 #print axioms safe_create_pda
