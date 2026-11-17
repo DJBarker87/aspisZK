@@ -48,9 +48,19 @@ theorem verifier_frontier_image_native (a : Array (Array U32 8#usize) 20#usize)
     (bytes : Array U8 688#usize) :
     encode_pool_v1_pair_verified_afterstate_v1_loop
       ⟨⟨Array.to_slice a,0⟩,0#usize⟩ bytes = .ok (frontierImage a bytes) := by
-  simpa only [frontierIter,UScalar.ofNatCore_val_eq] using verifier_frontier_image a bytes
+  have hit : (⟨⟨Array.to_slice a,0⟩,0#usize⟩ :
+      core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array U32 8#usize))) =
+      frontierIter a 0#usize := by
+    simp only [frontierIter,UScalar.ofNatCore_val_eq]
+  rw [hit]
+  exact verifier_frontier_image a bytes
 
 #print axioms verifier_frontier_image_native
+
+#eval do
+  let out ← IO.getStdout
+  out.putStrLn "afterstate: native iterator lemma checked"
+  out.flush
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 500000 in
@@ -83,8 +93,16 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     core.iter.traits.iterator.Iterator.enumerate.default,
     afterstateWire,afterstateHeader,frontierIter,
     List.take_of_length_le]
+  run_tac do
+    let out ← IO.getStdout
+    out.putStrLn "afterstate: prefix simplified"
+    out.flush
   rw [verifier_frontier_image_native a.next_frontier]
   simp only [Aeneas.Std.bind_ok]
+  run_tac do
+    let out ← IO.getStdout
+    out.putStrLn "afterstate: frontier call rewritten"
+    out.flush
   apply congrArg (fun bytes : Array U8 688#usize =>
     (.ok (.Ok (frontierImage a.next_frontier bytes)) :
       Result (core.result.Result (Array U8 688#usize) PoolV1PairVerifierTransportErrorV1)))
