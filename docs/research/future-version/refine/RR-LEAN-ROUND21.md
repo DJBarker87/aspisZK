@@ -7001,3 +7001,10 @@ Diagnosis: for honest leaves this can only happen if two honest saves have the s
 Ruling: add a sixth charged event, DuplicateHonestLeaf (two distinct honest saves, with different (instance, tree, position), have the same leaf address). It is recorded as an event addition: it widens what is charged, which is conservative.
 Next, round 67, ONE deliverable: define DuplicateHonestLeaf, with its violator and satisfier, and prove that off it (and off Collision) every visible equal-label leaf IS the aligned owner, so Available holds and obligation 5 closes. Its mass bound joins obligation 12's sampler-min-entropy item.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 67 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. DuplicateHonestLeaf is added, with a satisfier, a violator and the record of the conservative widening. Its mass is listed under obligation 12, as the K2/E1'' sampler item.
+The remaining gap, shown by a proved local diagnostic: a VISIBLE save can be an ORDINARY event (a save not wrapped in a structured `commit`), so it has no structured owning commit. In the real prover every leaf save is made together with its leaf hash in the same loop iteration. That is exactly what the structured `commit` constructor encodes, so an honest run has no ordinary saves. This is a missing clause in the honest-prover premise, like RootsBuilt in round 54. It is not a proof gap.
+Next, round 68, ONE deliverable: add SavesStructured to the honest premise. In a NEW file, define HonestCodeWellFormed3 := HonestCodeWellFormed2 ∧ SavesStructured, where SavesStructured says every save an honest call makes occurs inside a structured `commit` event, with no ordinary save. Give a violator (the round-67 diagnostic) and a satisfier, and put its source attachment in the structured-stream item. Then derive the visible-to-owner association and Available for all 22 openings, closing obligation 5.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
