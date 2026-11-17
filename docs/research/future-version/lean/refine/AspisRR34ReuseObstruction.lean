@@ -48,7 +48,7 @@ theorem two_schedules_not_m88 (id : Repaired.CommitmentId) (root label : State) 
     ((Finset.range 44) \ (Finset.range 22)).card = 22 ∧
     88 < (foldedPullback (Finset.range 44)).card := by
   refine ⟨savesAt_root_unique _ _ _ _, savesAt_label_unique _ _ _ _, by simp, ?_, ?_⟩
-  · rw [Finset.card_sdiff (Finset.range_mono (by omega))]
+  · rw [Finset.card_sdiff_of_subset (Finset.range_mono (by omega))]
     simp
   · rw [Round32.folded_range]
     simp
