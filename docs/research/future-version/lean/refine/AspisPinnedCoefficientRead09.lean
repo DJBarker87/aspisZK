@@ -5,6 +5,10 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase
+set_option linter.unusedSimpArgs false
+set_option linter.unusedTactic false
+set_option linter.unreachableTactic false
+set_option linter.unnecessarySeqFocus false
 open AspisR1 OraclePortCompactDraft
 open AspisRefine.Pinned AspisRefine.PinnedCertificates
 def Semantic09Low : SemanticCoefficientCodec.Coefficients := fun i => ⟨Semantic09Coefficients i,by fin_cases i <;> rfl⟩
@@ -128,61 +132,61 @@ theorem Semantic09CompactRead : slice proofBytes 4253 448 = HonestCompactValues.
   · intro k hk
     interval_cases k
     · rw [slice_slice proofBytes 4253 448 0 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨0,by omega⟩,Semantic09Word00]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 16 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨1,by omega⟩,Semantic09Word01]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 32 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨2,by omega⟩,Semantic09Word02]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 48 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨3,by omega⟩,Semantic09Word03]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 64 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨4,by omega⟩,Semantic09Word04]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 80 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨5,by omega⟩,Semantic09Word05]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 96 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨6,by omega⟩,Semantic09Word06]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 112 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨7,by omega⟩,Semantic09Word07]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 128 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨8,by omega⟩,Semantic09Word08]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 144 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨9,by omega⟩,Semantic09Word09]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 160 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨10,by omega⟩,Semantic09Word10]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 176 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨11,by omega⟩,Semantic09Word11]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 192 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨12,by omega⟩,Semantic09Word12]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 208 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨13,by omega⟩,Semantic09Word13]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 224 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨14,by omega⟩,Semantic09Word14]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 240 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨15,by omega⟩,Semantic09Word15]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 256 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨16,by omega⟩,Semantic09Word16]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 272 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨17,by omega⟩,Semantic09Word17]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 288 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨18,by omega⟩,Semantic09Word18]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 304 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨19,by omega⟩,Semantic09Word19]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 320 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨20,by omega⟩,Semantic09Word20]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 336 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨21,by omega⟩,Semantic09Word21]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 352 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨22,by omega⟩,Semantic09Word22]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 368 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨23,by omega⟩,Semantic09Word23]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 384 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨24,by omega⟩,Semantic09Word24]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 400 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨25,by omega⟩,Semantic09Word25]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 416 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨26,by omega⟩,Semantic09Word26]
-      rfl
+      with_unfolding_all rfl
     · rw [slice_slice proofBytes 4253 448 432 16 (by omega),HonestCompactValues.compactValues_slice Semantic09Low ⟨27,by omega⟩,Semantic09Word27]
-      rfl
+      with_unfolding_all rfl
 theorem Semantic09Physical : sem24Physical = HonestCompactValues.compactValues Semantic09Low :=
   sem24Physical_read.symm.trans Semantic09CompactRead
 def Semantic09Payload : SemanticRecordCodec.RowPayload ⟨24,by omega⟩ :=

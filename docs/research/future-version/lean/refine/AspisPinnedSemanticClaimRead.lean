@@ -15,7 +15,7 @@ def pinnedClaimPayload : SemanticRecordCodec.RowPayload ⟨14,by omega⟩ :=
   ⟨.maskSum pinnedClaimLow,by rfl⟩
 
 theorem pinned_claim_physical : sem14Physical = HonestCompactValues.compactLow pinnedClaimLow := by
-  rfl
+  with_unfolding_all rfl
 
 theorem pinned_claim_logical : sem14Logical = SemanticRecordCodec.encode pinnedClaimPayload := by
   have h := HonestCompactValues.compactValues_expand (fun _ : Fin 1 => pinnedClaimLow)
