@@ -54,7 +54,7 @@ def Build.valid (x : Public) (h : History) (r : SRun) (t : Tree)
 is bidirectional, so unrelated leaves cannot be silently omitted. Depth is
 existential here; attachment to the pinned profile's dimensions remains open. -/
 def WellFormedTree (x : Public) (h : History) (r : SRun) : Prop :=
-  ∀ t l, Saved r t l → ∃ n (b : Build n),
+  ∀ t l, Saved r t l → ∃ (n : Nat) (b : Build n),
     b.root = l.root ∧ b.valid x h r t l.instanceId l.root 0 ∧
     ∀ q, (Saved r t q ∧ q.instanceId = l.instanceId) ↔ q ∈ b.leaves
 
@@ -145,6 +145,34 @@ theorem honest_violator (x : Public) (t : Tree) (l : Leaf) (v : State)
   exact commit_violator x t l v different
     (good () x Provenance.empty.history (fun _ => v)).1
 
+/-- A well-formed run may have a received node word with no saved tree at all.
+This is a coverage diagnostic, not an accepted-forgery counterexample. -/
+def nodeOnly (a b v : State) : SRun :=
+  ⟨[],[.ordinary (.query (.node a b) v false false (v,[]))],none⟩
+
+theorem node_only_wellformed (x : Public) (h : History) (a b v : State) :
+    WellFormedCommit x h (nodeOnly a b v) ∧
+    WellFormedTree x h (nodeOnly a b v) ∧
+    (∀ t l, ¬ Saved (nodeOnly a b v) t l) := by
+  have absent : ∀ t l, ¬ Saved (nodeOnly a b v) t l := by
+    intro t l
+    simp [Saved,nodeOnly]
+  refine ⟨?_,?_,absent⟩
+  · intro before after t l w p c o eq
+    have mem : SEvent.commit t l w p c o ∈ (nodeOnly a b v).events := by
+      rw [eq]
+      simp
+    simp [nodeOnly] at mem
+  · intro t l saved
+    exact False.elim (absent t l saved)
+
+theorem node_only_received (x : Public) (a b v : State) :
+    (Round47.drawn x Provenance.empty.history
+      (Round47.replay x Provenance.empty.history (nodeOnly a b v))).roots = [v] := by
+  simp [Round47.drawn,Round47.eraseCall,Round47.replay,PVSim.Round23.replay,
+    PVSim.Round23.drawn,drawData,receivedRoots,nodeOnly,SRun.erase,SEvent.erase,
+    Provenance.empty]
+
 #print axioms single_saved
 #print axioms commit_violator
 #print axioms commit_satisfier
@@ -152,5 +180,7 @@ theorem honest_violator (x : Public) (t : Tree) (l : Leaf) (v : State)
 #print axioms tree_satisfier
 #print axioms honest_satisfier
 #print axioms honest_violator
+#print axioms node_only_wellformed
+#print axioms node_only_received
 end AspisRR.Round49
 end
