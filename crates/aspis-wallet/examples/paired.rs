@@ -5,7 +5,7 @@
 mod support;
 use aspis_core::field::M31;
 use aspis_pool::*;
-use aspis_statement::{decode_digest_canonical, encode_digest_canonical, poseidon2::Digest};
+use aspis_statement::{decode_digest_canonical, encode_digest_canonical, pool_v1::*, poseidon2::Digest};
 use aspis_wallet::{
     ledger::DeviceLedger, spend::PreparedSpend, terminal::Deployment, upload::RetainBase,
 };

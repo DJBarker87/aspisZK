@@ -31,3 +31,12 @@ its real PASS. broadcast_supported stays fail-closed until complete evidence.
 G-E2E uses pinned ELFs only, localhost only, with secure retained keys and notes.
 G-SIZE compares the same compilation through wallet and direct OS entry in
 release on fv_slot, with separate durable ledgers and fresh nonce sets.
+
+Final implementation clarification (target not yet established): the timing
+protocol uses the SAME per-device ledger for both paths, with fresh nonce sets;
+the initial separate-ledger proposal above is superseded by E2's device rule.
+The terminal also requests the pinned verifier's required 256KiB heap. Registry
+and entry roles are canonical PDAs, not the registry program ID. Funding approval
+is currently one per publication call; re-proof needs another callback. The
+payment-level UX and genesis history-page provisioning limitations are explicit
+in CONFORMANCE.md and README.md.

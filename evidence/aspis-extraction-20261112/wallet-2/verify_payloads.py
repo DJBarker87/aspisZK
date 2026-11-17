@@ -25,7 +25,7 @@ def expand(prk,info,n):
 def lex(salt,label,ikm,s):return extract(salt,b'HPKE-v1'+s+label+ikm)
 def lexpand(prk,label,info,n,s):return expand(prk,n.to_bytes(2,'big')+b'HPKE-v1'+s+label+info,n)
 def decrypt(payload,aad):
-    assert len(payload)==144 and payload[:16]==b'ASNE'+bytes([1,0,32,0,1,0,3,0,96,0,0,0])
+    assert len(payload)==144 and payload[:16]==b'ASNE'+bytes([1,0,0,32,0,1,0,3,0,96,0,0])
     enc=payload[16:48];dh=sk.exchange(X25519PublicKey.from_public_bytes(enc))
     shared=lexpand(lex(b'',b'eae_prk',dh,kem),b'shared_secret',enc+pk,32,kem)
     context=b'\0'+lex(b'',b'psk_id_hash',b'',suite)+lex(b'',b'info_hash',info,suite)
@@ -68,15 +68,17 @@ for r,tx,final in records:
             payloads.append((data[80:],bytes(master),0,cms[0],0))
         if data.startswith(b'ASC8'):
             assert len(data)==496 and index+1==len(tx.message.instructions)-1
+            assert data[4]==1 and data[7]==1 and data[12:16]==bytes(4)
+            assert int.from_bytes(data[8:10],'little')==index and int.from_bytes(data[10:12],'little')==index+1
             request=bytes(tx.message.instructions[index+1].data)
             assert request.startswith(b'ASQ8') and hashlib.sha256(request[:320]).digest()==data[112:144]
             target=str(Pubkey.from_bytes(data[80:112]));body=assembled[target]
             pair_index=int.from_bytes(body[8:16],'little')-1;assert pair_index>=0
-            if data[7]==3:
+            if data[6]==3:
                 assert data[144:176]==cms[1] and data[176:208]==cms[2]
                 payloads.extend([(data[208:352],data[16:48],pair_index*2,cms[1],1),(data[352:496],data[16:48],pair_index*2+1,cms[2],2)])
             else:
-                assert data[7]==2 and data[176:208]==cms[3]
+                assert data[6]==2 and data[176:208]==cms[3]
                 payloads.append((data[352:496],data[16:48],pair_index*2,cms[3],3))
             if final and final['meta']['err'] is None and final['meta'].get('returnData'):
                 ret=final['meta']['returnData'];raw=base64.b64decode(ret['data'][0])
@@ -97,7 +99,7 @@ for payload,pool,index,cm,note_index in payloads:
     clear=decrypt(payload,aad);n=notes[note_index]
     expected=b'ASPN'+bytes([1,1,0,0])+bytes.fromhex(n['owner'])+n['value'].to_bytes(4,'little')+(77).to_bytes(4,'little')+bytes.fromhex(n['salt'])
     assert clear==expected
-    checks.append(dict(note_index=note_index,tag_plant='FIRE',position_plant='FIRE',real='PASS'))
-assert len(payloads)>=6 and {r['note_index'] for r in checks}=={0,1,2,3}
+    checks.append(dict(role=['deposit','transfer-recipient','transfer-change','withdrawal-change'][note_index],tag_plant='FIRE',position_plant='FIRE',real='PASS'))
+assert len(payloads)>=6 and {r['role'] for r in checks}=={'deposit','transfer-recipient','transfer-change','withdrawal-change'}
 report=dict(status='target not yet established',scheme='independent RFC9180 X25519/HKDF-SHA256/ChaCha20-Poly1305 reference',payloads=len(checks),checks=checks,proof_accounts_reconstructed=len(assembled),private_values_exported=False)
 (public/'payload-audit.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
