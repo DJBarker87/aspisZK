@@ -6,7 +6,7 @@ it does not replace the requested accepted-experiment coverage theorem. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round67
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
@@ -49,9 +49,9 @@ theorem duplicate_satisfier (o : Outcome) (x : Public) (l : Leaf) :
       [Round56.hidden x l,Round56.hidden x m]) := by
   intro m
   refine ⟨.C1,.C1,l,m,?_,?_,?_,rfl⟩
-  · exact ⟨Round56.hidden x l,by simp,⟨l.label,false,false,(l.label,[]),by
+  · exact ⟨Round56.hidden x l,by simp [Round56.testObservation],⟨l.label,false,false,(l.label,[]),by
       simp [Round56.hidden,Round47.replay]⟩⟩
-  · exact ⟨Round56.hidden x m,by simp,⟨m.label,false,false,(m.label,[]),by
+  · exact ⟨Round56.hidden x m,by simp [Round56.testObservation],⟨m.label,false,false,(m.label,[]),by
       simp [Round56.hidden,Round47.replay]⟩⟩
   · intro eq
     have pos := congrArg (fun c : CommitmentId × Tree × Nat => c.2.2) eq
@@ -61,15 +61,15 @@ theorem duplicate_satisfier (o : Outcome) (x : Public) (l : Leaf) :
 theorem duplicate_violator (o : Outcome) (x : Public) (l : Leaf) :
     ¬ DuplicateHonestLeaf
       (Round56.testObservation o [] [] [Round56.hidden x l]) := by
-  have only (t : Tree) (m : Leaf)
+  have uniqueSave (t : Tree) (m : Leaf)
       (saved : HonestSave [Round56.hidden x l] t m) : t = .C1 ∧ m = l := by
     obtain ⟨v,mem,save⟩ := saved
     have eq : v = Round56.hidden x l := by simpa using mem
     subst v
     simpa [Round49.Saved,Round56.hidden,Round47.replay] using save
   rintro ⟨t,u,a,b,ha,hb,diff,_⟩
-  obtain ⟨rfl,rfl⟩ := only t a ha
-  obtain ⟨rfl,rfl⟩ := only u b hb
+  obtain ⟨rfl,rfl⟩ := uniqueSave t a ha
+  obtain ⟨rfl,rfl⟩ := uniqueSave u b hb
   exact diff rfl
 
 /-- What nonduplication actually gives: equal input of TWO saves identifies
@@ -93,8 +93,8 @@ theorem observer_visible (x : Public) (l : Leaf) : Round56.Visible (observer x l
   simp [Round56.Visible,observer,observerRun,Round47.opened,Round47.trace,
     Round47.eraseCall,Round47.replay,SRun.erase,SEvent.erase,
     PVSim.Round23.openedObserver,PVSim.Round23.trace,opened,execute,
-    PVSim.Round23.step,readOne,Provenance.empty,eventReads,
-    Repaired.frameAddress,Repaired.completeEntry,Leaf.address]
+    PVSim.Round23.step,readOne,Provenance.empty,
+    Repaired.completeEntry,Leaf.address]
 
 /-- This observer-only code satisfies the ENTIRE retained honest-code
 predicate, for every history and oracle, with no structured saves/builds.
@@ -127,7 +127,9 @@ theorem observer_code_wellformed (l : Leaf) :
       exact False.elim (noEvent j _ (by simp) (by simp) hit)
     · intro done id t n rootEvent root hit
       exact False.elim (noEvent done _ (by simp) (by simp) hit)
-  · intro seed x h H root mem
+  · intro seed x h H
+    dsimp only
+    intro root mem
     change root ∈ (Round47.drawn x h (Round47.replay x h (observerRun l))).roots at mem
     simp [Round47.drawn,Round47.eraseCall,Round47.replay,PVSim.Round23.replay,
       PVSim.Round23.drawn,drawData,receivedRoots,observerRun,SRun.erase,SEvent.erase] at mem
@@ -153,13 +155,13 @@ theorem visible_not_owner_off_events (o : Outcome) (x : Public) (iv : State)
   let l := { base with label := v }
   let m := { l with position := l.position + 1 }
   refine ⟨l,?_,observer_visible x m,rfl,rfl,rfl,rfl,?_,?_,?_,?_⟩
-  · exact ⟨Round56.hidden x l,by simp,⟨l.label,false,false,(l.label,[]),by
+  · exact ⟨Round56.hidden x l,by simp [Round56.testObservation],⟨l.label,false,false,(l.label,[]),by
       simp [Round56.hidden,Round47.replay]⟩⟩
   · intro eq
     have pos := congrArg Leaf.position eq
     change l.position + 1 = l.position at pos
     omega
-  · have only (t : Tree) (q : Leaf)
+  · have uniqueSave (t : Tree) (q : Leaf)
         (saved : HonestSave [Round56.hidden x l,observer x m] t q) : t = .C1 ∧ q = l := by
       obtain ⟨w,mem,save⟩ := saved
       rcases List.mem_cons.mp mem with eq | mem
@@ -169,8 +171,8 @@ theorem visible_not_owner_off_events (o : Outcome) (x : Public) (iv : State)
         subst w
         simp [Round49.Saved,observer,observerRun,Round47.replay] at save
     rintro ⟨t,u,a,b,ha,hb,diff,_⟩
-    obtain ⟨rfl,rfl⟩ := only t a ha
-    obtain ⟨rfl,rfl⟩ := only u b hb
+    obtain ⟨rfl,rfl⟩ := uniqueSave t a ha
+    obtain ⟨rfl,rfl⟩ := uniqueSave u b hb
     exact diff rfl
   · change ¬ FS.hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 1)
       FS.emptyTable [(l.address,l.label)]
