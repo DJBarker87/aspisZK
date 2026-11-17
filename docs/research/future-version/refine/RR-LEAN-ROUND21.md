@@ -5770,3 +5770,13 @@ Lean files cleanly compiled in X20; no unsound additions, raised limits or
 out-of-scope paths. Retired bind-first check is informational (0); X20 is
 the binding check and passes. Exact output: RR-LEAN-ROUND43-LANDING.json.
 The review validates this prerequisite audit, not the missing endpoint.
+
+## Lead review of round 43 (zk-11, 17 November 2026)
+
+Accepted as an honest NEGATIVE endpoint round. 1/1 clean in X20. RR_honest is NOT established, and no five-parameter region or per-query figure is claimed. The audit table maps each component. THREE joins are missing:
+(1) ReusedAccept: inclusion of the accepted-reuse event in the coverage kernel, at m = 264·k with the conditional Q22 law. The round-33 kernel is at m = 88, and replacing 88 by 264·k needs the inclusion, not just the arithmetic.
+(2) The instrumented HYBRID LAW: RR_honest_round7_split's idealRunFamily is not yet the VisitTrace instrumented run (PublicHybridDensity attachment).
+(3) Quantitative WHSuccess: a whole-experiment reduction with a numeric bound. extracted_preimage gives a nullifier preimage for a given witness. For the Poseidon2 owner key and nullifier, the bound must use the owner's ADOPTED Poseidon2 assumption (NULLIFIER-BIND-1 class, 17 November), NOT 2^-256. The record warns about this correctly.
+Reporting correction, accepted: the hybrid losses Y = Σ_j(εSim_j + εErase_j + εAlias_j) sit INSIDE the pole factor, i.e. F·(idealBound + Y). Earlier prose that put Y outside is superseded. This is a reporting fix; the contract and model are unchanged.
+Next, round 44, ONE deliverable: join (1), ReusedAccept ≤ (Q_H+1)·C(264k,22)/C(2^18,22) + its alias and label terms, for the instrumented run.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
