@@ -5384,3 +5384,17 @@ prove the separately assigned per-instance reuse count k ≤ 8, or discharge
 those privacy-side source contracts when assigned; neither is claimed here.
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+### Round 41 landing review
+
+`review_landing.py HEAD origin/future-version` at 3b26f9c32b9 against
+dfae0d4447e3a65bc04c839ebd99278183ccb9ac exited 0. All 3/3 new Lean
+sources have clean hash-matched X20 compiles; no forbidden constructs,
+raised limits, missing source hashes or exit-zero compiler recovery output.
+All 13 public theorem audits use only the three logical axioms. Failed
+elaboration attempts are preserved separately and never used as final evidence.
+Only the requested record append modifies an existing file. Full output is
+[RR-LEAN-ROUND41-LANDING.json](RR-LEAN-ROUND41-LANDING.json). Subsequent changes
+save only this review receipt and paragraph. This validates the sharper
+instrumented MODEL bound, not Rust Run/Event conformance or the RR endpoint.
+Status: target not yet established.
