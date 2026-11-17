@@ -1,5 +1,5 @@
 import AspisPinnedTerminalOuter
-import AspisPinnedTerminalChallenges
+import AspisPinnedTerminalWitness
 
 /-! The semantic-terminal equality at the actual common opening view.
 RecordedAgreement is the sole condition on the recorded experiment. This
@@ -34,6 +34,14 @@ theorem terminal_common_value (view : LiteralOpeningView.View)
   change terminalArithmetic = pinnedSemanticLastValue
   simpa only [pinnedSemanticLastValue] using TerminalOuter
 
+theorem terminal_input_value (i : RecordedBinaryExperimentBin.SourceInputs)
+    (view : LiteralOpeningView.View) (hpub : i.decoded = pinnedDecodedPublic)
+    (hch : ∀ j : Fin 25, (view.semantic.map Prod.snd).getD j.val 0 = TerminalChallenges j)
+    (hy : i.data.Y = PinnedY) :
+    R3SemanticRemainingJoins.terminal i.decoded view i.data = pinnedSemanticLastValue := by
+  rw [hpub]
+  exact terminal_common_value view i.data hch hy
+
 /-- The terminal is evaluated at the common view and Y returned by the
 actual first-33 transcript readers, under finite recorded agreement only. -/
 theorem pinned_semantic_terminal_of_recorded
@@ -46,31 +54,11 @@ theorem pinned_semantic_terminal_of_recorded
       LiteralOpeningView.read (typedRows pinnedParsed pinnedQueries (AspisOneTx.take33 tr)) = some view ∧
       R3SemanticRemainingJoins.terminal i.decoded view i.data = pinnedSemanticLastValue := by
   dsimp only
-  obtain ⟨i,hq,hi,hm,_,_⟩ := pinned_source_input_of_recorded D E H hrecord
-  obtain ⟨view,hv,hd⟩ := pinned_matching_read_of_recorded D E H hrecord
-  have he : typedRows pinnedParsed pinnedQueries (AspisOneTx.take33
-      (LiteralTranscript.erasePrefix (pinnedTranscript D E H 40))) = pinnedReadRows D E H := by
-    rw [pinned_transcript_messages]
-    exact Messages.typedRows_take33 _ _ _
-  have hp := (input_fields pinnedParsed pinnedQueries (AspisOneTx.take33
-      (LiteralTranscript.erasePrefix (pinnedTranscript D E H 40))) i hi).1.1
-  change SemanticPublicWire.parsePublic (pinnedTranscript D E H 40).statement.pubBytes = some i.decoded at hp
-  rw [AspisR33.transcript_statement] at hp
-  change SemanticPublicWire.parsePublic publicBytes = some i.decoded at hp
-  have hdecoded : i.decoded = pinnedDecodedPublic :=
-    Option.some.inj (hp.symm.trans pinned_public_parse)
-  rw [he,hd] at hm
-  have same := (Option.some.inj hm).symm
-  have hy : i.data.Y = PinnedY := by
-    rw [same,SelectedOpeningData.data_Y]
-    exact PinnedYFromPayloads
-  refine ⟨i,view,hq,hi,?_,?_⟩
-  · rw [he]
-    exact hv
-  · rw [hdecoded]
-    exact terminal_common_value view i.data
-      (terminal_common_challenges_of_recorded D E H hrecord view hv) hy
+  obtain ⟨i,view,hq,hi,hv,hv',hpub,hy⟩ := pinned_terminal_witness_of_recorded D E H hrecord
+  exact ⟨i,view,hq,hi,hv,terminal_input_value i view hpub
+    (terminal_common_challenges_of_recorded D E H hrecord view hv') hy⟩
 
 #print axioms terminal_common_value
+#print axioms terminal_input_value
 #print axioms pinned_semantic_terminal_of_recorded
 end AspisRefine.PinnedArithmetic
