@@ -117,6 +117,24 @@ theorem off_pole_allowed {C : Type} (refusing : C → Challenge → Finset Chall
     List.length_singleton, Nat.reduceLT, Nat.reduceEqDiff, false_and, or_false]
   exact miss
 
+/-- Explicit bounded refusal set and violator, with no pole-membership premise. -/
+theorem explicit_failure :
+    RefusalBound (fun (_ : Unit) (_ : Challenge) => ({0} : Finset Challenge)) ∧
+    Failure (fun (_ : Unit) (_ : Challenge) => ({0} : Finset Challenge))
+      [⟨(),0,0⟩] none := by
+  constructor
+  · intro c lambda
+    simp only [Finset.card_singleton]
+    omega
+  · exact pole_violator _ ⟨(),0,0⟩ (Finset.mem_singleton_self 0) none
+
+/-- Explicit allowed audit. This is event-predicate satisfiability, not an
+assertion that this synthetic audit is the honest provider's recorded run. -/
+theorem explicit_allowed :
+    ¬ Failure (fun (_ : Unit) (_ : Challenge) => (∅ : Finset Challenge))
+      [⟨(),0,0⟩] none :=
+  off_pole_allowed _ ⟨(),0,0⟩ (Finset.notMem_empty 0) none
+
 /-- The public/relation premises have an explicit inhabitant on X20. This
 is not yet an inhabitant of the missing honest-event/output premises. -/
 theorem relation_inhabited :
@@ -131,6 +149,8 @@ theorem relation_inhabited :
 #print axioms pole_violator
 #print axioms cap_violator
 #print axioms off_pole_allowed
+#print axioms explicit_failure
+#print axioms explicit_allowed
 #print axioms relation_inhabited
 end AspisRefine.Complete
 end
