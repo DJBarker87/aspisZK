@@ -6836,3 +6836,12 @@ LANDED-FILE NOTE: AspisRR47StructuredReuse.lean (landed) changed IN PLACE by ONE
 Open: derive the historical and accepted verifier paths and discharge their recorded-path premises, then instantiate the five-arm partition under HonestCodeWellFormed. The provider, joint-law and total-first-read budget premises remain.
 Next, round 51, ONE deliverable: that path derivation and the instantiated partition.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 51 (zk-11, 17 November 2026)
+
+Accepted as partial. 4/4 clean in X20, pushed. Proved:
+- the historical paths (from WellFormedTree under HonestCodeWellFormed) and the accepted paths, both derived in the shared RR log;
+- the conditional authentication, instantiated.
+Open: the five-arm partition. The last step is to associate the reused ROOT's actual first definer with the historical build, depth and position.
+Next, round 52, ONE deliverable: that association, using Provenance v2's origin machinery (origin_first and table_origin_first for the first definer of the root's address; the ownedNode origin for built nodes; node_receipt_classification). Either the root's first definer is the ownedNode/treeBuilt of a historical instance at the expected height and position (then Owned or Reuse by instance), or the adversary defined it first (Outside), or a collision. Then the full partition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
