@@ -67,7 +67,11 @@ private theorem create_preparation_eq :
       .CreateAndInitialize .InitializedEmpty = .ok false := by
   unfold processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq
     processor.VaultPreparationV1.read_discriminant
-  rfl
+  congr 1
+  simp only [decide_eq_false_iff_not]
+  intro he
+  have hv := congrArg IScalar.val he
+  scalar_tac at hv
 
 /-- The newly created route must pass the copied post-CPI validator. -/
 theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1 R)

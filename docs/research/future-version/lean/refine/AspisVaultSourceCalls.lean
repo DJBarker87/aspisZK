@@ -89,13 +89,13 @@ macro "system_good" : tactic => `(tactic|
 open Lean Meta Elab Tactic in
 elab "source_chain" : tactic => withMainContext do
   let goal ← getMainGoal
-  let target ← instantiateMVars (← goal.getType)
+  let target := (← instantiateMVars (← goal.getType)).consumeMData
   unless target.isAppOf ``GoodLog do throwError "not a log goal {target}, repr {repr target}"
   let state := target.getAppArgs.back!
   let mut diagnostic := ""
   for d in (← getLCtx).decls.toList.reverse do
     let some d := d | continue
-    let t ← instantiateMVars d.type
+    let t := (← instantiateMVars d.type).consumeMData
     unless t.isAppOf ``Eq do continue
     diagnostic := diagnostic ++ " EQ"
     let lhs := t.getAppArgs[1]!
@@ -150,7 +150,7 @@ elab "source_chain" : tactic => withMainContext do
   throwError "no source call returning this runtime: {diagnostic}"
 
 macro "chain_good" : tactic => `(tactic|
-  (first | assumption | source_chain))
+  (repeat' first | assumption | source_chain | system_good))
 
 theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (runtime : R × List (CallRecord R)) (payer : solana_account_info.AccountInfo) (payer_owner : solana_pubkey.Pubkey) (account : solana_account_info.AccountInfo) (system_program_account : solana_account_info.AccountInfo) (exact_bytes : Std.Usize) (owner : solana_pubkey.Pubkey) (signer_seeds : Slice (Slice Std.U8)) (answer : core.result.Result Unit solana_program_error.ProgramError)
