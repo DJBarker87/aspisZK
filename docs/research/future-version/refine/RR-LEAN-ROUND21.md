@@ -1107,3 +1107,10 @@ SHA256 `7af344c76efa7be841d8b4188f26db7ebceea59564a7cad8baeddabb93f8069c`.
 ```
 
 Status: target not yet established.
+
+Round-22 landing review at `6daba9dd2f5`: 4/4 final source hashes have clean
+exit-0 bind-first compile entries. No unsound constructs, raised limits,
+outside-path edits, oversized blobs or co-author lines. Historical failed
+draft axiom output is retained and does not count as final evidence. Exact
+output: RR-LEAN-ROUND22-LANDING.json. This metadata-only addition changes no
+Lean source. Tasks 3–4 remain open. Status: target not yet established.
