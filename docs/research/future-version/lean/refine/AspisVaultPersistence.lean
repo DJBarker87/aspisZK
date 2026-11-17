@@ -68,8 +68,8 @@ theorem step_preserves {R : Type} (tokenProgram pda : solana_pubkey.Pubkey)
     Configured tokenProgram pda after := by
   cases hs with
   | unchanged => exact hc
-  | poolAdmin before after entry member admin => exact False.elim (noAdmin entry member admin)
-  | outsideAdmin before after signer authorized notPda =>
+  | poolAdmin after entry member admin => exact False.elim (noAdmin entry member admin)
+  | outsideAdmin after signer authorized notPda =>
     rcases hc with ⟨howner,ha,hd,hamount,hclose,hnative,hlive⟩
     rcases authorized with he | he | he
     · exact False.elim (notPda (he.trans ha))
