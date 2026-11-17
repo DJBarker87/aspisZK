@@ -36,8 +36,7 @@ theorem actual_ordinary (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   change (eval H (LiteralByteSampler.samp r _ (pf r)).toProgram).2.2 = _
   rw [sampler_erased r _ _ b shape,
     RawCutLiteralStateSuccessor.ordinary_payload_state H _ b r hr0 hr26 hr31]
-  rw [OraclePortFrameShapesC6.absorb_bytes]
-  rw [advanceA,Addr.toBytes_ofBytes]
+  simp only [UnifiedSampler.absorb,absorbA,advanceA,Addr.toBytes_ofBytes]
   rfl
 
 theorem actual_reseed (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
@@ -50,12 +49,11 @@ theorem actual_reseed (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   change (eval H (LiteralByteSampler.samp 26 _ (pf 26)).toProgram).2.2 = _
   rw [sampler_erased 26 _ _ b shape,
     RawCutLiteralStateSuccessor.reseed_payload_state H _ b]
-  rw [OpeningReseedFrame.addr_bytes,OraclePortFrameShapesC6.absorb_bytes,
-    advanceA,Addr.toBytes_ofBytes]
   have statement : (LiteralTranscript.erasePrefix
       ((LiteralByteProtocol.protocol D).transcript H x pf 26)).statement = x := by
     exact FS2.transcript_statement _ H x pf 26
   rw [statement]
+  simp only [OpeningReseedFrame.addr,UnifiedSampler.absorb,absorbA,advanceA,Addr.toBytes_ofBytes]
   rfl
 
 /-- The byte recurrence used by the predicate is the semantic recurrence,
@@ -68,7 +66,7 @@ theorem semantic_build_step (H : Bytes → State) (x : Public) (c1 : State)
   have div : (2*r+1-1)/2 = r := by omega
   rw [show 2*r+2 = (2*r+1)+1 by omega,buildState,
     show 2*r+1 = (2*r)+1 by omega,buildState]
-  simp [producingInput,show 2*r+1 ≠ 0 by omega,show 2*r+1 ≠ 1 by omega,
+  simp [producingInput,show r ≠ 0 by omega,show 2*r+1 ≠ 0 by omega,show 2*r+1 ≠ 1 by omega,
     show 2*r+1 ≠ 55 by omega,show 2*r+1 ≤ 54 by omega,odd,div,
     show 2*r+2 ≠ 0 by omega,show 2*r+2 ≠ 1 by omega,
     show 2*r+2 ≠ 55 by omega,show 2*r+2 ≤ 54 by omega,
@@ -79,7 +77,7 @@ theorem opening_build_step (H : Bytes → State) (x : Public) (c1 : State)
     buildState H x c1 p (2*r+3) = H (Fixed.advanceInput
       (H (RawTranscriptFrameBytes.absorb (buildState H x c1 p (2*r+1)) r (p r)))) := by
   have even : (2*r+2) % 2 = 0 := by omega
-  have div : (2*r+2-56)/2+27 = r := by omega
+  have div : (2*r-54)/2+27 = r := by omega
   rw [show 2*r+3 = (2*r+2)+1 by omega,buildState,
     show 2*r+2 = (2*r+1)+1 by omega,buildState]
   simp [producingInput,show 2*r+2 ≠ 0 by omega,show 2*r+2 ≠ 1 by omega,
