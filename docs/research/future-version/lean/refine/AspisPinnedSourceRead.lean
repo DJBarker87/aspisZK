@@ -9,7 +9,7 @@ noncomputable section
 namespace AspisRefine.Pinned
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw
-open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft
+open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
 
 /-- The completed causal query tail is the recorded ordered query list. -/
 theorem pinned_query_tail_of_recorded (D : LiteralByteProtocol.Decoder)
