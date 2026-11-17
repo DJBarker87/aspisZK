@@ -102,7 +102,8 @@ elab "system_good" : tactic => withMainContext do
     let some (_,ctor) := table.find? (fun x => lhs.isAppOf x.1) | continue
     unless ← isDefEq rhs.getAppArgs.back! ix do continue
     let built ← mkAppM ctor (lhs.getAppArgs ++ #[mkFVar d.fvarId])
-    let result ← mkAppM ``Or.inl #[built]
+    let some expanded ← unfoldDefinition? target | throwError "cannot unfold safety"
+    let result := mkApp3 (mkConst ``Or.inl) expanded.getAppArgs[0]! expanded.getAppArgs[1]! built
     closeMainGoal `system_good result
     return
   throwError "no System builder equation"

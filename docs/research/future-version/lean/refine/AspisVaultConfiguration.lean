@@ -67,11 +67,9 @@ private theorem create_preparation_eq :
       .CreateAndInitialize .InitializedEmpty = .ok false := by
   unfold processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq
     processor.VaultPreparationV1.read_discriminant
-  congr 1
-  simp only [decide_eq_false_iff_not]
-  intro he
-  have hv := congrArg IScalar.val he
-  scalar_tac at hv
+  apply congrArg Result.ok
+  apply decide_eq_false_iff_not.mpr
+  scalar_tac
 
 /-- The newly created route must pass the copied post-CPI validator. -/
 theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
@@ -84,7 +82,7 @@ theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1
       .ok (.Ok ()) := by
   unfold processor.initialize_vault_account at h
   rw [create_preparation_eq] at h
-  simp only [bind_ok, Bool.false_eq_true, ite_false] at h
+  simp only [bind_ok, Bool.false_eq_true, ite_false, core.convert.FromSame.from, Aeneas.Std.lift] at h
   accepted_steps h
   all_goals
     have he := Result.ok_injective h
