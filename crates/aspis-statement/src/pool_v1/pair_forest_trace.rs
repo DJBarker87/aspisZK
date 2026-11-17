@@ -90,13 +90,14 @@ pub struct PoolV1PairForestMergedC1CompilationV1 {
     pub public_statement: PoolV1PairLatePublicStatementV1,
 }
 
+#[cfg(not(test))]
 fn lane_root(input: &PoolV1PairInputNoteWitnessV1) -> Result<Digest, PoolV1PairTraceErrorV1> {
     let mut current = input
         .pair_leaf
         .leaf_digest()
         .map_err(PoolV1PairTraceErrorV1::PairLeaf)?;
-    for level in 0..20 {
-        let sibling = input.membership.siblings[level];
+    for level in 0u32..20 {
+        let sibling = input.membership.siblings[level as usize];
         current = if ((input.membership.index >> level) & 1) == 0 {
             pool_v1_tree_parent(&current, &sibling)
         } else {
@@ -104,6 +105,31 @@ fn lane_root(input: &PoolV1PairInputNoteWitnessV1) -> Result<Digest, PoolV1PairT
         };
     }
     Ok(current)
+}
+
+#[cfg(test)]
+fn lane_root_cemit2(input: &PoolV1PairInputNoteWitnessV1) -> Result<Digest, PoolV1PairTraceErrorV1> {
+    let mut current = input
+        .pair_leaf
+        .leaf_digest()
+        .map_err(PoolV1PairTraceErrorV1::PairLeaf)?;
+    for level in 0u32..20 {
+        let sibling = input.membership.siblings[level as usize];
+        current = if ((input.membership.index >> level) & 1) == 0 {
+            pool_v1_tree_parent(&current, &sibling)
+        } else {
+            pool_v1_tree_parent(&sibling, &current)
+        };
+    }
+    Ok(current)
+}
+
+#[cfg(test)]
+fn lane_root(input: &PoolV1PairInputNoteWitnessV1) -> Result<Digest, PoolV1PairTraceErrorV1> {
+    let expected = lane_root_pinned(input);
+    let actual = lane_root_cemit2(input);
+    assert_eq!(actual, expected);
+    actual
 }
 
 fn temporary_context<'a>(
@@ -249,6 +275,7 @@ fn late_append(
 }
 
 /// The public values a forest compilation is checked against.
+#[cfg_attr(test, derive(Clone, Copy))]
 struct ForestPublic {
     anchor: Digest,
     nullifier: Digest,
@@ -262,6 +289,7 @@ struct ForestPublic {
 /// run in the pre-migration order: input commitment, pair leaf, lane anchor,
 /// nullifier, recipient, change, output pair, live append, super-root
 /// canonicity, global anchor.  `recipient` is `Some` exactly for a transfer.
+#[cfg(not(test))]
 fn compile_forest_from_copies(
     input: &PoolV1PairForestInputNoteWitnessV1,
     out_value: u32,
@@ -316,29 +344,37 @@ fn compile_forest_from_copies(
     .map_err(PoolV1PairTraceErrorV1::PairLeaf)?;
     let output_pair = records.output_pair();
     let afterstate = late_append(&records, snapshot, output_pair)?;
-    if input
-        .super_root_siblings
-        .iter()
-        .flatten()
-        .any(|limb| limb.0 >= aspis_core::field::P)
-    {
+    let mut noncanonical = false;
+    let mut node = 0;
+    while node < input.super_root_siblings.len() && !noncanonical {
+        let mut limb = 0;
+        while limb < input.super_root_siblings[node].len() && !noncanonical {
+            noncanonical = input.super_root_siblings[node][limb].0 >= aspis_core::field::P;
+            limb += 1;
+        }
+        node += 1;
+    }
+    if noncanonical {
         return Err(PoolV1PairTraceErrorV1::WitnessDigest);
     }
     let anchor = records.path_digest(24);
     if anchor != public.anchor {
         return Err(PoolV1PairTraceErrorV1::AnchorMismatch);
     }
-    let banks = records.banks().ok_or(PoolV1PairTraceErrorV1::Shape)?;
+    let banks = match records.banks() { Some(banks) => banks, None => return Err(PoolV1PairTraceErrorV1::Shape) };
     validate_forest_poseidon_rows(&banks)?;
-    let private_directions = core::array::from_fn(|level| {
-        M31(if level == 0 {
+    let mut private_directions = [M31::ZERO; POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1];
+    let mut level = 0u32;
+    while (level as usize) < POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 {
+        private_directions[level as usize] = M31(if level == 0 {
             u32::from(pair.selected_second)
         } else if level <= 20 {
             (pair.membership.index >> (level - 1)) & 1
         } else {
-            u32::from(input.super_root_directions[level - 21])
-        })
-    });
+            u32::from(input.super_root_directions[(level - 21) as usize])
+        });
+        level += 1;
+    }
     let (variant, public_outputs) = match recipient_commitment {
         Some(recipient_commitment) => (
             PoolV1PairTraceVariantV1::PrivateTransfer,
@@ -385,6 +421,156 @@ fn compile_forest_from_copies(
         },
         semantic_c1: StateOnlyTraceFoundation { c1: merged },
     })
+}
+
+#[cfg(test)]
+fn compile_forest_from_copies_cemit2(
+    input: &PoolV1PairForestInputNoteWitnessV1,
+    out_value: u32,
+    recipient: Option<&PoolV1OutputNoteWitnessV1>,
+    change: &PoolV1OutputNoteWitnessV1,
+    public: ForestPublic,
+    lane_anchor: Digest,
+    snapshot: PoolV1PairLiveSnapshotV1,
+) -> Result<PoolV1PairForestMergedC1CompilationV1, PoolV1PairTraceErrorV1> {
+    let pair = &input.pair;
+    let records = CopyRecords::new(input, out_value, recipient, change, &snapshot, public.asset);
+    if pair.pair_leaf.selected_commitment(pair.selected_second) != &records.input_leaf() {
+        return Err(PoolV1PairTraceErrorV1::SelectedCommitmentMismatch);
+    }
+    if records.path_digest(1)
+        != pair
+            .pair_leaf
+            .leaf_digest()
+            .map_err(PoolV1PairTraceErrorV1::PairLeaf)?
+    {
+        return Err(PoolV1PairTraceErrorV1::SelectedCommitmentMismatch);
+    }
+    if records.path_digest(21) != lane_anchor {
+        return Err(PoolV1PairTraceErrorV1::AnchorMismatch);
+    }
+    let nullifier = records.nullifier();
+    if nullifier != public.nullifier
+        || nullifier != pool_v1_nullifier(&pair.nullifier_key, &pair.salt)
+    {
+        return Err(PoolV1PairTraceErrorV1::NullifierMismatch);
+    }
+    let change_commitment = records.change();
+    let recipient_commitment = match public.recipient_commitment {
+        Some(expected) => {
+            let recipient_commitment = records.recipient();
+            if recipient_commitment != expected {
+                return Err(PoolV1PairTraceErrorV1::RecipientCommitmentMismatch);
+            }
+            Some(recipient_commitment)
+        }
+        None => None,
+    };
+    if change_commitment != public.change_commitment {
+        return Err(PoolV1PairTraceErrorV1::ChangeCommitmentMismatch);
+    }
+    match recipient_commitment {
+        Some(recipient_commitment) => {
+            PoolV1PairLeafWitnessV1::two_outputs(recipient_commitment, change_commitment)
+        }
+        None => PoolV1PairLeafWitnessV1::single_output(change_commitment),
+    }
+    .map_err(PoolV1PairTraceErrorV1::PairLeaf)?;
+    let output_pair = records.output_pair();
+    let afterstate = late_append(&records, snapshot, output_pair)?;
+    let mut noncanonical = false;
+    let mut node = 0;
+    while node < input.super_root_siblings.len() && !noncanonical {
+        let mut limb = 0;
+        while limb < input.super_root_siblings[node].len() && !noncanonical {
+            noncanonical = input.super_root_siblings[node][limb].0 >= aspis_core::field::P;
+            limb += 1;
+        }
+        node += 1;
+    }
+    if noncanonical {
+        return Err(PoolV1PairTraceErrorV1::WitnessDigest);
+    }
+    let anchor = records.path_digest(24);
+    if anchor != public.anchor {
+        return Err(PoolV1PairTraceErrorV1::AnchorMismatch);
+    }
+    let banks = match records.banks() { Some(banks) => banks, None => return Err(PoolV1PairTraceErrorV1::Shape) };
+    validate_forest_poseidon_rows(&banks)?;
+    let mut private_directions = [M31::ZERO; POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1];
+    let mut level = 0u32;
+    while (level as usize) < POOL_V1_PAIR_FOREST_PRIVATE_DIRECTIONS_V1 {
+        private_directions[level as usize] = M31(if level == 0 {
+            u32::from(pair.selected_second)
+        } else if level <= 20 {
+            (pair.membership.index >> (level - 1)) & 1
+        } else {
+            u32::from(input.super_root_directions[(level - 21) as usize])
+        });
+        level += 1;
+    }
+    let (variant, public_outputs) = match recipient_commitment {
+        Some(recipient_commitment) => (
+            PoolV1PairTraceVariantV1::PrivateTransfer,
+            PoolV1PairTracePublicOutputsV1::PrivateTransfer {
+                anchor,
+                nullifier,
+                recipient_commitment,
+                change_commitment,
+                output_pair,
+            },
+        ),
+        None => (
+            PoolV1PairTraceVariantV1::Withdrawal,
+            PoolV1PairTracePublicOutputsV1::Withdrawal {
+                anchor,
+                nullifier,
+                change_commitment,
+                output_pair,
+            },
+        ),
+    };
+    let CopyBanks {
+        stable,
+        late,
+        merged,
+    } = banks;
+    Ok(PoolV1PairForestMergedC1CompilationV1 {
+        public_statement: PoolV1PairLatePublicStatementV1 {
+            live_snapshot: snapshot,
+            candidate_afterstate: afterstate,
+        },
+        trace: PoolV1PairForestTraceV1 {
+            stable: StateOnlyTraceFoundation { c1: stable },
+            late,
+            variant,
+            private_directions,
+            value_bits: [
+                value_bits(pair.value),
+                value_bits(out_value),
+                value_bits(change.value),
+            ],
+            public_outputs,
+            afterstate,
+        },
+        semantic_c1: StateOnlyTraceFoundation { c1: merged },
+    })
+}
+
+#[cfg(test)]
+fn compile_forest_from_copies(
+    input: &PoolV1PairForestInputNoteWitnessV1,
+    out_value: u32,
+    recipient: Option<&PoolV1OutputNoteWitnessV1>,
+    change: &PoolV1OutputNoteWitnessV1,
+    public: ForestPublic,
+    lane_anchor: Digest,
+    snapshot: PoolV1PairLiveSnapshotV1,
+) -> Result<PoolV1PairForestMergedC1CompilationV1, PoolV1PairTraceErrorV1> {
+    let expected = compile_forest_from_copies_pinned(input, out_value, recipient, change, public, lane_anchor, snapshot);
+    let actual = compile_forest_from_copies_cemit2(input, out_value, recipient, change, public, lane_anchor, snapshot);
+    assert_eq!(actual, expected);
+    actual
 }
 
 pub fn compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(
@@ -1323,4 +1509,147 @@ fn copy_weight_pin(
         }}}
     }
 
+}
+
+#[cfg(test)]
+fn lane_root_pinned(input: &PoolV1PairInputNoteWitnessV1) -> Result<Digest, PoolV1PairTraceErrorV1> {
+    let mut current = input
+        .pair_leaf
+        .leaf_digest()
+        .map_err(PoolV1PairTraceErrorV1::PairLeaf)?;
+    for level in 0..20 {
+        let sibling = input.membership.siblings[level];
+        current = if ((input.membership.index >> level) & 1) == 0 {
+            pool_v1_tree_parent(&current, &sibling)
+        } else {
+            pool_v1_tree_parent(&sibling, &current)
+        };
+    }
+    Ok(current)
+}
+
+#[cfg(test)]
+fn compile_forest_from_copies_pinned(
+    input: &PoolV1PairForestInputNoteWitnessV1,
+    out_value: u32,
+    recipient: Option<&PoolV1OutputNoteWitnessV1>,
+    change: &PoolV1OutputNoteWitnessV1,
+    public: ForestPublic,
+    lane_anchor: Digest,
+    snapshot: PoolV1PairLiveSnapshotV1,
+) -> Result<PoolV1PairForestMergedC1CompilationV1, PoolV1PairTraceErrorV1> {
+    let pair = &input.pair;
+    let records = CopyRecords::new(input, out_value, recipient, change, &snapshot, public.asset);
+    if pair.pair_leaf.selected_commitment(pair.selected_second) != &records.input_leaf() {
+        return Err(PoolV1PairTraceErrorV1::SelectedCommitmentMismatch);
+    }
+    if records.path_digest(1)
+        != pair
+            .pair_leaf
+            .leaf_digest()
+            .map_err(PoolV1PairTraceErrorV1::PairLeaf)?
+    {
+        return Err(PoolV1PairTraceErrorV1::SelectedCommitmentMismatch);
+    }
+    if records.path_digest(21) != lane_anchor {
+        return Err(PoolV1PairTraceErrorV1::AnchorMismatch);
+    }
+    let nullifier = records.nullifier();
+    if nullifier != public.nullifier
+        || nullifier != pool_v1_nullifier(&pair.nullifier_key, &pair.salt)
+    {
+        return Err(PoolV1PairTraceErrorV1::NullifierMismatch);
+    }
+    let change_commitment = records.change();
+    let recipient_commitment = match public.recipient_commitment {
+        Some(expected) => {
+            let recipient_commitment = records.recipient();
+            if recipient_commitment != expected {
+                return Err(PoolV1PairTraceErrorV1::RecipientCommitmentMismatch);
+            }
+            Some(recipient_commitment)
+        }
+        None => None,
+    };
+    if change_commitment != public.change_commitment {
+        return Err(PoolV1PairTraceErrorV1::ChangeCommitmentMismatch);
+    }
+    match recipient_commitment {
+        Some(recipient_commitment) => {
+            PoolV1PairLeafWitnessV1::two_outputs(recipient_commitment, change_commitment)
+        }
+        None => PoolV1PairLeafWitnessV1::single_output(change_commitment),
+    }
+    .map_err(PoolV1PairTraceErrorV1::PairLeaf)?;
+    let output_pair = records.output_pair();
+    let afterstate = late_append(&records, snapshot, output_pair)?;
+    if input
+        .super_root_siblings
+        .iter()
+        .flatten()
+        .any(|limb| limb.0 >= aspis_core::field::P)
+    {
+        return Err(PoolV1PairTraceErrorV1::WitnessDigest);
+    }
+    let anchor = records.path_digest(24);
+    if anchor != public.anchor {
+        return Err(PoolV1PairTraceErrorV1::AnchorMismatch);
+    }
+    let banks = records.banks().ok_or(PoolV1PairTraceErrorV1::Shape)?;
+    validate_forest_poseidon_rows(&banks)?;
+    let private_directions = core::array::from_fn(|level| {
+        M31(if level == 0 {
+            u32::from(pair.selected_second)
+        } else if level <= 20 {
+            (pair.membership.index >> (level - 1)) & 1
+        } else {
+            u32::from(input.super_root_directions[level - 21])
+        })
+    });
+    let (variant, public_outputs) = match recipient_commitment {
+        Some(recipient_commitment) => (
+            PoolV1PairTraceVariantV1::PrivateTransfer,
+            PoolV1PairTracePublicOutputsV1::PrivateTransfer {
+                anchor,
+                nullifier,
+                recipient_commitment,
+                change_commitment,
+                output_pair,
+            },
+        ),
+        None => (
+            PoolV1PairTraceVariantV1::Withdrawal,
+            PoolV1PairTracePublicOutputsV1::Withdrawal {
+                anchor,
+                nullifier,
+                change_commitment,
+                output_pair,
+            },
+        ),
+    };
+    let CopyBanks {
+        stable,
+        late,
+        merged,
+    } = banks;
+    Ok(PoolV1PairForestMergedC1CompilationV1 {
+        public_statement: PoolV1PairLatePublicStatementV1 {
+            live_snapshot: snapshot,
+            candidate_afterstate: afterstate,
+        },
+        trace: PoolV1PairForestTraceV1 {
+            stable: StateOnlyTraceFoundation { c1: stable },
+            late,
+            variant,
+            private_directions,
+            value_bits: [
+                value_bits(pair.value),
+                value_bits(out_value),
+                value_bits(change.value),
+            ],
+            public_outputs,
+            afterstate,
+        },
+        semantic_c1: StateOnlyTraceFoundation { c1: merged },
+    })
 }

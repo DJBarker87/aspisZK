@@ -1455,3 +1455,185 @@ fn bank_cell_pin(columns: &[Vec<M31>; 16], column: usize, row: usize) -> Option<
     }
 
 }
+
+// Probe 2 only: Boolean-aware MLE evaluation, checked against the source MLE.
+#[cfg(test)]
+pub(crate) mod guard4_fixture {
+    use super::*;
+    use alloc::vec;
+    pub(crate) fn fast_mle(v: &[QM31], p: &[QM31;10]) -> QM31 {
+        let mut terms = vec![(0usize, QM31::ONE)];
+        for &x in p {
+            let mut next=Vec::new();
+            for (r,w) in terms {
+                if x!=QM31::ONE {next.push((2*r,w.mul(QM31::ONE.sub(x))));}
+                if x!=QM31::ZERO {next.push((2*r+1,w.mul(x)));}
+            }
+            terms=next;
+        }
+        terms.into_iter().fold(QM31::ZERO,|s,(r,w)|s.add(w.mul(v[r])))
+    }
+    pub(crate) fn fast_claims(v: &[Vec<QM31>;29], p: &[QM31;10]) -> Result<[[QM31;29];3],Error> {
+        let points=wire::statement_points(p);
+        Ok(core::array::from_fn(|j|core::array::from_fn(|l|fast_mle(&v[l],&points[j]))))
+    }
+pub(crate) fn build_with_helper_mode<H: Digest32>(
+        public: Public<'_>,
+        c1: &[Vec<M31>; 26],
+        d: &[QM31; 1024],
+        g: &[QM31; 1024],
+        h1_padding: &[QM31; 1024],
+        helper: impl FnOnce(QM31, QM31) -> Result<Vec<QM31>, Error>,
+        commitments: &mut impl Commitments,
+        hash: H,
+        variant: crate::transport::Variant,
+    ) -> Result<BuiltSemantics<H>, Error> {
+        // Reject raw noncanonical constructors rather than normalize their
+        // commitment representation. D is supplied before any challenge.
+        if noncanonical_inputs(c1, d, g) {
+            return Err(Error::Public);
+        }
+        let first = first_columns(c1, d);
+        let c1_root = commitments.c1(first)?;
+        let mut transcript = SemanticTranscript::new(hash, &public.public_bytes().map_err(|_|Error::Public)?, &c1_root)?;
+        let mut bytes = c1_root.to_vec();
+        let lambda = semantic_scalar(&mut bytes, &mut transcript, 0, &[])?;
+        let chi = semantic_scalar(&mut bytes, &mut transcript, 1, &[])?;
+        let mut h1 = helper(lambda, chi)?;
+        aspis_prover::state_only_hiding::apply_pool_v1_pair_forest_h1_padding_mask_v1(
+            &mut h1,
+            h1_padding,
+        )
+        .map_err(|_| Error::Public)?;
+        let h1: &[QM31; 1024] = h1.as_slice().try_into().map_err(|_| Error::Public)?;
+        if state_only_copy_helper_sum(h1) != Some(QM31::ZERO) {
+            return Err(Error::Public);
+        }
+        let c2_root = commitments.c2([h1, g])?;
+        let theta = semantic_scalar(&mut bytes, &mut transcript, 2, &c2_root)?;
+        // pv-rw-c: rows 3..13 unrolled (the former counted loop), in order.
+        let z3 = semantic_scalar(&mut bytes, &mut transcript, 3, &[])?;
+        let z4 = semantic_scalar(&mut bytes, &mut transcript, 4, &[])?;
+        let z5 = semantic_scalar(&mut bytes, &mut transcript, 5, &[])?;
+        let z6 = semantic_scalar(&mut bytes, &mut transcript, 6, &[])?;
+        let z7 = semantic_scalar(&mut bytes, &mut transcript, 7, &[])?;
+        let z8 = semantic_scalar(&mut bytes, &mut transcript, 8, &[])?;
+        let z9 = semantic_scalar(&mut bytes, &mut transcript, 9, &[])?;
+        let z10 = semantic_scalar(&mut bytes, &mut transcript, 10, &[])?;
+        let z11 = semantic_scalar(&mut bytes, &mut transcript, 11, &[])?;
+        let z12 = semantic_scalar(&mut bytes, &mut transcript, 12, &[])?;
+        let zc = [z3, z4, z5, z6, z7, z8, z9, z10, z11, z12];
+        let mu = semantic_scalar(&mut bytes, &mut transcript, 13, &[])?;
+        let columns = semantic_columns(c1, h1, g, d);
+        let dc = variant.coefficients(d);
+        let mut mask_sum = rows_mask_sum(&columns);
+        mask_sum = mask_sum.add(side_fold(&dc, 0).mul_m31(M31(512)));
+        mask_sum = mask_sum.add(side_fold(&dc, 1).mul_m31(M31(512)));
+        let eta = semantic_scalar(
+            &mut bytes,
+            &mut transcript,
+            14,
+            &WideExact::from_qm31(mask_sum).to_le_bytes(),
+        )?;
+        let challenges = Challenges {
+            lambda,
+            chi,
+            theta,
+            zc,
+            mu,
+            eta,
+        };
+        let (alpha, _) = crate::host_sumcheck::prove_sumcheck(
+            &mut transcript,
+            &mut bytes,
+            mask_sum,
+            |point| {
+                let claims = fast_claims(&columns, point)?;
+                let terminal = public.terminal_qm31(&claims, point, &challenges).map_err(|_|Error::Public)?;
+                let mask = aspis_core::state_only_hiding::state_only_selected_mask_value(
+                    &core::array::from_fn(|i| claims[0][i]),
+                    &core::array::from_fn(|i| claims[0][16 + i]),
+                    claims[0][27],
+                    point,
+                );
+                Ok(mask.add(eta.mul(terminal)).add(extra(&dc,point[8],point[9])))
+            },
+        )?;
+        let claims = fast_claims(&columns, &alpha)?;
+        let state_before_z0 = transcript.state();
+        let extras = column_extras(&columns, variant, alpha[8], alpha[9]);
+        let before_z0 = wire::record(
+            25,
+            // pv-r3a: the slice form of `encode_values` (no array handed by value to an iterator interface).
+            &wire::encode_value_slice(&before_z0_values(&claims, &extras)),
+        )?;
+        let z0 = transcript.challenge_reference_circle_point(25, &before_z0)?;
+        bytes.extend_from_slice(&before_z0);
+        let endpoint = endpoint_values(&columns, variant, Point { x: z0.x, y: z0.y });
+        let before_z1 = wire::record(26, &wire::encode_value_slice(&endpoint))?;
+        let z1 = transcript.challenge_reference_circle_point(26, &before_z1)?;
+        bytes.extend_from_slice(&before_z1);
+        if z0 == z1 {
+            return Err(Error::EqualCirclePoints);
+        }
+        Ok(BuiltSemantics {
+            bytes,
+            transcript,
+            challenges,
+            alpha,
+            state_before_z0,
+            roots: [c1_root, c2_root],
+            columns,
+            z: [z0, z1],
+        })
+    }
+pub(crate) fn build_with_material<H: Digest32>(
+    public: Public<'_>,
+    compiled: &PoolV1PairForestMergedC1CompilationV1,
+    noised_semantic_c1: &StateOnlyTraceFoundation,
+    mask_only: &[Vec<M31>; 10],
+    d: &[QM31; 1024],
+    g: &[QM31; 1024],
+    h1_padding: &[QM31; 1024],
+    commitments: &mut impl Commitments,
+    hash: H,
+    variant: crate::transport::Variant,
+) -> Result<BuiltSemantics<H>, Error> {
+    if noised_semantic_c1.c1.len() != 16
+        || compiled.semantic_c1.c1.len() != 16
+        || &compiled.public_statement != public.transition()
+    {
+        return Err(Error::Public);
+    }
+    let c1 = core::array::from_fn(|i| {
+        if i < 16 {
+            noised_semantic_c1.c1[i].clone()
+        } else {
+            mask_only[i - 16].clone()
+        }
+    });
+    build_with_helper_mode(
+        public,
+        &c1,
+        d,
+        g,
+        h1_padding,
+        |lambda, chi| {
+            #[cfg(feature = "r1p-check")]
+            if !no_pole(compiled, lambda, chi)? {
+                return Err(Error::ActivePole);
+            }
+            build_pool_v1_pair_forest_copy_helper_v1(
+                &compiled.trace,
+                public.transition().live_snapshot.next_pair_index,
+                lambda,
+                chi,
+            )
+            .map_err(|_| Error::Public)
+        },
+        commitments,
+        hash,
+        variant,
+    )
+}
+}

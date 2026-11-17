@@ -119,11 +119,11 @@ fn append_digest(output: &mut Vec<M31>, digest: &Digest) {
 }
 
 pub fn derive_owner_key(nullifier_key: &Digest) -> Digest {
-    derive_owner_key_with(nullifier_key, &mut hash_fields)
+    hash_fields(DOMAIN_OWNER_KEY, nullifier_key)
 }
 
 pub fn derive_nullifier(nullifier_key: &Digest, salt: &Digest) -> Digest {
-    derive_nullifier_with(nullifier_key, salt, &mut hash_fields)
+    let mut input = Vec::with_capacity(16); append_digest(&mut input, nullifier_key); append_digest(&mut input, salt); hash_fields(DOMAIN_NULLIFIER, &input)
 }
 
 fn derive_owner_key_with<H>(nullifier_key: &Digest, hash: &mut H) -> Digest
@@ -694,3 +694,33 @@ mod tests {
 #[cfg(any(kani, aeneas_ref))]
 #[path = "../../../tools/r1-builder-reference/nullifier.rs"]
 mod nullifier_reference;
+
+#[cfg(test)]
+pub fn derive_owner_key_pinned(nullifier_key: &Digest) -> Digest {
+    derive_owner_key_with(nullifier_key, &mut hash_fields)
+}
+#[cfg(test)]
+pub fn derive_nullifier_pinned(nullifier_key: &Digest, salt: &Digest) -> Digest {
+    derive_nullifier_with(nullifier_key, salt, &mut hash_fields)
+}
+#[cfg(test)]
+#[test]
+fn cemit2_spend_differential() {
+    use std::panic::catch_unwind;
+    let edges = [0, 1, aspis_core::field::P - 1, aspis_core::field::P, u32::MAX];
+    for raw in edges {
+        let key = [M31(raw); 8];
+        assert_eq!(catch_unwind(|| derive_owner_key(&key)).map_err(|_| ()), catch_unwind(|| derive_owner_key_pinned(&key)).map_err(|_| ()));
+        for salt_raw in edges {
+            let salt = [M31(salt_raw); 8];
+            assert_eq!(catch_unwind(|| derive_nullifier(&key, &salt)).map_err(|_| ()), catch_unwind(|| derive_nullifier_pinned(&key, &salt)).map_err(|_| ()));
+        }
+    }
+    let mut seed = 7u32;
+    for i in 0..128 {
+        let key = core::array::from_fn(|_| { seed = seed.wrapping_mul(1664525).wrapping_add(1013904223); M31(seed % aspis_core::field::P) });
+        let salt = if i == 0 { [M31::ZERO; 8] } else { core::array::from_fn(|j| M31((seed ^ j as u32) % aspis_core::field::P)) };
+        assert_eq!(derive_owner_key(&key), derive_owner_key_pinned(&key));
+        assert_eq!(derive_nullifier(&key, &salt), derive_nullifier_pinned(&key, &salt));
+    }
+}

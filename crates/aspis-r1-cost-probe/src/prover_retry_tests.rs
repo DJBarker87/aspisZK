@@ -540,27 +540,44 @@ fn pv_r3a_pointer_entry_matches_pointer_free_form() {
     }
 }
 
-/// `prove_masked_retrying_sha256_timed` (OS secrets, so no byte comparison) against the pointer entry
-/// `prove_masked_retrying` with `HOST_HASH`: result shape, entered attempts, reservations.
+/// Independent OS entropy can cause different public guard4 refusals in the two
+/// shells. Require exact shapes when neither run has one; otherwise require the
+/// same forced-verdict prefix, cap, fresh reservations and publication behavior,
+/// allowing ONLY explicitly recorded guard4 refusals before the forced verdict.
 #[test]
 fn pv_r3a_os_entry_matches_pointer_free_entry() {
     let fixture=r0_fixture::prepare(false);
     for (index,verdicts) in [&[true][..],&[false,false,true][..],&[false;9][..]].into_iter().enumerate() {
-        // `old` is the base body of `prove_masked_retrying` (the pinned copy), not the rewritten function.
-        let old=retry_shape(&fixture,true,Variant::S2,verdicts,&[],&[]);
-        let dir=fresh_ledger("r3a-os-free");
-        let mut ledger=DurableStateOnlyMaskNonceStore::open(&dir).unwrap();
-        test_hooks::clear();
-        test_hooks::force(verdicts);
-        let mut times=CheckTimesLog::default();
-        let out=prove_masked_retrying_sha256_timed(fixture.public(),&fixture.compiled,Variant::S2,&mut ledger,&mut times);
-        let attempts=test_hooks::attempts();
-        test_hooks::clear();
-        drop(ledger);
-        let reserved=ledger_nonces(&dir).len();
-        let _=std::fs::remove_dir_all(&dir);
-        let new:RetryShape=(out.map(|found|(found.attempts,found.audit,found.proof.len())),attempts.iter().map(|a|(a.pole,a.exhausted,a.forced_verdict,a.c1_root.is_some())).collect(),reserved,distinct(attempts.iter().map(|a|a.mask_nonce)));
-        assert_eq!(new,old,"case {index}");
+        let run=|old:bool| {
+            let dir=fresh_ledger(if old {"r3a-os-pin"}else{"r3a-os-free"});
+            let mut ledger=DurableStateOnlyMaskNonceStore::open(&dir).unwrap();
+            test_hooks::clear();test_hooks::force(verdicts);
+            let mut times=CheckTimesLog::default();
+            let out=if old {prove_masked_retrying_pinned(fixture.public(),&fixture.compiled,Variant::S2,HOST_HASH,&mut ledger)}
+                else {prove_masked_retrying_sha256_timed(fixture.public(),&fixture.compiled,Variant::S2,&mut ledger,&mut times)};
+            let attempts=test_hooks::attempts();test_hooks::clear();drop(ledger);
+            let reserved=ledger_nonces(&dir).len();let _=std::fs::remove_dir_all(&dir);
+            assert_eq!(reserved,attempts.len());assert_eq!(distinct(attempts.iter().map(|a|a.mask_nonce)),attempts.len());
+            assert!(!attempts.is_empty() && attempts.len()<=ATTEMPT_CAP);
+            let mut reached=0;let mut public_refusals=0;let mut accepted=false;
+            for (i,a) in attempts.iter().enumerate(){
+                assert!(!a.pole && !a.exhausted);
+                if a.guard4==Some(false){public_refusals+=1;assert_eq!(a.forced_verdict,None);assert_eq!(a.c1_root,None);}
+                else {assert_eq!(a.guard4,Some(true));let expected=*verdicts.get(reached).unwrap_or(&true);reached+=1;
+                    assert_eq!(a.forced_verdict,Some(expected));assert!(a.c1_root.is_some());
+                    if expected {assert_eq!(i+1,attempts.len());accepted=true;}
+                }
+            }
+            if accepted {let found=out.as_ref().expect("forced acceptance returns a proof");assert_eq!(found.attempts,attempts.len());assert_eq!(found.proof.len(),crate::verifier::PROOF_BYTES);}
+            else {assert!(matches!(out,Err(Error::AttemptsExhausted)));assert_eq!(attempts.len(),ATTEMPT_CAP);}
+            if old {if let Ok(found)=&out {verify_all(&fixture,&found.proof);}}
+            let shape:RetryShape=(out.map(|found|(found.attempts,found.audit,found.proof.len())),attempts.iter().map(|a|(a.pole,a.exhausted,a.forced_verdict,a.c1_root.is_some())).collect(),reserved,distinct(attempts.iter().map(|a|a.mask_nonce)));
+            std::println!("G4_OS_RETRY case={index} old={old} public_refusals={public_refusals} reached={reached} attempts={}",attempts.len());
+            (shape,public_refusals)
+        };
+        let (old,old_refusals)=run(true);let (new,new_refusals)=run(false);
+        if old_refusals==0 && new_refusals==0 {assert_eq!(new,old,"case {index}");}
+        else if let (Ok((_,a,_)),Ok((_,b,_)))=(&old.0,&new.0) {assert_eq!(a,b,"case {index} audit");}
     }
 }
 
@@ -779,4 +796,44 @@ fn pv_r4c_core_check_path_matches_timed_path() {
             Err(error)=>std::println!("PV_R4C_PATH case {index} error {error:?}"),
         }
     }
+}
+
+// Force only the first attempt's public wide challenge into K. The final coverage
+// predicate must refuse through the ordinary retry boundary, without reaching the
+// forced P_R1 verdict or returning a proof for that attempt.
+std::thread_local! {static GUARD4_SQUEEZES:core::cell::Cell<usize>=const{core::cell::Cell::new(0)};}
+#[derive(Clone,Copy)]
+struct Guard4GammaInK;
+impl Digest32 for Guard4GammaInK {
+    fn digest(&self,parts:&[&[u8]])->[u8;32]{
+        let mut out=HOST_HASH(parts);
+        if parts.len()==2 && parts[0].len()==32 && parts[1]==[1]{
+            let i=GUARD4_SQUEEZES.with(|v|{let i=v.get();v.set(i+1);i});
+            if i==27{out=[0;32];out[0]=7;}
+        }
+        out
+    }
+}
+#[test]
+fn guard4_refusal_uses_existing_retry_boundary(){
+    let fixture=r0_fixture::prepare(false);
+    let mut store=InMemoryStateOnlyMaskNonceStore::default();
+    let mut provider=FixtureSecrets{base:0x13,asked:Vec::new()};
+    let mut times=CheckTimesLog::default();
+    test_hooks::clear();test_hooks::force(&[true]);GUARD4_SQUEEZES.with(|v|v.set(0));
+    let first=prove_masked_attempt_timed_with_digest(fixture.public(),&fixture.compiled,Variant::S2,Guard4GammaInK,provider.attempt_secrets(0).unwrap(),&mut store,&mut times);
+    assert_eq!(first,Err(Error::Rejected));assert!(times.is_empty());
+    let attempts=test_hooks::attempts();assert_eq!(attempts.len(),1);
+    assert_eq!(attempts[0].guard4,Some(false));assert_eq!(attempts[0].forced_verdict,None);
+    assert_eq!(attempts[0].c1_root,None);
+    let mut store=InMemoryStateOnlyMaskNonceStore::default();
+    let mut provider=FixtureSecrets{base:0x13,asked:Vec::new()};
+    test_hooks::clear();test_hooks::force(&[true]);GUARD4_SQUEEZES.with(|v|v.set(0));
+    let out=retry_attempt(fixture.public(),&fixture.compiled,Variant::S2,Guard4GammaInK,&mut store,&mut provider,0,&mut times).unwrap();
+    let attempts=test_hooks::attempts();test_hooks::clear();
+    assert_eq!(out.attempts,2);assert_eq!(provider.asked,[0,1]);assert_eq!(attempts.len(),2);
+    assert_eq!(attempts[0].guard4,Some(false));assert_eq!(attempts[0].forced_verdict,None);
+    assert_eq!(attempts[1].guard4,Some(true));assert_eq!(attempts[1].forced_verdict,Some(true));
+    assert_ne!(attempts[0].mask_nonce,attempts[1].mask_nonce);
+    assert_eq!(out.proof.len(),crate::verifier::PROOF_BYTES);
 }

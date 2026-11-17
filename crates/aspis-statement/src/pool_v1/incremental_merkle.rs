@@ -307,8 +307,8 @@ impl IncrementalMerkleTreeV1 {
         frontier: [Digest; POOL_V1_TREE_DEPTH],
         empty: &[Digest; POOL_V1_TREE_DEPTH + 1],
     ) -> Result<Self, PoolV1TreeError> {
-        ValidatedIncrementalMerkleTreeV1::from_parts(next_leaf_index, root, frontier, empty)
-            .map(ValidatedIncrementalMerkleTreeV1::into_inner)
+        match ValidatedIncrementalMerkleTreeV1::from_parts(next_leaf_index, root, frontier, empty) {
+            Ok(tree) => Ok(tree.into_inner()), Err(error) => Err(error) }
     }
 
     pub fn remaining_capacity(&self) -> Result<u64, PoolV1TreeError> {
@@ -1035,5 +1035,32 @@ impl IncrementalMerkleTreeV1 {
         empty: &[Digest; POOL_V1_TREE_DEPTH + 1],
     ) -> Result<(Self, AppendOneV1), PoolV1TreeError> {
         append_one_core_v1(self.next_leaf_index, self.frontier, leaf, empty)
+    }
+}
+
+#[cfg(test)]
+impl IncrementalMerkleTreeV1 {
+pub fn from_parts_with_empty_roots_pinned(
+        next_leaf_index: u64,
+        root: Digest,
+        frontier: [Digest; POOL_V1_TREE_DEPTH],
+        empty: &[Digest; POOL_V1_TREE_DEPTH + 1],
+    ) -> Result<Self, PoolV1TreeError> {
+        ValidatedIncrementalMerkleTreeV1::from_parts(next_leaf_index, root, frontier, empty)
+            .map(ValidatedIncrementalMerkleTreeV1::into_inner)
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn cemit2_from_parts_differential() {
+    let empty = pool_v1_empty_roots();
+    let mut tree = IncrementalMerkleTreeV1::empty();
+    for i in 0..65 {
+        for index in [tree.next_leaf_index, POOL_V1_LEAF_CAPACITY, POOL_V1_LEAF_CAPACITY + 1, u64::MAX] {
+            assert_eq!(IncrementalMerkleTreeV1::from_parts_with_empty_roots(index, tree.root, tree.frontier, &empty), IncrementalMerkleTreeV1::from_parts_with_empty_roots_pinned(index, tree.root, tree.frontier, &empty));
+        }
+        let leaf = core::array::from_fn(|j| M31(i * 8 + j as u32));
+        tree = tree.append_one(leaf).unwrap().0;
     }
 }
