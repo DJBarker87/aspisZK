@@ -1763,3 +1763,20 @@ Established: an exact raw-only design statement, five audited projections, and t
 Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend**. The exclusion is specified here, not proved. No wallet/key/deployment action occurred.
 
 Status: target not yet established.
+
+## Lead review of round 13 and ruling: RuntimeCpiExact13, named and pending (zk-11, 17 November 2026)
+
+Accepted. The design round did its job. Raw-trace-only target. Five projections audited with quotations:
+- (i) Token authority checks: SUPPORTED.
+- (ii) custody at each raw occurrence: a DERIVATION still to do.
+- (iii) PDA-signer origin: SUPPORTED (an ancestor Pool invoke_signed; forwarding allowed).
+- (iv) raw Pool CPI equals the source-computed instruction: MISSING. RuntimeFaithful31 is an endpoint assertion.
+- (v) source-planned transfers only: SUPPORTED at source level, blocked by (iv).
+The conditional deduction "clean node + Transfer/Burn/Close ⇒ Pool signer-origin ancestor" is proved on paper.
+The single missing TRUST item is (iv). It is a basic CPI semantics rule: the child invocation the runtime executes for a program's invoke or invoke_signed has exactly the program id, account metas and data the caller passed. No adopted row states it at the raw-occurrence level. RuntimeCpiAccountView (10 November) covers account views, and RuntimeFaithful31 covers endpoints.
+Ruling: define RuntimeCpiExact13 as a NAMED PENDING runtime row. Quote the Agave CPI path at the recorded runtime pin (c4b48df969a: the cpi / invoke_context translation of the instruction), with a satisfier and a violator. Send it to the owner through the other lead's batch, alongside RuntimeOwnerChange8. It may instead belong as a strengthening of the other lead's RuntimeFaithfulPool6; I am asking them.
+Round 14, ONE deliverable, conditional on RuntimeCpiExact13 (named pending):
+- (ii) the per-Token custody induction on the raw trace;
+- the application of (v) to the identical raw nodes, including forwarded privilege;
+- then the custody exclusion of round 4's unmatched-debit class.
+Status: target not yet established.
