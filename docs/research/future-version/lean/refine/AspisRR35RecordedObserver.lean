@@ -31,10 +31,10 @@ theorem collect_output (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes
           (eval H (canon P)).2.statement (eval H (canon P)).2.proof 40) := by
   have rows := congrArg Prod.snd (rows_eval (pr D) (eval H (canon P)).2.stored H
     (eval H (canon P)).2.statement (eval H (canon P)).2.proof 40 0)
-  change (eval H (rowsR33 (pr D) (eval H (canon P)).2.stored
-    (eval H (canon P)).2.proof 40 0 ⟨(eval H (canon P)).2.statement,[]⟩)).2 =
-      transcriptR33 (pr D) (eval H (canon P)).2.stored H
-        (eval H (canon P)).2.statement (eval H (canon P)).2.proof 40 at rows
+  have start : transcriptR33 (pr D) (eval H (canon P)).2.stored H
+      (eval H (canon P)).2.statement (eval H (canon P)).2.proof 0 =
+        ⟨(eval H (canon P)).2.statement,[]⟩ := by simp only [transcriptR33]
+  simp only [start, Nat.zero_add] at rows
   simp only [collectRows, eval_bind, eval]
   rw [rows]
 
