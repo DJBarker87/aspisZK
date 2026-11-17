@@ -7,7 +7,7 @@ namespace AspisRefine.Payment
 open Aeneas Aeneas.Std
 open FS FS2 AspisV8PairedCommitment
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
-open AspisRefine.Pool
+open AspisRefine.Pool AspisX2 AspisR1
 
 /-- Physical token payout observation, independent of verifier acceptance.
 `committed`, `statementAt`, `vault`, `before` and `after` are observations of
