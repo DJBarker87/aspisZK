@@ -7144,3 +7144,19 @@ Round 79, ONE deliverable, the unmatched-root route:
 (c) If it is NOT covered, do NOT add an event. Write the exact candidate event definition and its mass bound, and STOP. Adding it would change the security events, which is my ruling to make (with before/after), reported to the owner.
 Prior-cut coverage (principle 3) is round 80. Note for that round: Round72.later_inventory shows terminal and prior inventories can differ, because the same instance can be revealed further after f when k > 1. The coverage law may need to bound later reveals rather than assume prior-cut equality. That is a design question for round 80, not now.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 79 and RULING on the earlier-defined root (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20.
+- Proved: fresh prediction of a later-defined answer routes into the EXISTING Coll (AspisRR79FreshPrediction). No new event and no new mass. That settles round 78's (b)/(c).
+- Remaining branch, shown by AspisRR79PublicationAudit.unpublished_does_not_mean_unread: the root ADDRESS a was first defined EARLIER, by the sampler or the adversary, before the honest call published R, and the honest prover's later root read was a cache hit.
+Lead analysis. For R to be an honest root, the honest prover's root read is at address a, so an earlier non-honest definition of a means someone queried the honest root's exact INPUT, the pair of child hashes, before the honest prover did. Descend the tree. At each level, either the earlier party also first-defined that child's input, or the child hash it used was a fresh prediction (Coll, round 79). At the bottom, it first-defined a SALTED HONEST LEAF address before the honest prover. The salt comes from the prover coins pc j (HonestCodeWellFormed / RootsBuilt; HW-SPEC K2/E1''), which the sampler and the adversary do not see. That is exactly OutsideAt, except that OutsideAt requires ADVERSARY origin at the first read.
+Ruling, consistent with the round-74 ruling (b) that the sampler is charged as attacker-side: WIDEN OutsideAt's origin condition from {adversary} to {adversary, sampler}.
+  Before: OutsideAt requires adversary origin at the first read of the salted-leaf address.
+  After: adversary or sampler origin.
+This is a conservative widening of an existing event. epsilonOutside's mass must then count Q_H + Q_S reads instead of Q_H (obligation 11). Q_S stays explicit, per the reporting note. With S0 (HW-SPEC section 13) checked, Q_S = 0 and nothing changes. I will report this to the owner with the Q_S note.
+Round 80, ONE deliverable:
+(a) the widened Outside event, with the before/after recorded;
+(b) the descent theorem: an earlier non-honest first definition of an honest root address implies widened Outside OR Coll, by induction over the honest tree. Use RootsBuilt for the tree shape and the honest salted-leaf structure.
+If the descent needs a fact about the prover coins' independence from the sampler that is not in the existing premises, STOP and name it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
