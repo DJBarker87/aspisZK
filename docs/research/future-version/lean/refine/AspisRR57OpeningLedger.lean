@@ -131,6 +131,35 @@ theorem alignment_first (H : Bytes → State) (x0 : Public) (n c : Nat)
     let q' : NodeReceipt := ⟨m,q.event,id,t,level,index / 2^(level+1),q.left,q.right⟩
     exact ⟨q',rfl,rfl,rfl,rfl,rfl,input,receipt,by simpa only [q',NodeReceipt.address,frameAddress] using first⟩
 
+/-- Round53's owning-cache equation and Provenance's persistent first report
+on the SAME prior prefix. Neither fallback nor ownership replaces the definer. -/
+theorem owner_cache_transport (x0 x : Public) (before after : List Cell)
+    (id : CommitmentId) (t : Tree) (level index le re : Nat)
+    (left right fallback : State) (pole commit : Bool) (origin : State × List Bytes)
+    (r : Read)
+    (hit : Provenance.first (drive x0 0 Provenance.empty before).ledger
+      (Fixed.nodeAddress left right) = some r) :
+    let pre := drive x0 0 Provenance.empty before
+    (sstep x ⟨pre.history.table,[],[],[],false⟩
+      (.buildNode id t level index le re left right fallback pole commit origin)).log =
+        [(Fixed.nodeAddress left right,r.answer)] ∧
+    report (drive x0 before.length pre after) (Fixed.nodeAddress left right) = some r.origin := by
+  intro pre
+  have values := drive_values x0 0 Provenance.empty before (by intro a; rfl)
+  have cached : pre.history.table (Fixed.nodeAddress left right) = some r.answer := by
+    rw [values,hit]; rfl
+  exact ⟨(Round53.owning_cache_read x _ id t level index le re left right fallback r.answer
+    pole commit origin cached).1,drive_cache_report x0 before.length pre after _ r hit⟩
+
+/-- Two outside reads shift the second invocation to occurrence 3. -/
+theorem coordinate_diagnostic (x : Public) (h : History) (c : JointCall SRun)
+    (a : Bytes) (v : State) :
+    coordinate [.outside .adversary a v,.call x h c,.outside .sampler a v,.call x h c] 0 = some 1 ∧
+    coordinate [.outside .adversary a v,.call x h c,.outside .sampler a v,.call x h c] 1 = some 3 := by
+  exact ⟨rfl,rfl⟩
+
+#print axioms owner_cache_transport
+#print axioms coordinate_diagnostic
 #print axioms drive_extends
 #print axioms embedded_first
 #print axioms operational_event_first
