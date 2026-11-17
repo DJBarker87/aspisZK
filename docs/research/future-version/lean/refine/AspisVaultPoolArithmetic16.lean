@@ -47,11 +47,42 @@ theorem call_rawEffect16 {R : Type} (u : InvocationPostState) (s : SignedInvocat
     (success : System5.success c) (ancestors : List solana_pubkey.Pubkey) :
     ∃ op, instructionOp3 (instruction c,ancestors) = some op ∧
       RawEffect3 op key (b key) (poolEffect u s b c key) := by
-  cases c <;> first
-  | exact arithmetic.1 _ (_,ancestors) b _ key program domain
-      (by simp [unsignedExec16,System5.success] at success ⊢; exact success)
-  | exact arithmetic.2 _ _ (_,ancestors) b _ key program domain
-      (by simp [signedExec16,System5.success] at success ⊢; exact success)
+  cases c with
+  | invoke r a ix infos result =>
+    apply arithmetic.1 infos (ix,ancestors) b _ key program domain
+    change solana_program.program.invoke ix infos = .ok (.Ok ()) at success
+    simp only [unsignedExec16,success,ite_true]
+    rfl
+  | invoke_signed r a ix infos seeds result =>
+    apply arithmetic.2 infos seeds (ix,ancestors) b _ key program domain
+    change solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()) at success
+    simp only [signedExec16,success,ite_true]
+    rfl
+  | invoke_copy_v1 r a ix infos index result =>
+    apply arithmetic.1 infos (ix,ancestors) b _ key program domain
+    change solana_program.program.invoke ix infos = .ok (.Ok ()) at success
+    simp only [unsignedExec16,success,ite_true]
+    rfl
+  | invoke_copy_two_v1 r a ix infos first second result =>
+    apply arithmetic.1 infos (ix,ancestors) b _ key program domain
+    change solana_program.program.invoke ix infos = .ok (.Ok ()) at success
+    simp only [unsignedExec16,success,ite_true]
+    rfl
+  | invoke_signed_copy_v1 r a ix infos seeds index result =>
+    apply arithmetic.2 infos seeds (ix,ancestors) b _ key program domain
+    change solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()) at success
+    simp only [signedExec16,success,ite_true]
+    rfl
+  | invoke_signed_copy_owner_and_account_v1 r a ix infos seeds oi ai result =>
+    apply arithmetic.2 infos seeds (ix,ancestors) b _ key program domain
+    change solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()) at success
+    simp only [signedExec16,success,ite_true]
+    rfl
+  | invoke_signed_copy_two_v1 r a ix infos seeds first second result =>
+    apply arithmetic.2 infos seeds (ix,ancestors) b _ key program domain
+    change solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()) at success
+    simp only [signedExec16,success,ite_true]
+    rfl
 
 /-- Only the existing two source-allowed Token tags can occur. The decoder's
 successful result at tag 12 is a transfer; tag 18 is unchanged. -/
