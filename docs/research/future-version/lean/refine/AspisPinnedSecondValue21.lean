@@ -14,12 +14,10 @@ def Second21Leaf : Fin 4 → WideExact := ![(word 1693625897 1347097267 18888001
 def Second21Coefficients : Fin 4 → WideExact := ![(word 1198734471 302796328 543633821 226369127 1478170080 1507780678 374716570 918325217),(word 106978064 1740493134 1914235413 257823789 1669535690 1164742041 1822612249 1266034042),(word 847405593 1655668919 445475142 737695069 98771969 1592614911 344257611 785317787),(word 278146168 1565882852 1947774612 215517369 619737591 882322569 181734457 707510960)]
 theorem Second21Selected : selectedPosition pinnedQueries 2 46968 = some 21 := by rfl
 theorem Second21Packed : packed pinnedParsed pinnedQueries 2 46968 = some (slice proofBytes 28199 128) := by
-  rw [packed,Second21Selected]
-  change some (slice (slice proofBytes 27527 832) 672 128) = _
-  rw [slice_slice proofBytes 27527 832 672 128 (by omega)]
+  exact packed_second_selected _ _ _ _ Second21Selected
 theorem Second21Decode : FoldedLeafCodec.decodeFolded (slice proofBytes 28199 128) = some Second21Leaf := by
   rw [leaf2_21Payload]
-  apply FoldedLeafCodec.decodeFolded_eq_some_iff.mpr
+  apply (FoldedLeafCodec.decodeFolded_eq_some_iff _ _).mpr
   refine ⟨by rfl,?_⟩
   intro j
   fin_cases j
@@ -32,29 +30,19 @@ theorem Second21Fibre : (fun t => (words pinnedParsed pinnedQueries).final
   selected_final_fibre _ _ _ _ _ Second21Packed Second21Decode
 theorem Second21X0 : SecondFoldRestoration.x0 (K := WideExact) ⟨46968,by omega⟩ = (word 632657164 0 0 0 0 0 0 0) := by
   unfold SecondFoldRestoration.x0
-  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (_ ⟨187872,by omega⟩) = _
+  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨187872,by omega⟩) = _
   rw [SecondGeometry21X0]
   rfl
 theorem Second21X1 : SecondFoldRestoration.x1 (K := WideExact) ⟨46968,by omega⟩ = (word 1186554367 0 0 0 0 0 0 0) := by
   unfold SecondFoldRestoration.x1
-  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (_ ⟨187874,by omega⟩) = _
+  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨187874,by omega⟩) = _
   rw [SecondGeometry21X1]
   rfl
 theorem Second21X2 : SecondFoldRestoration.x2 (K := WideExact) ⟨46968,by omega⟩ = (word 968222885 0 0 0 0 0 0 0) := by
   unfold SecondFoldRestoration.x2
-  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (_ ⟨93936,by omega⟩) = _
+  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (AspisV5FriReleasedLineGeometry.storedLine17X ⟨93936,by omega⟩) = _
   rw [SecondGeometry21X2]
   rfl
-theorem Second21NegX0 : (word 0 0 0 0 0 0 0 0) - (word 632657164 0 0 0 0 0 0 0) = (word 1514826483 0 0 0 0 0 0 0) := by
-  ext <;> norm_num [word]
-  · exact (ZMod.intCast_eq_intCast_iff' (-632657164) 1514826483 2147483647).mpr (by norm_num)
-theorem Second21Negative0 : -(word 632657164 0 0 0 0 0 0 0) = (word 1514826483 0 0 0 0 0 0 0) := by
-  simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_sub] using Second21NegX0
-theorem Second21NegX1 : (word 0 0 0 0 0 0 0 0) - (word 1186554367 0 0 0 0 0 0 0) = (word 960929280 0 0 0 0 0 0 0) := by
-  ext <;> norm_num [word]
-  · exact (ZMod.intCast_eq_intCast_iff' (-1186554367) 960929280 2147483647).mpr (by norm_num)
-theorem Second21Negative1 : -(word 1186554367 0 0 0 0 0 0 0) = (word 960929280 0 0 0 0 0 0 0) := by
-  simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_sub] using Second21NegX1
 theorem Second21Plus0 : (word 1198734471 302796328 543633821 226369127 1478170080 1507780678 374716570 918325217) + (word 968222885 0 0 0 0 0 0 0) * (word 847405593 1655668919 445475142 737695069 98771969 1592614911 344257611 785317787) = (word 30799488 649167606 1969893589 360545903 746501746 2029288595 1118995207 1249735268) := by
   ext <;> norm_num [word,wideU,qm31R]
   · exact (ZMod.intCast_eq_intCast_iff' (820477489218330276) 30799488 2147483647).mpr (by norm_num)
@@ -115,16 +103,23 @@ theorem Second21Evaluation0 : (word 30799488 649167606 1969893589 360545903 7465
   · exact (ZMod.intCast_eq_intCast_iff' (687746819815765915) 1302115272 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (904475387061583051) 587099120 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (122625299902167060) 76301875 2147483647).mpr (by norm_num)
-theorem Second21Evaluation1 : (word 30799488 649167606 1969893589 360545903 746501746 2029288595 1118995207 1249735268) + (word 1514826483 0 0 0 0 0 0 0) * (word 780095454 580171276 993233697 1953335766 1024390626 1087076630 1429645371 193825828) = (word 515456726 2098721592 2050987071 1518773783 99071110 608978271 1650891294 275685014) := by
+theorem Second21EvalProduct1 : (word 0 0 0 0 0 0 0 0) + (word 632657164 0 0 0 0 0 0 0) * (word 780095454 580171276 993233697 1953335766 1024390626 1087076630 1429645371 193825828) = (word 1662826409 697929661 2066390165 989255767 647430636 1420310324 1615587560 974050254) := by
   ext <;> norm_num [word,wideU,qm31R]
-  · exact (ZMod.intCast_eq_intCast_iff' (1181709253017907770) 515456726 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (878858814209869914) 2098721592 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1504576709993491240) 2050987071 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (2958964748888436881) 1518773783 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1551774049948250104) 99071110 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1646732470203680885) 608978271 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (2165664670408155400) 1650891294 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (293612498593538192) 275685014 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (493532977576932456) 1662826409 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (367049514108421264) 697929661 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (628376413933255308) 2066390165 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (1235791866057327624) 989255767 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (648088068273344664) 647430636 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (687746817786477320) 1420310324 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (904475385942587844) 1615587560 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (122625298652431792) 974050254 2147483647).mpr (by norm_num)
+theorem Second21Evaluation1 : (word 30799488 649167606 1969893589 360545903 746501746 2029288595 1118995207 1249735268) - (word 1662826409 697929661 2066390165 989255767 647430636 1420310324 1615587560 974050254) = (word 515456726 2098721592 2050987071 1518773783 99071110 608978271 1650891294 275685014) := by
+  ext <;> norm_num [word]
+  · exact (ZMod.intCast_eq_intCast_iff' (-1632026921) 515456726 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (-48762055) 2098721592 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (-96496576) 2050987071 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (-628709864) 1518773783 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (-496592353) 1650891294 2147483647).mpr (by norm_num)
 theorem Second21Evaluation2 : (word 219185807 2103908697 1264857700 92192351 62354767 986272761 1777921580 586915166) + (word 1186554367 0 0 0 0 0 0 0) * (word 1581344321 753331345 687753482 709795459 167197107 1242407452 68095480 190758609) = (word 385959145 1789395018 356265012 1776913040 1202938908 535895787 330886326 1845110923) := by
   ext <;> norm_num [word,wideU,qm31R]
   · exact (ZMod.intCast_eq_intCast_iff' (1876351010032385614) 385959145 2147483647).mpr (by norm_num)
@@ -135,26 +130,35 @@ theorem Second21Evaluation2 : (word 219185807 2103908697 1264857700 92192351 623
   · exact (ZMod.intCast_eq_intCast_iff' (1474183988750215645) 535895787 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (80798990944882740) 330886326 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (226345461138710669) 1845110923 2147483647).mpr (by norm_num)
-theorem Second21Evaluation3 : (word 219185807 2103908697 1264857700 92192351 62354767 986272761 1777921580 586915166) + (word 960929280 0 0 0 0 0 0 0) * (word 1581344321 753331345 687753482 709795459 167197107 1242407452 68095480 190758609) = (word 52412469 270938729 25966741 554955309 1069254273 1436649735 1077473187 1476203056) := by
+theorem Second21EvalProduct3 : (word 0 0 0 0 0 0 0 0) + (word 1186554367 0 0 0 0 0 0 0) * (word 1581344321 753331345 687753482 709795459 167197107 1242407452 68095480 190758609) = (word 166773338 1832969968 1238890959 1684720689 1140584141 1697106673 700448393 1258195757) := by
   ext <;> norm_num [word,wideU,qm31R]
-  · exact (ZMod.intCast_eq_intCast_iff' (1519560060029804687) 52412469 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (723898149056190297) 270938729 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (660882459540610660) 25966741 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (682063239456331871) 554955309 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (160664595709947727) 1069254273 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1193865699303267321) 1436649735 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (65434942345575980) 1077473187 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (183305533387086686) 1476203056 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (1876351009813199807) 166773338 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (893868597207733615) 1832969968 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (816056897486555894) 1238890959 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (842210901553219453) 1684720689 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (198388457460616269) 1140584141 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (1474183987763942884) 1697106673 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (80798989166961160) 700448393 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (226345460551795503) 1258195757 2147483647).mpr (by norm_num)
+theorem Second21Evaluation3 : (word 219185807 2103908697 1264857700 92192351 62354767 986272761 1777921580 586915166) - (word 166773338 1832969968 1238890959 1684720689 1140584141 1697106673 700448393 1258195757) = (word 52412469 270938729 25966741 554955309 1069254273 1436649735 1077473187 1476203056) := by
+  ext <;> norm_num [word]
+  · exact (ZMod.intCast_eq_intCast_iff' (-1592528338) 554955309 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (-1078229374) 1069254273 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (-710833912) 1436649735 2147483647).mpr (by norm_num)
+  · exact (ZMod.intCast_eq_intCast_iff' (-671280591) 1476203056 2147483647).mpr (by norm_num)
 theorem Second21Evaluation : AspisV5FriConcreteEncoderCommutation.radix4Evaluate
     (SecondFoldRestoration.x0 ⟨46968,by omega⟩) (SecondFoldRestoration.x1 ⟨46968,by omega⟩)
     (SecondFoldRestoration.x2 ⟨46968,by omega⟩) Second21Coefficients = Second21Leaf := by
   rw [Second21X0,Second21X1,Second21X2]
   unfold Second21Coefficients
   rw [radix4_evaluate_normalized]
-  rw [Second21Plus0,Second21Plus1,Second21Negative0,Second21Negative1]
+  rw [Second21Plus0,Second21Plus1]
   have p0 : (word 968222885 0 0 0 0 0 0 0) * (word 847405593 1655668919 445475142 737695069 98771969 1592614911 344257611 785317787) = (word 979548664 346371278 1426259768 134176776 1415815313 521507917 744278637 331410051) := by simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_add] using Second21Product0
   have p1 : (word 968222885 0 0 0 0 0 0 0) * (word 278146168 1565882852 1947774612 215517369 619737591 882322569 181734457 707510960) = (word 673117390 987161789 1226481931 1695511977 1502338583 2069818236 1754516769 1075275433) := by simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_add] using Second21Product1
-  rw [p0,p1,Second21Minus0,Second21Minus1,Second21Evaluation0,Second21Evaluation1,Second21Evaluation2,Second21Evaluation3]
+  rw [p0,p1,Second21Minus0,Second21Minus1]
+  have ep1 : (word 632657164 0 0 0 0 0 0 0) * (word 780095454 580171276 993233697 1953335766 1024390626 1087076630 1429645371 193825828) = (word 1662826409 697929661 2066390165 989255767 647430636 1420310324 1615587560 974050254) := by simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_add] using Second21EvalProduct1
+  have ep3 : (word 1186554367 0 0 0 0 0 0 0) * (word 1581344321 753331345 687753482 709795459 167197107 1242407452 68095480 190758609) = (word 166773338 1832969968 1238890959 1684720689 1140584141 1697106673 700448393 1258195757) := by simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_add] using Second21EvalProduct3
+  rw [Second21Evaluation0,Second21Evaluation2,ep1,ep3,Second21Evaluation1,Second21Evaluation3]
   rfl
 theorem Second21HornerCell3 : (word 278146168 1565882852 1947774612 215517369 619737591 882322569 181734457 707510960) + (word 1937837481 273519656 737671663 973603676 801000388 1355497171 1717630063 1991901045) * (word 0 0 0 0 0 0 0 0) = (word 278146168 1565882852 1947774612 215517369 619737591 882322569 181734457 707510960) := by
   rw [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,mul_zero,add_zero]
@@ -189,15 +193,29 @@ theorem Second21HornerCell0 : (word 1198734471 302796328 543633821 226369127 147
   · exact (ZMod.intCast_eq_intCast_iff' (-1444680267332730476) 1401204602 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (12528398012992288607) 752424604 2147483647).mpr (by norm_num)
 def Second21Value : WideExact := (word 1040057053 385749726 529247356 1350300937 1342666760 1606872357 1401204602 752424604)
+attribute [local irreducible] horner word
+def Second21Tail4 : List WideExact := []
+theorem Second21Horner4 : horner Opening1Point Second21Tail4 = (word 0 0 0 0 0 0 0 0) := by rw [Second21Tail4,horner,word]; rfl
+def Second21Tail3 : List WideExact := (word 278146168 1565882852 1947774612 215517369 619737591 882322569 181734457 707510960) :: Second21Tail4
+theorem Second21Horner3 : horner Opening1Point Second21Tail3 = (word 278146168 1565882852 1947774612 215517369 619737591 882322569 181734457 707510960) := by
+  rw [Second21Tail3]
+  exact horner_step _ _ _ _ _ Second21Horner4 Second21HornerCell3
+def Second21Tail2 : List WideExact := (word 847405593 1655668919 445475142 737695069 98771969 1592614911 344257611 785317787) :: Second21Tail3
+theorem Second21Horner2 : horner Opening1Point Second21Tail2 = (word 441425310 940695440 1801070905 355317258 1720286317 1298144739 1808802444 1574009248) := by
+  rw [Second21Tail2]
+  exact horner_step _ _ _ _ _ Second21Horner3 Second21HornerCell2
+def Second21Tail1 : List WideExact := (word 106978064 1740493134 1914235413 257823789 1669535690 1164742041 1822612249 1266034042) :: Second21Tail2
+theorem Second21Horner1 : horner Opening1Point Second21Tail1 = (word 461801313 2101416147 1764559835 905936528 2064319259 315243401 465055645 1296286088) := by
+  rw [Second21Tail1]
+  exact horner_step _ _ _ _ _ Second21Horner2 Second21HornerCell1
+def Second21Tail0 : List WideExact := (word 1198734471 302796328 543633821 226369127 1478170080 1507780678 374716570 918325217) :: Second21Tail1
+theorem Second21Horner0 : horner Opening1Point Second21Tail0 = (word 1040057053 385749726 529247356 1350300937 1342666760 1606872357 1401204602 752424604) := by
+  rw [Second21Tail0]
+  exact horner_step _ _ _ _ _ Second21Horner1 Second21HornerCell0
+theorem Second21Spine : List.ofFn Second21Coefficients = Second21Tail0 := by rfl
 theorem Second21Horner : horner Opening1Point (List.ofFn Second21Coefficients) = Second21Value := by
-  have spine : List.ofFn Second21Coefficients = [(word 1198734471 302796328 543633821 226369127 1478170080 1507780678 374716570 918325217),(word 106978064 1740493134 1914235413 257823789 1669535690 1164742041 1822612249 1266034042),(word 847405593 1655668919 445475142 737695069 98771969 1592614911 344257611 785317787),(word 278146168 1565882852 1947774612 215517369 619737591 882322569 181734457 707510960)] := by rfl
-  rw [spine]
-  rw [horner,horner,horner,horner,horner]
-  change (word 1198734471 302796328 543633821 226369127 1478170080 1507780678 374716570 918325217)+(word 1937837481 273519656 737671663 973603676 801000388 1355497171 1717630063 1991901045)*((word 106978064 1740493134 1914235413 257823789 1669535690 1164742041 1822612249 1266034042)+(word 1937837481 273519656 737671663 973603676 801000388 1355497171 1717630063 1991901045)*((word 847405593 1655668919 445475142 737695069 98771969 1592614911 344257611 785317787)+(word 1937837481 273519656 737671663 973603676 801000388 1355497171 1717630063 1991901045)*((word 278146168 1565882852 1947774612 215517369 619737591 882322569 181734457 707510960)+(word 1937837481 273519656 737671663 973603676 801000388 1355497171 1717630063 1991901045)*(word 0 0 0 0 0 0 0 0)))) = _
-  rw [Second21HornerCell3]
-  rw [Second21HornerCell2]
-  rw [Second21HornerCell1]
-  rw [Second21HornerCell0]
+  rw [Second21Spine,Second21Horner0]
+attribute [local irreducible] words
 theorem Second21Actual : AspisV5FriDegreeThreeCorrelatedAgreement.curveValue
     (SecondFoldRestoration.channels (words pinnedParsed pinnedQueries).final) Opening1Point
     (AspisR1.parentIndex (pinnedQueries ⟨21,by omega⟩)) = Second21Value := by

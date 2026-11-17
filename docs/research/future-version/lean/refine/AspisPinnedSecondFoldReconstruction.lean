@@ -14,6 +14,17 @@ open AspisR1.OraclePortCompactDraft AspisR1.OraclePortSelectedDraft
 open AspisR1.OraclePortStoredDecisionDraftC4
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 
+/-- Resolve the selected second-tree payload while the parsed wire is symbolic. -/
+theorem packed_second_selected (p : Parsed) (q : Fin 22 → Fin 262144)
+    (i pos : Nat) (hp : selectedPosition q 2 i = some pos) :
+    packed p q 2 i = some (OraclePortCompactDraft.slice p.wire (10055+pos*832+672) 128) := by
+  rw [packed,hp]
+  change some (OraclePortCompactDraft.slice
+    (OraclePortCompactDraft.slice p.wire (10055+pos*832) 832) 672 128) = _
+  rw [AspisRefine.PinnedCertificates.slice_slice p.wire (10055+pos*832) 832 672 128 (by omega)]
+
+#print axioms packed_second_selected
+
 /-- All four slots of a decoded selected leaf belong to the same fibre. -/
 theorem selected_final_fibre (p : Parsed) (q : Fin 22 → Fin 262144)
     (i : Fin 65536) (bs : Bytes) (v : Fin 4 → WideExact)
@@ -73,8 +84,8 @@ theorem second_curve_horner (V : Fin 262144 → WideExact) (i : Fin 65536)
 theorem radix4_evaluate_normalized {K : Type} [Field K]
     (x0 x1 x2 a b c d : K) :
     radix4Evaluate x0 x1 x2 ![a,b,c,d] =
-      ![(a+x2*c)+x0*(b+x2*d),(a+x2*c)+(-x0)*(b+x2*d),
-        (a-x2*c)+x1*(b-x2*d),(a-x2*c)+(-x1)*(b-x2*d)] := by
+      ![(a+x2*c)+x0*(b+x2*d),(a+x2*c)-x0*(b+x2*d),
+        (a-x2*c)+x1*(b-x2*d),(a-x2*c)-x1*(b-x2*d)] := by
   funext t
   fin_cases t <;> simp [radix4Evaluate] <;> ring
 
