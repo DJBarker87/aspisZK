@@ -50,7 +50,10 @@ Transfer settlement signature:
 slot **521356085**. Proof page:
 `9gizh9CjPrDKBD1j2oFEh8fUGTh8oX9tvQ4FmB8Ckyju`.
 `transfer-proof-plan.json` records offsets `off_nodes = 28359` and
-`off_certificate = 55431` in B, corresponding to 27671 and 54743 in b.
+`off_certificate = 55431` relative to b. Their uploaded-buffer B offsets are
+29047 and 56119, respectively. Round 34 corrects the earlier interpretation
+of those plan fields as B-relative offsets; the selected bytes and hashes
+are unchanged.
 
 The 16 writes are **15** `transfer-proof-upload-{0..14}-transaction.json`
 transactions, 3,763 bytes each at offsets `3763*i`, plus the 58-byte tail at
