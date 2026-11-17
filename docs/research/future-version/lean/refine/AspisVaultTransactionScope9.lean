@@ -10,6 +10,26 @@ open AspisRefine.Pool Logged28 Combined30 Faithful31
 open AspisRefine.State.Log5 Primitive3
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
+/-- Source classification of the actual dispatcher, including all four routes. -/
+theorem dispatcher_source9
+    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
+    (data : Slice U8) (log : List (Entry processor.SolanaPoolCpiRuntimeV1))
+    (h : dispatchTrace5 program accounts data [] = .ok (.Ok (.Ok ()),log)) :
+    ∃ kind, Write6.SourceLog solana program accounts kind log := by
+  unfold dispatchTrace5 at h
+  repeat' (trace_steps h; casesm _ × _)
+  all_goals
+    trace_steps h
+    have he := Result.ok_injective h
+    try casesm* _ × _
+    cases he
+    try casesm* Unit
+    first
+    | exact ⟨.initialize,.initialize _ _ _ _ _ (by assumption)⟩
+    | exact ⟨.checkpoint,.checkpoint _ _ _ _ _ (by assumption)⟩
+    | exact ⟨.deposit,.deposit _ _ _ _ _ (by assumption)⟩
+    | exact ⟨.terminal,.terminal _ _ _ _ _ _ (by assumption)⟩
+
 /-- Every successful processor log belongs to one of the four actual emitted
 handler computations. No configuration assertion or externally chosen safe log
 is a premise. This is source coverage, not account-fold preservation. -/
@@ -21,26 +41,18 @@ theorem processor_source9
   unfold processTrace5 at h
   trace_steps h
   all_goals
-    unfold dispatchTrace5 at *
-    trace_steps h
-    all_goals
-      try casesm* _ × _
-      trace_steps h
-      have he := Result.ok_injective h
-      try casesm* _ × _
-      cases he
-      first
-      | exact ⟨.initialize,.initialize _ _ _ _ _ (by assumption)⟩
-      | exact ⟨.checkpoint,.checkpoint _ _ _ _ _ (by assumption)⟩
-      | exact ⟨.deposit,.deposit _ _ _ _ _ (by assumption)⟩
-      | exact ⟨.terminal,.terminal _ _ _ _ _ _ (by assumption)⟩
+    have he := Result.ok_injective h
+    cases he
+    exact dispatcher_source9 program accounts data log (by assumption)
 
 /-- A genuinely arbitrary successful root is permitted by the carrier to change
 configuration. Its BEFORE image can be ANY supplied deployment-checked image.
 This is not a validator execution or a claim that such a root satisfies the
 adopted custody/source-realisation clauses. -/
 def changedState9 (before : PhysicalAccountState) (key owner : solana_pubkey.Pubkey) :
-    PhysicalAccountState := fun k =>
+    PhysicalAccountState := by
+  classical
+  exact fun k =>
   if k = key then { before k with copied_owner := owner } else before k
 
 /-- Arbitrary nonempty successful prefixes can be retained exactly. This
@@ -54,7 +66,7 @@ theorem append_root_thread9 (roots : List Execution21) (before middle final : Ph
   | nil st =>
     exact .cons root [] st final entry (by rw [exit]; exact .nil final)
   | cons e es b a head tail ih =>
-    exact .cons e (es ++ [root]) b final head ih
+    exact .cons e (es ++ [root]) b final head (ih entry)
 
 /-- Literal ANY-root transaction composition is not a consequence of the Pool
 endpoint rows. Even with BEFORE=ENTRY, every root successful and the whole list
@@ -103,9 +115,11 @@ theorem arbitrary_roots_gap9
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
+#check @dispatcher_source9
 #check @processor_source9
 #check @append_root_thread9
 #check @arbitrary_roots_gap9
+#print axioms dispatcher_source9
 #print axioms processor_source9
 #print axioms append_root_thread9
 #print axioms arbitrary_roots_gap9
