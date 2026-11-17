@@ -60,6 +60,7 @@ theorem safe_pair_forest_process_pair_forest_terminal_v1 {R : Type}
       .ok (answer,final)) (hi : GoodLog initial) : GoodLog final := by
   unfold pair_forest.process_pair_forest_terminal_v1
     pair_forest.process_pair_forest_terminal_with_host_v1 at h
+  simp only [bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.uncurry,bind_ok] at h
   accepted_steps h
   all_goals
     have he := Result.ok_injective h
