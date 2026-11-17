@@ -34,8 +34,6 @@ open Lean Elab Tactic Meta in
 elab "codec_split" : tactic => withoutRecover <| withMainContext do
   let type ← whnf (← getMainTarget)
   let some (_,lhs,_) := type.eq? | throwError "not equality"
-  if (lhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" then
-    throwError "unmatched source action"
   evalTactic (← `(tactic| split))
 
 open Lean Elab Tactic Meta in
