@@ -91,6 +91,27 @@ elab "registry_v2_finish" : tactic => withoutRecover <| withMainContext do
   evalTactic (← `(tactic| have $he:ident := registry_v2_entry_id _ _ _ _ _ _ _ _ $h:ident))
   evalTactic (← `(tactic| (unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inr ⟨_,?_,?_⟩⟩ <;> assumption)))
 
+open Lean Elab Tactic Meta in
+elab "registry_if" : tactic => withoutRecover <| withMainContext do
+  let hid ← getFVarId (mkIdent `h)
+  let ty ← inferType (mkFVar hid)
+  let some (_,lhs,_) := ty.eq? | throwError "not equality"
+  unless lhs.isAppOf ``ite do throwError "not root if"
+  let cs ← PrettyPrinter.delab lhs.getAppArgs[1]!
+  let h := mkIdent `h
+  evalTactic (← `(tactic| by_cases hc : $cs:term))
+  evalTactic (← `(tactic| · rw [if_pos hc] at $h:ident))
+  evalTactic (← `(tactic| · rw [if_neg hc] at $h:ident))
+
+open Lean Elab Tactic Meta in
+elab "registry_unfold_v2" : tactic => withoutRecover <| withMainContext do
+  let hid ← getFVarId (mkIdent `h)
+  let ty ← inferType (mkFVar hid)
+  let some (_,lhs,_) := ty.eq? | throwError "not equality"
+  unless lhs.isAppOf ``registry.authenticate_verifier_selection_v2 do throwError "not v2"
+  let h := mkIdent `h
+  evalTactic (← `(tactic| unfold registry.authenticate_verifier_selection_v2 at $h:ident))
+
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
@@ -104,7 +125,8 @@ macro "registry_walk" : tactic => `(tactic|
       core.result.Result.map_err,okContract,bind_ok,Aeneas.Std.lift,Aeneas.Std.uncurry] at h
      first
      | registry_take
-     | (unfold registry.authenticate_verifier_selection_v2 at h)
+     | registry_if
+     | registry_unfold_v2
      | (split at h)))
 
 /-- Both registry policies force selection equality at the entry read. -/
@@ -119,10 +141,7 @@ theorem registry_selection_read
     registryEntryRead accounts selection.verifier_program := by
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
-  registry_take
-  all_goals
-    registry_walk
-    split at h
+  registry_walk
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
