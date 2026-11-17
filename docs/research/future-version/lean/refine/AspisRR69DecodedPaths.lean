@@ -11,7 +11,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 BinMerkle32Path OraclePortStoredExperimentC4
 open OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
-open AspisRR.Operational VisitTrace Round50 Round51
+open AspisRR.Operational VisitTrace Round50 Round51 AspisOneTx
 attribute [local instance] Classical.propDecidable
 
 theorem paths_with_query (D : LiteralByteProtocol.Decoder)
