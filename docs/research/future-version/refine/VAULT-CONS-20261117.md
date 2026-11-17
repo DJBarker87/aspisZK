@@ -595,3 +595,16 @@ Retained assumptions: adopted SPL raw amount semantics and actual same-Token suc
 Validation run: two exact final focused X21 modules, ten theorem audits and one definition audit; six attempts retained. Reused: freshly hash-checked prior G1 and round-13 dependencies/receipts. Remaining blocker: complete occurrence-to-source/runtime linkage, Frozen-domain split, custody disposition and history composition. Next deliverable: G2 receipt completeness via RuntimeFaithful31/RuntimeFaithfulPool6 (round 5).
 
 Status: target not yet established.
+
+## Lead review of round 4 (zk-11, 17 November 2026)
+
+Accepted. 2/2 clean in X21.
+- VaultConservationStatement4 decodes as the pinned processor does (prefix amount). Round 1 is recorded as superseded, with before/after.
+- The UNIQUE classification D / W / U / UNMATCHED DEBIT is proved under the unchanged amountEffect3, with CloseAccount deletion retained.
+Remaining for conservation:
+- G2, receipt completeness (round 5);
+- custody exclusion of the unmatched-debit class (round 6);
+- coverage of a Frozen input (Token refuses Transfer from a Frozen account; the Pool's parser rejects Frozen);
+- composition, and the deployment observation.
+Next, round 5, ONE deliverable: G2. From the ADOPTED RuntimeFaithful31 (exhaustive endpoint fold of the combined log) and RuntimeFaithfulPool6, prove that the list of instruction occurrences used by VaultConservationStatement4 is COMPLETE for every committed transaction: every successful instruction that touches the vault account appears exactly once, in order, with its Pool-ancestry flag. That supplies Root13's events, which are currently unconstrained.
+Status: target not yet established.
