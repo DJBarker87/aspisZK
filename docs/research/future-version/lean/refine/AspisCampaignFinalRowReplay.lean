@@ -31,7 +31,6 @@ theorem image_chain_message
     rw [AspisR33.message_33,AspisR33.message_33]
     simp only [AspisR33.derived33,AspisR33.read33]
     rw [input_image_transcript D pub proof input mpub parsed stored statement same H 33,stored]
-    rfl
   · rw [AspisR33.message_off33 D _ _ _ n _ hn,
       AspisR33.message_off33 D _ _ _ n _ hn,Messages.msgsOf_off33 _ _ _ _ _ _ n hn]
     exact same n hn
@@ -79,7 +78,9 @@ theorem final_scalar_model_replay
     cases n with
     | zero => omega
     | succ j =>
-      simp only [Operations.row,hmsg,LiteralTranscript.erase,hs,if_neg (by omega : j+1 ≠ 26),
+      simp only [Operations.row]
+      rw [hmsg]
+      simp only [LiteralTranscript.erase,hs,if_neg (by omega : j+1 ≠ 26),
         if_neg (by omega : j+1 ≠ 31),Operations.plain,eval,List.map_cons,List.map_nil]
       simp only [FinalRows.causalState,FinalRows.framed,frame,hr]
       rfl
