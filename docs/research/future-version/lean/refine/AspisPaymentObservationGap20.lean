@@ -5,13 +5,13 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.Payment
 open Aeneas Aeneas.Std AspisX2
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 
 /-- A concrete rejected call, retaining all other call data. No physical
 observation in physicalPayout19 depends on this instruction-data field. -/
 def emptyInstruction20 (r : PaymentRun19) : PaymentRun19 :=
-  { r with data := ⟨#[], by simp⟩ }
+  { r with data := Slice.from [] (by simp) }
 
  theorem empty_instruction_load20 (r : PaymentRun19) :
     pair_forest.load_terminal_inputs_v1 r.program r.accounts (emptyInstruction20 r).data =
@@ -27,8 +27,8 @@ def emptyInstruction20 (r : PaymentRun19) : PaymentRun19 :=
       r.program r.accounts (emptyInstruction20 r).data r.slot r.rent r.before =
       .ok (.Err solana_program_error.ProgramError.InvalidInstructionData, r.before) := by
   simp only [pair_forest.process_pair_forest_terminal_v1,
-    pair_forest.process_pair_forest_terminal_with_host_v1, empty_instruction_load20]
-  rfl
+    pair_forest.process_pair_forest_terminal_with_host_v1, empty_instruction_load20,
+    bind_ok, Aeneas.Std.uncurry]
 
  theorem empty_instruction_not_success20 (r : PaymentRun19) :
     ¬ HandlerSuccess19 (emptyInstruction20 r) := by
