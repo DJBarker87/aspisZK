@@ -69,16 +69,14 @@ theorem state_visible10 (account : account_write.AccountCopyV1)
     (bytes : account.copied_data.deref.val = freezeData10 front tail state) :
     ((configurationBytes account).2.drop 100).head? = some state := by
   simp only [configurationBytes,bytes,freezeData10]
-  have short : 64 ≤ front.length := by omega
-  simp [List.take_append,List.drop_append,prefixLength,
-    List.length_take,Nat.min_eq_left short]
+  simp [List.take_append,List.drop_append,prefixLength, List.length_take]
 
 /-- Any two physical copies differing from Initialized=1 to Frozen=2 in the
 state byte have different configurationBytes, even with IDENTICAL program owner
 and all other bytes. The shape is the standard 165-byte legacy account. -/
 theorem freeze_changes_configuration10 (before after : account_write.AccountCopyV1)
     (front tail : List U8)
-    (prefixLength : front.length = 108) (tailLength : tail.length = 56)
+    (prefixLength : front.length = 108) (_tailLength : tail.length = 56)
     (beforeBytes : before.copied_data.deref.val = freezeData10 front tail (1#u8))
     (afterBytes : after.copied_data.deref.val = freezeData10 front tail (2#u8)) :
     configurationBytes after ≠ configurationBytes before := by
@@ -105,15 +103,13 @@ theorem freeze_copy_exists10 (before : account_write.AccountCopyV1)
       after.copied_data.deref.val = freezeData10 front tail (2#u8) ∧
       configurationBytes after ≠ configurationBytes before := by
   have bound : (freezeData10 front tail (2#u8)).length ≤ Usize.max := by
-    have old := before.copied_data.property
-    change before.copied_data.deref.val.length ≤ Usize.max at old
+    have old := before.copied_data.deref.property
     rw [beforeBytes] at old
     simpa only [freezeData10,List.length_append,List.length_singleton] using old
   let after : account_write.AccountCopyV1 :=
     { before with copied_data := alloc.vec.Vec.from (freezeData10 front tail (2#u8)) bound }
   have bytes : after.copied_data.deref.val = freezeData10 front tail (2#u8) := by
-    change (alloc.vec.Vec.from _ bound).val = _
-    exact alloc.vec.Vec.from_val _ _
+    simp [after, alloc.vec.Vec.deref, alloc.vec.Vec.from, Slice.from]
   exact ⟨after,rfl,rfl,bytes,
     freeze_changes_configuration10 before after front tail prefixLength tailLength beforeBytes bytes⟩
 
