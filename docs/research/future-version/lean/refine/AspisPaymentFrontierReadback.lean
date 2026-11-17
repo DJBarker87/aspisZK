@@ -72,7 +72,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     (frontierImage a bytes)[48+32*i.val+j]! =
       (digestEncoderBytes (frontierAt a i)).val[j]! := by
   fin_cases i
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*0+j]! =
+        (digestEncoderBytes (frontierAt a 0)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -93,7 +95,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 2 _ (by omega)]
     rw [frontier_put_before _ _ 1 _ (by omega)]
     exact frontier_put_node _ _ 0 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*1+j]! =
+        (digestEncoderBytes (frontierAt a 1)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -113,7 +117,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 3 _ (by omega)]
     rw [frontier_put_before _ _ 2 _ (by omega)]
     exact frontier_put_node _ _ 1 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*2+j]! =
+        (digestEncoderBytes (frontierAt a 2)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -132,7 +138,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 4 _ (by omega)]
     rw [frontier_put_before _ _ 3 _ (by omega)]
     exact frontier_put_node _ _ 2 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*3+j]! =
+        (digestEncoderBytes (frontierAt a 3)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -150,7 +158,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 5 _ (by omega)]
     rw [frontier_put_before _ _ 4 _ (by omega)]
     exact frontier_put_node _ _ 3 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*4+j]! =
+        (digestEncoderBytes (frontierAt a 4)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -167,7 +177,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 6 _ (by omega)]
     rw [frontier_put_before _ _ 5 _ (by omega)]
     exact frontier_put_node _ _ 4 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*5+j]! =
+        (digestEncoderBytes (frontierAt a 5)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -183,7 +195,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 7 _ (by omega)]
     rw [frontier_put_before _ _ 6 _ (by omega)]
     exact frontier_put_node _ _ 5 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*6+j]! =
+        (digestEncoderBytes (frontierAt a 6)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -198,7 +212,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 8 _ (by omega)]
     rw [frontier_put_before _ _ 7 _ (by omega)]
     exact frontier_put_node _ _ 6 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*7+j]! =
+        (digestEncoderBytes (frontierAt a 7)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -212,7 +228,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 9 _ (by omega)]
     rw [frontier_put_before _ _ 8 _ (by omega)]
     exact frontier_put_node _ _ 7 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*8+j]! =
+        (digestEncoderBytes (frontierAt a 8)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -225,7 +243,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 10 _ (by omega)]
     rw [frontier_put_before _ _ 9 _ (by omega)]
     exact frontier_put_node _ _ 8 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*9+j]! =
+        (digestEncoderBytes (frontierAt a 9)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -237,7 +257,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 11 _ (by omega)]
     rw [frontier_put_before _ _ 10 _ (by omega)]
     exact frontier_put_node _ _ 9 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*10+j]! =
+        (digestEncoderBytes (frontierAt a 10)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -248,7 +270,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 12 _ (by omega)]
     rw [frontier_put_before _ _ 11 _ (by omega)]
     exact frontier_put_node _ _ 10 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*11+j]! =
+        (digestEncoderBytes (frontierAt a 11)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -258,7 +282,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 13 _ (by omega)]
     rw [frontier_put_before _ _ 12 _ (by omega)]
     exact frontier_put_node _ _ 11 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*12+j]! =
+        (digestEncoderBytes (frontierAt a 12)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -267,7 +293,9 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 14 _ (by omega)]
     rw [frontier_put_before _ _ 13 _ (by omega)]
     exact frontier_put_node _ _ 12 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*13+j]! =
+        (digestEncoderBytes (frontierAt a 13)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
@@ -275,32 +303,44 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     rw [frontier_put_before _ _ 15 _ (by omega)]
     rw [frontier_put_before _ _ 14 _ (by omega)]
     exact frontier_put_node _ _ 13 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*14+j]! =
+        (digestEncoderBytes (frontierAt a 14)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
     rw [frontier_put_before _ _ 16 _ (by omega)]
     rw [frontier_put_before _ _ 15 _ (by omega)]
     exact frontier_put_node _ _ 14 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*15+j]! =
+        (digestEncoderBytes (frontierAt a 15)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
     rw [frontier_put_before _ _ 16 _ (by omega)]
     exact frontier_put_node _ _ 15 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*16+j]! =
+        (digestEncoderBytes (frontierAt a 16)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     rw [frontier_put_before _ _ 17 _ (by omega)]
     exact frontier_put_node _ _ 16 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*17+j]! =
+        (digestEncoderBytes (frontierAt a 17)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     rw [frontier_put_before _ _ 18 _ (by omega)]
     exact frontier_put_node _ _ 17 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*18+j]! =
+        (digestEncoderBytes (frontierAt a 18)).val[j]!
+    unfold frontierImage
     rw [frontier_put_before _ _ 19 _ (by omega)]
     exact frontier_put_node _ _ 18 j (by omega) hj
-  · unfold frontierImage
+  · change (frontierImage a bytes)[48+32*19+j]! =
+        (digestEncoderBytes (frontierAt a 19)).val[j]!
+    unfold frontierImage
     exact frontier_put_node _ _ 19 j (by omega) hj
 
 #print axioms frontier_put_get
