@@ -3,8 +3,8 @@
 """
 from pathlib import Path
 exec(Path('docs/research/future-version/refine/P3-JOIN-R36-ARITHMETIC.py').read_text().split('specs=[]')[0])
-# Reuse the bounded subtraction cell generator, without executing its consumers.
-ns={};exec(Path('docs/research/future-version/refine/P3-JOIN-R37-GENERATE.py').read_text().split('def subcell')[1].split('mods=')[0].join(['def subcell','']) if False else 'pass',ns)
+# One bounded subtraction of eight base-field coordinates.
+def subcell')[1].split('mods=')[0].join(['def subcell','']) if False else 'pass',ns)
 s37=Path('docs/research/future-version/refine/P3-JOIN-R37-GENERATE.py').read_text()
 start=s37.index('def subcell');stop=s37.index('\n',s37.index('return ',start))
 # subcell is small; shared operation convention is reproduced explicitly.
