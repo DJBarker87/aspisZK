@@ -1946,3 +1946,226 @@ Accepted as partial. Proved: operational simulator visits with exact history/cal
 On the structural hash budget (the other lead's guard request): the record classifies the round-25 HashLimit as a structural ADVERSARY work domain, the bound on the adversary's own queries, playing the role of hq in the KS bound. It is not a simulator Prop, and it is not tied to c_S. Accepted on that reading. It belongs in the endpoint's hypothesis list beside hq, as the adversary's budget, so no violator/satisfier guard applies. If any later step uses it to bound S's calls, that changes, and c_S comes in.
 Open: simulator-start-to-visit localisation, the sampler/verifier final-event bounds, the KS failure join, adaptive reuse composition (m = 88), and the RR_honest endpoint without the overhead condition.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 27 — final-attached simulator localisation and residual classifier join (partial)
+
+Merged `origin/future-version` FIRST: merge revision
+`59601a2df7c` (full revision in ENV/COMPILES.json). Read the complete parent
+AGENTS.md, accepted round-23 and partial round-26 lead reviews, the host
+LEAD-NOTES.md, and the operational/classifier/library statements consumed
+below. OLD Lean 4.36.0-rc2 environment retained, rr overlay followed by
+corrected bind objects BEFORE env/x6 and pinned verifier. Round-19 remains
+SUPERSEDED on the five repaired interface points. No existing Lean module,
+model, guard, Rust, emission, library or security contract was modified.
+
+**Established:** the previously missing simulator-start-to-visit localisation,
+including the exact FINAL-attached classifier, and its operational mass bound
+by ONE full-log collision charge. Also established: the actual final
+classifier's four-origin partition and a quantitative join of the paid and
+simulator bounds, with exact sampler/verifier residual masses retained.
+**Not established:** the sampler/verifier final-event estimates, KS failure
+join, adaptive reuse bound or RR_honest endpoint. This round is partial.
+
+### Claims, statements and what is discharged
+
+All new results are MODEL/interpreter theorems, not source-helper theorems,
+source-to-model refinements, composed security theorems or release closure.
+Every theorem's exact full statement, proof, file:line, source SHA256,
+complete emitted #check and #print axioms is retained in
+`RR-LEAN-ROUND27-STATEMENTS.md`; its claim index states each result's limit.
+Final clean source/attempt pairs are in `RR-LEAN-ROUND27-FINAL.json`.
+
+- `prefixHit_scan` proves that a start strictly inside a specified prefix
+  IS a site of the canonical library scan, with the exact same table and
+  FULL completion suffix. `PrefixHit` is a proved equivalent recursive view;
+  it is not an independent KS gate or a supplied selection observer.
+- `originHit_seq` and `originHit_lift` split the actual causal origin marks
+  across ordinary Program boundaries, advancing the table through ALL reads.
+  A completion may still occur in any later call, sampler or verifier.
+- `operational_simulator_localization` DERIVES a reached invocation from a
+  simulator-marked start. Its sole simulator premise is existing
+  `ChronologicalProviderFixed` on the SAME code. The returned site is in
+  `scan dec 0 visit.history.table (visit.call.log ++ visit.after)`, with
+  `site.index < visit.call.log.length`, and has the SAME classifier hit.
+  Arbitrary classifiers are allowed pointwise, so the final classifier can
+  be fixed AFTER this whole execution. No such choice changes a causal mark.
+- `VisitEvent` and `TableAgrees` are INTERNAL induction invariants. Their
+  operational instances are derived from the actual invoke/game constructors
+  and the empty initial table. No new simulator-conformance Prop, call-list
+  coverage hypothesis or conclusion-carrying record is exported.
+- `loggedHit_eq` recovers the origin event from the recorded chronological
+  origin list and log. This permits testing the event under `observe P`,
+  rather than smuggling an oracle H or reconstructed private run into the
+  probability test. The existing observation erasure still preserves the
+  public Program and continuation exactly.
+- `fresh_simulator_start_implies_visit` specialises that localisation to
+  `attached (AspisAcceptance.bad AspisOneTx.decodePairS)` at the SAME final
+  forgery statement and `whole` transcript. Root freshness is checked against
+  EVERY actual visit's drawn roots. The existing finalObserver selects the
+  SAME actual call site; no parsed selector is substituted.
+- `operational_fresh_simulator_start_mass` now bounds this actual
+  final-attached simulator-ORIGIN event by **ONE kappa Q**. Support, ordinary
+  query trace, chronological decomposition and the visit inclusion are all
+  derived. Existing joint-law, provider, SourcePathsFixed, exact per-visit
+  DecoderPathsFixed and full-log first-read budget are retained. There is
+  no call-count union loss and no claim about plain KSFailure.
+- `final_four_way` applies the canonical partition to the exact final
+  classifier. `final_adversary_sub_paid` drops only the final-transcript
+  conjunct to use the FIXED causal classifier40 in the paid mass theorem.
+  It does not apply a per-start mass premise to a classifier chosen using
+  future answers.
+- `operational_paid_observed_mass` attaches the old Q_H cap to this SAME
+  observed tree. The new `final_classifier_mass_with_residuals` concludes
+  precisely
+  `fresh final-hit mass <= Q_H*capMax + (sampler mass + (kappa Q + verifier mass))`.
+  Both residual masses use `FinalOriginHit` with the actual final statement,
+  full transcript, log and causal origin list. They are present in the
+  CONCLUSION, not supplied as small-mass assumptions. This joins the two
+  proved components without claiming the remaining arms are small.
+
+The application to the operational `allSimGame` uses round-26
+`operational_endpoint` with the existing ValidSample and
+OperationalRealizationFixed guards; no new equality hypothesis is introduced.
+The new mass theorem is stated on `observe (experiment (game ...))`, retaining
+analysis-only joint invocations. Its `whole` function remains explicit DATA.
+No theorem claims this data function is the client's recovered transcript or
+that its parser/path contracts have a source instance. No source attachment
+is inferred merely because its type has the expected name.
+
+### Complete #check-to-guard mapping (strongest new COMPONENT)
+
+The actual emitted check for `final_classifier_mass_with_residuals` appears
+verbatim in STATEMENTS.md and the clean residuals receipt. Binder order:
+
+| #check binder / hypothesis | Existing guard row or domain | Current status |
+|---|---|---|
+| implicit Tape | Independently instrumented private execution DATA, repaired round-23 carrier | Source attachment OPEN; no fibre reconstruction |
+| iv | Existing collision-IV DATA | No new cryptographic hypothesis |
+| Q | Full chronological first-read collision budget DATA | Whole-client budget/source transport OPEN |
+| Q_H | ADVERSARY query budget DATA | No simulator query bound inferred |
+| n, c | Finite code schedule and existing chronological provider cost DATA | c_S stays named; no numerical maximum asserted |
+| sample | Public sampler Program DATA, specialised by existing publicOnly for allSimGame | Honest selected-sampler source/separation OPEN |
+| S, code | Repaired joint law and independently instrumented operational code DATA | Concrete client instance OPEN |
+| provider | REPAIRED ChronologicalProviderFixed, SAME code | Conditional model use, source instance OPEN |
+| law | REPAIRED ConditionalTableLawFixed / JointLaw, SAME code and all joint tests | Conditional model use, source instance OPEN |
+| drawn, path | Independently fixed repaired observer DATA | Source/admissibility attachments OPEN |
+| source | REPAIRED SourcePathsFixed row | Conditional model use, source instance OPEN |
+| nc, pc | Fixed external coin schedules DATA | No freshness/independence law inferred from their types |
+| adv | Existing adversary DATA | All adaptive constructors retained |
+| limit | Existing round-25 HashLimit adv Q_H, the ADVERSARY work domain | Accepted round-26 ruling: beside hq, not a simulator guard; never used to bound S |
+| D, d | Existing decoder and oracle-valued terminal decision DATA | Actual verifier/KS library attachment remains OPEN |
+| whole | Final transcript DATA on SAME final outcome | Actual recovered transcript/parser instance OPEN |
+| P let binding | EXACT experiment/game/initial empty history in the check | Defined, no attachment premise |
+| budget | Existing firstReads emptyTable whole-log <= Q domain, INCLUDING sampler, S and verifier | Not replaced by Q_H; actual source transport OPEN |
+| decoder | Existing REPAIRED DecoderPathsFixed for EVERY reached invocation, on actual final forgery, whole and suffix | Existing row INSTANCE, not a supplied hit-inclusion or mass bound; actual instance OPEN |
+
+Every Prop binder of the other new top theorems is either a SUBSET of this
+list, or the explicit event whose implication is being proved. Generic
+`loggedHit_mono` takes the pointwise predicate implication which it transports;
+its concrete instance is proved by dropping `OnTranscript`. Internal
+`localize_invoke` additionally exposes TableAgrees, an induction-tail
+localisation and an input start event. `localize_game` exposes TableAgrees and
+its input start event. Their initial invariants and all continuations are
+PROVED by `operational_simulator_localization`; neither top mass theorem
+assumes them. No Prop field, trust axiom, support callback, event-coverage
+callback or desired security estimate was added. The exact helper statements
+and proofs are in STATEMENTS.md, rather than hidden by this table.
+
+This is a COMPONENT mapping. There is NO new RR_honest endpoint theorem or
+endpoint #check to map. All other guard rows retain round-26 status, including
+DrawsFresh/HistoryInvariant, DrawsCausal, S2PlusFixed, S6PrimeFixed, S4Fixed,
+PoleSetBoundFixed, PoleAfterCommitFixed, observer admissibilities, S1Fixed,
+S3Fixed, S5, HonestCompilerIdentities, KS library contracts and
+PublicHybridLawFixed. None has a newly established actual-client instance.
+
+### Residual localisation and endpoint blockers
+
+Sampler: `ValidSample` still permits arbitrary ordinary Program prefixes
+(round-26 `valid_sample_prefix`, `public_sample_prefix`). The new partition
+retains the exact sampler event and does not assign it to adversary or S.
+No selected honest-sampler definition/refinement or proof excluding its
+FINAL-attached starts has been produced. This is an interface/attachment
+obligation, **not** a counterexample to the actual honest sampler or KSFail,
+and this round asserts no impossibility theorem. A zero-read sampler would
+be a DIFFERENT explicitly specialised input; it was not silently substituted.
+
+Verifier: the existing `AspisR33.RowStarts40.verifier_weight40` charges
+`AspisR33.Starts.verifier`, the causal 40-row prefix with PURE terminal
+Boolean, under any prior table. The actual operational experiment instead
+uses `AspisR33.HitMass.verifier` / `AspisR33.Decision.verifier`, which appends
+an oracle-valued `d`. `Decision.verifier_eval` explicitly separates rows and
+terminal reads. Thus that ledger theorem alone is not a bound on the entire
+`FinalOriginHit verifier` event retained here. Still owed: localise the
+required final hit to the charged row prefix (including first occurrence and
+completion suffix), and apply its conditional mass law under the SAME table.
+No row-prefix charge was applied to arbitrary terminal reads by name alone.
+These are inspected statement boundaries, not newly proved source facts.
+
+KS: the new left side is `FreshFinalHit`, not `(KSFailure AND fresh roots)`.
+The clean/final-decoding/extractor and recovered-log contracts/constants must
+still transport the ORIGINAL failure mass to these final-attached starts on
+this SAME operational interpreter. No event inclusion, failure estimate or
+unconditional WeightedReadsBound is assumed to complete this join. In
+particular a future freshness filter does not become a causal budget.
+
+Reuse: operational adaptive reused-root coverage and conditional sampling /
+preimage composition remain OPEN. Retain exactly ONE conservative coverage
+count: **m=88 ORIGINAL indices**, an upper bound on the pulled-back opened
+set. At-most-66 leaf points is not a replacement, and exactly 88 distinct
+original points is not asserted. No new numerical reuse estimate or second
+coverage count is introduced in a composed bound.
+
+Consequently the requested absolute and normalised RR_honest endpoint
+WITHOUT Q_H >= Q_P*c is NOT established. The complete endpoint still has
+unclosed KS/reuse/WH and public-hybrid joins; the new component does not
+remove the old total-budget scan loss from it. The retained old budget is
+B=Q_H+Q_P*(c_P+c_S), and its normalised scan factor is
+(B+1)/(Q_H+1). The contract uses epsilon/(Q_H+1), with Q_P a SEPARATE free
+observation budget. No new endpoint bound, numerical security row or
+manufactured endpoint #check is issued. The ratio envelope must remain
+explicit when that join is proved. Redirect resistance of observed proofs:
+not established.
+
+Next concrete deliverable: selected-sampler final-event localisation and
+row-prefix verifier final-hit mass on this SAME tree, then the original
+fresh-KS failure transport, adaptive reuse composition with m=88, and only
+then the absolute/normalised endpoint and complete guard-table check.
+
+### Validation and resource evidence
+
+All SEVEN compile attempts are retained in
+`RR-LEAN-ROUND27-COMPILES.json`: target, exact command, source revision/hash,
+OLD bind-first LEAN_PATH, exit, wall, peak RSS, swap, cgroup limits/peak/events,
+admission reservations, scope intervals and complete compiler/check/axioms
+output. Each checked HOLD before launch and ran through FV_CAP_G=8 fv_slot,
+180-second timeout and `lean -j1 -M7000 -DElab.async=false`. MemoryHigh=6 GiB,
+MemoryMax=8 GiB, MemorySwapMax=0. Strictly one lane scope at a time; intervals
+are disjoint. No memory kill or raised cap/heartbeat limit occurred.
+
+Failed prefix drafts had missing namespace opens and syntactic rewrite
+normalisation errors; the first receipt collector itself had a Python f-string
+error AFTER that compile finished, and the existing receipt was collected
+without recompiling. The failed residual draft had an undeclared finite-index
+binder and an unsimplified snapshot projection. Every compiler rerun followed
+a proof-source change. Failed-draft diagnostics are historical only, not final
+axiom evidence. Every new theorem has #print axioms; every final set is
+a subset of propext, Classical.choice, Quot.sound. No emitted external axiom
+appears in these MODEL results.
+
+| Final target | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| AspisRR27PrefixLocalization | RR27-prefix-3 | 0 | 0:08.01 | 4387072 | 0 |
+| AspisRR27SimulatorLocalization | RR27-localize-1 | 0 | 0:06.99 | 4390024 | 0 |
+| AspisRR27FinalSimulatorMass | RR27-finalsim-1 | 0 | 0:06.13 | 4385752 | 0 |
+| AspisRR27ClassifierResiduals | RR27-residuals-2 | 0 | 0:06.62 | 4393960 | 0 |
+
+`check_env.sh` matched all four pinned emission hashes before the first
+compile. Pool objects were not imported. All **106/106** local RR source
+hashes match host bytes (ENV.json); lane footprint 24 MiB. Dependencies and
+corrected objects reused by reference, no object tree copied. Compiled
+smallest generic prefix module first, then localisation, final simulator
+mass, and the dependent quantitative classifier join. No package-wide/full
+manifest replay, Rust/SBF/runtime/adversarial/privacy suite ran. This is
+focused model evidence, not a coherent release replay. Landing review follows.
+
+Status: target not yet established.
