@@ -18,8 +18,8 @@ theorem rootWrites_log {R : Type} (page : solana_account_info.AccountInfo)
     have he := Result.ok_injective h
     cases he
     first
-    | exact ⟨[_,_], by simp only [List.append_assoc,List.singleton_append], rfl⟩
-    | exact ⟨[_],rfl,rfl⟩
+    | (refine ⟨[_,_], ?_, ?_⟩; (simp only [List.append_assoc,List.singleton_append]; rfl); rfl)
+    | (refine ⟨[_], ?_, ?_⟩; rfl; rfl)
 
 theorem terminalWrites_log {R : Type} (accounts : Slice solana_account_info.AccountInfo)
     (layout : pair_forest.PairForestSpendLayoutV1)
@@ -36,7 +36,7 @@ theorem terminalWrites_log {R : Type} (accounts : Slice solana_account_info.Acco
     cases he
     obtain ⟨writes,hl,hw⟩ := rootWrites_log _ _ _ _ (by assumption)
     refine ⟨[_] ++ writes ++ [_], ?_, ?_⟩
-    · simp only [hl,List.append_assoc]
+    · simp only [hl,List.append_assoc]; rfl
     · simp only [List.all_append,List.all_cons,List.all_nil,Entry.isWrite,hw,Bool.and_true,Bool.true_and]
 
 /-- Source-derived phase equations and intermediate log endpoints. -/
@@ -51,7 +51,8 @@ theorem terminal_stages {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
       settleTrace inst r1 accounts master layout.token_start plan l2 = .ok ((.Ok (),s),l3) ∧
       terminalWrites accounts layout inputs.lane verified image created l3 = .ok (.Ok (),out) := by
   unfold terminalTrace at h
-  trace_steps h
+  repeat' (trace_steps h; casesm _ × _)
+  all_goals trace_steps h
   all_goals
     have he := Result.ok_injective h
     casesm* _ × _
@@ -65,7 +66,7 @@ theorem combined_log_exact {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent) (r s : R) (out : List (Entry R))
     (h : run inst program accounts data slot rent r [] = .ok ((.Ok (),s),out)) :
-    ∃ (pre post : List (CallRecord R)) ix infos returnedProgram returnedBytes writes,
+    ∃ (pre post : List (CallRecord R)), ∃ ix infos returnedProgram returnedBytes writes,
       account_write.invoke_for_return_data_v1 ix infos = .ok (.Ok (some (returnedProgram,returnedBytes))) ∧
       out = pre.map Entry.pool ++
         [.verifier (.invoke_for_return_data () () ix infos (.Ok (some (returnedProgram,returnedBytes))))] ++
