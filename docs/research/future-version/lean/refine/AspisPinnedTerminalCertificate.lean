@@ -98,7 +98,11 @@ private def literal (v : Expr) : MetaM Expr := do
 private def digitsKey (v : Expr) : MetaM String := do
   unless v.isAppOfArity ``AspisRefine.PinnedArithmetic.word 8 do
     throwError "expected canonical terminal word"
-  return String.intercalate "," (v.getAppArgs.toList.map fun a => toString a.natLit!)
+  let ds ← v.getAppArgs.toList.mapM fun a => do
+    let a ← reduce a
+    let .lit (.natVal n) := a | throwError "nonliteral word digit {a}"
+    return toString n
+  return String.intercalate "," ds
 
 private def proofAt (lhs rhs p : Expr) : MetaM Expr := do
   let t ← mkEq lhs rhs
@@ -142,7 +146,7 @@ private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
       for w in vals do cellKey := cellKey ++ ";" ++ (← digitsKey w)
       if op == "pow" then cellKey := cellKey ++ ";" ++ toString args[1]!.natLit!
       let some declName := (cells.getState (← getEnv)).get? cellKey
-        | throwError "missing named terminal cell {cellKey}"
+        | throwError "missing named terminal cell {cellKey}; source {e}"
       let cell := Lean.mkConst declName
       let some (_,_,rhs) := (← inferType cell).eq? | throwError "invalid cell theorem"
       let joined ← if op == "pow" then do
