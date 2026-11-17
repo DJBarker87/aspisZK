@@ -35,16 +35,16 @@ theorem accepted_merkle_context
   obtain ⟨scratch,parsed',source,ha,hparse',cut,habs,hcont⟩ :=
     (Parser.prepare_packed_ok_iff ContractNe (dig H) pub proof () .NONE _ g p admitted).mp hprep
   have ep : parsed' = parsed := Option.some.inj (hparse'.symm.trans hparse)
-  subst parsed'
+  have habsFinal := habs.trans ep
   have buffered := Parser.allocated_cut_buffered proof scratch source cut
   obtain ⟨sem,hs,hn⟩ := Parser.prepare_prefix_success (dig H) pub () .NONE _ g source p hcont
   have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp buffered
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hprefix⟩ := path
   have hverify := Parser.prefix_semantic_call (dig H) pub () source sem hprefix hs
-  have public := Messages.source_public_parsed H pub mpub source.1.semantic sem hpub hverify
+  have publicParsed := Messages.source_public_parsed H pub mpub source.1.semantic sem hpub hverify
   obtain ⟨guard,q,i,hq,hi,_,_,_,_⟩ := Messages.DigFact_readers ContractNe ContractMap D
     (AspisRows40.Protocol.protocol D).extract H pub mpub proof parsed source sem _ g p
-    hpub public buffered habs hverify hn
+    hpub publicParsed buffered habsFinal hverify hn
   have ctx : Join.Context D (AspisRows40.Protocol.protocol D).extract pub proof H mpub parsed p g q i :=
     ⟨hpub,hparse,hprep,hq,hi⟩
   obtain ⟨geometry,openings,sums,v,a0,claim0,a1,claim1,certificate,
