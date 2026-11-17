@@ -1074,3 +1074,13 @@ end
 ```
 
 Status: target not yet established.
+
+### Round 16 landing review
+
+review_landing.py HEAD origin/future-version at 9f9597d8cec passed, exit 0:
+one of one new Lean files has a hash-matched clean exit-0 compile, corrected
+bind objects first, no admissions or raised limits, and only the three
+accepted axioms. Exact output is in RR-LEAN-ROUND16-LANDING.json. The only
+non-add change is this requested record append. This evidence-only follow-up
+changes no Lean source and does not rerun compilation or regression.
+Status: target not yet established.
