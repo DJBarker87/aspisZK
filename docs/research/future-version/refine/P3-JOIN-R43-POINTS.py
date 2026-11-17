@@ -11,9 +11,9 @@ for k in range(1,10):
 for i,pt in enumerate(dag['points']):
  for j,root in enumerate(pt['points']):
   s+=f'theorem ProductPoint{i}Coordinate{j:02} : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) {i} ⟨{j},by omega⟩ = ({root}) := by\n'
-  if i==0:s+='  exact ProductAlphaAt _\n'
+  if i==0:s+=f'  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨{j},by omega⟩ = _\n  exact ProductAlphaAt ⟨{j},by omega⟩\n'
   elif i==1:
-   s+=f'  change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨{j},by omega⟩ = _\n  rw [R0P.SemSource.successorPoint,ProductCarry{9-j:02}Shape]\n  simp only [ProductAlphaAt]\n'
+   s+=f'  change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨{j},by omega⟩ = _\n  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry{9-j:02}Shape,ProductAlphaAt]\n'
    # Four operations; keep the carry itself opaque.
    s+='  simp only ['+','.join(ancestors(root,dag['carries']))+',product_word_one]\n  rfl\n'
   else:s+='  change R0P.SemSource.xor12Point (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨'+str(j)+',by omega⟩ = _\n  simp only [R0P.SemSource.xor12Point,ProductAlphaAt'+(','+root if root in nodes else '')+',product_word_one]\n  rfl\n'

@@ -59,34 +59,44 @@ theorem ProductCarry09Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
   simp only [ProductNode0830,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductCarry09Shape
 theorem ProductPoint0Coordinate00 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨0,by omega⟩ = (TerminalChallenges ⟨15,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨0,by omega⟩ = _
+  exact ProductAlphaAt ⟨0,by omega⟩
 #print axioms ProductPoint0Coordinate00
 theorem ProductPoint0Coordinate01 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨1,by omega⟩ = (TerminalChallenges ⟨16,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨1,by omega⟩ = _
+  exact ProductAlphaAt ⟨1,by omega⟩
 #print axioms ProductPoint0Coordinate01
 theorem ProductPoint0Coordinate02 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨2,by omega⟩ = (TerminalChallenges ⟨17,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨2,by omega⟩ = _
+  exact ProductAlphaAt ⟨2,by omega⟩
 #print axioms ProductPoint0Coordinate02
 theorem ProductPoint0Coordinate03 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨3,by omega⟩ = (TerminalChallenges ⟨18,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨3,by omega⟩ = _
+  exact ProductAlphaAt ⟨3,by omega⟩
 #print axioms ProductPoint0Coordinate03
 theorem ProductPoint0Coordinate04 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨4,by omega⟩ = (TerminalChallenges ⟨19,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨4,by omega⟩ = _
+  exact ProductAlphaAt ⟨4,by omega⟩
 #print axioms ProductPoint0Coordinate04
 theorem ProductPoint0Coordinate05 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨5,by omega⟩ = (TerminalChallenges ⟨20,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨5,by omega⟩ = _
+  exact ProductAlphaAt ⟨5,by omega⟩
 #print axioms ProductPoint0Coordinate05
 theorem ProductPoint0Coordinate06 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨6,by omega⟩ = (TerminalChallenges ⟨21,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨6,by omega⟩ = _
+  exact ProductAlphaAt ⟨6,by omega⟩
 #print axioms ProductPoint0Coordinate06
 theorem ProductPoint0Coordinate07 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨7,by omega⟩ = (TerminalChallenges ⟨22,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨7,by omega⟩ = _
+  exact ProductAlphaAt ⟨7,by omega⟩
 #print axioms ProductPoint0Coordinate07
 theorem ProductPoint0Coordinate08 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨8,by omega⟩ = (TerminalChallenges ⟨23,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨8,by omega⟩ = _
+  exact ProductAlphaAt ⟨8,by omega⟩
 #print axioms ProductPoint0Coordinate08
 theorem ProductPoint0Coordinate09 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨9,by omega⟩ = (TerminalChallenges ⟨24,by omega⟩) := by
-  exact ProductAlphaAt _
+  change SelectedOpeningFunctionals.alpha ProductSemantic ⟨9,by omega⟩ = _
+  exact ProductAlphaAt ⟨9,by omega⟩
 #print axioms ProductPoint0Coordinate09
 def ProductPoint0Vector : Fin 10 → WideExact := ![(TerminalChallenges ⟨15,by omega⟩),(TerminalChallenges ⟨16,by omega⟩),(TerminalChallenges ⟨17,by omega⟩),(TerminalChallenges ⟨18,by omega⟩),(TerminalChallenges ⟨19,by omega⟩),(TerminalChallenges ⟨20,by omega⟩),(TerminalChallenges ⟨21,by omega⟩),(TerminalChallenges ⟨22,by omega⟩),(TerminalChallenges ⟨23,by omega⟩),(TerminalChallenges ⟨24,by omega⟩)]
 theorem ProductPoint0Shape : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 = ProductPoint0Vector := by
@@ -105,62 +115,52 @@ theorem ProductPoint0Shape : SemanticTransport.points (SelectedOpeningFunctional
 #print axioms ProductPoint0Shape
 theorem ProductPoint1Coordinate00 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨0,by omega⟩ = (ProductNode0836) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨0,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry09Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry09Shape,ProductAlphaAt]
   simp only [ProductNode0833,ProductNode0835,ProductNode0836,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate00
 theorem ProductPoint1Coordinate01 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨1,by omega⟩ = (ProductNode0832) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨1,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry08Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry08Shape,ProductAlphaAt]
   simp only [ProductNode0829,ProductNode0831,ProductNode0832,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate01
 theorem ProductPoint1Coordinate02 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨2,by omega⟩ = (ProductNode0828) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨2,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry07Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry07Shape,ProductAlphaAt]
   simp only [ProductNode0825,ProductNode0827,ProductNode0828,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate02
 theorem ProductPoint1Coordinate03 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨3,by omega⟩ = (ProductNode0824) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨3,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry06Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry06Shape,ProductAlphaAt]
   simp only [ProductNode0821,ProductNode0823,ProductNode0824,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate03
 theorem ProductPoint1Coordinate04 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨4,by omega⟩ = (ProductNode0820) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨4,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry05Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry05Shape,ProductAlphaAt]
   simp only [ProductNode0817,ProductNode0819,ProductNode0820,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate04
 theorem ProductPoint1Coordinate05 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨5,by omega⟩ = (ProductNode0816) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨5,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry04Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry04Shape,ProductAlphaAt]
   simp only [ProductNode0813,ProductNode0815,ProductNode0816,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate05
 theorem ProductPoint1Coordinate06 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨6,by omega⟩ = (ProductNode0812) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨6,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry03Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry03Shape,ProductAlphaAt]
   simp only [ProductNode0809,ProductNode0811,ProductNode0812,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate06
 theorem ProductPoint1Coordinate07 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨7,by omega⟩ = (ProductNode0808) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨7,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry02Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry02Shape,ProductAlphaAt]
   simp only [ProductNode0805,ProductNode0807,ProductNode0808,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate07
 theorem ProductPoint1Coordinate08 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨8,by omega⟩ = (ProductNode0804) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨8,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry01Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry01Shape,ProductAlphaAt]
   simp only [ProductNode0801,ProductNode0803,ProductNode0804,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate08
 theorem ProductPoint1Coordinate09 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨9,by omega⟩ = (ProductNode0800) := by
   change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨9,by omega⟩ = _
-  rw [R0P.SemSource.successorPoint,ProductCarry00Shape]
-  simp only [ProductAlphaAt]
+  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry00Shape,ProductAlphaAt]
   simp only [ProductNode0797,ProductNode0799,ProductNode0800,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductPoint1Coordinate09
 def ProductPoint1Vector : Fin 10 → WideExact := ![(ProductNode0836),(ProductNode0832),(ProductNode0828),(ProductNode0824),(ProductNode0820),(ProductNode0816),(ProductNode0812),(ProductNode0808),(ProductNode0804),(ProductNode0800)]
