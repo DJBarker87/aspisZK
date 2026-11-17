@@ -6624,3 +6624,205 @@ Accepted as NEGATIVE. 1/1 clean in X20. A checked diagnostic (AspisRR48Historica
 These are facts about the HONEST PROVER PROGRAM, not about every SRun: when the honest structured prover builds a commitment tree, each saved leaf label equals its leaf-query answer, and the saved root is the Merkle fold of those leaves through the run's node queries. That is prover-model correctness, close to the privacy lead's completeness piece (1) (prover self-checks never fail). I am asking them whether ProverCompleteness.lean already has, or will have, the tree-construction equations, so that the two lanes do not duplicate.
 Next, round 49, ONE deliverable, unless the privacy lead already has it: prove, for the honest structured prover program (PVSim.Round23's simulator/prover runs, not arbitrary SRun), the historical leaf-to-root equations. (i) The commit label equals the leaf answer. (ii) The root is the Merkle fold through the run's node queries, with each path equation present in the shared log. Then authenticate and partition, as in round 48's brief.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 49 — honest structured-stream well-formedness (17 November 2026)
+
+**Steps 1–2 delivered; stopping at the structured tree-build ownership boundary
+specified in the brief. Authentication and partition are not established.**
+Merged `origin/future-version` first: fast-forward from `44fc3f8f931` to
+`04e19cf6e5547413b0f9be76606934b156dac6e7`. Read the round 48 negative lead
+review above and the complete campaign theorem statements. Client pin is
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7`. Only the new
+`lean/refine/AspisRR49WellFormed.lean` and this lane's records changed.
+`Provenance.lean`, `Instrumented.lean`, Rust, emission and Aeneas are unchanged.
+The privacy lead's statement that ProverCompleteness does not contain tree
+construction equations is taken from this brief; no completeness theorem is
+used as tree construction evidence.
+
+### Predicates and the new Fixed source attachment
+
+All names below are in `AspisRR.Round49`. These are authored model predicates
+and diagnostics, not source refinement. At fixed public input and incoming
+history, both predicates are predicates on **SRun**, not on erased public
+responses or a selected representative of a log fibre.
+
+- `WellFormedCommit`, :15: for every decomposition of the run at a `.commit`,
+  the saved label is exactly the leaf answer received after replaying the
+  preceding structured events against the incoming table. This includes
+  cached answers: it uses `table.getD answer`, not the unchecked fallback
+  operand alone. No freshness premise is used.
+- `Build`, :24, is DATA: a depth-indexed perfect binary tree with `Leaf` data
+  and internal answer words. It has no Prop field. `Build.root` is its fold.
+  `Build.valid`, :41, requires each leaf's instance/root/position, a commit
+  in this run, and its label equation in the shared log. Each internal node
+  requires the exact ordinary node query in this run, its input/output
+  equation in that same log, and both valid children at their exact offsets.
+  Thus all sibling subtrees, not only an arbitrary list of suffixes, are
+  accounted for. `sharedLog` is the existing incoming history log followed
+  by `execute x h r.erase`'s received log; it is not a caller-selected log.
+- `WellFormedTree`, :56: each saved root has such a complete tree starting
+  at position zero, and its leaves are exactly the saved leaves for this
+  instance and tree (bidirectional coverage). Its depth is existential.
+  Binding the depth, tags, payload widths and instance/tree correspondence
+  to the pinned profile remains a source attachment obligation. The positive
+  singleton is intentionally depth zero, not a production-size fixture.
+- `HonestCodeWellFormed`, :64, is the named **Fixed premise over these source
+  definitions**. For all seeds, public inputs, incoming histories and oracles,
+  it checks both predicates on the private structured run returned by
+  `eval (complete h.table H) (code seed x h)`. This is precisely the `code`
+  parameter type of Round47.game. It does **not** assert that every SRun is
+  well-formed, and imposes no restriction on the adversarial program.
+
+Add to the open source attachments: **“the Rust prover's structured stream
+is well-formed”**, formalized by `HonestCodeWellFormed code`. This is retained
+as a premise explicitly authorized by round 49, not discharged by declaring
+it. The chronological provider, joint conditional table law, fixed observer
+attachments, and Rust-to-structured erasure attachment remain separate.
+In particular this new premise does not equate the code's oracle log to the
+replayed private stream or prove that the code returns the replayed record.
+Those existing source joins are still necessary to put replay equations into
+the operational game's one shared log.
+
+### Checked diagnostics, statements and hypotheses
+
+Complete theorem statements with source lines are in
+[RR-LEAN-ROUND49-STATEMENTS.md](RR-LEAN-ROUND49-STATEMENTS.md), and the final
+receipt prints their fully qualified types. All nine theorems have individual
+`#print axioms` audits.
+
+| Theorem / source line | Establishes | Hypotheses beyond input data | Does not establish |
+| --- | --- | --- | --- |
+| `single_saved`, :75 | Exact commit membership for the singleton | none | General stream well-formedness |
+| `commit_violator`, :79 | Round48-shaped singleton fails WellFormedCommit | `l.label ≠ v`, explicit diagnostic separation | Failure of an actual honest Rust run |
+| `commit_satisfier`, :85 | Nonempty singleton with label answer satisfies WellFormedCommit from empty history | none | Tree equations or Rust conformance |
+| `tree_violator`, :98 | Singleton with root different from label fails WellFormedTree on any history | `l.label ≠ l.root`, explicit diagnostic separation | Accepted-forgery counterexample |
+| `tree_satisfier`, :112 | Nonempty single-leaf tree satisfies WellFormedTree | `l.label = l.root`, `l.position = 0`, explicit depth-zero fixture conditions | Production dimensions |
+| `honest_satisfier`, :136 | emptyCode satisfies HonestCodeWellFormed on all histories | none | A concrete production prover or nonempty tree construction |
+| `honest_violator`, :149 | Constant code returning the Round48-shaped bad singleton fails HonestCodeWellFormed | `l.label ≠ v`, explicit diagnostic separation | That the pinned code violates the attachment |
+| `node_only_wellformed`, :160 | A node-only run satisfies both predicates and has no Saved leaf | none | Accepted-run failure |
+| `node_only_received`, :176 | That node-only run contributes `[v]` to the existing drawn.roots observer from empty history | none | That this word is a completed owned tree root |
+
+The last pair isolates the coverage boundary without claiming the accepted
+partition is false. WellFormedTree can describe an existential fold using
+ordinary nodes, but the event stream does not identify **which build owns a
+node query or which query completed a tree**. Round47.accepted_reuse_query
+selects an arbitrary received query word. `Instrumented.receivedRoots`
+collects every `.query`, including leaf, interior node and transcript reads;
+it is not an inventory of completed commitment roots. Applying
+HonestCodeWellFormed to saves does not establish ownership of that selected
+word. A missing-label case could eventually retain words without receipts;
+no theorem here identifies or bounds that case on accepted paths.
+
+### Exact extension requested from the privacy lead (specification only)
+
+Extend the existing SEvent in its owner module, keeping `.commit` and
+`.ordinary` and preserving their erasures. Do not create a competing event
+type in this lane. Add the following DATA constructors (names proposed):
+
+```lean
+| buildNode (instanceId : CommitmentId) (tree : Tree)
+    (level index leftEvent rightEvent : Nat) (left right answer : State)
+    (pole commit : Bool) (origin : State × List Bytes)
+| treeBuilt (instanceId : CommitmentId) (tree : Tree)
+    (height rootEvent : Nat) (root : State)
+```
+
+`leftEvent`, `rightEvent` and `rootEvent` are absolute **structured-event**
+indices in this call. `buildNode.level` is its children's height; its own
+height is level+1. A commit has height 0 and index Leaf.position. A
+buildNode at index i has left/right children of height level and indices
+2*i and 2*i+1 respectively. Both child references point to earlier events
+in the same instance/tree with exact left/right received labels. In
+particular level=0 has two `.commit` children. This convention fixes the
+meaning of every level/index field without introducing caller-chosen ownership.
+
+Erase buildNode as `[.query (.node left right) answer pole commit origin]`;
+obtain its received answer by the same memoized replay rule, never assume
+the fallback answer was returned. Erase treeBuilt as `[]` (a ghost completion
+marker, not an oracle query). rootEvent must identify the earlier
+height/index-zero root query in this instance/tree, or the sole commit for
+height zero, with its actual received root equal to root. All commit roots
+for that completed instance/tree must equal this root. Internal nodes may
+reuse earlier oracle answers; ownership tags are not freshness assertions.
+
+The owner must prove complete leaf/node coverage, index and profile geometry,
+child/root-reference validity, and read-equation membership for every honest
+completed tree, including cached and refused/retried work. The root producer
+inventory must be attached to these treeBuilt occurrences. The existing
+all-query `drawn.roots` cannot silently be replaced: reconcile that observer
+and RootSplit.ReusedAccept by an explicit source/coverage theorem, or retain
+and explicitly classify the non-tree words. This request is a specification,
+not new assumptions smuggled into WellFormedTree. No such extension is
+implemented here, in accordance with the conditional stop in the brief.
+
+### Authentication and partition remain open
+
+Inspected `accepted_merkle_context`, `accepted_shared_parent_collision` and
+`accepted_collision_global` in the two named campaign files; source hashes
+are retained in INPUTS. Their statements are unchanged from round 48:
+accepted candidate path checking, candidate duplicate-parent collision, and
+transport of that collision into the campaign Observed.run log. They do not
+supply an ownership-tagged historical tree nor automatically transport a
+historical comparison collision into the RR VisitTrace log. No duplicate
+proof, unsupported application, or claim of a kappa charge was made.
+`receipt_classification` remains available unchanged once an authenticated
+receipt and shared-log attachment have been obtained. No theorem of
+`ReusedAccept ⊆ Owned ∪ Reuse ∪ Outside ∪ missing-label ∪ collision` is claimed.
+
+### Validation and receipts
+
+[RR-LEAN-ROUND49-COMPILES.json](RR-LEAN-ROUND49-COMPILES.json) retains the full
+four host receipts: exact target/command, committed source revision/hash,
+LEAN_PATH, exit, time, RSS, swap, scope limits/admission/events and full axiom
+output. Host receipt directories are W/receipts/rr-r49-wellformed-{1,2,3,4}.
+
+| Attempt, target AspisRR49WellFormed | Exit | Wall | Peak RSS KiB | Swap |
+| --- | --- | --- | --- | --- |
+| rr-r49-wellformed-1 | 1 | 0:02.58 | 4417956 | 0 |
+| rr-r49-wellformed-2 | 1 | 0:06.31 | 4425484 | 0 |
+| rr-r49-wellformed-3 | 1 | 0:02.79 | 4423932 | 0 |
+| rr-r49-wellformed-4 | 0 | 0:06.68 | 4408660 | 0 |
+
+Draft corrections: dependent existential binder syntax (attempt 1),
+substitution direction in the singleton fixture (attempt 2), explicit
+transport of instance equality under leaf equality (attempt 3). No resource
+failure occurred. Only attempt 4 certifies the final source hash
+`317c1bfa06405618028c63502474f6190171ddf2dad509c0417ad20094f49d66`,
+revision `d51cb0329fa` (full revision in JSON). All nine final axiom sets are
+`[propext, Classical.choice, Quot.sound]`; no emitted external axiom occurs.
+
+Each launch checked HOLD and used FV_CAP_G=8 through fv_slot.sh:
+MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. Smallest changed module
+first and only, `lean -j1 -M7000 -DElab.async=false`. Fresh rr/objs-x20 was
+reused by reference, followed by the exact X20 environment-of-record path,
+SHA256 f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2.
+No retired overlay, object copying, full package/manifest replay, Rust suite
+or production fixture was used. Unchanged Round47/48 and campaign dependency
+validation was reused, not rerun. Source hashes and pins are in
+[RR-LEAN-ROUND49-INPUTS.json](RR-LEAN-ROUND49-INPUTS.json).
+
+Out of scope: **join (2); join (3); the endpoint; Rust conformance.**
+Remaining blocker: structured tree-build ownership/completion and the source
+attachment from the selected reused word to the historical tree (or an
+explicit missing-label case), followed by accepted-path comparison and RR
+collision-log transport. Next deliverable: privacy-owned event extension and
+its source-fixed build/coverage equations; then authenticate and apply the
+existing receipt classification. Status: target not yet established.
+
+Round 49 landing review: `review_landing.py 1c4723a902e 04e19cf6e55`
+exited 0; trial merged tree `188baa178325`. One committed Lean file with
+one source-hash-matched clean X20 compile; no unsound additions, raised
+limits, missing source hashes or exit-zero proof placeholders. See
+[RR-LEAN-ROUND49-LANDING.json](RR-LEAN-ROUND49-LANDING.json). Subsequent edits
+are record-only. Status: target not yet established.
+
+## Lead review of round 49, and RE-PARK (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X20. Defined and guarded, each with a violator and a satisfier:
+- WellFormedCommit (a commit label equals its leaf answer);
+- WellFormedTree;
+- HonestCodeWellFormed: a Fixed premise on the game's `code`. Its source attachment, "the Rust prover's structured stream is well-formed", joins the privacy lead's conformance list.
+The lane stopped correctly at the tree-ownership boundary. WellFormedTree needs internal nodes OWNED by their instance, and Provenance keeps them ordinary. The exact extension is specified for the privacy lead: `buildNode` and `treeBuilt` data constructors with absolute structured-event indices; `.commit` and `.ordinary` and their erasures preserved. Nothing was forked.
+The campaign accepted-Merkle lemmas (accepted_merkle_context, accepted_shared_parent_collision, accepted_collision_global) cover the CANDIDATE side and the campaign log. They do not give an ownership-tagged historical tree, or transport a historical comparison collision into the RR VisitTrace log. No such application was claimed.
+RR-LEAN is RE-PARKED on the privacy-owned tree-build extension. Resume point: with buildNode/treeBuilt landed, prove the source-fixed build and coverage equations, then authenticate accepted reuse (historical ownership plus collision transport into the VisitTrace log), then receipt_classification for the partition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
