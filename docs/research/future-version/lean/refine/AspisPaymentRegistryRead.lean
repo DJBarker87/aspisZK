@@ -50,6 +50,38 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
   pool_reject_true
   exact pool_byte_array_eq_of_ne_false _ _ (by assumption)
 
+/-- Successful V2 selection requires the registry entry to request an immutable verifier.
+This is a stored field check, not a measurement of ProgramData. -/
+theorem registry_v2_immutable_field (pool : solana_pubkey.Pubkey)
+    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
+    (selection : registry.VerifierSelectionV1)
+    (entry : aspis_statement.pool_v1.verifier_registry.VerifierRegistryEntryV2)
+    (generation : U64) (loader : solana_pubkey.Pubkey) (slot : U64)
+    (auth : registry.AuthenticatedVerifierSelectionV1)
+    (h : registry.verifier_selection_from_entry_v2 pool policy selection entry generation loader slot = .ok (.Ok auth)) :
+    entry.expected_upgrade_authority = Array.repeat 32#usize 0#u8 := by
+  unfold registry.verifier_selection_from_entry_v2 at h
+  pool_take
+  pool_take
+  simp only [Aeneas.Std.lift,bind_ok] at h
+  pool_take
+  registry_try
+  pool_take
+  pool_reject_true
+  pool_reject_true
+  pool_reject_true
+  pool_reject_true
+  pool_reject_true
+  pool_reject_false
+  pool_take
+  pool_reject_true
+  pool_take
+  pool_reject_true
+  pool_reject_true
+  exact pool_byte_array_eq_of_ne_false _ _ (by assumption)
+
+#print axioms registry_v2_immutable_field
+
 open Lean Elab Tactic Meta in
 elab "registry_take" : tactic => withoutRecover do
   withMainContext do
