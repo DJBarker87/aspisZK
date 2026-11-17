@@ -7,6 +7,7 @@ noncomputable section
 namespace AspisRR.Round70
 open AspisR1 AspisRR.RootCoverage
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] Nat.choose
 
 abbrev Raw := Fin 262144
 
@@ -31,7 +32,7 @@ theorem queries_injective (tr : RawCutTranscriptRun.ErasedPrefix)
   | some mc =>
     rcases mc with ⟨m,c⟩
     simp only [he,Option.bind_some] at h
-    cases hc : c.1 <;> simp only [hc] at h
+    cases hc : c.1 <;> try simp only [hc] at h
     all_goals try contradiction
     rename_i result
     cases result with
@@ -102,7 +103,7 @@ theorem covered_exact (z : Round56.Observation) (q : Fin 22 → Raw)
 new distinctness, freshness, uniformity or folded-parent premise. -/
 theorem candidate_transport (D : LiteralByteProtocol.Decoder) (z : Round56.Observation)
     (p : OraclePortCompactDraft.Parsed) (q : Fin 22 → Raw) (kind k : Nat)
-    (v : VisitTrace.Invocation Round47.SRun) (id : Repaired.CommitmentId)
+    (v : VisitTrace.Invocation PVSim.Round23.Provenance.SRun) (id : Repaired.CommitmentId)
     (candidate : Round56.Candidate D z p q kind k v) :
     choice q ∈ choices 22 ∧
       (Round69.Covered' z q kind id ↔
