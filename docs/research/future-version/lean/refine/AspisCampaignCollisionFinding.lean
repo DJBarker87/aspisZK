@@ -11,7 +11,7 @@ namespace AspisCampaign.CollisionFinding
 open FS FS2 FS2.Duplex AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
-open AspisV8R19.AdaptiveFirstReadLaw
+open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.CausalFirstHitUnionBound
 open OraclePortCompactDraft OraclePortSelectedDraft
 attribute [local instance] Classical.propDecidable
 
@@ -24,19 +24,40 @@ def conflicting : Parsed :=
     opening conflicting 0 = List.replicate 832 0 ∧
     opening conflicting 1 = List.replicate 672 0 ++ (1 :: List.replicate 159 0) := by
   constructor <;>
-    simp [opening, slice, conflicting, List.drop_append, List.take_append,
-      List.take_replicate, List.drop_replicate]
+    simp only [opening, slice, conflicting, Nat.mul_zero, Nat.add_zero, Nat.mul_one,
+      List.drop_append, List.length_replicate, List.drop_replicate,
+      List.take_append, List.take_replicate, List.length_cons, Nat.reduceAdd,
+      Nat.reduceSub, Nat.min_self, Nat.min_eq_left (by omega : 832 ≤ 832),
+      List.replicate_zero, List.nil_append, List.append_nil, List.take_zero,
+      List.take_of_length_le (by simp only [List.length_append, List.length_replicate,
+        List.length_cons]; omega)]
+
 
  theorem conflicting_payloads :
     slice (opening conflicting 0) 672 128 ≠ slice (opening conflicting 1) 672 128 := by
   rw [conflicting_openings.1, conflicting_openings.2]
-  simp [slice, List.drop_append, List.drop_replicate, List.take_replicate]
+  have left : slice (List.replicate 832 (0 : Fin 256)) 672 128 =
+      List.replicate 128 0 := by
+    simp only [slice, List.drop_replicate, List.take_replicate, Nat.reduceSub,
+      Nat.min_eq_left (by omega : 128 ≤ 160)]
+  have right : slice (List.replicate 672 (0 : Fin 256) ++ (1 :: List.replicate 159 0))
+      672 128 = 1 :: List.replicate 127 0 := by
+    simp only [slice, List.drop_append, List.length_replicate, List.drop_replicate,
+      Nat.sub_self, List.replicate_zero, List.nil_append, List.drop_zero,
+      List.take_succ_cons, List.take_replicate, Nat.min_eq_left (by omega : 127 ≤ 159)]
+  rw [left, right]
+  intro eq
+  have heads := congrArg List.head? eq
+  simp only [show List.replicate 128 (0 : Fin 256) = 0 :: List.replicate 127 0 from
+    List.replicate_succ, List.head?_cons, Option.some.injEq] at heads
+  exact (by decide : (0 : Fin 256) ≠ 1) heads
+
 
 /-- Both full preimages are actually queried, even though they name the same
 parent. A hash interface does not enforce Merkle authentication. -/
 def pairProgram : Program Bytes State Unit :=
-  .query (leaf conflicting 2 0) fun _ =>
-    .query (leaf conflicting 2 1) fun _ => .done ()
+  .ask (leaf conflicting 2 0) fun _ =>
+    .ask (leaf conflicting 2 1) fun _ => .done ()
 
  theorem pair_budget (H : Bytes → State) :
     firstReads emptyTable (eval H pairProgram).1 ≤ 2 := by
