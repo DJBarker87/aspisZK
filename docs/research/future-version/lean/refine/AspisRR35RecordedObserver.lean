@@ -107,7 +107,7 @@ theorem classifier_at (D : LiteralByteProtocol.Decoder)
   congr 1
   simp only [snapshot, out, AspisRR.experiment, eval_bind, eval,
     ChargePrefix.charged_eval, ChargePrefix.base_eval, canon_eval,
-    Round34.forgeryProver, List.append_nil]
+    Round34.forgeryProver, canonInput, List.append_nil]
 
 /-- The exact Round34 prefix hit reaches the repaired origin partition on
 one observable, with the actual final statement and enriched transcript. -/
@@ -122,7 +122,7 @@ theorem exact_prefix_origins (D : LiteralByteProtocol.Decoder)
   have split := attached_prefix_four_origins D P T same H hit
   dsimp only at split
   have cls := classifier_at D P T same H
-  change _ = _ at cls
+  dsimp only [Round34.finalWholeAt] at cls split
   rw [cls] at split
   exact split
 
