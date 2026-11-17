@@ -24,7 +24,7 @@ def positions (v : Invocation SRun) (id : CommitmentId) : Finset Nat :=
   ((Round58.visibleLeaves v.publicInput v.history v.call).filter
     (fun l => l.instanceId = id)).toFinset.image Leaf.position
 
-def traceAt (calls : List (Invocation SRun)) (i : Nat) : CompletionTrace :=
+def traceAt (calls : List (Invocation SRun)) (i : Nat) : AspisRR.Repaired.CompletionTrace :=
   match calls[i]? with
   | none => []
   | some v => Round47.trace v.publicInput v.history v.call
@@ -56,7 +56,7 @@ theorem per_call_positions (v : Invocation SRun) (id : CommitmentId)
     _ ≤ ((Round58.visibleLeaves v.publicInput v.history v.call).filter
         (fun l => l.instanceId = id)).toFinset.card := Finset.card_image_le
     _ ≤ ((Round58.visibleLeaves v.publicInput v.history v.call).filter
-        (fun l => l.instanceId = id)).length := List.toFinset_card_le
+        (fun l => l.instanceId = id)).length := List.toFinset_card_le _
     _ ≤ (Round58.visibleLeaves v.publicInput v.history v.call).length := List.length_filter_le _ _
     _ ≤ (openings v.call.privateRun).length := List.length_filter_le _ _
     _ ≤ 66 := budget
@@ -90,7 +90,8 @@ theorem union_exact (calls : List (Invocation SRun)) (cut : Nat) (id : Commitmen
   · rintro ⟨i,mem,hp⟩
     have prior : i < min cut calls.length := (Finset.mem_filter.mp mem).1
     have ilt : i < calls.length := by omega
-    obtain ⟨v,hit⟩ := Option.ne_none_iff_exists'.mp (List.getElem?_ne_none_iff.mpr ilt)
+    let v := calls[i]
+    have hit : calls[i]? = some v := by simp [v]
     rw [positionsAt,hit,position_mem] at hp
     obtain ⟨l,vis,hi,hp⟩ := hp
     exact ⟨i,v,l,by omega,hit,vis,hi,hp⟩
@@ -113,14 +114,20 @@ theorem historical_cap (calls : List (Invocation SRun)) (cut : Nat)
     (Round70.pullback kind (Round69.openedPositions calls cut id)).card ≤
       264 * k calls cut id := by
   rw [raw_union_exact]
-  apply Round42.original_union_bound
-  intro i mem
-  have ilt : i < calls.length := by
-    have h : i < min cut calls.length := (Finset.mem_filter.mp mem).1
-    omega
-  obtain ⟨v,hit⟩ := Option.ne_none_iff_exists'.mp (List.getElem?_ne_none_iff.mpr ilt)
-  rw [positionsAt,hit]
-  exact per_call_raw v id kind (budget v (List.mem_of_getElem? hit))
+  calc
+    _ ≤ ∑ i ∈ savingCalls calls cut id,
+        (Round70.pullback kind (positionsAt calls id i)).card := Finset.card_biUnion_le
+    _ ≤ ∑ _i ∈ savingCalls calls cut id, 264 := by
+      apply Finset.sum_le_sum
+      intro i mem
+      have ilt : i < calls.length := by
+        have h : i < min cut calls.length := (Finset.mem_filter.mp mem).1
+        omega
+      let v := calls[i]
+      have hit : calls[i]? = some v := by simp [v]
+      rw [positionsAt,hit]
+      exact per_call_raw v id kind (budget v (List.mem_of_getElem? hit))
+    _ = 264 * k calls cut id := by simp [k,Nat.mul_comm]
 
 /-- Direct input to obligation 9's unchanged counting kernel. No Q22 law. -/
 theorem historical_counting (calls : List (Invocation SRun)) (cut : Nat)
