@@ -38,3 +38,12 @@ actual CallKeys generation, secure Rust file/fsync base retention, and one/eight
 pinned ledger reservations plus wallet inventory sync, with no prover or RPC.
 Report this diagnostic separately. Its Rust retention adapter differs from the
 E2E Python bridge; its result cannot substitute for the +10% pair rule.
+
+WALLET3-size-16 ran zero calls: validator startup rejected the copied fast
+snapshot's absolute accounts path. The source and account files were preserved
+under `size-14/preserved-*`; WALLET3-size-27 starts from the portable snapshot
+archive with a lane-owned accounts directory. It does not reset genesis or
+restore an older nonce ledger. The benchmark still asserts the exact original
+WALLET-2 request/compiled-public hashes before either kind's calls. This is a
+startup correction, not a replacement of measured pairs. All rejected host
+admission snapshots are retained in conditions-*.jsonl.

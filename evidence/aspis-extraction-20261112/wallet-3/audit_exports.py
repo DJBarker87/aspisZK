@@ -3,8 +3,10 @@
 import hashlib, json, pathlib, sys
 from solders.pubkey import Pubkey
 
-w = pathlib.Path.home() / 'project-offloads/future-version-20261111/wallet-2'
+w = pathlib.Path.home() / 'project-offloads/future-version-20261111/wallet-3'
+assert w.name == 'wallet-3' and pathlib.Path(sys.argv[1]).name == sys.argv[1]
 public = w / sys.argv[1] / 'public'
+assert public.resolve().is_relative_to(w.resolve())
 private = w / sys.argv[1] / 'private'
 selected = set()
 for path in public.glob('recovery-*.json'):
@@ -48,6 +50,6 @@ for path in sorted(paths):
     manifest.append(dict(path=str(path.relative_to(w.parent)), sha256=hashlib.sha256(data).hexdigest()))
 report = dict(status='target not yet established', files=len(manifest), patterns=len(patterns),
               private_patterns_absent=True, loopback_rpc_urls_absent=True,
-              manifest=manifest, scope='current local-15 notes/base keys/candidates; public records, own receipts and plant logs')
+              manifest=manifest, scope='selected WALLET-3 retained device notes/base keys/candidates; public records, own receipts and plant logs')
 (public / 'export-audit.json').write_text(json.dumps(report, indent=2) + '\n')
 print(json.dumps({k: v for k, v in report.items() if k != 'manifest'}))

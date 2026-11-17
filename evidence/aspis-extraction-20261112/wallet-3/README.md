@@ -45,3 +45,34 @@ retained notes/keeper leaves and the already synced ledger, and records a NEW
 approval rather than resetting the aborted session. It skips setup and deposits.
 Build20 found a scoped verifier-buffer variable; build22 moves it outside the
 setup-only block. No funded key, note, page or ledger is removed or truncated.
+
+WALLET3-resume-23 completed the retained fresh-pool run: deposit, 256 keeper
+deposits (including rollover), finalized rejected transfer, fresh proof of the
+same request, successful transfer and withdrawal. The final successful transfer
+writes pair index 256 on page 1. Final source/vault/destination token balances
+are 744 / 1006 / 250; user unspent notes total 750 and keeper notes total 256.
+Verifier buffer, funded selected proofs, lookup tables and bases were closed
+and checked zero; all keys remain retained. Refund destination is
+`CRe453TCoWP6C9NBH3FF9bawwmefnnTcG4MidsEKFita`.
+
+The public audit counts 504 finalized transactions, three delegated fundings,
+three approvals (one aborted 0.1 SOL session, then two 2 SOL payment sessions),
+three published calls and one successful-but-unfunded proof call. The actual
+transfer re-proof uses one approval across both funded calls. It reveals no
+unused seed/address, nullifier key or private note salt in any signed bytes.
+The independent RFC9180 audit decrypts 262 payloads with tag/position plants:
+256 keeper deposits, user deposit, two recipient/change pairs (failed/successful
+transfer) and withdrawal change; three proof accounts reconstruct exactly.
+
+Tooling errors are retained explicitly. The first export scan kept WALLET-2's
+root and created one NEW public audit file there. Its birth time and content
+were checked, recorded in export-routing-error.json, then only that new public
+file was removed to restore the predecessor namespace. No predecessor key,
+note, ledger or existing artifact was modified. The corrected scanner pins the
+WALLET-3 output root; a stale-root mutation FIRE precedes restored PASS in
+WALLET3-export-plant-26. WALLET3-audits-24's HPKE result is valid; its export
+result is invalid. WALLET3-export-25/26 are the corrected export results.
+
+WALLET3-size-16 generated no proof: copied fast-snapshot absolute paths failed
+validator startup. The snapshot/account files remain preserved in WALLET-3;
+WALLET3-size-27 uses the portable archive and enforces admission before pair 1.
