@@ -420,3 +420,11 @@ AspisRefine.Stage2.deployed_acceptance_oca_lib : ∀ (D : AspisR1.LiteralBytePro
 ```
 
 Status: target not yet established.
+
+## Closing landing review and handoff
+
+Proof/evidence commit: `3bc2139b28f`. Ran `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py 3bc2139b28f origin/future-version` from `/Users/dominic/ZK/.worktrees/future-version`: exit 0, trial merged tree `1fb0024f97e9`, 8 additions inside the permitted directories; 1/1 new Lean module has a clean exit-0 compile and bind-first evidence. No missing source hash, forbidden construct, raised limit, co-author line or trial-merge conflict. Largest blob 762123 bytes. LANDING.json records the review.
+
+Handoff: proved rust_failure_bound_oca_lib_ctx (AspisStage2TransportOCALib.lean:32), rust_failure_bound_oca_lib (:49), deployed_acceptance_oca_lib (:66), passing the actual proved SEM-B selector-evaluation theorem directly to `_seven`. Remaining parameters are D/X, the six unchanged library contracts, hq on the bounds, and the deployed-only runtime digest identification, alongside original data and acceptance-event binders. Both bound RHS expressions are textually unchanged and all external sets are identical to `_seven`. Validation ran one capped focused module compile, complete #check/#print axioms and external-set audit, environment/source checks, and landing review; unchanged source-matching cached dependencies were reused. Remaining blocker: validation of the retained library/runtime contracts and coherent release-artifact/security closure. Next deliverable: integrate this library-contract-only transport into the lead's final closure and resolve the retained trust boundary.
+
+Status: target not yet established.
