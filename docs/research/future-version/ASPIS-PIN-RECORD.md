@@ -7,7 +7,22 @@ privacy.
 
 ## The commit
 
-- **Current pin (16 November): `ea976ef67b607cd4895de3663cc24d4e05965f87`**, pushed; origin/aspis-next equals it.
+- **Current pin (17 November): `dd3a383a63f81e33cd14c9b36a846dd8580a1aa7`**, pushed; origin/aspis-next equals it (fast-forward from ea976ef67b6).
+  - It is the privacy lead's CAND2 (branch codex/pv-aspis-cand2-20261117, pushed, evidence head 27bf88bea22): the fourth client-side prover change (guard4), owner-approved, plus translation-enabling rewrites of the client witness compiler with unchanged behaviour. There is one source commit, 17 paths, under crates/aspis-r1-cost-probe, crates/aspis-statement and two docs/research/v8-r0-zk-20261009/refine glue files. The lead read the spend.rs change: derive_owner_key and derive_nullifier inline their _with bodies.
+  - Primary receipts, the candidate's own on these exact source bytes (evidence/pv-cand2-20261117 on that branch):
+    - G2: four ELFs equal the pins;
+    - G3: verifier and Pool emissions equal X7-d634ff96a62 after Source-prefix normalisation;
+    - G4: one union client emission; Funs.lean ba7fadcf6b23114c9acad5af01727ff2265f542952473756311f10de2954cfbb elaborates at -M7200 (peak 5.67 GB; five -M5000 runs failed on lean::memory_exception and are retained); complete axiom audit of 3,347 declarations, no sorryAx and no unapproved Aspis external;
+    - four seed proofs equal a fresh build of ea976ef67b6.
+  - The lead's (a)(b)(c) on host tree lead/src-cand-dd3a383a63f8 (`W/lead/candchecks-dd3a383a63f8/`) gave a=0 b=0 c=0: no span differences beyond the listed lines; five ELFs equal; all eight on-chain Lean files, both externals tables and the rows equal; 42 gate lines. (b) and (c) duplicate G2 and G3 on the same bytes. Under the owner's no-rerun rule (17 November) they are not repeated for future candidates. A first run, on a host tree whose archive left out the changed docs glue file, failed in Charon. That was a staging error, recorded in `W/lead/candchecks-dd3a383a63f/`.
+  - **The on-chain emission of record is unchanged.**
+  - Client emission of record: the CAND2 union emission (G4, the hash above).
+  - Open at this pin, none blocking:
+    - eight new std trust rows for client-only externals: drafted in the 16 November adopted form (evidence/pv-cand2-20261117/client-new-rows.md). Their wording awaits the owner's adoption. Three (Chunks, Chunks::next, slice::chunks) are also reached on chain by Pool hash_fields under the existing CoreSliceIteratorModel row;
+    - the test prover::retry_tests::pv_r3a_os_entry_matches_pointer_free_entry was corrected: the old expectation of identical shapes under independent entropy was wrong. One historical refusal at attempt 6 has a cause that is STILL UNKNOWN, and 24 fresh attempts did not reproduce it;
+    - no analytic bound on the honest refusal rate;
+    - laptop timing is unmeasured (the host median overhead is +0.83%).
+- Previous pin (16 November): `ea976ef67b607cd4895de3663cc24d4e05965f87`.
   - It is a second client-side prover change, owner-approved. The parent is df52e7c2fb56 and the tree is 6c7d990fda3f9126970f243b94abcae8da5b4692, equal on every top-level entry to the privacy lead's candidate 39eb1bdfa4ae845f4c265e3925a041c0cae35b2f.
   - Against df52e7c2fb56: crates/aspis-r1-cost-probe/src/prover.rs, with two lines changed in place in prover-only functions and helpers appended, and a new test file compiled only under test with r1p-check.
   - On-chain checks on the candidate's host tree (`lead-pin-checks/cand-39eb1bdfa4a/`):
