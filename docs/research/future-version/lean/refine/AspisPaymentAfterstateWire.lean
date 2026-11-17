@@ -10,8 +10,13 @@ def afterstateHeader (a : PoolV1PairVerifiedAfterstateV1) : Array U8 688#usize :
   Array.from ([65#u8,83#u8,74#u8,65#u8,1#u8,1#u8,1#u8,1#u8] ++
     (core.num.U64.to_le_bytes a.next_pair_index).val ++
     (digestEncoderBytes a.next_root).val ++ List.replicate 640 0#u8)
-    (by have := (core.num.U64.to_le_bytes a.next_pair_index).property
-        have := (digestEncoderBytes a.next_root).property; simp_all)
+    (by
+      have hi : (core.num.U64.to_le_bytes a.next_pair_index).val.length = 8 := by
+        have := (core.num.U64.to_le_bytes a.next_pair_index).property; scalar_tac
+      have hr : (digestEncoderBytes a.next_root).val.length = 32 := by
+        have := (digestEncoderBytes a.next_root).property; scalar_tac
+      simp only [List.length_append,List.length_cons,List.length_nil,List.length_replicate,hi,hr]
+      scalar_tac)
 
 def afterstateWire (a : PoolV1PairVerifiedAfterstateV1) : Array U8 688#usize :=
   frontierImage a.next_frontier (afterstateHeader a)
@@ -68,6 +73,12 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     core.iter.traits.iterator.Iterator.enumerate.default,
     afterstateWire,afterstateHeader,frontierIter,verifier_frontier_image,
     List.take_of_length_le]
+  change (do
+    let out ← encode_pool_v1_pair_verified_afterstate_v1_loop
+      (frontierIter a.next_frontier 0#usize) (afterstateHeader a)
+    .ok (.Ok out)) = .ok (.Ok (afterstateWire a))
+  rw [verifier_frontier_image]
+  simp only [Aeneas.Std.bind_ok,afterstateWire]
 
 #print axioms afterstate_encode_validated
 #print axioms verifier_frontier_image
