@@ -25,7 +25,25 @@ theorem circle_y_append
       ![fun l => (a l).val,fun l => (b l).val,fun l => (c l).val,
         fun l => (d l).val,fun l => (e l).val,fun l => (f l).val] := by
   funext j l
-  fin_cases j <;> fin_cases l <;> rfl
+  fin_cases j
+  · change (Fin.append a (Fin.append b (Fin.append c d)) ⟨29*0+l.val,_⟩).val = (a l).val
+    simpa only [Nat.mul_zero,Nat.zero_add] using
+      congrArg Subtype.val (Fin.append_left a (Fin.append b (Fin.append c d)) l)
+  · change (Fin.append a (Fin.append b (Fin.append c d))
+      (Fin.natAdd 29 (Fin.castAdd 58 l))).val = (b l).val
+    rw [Fin.append_right,Fin.append_left]
+  · change (Fin.append a (Fin.append b (Fin.append c d)) ⟨58+l.val,_⟩).val = (c l).val
+    have hi : (⟨58+l.val,by omega⟩ : Fin 116) =
+        Fin.natAdd 29 (Fin.natAdd 29 (Fin.castAdd 29 l)) :=
+      Fin.ext (by simp only [Fin.val_natAdd,Fin.val_castAdd]; omega)
+    rw [hi,Fin.append_right,Fin.append_right,Fin.append_left]
+  · change (Fin.append a (Fin.append b (Fin.append c d)) ⟨87+l.val,_⟩).val = (d l).val
+    have hi : (⟨87+l.val,by omega⟩ : Fin 116) =
+        Fin.natAdd 29 (Fin.natAdd 29 (Fin.natAdd 29 l)) :=
+      Fin.ext (by simp only [Fin.val_natAdd]; omega)
+    rw [hi,Fin.append_right,Fin.append_right,Fin.append_right]
+  · rfl
+  · rfl
 
 #print axioms gamma_framed
 #print axioms circle_y_append
