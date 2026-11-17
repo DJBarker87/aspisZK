@@ -126,3 +126,22 @@ terms just before.
 Still pending with the owner:
 - the eight client std rows of the 17 November pin (wording);
 - the STATE lane's runtime row that account state persists between transactions (wording to come with STATE round 2).
+
+## 7. Checkpoint fix, zero-value change, client std rows and the runtime row (answered in the lead's session, 17 November)
+
+Verbatim: "yes to all". The open questions put just before, with the lead's recommendation yes on each, were:
+- **On-chain change now (approved).** The Pool's checkpoint (AS8C) runs out of the 1,400,000 compute-unit limit once
+  three or more lanes are occupied (lead-pin-checks/checkpoint-cu-20261117). The checkpoint will decode lanes with the
+  Pool-owned-invariant codec, as the deposit's repeated stored-root check was removed in round 2g. The Pool signing path
+  with the caller-supplied bump is hardened in the same change (item 1A of 17 November: "at the next on-chain change").
+  Full Pool round gates follow, then a new Pool emission, the soundness lead's reach check against landed Lean, and a
+  devnet upgrade of the Pool, whose upgrade authority is held. Mainnet is not approved.
+- **Zero-value change notes (approved).** The witness compiler may produce a value-0 change output, so a note can be
+  withdrawn in full and a value-1 note is no longer stranded. Value-0 RECIPIENT outputs stay refused. This is a
+  client-only pin move; the privacy lead builds the candidate.
+- **The eight client std rows of the 17 November pin (adopted)**, in the wording of
+  evidence/pv-cand2-20261117/client-new-rows.md.
+- **RuntimeFaithful31 (adopted)**, the single runtime row (P1-ACC round 31, contracts/RuntimeFaithful31.lean). After a
+  committed successful root, every account equals the ordered fold of the combined logged calls and writes over its
+  entry state, and nothing else changes. It replaces Occurrence25, children28/30 and WriteOccurrence29, and includes the
+  STATE persistence row. The lead put it in plain terms in the same message, with the recommendation yes.
