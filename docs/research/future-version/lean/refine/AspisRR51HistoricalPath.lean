@@ -47,6 +47,7 @@ theorem node_address (a b : State) :
     nodeInput (![a,b] : Children) = Fixed.nodeAddress a b := by
   unfold nodeInput nodeBytes Fixed.nodeAddress bytes
   rw [List.ofFn_add (n := 32) (m := 32)]
+  congr 1
 
 /-- Every leaf of a valid build has a complete historical path in the SAME
 shared log. The position equation retains the subtree's absolute index. -/
