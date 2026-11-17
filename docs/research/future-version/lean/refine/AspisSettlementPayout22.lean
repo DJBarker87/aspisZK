@@ -74,7 +74,7 @@ def settlementPayout22
     (amount : Nat) (destination : Adapter.Address)
     (ha : p.amount.val = amount)
     (hd : solana_pubkey.Pubkey.to_bytes p.destination = .ok destination) :
-    ∃ inputs pub (vs ds : vault.LegacyTokenAccountV1),
+    ∃ inputs pub, ∃ vs ds : vault.LegacyTokenAccountV1,
       pair_forest.load_terminal_inputs_v1 r.program r.accounts r.data = .ok (.Ok inputs) ∧
       inputs.request.public = .Withdrawal pub ∧
       pub.amount.val = amount ∧ pub.destination_token_account = destination ∧
