@@ -37,12 +37,32 @@ theorem terminalWrites_fold {R : Type}
     (verified : pair_forest.TerminalVerifiedV1) (image : Array U8 208#usize)
     (created : Option Usize) (initial out : List (Entry R))
     (h : terminalWrites accounts layout lane verified image created initial = .ok (.Ok (),out)) :
-    ∃ la pa ma pw le,
+    ∃ la pa ma pi pw pe le ll pl ml,
       Slice.index_usize accounts 2#usize = .ok la ∧
+      Slice.index_usize accounts pi = .ok pa ∧
       Slice.index_usize accounts layout.marker_index = .ok ma ∧
+      pair_forest.terminal_page_write_v1 layout.page la.key lane.tree.root
+        verified.authenticated.value.verified_afterstate = .ok (pi,pw,pe) ∧
+      aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES = .ok le ∧
+      pair_forest.account_data_len_v1 la = .ok (.Ok ll) ∧
+      pair_forest.account_data_len_v1 pa = .ok (.Ok pl) ∧
+      pair_forest.created_or_account_data_len_v1 created ma = .ok (.Ok ml) ∧
+      pair_forest.write_range_fits_v1 ll 0#usize le
+        (Slice.len (Array.to_slice verified.next_lane_image)) = .ok true ∧
+      pair_forest.root_page_write_fits_v1 pw pl = .ok true ∧
+      pair_forest.write_range_fits_v1 ml 0#usize
+        aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+        (Slice.len (Array.to_slice image)) = .ok true ∧
+      account_write.write_account_data_v1 la 0#usize le
+        (Array.to_slice verified.next_lane_image) = .ok (.Ok ()) ∧
+      pair_forest.write_root_page_v1 pa pw = .ok (.Ok ()) ∧
+      account_write.write_account_data_v1 ma 0#usize
+        aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+        (Array.to_slice image) = .ok (.Ok ()) ∧
       fold u s v w before out = terminalWritePost w la pa ma le verified image pw
         (fold u s v w before initial) := by
   unfold terminalWrites write emit at h
+  simp only [pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value,bind_ok] at h
   trace_steps h
   all_goals
     have he := Result.ok_injective h
@@ -51,14 +71,27 @@ theorem terminalWrites_fold {R : Type}
     try casesm* Unit
     simp_all only [Aeneas.Std.lift,Result.ok.injEq]
     have page := rootWrites_fold u s v w before _ _ _ _ (by assumption)
-    refine ⟨?_,?_,?_,?_,?_,?_,?_,?_⟩
-    rotate_left 5
-    · assumption
-    · assumption
+    refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
+    rotate_left 10
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
+    · solve_by_elim
     · unfold terminalWritePost
       rw [fold_append,page]
       simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect]
-      simp_all only []
+      try simp_all only []
+      rfl
 
 /-- Owner preservation is needed as well as byte-length preservation. -/
 theorem checked_write_fields
