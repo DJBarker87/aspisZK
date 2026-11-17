@@ -5564,3 +5564,13 @@ Round 42 landing review: `review_landing.py` at 9d26893b1e0 against
 origin/future-version 3796282f065: 1/1 clean exit-0 and X20 compiles; no
 unsound additions, raised limits or out-of-scope paths. The retired bind-first
 check reports 0; the binding X20 check passes. See RR-LEAN-ROUND42-LANDING.json.
+
+## Lead review of round 42 (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X20.
+- Proved: the conditional envelope m ≤ 264·k.
+- Proved, as a negative result: commitment-instance keys and immutability ALONE allow arbitrarily many saving calls per instance. So k ≤ 8 does NOT follow from the model, and the record does not assert it.
+- Conditional on k ≤ 8, the coverage is C(2112,22)/C(262144,22), log2 ≈ -153.18.
+The missing fact is a WALLET requirement, W-INSTANCE-OWNERSHIP: every saved position has the provenance of a tree freshly constructed by that invocation and attempt; trees, masks and salts are never resumed; production entropy and the durable E2 reservation ledger are used, including across restarts and re-proofs. This goes to the other lead, who runs the production wallet build with HW-SPEC as its requirements (owner decision 2B). If the wallet meets it, each instance is saved by one generation, i.e. k = 1, with a coverage of about 2^-220.3.
+Next, round 43, ONE deliverable: the RR_honest ENDPOINT, with k as a PARAMETER. Compose sharper_freshKS (round 41), the root split, the Reused branch with m ≤ 264·k, and the coverage term into one absolute and one normalised bound. Give the exact admissible region in (Q_H, Q_P, c_P, k, poleCap), and instantiate it at k = 1 and k = 8 with poleCap = 1088. W-INSTANCE-OWNERSHIP and the privacy-side Fixed premises appear as named hypotheses.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
