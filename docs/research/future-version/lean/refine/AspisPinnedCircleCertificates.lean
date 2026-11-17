@@ -27,8 +27,9 @@ theorem circle_y_append
   funext j l
   fin_cases j
   · change (Fin.append a (Fin.append b (Fin.append c d)) ⟨29*0+l.val,_⟩).val = (a l).val
-    simpa only [Nat.mul_zero,Nat.zero_add] using
-      congrArg Subtype.val (Fin.append_left a (Fin.append b (Fin.append c d)) l)
+    have hi : (⟨29*0+l.val,by omega⟩ : Fin 116) = Fin.castAdd 87 l :=
+      Fin.ext (by simp only [Fin.val_castAdd]; omega)
+    rw [hi,Fin.append_left]
   · change (Fin.append a (Fin.append b (Fin.append c d))
       (Fin.natAdd 29 (Fin.castAdd 58 l))).val = (b l).val
     rw [Fin.append_right,Fin.append_left]
