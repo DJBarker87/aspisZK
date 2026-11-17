@@ -131,8 +131,9 @@ salt statement into pointwise freshness or exclude prior honest leaf reads. -/
 theorem independent_coins_can_coincide :
     AspisV8R19.OracleResampling.mean (fun t : Bool × Bool =>
       if t.1 = t.2 then (1 : ℚ) else 0) = 1/2 := by
-  norm_num [AspisV8R19.OracleResampling.mean, Fintype.sum_prod_type,
+  simp only [AspisV8R19.OracleResampling.mean, Fintype.sum_prod_type,
     Fintype.sum_bool]
+  norm_num
 
 /-- Actual VisitTrace origin diagnostic: a child is first read by honest code,
 then its received hash is used twice in a sampler's node input. No prediction
