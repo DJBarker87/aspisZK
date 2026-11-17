@@ -68,7 +68,8 @@ theorem queried_or_collision (H : Bytes → State) (iv : State) (n c Q : Nat)
   let P := VisitTrace.erase G
   let F := forgeryProgram P
   have runEq : r = eval H (AspisRR.experiment D AspisR33.dV_aspisR33 P) := by
-    rw [r,T,VisitTrace.erase_experiment]
+    change eval H (VisitTrace.erase (VisitTrace.experiment D AspisR33.dV_aspisR33 G)) = _
+    rw [VisitTrace.erase_experiment]
   have full : AspisR33.Run.run40 D F H = (r.1,(r.2.1.forgery,r.2.2)) := by
     rw [accepted_projection]
     rw [← runEq]
