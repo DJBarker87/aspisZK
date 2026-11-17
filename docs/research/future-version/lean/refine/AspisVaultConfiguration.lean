@@ -87,7 +87,13 @@ theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1
   all_goals
     have he := Result.ok_injective h
     cases he
-    exact ⟨_,by assumption⟩
+    first
+    | exact ⟨_,by assumption⟩
+    | (simp only [bind_ok] at *
+       have bad : ∃ e, (core.result.Result.Err e : core.result.Result Unit solana_program_error.ProgramError) = .Ok () :=
+         ⟨_,Result.ok_injective (by assumption)⟩
+       obtain ⟨e,bad⟩ := bad
+       cases bad)
 
 /-- Existing canonical accounts are validated, rather than recreated. -/
 theorem existing_plan_checked (program pool mint : solana_pubkey.Pubkey)
