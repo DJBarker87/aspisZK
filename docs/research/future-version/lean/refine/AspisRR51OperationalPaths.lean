@@ -10,7 +10,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 BinMerkle32Path OraclePortStoredExperimentC4
-open VisitTrace Round50
+open AspisRR.Operational VisitTrace Round50
 variable {Seed O R : Type}
 
 /-- Proof-local induction predicate, derived from HonestCodeWellFormed below. -/
@@ -58,7 +58,7 @@ theorem wellformed_game (H : Bytes → State)
     (honest : HonestCodeWellFormed code)
     (nc pc : Nat → Seed) (adv : Adversary) (j : Nat)
     (xs hs : List Public) (q : Nat) (h : History) (agree : TableAgrees H h.table) :
-    WellFormedVisits H (game sample code nc pc adv j xs hs q h) := by
+    WellFormedVisits H (VisitTrace.game sample code nc pc adv j xs hs q h) := by
   induction adv generalizing j xs hs q h with
   | output f => trivial
   | hash a k ih =>
@@ -66,14 +66,14 @@ theorem wellformed_game (H : Bytes → State)
       ⟨put h.table a (H a),h.log++[(a,H a)],h.replies⟩ (agrees_put H h.table agree a)
   | prove x w k ih =>
     by_cases rel : LiteralProtocol.relation x w
-    · rw [game,if_pos rel]
+    · rw [VisitTrace.game,if_pos rel]
       apply wellformed_invoke H code honest (pc j) x h agree
       intro reply hh good
       exact ih reply (j+1) (x::xs) hs q ⟨hh.table,hh.log,hh.replies++[reply]⟩ good
-    · rw [game,if_neg rel]
+    · rw [VisitTrace.game,if_neg rel]
       exact ih none (j+1) (x::xs) hs q ⟨h.table,h.log,h.replies++[none]⟩ agree
   | prove_h i k ih =>
-    unfold game
+    unfold VisitTrace.game
     apply wellformed_lift
     have good := track_agrees H (sample i (nc j)) h agree
     rw [track_eval] at good ⊢
@@ -104,7 +104,7 @@ theorem operational_historical_paths (H : Bytes → State) (n c : Nat)
     (provider : ChronologicalProviderFixed n c code)
     (law : ConditionalTableLawFixed (Round47.simulator runs) n code)
     (nc pc : Nat → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder) (d : Decision) :
-    let T := experiment D d (game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
+    let T := VisitTrace.experiment D d (VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
     ∀ v ∈ (VisitTrace.run H T).2.2.2, ∀ t l,
       Round49.Saved v.call.privateRun t l →
       ∃ depth, ∃ path : Path (BinMultiproof.slots depth l.position),
