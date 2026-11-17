@@ -1,4 +1,4 @@
-import AspisVaultWriteFacts6
+import AspisVaultWriteIndex6
 import AspisPoolRootWritePhysical
 
 set_option linter.unusedSimpArgs false
@@ -157,6 +157,14 @@ theorem initialize_log_ranges {R : Type}
     all_goals
       simp only [Aeneas.Std.lift,Result.ok.injEq] at *
       subst_vars
+      simp only [initialize_lane_index 0#usize 1#usize (by decide) (by rfl),
+        initialize_lane_index 1#usize 2#usize (by decide) (by rfl),
+        initialize_lane_index 2#usize 3#usize (by decide) (by rfl),
+        initialize_lane_index 3#usize 4#usize (by decide) (by rfl),
+        initialize_lane_index 4#usize 5#usize (by decide) (by rfl),
+        initialize_lane_index 5#usize 6#usize (by decide) (by rfl),
+        initialize_lane_index 6#usize 7#usize (by decide) (by rfl),
+        initialize_lane_index 7#usize 8#usize (by decide) (by rfl)] at *
       simp only [List.append_assoc]
       refine ⟨_,rfl,?_⟩
       intro a start stop bytes answer member
@@ -164,23 +172,23 @@ theorem initialize_log_ranges {R : Type}
       rcases member with member | member | member | member | member | member | member | member | member
       all_goals cases member
       all_goals first
-      | (refine ⟨0#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨0#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨1#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨1#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨2#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨2#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨3#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨3#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨4#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨4#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨5#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨5#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨6#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨6#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨7#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨7#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨8#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+      | (refine ⟨8#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
          exact range_facts _ _ _ _ (by assumption))
 
 set_option pp.fullNames true

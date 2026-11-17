@@ -37,10 +37,19 @@ theorem initialize_index (slot : Usize) (bound : slot.val < 9) :
     apply UScalar.val_eq_imp
     unfold pair_forest.FOREST_FIRST_LANE_ACCOUNT_INDEX
     have add : (Usize.wrapping_add 1#usize slot).val =
-        1 + slot.val := small_add _ _ (by scalar_tac; omega)
+        1 + slot.val := small_add _ _ (by scalar_tac)
     rw [ordered_sub _ _ (by rw [add]; scalar_tac),add]
     scalar_tac
 
+theorem initialize_lane_index (lane slot : Usize) (bound : lane.val < 8)
+    (next : slot.val = lane.val + 1) :
+    Usize.wrapping_add pair_forest.FOREST_FIRST_LANE_ACCOUNT_INDEX lane = slot := by
+  apply UScalar.val_eq_imp
+  unfold pair_forest.FOREST_FIRST_LANE_ACCOUNT_INDEX
+  rw [small_add _ _ (by scalar_tac)]
+  scalar_tac
+
+#print axioms initialize_lane_index
 #print axioms small_add
 #print axioms ordered_sub
 #print axioms initialize_index
