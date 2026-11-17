@@ -7119,3 +7119,14 @@ Then queried-or-Collision: an accepted Q22 challenge input equal to honest call 
 CHECK FIRST whether the existing Collision event (BinCombinedMerkleCollision.Coll) covers a same-answer pair of TRANSCRIPT-domain reads. If it does not, STOP and report. Do NOT add a transcript-collision event; that is my decision, with before/after recorded.
 Round 77 ONE deliverable: TranscriptChained / HonestCodeWellFormed4 with guards, the Coll-coverage check, and (if Coll covers it) queried-or-Collision.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 77 (zk-11, 17 November 2026)
+
+Accepted. 11/11 clean in X20.
+- TranscriptChained and HonestCodeWellFormed4 are defined, with the unprefixed violator and a NONEMPTY 73-read satisfier.
+- The Coll-coverage check PASSES. BinCombinedMerkleCollision.Coll is the unrestricted-byte output collision on the shared log, so transcript-domain same-answer pairs are already charged. NO new event and NO new mass term are needed.
+- queried_or_collision (AspisRR77QueriedOrCollision.lean:23), on the one actual experiment: for every honest or simulator invocation, every d < 8, and every read equal to the accepted d-th Q22 squeeze input, accepted statement ∈ queried, OR Coll. The full Public value is recovered from both the public bytes and the row-26 tag.
+Retained premises are the existing interfaces: H4, ChronologicalProviderFixed, and the named total-first-read collision budget, with no number asserted. Client conformance of TranscriptChained at aee17fea8c4 is open (HW-SPEC item).
+That is ruling (a) of round 74, DONE. Obligation 8 still needs principles (1) and (3) from round 73: the pre-answer selector against previously published honest roots, and Available' at the selected instance's prior cut.
+Next, round 78, ONE deliverable: exactly (1) + (3), using round 73's first-definition cut, round 75's paid family (Q_H + Q_S + 1) and round 77's exclusion, to CLOSE obligation 8.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
