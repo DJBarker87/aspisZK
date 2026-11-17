@@ -123,19 +123,19 @@ theorem CirclePower707332096 : (g^(707332096:Nat)).val = (1881902324,1948882533)
   exact circle_power_even 353666048 2016116004 1981980520 1881902324 1948882533 CirclePower353666048 (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (136476959925457616) 1881902324 2147483647).mpr (by norm_num)) (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (7991805291976484160) 1948882533 2147483647).mpr (by norm_num))
 theorem CirclePower340922368 : (g^(340922368:Nat)).val = (1816126438,1656030334) := by
   exact circle_power_even 170461184 198601114 1881902324 1816126438 1656030334 CirclePower170461184 (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (-3502113954594559980) 1816126438 2147483647).mpr (by norm_num)) (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (747495795971177872) 1656030334 2147483647).mpr (by norm_num))
-theorem SecondGeometry02X0 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨18984,by omega⟩ = (198601114 : ZMod P) := by
+theorem SecondGeometry02X0 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨18984,by omega⟩ = (198601114 : ZMod AspisCircleGroupOrder.P) := by
   unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X
   change (g^(170461184:Int)).val.1 = _
   rw [zpow_natCast]
   exact congrArg Prod.fst CirclePower170461184
 #print axioms SecondGeometry02X0
-theorem SecondGeometry02X1 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨18986,by omega⟩ = (1881902324 : ZMod P) := by
+theorem SecondGeometry02X1 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨18986,by omega⟩ = (1881902324 : ZMod AspisCircleGroupOrder.P) := by
   unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X
   change (g^(707332096:Int)).val.1 = _
   rw [zpow_natCast]
   exact congrArg Prod.fst CirclePower707332096
 #print axioms SecondGeometry02X1
-theorem SecondGeometry02X2 : AspisV5FriReleasedLineGeometry.storedLine17X ⟨9492,by omega⟩ = (1816126438 : ZMod P) := by
+theorem SecondGeometry02X2 : AspisV5FriReleasedLineGeometry.storedLine17X ⟨9492,by omega⟩ = (1816126438 : ZMod AspisCircleGroupOrder.P) := by
   unfold AspisV5FriReleasedLineGeometry.storedLine17X AspisV5FriReleasedLineGeometry.storedLine17Point AspisV5FriExactLineDomains.line17Point AspisCircleGroupOrder.X
   change (g^(340922368:Int)).val.1 = _
   rw [zpow_natCast]
