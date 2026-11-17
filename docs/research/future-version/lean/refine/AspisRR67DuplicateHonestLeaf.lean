@@ -183,7 +183,9 @@ theorem visible_not_owner_off_events (o : Outcome) (x : Public) (iv : State)
     · obtain ⟨j,address,eq | impossible,hit⟩ := parsed
       · subst address; exact notPred j hit
       · exact impossible rfl
-  · rintro ⟨k,w,q,_,hit,visible,_,_,pos,_,_⟩
+  · change ¬ Round56.Available [Round56.hidden x l,observer x m] 2
+      l.instanceId l.root l.position l.address l.label
+    rintro ⟨k,w,q,_,hit,visible,_,_,pos,_,_⟩
     cases k with
     | zero =>
       simp only [List.getElem?_cons_zero,Option.some.injEq] at hit
