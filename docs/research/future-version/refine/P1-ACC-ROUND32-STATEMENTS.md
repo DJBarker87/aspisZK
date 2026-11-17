@@ -211,7 +211,7 @@ This entry-owner gap is additional to unfinished full source-log composition: ve
 
 ## Validation
 
-P1-ACC-ROUND32-COMPILES.json retains every attempt, exact target/command/LEAN_PATH, source revision/hash, exit, wall, RSS, swap, cap/admission and axioms output. Final marker-4, creation-5 and owner-2 are clean X20 exit-0 receipts. creation-5 was required because the imported marker module changed after creation-4; it is not a repeated unchanged full regression. Missing STATE objects in the initial marker-1 import were resolved by using already available lane-owned dependencies. Failed elaboration output is retained and does not count as proof evidence.
+P1-ACC-ROUND32-COMPILES.json retains every attempt, exact target/command/LEAN_PATH, source revision/hash, exit, wall, RSS, swap, cap/admission and axioms output. Final marker-4, creation-5 and owner-3 are clean X20 exit-0 receipts. creation-5 was required because the imported marker module changed after creation-4; it is not a repeated unchanged full regression. Missing STATE objects in the initial marker-1 import were resolved by using already available lane-owned dependencies. Failed elaboration output is retained and does not count as proof evidence.
 
 P1-ACC-ROUND32-EXTERNALS.json audits all ten final declarations against the unchanged pinned external maps from round 31. Only the accepted three kernel axioms and pinned emitted externals occur in successful final output. No new axiom or trust row is adopted. P1-ACC-ROUND32-REUSE.json freshly checks 1027 unchanged source hashes and cites their historical receipts; those files were not replayed.
 
