@@ -12,7 +12,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.CausalFirstHitUnionBound
 open AspisRR.Repaired AspisRR.Operational
 open AspisR1 OraclePortStoredExperimentC4
-variable {Tape Seed O R : Type}
+variable {Tape Seed O R X M C Y : Type}
 attribute [local instance] Classical.propDecidable
 
 /-- Per-sample issued digest queries, including repeated/cached reads. -/
@@ -55,6 +55,9 @@ theorem sampler_public_free (sample : Nat → Seed → Program Bytes State (Publ
 
 def originWork (origin : Origin) (H : Bytes → State) (P : Trace Tape O) : Nat :=
   AspisRR.MarkedMass.work H (mark (choose origin) P)
+
+theorem originWork_done (origin : Origin) (H : Bytes → State) (o : O) :
+    originWork origin H (.done (Tape := Tape) o) = 0 := rfl
 
 theorem originWork_seq (origin : Origin) (H : Bytes → State)
     (P : Trace Tape O) (k : O → Trace Tape R) :
@@ -151,8 +154,9 @@ theorem sampler_cap_mass
       intro H
       rw [eval_observe]
       apply indicator_iff
+      simp only [snapshot]
       rw [loggedHit_eq]
-      simp only [OriginHit, List.append_nil, erase_mark, snapshot]
+      simp only [OriginHit, List.append_nil, erase_mark]
     rw [← transport]
     apply AllAddressFiatShamir.lazyMean_mono_of_eval
     intro H
@@ -171,13 +175,81 @@ theorem sampler_cap_mass
   · intro H
     have b := sampler_work_game sample c cap code nc pc adv H 0 [] [] 0 ⟨emptyTable,[],[]⟩
     have count := calls H
-    simp only [P, experiment, originWork_seq, originWork_lift, reduceCtorEq,
-      ite_false, originWork, mark, AspisRR.MarkedMass.work, Nat.add_zero,
-      erase_seq, eval_bind, erase_lift, erase, eval] at *
     have ce : complete emptyTable H = H := by funext a; rfl
     rw [ce]
-    exact b.trans (Nat.mul_le_mul_left c count)
+    change originWork .sampler H P ≤ c*Q_P
+    simp only [P, experiment, originWork_seq, originWork_lift, reduceCtorEq,
+      ite_false, originWork_done, Nat.add_zero]
+    simp only [P, experiment, erase_seq, eval_bind, erase_lift, erase, eval] at count
+    simpa only [Nat.mul_zero, Nat.add_zero] using b.trans (Nat.mul_le_mul_left c count)
 
+/-- Oracle-free samplers have no starts even when all later verifier reads
+are allowed to complete a start. -/
+theorem sampler_free_no_start
+    (sample : Nat → Seed → Program Bytes State Public)
+    (free : SamplerOracleFree sample)
+    (code : Seed → Public → History → Program Bytes State (JointCall Tape))
+    (nc pc : Nat → Seed) (adv : Adversary) (H : Bytes → State)
+    (dec : Dec X M C Bytes State Y)
+    (bad : Prefix X M C → M → Table Bytes State → C → Prop)
+    (j : Nat) (xs hs : List Public) (q : Nat) (h : History)
+    (t : Table Bytes State) (after : List (Bytes × State)) :
+    ¬ OriginHit .sampler dec bad H (game sample code nc pc adv j xs hs q h) t after := by
+  induction adv generalizing j xs hs q h t after with
+  | output f => exact not_false
+  | hash a k ih =>
+      simp only [game, OriginHit, mark, erase, eval, List.cons_append,
+        AspisRR.MarkedMass.Hit, choose, reduceCtorEq, decide_false, Bool.false_eq_true,
+        false_and, false_or]
+      exact ih (H a) _ _ _ _ _ _ _
+  | prove x w k ih =>
+      by_cases rel : LiteralProtocol.relation x w
+      · simp only [game, if_pos rel, invoke]
+        rw [originHit_other_lift_seq .sampler .simulator (by decide)]
+        exact ih _ _ _ _ _ _ _ _
+      · simp only [game, if_neg rel]
+        exact ih _ _ _ _ _ _ _ _
+  | prove_h i k ih =>
+      simp only [game]
+      rw [sampler_call_attachment]
+      simp only [free i (nc j) H, PrefixHit, advance, List.foldl_nil, false_or, invoke]
+      rw [originHit_other_lift_seq .sampler .simulator (by decide)]
+      exact ih _ _ _ _ _ _ _ _
+
+theorem sampler_free_final_absent
+    (sample : Nat → Seed → Program Bytes State Public) (free : SamplerOracleFree sample)
+    (code : Seed → Public → History → Program Bytes State (JointCall Tape))
+    (nc pc : Nat → Seed) (adv : Adversary)
+    (D : LiteralByteProtocol.Decoder) (d : Decision) (whole : FinalWhole) (H : Bytes → State) :
+    let P := experiment D d (game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
+    ¬ FinalOriginHit .sampler whole (snapshot H P) := by
+  dsimp only
+  rw [final_sampler_game]
+  exact sampler_free_no_start sample free code nc pc adv H _ _ _ _ _ _ _ _ _
+
+theorem sampler_free_mass
+    (sample : Nat → Seed → Program Bytes State Public) (free : SamplerOracleFree sample)
+    (code : Seed → Public → History → Program Bytes State (JointCall Tape))
+    (nc pc : Nat → Seed) (adv : Adversary)
+    (D : LiteralByteProtocol.Decoder) (d : Decision) (whole : FinalWhole) :
+    let P := experiment D d (game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
+    lazyMean (observe P) emptyTable (fun r => indicator (FinalOriginHit .sampler whole r.2)) = 0 := by
+  intro P
+  have eq : lazyMean (observe P) emptyTable (fun r => indicator (FinalOriginHit .sampler whole r.2)) =
+      lazyMean (observe P) emptyTable (fun _ => 0) := by
+    apply OracleProgramLawExt.lazyMean_eq_of_eval
+    intro H
+    rw [eval_observe]
+    exact indicator_false (sampler_free_final_absent sample free code nc pc adv D d whole H)
+  simpa only [lazyMean_const] using eq
+
+#check @sampler_free_final_absent
+#print axioms sampler_free_no_start
+#print axioms sampler_free_final_absent
+#check @sampler_free_mass
+#print axioms sampler_free_mass
+#print axioms originWork_done
+#print axioms originWork_visit
 #check @SamplerOracleFree
 #check @SamplerQueryCap
 #print axioms sampler_free_iff_cap_zero
