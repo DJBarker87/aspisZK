@@ -5940,3 +5940,132 @@ k stays symbolic, and no 2^-256 is used for Poseidon2 labels. Both are correct.
 Open in join (1): the partition of accepted reuse into coverage, alias and missing-label cases, and the attachment of the conditional Q22 law.
 Next, round 45, ONE deliverable: that partition, i.e. accepted reuse ⊆ coverage event ∪ alias event ∪ missing-label event, each with its named term.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 45 — exact receipt-query provenance; requested partition not established (17 November 2026)
+
+**The ONE requested deliverable is not completed.** There is no new theorem
+`ReusedAccept ⊆ Coverage ∪ Alias ∪ MissingLabel`, and no new quantitative
+accepted-reuse bound or conditional Q22-law attachment. The results below
+are partial interpreter work on the receipt-to-instance step. They do not
+replace the requested partition with a weaker target.
+
+Merged origin/future-version first, fast-forward 9c82d953193 to
+0247c94e442. Read the round-44 lead review above, /Users/dominic/ZK/AGENTS.md
+in full, and the host rr/LEAD-NOTES.md. Client pin is
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (client-side prover change,
+owner-approved). Rechecked the three client git-object hashes against that
+pin; exact paths/hashes and imported-interface hashes are in
+RR-LEAN-ROUND45-INPUTS.json. No Rust, emission, existing model definition,
+existing theorem, or trust contract was changed. No emitted-code theorem is
+claimed or used as new evidence; emitted native objects were not rebuilt.
+
+### Exact claims and all hypotheses
+
+New source: `lean/refine/AspisRR45ReceiptProvenance.lean`, SHA256
+`15aad4f897385bbd09ba7a9dc8dabbe9ad119630c0cf83cf813c30e247410441`.
+Full statements, source definitions and clean compiler-expanded statements
+are in RR-LEAN-ROUND45-STATEMENTS.md. These are deterministic MODEL
+interpreter lemmas, not source refinements or security bounds.
+
+| Theorem and source line | Exact content | Every Prop hypothesis |
+| --- | --- | --- |
+| received_query, :14 | Membership in receivedRoots yields an actual `.query` event, its full preceding event list, and equality to the value obtained from the preceding replay table with getD. It preserves cache behaviour and every intervening event. | member: membership being decomposed, not a new conformance premise |
+| accepted_reuse_query, :39 | Round44.accepted_reuse_receipt is strengthened to supply that query-origin witness inside an actual invocation of the SAME T/H execution, for the parsed committed root. | accepted: the ReusedAccept antecedent; no save-association, label, coverage, event-inclusion or probability-bound hypothesis |
+| cached_receipt_without_save, :62 | For a single-query, bottom-returning private run, a cached answer is the sole drawn root, and the fixed completion observer is exactly one read with no save. | hit: the explicit cached branch `h.table (frameAddress x frame) = some cached`; this is a diagnostic domain condition, not an assumed property of the client |
+| cached_receipt_immutable, :73 | That exact no-save trace satisfies SavedRootUnique and SavedLabelUnique. | same cached branch hit; no immutability hypothesis, both laws are proved |
+
+`queryOnly` at :57 is DATA with one query and bottom result; it stores no
+Prop. The cached diagnostic is satisfiable for any x/frame/cached by taking
+a history table containing that address/value. It does not assert a faithful
+client execution, model acceptance, or satisfaction of all privacy Fixed
+premises. In particular, it is **not a counterexample to the requested
+accepted-reuse partition**. It rejects only the unsupported intermediate
+inference that receipt membership alone implies a save in the receiving call.
+
+### Remaining mathematical join, without assuming its conclusion
+
+Instrumented.receivedRoots includes all query answers, not just the roots of
+completed trees. The new witness gives the exact event, so further work can
+separate leaf/node derivations from other frames and analyse the cached case
+at its earlier defining query. The witness supplies neither a Merkle tree
+height nor a CommitmentId: OwnFrame.node contains only left/right values.
+The completion save events are a different carrier. Both repaired
+immutability predicates can hold on a no-save trace, as proved above. Thus
+immutability is not the required derivation-to-saved-instance association.
+The diagnostic does not exclude an earlier save in another call; proving
+that historical association remains part of the join.
+
+The next proof still has to connect successful merged authentication to the
+correct historical instance: either all original Q22 positions belong to
+its saved/opened union, or an explicit alias/collision occurs, or an actual
+unopened label is recovered. The unassociated-receipt case is **not** defined
+as a residual alias event and assigned a small charge. No such bound was
+proved. No hypothesis or structure carrying this missing implication was
+introduced.
+
+Round44's generalized kernel is imported and unchanged; its successful X20
+receipt `rr-r44-kernel-8` and source hash
+`e4a3861659494ddea002dc048d3637b05d32b79d16753b10d18aef049cc2f149`
+are reused (RR-LEAN-ROUND44-COMPILES.json). The intended coverage term remains
+`(Q_H+1) * Round44.coverage k`, where
+`coverage k = C(264*k,22)/C(262144,22)`. k stays a parameter whose instance
+interpretation must come from W-INSTANCE-OWNERSHIP; no k=1 or k<=8 premise
+is added. This record does not apply the kernel to accepted-event mass.
+
+The named alias and missing-label terms still require explicit event
+identification and probability accounting. They are not instantiated by
+receipt membership. In particular, the existing single-uniform-SHA-label
+`Round44.sha256_envelope` is not a bound on all missing labels/paths of this
+run. **No 2^-256 bound is used for Poseidon2 labels.** Even for SHA-256 the
+conditional missing-label law and chronological union charge have not been
+proved here. The actual pre-candidate Q22 subset law, including candidate
+identification and adaptive-selection/grinding accounting, remains unattached;
+no uniformity assumption on the final selected proof is substituted for it.
+
+### Validation and receipts
+
+Only the smallest new module was compiled. Both launches checked HOLD and
+used fresh fv_slot attempt names with FV_CAP_G=8, sequentially. Full commands,
+source revisions/hashes, LEAN_PATH, compiler output (including the failed
+draft), slot admission/reservations, wall/RSS/swap and cgroup events are
+preserved verbatim in RR-LEAN-ROUND45-COMPILES.json.
+
+Command form:
+
+    FV_CAP_G=8 bash $W/fv_slot.sh rr-r45-receipt-N 180 bash $W/p0/rr/rr45-compile.sh
+    lean -j1 -M7000 -DElab.async=false -o <overlay object.new> <lane source>
+
+LEAN_PATH is rr/objs-x20 followed by the exact X20 environment-of-record file
+p0/rebuild-x20/final/lean_path_verifier_bind.txt (rechecked SHA256
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2).
+The existing X20 overlay is reused from committed sources; no retired object
+path or copied object tree is used. The final module object was installed
+by rename. Lane footprint: 34,344 KiB, below 3 GB.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swap | Result |
+| --- | --- | --- | --- | --- | --- |
+| rr-r45-receipt-1 | 1 | 0:02.20 | 4409276 | 0 | Reserved constructor spelling and ambiguous replay step; draft diagnostics retained |
+| rr-r45-receipt-2 | 0 | 0:02.16 | 4424660 | 0 | Final source, all four statements and axiom audits clean |
+
+Final source revision: `c0e2947c1dae706d870152a6ce65230523563de4`.
+Final receipt: W/receipts/rr-r45-receipt-2/. MemoryHigh=6442450944,
+MemoryMax=8589934592, MemorySwapMax=0; no high/max/oom event. Cgroup peak
+382447616 bytes (the time-tool RSS figure above is retained separately).
+All four final axiom sets are subsets of propext, Classical.choice,
+Quot.sound. No emitted external or additional trust row appears. Failed
+attempt output is not clean proof evidence. No heartbeat/recursion/memory
+limit was raised. No unchanged full regression, Rust/runtime/adversarial
+suite or emission rebuild ran; the changed source is interpreter reasoning
+only. Landing review is recorded separately after the source/record commit.
+
+Out of scope: **join (2), the hybrid law; join (3), WHSuccess; the endpoint.**
+W-INSTANCE-OWNERSHIP discharge remains wallet work. None is claimed closed.
+
+Handoff: exact accepted-reuse receipt-to-query provenance is proved on the
+same instrumented VisitTrace run, and the cached no-save boundary is proved
+rather than assumed away. The accepted-reuse coverage/alias/missing-label
+partition and actual-run conditional Q22-law attachment remain unproved.
+Next deliverable remains that requested partition, with authenticated
+historical-instance association and the corresponding chronological laws.
+Status: target not yet established.
