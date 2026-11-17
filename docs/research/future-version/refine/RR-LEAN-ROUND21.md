@@ -7020,3 +7020,14 @@ Next, round 69, ONE deliverable, a DESIGN round:
 (c) prove Available' for all 22 openings in the accepted context, OR compile a full accepted-context counterexample.
 If Available' is strictly weaker than Available, record that the event set is unchanged and only the intermediate interface changes. This is not a change of the security event.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 69 (zk-11, 17 November 2026)
+
+Accepted. The design round WORKED, and obligation 5 is DONE (through the minimal interface). 4/4 clean in X20.
+- The minimal position-subset interface Available' is established as exactly what obligation 9's coverage kernel consumes.
+- Available' is proved STRICTLY WEAKER than round 56's Available.
+- Available' is proved for all 22 accepted openings, under the named premises (HonestCodeWellFormed3, off DuplicateHonestLeaf and Collision).
+The security events are UNCHANGED; only the 5→9 interface narrowed. This confirms that rounds 65-68 were proving more than the bound needs.
+Progress: obligations 1-5 of 13 are done, in 14 rounds (56-69).
+Next, round 70, ONE deliverable: obligation 6, the challenge/position carrier transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
