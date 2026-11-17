@@ -33,7 +33,7 @@ theorem named_weaken (H : Bytes → State) (names : O → List Public)
     · exact List.mem_cons.mpr (Or.inl eq)
     · exact List.mem_cons_of_mem _ (sub y mem)
 
-theorem named_lift (H : Bytes → State) (names : R → List Public) (origin : Origin)
+theorem named_lift (H : Bytes → State) (names : R → List Public) (origin : VisitTrace.Origin)
     (P : Program Bytes State O) (k : O → Trace SRun R) (xs : List Public)
     (tail : Named H names xs (k (eval H P).2)) : Named H names xs (seq (lift origin P) k) := by
   induction P with
@@ -106,7 +106,7 @@ def Executed (H : Bytes → State)
 
 theorem executed_lift (H : Bytes → State)
     (code : Seed → Public → History → Program Bytes State (JointCall SRun))
-    (origin : Origin) (P : Program Bytes State O) (k : O → Trace SRun R)
+    (origin : VisitTrace.Origin) (P : Program Bytes State O) (k : O → Trace SRun R)
     (tail : Executed H code (k (eval H P).2)) : Executed H code (seq (lift origin P) k) := by
   induction P with
   | done o => exact tail
