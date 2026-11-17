@@ -22,7 +22,8 @@ theorem rootWrites_fold {R : Type}
   all_goals
     have he := Result.ok_injective h
     cases he
-    simp only [fold_append,fold,List.foldl_cons,List.foldl_nil,effect,rootPagePost]
+    simp_all only [Aeneas.Std.lift,Result.ok.injEq]
+    simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect,rootPagePost]
 
 /-- Includes the lane WRITE, both possible page WRITEs, and final marker
 WRITE, with the exact supplied primitive interpretation at every entry. -/
@@ -40,18 +41,25 @@ theorem terminalWrites_fold {R : Type}
       Slice.index_usize accounts layout.marker_index = .ok ma ∧
       fold u s v w before out = terminalWritePost w la pa ma le verified image pw
         (fold u s v w before initial) := by
-  unfold terminalWrites write emit at h
+  unfold terminalWrites at h
+  obtain ⟨la,hla,h⟩ := bind_ok_inv _ _ _ h
+  unfold write emit at h
   trace_steps h
   all_goals
     have he := Result.ok_injective h
     try casesm* _ × _
     cases he
-    have page := rootWrites_fold u s v w before _ _ _ _ (by assumption)
-    refine ⟨_,_,_,_,_,by assumption,by assumption,?_⟩
-    rw [fold_append]
-    change w _ _ _ _ (fold u s v w before _) = _
-    rw [page]
-    rfl
+    simp_all only [Aeneas.Std.lift,Result.ok.injEq]
+    match goal with
+    | hp : rootWrites ?pa ?pw ?prefix = .ok (.Ok _,?middle),
+      hma : Slice.index_usize accounts layout.marker_index = .ok ?ma |- _ =>
+      have page := rootWrites_fold u s v w before pa pw prefix middle hp
+      refine ⟨la,pa,ma,pw,?_,hla,hma,?_⟩
+      rotate_left
+      rw [fold_append]
+      change w _ _ _ _ (fold u s v w before _) = _
+      rw [page]
+      rfl
 
 /-- Owner preservation is needed as well as byte-length preservation. -/
 theorem checked_write_fields
