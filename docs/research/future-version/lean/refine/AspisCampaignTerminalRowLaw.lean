@@ -60,10 +60,12 @@ theorem literal_terminal_row_le (row : Nat) (pub : LiteralTranscript.Public)
         (by norm_num [SelectedTranscriptParams.params, SelectedTranscriptParams.D]) pub a T bs bp bg ha hc
       intro i P m hi hr hcl hm
       obtain ⟨b,rfl,hl⟩ := hm
+      have hri : P.round = i := hr
+      subst i
       let w := LiteralTableWordChoiceBin.choose a T P (.payload b)
       have hh := restored_row_bound w P b hl
       by_cases hrow : P.round = row
-      · simpa only [restore, AspisCharge40.classifier40, prefix_round, hrow, true_and] using hh
+      · simpa only [restore, AspisCharge40.classifier40, prefix_round, hrow, true_and, w] using hh
       · simp only [restore, prefix_round, hrow, false_and, indicator_false, independentMean_const]
         unfold rowAtomCap
         split_ifs <;> nlinarith [circleCeiling_nonneg]
