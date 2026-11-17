@@ -27,8 +27,8 @@ theorem context_merkle_reads_model
   obtain ⟨mpub',parsed',hp,hparse,stored,statement,same⟩ := image
   have em := Option.some.inj (Result.ok_injective (hp.symm.trans ctx.1))
   have ep := Option.some.inj (hparse.symm.trans ctx.2.1)
-  subst mpub'
-  subst parsed'
+  have statementFinal := statement.trans em
+  rw [ep] at same
   let X := (AspisRows40.Protocol.protocol D).extract
   let tr := Messages.transcript D X mpub (codecModelBytes proof) parsed H 40
   have header := (AspisOneTx.acceptsSummed_iff _).mp (AspisOneTx.parseSummed_header _ _ ctx.2.1).1
@@ -47,9 +47,9 @@ theorem context_merkle_reads_model
   intro a read
   unfold SourceObservations.modelRun AspisR33.HitMass.verifier
   rw [AspisR33.Decision.verifier_eval]
-  apply List.mem_append_right _
-  change a ∈ List.map Prod.fst _
-  rw [input_image_transcript D pub proof input mpub parsed stored statement same H 40,stored]
+  simp only [FS2.Duplex.Read,List.map_append,List.mem_append]
+  apply Or.inr
+  rw [input_image_transcript D pub proof input mpub parsed stored statementFinal same H 40,stored]
   simpa only [AspisR33.dV_aspisR33,if_pos (And.intro guard
     (Messages.transcript_length D X mpub _ parsed H 40)),reached,ctx.2.2.2.1,
     eval_bind,eval,List.append_nil] using read
@@ -97,7 +97,7 @@ theorem accepted_collision_global
       have er : item.reads = (SourceObservations.modelRun D item.input H).1 := congrArg Prod.fst hitem
       rw [pos]
       simp only [FS2.Duplex.Read,List.map_append,List.mem_append]
-      exact Or.inl (Or.inr (by simpa only [← er] using hm))
+      exact Or.inl (Or.inr (by simpa only [← er,FS2.Duplex.Read] using hm))
   exact ⟨mpub,parsed,p,g,q,i,ctx,merkle,subset,fun a b same different => subset (collision a b same different)⟩
 
 set_option pp.fullNames true
