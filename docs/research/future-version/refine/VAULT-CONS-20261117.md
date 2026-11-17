@@ -662,3 +662,91 @@ The right row is one already adopted and already used in rounds 11 and 13. RUNTI
 Next, round 6, ONE deliverable: G2 via a projection of that paragraph (contracts/RUNTIME_CUSTODY21_traceComplete6.lean). Quote it verbatim and give a satisfier and a violator; round 5's two-children witness should be a violator. Then prove completeness, order and Pool-ancestry of the vault-touching occurrence list consumed by VaultConservationStatement4, with the endpoint amount equal to the fold of those occurrences' amountEffect3 effects. Nested failed calls contribute nothing (rollback). EntryOwner and RuntimeAtomic6 stay named and pending.
 No new trust: this paragraph is part of a row the owner adopted.
 Status: target not yet established.
+
+## Round 6 — adopted complete-trace projection and scoped amount reconstruction
+
+Status: target not yet established.
+
+The round-5 lead ruling is applied: G2 uses the **already adopted RUNTIME-CUSTODY21 complete-trace paragraph**, not an inference from RuntimeFaithful31/RuntimeFaithfulPool6 endpoints. The keyed contract is [RUNTIME_CUSTODY21_traceComplete6.lean](../lean/refine/contracts/RUNTIME_CUSTODY21_traceComplete6.lean); the full paragraph is quoted verbatim there and in [AspisVaultTraceComplete6.lean](../lean/refine/AspisVaultTraceComplete6.lean). The definition lives in the latter top-level module to avoid X21's read-only contracts-directory shadowing, following rounds 3/11–13. All additions are new files except this expressly requested record append. No accepted source, model, emission, Rust or contract was edited.
+
+Merged `origin/future-version` first, fast-forward `207684d58b5` to `13bb0f7de84`. Read `/Users/dominic/ZK/AGENTS.md` completely, the round-5 lead review, VAULT-CONFIG/ROUND13 and the actual definitions of `committed_sequence13:122`, `Transactions13`, `CommittedTrace13` and `Root13`. The accepted configuration composition remains unchanged. **EntryOwner and RuntimeAtomic6 stay named and pending.**
+
+### Contract and exact claims
+
+`AspisContracts.RUNTIME_CUSTODY21.traceComplete6 writes exec validator observed` is a Prop-valued **raw execution contract**: `observed = validator ∧ Raw6 writes exec validator`. `Raw6` is the existing recursive `Execution21.Valid`, with the same raw WRITE relation and a successful-call equation `exec ix before = some tentative`. Failed calls impose no invented successful effect; their outcome and entire tentative child tree are still retained in raw tree equality. `Execution21.post` restores the call's entry state on failure. Recursive validity threads all child and sequence endpoints. This boundary mentions neither receipts, amount observations, classification, conservation, nor Pool ancestry. Equality includes every ordered atom, complete nested body, instruction, infos, signer list, endpoint and outcome. It is the raw positional trace projection authorized in the lead review, not new trust or a theorem that an arbitrary supplied tree is a validator execution.
+
+**Instantiation obligation:** `validator` must be the actual complete validator tree, `writes` its raw write semantics, and `exec` the matching successful-instruction physical interpretation, shared literally with the SPL contract. Naming a synthetic tree `validator` does not establish that obligation. This is a conditional runtime projection, not a deployment observation or source-to-ELF instance. The old endpoint rows still do not imply this contract.
+
+[ROUND6-STATEMENTS](VAULT-CONS-ROUND6-STATEMENTS.md) contains **every full theorem statement**, complete numbered sources, final elaborated principal statements and all final audits. All theorem names below are in `AspisRefine.Pool.VaultCons.Trace6`; line numbers refer to AspisVaultTraceComplete6:
+
+| Theorem | Line | Exact scope |
+|---|---:|---|
+| `complete_ordered6` | 86 | Equality of the entire filtered ordered occurrence list with the validator-tree traversal, and equality of its Receipt1 projection. This is positional list equality, preserving multiplicity, rather than set equality. |
+| `pool_ancestry6` | 96 | Each emitted flag is true iff Pool is in that receipt's full outermost-first ancestor list. The current program is not erroneously included as its own ancestor. |
+| `failed_subtree6` | 103 | A failed call contributes the empty committed-effect occurrence list, including all its descendants. Its raw tentative tree remains in the contract. |
+| `occurrence_exec6` | 110 | Every committed occurrence's exact instruction/pre/post satisfies the SAME successful physical `exec` equation. |
+| `occurrence_amountEffect6` | 131 | Every selected successful Token occurrence on the existing G1 domain gets a decoded operation and `RawEffect3` from unchanged `amountEffect3`. |
+| `endpoint_fold6` | 155 | The complete raw tree's scoped physical WRITE/child fold connects its actual pre/post. Failed calls return entry, not their tentative endpoint. |
+| `endpoint_amount_fold6` | 173 | The amount observation of that raw endpoint fold equals the actual endpoint amount observation, including `none`. This helper is endpoint reconstruction, not an arithmetic conservation claim. |
+| `amount_effect_fold6` | 211 | The endpoint's Option amount equals the **scoped effect fold**: successful Token scopes use `instructionOp3`/`RawEffect3` supplied by G1; non-Token scopes expand their ordered child/write effects; failed scopes are identity. |
+| `observations_shape6` | 244 | `observations6` has exactly one list per transaction and one receipt list per observed root, including empty lists. |
+| `transaction_receipts6` | 255 | Under unchanged CommittedTrace13 and a positional complete-trace contract for every actual root, Statement4's root receipt lists equal the validator roots' lists in order. It uses the existing actual-root identity, not Root13's unconstrained events argument. |
+| `g2_6` | 277 | Combined root-level receipt equality, full Pool-ancestry flags and endpoint scoped amount-effect fold. |
+| `satisfier6` | 292 | An unchanged atom satisfies the raw contract with equality as its write relation, without any source-success/amount/custody premise. This is a logical satisfier, not a physical validator instance. |
+| `two_children_violator6` | 298 | Round 5's exact `ReceiptGap5.twoChildren` replacement violates full-tree equality even though the adopted endpoint rows cannot distinguish it. Neither synthetic tree is claimed to be actual. |
+
+`occurrences6` visits calls in entry order and assigns structural paths (sequence edges 0/1, body edge 0); it appends each caller program before descending. It neither sorts nor deduplicates. Vault touching means the key occurs in the instruction's account metas, including read-only occurrences. Filtering retains traversal order. `receipts6` maps to the unchanged `Receipt1` carrier; `observations6` maps positionally by transaction and root to the unchanged `Observations1` consumed by `VaultConservationStatement4`. Identical repeated roots remain separate list positions. Direct WRITE atoms remain explicit in the raw trace and effect fold; they are not fabricated instruction receipts.
+
+**G2 is not fully closed:** the requested fold using only the vault receipt list's `amountEffect3` effects has not been proved. The theorem below retains raw WRITE steps, so it must not be reported as that stronger receipt-only endpoint result. The remaining raw-WRITE-to-occurrence/effect reduction must be established before claiming the whole requested G2 deliverable.
+
+**Precise amount-fold scope:** `AmountFold6` is a relational, scoped fold over this complete trace. A successful Token invocation contributes its inclusive G1 effect **once**; non-Token scopes expand their ordered raw writes/children. Descendant instructions still appear in the complete receipt list and get their own applicable G1 theorem. Adding a parent's inclusive amount delta to its children's inclusive deltas would double count; that is not the claimed fold. Raw WRITE effects remain explicit. This round does **not** prove a flat D/W/U sum solely from Receipt1 bytes, does not discharge foreign-write/custody arithmetic classification, and does not prove `Balance4` or `VaultConservationStatement4`. These distinctions are material: the formal result is trace completeness plus scoped reconstruction, not the later composed conservation theorem.
+
+### Every hypothesis
+
+1. `writes`, `exec`, keys/program ids, raw validator/observed trees, physical copies, lists, paths and ancestors are data/interpretation parameters. The complete-trace contract identifies the actual physical recursive execution under the adopted row. `Raw6` hypotheses in induction helpers are precisely its raw recursive-validity component, not an independently added preservation or amount assumption.
+2. `complete` is the **explicit adopted RUNTIME-CUSTODY21 projection** above; a per-root `List.Forall₂` is its positional application to actual transaction roots. No RuntimeFaithful31/RuntimeFaithfulPool6 premise is strengthened, and no child-correspondence proposal is silently adopted.
+3. `spl` is unchanged `AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 exec token`, with exactly the same successful-instruction interpretation. It supplies raw one-instruction effects; it asserts no D/W/U balance or receipt completeness.
+4. `program` and `domain : NonNative3 token (o.before key)` are the existing G1 program/domain inputs. `AmountDomain6 token key e` applies that same domain to every successful Token scope whose G1 effect is used: physical Token owner, 165 bytes, **Initialized**, non-native. It is a caller/domain condition, not an effect or balance conclusion. Failed scopes impose no such domain because their committed contribution is identity. **Frozen-input coverage is pending**; this is not promoted to an unconditional full round-13 history theorem.
+5. Membership, decoded scope, flag and path arguments select actual occurrence positions; they carry no amount or exclusion fact. The satisfier and violator have no proposition premise.
+6. `transaction_receipts6` retains `CommittedTrace13` unchanged, including its complete Root13 package, preprocessing and pending EntryOwner. Only its actual root identity is needed by this bridge. Every inherited operational hypothesis is expanded in [ROUND13](VAULT-CONFIG-ROUND13.md#every-hypothesis-and-its-justification); `Transactions13` and `committed_sequence13` are reused configuration results, not receipt-completeness hypotheses or amount conclusions. No PlatformWord64 is introduced. RuntimeAtomic6 is not used to infer nested-call behavior and remains pending for failed transactions.
+
+### Validation and reused evidence
+
+[ROUND6-COMPILES](VAULT-CONS-ROUND6-COMPILES.json) records all six serial focused attempts with source SHA256, source revision `13bb0f7de84`, exact command and expanded LEAN_PATH, full stdout/stderr, exit, timing, RSS, swap, admission and cgroup receipts. HOLD was absent immediately before every launch. Every compile used `FV_CAP_G=8 bash W/fv_slot.sh`, `lean -j1 -M7000 -DElab.async=false`, MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. Only one lane scope ran at once.
+
+| Attempt (`VAULT-CONS-r6-`) | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---:|---:|---:|---:|
+| trace-01 | 0 | 0:01.85 | 4,726,780 | 0 |
+| trace-02 | 1 | 0:01.97 | 4,715,156 | 0 |
+| trace-03 | 0 | 0:01.97 | 4,729,704 | 0 |
+| trace-04 | 1 | 0:02.00 | 4,716,896 | 0 |
+| trace-05 (final) | 0 | 0:02.07 | 4,727,448 | 0 |
+| contract-01 (final) | 0 | 0:01.90 | 4,691,596 | 0 |
+
+Trace-01 checked the raw projection/receipt helpers first. Trace-02 added the G1 amount fold and needed an explicit conditional reduction/map-length arguments; trace-03 fixed those. Trace-04 added the transaction bridge and needed generalization before list induction; trace-05 fixed it. Failed elaborations' printed placeholder dependencies are retained only as failure evidence; no final audit contains them. No memory kill, cap increase, package replay, manifest replay or unchanged gate rerun occurred. The final trace has one nonsemantic deprecated-tactic-name warning; all goals close.
+
+Final exact source hashes: `AspisVaultTraceComplete6.lean` **0c9b1f1af586e1ed1219fc28889968d093b50d5d07ef39e54bc2d96fccc5dc6e**; keyed contract **dad576962861bc4092a191ed7363143807407d54235e65423d023a2cde555ad9**. [ROUND6-AXIOMS](VAULT-CONS-ROUND6-AXIOMS.json) records all 13 theorem audits plus the contract definition audit. The transaction bridge inherits the unchanged operational statement's 72 pinned externals; every external is mapped to its accepted pinned declaration/trust row. The remaining audits need only Pubkey, Rc and RefCell plus the printed logical axioms. No new, forbidden or unmapped axiom appears in a final audit.
+
+Path order: `W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21 : W/p0/vcons/objs-x21 : $(cat W/x21env/env/lean_path_joint.txt)`. The three preceding overlays stayed read-only. The fresh X21 lane overlay established in accepted earlier rounds was reused by reference and received only these new module objects; no object tree was copied and no retired overlay was used. Pool emission **4d5140e0925**, pin **25693841f3e**. [ROUND6-REUSE](VAULT-CONS-ROUND6-REUSE.json) freshly hashes 1,378 host paths: all 1,374 accepted round-5 paths match, with four new source/object fingerprints added. Pool raw Funs/Types retain `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc` / `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`. Accepted G1, round-5 and round-13 receipts are reused without rerunning their gates. Host writes used `.new` then rename, exclusively under `W/p0/vcons`; footprint remains below 3 GB.
+
+[ROUND6-LANDING](VAULT-CONS-ROUND6-LANDING.json) records the single `review_landing.py HEAD origin/future-version` invocation after the source/evidence commit. Pool-dependent credit requires the final X21 receipts above; the review checks evidence consistency, not the physical runtime instance or the security target.
+
+**Out of scope (retained by name): custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend.** Source settlement attribution and the flat accounting composition remain open. No on-chain/deployment query, transaction, wallet/key operation or cleanup occurred.
+
+### Handoff
+
+Established conditionally: adopted raw complete-tree projection, satisfier and round-5 two-children violator; canonical ordered/multiplicity-preserving vault receipt traversal with full Pool ancestors; matching successful physical effects for all committed occurrences; applicable G1 RawEffect3 at each selected Token occurrence; endpoint scoped physical/amount-effect folds with nested failed scopes contributing identity; positional transaction/root observations for unchanged Statement4.
+
+Retained assumptions: the adopted runtime projection must be instantiated with actual validator execution and raw write/successful-instruction interpretations; the unchanged SPL contract and its Initialized/non-native domain; unchanged operational configuration package and pending EntryOwner/RuntimeAtomic6. No physical deployment instance, flat D/W/U equation or conservation predicate is established. Validation run: two exact final focused X21 modules, 13 theorem audits and one definition audit; six attempts retained. Reused: hash-matching accepted G1/round-5/round-13 dependencies and receipts. Remaining blocker: physical instantiation, Frozen-domain coverage, custody exclusion/classification, source settlement attribution and later accounting composition. Next deliverable: finish the raw-WRITE-to-occurrence/effect reduction for the requested receipt-only endpoint fold; custody exclusion of unmatched debits stays out of this round. The scoped reconstruction above is not substituted for that outstanding G2 obligation.
+
+Status: target not yet established.
+
+## Lead review of round 6 (zk-11, 17 November 2026)
+
+Accepted. G2 is mostly done. 2/2 clean in X21. Proved, conditionally on the verbatim projection contracts/RUNTIME_CUSTODY21_traceComplete6, which has a satisfier and the two-children violator:
+- ordered vault receipts with Pool ancestry;
+- nested rollback;
+- amount reconstruction over the raw trace.
+Open: the amount fold still runs over raw WRITE steps. It is not yet reduced to the receipts' amountEffect3 instruction effects.
+Next, round 7, ONE deliverable: that reduction. Each raw WRITE to the vault's amount bytes inside a successful Token instruction is that instruction's amountEffect3 effect. Any WRITE to the vault outside a Token-program instruction is impossible: the vault is Token-owned, and poolForeign12 / the adopted rule says only the owner program writes its data. So the endpoint amount equals the fold of the receipts' effects.
+Status: target not yet established.
