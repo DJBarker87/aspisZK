@@ -147,4 +147,6 @@ Verbatim: "yes to all". The open questions put just before, with the lead's reco
   STATE persistence row. The lead put it in plain terms in the same message, with the recommendation yes.
   The soundness lead had also put RuntimeFaithful31 to the owner in its own session, with options A (the precise form
   of the already-adopted runtime trust; recommended), B and C. No answer was given there; this "yes to all" is the
-  answer of record, and the question is not put again.
+  answer of record. The owner later answered there as well, verbatim: "A". Classification: RuntimeFaithful31 is the
+  precise form of the already-adopted runtime trust class (SPL-LEGACY-EXEC21 / RUNTIME-CUSTODY21), an instance of that
+  class and not a new kind of trust.
