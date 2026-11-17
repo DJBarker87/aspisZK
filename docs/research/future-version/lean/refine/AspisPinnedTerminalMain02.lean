@@ -1,0 +1,2 @@
+import AspisPinnedTerminalMain02Part08
+#print axioms AspisRefine.PinnedArithmetic.TerminalMain02

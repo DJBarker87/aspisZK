@@ -126,3 +126,52 @@ terms just before.
 Still pending with the owner:
 - the eight client std rows of the 17 November pin (wording);
 - the STATE lane's runtime row that account state persists between transactions (wording to come with STATE round 2).
+
+## 7. Checkpoint fix, zero-value change, client std rows and the runtime row (answered in the lead's session, 17 November)
+
+Verbatim: "yes to all". The open questions put just before, with the lead's recommendation yes on each, were:
+- **On-chain change now (approved).** The Pool's checkpoint (AS8C) runs out of the 1,400,000 compute-unit limit once
+  three or more lanes are occupied (lead-pin-checks/checkpoint-cu-20261117). The checkpoint will decode lanes with the
+  Pool-owned-invariant codec, as the deposit's repeated stored-root check was removed in round 2g. The Pool signing path
+  with the caller-supplied bump is hardened in the same change (item 1A of 17 November: "at the next on-chain change").
+  Full Pool round gates follow, then a new Pool emission, the soundness lead's reach check against landed Lean, and a
+  devnet upgrade of the Pool, whose upgrade authority is held. Mainnet is not approved.
+- **Zero-value change notes (approved).** The witness compiler may produce a value-0 change output, so a note can be
+  withdrawn in full and a value-1 note is no longer stranded. Value-0 RECIPIENT outputs stay refused. This is a
+  client-only pin move; the privacy lead builds the candidate.
+- **The eight client std rows of the 17 November pin (adopted)**, in the wording of
+  evidence/pv-cand2-20261117/client-new-rows.md.
+- **RuntimeFaithful31 (adopted)**, the single runtime row (P1-ACC round 31, contracts/RuntimeFaithful31.lean). After a
+  committed successful root, every account equals the ordered fold of the combined logged calls and writes over its
+  entry state, and nothing else changes. It replaces Occurrence25, children28/30 and WriteOccurrence29, and includes the
+  STATE persistence row. The lead put it in plain terms in the same message, with the recommendation yes.
+  The soundness lead had also put RuntimeFaithful31 to the owner in its own session, with options A (the precise form
+  of the already-adopted runtime trust; recommended), B and C. No answer was given there; this "yes to all" is the
+  answer of record. The owner later answered there as well, verbatim: "A". Classification: RuntimeFaithful31 is the
+  precise form of the already-adopted runtime trust class (SPL-LEGACY-EXEC21 / RUNTIME-CUSTODY21), an instance of that
+  class and not a new kind of trust.
+
+## 8. Completeness staffed in three pieces (relayed by the privacy lead, 17 November around 16:40 UTC)
+
+The owner asked "why are we not working on completeness". The privacy lead relayed the answer to its proposal,
+verbatim: "yes". The proposal, as quoted by the privacy lead:
+
+"Staff completeness as three pieces, none taking budget from the STATE lane's double-spend proof or the Pool link:
+(1) honest prover's self-checks never fail; refusal-rate bound: zk-72, running now, third fact after the client
+candidate lands, 3-4 jobs. (2) On-chain liveness: shape proof plus exhaustive measured table: zk-73, after the
+double-spend theorem, alongside vault conservation, before deposit correctness, 4-7 rounds. (3) Verifier accepts every
+honest proof (model level): zk-11, fifth lane on its freeing slot, first deliverable is the statement against zk-72's
+prover model, 8-15 rounds."
+
+Piece (2) is the lead's, with this approach:
+- (a) a Lean proof from the emitted Pool source that each handler's work depends only on a finite state shape (lanes
+  occupied, page fill, tree level);
+- (b) every shape class measured on the Pool ELF in a local validator, on the new ELF once POOL-R3A lands (changed
+  bytes, so not a rerun).
+CU itself stays measured, because there is no proved BPF cost model; (a) is what makes the measurement exhaustive.
+Known liveness breaks so far:
+- the checkpoint at three or more occupied lanes (being fixed in POOL-R3A);
+- the stranded value-1 note (being fixed by zero-value change);
+- history pages need the keeper;
+- the deposit at page rollover uses 96.5% of the limit.
+Any new trust row, and any change to the contract's wording that completeness brings, still goes to the owner.
