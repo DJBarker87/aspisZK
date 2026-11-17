@@ -46,7 +46,7 @@ theorem verifier_domain_split
     by_cases hs : verifier.candidate.canonical_scan proof = .ok (.Ok ())
     · simp only [hs, ite_true, continueVerifier, bind_tc_eq, bind_ok]
     · rw [if_neg hs, continueVerifier_non_success _ _ hs]
-  · simp only [hh, ite_false]
+  · simp only [hh, Bool.false_eq_true, ite_false]
 
 /-- Replay on the entire non-success scan domain. The constant observation
 retains its exact Error or outer abort/divergence, rather than a Bool verdict. -/
