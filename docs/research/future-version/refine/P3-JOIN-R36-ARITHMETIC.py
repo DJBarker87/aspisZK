@@ -52,11 +52,12 @@ for stem,cs,x,meta in specs:
  acc=zero;results={len(cs):zero}
  for i in reversed(range(len(cs))):
   text,acc=cell(stem+f'Cell{i:02}',cs[i],x,acc);s+=text;results[i]=acc
+ s+='attribute [local irreducible] horner word\n'
  s+=f'theorem {stem}Horner : horner {stem}Point (List.ofFn {stem}Coefficients) = {w(acc)} := by\n'
- s+=f'  have tail{len(cs)} : horner {stem}Point [] = {w(zero)} := rfl\n'
+ s+=f'  have tail{len(cs)} : horner {stem}Point [] = {w(zero)} := by rw [horner,word]; rfl\n'
  for i in reversed(range(len(cs))):
   s+=f'  have tail{i} : horner {stem}Point {seq(cs[i:])} = {w(results[i])} :=\n'
-  s+=f'    horner_step {stem}Point {w(cs[i])} {w(results[i+1])} {w(results[i])} _ tail{i+1} {stem}Cell{i:02}\n'
+  s+=f'    horner_step {stem}Point {w(cs[i])} {w(results[i+1])} {w(results[i])} {seq(cs[i+1:])} tail{i+1} {stem}Cell{i:02}\n'
  s+='  exact tail0\n'
  s+=f'theorem {stem}Polynomial : (AspisR1.OpeningPolynomialView.polynomial {stem}Coefficients).eval {stem}Point = {w(acc)} := by\n  rw [polynomial_eval,{stem}Horner]\n'
  s+=f'#print axioms {stem}Horner\n#print axioms {stem}Polynomial\n'
