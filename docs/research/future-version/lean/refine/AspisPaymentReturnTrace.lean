@@ -52,11 +52,14 @@ theorem payment_form5_write
     ∃ returned : alloc.vec.Vec U8,
       returned.slice.val = bytes.val ∧
       setWrites program (Array.to_slice bytes) = .ok [(program,returned)] := by
-  apply form5 program (Array.to_slice bytes)
-  · change bytes.val.length ≤ 1024
+  have hb : bytes.val.length ≤ 1024 := by
     have hb : bytes.val.length = 792 := bytes.property
     omega
-  · exact (AspisRefine.Adapter.instruction_emits_buffer program accounts data bytes hp h).2
+  have hbound : (Array.to_slice bytes).val.length ≤ 1024 := by
+    simpa only [Array.to_slice,Slice.from_val] using hb
+  simpa only [Array.to_slice,Slice.from_val] using
+    form5 program (Array.to_slice bytes) hbound
+      (AspisRefine.Adapter.instruction_emits_buffer program accounts data bytes hp h).2
 
 /-- Conditional RETURN assembly from the actual last-setter event. Neither
 successful source computation nor form 5 alone supplies `trace`: its deployed
