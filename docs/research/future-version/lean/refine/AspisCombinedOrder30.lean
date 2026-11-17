@@ -106,7 +106,8 @@ theorem verifierStage_log {R : Type} (plan : pair_forest_dispatch.PlannedPairFor
     (answer : pair_forest_dispatch.AuthenticatedPairForestResultV1) (initial out : List (Entry R))
     (h : verifierStage plan proof master checkpoint lane registry program checkpoints v initial =
       .ok ((.Ok answer,v'),out)) : VerifierSuffix initial out := by
-  obtain ⟨calls,hc,hl⟩ := collect_inv _ Entry.verifier initial out (.Ok answer) v' h
+  unfold verifierStage at h
+  obtain ⟨calls,hc,hl⟩ := collect_inv _ Entry.verifier initial out (core.result.Result.Ok answer) v' h
   obtain ⟨ix,infos,p,d,hi,ho⟩ := verifier_log_exact _ plan proof master checkpoint lane registry program checkpoints
     v v' [] calls answer hc
   cases v; cases v'
@@ -120,7 +121,7 @@ theorem verifierStage_log {R : Type} (plan : pair_forest_dispatch.PlannedPairFor
 
 macro "trace_steps" h:ident : tactic => `(tactic|
   (simp only [StateT.instMonad, Bind.bind, StateT.bind, StateT.pure, MonadLift.monadLift,
-    liftM, MonadLiftT.monadLift, plain, Aeneas.Std.bind_assoc, bind_ok, Aeneas.Std.uncurry] at $h
+    liftM, MonadLiftT.monadLift, plain, Aeneas.Std.bind_assoc, bind_ok, Aeneas.Std.uncurry] at $h:ident
    accepted_steps $h))
 
 theorem dispatchTrace_log {R : Type}
