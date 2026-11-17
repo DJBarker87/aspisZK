@@ -128,7 +128,7 @@ elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
     let args := lhs.getAppArgs
     let action := args[args.size-2]!
     let value ← withTransparency .all <| whnf action
-    unless value.isAppOf ``Result.ok do throwError "next action is not pure"
+    unless value.isAppOf ``Aeneas.Std.Result.ok do throwError "next action is not pure"
     next := (args[args.size-1]!).beta #[value.getAppArgs.back!]
   else
     next ← withTransparency .all <| whnf lhs
@@ -141,7 +141,7 @@ elab "registry_contra" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
   let ty ← whnf (← inferType (mkFVar hid))
   let some (_,lhs,_) := ty.eq? | throwError "not equality"
-  unless lhs.isAppOf ``Result.ok do throwError "not pure"
+  unless lhs.isAppOf ``Aeneas.Std.Result.ok do throwError "not pure"
   let h := mkIdent `h
   evalTactic (← `(tactic| solve | simp at $h:ident))
 
@@ -163,7 +163,7 @@ elab "registry_finish_v1" : tactic => withoutRecover <| withMainContext do
   for decl in ← getLCtx do
     let ty ← whnf decl.type
     if let some (_,lhs,rhs) := ty.eq? then
-      if lhs.isAppOf ``core.array.equality.PartialEqArray.ne && rhs.isAppOf ``Result.ok then
+      if lhs.isAppOf ``core.array.equality.PartialEqArray.ne && rhs.isAppOf ``Aeneas.Std.Result.ok then
         if lhs.getAppArgs.back!.isAppOf ``registry.VerifierSelectionV1.verifier_program &&
             rhs.getAppArgs.back!.isConstOf ``Bool.false then
           witness := some decl.fvarId
@@ -180,10 +180,10 @@ macro "registry_walk" : tactic => `(tactic|
   | registry_finish_v1
   | registry_v2_finish
   | registry_contra
+  | registry_if
   | registry_result_ok
   | registry_reduce
   | registry_take
-  | registry_if
   | registry_unfold_v2
   | (split at h))
 
