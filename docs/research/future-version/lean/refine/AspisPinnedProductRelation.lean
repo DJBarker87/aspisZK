@@ -40,7 +40,7 @@ theorem ProductPartsShape (z : Fin 2 → AspisR0.ChordGeometry.Point WideExact)
     rw [h1]
     exact ProductPart6Shape
 theorem ProductRelationShape : (∑ j : Fin 7, PinnedKappa^j.val * ProductParts j) = ProductNode1318 := by
-  simp only [ProductNode1298,ProductNode1299,ProductNode1300,ProductNode1301,ProductNode1302,ProductNode1303,ProductNode1304,ProductNode1305,ProductNode1306,ProductNode1307,ProductNode1308,ProductNode1309,ProductNode1310,ProductNode1311,ProductNode1312,ProductNode1313,ProductNode1314,ProductNode1315,ProductNode1316,ProductNode1317,ProductNode1318,ProductParts,Fin.sum_univ_succ,Fin.sum_univ_zero]
+  simp only [ProductNode1298,ProductNode1299,ProductNode1300,ProductNode1301,ProductNode1302,ProductNode1303,ProductNode1304,ProductNode1305,ProductNode1306,ProductNode1307,ProductNode1308,ProductNode1309,ProductNode1310,ProductNode1311,ProductNode1312,ProductNode1313,ProductNode1314,ProductNode1315,ProductNode1316,ProductNode1317,ProductNode1318,ProductParts,Fin.sum_univ_succ,Fin.sum_univ_zero,product_word_zero,product_word_one]
   rfl
 theorem ProductRelationValue (z : Fin 2 → AspisR0.ChordGeometry.Point WideExact)
     (h0 : (z 0).val = (ProductNode1109,ProductNode1111))
@@ -53,7 +53,7 @@ theorem ProductArithmetic : Final05Result = FinalMessageExtension *
     ((word 1718327208 935349898 943628357 985991915 1379453465 582783304 1739485201 971687293) + LiteralOpeningView.eK FinalLambda *
       (word 1818276575 764168892 1855185814 1061128019 0 0 0 0)) := by
   have h := ProductNode2685Value
-  rw [ProductNode2683,ProductNode2684,ProductNode2685,ProductNode1318Value,ProductNode2682Value] at h
+  simp only [ProductNode2683,ProductNode2684,ProductNode2685,ProductNode1318Value,ProductNode2682Value] at h
   exact h.symm
 #print axioms ProductPartsShape
 #print axioms ProductRelationShape

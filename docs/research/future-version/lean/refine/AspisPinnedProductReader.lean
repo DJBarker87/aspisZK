@@ -29,7 +29,7 @@ theorem product_read_circles (rs : List (LiteralTranscript.Message × LiteralTra
           case none => contradiction
           case some z1 =>
             cases Option.some.inj h
-            exact ⟨hz0,hz1,rfl⟩
+            exact ⟨rfl,rfl,rfl⟩
 
 #print axioms product_read_circles
 end AspisRefine.PinnedArithmetic
