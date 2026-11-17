@@ -64,10 +64,10 @@ theorem afterstate_decode_wire
   have hw5 : 5 < (afterstateWire a).val.length := by omega
   have hw6 : 6 < (afterstateWire a).val.length := by omega
   have hw7 : 7 < (afterstateWire a).val.length := by omega
-  simp only [getElem!_pos _ _ hw4] at h4
-  simp only [getElem!_pos _ _ hw5] at h5
-  simp only [getElem!_pos _ _ hw6] at h6
-  simp only [getElem!_pos _ _ hw7] at h7
+  simp only [getElem!_pos,hw4] at h4
+  simp only [getElem!_pos,hw5] at h5
+  simp only [getElem!_pos,hw6] at h6
+  simp only [getElem!_pos,hw7] at h7
   simp only [poolPoolV1PairVerifiedAfterstateV1] at hp
   simp only [Array.to_slice] at hf
   simp [decode_pool_v1_pair_verified_afterstate_v1,pool_afterstate_bytes,
