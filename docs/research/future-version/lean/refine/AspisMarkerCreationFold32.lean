@@ -93,6 +93,60 @@ theorem created_marker_log_fields
       simpa [alloc.vec.Vec.len,alloc.vec.Vec.deref,Slice.len] using hn
     exact hn.trans length
 
+/-- A successful zero-call branch still executes the populated-marker recheck.
+It does not merely trust the cached planner classification. -/
+theorem no_creation_recheck {R : Type}
+    (inst : processor.PoolCpiRuntimeV1 R) (r s : R)
+    (program : solana_pubkey.Pubkey)
+    (master account payer system : solana_account_info.AccountInfo)
+    (seeds : Slice (Slice U8)) (planned ready : nullifier.PlannedPairForestNullifierMarkerV1)
+    (rent : solana_rent.Rent)
+    (h : processor.create_pair_forest_nullifier_marker_if_needed_v1 inst r program master
+      seeds account payer system planned rent = .ok (.Ok (ready,none),s)) :
+    nullifier.classify_nullifier_marker_account_v1 program account =
+      .ok (.Ok .PopulateProgramOwnedZeroed) := by
+  unfold processor.create_pair_forest_nullifier_marker_if_needed_v1 at h
+  obtain ⟨preparation,hprep,h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨b,hb,h⟩ := bind_ok_inv _ _ _ h
+  cases b with
+  | true =>
+    simp only [ite_true] at h
+    pool_take
+    pool_try
+    obtain ⟨⟨res,rt⟩,hc,h⟩ := bind_ok_inv _ _ _ h
+    dsimp only [Aeneas.Std.uncurry] at h
+    cases res with
+    | Err e => simp [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+    | Ok copy =>
+      simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
+      pool_try
+      pool_reject_true
+      pool_reject_false
+      have he := core.result.Result.Ok.inj (congrArg Prod.fst (Result.ok_injective h))
+      cases he
+  | false =>
+    simp only [Bool.false_eq_true,ite_false] at h
+    obtain ⟨result,hr,h⟩ := bind_ok_inv _ _ _ h
+    cases result with
+    | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+    | Ok p =>
+      simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
+      obtain ⟨b,hne,h⟩ := bind_ok_inv _ _ _ h
+      cases b with
+      | true =>
+        simp only [ite_true] at h
+        pool_take
+        simp at h
+      | false =>
+        have hp : p = .PopulateProgramOwnedZeroed := by
+          cases p <;> simp_all [core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,
+            nullifier.NullifierMarkerPreparationV1.Insts.CoreCmpPartialEqNullifierMarkerPreparationV1.eq,
+            nullifier.NullifierMarkerPreparationV1.read_discriminant]
+        subst p
+        exact hr
+
+#print axioms no_creation_recheck
 #print axioms seed_log_copy
 #print axioms created_marker_log_fields
 end AspisRefine.State.MarkerSize32
