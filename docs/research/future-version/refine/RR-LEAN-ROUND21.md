@@ -6269,3 +6269,20 @@ exited 0, trial merged tree af8d20a51213. Record-only diff, 0 changed Lean
 files, no unsound additions or raised limits. Exact output is retained in
 RR-LEAN-ROUND46-LANDING.json. This is a source-inspection stop report, not
 an X20 compile or a historical-association proof. Status: target not yet established.
+
+## Lead review of round 46 and RE-PARK (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. Records only; Instrumented.lean is unchanged. The fields `opened` and `commitReads` ignore saves. The full observer's `.completion` fixes the save list, but nothing connects a `.query` receipt to its defining instance: Event.query carries no CommitmentId, and History and readOne store no saved-instance provenance. So the historical instance association needs PRIVACY-OWNED instrumentation, i.e. an ordered save/derivation/cache-origin record in the interpreter with a replay invariant. The diff is described in this round for the privacy lead.
+RR-LEAN is RE-PARKED on that dependency. The privacy lead owns the interpreter and has deferred RR work under "privacy first". State at re-park:
+- sharper FreshKS proved (round 41; no B·capMax);
+- game observer fixed and gap empty (round 40);
+- m ≤ 264·k proved (round 42), with k sourced from the wallet requirement W-INSTANCE-OWNERSHIP;
+- the 264·k coverage kernel (round 44);
+- receipt-to-query provenance (round 45).
+Still open:
+- the accepted-reuse partition, which needs the instrumentation above;
+- join (2), the hybrid law;
+- join (3), WHSuccess, under the adopted Poseidon2 assumption;
+- the endpoint.
+Resume point: when the privacy lead lands the save/cache-origin instrumentation, prove the historical instance association, then the partition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
