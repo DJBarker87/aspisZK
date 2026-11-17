@@ -48,15 +48,18 @@ elab "codec_cases" : tactic => withoutRecover <| withMainContext do
       return
   throwError "no inner result to split"
 
+open Lean Elab Tactic Meta in
+elab "codec_simp" : tactic => withoutRecover <| withMainContext do
+  let before ← getMainTarget
+  evalTactic (← `(tactic| simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,
+    Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,mapInner,id_eq,core.convert.FromSame.from,
+    poolPoolV1PaymentStatementFormatError]))
+  if (← getGoals).isEmpty then return
+  if before == (← getMainTarget) then throwError "no simplification progress"
+
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
-  repeat' (first | (progress simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,
-    Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,mapInner,id_eq,core.convert.FromSame.from,
-    poolPoolV1PaymentStatementFormatError])
-    | codec_bind
-    | codec_pure
-    | codec_split
-    | codec_cases)
+  repeat' (first | codec_simp | codec_bind | codec_pure | codec_split | codec_cases))
 
 /-- Both canonical digest readers preserve every outer effect. Their sole
 inner rejection is NonCanonicalDigest. No canonicality premise is assumed. -/
