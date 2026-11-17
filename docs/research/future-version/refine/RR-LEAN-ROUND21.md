@@ -4058,3 +4058,5 @@ and observer association remain named premises; none was assumed closed.
 
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+Round-35 landing review: `python3 /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `711e5336ef2` exited 0: **5/5** committed Lean files have matching clean X20 receipts; no unsound constructs, raised limits, outside-path changes, missing source hashes or exit-0 sorryAx. `RR-LEAN-ROUND35-LANDING.json` records the exact reviewed revisions. Subsequent changes here are record-only.
