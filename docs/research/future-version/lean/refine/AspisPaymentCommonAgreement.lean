@@ -1,0 +1,131 @@
+import AspisPaymentDigestAgreement
+
+set_option autoImplicit false
+namespace AspisRefine.Payment.Codecs
+open Aeneas Aeneas.Std
+
+def poolCommon (p : AspisX1.aspis_statement.pool_v1.payment_relation.CommonPublicV1) :
+    AspisX2.aspis_statement.pool_v1.payment_relation.CommonPublicV1 :=
+  ⟨p.pool,p.deployment_domain,p.anchor_sequence,p.anchor_root,p.nullifier,p.asset_id⟩
+
+theorem digest_canonical_agreement (a : Array U32 8#usize) :
+    AspisX2.aspis_statement.pool_v1.payment_relation.digest_is_canonical a =
+    AspisX1.aspis_statement.pool_v1.payment_relation.digest_is_canonical a := by
+  unfold AspisX2.aspis_statement.pool_v1.payment_relation.digest_is_canonical
+    AspisX1.aspis_statement.pool_v1.payment_relation.digest_is_canonical
+    AspisX2.aspis_core.field.P AspisX1.aspis_core.field.P
+  rfl
+
+#print axioms digest_canonical_agreement
+
+theorem payment_header_agreement (a : Array U8 216#usize) (magic : Array U8 4#usize)
+    (kind : AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind) :
+    AspisX2.aspis_statement.pool_v1.payment_relation.require_header a magic (poolPoolV1TransitionKind kind) =
+    mapDecoded id poolPoolV1PaymentStatementFormatError
+      (AspisX1.aspis_statement.pool_v1.payment_relation.require_header a magic kind) := by
+  cases kind
+  all_goals
+    rw [mapDecoded_outer]
+    simp only [poolPoolV1TransitionKind,
+      AspisX1.aspis_statement.pool_v1.payment_relation.require_header,
+      AspisX2.aspis_statement.pool_v1.payment_relation.require_header,
+      AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
+      AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
+      AspisX1.aspis_statement.pool_v1.payment_relation.AMOUNT_OR_RESERVED_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.AMOUNT_OR_RESERVED_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.ASSET_ID_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.ASSET_ID_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.NULLIFIER_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.NULLIFIER_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.ANCHOR_ROOT_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.ANCHOR_ROOT_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.ANCHOR_SEQUENCE_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.ANCHOR_SEQUENCE_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.DEPLOYMENT_DOMAIN_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.DEPLOYMENT_DOMAIN_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.POOL_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.POOL_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_VERSION,
+      AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_VERSION,
+      AspisX1.aspis_statement.pool_v1.payment_relation.SECOND_OUTPUT_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.SECOND_OUTPUT_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.FIRST_OUTPUT_OR_DESTINATION_OFFSET,
+      AspisX2.aspis_statement.pool_v1.payment_relation.FIRST_OUTPUT_OR_DESTINATION_OFFSET,
+      AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_WITHDRAWAL_STATEMENT_MAGIC,
+      AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_WITHDRAWAL_STATEMENT_MAGIC,
+      AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PRIVATE_TRANSFER_STATEMENT_MAGIC,
+      AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PRIVATE_TRANSFER_STATEMENT_MAGIC,
+      AspisX1.aspis_core.field.P,
+      AspisX2.aspis_core.field.P,
+      AspisX1.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
+      AspisX2.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,Aeneas.Std.lift,Aeneas.Std.bind_ok]
+    codec_walk
+
+#print axioms payment_header_agreement
+
+theorem common_read_agreement (a : Array U8 216#usize) :
+    AspisX2.aspis_statement.pool_v1.payment_relation.decode_common a =
+      mapDecoded poolCommon poolPoolV1PaymentStatementFormatError
+        (AspisX1.aspis_statement.pool_v1.payment_relation.decode_common a) := by
+  rw [mapDecoded_outer]
+  simp only [AspisX1.aspis_statement.pool_v1.payment_relation.decode_common,
+    AspisX2.aspis_statement.pool_v1.payment_relation.decode_common,
+    AspisX1.aspis_statement.pool_v1.payment_relation.validate_common,
+    AspisX2.aspis_statement.pool_v1.payment_relation.validate_common,
+    AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
+    AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
+    AspisX1.aspis_statement.pool_v1.payment_relation.AMOUNT_OR_RESERVED_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.AMOUNT_OR_RESERVED_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.ASSET_ID_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.ASSET_ID_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.NULLIFIER_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.NULLIFIER_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.ANCHOR_ROOT_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.ANCHOR_ROOT_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.ANCHOR_SEQUENCE_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.ANCHOR_SEQUENCE_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.DEPLOYMENT_DOMAIN_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.DEPLOYMENT_DOMAIN_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.POOL_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.POOL_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_VERSION,
+    AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_VERSION,
+    AspisX1.aspis_statement.pool_v1.payment_relation.SECOND_OUTPUT_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.SECOND_OUTPUT_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.FIRST_OUTPUT_OR_DESTINATION_OFFSET,
+    AspisX2.aspis_statement.pool_v1.payment_relation.FIRST_OUTPUT_OR_DESTINATION_OFFSET,
+    AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_WITHDRAWAL_STATEMENT_MAGIC,
+    AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_WITHDRAWAL_STATEMENT_MAGIC,
+    AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_CANONICAL_FEE,
+    AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_CANONICAL_FEE,
+    AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PRIVATE_TRANSFER_STATEMENT_MAGIC,
+    AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PRIVATE_TRANSFER_STATEMENT_MAGIC,
+    AspisX1.aspis_core.field.P,
+    AspisX2.aspis_core.field.P,
+    AspisX1.aspis_statement.pool_v1.incremental_merkle.POOL_V1_LEAF_CAPACITY,
+    AspisX2.aspis_statement.pool_v1.incremental_merkle.POOL_V1_LEAF_CAPACITY,
+    AspisX1.aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,
+    AspisX2.aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,
+    AspisX1.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
+    AspisX2.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
+    AspisX1.aspis_statement.pool_v1.payment_relation.decode_common.closure_1.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorPoolV1PaymentStatementFormatError.call_once,
+    AspisX2.aspis_statement.pool_v1.payment_relation.decode_common.closure_1.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorPoolV1PaymentStatementFormatError.call_once,
+    AspisX1.aspis_statement.pool_v1.payment_relation.decode_common.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorPoolV1PaymentStatementFormatError.call_once,
+    AspisX2.aspis_statement.pool_v1.payment_relation.decode_common.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorPoolV1PaymentStatementFormatError.call_once,
+    digest_read_agreement,
+    digest_canonical_agreement,
+    mapDecoded_outer,
+    bind_mapOuter,
+    mapOuter_bind,
+    mapOuter_ok,
+    Aeneas.Std.bind_assoc,
+    Aeneas.Std.bind_ok,
+    Aeneas.Std.lift,
+    core.result.Result.map_err,
+    core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+    mapInner]
+  codec_walk
+
+#print axioms common_read_agreement
+end AspisRefine.Payment.Codecs
