@@ -52,8 +52,9 @@ theorem verifier_frontier_image_native (a : Array (Array U32 8#usize) 20#usize)
       core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array U32 8#usize))) =
       frontierIter a 0#usize := by
     simp only [frontierIter,UScalar.ofNatCore_val_eq]
-  rw [hit]
-  exact verifier_frontier_image a bytes
+  exact (congrArg
+    (fun iter => encode_pool_v1_pair_verified_afterstate_v1_loop iter bytes) hit).trans
+      (verifier_frontier_image a bytes)
 
 #print axioms verifier_frontier_image_native
 
