@@ -61,6 +61,11 @@ elab "registry_take" : tactic => do
     let ty ← inferType (mkFVar xid)
     if ty.isAppOf ``Prod then
       evalTactic (← `(tactic| rcases $x:ident with ⟨$x:ident,$y:ident⟩))
+    withMainContext do
+      let xid ← getFVarId x
+      let ty ← inferType (mkFVar xid)
+      if ty.isAppOf ``core.result.Result || ty.isAppOf ``Option || ty.isConstOf ``Bool then
+        evalTactic (← `(tactic| cases $x:ident))
 
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
