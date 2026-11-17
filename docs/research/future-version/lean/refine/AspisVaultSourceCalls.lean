@@ -123,13 +123,17 @@ elab "source_chain" : tactic => withMainContext do
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_v1, ``invoke_signed_copy_v1_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_owner_and_account_v1, ``invoke_signed_copy_owner_and_account_v1_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed_copy_two_v1, ``invoke_signed_copy_two_v1_good)]
+    if f.toString.endsWith "invoke_signed" then logInfo m!"candidate {f}, args {args.size} out {ret} state {state}"
     let some (_,thm) := table.find? (fun x => x.1 == f) | continue
     let saved ← saveState
     try
       let out ← mkAppM ``Prod.snd #[ret]
       unless ← isDefEq out state do saved.restore; continue
       let inst := args[1]!
-      unless inst.isAppOf ``logged do saved.restore; continue
+      unless inst.isAppOf ``logged do
+        logInfo m!"not logged {repr inst}"
+        saved.restore
+        continue
       let original := inst.getAppArgs.back!
       let answer ← mkAppM ``Prod.fst #[ret]
       let proof ← mkAppM thm (#[original,args[2]!,out] ++ args.extract 3 args.size ++ #[answer,mkFVar d.fvarId])
