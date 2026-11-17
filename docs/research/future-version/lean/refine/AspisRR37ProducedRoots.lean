@@ -41,12 +41,8 @@ theorem replay_run (T : Trace Tape O) (H : Bytes → State) :
   have consistent : ∀ q ∈ (run H T).1, q.2 = H q.1 := by
     rw [congrArg Prod.fst (run_projection H T)]
     exact FS.eval_consistent H (erase T)
-  have replay := OracleProgramReplay.eval_oracleOf H
-    (Program.ask av.1 (fun v => Program.done v)) (run H T).1 consistent
-    (by simpa only [eval, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
-      or_false] using fun a (eq : a = av.1) => eq ▸ List.mem_map.mpr ⟨av,mem,rfl⟩)
-  have eq : OracleProgramReplay.oracleOf (run H T).1 av.1 = H av.1 := congrArg Prod.snd replay
-  exact eq.trans (consistent av mem).symm
+  exact (OracleProgramReplay.oracleOf_eq H (run H T).1 consistent av.1
+    (List.mem_map.mpr ⟨av,mem,rfl⟩)).trans (consistent av mem).symm
 
 /-- Every source-drawn/received root in every actual invocation. The observer
 is fixed once T and the independently supplied source draws are fixed. -/
