@@ -5,7 +5,7 @@ data=json.loads((rec/'P3-JOIN-R36-ARITHMETIC-DATA.json').read_text())
 mods=[]
 for j,d in enumerate(data[:10]):
  row=15+j;pair=d['point_pair'];point=d['point'];stem=d['name'];name=f'SemanticDigits{j:02}'
- s=f'import AspisPinnedChallengeDigits\nimport AspisPinnedArithmetic{stem}\nimport AspisPinnedChallenge{row:02}\n'+head+'open AspisV8R19.SourceDuplexStep\n'
+ s=f'import AspisPinnedChallengeDigits\nimport AspisPinnedArithmetic{stem}\nimport AspisPinnedChallenge{row:02}\n'+head+'open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames\n'
  s+=f'def {name} : Fin 4 → Fin AspisCircleGroupOrder.P := !['+','.join(f'⟨{n},by norm_num [AspisCircleGroupOrder.P]⟩' for n in point[:4])+']\n'
  s+=f'''theorem {name}Rank : (R0C.ModuloField.blockRank AspisRefine.Pinned.reply{pair:04}).val % AspisCircleGroupOrder.P^4 =
     (finFunctionFinEquiv {name}).val := by

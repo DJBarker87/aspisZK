@@ -6,7 +6,7 @@ row-14 claim; no assigned or constructed-zero claim is substituted. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
-open AspisWideTower AspisV8R19.SourceDuplexStep
+open AspisWideTower AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisR1 OraclePortCompactDraft
 open AspisRefine.Pinned
 

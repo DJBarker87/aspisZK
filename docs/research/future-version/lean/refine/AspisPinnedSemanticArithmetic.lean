@@ -34,7 +34,7 @@ semantic terminal function is a separate obligation. This is not acceptance. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
-open AspisWideTower AspisV8R19.SourceDuplexStep
+open AspisWideTower AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisR1 OraclePortCompactDraft
 open AspisRefine.Pinned
 def pinnedSemanticPolynomials : Fin 10 → Polynomial WideExact := ![SemanticCoefficientCodec.polynomial Semantic00Low,SemanticCoefficientCodec.polynomial Semantic01Low,SemanticCoefficientCodec.polynomial Semantic02Low,SemanticCoefficientCodec.polynomial Semantic03Low,SemanticCoefficientCodec.polynomial Semantic04Low,SemanticCoefficientCodec.polynomial Semantic05Low,SemanticCoefficientCodec.polynomial Semantic06Low,SemanticCoefficientCodec.polynomial Semantic07Low,SemanticCoefficientCodec.polynomial Semantic08Low,SemanticCoefficientCodec.polynomial Semantic09Low]

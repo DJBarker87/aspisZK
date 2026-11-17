@@ -9,7 +9,7 @@ semantic terminal function is a separate obligation. This is not acceptance. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
-open AspisWideTower AspisV8R19.SourceDuplexStep
+open AspisWideTower AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisR1 OraclePortCompactDraft
 open AspisRefine.Pinned
 '''

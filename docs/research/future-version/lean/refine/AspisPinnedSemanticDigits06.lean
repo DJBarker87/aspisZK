@@ -5,7 +5,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase
-open AspisV8R19.SourceDuplexStep
+open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 def SemanticDigits06 : Fin 4 → Fin AspisCircleGroupOrder.P := ![⟨44443108,by norm_num [AspisCircleGroupOrder.P]⟩,⟨29757077,by norm_num [AspisCircleGroupOrder.P]⟩,⟨446762601,by norm_num [AspisCircleGroupOrder.P]⟩,⟨38768132,by norm_num [AspisCircleGroupOrder.P]⟩]
 theorem SemanticDigits06Rank : (R0C.ModuloField.blockRank AspisRefine.Pinned.reply0065).val % AspisCircleGroupOrder.P^4 =
     (finFunctionFinEquiv SemanticDigits06).val := by
