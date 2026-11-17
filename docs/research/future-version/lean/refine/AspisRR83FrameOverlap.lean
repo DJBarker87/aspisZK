@@ -90,6 +90,49 @@ theorem first_transcript_leaf_without_tree (x : Public) (root : State) :
   · intro t l
     simp [z,prefixCode,eval,Round47.replay,Round49.Saved]
 
+/-- Equal input grammars alone do not imply the existing Coll. This singleton
+has budget one; it is a byte-grammar diagnostic, not an own-chain execution. -/
+theorem overlap_alone_not_coll :
+    ¬ BinCombinedMerkleCollision.Coll (fun _ => 2) 1
+      ([(RawTranscriptFrameBytes.rowZero absorbedState, (fun _ => 1 : State))], ()) := by
+  have parsed : BinMerkleNodeCodec.parse
+      (RawTranscriptFrameBytes.rowZero absorbedState) = none := by
+    cases hit : BinMerkleNodeCodec.parse
+        (RawTranscriptFrameBytes.rowZero absorbedState) with
+    | none => rfl
+    | some cs =>
+      have head := congrArg List.head? (BinMerkleNodeCodec.parse_sound hit)
+      simp [BinMerkle32Path.nodeInput,RawTranscriptFrameBytes.rowZero,
+        bytes,absorbedState] at head
+  have targets : ∀ j : Fin 5, BinRawByteCollisionTargets.pred j
+      (RawTranscriptFrameBytes.rowZero absorbedState) ≠ some (fun _ => 1 : State) := by
+    intro j
+    fin_cases j
+    · simp [BinRawByteCollisionTargets.pred,BinRawByteCollisionTargets.child,parsed]
+    · simp [BinRawByteCollisionTargets.pred,BinRawByteCollisionTargets.child,parsed]
+    · intro hit
+      have eq := congrArg (fun o : Option State => o.map (fun s => s 0)) hit
+      change some 0 = some 1 at eq
+      cases eq
+    · simp [BinRawByteCollisionTargets.pred,BinRawByteCollisionTargets.fixed,
+        RawTranscriptFrameBytes.rowZero,bytes_length]
+    · intro hit
+      have eq := congrArg (fun o : Option State => o.map (fun s => s 0)) hit
+      change some 16 = some 1 at eq
+      cases eq
+  intro bad
+  rcases bad with ⟨_, equal | old | target⟩ | bad
+  · have eq := congrArg (fun s : State => s 0) equal
+    cases eq
+  · obtain ⟨b,hit⟩ := old
+    cases hit
+  · obtain ⟨j,b,eq | defined,hit⟩ := target
+    · subst b
+      exact targets j hit
+    · exact False.elim (defined rfl)
+  · exact bad
+
+#print axioms overlap_alone_not_coll
 #print axioms row_zero_is_salted_leaf
 #print axioms prefix_h4
 #print axioms first_transcript_leaf_without_tree
