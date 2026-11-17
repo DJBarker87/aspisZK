@@ -31,13 +31,15 @@ theorem queries_injective (tr : RawCutTranscriptRun.ErasedPrefix)
   | none => simp [he] at h
   | some mc =>
     rcases mc with ⟨m,c⟩
-    simp only [he,Option.bind_some] at h
-    cases hc : c.1 <;> try simp only [hc] at h
+    change (match c.1 with
+      | .queries (.ok xs) => LiteralQueryRead.decode xs
+      | _ => none) = some q at h
+    cases hc : c.1 <;> rw [hc] at h
     all_goals try contradiction
-    rename_i result
-    cases result with
-    | error e => contradiction
-    | ok xs => exact (LiteralQueryRead.decode_success xs q h).2
+    case queries result =>
+      cases result with
+      | error e => contradiction
+      | ok xs => exact (LiteralQueryRead.decode_success xs q h).2
 
 theorem choice_legal (q : Fin 22 → Raw) (hq : Function.Injective q) :
     choice q ∈ choices 22 := by
@@ -86,7 +88,9 @@ theorem counting (kind : Nat) (opened : Finset Nat) :
     ((covered 22 (pullback kind opened)).card : ℚ) /
         (choices (Pos := Raw) 22).card =
       (Nat.choose (pullback kind opened).card 22 : ℚ) / Nat.choose 262144 22 := by
-  simpa using reused_root_coverage 22 (pullback kind opened)
+  have h := reused_root_coverage 22 (pullback kind opened)
+  rw [Fintype.card_fin] at h
+  exact h
 
 /-- Obligation 5's exact output becomes coverage of the RAW 22-choice.
 The injectivity premise here is derived from Candidate below. -/
