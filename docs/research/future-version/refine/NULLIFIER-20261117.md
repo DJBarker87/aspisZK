@@ -896,7 +896,16 @@ TypesExternal/FunsExternal boundary, not axioms introduced by this lane.
 
 ### Landing and handoff
 
-Landing review results are appended after running `review_landing.py` below.
+Landing review at `ec9d91af9c2`: `python3
+/Users/dominic/aspis-lead-infra/review_landing.py HEAD future-version`, exit 0.
+The trial merge is conflict-free and brings exactly two new Lean sources,
+one new receipt JSON and the appended Round 3 record. No files outside the
+allowed paths, no unsound constructs, no raised limits, no attribution lines.
+2/2 committed Lean sources have their exact hashes, clean exit-0 compile
+entries and X20 evidence; no exit-0 entry on either committed source contains
+an admission. The retired bind-first counter is informational. Full review
+stdout is retained in the new JSON. This final record-only update changes
+neither compiled source nor its assumptions.
 
 Established: exact source return-buffer nullifier = parsed model public
 nullifier, with the existing extraction nullifier equation and same accepted
