@@ -1,4 +1,5 @@
-import AspisVaultTransaction2
+import AspisTransactionRealisation21
+import contracts.AccountWriteBoundary_poolWriteData
 
 /-! Round 3: local primitive lemmas, not a source-to-fold refinement.
 The owner hypothesis below is pending the owner. In particular it is NOT a
@@ -35,8 +36,7 @@ theorem replaceAmount_configuration (bytes amount : List U8)
       bytes.take 64 ++ bytes.drop 72 := by
   have prefixBound : 64 ≤ bytes.length := by omega
   have head : (replaceAmount bytes amount).take 64 = bytes.take 64 := by
-    simp [replaceAmount, List.take_append, List.take_take, amountSize,
-      Nat.min_eq_left prefixBound]
+    simp [replaceAmount, Nat.min_eq_left prefixBound]
   have tail : (replaceAmount bytes amount).drop 72 = bytes.drop 72 := by
     simp [replaceAmount, List.drop_append, amountSize, Nat.min_eq_left prefixBound]
   rw [head,tail]
@@ -83,37 +83,13 @@ theorem input_write_vault_unchanged
   intro same
   exact different (sameKey.symm.trans same.symm)
 
-/-- Owner-only entry agreement cannot supply the BEFORE-to-ENTRY bridge:
-it is invariant under an arbitrary replacement of Transaction21.before.
-The selected roots and their physical entry states are unchanged. -/
-theorem entry_owner_before_unconstrained
-    (transaction : Transaction21) (committed : transaction.committed = true)
-    (accounts : Slice solana_account_info.AccountInfo) (root : Execution21)
-    (entryOwner : EntryOwner accounts root) (before : PhysicalAccountState) :
-    ∃ altered : Transaction21,
-      altered.before = before ∧
-      altered.instructions = transaction.instructions ∧
-      altered.entry = transaction.entry ∧
-      altered.tentative = transaction.tentative ∧
-      altered.after = transaction.after ∧
-      altered.committed = true ∧
-      AspisContracts.RuntimeAtomic6 altered ∧
-      EntryOwner accounts root ∧
-      (Thread21 altered.instructions altered.entry altered.tentative ↔
-        Thread21 transaction.instructions transaction.entry transaction.tentative) := by
-  obtain ⟨altered,hbefore,hinstructions,hentry,htentative,hafter,hcommitted,hatomic,hthread⟩ :=
-    committed_before_unconstrained transaction committed before
-  exact ⟨altered,hbefore,hinstructions,hentry,htentative,hafter,hcommitted,hatomic,entryOwner,hthread⟩
-
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #check @replaceAmount_configuration
 #check @input_key_ne_vault
 #check @input_write_vault_unchanged
-#check @entry_owner_before_unconstrained
 #print axioms replaceAmount_configuration
 #print axioms input_key_ne_vault
 #print axioms input_write_vault_unchanged
-#print axioms entry_owner_before_unconstrained
 end AspisRefine.Pool.VaultConfig.Primitive3
 end
