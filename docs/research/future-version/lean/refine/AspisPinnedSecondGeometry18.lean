@@ -1,0 +1,150 @@
+import AspisPinnedSecondGeometry17
+import AspisPinnedQueryDecode
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.PinnedArithmetic
+open AspisWideTower AspisV8R15.ExactTowerBase
+open AspisCircleGroupOrder
+theorem CirclePower56 : (g^(56:Nat)).val = (1662653600,373479491) := by
+  exact circle_power_even 28 1465904841 1488825434 1662653600 373479491 CirclePower28 (by norm_num) (by norm_num)
+theorem CirclePower112 : (g^(112:Nat)).val = (2110227055,661472412) := by
+  exact circle_power_even 56 1662653600 373479491 2110227055 661472412 CirclePower56 (by norm_num) (by norm_num)
+theorem CirclePower113 : (g^(113:Nat)).val = (1539908113,1295392627) := by
+  exact circle_power_odd 112 2110227055 661472412 1539908113 1295392627 CirclePower112 (by norm_num) (by norm_num)
+theorem CirclePower226 : (g^(226:Nat)).val = (907508540,886854930) := by
+  exact circle_power_even 113 1539908113 1295392627 907508540 886854930 CirclePower113 (by norm_num) (by norm_num)
+theorem CirclePower452 : (g^(452:Nat)).val = (233641138,250640687) := by
+  exact circle_power_even 226 907508540 886854930 233641138 250640687 CirclePower226 (by norm_num) (by norm_num)
+theorem CirclePower453 : (g^(453:Nat)).val = (158037504,792625753) := by
+  exact circle_power_odd 452 233641138 250640687 158037504 792625753 CirclePower452 (by norm_num) (by norm_num)
+theorem CirclePower906 : (g^(906:Nat)).val = (908783006,1602497009) := by
+  exact circle_power_even 453 158037504 792625753 908783006 1602497009 CirclePower453 (by norm_num) (by norm_num)
+theorem CirclePower907 : (g^(907:Nat)).val = (1992222086,1699224054) := by
+  exact circle_power_odd 906 908783006 1602497009 1992222086 1699224054 CirclePower906 (by norm_num) (by norm_num)
+theorem CirclePower1814 : (g^(1814:Nat)).val = (1840524300,318788270) := by
+  exact circle_power_even 907 1992222086 1699224054 1840524300 318788270 CirclePower907 (by norm_num) (by norm_num)
+theorem CirclePower3628 : (g^(3628:Nat)).val = (485749345,1974835996) := by
+  exact circle_power_even 1814 1840524300 318788270 485749345 1974835996 CirclePower1814 (by norm_num) (by norm_num)
+theorem CirclePower3629 : (g^(3629:Nat)).val = (378898241,1878435310) := by
+  exact circle_power_odd 3628 485749345 1974835996 378898241 1878435310 CirclePower3628 (by norm_num) (by norm_num)
+theorem CirclePower7258 : (g^(7258:Nat)).val = (1379362648,886023870) := by
+  exact circle_power_even 3629 378898241 1878435310 1379362648 886023870 CirclePower3629 (by norm_num) (by norm_num)
+theorem CirclePower7259 : (g^(7259:Nat)).val = (1882765744,800623280) := by
+  exact circle_power_odd 7258 1379362648 886023870 1882765744 800623280 CirclePower7258 (by norm_num) (by norm_num)
+theorem CirclePower14518 : (g^(14518:Nat)).val = (1277586991,1457410210) := by
+  exact circle_power_even 7259 1882765744 800623280 1277586991 1457410210 CirclePower7259 (by norm_num) (by norm_num)
+theorem CirclePower14519 : (g^(14519:Nat)).val = (1248107488,1135008610) := by
+  exact circle_power_odd 14518 1277586991 1457410210 1248107488 1135008610 CirclePower14518 (by norm_num) (by norm_num)
+theorem CirclePower29038 : (g^(29038:Nat)).val = (575360670,1289477797) := by
+  exact circle_power_even 14519 1248107488 1135008610 575360670 1289477797 CirclePower14519 (by norm_num) (by norm_num)
+theorem CirclePower58076 : (g^(58076:Nat)).val = (1406250795,1290837510) := by
+  exact circle_power_even 29038 575360670 1289477797 1406250795 1290837510 CirclePower29038 (by norm_num) (by norm_num)
+theorem CirclePower116152 : (g^(116152:Nat)).val = (703213511,527526734) := by
+  exact circle_power_even 58076 1406250795 1290837510 703213511 527526734 CirclePower58076 (by norm_num) (by norm_num)
+theorem CirclePower116153 : (g^(116153:Nat)).val = (1385070025,1663757096) := by
+  exact circle_power_odd 116152 703213511 527526734 1385070025 1663757096 CirclePower116152 (by norm_num) (by norm_num)
+theorem CirclePower232306 : (g^(232306:Nat)).val = (68300596,592845885) := by
+  exact circle_power_even 116153 1385070025 1663757096 68300596 592845885 CirclePower116153 (by norm_num) (by norm_num)
+theorem CirclePower464612 : (g^(464612:Nat)).val = (407539760,1546472147) := by
+  exact circle_power_even 232306 68300596 592845885 407539760 1546472147 CirclePower232306 (by norm_num) (by norm_num)
+theorem CirclePower929224 : (g^(929224:Nat)).val = (1663325441,2049036088) := by
+  exact circle_power_even 464612 407539760 1546472147 1663325441 2049036088 CirclePower464612 (by norm_num) (by norm_num)
+theorem CirclePower1858448 : (g^(1858448:Nat)).val = (781701021,1020293175) := by
+  exact circle_power_even 929224 1663325441 2049036088 781701021 1020293175 CirclePower929224 (by norm_num) (by norm_num)
+theorem CirclePower3716896 : (g^(3716896:Nat)).val = (555101981,2118821677) := by
+  exact circle_power_even 1858448 781701021 1020293175 555101981 2118821677 CirclePower1858448 (by norm_num) (by norm_num)
+theorem CirclePower7433792 : (g^(7433792:Nat)).val = (1214921431,491956999) := by
+  exact circle_power_even 3716896 555101981 2118821677 1214921431 491956999 CirclePower3716896 (by norm_num) (by norm_num)
+theorem CirclePower14867584 : (g^(14867584:Nat)).val = (1091827160,1767120394) := by
+  exact circle_power_even 7433792 1214921431 491956999 1091827160 1767120394 CirclePower7433792 (by norm_num) (by norm_num)
+theorem CirclePower29735168 : (g^(29735168:Nat)).val = (1987763735,872946933) := by
+  exact circle_power_even 14867584 1091827160 1767120394 1987763735 872946933 CirclePower14867584 (by norm_num) (by norm_num)
+theorem CirclePower59470336 : (g^(59470336:Nat)).val = (545639161,1099233648) := by
+  exact circle_power_even 29735168 1987763735 872946933 545639161 1099233648 CirclePower29735168 (by norm_num) (by norm_num)
+theorem CirclePower118940672 : (g^(118940672:Nat)).val = (534163212,503148729) := by
+  exact circle_power_even 59470336 545639161 1099233648 534163212 503148729 CirclePower59470336 (by norm_num) (by norm_num)
+theorem CirclePower237881344 : (g^(237881344:Nat)).val = (525966039,571923305) := by
+  exact circle_power_even 118940672 534163212 503148729 525966039 571923305 CirclePower118940672 (by norm_num) (by norm_num)
+theorem CirclePower92 : (g^(92:Nat)).val = (1119524497,1705494219) := by
+  exact circle_power_even 46 1969372712 2106756523 1119524497 1705494219 CirclePower46 (by norm_num) (by norm_num)
+theorem CirclePower184 : (g^(184:Nat)).val = (337081033,972978617) := by
+  exact circle_power_even 92 1119524497 1705494219 337081033 972978617 CirclePower92 (by norm_num) (by norm_num)
+theorem CirclePower368 : (g^(368:Nat)).val = (2105144309,259436035) := by
+  exact circle_power_even 184 337081033 972978617 2105144309 259436035 CirclePower184 (by norm_num) (by norm_num)
+theorem CirclePower369 : (g^(369:Nat)).val = (635537187,1294233728) := by
+  exact circle_power_odd 368 2105144309 259436035 635537187 1294233728 CirclePower368 (by norm_num) (by norm_num)
+theorem CirclePower738 : (g^(738:Nat)).val = (2015607948,1967565576) := by
+  exact circle_power_even 369 635537187 1294233728 2015607948 1967565576 CirclePower369 (by norm_num) (by norm_num)
+theorem CirclePower1476 : (g^(1476:Nat)).val = (332525602,819252630) := by
+  exact circle_power_even 738 2015607948 1967565576 332525602 819252630 CirclePower738 (by norm_num) (by norm_num)
+theorem CirclePower1477 : (g^(1477:Nat)).val = (1214069114,1802219965) := by
+  exact circle_power_odd 1476 332525602 819252630 1214069114 1802219965 CirclePower1476 (by norm_num) (by norm_num)
+theorem CirclePower2954 : (g^(2954:Nat)).val = (820602213,1150497552) := by
+  exact circle_power_even 1477 1214069114 1802219965 820602213 1150497552 CirclePower1477 (by norm_num) (by norm_num)
+theorem CirclePower2955 : (g^(2955:Nat)).val = (864060459,35991996) := by
+  exact circle_power_odd 2954 820602213 1150497552 864060459 35991996 CirclePower2954 (by norm_num) (by norm_num)
+theorem CirclePower5910 : (g^(5910:Nat)).val = (1273664295,964855707) := by
+  exact circle_power_even 2955 864060459 35991996 1273664295 964855707 CirclePower2955 (by norm_num) (by norm_num)
+theorem CirclePower11820 : (g^(11820:Nat)).val = (1037091978,1796543390) := by
+  exact circle_power_even 5910 1273664295 964855707 1037091978 1796543390 CirclePower5910 (by norm_num) (by norm_num)
+theorem CirclePower11821 : (g^(11821:Nat)).val = (483673502,293531468) := by
+  exact circle_power_odd 11820 1037091978 1796543390 483673502 293531468 CirclePower11820 (by norm_num) (by norm_num)
+theorem CirclePower23642 : (g^(23642:Nat)).val = (1849268222,57666050) := by
+  exact circle_power_even 11821 483673502 293531468 1849268222 57666050 CirclePower11821 (by norm_num) (by norm_num)
+theorem CirclePower23643 : (g^(23643:Nat)).val = (282658016,2041024238) := by
+  exact circle_power_odd 23642 1849268222 57666050 282658016 2041024238 CirclePower23642 (by norm_num) (by norm_num)
+theorem CirclePower47286 : (g^(47286:Nat)).val = (203352660,1362360736) := by
+  exact circle_power_even 23643 282658016 2041024238 203352660 1362360736 CirclePower23643 (by norm_num) (by norm_num)
+theorem CirclePower47287 : (g^(47287:Nat)).val = (1968280357,2110152089) := by
+  exact circle_power_odd 47286 203352660 1362360736 1968280357 2110152089 CirclePower47286 (by norm_num) (by norm_num)
+theorem CirclePower94574 : (g^(94574:Nat)).val = (1594470571,641054610) := by
+  exact circle_power_even 47287 1968280357 2110152089 1594470571 641054610 CirclePower47287 (by norm_num) (by norm_num)
+theorem CirclePower189148 : (g^(189148:Nat)).val = (755231333,1697481360) := by
+  exact circle_power_even 94574 1594470571 641054610 755231333 1697481360 CirclePower94574 (by norm_num) (by norm_num)
+theorem CirclePower378296 : (g^(378296:Nat)).val = (1302272396,2132964893) := by
+  exact circle_power_even 189148 755231333 1697481360 1302272396 2132964893 CirclePower189148 (by norm_num) (by norm_num)
+theorem CirclePower378297 : (g^(378297:Nat)).val = (80320793,1250438223) := by
+  exact circle_power_odd 378296 1302272396 2132964893 80320793 1250438223 CirclePower378296 (by norm_num) (by norm_num)
+theorem CirclePower756594 : (g^(756594:Nat)).val = (436041483,1697668648) := by
+  exact circle_power_even 378297 80320793 1250438223 436041483 1697668648 CirclePower378297 (by norm_num) (by norm_num)
+theorem CirclePower1513188 : (g^(1513188:Nat)).val = (1556112835,1037626275) := by
+  exact circle_power_even 756594 436041483 1697668648 1556112835 1037626275 CirclePower756594 (by norm_num) (by norm_num)
+theorem CirclePower3026376 : (g^(3026376:Nat)).val = (1884441605,1485264934) := by
+  exact circle_power_even 1513188 1556112835 1037626275 1884441605 1485264934 CirclePower1513188 (by norm_num) (by norm_num)
+theorem CirclePower6052752 : (g^(6052752:Nat)).val = (414082071,626438736) := by
+  exact circle_power_even 3026376 1884441605 1485264934 414082071 626438736 CirclePower3026376 (by norm_num) (by norm_num)
+theorem CirclePower12105504 : (g^(12105504:Nat)).val = (374381155,1678297943) := by
+  exact circle_power_even 6052752 414082071 626438736 374381155 1678297943 CirclePower6052752 (by norm_num) (by norm_num)
+theorem CirclePower24211008 : (g^(24211008:Nat)).val = (1170101304,548598654) := by
+  exact circle_power_even 12105504 374381155 1678297943 1170101304 548598654 CirclePower12105504 (by norm_num) (by norm_num)
+theorem CirclePower48422016 : (g^(48422016:Nat)).val = (1772762140,1019175918) := by
+  exact circle_power_even 24211008 1170101304 548598654 1772762140 1019175918 CirclePower24211008 (by norm_num) (by norm_num)
+theorem CirclePower96844032 : (g^(96844032:Nat)).val = (504038849,1658460634) := by
+  exact circle_power_even 48422016 1772762140 1019175918 504038849 1658460634 CirclePower48422016 (by norm_num) (by norm_num)
+theorem CirclePower193688064 : (g^(193688064:Nat)).val = (59280972,285262130) := by
+  exact circle_power_even 96844032 504038849 1658460634 59280972 285262130 CirclePower96844032 (by norm_num) (by norm_num)
+theorem CirclePower387376128 : (g^(387376128:Nat)).val = (266517972,1624669734) := by
+  exact circle_power_even 193688064 59280972 285262130 266517972 1624669734 CirclePower193688064 (by norm_num) (by norm_num)
+theorem CirclePower774752256 : (g^(774752256:Nat)).val = (571923305,1621517608) := by
+  exact circle_power_even 387376128 266517972 1624669734 571923305 1621517608 CirclePower387376128 (by norm_num) (by norm_num)
+theorem CirclePower475762688 : (g^(475762688:Nat)).val = (1101401237,1343466215) := by
+  exact circle_power_even 237881344 525966039 571923305 1101401237 1343466215 CirclePower237881344 (by norm_num) (by norm_num)
+theorem SecondGeometry18X0 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨121400,by omega⟩ = (525966039 : ZMod P) := by
+  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X
+  change (g^(237881344:Int)).val.1 = _
+  rw [zpow_natCast]
+  exact congrArg Prod.fst CirclePower237881344
+#print axioms SecondGeometry18X0
+theorem SecondGeometry18X1 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨121402,by omega⟩ = (571923305 : ZMod P) := by
+  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X
+  change (g^(774752256:Int)).val.1 = _
+  rw [zpow_natCast]
+  exact congrArg Prod.fst CirclePower774752256
+#print axioms SecondGeometry18X1
+theorem SecondGeometry18X2 : AspisV5FriReleasedLineGeometry.storedLine17X ⟨60700,by omega⟩ = (1101401237 : ZMod P) := by
+  unfold AspisV5FriReleasedLineGeometry.storedLine17X AspisV5FriReleasedLineGeometry.storedLine17Point AspisV5FriExactLineDomains.line17Point AspisCircleGroupOrder.X
+  change (g^(475762688:Int)).val.1 = _
+  rw [zpow_natCast]
+  exact congrArg Prod.fst CirclePower475762688
+#print axioms SecondGeometry18X2
+end AspisRefine.PinnedArithmetic
