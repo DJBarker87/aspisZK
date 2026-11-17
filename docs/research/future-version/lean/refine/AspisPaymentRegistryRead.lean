@@ -99,9 +99,10 @@ elab "registry_if" : tactic => withoutRecover <| withMainContext do
   unless lhs.isAppOf ``ite do throwError "not root if"
   let cs ← PrettyPrinter.delab lhs.getAppArgs[1]!
   let h := mkIdent `h
-  evalTactic (← `(tactic| by_cases hc : $cs:term))
-  evalTactic (← `(tactic| · rw [if_pos hc] at $h:ident))
-  evalTactic (← `(tactic| · rw [if_neg hc] at $h:ident))
+  let hc := mkIdent `hc
+  evalTactic (← `(tactic| by_cases $hc:ident : $cs:term))
+  evalTactic (← `(tactic| · rw [if_pos $hc:ident] at $h:ident))
+  evalTactic (← `(tactic| · rw [if_neg $hc:ident] at $h:ident))
 
 open Lean Elab Tactic Meta in
 elab "registry_unfold_v2" : tactic => withoutRecover <| withMainContext do
