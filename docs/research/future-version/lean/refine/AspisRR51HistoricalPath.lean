@@ -28,8 +28,9 @@ theorem position_slots (slots : List (Fin 2)) (i : Nat) :
       apply Fin.ext
       change (2*position ss i+s.val)%2 = s.val
       omega
-    simpa only [List.length_cons,position,List.foldr_cons,BinMultiproof.slots,rem,div]
-      using congrArg (List.cons s) ih
+    change BinMultiproof.slot (2*position ss i+s.val) ::
+      BinMultiproof.slots ss.length ((2*position ss i+s.val)/2) = s :: ss
+    rw [rem,div,ih]
 
 theorem trace_append (H : Bytes → State) {ss ts : List (Fin 2)}
     (p : Path ss) (q : Path ts) (v : State) :
@@ -37,14 +38,15 @@ theorem trace_append (H : Bytes → State) {ss ts : List (Fin 2)}
       inputTrace H p v ++ inputTrace H q (foldPath H p v) := by
   induction p generalizing v with
   | nil => rfl
-  | cons siblings tail ih => simpa only [appendPath,inputTrace,foldPath,List.cons_append] using
-      congrArg (List.cons (nodeInput (fillChild _ siblings v))) (ih _)
+  | cons siblings tail ih =>
+    simp only [appendPath,inputTrace,foldPath,List.cons_append]
+    rw [ih]
 
 /-- The structured byte constructor is exactly the binary Merkle constructor. -/
 theorem node_address (a b : State) :
     nodeInput (![a,b] : Children) = Fixed.nodeAddress a b := by
   unfold nodeInput nodeBytes Fixed.nodeAddress bytes
-  rw [show (64 : Nat) = 32+32 from rfl, List.ofFn_add]
+  rw [List.ofFn_add (n := 32) (m := 32)]
   congr 1
   · apply congrArg List.ofFn
     funext i
@@ -72,21 +74,22 @@ theorem build_path (H : Bytes → State) (x : Public) (h : History) (r : SRun)
     obtain ⟨_,_,pos,v,p,c,o,atEvent,answer⟩ := valid
     have logged := commit_logged x h r k t q v p c o atEvent
     rw [answer] at logged
-    have label := consistent _ logged
+    have label : q.label = H q.address := consistent _ logged
     refine ⟨[],rfl,pos,.nil,label.symm,?_⟩
     intro a ha
     have ea : a = q.address := List.mem_singleton.mp ha
     subst a
-    simpa [label] using logged
+    rw [← label]
+    exact logged
   | @node n k a b value ia ib =>
     obtain ⟨v,p,c,o,atEvent,answer⟩ := valid.2.2.1
     have logged := node_logged x h r k id t n i a.event b.event a.root b.root v p c o atEvent
     rw [answer] at logged
-    have received := consistent _ logged
+    have received : value = H (Fixed.nodeAddress a.root b.root) := consistent _ logged
     have hash : H (nodeInput (![a.root,b.root] : Children)) = value := by
       rw [node_address]
       exact received.symm
-    have rec : (nodeInput (![a.root,b.root] : Children),
+    have recorded : (nodeInput (![a.root,b.root] : Children),
         H (nodeInput (![a.root,b.root] : Children))) ∈ Round49.sharedLog x h r := by
       simpa only [node_address,← received] using logged
     have extend (s : Fin 2) (child : TreeBuild n)
@@ -118,7 +121,7 @@ theorem build_path (H : Bytes → State) (x : Public) (h : History) (r : SRun)
           exact reads _ List.mem_cons_self
         · exact reads q (List.mem_cons_of_mem _ old)
         · subst q
-          exact rec
+          exact recorded
     rcases List.mem_append.mp member with left | right
     · exact extend 0 a rfl (ia (2*i) valid.2.2.2.1 left)
     · exact extend 1 b rfl (ib (2*i+1) valid.2.2.2.2 right)
