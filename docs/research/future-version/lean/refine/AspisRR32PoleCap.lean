@@ -13,7 +13,7 @@ open AspisV8R19.MemoizedProgramLaw
 def deltaBar (poleCap : Nat) : ℚ :=
   (poleCap : ℚ) * reductionMultiplicity / rawChallengeCount
 
-def PoleSetBound {K : Type} (poleCap : Nat) (poles : PoleObserver K) : Prop :=
+def PoleSetBound {K : Type} (poleCap : Nat) (poles : AspisRR.Repaired.PoleObserver K) : Prop :=
   ∀ x w h lambda, AspisR1.LiteralProtocol.relation x w →
     (poles w h lambda).card ≤ poleCap
 
@@ -23,8 +23,8 @@ def S1Fixed (poleCap : Nat) (S : AspisRR.Simulator) (real : RealCall)
 
 theorem deltaBar_856 : deltaBar 856 = AspisRR.Fixed.deltaBar := rfl
 
-theorem poles_856 {K : Type} (poles : PoleObserver K) :
-    PoleSetBound 856 poles ↔ PoleSetBoundFixed poles := Iff.rfl
+theorem poles_856 {K : Type} (poles : AspisRR.Repaired.PoleObserver K) :
+    PoleSetBound 856 poles ↔ AspisRR.Repaired.PoleSetBoundFixed poles := Iff.rfl
 
 theorem S1_856 (S : AspisRR.Simulator) (real : RealCall)
     (reachable : History → Prop) (εSim : Nat → ℚ) :
@@ -74,8 +74,8 @@ theorem empty_simulator_fails_S1 (poleCap : Nat) (x : Public) (w : Witness)
   have normalized := (density.2.2 h trivial x w valid).2.1.2
   simp at normalized
 
-theorem excess_poles_fail {K : Type} (poleCap : Nat) (emitted poles : PoleObserver K)
-    (admissible : PoleSetAdmissible emitted poles)
+theorem excess_poles_fail {K : Type} (poleCap : Nat) (emitted poles : AspisRR.Repaired.PoleObserver K)
+    (admissible : AspisRR.Repaired.PoleSetAdmissible emitted poles)
     (x : Public) (w : Witness) (h : History) (lambda : K)
     (valid : AspisR1.LiteralProtocol.relation x w)
     (excess : poleCap < (emitted w h lambda).card) : ¬ PoleSetBound poleCap poles := by
