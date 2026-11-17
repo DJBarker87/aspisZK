@@ -4767,3 +4767,14 @@ for the exact ObserverGap residual. Next deliverable: discharge those
 comparison obligations before replacing B*capMax by Q_H*capMax. Reuse k<=8,
 the endpoint and zk-72's parked items remain outside this round.
 Status: target not yet established.
+
+### Round 38 landing review
+
+`review_landing.py HEAD origin/future-version` at a1461ee42ff against
+26032c983a3 exited 0: 1/1 new Lean source has a clean, hash-matched X20
+compile; five accepted three-logical-axiom audits; no unsound constructs,
+raised limits, missing source hashes or successful compiler-recovery output.
+The only non-add change is this requested record append. Full result:
+[RR-LEAN-ROUND38-LANDING.json](RR-LEAN-ROUND38-LANDING.json). This validates
+the recorded fallback/event comparison, not the unproved sharper bound.
+Status: target not yet established.
