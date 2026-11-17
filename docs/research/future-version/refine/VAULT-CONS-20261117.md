@@ -917,3 +917,16 @@ observation; NULLIFIER and double-spend. No deployment, transaction, wallet/key
 operation or cleanup occurred.
 
 Status: target not yet established.
+
+## Lead review of round 9 and corrected ruling (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. Both errors are MINE:
+(1) "legacy Token never reassigns owner" is FALSE: CloseAccount assigns System ownership (processor.rs:1043-1044);
+(2) the recorded Agave set_owner check (transaction-context/src/instruction_accounts.rs:91-110 at c4b48df969a) has no executable clause.
+Corrected ruling:
+- RuntimeOwnerChange8 is EXACTLY the three source-backed checks of set_owner: the current program is the old owner; the account is writable; the data is empty or all-zero. Quote them verbatim, with that satisfier and that violator. It remains a NAMED PENDING runtime row for the owner batch, in this corrected form.
+- Token clause: legacy Token changes an account's program owner ONLY in CloseAccount (cite processor.rs:1043-1044), as an SPL-LEGACY-EXEC21 projection.
+- Invariant: the vault's owner is legacy Token immediately before every WRITE to it that PRECEDES the first CloseAccount of the vault in the trace.
+- Fold: up to that point the receipt fold holds. A CloseAccount of the vault is already in the UNMATCHED class (round 4); excluding it is the custody step. It needs the owner's or close authority's signature; the close authority is None and the owner is the PDA.
+Round 10 ONE deliverable: the corrected RuntimeOwnerChange8 contract, the CloseAccount-only Token owner clause, the prefix invariant, and the receipt fold up to the first vault CloseAccount.
+Status: target not yet established.
