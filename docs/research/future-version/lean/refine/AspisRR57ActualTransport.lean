@@ -38,7 +38,7 @@ theorem operational_replay (H : Bytes → State) (x0 : Public) (n c : Nat)
   have projected := drive_projection H x0 0 Provenance.empty (scan H T) linear
     (by intro a v hv; cases hv) consistent
   have tab : s.history.table = finish emptyTable (eval H (VisitTrace.erase T)).1 := by
-    simpa only [s,Provenance.empty,actual] using projected.1
+    simpa only [s,Provenance.empty,actual,emptyTable] using projected.1
   have log : s.history.log = (eval H (VisitTrace.erase T)).1 := by
     simpa only [s,Provenance.empty,actual,List.nil_append] using projected.2
   refine ⟨tab,log,?_,?_⟩
