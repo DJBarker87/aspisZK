@@ -17,26 +17,6 @@ def registryEntryRead (accounts : Slice solana_account_info.AccountInfo)
      (∃ e, aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2 bytes =
         .ok (.Ok e) ∧ e.verifier_program = id))
 
--- Only traverse the finite source control flow. Do not unfold arithmetic,
--- account decoders, or SDK implementations.
-set_option hygiene false in
-macro "registry_walk" : tactic => `(tactic|
-  repeat' first
-  | (solve | simp_all only [Result.ok.injEq,core.result.Result.ok,
-      core.result.Result.Ok.injEq,core.result.Result.Err.injEq,
-      core.result.Result.Insts.CoreOpsTry.branch,
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.result.Result.map_err,bind_ok])
-  | (simp only [core.result.Result.Insts.CoreOpsTry.branch,
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.result.Result.map_err,bind_ok,Aeneas.Std.uncurry] at h)
-  | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
-             <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
-  | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inr ⟨_,?_,?_⟩⟩
-             <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
-  | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
-  | (split at h))
-
 set_option hygiene false in
 macro "registry_try" : tactic => `(tactic| (
   obtain ⟨res,hres,h⟩ := bind_ok_inv _ _ _ h
@@ -69,5 +49,32 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
   pool_reject_true
   exact pool_byte_array_eq_of_ne_false _ _ (by assumption)
 
+-- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
+set_option hygiene false in
+macro "registry_walk" : tactic => `(tactic|
+  repeat' first
+  | (solve | simp at h)
+  | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
+             <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
+  | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inr ⟨_,?_,?_⟩⟩
+             <;> first | assumption | exact registry_v2_entry_id _ _ _ _ _ _ _ _ h)
+  | (simp only [core.result.Result.Insts.CoreOpsTry.branch,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+      core.result.Result.map_err,bind_ok,Aeneas.Std.uncurry] at h)
+  | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
+  | (split at h))
+
+/-- Both registry policies force selection equality at the entry read. -/
+theorem registry_selection_read (pool : solana_pubkey.Pubkey)
+    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
+    (accounts : Slice solana_account_info.AccountInfo)
+    (selection : registry.VerifierSelectionV1) (slot : U64)
+    (auth : registry.AuthenticatedVerifierSelectionV1)
+    (h : registry.authenticate_verifier_selection_v1 pool policy accounts selection slot = .ok (.Ok auth)) :
+    registryEntryRead accounts selection.verifier_program := by
+  unfold registry.authenticate_verifier_selection_v1 at h
+  registry_walk
+
+#print axioms registry_selection_read
 #print axioms registry_v2_entry_id
 end AspisRefine.Payment
