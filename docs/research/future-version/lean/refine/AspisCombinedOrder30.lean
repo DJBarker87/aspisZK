@@ -120,9 +120,17 @@ theorem verifierStage_log {R : Type} (plan : pair_forest_dispatch.PlannedPairFor
   simpa only [ho,List.nil_append,List.map_cons,List.map_nil] using hl
 
 macro "trace_steps" h:ident : tactic => `(tactic|
-  (simp only [StateT.instMonad, Bind.bind, StateT.bind, StateT.pure, MonadLift.monadLift,
-    liftM, MonadLiftT.monadLift, plain, Aeneas.Std.bind_assoc, bind_ok, Aeneas.Std.uncurry] at $h:ident
-   accepted_steps $h))
+  repeat' first
+  | (fail_if_no_progress simp only [StateT.instMonad, Bind.bind, StateT.bind, StateT.pure,
+      MonadLift.monadLift, liftM, MonadLiftT.monadLift, plain,
+      Aeneas.Std.bind_assoc, bind_ok, Aeneas.Std.uncurry] at $h:ident)
+  | source_head $h
+  | (guard_source_ok $h; solve | (have he := Result.ok_injective $h; cases he))
+  | source_try $h
+  | (guard_source_bind $h; obtain ⟨x, hx, $h⟩ := bind_ok_inv _ _ _ $h)
+  | source_if $h
+  | source_match $h
+  | contradiction)
 
 theorem dispatchTrace_log {R : Type}
   (pool_program : solana_pubkey.Pubkey)
@@ -142,8 +150,8 @@ theorem dispatchTrace_log {R : Type}
   unfold dispatchTrace at h
   trace_steps h
   all_goals
-    have he := congrArg Prod.snd (Result.ok_injective h)
-    dsimp only at he
+    have he := Result.ok_injective h
+    casesm* _ × _
     cases he
     exact verifierStage_log _ _ _ _ _ _ _ _ _ _ _ _ _ (by assumption)
 
@@ -166,8 +174,8 @@ theorem hostVerify_log {R : Type}
   unfold hostVerify at h
   trace_steps h
   all_goals
-    have he := congrArg Prod.snd (Result.ok_injective h)
-    dsimp only at he
+    have he := Result.ok_injective h
+    casesm* _ × _
     cases he
     exact dispatchTrace_log _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by assumption)
 
@@ -182,8 +190,8 @@ theorem verifyTrace_log {R : Type}
   unfold verifyTrace at h
   trace_steps h
   all_goals
-    have he := congrArg Prod.snd (Result.ok_injective h)
-    dsimp only at he
+    have he := Result.ok_injective h
+    casesm* _ × _
     cases he
     exact hostVerify_log _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by assumption)
 
