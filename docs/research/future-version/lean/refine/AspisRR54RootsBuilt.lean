@@ -12,7 +12,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisV8R19.UniformStateFirstHit
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
-open AspisR1
+open AspisR1 OraclePortStoredExperimentC4
 open AspisRR.Operational VisitTrace Round50
 
 /-- A marker in THIS call, retaining its instance, kind, height and root pointer.
@@ -82,6 +82,21 @@ theorem ordinary_violator (x : Public) (a b v : State) :
   obtain ⟨done,id,t,height,rootEvent,marker⟩ := built
   exact (Round53.ordinary_has_no_owning_read a b v).2
     done id t height rootEvent v marker
+
+/-- The exact old honest-code premise permits this code at every history. -/
+def ordinaryCode (a b v : State) :
+    Unit → Public → History → Program Bytes State (JointCall SRun) :=
+  fun _ x h => .done (Round47.replay x h (Round49.nodeOnly a b v))
+
+theorem ordinary_code_wellformed (a b v : State) :
+    Round50.HonestCodeWellFormed (ordinaryCode a b v) := by
+  intro seed x h H
+  exact Round52.ordinary_wellformed x h a b v
+
+theorem ordinary_code_violator (x : Public) (a b v : State) :
+    ¬ RootsBuilt (ordinaryCode a b v) := by
+  intro good
+  exact ordinary_violator x a b v (good () x Provenance.empty.history (fun _ => v))
 
 /-- Nonempty root-coverage satisfier: the received leaf has its own marker.
 The root=label and position premises are exactly the depth-zero build shape. -/
@@ -240,8 +255,51 @@ theorem operational_root_reads (H : Bytes → State) (n c Q : Nat)
     (Round51.wellformed_member H T good v invoked).2
     (roots_member H T roots v invoked root reported)⟩
 
+/-- Direct attachment of ReusedAccept to a completion and its owning read;
+no caller supplies a marker or an association equation. -/
+theorem accepted_root_read (H : Bytes → State) (n c Q : Nat)
+    (sample : Nat → Fin n → Program Bytes State Public)
+    (runs : Public → History → Law SRun)
+    (code : Fin n → Public → History → Program Bytes State (JointCall SRun))
+    (honest : HonestCodeWellFormed2 code)
+    (provider : ChronologicalProviderFixed n c code)
+    (law : ConditionalTableLawFixed (Round47.simulator runs) n code)
+    (nc pc : Nat → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)
+    (coins : HonestIdeal.Coins) :
+    let T := VisitTrace.experiment D AspisR33.dV_aspisR33
+      (VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
+    (∀ H', firstReads emptyTable (eval H' (VisitTrace.erase T)).1 ≤ Q) →
+    RootSplit.ReusedAccept (Round47.own T) (eval H (VisitTrace.erase T)) coins →
+    ∃ p, AspisOneTx.parseSummed (eval H (VisitTrace.erase T)).2.1.forgery.stored = some p ∧
+      ∃ kind < 3, ∃ v ∈ (VisitTrace.run H T).2.2.2,
+        RootRead v.publicInput v.history v.call.privateRun
+          (OraclePortBatchDraft.committedRoot p kind) := by
+  intro T budget accepted
+  obtain ⟨p,parsed,kind,bound,member⟩ := accepted.2.2
+  obtain ⟨v,invoked,reader⟩ := operational_root_reads H n c Q sample runs code
+    honest provider law nc pc adv D AspisR33.dV_aspisR33 budget _ member
+  exact ⟨p,parsed,kind,bound,v,invoked,reader⟩
+
+/-- Root coverage does not impose production dimensions. A valid nonempty
+completed tree can have height zero and no buildNode at ANY index. This is
+not a ReusedAccept counterexample; the accepted-path association must still
+be derived rather than inferred from the name RootsBuilt. -/
+theorem completed_single_no_node (t : Tree) (l : Leaf) :
+    ∀ j id u level index le re a b v p c o,
+      (completedSingle t l).eventAt j ≠
+        some (.buildNode id u level index le re a b v p c o) := by
+  intro j id u level index le re a b v p c o
+  cases j with
+  | zero => simp [SRun.eventAt,completedSingle]
+  | succ j =>
+    cases j with
+    | zero => simp [SRun.eventAt,completedSingle]
+    | succ j => simp [SRun.eventAt,completedSingle]
+
 #print axioms built_root_read
 #print axioms ordinary_violator
+#print axioms ordinary_code_wellformed
+#print axioms ordinary_code_violator
 #print axioms completed_single_roots
 #print axioms honest_satisfier
 #print axioms roots_lift
@@ -250,5 +308,7 @@ theorem operational_root_reads (H : Bytes → State) (n c Q : Nat)
 #print axioms roots_game
 #print axioms roots_member
 #print axioms operational_root_reads
+#print axioms accepted_root_read
+#print axioms completed_single_no_node
 end AspisRR.Round54
 end
