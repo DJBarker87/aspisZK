@@ -40,10 +40,10 @@ theorem accepted_carrier (H : Bytes → State) (iv : State) (n c Q : Nat)
           choice q ∈ covered 22 (pullback kind
             (Round69.openedPositions z.2.2.2 z.2.2.2.length id)) := by
   intro G T z budget accepted noMissing noCollision noDuplicate
-  obtain ⟨p,q,kind,k,v,candidate,id,t,instance,positions⟩ :=
+  obtain ⟨p,q,kind,k,v,candidate,id,t,inst,positions⟩ :=
     Round69.accepted_positions H iv n c Q sample runs code honest provider law
       nc pc adv D coins budget accepted noMissing noCollision noDuplicate
-  exact ⟨p,q,kind,k,v,candidate,id,t,instance,
+  exact ⟨p,q,kind,k,v,candidate,id,t,inst,
     (candidate_transport D z p q kind k v id candidate).2.mp positions⟩
 
 /-- Finite envelope only, before the obligation-7 historical union cap. -/
