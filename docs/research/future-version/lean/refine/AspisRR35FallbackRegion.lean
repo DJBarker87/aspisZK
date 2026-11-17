@@ -7,7 +7,9 @@ In particular c_P*Q_P is retained until the origin mass join is complete. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round35
-open AspisR1 AspisRR.Round32
+open AspisR1 AspisRR.Round32 OraclePortStoredExperimentC4
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 
 /-- Pre-verifier issued calls. c_P must bound the actual selected entry;
 an honest-prover cap is not silently used for the ideal simulator. -/
@@ -18,6 +20,26 @@ def freshFallback (Q_H Q_P c_P c_sample : Nat) : ℚ :=
   BinCombinedMerkleCollision.kappa (priorWork Q_H Q_P c_P c_sample + 1111) +
     ((priorWork Q_H Q_P c_P c_sample : Nat) : ℚ) * AspisPerStep.RowStarts.capMax +
       AspisRowStarts40.verifierCharge40 + 1/(2:ℚ)^126
+
+/-- Round34's proved complete-log bound, in the retained fallback notation.
+The entry and sampler costs remain separate source conformance conditions. -/
+theorem costed_fresh_fallback {Seed : Type}
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State AspisRR.Reply)
+    (c_P c_sample Q_H Q_P : Nat) (entryCap : AspisRR.Round33.EntryQueryCap entry c_P)
+    (sampleCap : AspisRR.VisitTrace.SamplerQueryCap sample c_sample)
+    (nc pc : Nat → Seed) (adv : AspisRR.Adversary)
+    (budget : ∀ H, let r := eval H (AspisRR.game sample entry nc pc adv 0 [] [] 0)
+      r.2.hashCalls ≤ Q_H ∧ r.2.proverCalls ≤ Q_P)
+    (D : LiteralByteProtocol.Decoder) (produced : AspisRR.Run → List State) :
+    lazyMean
+      (AspisRR.experiment D AspisR33.dV_aspisR33 (AspisRR.game sample entry nc pc adv 0 [] [] 0))
+      emptyTable
+      (AspisRR.HonestIdeal.coinScore (AspisRR.RootSplit.FreshKS produced)) ≤
+        freshFallback Q_H Q_P c_P c_sample := by
+  simpa only [freshFallback, priorWork, add_assoc] using
+    Round34.costed_freshKS_total_bound sample entry c_P c_sample Q_H Q_P entryCap sampleCap
+      nc pc adv budget D produced
 
 def freshMargin (Q_H Q_P c_P c_sample : Nat) : ℚ :=
   ((Q_H:ℚ)+1)/(2:ℚ)^100 -
@@ -103,6 +125,8 @@ theorem honest_region_1088 (Q_H Q_P c_P c_sample : Nat) (reuse wh hybrid : ℚ) 
   honest_region_iff Q_H Q_P c_P c_sample 1088 reuse wh hybrid
     ((deltaBar_lt_one_iff 1088).mp deltaBar_1088_range.2)
 
+#print axioms costed_fresh_fallback
+#check @costed_fresh_fallback
 #print axioms fresh_region_iff
 #print axioms oracle_free_region
 #print axioms honest_region_iff
