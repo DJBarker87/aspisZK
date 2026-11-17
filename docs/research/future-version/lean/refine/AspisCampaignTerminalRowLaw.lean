@@ -65,7 +65,8 @@ theorem literal_terminal_row_le (row : Nat) (pub : LiteralTranscript.Public)
       let w := LiteralTableWordChoiceBin.choose a T P (.payload b)
       have hh := restored_row_bound w P b hl
       by_cases hrow : P.round = row
-      · simpa only [restore, AspisCharge40.classifier40, prefix_round, hrow, true_and, w] using hh
+      · have hlen : P.rounds.length = row := hrow
+        simpa only [restore, AspisCharge40.classifier40, prefix_round, hrow, true_and, w, hlen] using hh
       · simp only [restore, prefix_round, hrow, false_and, indicator_false, independentMean_const]
         unfold rowAtomCap
         split_ifs <;> nlinarith [circleCeiling_nonneg]
