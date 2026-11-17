@@ -26,8 +26,7 @@ theorem producing_predecessor (x y : Public) (c1 c2 s t : State)
       simp [RawTranscriptFrameBytes.rowZero,RawTranscriptFrameBytes.absorb,
         Fixed.openingAbsorbAddress,Fixed.advanceInput,List.append_assoc,
         List.take_append,bytes_length] at e <;>
-      funext k
-      simpa [bytes] using congrArg (fun a : Bytes => a[k.val]?) e
+      exact List.ofFn_injective e
 
 theorem reseed_tag (x y : Public) (c1 c2 s t : State) (p q : Nat → Bytes)
     (eq : producingInput x c1 p 55 s = producingInput y c2 q 55 t) : x.tag = y.tag := by

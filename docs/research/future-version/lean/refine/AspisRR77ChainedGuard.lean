@@ -136,8 +136,7 @@ theorem chained_satisfier (c1 : State) (payload : Nat → Bytes) :
       have states : s = buildState K x c1 payload 71 := by
         have take := congrArg (fun a : Bytes => a.take 32) eq
         simp [Fixed.challengeInput,List.take_append,bytes_length] at take
-        funext k
-        simpa [bytes] using congrArg (fun a : Bytes => a[k.val]?) take
+        exact List.ofFn_injective take
       subst s
       have hi : i = 72 := by
         by_contra ne
