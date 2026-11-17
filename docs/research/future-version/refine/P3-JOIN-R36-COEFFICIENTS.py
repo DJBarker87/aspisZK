@@ -7,7 +7,7 @@ def lit(bs):return 'AspisRefine.Pinned.octets ['+','.join(map(str,bs))+']'
 data=json.loads((rec/'P3-JOIN-R36-ARITHMETIC-DATA.json').read_text());mods=[]
 for j,d in enumerate(data[:10]):
  stem=d['name'];row=15+j;a=d['offset'];name=f'{stem}Low'
- s=f'import AspisPinnedArithmetic{stem}\nimport AspisPinnedSemanticParse\nimport AspisHonestCompactValues\n'+head
+ s=f'import AspisPinnedArithmetic{stem}\nimport AspisPinnedSemanticParse\nimport AspisPinnedLowCodecCertificates\n'+head
  s+='set_option linter.unusedSimpArgs false\nset_option linter.unusedTactic false\nset_option linter.unreachableTactic false\nset_option linter.unnecessarySeqFocus false\n'
  s+='open AspisR1 OraclePortCompactDraft\nopen AspisRefine.Pinned AspisRefine.PinnedCertificates\n'
  s+=f'def {name} : SemanticCoefficientCodec.Coefficients := fun i => ⟨{stem}Coefficients i,by fin_cases i <;> rfl⟩\n'
@@ -25,7 +25,7 @@ for j,d in enumerate(data[:10]):
  s+=f'  · rw [HonestCompactValues.compactValues_length]\n'
  s+='  · intro k hk\n    interval_cases k\n'
  for k in range(28):
-  s+=f'    · rw [slice_slice proofBytes {a} 448 {16*k} 16 (by omega),HonestCompactValues.compactValues_slice {name} ⟨{k},by omega⟩,{stem}Word{k:02}]\n      with_unfolding_all rfl\n'
+  s+=f'    · rw [slice_slice proofBytes {a} 448 {16*k} 16 (by omega),HonestCompactValues.compactValues_slice {name} ⟨{k},by omega⟩,{stem}Word{k:02}]\n      rw [compact_low_coordinates]\n      dsimp only [{name},{stem}Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]\n      rw [encode_qm31_coordinates]\n      rfl\n'
  s+=f'theorem {stem}Physical : sem{row:02}Physical = HonestCompactValues.compactValues {name} :=\n  sem{row:02}Physical_read.symm.trans {stem}CompactRead\n'
  s+=f'''def {stem}Payload : SemanticRecordCodec.RowPayload ⟨{row},by omega⟩ :=
   ⟨.polynomial {name},by change 15 ≤ {row}; omega⟩

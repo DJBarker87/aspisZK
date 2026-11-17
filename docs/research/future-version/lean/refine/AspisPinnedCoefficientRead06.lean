@@ -1,6 +1,6 @@
 import AspisPinnedArithmeticSemantic06
 import AspisPinnedSemanticParse
-import AspisHonestCompactValues
+import AspisPinnedLowCodecCertificates
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
@@ -138,61 +138,145 @@ theorem Semantic06CompactRead : slice proofBytes 2894 448 = HonestCompactValues.
   · intro k hk
     interval_cases k
     · rw [slice_slice proofBytes 2894 448 0 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨0,by omega⟩,Semantic06Word00]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 16 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨1,by omega⟩,Semantic06Word01]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 32 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨2,by omega⟩,Semantic06Word02]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 48 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨3,by omega⟩,Semantic06Word03]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 64 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨4,by omega⟩,Semantic06Word04]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 80 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨5,by omega⟩,Semantic06Word05]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 96 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨6,by omega⟩,Semantic06Word06]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 112 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨7,by omega⟩,Semantic06Word07]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 128 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨8,by omega⟩,Semantic06Word08]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 144 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨9,by omega⟩,Semantic06Word09]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 160 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨10,by omega⟩,Semantic06Word10]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 176 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨11,by omega⟩,Semantic06Word11]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 192 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨12,by omega⟩,Semantic06Word12]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 208 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨13,by omega⟩,Semantic06Word13]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 224 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨14,by omega⟩,Semantic06Word14]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 240 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨15,by omega⟩,Semantic06Word15]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 256 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨16,by omega⟩,Semantic06Word16]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 272 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨17,by omega⟩,Semantic06Word17]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 288 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨18,by omega⟩,Semantic06Word18]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 304 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨19,by omega⟩,Semantic06Word19]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 320 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨20,by omega⟩,Semantic06Word20]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 336 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨21,by omega⟩,Semantic06Word21]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 352 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨22,by omega⟩,Semantic06Word22]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 368 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨23,by omega⟩,Semantic06Word23]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 384 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨24,by omega⟩,Semantic06Word24]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 400 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨25,by omega⟩,Semantic06Word25]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 416 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨26,by omega⟩,Semantic06Word26]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
     · rw [slice_slice proofBytes 2894 448 432 16 (by omega),HonestCompactValues.compactValues_slice Semantic06Low ⟨27,by omega⟩,Semantic06Word27]
-      with_unfolding_all rfl
+      rw [compact_low_coordinates]
+      dsimp only [Semantic06Low,Semantic06Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]
+      rw [encode_qm31_coordinates]
+      rfl
 theorem Semantic06Physical : sem21Physical = HonestCompactValues.compactValues Semantic06Low :=
   sem21Physical_read.symm.trans Semantic06CompactRead
 def Semantic06Payload : SemanticRecordCodec.RowPayload ⟨21,by omega⟩ :=

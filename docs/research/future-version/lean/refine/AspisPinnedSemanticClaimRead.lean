@@ -1,5 +1,5 @@
 import AspisPinnedSemanticArithmetic
-import AspisHonestCompactValues
+import AspisPinnedLowCodecCertificates
 
 /-! The initial claim in the semantic arithmetic certificates is the stored
 row-14 claim; no assigned or constructed-zero claim is substituted. -/
@@ -15,7 +15,10 @@ def pinnedClaimPayload : SemanticRecordCodec.RowPayload ⟨14,by omega⟩ :=
   ⟨.maskSum pinnedClaimLow,by rfl⟩
 
 theorem pinned_claim_physical : sem14Physical = HonestCompactValues.compactLow pinnedClaimLow := by
-  with_unfolding_all rfl
+  rw [compact_low_coordinates]
+  change sem14Physical = ExactLeafFieldCodec.encodeQM31 _
+  rw [encode_qm31_coordinates]
+  rfl
 
 theorem pinned_claim_logical : sem14Logical = SemanticRecordCodec.encode pinnedClaimPayload := by
   have h := HonestCompactValues.compactValues_expand (fun _ : Fin 1 => pinnedClaimLow)
