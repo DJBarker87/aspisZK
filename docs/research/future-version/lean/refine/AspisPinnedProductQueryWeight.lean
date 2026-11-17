@@ -27,6 +27,7 @@ theorem product_base_embedding (x : M31Exact) :
   exact congrArg (fun e : M31Exact →+* WideExact => e x) he
 
 attribute [local irreducible] word ProductRoundList PinnedRho
+  foldAll qweight AspisAcceptance.basisE AspisRefine.modelGeometry
 
 theorem ProductQueryWeightValue :
     foldAll LiteralOpeningView.eK (FinalRounds.map Prod.fst)

@@ -8,7 +8,7 @@ s=['# Round 43 statement inventory\n','These are source statements of recorded-i
 rows=[]
 for mod in mods:
  p=root/(mod+'.lean');src=p.read_text()
- for m in re.finditer(r'^theorem\s+(\w+)',src,re.M):
+ for m in re.finditer(r'^[ \t]*theorem\s+(\w+)',src,re.M):
   end=src.index(':=',m.end());statement=src[m.start():end].strip();name=m.group(1);line=src[:m.start()].count('\n')+1
   classification='local mathematical helper; all concrete premises are discharged by consumers'
   if 'Chunk' in mod:classification='unconditional bounded arithmetic/model certificate; one operation or one named predecessor'

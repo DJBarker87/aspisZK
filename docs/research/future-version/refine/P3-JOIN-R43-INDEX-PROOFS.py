@@ -21,4 +21,8 @@ for m in mods:
  if (m.startswith('AspisPinnedProductPart') and m!='AspisPinnedProductPart0') or m=='AspisPinnedProductCircles':s=s.replace('product_word_one,','product_word_one,pow_zero,pow_one,zero_add,add_zero,one_mul,mul_one,') if 'pow_zero,pow_one,zero_add' not in s else s
  if ((m.startswith('AspisPinnedProductPart') and m!='AspisPinnedProductPart0') or m in ['AspisPinnedProductCircles','AspisPinnedProductRelation','AspisPinnedProductQuerySum']) and 'irreducible] HAdd.hAdd' not in s:s=s.replace('noncomputable section','attribute [local irreducible] HAdd.hAdd HSub.hSub HMul.hMul HPow.hPow HDiv.hDiv Neg.neg\nnoncomputable section')
  if 'irreducible] HAdd.hAdd' in s and 'Fin.val_ofNat' not in s:s=s.replace('Fin.val_succ,','Fin.val_succ,Fin.val_ofNat,')
+ if 'irreducible] HAdd.hAdd' in s:
+  if 'import AspisPinnedProductFiniteValues' not in s:s='import AspisPinnedProductFiniteValues\n'+s
+  literals=','.join(f'product_fin{n}_val{j:02}' for n in [2,4,5,7,10,22] for j in range(n))
+  if literals not in s:s=s.replace('Fin.val_ofNat,','Fin.val_ofNat,'+literals+',')
  p.write_text(s)
