@@ -78,7 +78,6 @@ theorem accepted_verifier_replay_off_global_collision
   rw [admitted_decision_cut _ pub proof .NONE admitted,admitted_decision_cut _ pub proof .NONE admitted,
     prepare_model_replay ContractNe ContractMap D pub proof item.input admitted image H,ctx.2.2.1]
   simp only [bind_ok,finishPrepare,core.result.Result.Insts.CoreOpsTry.branch]
-  simp only [bind_ok]
   exact tail
 
 /-- Post-query replay through the literal final decision on accepted runs,
