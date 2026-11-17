@@ -6863,3 +6863,13 @@ Open: the five-arm partition. Round 52's witness has a root in drawn.roots with 
 Diagnosis: the witness is WellFormed but publishes or draws a root that no build produced. WellFormedTree constrains the trees that ARE built; it does not say that every root the honest call puts into drawn.roots COMES FROM a build. That is a missing clause in the honest-prover premise, not a proof gap. In the real prover every published commitment root is the root of a tree it built.
 Next, round 54, ONE deliverable: add RootsBuilt to HonestCodeWellFormed. Every root that an honest call places in drawn.roots (received or published) is the root of a treeBuilt event of that call, at the right instance and tree kind. Give a violator (round 52's witness) and a satisfier, and record the source attachment in the same structured-stream item. Then derive owning-read coverage for every reused root from RootsBuilt, and instantiate the five-arm partition.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 54 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Added:
+- RootsBuilt and HonestCodeWellFormed2, with a violator (round 52's witness) and satisfiers;
+- owning-read coverage on the actual log.
+Open: the accepted-path/build ALIGNMENT, i.e. the accepted proof's opened path positions against the historical build's levels and indices. After that, the five-arm partition and attaching its terms.
+Note: rounds 47-54 each closed a distinct gap: structured runs, authentication pieces, provenance v2, paths, first-definer re-keying, RootsBuilt. The partition has not yet closed. So that progress can be measured, round 55 must also ENUMERATE every remaining obligation between its result and the instantiated partition, as a numbered list with no proofs, in addition to its one deliverable.
+Next, round 55, ONE deliverable: the accepted-path/build alignment, plus that enumerated list.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
