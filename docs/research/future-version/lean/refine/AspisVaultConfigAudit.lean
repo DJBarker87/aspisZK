@@ -1,0 +1,157 @@
+import AspisVaultInvariant
+
+#check @AspisRefine.Pool.VaultConfig.push_head
+#print axioms AspisRefine.Pool.VaultConfig.push_head
+#check @AspisRefine.Pool.VaultConfig.extend_head
+#print axioms AspisRefine.Pool.VaultConfig.extend_head
+#check @AspisRefine.Pool.VaultConfig.initial_push
+#print axioms AspisRefine.Pool.VaultConfig.initial_push
+#check @AspisRefine.Pool.VaultConfig.append_good
+#print axioms AspisRefine.Pool.VaultConfig.append_good
+#check @AspisRefine.Pool.VaultConfig.projected_return_log
+#print axioms AspisRefine.Pool.VaultConfig.projected_return_log
+#check @AspisRefine.Pool.VaultConfig.as8i_no_administrative_cpi
+#print axioms AspisRefine.Pool.VaultConfig.as8i_no_administrative_cpi
+#check @AspisRefine.Pool.VaultConfig.as8c_no_administrative_cpi
+#print axioms AspisRefine.Pool.VaultConfig.as8c_no_administrative_cpi
+#check @AspisRefine.Pool.VaultConfig.as8d_no_administrative_cpi
+#print axioms AspisRefine.Pool.VaultConfig.as8d_no_administrative_cpi
+#check @AspisRefine.Pool.VaultConfig.asq8_no_administrative_cpi
+#print axioms AspisRefine.Pool.VaultConfig.asq8_no_administrative_cpi
+#check @AspisRefine.Pool.VaultConfig.checked_copy
+#print axioms AspisRefine.Pool.VaultConfig.checked_copy
+#check @AspisRefine.Pool.VaultConfig.checked_existing
+#print axioms AspisRefine.Pool.VaultConfig.checked_existing
+#check @AspisRefine.Pool.VaultConfig.new_initialization_checked
+#print axioms AspisRefine.Pool.VaultConfig.new_initialization_checked
+#check @AspisRefine.Pool.VaultConfig.existing_plan_checked
+#print axioms AspisRefine.Pool.VaultConfig.existing_plan_checked
+#check @AspisRefine.Pool.VaultConfig.existing_initialization_no_calls
+#print axioms AspisRefine.Pool.VaultConfig.existing_initialization_no_calls
+#check @AspisRefine.Pool.VaultConfig.safe_processor_initialize_vault_account
+#print axioms AspisRefine.Pool.VaultConfig.safe_processor_initialize_vault_account
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_create_initialize_lane_if_needed_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_create_initialize_lane_if_needed_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_create_initialize_accounts_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_create_initialize_accounts_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_process_pair_forest_initialize_with_runtime_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_process_pair_forest_initialize_with_runtime_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_create_checkpoint_account_if_needed_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_create_checkpoint_account_if_needed_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_process_pair_forest_checkpoint_with_runtime_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_process_pair_forest_checkpoint_with_runtime_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_prepare_deposit_writable_page_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_prepare_deposit_writable_page_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_settle_deposit_transfer_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_settle_deposit_transfer_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_process_pair_forest_deposit_with_runtime_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_process_pair_forest_deposit_with_runtime_v1
+#check @AspisRefine.Pool.VaultConfig.safe_processor_create_pair_forest_nullifier_marker_if_needed_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_processor_create_pair_forest_nullifier_marker_if_needed_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_prepare_terminal_marker_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_prepare_terminal_marker_v1
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_settle_terminal_withdrawal_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_settle_terminal_withdrawal_v1
+#check @AspisRefine.Pool.VaultConfig.plan_checks_vault
+#print axioms AspisRefine.Pool.VaultConfig.plan_checks_vault
+#check @AspisRefine.Pool.VaultConfig.creation_initializes_vault
+#print axioms AspisRefine.Pool.VaultConfig.creation_initializes_vault
+#check @AspisRefine.Pool.VaultConfig.as8i_stages
+#print axioms AspisRefine.Pool.VaultConfig.as8i_stages
+#check @AspisRefine.Pool.VaultConfig.as8i_configuration_checked
+#print axioms AspisRefine.Pool.VaultConfig.as8i_configuration_checked
+#check @AspisRefine.Pool.VaultConfig.source_call_safe
+#print axioms AspisRefine.Pool.VaultConfig.source_call_safe
+#check @AspisRefine.Pool.VaultConfig.source_history_no_admin
+#print axioms AspisRefine.Pool.VaultConfig.source_history_no_admin
+#check @AspisRefine.Pool.VaultConfig.pool_vault_configuration_invariant
+#print axioms AspisRefine.Pool.VaultConfig.pool_vault_configuration_invariant
+#check @AspisRefine.Pool.VaultConfig.sim_processor_create_or_allocate_pda_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_processor_create_or_allocate_pda_v1
+#check @AspisRefine.Pool.VaultConfig.sim_processor_initialize_vault_account
+#print axioms AspisRefine.Pool.VaultConfig.sim_processor_initialize_vault_account
+#check @AspisRefine.Pool.VaultConfig.sim_processor_create_or_allocate_pda_copy_owner_and_account_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_processor_create_or_allocate_pda_copy_owner_and_account_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_create_initialize_lane_if_needed_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_create_initialize_lane_if_needed_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_create_initialize_accounts_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_create_initialize_accounts_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_process_pair_forest_initialize_with_runtime_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_process_pair_forest_initialize_with_runtime_v1
+#check @AspisRefine.Pool.VaultConfig.sim_processor_create_or_allocate_pda_copy_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_processor_create_or_allocate_pda_copy_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_create_checkpoint_account_if_needed_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_create_checkpoint_account_if_needed_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_process_pair_forest_checkpoint_with_runtime_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_process_pair_forest_checkpoint_with_runtime_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_prepare_deposit_writable_page_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_prepare_deposit_writable_page_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_settle_deposit_transfer_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_settle_deposit_transfer_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_process_pair_forest_deposit_with_runtime_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_process_pair_forest_deposit_with_runtime_v1
+#check @AspisRefine.Pool.VaultConfig.sim_processor_create_or_allocate_with_seed_copy_with_rent_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_processor_create_or_allocate_with_seed_copy_with_rent_v1
+#check @AspisRefine.Pool.VaultConfig.sim_processor_create_pair_forest_nullifier_marker_if_needed_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_processor_create_pair_forest_nullifier_marker_if_needed_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_prepare_terminal_marker_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_prepare_terminal_marker_v1
+#check @AspisRefine.Pool.VaultConfig.sim_pair_forest_settle_terminal_withdrawal_v1
+#print axioms AspisRefine.Pool.VaultConfig.sim_pair_forest_settle_terminal_withdrawal_v1
+#check @AspisRefine.Pool.VaultConfig.system_built_not_token
+#print axioms AspisRefine.Pool.VaultConfig.system_built_not_token
+#check @AspisRefine.Pool.VaultConfig.safe_no_admin
+#print axioms AspisRefine.Pool.VaultConfig.safe_no_admin
+#check @AspisRefine.Pool.VaultConfig.good_log_no_admin
+#print axioms AspisRefine.Pool.VaultConfig.good_log_no_admin
+#check @AspisRefine.Pool.VaultConfig.decoded_configured
+#print axioms AspisRefine.Pool.VaultConfig.decoded_configured
+#check @AspisRefine.Pool.VaultConfig.step_preserves
+#print axioms AspisRefine.Pool.VaultConfig.step_preserves
+#check @AspisRefine.Pool.VaultConfig.trace_preserves
+#print axioms AspisRefine.Pool.VaultConfig.trace_preserves
+#check @AspisRefine.Pool.VaultConfig.physical_persistence
+#print axioms AspisRefine.Pool.VaultConfig.physical_persistence
+#check @AspisRefine.Pool.VaultConfig.invoke_good
+#print axioms AspisRefine.Pool.VaultConfig.invoke_good
+#check @AspisRefine.Pool.VaultConfig.invoke_signed_good
+#print axioms AspisRefine.Pool.VaultConfig.invoke_signed_good
+#check @AspisRefine.Pool.VaultConfig.invoke_copy_v1_good
+#print axioms AspisRefine.Pool.VaultConfig.invoke_copy_v1_good
+#check @AspisRefine.Pool.VaultConfig.invoke_copy_two_v1_good
+#print axioms AspisRefine.Pool.VaultConfig.invoke_copy_two_v1_good
+#check @AspisRefine.Pool.VaultConfig.invoke_signed_copy_v1_good
+#print axioms AspisRefine.Pool.VaultConfig.invoke_signed_copy_v1_good
+#check @AspisRefine.Pool.VaultConfig.invoke_signed_copy_owner_and_account_v1_good
+#print axioms AspisRefine.Pool.VaultConfig.invoke_signed_copy_owner_and_account_v1_good
+#check @AspisRefine.Pool.VaultConfig.invoke_signed_copy_two_v1_good
+#print axioms AspisRefine.Pool.VaultConfig.invoke_signed_copy_two_v1_good
+#check @AspisRefine.Pool.VaultConfig.safe_create_pda
+#print axioms AspisRefine.Pool.VaultConfig.safe_create_pda
+#check @AspisRefine.Pool.VaultConfig.safe_processor_create_or_allocate_pda_copy_owner_and_account_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_processor_create_or_allocate_pda_copy_owner_and_account_v1
+#check @AspisRefine.Pool.VaultConfig.safe_processor_create_or_allocate_pda_copy_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_processor_create_or_allocate_pda_copy_v1
+#check @AspisRefine.Pool.VaultConfig.safe_processor_create_or_allocate_with_seed_copy_with_rent_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_processor_create_or_allocate_with_seed_copy_with_rent_v1
+#check @AspisRefine.Pool.VaultConfig.prepared_plan_safe
+#print axioms AspisRefine.Pool.VaultConfig.prepared_plan_safe
+#check @AspisRefine.Pool.VaultConfig.safe_pair_forest_process_pair_forest_terminal_v1
+#print axioms AspisRefine.Pool.VaultConfig.safe_pair_forest_process_pair_forest_terminal_v1
+#check @AspisRefine.Pool.VaultConfig.init_bytes_safe
+#print axioms AspisRefine.Pool.VaultConfig.init_bytes_safe
+#check @AspisRefine.Pool.VaultConfig.transfer_bytes_safe
+#print axioms AspisRefine.Pool.VaultConfig.transfer_bytes_safe
+#check @AspisRefine.Pool.VaultConfig.checked_transfer_safe
+#print axioms AspisRefine.Pool.VaultConfig.checked_transfer_safe
+#check @AspisRefine.Pool.VaultConfig.deposit_identity_safe
+#print axioms AspisRefine.Pool.VaultConfig.deposit_identity_safe
+#check @AspisRefine.Pool.VaultConfig.deposit_plan_safe
+#print axioms AspisRefine.Pool.VaultConfig.deposit_plan_safe
+#check @AspisRefine.Pool.VaultConfig.withdrawal_identity_safe
+#print axioms AspisRefine.Pool.VaultConfig.withdrawal_identity_safe
+#check @AspisRefine.Pool.VaultConfig.terminal_plan_safe
+#print axioms AspisRefine.Pool.VaultConfig.terminal_plan_safe
+
+#check AspisRefine.Pool.VaultConfig.RuntimeFaithful31
+#check AspisRefine.Pool.VaultConfig.Configured
