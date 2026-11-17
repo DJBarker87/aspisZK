@@ -873,3 +873,60 @@ This is a standard Solana runtime rule. The runtime's account-change checks allo
 Ruling: define RuntimeOwnerChange8 as a NAMED PENDING runtime trust row, like EntryOwner and RuntimeAtomic6. Quote the rule from the pinned validator source (cite the agave file and lines for the owner-change check at the toolchain/runtime version of record). Give a satisfier and a violator. Carry it as a hypothesis, NOT adopted, and send it to the owner through the other lead's batch. The proofs proceed conditionally on it.
 Next, round 9, ONE deliverable: with RuntimeOwnerChange8 as a named pending hypothesis, the per-WRITE Token-owner invariant and the receipt fold (vault endpoint amount = fold of the receipts' amountEffect3 effects).
 Status: target not yet established.
+
+## Round 9 — STOP: pinned CloseAccount reassigns the program owner
+
+Status: target not yet established.
+
+The ONE deliverable remains unproved. Source inspection found a genuine
+counterexample to the requested universal ingredient “Token never reassigns
+owner”: the lane's exact pinned reference Token processor
+3d53b934b90d5b5d5716553fbcbf63aa20a07c70 calls delete_account on successful
+CloseAccount (:706). Its on-chain helper assigns System (:1043), then resizes
+data to zero (:1044). This applies to an initialized, non-native, zero-amount
+account with a valid signing token authority and refund destination; it is not
+a malformed-input objection. It does not construct a close of the selected
+canonical vault under Root13 or refute the narrower receipt-fold conclusion.
+The binding false-obligation STOP applies; no false SPL projection is assumed.
+
+[ROUND9-STOP](VAULT-CONS-ROUND9-STOP.md) gives the exact call path, counterexample,
+immutable sources/lines and next deliverable. [ROUND9-INPUTS](VAULT-CONS-ROUND9-INPUTS.json)
+fingerprints the inputs and downloaded sources. The recorded runtime is
+solana-transaction-context 4.2.1 / Agave c4b48df969a9e4f121e14a389bd7bec34c752507;
+its instruction_accounts.rs:91–110 checks current owner, writability and
+zero/empty data. It has no executable check in set_owner. That extra clause
+needs separate version/feature justification. RuntimeOwnerChange8 is reported
+as a named pending proposal, NOT adopted or instantiated. No weaker contract
+is silently installed; no new Lean, hypothesis or theorem is added.
+
+Merged origin/future-version first to 546fefa383a. Ran a source/hash audit and
+[ROUND9-LANDING](VAULT-CONS-ROUND9-LANDING.json). No compile or unchanged gate
+ran; no new Pool-dependent proof credit is claimed. Accepted round-7 and
+round-13 X21 receipts are reused by reference only. EntryOwner and
+RuntimeAtomic6 remain pending. The per-WRITE induction and receipt-only
+per-committed-transaction endpoint fold remain open.
+
+Next: correct the SPL projection to cover CloseAccount's System-owner/empty-data
+outcome, resolve the runtime wording, and prove which owner-changing branches
+are unreachable for the selected vault from existing source/custody evidence
+at raw occurrence positions. No no-close or prefix-ownership premise is added.
+
+Out of scope: custody exclusion of unmatched debits (round 6); Frozen-input
+coverage; composition; the composed conservation proof; the deployment
+observation; NULLIFIER and double-spend. No deployment, transaction, wallet/key
+operation or cleanup occurred.
+
+Status: target not yet established.
+
+## Lead review of round 9 and corrected ruling (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. Both errors are MINE:
+(1) "legacy Token never reassigns owner" is FALSE: CloseAccount assigns System ownership (processor.rs:1043-1044);
+(2) the recorded Agave set_owner check (transaction-context/src/instruction_accounts.rs:91-110 at c4b48df969a) has no executable clause.
+Corrected ruling:
+- RuntimeOwnerChange8 is EXACTLY the three source-backed checks of set_owner: the current program is the old owner; the account is writable; the data is empty or all-zero. Quote them verbatim, with that satisfier and that violator. It remains a NAMED PENDING runtime row for the owner batch, in this corrected form.
+- Token clause: legacy Token changes an account's program owner ONLY in CloseAccount (cite processor.rs:1043-1044), as an SPL-LEGACY-EXEC21 projection.
+- Invariant: the vault's owner is legacy Token immediately before every WRITE to it that PRECEDES the first CloseAccount of the vault in the trace.
+- Fold: up to that point the receipt fold holds. A CloseAccount of the vault is already in the UNMATCHED class (round 4); excluding it is the custody step. It needs the owner's or close authority's signature; the close authority is None and the owner is the PDA.
+Round 10 ONE deliverable: the corrected RuntimeOwnerChange8 contract, the CloseAccount-only Token owner clause, the prefix invariant, and the receipt fold up to the first vault CloseAccount.
+Status: target not yet established.
