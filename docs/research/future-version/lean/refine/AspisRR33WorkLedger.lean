@@ -89,6 +89,45 @@ theorem experiment_work
   simp only [experiment, eval_bind, eval, List.append_nil, List.length_append]
   exact Nat.add_le_add (budget H) verifier
 
+/-- Source-to-model attachment of entryCap remains open; the implication
+itself uses no assumed total-work bound. -/
+theorem total_work
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (c_P c_sample Q_H Q_P : Nat) (entryCap : EntryQueryCap entry c_P)
+    (sampleCap : VisitTrace.SamplerQueryCap sample c_sample)
+    (nc pc : Nat → Seed) (adv : Adversary)
+    (budget : ∀ H, let r := eval H (game sample entry nc pc adv 0 [] [] 0)
+      r.2.hashCalls ≤ Q_H ∧ r.2.proverCalls ≤ Q_P)
+    (D : LiteralByteProtocol.Decoder) :
+    ∀ H, (eval H (experiment D AspisR33.dV_aspisR33
+      (game sample entry nc pc adv 0 [] [] 0))).1.length ≤
+        Q_H + c_P*Q_P + 1111 + c_sample*Q_P := by
+  have bound := experiment_work D (game sample entry nc pc adv 0 [] [] 0)
+    (Q_H+c_P*Q_P+c_sample*Q_P)
+    (game_budget sample entry c_P c_sample Q_H Q_P entryCap sampleCap nc pc adv budget)
+  intro H
+  have h := bound H
+  omega
+
+theorem empty_entry_cost (c_P : Nat) :
+    EntryQueryCap (fun (_ : Public) (_ : Witness) (_ : Seed) => .done none) c_P := by
+  intro x w s H valid
+  simp only [eval, List.length_nil]; omega
+
+theorem query_entry_fails_zero (a : Bytes) (x : Public) (w : Witness) (s : Seed)
+    (valid : LiteralProtocol.relation x w) :
+    ¬ EntryQueryCap (fun (_ : Public) (_ : Witness) (_ : Seed) =>
+      .ask a (fun _ => .done none)) 0 := by
+  intro cap
+  have bound := cap x w s (fun _ => default) valid
+  simp only [eval, List.length_cons, List.length_nil] at bound
+  omega
+
+#print axioms total_work
+#print axioms empty_entry_cost
+#print axioms query_entry_fails_zero
+#check @total_work
 #print axioms prove_cost
 #print axioms game_work
 #print axioms game_budget

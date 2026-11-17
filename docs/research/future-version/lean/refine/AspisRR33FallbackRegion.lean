@@ -9,7 +9,7 @@ namespace AspisRR.Round33
 open AspisR1 AspisRR.Round32
 
 /-- The residuals are separate inputs: no value is asserted for any of them. -/
-def residual (reuse wh sim erase alias : ℚ) : ℚ := reuse + wh + sim + erase + alias
+def residual (reuse wh sim erase aliasError : ℚ) : ℚ := reuse + wh + sim + erase + aliasError
 
 def fixedTerms (Q_H Q_P c_sample : Nat) : ℚ :=
   coreTerms Q_H + 975 * AspisPerStep.RowStarts.capMax +
@@ -19,27 +19,27 @@ def workBound (Q_H Q_P c_P c_sample : Nat) : Nat :=
   Q_H + c_P*Q_P + c_sample*Q_P + 1111
 
 def fallbackBound (Q_H Q_P c_P c_sample poleCap : Nat)
-    (reuse wh sim erase alias : ℚ) : ℚ :=
+    (reuse wh sim erase aliasError : ℚ) : ℚ :=
   campaignPoleFactor poleCap Q_P *
     (fixedTerms Q_H Q_P c_sample +
       BinCombinedMerkleCollision.kappa (workBound Q_H Q_P c_P c_sample) +
-      residual reuse wh sim erase alias)
+      residual reuse wh sim erase aliasError)
 
 def remainingMargin (Q_H Q_P c_sample poleCap : Nat)
-    (reuse wh sim erase alias : ℚ) : ℚ :=
+    (reuse wh sim erase aliasError : ℚ) : ℚ :=
   (((Q_H : ℚ)+1)/(2:ℚ)^100) / campaignPoleFactor poleCap Q_P -
-    fixedTerms Q_H Q_P c_sample - residual reuse wh sim erase alias
+    fixedTerms Q_H Q_P c_sample - residual reuse wh sim erase aliasError
 
 /-- Exact all-term rational test, after subtracting ALL five residuals and
 both verifier charges. It becomes a four-parameter region only after the
 residual functions and sampler cost have been established. -/
 theorem fallback_region_iff (Q_H Q_P c_P c_sample poleCap : Nat)
-    (reuse wh sim erase alias : ℚ)
+    (reuse wh sim erase aliasError : ℚ)
     (range : poleCap * AspisRR.Fixed.reductionMultiplicity < AspisRR.Fixed.rawChallengeCount) :
-    fallbackBound Q_H Q_P c_P c_sample poleCap reuse wh sim erase alias ≤
+    fallbackBound Q_H Q_P c_P c_sample poleCap reuse wh sim erase aliasError ≤
         ((Q_H : ℚ)+1)/(2:ℚ)^100 ↔
       6 * ((workBound Q_H Q_P c_P c_sample : Nat) : ℚ)^2 ≤
-        (2:ℚ)^256 * remainingMargin Q_H Q_P c_sample poleCap reuse wh sim erase alias := by
+        (2:ℚ)^256 * remainingMargin Q_H Q_P c_sample poleCap reuse wh sim erase aliasError := by
   have positive := campaignPoleFactor_positive poleCap Q_P range
   unfold fallbackBound remainingMargin
   rw [le_sub_iff_add_le, le_sub_iff_add_le, le_div_iff₀ positive]
@@ -51,10 +51,10 @@ theorem fallback_region_iff (Q_H Q_P c_P c_sample poleCap : Nat)
   constructor <;> intro h <;> nlinarith only [h]
 
 theorem fallback_normalised_iff (Q_H Q_P c_P c_sample poleCap : Nat)
-    (reuse wh sim erase alias : ℚ) :
-    fallbackBound Q_H Q_P c_P c_sample poleCap reuse wh sim erase alias / ((Q_H : ℚ)+1) ≤
+    (reuse wh sim erase aliasError : ℚ) :
+    fallbackBound Q_H Q_P c_P c_sample poleCap reuse wh sim erase aliasError / ((Q_H : ℚ)+1) ≤
         1/(2:ℚ)^100 ↔
-      fallbackBound Q_H Q_P c_P c_sample poleCap reuse wh sim erase alias ≤
+      fallbackBound Q_H Q_P c_P c_sample poleCap reuse wh sim erase aliasError ≤
         ((Q_H : ℚ)+1)/(2:ℚ)^100 := by
   rw [div_le_iff₀ (show (0:ℚ) < (Q_H:ℚ)+1 by positivity)]
   constructor <;> intro h <;> nlinarith only [h]
@@ -90,7 +90,7 @@ theorem baseline_passes_28 : baseline 28 ≤ (29:ℚ)/(2:ℚ)^100 := by
 For other costs/errors use fallback_region_iff, not the number 28. -/
 theorem baseline_minimum :
     baseline 28 ≤ (29:ℚ)/(2:ℚ)^100 ∧
-      ∀ Q_H < 28, ((Q_H:ℚ)+1)/(2:ℚ)^100 < baseline Q_H :=
+      ∀ (Q_H : Nat), Q_H < 28 → ((Q_H:ℚ)+1)/(2:ℚ)^100 < baseline Q_H :=
   ⟨baseline_passes_28, fun Q_H h => baseline_fails_through_27 Q_H (by omega)⟩
 
 #print axioms fallback_region_iff
