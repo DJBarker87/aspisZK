@@ -18,10 +18,15 @@ theorem frontier_validation_next (a : Array (Array U32 8#usize) 20#usize)
   have hl : a.val.length = 20 := by have := a.property; scalar_tac
   have hindex : Array.index_usize a i = .ok (a.val[i.val]'(by omega)) := by
     simp [Array.index_usize,hl,hi]
+  have hlen : Slice.len (Array.to_slice a) = 20#usize := by
+    apply UScalar.val_eq_imp
+    simp [Array.to_slice,Slice.len,Slice.length,hl]
+  have hlt : i < 20#usize := by
+    simpa only [UScalar.lt_equiv,UScalar.ofNatCore_val_eq] using hi
   unfold validate_verified_afterstate_loop at h
   rw [loop.eq_1] at h
-  simp only [validate_verified_afterstate_loop.body,Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.lift,Aeneas.Std.bind_ok,
-    AspisRefine.Payment.Codecs.itree_to_std,Array.to_slice,Slice.from_val,Slice.len,Slice.length,UScalar.lt_equiv,UScalar.ofNatCore_val_eq,hl,hi,ite_true] at h
+  simp only [validate_verified_afterstate_loop.body,Aeneas.Std.lift,Aeneas.Std.bind_ok,
+    hlen,hlt,ite_true,Aeneas.Std.bind_assoc] at h
   rw [hindex] at h
   simp only [Aeneas.Std.bind_ok] at h
   obtain ⟨b,hb,h⟩ := bind_ok_inv _ _ _ h
