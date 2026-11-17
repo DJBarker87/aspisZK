@@ -111,6 +111,7 @@ for root in roots:
  imports=f'import {previous}\n'
  if previous=='AspisPinnedTerminalHigh00':imports+=f'import {previousCells}\n'
  s=imports+head+opacity+root['attributes']
+ blocks=[]
  work=[];count=0
  for i,node in enumerate(root['dag']):
   op=node['op'];args=node['args']
@@ -119,15 +120,24 @@ for root in roots:
   if cost>=45 or i==len(root['dag'])-1:
    nm='Terminal'+label if i==len(root['dag'])-1 else f'Terminal{label}Checkpoint{i}'
    path=','.join(map(str,node['path']))
-   s+=f'theorem {nm} : terminal_subterm% ({root["term"]}) via [{path}] = {w(values[tag][i])} := by terminal_certificate\n'
-   s+=f'terminal_fact {nm}\n#print axioms {nm}\n'
+   blocks.append(f'theorem {nm} : terminal_subterm% ({root["term"]}) via [{path}] = {w(values[tag][i])} := by terminal_certificate\n'+f'terminal_fact {nm}\n#print axioms {nm}\n')
    cost=0;count+=1
   work.append(cost)
+ registration=''
  if tag.startswith(('high','low','pattern','main')):
   kind='lane' if tag.startswith('main') else ''.join(c for c in tag if c.isalpha())
   ix=int(''.join(c for c in tag if c.isdigit()))
-  s+=f'terminal_cell Terminal{label} cell_key "{kind};{ix}"\n'
- emit(n,s+end);mods.append(n);previous=n
+  registration=f'terminal_cell Terminal{label} cell_key "{kind};{ix}"\n'
+ if len(blocks)>96:
+  partprev=previous
+  for j in range(0,len(blocks),64):
+   part=n+f'Part{j//64:02}'
+   body=f'import {partprev}\n'+head+opacity+root['attributes']+''.join(blocks[j:j+64])
+   if j+64>=len(blocks):body+=registration
+   emit(part,body+end);mods.append(part);partprev=part
+  emit(n,f'import {partprev}\n#print axioms AspisRefine.PinnedArithmetic.Terminal{label}\n')
+ else:emit(n,s+''.join(blocks)+registration+end)
+ mods.append(n);previous=n
  summary.append(dict(tag=tag,module=n,root_value=values[tag][-1],nodes=len(root['dag']),checkpoints=count))
 for fn,data in [('P3-JOIN-R41-MODULES.json',mods),('P3-JOIN-R41-SUMMARY.json',summary)]:
  text=json.dumps(data,indent=2)+'\n';fp=base/fn
