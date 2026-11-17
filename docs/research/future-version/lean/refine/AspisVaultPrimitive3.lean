@@ -33,16 +33,12 @@ theorem replaceAmount_configuration (bytes amount : List U8)
     (size : 72 ≤ bytes.length) (amountSize : amount.length = 8) :
     (replaceAmount bytes amount).take 64 ++ (replaceAmount bytes amount).drop 72 =
       bytes.take 64 ++ bytes.drop 72 := by
-  have prefixSize : (bytes.take 64).length = 64 := by
-    rw [List.length_take]
-    omega
+  have prefixBound : 64 ≤ bytes.length := by omega
   have head : (replaceAmount bytes amount).take 64 = bytes.take 64 := by
-    simp only [replaceAmount, List.take_append, prefixSize]
-    simp
+    simp [replaceAmount, List.take_append, List.take_take, amountSize,
+      Nat.min_eq_left prefixBound]
   have tail : (replaceAmount bytes amount).drop 72 = bytes.drop 72 := by
-    simp only [replaceAmount, List.drop_append, List.length_append, prefixSize,
-      amountSize]
-    simp
+    simp [replaceAmount, List.drop_append, amountSize, Nat.min_eq_left prefixBound]
   rw [head,tail]
 
 /-- An actual input account whose entry owner differs from Token cannot be
