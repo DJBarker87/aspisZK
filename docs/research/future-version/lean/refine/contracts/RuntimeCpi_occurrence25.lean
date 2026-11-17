@@ -71,6 +71,12 @@ def Outcome.succeeded {α : Type} : Outcome α → Bool
   | .ok _ => true
   | _ => false
 
+/-- A returned ProgramError can be caught by a source continuation; an
+Aeneas abort/divergence cannot. The terminal caller propagates its invoke errors. -/
+def Outcome.returned {α : Type} : Outcome α → Bool
+  | .ok _ | .error _ => true
+  | .abort _ | .diverge => false
+
 abbrev ReturnData := Option (solana_pubkey.Pubkey × alloc.vec.Vec U8)
 
 /-- Observation data, not custody or effect assertions. -/
@@ -254,8 +260,9 @@ def _root_.AspisContracts.RuntimeCpi.occurrence25
 end AspisX2
 namespace AspisRefine.Occurrence25
 
-/-- Composition of operational observations (clause 5). A failed step can only
-end a reached prefix. No rule skips a failed step and continues evaluating.
+/-- Composition of operational observations (clause 5). An abort/divergence can only
+end a reached prefix. A returned ProgramError may be caught by source control
+flow; propagation ends the prefix instead. No rule skips a reached operation.
 At transaction position ri the root starts at parent=[ri], cursor=0.
 This is an operational derivation type, not a theorem that a supplied validator
 root has such a derivation. -/
@@ -266,7 +273,7 @@ inductive Sequence (step : Step) (parent : List Nat) :
       (failed : out.result.succeeded = false) :
       Sequence step parent k s [op] [out] out.cursor out.after
   | next (k s op out ops outs endCursor after)
-      (h : step parent k op s out) (success : out.result.succeeded = true)
+      (h : step parent k op s out) (returned : out.result.returned = true)
       (rest : Sequence step parent out.cursor out.after ops outs endCursor after) :
       Sequence step parent k s (op :: ops) (out :: outs) endCursor after
 
