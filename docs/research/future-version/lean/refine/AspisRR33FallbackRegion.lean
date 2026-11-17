@@ -41,13 +41,19 @@ theorem fallback_region_iff (Q_H Q_P c_P c_sample poleCap : Nat)
       6 * ((workBound Q_H Q_P c_P c_sample : Nat) : ℚ)^2 ≤
         (2:ℚ)^256 * remainingMargin Q_H Q_P c_sample poleCap reuse wh sim erase aliasError := by
   have positive := campaignPoleFactor_positive poleCap Q_P range
-  unfold fallbackBound remainingMargin
-  rw [le_sub_iff_add_le, le_sub_iff_add_le, le_div_iff₀ positive]
   have collision : BinCombinedMerkleCollision.kappa (workBound Q_H Q_P c_P c_sample) =
       6 * ((workBound Q_H Q_P c_P c_sample : Nat) : ℚ)^2 / (2:ℚ)^256 := by
     unfold BinCombinedMerkleCollision.kappa
     norm_num
-  rw [collision]
+  have scaled : BinCombinedMerkleCollision.kappa (workBound Q_H Q_P c_P c_sample) ≤
+      remainingMargin Q_H Q_P c_sample poleCap reuse wh sim erase aliasError ↔
+      6 * ((workBound Q_H Q_P c_P c_sample : Nat) : ℚ)^2 ≤
+        (2:ℚ)^256 * remainingMargin Q_H Q_P c_sample poleCap reuse wh sim erase aliasError := by
+    rw [collision, div_le_iff₀ (show (0:ℚ) < 2^256 by positivity)]
+    simp only [mul_comm]
+  rw [← scaled]
+  unfold fallbackBound remainingMargin
+  rw [le_sub_iff_add_le, le_sub_iff_add_le, le_div_iff₀ positive]
   constructor <;> intro h <;> nlinarith only [h]
 
 theorem fallback_normalised_iff (Q_H Q_P c_P c_sample poleCap : Nat)
