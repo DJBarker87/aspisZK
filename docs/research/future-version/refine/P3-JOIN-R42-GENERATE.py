@@ -26,7 +26,12 @@ def cell(name,c,x,a):
  if a==zero:
   exceptions.append(name)
   return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(c)} := by\n  exact horner_zero_cell _ _\n',c
- return ordinary_cell(name,c,x,a)
+ if name.startswith(('First00Slot0','First00Slot1')):return ordinary_cell(name,c,x,a)
+ raw=plus(c,times(x,a));v=reduced(raw)
+ args=' '.join(map(str,c+x+a+v))
+ txt=f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_cells {args}\n'
+ for r,z in zip(raw,v):txt+=f"    ((ZMod.intCast_eq_intCast_iff' ({r}) {z} {p}).mpr (by norm_num))\n"
+ return txt,v
 def scalar(raw,z):return f"(by norm_num; exact (ZMod.intCast_eq_intCast_iff' ({raw}) {z} {p}).mpr (by norm_num))"
 G=tuple(map(int,re.search(r'def PinnedGamma.*word ([\d ]+)',(out/'AspisPinnedClaimedValue.lean').read_text())[1].split()))
 A=challenge(90,8)
@@ -65,7 +70,7 @@ for i,q in enumerate(qs):
  for name in [f'{stem}Decode0',f'{stem}Decode1']+[f'{stem}Word{t}' for t in range(4)]:s+=f'#print axioms {name}\n'
  emit('AspisPinned'+m,s+end);mods.append('AspisPinned'+m)
  for t,vs in enumerate(lanes):
-  tag=stem+f'Slot{t}';s=f'import AspisPinned{m}\n'+head+extra;acc=zero;rs={29:zero}
+  tag=stem+f'Slot{t}';s=f'import AspisPinned{m}\n'+('' if i==0 and t<2 else 'import AspisPinnedFirstCells\n')+head+extra;acc=zero;rs={29:zero}
   for j in reversed(range(29)):
    txt,acc=cell(tag+f'Cell{j}',vs[j],G,acc);s+=txt;rs[j]=acc
   s+=f'def {tag}Tail29 : List WideExact := []\n'
