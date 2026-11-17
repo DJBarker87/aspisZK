@@ -1,6 +1,7 @@
 import AspisPinnedMatchingRead
 import AspisPinnedOpeningBoundaryArithmetic
 import AspisPinnedDerivedRow
+import AspisHonestTowerOperations
 
 /-! Opening boundaries and the first derived operand on the actual source input.
 These do not assert the semantic terminal or either residual check. -/
@@ -15,6 +16,7 @@ open AspisRefine.Pinned
 attribute [local irreducible] PinnedCircle0 PinnedCircle1 GammaSum5Low PinnedC0 PinnedY
   Opening0Coefficients Opening1Coefficients FinalMessageValues PinnedGamma PinnedKappa
   Opening0Point Opening1Point words
+attribute [local irreducible] QuadraticAlgebra.instField ZMod.instField
 
 /-- Both scalar boundary checks depend only on the decoded payloads and
 reached challenges; no relation between words or functionals is required. -/
@@ -25,7 +27,9 @@ theorem pinned_payload_boundaries (view : LiteralOpeningView.View) :
   dsimp only [AspisOneTx.Boundaries,SelectedOpeningData.data,PinnedOpeningPayloads,
     OpeningPolynomialView.firstPolynomial,OpeningPolynomialView.secondPolynomial]
   rw [PinnedYFromPayloads]
-  exact ⟨OpeningBoundaryJoin,FirstOpeningBoundaryJoin⟩
+  constructor
+  · exact OpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul _ _)
+  · exact FirstOpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul _ _)
 
 /-- The strict matching read is precisely the data field chosen by input. -/
 theorem pinned_input_opening_checks_of_recorded (D : LiteralByteProtocol.Decoder)
