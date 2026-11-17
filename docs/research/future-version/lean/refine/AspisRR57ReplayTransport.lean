@@ -193,6 +193,87 @@ theorem first_definer (x0 : Public) (es : List Cell) (a : Bytes) (r : Read) :
     exact ⟨(Provenance.first_spec _ _ _).mp hit,by rw [values,hit]; rfl,by simp [report,origins,hit]⟩
   · intro h; exact (Provenance.first_spec _ _ _).mpr h.1
 
+/-- Erased reads and the call ledger have the same length/order of addresses.
+Absolute structured indices are independent of erased widths. -/
+theorem call_addresses (x : Public) (k j : Nat) (es : List SEvent) :
+    (callLedger x k j es).map Read.address =
+      ((es.flatMap SEvent.erase).flatMap (eventReads x)).map Prod.fst := by
+  induction es generalizing j with
+  | nil => rfl
+  | cons e es ih =>
+    simp [callLedger,eventLedger,ih,List.flatMap_append,List.map_append,List.map_map]
+
+theorem reads_addresses (s : Acc) (rs : List (Bytes × State)) :
+    (rs.foldl readOne s).log.map Prod.fst = s.log.map Prod.fst ++ rs.map Prod.fst := by
+  induction rs generalizing s with
+  | nil => simp
+  | cons av rs ih => simp [List.foldl_cons,ih,readOne,List.map_append,List.append_assoc]
+
+theorem step_addresses (x : Public) (s : Acc) (e : Event) :
+    (step x s e).log.map Prod.fst = s.log.map Prod.fst ++ (eventReads x e).map Prod.fst := by
+  cases e with
+  | save l => simp [step,eventReads]
+  | «prefix» a d b => exact reads_addresses _ _
+  | query f v p c o => exact reads_addresses _ _
+  | opening l =>
+    cases hit : s.table l.address <;> simp [step,eventReads,hit,readOne,List.map_append]
+
+theorem events_addresses (x : Public) (s : Acc) (es : List Event) :
+    (es.foldl (step x) s).log.map Prod.fst =
+      s.log.map Prod.fst ++ (es.flatMap (eventReads x)).map Prod.fst := by
+  induction es generalizing s with
+  | nil => simp
+  | cons e es ih => simp [List.foldl_cons,ih,step_addresses,List.map_append,List.append_assoc]
+
+theorem drive_addresses (x0 : Public) (k : Nat) (s : PrefixState) (es : List Cell)
+    (aligned : s.ledger.map Read.address = s.history.log.map Prod.fst) :
+    (drive x0 k s es).ledger.map Read.address = (drive x0 k s es).history.log.map Prod.fst := by
+  induction es generalizing k s with
+  | nil => exact aligned
+  | cons e es ih =>
+    apply ih
+    cases e with
+    | outside source a v => simpa [advance,Cell.occurrence,readOne,List.map_append] using aligned
+    | call x h c =>
+      simp only [advance,Cell.occurrence,Cell.publicInput,List.map_append,occurrenceLedger]
+      rw [call_addresses,execute,events_addresses]
+      simpa using congrArg (fun xs => xs ++
+        ((c.privateRun.events.flatMap SEvent.erase).flatMap (eventReads x)).map Prod.fst) aligned
+
+def received (H : Bytes → State) (r : Read) : Bytes × State := (r.address,H r.address)
+
+theorem received_log (H : Bytes → State) (x0 : Public) (es : List Cell)
+    (consistent : ∀ av ∈ (drive x0 0 Provenance.empty es).history.log, av.2 = H av.1) :
+    (drive x0 0 Provenance.empty es).ledger.map (received H) =
+      (drive x0 0 Provenance.empty es).history.log := by
+  have addresses := drive_addresses x0 0 Provenance.empty es rfl
+  have eq : ((drive x0 0 Provenance.empty es).history.log.map Prod.fst).map
+      (fun a => (a,H a)) = (drive x0 0 Provenance.empty es).history.log := by
+    rw [List.map_map]
+    apply List.map_id_of_mem
+    intro av mem
+    exact Prod.ext rfl (consistent av mem).symm
+  rw [← eq,← addresses,List.map_map]
+  rfl
+
+/-- All prior first definers survive the complete continuation, including
+cached calls. Uses the same cache law as Round53; no freshness premise. -/
+theorem drive_cache_report (x0 : Public) (k : Nat) (s : PrefixState)
+    (es : List Cell) (a : Bytes) (r : Read) (hit : Provenance.first s.ledger a = some r) :
+    report (drive x0 k s es) a = some r.origin := by
+  induction es generalizing k s with
+  | nil => simp [drive,report,origins,hit]
+  | cons e es ih =>
+    apply ih
+    exact Provenance.cache_hit _ _ a r hit
+
+#print axioms call_addresses
+#print axioms reads_addresses
+#print axioms step_addresses
+#print axioms events_addresses
+#print axioms drive_addresses
+#print axioms received_log
+#print axioms drive_cache_report
 #print axioms outside_step
 #print axioms finish_agrees
 #print axioms drive_projection

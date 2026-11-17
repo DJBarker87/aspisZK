@@ -167,6 +167,8 @@ theorem operational_linear (H : Bytes → State) (n c : Nat)
   · rw [raw_append,head.2,outside_raw,trace_log_seq,trace_log_seq]
     rw [congrArg Prod.fst (VisitTrace.run_projection H _),VisitTrace.erase_lift]
     simp only [VisitTrace.run,List.append_nil]
+    congr 1
+    rw [congrArg Prod.fst (VisitTrace.run_projection H _),VisitTrace.erase_lift]
 
 #print axioms finish_append
 #print axioms raw_append
