@@ -129,6 +129,28 @@ theorem terminal_log_ranges {R : Type}
     · cases marker
       exact Or.inr ⟨Or.inr (Or.inr ⟨rfl,range_facts _ _ _ _ (by assumption)⟩),rfl,by assumption⟩
 
+open Lean Meta Elab Tactic in
+elab "dedup_write_source6" : tactic => withMainContext do
+  let mut seen : Array (Expr × Expr × Expr) := #[]
+  for decl in ← getLCtx do
+    let ty := (← instantiateMVars decl.type).consumeMData
+    unless ty.isAppOfArity ``Eq 3 do continue
+    let lhs := ty.getAppArgs[1]!
+    let rhs := ty.getAppArgs[2]!
+    unless rhs.isAppOf ``Aeneas.Std.Result.ok do continue
+    let val := rhs.getAppArgs.back!
+    for (oldLhs,oldVal,oldProof) in seen do
+      unless oldLhs == lhs do continue
+      if ← isDefEq oldVal val then continue
+      let oldSyn ← Term.exprToSyntax oldProof
+      let newSyn ← Term.exprToSyntax (mkFVar decl.fvarId)
+      evalTactic (← `(tactic|
+        have duplicate := Result.ok_injective (($oldSyn).symm.trans $newSyn)
+        cases duplicate))
+      return
+    seen := seen.push (lhs,val,mkFVar decl.fvarId)
+  throwError "no distinct repeated source result"
+
 /-- AS8I: all nine actual WRITEs. Slot 0 is master; slots 1--8 are
 lanes. The created-copy length route is retained in initialize_data_len_v1. -/
 theorem initialize_log_ranges {R : Type}
@@ -158,6 +180,7 @@ theorem initialize_log_ranges {R : Type}
     all_goals
       simp only [Aeneas.Std.lift,Result.ok.injEq] at *
       subst_vars
+      repeat' dedup_write_source6
       simp only [pair_forest.FOREST_MASTER_ACCOUNT_INDEX,initialize_lane_index 0#usize 1#usize (by decide) (by rfl),
         initialize_lane_index 1#usize 2#usize (by decide) (by rfl),
         initialize_lane_index 2#usize 3#usize (by decide) (by rfl),
@@ -171,26 +194,33 @@ theorem initialize_log_ranges {R : Type}
       intro a start stop bytes answer member
       simp only [List.mem_append,List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at member
       rcases member with member | member | member | member | member | member | member | member | member
-      all_goals cases member
-      all_goals first
-      | (refine ⟨0#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨1#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨2#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨3#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨4#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨5#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨6#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨7#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
-      | (refine ⟨8#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-         exact range_facts _ _ _ _ (by assumption))
+      · cases member
+        refine ⟨0#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
+      · cases member
+        refine ⟨1#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
+      · cases member
+        refine ⟨2#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
+      · cases member
+        refine ⟨3#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
+      · cases member
+        refine ⟨4#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
+      · cases member
+        refine ⟨5#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
+      · cases member
+        refine ⟨6#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
+      · cases member
+        refine ⟨7#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
+      · cases member
+        refine ⟨8#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
+        exact range_facts _ _ _ _ (by assumption)
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
