@@ -114,7 +114,11 @@ theorem pinned_model_accepted_run_of_recorded (D : LiteralByteProtocol.Decoder)
     subst q
     constructor
     · unfold AspisAcceptance.FirstBatch
-      exact hf (SelectedChallengeMap.rhoOf i.rho)
+      trace_state
+      trace "BATCH WITNESS:"
+      have hh := hf (SelectedChallengeMap.rhoOf i.rho)
+      trace_state
+      exact hh
     · exact hfinal
   have hl : tr.rounds.length = 40 := by
     simp only [tr,LiteralTranscript.erasePrefix,List.length_map,pinnedTranscript,
