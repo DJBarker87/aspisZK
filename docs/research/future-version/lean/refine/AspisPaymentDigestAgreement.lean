@@ -59,7 +59,8 @@ open Lean Elab Tactic Meta in
 elab "codec_cases" : tactic => withoutRecover <| withMainContext do
   for d in (← getLCtx).getFVarIds.reverse do
     let ty ← whnf (← inferType (mkFVar d))
-    if ty.isAppOf ``core.result.Result || ty.isAppOf ``core.ops.control_flow.ControlFlow then
+    if ty.isAppOf ``core.result.Result || ty.isAppOf ``core.ops.control_flow.ControlFlow ||
+        ty.isConstOf ``AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind then
       let goals ← (← getMainGoal).cases d
       replaceMainGoal (goals.toList.map (·.mvarId))
       return
@@ -76,7 +77,7 @@ elab "codec_simp" : tactic => withoutRecover <| withMainContext do
 
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
-  repeat' (first | codec_simp | (rw [mapOuter_bind]) | codec_bind | codec_pure | codec_split | codec_cases))
+  repeat' (first | codec_simp | (rw [mapOuter_bind]) | codec_bind | codec_pure | codec_cases | codec_split))
 
 /-- Both canonical digest readers preserve every outer effect. Their sole
 inner rejection is NonCanonicalDigest. No canonicality premise is assumed. -/
