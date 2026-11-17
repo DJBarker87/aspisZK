@@ -7,7 +7,7 @@ it does not identify the source-produced roots with the drawn-root observer. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round36
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.KSSelectedScan AspisRR.VisitTrace
