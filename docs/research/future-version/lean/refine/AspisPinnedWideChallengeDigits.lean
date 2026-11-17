@@ -2,7 +2,6 @@ import AspisPinnedChallengeDigits
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
-open AspisWideTower AspisV8R15.ExactTowerBase
 open AspisV8R19.SourceDuplexStep AspisCircleGroupOrder
 
 theorem wide_of_digits (s : State) (d : Fin 8 → Fin P)
