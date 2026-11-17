@@ -1757,3 +1757,798 @@ NOT done: the vacuity repair added to the host note while this round ran. That c
 The per-query RR_honest bound remains unproved, so Q_H ≥ Q_P·c stays.
 Next (round 18): the vacuity repair and guard table for ALL simulator-side Props, old and new; then resume the capMax/mixed-KS transport.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 18 — partial vacuity repair and execution guards (incomplete)
+
+Status: target not yet established. This round does **not** fulfill the full
+round-18 brief. In particular the ALL-Props guard table has open rows, the
+joint toy covers six properties only, and most source-dependent consumers
+have not been rerouted. The remaining source definitions are unfinished work;
+no theorem that those definitions are impossible is asserted.
+
+### Inputs, scope and environment
+
+Merged origin/future-version by fast-forward from 0f573ffb117 to
+6801ef65447fb15b67ab28f12aa8145dd655b86d before editing or compiling. Read
+/Users/dominic/ZK/AGENTS.md completely, the landed correction in
+RR-LEAN-20261116.md and ONE-TRANSACTION-GAME 12.8, and the complete host
+p0/rr/LEAD-NOTES.md. The latter is retained verbatim and hashed in
+RR-LEAN-ROUND18-ENV.json. Its vacuity, violator and joint-satisfiability
+rulings remain binding; the open rows below have NOT passed those rulings.
+
+All new Lean is confined to new AspisRRObligation* modules. No landed Lean,
+Rust, emission, Aeneas library, key or account was changed. Client source
+citations were read with git show at ea976ef67b607cd4895de3663cc24d4e05965f87;
+these are not attributed to the verifier emission pin. check_env.sh rechecked
+all four pinned emission hashes successfully. Fifty-three unchanged RR source
+files hash-match the host lane sources; their existing objects were reused
+by reference. No cold dependency build or package/full-manifest replay ran.
+
+The environment is the OLD verifier environment with the mandatory bind-first
+correction: W/p0/rr/objs:$(cat W/p0/lead/lean_path_verifier_bind.txt), not the
+pre-correction lean_path_verifier.txt. Full paths are in every compile receipt.
+Each launch checked p0/HOLD, then used FV_CAP_G=8 fv_slot.sh in a single scope
+with MemoryHigh=6 GiB, MemoryMax=8 GiB and MemorySwapMax=0. There was never
+more than one lane compile scope running. Admission logs record the host
+reservations and available memory. No large build, arithmetic elimination,
+SBF rebuild or generated certificate was launched.
+
+### What is established
+
+* Fixed byte constructors: H(PB)'s input, precommit binding with version 1,
+  this call's digest and public nonce, the two literal little-endian fingerprint
+  words, salted leaves, binary nodes, semantic start/absorption, opening
+  absorption, squeeze and advance. These are source-reading/model helpers,
+  **not** an exhaustive footprint or a causal provenance theorem.
+* A fixed coordinate opening schedule: C1 and C2 at u, folded at u/4. Its
+  cardinality is at most 3|U|, hence 66 when |U| <= 22. The scanner-bound
+  hypothesis is retained; this does not identify the reached source scanner,
+  completion observer, address set or serialized proof bytes.
+* S3Fixed fixes the raw challenge grammar to state32 || 01 and retains old
+  S3's full causal uniform-ROM realization. It additionally states support
+  non-programming explicitly. That conjunct is a NEW retained conformance
+  requirement; this round does not prove it follows from the old signed-list
+  event law, nor that the source simulator meets it. The no-programming
+  consumer is only projection of that requirement, not a privacy proof.
+  Its concrete challenge-programming violator fails. It retains its programmed
+  pair in the log, preserves prior entries, installs only if absent, and flags
+  cached conflicts; failure is proved by its deliberate challenge write.
+* S1Fixed pins delta = 856*c/N, N=2^256, q=(2^31-1)^4,
+  c=(N+q-1)/q. Proved 0 <= delta < 1 by small (256-bit) integer arithmetic.
+  Real, reachability and epsilon remain explicit inputs, as in old S1. This
+  numerical pin does not supply their source instances or the Rspend+/ModelRel
+  domain join. The toy uses every history, epsilon zero and an explicit abort
+  Real. It makes no statement about client Real.
+* ChronologicalProviderFixed retains the original positive-tape causal-code
+  contract. ConditionalTableLawFixed independently requires positive n and
+  normalized nonnegative S laws. OperationalRealizationFixed independently
+  requires positive n. Their three consumer theorems are rerouted below.
+  The causal code is still explicit data awaiting its concrete source instance.
+* ONE joint toy, abort_joint_six_fixed, satisfies S1Fixed (toy Real, all
+  histories, epsilon zero), S3Fixed, S5, ChronologicalProviderFixed,
+  ConditionalTableLawFixed and OperationalRealizationFixed. Its tape has one
+  element; it preserves the incoming table and performs no reads/programming.
+  It is not a joint satisfier for all requested round-18 Props.
+* Formal diagnostics for old interfaces: any S can satisfy old S6' by building
+  allowed labels from its completed log; SourcePaths accepts an always-None
+  annotation; DecoderPaths accepts an always-False relevant predicate; free S4
+  publication can be reply; S1 with empty reachability imposes no comparison;
+  OperationalRealization can always be met by choosing sim to be code's
+  projection; ConditionalTableLaw alone accepts an empty law with n=0.
+  The last escape does NOT apply to the old joint pair with the SAME positive
+  n supplied by ChronologicalProvider. The operational projection diagnostic
+  does not invalidate the equality join when BOTH programs are source-fixed.
+
+### Guard table — every requested simulator-side property
+
+The namespace for new guards/toys is AspisRR.Fixed. "Open" means there is no
+claimed guard or satisfier for the required fixed form, not a passed row.
+SIM-CONFORMANCE.md references are local reading/model evidence, not landed
+source conformance theorems. No absent theorem is assigned an invented name.
+
+| Prop | Violator lemma | Satisfier | Current status / commit |
+|---|---|---|---|
+| S1Fixed | empty_simulator_fails_S1Fixed (valid-domain x,w supplied) | abort_satisfies_S1Fixed; abort_joint_six_fixed, toy Real only | New model guards; actual privacy S1 and nontrivial epsilon remain pending. Local conformance note G:88-90 row is pending; no matching theorem found. |
+| S3Fixed | challenge_programmer_fails | abort_satisfies_S3Fixed; abort_joint_six_fixed | New model guards. Source complete causal realization pending. Local DefinitionLaw.stagewise_no_programming proves a smaller syntactic property, not this Prop. |
+| S5 (already no free observers) | wrong_statement_fails_S5 (valid-domain x,w and a different reply statement supplied) | abort_satisfies_S5; abort_joint_six_fixed | New model guards; source simulator instance pending. |
+| S2 (programming spec law) | Open for a source-fixed spec | Open for a source-fixed spec | The arbitrary spec projection is still contentless. Original no-overwrite/log/fresh-or-conflict clauses retain content. No uniform joint law supplied. |
+| S6PrimeFixed / S6'Fixed | Open; required fixed Prop not declared | Open | Grammar constructors only. Fixed whole footprint, call metadata and draws observer not supplied. Old all-S counterexample is old_scope_all_simulators, NOT a guard for a repaired Prop. |
+| DrawsFresh | Open; required Prop not declared | Open | Needs actual draw/received-answer provenance and explicit pre-call guessing charge; no zero charge or unit allowance substituted. Local FreshTranscript remains pending. |
+| DrawsCausal | Open; required Prop not declared | Open | Needs same call randomness/answers and no earlier-query dependence; not inferred from a completed log. |
+| S2PlusFixed | Open; required Prop not declared | Open | openingSchedule is fixed at coordinate level only. Exact completion/save/install observer and source schedule/address pullback still missing. StagewiseS2.stage_invariant and committed_label_installed at local 17fda3f3558 are smaller model evidence, not this instance. |
+| PoleSetBoundFixed | Open; required Prop not declared | Open | Emitted/model witness-to-slot set attachment not supplied. Keep 856. Local refusal/conformance emitted PoleSetBound row is pending; no matching conformance theorem found. |
+| PoleAfterCommitFixed | Open; required Prop not declared | Open | host_semantic.rs:322-327,484-487 and r1_wire.rs:300-314,335-337 are source ordering readings, not fixed chronological observers. No isPole=False substitute. |
+| S4Fixed | Open; required Prop not declared | Open | Actual published-bytes observer/G-BROADCAST not supplied. CallRecord has reply/table/log/programmed/conflict, not an independent publication event. Choosing reply again would repeat the identified defect. |
+| ChronologicalProviderFixed | missing_read_fails_provider_fixed | abort_joint_six_fixed | Original typed causal-code contract retained. Source provider still pending; old round-17 statement at 6801ef65447, new guards here. |
+| ConditionalTableLawFixed | wrong_conflict_fails_law_fixed; empty_tape_fails_law_fixed | abort_joint_six_fixed | Positive tape and IsLaw added explicitly; source conditional joint law pending. |
+| OperationalRealizationFixed | extra_read_fails_operational_fixed | abort_joint_six_fixed | Positive tape added explicitly; same source code/sim identity still pending. |
+| SourcePathsFixed | Open; required Prop not declared | Open | old_source_paths_none demonstrates absent coverage. publicBytes, draws and source annotation/coverage need fixed source definitions. No choice of empty annotation is promoted to conformance. |
+| DecoderPathsFixed | Open; required Prop not declared | Open | old_decoder_paths_irrelevant demonstrates missing selection attachment. Need final parsed proof roots, actual public bytes and exact classifier-selected indices. |
+| PublicHybridLawFixed | Open; required Prop not declared | Open | Must pin delta and source hybrid family/error terms. Free error budgets expose weak bounds; they are not proofs of a useful error. The public law must still be derived from the source-fixed per-history comparison, not asserted through a renamed alias. |
+
+### Consumer inventory and rerouting
+
+New rerouted consumer theorems in AspisRRObligationExecutionFixed:
+
+| Before | New theorem | Premise change |
+|---|---|---|
+| Obligations.provider_read_origin | Fixed.provider_read_origin_fixed | ChronologicalProviderFixed, definitionally the old contract |
+| Obligations.conditional_posterior | Fixed.conditional_posterior_fixed | ConditionalTableLawFixed; SAME posterior formula; positive tape and IsLaw now required |
+| Obligations.operational_reply_law | Fixed.operational_reply_law_fixed | SAME S, n, code and sim; ConditionalTableLawFixed plus OperationalRealizationFixed |
+
+S3's new support consumer is Fixed.S3Fixed_no_challenge_programming. No old
+source consumer used a fixed challenge predicate before this change. It does
+not establish the source instance. There is no rerouting claim for any other
+consumer. In particular these remain open:
+
+* ReadScope.tightened_separation and tightened_programming_separation;
+* KSDomain.call_address_origin, complete_log_decoder_origin and
+  programmed_address_origin;
+* S2Plus_implies_S2, S2Plus_installs and S2Plus_combined_readback;
+* Obligations.conditional_decoder_separation (both source and decoder Props);
+* HybridObligation and PublicHybridLaw's source hybrid interface (definitions,
+  not discharged consumer theorems).
+
+PoleSetBound and PoleAfterCommit have no direct AspisRR theorem consumers
+that instantiate their Prop-valued definitions. PublicErasureCut.fresh_chi_pole_mass
+uses an explicit supplied finite-set cardinal bound, not an emitted pole-set
+instance. That generic counting theorem is unchanged and supplies no missing
+source instance.
+
+### Hypotheses and limits
+
+The complete statements are reproduced verbatim below with file/line indices.
+All quantified simulator/code/history/oracle/record data remain visible.
+No new axiom, emission contract, PlatformWord64 premise, acceptance premise,
+or structure carrying a desired theorem was introduced.
+
+* openingSchedule_66 retains U.card <= 22: the successful source scanner
+  bound named by this brief. It is conditional counting, not a scanner refinement.
+* The S1 and S5 failure tests retain LiteralProtocol.relation x w, the named
+  valid-input precondition, to exhibit a test inside the interface's own domain.
+  S5 additionally takes the concrete wrong-statement output and its inequality.
+  These are diagnostic inputs, not source conformance premises.
+* The old S1-unreachable diagnostic takes 0 <= delta < 1. It specifically
+  exhibits why an actual reachability instance remains necessary.
+* The new consumer theorems retain the named execution/law Props; they prove
+  only their stated conditional consequences. No premise is discharged by
+  packaging it in a Fixed-named definition.
+* S3Fixed's support safety conjunct is added and retained explicitly. No
+  source-side closure, ordinary-ROM coupling for programmed leaves, freshness,
+  erasure, mixed KS, capMax or security probability claim follows here.
+
+### Validation receipts
+
+Every compile used lean -j1 -M7000 -DElab.async=false, under fv_slot.sh, with
+source SHA256, source revision, full LEAN_PATH and #print axioms in
+RR-LEAN-ROUND18-RECEIPTS.json. All final printed axiom sets are subsets of
+{propext, Classical.choice, Quot.sound}; no external emission axiom occurs.
+RR18-grammar-1 failed on an ambiguous Byte name; the source was changed to
+Fin 256 and RR18-grammar-2 succeeded. The failed receipt is preserved,
+including its elaboration-generated sorryAx; it is not final evidence.
+Later focused compiles reflect changed source, not unchanged regression runs.
+
+| Final target | Attempt | Exit | Wall | Peak RSS KiB | Swap | SHA256 |
+|---|---|---|---|---|---|---|
+| AspisRRObligationS3Fixed | RR18-s3-2 | 0 | 0:03.81 | 4390716 | 0 | 7089bc0732fc12ef44436f5ccf28530d5ac92370340f4e0a1ff006ad3dc30bde |
+| AspisRRObligationConcreteGrammar | RR18-grammar-2 | 0 | 0:03.38 | 4390376 | 0 | 8dd8463d312fd58b90da8c8baa0b21d229c039542fb25c19cf23d49c83d2528c |
+| AspisRRObligationVacuityAudit | RR18-vacuity-2 | 0 | 0:03.54 | 4382996 | 0 | 9a8cf274f3f07c5811dc28853fd334b292fc7c82878565e57c9e3dbf7c2f81e1 |
+| AspisRRObligationS1Fixed | RR18-s1-1 | 0 | 0:04.15 | 4397208 | 0 | 181bb8558e8a234305223b1310986e6e4782fea6f39c2fbd1fdc15c3e60ed90e |
+| AspisRRObligationProviderGuards | RR18-provider-2 | 0 | 0:04.81 | 4388424 | 0 | a7ffd18e257c95fbea1f6667087fc6c17beb900d03424bacb267b612ae512fdf |
+| AspisRRObligationExecutionFixed | RR18-execution-1 | 0 | 0:03.87 | 4382568 | 0 | 1b3279db8467e0686e3166e577c91b0e1ffdb96506695c873797564638e7a81c |
+
+### Exact declarations, statements and source hashes
+
+These are model/interface diagnostics and conditional consequences, except the
+byte constructors/counting lemmas which are local source-reading/model helpers.
+None is a complete pinned source-to-model simulator refinement. The verbatim
+files below state every hypothesis and make every new Prop available for review.
+
+#### AspisRRObligationS3Fixed.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationS3Fixed.lean`. SHA256: `7089bc0732fc12ef44436f5ccf28530d5ac92370340f4e0a1ff006ad3dc30bde`.
+
+Declarations: `challengeAddress` L16, `S3Fixed` L23, `abortRecord` L29, `abortSimulator` L31, `challengeProgrammer` L35, `challenge_programmer_fails` L40, `abort_satisfies_S3Fixed` L47, `S3Fixed_no_challenge_programming` L59.
+
+```lean
+import AspisRRHybrids
+
+/-! Fixed challenge grammar and two guards. This is a model-level repair of
+S3 only. Whole-call source conformance and the other fixed Props are separate
+obligations; this file does not claim their discharge. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
+
+/-- Pinned client ea976ef67b6, crates/aspis-r1-cost-probe/src/r1_wire.rs:
+335-337 and transcript.rs:24-25,41-60. Every raw squeeze input is the
+32-byte state followed by 01. This includes cached and repeated squeezes. -/
+def challengeAddress (a : Bytes) : Prop :=
+  ∃ s : State, a = bytes s ++ [1]
+
+/-- No free challenge predicate. Retain the original causal uniform-ROM
+realization clause and expose support safety explicitly, so downstream users
+need no unproved conversion from event equality to positive-support facts.
+The second conjunct is a conformance requirement, not its discharge. -/
+def S3Fixed (S : Simulator) : Prop :=
+  S3 S challengeAddress ∧
+  ∀ x h ow, ow ∈ S x h → 0 < ow.2 →
+    ∀ av ∈ ow.1.programmed, ¬ challengeAddress av.1
+
+/-- A pure abort with no reads/programming, retaining the prior table. -/
+def abortRecord (h : History) : CallRecord := ⟨none, h.table, [], [], false⟩
+
+def abortSimulator : Simulator := fun _ h => [(abortRecord h, 1)]
+
+/-- A concrete bad simulator: it writes one challenge address deliberately.
+No oracle read or other metadata is used to conceal that write. -/
+def challengeProgrammer (s v : State) : Simulator := fun _ h =>
+  let a := bytes s ++ [1]
+  [(⟨none, (fun b => if b = a then (h.table a).or (some v) else h.table b),
+      [(a, v)], [(a, v)], decide (h.table a ≠ none)⟩, 1)]
+
+theorem challenge_programmer_fails (s v : State) (x : Public) (h : History) :
+    ¬ S3Fixed (challengeProgrammer s v) := by
+  intro hs
+  have safety := hs.2 x h _ (List.mem_singleton_self _) (by norm_num)
+    (bytes s ++ [1], v) (List.mem_singleton_self _)
+  exact safety ⟨s, rfl⟩
+
+theorem abort_satisfies_S3Fixed : S3Fixed abortSimulator := by
+  constructor
+  · refine ⟨1, by omega, fun _ _ h => .done (abortRecord h), ?_, ?_⟩
+    · intro x h E
+      simp [abortSimulator, probability, lazyMean, mean, eval]
+    · intro t x h H
+      simp [eval, abortRecord]
+  · intro x h ow hm hp av ha
+    have eq := List.mem_singleton.mp hm
+    subst ow
+    simp [abortRecord] at ha
+
+theorem S3Fixed_no_challenge_programming (S : Simulator) (hs : S3Fixed S)
+    (x : Public) (h : History) (ow : CallRecord × ℚ)
+    (supported : ow ∈ S x h) (positive : 0 < ow.2)
+    (av : Bytes × State) (programmed : av ∈ ow.1.programmed) :
+    ¬ challengeAddress av.1 := hs.2 x h ow supported positive av programmed
+
+#print axioms challenge_programmer_fails
+#print axioms abort_satisfies_S3Fixed
+#print axioms S3Fixed_no_challenge_programming
+end AspisRR.Fixed
+end
+```
+
+#### AspisRRObligationConcreteGrammar.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationConcreteGrammar.lean`. SHA256: `8dd8463d312fd58b90da8c8baa0b21d229c039542fb25c19cf23d49c83d2528c`.
+
+Declarations: `contextBytes` L14, `statementDigestAddress` L20, `precommitAddress` L24, `publicPrefix` L32, `saltedLeafAddress` L37, `nodeAddress` L41, `semanticStartAddress` L44, `semanticAbsorbAddress` L48, `openingAbsorbAddress` L54, `challengeInput` L59, `advanceInput` L62, `openingSchedule` L67, `contextBytes_length` L71, `leaf_not_challenge` L75, `openingSchedule_card` L86, `openingSchedule_66` L99.
+
+```lean
+import AspisRRObligationS3Fixed
+import AspisRROriginPath
+
+/-! Source byte constructors, not a whole-call scope/exhaustiveness proof.
+All implementation citations in this file use client pin ea976ef67b6.
+Data arguments are bytes/words, never caller-supplied address builders.
+Attaching these arguments to an execution is still required. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+
+/-- state_only_hiding.rs:175-183, little-endian fixed u64 words. -/
+def contextBytes (statementDigest nonce : State) : Bytes :=
+  [1] ++ bytes statementDigest ++ bytes nonce ++
+    [0xd1, 0x85, 0x42, 0x4f, 0xd5, 0xf3, 0xda, 0xf9] ++
+    [0xdb, 0xa4, 0x44, 0xff, 0xed, 0xcd, 0x8b, 0x69]
+
+/-- prover.rs:256. The digest input for H(PB) is PB itself. -/
+def statementDigestAddress (x : Public) : Bytes := x.pubBytes
+
+/-- prover.rs:257; state_only_hiding.rs:72,76-77,97,175-183.
+The domain is ASCII UNPROVED:R1:P3:PRIVATE-ATTEMPT. -/
+def precommitAddress (x : Public) (variant : Fin 256)
+    (statementDigest nonce : State) : Bytes :=
+  [85,78,80,82,79,86,69,68,58,82,49,58,80,51,58,80,82,73,86,65,84,69,45,65,84,84,69,77,80,84] ++
+    x.pubBytes ++ [variant] ++ contextBytes statementDigest nonce
+
+/-- The two pre-C1 publicly recomputable digest inputs, prover.rs:256-257.
+Their values must be the reached digest and this call's public nonce; the
+constructor alone does not prove that provenance. -/
+def publicPrefix (x : Public) (variant : Fin 256)
+    (statementDigest nonce : State) : List Bytes :=
+  [statementDigestAddress x, precommitAddress x variant statementDigest nonce]
+
+/-- state_only_private_merkle.rs:39-46; salt has exactly 32 bytes by type. -/
+def saltedLeafAddress (tag : Fin 256) (payload : Bytes) (salt : State) : Bytes :=
+  AspisR1.BinMerkle32Leaf.leafInput tag payload (bytes salt)
+
+/-- multiproof.rs:21,45-50, binary parent from the two child labels. -/
+def nodeAddress (left right : State) : Bytes := [0x12] ++ bytes left ++ bytes right
+
+/-- r1_wire.rs:311-314; no separate semantic pre-absorption before C1. -/
+def semanticStartAddress (x : Public) (root : State) : Bytes :=
+  AspisR1.RawTranscriptFrameBytes.publicInit x.pubBytes root
+
+/-- r1_wire.rs:159-168,335; the record has tag and LE32 payload length. -/
+def semanticAbsorbAddress (state : State) (row : Nat) (tag : Fin 256)
+    (payload : Bytes) : Bytes :=
+  AspisR1.RawTranscriptFrameBytes.absorb state row
+    ([tag] ++ AspisR1.RawTranscriptFrameBytes.lengthBytes payload.length ++ payload)
+
+/-- transcript.rs:20-21; opening payload framing has no semantic record tag. -/
+def openingAbsorbAddress (state : State) (row : Nat) (payload : Bytes) : Bytes :=
+  AspisR1.RawTranscriptFrameBytes.absorb state row
+    (AspisR1.RawTranscriptFrameBytes.lengthBytes payload.length ++ payload)
+
+/-- r1_wire.rs:336 and transcript.rs:24. -/
+def challengeInput (state : State) : Bytes := bytes state ++ [1]
+
+/-- r1_wire.rs:337 and transcript.rs:25. -/
+def advanceInput (state : State) : Bytes := bytes state ++ [2]
+
+/-- prover.rs:577-591: tree 0=C1 and tree 1=C2 open at u; tree 2=folded
+opens at u/4. U is the scanner output, not an arbitrary opened-address observer.
+This is the coordinate schedule; payload/salt/address association is separate. -/
+def openingSchedule (U : Finset Nat) : Finset (Fin 3 × Nat) :=
+  U.image (fun u => (0, u)) ∪ U.image (fun u => (1, u)) ∪
+    U.image (fun u => (2, u / 4))
+
+theorem contextBytes_length (digest nonce : State) :
+    (contextBytes digest nonce).length = 81 := by
+  simp [contextBytes, bytes_length]
+
+theorem leaf_not_challenge (tag : Fin 256) (payload : Bytes) (salt : State) :
+    ¬ challengeAddress (saltedLeafAddress tag payload salt) := by
+  rintro ⟨s, equality⟩
+  have lengths := congrArg List.length equality
+  have leafLength := AspisR1.BinMerkle32Leaf.leaf_input_length tag payload
+    (bytes salt) (bytes_length salt)
+  change (AspisR1.BinMerkle32Leaf.leafInput tag payload (bytes salt)).length = _ at lengths
+  rw [leafLength, List.length_append, bytes_length] at lengths
+  simp only [List.length_singleton] at lengths
+  omega
+
+theorem openingSchedule_card (U : Finset Nat) :
+    (openingSchedule U).card ≤ 3 * U.card := by
+  have hu := Finset.card_union_le
+    (U.image (fun u => ((0 : Fin 3), u)) ∪ U.image (fun u => ((1 : Fin 3), u)))
+    (U.image (fun u => ((2 : Fin 3), u / 4)))
+  have hv := Finset.card_union_le
+    (U.image (fun u => ((0 : Fin 3), u))) (U.image (fun u => ((1 : Fin 3), u)))
+  have h0 := Finset.card_image_le (s := U) (f := fun u => ((0 : Fin 3), u))
+  have h1 := Finset.card_image_le (s := U) (f := fun u => ((1 : Fin 3), u))
+  have h2 := Finset.card_image_le (s := U) (f := fun u => ((2 : Fin 3), u / 4))
+  unfold openingSchedule
+  omega
+
+theorem openingSchedule_66 (U : Finset Nat) (scanner_bound : U.card ≤ 22) :
+    (openingSchedule U).card ≤ 66 := by
+  have bound := openingSchedule_card U
+  omega
+
+#print axioms contextBytes_length
+#print axioms leaf_not_challenge
+#print axioms openingSchedule_card
+#print axioms openingSchedule_66
+end AspisRR.Fixed
+end
+```
+
+#### AspisRRObligationVacuityAudit.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationVacuityAudit.lean`. SHA256: `9a8cf274f3f07c5811dc28853fd334b292fc7c82878565e57c9e3dbf7c2f81e1`.
+
+Declarations: `old_scope_all_simulators` L17, `old_source_paths_none` L25, `old_decoder_paths_irrelevant` L33, `old_publication_is_budget` L42, `old_density_unreachable` L53, `old_operational_projection` L60, `old_empty_tape_law` L70.
+
+```lean
+import AspisRRProviderConsequences
+import AspisRRObligationPublicHybridLaw
+
+/-! Round 18 diagnostic counterexamples. These are statements about the old
+interfaces, not replacement source conformance obligations. No source observer
+is manufactured from a completed log. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Round18Audit
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
+open AspisRR.ReadScope AspisRR.Obligations
+
+/-- The advertised old S6' hypothesis can be supplied for EVERY simulator.
+This is the precise log-laundering counterexample from the lead ruling. -/
+theorem old_scope_all_simulators (S : Simulator) :
+    S6' S (fun _ _ => []) (fun _ d => d.labels)
+      (fun _ _ r => ⟨r.log.map Prod.fst, [], ⟨[], []⟩⟩) := by
+  intro x h ow hm hp av hav
+  exact List.mem_map.mpr ⟨av, hav, rfl⟩
+
+/-- An absent annotation discharges SourcePaths for every simulator, public
+encoding and draws observer, irrespective of the read origins. -/
+theorem old_source_paths_none (S : Simulator) (publicBytes : Public → Bytes)
+    (drawn : Public → History → CallRecord → Draws) :
+    SourcePaths S publicBytes drawn (fun _ _ _ _ => none) := by
+  intro x h ow hm hp H hc i av root suffixes hi annotation
+  cases annotation
+
+/-- An empty relevant-start predicate discharges DecoderPaths even when a
+decoder succeeds. Coverage cannot be left to this free argument. -/
+theorem old_decoder_paths_irrelevant (H : Bytes → State)
+    (log : List (Bytes × State)) (h : History) (call : CallRecord)
+    (target : Bytes) (roots : List State)
+    (path : Nat → Option (State × List Bytes)) :
+    DecoderPaths H log h call target roots path (fun _ => False) := by
+  intro i av irrelevant
+  exact irrelevant.elim
+
+/-- S4's publication conjunct contributes nothing when its observer is free. -/
+theorem old_publication_is_budget (S : Simulator) (c : Nat) :
+    S4 S c (fun r => r.reply) ↔
+      ∀ x h ow, ow ∈ S x h → 0 < ow.2 → ow.1.log.length ≤ c := by
+  constructor
+  · intro hs x h ow hm hp
+    exact (hs x h ow hm hp).1
+  · intro hs x h ow hm hp
+    exact ⟨hs x h ow hm hp, rfl⟩
+
+/-- A reachable predicate containing no history makes old S1 impose no
+comparison, even with the numerical delta fixed by its caller. -/
+theorem old_density_unreachable (S : Simulator) (real : RealCall)
+    (δ : ℚ) (ε : Nat → ℚ) (nonneg : 0 ≤ δ) (small : δ < 1) :
+    S1 S real (fun _ => False) δ ε := by
+  exact ⟨nonneg, small, fun h unreachable => unreachable.elim⟩
+
+/-- OperationalRealization is an equality join. It can always be satisfied
+by *choosing* sim afterwards; it does not identify the source implementation. -/
+theorem old_operational_projection (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord) :
+    OperationalRealization n code
+      (fun t x h => bind (code t x h) (fun r => .done r.reply)) := by
+  intro t x h
+  rfl
+
+/-- ConditionalTableLaw has an additional empty-tape escape when used
+without ChronologicalProvider's positive-tape conjunct. The joint consumer
+must require the same positive n, rather than auditing these separately. -/
+theorem old_empty_tape_law :
+    ConditionalTableLaw (fun _ _ => []) 0 (fun t _ _ => Fin.elim0 t) := by
+  intro x h f
+  simp [mean]
+
+#print axioms old_scope_all_simulators
+#print axioms old_source_paths_none
+#print axioms old_decoder_paths_irrelevant
+#print axioms old_publication_is_budget
+#print axioms old_density_unreachable
+#print axioms old_operational_projection
+#print axioms old_empty_tape_law
+end AspisRR.Round18Audit
+end
+```
+
+#### AspisRRObligationS1Fixed.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationS1Fixed.lean`. SHA256: `181bb8558e8a234305223b1310986e6e4782fea6f39c2fbd1fdc15c3e60ed90e`.
+
+Declarations: `rawChallengeCount` L14, `fieldChallengeCount` L17, `reductionMultiplicity` L20, `deltaBar` L24, `S1Fixed` L26, `deltaBar_range` L31, `abortReal` L34, `abort_satisfies_S1Fixed` L36, `empty_simulator_fails_S1Fixed` L57.
+
+```lean
+import AspisRRObligationS3Fixed
+
+/-! Round 18: the mandatory numerical pole allowance, not a privacy density
+proof for the client. As in old S1, real and reachable require source
+instances; old_density_unreachable records why that join cannot be omitted.
+The guards below use ALL histories and epsilon zero, with one explicit toy
+real law. They do not claim that toy Real is the client. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+
+/-- Host RR LEAD-NOTES, coin-rejecting S ruling; SIM-CONFORMANCE.md:63-65.
+256-bit raw digest atom denominator. -/
+def rawChallengeCount : Nat := 2 ^ 256
+
+/-- Same ruling: K is the degree-four M31 tower, not a uniform 256-bit field. -/
+def fieldChallengeCount : Nat := (2 ^ 31 - 1) ^ 4
+
+/-- ceil(N/q), integer arithmetic, before conversion to rational atom mass. -/
+def reductionMultiplicity : Nat :=
+  (rawChallengeCount + fieldChallengeCount - 1) / fieldChallengeCount
+
+/-- One pole cut. Up to eight cuts remain up to eight factors per call. -/
+def deltaBar : ℚ := 856 * (reductionMultiplicity : ℚ) / (rawChallengeCount : ℚ)
+
+def S1Fixed (S : Simulator) (real : RealCall) (reachable : History → Prop)
+    (εSim : Nat → ℚ) : Prop := S1 S real reachable deltaBar εSim
+
+/-- Only 256-bit integer arithmetic is normalized here: no recurrence or
+generated certificate is unfolded. -/
+theorem deltaBar_range : 0 ≤ deltaBar ∧ deltaBar < 1 := by
+  norm_num [deltaBar, reductionMultiplicity, rawChallengeCount, fieldChallengeCount]
+
+def abortReal : RealCall := fun _ _ h => [(abortRecord h, 1)]
+
+theorem abort_satisfies_S1Fixed :
+    S1Fixed abortSimulator abortReal (fun _ => True) (fun _ => 0) := by
+  refine ⟨deltaBar_range.1, deltaBar_range.2, ?_⟩
+  intro h hh x w valid
+  have factor : 1 ≤ poleFactor deltaBar := by
+    have positive : 0 < 1 - deltaBar := by linarith [deltaBar_range.2]
+    have inverse := mul_inv_cancel₀ (ne_of_gt positive)
+    have nonnegative : 0 ≤ (1 - deltaBar)⁻¹ := le_of_lt (inv_pos.mpr positive)
+    unfold poleFactor
+    nlinarith [deltaBar_range.1]
+  refine ⟨?_, ?_, ?_⟩
+  · simp [abortReal, IsLaw]
+  · simp [abortSimulator, IsLaw]
+  · intro E
+    by_cases he : E (abortRecord h)
+    · simpa [abortReal, abortSimulator, probability, he] using factor
+    · simp [abortReal, abortSimulator, probability, he]
+
+/-- A zero-mass simulator fails the normalized density obligation even at
+epsilon zero. x,w are a supplied valid-domain test case, not a hypothesis
+asserting density. reachable is True, so no history can be excluded. -/
+theorem empty_simulator_fails_S1Fixed (x : Public) (w : Witness)
+    (valid : AspisR1.LiteralProtocol.relation x w) (h : History) :
+    ¬ S1Fixed (fun _ _ => []) abortReal (fun _ => True) (fun _ => 0) := by
+  intro density
+  have normalized := (density.2.2 h trivial x w valid).2.1.2
+  simp at normalized
+
+#print axioms deltaBar_range
+#print axioms abort_satisfies_S1Fixed
+#print axioms empty_simulator_fails_S1Fixed
+end AspisRR.Fixed
+end
+```
+
+#### AspisRRObligationProviderGuards.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationProviderGuards.lean`. SHA256: `a7ffd18e257c95fbea1f6667087fc6c17beb900d03424bacb267b612ae512fdf`.
+
+Declarations: `abortCode` L17, `abortOperation` L20, `abort_provider` L23, `abort_conditional_law` L28, `abort_operational` L32, `abort_joint_execution_guards` L36, `missingReadCode` L44, `missing_read_fails_provider` L47, `wrongConflictSimulator` L54, `wrong_conflict_fails_law` L57, `extraReadOperation` L65, `extra_read_fails_operational` L68, `abort_satisfies_S5` L75, `wrongStatementSimulator` L81, `wrong_statement_fails_S5` L84, `abort_joint_six_guards` L94.
+
+```lean
+import AspisRRObligationS3Fixed
+import AspisRRObligationS1Fixed
+import AspisRRProviderConsequences
+
+/-! Guards for the three round-17 execution/law joins. These joins still take
+code as data: no claim of a concrete source provider is made here. The toy is
+one shared implementation/law, with nonempty tape, for all three joins and S3.
+It is a consistency witness, not a privacy simulator. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
+open AspisRR.Obligations
+
+def abortCode : Fin 1 → Public → History → Program Bytes State CallRecord :=
+  fun _ _ h => .done (abortRecord h)
+
+def abortOperation : Fin 1 → Public → History → Program Bytes State Reply :=
+  fun _ _ _ => .done none
+
+theorem abort_provider : ChronologicalProvider 1 0 abortCode := by
+  refine ⟨by omega, ?_⟩
+  intro t x h H
+  simp [abortCode, abortRecord, eval, AspisRR.LazyContext.finalTable]
+
+theorem abort_conditional_law : ConditionalTableLaw abortSimulator 1 abortCode := by
+  intro x h f
+  simp [abortSimulator, abortCode, lazyMean, mean]
+
+theorem abort_operational : OperationalRealization 1 abortCode abortOperation := by
+  intro t x h
+  rfl
+
+theorem abort_joint_execution_guards :
+    S3Fixed abortSimulator ∧ ChronologicalProvider 1 0 abortCode ∧
+      ConditionalTableLaw abortSimulator 1 abortCode ∧
+      OperationalRealization 1 abortCode abortOperation :=
+  ⟨abort_satisfies_S3Fixed, abort_provider, abort_conditional_law, abort_operational⟩
+
+/-- This implementation makes one genuine ordinary read but drops it from
+the CallRecord. Failure is specifically the chronological recording clause. -/
+def missingReadCode (a : Bytes) : Fin 1 → Public → History → Program Bytes State CallRecord :=
+  fun _ _ h => .ask a (fun _ => .done (abortRecord h))
+
+theorem missing_read_fails_provider (a : Bytes) (x : Public) (h : History)
+    (H : Bytes → State) : ¬ ChronologicalProvider 1 1 (missingReadCode a) := by
+  intro provider
+  have logged := (provider.2 0 x h H).1
+  simp [missingReadCode, eval, abortRecord] at logged
+
+/-- Both laws have unit nonnegative mass; only the conflict bit differs. -/
+def wrongConflictSimulator : Simulator := fun _ h =>
+  [(⟨none, h.table, [], [], true⟩, 1)]
+
+theorem wrong_conflict_fails_law (x : Public) (h : History) :
+    ¬ ConditionalTableLaw wrongConflictSimulator 1 abortCode := by
+  intro law
+  have conflict := law x h (fun r => if r.conflict then 1 else 0)
+  norm_num [wrongConflictSimulator, abortCode, abortRecord, lazyMean, mean] at conflict
+
+/-- Same reply as abortOperation, but an extra read: reply equality would
+miss the defect which OperationalRealization detects. -/
+def extraReadOperation (a : Bytes) : Fin 1 → Public → History → Program Bytes State Reply :=
+  fun _ _ _ => .ask a (fun _ => .done none)
+
+theorem extra_read_fails_operational (a : Bytes) (x : Public) (h : History) :
+    ¬ OperationalRealization 1 abortCode (extraReadOperation a) := by
+  intro realization
+  have mismatch := realization 0 x h
+  cases mismatch
+
+/-- S5 already has no free observer; abort is permitted by its statement. -/
+theorem abort_satisfies_S5 : S5 abortSimulator := by
+  intro x w valid h ow hm hp out reply
+  have eq := List.mem_singleton.mp hm
+  subst ow
+  simp [abortRecord] at reply
+
+def wrongStatementSimulator (out : AspisR1.OraclePortStoredExperimentC4.Input) : Simulator :=
+  fun _ h => [(⟨some out, h.table, [], [], false⟩, 1)]
+
+theorem wrong_statement_fails_S5 (x : Public) (w : Witness)
+    (valid : AspisR1.LiteralProtocol.relation x w)
+    (out : AspisR1.OraclePortStoredExperimentC4.Input) (different : out.statement ≠ x)
+    (h : History) : ¬ S5 (wrongStatementSimulator out) := by
+  intro property
+  exact different (property x w valid h _ (List.mem_singleton_self _) (by norm_num) out rfl)
+
+/-- One jointly consistent instance for the SIX properties actually guarded
+here. This deliberately does not assert the missing fixed scope, completion,
+pole-order, publication, path coverage or public-hybrid properties. -/
+theorem abort_joint_six_guards :
+    S1Fixed abortSimulator abortReal (fun _ => True) (fun _ => 0) ∧
+    S3Fixed abortSimulator ∧ S5 abortSimulator ∧
+    ChronologicalProvider 1 0 abortCode ∧
+    ConditionalTableLaw abortSimulator 1 abortCode ∧
+    OperationalRealization 1 abortCode abortOperation :=
+  ⟨abort_satisfies_S1Fixed, abort_satisfies_S3Fixed, abort_satisfies_S5,
+    abort_provider, abort_conditional_law, abort_operational⟩
+
+#print axioms abort_provider
+#print axioms abort_conditional_law
+#print axioms abort_operational
+#print axioms abort_joint_execution_guards
+#print axioms missing_read_fails_provider
+#print axioms wrong_conflict_fails_law
+#print axioms extra_read_fails_operational
+#print axioms abort_satisfies_S5
+#print axioms wrong_statement_fails_S5
+#print axioms abort_joint_six_guards
+end AspisRR.Fixed
+end
+```
+
+#### AspisRRObligationExecutionFixed.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationExecutionFixed.lean`. SHA256: `1b3279db8467e0686e3166e577c91b0e1ffdb96506695c873797564638e7a81c`.
+
+Declarations: `ChronologicalProviderFixed` L16, `ConditionalTableLawFixed` L20, `OperationalRealizationFixed` L24, `provider_read_origin_fixed` L29, `conditional_posterior_fixed` L39, `operational_reply_law_fixed` L51, `missing_read_fails_provider_fixed` L61, `wrong_conflict_fails_law_fixed` L65, `extra_read_fails_operational_fixed` L70, `empty_tape_fails_law_fixed` L75, `abort_joint_six_fixed` L81.
+
+```lean
+import AspisRRObligationProviderGuards
+
+/-! The round-17 execution joins have causal Program DATA, not arbitrary
+address/observer builders. Their concrete source instance remains pending.
+Require a positive tape in each independently used join, and normalized
+nonnegative call laws. This closes the Fin 0 diagnostic escape; it does not
+identify an arbitrary supplied program with client code. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
+open AspisRR.Obligations
+
+def ChronologicalProviderFixed (n c : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord) : Prop :=
+  ChronologicalProvider n c code
+
+def ConditionalTableLawFixed (S : Simulator) (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord) : Prop :=
+  0 < n ∧ (∀ x h, IsLaw (S x h)) ∧ ConditionalTableLaw S n code
+
+def OperationalRealizationFixed (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord)
+    (sim : Fin n → Public → History → Program Bytes State Reply) : Prop :=
+  0 < n ∧ OperationalRealization n code sim
+
+theorem provider_read_origin_fixed (n c : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord)
+    (provider : ChronologicalProviderFixed n c code)
+    (t : Fin n) (x : Public) (h : History) (H : Bytes → State)
+    (av : Bytes × State)
+    (entry : av ∈ (eval (complete h.table H) (code t x h)).2.log) :
+    av ∈ (eval (complete h.table H) (code t x h)).1 ∧
+      av.2 = complete h.table H av.1 :=
+  provider_read_origin n c code provider t x h H av entry
+
+theorem conditional_posterior_fixed (S : Simulator) (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord)
+    (law : ConditionalTableLawFixed S n code) (x : Public) (h : History)
+    (gate : CallRecord → Bool) (score : CallRecord → ℚ) :
+    ((S x h).map (fun ow => ow.2 * (if gate ow.1 then score ow.1 else 0))).sum /
+      ((S x h).map (fun ow => ow.2 * (if gate ow.1 then (1 : ℚ) else 0))).sum =
+    (mean (fun t : Fin n => lazyMean (code t x h) h.table
+      (fun r => if gate r.2 then score r.2 else 0))) /
+    (mean (fun t : Fin n => lazyMean (code t x h) h.table
+      (fun r => if gate r.2 then (1 : ℚ) else 0))) :=
+  conditional_posterior S n code law.2.2 x h gate score
+
+theorem operational_reply_law_fixed (S : Simulator) (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord)
+    (sim : Fin n → Public → History → Program Bytes State Reply)
+    (law : ConditionalTableLawFixed S n code)
+    (realization : OperationalRealizationFixed n code sim)
+    (x : Public) (h : History) (f : Reply → ℚ) :
+    ((S x h).map (fun ow => ow.2 * f ow.1.reply)).sum =
+      mean (fun t : Fin n => lazyMean (sim t x h) h.table (fun r => f r.2)) :=
+  operational_reply_law S n code sim law.2.2 realization.2 x h f
+
+theorem missing_read_fails_provider_fixed (a : Bytes) (x : Public) (h : History)
+    (H : Bytes → State) : ¬ ChronologicalProviderFixed 1 1 (missingReadCode a) :=
+  missing_read_fails_provider a x h H
+
+theorem wrong_conflict_fails_law_fixed (x : Public) (h : History) :
+    ¬ ConditionalTableLawFixed wrongConflictSimulator 1 abortCode := by
+  intro law
+  exact wrong_conflict_fails_law x h law.2.2
+
+theorem extra_read_fails_operational_fixed (a : Bytes) (x : Public) (h : History) :
+    ¬ OperationalRealizationFixed 1 abortCode (extraReadOperation a) := by
+  intro realization
+  exact extra_read_fails_operational a x h realization.2
+
+theorem empty_tape_fails_law_fixed (S : Simulator)
+    (code : Fin 0 → Public → History → Program Bytes State CallRecord) :
+    ¬ ConditionalTableLawFixed S 0 code := by
+  intro law
+  exact (Nat.lt_irrefl 0) law.1
+
+theorem abort_joint_six_fixed :
+    S1Fixed abortSimulator abortReal (fun _ => True) (fun _ => 0) ∧
+    S3Fixed abortSimulator ∧ S5 abortSimulator ∧
+    ChronologicalProviderFixed 1 0 abortCode ∧
+    ConditionalTableLawFixed abortSimulator 1 abortCode ∧
+    OperationalRealizationFixed 1 abortCode abortOperation := by
+  refine ⟨abort_satisfies_S1Fixed, abort_satisfies_S3Fixed, abort_satisfies_S5,
+    abort_provider, ⟨by omega, ?_, abort_conditional_law⟩, ⟨by omega, abort_operational⟩⟩
+  intro x h
+  simp [IsLaw, abortSimulator]
+
+#print axioms provider_read_origin_fixed
+#print axioms conditional_posterior_fixed
+#print axioms operational_reply_law_fixed
+#print axioms missing_read_fails_provider_fixed
+#print axioms wrong_conflict_fails_law_fixed
+#print axioms extra_read_fails_operational_fixed
+#print axioms empty_tape_fails_law_fixed
+#print axioms abort_joint_six_fixed
+end AspisRR.Fixed
+end
+```
+
+### Remaining deliverable
+
+Implement the fixed call-local observations (including provenance and coverage),
+not another caller-supplied callback interface. Then supply the missing violators
+and one joint satisfier or exact, available privacy conformance theorem for EVERY
+row. Finally reroute the remaining consumers and compile their focused bridges.
+Only then resume capMax/mixed-KS. This round has not reached that gate.
+
+Status: target not yet established.
