@@ -67,6 +67,7 @@ theorem frontier_image_prefix (a : Array (Array U32 8#usize) 20#usize)
   rewrite [frontier_put_before _ _ 2 k (by omega)]
   rewrite [frontier_put_before _ _ 1 k (by omega)]
   rewrite [frontier_put_before _ _ 0 k (by omega)]
+  rfl
 
 /-- Each node reads back its own symbolic image after the later disjoint writes. -/
 theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
@@ -355,15 +356,16 @@ theorem frontier_image_block (a : Array (Array U32 8#usize) 20#usize)
     have := (frontierImage a bytes).property; scalar_tac
   have hn : (digestEncoderBytes (frontierAt a i)).val.length = 32 := by
     have := (digestEncoderBytes (frontierAt a i)).property; scalar_tac
-  apply List.ext_getElem!
+  apply List.ext_getElem
   · rw [List.slice_length,hb,hn]
     omega
-  · intro j hj
+  · intro j hj hj2
     have hj32 : j < 32 := by
       rw [List.slice_length,hb] at hj
       omega
-    rewrite [List.getElem!_slice _ _ _ _ (by omega)]
-    exact frontier_image_node a bytes i j hj32
+    have he := (List.getElem!_slice (48+32*i.val) (80+32*i.val) j
+      (frontierImage a bytes).val (by omega)).trans (frontier_image_node a bytes i j hj32)
+    simpa only [List.getElem!_eq_getElem hj,List.getElem!_eq_getElem hj2] using he
 
 #print axioms frontier_image_block
 #print axioms frontier_put_get
