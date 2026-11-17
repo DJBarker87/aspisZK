@@ -3002,3 +3002,248 @@ Accepted. All seven landing modules are recompiled in the X20 environment (7/7).
 WARNING on the verifier charge. The proved conservative bound verifierCharge40 + 975·capMax is NOT good enough for the target and must not be carried into the endpoint as is. capMax ≤ 2^-105 (AspisNumeric capMax_le), so 975·capMax is up to about 2^-95.1, a CONSTANT term (independent of Q_H). Under the per-adversary-query metric it alone exceeds (Q_H+1)/2^100 for small Q_H (at Q_H = 1 it is about 2^-96 against 2^-99). The soundness bound charges the verifier's own rows once, through verifierCharge40 ≤ 0.151·2^-100. The sharper one-charge bound is therefore REQUIRED, not optional. The 975 terminal-completion reads are verifier reads already inside verifierCharge40's accounting (the verifier's 1111 fixed calls), not fresh adversary-style starts. Prove that, or identify exactly which reads are double-charged.
 Next: the sharper verifier reduction (one verifierCharge40), then FreshKS event inclusion, reuse (m = 88), and the endpoint with its admissible region.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 32 — accepted-prefix verifier reduction, poleCap, completion identity
+
+**Partial. Status: target not yet established.** The accepted-prefix verifier
+observable is now bounded by ONE `verifierCharge40`. The pole and completion
+interfaces are repaired at model level. FreshKS inclusion into that prefix,
+chronological root-reuse composition, and the absolute/normalised RR_honest
+endpoint are NOT established. There is no endpoint #check or full endpoint
+admissible-region claim in this round.
+
+Merged `origin/future-version` (`ee07aea38878`, including X20) FIRST, merge
+`3f6ea5cfce74427d2a98ad0dab79c43b44653e80`. Read the parent AGENTS.md,
+round-31 lead review/WARNING, pin record, trust-row fidelity notes, and host
+`p0/rr/LEAD-NOTES.md`. No Rust, emitted Lean, Aeneas library, wallet key or
+read-only object tree was modified. All additions are model results; none
+claims correspondence to the on-chain or client emission. The current pin
+record identifies client ea976ef67b6; the on-chain emission remains the one
+recorded at the original 3df10bfced17 pin.
+
+### Sharper verifier reduction: what changed, and what did not
+
+`AspisRR32VerifierReduction.lean`, namespace `AspisRR.Round32`:
+
+- `rowCampaign_trace` identifies the actual adaptive prior plus forty row
+  reads with the exact `AspisR33.ChargePrefix.charged` trace, retaining every
+  occurrence and incoming table. No query reordering or oracle reset.
+- `verifierRowScore D P run` replays that SAME prefix from the oracle recorded
+  in the FULL actual projected run. `verifier_one_charge` proves, for arbitrary
+  prover P and terminal decision d,
+  `lazyMean (AspisR33.HitMass.projected D d P) emptyTable (verifierRowScore D P)
+   ≤ AspisRowStarts40.verifierCharge40`.
+  Its proof uses `OracleProgramReplay.eval_oracleOf`, the exact chronological
+  prefix theorem, and `VerifierPrefix.campaign_mass`. Terminal reads remain
+  in the actual program/log; they do not start a second scan in this observable.
+- `accepted_hit_in_prefix` applies the library's already-discharged
+  `AspisR33.CleanJoin.no_third_route`. On an accepted, collision-clean run, an
+  actual transcript bad hit is a hit in that charged prefix. The hypothesis
+  `∀ H, (eval H P).1.length ≤ B` is TOTAL prior work for the collision-clean
+  domain, not adversary work Q_H. Deriving B from source call costs remains
+  open; no second adversary budget is introduced.
+
+This is the correct library-facing route for ONE verifier charge. It is NOT
+an assertion that the broader round-31 event `FinalOriginHit .verifier whole`
+(for arbitrary `whole`, scanning every terminal start) has the same bound.
+That conservative theorem remains true but must not be substituted into the
+endpoint. The sharper event must be joined to FreshKS and to the repaired
+origin/path classification on the recovered prefix. This join is still open.
+No new probability premise assumes it, and no new security bound contains
+`975*capMax`.
+
+The accounting distinction is precise: `verifierCharge40` is the sum of
+forty `rowCharge40` values (41 potential row starts); `+1111` is the separate
+full verifier-call allowance in the collision budget, including terminal
+Merkle reads. They are not the same budget. The accepted-hit reduction is
+what makes the extra terminal-start allowance unnecessary for the intended
+KS observable; it is not a proof that arbitrary terminal addresses never
+parse under an arbitrary table.
+
+`AspisRR32VerifierLedger.lean` retains an exact diagnostic instead of a
+blanket terminal cap. `terminalReads` is the exact evaluated terminal log;
+`terminalLedger` is the KS library's `scan decFinal 0` of that log at the
+actual after-rows table, retaining index/address/answer/before-table/rest.
+`full_weight_exact` gives row weight plus the sum of those exact ledger
+charges, and `full_weight_sharp_residual` bounds only the row summand.
+`terminalRepeated` lists terminal reads cached at the row boundary;
+`cached_read_zero` proves each such cached read has zero additional weight.
+The ledger also removes repeats arising inside the terminal suffix. It is
+NOT claimed empty. The new accepted-prefix route does not need to charge it.
+
+### poleCap and guards
+
+`AspisRR32PoleCap.lean` uses
+
+```
+N = 2^256
+q = (2^31 - 1)^4
+M = ceil(N/q) = 5444517880876220229045745149051146347265
+deltaBar poleCap = poleCap * M / N
+campaignPoleFactor poleCap Q_P = (1 - deltaBar poleCap)^(-8*Q_P)
+```
+
+`PoleSetBound poleCap poles` quantifies over every valid witness, history,
+and lambda, with the existing source-admissible pole observer.
+`S1Fixed poleCap` feeds this delta to the existing per-history S1 law.
+`fresh_chi_pole_mass` uses the actual conditional fresh-chi atom law and a
+symbolic cardinality cap. `poles_856`, `S1_856`, and `deltaBar_856` recover
+exactly the old 856 interfaces. `deltaBar_lt_one_iff` proves the EXACT
+probability domain `poleCap*M < N`; `deltaBar_nonneg` is unconditional.
+The 1088 instance satisfies this domain. Neither 856 nor 1088 is asserted
+to bound the emitted client's pole set by these model lemmas.
+
+`RR-LEAN-ROUND32-NUMERICS.json` retains exact rational deltas and reporting
+approximations. At poleCap=1088, delta has about 113.912537156 bits; at 856,
+114.258533011 bits. The pole factor remains explicit. Analytically, for
+0≤delta<1,
+`exp(8*Q_P*delta) ≤ factor ≤ exp(8*Q_P*delta/(1-delta))`.
+Thus the first exponential is an approximation/lower envelope, NOT a rigorous
+upper bound. At Q_P=2^109 the 1088 factor is about 1.3042458754; at 2^110,
+about 1.7010573035 (856: about 1.2324257422 and 1.5188732101).
+These decimal/exponential reporting calculations are not Lean theorem or
+RR security claims; the Lean arithmetic retains the exact rational power.
+
+| New/changed Prop | Violator | Satisfier | Current status/source obligation |
+| --- | --- | --- | --- |
+| PoleSetBound poleCap | `Round32.excess_poles_fail`, uses existing PoleSetAdmissible and an emitted cardinality above the cap | `empty_poles_satisfy` for every cap | Guarded MODEL interface. Fixed client pole-set cardinality/observer instance OPEN. |
+| S1Fixed poleCap | `empty_simulator_fails_S1`, same valid-domain test as old guard; zero-mass simulator fails normalisation | `abort_satisfies_S1`, on exact poleCap*M<N domain | Guarded MODEL density interface, not real-client density. PoleAfterCommit, fresh-chi/erasure, HonestCompilerIdentities and public hybrid joins remain OPEN. |
+| ImmutableCompletion32 / SavedRootUnique | `changed_root_fails`; `source_changed_root_fails` uses the existing independently instrumented completion observer | `abort_ImmutableCompletion32` | Guarded MODEL repair. Same id fixes root across ALL saved positions. No root injectivity across distinct ids. Client instance OPEN. |
+| ImmutableCompletion32 / SavedLabelUnique | `changed_label_fails`; `source_changed_label_fails` | same abort satisfier | Same id/position fixes label regardless of root. `label_unique_of_root_and_old` proves this also follows from root uniqueness plus the old save law. |
+| S2Plus32 | Includes the repaired completion law, leaf-only programming and opened-set bound | component abort witnesses from round 23 plus new completion satisfier | `S2Plus32_old` transports to every old S2PlusFixed consumer. No source instance or new endpoint is inferred from that projection. |
+
+`AspisRR32CompletionCounterexample.old_allows_root_label_change` proves the
+actual old ImmutableCompletion accepts an abort simulator with two SAVE-only
+events under one id and different roots, even with arbitrary different labels.
+No installs, programming or table changes are involved. The SAME simulator
+and trace fail the new law by `repaired_rejects_root_change`. This retains
+rather than hides the original interface counterexample. An independent
+label counterexample satisfying BOTH the old law and new root uniqueness
+cannot exist, as `label_unique_of_root_and_old` proves.
+
+### Reuse: one count 88, and the missing chronological attachment
+
+`AspisRR32ReuseSchedule` defines `treePositions` FROM the actual Q22 position
+function: direct original indices for C1/C2, quarter indices for the folded
+tree. `originalPositions` applies the existing four-point folded pullback.
+`treePositions_card` proves ≤22; `originalPositions_card` proves ≤88 for
+EVERY one of the three tree kinds. ONE count m=88 is retained; no 66
+substitution, triple-count or Q_P coverage multiplier is introduced.
+Exactly 88 distinct positions is not asserted.
+
+A real obstruction to a shortcut is compiled: `total66_not_m88` proves
+that a 66-point set meets the numerical bound 22*3 but its folded pullback
+has 264 original points, exceeding 88. `folded_range` proves the shape
+symbolically first, with no enumeration of 262144 leaves. Therefore the
+existing total `OpenedSetBound ... 22 3` alone cannot discharge a per-tree
+Q22 schedule. This counterexample is to that implication, NOT to the
+intended client's Q22 schedule or to a claimed accepted runtime execution.
+The source/chronological join must identify a reused root's accumulated
+opened positions with its producing instance's schedule, with cross-instance
+root aliases charged and all earlier cache/read history retained. Neither
+save uniqueness alone nor the 66 bound proves this join. No false implication
+or new "reuse is small" hypothesis was installed in its place.
+
+### Exact arithmetic region: known component ONLY
+
+`AspisRR32CoreRegion` proves arithmetic equivalences, not event/probability
+bounds. Write F=`campaignPoleFactor poleCap Q_P`, B=Q_H+Q_P*c+1111, and
+T=(Q_H+1)/2^100. The successive margins are EXACT:
+
+| Stage | Remaining ideal-side margin |
+| --- | --- |
+| Explicit pole factor | μ0 = T/F |
+| Adversary scan | μ1 = μ0 - Q_H*capMax |
+| ONE verifier charge | μ2 = μ1 - verifierCharge40 |
+| Extractor allowance | μ3 = μ2 - 2^-126 |
+| Query exhaustion allowance | μ4 = μ3 - 2^-454 |
+| Collision allowance | require kappa(B) ≤ μ4, equivalently 6*B^2 ≤ 2^256*μ4 |
+
+`core_region_iff` proves this equivalence on poleCap*M<N, and
+`core_collision_iff` proves the exact quadratic test, avoiding any square-root
+rounding. `core_normalised_iff` proves equivalence of the absolute core bound
+and division by Q_H+1, including Q_H=0. The contract uses the NORMALISED form.
+No Q_H>=Q_P*c condition is introduced; the arithmetic region still depends
+on Q_P and c. The contract Q_H≤2^150 must still be respected.
+
+This is NOT the requested FULL RR admissible region. A composed endpoint
+would additionally subtract the chronological reuse/preimage, WH, simulator,
+erasure and alias contributions inside the stated pole envelope, and prove
+whether the collision event shared by the fresh-root reductions is charged
+once. Those joins/values are not established here and are not silently set
+to zero. c remains symbolic and its budget must include all sampler/prover/
+simulator calls; recompute the full region when c_P is proved.
+
+### Full component checks and hypothesis mapping
+
+All new statements/definitions, including every hypothesis and original
+file:line, are reproduced in `RR-LEAN-ROUND32-STATEMENTS.md`; exact #check and
+#print axioms output is in `RR-LEAN-ROUND32-COMPILES.json`.
+
+- `@verifier_one_charge`: D, P and d are DATA. No simulator Prop, query cap,
+  freshness premise or assumed event bound. It bounds only the recovered
+  verifier-row observable described above.
+- `@accepted_hit_in_prefix`: D/P/B DATA; the sole Prop is the existing TOTAL
+  prior-work budget used by the KS library, not a second adversary hq.
+  Its conclusion expands to: for every H, accepted actual expE run and no
+  binaryCollision(B+1111), an AspisAcceptance.bad hit on its actual rounds40
+  implies HitMass.prefixHit of classifier40 on its recovered charged prefix.
+  All decoding joins in CleanJoin.no_third_route are proved library results.
+- `@originalPositions_card`: q and tree are DATA; no opened-set or per-root
+  cardinality bound is assumed. Chronological/source identification is NOT
+  in this theorem and is not hidden as a hypothesis.
+- `@core_region_iff`: Q_H/Q_P/c/poleCap DATA; its only Prop is the exact pole
+  probability domain. It states equivalence of arithmetic inequalities, not
+  an RR bound. It has no hypothesis assuming a security conclusion.
+- Pole/immutability guard theorem hypotheses are exactly the existing source
+  observer admissibility, valid-domain witness, concrete differing data or
+  cardinality violation, as listed in the guard table. They are guard tests,
+  not added security premises. Other finite carriers/typeclasses are purely
+  mathematical domains.
+
+Retained endpoint obligations remain the round-23/31 guard-table Props:
+SamplerOracleFree OR SamplerQueryCap (client instance open); ONE semantic
+runtime adversary hq; prover-call/collision budgets; JointLaw,
+ChronologicalProviderFixed, ConditionalTableLawFixed,
+OperationalRealizationFixed; Draws/Scope/Completion/Chronology/Publication/
+SourcePaths admissibility; DrawsFresh/DrawsCausal; S2Plus32; S6PrimeFixed;
+source and actual final-decoder path contracts; S3/S4/S5; parameterised S1 and
+PoleSetBound; PoleAfterCommit; HonestCompilerIdentities; public hybrid and
+KS/WH library joins. Their source status is not improved by the new abort
+or schedule witnesses. The round-19 interfaces remain SUPERSEDED on the five
+privacy-lead points; their toy satisfiers do not certify a faithful simulator.
+
+There is NO new RR_honest endpoint or endpoint #check to map to these rows.
+In particular, no new hypothesis assumes FreshKS inclusion, a reuse estimate,
+a probability bound for the endpoint, or its conformance instance. This
+round does NOT claim removal of the overhead condition from a complete RR
+security theorem. The next concrete deliverable is the FreshKS-to-actual
+recovered-prefix event join, followed by the chronological source/root
+schedule and reuse envelope, then the complete endpoint and region.
+
+### X20 validation and evidence
+
+All seven final source hashes have clean X20 compiles. The exact targets,
+source revisions/hashes, command receipts, exit codes, wall/RSS/swap/cgroup
+measurements and every declared theorem's #print axioms are retained in
+`RR-LEAN-ROUND32-COMPILES.json`; final source-to-attempt selection is in
+`RR-LEAN-ROUND32-FINAL.json`. Failed focused attempts are retained explicitly.
+No failed attempt was memory-killed or retried with a larger cap.
+
+Every compile checked `test ! -e W/p0/HOLD` immediately before launching,
+then used `FV_CAP_G=8 bash W/fv_slot.sh RR32-<step>-<n> 600 bash <script>`.
+Each script records its full LEAN_PATH, committed source revision/hash and
+runs Lean 4.36.0-rc2 with `-j1 -M7000 -DElab.async=false`, writing a new object
+and renaming it only on success. At most ONE RR scope ran at a time.
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0; all receipts show zero
+swaps and zero OOM events. The final successful attempts took 2.42–3.80 s,
+reported process peak RSS 4,368,768–4,394,600 KiB and cgroup peaks below
+364 MB. The lane footprint was 27 MB, below 3 GB.
+
+The fresh overlay `W/p0/rr/objs-x20` precedes the exact X20 path of record,
+sha256 `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2`.
+The retired rr/objs and x6/objs never appear. Dependencies are reused by
+reference from that environment; no object tree copied, no package-wide
+replay or unchanged regression. All final axiom sets are subsets of
+`propext, Classical.choice, Quot.sound`; some lemmas need fewer/no axioms.
+No emitted external axiom appears and no trust-row contract is added.
