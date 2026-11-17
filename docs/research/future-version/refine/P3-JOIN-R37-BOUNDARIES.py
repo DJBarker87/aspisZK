@@ -11,7 +11,13 @@ q=(pow(4,-1,p),)+(0,)*7
 s='import AspisPinnedOpeningBoundaryCertificates\nimport AspisPinnedFinalInitial\n'+head
 s+='open AspisR1\n'
 # One multiplication is a c+x*a cell, with a symbolic zero-add simplification.
-t,r=cell('FourQuarterCell',zero,(4,)+(0,)*7,q);assert r==one;s+=t
+t,r=cell('FourQuarterCell',zero,(4,)+(0,)*7,q);assert r==one
+t=t.split(' := by')[0]+''' := by
+  ext <;> first
+    | (change (0 : M31Exact) = 0; rfl)
+    | (change (4 : M31Exact) * 536870912 = 1; norm_num)
+'''
+s+=t
 s+=f'''theorem QuarterValue : (RoundPairing.quarter : WideExact) = {w(q)} := by
   unfold RoundPairing.quarter
   apply inverse_of_product_one
