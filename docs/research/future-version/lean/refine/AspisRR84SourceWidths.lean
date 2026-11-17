@@ -166,6 +166,40 @@ theorem round83_inapplicable (t : Tree) (l : Leaf) (five : l.payload.length = 5)
     ¬ SourceLeaf t l := by
   cases t <;> simp_all [SourceLeaf,valueWidth]
 
+/-- Distinct source trees cannot share their leaf address, even though C2
+and folded have the same value width. The tree tag is not the instance id. -/
+theorem tree_tags_separate (t u : Tree) (l q : Leaf)
+    (hl : SourceLeaf t l) (hq : SourceLeaf u q) (different : t ≠ u) :
+    l.address ≠ q.address := by
+  intro eq
+  have tag := congrArg (fun a : Bytes => (a.drop 1).head?) eq
+  simp [Leaf.address,Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput] at tag
+  rw [hl.1,hq.1] at tag
+  cases t <;> cases u <;> simp_all [treeTag]
+
+/-- The eight enumerated private domains also separate from EACH OTHER.
+Only the first 37 literal bytes are compared, never the large payload. -/
+theorem private_tags_separate (t u : Fin 8) (a b : Bytes) (different : t ≠ u) :
+    privateTag t ++ a ≠ privateTag u ++ b := by
+  intro eq
+  have prefix := congrArg (fun bytes : Bytes => bytes.take 37) eq
+  fin_cases t <;> fin_cases u <;> simp_all [privateTag]
+
+theorem leaf_source_layout (t : Tree) (l : Leaf) (width : SourceLeaf t l) :
+    l.address = [0x10,treeTag t] ++ l.payload ++ bytes l.salt ∧
+    l.payload.length = valueWidth t ∧
+    l.address.length = 34 + valueWidth t := by
+  simp [Leaf.address,Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput,
+    width.1,width.2,bytes_length,Nat.add_comm]
+
+theorem source_leaf_exists (base : Leaf) (t : Tree) : ∃ l, SourceLeaf t l := by
+  exact ⟨{ base with tag := treeTag t, payload := List.replicate (valueWidth t) 0 },
+    rfl, List.length_replicate⟩
+
+#print axioms tree_tags_separate
+#print axioms private_tags_separate
+#print axioms leaf_source_layout
+#print axioms source_leaf_exists
 #print axioms semantic_multiple
 #print axioms opening_multiple
 #print axioms frame_signature
