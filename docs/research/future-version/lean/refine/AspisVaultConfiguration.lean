@@ -62,6 +62,13 @@ theorem checked_existing
       key_eq_of_ne_false eqContract _ _ (by assumption),?_,?_,?_,?_,?_⟩
     all_goals first | exact bool_false _ (by assumption) | exact u64_zero _ (by assumption)
 
+private theorem create_preparation_eq :
+    processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq
+      .CreateAndInitialize .InitializedEmpty = .ok false := by
+  unfold processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq
+    processor.VaultPreparationV1.read_discriminant
+  rfl
+
 /-- The newly created route must pass the copied post-CPI validator. -/
 theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (r out : R) (program pool : solana_pubkey.Pubkey)
@@ -72,9 +79,8 @@ theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1
     ∃ copy, processor.require_initialized_empty_vault_copy_v1 program pool mint.key account copy =
       .ok (.Ok ()) := by
   unfold processor.initialize_vault_account at h
-  simp only [processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq,
-    processor.VaultPreparationV1.read_discriminant,bind_ok] at h
-  norm_num only at h
+  rw [create_preparation_eq] at h
+  simp only [bind_ok, Bool.false_eq_true, ite_false] at h
   accepted_steps h
   all_goals
     have he := Result.ok_injective h
