@@ -130,7 +130,7 @@ theorem noteReuse_campaign_bound (D : LiteralByteProtocol.Decoder) (s : Strategy
       commitmentBindingFailureProbability D s k := by
   have bound : failureProbability D s k ≤ Terminal.candidateRhs Q k :=
     Round7.failureProbability_bound D s Q k budget
-  exact (noteReuse_le_failure_add_binding D s k).trans (add_le_add_right bound _)
+  exact (noteReuse_le_failure_add_binding D s k).trans (add_le_add bound (le_refl (commitmentBindingFailureProbability D s k)))
 
 set_option pp.fullNames true
 set_option pp.universes true
