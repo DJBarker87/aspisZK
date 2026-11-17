@@ -347,6 +347,26 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     exact frontier_put_node _ _ 19 j (by omega) hj
 
 
+/-- All header subranges are preserved by the twenty disjoint frontier writes. -/
+theorem frontier_image_header_slice (a : Array (Array U32 8#usize) 20#usize)
+    (bytes : Array U8 688#usize) (lo hi : Nat) (hle : lo ≤ hi) (hhi : hi ≤ 48) :
+    (frontierImage a bytes).val.slice lo hi = bytes.val.slice lo hi := by
+  have hb : bytes.val.length = 688 := by have := bytes.property; scalar_tac
+  have ho : (frontierImage a bytes).val.length = 688 := by
+    have := (frontierImage a bytes).property; scalar_tac
+  apply List.ext_getElem
+  · simp only [List.slice_length,hb,ho]
+  · intro j hj hj2
+    have hjhi : lo+j < hi := by rw [List.slice_length,ho] at hj; omega
+    have hp := frontier_image_prefix a bytes (lo+j) (by omega)
+    simp only [Array.getElem!_Nat_eq] at hp
+    have hs1 := List.getElem!_slice lo hi j (frontierImage a bytes).val (by omega)
+    have hs2 := List.getElem!_slice lo hi j bytes.val (by omega)
+    have he := hs1.trans (hp.trans hs2.symm)
+    simpa only [getElem!_pos,hj,hj2] using he
+
+#print axioms frontier_image_header_slice
+
 /-- A whole bounded frontier block equals the node's symbolic encoded bytes. -/
 theorem frontier_image_block (a : Array (Array U32 8#usize) 20#usize)
     (bytes : Array U8 688#usize) (i : Fin 20) :
