@@ -24,9 +24,11 @@ def SourcePayloads (payload : Nat → Bytes) : Prop :=
 
 /-- Read-position witnesses use RECEIVED predecessor values in this log.
 No oracle-output prefix restriction or collision exclusion is assumed. -/
-def OwnTranscript (x : Public) (log : List (Bytes × State))
+def OwnTranscript (x : Public) (call : JointCall SRun) (log : List (Bytes × State))
     (i : Nat) (a : Bytes) (v : State) : Prop :=
   ∃ c1 payload n, SourcePayloads payload ∧
+    (∃ done id height rootEvent, call.privateRun.eventAt done =
+      some (.treeBuilt id .C1 height rootEvent c1)) ∧
     (Round77.ChainAt x log c1 payload n i v ∨
       ∃ j s, Round77.ChallengePhase n ∧ j < i ∧
         Round77.ChainAt x log c1 payload n j s ∧ a = Fixed.challengeInput s)
@@ -47,7 +49,7 @@ def ReadOfKind (x : Public) (h : History) (call : JointCall SRun)
       a = Fixed.nodeAddress left right ∧
       receivedAt x h call.privateRun j a answer = v
   | .initial | .reseed | .semantic | .opening | .squeeze | .advance =>
-      OwnTranscript x log i a v
+      OwnTranscript x call log i a v
   | .tagged | .publicDigest | .binding => True
 
 def HonestReadsClassified {Seed : Type}
