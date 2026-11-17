@@ -14,6 +14,7 @@ theorem bfollow_append (g : Y → List A → C) (pre tail : List (I × A))
     bfollow g (pre ++ tail) own pend t = some out := by
   induction pre generalizing own pend t with
   | nil =>
+      change finished g (pushSpawns own pend).1 (pushSpawns own pend).2 = some out at h
       cases tail with
       | nil => exact h
       | cons cell rest => simpa only [List.nil_append, bfollow, h] using h
