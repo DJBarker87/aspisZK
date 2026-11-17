@@ -61,7 +61,7 @@ theorem terminal_cpi_prefix8
       exact preparation
     have settlement := settlement_config8 eqRow clone metas u s v w tokenRow copySuccess execute boundary frame
       entry borrow program accounts inputs master settlementMaster layout.token_start plan hplan
-      r1 after l2 l3 hs key token tokenId owner config
+      r1 _ l2 l3 hs key token tokenId owner config
     have prefixEq := terminalWrites_prefix8 accounts layout inputs.lane verified image created l3 _ hw
     obtain ⟨vi,vinfos,vprogram,vdata,vcall,verLog,vreadonly⟩ :=
       verifyTrace_readonly metas program accounts inputs layout slot () verified host1 l1 l2 hv
