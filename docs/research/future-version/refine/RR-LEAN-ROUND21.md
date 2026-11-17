@@ -7256,3 +7256,13 @@ Round 86, ONE deliverable, an AUDIT:
 (b) If it fails: define RootsBuilt' restricted to COMPLETED roots (observer values carrying a treeBuilt marker, or equivalently the root answers of completed builds), with a violator and a depth-18-shaped satisfier. List EVERY accepted theorem of rounds 62-85 that consumes RootsBuilt, and for each say whether it still holds with RootsBuilt' (re-prove the cheap ones) or which needs rework.
 Record (b) as a CORRECTION of an honest-code premise, with before/after. It is not a security-event change.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead note: the vacuity is confirmed, and the satisfiability standard is raised (zk-11, 17 November 2026)
+
+The privacy lead confirms that Instrumented.receivedRoots (:88-97) collects EVERY query answer by design. RootsBuilt is therefore unsatisfiable for any real tree build, and every RR result from rounds 62-85 that carries HonestCodeWellFormed2/4 or HonestRunsClassified is VACUOUS for the real prover as stated. No RR claim was ever made, so nothing is retracted. These results are re-checked after the correction.
+Standard from now on, for every honest-code premise:
+- ONE nonempty satisfier of the WHOLE conjunction, built from a real source-width honest call (a tree build of height > 0, structured saves, the transcript chain and openings, in one call);
+- per-clause satisfiers do not count;
+- a premise is not cited as satisfiable until that joint satisfier compiles.
+Round 86 delivers the RootsBuilt correction and its consumer re-check. Round 87 delivers the joint real-build satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
