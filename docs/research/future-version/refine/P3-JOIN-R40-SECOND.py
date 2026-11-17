@@ -22,6 +22,7 @@ f=[wide(8007+32*j) for j in range(64)]
 values=json.loads((rec/'P3-JOIN-R39-SECOND-DATA.json').read_text())
 prev='AspisPinnedSecondGeometry21'
 for i,q in enumerate(qs):
+ if i % 8 == 0:prev='AspisPinnedSecondGeometry21'
  s=f'import {prev}\nimport AspisPinnedNaturalEvalCells\nimport AspisPinnedScalarHornerCells\nimport R1NaturalEmbedding\nimport AspisPinnedFinalCoordinates\nimport AspisPinnedSecondValue{i:02}\n'+head
  s+='set_option backward.isDefEq.respectTransparency false\nset_option backward.isDefEq.respectTransparency.types false\nopen AspisR1 AspisCircleTensorBinding AspisCircleGroupOrder\nopen AspisRefine.Pinned\nattribute [local irreducible] naturalEval FinalMessageValues word\n'
  n=8192+32768*rev(q//4,16)
