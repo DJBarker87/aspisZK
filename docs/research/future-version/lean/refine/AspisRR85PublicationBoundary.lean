@@ -143,15 +143,20 @@ theorem source_pair_exists (x : Public) (base : Leaf) :
   have different : m.address ≠ l.address := by
     intro eq
     have octet := congrArg (fun a : Bytes => a[2]?) eq
-    simp [l,m,Leaf.address,Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput] at octet
+    change some (1 : Fin 256) = some 0 at octet
+    exact (by decide : some (1 : Fin 256) ≠ some 0) octet
   have outputDifferent : l.label ≠ root := by
     intro eq
     have byte := congrFun eq 0
     change (1 : Fin 256) = 3 at byte
     exact (by decide : (1 : Fin 256) ≠ 3) byte
   refine ⟨l,m,root,?_,?_,?_,pair_fails_roots_body x .C1 l m root outputDifferent⟩
-  · exact ⟨rfl,by simp [l,valueWidth]⟩
-  · exact ⟨rfl,by simp [m,valueWidth]⟩
+  · refine ⟨rfl,?_⟩
+    change (0 :: List.replicate 479 (0 : Fin 256)).length = 480
+    rw [List.length_cons,List.length_replicate]
+  · refine ⟨rfl,?_⟩
+    change (1 :: List.replicate 479 (1 : Fin 256)).length = 480
+    rw [List.length_cons,List.length_replicate]
   · exact pair_valid x .C1 l m root rfl rfl rfl rfl rfl different
 
 #print axioms public_binding_length
