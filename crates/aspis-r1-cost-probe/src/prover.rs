@@ -397,9 +397,15 @@ fn mask_error(e:StateOnlyMaskBuildError)->Error {
 /// `Error::Rejected` as a failed P_R1 check.
 fn semantic_error(e:SError)->Error {
     #[cfg(feature="r1p-check")]
-    if e==SError::ActivePole { return Error::Rejected; }
+    if e==SError::ActivePole || e==SError::EqualCirclePoints { return Error::Rejected; }
     let _=e;
     Error::Semantic
+}
+
+fn query_error(e:Error)->Error {
+    #[cfg(feature="r1p-check")]
+    if e==Error::Transcript { return Error::Rejected; }
+    e
 }
 
 fn derive_private_salts<H:Digest32>(reserved:&ReservedStateOnlyAttemptSecrets,context:StateOnlyHidingContext,hash:H,tag:u8)->Result<PrivateSalts,Error> {
@@ -456,7 +462,7 @@ fn prove_from_semantics<H:Digest32,C:AttemptCheck>(public:Public<'_>,variant:Var
     let alpha1=t.scalar(30,&payload,false);
     let final_message=fold(&q1,alpha1,false);
     let fbytes=encoded_slice(&final_message);
-    let queries=t.queries(31,&fbytes)?;let _rho=t.scalar_k(32,&[]); trace_guard(&w,&sem.alpha,&queries)?;
+    let queries=match t.queries(31,&fbytes) { Ok(queries)=>queries, Err(error)=>return Err(query_error(error)) };let _rho=t.scalar_k(32,&[]); trace_guard(&w,&sem.alpha,&queries)?;
     if !guard4::check(&w,&sem.alpha,&weights,gamma,alpha0,alpha1,&queries){return Err(semantic_error(SError::ActivePole));}
     #[cfg(feature="r1p-check")]
     public_check(variant,&R1PublicChallenges{

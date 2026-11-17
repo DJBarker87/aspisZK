@@ -556,7 +556,7 @@ fn pv_r3a_os_entry_matches_pointer_free_entry() {
             let out=if old {prove_masked_retrying_pinned(fixture.public(),&fixture.compiled,Variant::S2,HOST_HASH,&mut ledger)}
                 else {prove_masked_retrying_sha256_timed(fixture.public(),&fixture.compiled,Variant::S2,&mut ledger,&mut times)};
             let attempts=test_hooks::attempts();test_hooks::clear();drop(ledger);
-            let reserved=ledger_nonces(&dir).len();let _=std::fs::remove_dir_all(&dir);
+            let reserved=ledger_nonces(&dir).len(); // Retain the host fixture ledger.
             assert_eq!(reserved,attempts.len());assert_eq!(distinct(attempts.iter().map(|a|a.mask_nonce)),attempts.len());
             assert!(!attempts.is_empty() && attempts.len()<=ATTEMPT_CAP);
             let mut reached=0;let mut public_refusals=0;let mut accepted=false;
@@ -836,4 +836,16 @@ fn guard4_refusal_uses_existing_retry_boundary(){
     assert_eq!(attempts[1].guard4,Some(true));assert_eq!(attempts[1].forced_verdict,Some(true));
     assert_ne!(attempts[0].mask_nonce,attempts[1].mask_nonce);
     assert_eq!(out.proof.len(),crate::verifier::PROOF_BYTES);
+}
+
+#[test]
+fn pin3_equal_circle_points_retries() {
+    assert_eq!(semantic_error(SError::EqualCirclePoints), Error::Rejected);
+    assert_eq!(semantic_error(SError::ActivePole), Error::Rejected);
+}
+
+#[test]
+fn pin3_query_exhaustion_retries() {
+    assert_eq!(query_error(Error::Transcript), Error::Rejected);
+    assert_eq!(query_error(Error::Allocation), Error::Allocation);
 }

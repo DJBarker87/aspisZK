@@ -655,14 +655,32 @@ mod tests {
         PoolV1PrivateTransferPublicV1,
         PoolV1PairForestMergedC1CompilationV1,
     ) {
+        transfer_pin3_case(append_index, 400, 0).unwrap()
+    }
+
+    fn transfer_pin3_case(
+        append_index: u64,
+        change_value: u32,
+        mutation: usize,
+    ) -> Result<(
+        PoolV1PrivateTransferPublicV1,
+        PoolV1PairForestMergedC1CompilationV1,
+    ), super::super::pair_trace::PoolV1PairTraceErrorV1> {
         let input = input_witness(1_000);
-        let recipient = output(300, 600);
-        let change = output(500, 400);
-        let witness = PoolV1PairForestPrivateTransferWitnessV1 {
+        let recipient = output(300, 1_000 - change_value);
+        let change = output(500, change_value);
+        let mut witness = PoolV1PairForestPrivateTransferWitnessV1 {
             input,
             recipient,
             change,
         };
+        match mutation {
+            1 => witness.change.owner_key[0] = M31(aspis_core::field::P),
+            2 => witness.change.salt[0] = M31(aspis_core::field::P),
+            3 => witness.recipient.owner_key[0] = M31(aspis_core::field::P),
+            4 => witness.recipient.salt[0] = M31(aspis_core::field::P),
+            _ => {}
+        }
         let asset_id = M31(77);
         let anchor = global_anchor(&witness.input);
         let public = PoolV1PrivateTransferPublicV1 {
@@ -694,9 +712,8 @@ mod tests {
             &witness,
             context(public.pool, public.deployment_domain, anchor, asset_id),
             snapshot,
-        )
-        .unwrap();
-        (public, compiled)
+        )?;
+        Ok((public, compiled))
     }
 
     fn withdrawal_at(
@@ -705,9 +722,25 @@ mod tests {
         PoolV1WithdrawalPublicV1,
         PoolV1PairForestMergedC1CompilationV1,
     ) {
+        withdrawal_pin3_case(append_index, 750, 0).unwrap()
+    }
+
+    fn withdrawal_pin3_case(
+        append_index: u64,
+        change_value: u32,
+        mutation: usize,
+    ) -> Result<(
+        PoolV1WithdrawalPublicV1,
+        PoolV1PairForestMergedC1CompilationV1,
+    ), super::super::pair_trace::PoolV1PairTraceErrorV1> {
         let input = input_witness(1_000);
-        let change = output(700, 750);
-        let witness = PoolV1PairForestWithdrawalWitnessV1 { input, change };
+        let change = output(700, change_value);
+        let mut witness = PoolV1PairForestWithdrawalWitnessV1 { input, change };
+        match mutation {
+            1 => witness.change.owner_key[0] = M31(aspis_core::field::P),
+            2 => witness.change.salt[0] = M31(aspis_core::field::P),
+            _ => {}
+        }
         let asset_id = M31(77);
         let anchor = global_anchor(&witness.input);
         let public = PoolV1WithdrawalPublicV1 {
@@ -720,7 +753,7 @@ mod tests {
                 &witness.input.pair.salt,
             ),
             asset_id,
-            amount: 250,
+            amount: 1_000 - change_value,
             destination_token_account: [9; 32],
             change_commitment: pool_v1_note_commitment(
                 &witness.change.owner_key,
@@ -735,9 +768,29 @@ mod tests {
             &witness,
             context(public.pool, public.deployment_domain, anchor, asset_id),
             snapshot,
-        )
-        .unwrap();
-        (public, compiled)
+        )?;
+        Ok((public, compiled))
+    }
+
+    #[test]
+    fn pin3_noncanonical_output_words_refused() {
+        use super::super::pair_trace::PoolV1PairTraceErrorV1::WitnessDigest;
+        for mutation in 1..=4 {
+            assert_eq!(transfer_pin3_case(13, 400, mutation).unwrap_err(), WitnessDigest);
+        }
+        for mutation in 1..=2 {
+            assert_eq!(withdrawal_pin3_case(13, 750, mutation).unwrap_err(), WitnessDigest);
+        }
+    }
+
+    #[test]
+    fn pin3_zero_change_compiles_and_has_zero_residuals() {
+        let (public, compiled) = transfer_pin3_case(13, 0, 0).unwrap();
+        assert!(transfer_residuals(&public, &compiled).all_zero());
+        let (public, compiled) = withdrawal_pin3_case(13, 0, 0).unwrap();
+        assert!(evaluate_pool_v1_pair_forest_withdrawal_constraint_residuals_v1(
+            &public, &compiled.public_statement, &compiled.semantic_c1,
+        ).unwrap().all_zero());
     }
 
     fn transfer_residuals(

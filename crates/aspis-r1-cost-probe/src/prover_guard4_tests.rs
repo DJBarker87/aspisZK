@@ -45,6 +45,9 @@ fn values(bytes:&[u8])->Vec<K> {
     }out
 }
 fn fixture_pair(withdrawal: bool, tag: u8, flip: Option<bool>) -> Fixture {
+    fixture_pair_with_change(withdrawal, tag, flip, 750)
+}
+fn fixture_pair_with_change(withdrawal: bool, tag: u8, flip: Option<bool>, change_value: u32) -> Fixture {
     let mut empty = [[M31::ZERO; 8]; 21];
     empty[0] = pool_v1_tree_parent(&[M31::ZERO; 8], &[M31::ZERO; 8]);
     for i in 0..20 {
@@ -99,7 +102,7 @@ fn fixture_pair(withdrawal: bool, tag: u8, flip: Option<bool>) -> Fixture {
     let change = PoolV1OutputNoteWitnessV1 {
         owner_key: core::array::from_fn(|i| M31(701 + 17 * i as u32)),
         salt: core::array::from_fn(|i| M31(801 + 17 * i as u32)),
-        value: 750,
+        value: change_value,
     };
     let public = PoolV1WithdrawalPublicV1 {
         pool: f.public.pool,
@@ -108,7 +111,7 @@ fn fixture_pair(withdrawal: bool, tag: u8, flip: Option<bool>) -> Fixture {
         anchor_root: f.public.anchor_root,
         nullifier: f.public.nullifier,
         asset_id: f.public.asset_id,
-        amount: 250,
+        amount: f.witness.input.pair.value - change_value,
         destination_token_account: [6; 32],
         change_commitment: pool_v1_note_commitment(
             &change.owner_key,
@@ -553,4 +556,16 @@ fn guard4_fresh_core(){
  test_hooks::clear();
  for i in start..start+count{COST.with(|v|v.borrow_mut().clear());let now=Instant::now();let secret=StateOnlyAttemptSecrets::generate_with_entropy(&mut entropy).unwrap();let mut check=G4CoreCheck{ch:None,seconds:0.0};let result=prove_masked_attempt_timed_with_digest(f.public(),&f.compiled,Variant::S2,HostSha256,secret,&mut store,&mut check);let total=now.elapsed().as_secs_f64();let costs=COST.with(|v|v.borrow().clone());let extra: f64=costs.iter().map(|(_,s)|s).sum();added.push(extra);fractions.push(extra/(total-extra));if let Some(ch)=check.ch{std::fs::write(format!("{out}/core-{i}.public"),g4_ch_bytes(&ch)).unwrap();}if result.is_err(){refused+=1;}std::println!("G4_CORE_FRESH index={i} pass={} costs={costs:?} checker_seconds={:.9} proof_seconds={total:.9} added_fraction={:.9}",result.is_ok(),check.seconds,extra/(total-extra));assert!(result.is_ok()||matches!(result,Err(Error::Rejected)));}
  added.sort_by(|a,b|a.partial_cmp(b).unwrap());fractions.sort_by(|a,b|a.partial_cmp(b).unwrap());let mid=count/2;let median=if count%2==0{(added[mid-1]+added[mid])/2.0}else{added[mid]};let frac=if count%2==0{(fractions[mid-1]+fractions[mid])/2.0}else{fractions[mid]};std::println!("G4_CORE_SUMMARY start={start} count={count} refused={refused} median_seconds={median:.9} max_seconds={:.9} median_fraction={frac:.9} max_fraction={:.9}",added[count-1],fractions[count-1]);
+}
+
+#[test]
+fn pin3_full_withdrawal_zero_change_proof() {
+    let fixture = fixture_pair_with_change(true, 61, None, 0);
+    let public_bytes = aspis_statement::pool_v1::encode_pool_v1_pair_forest_terminal_statement_v1(&fixture.statement).unwrap();
+    let start = Instant::now();
+    let (proof, _) = prove_masked_fixture(fixture.public(), &fixture.compiled, Variant::S2, HOST_HASH, &[19;32]).unwrap();
+    let checkpoint = crate::verifier::tx1(fixture.public(), &public_bytes, &proof, crate::verifier::SPLIT, aspis_core::digest::LegacyHashFn(HOST_HASH), None).unwrap();
+    crate::verifier::tx2(&public_bytes, &proof, &checkpoint, aspis_core::digest::LegacyHashFn(HOST_HASH), None).unwrap();
+    crate::dense::verify(fixture.public(), &proof, HOST_HASH).unwrap();
+    std::eprintln!("pin3 full withdrawal proof and local checks wall_seconds={:.3}", start.elapsed().as_secs_f64());
 }

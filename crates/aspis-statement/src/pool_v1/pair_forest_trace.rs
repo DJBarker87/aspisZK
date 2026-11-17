@@ -573,12 +573,67 @@ fn compile_forest_from_copies(
     actual
 }
 
+// Scan precisely the raw field limbs used by CopyRecords, before hashing or trace work.
+fn forest_digest_canonical(digest: &Digest) -> bool {
+    let mut valid = true;
+    let mut limb = 0;
+    while limb < digest.len() {
+        valid = valid && digest[limb].0 < aspis_core::field::P;
+        limb += 1;
+    }
+    valid
+}
+
+fn forest_witness_canonical(
+    input: &PoolV1PairForestInputNoteWitnessV1,
+    recipient: Option<&PoolV1OutputNoteWitnessV1>,
+    change: &PoolV1OutputNoteWitnessV1,
+    snapshot: &PoolV1PairLiveSnapshotV1,
+    asset: M31,
+) -> Result<(), PoolV1PairTraceErrorV1> {
+    let pair = &input.pair;
+    let mut valid = forest_digest_canonical(&pair.nullifier_key)
+        && forest_digest_canonical(&pair.salt)
+        && forest_digest_canonical(&pair.pair_leaf.first_commitment)
+        && forest_digest_canonical(&pair.pair_leaf.second_commitment)
+        && pair.pair_leaf.second_occupied.0 < aspis_core::field::P
+        && pair.pair_leaf.second_occupancy_inverse.0 < aspis_core::field::P
+        && forest_digest_canonical(&change.owner_key)
+        && forest_digest_canonical(&change.salt)
+        && forest_digest_canonical(&snapshot.current_root)
+        && asset.0 < aspis_core::field::P;
+    match recipient {
+        Some(note) => {
+            valid = valid && forest_digest_canonical(&note.owner_key)
+                && forest_digest_canonical(&note.salt);
+        }
+        None => {}
+    }
+    let mut node = 0;
+    while node < pair.membership.siblings.len() {
+        valid = valid && forest_digest_canonical(&pair.membership.siblings[node]);
+        node += 1;
+    }
+    node = 0;
+    while node < input.super_root_siblings.len() {
+        valid = valid && forest_digest_canonical(&input.super_root_siblings[node]);
+        node += 1;
+    }
+    node = 0;
+    while node < snapshot.frontier.len() {
+        valid = valid && forest_digest_canonical(&snapshot.frontier[node]);
+        node += 1;
+    }
+    if valid { Ok(()) } else { Err(PoolV1PairTraceErrorV1::WitnessDigest) }
+}
+
 pub fn compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(
     public: &PoolV1PrivateTransferPublicV1,
     witness: &PoolV1PairForestPrivateTransferWitnessV1,
     context: PoolV1PaymentRelationContextV1<'_>,
     snapshot: PoolV1PairLiveSnapshotV1,
 ) -> Result<PoolV1PairForestMergedC1CompilationV1, PoolV1PairTraceErrorV1> {
+    forest_witness_canonical(&witness.input, Some(&witness.recipient), &witness.change, &snapshot, public.asset_id)?;
     let lane_anchor = lane_root(&witness.input.pair)?;
     let temporary_public = PoolV1PrivateTransferPublicV1 {
         anchor_root: lane_anchor,
@@ -600,7 +655,6 @@ pub fn compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(
         return Err(PoolV1PairTraceErrorV1::SnapshotBindingMismatch);
     }
     if witness.recipient.value == 0
-        || witness.change.value == 0
         || witness.recipient.value >= VALUE_LIMIT
         || witness.change.value >= VALUE_LIMIT
         || witness.recipient.value.checked_add(witness.change.value)
@@ -631,6 +685,7 @@ pub fn compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(
     context: PoolV1PaymentRelationContextV1<'_>,
     snapshot: PoolV1PairLiveSnapshotV1,
 ) -> Result<PoolV1PairForestMergedC1CompilationV1, PoolV1PairTraceErrorV1> {
+    forest_witness_canonical(&witness.input, None, &witness.change, &snapshot, public.asset_id)?;
     let lane_anchor = lane_root(&witness.input.pair)?;
     let temporary_public = PoolV1WithdrawalPublicV1 {
         anchor_root: lane_anchor,
@@ -651,8 +706,7 @@ pub fn compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(
     if snapshot.pool != public.pool || snapshot.deployment_domain != public.deployment_domain {
         return Err(PoolV1PairTraceErrorV1::SnapshotBindingMismatch);
     }
-    if witness.change.value == 0
-        || witness.change.value >= VALUE_LIMIT
+    if witness.change.value >= VALUE_LIMIT
         || public.amount.checked_add(witness.change.value) != Some(witness.input.pair.value)
     {
         return Err(PoolV1PairTraceErrorV1::Conservation);
