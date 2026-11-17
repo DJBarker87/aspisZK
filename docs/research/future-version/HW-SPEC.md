@@ -191,3 +191,18 @@ here, and no on-chain change is proposed.
     nullifier_key, and the public salt does not let an observer compute the note's nullifier.
 - Open from the lane, carried as conformance items: the deposit, upload and submission path; the E2 operational clauses
   on a real device; and full public-transcript conformance, including failures and re-proofs.
+
+## 11. W-INSTANCE-OWNERSHIP (added 17 November 2026, from RR-LEAN round 42; full text in refine/RR-LEAN-ROUND21.md, round 42)
+
+Redirect resistance needs this, and the model alone does not give it. Keys and immutability allow unboundedly many
+saving calls per instance (proved, round 42). The wallet MUST:
+- O1. Publish or save only openings of trees freshly constructed by that entry invocation and attempt. A distinct tree
+  generation is a distinct instance even if its root coincides with another.
+- O2. Rebuild the commitment backend on every entered retry, with a newly reserved nonce and fresh masks and salts.
+  Never carry a tree, mask, salt family or opening cache to a later attempt, entry call or re-proof (P1). Never resume
+  cached material to get a different opening schedule.
+- O3. Return no published bytes or openings from a refused attempt, and publish no internal openings.
+- O4. Use only the production entropy provider (E3) and the durable E2 reservation ledger, across restarts and
+  re-proofs.
+Under O1-O4 the reuse parameter is k = 1, and the coverage term is C(264,22)/C(2^18,22), about 2^-220.3. Conformance
+is checked against the wallet source (lane WALLET), and the source-to-model event attachment is proved on the RR side.
