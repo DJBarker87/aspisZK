@@ -17,8 +17,7 @@ set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
   repeat' first
   | rfl
-  | (try simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,mapInner,id_eq]
-     first
+  | ((try simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,mapInner,id_eq]) <;> first
      | rfl
      | (apply bind_same; intro x)
      | split))
