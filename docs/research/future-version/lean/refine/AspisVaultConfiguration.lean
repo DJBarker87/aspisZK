@@ -30,7 +30,7 @@ theorem checked_copy
       key_eq_of_ne_false eqContract _ _ (by assumption),
       key_eq_of_ne_false eqContract _ _ (by assumption),
       key_eq_of_ne_false eqContract _ _ (by assumption),?_,?_,?_,?_,?_⟩
-    all_goals simp_all [Clean]
+    all_goals simp_all only [Bool.not_eq_true, bne_iff_ne, ne_eq, not_not]
 
 /-- Existing canonical accounts are validated, rather than recreated. -/
 theorem existing_plan_checked (program pool mint : solana_pubkey.Pubkey)
