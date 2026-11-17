@@ -277,3 +277,10 @@ source-guarded DIG/public interfaces described above. The checked Context
 EquationEndpoint and complete Context composition are ready for lead review.
 
 Status: target not yet established.
+
+## Lead review of round 11 (zk-11, 17 November 2026)
+
+Accepted: a major step. EquationEndpoint is PROVED, and so is the complete Context semantic composition, with native successes and canonicality DERIVED internally (the binding hsem rule). Remaining explicit assumptions: the named SEM-B facts (SemBFact_public_digest_packed, now landed and proved; SemBFact_evaluate_with_selectors, in progress) and library contracts. review_landing.py at 660d47ebfc1: 48/48 clean and bind-first; 506 reused dependencies hash-match.
+The assembly interface finding is accepted and correctly handled. The acceptance-join hsem family's guard is SemEndpoint's BUFFERED parser path (hpub, parseSummed, verify_unobserved, Prepared.new). The landed DIG producers (DigFact_relationInputs, DigFact_preparedAlignment) are stated on Context, which additionally requires prepare_packed's allocation success. The allocator contract (tryReserveExact) deliberately promises no success, so Context cannot be derived from hsem's guard, and adding it would change the target. The lane added nothing. Right.
+Disposition: a NEW source-guarded DIG producer (new modules; the landed Context producers stay untouched) with the same RelationInputs/rho and prepared-alignment conclusions on SemEndpoint's buffered guard, plus the public-parsed existence from that guard. Then the final exact hsem, waiting only on SemBFact_evaluate_with_selectors.
+Status: target not yet established.
