@@ -29,7 +29,7 @@ theorem submission_position (D : LiteralByteProtocol.Decoder) (s : Strategy)
           (pre ++ label .verifier
             (eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 input)).1))).1, ?_, rfl⟩
         rw [run_log]
-        simp only [erase, label, List.map_append, List.map_map, Function.comp_apply,
+        simp [erase, label, List.map_append, List.map_map, Function.comp_def,
           List.append_assoc]
       · exact ih _ _ later
 
