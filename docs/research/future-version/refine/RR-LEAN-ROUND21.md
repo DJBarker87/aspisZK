@@ -2979,3 +2979,15 @@ and endpoint composition. Required landing review is recorded separately in
 
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+Round-31 source/evidence landing: `73bbfd0425b`. Required
+`python3 /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+exited 0. It reports **7/7** committed Lean sources with hash-matched clean
+exit-0 X20-environment compiles; none missing, no successful current-source
+receipt showing sorryAx. No outside-path changes, unsound constructs, raised
+limits, oversized blob or co-author line. The OLD bind-first summary is
+historical/informational; the authoritative X20 count is 7/7. Full review
+stdout/stderr and reviewed revision: `RR-LEAN-ROUND31-LANDING.json`.
+An additional local evidence audit matched every final source SHA256,
+every declared theorem's #print axioms, and zero-swap receipts. No Lean
+source changed after its final compile. No full regression was repeated.
