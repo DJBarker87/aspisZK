@@ -40,8 +40,11 @@ theorem step_preserves (x : Public) (s : Acc) (a : Bytes) (v : State)
   | query f w p c o => exact read_preserves s a v _ hit
   | opening l =>
     cases h : s.table l.address with
-    | some w => exact read_preserves _ a v _ hit
+    | some w =>
+      simp only [PVSim.Round23.step,h]
+      exact read_preserves _ a v _ hit
     | none =>
+      simp only [PVSim.Round23.step,h]
       apply read_preserves
       exact completion_preserves s.table a l.address v l.label hit
 
@@ -83,7 +86,7 @@ theorem ordinary_then_owning_read (x : Public) (s : Acc) (id : CommitmentId)
   have firstHit : (step x s (.query (.node a b) firstFallback p c o)).table
       (Fixed.nodeAddress a b) = some ((s.table (Fixed.nodeAddress a b)).getD firstFallback) := by
     cases hit : s.table (Fixed.nodeAddress a b) <;>
-      simp [step,eventReads,readOne,completeEntry,frameAddress,hit]
+      simp [PVSim.Round23.step,eventReads,readOne,completeEntry,frameAddress,hit]
   exact (owning_cache_read x _ id t level index le re a b fallback _ p c o
     (events_preserve x _ _ _ between firstHit)).1
 
