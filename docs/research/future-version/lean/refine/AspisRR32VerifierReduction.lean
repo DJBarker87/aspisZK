@@ -26,7 +26,6 @@ theorem rowCampaign_trace (D : LiteralByteProtocol.Decoder) (P : Prover)
   simp only [rowCampaign, campaign, suffix, VerifierPrefix.rows, eval_bind, AspisRR.Operational.track_eval,
     eval, List.append_nil, AspisR33.ChargePrefix.charged_eval,
     AspisR33.ChargePrefix.base_trace]
-  rfl
 
 /-- Reconstruct only public oracle reads from the full actual recorded run.
 No private tape or future-event budget enters this definition. -/
