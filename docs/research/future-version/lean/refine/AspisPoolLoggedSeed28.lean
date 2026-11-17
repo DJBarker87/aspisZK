@@ -58,12 +58,14 @@ theorem seed_trace_log {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
       LoggedSeedCalls inst payer account base system seed size owner seeds initial.1 copy final.1 calls := by
   cases trace with
   | create runtime out amount instruction builder call =>
+    trace_state
     rcases runtime with ⟨r,l⟩
     rcases out with ⟨s,o⟩
     dsimp only [logged] at call
     obtain ⟨hc,hl⟩ := appendCall_inv r s l o _ _ _ call
     exact ⟨_,hl,.create r s copy amount instruction builder hc⟩
   | allocate runtime middle out allocate assign ab sb ac sc =>
+    trace_state
     rcases runtime with ⟨r,l⟩
     rcases middle with ⟨m,lm⟩
     rcases out with ⟨s,o⟩
@@ -73,6 +75,7 @@ theorem seed_trace_log {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     refine ⟨_,?_,.allocate r m s copy allocate assign ab sb ha hs⟩
     simp only [ho,hl,List.append_assoc,List.singleton_append,List.nil_append]
   | fundAllocate runtime funded allocated out deficit transfer allocate assign tb ab sb tc ac sc =>
+    trace_state
     rcases runtime with ⟨r,l⟩
     rcases funded with ⟨f,lf⟩
     rcases allocated with ⟨a,la⟩
