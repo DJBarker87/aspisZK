@@ -17,7 +17,7 @@ for i,a in enumerate([4706,5170,5634,6098,6567,7031]):
   s,parts=gen_read(s,stem+f'Read{k:02}',a+16*k,16,lambda x,y:lit(b[x:y]))
   s+=f'theorem {stem}Word{k:02} : slice proofBytes {a+16*k} 16 = {lit(b[a+16*k:a+16*(k+1)])} := by\n'
   for _,x,y in parts[:-1]:s+=f'  rw [slice_join proofBytes {x} {y-x} {a+16*(k+1)-y}]\n'
-  s+='  rw ['+', '.join(stem+f'Read{k:02}Part{n}' for n in range(len(parts)))+']\n  rfl\n'
+  s+='  rw ['+', '.join(stem+f'Read{k:02}Part{n}' for n in range(len(parts)))+']\n  all_goals rfl\n'
  s+='attribute [local irreducible] proofBytes\n'
  s+=f'theorem {stem}CompactRead : slice proofBytes {a} 464 = HonestCompactValues.compactValues {stem}Low := by\n'
  s+='  apply eq_from_slices 29 16\n'
