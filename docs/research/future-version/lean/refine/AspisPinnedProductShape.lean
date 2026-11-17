@@ -48,15 +48,10 @@ theorem product_map_circle {K E : Type} [Field K] [Field E] (e : K →+* E) (t :
 theorem product_circle_coordinates
     (fallback : AspisR0.ChordGeometry.Point WideExact) (t : QM31Exact) (ht : t.im ≠ 0) :
     (R0P.SemSource.circleSampleParameterWith fallback t).val =
-      ((1 - (LiteralOpeningView.eK t)^2) / (1 + (LiteralOpeningView.eK t)^2),
-       2 * LiteralOpeningView.eK t / (1 + (LiteralOpeningView.eK t)^2)) := by
-  rw [R0P.SemSource.circleSampleParameterWith,dif_pos ht]
-  change (algebraMap QM31Exact WideExact (AspisV8R15.CircleChord.px t),
-    algebraMap QM31Exact WideExact (AspisV8R15.CircleChord.py t)) = _
-  rw [show (algebraMap QM31Exact WideExact) = LiteralOpeningView.eK from rfl]
-  have h := product_map_circle (K := QM31Exact) (E := WideExact) LiteralOpeningView.eK t
-  trace_state
-  exact h
+      (LiteralOpeningView.eK (AspisV8R15.CircleChord.px t),
+       LiteralOpeningView.eK (AspisV8R15.CircleChord.py t)) := by
+  rw [R0P.SemSource.circleSampleParameterWith,dite_eq_left ht]
+  rfl
 
 theorem product_geometry (q : Fin 262144) :
     AspisRefine.modelGeometry q ⟨4,by omega⟩ =

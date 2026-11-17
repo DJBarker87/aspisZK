@@ -8,7 +8,10 @@ for m in mods:
  h=hashlib.sha256((lane/'r43-x20-src'/(m+'.lean')).read_bytes()).hexdigest()
  rows=json.loads((lane/'r43-x20-compiles.json').read_text())
  if any(r['sha256']==h and r['exit']==0 for r in rows):print('REUSE',m,h,flush=True);continue
- attempt='PARSE-r43-'+m.removeprefix('AspisPinnedProduct').lower()+'-3'
+ prefix='PARSE-r43-'+m.removeprefix('AspisPinnedProduct').lower()+'-'
+ n=3
+ while any(r['attempt']==prefix+str(n) for r in rows):n+=1
+ attempt=prefix+str(n)
  r=subprocess.run(['python3',str(lane/'r43-compile.py'),m,attempt,revision],capture_output=True,text=True)
  (lane/(attempt+'.driver.log.new')).write_text(r.stdout+r.stderr)
  (lane/(attempt+'.driver.log.new')).replace(lane/(attempt+'.driver.log'))
