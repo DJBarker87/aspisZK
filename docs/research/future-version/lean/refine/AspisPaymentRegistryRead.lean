@@ -192,7 +192,8 @@ macro "registry_walk" : tactic => `(tactic|
   | registry_result_ok
   | registry_reduce
   | registry_take
-  | registry_unfold_v2)
+  | registry_unfold_v2
+  | skip)
 
 
 /-- V2 provenance, proved separately to keep the branch proof focused. -/
@@ -208,7 +209,7 @@ theorem registry_v2_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v2 at h
   registry_walk
-  all_goals registry_v2_finish
+  all_goals trace_state
 
 #print axioms registry_v2_read
 
