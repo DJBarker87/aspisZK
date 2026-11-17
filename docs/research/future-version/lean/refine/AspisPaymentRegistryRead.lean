@@ -121,7 +121,8 @@ private def registryWhnf (e : Expr) : MetaM Expr :=
   withTransparency .all <| withCanUnfoldPred (fun _ info => pure
     (info.name != ``Aeneas.Std.Result.ok && info.name != ``Aeneas.Std.Result.fail &&
      info.name != ``Aeneas.Std.Result.div && info.name != ``Aeneas.Std.bind &&
-     info.name != ``ite)) <| whnf e
+     info.name != ``ite && info.name != ``registry.verifier_selection_from_entry_v2 &&
+     info.name != ``registry.authenticate_verifier_selection_v2)) <| whnf e
 
 open Lean Elab Tactic Meta in
 elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
@@ -208,6 +209,7 @@ theorem registry_v2_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v2 at h
   registry_walk
+  all_goals registry_v2_finish
 
 #print axioms registry_v2_read
 
