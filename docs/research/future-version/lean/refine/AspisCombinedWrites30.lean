@@ -121,7 +121,7 @@ theorem emit_projects {R A : Type} (x : Result A) (record : A → Entry R) (log 
   simp only [Projects, emit, bind_tc_eq, Aeneas.Std.bind_assoc, bind_ok, Aeneas.Std.bind_pure]
 
 macro "trace_project" : tactic => `(tactic|
-  repeat' (dsimp only [StateT.instMonad, Bind.bind, StateT.run, StateT.bind, StateT.pure,
+  repeat' (try dsimp only [StateT.instMonad, Bind.bind, StateT.run, StateT.bind, StateT.pure,
       MonadLift.monadLift, liftM, MonadLiftT.monadLift, Aeneas.Std.uncurry, id_eq, write]; first
     | exact plain_projects _ _
     | exact emit_projects _ _ _
