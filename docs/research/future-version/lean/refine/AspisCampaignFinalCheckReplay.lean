@@ -67,9 +67,9 @@ theorem context_final_check_replay
   subst t
   have ep : payload = raw := Result.ok_injective (hpayload.symm.trans hraw)
   subst payload
+  simp only [verifier.candidate.one_tx.ROW_CLAIMS] at hlam
   obtain ⟨l,hl,cl,el⟩ := final_round_scalar_refines H (st 33) 33#u8 (by decide) (Array.to_slice raw)
   have epair := Prod.mk.inj (Result.ok_injective (hlam.symm.trans hl))
-  have clam : CanonQM31 lam := epair.1 ▸ cl
   have et1 : t1 = (⟨bytesOf (st 34),()⟩ : Transcript.T) := by
     rw [next]
     exact epair.2
@@ -88,7 +88,7 @@ theorem context_final_check_replay
   rw [hraw]
   simp only [bind_ok,uncurry]
   change Aeneas.Std.bind (transcript.Transcript.scalar_k (dig J) ⟨bytesOf (st 33),()⟩
-    verifier.candidate.one_tx.ROW_CLAIMS (Array.to_slice raw)) _ = _
+    33#u8 (Array.to_slice raw)) _ = _
   rw [scalarEq]
   rw [hlam]
   simp only [bind_ok,uncurry]
