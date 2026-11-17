@@ -559,3 +559,9 @@ source-derived S grammar/separation for relevant final decoder starts in
 the fresh-root arm, followed by the per-query split and root-restricted mixed
 failure bound. Concrete programmed replay extraction failure remains open.
 Status: target not yet established.
+
+## Lead review of round 14 (zk-11, 17 November 2026)
+
+Accepted. Proved: failure-event monotonicity on the corrected restricted event (KSFail ∧ fresh roots) ∨ (S-root reuse), per option (a), with no bound on plain KSFail; the fresh-root/reuse split; replay-freshness exclusion, the compiled replay case; and that unrestricted input overlap cannot be bounded by kappa. That last result is a useful negative: an S query's input can coincide with x*'s final-transcript state unless S's reads are confined, so the localisation must come from S6' (own prefix plus own labels and roots), not from the collision term alone. review_landing.py at 2c5b7c90be6: 3/3 clean.
+Next (round 15): derive simulator separation from S6' (an S-query input equals a final-transcript state of x* only on the charged duplex state-collision/alias event, using corrected L1), then prove the per-query capMax split and the mixed fresh-root KS bound. The condition Q_H ≥ Q_P·c stays until then.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
