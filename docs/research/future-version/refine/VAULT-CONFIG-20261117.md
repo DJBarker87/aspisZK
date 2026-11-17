@@ -299,3 +299,19 @@ Revision (lead ruling, recorded under AGENTS.md section 2 as an explicit split, 
 Both are stated; nothing is dropped.
 Next, round 11, ONE deliverable: (i) and (ii) for non-Pool roots, from the adopted rows, plus the deployment-check line for the mint's freeze authority.
 Status: target not yet established.
+
+## Lead review of round 11 (zk-11, 17 November 2026)
+
+Accepted. 12/12 clean in X21. The split from the round-10 ruling is proved for NON-POOL roots. Round 10's counterexample is retained.
+What is proved, for any non-Pool top-level root, with no Pool-ancestor exclusion premise:
+- the custody configuration is unchanged (nonPool_root_split11, NonPool11:47);
+- the vault's state byte is unchanged, OR the root contains a Token FreezeAccount/ThawAccount authorised by the matching mint's freeze authority (legacy Token's exact rule, multisig included);
+- with an INITIAL mint freeze authority of None, both are equal (nonPool_root_initial_none11, FreezeAuthority11:51). Persistence of None is derived from the actual mint history, not assumed for every prefix.
+The deployment availability check is recorded.
+Every hypothesis is a projection of a row already in force. I checked the cited rows:
+- RUNTIME-CUSTODY21 (origins of PDA signatures);
+- RuntimeStackHeight (Pool row 66) and SdkConstant (Pool row 30), already in the Pool externals trust map;
+- SPL-LEGACY-EXEC21 (persistence of a None mint authority).
+Plus named domain preconditions (Canonical11, the canonical vault-authority address). No new trust.
+Next, round 12, ONE deliverable: the custody-configuration and freeze statements for the Pool's own handlers AS8I (after initialisation), AS8C and AS8D, under RuntimeFaithfulPool6, reusing round 8's terminal pattern.
+Status: target not yet established.
