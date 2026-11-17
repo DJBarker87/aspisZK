@@ -74,10 +74,13 @@ def settlementPayout22
     (amount : Nat) (destination : Adapter.Address)
     (ha : p.amount.val = amount)
     (hd : solana_pubkey.Pubkey.to_bytes p.destination = .ok destination) :
-    ∃ inputs pub,
+    ∃ inputs pub (vs ds : vault.LegacyTokenAccountV1),
       pair_forest.load_terminal_inputs_v1 r.program r.accounts r.data = .ok (.Ok inputs) ∧
       inputs.request.public = .Withdrawal pub ∧
-      pub.amount.val = amount ∧ pub.destination_token_account = destination := by
+      pub.amount.val = amount ∧ pub.destination_token_account = destination ∧
+      vs.amount.val + amount = p.vault_before.val ∧
+      ds.amount.val = p.destination_before.val + amount ∧
+      vs.mint = p.mint ∧ ds.mint = p.mint := by
   obtain ⟨inputs,layout,marker,created,rt1,rt2,master,tokens,back,v,d,
     hl,hp,hm,hs,hi,hc⟩ := attributed
   obtain ⟨master',hm',hplan⟩ := prepare_terminal_plan _ r.program r.accounts inputs
@@ -93,8 +96,10 @@ def settlementPayout22
   obtain ⟨key,hnew,hbytes⟩ := keyBytes.2 pub.destination_token_account
   have hk : key = p.destination := Result.ok_injective (hnew.symm.trans hkey)
   subst key
-  exact ⟨inputs,pub,hl,ht,hamount.symm.trans ha,
-    Result.ok_injective (hbytes.symm.trans hd)⟩
+  refine ⟨inputs,pub,vs,ds,hl,ht,hamount.symm.trans ha,
+    Result.ok_injective (hbytes.symm.trans hd),?_,?_,hvm,hdm⟩
+  · rw [hvb, ← ha]; exact hv
+  · rw [hdb, ← ha]; exact hdes
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true

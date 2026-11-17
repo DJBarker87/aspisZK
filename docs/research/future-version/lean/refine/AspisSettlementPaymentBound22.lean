@@ -87,8 +87,10 @@ theorem settlement_payout_without_extraction_bound22
       intro H hp
       obtain ⟨_,_,_,ix,accounts,signers,b,a,body,p,infos,seeds,cpiSigners,cb,ca,child,
         hroot,hsource,hchild,hattributed,hvault,ha,hd⟩ := hp
-      exact settlement_payout_fields22 eqContract keyBytes (run H) p infos seeds
-        hattributed amount destination ha hd)
+      obtain ⟨inputs,pub,vs,ds,hl,ht,hamount,hdestination,_⟩ :=
+        settlement_payout_fields22 eqContract keyBytes (run H) p infos seeds
+          hattributed amount destination ha hd
+      exact ⟨inputs,pub,hl,ht,hamount,hdestination⟩)
     statementImage runtimeDigest inputImage
 
 set_option pp.deepTerms true
