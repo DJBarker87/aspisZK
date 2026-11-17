@@ -1,0 +1,101 @@
+{
+  "attempt": "VAULT-r4-token-03",
+  "source_sha256": "d551f65452f99303cd52728d006a369b2c976215d248d0594508e7c029ce4898",
+  "theorems": [
+    {
+      "name": "AspisRefine.Pool.VaultConfig.Token4.bytes_configuration",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.Token4.unsigned_configuration",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell",
+        "AspisX2.solana_program.program.invoke",
+        "AspisX2.solana_program.program.invoke_signed",
+        "AspisX2.solana_pubkey.Pubkey.from_str_const",
+        "AspisX2.solana_pubkey.Pubkey.new_from_array"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.Token4.signed_configuration",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell",
+        "AspisX2.solana_program.program.invoke",
+        "AspisX2.solana_program.program.invoke_signed",
+        "AspisX2.solana_pubkey.Pubkey.from_str_const",
+        "AspisX2.solana_pubkey.Pubkey.new_from_array"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.Token4.satisfier",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell",
+        "AspisX2.solana_program.program.invoke",
+        "AspisX2.solana_program.program.invoke_signed",
+        "AspisX2.solana_pubkey.Pubkey.from_str_const",
+        "AspisX2.solana_pubkey.Pubkey.new_from_array"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.Token4.violator",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell",
+        "AspisX2.solana_program.program.invoke",
+        "AspisX2.solana_program.program.invoke_signed",
+        "AspisX2.solana_pubkey.Pubkey.from_str_const",
+        "AspisX2.solana_pubkey.Pubkey.new_from_array"
+      ]
+    }
+  ],
+  "trust_map": "research:docs/research/100bit-spend-path-20261013/evidence/pin2-replay-20261111/ASPIS-POOL-EXTERNALS-TRUST-MAP-d634ff96a62.tsv",
+  "matching_trust_rows": [
+    "solana_program::program::invoke\tfunction\tSolana runtime\tRuntimeCpi\tcallee semantics + refreshed post-state\taspis_pool::processor::{impl}::invoke (programs/aspis-pool/src/processor.rs:171)",
+    "solana_program::program::invoke_signed\tfunction\tSolana runtime\tRuntimeCpi\tcallee semantics + refreshed post-state\taspis_pool::processor::{impl}::invoke_signed (programs/aspis-pool/src/processor.rs:180)",
+    "solana_pubkey::{impl core::cmp::PartialEq<solana_pubkey::Pubkey> for solana_pubkey::Pubkey}::eq\tfunction\tSDK\tSdkTypeModels (HM-A)\t\taspis_pool::nullifier::classify_nullifier_marker_account_v1 (programs/aspis-pool/src/nullifier.rs:238); aspis_pool::nullifier::classify_nullifier_marker_account_v1 (programs/aspis-pool/src/nullifier.rs:253); aspis_pool::nullifier::plan_pair_forest_nullifier_marker_consumption_v1 (programs/aspis-pool",
+    "solana_pubkey::{solana_pubkey::Pubkey}::new_from_array\tfunction\tSDK\tSdkTypeModels (HM-A)\t\taspis_pool::history::validate_root_page_bytes (programs/aspis-pool/src/history.rs:164); aspis_pool::nullifier::plan_pair_forest_nullifier_marker_consumption_v1 (programs/aspis-pool/src/nullifier.rs:296); aspis_pool::pair_forest::lane_keys_alias (programs/aspis-pool/src/pair_forest.rs:817); aspis_poo",
+    "solana_pubkey::{solana_pubkey::Pubkey}::from_str_const\tfunction\tSDK\tSdkConstant\tby value, checked by hash\taspis_pool::vault::LEGACY_SPL_TOKEN_PROGRAM_ID (programs/aspis-pool/src/vault.rs:24)",
+    "solana_pubkey::{solana_pubkey::Pubkey}::create_with_seed\tfunction\tSDK\tSdkAddressDerivation\t\taspis_pool::nullifier::pool_v1_pair_forest_nullifier_marker_address (programs/aspis-pool/src/nullifier.rs:154)",
+    "solana_pubkey::{solana_pubkey::Pubkey}::find_program_address\tfunction\tSolana runtime\tSdkAddressDerivation\t\taspis_pool::history::pool_v1_root_page_address (programs/aspis-pool/src/history.rs:38); aspis_pool::pair_forest::pool_v1_pair_forest_checkpoint_address (programs/aspis-pool/src/pair_forest.rs:344); aspis_pool::pair_forest::pool_v1_pair_forest_lane_address (programs/aspis-pool/src/pair_forest.rs:333)",
+    "solana_pubkey::{solana_pubkey::Pubkey}::create_program_address\tfunction\tSolana runtime\tSdkAddressDerivation\t\taspis_pool::registry::authenticate_verifier_selection_v2 (programs/aspis-pool/src/registry.rs:344); aspis_pool::registry::stored_bump_address_matches (programs/aspis-pool/src/registry.rs:280); aspis_pool::registry::verifier_selection_from_entry_v2 (programs/aspis-pool/src/registry.rs:432)",
+    "solana_pubkey::{solana_pubkey::Pubkey}::to_bytes\tfunction\tSDK\tSdkTypeModels (HM-A)\t\taspis_pool::history::root_page_header_bytes_v1 (programs/aspis-pool/src/history.rs:340); aspis_pool::instruction::decode_initialize_instruction_v1 (programs/aspis-pool/src/instruction.rs:641); aspis_pool::pair_forest::decode_lane_account (programs/aspis-pool/src/pair_forest.rs:582); aspis_pool::pair",
+    "solana_pubkey::{impl core::convert::AsRef<[u8]> for solana_pubkey::Pubkey}::as_ref\tfunction\tSDK\tSdkTypeModels (HM-A)\t\taspis_pool::history::pool_v1_root_page_address (programs/aspis-pool/src/history.rs:41); aspis_pool::history::require_root_page_address_with_bump (programs/aspis-pool/src/history.rs:137); aspis_pool::nullifier::pool_v1_pair_forest_marker_seed_v1 (programs/aspis-pool/src/nullifier.rs:123); aspis_pool:",
+    "core::cell::RefCell\ttype\tstd\tS2TrustedSdkBorrow\t\t",
+    "alloc::rc::Rc\ttype\tstd\tS2TrustedSdkBorrow\t\t",
+    "solana_pubkey::Pubkey\ttype\tSDK\tSdkTypeModels (HM-A)\t\t"
+  ],
+  "external_mapping": {
+    "solana_pubkey.Pubkey": "SdkTypeModels (HM-A)",
+    "AspisX2.alloc.rc.Rc": "S2TrustedSdkBorrow",
+    "AspisX2.core.cell.RefCell": "S2TrustedSdkBorrow",
+    "AspisX2.solana_program.program.invoke": "RuntimeCpi",
+    "AspisX2.solana_program.program.invoke_signed": "RuntimeCpi",
+    "AspisX2.solana_pubkey.Pubkey.from_str_const": "SdkConstant",
+    "AspisX2.solana_pubkey.Pubkey.new_from_array": "SdkTypeModels (HM-A)"
+  },
+  "output": "AspisRefine.Pool.VaultConfig.Token4.bytes_configuration : \u2200 (before after : AspisX2.account_write.AccountCopyV1)\n  (size : 72 \u2264 (\u2191before.copied_data.deref).length) (effect : AspisX2.transferBytes4 before after),\n  AspisRefine.Pool.VaultConfig.Primitive3.configurationBytes after =\n    AspisRefine.Pool.VaultConfig.Primitive3.configurationBytes before\n@AspisRefine.Pool.VaultConfig.Token4.unsigned_configuration : \u2200 {R : Type} (unsigned : AspisX2.InvocationPostState)\n  (signed : AspisX2.SignedInvocationPostState)\n  (row : AspisContracts.RuntimeCpi.poolTokenTransferChecked unsigned signed) (r s : R)\n  (ix : AspisX2.solana_instruction.Instruction) (infos : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo)\n  (before : AspisX2.PhysicalAccountState) (source destination key : solana_pubkey.Pubkey)\n  (instruction : AspisX2.transferChecked4 ix source destination)\n  (vault : AspisX2.transferVault4 before source destination key)\n  (success :\n    AspisX2.solana_program.program.invoke ix infos = Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok ())),\n  AspisRefine.Pool.VaultConfig.Primitive3.configurationBytes\n      (AspisRefine.Pool.Faithful31.poolEffect unsigned signed before\n        (AspisRefine.Pool.Logged28.CallRecord.invoke r s ix infos (Aeneas.Std.core.result.Result.Ok ())) key) =\n    AspisRefine.Pool.VaultConfig.Primitive3.configurationBytes (before key)\n@AspisRefine.Pool.VaultConfig.Token4.signed_configuration : \u2200 {R : Type} (unsigned : AspisX2.InvocationPostState)\n  (signed : AspisX2.SignedInvocationPostState)\n  (row : AspisContracts.RuntimeCpi.poolTokenTransferChecked unsigned signed) (r s : R)\n  (ix : AspisX2.solana_instruction.Instruction) (infos : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo)\n  (seeds : Aeneas.Std.Slice (Aeneas.Std.Slice (Aeneas.Std.Slice Aeneas.Std.U8))) (before : AspisX2.PhysicalAccountState)\n  (source destination key : solana_pubkey.Pubkey) (instruction : AspisX2.transferChecked4 ix source destination)\n  (vault : AspisX2.transferVault4 before source destination key)\n  (success :\n    AspisX2.solana_program.program.invoke_signed ix infos seeds =\n      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok ())),\n  AspisRefine.Pool.VaultConfig.Primitive3.configurationBytes\n      (AspisRefine.Pool.Faithful31.poolEffect unsigned signed before\n        (AspisRefine.Pool.Logged28.CallRecord.invoke_signed r s ix infos seeds (Aeneas.Std.core.result.Result.Ok ()))\n        key) =\n    AspisRefine.Pool.VaultConfig.Primitive3.configurationBytes (before key)\nAspisRefine.Pool.VaultConfig.Token4.satisfier : AspisContracts.RuntimeCpi.poolTokenTransferChecked\n  AspisRefine.Pool.Faithful31.identityUnsigned AspisRefine.Pool.Faithful31.identitySigned\nAspisRefine.Pool.VaultConfig.Token4.violator : \u2200 (owner : solana_pubkey.Pubkey)\n  (signed : AspisX2.SignedInvocationPostState) (ix : AspisX2.solana_instruction.Instruction)\n  (infos : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo) (before : AspisX2.PhysicalAccountState)\n  (source destination key : solana_pubkey.Pubkey) (instruction : AspisX2.transferChecked4 ix source destination)\n  (vault : AspisX2.transferVault4 before source destination key)\n  (success :\n    AspisX2.solana_program.program.invoke ix infos = Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok ()))\n  (changed : owner \u2260 (before key).copied_owner),\n  \u00acAspisContracts.RuntimeCpi.poolTokenTransferChecked (AspisRefine.Pool.VaultConfig.Token4.changedOwner owner) signed\n'AspisRefine.Pool.VaultConfig.Token4.bytes_configuration' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey]\n'AspisRefine.Pool.VaultConfig.Token4.unsigned_configuration' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n AspisX2.alloc.rc.Rc,\n AspisX2.core.cell.RefCell,\n AspisX2.solana_program.program.invoke,\n AspisX2.solana_program.program.invoke_signed,\n AspisX2.solana_pubkey.Pubkey.from_str_const,\n AspisX2.solana_pubkey.Pubkey.new_from_array]\n'AspisRefine.Pool.VaultConfig.Token4.signed_configuration' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n AspisX2.alloc.rc.Rc,\n AspisX2.core.cell.RefCell,\n AspisX2.solana_program.program.invoke,\n AspisX2.solana_program.program.invoke_signed,\n AspisX2.solana_pubkey.Pubkey.from_str_const,\n AspisX2.solana_pubkey.Pubkey.new_from_array]\n'AspisRefine.Pool.VaultConfig.Token4.satisfier' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n AspisX2.alloc.rc.Rc,\n AspisX2.core.cell.RefCell,\n AspisX2.solana_program.program.invoke,\n AspisX2.solana_program.program.invoke_signed,\n AspisX2.solana_pubkey.Pubkey.from_str_const,\n AspisX2.solana_pubkey.Pubkey.new_from_array]\n'AspisRefine.Pool.VaultConfig.Token4.violator' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n AspisX2.alloc.rc.Rc,\n AspisX2.core.cell.RefCell,\n AspisX2.solana_program.program.invoke,\n AspisX2.solana_program.program.invoke_signed,\n AspisX2.solana_pubkey.Pubkey.from_str_const,\n AspisX2.solana_pubkey.Pubkey.new_from_array]\n"
+}
