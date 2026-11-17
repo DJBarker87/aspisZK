@@ -44,6 +44,7 @@ theorem verifier_frontier_image (a : Array (Array U32 8#usize) 20#usize)
   exact frontier_encode_image a bytes
 
 set_option maxRecDepth 4096 in
+set_option maxHeartbeats 500000 in
 /-- Exact afterstate byte image with all twenty digests kept symbolic. -/
 theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     (hv : validate_verified_afterstate a = .ok (.Ok ())) :
@@ -79,7 +80,7 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
       Result (core.result.Result (Array U8 688#usize) PoolV1PairVerifierTransportErrorV1) :=
     Aeneas.Std.bind v (fun out => .ok (.Ok out))
   have hc := congrArg finish hh
-  simpa only [finish,Aeneas.Std.bind_ok] using hc
+  simpa only [finish,itree_to_std,Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_ok] using hc
 
 #print axioms afterstate_encode_validated
 #print axioms verifier_frontier_image
