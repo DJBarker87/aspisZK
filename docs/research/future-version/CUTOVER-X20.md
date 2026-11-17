@@ -49,3 +49,30 @@ Old objects are removed later only under the deletion rule.
 ## After the merge
 The lanes' host notes point at the new paths, and W/p0/HOLD is lifted (soundness lead). zk-72's client side is not part
 of this cutover.
+
+
+## Round 11 (unbound path)
+
+The UNBOUND PATH: PENDING entry above is superseded by this completed path repair. The separate environment of record for `AspisDigGuard`, `AspisSemanticPublicFinding`, and `AspisSemanticPublicEquation` is now `W/p0/rebuild-x20/final/lean_path_unbound.txt`, with the byte-identical committed file `env/x20/lean_path_unbound.txt`, SHA-256 `3b092fc908938e232a7e3ec50ce8e67a57eed3de8c1ff8ea47bede0b3f22eb8c`. It is the round-5 unbound path with exactly `round5/unbound/out` replaced by `final/unbound-out`; nothing else changes. This path is only for those historical pre-binding finding records; the ordinary bound verifier/Pool/joint environment remains the three existing path files.
+
+`final/unbound-out` contains 1,634 checked hard links: 1,429 formerly symlinked files plus 205 other files. Each has the same device, inode, size and SHA-256 as its original resolved file. No cross-filesystem target occurred. The original `round5/unbound/out` was left intact, including all its symlinks; no file was moved or deleted. All root ancestors and descendants were checked: zero symlinks on the final path. The unchanged `Cli/.lake/build/lib/lean` entry is absent and contributes no objects.
+
+FIRST-RESOLUTION found exactly one object for each of the three modules, all in the new first root, each matched by object hash and successful receipt to its committed-source hash. No shadowed copy exists. At source revision `2741f9b25b2515460daf4297bc3c8e9a1760645c`, the hashes are:
+
+- `AspisDigGuard`: `eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369`.
+- `AspisSemanticPublicFinding`: `838d1b2c72a6bf2de0d5783d06aac1bc486a54139343b1a10aca9d4413937339`.
+- `AspisSemanticPublicEquation`: `8c7926b8d8539c650909970a2f55d4f5154d2080c32f1e2cdec1368ab9757fc4`.
+
+All three were then recompiled from committed bytes on exactly that path, to separate `round11/out` outputs. HOLD was checked absent before each admission; `FV_CAP_G=8 bash W/fv_slot.sh <fresh-attempt> 600` provided admission and sequential scopes with MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. Lean 4.36.0-rc2 used `-j1 -M7000 -DElab.async=false`.
+
+| Target | Exit | Wall | Peak RSS KiB | Swap |
+|---|---:|---:|---:|---:|
+| `AspisDigGuard` | 0 | 0:02.39 | 4384560 | 0 |
+| `AspisSemanticPublicFinding` | 0 | 0:01.82 | 3421028 | 0 |
+| `AspisSemanticPublicEquation` | 0 | 0:08.02 | 3946704 | 0 |
+
+All 13 `#print axioms` sets equal their source-hash-matched landing records: exactly `propext`, `Classical.choice`, and `Quot.sound`. The original and published objects were verified unchanged after compilation. No theorem, hypothesis, model, Rust, emission, or library was edited. This establishes the separate path's provenance and focused replay, not a new refinement or release-security result.
+
+Complete source statements, hypotheses/limits, per-file inode/hash inventory, first-resolution provenance, exact commands, admission/cap receipts, wall/RSS/swap, stdout and landing comparisons are recorded in REBUILD-X20 round 11 at evidence commit `17f0718aa0d` on `aspis/rebuild-x20-20261116`: `docs/research/future-version/refine/REBUILD-X20.md` and `refine/rebuild-x20/round11/`. No full regression was repeated. This records branch adds one path file and updates only SHA256SUMS and this appended section.
+
+Status: target not yet established.

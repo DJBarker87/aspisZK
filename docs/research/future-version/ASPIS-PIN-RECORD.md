@@ -70,7 +70,7 @@ The deployable verifier embeds Pool 4hxEyoU8… and registry 9pWwAcBg…, the co
   - Path files: `env/x20/lean_path_{verifier_bind,pool_bind,joint}.txt` (sha256 f28195e4…). No root holds a symlink.
   - Gate: approved at ac47293cd0f, with the round-8 delta at 36f009c6289. In the round-10 check, the first-resolving object of all 1,485 non-exception modules matches its committed source hash, and there are no shadowed copies.
   - Record: `CUTOVER-X20.md` and `refine/REBUILD-X20.md`.
-  - The unbound path for the three R-BIND record modules is pending: its round-5 root uses symlinks, and a follow-up is recorded.
+  - The unbound path for the three R-BIND record modules is `env/x20/lean_path_unbound.txt` (sha256 3b092fc9…), with hard links in place of symlinks; it was landed at the merge after e5c6d4de07d (rebuild round 11). With it, every landed module apart from the four tooling exclusions has a committed path, free of symlinks, that it compiles on.
   - The previous environment (p0/lead/lean_path_*_bind.txt) is retired and kept.
   - The verifier and Pool emissions can now be imported into one Lean environment.
 - Compilers (compiler trust class):
