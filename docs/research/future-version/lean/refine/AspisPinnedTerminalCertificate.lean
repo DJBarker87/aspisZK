@@ -66,7 +66,7 @@ elab_rules : term
 
 private def cutKey (v : Expr) : MetaM (Option String) := do
   let f := v.getAppFn
-  let head := f.constName!
+  let head := f.constName?.getD .anonymous
   unless [``R0P.g2High, ``R0P.g2Low, ``R0P.copyPatternValuesLiteral,
       ``R0P.SemSource.laneAt].contains head do return none
   let prefix := if head == ``R0P.g2High then "high" else if head == ``R0P.g2Low then "low"
