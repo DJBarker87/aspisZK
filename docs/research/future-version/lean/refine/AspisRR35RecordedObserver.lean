@@ -89,6 +89,47 @@ theorem exactWhole_at (D : LiteralByteProtocol.Decoder)
   rw [replay]
   exact recorded_output D _ H _
 
+/-- Exact final attachment used by the four-origin partition, now as a
+single observable on the completed snapshot, with the same statement. -/
+theorem classifier_at (D : LiteralByteProtocol.Decoder)
+    (P : Program Bytes State AspisRR.Outcome) (T : Trace Tape (AspisRR.Outcome × Bool))
+    (same : erase T = AspisRR.experiment D dV_aspisR33 P) (H : Bytes → State) :
+    FinalTranscriptClassifier.attached (AspisAcceptance.bad AspisOneTx.decodePairS)
+      (eval H (ChargePrefix.charged D (Round34.forgeryProver P))).2.1.1
+      (Round34.finalWholeAt D (Round34.forgeryProver P) H (run H T).2.1) =
+    FinalClassifier (fun _ => exactWhole D (Round34.forgeryProver P) (snapshot H T))
+      (snapshot H T).output := by
+  unfold FinalClassifier
+  rw [exactWhole_at D P T same H]
+  have out := congrArg Prod.snd (run_projection H T)
+  change (run H T).2.1 = (eval H (erase T)).2 at out
+  rw [same] at out
+  congr 1
+  simp only [snapshot, out, AspisRR.experiment, eval_bind, eval,
+    ChargePrefix.charged_eval, ChargePrefix.base_eval, canon_eval,
+    Round34.forgeryProver, List.append_nil]
+
+/-- The exact Round34 prefix hit reaches the repaired origin partition on
+one observable, with the actual final statement and enriched transcript. -/
+theorem exact_prefix_origins (D : LiteralByteProtocol.Decoder)
+    (P : Program Bytes State AspisRR.Outcome) (T : Trace Tape (AspisRR.Outcome × Bool))
+    (same : erase T = AspisRR.experiment D dV_aspisR33 P) (H : Bytes → State)
+    (hit : Round34.AttachedPrefixAt D (Round34.forgeryProver P) H) :
+    let s := snapshot H T
+    let whole : FinalWhole := fun _ => exactWhole D (Round34.forgeryProver P) s
+    FinalOriginHit .adversary whole s ∨ FinalOriginHit .sampler whole s ∨
+      FinalOriginHit .simulator whole s ∨ FinalOriginHit .verifier whole s := by
+  have split := attached_prefix_four_origins D P T same H hit
+  dsimp only at split
+  have cls := classifier_at D P T same H
+  change _ = _ at cls
+  rw [cls] at split
+  exact split
+
+#print axioms exact_prefix_origins
+#check @exact_prefix_origins
+#print axioms classifier_at
+#check @classifier_at
 #print axioms collect_trace
 #print axioms collect_output
 #print axioms recorded_trace
