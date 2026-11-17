@@ -1120,3 +1120,250 @@ Lean source. Tasks 3–4 remain open. Status: target not yet established.
 Accepted as partial. Proved: model-level parser/root identities, exact final-transcript classifier attachment (later completion reads retained), and the guarded S-hit → collision inclusion. review_landing.py at 81a1fb587b6: 4/4 clean. Source-path and execution joins remain named assumptions.
 Before the mixed KS mass bound, the interface must change. The privacy lead's conformance found five places where the round-19 interface cannot be met by any faithful simulator: the missing openingStart production; one public prefix versus eight attempts; the erased private run index; the unbounded prior inventory in DrawsFresh; and completion keys aliasing across commitment instances. All five repairs are taken (host note). Round 23 applies them before resuming the mixed fresh-root KS bound, the reuse composition and the RR_honest endpoint.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 23 — five conformance interface repairs (17 November 2026)
+
+The five requested carrier/interface repairs are implemented in NEW
+`AspisRR23*.lean` modules under `AspisRR.Repaired`; landed modules and the
+privacy worktree were not edited. `origin/future-version` was fetched and
+merged first. Environment: OLD Lean 4.36.0-rc2, corrected bind objects ahead of
+env/model objects, exactly as in RR-LEAN-ROUND23-ENV.json. This round does not
+resume the mixed fresh-root KS probability bound, reuse composition or
+RR_honest endpoint.
+
+Inputs: privacy report `pv-aspis-r5/evidence/pv-sim-20261116/conformance/round19/REPORT.md`,
+section “Mismatches reported before encoding an instance”, SHA256 ec732a0a31a31dcc017e6c4ce6bf885305a4b11b663cd5a8d80bfdfbf329ae7c;
+host `W/p0/rr/LEAD-NOTES.md` repair entry dated 17 November (snapshot SHA256
+`0e2ceea0f80e92a49c21f2f6405c9f1af60542fe9a2ad88fcb1bf981cd911cf8`).
+Source citations below are at client pin `ea976ef67b607cd4895de3663cc24d4e05965f87`;
+no identification with another client or emitted artifact is asserted.
+
+### The five changes, including quantifier/carrier differences
+
+| Before | Revised interface | What remains open |
+|---|---|---|
+| OwnFrame had semantic start only | `openingStart variant semanticState`; fixed ASCII `UNPROVED:R1:PRIVATE-SALTED:P3` ++ tag ++ state bytes (private-leaf-salts cfg), separate from semantic publicInit | Attach actual operands/config to all reached opening starts |
+| One variant/digest/nonce, even before any prefix | `SourceCall.attempts : List AttemptPublic`; each reached attempt has a source-fixed id and optional typed precommit operand bundle. [] denotes no reached prefix; None denotes digest-only. A completed bundle expands the fixed context bytes from digest/nonce, not arbitrary address bytes | Exhaustiveness across all retries, aborts, and partially reached prefixes |
+| Record-only observers erased consumed entropy/internal events | `JointCall Tape` extends the complete old record with independent private-run DATA; `Simulator Tape` is a law on joint calls. Every source observer and pointwise target uses that carrier; `JointLaw` tests BOTH coordinates against the independently instrumented Program | Actual private execution/tape, provider and source observer instance |
+| DrawsFresh ranged over arbitrary histories with tiny charge | SAME reachable predicate as S1, exact finite table-support and pre-call knowledge invariant; includes cached addresses/values, log inputs/outputs and independent external guesses. Bound explicitly uses outsideCharge outside the certified domain | Prove reachability certification, complete external knowledge coverage and numerical charges for the actual simulator |
+| Saves/install keyed only by root,position | fixed `CommitmentId = (attempt, Fin 3 tree)` plus root and position, in save/install and chronology/immutability; no root-injectivity premise | Attach ids to independently labelled source commitments |
+
+DrawsCausal now takes the joint simulator explicitly and compares only two
+positive-weight supported joint executions. Its history-dependent violator
+uses a normalized two-run law with the same independently fixed source.
+
+The run index is not recovered from r.log or selected from a record fibre.
+SourceCall still contains DATA only, including the complete consumed coins,
+received answers, independent event trace, source sites and paths. Admissibility
+still compares observers to ONE separately fixed source. Identity attachment
+witnesses remain model equalities; they are not client conformance proofs.
+The source-fixed externalKnowledge input is not defined as the logged subset.
+HistoryInvariant conservatively inventories ALL finite table entries and values.
+The outside-domain charge is a real bound in DrawsFresh, not a prose exemption.
+The abort satisfier uses outside charge 1; no small outside charge is claimed.
+
+The root-alias guard `distinct_instances_allow_root_alias` permits the same
+root and position with different labels at different commitment ids. The
+same-instance saved-label and install-before-save guards still reject their
+violations even when the record conflict flag is true.
+
+### Verbatim material for the lead to send
+
+[RR-LEAN-ROUND23-STATEMENTS.md](RR-LEAN-ROUND23-STATEMENTS.md) contains EVERY revised
+carrier and Prop verbatim, every new consumer/guard's full statement and proof,
+numbered file lines, full repository paths and SHA256 for each exact file.
+It supersedes the affected round-19/22 interface text. Full final axiom results:
+RR-LEAN-ROUND23-AXIOMS.json. Final source/hash/attempt map: RR-LEAN-ROUND23-FINAL.json.
+
+### Guard table (current round-23 model evidence; concrete source instances OPEN)
+
+All lemma names below are in `AspisRR.Repaired`, including nested namespaces
+where shown in the verbatim packet. “Proved” means the named model guard or
+satisfier was compiled, not that its source conformance premise was discharged.
+The exact landing source revision is recorded after the landing review.
+
+| Prop | Violator guard (re-proved) | Satisfier (re-proved) | Current status |
+|---|---|---|---|
+| JointLaw / ConditionalTableLawFixed | wrong_private_run_fails_joint_law; wrong_conflict_fails_law_fixed; empty_tape_fails_law_fixed | abort_joint_law; abort_joint_execution | Model guards proved; actual source OPEN |
+| HistoryInvariant | missing_cache_fails_inventory; missing_cached_value_fails_inventory; missing_external_guess_fails_inventory | empty_history_certified; empty_domain_inhabited | Model guards proved; actual source OPEN |
+| S6PrimeFixed | outside_read_fails_scope | abort_joint_fixed | Model guards proved; actual source OPEN |
+| DrawsFresh | guessed_draw_fails_fresh; outside_draw_fails_small_charge | abort_fresh_causal_paths | Model guards proved; actual source OPEN |
+| DrawsCausal | history_draw_fails_causal | abort_fresh_causal_paths | Model guards proved; actual source OPEN |
+| S2 | wrong_programmed_spec_fails | abort_completion_components | Model guards proved; actual source OPEN |
+| LeafOnlyProgramming | outside_opened_leaf_fails | abort_completion_components | Model guards proved; actual source OPEN |
+| OpenedSetBound | excess_opened_set_fails | abort_completion_components | Model guards proved; actual source OPEN |
+| ImmutableCompletion | changed_saved_label_fails; install_without_prior_save_fails | abort_completion_components; distinct_instances_allow_root_alias | Model guards proved; actual source OPEN |
+| S2PlusFixed / S2Plus | excess_openings_fail | abort_S2Plus; abort_joint_fixed | Model guards proved; actual source OPEN |
+| PoleSetBoundFixed | excess_poles_fail | empty_poles_satisfier | Model guards proved; actual source OPEN |
+| PoleAfterCommitFixed | first_pole_fails_order | abort_joint_fixed | Model guards proved; actual source OPEN |
+| S4Fixed | wrong_publication_fails | abort_joint_fixed | Model guards proved; actual source OPEN |
+| SourcePathsFixed | wrong_source_root_fails | abort_fresh_causal_paths | Model guards proved; actual source OPEN |
+| DecoderPathsFixed | missing_decoder_path_fails | empty_decoder_satisfier | Model guards proved; actual source OPEN |
+| ChronologicalProviderFixed | missing_read_fails_provider_fixed | abort_provider | Model guards proved; actual source OPEN |
+| OperationalRealizationFixed | extra_read_fails_operational_fixed | abort_operational | Model guards proved; actual source OPEN |
+| DrawsAdmissible | empty_draws_not_admissible | source_observers_admissible | Model guards proved; actual source OPEN |
+| ScopeAdmissible | log_laundering_not_admissible | source_observers_admissible | Model guards proved; actual source OPEN |
+| CompletionAdmissible | erased_completion_not_admissible | source_observers_admissible | Model guards proved; actual source OPEN |
+| ChronologyAdmissible | erased_pole_reads_not_admissible | source_observers_admissible | Model guards proved; actual source OPEN |
+| PublicationAdmissible | reply_projection_not_admissible | source_observers_admissible | Model guards proved; actual source OPEN |
+| SourcePathsAdmissible | absent_paths_not_admissible | source_paths_admissible; abort_fresh_causal_paths | Model guards proved; actual source OPEN |
+| DecoderAdmissible | erased_selection_not_admissible | parsed_observer_admissible | Model guards proved; actual source OPEN |
+| PoleSetAdmissible | empty_poles_not_admissible | emitted_poles_admissible | Model guards proved; actual source OPEN |
+
+The ONE fixed Prop from the broader guard table that this abort toy does not
+instantiate is PublicHybridLawFixed for the independently attached real/honest
+operational family: abortCode supplies neither the honest sample/entry nor
+the real-to-simulated public density law. No zero family, cap=0 or inflated
+error is offered as a substitute. S1Fixed (with the original deltaBar), S3Fixed
+and S5 are unchanged record Props, now used on `records S`; `abort_record_props`
+proves the toy with EXACTLY the same emptyReachable predicate used by freshness.
+The other unchanged hybrid/library guards retain their round-19/22 evidence.
+The decoder satisfier is explicitly the empty model final classifier; actual
+final parser/source coverage remains open. Empty poles are also a model
+satisfier, not an emitted active-slot construction.
+
+### Consumer rerouting (new declarations; historical modules retained)
+
+| Historical consumer | Replacement |
+|---|---|
+| S2Plus_implies_S2 / installs / combined_readback | Repaired counterparts in AspisRR23Completion; support and S2 law are joint, old readback receives proved exact record pushforward |
+| conditional_decoder_separation / SelectedCap.no_selected_decode / simulator_query_cap | Repaired.SelectedCap.no_selected_decode / simulator_query_cap in AspisRR23SelectedCap; direct joint-support proof, no factorised observer |
+| KSCanonicalCap.simulator_scan_empty / simulator_weight_gate | Repaired.KSCanonicalCap counterparts in AspisRR23CanonicalCap; SAME imported KS scan and chronological tables |
+| finalObserver / selected_iff / attached_site_selected | Repaired.ParsedAttachment counterparts in AspisRR23ParsedAttachment; SAME OLD parser and exact final-transcript classifier, later completion reads retained |
+| final_simulator_hit_collision | Repaired.ParsedAttachment.final_simulator_hit_collision in AspisRR23ParsedSeparation; joint support and repaired path Props |
+| provider_read_origin_fixed / conditional_posterior_fixed / operational_reply_law_fixed | Repaired counterparts in AspisRR23Execution; posterior tests retain private execution; reply erasure occurs only after interpreting the same code |
+| Existing record-law consumers | records / record_probability / record_supported / S2_records / joint_erased_conditional_law prove the precise pushforward; old record-only observers are NEVER substituted for joint observers |
+| outside-read, guessed/history draws, excess openings/poles, first pole, publication/root/decoder guards | Re-proved repaired versions in AspisRR23TargetGuards |
+| All observer-erasure guards and identity/coverage satisfiers | Re-proved repaired versions in AspisRR23ObserverGuards |
+| abort_joint_nine_fixed and smaller abort witnesses | abort_joint_fixed, abort_joint_execution, abort_record_props and abort_completion_components, SAME abort model and source |
+| OperandGap fixed_scope / fixed_draws / fixed_empty_paths / footprint_alias / overlap results | Repaired.OperandGap counterparts in AspisRR23OperandGap; freshness now explicitly requires the certified history domain |
+
+The independent OLD parser/root identities and hit-to-attached-scan theorem
+from round 22 do not consume a changed Prop and are reused without modification.
+The OperandGap diagnostic is retained: source operand/draw provenance remains
+an additional source-path obligation, and zero DrawHit charge alone does not
+bound all transcript-address aliases. No new security assumption is claimed
+from the repaired grammar alone.
+
+### Updated privacy request list (actual source instances all OPEN)
+
+Supply ONE independently instrumented private execution carrier and causal
+code returning JointCall, one separately fixed SourceObserver on that carrier,
+and the SAME code in JointLaw, chronology, operational realization and all
+observer attachment proofs. Send the packet above verbatim; a projection of
+r.reply or a representative run selected from the log is insufficient.
+
+| Required DATA / Prop | Exact source attachment at ea976ef67b6 | Missing deliverable |
+|---|---|---|
+| privateRun + SourceCall.coins/answers/events; JointLaw and ConditionalTableLawFixed | prover.rs:246,282,294,321,402,906,939-958; actual aspis-prover entropy/expansion | Independent consumed tape/internal-event instrumentation and WHOLE joint run/record law, including unused entropy before errors |
+| OwnFrame.openingStart operands and cfg | transcript.rs:7-12 | Reached opening domain/tag/semantic_state32 join; do not relabel semantic start |
+| SourceCall.attempts / typed precommit operands / ScopeAdmissible | prover.rs:255-258,939-958; state_only_hiding.rs:72,76-77,97,175-183 | Reached attempt-public list, including failures, empty/digest-only prefixes and all public nonce/context operands |
+| PriorInventory / externalKnowledge / HistoryInvariant / DrawsFresh | prover.rs:294,321,402; r1_wire.rs:311,327; state_only_private_merkle.rs:40; pre-call shared table and adversary knowledge | Finite support, full pre-call knowledge inventory, invariant on SAME S1 reachable histories; value/cached-answer charge and explicit outside charge |
+| DrawsAdmissible / DrawsCausal / S6PrimeFixed | prover.rs:255-258,421; state_only_private_merkle.rs:40-46; r1_wire.rs:311-337; transcript.rs:7-25; every retry | Entire local tape/received-answer provenance and full own-footprint exhaustiveness, not log relabelling |
+| CommitmentId and CompletionTrace; CompletionAdmissible; S2PlusFixed | prover.rs:436-465,577-591,622; host_commitment.rs:107,177-186 plus root/salt accessors | Source-fixed attempt/tree identity, chronological saves/first-fresh installs/reads; root aliases retained; returned-table fold and exact programmed joint law |
+| opened address image | prover.rs:577-591,622; host_commitment.rs:177-186 | Scanner/address association for C1/C2 u and folded u/4 with dedup; 22x3 bound, no path siblings programmed |
+| pole set / PoleSetAdmissible / PoleSetBoundFixed | host_semantic.rs:510,532,548,558,583; native active mask/slot construction | Four slots at 214 active rows at FIXED lambda before chi; native Compilation/Witness and raw QM31/K joins; retain 856 |
+| poleReads / commitReads / ChronologyAdmissible / PoleAfterCommitFixed | host_semantic.rs:305,322-327,453,484-487; r1_wire.rs:311,326-337 | Whole chronological oracle join across retries, advances and same-attempt C1-before-pole association |
+| publication / PublicationAdmissible / S4Fixed; ChronologicalProviderFixed / OperationalRealizationFixed | prover.rs:421->493->507,330-331,939->954-956 | Independent returned proof/bottom/error projection, all ordinary reads including rejected suffixes and refill/materialization, whole-call cost |
+| paths / sourceSites / SourcePathsAdmissible / SourcePathsFixed | r1_wire.rs:311,327; host_semantic.rs:63,305; prover.rs:421; transcript.rs:7-25 | Exhaustive reached site inventory, producing reads and Recorded path/root association; all roots in SAME call's drawn data |
+| parsed/final / DecoderAdmissible / DecoderPathsFixed | r1_wire.rs:424 Prefix.parse,522 begin; prover.rs:493 output; OLD RR decFinal/classifier | Freeze arbitrary final proof/context in parser closure; exact classifier selection and source-serving path coverage |
+| operational hybrid / HybridAdmissible / PublicHybridLawFixed (unchanged) | prover.rs:906/939 entry,493/954 publication, honest caller and shared-table interpretation | Lanes2/3 provider, cached-table posterior law, honest compiler identities on Rspend+/ModelRel, failed histories and last-step coverage |
+
+### Hypotheses and scope of the established claims
+
+All round-23 theorems are MODEL interface tests, deterministic consequences or
+pushforward identities. No local emitted-source helper, complete refinement,
+concrete simulator conformance, mixed KS probability theorem or final security
+bound is newly claimed. DATA structures contain no Prop fields.
+
+Guard hypotheses are explicit bad-data scenarios (a read outside scope,
+nonempty source event erased, value/record mismatch, excess count, unrecorded
+site, positive-mass known draw, changed saved label, missing save, omitted prior
+knowledge). They describe the counterexample under test; none assumes the
+negation of its conclusion. Equality-admissibility guards retain the SAME
+independently fixed source. Their intended-source attachment remains open.
+
+Completion consumers retain S2Plus/spec, supported positive joint outcome,
+source leaf tag/payload/salt length conditions and actual programmed membership.
+These are the brief's target conformance/data-domain preconditions. The old
+readback theorem is used only after the exact record-law pushforward is proved.
+No root-injectivity or private-run-factorisation hypothesis is added.
+
+Execution consumers retain the named JointLaw/ChronologicalProvider/
+OperationalRealization source obligations on the SAME code. Posterior tests
+are arbitrary joint tests; no conditional independence is assumed. The erased
+conditional law is a proved output, not an assumed substitute for JointLaw.
+
+Path/selected/final-hit consequences retain named SourcePathsFixed and
+DecoderPathsFixed, support/positive mass, consistent complete chronological
+log, first-read budget, explicit fresh-root branch and actual selected hit.
+Those are the already requested source/path joins and mathematical branch
+domain, not a mixed KS estimate. The complete collision event and OLD decoder
+are unchanged. Both sides' producing reads are retained.
+
+The abort witnesses have no client premise and require only a DATA tape
+inhabitant. Freshness has a nonempty certified reachable model domain and
+conservative outside charge 1. The OperandGap diagnostic retains a separately
+supplied reachable-history certificate for its zero-draw model; it is not a
+client instance and does not discharge source operand provenance.
+
+### Validation and resource evidence
+
+Every attempt is recorded in RR-LEAN-ROUND23-COMPILES.json with exact target,
+command, source SHA256, source revision/working-byte qualification, full
+LEAN_PATH, exit, wall, peak RSS, cgroup memory peak, swap, admission/limits and
+complete #print axioms output. Final successful targets are identified by
+hash in RR-LEAN-ROUND23-FINAL.json. Failed drafts are retained and are not
+final evidence, including an attempted dependent compile before its observer
+module was installed. The replacement prerequisite and successful dependent
+attempt are explicit; no failed job was retried with a raised cap.
+
+Focused targets were compiled smallest-first through FV_CAP_G=8 fv_slot.sh,
+lean -j1 -M7000 -DElab.async=false, one scope at a time; the receipt intervals
+have no overlap. HOLD was checked immediately before EVERY launch. After
+strengthening the cached-value inventory, the affected new-module closure
+was replayed individually once. The subsequent causality support correction
+changed its target/guard/satisfier sources and triggered only its affected
+dependency closure, followed by changed-module retries where needed. No package, frozen manifest, Aeneas or Rust gate ran.
+RR-LEAN-ROUND23-REUSE.json confirms 38 unchanged RR dependency sources match
+host sources; their corrected OLD objects were reused by reference.
+
+All final new theorem axiom output is limited to propext, Classical.choice,
+Quot.sound (or none). No emission external axiom appears in a new theorem.
+No limits were raised, no object tree copied, and no key/account action was
+performed. Final landing review and source commit are recorded below.
+
+Remaining blocker: concrete privacy-side joint execution/source, inventory,
+completion and path conformance plus the unchanged honest/provider/public
+hybrid obligations. Next deliverable: attach the privacy lead's independently
+instrumented joint simulator to this exact packet, then resume the mixed
+fresh-root KS mass bound and root-reuse composition. No mixed KS work resumed
+this round.
+
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
+
+Round-23 source landing: `aabd93cec5b84cf5fedd83259612d4a1b318a660`. review_landing.py against
+origin/future-version: exit 0, 16/16 final sources have clean exit-0 bind-first
+compile evidence, every final source hash is present, no unsound constructs,
+raised limits, oversized blobs, outside-path edits or attribution lines.
+Exact output: RR-LEAN-ROUND23-LANDING.json. Failed draft axiom output is
+retained separately and is not final evidence. Final peak RSS: 4,383,024 KiB;
+all final swaps 0, cap 8 GiB / no swap; observed lane footprint 16,276,079 bytes.
+The source revision above is the commit for every model guard/status row in
+this round's table. This follow-up changes only review metadata.
+Status: target not yet established.
+
+## Lead review of round 23 (zk-11, 17 November 2026)
+
+Accepted. All five interface repairs are applied in new modules:
+- the openingStart frame;
+- the typed attempt-public records;
+- the instrumented private run with the joint run/record law;
+- DrawsFresh guarded by a reachable-history support invariant, with the same emptyReachable predicate used for the toy;
+- completion keyed by commitment instance.
+The guards are re-proved and consumers re-routed; landed modules are untouched. The verbatim packet is RR-LEAN-ROUND23-STATEMENTS.md (carriers, Props, file:line, sha256). review_landing.py at c250510e0b4: 16/16 clean.
+Supersession, stated plainly: the round-19 (and round-22) interface is SUPERSEDED on the privacy lead's five points. The round-19 "satisfier or obligation" entries for those Props were satisfiable only by a toy, never by a faithful simulator, which is the satisfiability half of the vacuity rule. The round-19 guard table must not be cited for them.
+Owed (host note, added while the round ran): a LEMMA that nothing the adversary or the KS extractor reads depends on the instrumented private run beyond the public CallRecord projection.
+Next (round 24): that lemma, then the mixed fresh-root KS mass bound, reuse composition and the RR_honest endpoint over the repaired Props.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
