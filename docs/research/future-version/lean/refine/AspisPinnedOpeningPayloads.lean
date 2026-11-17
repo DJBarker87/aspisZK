@@ -29,6 +29,7 @@ theorem PinnedKappaPayloadDecode : OpeningRecordCodec.decode .kappa (rowBytes pi
   have he : rowBytes pinnedParsed 28 = OpeningRecordCodec.encode (row := .kappa) PinnedC0 := by
     change framed (slice proofBytes 7495 32) = _
     rw [row28Physical_read]
+    unfold PinnedC0
     rfl
   rw [he]
   exact OpeningRecordCodec.decode_encode (row := .kappa) _
