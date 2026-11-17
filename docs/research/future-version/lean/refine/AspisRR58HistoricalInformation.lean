@@ -61,7 +61,10 @@ theorem information_exact (es : List Cell) (cut : Nat) (id : CommitmentId)
   · rintro ⟨mem,metadata⟩
     obtain ⟨cell,inPrefix,visible⟩ := List.mem_flatMap.mp mem
     obtain ⟨m,hit⟩ := List.mem_iff_getElem?.mp inPrefix
-    have bound : m < cut := lt_of_lt_of_le (List.lt_length_of_getElem? hit) (List.length_take_le _ _)
+    have bound : m < cut := by
+      by_contra bad
+      rw [List.getElem?_eq_none (by have := List.length_take_le cut es; omega)] at hit
+      cases hit
     have atCell : es[m]? = some cell := by simpa [List.getElem?_take,bound] using hit
     cases cell with
     | outside source a v => cases visible
@@ -106,7 +109,11 @@ theorem actual_available {O : Type} (H : Bytes → State) (T : Trace SRun O)
   constructor
   · rintro ⟨l,⟨⟨v,mem,vis⟩,hi,hr⟩,pos,addr,lab⟩
     obtain ⟨k,hit⟩ := List.mem_iff_getElem?.mp mem
-    exact ⟨k,v,l,List.lt_length_of_getElem? hit,hit,
+    have bound : k < (VisitTrace.run H T).2.2.2.length := by
+      by_contra bad
+      rw [List.getElem?_eq_none (by omega)] at hit
+      cases hit
+    exact ⟨k,v,l,bound,hit,
       (visible_exact v.publicInput v.history v.call l).mp vis,hi,hr,pos,addr,lab⟩
   · rintro ⟨k,v,l,_,hit,vis,hi,hr,pos,addr,lab⟩
     exact ⟨l,⟨⟨v,List.mem_of_getElem? hit,(visible_exact v.publicInput v.history v.call l).mpr vis⟩,
