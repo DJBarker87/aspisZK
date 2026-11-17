@@ -224,3 +224,7 @@ is checked against the wallet source (lane WALLET), and the source-to-model even
   redirect-resistance bound's sampler term is Q_S = 0. Otherwise every sampler query of that oracle is charged as
   adversary-paid work (Q_H + Q_S + 1). This is a conformance item for the wallet lane, to be checked against the wallet
   and prover-entry source.
+- T0 (added 17 November 2026, from RR-LEAN round 76). The honest prover's transcript is chained from its statement: every
+  challenge read follows the producing chain row 0 -> 26 -> 31 from the bound statement prefix. This is the RR premise
+  HonestCodeWellFormed4's TranscriptChained clause. Source attachment, at the client pin: r1_wire.rs 311-337,
+  transcript.rs, and prover.rs 445-465. It is a conformance item next to S0, checked against the prover-entry source.

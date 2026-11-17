@@ -1,0 +1,70 @@
+{
+  "classification": "source-inspected counterexamples; not a Lean proof or runtime replay",
+  "sources": {
+    "processor": {
+      "revision": "3d53b934b90d5b5d5716553fbcbf63aa20a07c70",
+      "sha256": "400cdf9d6d5d18cb3cade83abda7ad4ffb3894ede5e29c189cf8fa2dfa5160a1",
+      "path": "program/src/processor.rs"
+    },
+    "state": {
+      "revision": "3d53b934b90d5b5d5716553fbcbf63aa20a07c70",
+      "sha256": "7b0b7bacf9610e0cb7b6182b70b9aa4b036a227c916d7a166e93ae666b5b8cf5",
+      "path": "interface/src/state.rs"
+    }
+  },
+  "syncNative": {
+    "processor_lines": "756-784",
+    "packing_lines": "131-178",
+    "pre_state": "Initialized native account; Token-owned, valid native mint and authority, writable",
+    "pre_amount": 0,
+    "lamports": 2039281,
+    "current_rent_reserve": 2039280,
+    "post_amount": 1,
+    "pre_amount_bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "post_amount_bytes": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "all_amounts_below_2_pow_64": true,
+    "claim_contradicted": "every legacy instruction other than transfer/mint/burn preserves amount on Initialized accounts"
+  },
+  "burn": {
+    "processor_lines": "585-667",
+    "pre_state": "Initialized, non-native, clean account; correct mint, successful owner authorization",
+    "pre_amount": 1,
+    "pre_mint_supply": 1,
+    "encoded_amount": 1,
+    "post_amount": 0,
+    "post_mint_supply": 0,
+    "decodedFlow1": null,
+    "contribution1": [
+      0,
+      0,
+      0
+    ],
+    "requested_balance_equation": "0 + 0 = 1 + 0 + 0",
+    "equation_holds": false
+  },
+  "validation": {
+    "lean_compiles_run": 0,
+    "runtime_replays_run": 0,
+    "unchanged_gates_rerun": 0,
+    "new_axioms": 0
+  },
+  "status": "target not yet established"
+}

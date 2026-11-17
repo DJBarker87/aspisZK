@@ -1,0 +1,127 @@
+/home/dombarker/project-offloads/future-version-20261111/state-rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/vault/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/vcons/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+161483eb68b6d13e3f0418f3867ecc66db6f6c9cb6787f1cc6e06e0a1778c3d8  /home/dombarker/project-offloads/future-version-20261111/p0/vcons/AspisVaultReceiptGap5.lean
+@AspisRefine.Pool.VaultCons.ReceiptGap5.body_irrelevant : ∀ {R : Type}
+  (logs : List (AspisRefine.Pool.Combined30.Entry R) → Prop) (u : AspisX2.InvocationPostState)
+  (s : AspisX2.SignedInvocationPostState) (v : AspisX2.InvocationPostState) (w : AspisX2.WriteDataPostState)
+  (ix : AspisX2.solana_instruction.Instruction) (infos : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo)
+  (signers : List solana_pubkey.Pubkey) (before after : AspisX2.PhysicalAccountState)
+  (a b : AspisRefine.Payment.Execution21),
+  AspisRefine.State.Runtime6.FaithfulLogs6 logs u s v w
+      (AspisRefine.Payment.Execution21.call ix infos signers before after Bool.true a) ↔
+    AspisRefine.State.Runtime6.FaithfulLogs6 logs u s v w
+      (AspisRefine.Payment.Execution21.call ix infos signers before after Bool.true b)
+@AspisRefine.Pool.VaultCons.ReceiptGap5.zero_or_two : ∀ {R : Type}
+  (logs : List (AspisRefine.Pool.Combined30.Entry R) → Prop) (u : AspisX2.InvocationPostState)
+  (s : AspisX2.SignedInvocationPostState) (v : AspisX2.InvocationPostState) (w : AspisX2.WriteDataPostState)
+  (ix first second : AspisX2.solana_instruction.Instruction)
+  (infos : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo)
+  (before middle after : AspisX2.PhysicalAccountState),
+  have empty :=
+    AspisRefine.Payment.Execution21.call ix infos [] before after Bool.true
+      (AspisRefine.Payment.Execution21.atom before after);
+  have two :=
+    AspisRefine.Payment.Execution21.call ix infos [] before after Bool.true
+      (AspisRefine.Pool.VaultCons.ReceiptGap5.twoChildren first second infos before middle after);
+  (AspisRefine.State.Runtime6.FaithfulLogs6 logs u s v w empty ↔
+      AspisRefine.State.Runtime6.FaithfulLogs6 logs u s v w two) ∧
+    (AspisRefine.Pool.Logged28.rootChildren empty).length = 0 ∧
+      (AspisRefine.Pool.Logged28.rootChildren two).length = 2 ∧
+        two.pre = before ∧
+          two.post = after ∧
+            (AspisRefine.Pool.VaultCons.ReceiptGap5.twoChildren first second infos before middle after).pre = before ∧
+              (AspisRefine.Pool.VaultCons.ReceiptGap5.twoChildren first second infos before middle after).post = after
+AspisRefine.Pool.VaultCons.ReceiptGap5.pool_log_all_bodies : ∀ (program : solana_pubkey.Pubkey)
+  (accounts : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo) (data : Aeneas.Std.Slice Aeneas.Std.U8)
+  (u : AspisX2.InvocationPostState) (s : AspisX2.SignedInvocationPostState) (v : AspisX2.InvocationPostState)
+  (w : AspisX2.WriteDataPostState) (before : AspisX2.PhysicalAccountState)
+  (log : List (AspisRefine.Pool.Combined30.Entry AspisX2.processor.SolanaPoolCpiRuntimeV1))
+  (ix : AspisX2.solana_instruction.Instruction) (body : AspisRefine.Payment.Execution21)
+  (computed :
+    AspisRefine.State.Log5.processTrace5 program accounts data [] =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok (), log)),
+  AspisContracts.RuntimeFaithfulPool6 program accounts data u s v w
+    (AspisRefine.Payment.Execution21.call ix accounts [] before (AspisRefine.Pool.Faithful31.fold u s v w before log)
+      Bool.true body)
+'AspisRefine.Pool.VaultCons.ReceiptGap5.body_irrelevant' depends on axioms: [propext,
+ solana_pubkey.Pubkey,
+ AspisX2.alloc.rc.Rc,
+ AspisX2.core.cell.RefCell]
+'AspisRefine.Pool.VaultCons.ReceiptGap5.zero_or_two' depends on axioms: [propext,
+ solana_pubkey.Pubkey,
+ AspisX2.alloc.rc.Rc,
+ AspisX2.core.cell.RefCell]
+'AspisRefine.Pool.VaultCons.ReceiptGap5.pool_log_all_bodies' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_hash.Hash,
+ solana_pubkey.Pubkey,
+ solana_sha256_hasher.hashv,
+ AspisX2.account_write.invoke_copy_two_v1,
+ AspisX2.account_write.invoke_copy_v1,
+ AspisX2.account_write.invoke_for_return_data_v1,
+ AspisX2.account_write.invoke_signed_copy_owner_and_account_v1,
+ AspisX2.account_write.invoke_signed_copy_two_v1,
+ AspisX2.account_write.invoke_signed_copy_v1,
+ AspisX2.account_write.write_account_data_v1,
+ AspisX2.processor.runtime_stack_height_v1,
+ AspisX2.solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT,
+ AspisX2.solana_rent.Rent,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ AspisX2.alloc.rc.Rc,
+ AspisX2.core.cell.Ref,
+ AspisX2.core.cell.RefCell,
+ AspisX2.solana_account_info.AccountInfo.data_is_empty,
+ AspisX2.solana_account_info.AccountInfo.data_len,
+ AspisX2.solana_account_info.AccountInfo.try_borrow_data,
+ AspisX2.solana_hash.Hash.to_bytes,
+ AspisX2.solana_program.program.invoke,
+ AspisX2.solana_program.program.invoke_signed,
+ AspisX2.solana_program.program.set_return_data,
+ AspisX2.solana_pubkey.Pubkey.create_program_address,
+ AspisX2.solana_pubkey.Pubkey.create_with_seed,
+ AspisX2.solana_pubkey.Pubkey.find_program_address,
+ AspisX2.solana_pubkey.Pubkey.from_str_const,
+ AspisX2.solana_pubkey.Pubkey.new_from_array,
+ AspisX2.solana_pubkey.Pubkey.to_bytes,
+ AspisX2.solana_rent.Rent.is_exempt,
+ AspisX2.solana_rent.Rent.minimum_balance,
+ AspisX2.solana_sdk_ids.bpf_loader.id,
+ AspisX2.solana_sdk_ids.loader_v4.id,
+ AspisX2.solana_sdk_ids.native_loader.id,
+ AspisX2.solana_sdk_ids.system_program.id,
+ AspisX2.solana_system_interface.instruction.allocate,
+ AspisX2.solana_system_interface.instruction.allocate_with_seed,
+ AspisX2.solana_system_interface.instruction.assign,
+ AspisX2.solana_system_interface.instruction.assign_with_seed,
+ AspisX2.solana_system_interface.instruction.create_account,
+ AspisX2.solana_system_interface.instruction.create_account_with_seed,
+ AspisX2.solana_system_interface.instruction.transfer,
+ AspisX2.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX2.Shared0Slice.Insts.CoreCmpPartialEqArray.ne,
+ AspisX2.Slice.Insts.CoreCmpPartialEqArray.eq,
+ AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne,
+ AspisX2.alloc.vec.Vec.into_boxed_slice,
+ AspisX2.core.array.Array.each_ref,
+ AspisX2.core.array.Array.map,
+ AspisX2.core.bool.Bool.then_some,
+ AspisX2.core.option.Option.as_ref,
+ AspisX2.core.option.Option.unwrap_or_default,
+ AspisX2.core.result.Result.and_then,
+ AspisX2.core.result.Result.is_err,
+ AspisX2.core.result.Result.is_ok_and,
+ AspisX2.core.result.Result.ok,
+ AspisX2.core.slice.Slice.chunks,
+ AspisX2.core.slice.iter.Chunks,
+ AspisX2.core.str.converts.from_utf8,
+ AspisX2.core.str.error.Utf8Error,
+ AspisX2.solana_account_info.AccountInfo.impl.lamports,
+ AspisX2.solana_instruction.account_meta.AccountMeta.new,
+ AspisX2.solana_instruction.account_meta.AccountMeta.new_readonly,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ AspisX2.solana_account_info.AccountInfo.Insts.CoreCloneClone.clone,
+ AspisX2.solana_clock.Clock.Insts.Solana_sysvarSysvar.get,
+ AspisX2.solana_rent.Rent.Insts.Solana_sysvarSysvar.get,
+ AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref,
+ AspisX2.core.option.Option.Insts.CoreCmpPartialEqOption.eq,
+ AspisX2.core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next]
