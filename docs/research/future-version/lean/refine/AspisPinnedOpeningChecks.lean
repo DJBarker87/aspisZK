@@ -28,8 +28,12 @@ theorem pinned_payload_boundaries (view : LiteralOpeningView.View) :
     OpeningPolynomialView.firstPolynomial,OpeningPolynomialView.secondPolynomial]
   rw [PinnedYFromPayloads]
   constructor
-  · exact OpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul _ _)
-  · exact FirstOpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul _ _)
+  · exact OpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul RoundPairing.quarter
+      ((OpeningPolynomialView.polynomial Opening0Coefficients).eval Opening0Point)).symm
+  · exact FirstOpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul RoundPairing.quarter
+      ((OpeningPolynomialView.polynomial Opening0Coefficients).eval Opening0Point)).symm
+
+attribute [local reducible] QuadraticAlgebra.instField ZMod.instField
 
 /-- The strict matching read is precisely the data field chosen by input. -/
 theorem pinned_input_opening_checks_of_recorded (D : LiteralByteProtocol.Decoder)
