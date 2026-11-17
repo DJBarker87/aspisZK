@@ -320,7 +320,15 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
     - Update (P1-PARSE round 17): the OC fold endpoints were not provable as defined. No leaf-duplicate collision gives payload equality only together with the digest equalities of a successful Merkle check. The composition now uses FirstFoldEndpointOCA and SecondFoldEndpointOCA, the original endpoint under model Merkle success and no leaf-duplicate collision; on accepted runs hmerkle supplies the Merkle success. rust_failure_bound_oca has the same right-hand side, exactly bound40P's. The OC definitions are kept for history.
     - Target not yet established.
   - Lane R-COLL (aspis/r-coll-20261116) replaces the premise with a collision-qualified refinement (Rust acceptance off a leaf-duplicate collision implies model acceptance). It first tries to keep the model bound unchanged, by showing that the model's existing collision term kappa(Q+1111) = 6(Q+1111)^2/2^256 already covers the event (failure ∨ collision). If that fails, it adds an explicit term and re-derives the per-query figure, reporting with numbers if it falls below (Q+1)/2^100 for any Q ≤ 2^150.
-- Model accepted-run witness (non-vacuity of the top theorems): neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin).
+- Model accepted-run witness (non-vacuity of the top theorems): **proved for the Aspis model (P1-PARSE round 32, 17 November).**
+  - Statement: `model_accepted_run` (`AspisHonestAcceptedRun.lean:89`) shows that for every decoder D there exist an oracle and an input with `Transport.ModelAccepts D oracle i` and the model experiment's acceptance flag true.
+  - The witness is explicit:
+    - the oracle is a constructed function realising the chosen challenge values consistently;
+    - the input is the honest withdrawal `HonestSpend.explicitData`, with input 2, withdrawal 1, change 1 and the corrected 1,524-byte public encoding.
+  - Its only parameter is D. There is no acceptance, check, semantic, collision-free, runtime or honest-run hypothesis.
+  - The lead checked that ModelAccepts is the acceptance event of the model failure bound that `transport` and the Rust-level bound consume (`AspisDigTransport.lean:57-60`, `experiment_acceptance`). So the model's failure event is not vacuous on the acceptance side.
+  - Scope: this is model non-vacuity only. It does not concern SHA-256, the actual pinned proof bytes (`pinned_model_accepted_run`, still open) or the deployed Rust verifier's acceptance.
+  - Earlier text, superseded: "neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin)."
 - Model public statement corrected (16 November, lane R-BIND, future-version d8556ab09fa, `lean/refine/bind/`). The model's R0P.Public lacked the binding suffix that the deployed public_bytes carries (pool, deployment domain, destination flag and, for a withdrawal, destination: 1520 and 1524 bytes), so its strict public parse rejected every deployed statement. The PIN2 binding model (research, pin2-public-binding-20261110) is ported to 4.36:
   - R0P.Public gains `pool`, `deploymentDomain` and `destination`;
   - decodeAfter reads the suffix and then rejects trailing bytes.
