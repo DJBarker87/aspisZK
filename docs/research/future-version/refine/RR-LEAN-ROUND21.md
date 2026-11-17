@@ -6815,3 +6815,14 @@ one source-hash-matched clean X20 compile; no unsound additions, raised
 limits, missing source hashes or exit-zero proof placeholders. See
 [RR-LEAN-ROUND49-LANDING.json](RR-LEAN-ROUND49-LANDING.json). Subsequent edits
 are record-only. Status: target not yet established.
+
+## Lead review of round 49, and RE-PARK (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X20. Defined and guarded, each with a violator and a satisfier:
+- WellFormedCommit (a commit label equals its leaf answer);
+- WellFormedTree;
+- HonestCodeWellFormed: a Fixed premise on the game's `code`. Its source attachment, "the Rust prover's structured stream is well-formed", joins the privacy lead's conformance list.
+The lane stopped correctly at the tree-ownership boundary. WellFormedTree needs internal nodes OWNED by their instance, and Provenance keeps them ordinary. The exact extension is specified for the privacy lead: `buildNode` and `treeBuilt` data constructors with absolute structured-event indices; `.commit` and `.ordinary` and their erasures preserved. Nothing was forked.
+The campaign accepted-Merkle lemmas (accepted_merkle_context, accepted_shared_parent_collision, accepted_collision_global) cover the CANDIDATE side and the campaign log. They do not give an ownership-tagged historical tree, or transport a historical comparison collision into the RR VisitTrace log. No such application was claimed.
+RR-LEAN is RE-PARKED on the privacy-owned tree-build extension. Resume point: with buildNode/treeBuilt landed, prove the source-fixed build and coverage equations, then authenticate accepted reuse (historical ownership plus collision transport into the VisitTrace log), then receipt_classification for the partition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
