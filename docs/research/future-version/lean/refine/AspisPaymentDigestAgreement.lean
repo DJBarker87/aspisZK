@@ -47,6 +47,16 @@ elab "codec_bind" : tactic => withoutRecover <| withMainContext do
   evalTactic (← `(tactic| apply bind_same; intro x))
 
 open Lean Elab Tactic Meta in
+elab "codec_transport" : tactic => withoutRecover <| withMainContext do
+  let type ← whnf (← getMainTarget)
+  let some (_,_,rhs) := type.eq? | throwError "not equality"
+  unless rhs.isAppOf ``mapOuter do throwError "not outer transport"
+  let action := rhs.getAppArgs.back!
+  unless (action.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" do
+    throwError "transport argument is not a visible bind"
+  evalTactic (← `(tactic| conv_rhs => rw [mapOuter_bind]))
+
+open Lean Elab Tactic Meta in
 elab "codec_pure" : tactic => withoutRecover <| withMainContext do
   let type ← whnf (← getMainTarget)
   let some (_,lhs,rhs) := type.eq? | throwError "not equality"
@@ -91,7 +101,7 @@ elab "codec_simp" : tactic => withoutRecover <| withMainContext do
 
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
-  repeat' (first | codec_simp | codec_bind | codec_pure | codec_cases | codec_split))
+  repeat' (first | codec_simp | codec_transport | codec_bind | codec_pure | codec_cases | codec_split))
 
 /-- Both canonical digest readers preserve every outer effect. Their sole
 inner rejection is NonCanonicalDigest. No canonicality premise is assumed. -/
