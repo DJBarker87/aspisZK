@@ -171,8 +171,9 @@ theorem accepted_build_alignment (H : Bytes → State) (iv : State) (n c Q : Nat
   refine ⟨ap,root,reads,opening_alignment H v.publicInput v.history v.call.privateRun
     consistent k id t _ b valid (index q kind pos) ?_ _ _ route⟩
   have bound := (q ⟨pos%22,Nat.mod_lt _ (by omega)⟩).isLt
-  dsimp only [index]
-  split <;> dsimp only <;> omega
+  change (if kind = 2 then (q ⟨pos%22,Nat.mod_lt _ (by omega)⟩).val / 4
+    else (q ⟨pos%22,Nat.mod_lt _ (by omega)⟩).val) < 2^18
+  split <;> omega
 
 #print axioms nodes_metadata
 #print axioms opening_alignment
