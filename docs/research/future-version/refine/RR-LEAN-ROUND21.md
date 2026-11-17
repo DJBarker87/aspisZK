@@ -7214,3 +7214,15 @@ Ruling: HonestRunsClassified := HonestCodeWellFormed4 ∧ HonestReadsClassified,
 Round 83, ONE deliverable: define it, with round 81's ordinary-opening code as violator and a nonempty satisfier, and prove the BRIDGE: under it, every honest FIRST read of a salted-leaf address lies in its own call's structured tree.
 The bridge needs the private-side kinds (R4) to be ADDRESS-DISJOINT from leaf, node and transcript frames, so that a private derivation never first-defines a salted-leaf address. Use the separation facts in the zk-72 notes (~/aspis-lead-infra/RR-R83-NOTES.txt), re-derived. Where a disjointness fails or is unproved, route the overlap to the existing Coll (equal answers at distinct inputs), or STOP and name it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 83 (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. The SOURCE separation largely HOLDS, re-derived from literal bytes at aee17fea8c4:
+- all eight `aspis:state-only:` tagged inputs start with byte 0 = 97, so they are separated from leaf (0x10) and node (0x12, the adopted binary parent; 0x18 is the eight-way helper) frames;
+- at byte 32 they are separated from state32||0/1/2;
+- transcript initialisation and reseed start with 85;
+- entropy and nonce bytes come from getrandom, not the oracle.
+Corrections recorded: the adopted binary parent prefix is 0x12, not 0x18; `UNPROVED:R1:P3:PRIVATE-ATTEMPT` is 30 bytes, and its byte 32 can be zero; the reservation SHA is a separate translated hasher whose inclusion in the shared oracle needs an explicit boundary attachment.
+What remains is a MODEL-side gap, not a source gap. In the model, leaf payloads and transcript absorb payloads are unrestricted in length, so a generic leaf frame can coincide with a generic absorb frame (AspisRR83FrameOverlap). The source rules this out by fixed widths: the leaf is exactly 0x10 || tree_tag || value || salt32, with the value width fixed per tree, and absorb payload lengths follow row_shape (r1_wire.rs:38-48).
+Round 84, ONE deliverable: attach the SOURCE WIDTHS as part of HonestReadsClassified (the fixed leaf layout per tree, and row_shape absorb lengths), then prove model-level frame separation for honest reads. If any pair of honest frame kinds still overlaps under the source widths, route that pair to Coll causally or STOP and name it. Then install HonestRunsClassified, with the violator and a nonempty satisfier, and prove the first-read bridge.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
