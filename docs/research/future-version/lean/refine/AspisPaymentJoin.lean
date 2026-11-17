@@ -72,7 +72,7 @@ theorem payment_join {R : Type}
       AspisX1.r1_pool_adapter.owned.validate_asq8 selected owned sent.slice slot = .ok (.Ok validated) ∧
       AspisX1.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalStatementV1.semantic_public validated.statement = .ok pub ∧
       AspisRefine.Adapter.semanticPayout pub = AspisRefine.Adapter.requestStatement request ∧
-      AspisX1.core.slice.index.Slice.index (AspisX1.core.slice.index.SliceIndexRangeUsizeSlice U8)
+      Aeneas.Std.core.slice.index.Slice.index (Aeneas.Std.core.slice.index.SliceIndexRangeUsizeSlice U8)
         proofData {start := 688#usize, «end» := 56503#usize} = .ok proofSlice ∧
       AspisX1.aspis_r1_cost_probe.verifier.candidate.one_tx.verify_unobserved
         AspisX1.SolanaDigest.Insts.Aspis_coreDigestDigest32 pub proofSlice () = .ok (.Ok ()) ∧
