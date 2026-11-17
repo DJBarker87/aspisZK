@@ -107,13 +107,14 @@ theorem ordinary_first_without_collision (x : Public) (iv a b : State) :
     Round49.node_only_received x a b v,?_,?_,?_,?_,
     (Round49.node_only_wellformed x Provenance.empty.history a b v).2.2,?_⟩
   · exact ⟨[],[],rfl,rfl,by simp⟩
-  · rfl
+  · apply (origin_first x _ _ _).mpr
+    exact ⟨_,⟨[],[],rfl,rfl,by simp⟩,rfl⟩
   · simp [Outside]
   · intro k j id t level index; simp
-  · change ¬ FS.Oracle.hitsBad
+  · change ¬ FS.hitsBad
       (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 1)
-      FS.Oracle.emptyTable [(Fixed.nodeAddress a b,v)]
-    simp only [FS.Oracle.hitsBad,FS.Oracle.emptyTable,true_and,or_false]
+      FS.emptyTable [(Fixed.nodeAddress a b,v)]
+    simp only [FS.hitsBad,FS.emptyTable,true_and,or_false]
     rintro ⟨_,eq | old | parsed⟩
     · exact notIV eq
     · obtain ⟨_,impossible⟩ := old; cases impossible
