@@ -129,11 +129,67 @@ theorem terminal_log_ranges {R : Type}
     · cases marker
       exact Or.inr ⟨Or.inr (Or.inr ⟨rfl,range_facts _ _ _ _ (by assumption)⟩),rfl,by assumption⟩
 
+/-- AS8I: all nine actual WRITEs. Slot 0 is master; slots 1--8 are
+lanes. The created-copy length route is retained in initialize_data_len_v1. -/
+theorem initialize_log_ranges {R : Type}
+    (accounts : Slice solana_account_info.AccountInfo)
+    (created : pair_forest.InitializeCreatedV1) (master : Array U8 384#usize)
+    (lanes : Slice (Array U8 768#usize)) (initial out : List (Entry R))
+    (h : initializeWrites accounts created master lanes initial = .ok (.Ok (),out)) :
+    ∃ writes, out = initial ++ writes ∧
+      ∀ a start stop bytes answer, .WRITE a start stop bytes answer ∈ writes →
+        ∃ slot index len,
+          slot.val < 9 ∧
+          pair_forest.initialize_created_account_index_v1 slot = .ok index ∧
+          Slice.index_usize accounts index = .ok a ∧
+          pair_forest.initialize_data_len_v1 accounts created slot = .ok (.Ok len) ∧
+          Checked len start stop bytes ∧ answer = .Ok () ∧
+          account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ()) := by
+  unfold initializeWrites write emit at h
+  trace_steps h
+  all_goals
+    have he := Result.ok_injective h
+    cases he
+    try casesm* Unit
+    have fit : pair_forest.initialize_writes_fit_v1 accounts created master lanes = .ok (.Ok true) := by assumption
+    unfold pair_forest.initialize_writes_fit_v1 at fit
+    trace_steps fit
+    all_goals
+      simp only [Aeneas.Std.lift,Result.ok.injEq] at *
+      subst_vars
+      simp only [List.append_assoc]
+      refine ⟨_,rfl,?_⟩
+      intro a start stop bytes answer member
+      simp only [List.mem_cons,List.mem_singleton,List.mem_nil,or_false] at member
+      rcases member with member | member | member | member | member | member | member | member | member
+      all_goals cases member
+      all_goals first
+      | (refine ⟨0#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+      | (refine ⟨1#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+      | (refine ⟨2#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+      | (refine ⟨3#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+      | (refine ⟨4#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+      | (refine ⟨5#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+      | (refine ⟨6#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+      | (refine ⟨7#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+      | (refine ⟨8#usize,_,_,by decide,by rfl,by assumption,by assumption,?_,rfl,by assumption⟩
+         exact range_facts _ _ _ _ (by assumption))
+
 set_option pp.fullNames true
 set_option pp.piBinderNames true
+#check @initialize_log_ranges
 #check @page_log_ranges
 #check @deposit_log_ranges
 #check @terminal_log_ranges
+#print axioms initialize_log_ranges
 #print axioms page_log_ranges
 #print axioms deposit_log_ranges
 #print axioms terminal_log_ranges
