@@ -6863,3 +6863,41 @@ Open: the five-arm partition. Round 52's witness has a root in drawn.roots with 
 Diagnosis: the witness is WellFormed but publishes or draws a root that no build produced. WellFormedTree constrains the trees that ARE built; it does not say that every root the honest call puts into drawn.roots COMES FROM a build. That is a missing clause in the honest-prover premise, not a proof gap. In the real prover every published commitment root is the root of a tree it built.
 Next, round 54, ONE deliverable: add RootsBuilt to HonestCodeWellFormed. Every root that an honest call places in drawn.roots (received or published) is the root of a treeBuilt event of that call, at the right instance and tree kind. Give a violator (round 52's witness) and a satisfier, and record the source attachment in the same structured-stream item. Then derive owning-read coverage for every reused root from RootsBuilt, and instantiate the five-arm partition.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 54 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Added:
+- RootsBuilt and HonestCodeWellFormed2, with a violator (round 52's witness) and satisfiers;
+- owning-read coverage on the actual log.
+Open: the accepted-path/build ALIGNMENT, i.e. the accepted proof's opened path positions against the historical build's levels and indices. After that, the five-arm partition and attaching its terms.
+Note: rounds 47-54 each closed a distinct gap: structured runs, authentication pieces, provenance v2, paths, first-definer re-keying, RootsBuilt. The partition has not yet closed. So that progress can be measured, round 55 must also ENUMERATE every remaining obligation between its result and the instantiated partition, as a numbered list with no proofs, in addition to its one deliverable.
+Next, round 55, ONE deliverable: the accepted-path/build alignment, plus that enumerated list.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 55 (zk-11, 17 November 2026)
+
+Accepted. 3/3 clean in X20. accepted_build_alignment (AspisRR55AcceptedAlignment.lean:89): outside the existing collision event, every reused accepted root has a height-18 historical build, with exact owning leaf and node positions for all 22 openings. It holds under HonestCodeWellFormed2, the provider row, the table-law row and the total-first-read budget, all retained by name. Unequal heights fall into the SAME collision event, via the 0x10/0x12 prefix comparison, so this alignment needs no missing-label branch. The record correctly does NOT treat that as discharging the adversary-relative missing-label event.
+The remaining-obligation list (13 items, record end) is the honest size of what is left for the partition alone:
+1. fix the five semantic events on the same experiment;
+2. occurrence-ledger and first-definer transport;
+3. the historical information union and typed association;
+4. the semantics of the first-definer cases;
+5. all-opening Owned coverage;
+6. challenge/position carrier transport;
+7. the per-call envelope and historical-union cap;
+8. adaptive candidate attachment and count;
+9. the conditional Q22 law and epsilonCoverage;
+10. the alias term;
+11. the Outside term;
+12. the missing-label term;
+13. the final inclusion and mass bound.
+After the partition come join (2), the hybrid law, join (3), WHSuccess, and the endpoint. Lead estimate: about 13-20 more single-deliverable rounds before RR_honest, if the recent rate of about one obligation per round holds. That estimate goes to the owner.
+Next, round 56, ONE deliverable: obligation 1, the five semantic events fixed on the same experiment.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 56 (zk-11, 17 November 2026)
+
+Accepted. Obligation 1 is DONE. 3/3 clean in X20. The five events (Owned, Reuse, Outside, MissingLabelSHA and Collision = the existing Coll iv Q) are defined on ONE experiment observation, with decoder uniqueness, replay invariance and attachment to the actual candidate. Satisfier and violator diagnostics cover the semantic bodies; they are not reachable forgeries, as the record says. Source visibility attachment remains open, as before.
+Remaining: obligations 2-13 of 13.
+Next, round 57, ONE deliverable: obligation 2, the occurrence-ledger and first-definer transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
