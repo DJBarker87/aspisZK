@@ -1,4 +1,4 @@
-import AspisPinnedTerminalParts
+import AspisPinnedTerminalCopyShape
 import Lean
 
 /-! A kernel-checked composer for independently proved terminal arithmetic
@@ -116,6 +116,16 @@ private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
     let some (_,_,rhs) := (← inferType p).eq? | throwError "invalid terminal fact"
     modify fun s => s.insert e (rhs,p)
     return (rhs,p)
+  if e.getAppFn.isConstOf ``R0P.copyResidual then
+    let args := e.getAppArgs
+    let boundary ← mkAppM ``AspisRefine.PinnedArithmetic.terminal_copy_residual_shape
+      #[args[args.size-3]!,args[args.size-2]!,args[args.size-1]!]
+    let some (_,_,body) := (← inferType boundary).eq? | throwError "invalid symbolic copy boundary"
+    let (value,checked) ← certify body
+    let joined ← mkEqTrans boundary checked
+    let joined ← proofAt e value joined
+    modify fun s => s.insert e (value,joined)
+    return (value,joined)
   let v ← shape e
   if let some r := (← get)[v]? then
     let p ← proofAt e r.1 r.2

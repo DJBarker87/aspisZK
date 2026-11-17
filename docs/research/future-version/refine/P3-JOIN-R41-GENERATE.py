@@ -111,6 +111,7 @@ for root in roots:
  imports=f'import {previous}\n'
  if previous=='AspisPinnedTerminalHigh00':imports+=f'import {previousCells}\n'
  s=imports+head+opacity+root['attributes']
+ if tag=='main28':s+='/- The composer applies terminal_copy_residual_shape before concrete row substitution. -/\n'
  blocks=[]
  work=[];count=0
  for i,node in enumerate(root['dag']):

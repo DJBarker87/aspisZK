@@ -6,6 +6,7 @@ open AspisR1 AspisWideTower AspisV8R15.ExactTowerBase
 attribute [local irreducible] QuadraticAlgebra.instAdd QuadraticAlgebra.instMul
   QuadraticAlgebra.instSub QuadraticAlgebra.instNeg word npowRec
 attribute [local irreducible] R0P.g2High R0P.g2Low R0P.copyPatternValuesLiteral
+/- The composer applies terminal_copy_residual_shape before concrete row substitution. -/
 theorem TerminalMain28Checkpoint61 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 159790128 1444166705 1303590025 895511319 0 0 0 0) := by terminal_certificate
 terminal_fact TerminalMain28Checkpoint61
 #print axioms TerminalMain28Checkpoint61
