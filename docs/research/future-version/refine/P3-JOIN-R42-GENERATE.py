@@ -30,7 +30,7 @@ def cell(name,c,x,a):
  raw=plus(c,times(x,a));v=reduced(raw)
  args=' '.join(map(str,c+x+a+v))
  if not name.startswith(('First00Slot','First01Slot')):
-  return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_remainders {args}\n'+8*'    (by norm_num)\n',v
+  return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_remainders {args}\n'+8*('    (by norm_num)\n' if name.startswith(('First02Slot0','First02Slot1','First02Slot2')) else '    (by rfl)\n'),v
  txt=f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_cells {args}\n'
  for r,z in zip(raw,v):txt+=f"    (by norm_num <;> exact (ZMod.intCast_eq_intCast_iff' ({r}) {z} {p}).mpr (by norm_num))\n"
  return txt,v

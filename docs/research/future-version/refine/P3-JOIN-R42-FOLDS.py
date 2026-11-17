@@ -18,7 +18,7 @@ def cell(name,c,x,a):
   return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(c)} := by\n  exact horner_zero_cell _ _\n',c
  if name.startswith('First00Fold'):return ordinary(name,c,x,a)
  raw=plus(c,times(x,a));v=reduced(raw);args=' '.join(map(str,c+x+a+v))
- return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_remainders {args}\n'+8*'    (by norm_num)\n',v
+ return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_remainders {args}\n'+8*'    (by rfl)\n',v
 def add(a,b):return reduced(plus(a,b))
 summary=json.loads((rec/'P3-JOIN-R42-DATA.json').read_text());mods=[]
 extra='''set_option backward.isDefEq.respectTransparency false
