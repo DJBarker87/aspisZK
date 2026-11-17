@@ -110,7 +110,6 @@ theorem operational_tags (H : Bytes → State) (n c : Nat)
   rw [tags_seq,tags_seq]
   simp only [VisitTrace.run,List.append_nil]
   rw [← sourceTags,head,tags_lift,tags_outside]
-  simp [scan,sourceTags]
 
 #print axioms operational_tags
 #print axioms tags_seq
