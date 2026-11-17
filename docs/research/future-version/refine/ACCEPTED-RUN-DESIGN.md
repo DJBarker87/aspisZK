@@ -280,10 +280,10 @@ means only the particular local obligation, never model acceptance.
 | 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Closed for the local construction in Round 26: `HonestSemanticIdentities.honest_semantic_identities` joins all M31 production families, direct full 136-link registry balance, actual H1 sums, exact typed C1/C2 encoding of the embedded coefficients, and every Wide flat semantic sumcheck check on the decoded constructed polynomials. R25 coefficient descent/6983-byte compact readback are reused on those cells. Selected chi = theta = mu = eta = 0 remain actual-address oracle obligations. No full stored proof, authentication, transcript or acceptance is concluded. |
 | 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Closed for the local construction in Round 27: `HonestOpeningConstruction` binds the placed coefficients and word, proves all six selected functional values (including honest point/extra claims), exact semantic alpha-slice alignment, actual V and both ordered encoder-fold matching equations at every index, and constructs rows 25–30 with strict staged readback. Root authentication, complete stored-proof assembly and actual transcript/oracle realization remain later gates. |
 | 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Closed for the local algebra in Round 27: `HonestOpeningConstruction.honest_final_checks` proves the actual `FirstBatch`, exactly six constructed `(challenge,c0,c2)` rounds and `AspisAcceptance.FinalCheck` with the actual relation/query claims, for any ordered 22-query vector. Both ordered folds, degree-six coefficient payloads and boundaries are constructed, with no check or acceptance premise. Certificate bytes, R33 row-33/34–39 shape/readback and the causal program remain in milestones 10–11/14. |
-| 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | In progress in Round 27: `HonestMerkleTree` constructs a symbolic binary tree from leaf data, its ordered paths and exact root/program equations, including depth 18, for an arbitrary hash function. Merged `hashLeaves`/`runLevels 18`, actual packed leaves, sparse frontier counts and 296/296/254-slot padding remain open; milestone 10 is not closed. |
+| 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | CLOSED locally in Round 29: `HonestChosenAuthentication.chosen_authentication` constructs one stored authentication wire with actual packed C1/C2/V openings and the 296/296/254 slots at mergedStart; all three unchanged verifyMerged calls and verifyMergedAll return true. Roots are computed from full, query-independent payload families under the same H. The actual explicit-oracle row-31 result decodes to exactly the authenticated vector. Full parse/semantic/certificate readback remains milestone 14. |
 | 11 | `honest_causal_program`: compose the constructed rows with actual transcript/state transitions and explicit abort branches | 350–700 lines | Open. All challenge-dependent messages must use preceding challenges only. Rows 33–39 require their exact R33 schedule. |
 | 12 | `successful_oracle_table_consistent`: construct one address/value table, prove equal-address answers agree, and extend it to a total H | 300–900 lines | Open, high integration risk. Include absorb/squeeze/advance/Merkle address coincidences and all exceptional challenge conditions. No noncollision hypothesis. |
-| 13 | `constructed_blocks_good`: prove `GoodBlocks` on that H's actual eight blocks (and remaining exceptional challenges) | 100–250 lines | Open. Use named symbolic scanner facts; choosing 22 indices independently is insufficient. |
+| 13 | `constructed_blocks_good`: prove `GoodBlocks` on that H’s actual eight blocks (and remaining exceptional challenges) | 100–250 lines | CLOSED locally in Round 29: `HonestQuerySuccess.actual_good`/`actual_success`, `HonestQueryDecode.actual_result`/`decode_chosen`, and `HonestAuthenticationJoin.byte_query_decode` prove actual block realization, successful 22-query scanning and exact ordered decode for every row-31 prefix/message. Chosen semantic zeros are realized at the actual samplers. This does not construct the complete 40-row run. |
 | 14 | `honest_successful_sampling_accepts`: assemble the proven guards, parses, semantic/opening/Merkle/arithmetic identities and successful sampler into `ModelAccepts` | 250–500 lines | Open. May have an intermediate block-success implication, but instantiate it from 12–13 for the existential. No acceptance/check endpoint as an assumption. |
 | 15 | `model_accepted_run`: choose the constructed H/input and apply `Transport.experiment_acceptance` for the experiment flag | 20–50 lines | Open. Exact existential target above, with D as data and no added hypotheses. |
 
@@ -593,7 +593,7 @@ not a conclusion already established here.
 | 0; 3–12 | lambda and zc remain arbitrary Wide data | Realize the eventual selected values at their actual addresses; no new low-range restriction. |
 | 1 | **chi = 0** | Actual row-1 address/value realization. |
 | 2 | **theta = 0** | Actual row-2 address/value realization. |
-| 13 | **mu = 0** | Actual row-13 address/value realization. |
+| 13 | `constructed_blocks_good`: prove `GoodBlocks` on that H’s actual eight blocks (and remaining exceptional challenges) | 100–250 lines | CLOSED locally in Round 29: `HonestQuerySuccess.actual_good`/`actual_success`, `HonestQueryDecode.actual_result`/`decode_chosen`, and `HonestAuthenticationJoin.byte_query_decode` prove actual block realization, successful 22-query scanning and exact ordered decode for every row-31 prefix/message. Chosen semantic zeros are realized at the actual samplers. This does not construct the complete 40-row run. |
 | 14 | **eta = 0** for the retained serialization option | Actual row-14 address/value realization. |
 | 15–24 | Existing LowWide semantic alpha data | Realize the chosen alpha values; the functional slice now agrees symbolically. |
 | 25–26 | Arbitrary ordinary data, passed through the existing total circle maps | Realize the chosen answers; no new fixed circle answer or noncollision premise. |
@@ -677,5 +677,96 @@ Exact statements, full definitions, source hashes, scoped compile receipts,
 axioms and reused object identity are in the Round 28 records referenced by
 `P3-JOIN-20261116.md`. This is local model progress, not source refinement or
 the separate pinned-proof/SHA-provenance result.
+
+Status: target not yet established.
+
+## Round 29 — milestone 10 closed; explicit oracle and sampler
+
+Merged `origin/future-version` first. The OLD bind-first environment remains
+of record; failed X20 is not used. Milestones **7–9 remain CLOSED locally**,
+including milestone 7's digest/hash/copy linkage, chosen-commitment occupancy,
+coefficient descent and typed serialization. They are not reopened or claimed
+as full input/oracle/acceptance results.
+
+**Milestone 10 is CLOSED locally.** `HonestChosenAuthentication.chosen_authentication`
+instantiates the full leaf families with the existing placed trace's actual
+C1/C2 words and its actual V. `HonestPackedOpenings` packs their unchanged
+480/128/128-byte codecs and salts into actual 832-byte opening records.
+`HonestMergedOrder` proves that q[i] = 4*i gives strictly increasing, distinct
+full and folded indices and that the actual `sortedAll` is `List.range 22`.
+`HonestMergedSlot.construct` generates padded sibling slots before taking a
+Parsed argument; its local root/leaf/slice linkage premises are all discharged
+by `HonestMergedWire.authenticated`. That theorem constructs one wire with
+slots at the actual mergedStart offsets, computes its three full-tree roots
+under H, and proves all three unchanged `verifyMerged` calls and
+`verifyMergedAll`. It assumes no root, leaf hash, execution, acceptance,
+collision-free or runtime fact. Prefix holes and certificate are data for
+later serialization; the constructed Parsed is not claimed to be the result
+of `parseSummed`. Its length is 55431 + certificate.length, hence 55815 for
+the later 384-byte certificate. Full parsing/readback remains milestone 14.
+
+**Milestone 13 is CLOSED locally.** The explicit total oracle
+`HonestOracle.oracle HonestQueryWords.block` realizes an actual eight-state
+row-31 chain. Its little-endian words enumerate 4*i. A generic prefix-growth
+scanner theorem proves the first two blocks finish at boundaries without
+completion detection, and the third detects exactly the 22-query prefix.
+`HonestQuerySuccess.actual_good`/`actual_success` prove GoodBlocks and sampler
+success at every prefix/message. `HonestQueryDecode.actual_result` and
+`decode_chosen` identify the exact list and vector; the literal byte-level
+`HonestAuthenticationJoin.byte_query_decode` returns exactly the same q used
+by the authentication construction. No independently chosen query vector is
+substituted for the sampler's output.
+
+Milestones **11 and 12 are advanced, not marked closed**. The oracle is an
+explicit total function fixed before the payload families: repeated addresses
+have one answer, and all Merkle/root computations use that same function.
+Every ordinary row is handled at an arbitrary prefix; row zero and row 26's
+extra reseed are also retained. `HonestFinalCausal.pair_causal` proves the final
+coefficient pair depends on preceding challenges only, supplementing the
+existing semantic `polys_causal`. The remaining join is one complete causal
+40-row message/proof construction, with all its semantic/final bytes and
+readers, whose actual transcript is identified with these local constructors.
+No complete causal transcript, stored parse, ModelAccepts or probability law
+is inferred just from the universal local sampler lemmas.
+
+### Running chosen-value table (Round 29 specialization)
+
+Write `A_i(P,m)` for the actual `UnifiedSampler.absorb params i P m`, flattened
+to bytes. For row zero use the actual `PublicInitFrame.row0` query after the
+initialization answer. `code b` is the 32-byte state with byte zero b and all
+other bytes zero. For i < 40, i ≠ 31, the chosen squeeze address is
+`S_i = squeeze (bytes (code (label i)))`, with `label i = 160+i`.
+`absorb_answer`, `ordinary_row`, `initial_bounded`/`initial_literal` and
+`reseed_bounded` establish these addresses by the actual query order: absorb
+first, then squeeze and advance. The payload is fixed before its absorb query.
+The ordinary S_i are pairwise distinct; they are also distinct from the eight
+query-block squeeze addresses. These are flattened shared-oracle addresses,
+not a new disjoint address type.
+
+| Rows / actual address | Chosen answer and resulting value | Consumer / evidence |
+|---|---|---|
+| 0, S_0 after initial and row-zero absorb | Raw block 0; lambda = 0 | `HonestOracleSchedule.initial_literal`; existing semantic constructor allows this specialization. |
+| 1, S_1 | Raw 0; **chi = 0** | `HonestZeroChallenge.semantic_row_zero`; milestone 7. |
+| 2, S_2 | Raw 0; **theta = 0** | Same actual sampler theorem; milestone 7. |
+| 3–12, S_i | Raw 0; all zc = 0 | Same; existing arbitrary zc data specialized to zero. |
+| 13, S_13 | Raw 0; **mu = 0** | Same; milestone 7. |
+| 14, S_14 | Raw 0; **eta = 0** | Same; coefficient descent / typed serialization. |
+| 15–24, S_i | Raw 0; all semantic alpha = 0, with low-wide witnesses | Same; existing semantic polynomial construction and opening alpha alignment. |
+| 25–26, S_i | Raw 0; ordinary values 0, actual total circle maps at 0 | `literal_zero`, `reseed_literal`; existing total circle construction. Row 26 still queries the reseed frame and retains its computed continuation. |
+| 27, S_27 | Raw 0; gamma = `R0C.ModuloField.gamma 0`, **nonzero** | `ordinary_literal`, `gamma_read`; gamma is not silently set to zero. |
+| 28–30, S_i | Raw 0; kappa = alpha0 = alpha1 = 0 | `ordinary_zero`, `sigma_zero`, `literal_zero`; opening constructors quantify over these values. |
+| 31, `squeeze(bytes(code(240+j)))`, j < 8 | `HonestQueryWords.block j`; advance answers `code(241+j)` | `query_squeeze`, `query_advance`, `row31_blocks`; actual successful decode q[i] = 4*i. |
+| 32, S_32; 33, S_33; 34–39, S_i | Raw 0; rho, combining challenge and all six final challenges = 0 | `sigma_zero`, `literal_zero`; actual final sampler schedule is unchanged. Full final message serialization is still open. |
+| Actual commitment/Merkle addresses | The explicit H's computed answer | `chosen_authentication` works for every H; specialize to this H. No independently forced digest table, hash injectivity or noncollision condition is introduced. |
+
+Thus the final oracle **does answer the chosen theta = mu = 0 at the actual
+sampler addresses**, together with chi = eta = 0. These are proved outputs
+for every relevant prefix/message, not hypotheses on the eventual target.
+The chosen-values realization and successful sampler are available for the
+remaining causal/serialization join. The target
+`model_accepted_run (D : Decoder)` and both original acceptance conjuncts are
+unchanged and unproved. Milestones 11–12/14–15 and the separate pinned-proof /
+SHA-provenance gate remain open. Exact claims and validation are in the
+Round 29 record and its statement/compile/axioms/source-identity artifacts.
 
 Status: target not yet established.
