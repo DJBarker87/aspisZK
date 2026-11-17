@@ -28,9 +28,9 @@ theorem realised_without_cpi24
     TransactionRealisation21 (fun _ _ => True) (fun _ _ _ _ _ _ _ => True)
       (fun _ _ _ _ => True) r (erasedTransaction24 ix accounts signers s) ∧
     (erasedTransaction24 ix accounts signers s).committed = true ∧
-    ∀ ri ci cpi, ¬ ∃ rootIx rootAccounts rootSigners rb ra childBody,
+    ∀ (ri ci : Nat) (cpi : Execution21), ¬ ∃ rootIx rootAccounts rootSigners rb ra childBody,
       (erasedTransaction24 ix accounts signers s).instructions[ri]? =
-        some (.call rootIx rootAccounts rootSigners rb ra true childBody) ∧
+        some (Execution21.call rootIx rootAccounts rootSigners rb ra true childBody) ∧
       (directCalls22 childBody)[ci]? = some cpi := by
   have hs : SourceCall21 r (erasedRoot24 ix accounts signers s) := source
   constructor
