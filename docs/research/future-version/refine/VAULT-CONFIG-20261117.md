@@ -264,3 +264,12 @@ Open:
 EntryOwner and RuntimeAtomic6 remain named and pending.
 Next, round 8, ONE deliverable: the terminal handler's CPI-prefix preservation, composed with round 7, giving the COMPLETE terminal-handler configuration invariant under RuntimeFaithful31. Other handlers come after.
 Status: target not yet established.
+
+## Lead review of round 8 (zk-11, 17 November 2026)
+
+Accepted. 6/6 clean in X21, the current pin. The COMPLETE TERMINAL-HANDLER configuration invariant is proved:
+  configurationBytes (root.post vaultKey) = configurationBytes (root.pre vaultKey)
+for a committed successful terminal root, under the ADOPTED RuntimeFaithful31 and the recorded boundary contracts. EntryOwner is pending; RuntimeAtomic6 is pending in the separate rollback theorem.
+I checked the new contract file. contracts/RuntimeCpi_S2TrustedSdkBorrow_signedCopySuccess (defined in AspisVaultSignedCopySuccess8) is the invoke-success PROJECTION of the existing Pool trust-map form 4 (RuntimeCpi + S2TrustedSdkBorrow, the account_write.rs signed-copy wrappers): a successful copy implies a successful invoke_signed. That is within the adopted account-write boundary class (owner decision of 12 November), not new trust.
+Next, round 9, ONE deliverable: the same invariant for the OTHER handlers (AS8I, AS8C, AS8D) under the other lead's RuntimeFaithfulPool6, then the composition over any committed transaction.
+Status: target not yet established.
