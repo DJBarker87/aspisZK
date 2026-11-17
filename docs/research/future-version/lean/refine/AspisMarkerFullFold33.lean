@@ -43,7 +43,7 @@ theorem full_fold_marker
     (runtime after : processor.SolanaPoolCpiRuntimeV1)
     (out : List (Entry processor.SolanaPoolCpiRuntimeV1))
     (h : run solana program accounts data slot rent runtime [] = .ok ((.Ok (),after),out)) :
-    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo) (markerImage : Array U8 208#usize) priorLog,
+    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo) (markerImage : Array U8 208#usize) (priorLog : List (Entry processor.SolanaPoolCpiRuntimeV1)),
       Slice.index_usize accounts layout.marker_index = .ok account ∧
       out = priorLog ++ [.WRITE account 0#usize
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
@@ -188,7 +188,7 @@ theorem root_marker_size
       unsigned signed verifier writePost root)
     (success : root.RootSuccess) :
     ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo)
-      (markerImage : Array U8 208#usize) priorLog,
+      (markerImage : Array U8 208#usize) (priorLog : List (Entry processor.SolanaPoolCpiRuntimeV1)),
       Slice.index_usize accounts layout.marker_index = .ok account ∧
       out = priorLog ++ [.WRITE account 0#usize
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
