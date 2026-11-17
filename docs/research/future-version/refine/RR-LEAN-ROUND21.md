@@ -4336,3 +4336,237 @@ The FreshKS composition is not closed. Two pieces are missing:
 - the comparison with the verifier ledger.
 Next, round 37, ONE deliverable: the produced/drawn-root association, i.e. that the root of each simulator-programmed hit is a root the simulator drew. Then simulator-origin hits are charged through the simulator term.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 37 — produced/drawn-root association (17 November 2026)
+
+Merged origin/future-version FIRST, fast-forward e455ec3e5f5 -> 97fb89c19c4.
+Read the round-36 lead review and the complete /Users/dominic/ZK/AGENTS.md.
+Client pin: dd3a383a63f81e33cd14c9b36a846dd8580a1aa7, client-side prover
+change, owner-approved. No emitted/client source refinement or new client
+cost/pole claim is made. The ONE deliverable is the root association and its
+simulator charge. Verifier-ledger comparison, reuse k<=8, and the endpoint
+are OUT OF SCOPE.
+
+### Claim and precise observer
+
+The root association is proved under the existing round-23/28 conditional
+simulator premises. A selected successful simulator start has a source path
+annotation. OFF the already charged BinCombinedMerkleCollision.Coll event,
+the annotation's source root equals the decoder attachment's final parsed
+root. That root belongs to the SAME invocation's drawn roots. On the
+collision event root equality is not asserted. This exception is explicit in
+both the local theorem and the operational disjunction; no unqualified
+root-equality claim is made from hash-output equality.
+
+`Round37.produced T drawn : Run -> List State` is now a NAMED analysis
+observer: replay the fixed instrumented trace T on the complete recorded
+oracle log, then concatenate drawn roots from ALL actual invocation records.
+It includes received roots, bottom/rejected calls and retries, as required
+by the repaired DrawsFresh domain. It is not limited to roots in successfully
+published replies. The private code, seed schedule and instrumented tape are
+fixed in T before replay. `run_agrees` and `replay_run` prove that replay
+returns the exact same private call records and suffixes, rather than choosing
+an arbitrary representative of an erased-record fibre. No object or private
+run is inferred just from equality of outputs between different programs.
+
+`produced_at` proves exact equality with the actual draw list; hence
+`fresh_roots_iff` proves the BEFORE/AFTER statements without an inclusion
+hypothesis:
+
+```
+not Reused (Round37.produced T drawn) (eval H (erase T))
+  iff
+forall v in (run H T).visits,
+  forall root in parsedRoots (run H T).output.forgery.stored,
+    root notin (drawn v.publicInput v.history v.call).roots.
+```
+
+This instantiates the existing parameter of RootSplit; RootSplit, KSFailure,
+extractor coins, parsed roots and the failure event are unchanged. It is NOT
+a theorem for every arbitrary `produced` function. Nor is it an identification
+with an independently specified observer listing only published proof roots.
+Such an alternative observer would need its own association proof. The
+empty-observer diagnostic from round 36 still holds. This observer supplies
+the intended all-drawn-root split for the fixed instrumented ideal execution;
+connecting the independent source instrumentation and provider to the actual
+client remains the previously named conformance obligation.
+
+DrawsFresh is reused UNCHANGED (AspisRR23Targets.lean:28). The association
+requires no probability/unpredictability fact, so the new statements are
+stronger than versions additionally assuming DrawsFresh: they use path
+provenance and off-collision injectivity, and therefore remain true under
+the repaired DrawsFresh premise with its reachable/inventory/outside charges.
+No freshness, uniformity or independence assumption is silently inferred
+from `drawn`. SourcePathsFixed and DecoderPathsFixed remain named conditional
+conformance premises, not discharged facts about dd3a383a63f.
+
+### Theorems and statement audit
+
+FULL statements and proofs, plus unchanged hypothesis definitions, are in
+[RR-LEAN-ROUND37-STATEMENTS.md](RR-LEAN-ROUND37-STATEMENTS.md). Compiler-expanded
+checks of the top statements and every new axiom audit are in COMPILES.
+All results are model/interpreter theorems, not source refinements or a
+composed release security theorem.
+
+| File under lean/refine, theorem:line | What is established; limit |
+| --- | --- |
+| AspisRR37DrawnRoot.lean:17 `Repaired.Round37.selected_root_drawn` | For EVERY selected successful local start, a drawn root with the same path annotation/index and a recorded final-root path, off collision. No arbitrary root equality on collision. |
+| AspisRR37ProducedRoots.lean:24 `run_agrees` | Agreement on actual reads preserves the entire instrumented run. No comparison between different programs. |
+| same:37 `replay_run` | Exact same run from the completed log and fixed trace. No private-tape fibre choice. |
+| same:55 `produced_at` | Named Run observer equals all actual invocation draws. No claim about an unrelated observer. |
+| same:64 `fresh_roots_iff` | Original root non-reuse is exactly all-visit drawn-root absence for that observer. |
+| AspisRR37SimulatorAssociation.lean:20 `call_hit_root` | Every local final-attached hit inside a call has its annotated root in the final parse and that call's draws, off collision; retains suffixes and producing path. |
+| same:64 `simulator_hit_root` | Actual operational simulator-origin hit gives the common collision OR a parsed root drawn by an actual invocation. Applies to the simulator LoggedHit returned by round 36. |
+| same:103 `freshKS_simulator_mass` | Coin-averaged ORIGINAL FreshKS restricted to the actual simulator-origin arm is <= kappa(Q). No simulator-start capMax charge. |
+| same:147 `freshKS_origin_split` | Original RR FreshKS, under its unchanged clean collision guard, reaches adversary, sampler, fresh simulator, verifier, or private-bank failure, using the exact public-log transcript. No verifier-score comparison. |
+
+The local theorem quantifies over EACH selected site. The operational event
+lemma localizes a simulator-origin hit into an actual invocation using
+round 27's proved localization; round-23 conditional law supplies positive
+support, and the provider supplies call-log completeness. `call_hit_root`
+uses that same site's chronological table, address, index and suffixes.
+`freshKS_origin_split` consumes the existing round-36/35 exact transcript
+partition; its simulator arm now has the required all-visit freshness.
+
+Every hypothesis is accounted for (none packages this deliverable):
+
+- `T,S,code,sample,n,c,nc,pc,adv,D,d,drawn,path,whole,H,iv,Q`, local
+  tables/logs/sites/input/final observer, and scalar/carrier binders are
+  universally quantified mathematical execution data. In the original RR
+  application `whole` is exactly Round35.exactWhole, not a new chosen proof.
+- `SourcePathsFixed`: existing round-23 source path/draw provenance contract;
+  explicitly includes root membership and recorded source operand paths.
+  It does NOT assert equality with the final parsed root. That equality is
+  newly proved through root_eq_of_state_eq.
+- `DecoderPathsFixed`: existing round-23 final-root producing-read syntax
+  for classifier-selected successful decodes, with the exact finalObserver.
+  It does NOT assert source/final root equality or drawn-root membership.
+- Local positive support, position, selected index, successful decode,
+  consistent view, first-read budget, complete call-log inclusion and
+  off-collision guard specify the existing local theorem's domain. The
+  operational theorem derives support/completeness/consistency/positions
+  from the round-23/28 laws and the executed trace; no new callback is added.
+- `ChronologicalProviderFixed` and `ConditionalTableLawFixed`: unchanged
+  round-23/28 chronological and conditional simulator-law premises. The
+  former supplies actual call records/logs; the latter supplies positive
+  support. Both are still conditional on independent source conformance.
+- Top uniform `budget` and per-actual-visit decoder premise are the SAME
+  preconditions of Round35.simulator_snapshot_mass. No extra HashLimit,
+  second adversary budget, or root-observer inclusion is assumed.
+- `run_agrees.agree` is the antecedent of a generic deterministic transport;
+  replay derives it from eval consistency and oracleOf_eq.
+- `freshKS_origin_split.same` is the existing exact trace-erasure domain,
+  not arbitrary acceptance equivalence. `budget`, `fresh`, `clean` are the
+  unchanged round-34 prefix-or-bank preconditions (B bounds P's entire log,
+  SAME extractor coins, SAME collision guard B+1111).
+
+No new axiom, structure/class or security-conclusion field is introduced.
+All NINE final new theorems print exactly
+`[propext, Classical.choice, Quot.sound]`. No emitted external is reached.
+
+### Bound and remaining comparison
+
+The proved quantitative statement is precisely
+
+```
+lazyMean (observe T) emptyTable
+  (fun r => coinScore
+    (fun rr coins => FreshKS (Round37.produced T drawn) rr coins /\
+      FinalOriginHit simulator (fun _ => whole r.snapshot) r.snapshot)
+    (r.snapshot.log, r.snapshot.output)) <= kappa(Q).
+```
+
+`Q` still counts ALL first reads for the collision term. Simulator starts
+contribute zero times capMax in THIS subevent estimate, and one kappa(Q).
+This is not a claim that simulator oracle queries are free for collision
+accounting. For the named observer, the produced/drawn mismatch in the
+round-36 simulator arm is closed without a new inclusion assumption.
+
+A full sharper FreshKS bound with simulator starts removed from B*capMax
+has NOT yet been established. The remaining RR composition comparison is
+specific: carry round 36's SAME recovered-prefix verifier-origin site
+through the operational trace, identify the corresponding rowCampaign
+ledger entry, and prove the pointwise domination by Round34.rrVerifierScore
+(or its appropriate restricted score). Round34.rr_verifier_one_charge bounds
+that score; it does not bound arbitrary full-log FinalOriginHit verifier.
+The new origin split deliberately leaves that event unestimated. Its
+collision and private-bank alternatives remain intact. Generic lazyMean
+and extractor-coin averaging then compose the existing paid/sampler
+estimates and the new simulator estimate once that comparison is supplied;
+no such comparison is assumed here.
+
+Until then the established WHOLE FreshKS bound remains the reused
+Round34.freshKS_total_bound / Round35.costed_fresh_fallback:
+
+```
+kappa(B+1111) + B*capMax + verifierCharge40 + 2^-126,
+B = Q_H + c_P*Q_P + c_sample*Q_P.
+```
+
+Its exact parameter region is unchanged (Round35.fresh_region_iff and the
+round-36 record). No new numerical region, pole-cap instantiation, reuse
+coverage, or endpoint is claimed. Concrete client/provider/path conformance
+remains outside the already conditional model result, as before.
+
+### Validation run versus reused
+
+INPUTS hashes all 209 unchanged locally available imported sources; NONE
+changed between the accepted head e455ec3e5f5 and the merged source. REUSE
+contains hash-matched X20 coverage entries (89) and focused round-34/35/36
+receipt references (11), plus the prior round-36 closure receipts. The
+remaining library sources are supplied by the X20 read-only roots and prior
+closure, not rebuilt. In particular AspisRR23SelectedCap is taken by
+reference from rebuild-x20/round6/bound/out with its exact matching source
+hash; no retired overlay appears. Round36AttachedOrigins and PrefixOrigins
+reuse rr-r36-attached-1 and rr-r36-prefix-3; Round35SnapshotOrigins reuses
+rr-r35-snapshot-2. The existing .olean.new for the successful unchanged
+round-36 attachment was promoted to .olean after verifying its source hash
+and receipt, rather than recompiling it.
+
+Smallest changed generic module compiled FIRST, then the produced observer,
+then the association/original-event bridge. Final focused receipts:
+
+| Target | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+| --- | --- | ---: | --- | ---: | ---: |
+| AspisRR37DrawnRoot | rr-r37-root-1 | 0 | 0:01.63 | 4385916 | 0 |
+| AspisRR37ProducedRoots | rr-r37-produced-2 | 0 | 0:01.67 | 4413236 | 0 |
+| AspisRR37SimulatorAssociation | rr-r37-association-4 | 0 | 0:01.92 | 4418804 | 0 |
+
+COMPILES retains every attempt, exact command, source hash, source revision,
+LEAN_PATH, cgroup admission/reservations, wall/RSS/swap, and axiom output.
+The root receipt's abbreviated revision 7faf46d6e8d expands to the committed
+revision with that prefix. produced-1 failed before elaboration because the
+successful round-36 object still had its .new filename; its shell metadata
+also recorded an empty revision due to a remote git lookup. It is NOT used
+as evidence. produced-2 has correct full revision and matching source hash.
+association-1/2 failed only on the finite-mean namespace/carrier; their
+compiler-recovery axiom output is retained as FAILED evidence, never accepted.
+association-3 passed; association-4 adds the original-event bridge and is
+the final source-hash-matched receipt. No memory failure or larger-cap rerun.
+
+Every compile checked HOLD immediately before launch, used a fresh fv_slot
+attempt, 8 GiB maximum / 6 GiB high / MemorySwapMax=0, and Lean 4.36.0-rc2
+`-j1 -M7000 -DElab.async=false`. Lane footprint is 32 MiB. No package replay,
+unchanged full regression, Rust/SBF build, runtime/adversarial/privacy suite,
+or pinned-emission compilation ran: those artifacts were unchanged and are
+not directly imported by the new theorem boundary. Landing review follows
+in RR-LEAN-ROUND37-LANDING.json.
+
+Next deliverable: the separate verifier-ledger comparison at the preserved
+prefix site, then the complete FreshKS mass composition. Reuse k<=8 and the
+endpoint remain out of scope. Status: target not yet established.
+
+Round 37 landing review: review_landing.py on 4b0c241f182 against
+origin/future-version (97fb89c19c4) exited 0. 3/3 source-hash-matched clean
+compiles in X20; no unsound constructs, raised limits, missing source hashes,
+or exit-0 evidence with compiler-recovery axioms. The only non-add change is
+this requested record append. See RR-LEAN-ROUND37-LANDING.json. Failed draft
+audit outputs are retained and explicitly excluded from accepted evidence.
+
+## Lead review of round 37 (zk-11, 17 November 2026)
+
+Accepted. 3/3 clean in X20. Proved, under the existing simulator premises: simulator-origin hits attach to roots the simulator actually DREW, off the charged collision event. For the named all-drawn-root observer, the FreshKS simulator subevent is bounded by kappa(Q), with NO simulator-start capMax charge.
+Vacuity check (binding rule): "the named all-drawn-root observer" must be a FIXED observer over source definitions, with its admissibility Prop guarded by a violator and a satisfier. Round 38 must confirm that this observer is the one the RR game uses, or prove the transport to it. A result about a convenient observer is not the RR event.
+Open: the verifier-ledger comparison, which completes the sharper FreshKS bound; reuse k ≤ 8; the endpoint.
+Next, round 38, ONE deliverable: the verifier-ledger comparison, and with it the full FreshKS bound with Q_H·capMax in place of B·capMax (or (c) with its exact region), stated for the RR game's own observer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
