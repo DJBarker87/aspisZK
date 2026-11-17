@@ -20,10 +20,11 @@ theorem product_round_list : (FinalRounds.map Prod.fst).map LiteralOpeningView.e
     ProductRoundList := by rfl
 
 -- The seven model parts use exactly ten semantic coordinates.
-theorem product_parts_context (cs ds : List WideExact)
-    (z : Fin 2 → AspisR0.ChordGeometry.Point WideExact)
+theorem product_parts_context {E : Type} [Field E] [Fintype E] [DecidableEq E]
+    [Algebra (ZMod AspisCircleGroupOrder.P) E] (cs ds : List E)
+    (z : Fin 2 → AspisR0.ChordGeometry.Point E)
     (h : ∀ j : Fin 10, cs.getD (15+j.val) 0 = ds.getD (15+j.val) 0)
-    (k a0 a1 r0 r1 r2 r3 r4 r5 : WideExact) :
+    (k a0 a1 r0 r1 r2 r3 r4 r5 : E) :
     optimizedRelWMle cs z k a0 a1 r0 r1 r2 r3 r4 r5 =
       optimizedRelWMle ds z k a0 a1 r0 r1 r2 r3 r4 r5 := by
   have ha : SelectedOpeningFunctionals.alpha cs = SelectedOpeningFunctionals.alpha ds := by
@@ -34,17 +35,21 @@ theorem product_parts_context (cs ds : List WideExact)
   congr 1
   fin_cases j <;> simp [optimizedParts,mleParts,ha]
 
+theorem product_map_circle {K E : Type} [Field K] [Field E] (e : K →+* E) (t : K) :
+    (e (AspisV8R15.CircleChord.px t),e (AspisV8R15.CircleChord.py t)) =
+      ((1-(e t)^2)/(1+(e t)^2),2*e t/(1+(e t)^2)) := by
+  simp only [AspisV8R15.CircleChord.px,AspisV8R15.CircleChord.py,
+    map_div,map_sub,map_add,map_pow,map_one,map_mul,map_ofNat]
+
 theorem product_circle_coordinates
     (fallback : AspisR0.ChordGeometry.Point WideExact) (t : QM31Exact) (ht : t.im ≠ 0) :
     (R0P.SemSource.circleSampleParameterWith fallback t).val =
       ((1 - (LiteralOpeningView.eK t)^2) / (1 + (LiteralOpeningView.eK t)^2),
        2 * LiteralOpeningView.eK t / (1 + (LiteralOpeningView.eK t)^2)) := by
   rw [R0P.SemSource.circleSampleParameterWith,dif_pos ht]
-  simp only [R0P.SemSource.embedCirclePoint, AspisV8R19.SamplerCirclePolicy.point,
-    AspisV8R15.CircleChord.px, AspisV8R15.CircleChord.py,
-    map_div,map_sub,map_add,map_pow,map_one,map_mul,map_ofNat]
-  rfl
+  exact product_map_circle LiteralOpeningView.eK t
 
+#print axioms product_map_circle
 #print axioms product_circle_coordinates
 #print axioms product_round_list
 #print axioms product_parts_context
