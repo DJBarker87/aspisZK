@@ -110,6 +110,8 @@ Early attempts had binder/macro hygiene and dependent-log equation elaboration e
 
 Landing review: [ROUND12-LANDING](VAULT-CONFIG-ROUND12-LANDING.json), `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`. This is evidence/branch consistency checking, not a security-contract acceptance claim.
 
+Final upstream synchronization merged `fe58140b46da39662984fbbf1f79ee375b6a8e4a`; all 1,111 dependency source hashes remain identical to the compiled/reused record. Only unrelated RR/HW-SPEC sources changed upstream; no unchanged proof replay was needed.
+
 ## Handoff
 
 Established: AS8I after selected-vault initialization, AS8C and AS8D preserve round-11 custody bytes and the state byte at committed successful roots, under the unchanged RuntimeFaithfulPool6 and the explicitly recorded adopted raw primitive projections. Both Initialized and Frozen entry states are covered by the retained custody/live invariant. Source call/WRITE classification and ordered-fold preservation are proved, not hypothesized. The failed-transaction projection stays separately conditional on RuntimeAtomic6.
