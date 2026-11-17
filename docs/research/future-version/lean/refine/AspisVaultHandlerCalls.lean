@@ -12,7 +12,7 @@ macro "token_good" : tactic => `(tactic|
   | solve_by_elim (maxDepth := 2) [deposit_plan_safe,withdrawal_identity_safe,checked_transfer_safe]
   | (apply_assumption <;> rfl))
 
-macro "handler_good" : tactic => `(tactic|
+macro "vault_handler_good" : tactic => `(tactic|
   (repeat' first | assumption | source_chain | system_good | token_good))
 
 theorem safe_processor_initialize_vault_account {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
@@ -24,8 +24,8 @@ theorem safe_processor_initialize_vault_account {R : Type} (inst : processor.Poo
   accepted_steps h
   all_goals
     first
-    | (have he := Result.ok_injective h; cases he; handler_good)
-    | handler_good
+    | (have he := Result.ok_injective h; cases he; vault_handler_good)
+    | vault_handler_good
 
 #check @safe_processor_initialize_vault_account
 #print axioms safe_processor_initialize_vault_account
@@ -40,8 +40,8 @@ theorem safe_pair_forest_create_initialize_lane_if_needed_v1 {R : Type} (inst : 
   accepted_steps h
   all_goals
     first
-    | (have he := Result.ok_injective h; cases he; handler_good)
-    | handler_good
+    | (have he := Result.ok_injective h; cases he; vault_handler_good)
+    | vault_handler_good
 
 #check @safe_pair_forest_create_initialize_lane_if_needed_v1
 #print axioms safe_pair_forest_create_initialize_lane_if_needed_v1
