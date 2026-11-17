@@ -162,6 +162,7 @@ theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     have he := Result.ok_injective h
     cases he
     chain_good
+  all_goals system_good
 
 #check @safe_create_pda
 #print axioms safe_create_pda
