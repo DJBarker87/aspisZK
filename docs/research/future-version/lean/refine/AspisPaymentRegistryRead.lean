@@ -184,7 +184,7 @@ elab "registry_finish_v1" : tactic => withoutRecover <| withMainContext do
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
-  iterate 12 first
+  iterate 80 first
   | registry_finish_v1
   | registry_v2_finish
   | registry_contra
@@ -208,7 +208,7 @@ theorem registry_v2_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v2 at h
   registry_walk
-  all_goals trace_state
+  all_goals registry_v2_finish
 
 #print axioms registry_v2_read
 
