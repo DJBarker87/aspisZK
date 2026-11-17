@@ -12,7 +12,9 @@ open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisV8R19.MemoizedProgramLaw
 
 /-- Conditional query and authentication components on the fixed stored proof.
-The finite recorded-answer condition is the only hypothesis. -/
+The finite recorded-answer condition is the only hypothesis.
+RecordedAgreement H is satisfied by the real SHA-256 only as a MEASURED fact
+(F1B executable SHA-256 run), not proved. -/
 theorem pinned_acceptance_components_of_recorded (D : AspisR1.LiteralByteProtocol.Decoder)
     (E : AspisR1.LiteralByteProtocol.Extractor) (H : Bytes → State) (h : RecordedAgreement H) :
     AspisR1.LiteralQueryRead.queriesAt (pinnedTranscript D E H 40).rounds 31 = some pinnedQueries ∧
