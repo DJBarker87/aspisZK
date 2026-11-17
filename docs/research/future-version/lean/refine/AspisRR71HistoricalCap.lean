@@ -84,11 +84,11 @@ theorem union_exact (calls : List (Invocation SRun)) (cut : Nat) (id : Commitmen
     · simp only [savingCalls,Round42.savingCalls,Finset.mem_filter,Finset.mem_range]
       refine ⟨by omega,?_⟩
       rw [traceAt,hit]
-      exact ⟨l.root,l.position,l.label,by simpa only [← hi] using vis.2.2⟩
+      exact ⟨l.root,l.position,l.label,by simpa only [Leaf.saved,hi] using vis.2.2⟩
     · rw [positionsAt,hit,position_mem]
       exact ⟨l,vis,hi,hp⟩
   · rintro ⟨i,mem,hp⟩
-    have prior : i < min cut calls.length := (Finset.mem_filter.mp mem).1
+    have prior : i < min cut calls.length := Finset.mem_range.mp (Finset.mem_filter.mp mem).1
     have ilt : i < calls.length := by omega
     let v := calls[i]
     have hit : calls[i]? = some v := by simp [v]
@@ -121,7 +121,7 @@ theorem historical_cap (calls : List (Invocation SRun)) (cut : Nat)
       apply Finset.sum_le_sum
       intro i mem
       have ilt : i < calls.length := by
-        have h : i < min cut calls.length := (Finset.mem_filter.mp mem).1
+        have h : i < min cut calls.length := Finset.mem_range.mp (Finset.mem_filter.mp mem).1
         omega
       let v := calls[i]
       have hit : calls[i]? = some v := by simp [v]
