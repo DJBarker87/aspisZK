@@ -1,5 +1,14 @@
 # REBUILD-X20 switchover replay
 
+> **Round 2 provenance FINDING:** landed `AspisSemanticHighRanges` and
+> `AspisSemanticRound7Audit` import `TrustedStd_rangeClone`, while the committed
+> source is `contracts/TrustedStd_rangeClone.lean` (module
+> `contracts.TrustedStd_rangeClone`). Nineteen landed modules reach this missing
+> module name. They are findings, not exclusions. The historical
+> `contracts.SdkTypeModels_poolAccountInfoClone` name also differs from the actual
+> landed `contracts.S2TrustedSdkBorrow_poolAccountInfoClone`; no rename was made.
+> Round 2 stopped after B for evidence landing; no replay gate has run.
+
 Status: target not yet established.
 
 Gate: **FAIL; no switchover approval**. Frozen `origin/future-version` and source revision: `fc414b0e6e0a7abce98bce3c9068b626149c2165`. All 1,067 landed refine source files, including bind/contracts, are inventoried. No Rust, emission, Aeneas, model or proof source was edited. [HOLD](rebuild-x20/HOLD-retained.txt) remains the lead's and was retained.
@@ -2999,5 +3008,1018 @@ All eleven [record checks](rebuild-x20/validation.json) passed: all 1,067 landed
 ## Handoff
 
 Established: the frozen landed source inventory, compiled import classification, exact input paths/pin hashes, and only the per-module successful elaborations in this record. Assumptions and theorem statements are unchanged; no end-to-end target is established. Reused: accepted X20 patched library/program builds, x3 packages and the recorded Aeneas-free object subgraphs. Ran: per-module capped compilation of independent committed modules and exact axiom comparisons wherever a requested top completed. Remaining blockers: missing committed provenance for affected host sources, recorded stopped compile branches, and uncompleted/mismatching top axiom gates. Next deliverable: the leads reconcile committed ported-source provenance and packaged external references, then authorize a fresh rebuild for the stopped closure. HOLD stays up for the lead to manage.
+
+Status: target not yet established.
+
+## Round 2
+
+### Frozen landed inputs and provenance findings
+
+Merged current `origin/future-version` (`e72585ef954d69856fc9eba5d3baf7f0ca01b676`)
+first. Frozen merged revision: `d98d93a516a633cad0b88a20458b1907b4816b0e`.
+All 1,067 landed refine modules are byte-identical to the round-1 frozen
+inputs; the upstream change does not justify silently omitting prior findings.
+The [round-2 graph and provenance audit](rebuild-x20/round2-provenance.json)
+records every landed path/hash/import, the retained compiled graph traversal,
+and one shortest import path from each affected landed module to the missing
+name. This checks current committed blobs, not sparse checkout availability.
+The 1,392 x6 source bytes proposed below supply the prior library provenance
+repair; their landing is still a prerequisite for replay.
+
+**Finding A/D-1:** `AspisSemanticHighRanges.lean:2` and
+`AspisSemanticRound7Audit.lean:28` import `TrustedStd_rangeClone`.
+The real source is `lean/refine/contracts/TrustedStd_rangeClone.lean`, module
+`contracts.TrustedStd_rangeClone`, declaring
+`AspisContracts.TrustedStd.rangeClone : Prop`. Nineteen landed modules reach
+this mismatch. None is excluded. No top-level source of the requested module
+name was retained in the round-1 host-source scan. A committed file under a
+different module path is not substituted by guessing an import-root change.
+
+**Finding D-2:** historical object name
+`contracts.SdkTypeModels_poolAccountInfoClone` has no corresponding landed file.
+The actual landed source is
+`lean/refine/contracts/S2TrustedSdkBorrow_poolAccountInfoClone.lean`, module
+`contracts.S2TrustedSdkBorrow_poolAccountInfoClone`, declaring
+`AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone : Prop`. No landed
+import of the historical module name was found. No rename or contract
+replacement was performed.
+
+Unlanded overlays with no landed consumer are listed separately in the audit
+for exclusion from the later replay, including SemB round 2, semantic round 10,
+Inspect and the unlanded honest serialization modules. Any landed consumer of
+a missing source remains a finding rather than an exclusion.
+
+### B: standalone source evidence commit and mandatory stop
+
+Evidence-only commit: `37cccb97b2eae608bc3890682a4af8af806d65d9`.
+It adds [the complete copied source tree and provenance](../../../../evidence/aspis-extraction-20261112/x6-ported-src/README.md).
+There are 1,392 final ported Lean sources, each with SHA256 and import list;
+all match an independent read-only host inventory. All 1,392 recursive source
+and dependency compile keys reproduce exactly and match the retained success
+markers. All 227 reused x3 inputs match their explicit input hashes. All 1,392
+corresponding x6 `.olean` hashes are inventoried; no object tree was copied.
+The retained scope receipts have no direct per-module input hashes. Their
+absence is explicit: the later round-2 compile from the committed copy is
+required evidence, and has not run here.
+
+The pre-port carried sources, retained pipeline/compile scripts, trim inputs,
+closure tables, historical port diffs, classification and receipts are included.
+No retained single script applying all later port proof edits was found; the
+pipeline is not misrepresented as such a script. The upstream L187/x3 trees
+are referenced by the historical tables rather than copied wholesale.
+
+Validation actually run: read-only host collection; full source/hash/import
+inventory; recursive-key and reused-input comparison; complete frozen tracked
+Lean catalog check for prior missing sources; current landed import traversal;
+per-file size check (largest 2,729,631 bytes); source evidence verifier exit 0.
+No compiler, package replay, theorem check or new axiom audit ran. No host files
+were written. HOLD was absent when inspected; its old round-1 retained record
+remains unchanged. No new theorem or assumption was introduced or discharged.
+
+Non-zero collection/check commands: initial tar exit 2, exact error
+`tar: x6/run/records.tsv: Cannot stat: No such file or directory` followed by
+`tar: Exiting with failure status due to previous errors`; actual result/key/ok
+records were then collected successfully. The worktree-relative sparse-config
+probe exited 1 (`cat: .git/info/sparse-checkout: Not a directory`). The copied
+evidence whitespace check exited 2; [all exact diagnostics](rebuild-x20/round2-evidence-whitespace-check.txt.gz)
+are retained. Source whitespace and empty TSV fields were preserved to keep
+byte identity. There were **no non-zero compiler exits in round 2**, because
+no compile launched.
+
+Stopped at the explicit B boundary for the lead to land the standalone evidence
+commit. C–F remain pending. In particular, no slice equality rename candidate
+has been prepared or committed, no R0P rerun or unbound-carrier replay has run,
+and no mapped axiom-set gate has been accepted. After landing, merge the new
+current landed set and record its revision before continuing; check HOLD
+before every compile, use one admitted 8 GiB scope at a time, preserve exact
+errors and adapt nothing. D retains its separate review stop.
+
+Status: target not yet established.
+
+## Round 3
+
+### Step 1 mandatory stop: declaration-name difference
+
+Merged `origin/future-version` at `2296b5fe7a44cde6823096e1bbbc435945fdb986`
+(B landed), producing `078d9d2307d0541acfa17bbd8c30b85640d7f1a1`.
+Read `/Users/dominic/ZK/AGENTS.md` completely. No Lean compile launched.
+
+Read-only SSH recovered the retained lane source copies listed in
+[host-copy-comparison.json](rebuild-x20/round3/host-copy-comparison.json).
+That record gives every absolute host path, host and committed SHA256, and
+byte comparisons. Exact host bytes are retained as `.lean.txt` records,
+with full-file and declaration-level unified diffs beside them. Declaration
+comparison preserves every byte from `def _root_.` through the body before
+`#print axioms`; it does not normalize whitespace or rename identifiers.
+
+- `W/p0/sem/src/contracts/TrustedStd_rangeClone.lean` is fully byte-identical
+  to committed `lean/refine/contracts/TrustedStd_rangeClone.lean`:
+  SHA256 `30b1a5ebfe7021409039eeef0b847aaef6f859ad802103cfa823b5007376c103`.
+- `W/p0/acc/pool-src/contracts/SdkTypeModels_poolAccountInfoClone.lean`
+  has SHA256 `f8b21f657c8aa258e84392a811a0ed9cb7c058ab52b14d3bf3805cf305eba531`.
+  Its declaration differs from the committed counterpart; see
+  [exact declaration diff](rebuild-x20/round3/pool-historical-declaration.diff).
+- The separately retained current Pool source,
+  `W/p0/acc/pool-src/contracts/S2TrustedSdkBorrow_poolAccountInfoClone.lean`,
+  is fully byte-identical to that committed counterpart:
+  SHA256 `2b37aece53d3e2ebf559929eaa3c9db8b43bfb9ce5a48b3f9ac3adae76d2ea93`.
+
+The historical declaration is
+`AspisContracts.SdkTypeModels.poolAccountInfoClone`; the committed declaration
+is `AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone`. The Prop body
+bytes match, but the declaration bytes do not. This is a declaration-name
+difference, not a proved equivalence or permission to substitute contracts.
+Under round 3 ruling 1 ("If ANY declaration differs ... STOP and report"),
+work stopped here. No import-resolution checker or shims were written,
+no plumbing changed, and C–F remain pending. The retained copies are source
+recovery evidence only: this round did not establish which exact source
+produced each historical object. Round 2 found no landed consumer of the
+historical Pool module name; that earlier finding has not been replaced by
+an exhaustive round-3 import check.
+
+Validation actually run: fetch/merge; read-only host path inventory and source
+collection; exact comparison against committed blobs; SHA256 and unified
+file/declaration diffs. Reused: round-2 provenance findings only. No theorem
+statement, hypothesis, proof, Rust, emitted Lean, model, Aeneas library, or
+host file changed; no new axiom audit or compile receipt exists. No assumptions
+were discharged, added, or changed. Remaining blocker: lead disposition of
+the historical Pool declaration difference, followed by completion of source
+provenance and the exhaustive import-resolution check. Next deliverable after
+that disposition: the checker and, only where authorized by byte-identical
+declarations, a standalone shim commit for landing review.
+
+Status: target not yet established.
+
+## Round 4
+
+### Binding dispositions and standalone shim
+
+Read `/Users/dominic/ZK/AGENTS.md` completely. Initial fetch/merge reported
+already up to date at the round-3 branch head `645d8fca9b2`. The shared
+`origin/future-version` ref subsequently advanced during source auditing.
+Merged its frozen revision `cd0ee2d6473a09ff18296f2e1d68b3647a4326cc`, yielding
+`8a27bd964a720b3f4ba39c6cfa01447812fa892c`; final checks use those immutable
+hashes, not the moving ref. The [landed source delta](rebuild-x20/round4/landed-source-delta.tsv)
+records all 22 new refine files since round 3. They are included in this audit;
+their compile delta remains pending C–F.
+
+Per the one-tx lead's binding disposition, historical
+`W/p0/acc/pool-src/contracts/SdkTypeModels_poolAccountInfoClone.lean` is a
+**STALE OVERLAY OBJECT** from before the S2-ENTRY reclassification, not a
+landed dependency. The exhaustive current source check finds zero landed
+imports of that module and zero references to
+`AspisContracts.SdkTypeModels.poolAccountInfoClone`; exactly 16 landed files
+use/declare `AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone`.
+Round 3's retained exact diff shows that the only declaration difference is
+the namespace. No Pool shim, alias, equivalence theorem, or contract change
+was made. This disposition supersedes the round-3 stop on that stale object;
+it does not attribute current sources to historical compiler receipts.
+
+Standalone shim commit **`41679aec604`** changes exactly one file,
+`lean/refine/TrustedStd_rangeClone.lean`, containing only:
+
+```lean
+import contracts.TrustedStd_rangeClone
+```
+
+It adds no declarations and needs no additional plumbing. It remains absent
+from the frozen landed revision. Send this commit alone for landing; the
+merge and audit-record commit are not part of the requested shim slice.
+
+### Exhaustive read-only import and receipt checker
+
+[check_import_resolution.py](rebuild-x20/tools/check_import_resolution.py)
+runs with `python3 -I`, reads committed Git blobs, emits JSON on stdout, and
+writes neither sources nor host files. It checks every explicit import in
+all **1,106 landed refine files**, including bind, contracts and r33-436.
+There are **2,234 import edges and 1,147 distinct imported module names**.
+Each resolution records its committed path/blob/SHA256 or an exact upstream
+package source revision/path/blob/SHA256. Explicit source roots and the
+retained byte-matched object-set source plan are used; historical lane
+sources and arbitrary basename matches are not resolution candidates.
+All 1,392 committed x6 manifest source hashes are checked. The 21 standard
+package witnesses use Mathlib `9d581dfff2e41de989072ea63abf3daf69311520` and
+Lean `b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a`: read-only host Git/source
+checks, with Lean bytes compared to that exact upstream commit. Source-name
+resolution does not establish elaboration or the recursive build closure.
+
+The [complete final report](rebuild-x20/round4/import-resolution.json.gz)
+finds exactly one unresolved landed import:
+`TrustedStd_rangeClone`, directly imported by `AspisSemanticHighRanges` and
+`AspisSemanticRound7Audit`. There are **no other unresolved imports**.
+Exactly 19 landed modules transitively reach this name. Checking the frozen
+landed tree together with the separately committed shim gives **zero
+unresolved imports**, including the shim's own contract import. The checker
+returns **1** for the expected missing shim in the landed tree; its separate
+`candidate_unresolved` list is empty. It does not treat an unlanded shim as
+already landed.
+
+The receipt audit scans all committed refine JSON/JSON.gz records, supporting
+uppercase/lowercase path fields, argv, shell commands, nested receipts and
+inherited environments. It records each matching attempt and JSON location,
+including failed and historical attempts. Across 142 receipt-bearing record
+files, **5,772 receipt occurrences flag 1,101 distinct landed modules** with
+lane overlay paths before non-lane builds. Occurrences can duplicate the same
+attempt across retained records; these are not 5,772 fresh compiles. Any lane
+root is conservatively flagged, including this lane's output roots: its
+location alone cannot certify an overlay-free dependency closure. Expanded
+receipt paths are preferred to shell expressions; unresolved shell expressions
+are not certified as complete final environments.
+
+The five remaining modules have no recoverable recorded `LEAN_PATH`:
+`AspisDigGuard`, `AspisMerkleLeafAudit`, `AspisMerkleRound4Audit`,
+`AspisMerkleRound5Audit`, and `AspisMerkleSortAudit`. They are unknown, never
+classified clean. Another 1,633 retained receipt/summary occurrences lack a
+path, even when another record supplies a flagged path for that module.
+Every module's status and all missing occurrences are explicit in the report.
+**No final environment is approved.** C–F must build/use only committed-tree
+sources and their dependency closure, without lane overlay fallback.
+
+Reproduce the final audit offline from the retained package witnesses:
+
+```sh
+python3 -I docs/research/future-version/refine/rebuild-x20/tools/check_import_resolution.py \
+  --landed cd0ee2d6473a09ff18296f2e1d68b3647a4326cc \
+  --candidate 8a27bd964a720b3f4ba39c6cfa01447812fa892c \
+  --package-witnesses docs/research/future-version/refine/rebuild-x20/round4/import-resolution.json.gz
+```
+
+Expected exit: 1, with only the landed shim gap and no candidate gap. The
+[validation record](rebuild-x20/round4/validation.json) retains the exact
+executed command, checker/report hashes, exit, wall time (6.005 seconds),
+child peak RSS (375,685,120 bytes on macOS), parser fixture results, and
+byte-identical online/offline output comparison. No Lean compile or
+`#print axioms` ran; the shim has no theorem statement or hypothesis.
+No assumptions were introduced, changed or discharged.
+
+Diagnostic checker outputs are retained alongside the final report:
+the initial scan supported only structured receipt fields; the next added
+argv/shell/nested formats and fixed candidate resolution of an otherwise
+unused contract module. A subsequent diagnostic used a moving upstream ref
+with an older package witness set and reported three missing Mathlib
+witnesses, not established source gaps. The final frozen run recollected and
+verified all 21 witnesses and resolved those three imports. Parser changes
+were checked against every earlier imported-module list and nested-comment,
+multiline/multiple import and string fixtures. These checker corrections
+required rerunning the checker; no formal regression was repeated.
+
+### Mandatory landing stop
+
+HOLD was absent on the read-only host inspection. No compile launched, no
+scope/admission was requested, and no host file was written; the one-scope,
+8 GiB/no-swap compile policy therefore had no launch to govern. No wallet/key,
+Rust, emitted Lean, model, Aeneas library, proof body, or shared environment
+was changed.
+
+Stopped after (2)+(3) as instructed. The shim is ready for the lead's landing
+review. After it lands, merge the new upstream revision and perform C–F:
+R0P four, the 19 importers with exit 0 and identical axioms, finding modules
+on the unbound path, the bijectively mapped axiom gate, and the landed delta
+replay, all with an environment built only from committed-tree sources.
+Then prepare the sliceArrayEq rename candidate and stop for review. None of
+those compiles, axiom comparisons, rename preparation or switchover has run
+in round 4. No security/refinement target is established by this import audit.
+
+Status: target not yet established.
+
+## Round 5
+
+**Replay complete; gate NOT APPROVED. Stopped for rename-candidate review.**
+
+The initial fetch/merge was already up to date: upstream
+`cd0ee2d6473a09ff18296f2e1d68b3647a4326cc`, frozen branch revision
+`3b29d43dbc4f9ad740c2c9969735258caa3cc6bf`, including shim `41679aec604`.
+The shim was compiled here without waiting for upstream landing. A later
+explicit tracking-ref fetch merged upstream
+`f055842c33fd594f6f272f0382e1bb972ff2ac8b`, producing the delta freeze
+`726eedd279f5285538e9eda3f446117c5faabc04`, initially adding 38 refine modules.
+A subsequent tracking-ref fetch merged upstream
+`d8047fa5d5f2db70c0309d5ea59919ea3ae19d99`, producing the final delta freeze
+`76a8dc55cac1cf2ff32f9ce2b85995c0428d4ed7`. It adds another 162 refine modules.
+The final queued delta covers all 200 refine additions plus 16 newly reachable
+committed support modules (216 new recursive keys); no existing key changes.
+The final branch contains 1,307 refine modules: 1,306 upstream-landed files
+plus the separately committed shim. The legacy source-plan/result field
+`landed` denotes membership in the branch's refine source set, including that
+shim; it is not a claim that the shim has landed upstream.
+
+The [initial source plan](rebuild-x20/round5/source-plan.json) and
+[delta source plan](rebuild-x20/round5/delta/source-plan.json) read Git blobs,
+not lane source overlays. The model sources come from the committed
+`x6-ported-src` evidence copy, with the landed binding sources selected on the
+bound path. New bound and unbound output roots are each complete namespaces;
+no old lane directory or `x6/objs` is on their LEAN_PATH. The only x6 reuse is
+by individual read-only references whose entire source closure is unchanged
+and Aeneas-free. All 1,392 live x6 object hashes match the committed retained
+manifest ([check](rebuild-x20/round5/x6-object-check.json)). Accepted X20
+library/program objects and the nine pinned package roots are reused.
+All 15 accepted packaged source files match committed blobs; all eight
+principal raw/packaged Funs/Types hash checks match the supplied pin.
+
+`AspisSemanticPublicFinding`, `AspisSemanticPublicEquation`, `AspisDigGuard`
+and the explicitly baseline-only inspector `BindImpactAudit` are classified
+UNBOUND. Their source bytes and statements are retained. All other landed
+modules use their transitive verifier, Pool, joint or model classification
+in the bound universe. These classifications make no equivalence claim
+between the pre-binding and corrected carriers.
+
+The unchanged `contracts.CoreArraySliceOps_sliceArrayEq` compiled with exit 1:
+
+```text
+CoreArraySliceOps_sliceArrayEq.lean:21:4: error(lean.unknownIdentifier): Unknown constant `Aeneas.Std.Slice.Insts.CoreCmpPartialEqArray.eq`
+CoreArraySliceOps_sliceArrayEq.lean:22:6: error(lean.invalidDottedIdent): Invalid dotted identifier notation: The expected type of `.ok` could not be determined
+```
+
+Its failed elaboration printed `sorryAx`; that output is rejected. Its object
+is absent and dependants are blocked. The full source-path diagnostics,
+hints, stdout, stderr and receipts are retained in the final evidence. No
+landed source is adapted. Independent branches continue.
+
+Three committed diagnostic modules contain hard-coded report writes outside
+this lane: `AspisR33ConstantWalk`, `P0EnvAudit`, and `AspisGeomRound8Audit`.
+Their source bytes are unchanged. Their launches are write-confined by
+Linux Landlock to this lane, so an attempted shared-report write must fail
+normally and be reported. The lane-only positive/negative confinement plants
+pass ([record](rebuild-x20/round5/confinement.json)); no path redirection or
+Lean/library interposition is used.
+
+All compiles use one admitted `FV_CAP_G=8` fv_slot scope at a time,
+`lean -j1 -M7000 -DElab.async=false`, explicit LEAN_PATH, and a HOLD check.
+Two completed-scope checkpoints changed driver plumbing only: pre-binding
+classification of AspisDigGuard, then protection of the three report writers.
+No Lean process was killed and no completed module was replayed by those
+resumes. Queued audit controllers were revised before they launched a compile.
+A queued scratch-controller log was reused once while it contained only wait
+messages; no source, object or compile receipt was lost.
+
+The [external-map inputs](rebuild-x20/round5/external-map-inputs.json) retain
+all 119 program-tagged raw-template declarations, their exact Source lines,
+identical packaged declaration-block hashes, X19 shared-names.tsv rows,
+and retained raw printed types. The final audit uses Lean.collectAxioms,
+the operation behind #print axioms, with full Name.toString values. Exact
+set equality, map injectivity/surjectivity on listed externals, same-external
+provenance/types, and unchanged standard axioms are mandatory. Comparator
+plants reject extras, omissions, non-injective/ambiguous maps, unverified
+external identities and a renamed standard axiom. Missing evidence is never
+called a pass.
+
+The sliceArrayEq candidate is prepared only under
+[rename-candidates](rebuild-x20/rename-candidates/REPRODUCE.md), with the
+one-reference diff, old/new source and Prop SHA-256 values, inverse-map byte
+comparison, unchanged contract comment and exact trust-map row bytes. Its
+scratch compile ran last, after the other replay and axiom work completed.
+It is not installed in lean/refine and cannot satisfy a normal replay edge.
+
+Every non-zero Lean exit has its exact error, full stdout/stderr and receipt in
+[compiler-errors.md](rebuild-x20/round5/compiler-errors.md): the sliceArrayEq
+errors above; `P0EnvAudit` exit 1, line 22:0, `permission denied (error code: 13)`
+for `W/p0/env/r33-import-graph.tsv`; `AspisR33ConstantWalk` exit 1, line 16:0,
+the same error for `W/p0/env/r33-final-model-measure.tsv`; and one focused
+inspector exit 1, `cannot import non-module contracts.TrustedStd_rangeClone from module`.
+Only the inspector import mode was corrected. No proof source was adapted.
+Tooling-discovery non-zero exits are kept separately in
+[operational-nonzero.json](rebuild-x20/round5/operational-nonzero.json).
+
+
+### C: committed-tree replay
+
+The initial 3,945 source contexts finished with 1,611 passes, 2,124 provenance-checked
+reuses, 3 failures and 207 blocked contexts. The final 216-key delta added 168 passes
+and 48 blocked contexts. Across both: 1,779 passes, 2,124 reuses, 3 failures and
+255 blocked contexts. These are source-context counts, not unique refine modules.
+An explicit fresh Zerocheck compile supersedes its historical reuse row.
+
+All four requested R0P targets passed with exit 0 in the complete bound object root:
+`R0P.PositivityChain`, `R0P.CopyRegistry`, `R0P.LogUpCompress`, `R0P.Zerocheck`.
+Zerocheck's newly recovered old baseline comes from its hash-matched retained pure
+x6 object; it is not claimed as a recovered historical environment receipt.
+The shim `TrustedStd_rangeClone` passed, source SHA-256
+`6751ac4ca7f4ee68458485026e1b6efe1a327db03120cbd1df24274d86a6335b`,
+object SHA-256
+`1a338e8d4bd512ec481e0bb3910b2526c445071c5c578978b2ada650eb4cb5b5`.
+
+Of the 19 original transitive shim importers, 16 pass; the following three are
+blocked by the unchanged sliceArrayEq dependency failure, not the shim:
+`AspisSemanticRound7Audit`, `AspisSemanticRound8Audit`, `AspisSemanticRound9Audit`.
+
+The exact 19-member results, commands, source hashes and dependency status are in
+[focused-results.json](rebuild-x20/round5/focused-results.json), the per-context
+[module gates](rebuild-x20/round5/module-gates.json), and complete compressed receipts.
+
+### E/F: pre-binding findings and landing-record axiom equality
+
+All four UNBOUND targets passed: `AspisDigGuard`, `AspisSemanticPublicFinding`,
+`AspisSemanticPublicEquation`, and baseline-only `BindImpactAudit`.
+The first three match their landing-record axiom sets (5, 4, and 4 observations);
+BindImpactAudit adds no independently recorded axiom declaration.
+No carrier correction was inserted into their source path.
+
+The five modules without recoverable environment receipts in round 4 are:
+
+| Module | Committed-tree result | Axioms against landing record |
+|---|---|---|
+| `AspisDigGuard` | exit 0, unbound | PASS {'PASS': 5} |
+| `AspisMerkleLeafAudit` | exit 0, bound | PASS {'PASS': 9} |
+| `AspisMerkleRound4Audit` | blocked; no compile launched | unavailable; not credited |
+| `AspisMerkleRound5Audit` | blocked; no compile launched | unavailable; not credited |
+| `AspisMerkleSortAudit` | exit 0, bound | PASS {'PASS': 7} |
+
+Both external maps pass: verifier 45 entries and Pool 74, with unique domain/range,
+identical raw-template declaration blocks and Source lines, and equal printed types
+after only program-namespace removal. Every pair cites X19 `shared-names.tsv`.
+The type displays were rendered on both sides with the same explicit width; no
+whitespace relaxation was used. See [verified map](rebuild-x20/round5/external-map-verified.json).
+Every observed external is listed with its trust row in
+[observed-externals-trust-rows.json](rebuild-x20/round5/observed-externals-trust-rows.json).
+All current successful axiom observations are within the allowed standard/emitted set.
+
+Exact set equality still FAILS overall. The 11,112 declaration observations contain
+10,695 passes, 405 missing baselines and 12 failures (observations may repeat a
+declaration in audit importers). Among 1,307 branch refine modules: 1,005 pass,
+25 have no independent recorded declaration, 14 lack a matching baseline, 5 fail,
+3 fail compilation, and 255 are blocked. Missing evidence is never waived.
+The exact failing comparisons and their original landing-record pointers are in
+[axiom-findings.json](rebuild-x20/round5/axiom-findings.json):
+
+- `AspisWeightsRowJoin`, `AspisRefine.weights_circle_coeff_0`: landing record includes
+  `Classical.choice`; replay contains only `propext` and `Quot.sound`. Exact standard
+  axiom equality fails even though the dependency set is smaller.
+- `AspisPoolSeedCreationTrace`, `AspisRefine.Pool.SeedCreationCalls`: the recorded
+  `solana_system_interface.instruction.create_account_with_seed` dependency is absent
+  after the verified namespace map. Set equality fails.
+- Ten observations in `AspisPayoutModel`, `contracts.SdkTypeModels_poolPubkeyEq`,
+  `AspisP1AccRound5PoolAudit`, and `AspisP1AccRound6Audit` have historical bare `choice`
+  versus current full `Classical.choice`. The old abbreviation is unresolved; no
+  standard-axiom rename or equality waiver is applied. Two are audit importer
+  observations, so the module and declaration failure counts differ.
+
+Universe applications in printed constant occurrences are parsed as Lean syntax
+(e.g. `Quot.sound.{u}` has constant Name `Quot.sound`); the original display tokens
+are retained. Malformed Markdown spans and historical failed-elaboration `sorryAx`
+outputs are retained as rejected evidence, never used as passing baselines.
+
+### D: scratch rename candidate; review stop
+
+The final Lean action was scratch attempt
+`REBUILD-X20-R5-candidate-1794885937406692380`, exit 0, wall 0:02.08,
+peak RSS 2,705,920 KiB, swaps 0. Conditions (i)-(iv) pass in
+[sliceArrayEq.json](rebuild-x20/rename-candidates/sliceArrayEq.json): explicit bijective
+one-pair map, reproduction script/receipt, same-external evidence, unchanged trust-row
+text and Prop structure with old/new hashes, and exact mapped axiom equality.
+Its axioms are `propext`, `Quot.sound`, and
+`AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq`.
+No candidate object is on the normal replay paths. Nothing is adopted into
+`lean/refine`, and blocked dependants were not replayed through the candidate.
+**STOPPED for review.**
+
+### Evidence and limits
+
+[Validation](rebuild-x20/round5/validation.json) covers all 1,885 compile attempts:
+1,782 source-replay attempts, 3 scratch preflights, 95 successful full-name axiom
+batches, 1 failed focused inspector, 3 fixed-width type audits, and 1 final candidate.
+Every receipt records target, argv, source revision/hash, LEAN_PATH, exit, wall,
+peak RSS, swap, admission and cgroup limits/events, plus axiom output. All record
+checks pass; scopes never overlap; swaps and OOM events are zero. Maximum RSS is
+6,290,444 KiB (`BinHonestStartFrames`). No unchanged full regression was repeated.
+
+Complete evidence is retained as `replay-receipts.json.gz`, `delta-receipts.json.gz`,
+`scratch-receipts.json.gz`, `axiom-receipts.json.gz`, `flat-type-receipts.json.gz`,
+`axiom-inspector-failures.json.gz`, and `host-evidence.tar.gz` under
+[round5](rebuild-x20/round5/README.md). Hash/source checks and driver checkpoints
+are preserved there. Accepted X20 libraries and Aeneas-free x6 references were
+reused; the requested four R0P targets, committed affected closure, delta,
+pre-binding findings, full-name axiom inspectors and candidate were run here.
+
+No new theorem or hypothesis is introduced or discharged. Existing contract and
+trust-boundary assumptions remain. This is compilation and axiom/provenance
+evidence, not source-to-model or security closure. The next deliverable is review
+of the scratch rename and adjudication of the exact landing-record differences;
+any source change requires its own focused replay.
+
+Status: target not yet established.
+
+## Round 6 — approved rename, blocked-context recovery, and old baselines
+
+**Gate: NOT APPROVED. Status: target not yet established.** All 255 previously
+blocked contexts now compile, and `AspisStage2TransportOCASix`,
+`AspisStage2TransportOCASeven`, and `AspisStage2TransportOCALib` compile on
+symlink-free paths with axiom sets exactly equal to their landing records under
+the verified name map. The remaining gate gaps are listed below; no missing
+baseline is credited as an axiom pass.
+
+### Frozen source and branch-local adoption
+
+Merged `origin/future-version` first: upstream
+`4deb899b65580c6942be85f74b030b953cb1a82f`, merge
+`eb78aea11cff925c2e5ab398e837c4c83614d95e`.
+The approved one-pair rename is committed alone in
+`48c1800709be2e954b7135203bfd472dea8466e2`, at
+`lean/refine/contracts/CoreArraySliceOps_sliceArrayEq.lean`.
+Its SHA-256 is
+`1da5767df3dbff344d39c6dd181dbe22a24192ee08e1b5c1e58a1c0482972b56`.
+The old reference is `Slice.Insts.CoreCmpPartialEqArray.eq`; the new reference is
+`AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq`. The Prop, trust row and comment
+are unchanged under the inverse map. This remains branch-local: upstream's
+contract still has the original `5bfdb209…` bytes. It is not sent to
+future-version by this job.
+
+A subsequent upstream delta added 25 Lean modules. Its merge freezes this run at
+`9d87f43ff6fd4499c475ec0012d5cedc9b58f640`, upstream
+`783df0b05e068c91d59b67e2dc9e2ee9052fb273`. All existing recursive keys were
+unchanged by that delta. There are 1,418 branch refine modules, including the
+branch-only range-clone shim. Exact revisions and hashes are in
+[adoption-and-revisions.json](rebuild-x20/round6/adoption-and-revisions.json).
+
+### Compilation and axiom results
+
+The focused replay ran 367 successful source compiles: the contract, the 255
+blocked contexts, 86 initial upstream additions and 25 delta additions. It reused
+3,903 exact recursive-key objects and retained the two unchanged diagnostic
+failures. No context remains compilation-blocked. These are source-context
+counts, not security-proof counts. See the exact
+[255-context results](rebuild-x20/round6/blocked-context-results.json),
+[OCA results](rebuild-x20/round6/oca-focused-results.json), and
+[complete receipts](rebuild-x20/round6/replay-receipts.json.gz).
+
+The final axiom comparison has 14,892 passing declaration observations,
+zero mismatches, zero unaccepted axioms and zero missing requested current
+observations. Another 669 supporting-context observations lack baselines:
+608 are unbound non-primary contexts and 61 are bound non-landed support
+observations. They remain uncredited and are individually listed in
+[axiom-findings.json](rebuild-x20/round6/axiom-findings.json).
+The primary-module gate is 1,408 passing comparisons, four independently observed
+empty old/new declaration inventories, four without independent old evidence,
+and two retained diagnostic compilation failures. Full sets, historical variants,
+source provenance and trust rows are in the [round-6 evidence index](rebuild-x20/round6/README.md).
+
+The comparison now normalizes the historical `source-sha256` field as well as
+`source_sha256` and source-target `sha256`. Two geometry observations that first
+appeared to add slice equality/ne axioms actually have different explicit source
+hashes (`abc90f5b…` / `7844b3c3…` versus current `9cfbba70…` / `8ad88b56…`).
+They are excluded as different-source evidence; no external difference is waived.
+Their exact record pointers and hashes are retained in
+[excluded-different-source-observations.json](rebuild-x20/round6/excluded-different-source-observations.json).
+
+### Binding rulings applied
+
+**Logical axioms:** removing a logical axiom is allowed only with an unchanged
+statement; adding one is forbidden. An external may be neither added nor removed
+without explanation. The full old/current printed statement of
+`AspisRefine.weights_circle_coeff_0` is byte-identical, SHA-256
+`a1a27ef19b571ca9c6ffc9037dde21b7be4137539bd520e1c960e07c2c01d7db`:
+
+```text
+∀ {F : Type} [inst : Field.{0} F] (x y : F), Eq.{1} (AspisRefine.weightsCircleCoeff x y 0) (AspisWeightsFactors.circleFactor x y)
+```
+
+The `Classical.choice` removal satisfies the strict-subset condition; the current
+proof is `rfl`. Matching successful landing records already have only `propext`
+and `Quot.sound`. The earlier choice-bearing observation came from a failed
+whole-module compile and has a different explicit source hash; it is retained,
+not promoted to a successful module baseline. See
+[printed statements](rebuild-x20/round6/weights-printed-statement.json) and
+[the ruling record](rebuild-x20/round6/weights-ruling.json).
+
+**SeedCreationCalls:** the loaded declaration
+`AspisX2.solana_system_interface.instruction.create_account_with_seed` remains
+an axiom, with no body or redirect. Fresh root collection prints it in the
+`SeedCreationCalls` axiom set and matches the old landing set under the map.
+The imported cache omits it; processing `.create` before the inductive in a shared
+collector state reproduces that exact omission. The compiler's exported axiom
+cache retains a cyclic inductive/constructor sentinel result. This is a reproduced
+display/cache artifact, not an accepted external removal. The ordinary
+`#print axioms SeedCreationCalls.create` output also contains the mapped external.
+The inspector uses a diagnostic namespace copy of the pinned toolchain collector;
+no installed Lean/Aeneas library or emitted source was modified. Exact printed
+sets, the still-axiom declaration, source hash and reproduction are in
+[seed-diagnostic.json](rebuild-x20/round6/seed-diagnostic.json) and
+[audit-receipts.json.gz](rebuild-x20/round6/audit-receipts.json.gz).
+
+**Bare choice:** each of the ten observations is resolved separately using its
+recorded-source hash and the explicit `open Classical` at source line 34
+(`AspisPayoutModel`) or line 7 (`SdkTypeModels_poolPubkeyEq`). There is no global
+spelling assumption. All observation/record pointers are in
+[choice-per-observation.json](rebuild-x20/round6/choice-per-observation.json).
+
+### Old baselines and remaining gate gaps
+
+Of the original 25 modules without a recorded declaration and 14 without a matching
+baseline, 36 now have old-environment baselines. The unrecovered three are
+`AspisRefineEnv`, `BindImpactAudit`, and `TrustedStd_rangeClone`.
+Four investigation modules also have recovered old baselines. Nine additional
+gaps discovered in this round were checked: eight were recovered, while
+`AspisRRObligationPublicHybridLaw` remains unrecovered. All four remaining cases
+lack a recorded old path with an available object and hash-matched retained source.
+No current object was substituted as an old baseline. New observations of retained
+old objects are labelled as new evidence, not fabricated historical receipts;
+source/object hashes and exact old paths accompany them. See
+[old-recovery.json](rebuild-x20/round6/old-recovery.json) and the
+[original 39-module results](rebuild-x20/round6/missing-baseline-results.json).
+
+`P0EnvAudit` and `AspisR33ConstantWalk` retain their round-5 exit-1 evidence:
+`permission denied (error code: 13)` for their hard-coded writes outside the lane.
+They were not rerun unchanged or granted broader write access. Five new inspector
+exits were non-zero: private collector API access, `import all` without `module`,
+two missing command imports in old-model environments, and generated private names
+printed as ordinary identifiers. Each was corrected only in the inspector, with
+new attempt names; failed observations are rejected. Every non-zero Lean exit has
+full stdout/stderr/time/exit verbatim in
+[compiler-errors.md](rebuild-x20/round6/compiler-errors.md). Non-Lean discovery and
+tooling errors are in [operational-nonzero.json](rebuild-x20/round6/operational-nonzero.json)
+and the retained preflight log.
+
+### Resource and fidelity checks
+
+All 458 new compile attempts use one admitted 8 GiB scope at a time, no swap,
+HOLD checks, explicit LEAN_PATH and `lean -j1 -M7000 -DElab.async=false`.
+Peak RSS is 5,493,384 KiB; all swaps and OOM events are zero, and scopes never
+overlap. No Lean process was killed. A controller-only checkpoint allowed its
+active capped child to finish normally; its recovered receipt is included.
+The final lane footprint is 1.6 GiB. Exact commands, targets, revisions, source
+hashes, exits, wall times, RSS, swaps and axiom output are in the
+[validation](rebuild-x20/round6/validation.json) and
+[resource ledger](rebuild-x20/round6/resource-metrics.json).
+
+The committed-tree roots and accepted X20 roots have no symlinks. Reused objects
+are individual hard-link references checked by recursive key, hash and inode;
+no object tree was copied. There is no scratch-candidate object, old proof-lane
+overlay or unfiltered x6 root on a replay path. The four pinned emission hashes
+match the brief. No theorem or hypothesis is added or discharged, and no model,
+Rust, emission or installed library is changed. This establishes packaging/replay
+and axiom-provenance results for the frozen source, not source-to-model refinement
+or security closure. The next deliverable is the four missing old-evidence cases
+and reconciliation of the two diagnostic writers before gate approval.
+
+Status: target not yet established.
+
+
+## Round 7 — final dispositions and frozen gate
+
+**GATE: APPROVED (pending the other lead's cutover merge)**
+
+Frozen merged source revision: `ac47293cd0f8a503795a45c21b711a23f72e7fc2`; upstream
+`99a048feb3326915557d050b089cfcedb5534fdb`. Merged `origin/future-version` first, on top of
+round-6 record commit `5ada79c5c84`. Round 6's frozen source was
+`9d87f43ff6fd4499c475ec0012d5cedc9b58f640`. The delta adds 69 Lean modules
+(54 pinned-fixture modules and 15 RR modules); no old recursive dependency key
+changes. This is a delta replay, not "no delta" and not an unchanged full regression.
+
+### Counts and replay evidence
+
+The frozen branch contains 1,487 refine modules (1,486 on
+upstream plus the branch-only shim): 1,478 PASS; 1 PASS_IMPORT_SHIM; 4 EMPTY_OLD_AND_NEW_MODULE; 4 EXCLUDED_TOOLING. Thus
+1,483 modules are included in the release replay manifest,
+and four tooling modules are explicitly excluded. There are no unresolved
+primary-module gate failures. Historical pre-binding findings
+`AspisDigGuard`, `AspisSemanticPublicFinding`, and `AspisSemanticPublicEquation`
+retain their separate unbound contexts from rounds 5/6, with exact paths in the
+[release replay manifest](rebuild-x20/round7/release-replay-manifest.json); those
+objects are not placed on the bound environment paths below.
+
+All 69 new source compiles pass; 4,272 unchanged
+source contexts reuse round-6 evidence, including the retained diagnostic writer
+failures now dispositioned as excluded tooling. Both generated-fixture `--check`
+commands pass. Changed chunks were inspected for broad unfolding and large
+`norm_num`/`decide` reductions; list membership is bounded per chunk, byte lengths
+use symbolic list lemmas, and the slice/trace bridge uses named symbolic certificates.
+No source or model was rewritten for the replay.
+
+Delta axiom comparison counts: `{"PASS": 2646}`;
+zero missing requested current observations and zero unaccepted current axioms.
+Unchanged round-6 comparisons and its explicitly justified name map/rulings are
+reused by exact recursive key, source hash and object hash. Its 669 supporting-context
+missing-baseline observations remain individually retained and uncredited; none is
+an unresolved primary-module obligation. Full declarations, printed types and
+axiom sets are in the [audit receipts](rebuild-x20/round7/audit-receipts.json.gz),
+[delta comparisons](rebuild-x20/round7/delta-axiom-comparisons.json.gz), and original
+RR/P3 landing records. These are the claims already made by their source lanes,
+not new whole-component refinement claims.
+
+### Binding final dispositions
+
+1. **`TrustedStd_rangeClone`: PASS_IMPORT_SHIM.** Its only source command imports
+   `contracts.TrustedStd_rangeClone`; its own gate is the retained exit-0 compile
+   plus verified resolution to that committed-tree object's replay path. It
+   introduces no declaration. The baseline is the imported contracts file, whose
+   old/current source SHA-256 is byte-identical:
+   `30b1a5ebfe7021409039eeef0b847aaef6f859ad802103cfa823b5007376c103`.
+   That contract's round-6 axiom comparison passes and is unchanged.
+2. **`AspisRRObligationPublicHybridLaw`: PASS.** Baseline: RR-LEAN round-17
+   `RR17-public-law-1`, exit 0, wall 0:03.16, peak RSS 4,378,292 KiB, swaps 0,
+   source revision `e10591509b8f8ee153f0190bb3b16053f8cc2cad`, source SHA-256
+   `d59bfddc117420d441891faca7650e74cb01d626e9aa1ff499b2f35495e123f0`.
+   Its historical source has no `#print axioms` command; the record therefore
+   labels the baseline print honestly as a new inspection of the retained
+   hash-matched old object on the recorded round-17 path, not as historical stdout.
+   Old and current `#print axioms AspisRR.Obligations.PublicHybridLaw` are exactly
+   `["Classical.choice", "Quot.sound", "propext"]`; full printed types are byte-identical.
+   See [receipt and disposition](rebuild-x20/round7/public-law-disposition.json).
+   It remains an alias of the open `PublicHybridDensity` obligation, not its proof.
+3. **`AspisRefineEnv` and `BindImpactAudit`: TOOLING.** Excluded from the axiom
+   gate and release replay. The committed upstream tree has no importer of either,
+   and neither source declares a theorem or lemma.
+4. **`P0EnvAudit` and `AspisR33ConstantWalk`: TOOLING.** Also excluded. Neither
+   has an importer on the frozen upstream tree or declares a theorem/lemma.
+   ConstantWalk's one raw line-start `theorem` prefix match is the docstring word
+   `theorems`, not a declaration. Both execute host file I/O at elaboration time
+   using hard-coded `/home/dombarker/...` paths: specifically `run_cmd` in
+   P0EnvAudit and `#eval show CommandElabM Unit` in ConstantWalk. P0EnvAudit writes
+   `p0/env/r33-import-graph.tsv`; ConstantWalk reads `lean-src/headline-iii.txt`
+   and writes `p0/env/r33-final-model-measure.tsv`. Their retained permission-denied
+   failures are tooling evidence, not proof failures, and were not rerun or granted
+   broader write access. The [tooling source/import check](rebuild-x20/round7/tooling-dispositions.json)
+   covers 33,100 committed Lean files on upstream and gives
+   exact source hashes and line numbers.
+
+### New environment files
+
+All three deliberately select the same packaged joint X20 program universe.
+Only the exact-key round-6 object root and the round-7 delta root precede the
+accepted X20/Aeneas/Mathlib roots; no scratch candidates, old proof-lane overlays
+or unfiltered x6 object root is present. Every replay source and path root is
+symlink-free, and successful context objects plus their resolved dependency hashes
+were checked. Shared lead path files were not modified.
+
+`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_verifier_bind.txt`
+
+SHA-256: `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`. Content (one line, final newline included in hash):
+
+```text
+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+```
+
+`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_pool_bind.txt`
+
+SHA-256: `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`. Content (one line, final newline included in hash):
+
+```text
+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+```
+
+`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_joint.txt`
+
+SHA-256: `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`. Content (one line, final newline included in hash):
+
+```text
+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+```
+
+### Resources, scope and handoff
+
+The 80 new capped attempts comprise 69 source compiles and
+11 inspectors. Each receipt records target, exact argv,
+source revision/hash, explicit LEAN_PATH, exit, wall, peak RSS, swap, HOLD check,
+cap/admission/events and complete axiom output. Every new attempt exits zero.
+Maximum RSS: 4,870,212 KiB; swaps/OOM events are zero and
+scopes do not overlap. One 8 GiB scope at a time, MemoryHigh 6 GiB,
+MemorySwapMax 0; no memory-killed or unchanged full regression was rerun.
+Pinned emission hashes still match all four brief hashes. Final lane footprint:
+`1.9G	/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20`. See [validation](rebuild-x20/round7/validation.json),
+[resources](rebuild-x20/round7/resource-metrics.json),
+[final host checks](rebuild-x20/round7/final-state.json), and
+[round-7 evidence index](rebuild-x20/round7/README.md).
+
+No theorem or hypothesis is introduced, changed or discharged. Contract hypotheses
+and the recorded emitted-external trust boundary remain. Approval is the frozen
+packaging/replay/axiom-provenance gate only; source-to-model and release security
+obligations remain open. HOLD was neither touched nor removed. Nothing was written
+to future-version; the contract rename stays branch-local pending the other lead's
+cutover merge. Next deliverable: that cutover merge against this exact frozen
+revision and environment manifest.
+
+Status: target not yet established.
+
+
+## Round 8 (pre-cutover delta)
+
+Merged `origin/future-version` `c59beb7ed49da683c0076284f5e24c86b86cd8f4`; final frozen source revision:
+`36f009c62896bc2ed69b4600939cc209d921e4d3`. The Lean delta from `ac47293cd0f` is exactly the five modules below; no other Lean source changed.
+
+| Module | Exit | Wall | Peak RSS (KiB) | Axiom comparison |
+|---|---:|---:|---:|---|
+| `AspisRR28AdversaryBudget` | 0 | 0:02.34 | 4,392,248 | 5 exact matches |
+| `AspisRR28MemoPaidMass` | 0 | 0:03.97 | 4,422,040 | 3 exact matches |
+| `AspisRR28SemanticPaid` | 0 | 0:02.27 | 4,392,676 | 6 exact matches |
+| `AspisRR28ResidualJoin` | 0 | 0:02.17 | 4,387,860 | 1 exact match |
+| `AspisRR28VerifierPrefixMass` | 0 | 0:02.11 | 4,393,300 | 4 exact matches |
+
+All 19 `#print axioms` sets exactly match the successful, source-hash-matched
+RR28 landing attempts (`RR28-budget-2`, `RR28-memo-3`, `RR28-semantic-3`,
+`RR28-residual-1`, `RR28-verifier-3`); only `propext`, `Classical.choice`,
+and `Quot.sound` occur. Failed historical landing attempts are not baselines.
+The complete statements and hypotheses remain those in
+[RR28 statements](RR-LEAN-ROUND28-STATEMENTS.md); no theorem or hypothesis changed.
+
+Replayed only these five committed-tree modules, in dependency order, one
+8 GiB scope at a time (MemoryHigh 6 GiB, MemorySwapMax 0; all swaps/OOM events zero).
+Each compile used Lean 4.36.0-rc2 `-j1 -M7000 -DElab.async=false`, checked HOLD
+absent immediately before launch, and used the round-8 output overlay followed by
+the approved `W/p0/rebuild-x20/lean_path_joint.txt` environment. The three approved
+path files remain byte-identical to round 7; sources and all path roots are
+symlink-free. Existing dependency object hashes and pinned emission hashes match.
+Unchanged round-7 evidence is reused; no full manifest replay ran. Exact commands,
+source hashes/revision, paths, resources and stdout are in the
+[receipts](rebuild-x20/round8/replay-receipts.json.gz),
+[plan](rebuild-x20/round8/plan.json), and
+[validation](rebuild-x20/round8/validation.json).
+
+**GATE: APPROVED at 36f009c62896bc2ed69b4600939cc209d921e4d3**
+
+Approval covers this pre-cutover packaging/replay/axiom-provenance delta.
+The source-to-model and release-security obligations remain open. HOLD and
+future-version were not modified. Next deliverable: the other lead's cutover merge
+using this frozen revision and the recorded round-8 overlay.
+
+Status: target not yet established.
+
+
+## Round 9 (final environment files)
+
+Snapshot of `origin/future-version`: `d2764e265410cd15faadea96b021a9f394174635`. Merged it before compiling; branch source revision `0876741eb7d8b17575ae96fcc7d3003ca88a1f46`. No Lean source delta was introduced by this merge: the branch retains the approved contract rename. The final files prepend `W/p0/rebuild-x20/round8/out` to the byte-identical approved round-7 path (SHA-256 `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`). No other output root is added. All roots, their ancestors and recursive contents were checked for symlinks; none were found. Original approved path files and HOLD were retained.
+
+The merge message was amended after the smoke to add the required record suffix: final merge `4caacad860b56e28a5dfe2ee986bbf8d41ae992f` has the same source tree `ba7a6be1fd2320a091a391babc9b3ee0d5447a95` as the original receipt revision above. Receipts retain the revision recorded at execution.
+
+### Exact final files
+
+`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_verifier_bind.txt`
+
+SHA-256: `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2` (one line, final newline included).
+
+```text
+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+```
+
+`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_pool_bind.txt`
+
+SHA-256: `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2` (one line, final newline included).
+
+```text
+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+```
+
+`/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_joint.txt`
+
+SHA-256: `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2` (one line, final newline included).
+
+```text
+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+```
+
+### Landed-source coverage and explicit exceptions
+
+The exhaustive [coverage audit](rebuild-x20/round9/coverage.json.gz) inventories all 1,492 upstream `lean/refine` files, including bind/contracts and tooling. Module names use the approved manifest mapping (in particular, `bind/` is a source layout directory, not a module prefix). For each module the audit resolves the **first** `.olean` on the final path, hashes it, and compares its retained successful replay provenance with the upstream source SHA-256. This checks recorded compile provenance; it does not extract a source hash from an `.olean` header. 1,485 match. All five RR28 modules resolve to round-8 objects with matching landed source and object hashes.
+
+The following six modules have **no `.olean` on the final path**:
+
+- `AspisDigGuard`
+- `AspisSemanticPublicEquation`
+- `AspisSemanticPublicFinding`
+- `P0EnvAudit`
+- `BindImpactAudit`
+- `AspisR33ConstantWalk`
+
+`AspisDigGuard`, `AspisSemanticPublicEquation`, and `AspisSemanticPublicFinding` retain the round-7 historical pre-binding dispositions and separate unbound contexts; their objects must not be added as a general bound overlay. `P0EnvAudit`, `BindImpactAudit`, and `AspisR33ConstantWalk` retain the round-7 excluded-tooling dispositions. The other excluded tooling module, `AspisRefineEnv`, has a matching object. No excluded diagnostic writer was rerun.
+
+One further landed file has **no source-hash-matched object on the final path**: `contracts.CoreArraySliceOps_sliceArrayEq`. Upstream source SHA-256 is `5bfdb2099f893a989372e82aa5a3e44f8a0db54f8a07c7e851b42db91a9674af`; the first resolved object is `/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out/contracts/CoreArraySliceOps_sliceArrayEq.olean`, SHA-256 `1682a0809edcadeb240bf5f033f45c0456db46de3c7ae7828266fdd6ce9d11bd`. Its approved committed-branch source SHA-256 is `1da5767df3dbff344d39c6dd181dbe22a24192ee08e1b5c1e58a1c0482972b56`. Upstream still uses the pre-cutover unqualified `Slice.Insts.CoreCmpPartialEqArray.eq`; the approved branch source uses `AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq`. This is the existing branch-local contract rename, not a newly accepted source mismatch. The other lead's cutover must land that rename. Consequently these files fix RR28 resolution and pass the requested smoke, but **do not establish literal all-landed source-matched coverage of the current upstream tree**.
+
+### Smoke and axiom evidence
+
+Each final file was tested in its own nonoverlapping `FV_CAP_G=8 bash W/fv_slot.sh <attempt> 180` scope with Lean 4.36.0-rc2 `-j1 -M7000 -DElab.async=false`. The smoke imports exactly `AspisRR28ResidualJoin`, `AspisStage2TransportOCALib`, `AspisHonestAcceptedRun`, `AspisSemBEvaluate`, `AspisPoolWholeProcessStep`, and `AspisRRObligationS3Fixed`, then prints `AspisRefine.Stage2.rust_failure_bound_oca_lib`; it introduces no declaration or proof. Source, exact argv, revision, explicit LEAN_PATH, admission, cap, cgroup peak/events, wall/RSS/swap and complete stdout are in [all four receipts](rebuild-x20/round9/smoke-receipts.json.gz) and [validation](rebuild-x20/round9/validation.json).
+
+| Final file | Exit | Wall | Peak RSS (KiB) | Swap | Axioms |
+|---|---:|---:|---:|---:|---|
+| `lean_path_verifier_bind.txt` | 0 | 0:02.66 | 4,666,608 | 0 | exact record match |
+| `lean_path_pool_bind.txt` | 0 | 0:02.46 | 4,666,244 | 0 | exact record match |
+| `lean_path_joint.txt` | 0 | 0:02.50 | 4,667,104 | 0 | exact record match |
+
+MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0; all OOM/memory events zero. The first verifier smoke also exited 0 (wall 0:02.48, peak RSS 4666780 KiB, swap 0); its controller comparison failed because the new print omitted universe annotations. That observation is retained. The inspector source was corrected with `set_option pp.universes true` and a new attempt; no proof/object/environment change or unchanged full replay occurred. All three corrected prints match the retained successful, hash-matched round-6 `AspisStage2TransportOCALib` record, including every external constant and its universe annotations. Existing round-6/7 external trust-map dispositions are reused; no new axiom or contract hypothesis is accepted. Full theorem statement and hypotheses remain at `lean/refine/AspisStage2TransportOCALib.lean:49`, with the successful recorded stdout copied in [baseline](rebuild-x20/round9/oca-baseline.json).
+
+HOLD SHA-256 `dddca02f3fe04be089107c67517b30c69d07c895a03e352aed7d5cd643b7eb5d` was checked before every attempt and after completion; it remains in place. Only the lead's authorized smoke scopes ran under it. No future-version ref, Rust, emitted Lean, installed library, model, theorem or hypothesis was changed. Round-7/8 replay evidence is reused, with these new path and smoke checks only. Remaining cutover prerequisites are the recorded historical/tooling dispositions and the branch-local contract rename; the next deliverable is the other lead's cutover using these exact final files.
+
+Status: target not yet established.
+
+
+## Round 10 (first-resolution check)
+
+**PASS for the requested final-path source-provenance coverage check, with the seven recorded exceptions.** Refreshed `origin/future-version` is `d2764e265410cd15faadea96b021a9f394174635`; local source/record base is `52096828209c1cf5d73ce3dd3e6ab0afba75ca18`. This is a filesystem/hash check only: no Lean compile, elaboration, smoke, axiom inspection, or manifest replay ran. No host file was written. No future-version branch or HOLD was changed.
+
+### Exact diff against the gate files
+
+All three gate files hash to `0c3cb8fc804a46aabd20d6bd8881fa543b6df1a33314319c6a0fe7915deba298`; all three final files hash to `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2`. An exact byte comparison establishes, for each file, `final = (W/p0/rebuild-x20/round8/out + ":") + gate`. This only adds the round-8 output root at the front; no other root, order, byte, or final newline differs. The full literal unified diff for each of the three host file pairs follows and is retained separately in [paths.diff](rebuild-x20/round10/paths.diff).
+
+```diff
+--- /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_verifier_bind.txt
++++ /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_verifier_bind.txt
+@@ -1 +1 @@
+-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
++/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+--- /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_pool_bind.txt
++++ /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_pool_bind.txt
+@@ -1 +1 @@
+-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
++/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+--- /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/lean_path_joint.txt
++++ /home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/lean_path_joint.txt
+@@ -1 +1 @@
+-/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
++/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+```
+
+### First-resolution coverage
+
+[The checker](rebuild-x20/round10/check.py) independently enumerated every committed `.lean` file under `lean/refine` with `git ls-tree`, and hashed its committed bytes with `git show`. The approved module mapping strips the `bind/` layout prefix and maps `r33-436/AspisR33ConstantWalk.lean` to `AspisR33ConstantWalk`. It walked every final LEAN_PATH root in order for each module and recorded every existing `.olean`, not just the first. The three final paths are byte-identical, so the exhaustive object walk applies independently to all three.
+
+For each object, the checker hashed its bytes and matched `(module, object SHA-256)` to retained replay provenance and a successful compile receipt. The trace includes `round5/results.json`, `round5/delta/results.json`, `round5/flat-types/results.json`, and round-6/7/8 results; reused objects retain their earlier successful compile attempt. Every resolved object has a receipt with exit 0 and a unique recorded source hash equal to the expected committed hash. The retained compile-source bytes were also rehashed against the receipt's source hash. This is a receipt-based source-provenance check; no source hash was inferred from the `.olean` header. [Full coverage evidence](rebuild-x20/round10/coverage.json) records every source, expected hash, root index, object hash, receipt attempt/command, receipt digest, reuse record, and source comparison.
+
+| Check | Count per final path |
+|---|---:|
+| Landed refine modules inventoried | 1,492 |
+| Non-exception modules | 1,485 |
+| Non-exception FIRST objects source-matched | 1,485 |
+| Recorded tooling exclusions | 4 |
+| Recorded unbound-context exceptions | 3 |
+| All FIRST objects source-matched, including excluded AspisRefineEnv | 1,486 |
+| No object, all within recorded exceptions | 6 |
+| FIRST source-hash mismatches | 0 |
+| Objects without successful compile-receipt provenance | 0 |
+| Modules with any later object on the final path | 0 |
+| Shadowed stale modules / objects | 0 / 0 |
+
+The first objects are 5 in `round8/out`, 69 in `round7/bound/out`, and 1,412 in `round6/bound/out`. The remaining ten final path roots contain no objects for these landed module names. Thus there are 1,486 total resolved copies, each source-matched and receipt-backed, and no later duplicate copies at all for this inventory.
+
+The four tooling exceptions remain `AspisR33ConstantWalk`, `AspisRefineEnv`, `BindImpactAudit`, and `P0EnvAudit`. Only `AspisRefineEnv` has an object on these paths; it source-matches but remains excluded tooling. The three unbound-context exceptions remain `AspisDigGuard`, `AspisSemanticPublicEquation`, and `AspisSemanticPublicFinding`; all three have no object on the final paths. No unbound context was added to a bound overlay.
+
+For `contracts.CoreArraySliceOps_sliceArrayEq`, the explicit cutover expectation is the renamed candidate SHA-256 `1da5767df3dbff344d39c6dd181dbe22a24192ee08e1b5c1e58a1c0482972b56`, independently checked against this branch's committed source. Its FIRST object is `W/p0/rebuild-x20/round6/bound/out/contracts/CoreArraySliceOps_sliceArrayEq.olean`, object SHA-256 `1682a0809edcadeb240bf5f033f45c0456db46de3c7ae7828266fdd6ce9d11bd`; its successful receipt records the renamed source hash, so it passes. Upstream still has `5bfdb2099f893a989372e82aa5a3e44f8a0db54f8a07c7e851b42db91a9674af`; the cutover must land the approved rename. No other expected source hash was substituted.
+
+### Full shadow list
+
+**Empty: zero modules, zero stale later objects.** Every landed module's entire ordered root search is included in the coverage evidence, including the seven exceptions. This statement is limited to landed `lean/refine` module names on the three final paths; it is not an inventory of unrelated support modules or roots outside those paths.
+
+### Validation and handoff
+
+The final compile-free checker exited 0 at `2026-11-17T05:04:43.969584+00:00`; wall time was 17.700 seconds locally, including committed-source enumeration/hashing and SSH, with 0.973 seconds for the host checks. Peak RSS/swap were not instrumented for these small filesystem checks; no compile resource or axiom result is newly claimed. Prior round-7/8 replay and round-9 smoke/axiom evidence is reused unchanged. The initial checker preflight corrected the historical tooling source-layout mapping and added the round-5 delta receipt trace; neither exposed a source/object mismatch. A receipt-loader list/dictionary format error was corrected before the final exit-0 check.
+
+HOLD was read before and after the final host check: SHA-256 `dddca02f3fe04be089107c67517b30c69d07c895a03e352aed7d5cd643b7eb5d`, unchanged and retained. No theorem, hypothesis, Rust, emitted Lean, model, library, or host path file was edited. No assumptions were added or discharged. This closes the requested path-diff and FIRST-resolution provenance checks under the named exceptions and renamed-contract cutover expectation. The other lead's cutover, including that rename and the recorded exception dispositions, remains the next deliverable; source-to-model and release-security obligations remain open.
+
+Status: target not yet established.
+
+
+## Round 11 (unbound path)
+
+PASS for the separate, historical unbound environment. This is an environment/provenance repair and focused replay, not a new refinement or security result. No Rust, emitted Lean, library, model, theorem statement, or hypothesis changed. No assumptions were added or discharged.
+
+Merged `origin/future-version` at `df4ac4ce2bfd65c5d43457e42eec960cb408fdf6` (including cutover `e5c6d4de07d`) first; source revision for all checks and recompiles: `2741f9b25b2515460daf4297bc3c8e9a1760645c`. HOLD was absent immediately before each compile admission. The ordinary host admission mechanism was used; the three scopes never overlapped.
+
+### Hard links and exact path
+
+`W=/home/dombarker/project-offloads/future-version-20261111`. Created `W/p0/rebuild-x20/final/unbound-out` with 1,634 hard-linked files: 1,429 entries previously reached through symlinks, and 205 other regular files. All targets passed the same-filesystem preflight before linking. Every destination is a regular file with target-equal device, inode, size, and SHA-256; the complete per-file inventory is in [preflight.json](rebuild-x20/round11/preflight.json). The original `round5/unbound/out` names, symlink texts, target inodes, sizes and hashes were checked unchanged, including after the recompiles. Nothing was moved, deleted, copied into an object tree, or unlinked. Recompile output went to separate `round11/out`, outside the published path.
+
+All four round-5 unbound path files were byte-identical, SHA-256 `1b01752ec4b282649955d6475548f132d3cc182a026ed27c0366188dbfdb1453`. The final path replaces exactly one occurrence of `round5/unbound/out` with `final/unbound-out`; all other bytes, root order, and newline are unchanged. Final file: `W/p0/rebuild-x20/final/lean_path_unbound.txt`, SHA-256 `3b092fc908938e232a7e3ec50ce8e67a57eed3de8c1ff8ea47bede0b3f22eb8c`. Its literal content (also [standalone](rebuild-x20/round11/lean_path_unbound.txt)) is:
+
+```text
+/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/final/unbound-out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Cli/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+```
+
+Every existing root, descendant entry and root ancestor was checked for symlinks: zero across 12 path entries and 124,972 descendant entries. The unchanged `Cli/.lake/build/lib/lean` root does not exist and has no symlink ancestor; it contributes zero objects. The first preflight stopped at an overly strict directory-existence assertion after creating the links; the checker was corrected to preserve and explicitly record the absent entry, then resumed with inode/hash checks of existing links. Local landing-record schema parsing was also corrected before any compile launch. These were checker issues, not compile failures; no compile was repeated.
+
+### FIRST-RESOLUTION
+
+Source hashes below come from committed bytes at `2741f9b25b2515460daf4297bc3c8e9a1760645c`; no hash is inferred from an olean header. Each first object was matched by object SHA-256 to its successful round-5 unbound compile receipt, whose retained source bytes were independently hashed. All ordered roots were searched. Each module has exactly one object, at root 0 in `final/unbound-out`; there are no later duplicate objects, unknown-provenance objects, or shadowed stale copies. Complete original receipt/provenance is retained in preflight.json.
+
+| Module | Committed source SHA-256 |
+|---|---|
+| `AspisDigGuard` | `eb2440fa860c7168afb3fa04fc69a33737f1bf2bfcd0614d1e8c42622a937369` |
+| `AspisSemanticPublicFinding` | `838d1b2c72a6bf2de0d5783d06aac1bc486a54139343b1a10aca9d4413937339` |
+| `AspisSemanticPublicEquation` | `8c7926b8d8539c650909970a2f55d4f5154d2080c32f1e2cdec1368ab9757fc4` |
+
+### Focused replay and landing axiom comparison
+
+[replay.json](rebuild-x20/round11/replay.json) retains the exact target, command, source revision/hash, explicit LEAN_PATH, HOLD check, admission, scope limits/events, wall/RSS/swap, exit, full stdout/stderr, and per-declaration landing record pointer/hash/attempt. [prepare.py](rebuild-x20/round11/prepare.py) and [replay.py](rebuild-x20/round11/replay.py) are the check and replay procedures; [complete.json](rebuild-x20/round11/complete.json) confirms the postcompile original/published inode and hash check.
+
+Every compile used `FV_CAP_G=8 bash W/fv_slot.sh <fresh-attempt> 600` with Lean 4.36.0-rc2 `-j1 -M7000 -DElab.async=false -R W/p0/rebuild-x20/round11/src -o W/p0/rebuild-x20/round11/out/<module>.olean <committed-source>`. LEAN_PATH was exactly the final unbound file content, without an added overlay. MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. Each attempt was admitted; all memory events were zero. No package replay or unrelated suite ran.
+
+| Target | Exit | Wall | Peak RSS KiB | Swap | Axiom sets |
+|---|---:|---:|---:|---:|---:|
+| `AspisDigGuard` | 0 | 0:02.39 | 4384560 | 0 | 5 equal |
+| `AspisSemanticPublicFinding` | 0 | 0:01.82 | 3421028 | 0 | 4 equal |
+| `AspisSemanticPublicEquation` | 0 | 0:08.02 | 3946704 | 0 | 4 equal |
+
+All 13 printed sets equal the source-hash-matched original landing records (DIG round 13, P2-SEM initial/round 2). Every set is exactly `{propext, Classical.choice, Quot.sound}`; no emitted external axiom occurs, so no new external trust-row disposition is needed. The old round-5 successful objects and landing records are reused as provenance/comparison baselines, while these three compiles and prints are new. Existing linter warnings are retained in stdout.
+
+### Statements, hypotheses and limits
+
+The complete unchanged statements, definitions and proofs are retained as committed-byte source snapshots beside this record. The following inventory points to their original source lines; all 13 were printed and compared. No new theorem was introduced.
+
+- [AspisDigGuard complete source](rebuild-x20/round11/AspisDigGuard.lean.txt): `msgsOf_schedule_shape` (line 16), `transcript_schedule` (line 30), `transcript_not_fields_of_public_oversized` (line 48), `transcript_not_guard_of_public_oversized` (line 65), `oversized_public_domain_nonempty` (line 76).
+- [AspisSemanticPublicFinding complete source](rebuild-x20/round11/AspisSemanticPublicFinding.lean.txt): `public_oversized_rejected` (line 11), `public_binding_suffix_rejected` (line 22), `canonical_public_binding_mismatch` (line 32), `public_binding_mismatch_satisfiable` (line 43).
+- [AspisSemanticPublicEquation complete source](rebuild-x20/round11/AspisSemanticPublicEquation.lean.txt): `public_transfer_model_bytes` (line 25), `public_withdrawal_model_bytes` (line 88), `transferByteList_length` (line 135), `withdrawalByteList_length` (line 140).
+
+DigGuard is a model transcript/guard result: its decoder, extractor, public frame, bytes, parsed state and state function are arbitrary parameters; the schedule-shape index premise is `i < 33`. Its rejection results assume `1455 < pub.pubBytes.length`; the existential domain witness has no hypothesis. These are the explicit size/index domains of the original finding, not new caller refinements.
+
+PublicFinding is a model parser/domain finding. `public_oversized_rejected` assumes payload length greater than 1455. `public_binding_suffix_rejected` assumes suffix length at least 65. `canonical_public_binding_mismatch` additionally assumes canonical shape of the model public wire; its satisfiability theorem supplies a concrete canonical witness with no hypothesis. These retain the original parser/domain obstruction; they do not identify the binding-corrected public carrier.
+
+PublicEquation is the existing local emitted serializer-to-model-byte equation, including all binding bytes, for transfer and withdrawal. It assumes `hc` (canonical M31 values at the listed public fields) and `ht : CanonTransitionBytes t` (canonical transition bytes). The two byte-list length helpers have only their public/transition parameters. These explicit input-domain premises justify the canonical byte equations, remain undischarged for callers, and make no parsePublic or whole-verifier claim. The full field lists and definitions are in the unchanged source snapshot and original landing records. No PlatformWord64 or external contract hypothesis was added.
+
+The separate path is only for the three historical unbound-context modules. It must not be prepended to the bound environment or used to import their pre-binding carriers into ordinary soundness lanes. Next deliverable: the other lead lands the narrowly scoped fourth path file, SHA256SUMS entry, and appended CUTOVER-X20 section from the prepared records branch. The source-to-model and release-security obligations remain open.
 
 Status: target not yet established.
