@@ -80,6 +80,7 @@ theorem cut_prefix (H : Bytes → State) (T : Trace SRun O)
       · obtain ⟨⟨s,hs⟩,⟨t,ht⟩⟩ := ih (H a) (log ++ [(a,H a)]) calls tail
         exact ⟨⟨s,by simpa [VisitTrace.run,List.append_assoc] using hs⟩,⟨t,ht⟩⟩
   | visit x h c next ih =>
+      change f ∈ cuts H next log (calls ++ [⟨x,h,c,(VisitTrace.run H next).1⟩]) at member
       obtain ⟨hs,⟨t,ht⟩⟩ := ih log (calls ++ [⟨x,h,c,(VisitTrace.run H next).1⟩]) member
       exact ⟨hs,⟨t,by simpa [VisitTrace.run,List.append_assoc] using ht⟩⟩
 
@@ -126,7 +127,8 @@ theorem experiment_count {Seed : Type} (H : Bytes → State)
     (eval H (VisitTrace.erase T)).2.1.hashCalls ≤ Q_H →
       (family H T).card ≤ Q_H+1 := by
   intro T budget
-  have count := operational_count H sample code nc pc adv D d
+  have count : (family H T).card = (eval H (VisitTrace.erase T)).2.1.hashCalls + 1 :=
+    operational_count H sample code nc pc adv D d
   omega
 
 #print axioms cuts_log
