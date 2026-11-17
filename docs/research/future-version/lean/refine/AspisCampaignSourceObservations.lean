@@ -57,7 +57,7 @@ theorem finish_rejected (inst : aspis_core.digest.Digest32 Unit)
   funext pe
   simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-    core.convert.FromSame]
+    core.convert.FromSame.from]
 
 /-- Whole outer route guard, before account inspection. -/
 theorem instruction_not_admitted (program : solana_pubkey.Pubkey)
@@ -79,7 +79,7 @@ theorem instruction_adapter_rejected (program : solana_pubkey.Pubkey)
   rw [ha]
   simp only [bind_ok, ite_true, hp, core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-    core.convert.FromSame]
+    core.convert.FromSame.from]
 
 /-- Fixed submission's complete MODEL run, with the round-8 carrier. -/
 def modelRun (D : AspisR1.LiteralByteProtocol.Decoder)
