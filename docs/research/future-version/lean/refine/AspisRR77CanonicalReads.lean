@@ -38,14 +38,14 @@ theorem row_reads (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   · subst r
     simp only [UnifiedSampler.row_reseed,DuplexSamplers.reseeded_eval,mapView,
       List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil]
-    simp only [toBytes_advanceA,OraclePortFrameShapesC6.absorb_bytes]
+    simp only [advanceA,Addr.toBytes_ofBytes,OraclePortFrameShapesC6.absorb_bytes]
     refine ⟨Or.inl rfl,Or.inr (Or.inr (Or.inl rfl)),?_⟩
     intro _
     simp only [OpeningReseedFrame.addr_bytes,hs]
     exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
   · simp only [UnifiedSampler.row_ordinary _ _ r nonzero reseed notQuery,
       DuplexSamplers.plain_eval,mapView,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil]
-    simp only [toBytes_advanceA,OraclePortFrameShapesC6.absorb_bytes]
+    simp only [advanceA,Addr.toBytes_ofBytes,OraclePortFrameShapesC6.absorb_bytes]
     exact ⟨Or.inl rfl,Or.inr (Or.inr (Or.inl rfl)),fun eq => False.elim (reseed eq)⟩
 
 theorem initial_reads (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
@@ -58,7 +58,7 @@ theorem initial_reads (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
       LiteralByteSampler.samp 0 ((LiteralByteProtocol.protocol D).transcript H x pf 0) (pf 0) := rfl
   simp only [chain,shape,LiteralByteSampler.eval_eq,LiteralTranscript.samp,LiteralTranscript.erase,
     UnifiedSampler.row_zero,DuplexSamplers.initial_eval,mapView,List.map_cons,List.map_nil,
-    List.mem_cons,List.not_mem_nil,PublicInitFrame.addr_bytes,PublicInitFrame.row0_bytes,toBytes_advanceA]
+    List.mem_cons,List.not_mem_nil,PublicInitFrame.addr_bytes,PublicInitFrame.row0_bytes,advanceA,Addr.toBytes_ofBytes]
   simp only [buildLog,List.mem_append,List.mem_singleton] at mem
   rcases mem with (eq | eq) | eq
   · subst av; exact Or.inl rfl
