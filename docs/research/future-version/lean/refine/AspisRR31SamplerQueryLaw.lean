@@ -9,6 +9,7 @@ namespace AspisRR.VisitTrace
 open FS FS2 R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.CausalFirstHitUnionBound
 open AspisRR.Repaired AspisRR.Operational
 open AspisR1 OraclePortStoredExperimentC4
 variable {Tape Seed O R : Type}
@@ -25,7 +26,7 @@ def SamplerOracleFree (sample : Nat → Seed → Program Bytes State O) : Prop :
 
 theorem sampler_free_iff_cap_zero (sample : Nat → Seed → Program Bytes State O) :
     SamplerOracleFree sample ↔ SamplerQueryCap sample 0 := by
-  simp only [SamplerOracleFree, SamplerQueryCap, Nat.le_zero, List.length_eq_zero]
+  simp only [SamplerOracleFree, SamplerQueryCap, Nat.le_zero, List.length_eq_zero_iff]
 
 theorem sampler_free_toy (o : Nat → Seed → O) :
     SamplerOracleFree (fun i s => .done (o i s)) := by
@@ -69,7 +70,8 @@ theorem originWork_lift (origin actual : Origin) (H : Bytes → State)
   | done o => simp [originWork, mark, lift, AspisRR.MarkedMass.work, eval]
   | ask a k ih =>
       simp only [originWork, lift, mark, AspisRR.MarkedMass.work, eval, List.length_cons] at *
-      by_cases eq : actual = origin <;> simp [choose, eq, ih, Nat.add_comm]
+      by_cases eq : actual = origin <;> simp only [eq, ite_true, ite_false] at ih ⊢ <;>
+        simp [choose, eq, ih, Nat.add_comm]
 
 /-- This charges sampler queries against prover-call count, NOT Q_H.
 The original complete query log is unchanged. -/
@@ -82,7 +84,7 @@ theorem sampler_work_game
     originWork .sampler H (game sample code nc pc adv j xs hs q h) + c*j ≤
       c * (eval H (erase (game sample code nc pc adv j xs hs q h))).2.proverCalls := by
   induction adv generalizing j xs hs q h with
-  | output f => exact Nat.le_refl _
+  | output f => simp [game, originWork, mark, AspisRR.MarkedMass.work, erase, eval]
   | hash a k ih =>
       simpa only [game, originWork, mark, choose, reduceCtorEq, decide_false,
         AspisRR.MarkedMass.work, Bool.false_eq_true, ite_false, Nat.zero_add, erase, eval]
