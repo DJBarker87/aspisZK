@@ -53,12 +53,14 @@ for stem,cs,x,meta in specs:
  for i in reversed(range(len(cs))):
   text,acc=cell(stem+f'Cell{i:02}',cs[i],x,acc);s+=text;results[i]=acc
  s+='attribute [local irreducible] horner word\n'
- s+=f'theorem {stem}Horner : horner {stem}Point (List.ofFn {stem}Coefficients) = {w(acc)} := by\n'
- s+=f'  have tail{len(cs)} : horner {stem}Point [] = {w(zero)} := by rw [horner,word]; rfl\n'
+ s+=f'def {stem}Tail{len(cs)} : List WideExact := []\n'
+ s+=f'theorem {stem}Horner{len(cs)} : horner {stem}Point {stem}Tail{len(cs)} = {w(zero)} := by rw [horner,word]; rfl\n'
  for i in reversed(range(len(cs))):
-  s+=f'  have tail{i} : horner {stem}Point {seq(cs[i:])} = {w(results[i])} :=\n'
-  s+=f'    horner_step {stem}Point {w(cs[i])} {w(results[i+1])} {w(results[i])} {seq(cs[i+1:])} tail{i+1} {stem}Cell{i:02}\n'
- s+='  exact tail0\n'
+  s+=f'def {stem}Tail{i} : List WideExact := {w(cs[i])} :: {stem}Tail{i+1}\n'
+  s+=f'theorem {stem}Horner{i} : horner {stem}Point {stem}Tail{i} = {w(results[i])} := by\n'
+  s+=f'  rw [{stem}Tail{i}]\n  exact horner_step {stem}Point {w(cs[i])} {w(results[i+1])} {w(results[i])} {stem}Tail{i+1} {stem}Horner{i+1} {stem}Cell{i:02}\n'
+ s+=f'theorem {stem}Spine : List.ofFn {stem}Coefficients = {stem}Tail0 := by rfl\n'
+ s+=f'theorem {stem}Horner : horner {stem}Point (List.ofFn {stem}Coefficients) = {w(acc)} := by\n  rw [{stem}Spine,{stem}Horner0]\n'
  s+=f'theorem {stem}Polynomial : (AspisR1.OpeningPolynomialView.polynomial {stem}Coefficients).eval {stem}Point = {w(acc)} := by\n  rw [polynomial_eval,{stem}Horner]\n'
  s+=f'#print axioms {stem}Horner\n#print axioms {stem}Polynomial\n'
  module='AspisPinnedArithmetic'+stem;modules.append(module);emit(module,s+end)
