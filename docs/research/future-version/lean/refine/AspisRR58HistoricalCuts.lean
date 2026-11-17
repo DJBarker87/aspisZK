@@ -33,8 +33,9 @@ theorem outside_information (source : VisitTrace.Origin) (log : List (Bytes × S
     information (log.map (fun av => Cell.outside source av.1 av.2)) log.length id root = ∅ := by
   have taken : (log.map (fun av => Cell.outside source av.1 av.2)).take log.length =
       log.map (fun av => Cell.outside source av.1 av.2) := by
-    rw [List.take_map,List.take_length]
-  simp only [information,taken,List.flatMap_map,Function.comp_def,Cell.visible]
+    have len : log.length = (log.map (fun av => Cell.outside source av.1 av.2)).length := by simp
+    rw [len,List.take_length]
+  simp only [information,taken,List.flatMap_map,Cell.visible]
   simp
 
 /-- The precise terminal historical cut is before verifier work. Full-trace
@@ -53,7 +54,7 @@ theorem terminal_information (H : Bytes → State) (D : LiteralByteProtocol.Deco
   constructor
   · rw [split,information_append]
     have none := outside_information .verifier log id root
-    simpa only [List.length_map,none,Finset.union_empty]
+    simp only [List.length_map,none,Finset.union_empty]
   · rw [split,information_prefix]
 
 /-- Labels AND addresses available on the fixed observers are exact images of
