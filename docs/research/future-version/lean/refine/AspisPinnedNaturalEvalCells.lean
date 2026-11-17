@@ -25,12 +25,17 @@ theorem natural_eval_four {K : Type} [Field K] {n : Nat}
   rw [h]
   simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,Matrix.cons_val_zero,
     Matrix.cons_val_succ,one_mul,add_zero]
+  change naturalEval (laneCoefficients n 0 a) (doubledFactor x 2) +
+    (x * naturalEval (laneCoefficients n 1 a) (doubledFactor x 2) +
+    (doubledFactor x 1 * naturalEval (laneCoefficients n 2 a) (doubledFactor x 2) +
+    x*doubledFactor x 1 * naturalEval (laneCoefficients n 3 a) (doubledFactor x 2))) = _
   ring
 
 theorem natural_eval_one {K : Type} [Field K] (a : Fin 1 → K) (x : K) :
     naturalEval a x = a 0 := by
-  simp only [naturalEval,Fin.sum_univ_one,naturalLineValue,
-    show Nat.bitIndices 0 = [] from rfl,List.toFinset_nil,Finset.prod_empty,mul_one]
+  rw [naturalEval,Fin.sum_univ_one]
+  change a 0 * 1 = a 0
+  exact mul_one _
 
 /-- A doubled point, certified without unfolding an earlier doubling. -/
 theorem doubled_cell {K : Type} [CommRing K] (x z : K)
