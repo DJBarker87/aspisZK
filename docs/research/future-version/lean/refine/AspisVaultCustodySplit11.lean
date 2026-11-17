@@ -11,7 +11,8 @@ theorem occurrence_split11 (token mint pool pda : solana_pubkey.Pubkey)
     (spl : AspisContracts.SPL_LEGACY_EXEC21.custodySplit11 token mint pda initial events)
     (runtime : AspisContracts.RUNTIME_CUSTODY21.custodySplit11 token pool pda events)
     (initialization : Initial11 token mint pda initial) (canonical : Canonical11 pool pda)
-    (e : Step11) (member : e ∈ events) (live : Live11 e.before)
+    (e : Step11) (member : e ∈ events)
+    (ordinary : e.ordinaryVaultAuthority = true) (live : Live11 e.before)
     (entry : custodyConfigurationBytes e.before = custodyConfigurationBytes initial) :
     pool ∉ e.ancestors →
     custodyConfigurationBytes e.after = custodyConfigurationBytes e.before ∧
@@ -20,7 +21,7 @@ theorem occurrence_split11 (token mint pool pda : solana_pubkey.Pubkey)
   have beforeOwner : e.before.copied_owner = token :=
     (congrArg Prod.fst entry).trans initialization.1
   by_cases isToken : e.program = token
-  · rcases spl initialization e member isToken live entry with packed | signed
+  · rcases spl initialization e member isToken ordinary live entry with packed | signed
     · exact ⟨packed_effect_custody11 _ _ packed.1,packed.2⟩
     · exact False.elim (absent ((runtime canonical).2 e member signed))
   · obtain ⟨sameOwner,sameData⟩ := (runtime canonical).1 e member beforeOwner isToken
@@ -42,7 +43,8 @@ theorem occurrence_or_pool_ancestor11 (token mint pool pda : solana_pubkey.Pubke
     (spl : AspisContracts.SPL_LEGACY_EXEC21.custodySplit11 token mint pda initial events)
     (runtime : AspisContracts.RUNTIME_CUSTODY21.custodySplit11 token pool pda events)
     (initialization : Initial11 token mint pda initial) (canonical : Canonical11 pool pda)
-    (e : Step11) (member : e ∈ events) (live : Live11 e.before)
+    (e : Step11) (member : e ∈ events)
+    (ordinary : e.ordinaryVaultAuthority = true) (live : Live11 e.before)
     (entry : custodyConfigurationBytes e.before = custodyConfigurationBytes initial) :
     pool ∈ e.ancestors ∨
       (custodyConfigurationBytes e.after = custodyConfigurationBytes e.before ∧
@@ -50,7 +52,7 @@ theorem occurrence_or_pool_ancestor11 (token mint pool pda : solana_pubkey.Pubke
   classical
   by_cases h : pool ∈ e.ancestors
   · exact Or.inl h
-  · exact Or.inr (occurrence_split11 token mint pool pda initial events spl runtime initialization canonical e member live entry h)
+  · exact Or.inr (occurrence_split11 token mint pool pda initial events spl runtime initialization canonical e member ordinary live entry h)
 
 /-- Physical-copy threading for the selected vault. Effects and signatures
 remain in the observation list, including nested calls; trace linkage is open. -/
@@ -67,6 +69,7 @@ theorem thread_custody11 (token mint pool pda : solana_pubkey.Pubkey)
     (spl : AspisContracts.SPL_LEGACY_EXEC21.custodySplit11 token mint pda initial events)
     (runtime : AspisContracts.RUNTIME_CUSTODY21.custodySplit11 token pool pda events)
     (initialization : Initial11 token mint pda initial) (canonical : Canonical11 pool pda)
+    (ordinary : ∀ e ∈ events, e.ordinaryVaultAuthority = true)
     (before after : account_write.AccountCopyV1) (thread : Thread11 events before after)
     (entry : custodyConfigurationBytes before = custodyConfigurationBytes initial)
     (live : Live11 before) :
@@ -81,7 +84,7 @@ theorem thread_custody11 (token mint pool pda : solana_pubkey.Pubkey)
   | cons e es ih =>
     obtain ⟨first,tail⟩ := thread
     have split := occurrence_split11 token mint pool pda initial (e :: es)
-      spl runtime initialization canonical e (List.mem_cons_self) (first ▸ live)
+      spl runtime initialization canonical e (List.mem_cons_self) (ordinary e List.mem_cons_self) (first ▸ live)
       (first ▸ entry) (absent e List.mem_cons_self)
     have nextLive : Live11 e.after := by
       rcases split.2 with same | freeze
@@ -92,14 +95,16 @@ theorem thread_custody11 (token mint pool pda : solana_pubkey.Pubkey)
         · exact Or.inr frozen.2.2
         · exact Or.inl thawed.2.2
     apply ih
-    · intro init x mem isToken alive same
-      exact spl init x (List.mem_cons_of_mem _ mem) isToken alive same
+    · intro init x mem isToken regular alive same
+      exact spl init x (List.mem_cons_of_mem _ mem) isToken regular alive same
     · intro can
       constructor
       · intro x mem
         exact (runtime can).1 x (List.mem_cons_of_mem _ mem)
       · intro x mem
         exact (runtime can).2 x (List.mem_cons_of_mem _ mem)
+    · intro x mem
+      exact ordinary x (List.mem_cons_of_mem _ mem)
     · exact tail
     · exact split.1.trans (first ▸ entry)
     · exact nextLive
@@ -113,13 +118,14 @@ theorem occurrence_none11 (token mint pool pda : solana_pubkey.Pubkey)
     (spl : AspisContracts.SPL_LEGACY_EXEC21.custodySplit11 token mint pda initial events)
     (runtime : AspisContracts.RUNTIME_CUSTODY21.custodySplit11 token pool pda events)
     (initialization : Initial11 token mint pda initial) (canonical : Canonical11 pool pda)
-    (e : Step11) (member : e ∈ events) (live : Live11 e.before)
+    (e : Step11) (member : e ∈ events)
+    (ordinary : e.ordinaryVaultAuthority = true) (live : Live11 e.before)
     (entry : custodyConfigurationBytes e.before = custodyConfigurationBytes initial)
     (none : e.freezeAuthority = none) :
     pool ∉ e.ancestors → stateByte11 e.after = stateByte11 e.before := by
   intro absent
   rcases (occurrence_split11 token mint pool pda initial events spl runtime
-    initialization canonical e member live entry absent).2 with same | freeze
+    initialization canonical e member ordinary live entry absent).2 with same | freeze
   · exact same
   · exact False.elim (freeze_none11 token mint e none freeze)
 

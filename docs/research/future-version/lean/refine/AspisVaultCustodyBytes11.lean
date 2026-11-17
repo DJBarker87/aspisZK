@@ -80,6 +80,7 @@ and copied images must still be linked to the physical initial image. -/
 def Initial11 (token mint pda : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1) : Prop :=
   initial.copied_owner = token ∧
+  vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token ∧
   ∃ parsed, vault.parse_legacy_token_account_v1 initial.copied_data.deref = .ok (.Ok parsed) ∧
     parsed.mint = mint ∧ parsed.authority = pda ∧ Clean parsed
 
@@ -97,6 +98,8 @@ structure Step11 where
   ancestors : List solana_pubkey.Pubkey
   signers : List solana_pubkey.Pubkey
   opcode : U8
+  -- Decoder observation: non-multisig, non-system/incinerator vault authority.
+  ordinaryVaultAuthority : Bool
   mint : solana_pubkey.Pubkey
   freezeAccountAuthority : solana_pubkey.Pubkey
   freezeAuthority : Option solana_pubkey.Pubkey
