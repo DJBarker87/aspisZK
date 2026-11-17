@@ -30,13 +30,13 @@ theorem submission_before_budget (D : LiteralByteProtocol.Decoder) (s : Strategy
         List.append_nil] at mem
       rcases List.mem_cons.mp mem with head | later
       · subst item
-        simp only [counts]
+        simp only [counts, AspisR33.HitMass.verifier]
         omega
       · have h := ih _ _ later
         have hv := AspisR33.verifier_issued D input.stored H input.statement input.proof
         simp only [erase, List.map_append, List.length_append, erase_label,
           List.length_map, label, AspisR33.HitMass.verifier] at h ⊢
-        simp only [counts]
+        simp only [counts, AspisR33.HitMass.verifier]
         omega
 
 theorem item_before_budget (D : LiteralByteProtocol.Decoder) (s : Strategy)
@@ -173,7 +173,7 @@ theorem accepted_failure_containment (D : LiteralByteProtocol.Decoder) (s : Stra
   · apply Or.inr ∘ Or.inl
     apply item_hit_is_global _ _ D s H item mem
     change hitsChain3 _ _ emptyTable _ at hit
-    rw [AspisR33.HitMass.recovered_eval] at hit
+    rw [AspisR33.exp, AspisR33.HitMass.recovered_eval] at hit
     obtain ⟨tail, ht⟩ := snapshot_charged_prefix D s H item mem
     rw [ht]
     exact hitsChain3_append _ _ _ _ tail hit
