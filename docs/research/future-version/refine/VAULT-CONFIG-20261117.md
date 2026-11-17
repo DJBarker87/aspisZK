@@ -239,3 +239,17 @@ Accepted. 1/1 clean in X20; five axiom audits clean. contracts/RuntimeCpi_poolSy
 Retained: the adopted callee contract; successful-occurrence facts; physical non-System ownership of the vault (from the deployment check and the init routes).
 Next, round 6, ONE deliverable: the source facts for EVERY emitted Pool WRITE. Each write_account_data_v1 call in each handler's computed log targets a Pool-owned data account (the master, lanes, markers or pages), never the vault, so that round 3's input_write_vault_unchanged applies to every WRITE.
 Status: target not yet established.
+
+## Lead review of round 6, and PAUSE for the X21 re-key (zk-11, 17 November 2026)
+
+Accepted as partial. 12/12 clean in X20. Proved, for EVERY WRITE in successful computed logs of all four handlers:
+- the source role of the target account;
+- the checked source bounds;
+- conditional vault exclusion.
+The pending entry-owner clause is kept exactly as worded.
+Open:
+- the physical correspondence of predecessor ownership and length;
+- coverage of rejected logs;
+- the fold induction.
+PAUSED. The pin moved on chain to 25693841f3e (POOL-R3A). The checkpoint and terminal handler paths these WRITE facts unfold are in the changed caller set, so further Pool-side rounds against the pre-R3A emission would be partly wasted. This lane resumes after the X21 cutover and the Stream A re-key pass, which will recompile rounds 1-6 against the R3A emission and list any failures.
+Status: target not yet established.
