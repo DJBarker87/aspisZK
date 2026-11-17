@@ -78,3 +78,6 @@ for f,t in [(rec/'P3-JOIN-R42-FOLD-MODULES.json',json.dumps(mods,indent=2)+'\n')
  if check:assert f.read_text()==t
  else:f.write_text(t)
 print('Checked' if check else 'Generated',len(mods),'fold reconstructions;',len(exceptions),'named zero tails')
+f=rec/'P3-JOIN-R42-FOLD-EXCEPTIONS.json';text=json.dumps(exceptions,indent=2)+'\n'
+if check:assert f.read_text()==text
+else:f.write_text(text)
