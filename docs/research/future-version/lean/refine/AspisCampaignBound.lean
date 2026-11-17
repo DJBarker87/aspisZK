@@ -39,8 +39,14 @@ theorem residual_union_mass (D : LiteralByteProtocol.Decoder) (k : Nat)
     cases he : items[j.val]? with
     | none => simp [he, indicator, mean_const]
     | some item =>
-        simp only [he, Option.some.injEq, exists_eq_right]
-        rw [mean_coordinate j]
+        simp only [Option.some.injEq]
+        have hreduce (coins : PrivateCoins k) :
+            (∃ other, item = other ∧ bankResidual D other (coins j)) ↔
+              bankResidual D item (coins j) := by
+          constructor
+          · rintro ⟨other, rfl, hb⟩; exact hb
+          · intro hb; exact ⟨item, rfl, hb⟩
+        rw [mean_congr (fun coins => indicator_iff (hreduce coins)), mean_coordinate j]
         exact LiteralFreshBankAbortComposition.bankAbortMass_le _
 
 def globalBad (Q k : Nat) (v : View Bytes State (Log × List Submission)) : Prop :=
