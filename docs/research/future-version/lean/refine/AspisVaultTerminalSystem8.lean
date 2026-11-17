@@ -1,6 +1,6 @@
 import AspisVaultTerminalWrite7
 import contracts.RuntimeCpi_poolSystem
-import contracts.RuntimeCpi_S2TrustedSdkBorrow_signedCopySuccess
+import AspisVaultSignedCopySuccess8
 
 noncomputable section
 namespace AspisRefine.Pool.VaultConfig.Prefix8
