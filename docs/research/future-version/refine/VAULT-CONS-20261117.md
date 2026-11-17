@@ -1418,3 +1418,14 @@ custody, signer origins and the source shapes. An endpoint equality cannot
 serve as that bridge. No broader physical claim was weakened.
 
 Status: target not yet established.
+
+## Lead review of round 11 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X21.
+- The spl-token authority citations are recorded.
+- The audit shows that VAULT-CONFIG's packages (Root13, CommittedTrace13, Transactions13) and round 6's raw complete trace are NOT yet tied together: a root's internal call body can be replaced while its evidence is preserved. So custody facts proved about Root13 observations do not yet constrain the raw occurrences being folded. That is an interface finding.
+Next, round 12, ONE deliverable: the operational BRIDGE. Split round 6's raw complete trace (contracts/RUNTIME_CUSTODY21_traceComplete6) into per-root segments, in order, and prove that each segment IS the occurrence content Root13 talks about:
+- for Pool roots, via the computed source log (processTrace5_simulation, the round-9 source-log environment) under RuntimeFaithfulPool6;
+- for non-Pool roots, via RUNTIME_CUSTODY21.nonPoolOrigins11's complete-trace clause.
+The bridge must make a body replacement impossible: the segment is determined by the trace, not supplied alongside it. Then the custody exclusion (Burn, non-Pool transfer out, CloseAccount) is round 13.
+Status: target not yet established.
