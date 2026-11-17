@@ -55,7 +55,7 @@ theorem realised_without_cpi24
     | zero =>
       simp only [erasedTransaction24, erasedRoot24, List.getElem?_cons_zero,
         Option.some.injEq, Execution21.call.injEq] at hroot
-      obtain ⟨_,_,_,_,_,hbody⟩ := hroot
+      obtain ⟨_,_,_,_,_,_,hbody⟩ := hroot
       subst childBody
       simpa [directCalls22] using hcpi
     | succ n => simp [erasedTransaction24] at hroot
