@@ -3,7 +3,7 @@ import AspisStateTerminalBounds9
 
 /-! Round 7 working component. This is a source-derived terminal WRITE-suffix
 result, not the requested successful-root configuration theorem. In particular,
-it makes no assertion that the preceding CPI prefix preserves configuration.
+it makes no assertion that the preceding CPI priorWrite preserves configuration.
 No WRITE bounds or preservation callback is a top-level premise. -/
 noncomputable section
 namespace AspisRefine.Pool.VaultConfig.Fold7
@@ -79,9 +79,9 @@ theorem terminal_write_suffix7
       out = prior ++ suffix ∧ prior.all (fun e => !e.isWrite) = true ∧
       fold unsigned signed verifier writePost root.pre out vaultKey =
         fold unsigned signed verifier writePost root.pre prior vaultKey ∧
-      (∀ prefix tail a start stop bytes answer,
-        out = prefix ++ .WRITE a start stop bytes answer :: tail →
-        let predecessor := fold unsigned signed verifier writePost root.pre prefix
+      (∀ priorWrite tail a start stop bytes answer,
+        out = priorWrite ++ .WRITE a start stop bytes answer :: tail →
+        let predecessor := fold unsigned signed verifier writePost root.pre priorWrite
         start.val ≤ stop.val ∧ stop.val - start.val = bytes.val.length ∧
         stop.val ≤ (predecessor a.key).copied_data.deref.val.length ∧
         (∀ key, (writePost a start stop bytes predecessor key).copied_owner =
@@ -107,14 +107,14 @@ theorem terminal_write_suffix7
         apply excluded a start stop bytes answer
         rw [logEq]
         exact List.mem_append_right _ member)
-  · intro prefix tail a start stop bytes answer occurrence
-    obtain ⟨_,ordered,size,bound,success⟩ := bounds prefix tail a start stop bytes answer occurrence
+  · intro priorWrite tail a start stop bytes answer occurrence
+    obtain ⟨_,ordered,size,bound,success⟩ := bounds priorWrite tail a start stop bytes answer occurrence
     have member : Entry.WRITE a start stop bytes answer ∈ out := by
       rw [occurrence]
       exact List.mem_append_right _ List.mem_cons_self
     have different := excluded a start stop bytes answer member
     have fields := AspisRefine.State.MarkerSize32.write_fields writePost writeBoundary
-      a start stop bytes (fold unsigned signed verifier writePost root.pre prefix)
+      a start stop bytes (fold unsigned signed verifier writePost root.pre priorWrite)
       ordered size bound success
     exact ⟨ordered,size,bound,fields,
       (writeBoundary a start stop bytes _ ordered size bound success).2.2.2 vaultKey (Ne.symm different)⟩
