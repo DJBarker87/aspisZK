@@ -73,7 +73,7 @@ theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1
       .ok (.Ok ()) := by
   unfold processor.initialize_vault_account at h
   simp only [processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq,
-    read_discriminant,bind_ok] at h
+    processor.VaultPreparationV1.read_discriminant,bind_ok] at h
   accepted_steps h
   all_goals exact ⟨_,by assumption⟩
 
@@ -96,7 +96,7 @@ theorem existing_initialization_no_calls {R : Type} (inst : processor.PoolCpiRun
       .InitializedEmpty = .ok (.Ok (),r) := by
   unfold processor.initialize_vault_account
     processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq
-  simp [read_discriminant]
+  simp [processor.VaultPreparationV1.read_discriminant]
 
 #check @checked_existing
 #print axioms checked_existing
