@@ -81,10 +81,31 @@ theorem invoke_signed_copy_two_v1_good {R : Type} (inst : processor.PoolCpiRunti
   intros
   exact hx
 
-macro "system_good" : tactic => `(tactic|
-  (unfold SafeIx; apply Or.inl; solve_by_elim (maxDepth := 2)
-    [SystemBuilt.create, SystemBuilt.transfer, SystemBuilt.allocate, SystemBuilt.assign,
-     SystemBuilt.createSeed, SystemBuilt.allocateSeed, SystemBuilt.assignSeed]))
+open Lean Meta Elab Tactic in
+elab "system_good" : tactic => withMainContext do
+  let target := (← instantiateMVars (← getMainTarget)).consumeMData
+  unless target.isAppOf ``SafeIx do throwError "not instruction safety"
+  let ix := target.getAppArgs.back!
+  for d in ← getLCtx do
+    let t := (← instantiateMVars d.type).consumeMData
+    unless t.isAppOf ``Eq do continue
+    let lhs := t.getAppArgs[1]!
+    let rhs := t.getAppArgs[2]!
+    unless rhs.isAppOf ``Aeneas.Std.Result.ok do continue
+    let table := [(``solana_system_interface.instruction.create_account, ``SystemBuilt.create),
+      (``solana_system_interface.instruction.transfer, ``SystemBuilt.transfer),
+      (``solana_system_interface.instruction.allocate, ``SystemBuilt.allocate),
+      (``solana_system_interface.instruction.assign, ``SystemBuilt.assign),
+      (``solana_system_interface.instruction.create_account_with_seed, ``SystemBuilt.createSeed),
+      (``solana_system_interface.instruction.allocate_with_seed, ``SystemBuilt.allocateSeed),
+      (``solana_system_interface.instruction.assign_with_seed, ``SystemBuilt.assignSeed)]
+    let some (_,ctor) := table.find? (fun x => lhs.isAppOf x.1) | continue
+    unless ← isDefEq rhs.getAppArgs.back! ix do continue
+    let built ← mkAppM ctor (lhs.getAppArgs ++ #[mkFVar d.fvarId])
+    let result ← mkAppM ``Or.inl #[built]
+    closeMainGoal result
+    return
+  throwError "no System builder equation"
 
 open Lean Meta Elab Tactic in
 elab "source_chain" : tactic => withMainContext do
