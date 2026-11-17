@@ -819,3 +819,15 @@ Established: successful Token scope's combined raw fold and G1 effect share endp
 Retained assumptions: adopted G1/raw trace contracts and their physical instantiation obligations; unchanged operational configuration package; pending EntryOwner/RuntimeAtomic6. No new trust or positive amount-balance premise. Validation run: five focused X21 attempts, one exact final source compile and 12 final audits; unchanged dependency evidence reused with matching fingerprints. Remaining blocker: derive and physically link Token ownership at the actual raw write predecessors using the already adopted full SPL/runtime semantics and source provenance. The requested per-committed-transaction receipt-only fold remains open. Next deliverable: that ownership/source-to-raw-prefix link and the remaining receipt-fold induction, without assuming prefix preservation as a field. This diagnostic is not substituted for the ONE requested reduction.
 
 Status: target not yet established.
+
+## Lead review of round 7 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X21.
+- Proved: the combined effect of a Token instruction's writes is its amountEffect3 effect.
+- Interface countermodel: ownership at the transaction BOUNDARY, together with the current projections, does not give ownership at EACH intermediate WRITE. That is right: committed_sequence13 fixes the program owner at root boundaries only.
+Next, round 8, ONE deliverable: a PER-WRITE ownership invariant, by induction over the complete trace (traceComplete6). The vault's program owner is legacy Token immediately before every WRITE to it. Ingredients:
+(i) the runtime rule that an account's owner can be changed only by its current owner program, and only when its data is zeroed;
+(ii) legacy Token never changes an account's program owner (the SPL-LEGACY-EXEC21 projection; CloseAccount zeroes data and lamports but does not reassign within the transaction).
+Cite the ADOPTED text for (i): RUNTIME-CUSTODY21, or the runtime trust rows of the 4 November and 10 November decisions. If no adopted row states (i), STOP and quote the closest text; do not assume it.
+Then finish the reduction: the vault endpoint amount equals the fold of the receipts' amountEffect3 effects.
+Status: target not yet established.
