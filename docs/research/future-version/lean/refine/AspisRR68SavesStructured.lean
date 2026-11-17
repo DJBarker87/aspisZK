@@ -101,7 +101,7 @@ theorem diagnostic_not_available (o : Outcome) (x : Public) (l : Leaf)
       Round47.eraseCall,Round47.replay,SRun.erase,SEvent.erase,
       PVSim.Round23.openedObserver,PVSim.Round23.trace,opened,execute,
       PVSim.Round23.step,readOne,Provenance.empty,Repaired.completeEntry,Leaf.saved,eventReads,frameAddress,Leaf.address,
-      show Fixed.saltedLeafAddress l.tag payload l.salt ≠ l.address from different]
+      show Fixed.saltedLeafAddress l.tag payload l.salt ≠ Fixed.saltedLeafAddress l.tag l.payload l.salt from different]
   refine ⟨structured,save,visible,?_,?_⟩
   · have uniqueSave (t : Tree) (q : Leaf)
         (saved : Round67.HonestSave z.2.2.2 t q) : t = .C1 ∧ q = l := by
@@ -126,11 +126,25 @@ theorem diagnostic_not_available (o : Outcome) (x : Public) (l : Leaf)
     · exact different addr
     · exact different addr
 
+/-- Exact replay log: the conflicting second opening reads the cached w.
+It does not read its annotated l.label. -/
+theorem diagnostic_log (x : Public) (l : Leaf) (payload : Bytes) (w : State)
+    (different : ({ l with payload := payload } : Leaf).address ≠ l.address) :
+    (diagnostic x l payload w).call.log =
+      [(l.address,l.label),(({ l with payload := payload } : Leaf).address,w),
+        (({ l with payload := payload } : Leaf).address,w)] := by
+  simp [diagnostic,diagnosticRun,Round47.replay,PVSim.Round23.replay,execute,
+    SRun.erase,SEvent.erase,PVSim.Round23.step,eventReads,readOne,Provenance.empty,
+    Repaired.completeEntry,frameAddress,Leaf.address,
+    show Fixed.saltedLeafAddress l.tag payload l.salt ≠
+      Fixed.saltedLeafAddress l.tag l.payload l.salt from different]
+
 #print axioms erased_save
 #print axioms honest_satisfier
 #print axioms observer_violator
 #print axioms saved_forgets_address
 #print axioms diagnostic_structured
 #print axioms diagnostic_not_available
+#print axioms diagnostic_log
 end AspisRR.Round68
 end
