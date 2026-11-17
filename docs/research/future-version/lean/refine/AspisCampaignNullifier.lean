@@ -122,7 +122,7 @@ theorem noteReuse_le_failure_add_binding (D : LiteralByteProtocol.Decoder)
 /-- Round-7 model campaign extraction bound plus the exact named open binding row. -/
 theorem noteReuse_campaign_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
     (Q k : Nat) (budget : Budget D s Q k) :
-    noteReuseProbability D s k ≤ min 1 (candidateRhs Q k) +
+    noteReuseProbability D s k ≤ min 1 (Round7.candidateRhs Q k) +
       commitmentBindingFailureProbability D s k :=
   (noteReuse_le_failure_add_binding D s k).trans
     (add_le_add_right (Round7.failureProbability_100bit D s Q k budget).1 _)
