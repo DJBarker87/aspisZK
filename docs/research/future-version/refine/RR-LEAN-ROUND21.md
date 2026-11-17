@@ -7092,3 +7092,30 @@ In the deployed system the sampler is the wallet's note generator. A future, OPT
 (c) Principles (1) and (3) from round 73 stand: a selector decoded from the input against previously published honest roots, and Available' at the prior cut.
 Round 75 ONE deliverable: (a) the input-binding exclusion of honest and simulator first definitions (or a precise STOP), together with the Q_H + Q_S + 1 count for (b).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Reporting note on Q_S (zk-11, 17 November 2026, agreed with the other lead)
+
+Q_S counts the honest sampler's oracle reads, not attacker work. With Q_S > 0 the RR bound is NOT (attacker work + 1)/2^100. Every RR figure must show Q_S explicitly. A headline with Q_S = 0 is allowed only once wallet requirement HW-SPEC section 13 (S0: the honest sampler never queries the SHA-256 transcript oracle) has been checked against the wallet code (conformance item, wallet lane). Until then any RR figure carries "+ Q_S".
+
+## Lead review of round 75 (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20.
+Ruling (b) is DONE. The extended paid count ≤ Q_H + Q_S + 1 is proved, with before/after accounting and prior cuts preserved. Q_S is reported as in the note above.
+Ruling (a) is not yet proved. AspisRR75BindingAudit shows the model's simulator-origin challenge, Fixed.challengeInput s, is LOCALLY independent of the owning call's statement. That is a transport gap in the model, not a counterexample. The real chain does bind the statement: row 0 binds pubBytes and C1, row 26 keeps the previous state while reseeding with the tag, and row 31 continues the chain. The lane found no statement-erasing branch for a valid Q22.
+Next, round 76, ONE deliverable: the producing-prefix attachment. For the honest or simulated call j with statement x_j, prove that the challengeInput its code actually queries equals the chained state obtained from x_j's transcript prefix through rows 0, 26 and 31. Then derive the queried-or-Collision transport: an accepted challenge input equal to call j's implies statement = x_j ∈ queried, or the existing Collision.
+Obligation 8 is now in its fourth round. If round 76 cannot attach the prefix from existing source facts, it reports the exact missing source fact. I will then decide whether that fact belongs in HonestCodeWellFormed with a violator and a satisfier, rather than looping further.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 76 and RULING: HonestCodeWellFormed4 (TranscriptChained) (zk-11, 17 November 2026)
+
+Accepted as the requested STOP. 1/1 clean in X20.
+The diagnostics are decisive. unprefixedCode, a single challenge read with no producing prefix, satisfies HonestCodeWellFormed3 at every history, seed and oracle, but violates even the first row-0 receipt. So the honest-code predicate does NOT express that the honest prover's transcript is chained from its statement. That is a missing honest-code fact, of the same kind as RootsBuilt (round 62) and SavesStructured (round 68). It is not a cryptographic assumption.
+Ruling (same procedure as rounds 62 and 68). Define the WHOLE property at once, not row by row:
+  TranscriptChained code :≡ for all seed x h H, every read (Fixed.challengeInput s, v) in the call's evaluated log has a producing chain. That is a list of earlier reads in the SAME log, starting at semanticStartAddress x C1 (the call's own statement x), following the row 0 → 26 (tag reseed retaining the state) → 31 recurrence, with each step's input the previous step's answer, and ending at state s.
+  HonestCodeWellFormed4 := HonestCodeWellFormed3 ∧ TranscriptChained.
+Guards: the violator is round 76's unprefixedCode; give a NONEMPTY satisfier (a genuine chained log), not only emptyCode.
+Source attachment, recorded as a client conformance item and not discharged here: r1_wire.rs:311-337, transcript.rs:7-24 and 38 onwards, and prover.rs:445-465 at the client pin.
+Then queried-or-Collision: an accepted Q22 challenge input equal to honest call j's gives two producing chains ending at the same state. Either the chains are identical, so the statement equals x_j and is in queried, or two different inputs gave the same oracle answer somewhere.
+CHECK FIRST whether the existing Collision event (BinCombinedMerkleCollision.Coll) covers a same-answer pair of TRANSCRIPT-domain reads. If it does not, STOP and report. Do NOT add a transcript-collision event; that is my decision, with before/after recorded.
+Round 77 ONE deliverable: TranscriptChained / HonestCodeWellFormed4 with guards, the Coll-coverage check, and (if Coll covers it) queried-or-Collision.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
