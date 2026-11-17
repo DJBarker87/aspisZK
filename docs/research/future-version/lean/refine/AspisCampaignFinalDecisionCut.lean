@@ -71,10 +71,32 @@ theorem verifier_query_final_decision_cut
   simp only [bind_tc_eq,Aeneas.Std.bind_assoc]
   rfl
 
+/-- What round 15 actually permits at the complete-result cut: replace the
+prefix oracle by the model-log completion, retaining the original suffix
+oracle. This is NOT complete verifier replay from the model log. -/
+theorem decision_cut_at_model_prefix
+    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
+    (D : AspisR1.LiteralByteProtocol.Decoder) (pub : SourcePublic) (proof : Slice U8)
+    (input : AspisR1.OraclePortStoredExperimentC4.Input)
+    (admitted : Parser.PackedCallerAdmitted proof)
+    (image : Stage2.InputImage pub proof input)
+    (hook : verifier.candidate.one_tx.Hook) (H : Oracle) :
+    let J := replayOracle (SourceObservations.modelRun D input H).1
+    verifier.candidate.one_tx.verify_hooked (dig H) pub proof () hook =
+      (callerQueryPrefix (dig J) pub proof hook >>=
+        afterQueryDecision (dig H) pub proof hook) := by
+  dsimp only
+  rw [verifier_query_final_decision_cut ContractNe (dig H) pub proof input admitted image hook,
+    (reached_verifier_query_rho_model_replay ContractNe ContractMap D pub proof input
+      admitted image hook H).2.1]
+
 set_option pp.fullNames true
 #check @admitted_decision_cut
 #print axioms admitted_decision_cut
 #check @verifier_query_final_decision_cut
 #print axioms verifier_query_final_decision_cut
+#check @decision_cut_at_model_prefix
+#print axioms decision_cut_at_model_prefix
 end AspisCampaign.SemanticCode
 end
