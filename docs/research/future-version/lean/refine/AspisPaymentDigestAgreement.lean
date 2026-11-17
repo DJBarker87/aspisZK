@@ -41,12 +41,12 @@ elab "codec_split" : tactic => withoutRecover <| withMainContext do
 open Lean Elab Tactic Meta in
 elab "codec_cases" : tactic => withoutRecover <| withMainContext do
   for d in (← getLCtx).getFVarIds.reverse do
-    let ty ← inferType (mkFVar d)
+    let ty ← whnf (← inferType (mkFVar d))
     if ty.isAppOf ``core.result.Result || ty.isAppOf ``core.ops.control_flow.ControlFlow then
       let goals ← (← getMainGoal).cases d
       replaceMainGoal (goals.toList.map (·.mvarId))
       return
-  throwError "no inner result to split"
+  throwError "no inner result to split: {← (← getLCtx).getFVarIds.mapM (fun d => do pure (← inferType (mkFVar d)).getAppFn)}"
 
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
