@@ -12,6 +12,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisV8R19.UniformStateFirstHit
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
+open AspisR1
 open AspisRR.Operational VisitTrace Round50
 
 /-- A marker in THIS call, retaining its instance, kind, height and root pointer.
@@ -113,7 +114,9 @@ theorem honest_satisfier : HonestCodeWellFormed2 Round49.emptyCode := by
       simp [Round49.emptyCode,eval,Round47.replay,SRun.eventAt] at hit
     · intro done id t n rootEvent root hit
       simp [Round49.emptyCode,eval,Round47.replay,SRun.eventAt] at hit
-  · intro seed x h H root member
+  · intro seed x h H
+    dsimp only
+    intro root member
     simp [Round49.emptyCode,eval,Round47.drawn,Round47.eraseCall,Round47.replay,
       PVSim.Round23.replay,PVSim.Round23.drawn,drawData,receivedRoots,SRun.erase] at member
 
