@@ -39,7 +39,8 @@ def CallRecord.succeeded {R : Type} : CallRecord R → Bool
 physical effects, endpoint threading, seed-derived privilege or log equality. -/
 structure FrameData where
   signers : List solana_pubkey.Pubkey
-  before after : PhysicalAccountState
+  before : PhysicalAccountState
+  after : PhysicalAccountState
   body : Execution21
 
 def frameCall {R : Type} (frames : CallRecord R → FrameData) (c : CallRecord R) : Execution21 :=
