@@ -93,7 +93,8 @@ theorem coordinate_spec (es : List Cell) (k : Nat)
         obtain ⟨m,before,after,coord,eq,len,count⟩ := ih k (by simpa [calls] using atCall)
         refine ⟨m+1,.call x h c :: before,after,?_,by simp [eq],by simp [len],?_⟩
         · simp [coordinate,coord]
-        · simpa only [calls,List.filterMap_cons,List.length_cons,Nat.add_right_cancel_iff] using congrArg (·+1) count
+        · change (calls before).length + 1 = k + 1
+          omega
 
 /-- Every original absolute structured-event index survives unchanged. -/
 theorem invocation_embedding (H : Bytes → State) (T : Trace SRun O)
