@@ -65,7 +65,12 @@ theorem pinned_public_shape : PublicOptionShape.canonical pinnedDecodedPublic :=
 # uses the accepted 64-byte named-atom algorithm, never whole-public reduction.
 left=lit(pub[:1])+ ' ++ '+ ' ++ '.join(lit(pub[a:a+n]) for a,n in [(1,32),(33,32),(65,4),(69,1),(70,32),(102,32),(134,1),(135,8),*[(143+32*i,32) for i in range(20)],(783,32),*[(815+32*i,32) for i in range(20)],(1455,32),(1487,32),(1519,1)])
 s+=named_bytes('publicEncoding',left,'publicBytes',('',24,pub))
+s+=f'''theorem publicAsset_bytes : ExactLeafFieldCodec.encodeM31 ({asset} : SemanticPublicWire.M31) = {lit(pub[65:69])} := by rfl
+theorem publicIndex_bytes : PublicIndexListCodec.encode pubCommon.nextPairIndex = {lit(pub[135:143])} := by rfl
+'''
 s+='''theorem pinned_public_encoding : SemanticPublicWire.encode pinnedPublicWire = publicBytes := by
+  have hi := publicIndex_bytes
+  change PublicIndexListCodec.encode ⟨1, _⟩ = _ at hi
   unfold pinnedPublicWire
   rw [SemanticPublicWire.encode,SemanticPublicWire.header,SemanticPublicWire.afterBytes,
     SemanticPublicWire.bindingBytes]
@@ -83,7 +88,7 @@ theorem pinned_public_parse : SemanticPublicWire.parsePublic publicBytes = some 
 end AspisRefine.Pinned
 '''
 atoms=re.findall(r'def (publicEncodingAtom[0-9]+) :',s)
-s=s.replace('with_unfolding_all simpa only [publicEncoding,List.append_assoc]', 'simpa only [publicEncoding,'+','.join(atoms)+',List.append_assoc]')
+s=s.replace('with_unfolding_all simpa only [publicEncoding,List.append_assoc]', 'rw [publicAsset_bytes,hi]\n  simpa only [publicEncoding,'+','.join(atoms)+',List.append_assoc]')
 p=out/'AspisPinnedPublicParse.lean'
 if check:assert p.read_text()==s
 else:p.write_text(s)

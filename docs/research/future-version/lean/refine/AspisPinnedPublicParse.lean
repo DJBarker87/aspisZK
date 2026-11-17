@@ -1074,13 +1074,18 @@ theorem publicEncoding_eq : publicEncoding = publicBytes := by
   · exact publicEncodingCell021
   · exact publicEncodingCell022
   · exact publicEncodingCell023
+theorem publicAsset_bytes : ExactLeafFieldCodec.encodeM31 (77 : SemanticPublicWire.M31) = octets [77,0,0,0] := by rfl
+theorem publicIndex_bytes : PublicIndexListCodec.encode pubCommon.nextPairIndex = octets [1,0,0,0,0,0,0,0] := by rfl
 theorem pinned_public_encoding : SemanticPublicWire.encode pinnedPublicWire = publicBytes := by
+  have hi := publicIndex_bytes
+  change PublicIndexListCodec.encode ⟨1, _⟩ = _ at hi
   unfold pinnedPublicWire
   rw [SemanticPublicWire.encode,SemanticPublicWire.header,SemanticPublicWire.afterBytes,
     SemanticPublicWire.bindingBytes]
   simp only [pinnedPublicWire,pubCommon,SemanticPublicWire.encodeBytes32,
     SemanticPublicWire.encodeDestination]
   rw [pubAnchor_bytes, pubNullifier_bytes, pubRecipient_bytes, pubChange_bytes, pubSnapshot_bytes, pubNextRoot_bytes, pubFrontier_bytes]
+  rw [publicAsset_bytes,hi]
   simpa only [publicEncoding,publicEncodingAtom000,publicEncodingAtom001,publicEncodingAtom002,publicEncodingAtom003,publicEncodingAtom004,publicEncodingAtom005,publicEncodingAtom006,publicEncodingAtom007,publicEncodingAtom008,publicEncodingAtom009,publicEncodingAtom010,publicEncodingAtom011,publicEncodingAtom012,publicEncodingAtom013,publicEncodingAtom014,publicEncodingAtom015,publicEncodingAtom016,publicEncodingAtom017,publicEncodingAtom018,publicEncodingAtom019,publicEncodingAtom020,publicEncodingAtom021,publicEncodingAtom022,publicEncodingAtom023,publicEncodingAtom024,publicEncodingAtom025,publicEncodingAtom026,publicEncodingAtom027,publicEncodingAtom028,publicEncodingAtom029,publicEncodingAtom030,publicEncodingAtom031,publicEncodingAtom032,publicEncodingAtom033,publicEncodingAtom034,publicEncodingAtom035,publicEncodingAtom036,publicEncodingAtom037,publicEncodingAtom038,publicEncodingAtom039,publicEncodingAtom040,publicEncodingAtom041,publicEncodingAtom042,publicEncodingAtom043,publicEncodingAtom044,List.append_assoc] using publicEncoding_eq
 
 theorem pinned_public_parse : SemanticPublicWire.parsePublic publicBytes = some pinnedDecodedPublic := by
