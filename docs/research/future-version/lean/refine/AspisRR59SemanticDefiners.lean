@@ -83,7 +83,7 @@ theorem leaf_not_node (l : Leaf) (left right : State) :
     l.address ≠ Fixed.nodeAddress left right := by
   intro eq
   have head := congrArg (fun a : Bytes => a[0]?) eq
-  norm_num [Leaf.address,Fixed.saltedLeafAddress,Fixed.nodeAddress] at head
+  norm_num [Leaf.address,Fixed.saltedLeafAddress,Fixed.nodeAddress,AspisR1.BinMerkle32Leaf.leafInput] at head
 
 /-- A first node definer cannot define the leaf address, even if outputs
 coincide. This removes a generic provenance case without an outside charge. -/
