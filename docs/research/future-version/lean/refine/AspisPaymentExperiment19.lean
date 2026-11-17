@@ -7,6 +7,7 @@ noncomputable section
 namespace AspisRefine.Payment
 open Aeneas Aeneas.Std AspisRefine.Pool AspisRefine.Stage2
 open AspisX2
+attribute [local instance] Classical.propDecidable
 
 /-- Data only: the arguments/results of the pinned public Pool handler. -/
 structure PaymentRun19 where
@@ -25,15 +26,18 @@ def HandlerSuccess19 (r : PaymentRun19) : Prop :=
     processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
     r.program r.accounts r.data r.slot r.rent r.before = .ok (.Ok (),r.after)
 
-/-- A context from this run's actual verification call. No model verdict,
+/-- Source-compatible context candidates. The request image is retained.
+No model verdict,
 extraction fact or probability bound occurs in this relation. -/
 def RunContext19 (dc : DataCells) (lc : LamportCells)
     (r : PaymentRun19) (c : EntryContext) : Prop :=
-  ∃ inputs layout verified hostOut ix infos returned owned current bytes,
+  ∃ inputs layout verified hostOut ix infos returned owned current bytes requestBytes,
     pair_forest.load_terminal_inputs_v1 r.program r.accounts r.data = .ok (.Ok inputs) ∧
     pair_forest.verify_terminal_v1
       pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1
       r.program r.accounts inputs layout r.slot () = .ok (.Ok verified,hostOut) ∧
+    payoutEncode inputs.request (requestPayout inputs.request) = some requestBytes ∧
+    ix.data.slice.val = requestBytes.val ∧
     ConcreteVerifierAccepts dc lc ix infos returned ∧
     paymentOwnedEntry (paymentCpiEntry dc lc infos) = .ok (owned,current) ∧
     AspisX1.r1_pool_adapter.owned.stage2_owned ix.program_id owned ix.data.slice current =
@@ -62,8 +66,8 @@ theorem handler_context19
       r.program r.accounts inputs layout r.slot () host1 verified hverify
   obtain ⟨owned,current,bytes,resultData,hs,ho,hp,hentry,hr,hb⟩ := ha
   exact ⟨⟨selected,owned,sent.slice,current⟩,inputs,layout,verified,host1,
-    ⟨selected,metas,sent⟩,infos,some (selected,returned),owned,current,bytes,
-    hload,hverify,⟨owned,current,bytes,resultData,hs,ho,hp,hentry,hr,hb⟩,hs,ho,rfl⟩
+    ⟨selected,metas,sent⟩,infos,some (selected,returned),owned,current,bytes,b,
+    hload,hverify,he,hbytes,⟨owned,current,bytes,resultData,hs,ho,hp,hentry,hr,hb⟩,hs,ho,rfl⟩
 
 /-- Choose only among contexts of THIS run; fallback is used off that domain.
 This introduces no conditioning of the oracle distribution. -/
@@ -80,15 +84,15 @@ def runContext19 (dc : DataCells) (lc : LamportCells) (r : PaymentRun19)
     (r : PaymentRun19) (fallback : EntryContext) (h : HandlerSuccess19 r) :
     RunContext19 dc lc r (runContext19 dc lc r fallback) := by
   have he := handler_context19 dc lc response boundary eqContract neContract r h
-  simp only [runContext19,dif_pos he]
+  simp only [runContext19,dite_eq_left he]
   exact Classical.choose_spec he
 
  theorem run_context19_accepts (dc : DataCells) (lc : LamportCells)
     (r : PaymentRun19) (c : EntryContext) (h : RunContext19 dc lc r c) :
     ∃ bytes, AspisX1.r1_pool_adapter.owned.stage2_owned
       c.program_id c.accounts c.data c.current_slot = .ok (.Ok bytes) := by
-  obtain ⟨inputs,layout,verified,hostOut,ix,infos,returned,owned,current,bytes,
-    hload,hverify,ha,hs,ho,rfl⟩ := h
+  obtain ⟨inputs,layout,verified,hostOut,ix,infos,returned,owned,current,bytes,requestBytes,
+    hload,hverify,he,hbytes,ha,hs,ho,rfl⟩ := h
   exact ⟨bytes,ho⟩
 
 set_option pp.fullNames true
