@@ -7172,3 +7172,27 @@ Case 2: c' belongs to a DIFFERENT instance. Then call j's honest tree contains a
 Round 81 ONE deliverable: prove these two cases. Case 1 gives "published before f". Case 2 gives ReuseAt OR DuplicateHonestLeaf OR Coll. Together with round 79 (fresh prediction gives Coll) and round 80's widened Outside, that closes the unmatched-root route.
 If the case split needs a fact that every read inside invoke j is attributed to call j (call-local first reads), cite it from VisitTrace (invoke/track). If it is not proved, STOP and state it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 81, and a CHANGE OF APPROACH for honest-code premises (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. An honest call may read a salted-leaf address through an ordinary opening, with no save and no published root, and still satisfy ALL of HonestCodeWellFormed4.
+Shared obstruction (AGENTS.md section 7). This is the FOURTH time the honest-code premise has failed to describe what the honest prover does:
+- RootsBuilt (round 62);
+- SavesStructured (round 68);
+- TranscriptChained (round 77);
+- now ordinary openings.
+Obligation 8 has taken nine rounds (73-81). Adding one clause per discovered behaviour does not converge, because `code` is an ARBITRARY Program and each clause constrains only one kind of read.
+New approach, round 82, a DESIGN round with ONE deliverable: replace the piecemeal clauses with ONE EXHAUSTIVE READ CLASSIFICATION.
+  HonestReadsClassified code :≡ for all seed x h H, every read of the call's evaluated log is EXACTLY ONE of:
+  (R1) a salted-leaf read of THIS call's own tree, whose leaf is saved structured for this call's instance;
+  (R2) an internal-node read of this call's own tree build (RootsBuilt shape);
+  (R3) a transcript read on this call's own chain (TranscriptChained);
+  (R4) [any other read kind the honest prover really makes; enumerate from the client source].
+  Each kind is attached to THIS call's instance and statement.
+Deliverables:
+(a) Enumerate the honest prover's actual read kinds from the client source at aee17fea8c4 (prover.rs, r1_wire.rs, transcript.rs, the Merkle builder). Cite lines. This is the source attachment, recorded as a conformance item.
+(b) Define HonestReadsClassified with a violator (round 81's ordinary-opening code) and a NONEMPTY satisfier.
+(c) Prove it IMPLIES HonestCodeWellFormed4, so nothing already proved is lost.
+(d) Prove that under it, every honest first read of a salted-leaf address lies in its call's OWN structured tree. That is the bridge round 81 needed.
+If the real prover makes a read kind that cannot be attached to its own instance, STOP and report it: that would be a real finding about the protocol, not a modelling gap.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
