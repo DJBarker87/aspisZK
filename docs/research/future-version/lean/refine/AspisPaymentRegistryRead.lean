@@ -116,6 +116,13 @@ elab "registry_unfold_v2" : tactic => withoutRecover <| withMainContext do
   let h := mkIdent `h
   evalTactic (← `(tactic| unfold registry.authenticate_verifier_selection_v2 at $h:ident))
 
+open Lean Meta in
+private def registryWhnf (e : Expr) : MetaM Expr :=
+  withTransparency .all <| withCanUnfoldPred (fun _ info => pure
+    (info.name != ``Aeneas.Std.Result.ok && info.name != ``Aeneas.Std.Result.fail &&
+     info.name != ``Aeneas.Std.Result.div && info.name != ``Aeneas.Std.bind &&
+     info.name != ``ite)) <| whnf e
+
 open Lean Elab Tactic Meta in
 elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
@@ -127,11 +134,11 @@ elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
   else if (lhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" then
     let args := lhs.getAppArgs
     let action := args[args.size-2]!
-    let value ← withTransparency .all <| whnf action
+    let value ← registryWhnf action
     unless value.isAppOf ``Aeneas.Std.Result.ok do throwError "next action is not pure: {value}"
     next := (args[args.size-1]!).beta #[value.getAppArgs.back!]
   else
-    next ← withTransparency .all <| whnf lhs
+    next ← registryWhnf lhs
   if next == lhs then throwError "no head reduction"
   let goal ← (← getMainGoal).replaceLocalDeclDefEq hid (← mkEq next rhs)
   replaceMainGoal [goal]
@@ -201,7 +208,6 @@ theorem registry_selection_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
   registry_walk
-  all_goals registry_reduce
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
