@@ -1,0 +1,51 @@
+{
+  "attempt": "VAULT-r2-transaction-02",
+  "output": "failed_transaction_configuration : \u2200 (transaction : Transaction21),\n  AspisContracts.RuntimeAtomic6 transaction \u2192\n    transaction.committed = false \u2192\n      \u2200 (read : PhysicalAccountState \u2192 Image) (tokenProgram pda : solana_pubkey.Pubkey),\n        Configured tokenProgram pda (read transaction.before) \u2192 Configured tokenProgram pda (read transaction.after)\n'AspisRefine.Pool.VaultConfig.failed_transaction_configuration' depends on axioms: [propext,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.RefCell]\ncommitted_before_unconstrained : \u2200 (transaction : Transaction21),\n  transaction.committed = true \u2192\n    \u2200 (before : PhysicalAccountState),\n      \u2203 altered,\n        altered.before = before \u2227\n          altered.instructions = transaction.instructions \u2227\n            altered.entry = transaction.entry \u2227\n              altered.tentative = transaction.tentative \u2227\n                altered.after = transaction.after \u2227\n                  altered.committed = true \u2227\n                    AspisContracts.RuntimeAtomic6 altered \u2227\n                      (Thread21 altered.instructions altered.entry altered.tentative \u2194\n                        Thread21 transaction.instructions transaction.entry transaction.tentative)\n'AspisRefine.Pool.VaultConfig.committed_before_unconstrained' depends on axioms: [propext,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.RefCell]\n",
+  "externals": [
+    {
+      "name": "AspisX2.alloc.rc.Rc",
+      "trust_rows": [
+        {
+          "program": "pool",
+          "row": "S2TrustedSdkBorrow",
+          "source": "Source: '/rustc/library/alloc/src/rc.rs', lines 324:0-327:1"
+        }
+      ],
+      "map_record": "../round5/external-map-verified.json",
+      "verified": true,
+      "printed_name": "alloc.rc.Rc"
+    },
+    {
+      "name": "AspisX2.core.cell.RefCell",
+      "trust_rows": [
+        {
+          "program": "pool",
+          "row": "S2TrustedSdkBorrow",
+          "source": "Source: '/rustc/library/core/src/cell.rs', lines 852:0-852:29"
+        }
+      ],
+      "map_record": "../round5/external-map-verified.json",
+      "verified": true,
+      "printed_name": "core.cell.RefCell"
+    },
+    {
+      "name": "solana_pubkey.Pubkey",
+      "trust_rows": [
+        {
+          "program": "verifier",
+          "row": "SdkTypeModels (HM-A)",
+          "source": "Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-pubkey-2.4.0/src/lib.rs', lines 166:0-166:17"
+        },
+        {
+          "program": "pool",
+          "row": "SdkTypeModels (HM-A)",
+          "source": "Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-pubkey-2.4.0/src/lib.rs', lines 166:0-166:17"
+        }
+      ],
+      "map_record": "../round5/external-map-verified.json",
+      "verified": true,
+      "printed_name": "solana_pubkey.Pubkey"
+    }
+  ],
+  "forbidden_axioms": []
+}
