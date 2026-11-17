@@ -93,3 +93,36 @@ them over a campaign is not.
 - https://blog.ethereum.org/2025/12/18/zkevm-security-foundations
 - https://l2beat.com/zk-catalog/stwo (S-two parameters: 96 bits of cryptographic security plus 30 bits of
   proof-of-work grinding)
+
+## 5. A proof lane for Pool state properties (relayed by the privacy lead, 17 November)
+
+The owner was asked whether to open one Stream A "STATE" proof lane for double-spend prevention and vault
+conservation, with deposit correctness after it. The answer, relayed by zk-72, was "yes". All three are tested today
+but not proved. They are needed before any mainnet claim, and are not needed for the 100-bit soundness claim as it is
+scoped now. The lead's estimates are 6-10 rounds for double-spend prevention, 3-6 for vault conservation and 3-5 for
+deposit correctness.
+
+The decision opens the lane only. Every new trust row it needs still goes to the owner for adoption in the usual way.
+The first expected row is runtime persistence of account state between transactions. The owner's direction on Codex
+usage applies: one deliverable per pass, with the effort level matched to the job.
+
+## 6. New assumptions for the payout and nullifier lanes (given to the soundness lead, 17 November)
+
+The owner answered the soundness lead (zk-11) directly. zk-11 relayed the answer verbatim: "i think given poseidon2 is
+external that is fair as quoted. i agree with a and b, and consider c later". The questions had been put in plain
+terms just before.
+
+- NULLIFIER-BIND-1 is ADOPTED as a named cryptographic assumption: collision resistance of the pinned Poseidon2-M31
+  sponge at the owner-key and note-commitment instances, at the quoted level. The parameters are Plonky3
+  p3-mersenne-31 0.6.1, width 16, rate 8, capacity 8, alpha 5, R_F 8, R_P 14, with 8-limb outputs, so generic
+  collision costs about 2^124. The owner treats Poseidon2 as external. This adds a hash assumption to the contract,
+  alongside SHA-256's role in the soundness bound.
+- SPL-LEGACY-EXEC21 is ADOPTED as a trust row: an SPL Token debit, including burn and close, needs the owner's or the
+  delegate's signature. When there is no close authority, closing falls back to the owner.
+- RUNTIME-CUSTODY21 is ADOPTED as a trust row: PDA signatures come only from the owning program.
+- POOL-VAULT-CONFIG21 is DEFERRED ("consider c later"). It stays a named requirement, to be proved from the Pool
+  source (the vault's authority is the PDA, with no delegate and no close authority). It is not a trust row.
+
+Still pending with the owner:
+- the eight client std rows of the 17 November pin (wording);
+- the STATE lane's runtime row that account state persists between transactions (wording to come with STATE round 2).
