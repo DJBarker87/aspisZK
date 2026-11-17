@@ -27,9 +27,10 @@ theorem page_log_ranges {R : Type}
   all_goals trace_steps h
   all_goals trace_steps fit
   all_goals
-    casesm* Unit
+    try casesm* Unit
     have he := Result.ok_injective h
     cases he
+    simp only [List.append_assoc] at *
     intro a start stop bytes answer member
     simp only [List.mem_append, List.mem_singleton] at member
     rcases member with old | added
@@ -37,7 +38,7 @@ theorem page_log_ranges {R : Type}
     · right
       first
       | (cases added; exact ⟨rfl,range_facts _ _ _ _ (by assumption),rfl,by assumption⟩)
-      | (rcases added with first | last <;> cases first <;>
+      | (rcases added with added | added <;> cases added <;>
           exact ⟨rfl,range_facts _ _ _ _ (by assumption),rfl,by assumption⟩)
 
 set_option pp.fullNames true
