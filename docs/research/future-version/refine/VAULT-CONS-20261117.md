@@ -750,3 +750,126 @@ Accepted. G2 is mostly done. 2/2 clean in X21. Proved, conditionally on the verb
 Open: the amount fold still runs over raw WRITE steps. It is not yet reduced to the receipts' amountEffect3 instruction effects.
 Next, round 7, ONE deliverable: that reduction. Each raw WRITE to the vault's amount bytes inside a successful Token instruction is that instruction's amountEffect3 effect. Any WRITE to the vault outside a Token-program instruction is impossible: the vault is Token-owned, and poolForeign12 / the adopted rule says only the owner program writes its data. So the endpoint amount equals the fold of the receipts' effects.
 Status: target not yet established.
+
+## Round 7 — combined Token writes; receipt-only reduction remains unproved
+
+Status: target not yet established.
+
+**The ONE requested deliverable is not established.** Part (i), the combined raw-write/child endpoint effect of a successful Token scope, is proved. Part (ii), elimination of all foreign raw WRITE contributions using ownership at those exact writes, and the per-committed-transaction receipt-only endpoint fold remain unproved. This landing records the precise interface obstruction rather than adding a prefix-ownership or receipt-balance hypothesis. It does **not** assert that the requested property is false for real SPL/validator execution, or that a new trust row is needed.
+
+Merged `origin/future-version` first, fast-forward from `b72b5e7c3d3` to `81ef4fece7e`. Read `/Users/dominic/ZK/AGENTS.md` completely, the round-6 lead review, VAULT-CONFIG and ROUND13, and the actual `committed_sequence13`, `Transactions13`, `CommittedTrace13`, `Root13`, raw tree validity, G1 and round-6 scoped fold statements. Only [AspisVaultWriteReduction7.lean](../lean/refine/AspisVaultWriteReduction7.lean) is added to Lean. No existing model, contract, emission, source or proof was changed. This record append is the requested exception to new-files-only.
+
+### Exact established claims and obstruction
+
+All new theorem names below are in `AspisRefine.Pool.VaultCons.Write7`. [ROUND7-STATEMENTS](VAULT-CONS-ROUND7-STATEMENTS.md) gives every full statement, the complete numbered source, final elaborated statements and exact axioms output.
+
+| Theorem | Line | Claim and limit |
+|---|---:|---|
+| `combined_token_writes7` | 27 | The successful Token call body's `EffectFold6` connects the call's actual before/after states, and unchanged `amountEffect3`, on its existing Initialized/non-native domain and literally the same `exec`, supplies `instructionOp3` and `RawEffect3` at those same endpoints. This is the combined inclusive instruction effect, not the false assertion that every constituent WRITE individually has the whole instruction delta. |
+| `foreign_write_amount7` | 58 | An immediate foreign writer preserves the amount observation when the owner-only-data rule and **Token ownership at that WRITE's predecessor** hold. It does not derive that predecessor ownership from boundary ownership. |
+| `ownerExec_amountEffect7` | 82 | A fully quantified synthetic G1 satisfier may replace every account's program owner while leaving its data unchanged on read-only tag 23. All other Token tags fail. Non-Token calls return the supplied endpoint. This is expressly not an interpreter of real Token execution. |
+| `boundary_owner_not_prefix7` | 100 | Equal Token ownership at entry and exit is compatible, as data, with a foreign-owned intermediate image. No claim of physical realizability. |
+| `ownership_gap_valid7` | 123 | The explicit synthetic tree satisfies the exact raw `traceComplete6` predicate with permissive raw atom relation and the SAME `ownerExec7`, and also the immediate-program owner-only-data condition at every atom. The first Token body changes owners only; the subsequent foreign caller's raw WRITE starts with foreign-owned accounts. This does not model runtime owner-assignment restrictions or full SPL semantics. |
+| `ownership_gap_domain7` | 147 | The only Token scope satisfies exactly `AmountDomain6` if the initial selected account is `NonNative3`. This is not a Frozen-domain witness. |
+| `rawEffect_owner_blind7` | 158 | Replacing the post-owner by ANY key leaves `RawEffect3` logically unchanged, for EVERY operation. This is a definitional fact about the unchanged projection. |
+| `unchanged_step7` | 181 | A G1 step for an unchanged decoded operation, or a non-Token identity receipt, preserves the Option amount. |
+| `readonly_fold7` | 196 | Any ordered list of those receipt steps has identity amount effect. |
+| `gap_receipts_readonly7` | 209 | The exact unchanged `receipts6` vault-meta filter/traversal of the synthetic tree consists only of such identity-effect receipts. No sorting, deduplication or set replacement. |
+| `gap_not_receipt_fold7` | 235 | For any supplied distinct endpoint amount observations, this synthetic tree's actual receipt list cannot relate them by `ReceiptFold7`. Combined with the full quantified G1 satisfier, raw-tree validity and Initialized-domain results above, this tests the proposed inference from the CURRENT projections; it is not a counterexample to the full adopted semantics. |
+| `root_body_irrelevant7` | 255 | ALL unchanged `Root13` constructors and their complete operational premises transport to an arbitrary replacement raw child body with the same call fields/endpoints. The proof retains source/runtime premises; it neither constructs a successful source call nor asserts that the replacement body is physical. |
+
+`ReceiptStep7`/`ReceiptFold7` are an explicit receipt-only relational target with no raw-WRITE alternative. A Token receipt contributes exactly its decoded `RawEffect3`, using copies whose amount observations match the fold input/output. Non-Token receipts contribute identity. Deletion remains `none`. The definition stores neither a final balance nor a claim of physical linkage. The synthetic tree's Token call is read-only, so inclusive-parent/child double counting is not needed for this obstruction.
+
+**Why the proposed boundary argument does not close (ii):** `committed_sequence13:122` establishes Token custody at root and transaction boundaries. `Root13`'s raw child-body parameter is not tied to its source folds/events by those boundary contracts (`root_body_irrelevant7`). The new complete-tree projection establishes recursive validity for its supplied `writes` and `exec`, but its G1 projection leaves post-owner entirely unconstrained (`rawEffect_owner_blind7`). Therefore one cannot substitute boundary ownership for ownership at an arbitrary raw WRITE predecessor. The synthetic Token call replaces ownership without changing amount; the later foreign-owned raw WRITE may change amount and restore the endpoint owner. Both receipt effects remain identity. This behavior is excluded by the real full SPL processor's semantics, which have not yet been projected and joined to these exact raw occurrence states by this lane. Merely naming a synthetic tree `validator` still does not establish physical instantiation.
+
+**Row used:** the immediate-write rule is the RUNTIME-CUSTODY21 trace/ownership paragraph, quoted verbatim in the new source and in `AspisVaultFreezeGap10:28–47`: "For every instruction and nested invocation in the transaction, account data writes are permitted only to the account's owning program and through runtime writable privileges. CPI privileges cannot be escalated." `OwnerOnlyData7` is only its necessary local DATA-write condition, used for a diagnostic and the conditional local lemma; it is not a new adopted contract or full runtime instance. It intentionally does not claim ownership reassignment semantics or writable privilege checking. `poolForeign12` is not silently applied to an `Execution21.atom`: its parameters are invocation post-functions, not the raw contextual write relation. No new trust, post-owner frame, prefix custody invariant, source/event equality, no-CPI premise or amount equation is adopted here.
+
+### Every hypothesis and unchanged assumptions
+
+1. `writes`, `exec`, instructions, infos, signers, ancestors, keys/program ids, physical copies and endpoints are data/interpretation parameters. `raw` is precisely the existing recursive-validity component of the adopted complete-trace projection, with its actual endpoint threading. `spl` is unchanged `amountEffect3` with the SAME `exec`. `program` and `NonNative3` are G1's named program and Initialized/non-native preconditions. No amount-balance conclusion is assumed by `combined_token_writes7`.
+2. The local foreign-write lemma's `rule` is the necessary immediate owner-only DATA-write condition of the adopted paragraph; `owner` selects the actual raw predecessor's Token ownership and `foreign` selects a foreign program. This is explicitly a conditional helper, not the requested discharge of those premises from `CommittedTrace13`.
+3. Diagnostic program equalities, foreign/Token distinctness, exact tag-23 head and length 9 select the explicit synthetic execution. No emitted function is claimed to produce it. `domain` selects the same existing G1 Initialized/non-native input. Boundary owner equalities are the **kind** of boundary fact supplied by the accepted configuration result; the diagnostics do not assume actual source existence for arbitrary endpoints. `changed` is a selection of distinct observed endpoint data for the countermodel, not a balance assumption in a positive endpoint theorem.
+4. `kind`/`readonly`/`step`/`fold` in the list induction helpers are the ordinary inductive inputs of a theorem ABOUT the new target relation; no operational theorem assumes that relation for actual execution. Receipt membership selects the actual syntactic traversal. `rawEffect_owner_blind7` has no proposition premise.
+5. `root_body_irrelevant7` retains the entire unchanged `Root13` operational package. Its full hypotheses remain expanded in [ROUND13](VAULT-CONFIG-ROUND13.md#every-hypothesis-and-its-justification), including the pending EntryOwner and matching source/runtime interpretations. This is body-insensitivity of a predicate, not an instantiated committed history. No new `CommittedTrace13`/`Transactions13` theorem or transaction amount conclusion is claimed. RuntimeAtomic6 remains pending for failed transactions. No PlatformWord64 is added.
+
+### Validation and receipts
+
+[ROUND7-COMPILES](VAULT-CONS-ROUND7-COMPILES.json) retains every focused attempt, exact source hash/revision, expanded LEAN_PATH, command, exit, complete output and timing/RSS/swap/cgroup receipts. Source base revision **81ef4fece7e**. Final source SHA256 **2bdf4fdbfd1a143172724594343809e6ae3e1465194e164014f93d5b0d2ce64f** (final compile source revision `4055e3b2a63`; earlier attempts at `81ef4fece7e`).
+
+| Attempt (`VAULT-CONS-r7-`) | Exit | Wall | Peak RSS KiB | Swap |
+|---|---:|---:|---:|---:|
+| write-01 | 1 | 0:02.01 | 4,706,084 | 0 |
+| write-02 | 0 | 0:01.79 | 4,717,108 | 0 |
+| write-03 | 0 | 0:01.89 | 4,719,472 | 0 |
+| write-04 | 0 | 0:01.99 | 4,721,964 | 0 |
+| write-05 (final) | 0 | 0:01.94 | 4,721,656 | 0 |
+
+Write-01 needed the existing `AspisVaultAmountWitness3` import for its byte-derived u64-bound lemma. Write-02 fixed the import. Write-03 added the exact receipt-fold obstruction. Write-04 added the complete Root13 body-insensitivity audit. The first landing review flagged the ordinary English word `admit` in a comment; write-05 compiles the comment-only replacement `permit`, with unchanged theorem content. No unchanged gate was rerun; there was no memory kill, cap change, package replay or full manifest replay. Final output has four nonsemantic tactic/linter warnings. Every compile checked HOLD immediately before launch and used a serial FV_CAP_G=8 `fv_slot.sh` scope, `lean -j1 -M7000 -DElab.async=false`, MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0.
+
+X21 path order: `W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21 : W/p0/vcons/objs-x21 : $(cat W/x21env/env/lean_path_joint.txt)`. The preceding overlays stayed read-only; only the new source/object were written in the lane's fresh-X21 overlay established in earlier accepted rounds. No retired overlay or object-tree copying. Pool emission **4d5140e0925**, pin **25693841f3e**; raw Funs/Types still hash to `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc` / `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`. [ROUND7-REUSE](VAULT-CONS-ROUND7-REUSE.json) freshly fingerprints 1,380 host paths: all 1,378 accepted round-6 fingerprints match, with the new source/object added. Accepted G1, raw-trace and configuration evidence is reused by reference. Host source replacements used `.new` then rename, exclusively under `W/p0/vcons`.
+
+[ROUND7-AXIOMS](VAULT-CONS-ROUND7-AXIOMS.json) records all 12 final audits. Only propext, Classical.choice, Quot.sound and accepted pinned emitted externals appear. The Root13 predicate audit inherits its existing 72 pinned externals; each is mapped to its accepted trust row. No new/forbidden/unmapped final dependency. The failed first elaboration output is retained as failure evidence only. [ROUND7-LANDING](VAULT-CONS-ROUND7-LANDING.json) records the two post-commit `review_landing.py HEAD origin/future-version` invocations: the first flagged the comment word above; the second follows that exact source change; X21 exact-source receipts are required for Pool-dependent credit. Review is evidence checking, not acceptance of the missing endpoint theorem.
+
+**Out of scope: custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend.** No deployment, transaction, wallet/key operation or cleanup was performed.
+
+### Handoff
+
+Established: successful Token scope's combined raw fold and G1 effect share endpoints; immediate foreign-write amount preservation conditional on ownership at that write; an exact current-projection obstruction, including a fully quantified G1 satisfier, raw-tree validity, owner-only DATA-write condition, Initialized input domain, actual vault receipt traversal, and failed receipt-only fold; Root13 raw-body insensitivity.
+
+Retained assumptions: adopted G1/raw trace contracts and their physical instantiation obligations; unchanged operational configuration package; pending EntryOwner/RuntimeAtomic6. No new trust or positive amount-balance premise. Validation run: five focused X21 attempts, one exact final source compile and 12 final audits; unchanged dependency evidence reused with matching fingerprints. Remaining blocker: derive and physically link Token ownership at the actual raw write predecessors using the already adopted full SPL/runtime semantics and source provenance. The requested per-committed-transaction receipt-only fold remains open. Next deliverable: that ownership/source-to-raw-prefix link and the remaining receipt-fold induction, without assuming prefix preservation as a field. This diagnostic is not substituted for the ONE requested reduction.
+
+Status: target not yet established.
+
+## Lead review of round 7 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X21.
+- Proved: the combined effect of a Token instruction's writes is its amountEffect3 effect.
+- Interface countermodel: ownership at the transaction BOUNDARY, together with the current projections, does not give ownership at EACH intermediate WRITE. That is right: committed_sequence13 fixes the program owner at root boundaries only.
+Next, round 8, ONE deliverable: a PER-WRITE ownership invariant, by induction over the complete trace (traceComplete6). The vault's program owner is legacy Token immediately before every WRITE to it. Ingredients:
+(i) the runtime rule that an account's owner can be changed only by its current owner program, and only when its data is zeroed;
+(ii) legacy Token never changes an account's program owner (the SPL-LEGACY-EXEC21 projection; CloseAccount zeroes data and lamports but does not reassign within the transaction).
+Cite the ADOPTED text for (i): RUNTIME-CUSTODY21, or the runtime trust rows of the 4 November and 10 November decisions. If no adopted row states (i), STOP and quote the closest text; do not assume it.
+Then finish the reduction: the vault endpoint amount equals the fold of the receipts' amountEffect3 effects.
+Status: target not yet established.
+
+## Round 8 — STOP at the required adopted runtime text
+
+Status: target not yet established.
+
+The ONE deliverable remains unproved: per-WRITE legacy Token ownership and the
+per-committed-transaction receipt-only amount fold. Applied the brief and round-7
+lead review's explicit STOP: no adopted row stating the current-owner/zero-data
+owner-reassignment rule was located. The closest adopted RUNTIME-CUSTODY21 text
+is: “For every instruction and nested invocation in the transaction, account data
+writes are permitted only to the account's owning program and through runtime
+writable privileges. CPI privileges cannot be escalated.” This does not state
+program-owner reassignment semantics.
+
+[ROUND8-STOP](VAULT-CONS-ROUND8-STOP.md) gives exact quotations, the 4/10 November
+decision and trust-inventory audit, and two closer historical source observations
+that are not adopted rows. [ROUND8-INPUTS](VAULT-CONS-ROUND8-INPUTS.json) pins the
+inspected source revisions/hashes. Fetched and merged origin/future-version first
+to f689af8c5f8. No new Lean, contract, hypothesis or axioms; no compile or unchanged
+gate rerun. Existing round-7 X21 receipts are cited as unchanged historical evidence,
+not new Pool-dependent proof credit. [ROUND8-LANDING](VAULT-CONS-ROUND8-LANDING.json)
+records review_landing.py. The requested new SPL owner projection is not claimed
+after the prerequisite STOP.
+
+Remaining blocker: locate the adopted rule or resolve its explicit recording and
+adoption with the lead. Then prove the source-cited SPL owner projection, complete
+trace ownership induction and receipt fold. Earlier EntryOwner/RuntimeAtomic6 and
+physical runtime/source linkage obligations remain unchanged.
+
+Out of scope: custody exclusion of unmatched debits (round 6); Frozen-input coverage;
+composition; the composed conservation proof; the deployment observation; NULLIFIER
+and double-spend. No deployment, wallet/key operation or cleanup occurred.
+
+Status: target not yet established.
+
+## Lead review of round 8 and ruling: RuntimeOwnerChange8, named and pending (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. The audit is right: the adopted RUNTIME-CUSTODY21 limits DATA writes to the owning program, but no adopted row limits reassignment of the PROGRAM OWNER.
+This is a standard Solana runtime rule. The runtime's account-change checks allow an owner change only by the current owner program, only on a writable non-executable account, and only when the data is zero-initialized. It is a runtime assumption of the class covered by the 4 November standing delegation ("must still be recorded as trust rows and reported"). Recent runtime rows (RuntimeAtomic6, the System funding-owner) went to the owner for explicit adoption, so for consistency:
+Ruling: define RuntimeOwnerChange8 as a NAMED PENDING runtime trust row, like EntryOwner and RuntimeAtomic6. Quote the rule from the pinned validator source (cite the agave file and lines for the owner-change check at the toolchain/runtime version of record). Give a satisfier and a violator. Carry it as a hypothesis, NOT adopted, and send it to the owner through the other lead's batch. The proofs proceed conditionally on it.
+Next, round 9, ONE deliverable: with RuntimeOwnerChange8 as a named pending hypothesis, the per-WRITE Token-owner invariant and the receipt fold (vault endpoint amount = fold of the receipts' amountEffect3 effects).
+Status: target not yet established.
