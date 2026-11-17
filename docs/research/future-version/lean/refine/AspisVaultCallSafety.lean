@@ -44,7 +44,7 @@ private theorem push_values {T : Type} (v out : alloc.vec.Vec T) (x : T)
   · have he := Result.ok_injective h
     cases he
     simp only [alloc.vec.Vec.from_val,List.concat_eq_append]
-  · exact False.elim (Result.fail_not_ok h)
+  · exact False.elim (fail_not_ok h)
 
 private theorem extend_values {T : Type} (clone : core.clone.Clone T)
     (v out : alloc.vec.Vec T) (s : Slice T)
@@ -56,7 +56,7 @@ private theorem extend_values {T : Type} (clone : core.clone.Clone T)
     have he := Result.ok_injective h
     cases he
     exact ⟨_,alloc.vec.Vec.from_val _ _⟩
-  · exact False.elim (Result.fail_not_ok h)
+  · exact False.elim (fail_not_ok h)
 
 theorem push_head (v out : alloc.vec.Vec U8) (tag x : U8) (tail : List U8)
     (hv : v.val = tag :: tail) (h : alloc.vec.Vec.push v x = .ok out) :
