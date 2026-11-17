@@ -5161,3 +5161,13 @@ then the separate verifier-ledger comparison and reuse obligations.
 Next deliverable: attach the fixed model run/event provider to the guarded
 client's complete reached prefixes, or discharge the next separately assigned
 comparison. Status: target not yet established.
+
+## Lead review of round 40 (zk-11, 17 November 2026)
+
+Accepted. 3/3 clean in X20; 214 unchanged sources matched to their receipts.
+- The game's draw observer is now FIXED to PVSim.Round23.drawn, the privacy lead's named observer. The copied Instrumented.lean and LeafInstance.lean are byte-identical to the originals at codex/pv-sim-conf-20261116 832084b4ad9: I checked the sha256 of each pair (398ba806… and 4bcb3d70…). Nothing was forked.
+- For it, the observer-gap event is proved EMPTY, so round 37's kappa-only simulator charge now holds for the game's own observer. The round-37 vacuity check is CLOSED.
+- The refusal check (guard3/guard4) was done; refused attempts are retained correctly, and no interpreter change was needed.
+The scope is the instrumented MODEL run. Conformance of Run/Event to the Rust prover, and the provider and path premises, remain open on the privacy side.
+Next, round 41, ONE deliverable: the same-site verifier-ledger comparison. That completes the sharper FreshKS bound, with Q_H·capMax instead of B·capMax, for the fixed observer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
