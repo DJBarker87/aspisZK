@@ -6089,3 +6089,177 @@ Accepted as partial. 1/1 clean in X20.
 So the save inventory is not forced by the run. This is the same kind of gap as round 39's observer: a parameter left free. The fix is the same as round 40's: FIX the save inventory by definition from the privacy lead's source observer, using PVSim.Round23.source (Instrumented.lean:148), whose `opened` and `commitReads` fields record the actual openings and commitment reads of the run. Use the byte-identical copy already landed; do not fork.
 Next, round 46, ONE deliverable: fix the save inventory to PVSim.Round23.source's opened and commitReads, and prove that with it the cached receipts of an accepted reuse are associated with their historical instance (the "historical instance association").
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 46 — source-observer inventory obstruction and interpreter diff (17 November 2026)
+
+**Stopped under the brief's explicit insufficient-fields branch. Historical
+instance association is not established.** Fixing the projections to
+`PVSim.Round23.source.opened` and `.commitReads` removes observer choice,
+but those fields do not determine the historical saves or their association
+to cached receipts. No replacement hypothesis carrying that conclusion is
+introduced. No alternate Instrumented interpreter is created.
+
+Merged origin/future-version first, fast-forward from abd1a1bdfba to
+`ece1c23ae9c21b4afc94f13f5727ebf5f02655f4`. Read the round-45 lead review,
+/Users/dominic/ZK/AGENTS.md completely, and host p0/rr/LEAD-NOTES.md.
+Client pin: `dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (client-side prover
+change, owner-approved). Hashes and source inspection receipts are in
+[RR-LEAN-ROUND46-INPUTS.json](RR-LEAN-ROUND46-INPUTS.json).
+The landed Instrumented.lean and the host rr/src copy both hash to
+`398ba8067e461dd786d9810e623c9a0a125b76a69f6e694bef2535d78cca83c4`.
+It remains byte-identical and unmodified.
+
+### Fixed projections and the precise information loss
+
+The only permitted observer projections for this task are the following
+expressions (specification here, not new Lean declarations):
+
+```
+openedAt x h call := (PVSim.Round23.source x h call).opened
+commitReadsAt x h call := (PVSim.Round23.source x h call).commitReads
+completionAt x h call := (PVSim.Round23.source x h call).completion
+```
+
+There is no free observer parameter in these expressions. The last one
+contains explicit save events and must not be replaced by the first two.
+Instrumented.lean:111-112 collects only `.opening l` addresses, deduplicated
+in a Finset. It drops instance, root, position, chronological occurrence and
+whether that address was already cached. Instrumented.lean:121-127,157 marks
+`.query` events by their supplied `commit` Boolean at their read offset. It
+does not check the frame's role or give an instance identity. A `.save` has
+zero reads (:39), changes only completion (:68), and contributes to neither
+field. `.opening` also does not create a `.save` (:69-77).
+
+For arbitrary x, h, leaf l, frame f and answer a, compare these private event
+lists with identical coins and result:
+
+```
+A = [query f a false true (a, [])]
+B = [save l, query f a false true (a, [])]
+```
+
+Direct inspection of the definitions gives opened(A) = opened(B) = empty,
+commitReads(A) = commitReads(B) = {0}. Their tables, oracle answers, frames
+and receivedRoots are identical: a save changes only the completion trace.
+Their save inventories differ: A has none, B has l.saved. Replacing l by
+another instance's leaf still leaves those two projections unchanged. This
+is a definition-level information-loss diagnostic, not a newly compiled
+Lean theorem. It applies even if every commitment receipt is marked true;
+filtering to commitReads cannot repair it. For commit=false, A is exactly
+the already compiled Round45.queryOnly shape, with both projections empty.
+If h.table(frameAddress x f) = some cached, the receipt is cached in either
+case. Appending the same suffix preserves this ambiguity because saves
+consume no reads and change no table entry.
+
+The FULL source observer does distinguish A and B through `.completion`
+and save-time private values. The finding concerns the proposed inference
+from opened/commitReads, not indistinguishability of the entire observer.
+Even reading `.completion` fixes the save list only; there is no interpreter
+rule connecting a `.query` receipt to one of its instances. Event.query has
+frame/answer/flags/path-origin data but no CommitmentId (:23-24), and
+OwnFrame.node has only left/right states (AspisRR23Observers.lean:37).
+History has table/log/replies, with no saved-instance provenance
+(AspisRRHybrids.lean:33-36). readOne stores only address/value (:61-65).
+A cache hit therefore cannot recover its defining save from these fields.
+SavedRootUnique and SavedLabelUnique constrain existing saves, not their
+existence; round 45's clean diagnostic already proves both on its no-save
+trace. Fixing the projections does not exclude that trace.
+
+This does NOT exhibit an accepted forgery, a faithful client execution of A,
+or a counterexample to an accepted-reuse security theorem. ReusedAccept
+(AspisRRRootSplit.lean:23-24) supplies acceptance, new statement and parsed
+root membership; the current receipt observer includes every query answer.
+Round45.accepted_reuse_query yields the exact query, not an instance.
+Proving that acceptance plus source-faithful execution excludes the
+unassociated shapes requires the missing source/provider relation. We do
+not silently restrict Run or redefine Round40.own to discard receipts.
+
+### Refusal/retry source check at the required client pin
+
+Source inspection, not emitted refinement: prover.rs:13-31 constructs C1/C2
+and retains their commitments; :449-453 constructs the folded tree/root;
+:459-460 obtains Q22 and can refuse at trace_guard or guard4, BEFORE
+publish_compact (:466). Actual opening serialization is later at :508 and
+:581 onward. Hence reached commitment work does not imply any reached
+opening/publication. The guard3 refusal is at :1402-1407. ActivePole maps to
+Rejected at :398-402 with r1p-check; retry_attempt :953-960 advances to the
+next attempt on Rejected, aborts on another error and exhausts at the cap.
+An instrumentation repair must preserve all reached effects of these
+prefixes rather than infer historical inventories from successful openings.
+This record does not assert that every refusal has the same reached trees.
+
+### Needed interpreter diff for the privacy lead (not applied here)
+
+Make the change once in the privacy-owned interpreter and carrier modules,
+then land the same bytes here. The following is an interface change request,
+not an axiom, Prop field, assumption or completed implementation:
+
+1. Retain the existing source.opened and source.commitReads projections for
+   their actual meanings. Add an independent, ordered save inventory derived
+   from the actual `.save` events / source.completion, including call occurrence,
+   attempt, tree, root, position, label, and the event/read cut. LeafInstance
+   already supplies most leaf data, but completion saves omit the address.
+   If address linkage is needed, retain it from the source leaf as DATA.
+   Do not synthesize a save from an opening, query flag or final reply.
+2. Instrument commitment derivations with their actual roles: tree instance,
+   leaf/node position and level, child references and the query occurrence
+   producing the root. Record completed root associations at the point the
+   commitment is constructed, before downstream guards, independently of
+   eventual publication. Ordinary transcript/digest queries remain receipts
+   without a commitment role. These are source observations to validate,
+   not trusted annotations whose truth is assumed by a theorem.
+3. Maintain analysis-only persistent origin data across VisitTrace calls:
+   for each memo-table definition retain its defining occurrence and its
+   commitment derivation references when present. A cached read points to
+   that earlier occurrence; an ordinary/adversary-defined address can have
+   no saved instance. Preserve this distinction rather than invent ownership.
+   Derive the map by replay and prove its invariant; do not add a history
+   field asserting historical association. Initial entries need provenance
+   from the reachable execution prefix, not an arbitrary supplied save map.
+4. Preserve the ordered inventory and origins through guard3/guard4 refusal,
+   retry and bottom. Opening occurrences must retain instance/position before
+   deduplicating addresses for the existing opened-set bound. Do not erase a
+   refused attempt's root receipts merely because opened is empty. Namespace
+   call occurrences explicitly: CommitmentId currently has only attempt/tree
+   (AspisRR23Carriers.lean:62-65); do not silently treat attempt numbers as
+   globally unique or assume k=1/k<=8.
+5. Prove source/provider attachment for these DATA observations and the
+   replay origin invariant. Then prove historical association for the exact
+   accepted-reuse receipt in Round45.accepted_reuse_query. Any unassociated
+   ordinary/adversary-defined cached value still needs an explicit semantic
+   argument; adding the metadata alone does not prove all receipts saved.
+   Keep the adversary/KS public projection independent of analysis-only data.
+
+This is the needed diff in the RECORD, as requested. It is deliberately not
+implemented as a local fork. No security target or model definition changed.
+No new theorem/hypothesis/axiom was committed; no full-statement or axiom
+audit is applicable to a new theorem in this round.
+
+### Validation, reused evidence and handoff
+
+No compile launched: the explicit stop condition was reached by source
+inspection before any Lean edit. Thus new target/command/source hash/exit/
+wall/RSS/swap/axioms entries are not applicable, not zero-valued measurements.
+Reused, without rerun: Round45.cached_receipt_without_save and
+cached_receipt_immutable, source SHA256
+15aad4f897385bbd09ba7a9dc8dabbe9ad119630c0cf83cf813c30e247410441,
+receipt W/receipts/rr-r45-receipt-2 (exit 0, wall 0:02.16, RSS 4424660 KiB,
+swap 0), full statements and axiom audits in RR-LEAN-ROUND45-STATEMENTS.md
+and RR-LEAN-ROUND45-COMPILES.json. Their hypotheses remain the explicit cache
+hit, with no new assumption added. These are interpreter diagnostics only.
+Host X20 path file rechecked at SHA256
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2;
+HOLD absent at inspection. No native/emission/dependency objects used or
+rebuilt, no package or unchanged regression replay. Landing review receipt
+is RR-LEAN-ROUND46-LANDING.json; it checks a record-only change, not a proof.
+
+Out of scope: **authenticated missing-label case; conditional Q22 attachment;
+join (2), the hybrid law; join (3), WHSuccess; the endpoint.** No bound or
+closure of any of these is claimed.
+
+Handoff: source-fixed opened/commitReads do not determine saves or cached
+historical instance association. The needed privacy-owned interpreter diff
+is recorded above; the existing source remains byte-identical. Next
+deliverable: that source/provider provenance instrumentation and replay
+invariant, then the historical instance association on the same execution.
+Status: target not yet established.
