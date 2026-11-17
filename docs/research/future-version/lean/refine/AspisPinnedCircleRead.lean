@@ -26,7 +26,9 @@ theorem PinnedCircle0Physical : sem25Physical = HonestCompactValues.compactValue
   rw [slice_join proofBytes 4706 464 1392,slice_join proofBytes 5170 464 928,
     slice_join proofBytes 5634 464 464]
   rw [GammaSum0CompactRead,GammaSum1CompactRead,GammaSum2CompactRead,GammaSum3CompactRead]
-  rw [PinnedCircle0,compact_values_append,compact_values_append,compact_values_append]
+  change _ = HonestCompactValues.compactValues
+    (Fin.append GammaSum0Low (Fin.append GammaSum1Low (Fin.append GammaSum2Low GammaSum3Low)))
+  rw [compact_values_append,compact_values_append,compact_values_append]
 
 theorem PinnedCircle1Physical : sem26Physical = HonestCompactValues.compactValues PinnedCircle1 :=
   sem26Physical_read.symm.trans GammaSum4CompactRead
@@ -64,15 +66,19 @@ theorem PinnedGammaDecode : OpeningRecordCodec.decode .gamma (rowBytes pinnedPar
   have he : rowBytes pinnedParsed 27 = OpeningRecordCodec.encode (row := .gamma) GammaSum5Low := by
     change framed (expand 29 (slice proofBytes 7031 464)) = _
     rw [GammaSum5CompactRead,HonestCompactValues.compactValues_expand]
-    rfl
-  rw [he,OpeningRecordCodec.decode_encode]
+    exact gamma_framed GammaSum5Low
+  rw [he]
+  exact OpeningRecordCodec.decode_encode (row := .gamma) GammaSum5Low
 
 
 /-- All six vectors retain the codec's selected order, including extra and before-Z1. -/
 theorem PinnedYFromPayloads : SelectedOpeningClaims.Y PinnedCircle0 PinnedCircle1 GammaSum5Low =
     PinnedY := by
+  have h := circle_y_append GammaSum0Low GammaSum1Low GammaSum2Low GammaSum3Low GammaSum4Low GammaSum5Low
+  change SelectedOpeningClaims.Y PinnedCircle0 PinnedCircle1 GammaSum5Low = _ at h
+  rw [h]
   funext j l
-  fin_cases j <;> fin_cases l <;> rfl
+  fin_cases j <;> rfl
 
 #print axioms PinnedGammaDecode
 #print axioms PinnedYFromPayloads
