@@ -930,3 +930,243 @@ Corrected ruling:
 - Fold: up to that point the receipt fold holds. A CloseAccount of the vault is already in the UNMATCHED class (round 4); excluding it is the custody step. It needs the owner's or close authority's signature; the close authority is None and the owner is the PDA.
 Round 10 ONE deliverable: the corrected RuntimeOwnerChange8 contract, the CloseAccount-only Token owner clause, the prefix invariant, and the receipt fold up to the first vault CloseAccount.
 Status: target not yet established.
+
+## Round 10 — corrected owner-change row, CloseAccount prefix and receipt fold
+
+Status: target not yet established.
+
+The ONE conditional reduction is now proved in
+[AspisVaultClosePrefix10](../lean/refine/AspisVaultClosePrefix10.lean): Token
+ownership at every retained raw mutation predecessor before the first successful,
+committed-effect CloseAccount of the selected vault, and a **receipt-only** fold
+of the unchanged `amountEffect3` effects to that prefix endpoint. The selected
+CloseAccount itself and its body are excluded from this prefix; they remain in
+the unchanged round-4 **unmatched** class. No custody exclusion is asserted.
+The theorem concerns committed effects: a failed invocation's entire tentative
+subtree contributes neither writes nor receipts. It does not assert ownership
+at tentative writes in a discarded failed subtree or an amount theorem for a
+failed transaction.
+
+Merged `origin/future-version` first, fast-forward `2b7f2562e41` to
+`4dd7674a9de`. Read the complete repository AGENTS.md, the round-9 lead review
+and CORRECTED ruling, VAULT-CONFIG/ROUND13, and the full `Transactions13`,
+`CommittedTrace13`, `Root13`, `committed_sequence13` statements. No existing
+Lean/model/Rust/emission/library file was changed. The only existing file
+modified is this expressly requested append-only record. No wallet/key,
+transaction, deployment or cleanup operation was performed.
+
+### Corrected runtime row and SPL projection
+
+[contracts/RuntimeOwnerChange8.lean:28](../lean/refine/contracts/RuntimeOwnerChange8.lean#L28)
+defines `AspisContracts.RuntimeOwnerChange8` as exactly:
+
+```lean
+program = oldOwner ∧ writable = true ∧ ∀ b ∈ data, b = 0#u8
+```
+
+It is a **NAMED PENDING runtime row, NOT adopted**. Its source comment quotes
+all three rejection checks verbatim from Agave
+`c4b48df969a9e4f121e14a389bd7bec34c752507`,
+`transaction-context/src/instruction_accounts.rs:91–110`. Empty data satisfies
+the universal byte condition. There is no executable condition. The satisfier
+(:32) uses current program = old owner, writable=true, empty data; the violator
+(:36) uses a foreign current program with the other checks satisfied. These
+are logical row examples, not executed owner assignments. For any distinct
+requested replacement owner they respectively pass/fail these three checks;
+no sufficiency claim about allocation, reachability or other runtime operations
+is made. `Runtime8` applies this row only when an individual atom changes owner.
+
+[contracts/SPL_LEGACY_EXEC21_ownerChange8.lean:34](../lean/refine/contracts/SPL_LEGACY_EXEC21_ownerChange8.lean#L34)
+defines the new source-backed **projection of the adopted SPL-LEGACY-EXEC21
+semantics**, not a new adoption or a verification of the external processor.
+`TokenWrites8 ix body` retains every direct mutation and sequence; any program
+owner change of **any key** requires `instructionOp3 (ix,[]) = some (.close key)`.
+It explicitly retains the processor's no-CPI property (a call child is False),
+so no inclusive Token scope is added to descendant Token receipts. The reference
+processor `3d53b934b90d5b5d5716553fbcbf63aa20a07c70` calls `delete_account` only
+from CloseAccount (:706); its on-chain helper assigns System (:1043), then
+resizes data to zero (:1044). SetAuthority changes encoded token authority,
+not program ownership. The dispatcher and processor contain no CPI invocation.
+[ROUND10-SOURCES](VAULT-CONS-ROUND10-SOURCES.json) freshly verifies the exact
+source hashes and records the owner-assignment/call-site audit and excerpts.
+Physical decoder/program-image/body/mutation linkage remains an instance duty.
+
+### Exact theorem ledger and scope
+
+[ROUND10-STATEMENTS](VAULT-CONS-ROUND10-STATEMENTS.md) reproduces every new
+theorem's **full statement** and file:line; the referenced sources contain the
+full definitions, including every contract. All results are conditional local
+trace/source-projection reductions, not a composed conservation theorem or a
+physical deployment instance.
+
+| Theorem in `AspisVaultClosePrefix10.lean` | Line | Established / limit |
+|---|---:|---|
+| `direct_owner8` | 74 | A direct Token body's owner remains Token and every internal mutation has a Token-owned predecessor, unless its instruction closes the selected key; uses the source projection and raw threading, not assumed prefix ownership. |
+| `end_unstopped8` | 91 | Without a selected close, the computed prefix endpoint is the actual raw post-state. This is a helper implication, not a no-close assumption of the principal reduction. |
+| `receipt_append8` | 110 | Composition of two already related receipt-list folds; a list lemma, not transaction composition. |
+| `close_prefix10` | 123 | From the explicit raw/runtime/SPL/domain inputs and one entry-owner fact, derives prefix endpoint Token ownership, `PrefixOwners8` at **every** retained atom predecessor, and `ReceiptFold7` from the actual entry amount observation to the actual prefix-end amount observation. No raw-WRITE alternative remains in the amount fold. |
+| `all_occurrences10` | 194 | `allReceipts10` equals the receipt map of the unchanged `occurrences6` for every positional path and ancestor list. |
+| `direct_receipts10` | 209 | The source-projected direct Token body has no child invocation receipts. |
+| `receipt_prefix10` | 220 | The prefix receipts are an exact ordered list prefix of that complete traversal; if no selected close occurs they are the whole list. No sorting, deduplication or ancestry erasure. |
+| `committed_root_prefix10` | 266 | For any selected root occurrence of any committed transaction in the accepted round-13 sequence package, **derives** its entry-owner fact from `committed_sequence13`, then applies the same reduction to the complete raw tree. No raw-prefix-owner premise is added to Root13. |
+
+`stops8`, `prefixEnd8`, `prefixReceipts8` and `PrefixOwners8` use the same
+recursive stopping rule: atoms in order; sequences stop after the first stopped
+child; a successful foreign invocation expands its body; a successful Token
+CloseAccount of this key stops **at entry, before any mutation**; another Token
+instruction contributes its one inclusive G1 receipt and all its direct
+mutations to the owner audit. Failed invocation scopes have no committed effect.
+The endpoint is an actual threaded raw state, not a synthetic endpoint residual.
+Deletion stays `none` in the unchanged amount observation; it is not turned into
+a surviving zero account.
+
+The receipt list is explicitly **unfiltered**: it retains every successful
+invocation occurrence, including foreign/other-account calls, rather than
+claiming it equals the existing vault-meta-filtered `receipts6`. Each foreign
+receipt is identity under the unchanged `ReceiptStep7`; each Token receipt uses
+G1 on this selected account, including irrelevant-account cases. This retains
+all actual receipts and is compatible with round-4's raw receipt carrier; it
+does not invent an instruction or infer vault relevance from ancestry. The
+complete ordered-prefix link is proved against `occurrences6` itself. Every
+ancestor id and duplicate occurrence is retained. The fold is relational in
+`Option Nat`, exactly `ReceiptFold7`/`RawEffect3`, not yet a D/W/U sum or source
+attribution result. No unproved amount equation is a premise.
+
+### Every hypothesis and its justification
+
+1. Keys/program ids, physical states, instruction trees, `writes`, `exec`,
+   writable interpretation and ancestor list are data/interpretation parameters.
+   `Raw6 writes exec e` is the unchanged complete raw validity/threading relation;
+   the final root bridge obtains it from the adopted
+   `RUNTIME_CUSTODY21.traceComplete6` with the **same exec and writes** and actual
+   observed/validator identity. It is not inferred from Root13's boundary result.
+2. `Runtime8 writable program e` threads the immediate executing program at every
+   atom. It contains only the existing owner-only DATA rule
+   (`OwnerOnlyData7`, quoted in round 7) and the **pending RuntimeOwnerChange8**
+   necessary checks for an actual owner mutation. It contains no Token-prefix
+   invariant, receipt equation, amount fact or no-close premise. Actual runtime
+   atom granularity/current-program/writability/data linkage remains required.
+   Its writable predicate is an interpretation parameter for the per-mutation
+   rule, not an adopted concrete validator instance.
+3. `SPL_LEGACY_EXEC21.ownerChange8 token e` is the source-justified contextual
+   owner-mutation/no-CPI projection described above. It is global in accounts,
+   permits the real CloseAccount owner assignment, and contains no vault owner
+   invariant or amount-balance equation. It is conditional on instantiating the
+   adopted full Token semantics with the exact supplied tree. No false universal
+   owner-preservation hypothesis is retained from the round-7 ruling.
+4. `SPL_LEGACY_EXEC21.amountEffect3 exec token` is unchanged G1, using that same
+   `exec`. `AmountDomain6 token key e` is exactly its existing Initialized,
+   165-byte, non-native call-input domain, not Frozen coverage or an amount
+   equation. No new arithmetic, no-wrap or PlatformWord64 premise is introduced.
+5. The generic induction starts with a single entry-owner equality and a foreign
+   outer context. These are induction inputs, not per-write facts. The root
+   bridge **discharges the entry-owner equality** from `committed_sequence13`'s
+   actual root-boundary custody result and `Initial11`; Token≠System supplies
+   the outer context. A root is a call, so the artificial enclosing context does
+   not govern any root-body atom: the root instruction id replaces it.
+6. The root bridge retains the entire unchanged round-13 package: Initial11,
+   Canonical11, token≠system, `∀ t ∈ ts, CommittedTrace13 ... t`, ordered
+   `Transactions13`, the physical base `before key = initial`, and positional
+   transaction/root membership. Every Root13/source/SDK/primitive/fidelity/
+   preprocessing hypothesis remains expanded in
+   [ROUND13](VAULT-CONFIG-ROUND13.md#every-hypothesis-and-its-justification).
+   **EntryOwner remains named and pending inside Root13**. It is not replaced
+   by a new endpoint or prefix assertion. **RuntimeAtomic6 remains named and
+   pending for failed transactions**; it is neither used nor discharged by this
+   committed-root theorem. No claim that fees or nonce rollback equal original
+   physical endpoints is added.
+7. Helpers ABOUT folds/source shapes take those inductive relations as ordinary
+   theorem inputs. The actual reduction constructs its receipt fold; it never
+   assumes that fold or an endpoint amount equation for actual execution.
+
+### Validation and receipts
+
+[ROUND10-COMPILES](VAULT-CONS-ROUND10-COMPILES.json) retains every attempt's
+exact target, expanded command/LEAN_PATH, source SHA256, source revision, exit,
+wall time, peak RSS, swaps, stdout (including complete axiom output), stderr,
+cgroup admission and limits. [ROUND10-INPUTS](VAULT-CONS-ROUND10-INPUTS.json)
+identifies the final exact source hashes. All sources were committed before
+host compilation. Final source revision: `a1a0cc36dd6`.
+
+| Attempt (`VAULT-CONS-r10-`) | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---:|---:|---:|---:|
+| runtime-01 | 0 | 0:01.78 | 4,702,108 | 0 |
+| spl-01 | 1 | 0:00.08 | 202,600 | 0 |
+| runtime-flat-01 (final runtime) | 0 | 0:01.79 | 4,701,840 | 0 |
+| spl-flat-01 (final SPL) | 0 | 0:01.71 | 4,699,984 | 0 |
+| prefix-01 | 1 | 0:01.98 | 4,711,604 | 0 |
+| prefix-02 | 0 | 0:01.97 | 4,720,484 | 0 |
+| prefix-03 | 1 | 0:02.13 | 4,717,696 | 0 |
+| prefix-04 | 1 | 0:02.28 | 4,716,144 | 0 |
+| prefix-05 (final reduction/bridge/audit) | 0 | 0:02.15 | 4,728,480 | 0 |
+
+The first SPL attempt exposed Lean's first-directory resolution for `contracts`:
+the read-only rekey overlay shadows new contract submodules in the lane overlay.
+The corrected command compiles the two contract files with their own directory
+as module root, yielding flat module imports/objects entirely in vcons. Their
+required keyed source filenames and Prop names are retained; no read-only overlay
+was written, reordered, or copied. Recompiling the runtime file under the flat
+module root was required environment/module-identity evidence, not an unchanged
+gate rerun. Prefix-01/02 fixed endpoint definitional simplifications; prefix-03
+added the new occurrence-prefix audit and committed-sequence bridge; prefix-04/05
+fixed explicit positional list rewrites and removed a redundant final tactic.
+Failed elaboration axiom output is failure evidence only. The final audits are
+clean. There was no memory failure, cap increase, swap or full manifest replay.
+
+Every launch checked HOLD immediately beforehand and used a serial
+`FV_CAP_G=8 fv_slot.sh` scope, timeout 180 s, Lean
+`-j1 -M7000 -DElab.async=false`, MemoryHigh 6 GiB, MemoryMax 8 GiB,
+MemorySwapMax 0, with admission/reservation receipts. The fresh-X21 lane overlay
+is `W/p0/vcons/objs-x21`. Path order remains exactly:
+`W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21 : W/p0/vcons/objs-x21 : $(cat W/x21env/env/lean_path_joint.txt)`.
+The preceding overlays stayed read-only. The X21 joint root is before its pinned
+library roots; no retired lane overlay appears.
+
+[ROUND10-REUSE](VAULT-CONS-ROUND10-REUSE.json) freshly hashes all **1,380**
+accepted round-7 host fingerprints: **all match**, including the complete
+round-13 dependency objects, unchanged G1/raw trace modules, sealed program
+roots and raw emissions. Six new source/flat-object fingerprints are added.
+Pool emission remains **4d5140e0925**, pin **25693841f3e**. Raw Pool Funs/Types
+hashes remain `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc`
+and `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`.
+The unchanged round-7 and VAULT-CONFIG round-13 receipts are reused by reference;
+no unchanged gate is rerun. Host replacements used `.new` then rename within
+the lane directory only; no deletion or object-tree copying.
+
+[ROUND10-AXIOMS](VAULT-CONS-ROUND10-AXIOMS.json) records **10 final theorem
+audits**. Only propext, Classical.choice, Quot.sound and pinned emitted externals
+appear; every emitted external is mapped to its exact accepted trust row and
+declaration provenance, reused from ROUND7-AXIOMS. The committed-root bridge
+inherits the unchanged source/configuration package's externals. No new axiom,
+forbidden or unmapped dependency appears. These are focused X21 checks with
+hash-verified reuse, not a complete release replay.
+
+[ROUND10-LANDING](VAULT-CONS-ROUND10-LANDING.json) records
+`review_landing.py HEAD origin/future-version`; Pool-dependent credit uses the
+new exact-source **X21** receipts. Review checks landing/evidence consistency,
+not adoption or physical release instantiation.
+
+**Out of scope: custody exclusion of unmatched debits (round 6); Frozen-input
+coverage; composition; the composed conservation proof; the deployment
+observation; NULLIFIER and double-spend.**
+
+### Handoff
+
+Established: the corrected named pending runtime checks with satisfier/violator;
+a source-backed CloseAccount-only Token program-owner projection; induction of
+Token ownership at every committed-effect raw mutation predecessor before the
+first selected close; the receipt-only amountEffect3 prefix fold; exact complete
+ordered-occurrence prefix linkage; and the root-entry bridge from the unchanged
+committed_sequence13 package. The selected close remains unmatched, not excluded.
+
+Assumptions retained: full operational round-13/source/SDK/runtime packages,
+G1's Initialized/non-native domain, complete raw trace and physical decoder/body/
+mutation linkage. RuntimeOwnerChange8, EntryOwner and RuntimeAtomic6 are named
+pending; no adoption or deployment instance is claimed. Validation run: focused
+X21 attempts and ten clean final audits. Reused: all 1,380 accepted fingerprints
+match; unchanged gates were not rerun. Remaining blocker: exclude unmatched
+vault debits/CloseAccount using the existing custody/source/signer facts, then
+handle Frozen inputs and later amount composition. Next deliverable: the custody
+exclusion step, retaining CloseAccount's actual System-owner/deletion behavior.
+
+Status: target not yet established.

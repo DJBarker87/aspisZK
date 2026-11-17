@@ -1,0 +1,70 @@
+{
+  "source_audit_only": true,
+  "external_sources": [
+    {
+      "name": "Token processor",
+      "url": "https://raw.githubusercontent.com/solana-program/token/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs",
+      "sha256": "400cdf9d6d5d18cb3cade83abda7ad4ffb3894ede5e29c189cf8fa2dfa5160a1",
+      "bytes": 52535,
+      "excerpts": [
+        {
+          "first_line": 671,
+          "last_line": 709,
+          "text": "    pub fn process_close_account(program_id: &Pubkey, accounts: &[AccountInfo]) -> ProgramResult {\n        let account_info_iter = &mut accounts.iter();\n        let source_account_info = next_account_info(account_info_iter)?;\n        let destination_account_info = next_account_info(account_info_iter)?;\n        let authority_info = next_account_info(account_info_iter)?;\n\n        if Self::cmp_pubkeys(source_account_info.key, destination_account_info.key) {\n            return Err(ProgramError::InvalidAccountData);\n        }\n\n        let source_account = Account::unpack(&source_account_info.data.borrow())?;\n        if !source_account.is_native() && source_account.amount != 0 {\n            return Err(TokenError::NonNativeHasBalance.into());\n        }\n\n        let authority = source_account\n            .close_authority\n            .unwrap_or(source_account.owner);\n        if !source_account.is_owned_by_system_program_or_incinerator() {\n            Self::validate_owner(\n                program_id,\n                &authority,\n                authority_info,\n                account_info_iter.as_slice(),\n            )?;\n        } else if !solana_sdk_ids::incinerator::check_id(destination_account_info.key) {\n            return Err(ProgramError::InvalidAccountData);\n        }\n\n        let destination_starting_lamports = destination_account_info.lamports();\n        **destination_account_info.lamports.borrow_mut() = destination_starting_lamports\n            .checked_add(source_account_info.lamports())\n            .ok_or(TokenError::Overflow)?;\n\n        **source_account_info.lamports.borrow_mut() = 0;\n        delete_account(source_account_info)?;\n\n        Ok(())\n    }"
+        },
+        {
+          "first_line": 922,
+          "last_line": 924,
+          "text": "            TokenInstruction::CloseAccount => {\n                msg!(\"Instruction: CloseAccount\");\n                Self::process_close_account(program_id, accounts)"
+        },
+        {
+          "first_line": 1029,
+          "last_line": 1045,
+          "text": "#[cfg(not(target_os = \"solana\"))]\nfn delete_account(account_info: &AccountInfo) -> Result<(), ProgramError> {\n    account_info.assign(&system_program::id());\n    let mut account_data = account_info.data.borrow_mut();\n    let data_len = account_data.len();\n    unsafe {\n        solana_program_memory::sol_memset(*account_data, 0, data_len);\n    }\n    Ok(())\n}\n\n/// Helper function to totally delete an account on-chain\n#[cfg(target_os = \"solana\")]\nfn delete_account(account_info: &AccountInfo) -> Result<(), ProgramError> {\n    account_info.assign(&system_program::id());\n    account_info.resize(0)\n}"
+        }
+      ],
+      "owner_or_cpi_mentions": [
+        {
+          "line": 706,
+          "text": "        delete_account(source_account_info)?;"
+        },
+        {
+          "line": 1030,
+          "text": "fn delete_account(account_info: &AccountInfo) -> Result<(), ProgramError> {"
+        },
+        {
+          "line": 1031,
+          "text": "    account_info.assign(&system_program::id());"
+        },
+        {
+          "line": 1042,
+          "text": "fn delete_account(account_info: &AccountInfo) -> Result<(), ProgramError> {"
+        },
+        {
+          "line": 1043,
+          "text": "    account_info.assign(&system_program::id());"
+        }
+      ]
+    },
+    {
+      "name": "Agave transaction-context 4.2.1",
+      "url": "https://raw.githubusercontent.com/anza-xyz/agave/c4b48df969a9e4f121e14a389bd7bec34c752507/transaction-context/src/instruction_accounts.rs",
+      "sha256": "d55be03bca6708e41b5d92a3fc24da0791c0d0bfb89cd4cc2e4969d6f91bdc79",
+      "bytes": 14201,
+      "excerpts": [
+        {
+          "first_line": 83,
+          "last_line": 112,
+          "text": "\n    /// Returns the owner of this account (transaction wide)\n    #[inline]\n    pub fn get_owner(&self) -> &Pubkey {\n        self.account.owner()\n    }\n\n    /// Assignes the owner of this account (transaction wide)\n    pub fn set_owner(&mut self, pubkey: &[u8]) -> Result<(), InstructionError> {\n        // Only the owner can assign a new owner\n        if !self.is_owned_by_current_program() {\n            return Err(InstructionError::ModifiedProgramId);\n        }\n        // and only if the account is writable\n        if !self.is_writable() {\n            return Err(InstructionError::ModifiedProgramId);\n        }\n        // and only if the data is zero-initialized or empty\n        if !is_zeroed(self.get_data()) {\n            return Err(InstructionError::ModifiedProgramId);\n        }\n        // don't touch the account if the owner does not change\n        if self.get_owner().to_bytes() == pubkey {\n            return Ok(());\n        }\n        self.touch()?;\n        self.account.copy_into_owner_from_slice(pubkey);\n        Ok(())\n    }\n"
+        },
+        {
+          "first_line": 373,
+          "last_line": 383,
+          "text": "fn is_zeroed(buf: &[u8]) -> bool {\n    const ZEROS_LEN: usize = 1024;\n    const ZEROS: [u8; ZEROS_LEN] = [0; ZEROS_LEN];\n    let mut chunks = buf.chunks_exact(ZEROS_LEN);\n\n    #[expect(clippy::indexing_slicing)]\n    {\n        chunks.all(|chunk| chunk == &ZEROS[..])\n            && chunks.remainder() == &ZEROS[..chunks.remainder().len()]\n    }\n}"
+        }
+      ],
+      "owner_or_cpi_mentions": []
+    }
+  ],
+  "reused_source_audit": "VAULT-CONS-ROUND9-INPUTS.json"
+}
