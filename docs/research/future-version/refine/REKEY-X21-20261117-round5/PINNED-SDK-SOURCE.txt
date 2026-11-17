@@ -1,0 +1,67 @@
+path: /Users/dominic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-pubkey-2.4.0/src/lib.rs
+sha256: a667b28ce392328ef9ef3a6a4ef24606e9c764d58c9c536afe1d22a191898a24
+
+799:     #[cfg(any(target_os = "solana", feature = "curve25519"))]
+800:     pub fn find_program_address(seeds: &[&[u8]], program_id: &Pubkey) -> (Pubkey, u8) {
+801:         Self::try_find_program_address(seeds, program_id)
+802:             .unwrap_or_else(|| panic!("Unable to find a viable program address bump seed"))
+803:     }
+804: 
+805:     /// Find a valid [program derived address][pda] and its corresponding bump seed.
+806:     ///
+807:     /// [pda]: https://solana.com/docs/core/cpi#program-derived-addresses
+808:     ///
+809:     /// The only difference between this method and [`find_program_address`]
+810:     /// is that this one returns `None` in the statistically improbable event
+811:     /// that a bump seed cannot be found; or if any of `find_program_address`'s
+812:     /// preconditions are violated.
+813:     ///
+814:     /// See the documentation for [`find_program_address`] for a full description.
+815:     ///
+816:     /// [`find_program_address`]: Pubkey::find_program_address
+817:     // If target_os = "solana", then the function will use
+818:     // syscalls which bring no dependencies.
+819:     // When target_os != "solana", this should be opt-in so users
+820:     // don't need the curve25519 dependency.
+821:     #[cfg(any(target_os = "solana", feature = "curve25519"))]
+822:     #[allow(clippy::same_item_push)]
+823:     pub fn try_find_program_address(seeds: &[&[u8]], program_id: &Pubkey) -> Option<(Pubkey, u8)> {
+824:         // Perform the calculation inline, calling this from within a program is
+825:         // not supported
+826:         #[cfg(not(target_os = "solana"))]
+827:         {
+828:             let mut bump_seed = [u8::MAX];
+829:             for _ in 0..u8::MAX {
+830:                 {
+831:                     let mut seeds_with_bump = seeds.to_vec();
+832:                     seeds_with_bump.push(&bump_seed);
+833:                     match Self::create_program_address(&seeds_with_bump, program_id) {
+834:                         Ok(address) => return Some((address, bump_seed[0])),
+835:                         Err(PubkeyError::InvalidSeeds) => (),
+836:                         _ => break,
+837:                     }
+838:                 }
+839:                 bump_seed[0] -= 1;
+840:             }
+841:             None
+842:         }
+843:         // Call via a system call to perform the calculation
+844:         #[cfg(target_os = "solana")]
+845:         {
+846:             let mut bytes = [0; 32];
+847:             let mut bump_seed = u8::MAX;
+848:             let result = unsafe {
+849:                 crate::syscalls::sol_try_find_program_address(
+850:                     seeds as *const _ as *const u8,
+851:                     seeds.len() as u64,
+852:                     program_id as *const _ as *const u8,
+853:                     &mut bytes as *mut _ as *mut u8,
+854:                     &mut bump_seed as *mut _ as *mut u8,
+855:                 )
+856:             };
+857:             match result {
+858:                 SUCCESS => Some((Pubkey::from(bytes), bump_seed)),
+859:                 _ => None,
+860:             }
+861:         }
+862:     }

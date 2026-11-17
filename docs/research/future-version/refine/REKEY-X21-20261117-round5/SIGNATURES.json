@@ -1,0 +1,62 @@
+{
+  "AspisPoolFixedIds": {
+    "method": "UTF-8 top-level declaration keyword through byte before :=, including every binder and result",
+    "before": [
+      {
+        "name": "resultKey_ok",
+        "signature": "theorem resultKey_ok (fallback key : solana_pubkey.Pubkey) :\n    resultKey fallback (.ok key) = key ",
+        "line": 25
+      },
+      {
+        "name": "stored_match_address",
+        "signature": "theorem stored_match_address\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (seeds : Slice (Slice U8)) (program key : solana_pubkey.Pubkey)\n    (h : registry.stored_bump_address_matches seeds program key = .ok true) :\n    solana_pubkey.Pubkey.create_program_address seeds program = .ok (.Ok key) ",
+        "line": 57
+      },
+      {
+        "name": "vault_check_stored_address",
+        "signature": "theorem vault_check_stored_address\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (program pool key : solana_pubkey.Pubkey) (hints : vault.VaultBumpHintsV1)\n    (h : vault.withdrawal_vault_address_ok_v1 program pool key (some hints) = .ok true) :\n    storedAddress program pool vault.POOL_V1_VAULT_TOKEN_ACCOUNT_SEED hints.vault_token_account =\n      .ok (.Ok key) ",
+        "line": 76
+      },
+      {
+        "name": "authority_check_stored_address",
+        "signature": "theorem authority_check_stored_address\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (program pool key owner authority : solana_pubkey.Pubkey)\n    (executable signer writable empty : Bool) (hints : vault.VaultBumpHintsV1) (bump : U8)\n    (h : vault.withdrawal_vault_authority_v1 program pool key owner executable signer writable empty\n      (some hints) = .ok (.Ok (authority,bump))) :\n    storedAddress program pool vault.POOL_V1_VAULT_AUTHORITY_SEED hints.vault_authority =\n      .ok (.Ok key) ",
+        "line": 92
+      },
+      {
+        "name": "identity_plan_fixed_keys",
+        "signature": "theorem identity_plan_fixed_keys\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (program pool destination : solana_pubkey.Pubkey)\n    (identity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (hints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (accounts : Slice solana_account_info.AccountInfo) (amount : U32)\n    (p : vault.LegacyWithdrawalTransferPlanV1)\n    (h : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program pool (identity pool)\n      accounts destination amount (some (hints pool)) = .ok (.Ok p)) :\n    p.vault = (fixedPoolIds program identity hints).vaultOf pool \u2227\n    p.authority = (fixedPoolIds program identity hints).authorityOf pool \u2227\n    p.mint = (fixedPoolIds program identity hints).mintOf pool ",
+        "line": 112
+      }
+    ],
+    "after": [
+      {
+        "name": "resultKey_ok",
+        "signature": "theorem resultKey_ok (fallback key : solana_pubkey.Pubkey) :\n    resultKey fallback (.ok key) = key ",
+        "line": 25
+      },
+      {
+        "name": "stored_match_address",
+        "signature": "theorem stored_match_address\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (seeds : Slice (Slice U8)) (program key : solana_pubkey.Pubkey)\n    (h : registry.stored_bump_address_matches seeds program key = .ok true) :\n    solana_pubkey.Pubkey.create_program_address seeds program = .ok (.Ok key) ",
+        "line": 57
+      },
+      {
+        "name": "vault_check_stored_address",
+        "signature": "theorem vault_check_stored_address\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (program pool key : solana_pubkey.Pubkey) (hints : vault.VaultBumpHintsV1)\n    (h : vault.withdrawal_vault_address_ok_v1 program pool key (some hints) = .ok true) :\n    storedAddress program pool vault.POOL_V1_VAULT_TOKEN_ACCOUNT_SEED hints.vault_token_account =\n      .ok (.Ok key) ",
+        "line": 76
+      },
+      {
+        "name": "authority_check_stored_address",
+        "signature": "theorem authority_check_stored_address\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (program pool key owner authority : solana_pubkey.Pubkey)\n    (executable signer writable empty : Bool) (hints : vault.VaultBumpHintsV1) (bump : U8)\n    (h : vault.withdrawal_vault_authority_v1 program pool key owner executable signer writable empty\n      (some hints) = .ok (.Ok (authority,bump))) :\n    storedAddress program pool vault.POOL_V1_VAULT_AUTHORITY_SEED hints.vault_authority =\n      .ok (.Ok key) ",
+        "line": 92
+      },
+      {
+        "name": "identity_plan_fixed_keys",
+        "signature": "theorem identity_plan_fixed_keys\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (program pool destination : solana_pubkey.Pubkey)\n    (identity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (hints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (accounts : Slice solana_account_info.AccountInfo) (amount : U32)\n    (p : vault.LegacyWithdrawalTransferPlanV1)\n    (h : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program pool (identity pool)\n      accounts destination amount (some (hints pool)) = .ok (.Ok p)) :\n    p.vault = (fixedPoolIds program identity hints).vaultOf pool \u2227\n    p.authority = (fixedPoolIds program identity hints).authorityOf pool \u2227\n    p.mint = (fixedPoolIds program identity hints).mintOf pool ",
+        "line": 112
+      }
+    ],
+    "byte_identical": true,
+    "old_sha256": "8cfe7fe2bf2a3bfd074f76928a9f30ead1b2b5059281943b7e98f3b6096c296c",
+    "new_sha256": "8cfe7fe2bf2a3bfd074f76928a9f30ead1b2b5059281943b7e98f3b6096c296c"
+  }
+}
