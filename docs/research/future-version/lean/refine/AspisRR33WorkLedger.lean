@@ -56,7 +56,6 @@ theorem game_work
         ((eval H (Prove_h sample entry i (nc j) (pc j))).2.1::hs) q
       simp only [Prove_h, eval_bind, eval, List.append_nil] at tail ⊢
       simp only [game, Prove_h, eval_bind, eval, List.append_nil, List.length_append]
-      dsimp only at tail
       nlinarith
 
 /-- B for the pre-verifier prover, from ONE runtime adversary budget and a
