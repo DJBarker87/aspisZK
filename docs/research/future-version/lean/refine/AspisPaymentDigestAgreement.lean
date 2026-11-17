@@ -50,7 +50,7 @@ open Lean Elab Tactic Meta in
 elab "codec_simp" : tactic => withoutRecover <| withMainContext do
   let before ← getMainTarget
   evalTactic (← `(tactic| simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,
-    Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,Aeneas.Std.lift,mapInner,id_eq,core.convert.FromSame.from,
+    Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,Aeneas.Std.lift,mapInner,id_eq,core.convert.FromSame.from,
     poolPoolV1PaymentStatementFormatError]))
   if (← getGoals).isEmpty then return
   if before == (← getMainTarget) then throwError "no simplification progress"
