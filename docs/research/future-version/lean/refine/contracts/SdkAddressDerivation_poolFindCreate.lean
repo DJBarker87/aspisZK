@@ -57,7 +57,8 @@ theorem unit_satisfier : findCreateRelation
     cases k
     rfl
   · intro s
-    simp only [search, bind_ok]
+    rw [search]
+    rfl
 
 /-- Find-success/create-Err cannot satisfy the contract. -/
 theorem unit_violator : ¬ findCreateRelation
