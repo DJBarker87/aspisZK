@@ -52,11 +52,21 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
 
 open Lean Elab Tactic Meta in
 elab "registry_take" : tactic => do
+  withMainContext do
+    let hid ← getFVarId (mkIdent `h)
+    let ty ← inferType (mkFVar hid)
+    let some (_,lhs,_) := ty.eq? | throwError "not equality"
+    let name := lhs.getAppFn.constName?.getD Name.anonymous
+    unless name.toString.endsWith ".bind" || name == ``Bind.bind do
+      throwError "not a source bind: {name}"
   let h := mkIdent `h
   let x := mkIdent `x
   let y := mkIdent `y
   let hx := mkIdent `hx
-  evalTactic (← `(tactic| obtain ⟨$x:ident,$hx:ident,$h:ident⟩ := bind_ok_inv _ _ _ $h:ident))
+  let hn := mkIdent `hnext
+  evalTactic (← `(tactic| obtain ⟨$x:ident,$hx:ident,$hn:ident⟩ := bind_ok_inv _ _ _ $h:ident))
+  evalTactic (← `(tactic| clear $h:ident))
+  evalTactic (← `(tactic| rename $hn:ident => $h:ident))
   withMainContext do
     let xid ← getFVarId x
     let ty ← inferType (mkFVar xid)
@@ -92,8 +102,9 @@ macro "registry_walk" : tactic => `(tactic|
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.result.Result.map_err,okContract,bind_ok,Aeneas.Std.lift,Aeneas.Std.uncurry] at h
      first
-     | (split at h)
-     | registry_take))
+     | registry_take
+     | (unfold registry.authenticate_verifier_selection_v2 at h)
+     | (split at h)))
 
 /-- Both registry policies force selection equality at the entry read. -/
 theorem registry_selection_read
