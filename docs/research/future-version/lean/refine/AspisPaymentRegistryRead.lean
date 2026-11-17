@@ -60,9 +60,11 @@ macro "registry_walk" : tactic => `(tactic|
              <;> first | assumption | exact registry_v2_entry_id _ _ _ _ _ _ _ _ h)
   | (simp only [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.result.Result.map_err,bind_ok,Aeneas.Std.uncurry] at h)
-  | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
-  | (split at h))
+      core.result.Result.map_err,core.result.Result.ok,bind_ok,Aeneas.Std.uncurry] at h
+     first
+     | (obtain ⟨⟨x,y⟩,hx,h⟩ := bind_ok_inv _ _ _ h)
+     | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
+     | (split at h)))
 
 /-- Both registry policies force selection equality at the entry read. -/
 theorem registry_selection_read (pool : solana_pubkey.Pubkey)
