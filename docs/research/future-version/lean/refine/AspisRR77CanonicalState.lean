@@ -39,6 +39,12 @@ theorem actual_ordinary (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   simp only [UnifiedSampler.absorb,absorbA,advanceA,Addr.toBytes_ofBytes]
   rfl
 
+theorem actual_statement (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
+    (x : Public) (pf : LiteralProtocol.Proof) (r : Nat) :
+    (LiteralTranscript.erasePrefix ((LiteralByteProtocol.protocol D).transcript H x pf r)).statement = x := by
+  change ((LiteralByteProtocol.protocol D).transcript H x pf r).statement = x
+  exact AspisRows40.Literal.transcript_statement _ H x pf r
+
 theorem actual_reseed (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (x : Public) (pf : LiteralProtocol.Proof) (b : SelectedTranscriptParams.Message)
     (shape : LiteralTranscript.erase (pf 26) = .payload b) :
@@ -51,7 +57,7 @@ theorem actual_reseed (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     RawCutLiteralStateSuccessor.reseed_payload_state H _ b]
   have statement : (LiteralTranscript.erasePrefix
       ((LiteralByteProtocol.protocol D).transcript H x pf 26)).statement = x := by
-    exact AspisRows40.Literal.transcript_statement _ H x pf 26
+    exact actual_statement D H x pf 26
   rw [statement]
   simp only [OpeningReseedFrame.addr,UnifiedSampler.absorb,absorbA,advanceA,Addr.toBytes_ofBytes]
   rfl
@@ -134,6 +140,7 @@ theorem actual_before (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
 
 #print axioms sampler_erased
 #print axioms actual_ordinary
+#print axioms actual_statement
 #print axioms actual_reseed
 #print axioms semantic_build_step
 #print axioms opening_build_step
