@@ -824,3 +824,66 @@ statement/receipt/axiom/identity records. Symbolic count and codec lemmas replac
 concrete transcript reduction; no resource or recursion limit was raised.
 
 Status: target not yet established.
+
+## Round 31 — restored readback and authentication integration
+
+17 November 2026. **Milestones 14 and 15 remain OPEN.** Milestones 1–13 retain
+their previously accepted local scopes; none is reopened or relabelled as
+acceptance. The exact `model_accepted_run` statement at the start of this
+record is unchanged. No acceptance, Checks, semantic-endpoint, collision-free,
+runtime or completeness hypothesis has been introduced on that target.
+
+The following milestone-14 sub-obligations are **CLOSED locally**:
+
+- Full stored opening-stage serialization: rows 25–31 read to the two circle
+  records, all 29 gamma/Y values, the inactive claim, both polynomials and all
+  64 final claims. The second polynomial's root and coefficients are read
+  jointly across their physical regions (`HonestStoredOpening.later_rows`).
+- Actual restored-row readback, including selected C1/C2/V annotations, the
+  semantic prefix and actual ordinary challenges (`HonestRestoredOpening`,
+  `HonestRestoredMatching.matching_read`). These are the words selected by the
+  unchanged byte-derived reader, not an assumed equality to the global ideal
+  encoded words.
+- Forward success of the actual source-input reader with independently
+  constructed public/late fields and exact matching-data readback
+  (`HonestRestoredInput.source_input`).
+- Commitment-root readback and authenticated slots on the full parsed wire
+  (`HonestStoredRoots.roots`, `HonestStoredAuthentication.authenticated`).
+- A joint construction on the same actual forty-row causal run: full
+  `parseReachedS`, actual chosen query decode, all three `verifyMerged` calls,
+  their composition, and source-input success
+  (`HonestAuthenticatedReadRun.constructed`). This theorem has typed data
+  parameters only. It has no acceptance or terminal-equation premise.
+
+Root computations are named by the transparent `HonestFrozenRoots.roots` and
+kept locally opaque during composition. This avoids expansion of depth-18
+Merkle trees and does not change H, the model, or the computed roots. The final
+joint compile takes 4.79 seconds under the unchanged 8 GiB/no-swap cap.
+
+**Still open for milestone 14:** instantiate semantic and opening payloads
+jointly with the placed honest construction; prove the relevant selected-word
+fibres/functional agreement rather than global-word equality by assumption;
+prove the terminal boundary, semantic, first-batch and final equations on the
+restored data; establish the derived row-33 reader/claims and six actual
+certificate pairs; and assemble the unchanged terminal decision/ModelAccepts.
+A concrete boundary-projection draft timed out in definitional comparison;
+it is failed evidence, not a counterexample or a boundary theorem. The draft
+and failure/replacement history are retained in `P3-JOIN-R31-PENDING.md` and the
+compile receipts. Limits were not raised.
+
+**Milestone 15:** still requires `model_accepted_run` itself and the experiment
+flag from `Transport.experiment_acceptance`. Pinned-proof/SHA provenance
+remains a separate stronger gate.
+
+The final oracle remains the single total H from the accepted causal schedule.
+It must answer, and the reused uniform reached-prefix theorems prove it answers,
+**theta = mu = 0**, and **chi = eta = 0**, at the actual transcript addresses.
+The actual query continuation and gamma image are retained. Round 30 supplies
+the causal chronology/distinct later ordinary addresses and consistency; this
+round does not replace that oracle with independent value assignments.
+
+Validation and the one launch-overlap rule violation are recorded explicitly
+in the Round 31 section of `P3-JOIN-20261116.md`. No complete milestone is
+closed by the new sub-obligation results alone.
+
+Status: target not yet established.
