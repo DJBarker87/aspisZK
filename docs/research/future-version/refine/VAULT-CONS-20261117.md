@@ -262,3 +262,11 @@ Out of scope: **G2 receipt completeness (round 3); the composed conservation pro
 Handoff: established source counterexamples to the literal universal unchanged-amount clause and universal D/W/U agreement clause; no G1 closure. No trust added. Validation run: fresh source hash checks and tiny byte arithmetic; existing compiles reused only as prior context. Remaining blocker: the requested statements are false on their stated domains. Recommended next deliverable: non-native amount contract and honest per-case classification, retaining unmatched-debit obligations for source exclusion. Status: target not yet established.
 
 Landing review: [ROUND2-LANDING](VAULT-CONS-ROUND2-LANDING.json), exact requested command, exit 0 at `aedb6228e78`. It reports zero Lean files and zero X21 compiles; this supplies no Pool-dependent proof credit. The sole modified pre-existing file is this explicitly requested Round 2 append.
+
+## Lead review of round 2 (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. Both counterexamples are against MY brief, not the source.
+(1) SyncNative changes the amount of an Initialized NATIVE account, so "every other instruction leaves the amount unchanged" is false in general. The vault is non-native: is_native is None in round 1's Clean, and committed_sequence13 preserves it. So the projection is restricted to NON-NATIVE accounts.
+(2) Burn decreases the amount while round 1's contribution1 gives zero, so universal contribution/delta equality is false. That is intended: a Burn of the vault is an UNMATCHED DEBIT, to be excluded by custody (a Burn needs the owner's or delegate's signature; the owner is the PDA, there is no delegate, and nonPool_signer_absent11 / Pool source shape mean no Burn is issued).
+Round 3 (G1 restated, the lane's recommendation): the amount-effect projection for NON-NATIVE Initialized accounts, ENUMERATING every legacy instruction that can change bytes 64..72: Transfer(Checked), MintTo(Checked), Burn(Checked), plus any others found in the pinned processor, including CloseAccount's effect on data. Per-case lemmas give delta = contribution1 for the matched kinds, and expose the unmatched debits (Burn, any other) explicitly for the later custody exclusion.
+Status: target not yet established.
