@@ -1390,6 +1390,12 @@ to excuse or claim closure. Also out of scope: **Frozen-input coverage;
 composition; the composed conservation proof; the deployment observation;
 NULLIFIER and double-spend**. None is newly claimed.
 
+Landing review: [ROUND11-LANDING](VAULT-CONS-ROUND11-LANDING.json), run on
+`004e0e5d037` against `3e0bbd8aaec`, reports **1/1 clean X21 compile**, no
+missing source hashes, no unsound constructs, no raised limits, and no changes
+outside the allowed directories. Its X20/bind diagnostics are retired here.
+The review checks evidence consistency, not custody-target acceptance.
+
 ### Handoff
 
 Established: a checked structural obstruction to inferring raw instruction
