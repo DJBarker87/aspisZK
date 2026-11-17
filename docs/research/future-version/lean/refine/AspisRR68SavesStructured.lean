@@ -192,7 +192,8 @@ theorem diagnostic_wellformed (x : Public) (l : Leaf) (payload : Bytes) (w : Sta
       simp [TreeBuild.leaves]
     · intro mem
       have eq : j = 0 ∧ q = l := by simpa [TreeBuild.leaves] using mem
-      obtain ⟨rfl,rfl⟩ := eq
+      obtain ⟨hj,hq⟩ := eq
+      subst j; subst q
       exact ⟨l.label,false,false,(l.label,[]),rfl,rfl⟩
   · intro j id t level index le re a b v p c o hit
     cases j with
@@ -244,6 +245,7 @@ theorem clean_log (iv a b : State) (first second : Bytes)
   · obtain ⟨_,eq | old | parsed⟩ := bad
     · exact hb eq
     · obtain ⟨address,hit⟩ := old
+      unfold put at hit
       split_ifs at hit with eq
       · exact ne (Option.some.inj hit).symm
       · cases hit
@@ -251,7 +253,7 @@ theorem clean_log (iv a b : State) (first second : Bytes)
       · subst address; exact pc j hit
       · by_cases eq : address = first
         · subst address; exact pb j hit
-        · simp [eq] at prior
+        · simp [put,FS.emptyTable,eq] at prior
 
 /-- Finite avoidance for the second address. This is no entropy claim. -/
 theorem safe_second (iv a : State) (first second : Bytes) :
