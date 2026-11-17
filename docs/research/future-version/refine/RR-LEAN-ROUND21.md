@@ -6993,3 +6993,11 @@ A local counterexample refutes the unrestricted promotion from "every label is v
 Direction for round 66: the association already exists for the accepted witness. Round 55's accepted_build_alignment fixes, for each of the 22 openings, the owning leaf event at (instance, tree, position) under the reused root. Round 57's ledger gives its address. So bind each visible label to THAT aligned leaf event, and do not promote from membership alone.
 Next, round 66, ONE deliverable: that binding, completing obligation 5.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 66 (zk-11, 17 November 2026)
+
+Accepted as records only, with no new Lean. The statement audit (RR-LEAN-ROUND66-AUDIT.md) pins the gap exactly. Leaf.address omits the root and the position (LeafInstance.lean:25). So two DIFFERENT honest leaves (different instance, root or position) with the same leaf input have the SAME address, and an equal label does not identify the aligned owner. Round 65's local theorem refutes the unrestricted inference even when instance, root and address agree.
+Diagnosis: for honest leaves this can only happen if two honest saves have the same leaf INPUT (tag, payload and salt), i.e. two honest salt draws coincide. That is not a SHA collision, since the inputs are the same. It is a DUPLICATE-HONEST-LEAF event, whose probability is bounded by the salt sampler's min-entropy over the pairs of honest leaves. The same constraint as obligation 12 applies: a proved sampler fact, or a named premise tied to HW-SPEC K2 and E1''.
+Ruling: add a sixth charged event, DuplicateHonestLeaf (two distinct honest saves, with different (instance, tree, position), have the same leaf address). It is recorded as an event addition: it widens what is charged, which is conservative.
+Next, round 67, ONE deliverable: define DuplicateHonestLeaf, with its violator and satisfier, and prove that off it (and off Collision) every visible equal-label leaf IS the aligned owner, so Available holds and obligation 5 closes. Its mass bound joins obligation 12's sampler-min-entropy item.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
