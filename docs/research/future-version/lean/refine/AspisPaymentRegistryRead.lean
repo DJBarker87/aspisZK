@@ -55,7 +55,7 @@ elab "registry_take" : tactic => withoutRecover do
   withMainContext do
     let hid ← getFVarId (mkIdent `h)
     let ty ← whnf (← inferType (mkFVar hid))
-    let some (_,lhs,_) := ty.eq? | throwError "not equality"
+    let some (_,lhs,_) := ty.eq? | throwError "not equality: {ty}"
     let fnName := lhs.getAppFn.constName!
     unless fnName.toString.endsWith ".bind" || fnName == ``Bind.bind do
       throwError "not a source bind: {fnName}"
@@ -95,7 +95,7 @@ open Lean Elab Tactic Meta in
 elab "registry_if" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
   let ty ← whnf (← inferType (mkFVar hid))
-  let some (_,lhs,_) := ty.eq? | throwError "not equality"
+  let some (_,lhs,_) := ty.eq? | throwError "not equality: {ty}"
   unless lhs.isAppOf ``ite do throwError "not root if"
   let cs ← PrettyPrinter.delab lhs.getAppArgs[1]!
   let h := mkIdent `h
@@ -108,7 +108,7 @@ open Lean Elab Tactic Meta in
 elab "registry_unfold_v2" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
   let ty ← whnf (← inferType (mkFVar hid))
-  let some (_,lhs,_) := ty.eq? | throwError "not equality"
+  let some (_,lhs,_) := ty.eq? | throwError "not equality: {ty}"
   unless lhs.isAppOf ``registry.authenticate_verifier_selection_v2 do throwError "not v2"
   let h := mkIdent `h
   evalTactic (← `(tactic| unfold registry.authenticate_verifier_selection_v2 at $h:ident))
@@ -143,6 +143,7 @@ theorem registry_selection_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
   registry_walk
+  all_goals registry_if
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
