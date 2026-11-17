@@ -68,6 +68,18 @@ elab "registry_take" : tactic => do
       if ty.isAppOf ``core.result.Result || ty.isAppOf ``Option || ty.isConstOf ``Bool then
         evalTactic (← `(tactic| cases $x:ident))
 
+open Lean Elab Tactic Meta in
+elab "registry_v2_finish" : tactic => withMainContext do
+  let hid ← getFVarId (mkIdent `h)
+  let ty ← inferType (mkFVar hid)
+  let some (_,lhs,_) := ty.eq? | throwError "not an equality"
+  unless lhs.isAppOf ``registry.verifier_selection_from_entry_v2 do
+    throwError "not the v2 entry helper"
+  let h := mkIdent `h
+  let he := mkIdent `he
+  evalTactic (← `(tactic| have $he:ident := registry_v2_entry_id _ _ _ _ _ _ _ _ $h:ident))
+  evalTactic (← `(tactic| (unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inr ⟨_,?_,?_⟩⟩ <;> assumption)))
+
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
@@ -75,14 +87,13 @@ macro "registry_walk" : tactic => `(tactic|
   | (solve | simp at h)
   | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
              <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
-  | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inr ⟨_,?_,?_⟩⟩
-             <;> first | assumption | exact registry_v2_entry_id _ _ _ _ _ _ _ _ h)
+  | registry_v2_finish
   | (try simp only [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.result.Result.map_err,okContract,bind_ok,Aeneas.Std.lift,Aeneas.Std.uncurry] at h
      first
-     | registry_take
-     | (split at h)))
+     | (split at h)
+     | registry_take))
 
 /-- Both registry policies force selection equality at the entry read. -/
 theorem registry_selection_read
