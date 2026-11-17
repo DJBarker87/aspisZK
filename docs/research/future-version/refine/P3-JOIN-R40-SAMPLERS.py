@@ -1,5 +1,6 @@
 from pathlib import Path
-import json,re
+import json,re,sys
+check="--check" in sys.argv
 root=Path('docs/research/future-version');out=root/'lean/refine';rec=root/'refine'
 fd=json.loads((rec/'P3-JOIN-R37-FINAL-DATA.json').read_text())
 head='''set_option autoImplicit false
@@ -91,4 +92,7 @@ theorem finalEntry{row}_of_recorded {params} :
 '''
  for name in [f'FinalDigits{row}Rank',f'FinalDigits{row}Value',f'finalErased{row}',f'finalFrame{row}',f'finalMessage{row}_of_recorded',f'finalSampler{row}_of_recorded',f'finalState{row+1}_of_recorded',f'finalEntry{row}_of_recorded']:s+=f'#print axioms {name}\n'
  s+='end AspisRefine.PinnedArithmetic\n'
- m=f'AspisPinnedFinalSampler{row}';(out/(m+'.lean')).write_text(s);prev=m
+ m=f'AspisPinnedFinalSampler{row}';target=out/(m+'.lean')
+ if check:assert target.read_text()==s,str(target)
+ else:target.write_text(s)
+ prev=m

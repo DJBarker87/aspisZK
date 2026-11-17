@@ -17,7 +17,7 @@ f=[wide(8007+32*j) for j in range(64)]
 values=json.loads((rec/'P3-JOIN-R39-SECOND-DATA.json').read_text())
 prev='AspisPinnedSecondGeometry21'
 for i,q in enumerate(qs):
- s=f'import {prev}\nimport AspisPinnedNaturalEvalCells\nimport R1NaturalEmbedding\nimport AspisPinnedFinalMessageValues\nimport AspisPinnedSecondValue{i:02}\n'+head
+ s=f'import {prev}\nimport AspisPinnedNaturalEvalCells\nimport R1NaturalEmbedding\nimport AspisPinnedFinalCoordinates\nimport AspisPinnedSecondValue{i:02}\n'+head
  s+='set_option backward.isDefEq.respectTransparency false\nset_option backward.isDefEq.respectTransparency.types false\nopen AspisR1 AspisCircleTensorBinding AspisCircleGroupOrder\nopen AspisRefine.Pinned\nattribute [local irreducible] naturalEval FinalMessageValues word\n'
  n=8192+32768*rev(q//4,16)
  def certify(n):
@@ -37,7 +37,7 @@ for i,q in enumerate(qs):
   raw=2*ds[k]**2-1;d=ds[k+1]
   s+=f'theorem {stem}Double{k} : doubledFactor ({w((ds[k],)+(0,)*7)}) 1 = {w((d,)+(0,)*7)} := by\n'
   s+=f'  have h : doubledFactor ({ds[k]} : ZMod AspisCircleGroupOrder.P) 1 = {d} := doubled_cell _ _ {scalar(raw,d)}\n'
-  s+=f'  have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h\n  rw [NaturalEmbedding.map_doubledFactor] at hm\n  exact hm\n'
+  s+=f'  have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h\n  rw [NaturalEmbedding.map_doubledFactor] at hm\n  simpa only [embedded_scalar_word] using hm\n'
  for k in [0,2,4]:
   s+=f'theorem {stem}Twice{k} : doubledFactor {w((ds[k],)+(0,)*7)} 2 = {w((ds[k+2],)+(0,)*7)} := by\n  rw [show (2:Nat) = 1+1 from rfl,AspisV5FriNaturalBasisRadix4.doubledFactor_add,{stem}Double{k},{stem}Double{k+1}]\n'
  def node(depth,offset):
@@ -59,13 +59,13 @@ for i,q in enumerate(qs):
    childfn=f'(fun j : Fin {size//4} => FinalMessageValues ⟨{offset+step*k}+{step*4}*j.val,by omega⟩)'
    s+=f'  have hl{k} : laneCoefficients {size//4} {k} {fn} = {childfn} := by\n    funext j\n    apply congrArg FinalMessageValues\n    apply Fin.ext\n    change {offset}+{step}*(4*j.val+{k}) = {offset+step*k}+{step*4}*j.val\n    omega\n'
    s+=f'  rw [hl{k}]\n'
-   if size==4:s+=f'  rw [natural_eval_one]\n'
+   if size==4:s+=f'  rw [natural_eval_one,final_coordinate{offset+step*k:02}]\n'
    else:s+=f'  rw [{hn}]\n'
   s+=f'  exact Eq.trans (congrArg₂ (fun a b : WideExact => a + {w(c)}*b) {name}Even {name}Odd) {name}Join\n'
   return z,name
  z,hn=node(0,0);assert z==tuple(values[i]['value'])
  s+=f'theorem {stem}Actual : ConcreteProjection.secondEncoder FinalMessageValues\n    (parentIndex (pinnedQueries ⟨{i},by omega⟩)) = Second{i:02}Value := by\n'
- s+=f'  unfold ConcreteProjection.secondEncoder\n  change naturalEval FinalMessageValues (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (AspisV5FriReleasedLineGeometry.storedLine16X ⟨{q//4},by omega⟩)) = _\n  rw [{stem}X]\n  exact {hn}\n'
+ s+=f'  unfold ConcreteProjection.secondEncoder\n  change naturalEval FinalMessageValues (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (AspisV5FriReleasedLineGeometry.storedLine16X ⟨{q//4},by omega⟩)) = _\n  rw [{stem}X]\n  simpa only [Nat.one_mul,Nat.zero_add,embedded_scalar_word] using {hn}\n'
  s+=f'#print axioms {stem}X\n#print axioms {stem}Actual\n'
  m=f'AspisPinnedSecondEncoder{i:02}';emit(m,s+end);prev=m;mods.append(m);summary.append(dict(query=q,node=n,value=z))
 for name,obj in [('P3-JOIN-R40-SECOND-MODULES.json',mods),('P3-JOIN-R40-SECOND-DATA.json',summary)]:
