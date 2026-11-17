@@ -6,7 +6,7 @@ It exposes precisely the remaining deterministic reduction obligation. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round32
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw
@@ -77,7 +77,7 @@ theorem full_weight_sharp_residual (D : LiteralByteProtocol.Decoder) (input : In
         (fun s => AspisCharge40.charge40 s.address s.before)).sum := by
   rw [full_weight_exact]
   apply add_le_add _ (le_refl _)
-  simpa only [AspisR33.Starts.verifier, eval_bind, eval, List.append_nil] using
+  simpa only [verifierRows, AspisR33.Starts.verifier, eval_bind, eval, List.append_nil] using
     AspisR33.RowStarts40.verifier_weight40 D input.stored (fun _ _ => true)
       H input.statement input.proof T
 
