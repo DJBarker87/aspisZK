@@ -1734,3 +1734,13 @@ So, until the per-domain KS variant (RR-LEAN rounds 13-14) is proved and transpo
 per adversary query only while Q_H ≥ Q_P·c. In general the per-query bound carries the factor
 (Q_H + Q_P·c + 1)/(Q_H + 1). c = c_P + c_S is a source maximum not yet proved (candidate c_P ≈ 2^24.6 per call).
 RR_honest remains NOT YET REACHABLE (12.1).
+
+### 12.8 Correction to 12.7: S6' and other simulator requirements were vacuous as stated (17 November 2026)
+12.7 lists S6' as a simulator requirement. As stated in Lean (AspisRRTightScope.lean:34-38), S6' is VACUOUS: its
+build/drawn parameters are free, so any simulator satisfies it. The landed results consuming it
+(tightened_separation, tightened_programming_separation, call_address_origin, complete_log_decoder_origin,
+programmed_address_origin) give no guarantee about S until it is replaced by a fixed concrete address grammar plus the
+named requirements DrawsFresh and DrawsCausal. The same defect (free predicates or observers) affects S3, S2Plus,
+PoleSetBound, PoleAfterCommit and partly S4. The audit is in refine/RR-LEAN-20261116.md. Replacement requirement: every
+simulator requirement is stated with its grammars, observers and predicates fixed to named concrete source
+definitions, and the simulator's conformance proof discharges those fixed forms. RR_honest remains NOT YET REACHABLE.
