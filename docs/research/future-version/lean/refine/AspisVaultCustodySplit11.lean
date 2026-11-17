@@ -53,6 +53,85 @@ theorem occurrence_or_pool_ancestor11 (token mint pool pda : solana_pubkey.Pubke
   · exact Or.inl h
   · exact Or.inr (occurrence_split11 token mint pool pda initial events spl runtime initialization canonical e member live entry h)
 
+/-- Physical-copy threading for the selected vault. Effects and signatures
+remain in the observation list, including nested calls; trace linkage is open. -/
+def Thread11 : List Step11 → account_write.AccountCopyV1 → account_write.AccountCopyV1 → Prop
+  | [], before, after => before = after
+  | e :: es, before, after => e.before = before ∧ Thread11 es e.after after
+
+/-- The strongest ancestry-free conclusion currently justified by the two
+projections. The Pool-ancestor exclusion is explicit in the implication; a
+non-Pool TOP-LEVEL program alone does not discharge it. No Pool handler
+configuration equality is used or claimed. -/
+theorem thread_custody11 (token mint pool pda : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1) (events : List Step11)
+    (spl : AspisContracts.SPL_LEGACY_EXEC21.custodySplit11 token mint pda initial events)
+    (runtime : AspisContracts.RUNTIME_CUSTODY21.custodySplit11 token pool pda events)
+    (initialization : Initial11 token mint pda initial) (canonical : Canonical11 pool pda)
+    (before after : account_write.AccountCopyV1) (thread : Thread11 events before after)
+    (entry : custodyConfigurationBytes before = custodyConfigurationBytes initial)
+    (live : Live11 before) :
+    (∀ e ∈ events, pool ∉ e.ancestors) →
+      custodyConfigurationBytes after = custodyConfigurationBytes initial := by
+  intro absent
+  induction events generalizing before after with
+  | nil =>
+    change before = after at thread
+    rw [← thread]
+    exact entry
+  | cons e es ih =>
+    obtain ⟨first,tail⟩ := thread
+    have split := occurrence_split11 token mint pool pda initial (e :: es)
+      spl runtime initialization canonical e (List.mem_cons_self) (first ▸ live)
+      (first ▸ entry) (absent e List.mem_cons_self)
+    have nextLive : Live11 e.after := by
+      rcases split.2 with same | freeze
+      · unfold Live11
+        rw [same,first]
+        exact live
+      · rcases freeze.2.2.1 with frozen | thawed
+        · exact Or.inr frozen.2.2
+        · exact Or.inl thawed.2.2
+    apply ih
+    · intro init x mem isToken alive same
+      exact spl init x (List.mem_cons_of_mem _ mem) isToken alive same
+    · intro can
+      constructor
+      · intro x mem
+        exact (runtime can).1 x (List.mem_cons_of_mem _ mem)
+      · intro x mem
+        exact (runtime can).2 x (List.mem_cons_of_mem _ mem)
+    · exact tail
+    · exact split.1.trans (first ▸ entry)
+    · exact nextLive
+    · intro x mem
+      exact absent x (List.mem_cons_of_mem _ mem)
+
+/-- Per-occurrence FREEZE with None, conditional only on the visible ancestry
+case. Does not claim a deployment observation or persistence of a mint reading. -/
+theorem occurrence_none11 (token mint pool pda : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1) (events : List Step11)
+    (spl : AspisContracts.SPL_LEGACY_EXEC21.custodySplit11 token mint pda initial events)
+    (runtime : AspisContracts.RUNTIME_CUSTODY21.custodySplit11 token pool pda events)
+    (initialization : Initial11 token mint pda initial) (canonical : Canonical11 pool pda)
+    (e : Step11) (member : e ∈ events) (live : Live11 e.before)
+    (entry : custodyConfigurationBytes e.before = custodyConfigurationBytes initial)
+    (none : e.freezeAuthority = none) :
+    pool ∉ e.ancestors → stateByte11 e.after = stateByte11 e.before := by
+  intro absent
+  rcases (occurrence_split11 token mint pool pda initial events spl runtime
+    initialization canonical e member live entry absent).2 with same | freeze
+  · exact same
+  · exact False.elim (freeze_none11 token mint e none freeze)
+
+/-- Top-level program inequality does not imply the ancestry premise. This is
+an interface witness, not a custody counterexample or validator execution. -/
+theorem root_inequality_not_ancestry11 (root pool : solana_pubkey.Pubkey)
+    (_different : root ≠ pool) :
+    ∃ ancestors : List solana_pubkey.Pubkey,
+      ancestors.head? = some root ∧ pool ∈ ancestors := by
+  exact ⟨[root,pool],rfl,List.mem_cons_of_mem _ List.mem_cons_self⟩
+
 /-- The round-10 symbolic counterexample still changes the OLD projection;
 it preserves the NEW custody projection. This is an explicit split, not an
 alteration of the model, initial domain, old theorem, or counterexample. -/
@@ -82,6 +161,12 @@ theorem freeze_preserves_custody11 (before after : account_write.AccountCopyV1)
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
+#check @thread_custody11
+#print axioms thread_custody11
+#check @occurrence_none11
+#print axioms occurrence_none11
+#check @root_inequality_not_ancestry11
+#print axioms root_inequality_not_ancestry11
 #check @occurrence_split11
 #check @freeze_none11
 #check @occurrence_or_pool_ancestor11
