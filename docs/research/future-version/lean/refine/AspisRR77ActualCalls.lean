@@ -9,6 +9,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open AspisR1 OraclePortStoredExperimentC4
+open PVSim.Round23 PVSim.Round23.Provenance
 variable {Seed O R : Type}
 attribute [local instance] Classical.propDecidable
 

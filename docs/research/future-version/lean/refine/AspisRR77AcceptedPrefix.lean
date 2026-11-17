@@ -9,6 +9,18 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 OraclePortStoredExperimentC4 AspisOneTx
 
+theorem actual_row_inclusion (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (H : Bytes → State) (r : Nat) (hr : r < 40) (av : Bytes × State)
+    (mem : av ∈ (eval H ((LiteralByteProtocol.protocol D).chain H
+      (AspisR33.Run.input P H).statement (AspisR33.Run.input P H).proof r).toProgram).1) :
+    av ∈ (AspisR33.Run.run40 D P H).1 := by
+  have read := AspisR33.Run.chain_reads40 D P H r hr av.1 (List.mem_map.mpr ⟨av,mem,rfl⟩)
+  have pair := pair_of_read H (AspisR33.HitMass.original D AspisR33.dV_aspisR33 P) av.1 read
+  have value := FS.eval_consistent H
+    ((LiteralByteProtocol.protocol D).chain H (AspisR33.Run.input P H).statement
+      (AspisR33.Run.input P H).proof r).toProgram av mem
+  simpa only [← value,Prod.mk.eta] using pair
+
 /-- Every canonical row receipt is in the actual accepted run's shared log.
 The message-shape witnesses are obtained from its accepted parser, not supplied
 by a source contract. -/
@@ -48,18 +60,15 @@ theorem accepted_prefix (D : LiteralByteProtocol.Decoder) (P : Prover)
     else ⟨[],by simp⟩
   have payload (r : Nat) (lo : 0 < r) (hi : r ≤ 31) :
       LiteralTranscript.erase ((AspisR33.Run.input P H).proof r) = .payload (b r) := by
-    simpa only [b,dif_pos ⟨lo,hi⟩] using Classical.choose_spec (payloads r ⟨lo,hi⟩)
+    dsimp only [b]
+    rw [dif_pos (show 0 < r ∧ r ≤ 31 from ⟨lo,hi⟩)]
+    exact Classical.choose_spec (payloads r ⟨lo,hi⟩)
   refine ⟨root,word,b,initial,payload,?_⟩
   apply canonical_recorded64 D H _ _ root word b _ initial payload
   intro r hr av mem
-  have read := AspisR33.Run.chain_reads40 D P H r (by omega) av.1
-    (List.mem_map.mpr ⟨av,mem,rfl⟩)
-  have pair := pair_of_read H (AspisR33.HitMass.original D AspisR33.dV_aspisR33 P) av.1 read
-  have value := FS.eval_consistent H
-    ((LiteralByteProtocol.protocol D).chain H (AspisR33.Run.input P H).statement
-      (AspisR33.Run.input P H).proof r).toProgram av mem
-  simpa only [← value,Prod.mk.eta] using pair
+  exact actual_row_inclusion D P H r (by omega) av mem
 
+#print axioms actual_row_inclusion
 #print axioms accepted_prefix
 end AspisRR.Round77
 end

@@ -81,8 +81,35 @@ theorem canonical_recorded_queries (D : LiteralByteProtocol.Decoder) (H : Bytes 
     rw [query_state_build D H x pf c1 word b initial payload d (by omega)] at read
     exact rows 31 (by omega) _ read
 
+def queryPayload (pf : LiteralProtocol.Proof) : SelectedTranscriptParams.Message :=
+  match LiteralTranscript.erase (pf 31) with
+  | .initial _ => ⟨[],by simp⟩
+  | .payload b => b
+
+def actualQueryInput (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
+    (f : Input) (d : Nat) : Bytes :=
+  Fixed.challengeInput (queryState D H f.statement f.proof (queryPayload f.proof) d)
+
+theorem accepted_query_receipts (D : LiteralByteProtocol.Decoder) (P : Prover)
+    (H : Bytes → State) (accepted : (AspisR33.Run.run40 D P H).2.2 = true)
+    (d : Nat) (hd : d ≤ 7) :
+    ∃ (c1 : State) (p : Nat → Bytes),
+      BuildRecorded H (AspisR33.Run.run40 D P H).1
+        (AspisR33.Run.input P H).statement c1 p (64+d) ∧
+      actualQueryInput D H (AspisR33.Run.input P H) d =
+        Fixed.challengeInput (buildState H (AspisR33.Run.input P H).statement c1 p (64+d)) := by
+  obtain ⟨c1,word,b,initial,payload,_⟩ := accepted_prefix D P H accepted
+  refine ⟨c1,(fun r => (b r).val),?_,?_⟩
+  · apply canonical_recorded_queries D H _ _ c1 word b _ initial payload _ d hd
+    exact fun r hr av mem => actual_row_inclusion D P H r (by omega) av mem
+  · have same : queryPayload (AspisR33.Run.input P H).proof = b 31 := by
+      simp only [queryPayload,payload 31 (by omega) (by omega)]
+    unfold actualQueryInput
+    rw [same,query_state_build D H _ _ c1 word b initial payload d hd]
+
 #print axioms query_advance_read
 #print axioms query_state_build
 #print axioms canonical_recorded_queries
+#print axioms accepted_query_receipts
 end AspisRR.Round77
 end
