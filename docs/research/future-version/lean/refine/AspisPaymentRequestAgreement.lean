@@ -79,4 +79,11 @@ theorem request_read_agreement
   codec_walk
 
 #print axioms request_read_agreement
+/-- Discharge the named request-codec target without restricting the slice domain. -/
+theorem request_codec_agreement
+    (hn1 : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+    (hn2 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) : RequestCodecAgreement :=
+  request_read_agreement hn1 hn2
+
+#print axioms request_codec_agreement
 end AspisRefine.Payment.Codecs

@@ -50,7 +50,6 @@ elab "codec_bind" : tactic => withoutRecover <| withMainContext do
   unless la.size ≥ 2 && ra.size ≥ 2 do throwError "not a binary bind application"
   unless ← withTransparency .reducible (isDefEq la[la.size-2]! ra[ra.size-2]!) do
     throwError "distinct source actions"
-  logInfo m!"codec_bind {la[la.size-2]!.getAppFn} / {ra[ra.size-2]!.getAppFn}"
   evalTactic (← `(tactic| apply bind_same; intro x))
 
 open Lean Elab Tactic Meta in
@@ -63,7 +62,6 @@ elab "codec_transport" : tactic => withoutRecover <| withMainContext do
   let args := action.getAppArgs
   unless (action.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" &&
       args.size ≥ 2 do throwError "transport argument is not a visible bind"
-  logInfo m!"codec_transport {args[args.size-2]!.getAppFn}"
   let proof ← mkAppM ``mapOuter_bind #[outer[outer.size-2]!,args[args.size-2]!,args.back!]
   let some (_,_,next) := (← inferType proof).eq? | throwError "not transport equality"
   let goal ← mkFreshExprSyntheticOpaqueMVar (← mkEq lhs next)
@@ -92,7 +90,6 @@ elab "codec_split" : tactic => withoutRecover <| withMainContext do
   let n := candidate.getAppFn.constName?.getD Name.anonymous
   unless n == ``ite do
     throwError "no visible control-flow branch"
-  logInfo m!"codec_split {n}; types {← (← getLCtx).getFVarIds.mapM (fun d => do pure ((← inferType (mkFVar d)).getAppFn))}"
   evalTactic (← `(tactic| split))
 
 open Lean Elab Tactic Meta in
@@ -101,7 +98,6 @@ elab "codec_cases" : tactic => withoutRecover <| withMainContext do
     let ty := (← whnf (← inferType (mkFVar d))).consumeMData
     if ty.isAppOf ``Option || ty.isAppOf ``core.result.Result || ty.isAppOf ``core.ops.control_flow.ControlFlow ||
         ty.isConstOf ``AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind then
-      logInfo m!"codec_cases {ty.getAppFn}"
       let goals ← (← getMainGoal).cases d
       replaceMainGoal (goals.toList.map (·.mvarId))
       return
