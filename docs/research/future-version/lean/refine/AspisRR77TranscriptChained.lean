@@ -14,8 +14,7 @@ open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 1/2: row 0 absorb/advance; 3..54: rows 1..26 absorb/advance;
 55: tag reseed of the row-26 advance answer; 56..63: rows 27..30;
 64: row-31 absorb; 65..72: eight Q22 advances; 73/74: row 32.
-Squeezes do not update state. Payloads are literal framed bytes on semantic
-rows, and literal opening payloads on opening rows. -/
+Squeezes do not update state. Payloads are the literal framed bytes on both semantic and opening rows. -/
 def producingInput (x : Public) (c1 : State) (payload : Nat → Bytes)
     (n : Nat) (s : State) : Bytes :=
   if n = 0 then Fixed.semanticStartAddress x c1
@@ -25,9 +24,9 @@ def producingInput (x : Public) (c1 : State) (payload : Nat → Bytes)
     if n % 2 = 1 then AspisR1.RawTranscriptFrameBytes.absorb s ((n-1)/2) (payload ((n-1)/2))
     else Fixed.advanceInput s
   else if n ≤ 64 then
-    if n % 2 = 0 then Fixed.openingAbsorbAddress s ((n-56)/2+27) (payload ((n-56)/2+27))
+    if n % 2 = 0 then AspisR1.RawTranscriptFrameBytes.absorb s ((n-56)/2+27) (payload ((n-56)/2+27))
     else Fixed.advanceInput s
-  else if n = 73 then Fixed.openingAbsorbAddress s 32 (payload 32)
+  else if n = 73 then AspisR1.RawTranscriptFrameBytes.absorb s 32 (payload 32)
   else Fixed.advanceInput s
 
 /-- Exactly the phases whose state can be squeezed. Includes rejected calls,
