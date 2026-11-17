@@ -64,10 +64,21 @@ elab_rules : term
         e := children[k]!
       return e
 
+private def cutKey (v : Expr) : MetaM (Option String) := do
+  let f := v.getAppFn
+  let head := f.constName!
+  unless [``R0P.g2High, ``R0P.g2Low, ``R0P.copyPatternValuesLiteral,
+      ``R0P.SemSource.laneAt].contains head do return none
+  let prefix := if head == ``R0P.g2High then "high" else if head == ``R0P.g2Low then "low"
+    else if head == ``R0P.SemSource.laneAt then "lane" else "pattern"
+  let args := v.getAppArgs
+  let k ← reduce (mkProj ``Fin 0 args[args.size-1]!)
+  return some (prefix ++ ";" ++ toString k.natLit!)
+
 private def literal (v : Expr) : MetaM Expr := do
   if v.isAppOfArity ``AspisRefine.PinnedArithmetic.word 8 then
     let args ← v.getAppArgs.mapM fun a => reduce a
-    return mkAppN (mkConst ``AspisRefine.PinnedArithmetic.word) args
+    return mkAppN (Lean.mkConst ``AspisRefine.PinnedArithmetic.word) args
   unless v.getAppFn.isConstOf ``QuadraticAlgebra.mk do
     throwError "uncertified terminal leaf: {v}"
   let mut digits := #[]
@@ -82,7 +93,7 @@ private def literal (v : Expr) : MetaM Expr := do
     let d ← withTransparency .all <| reduce (← mkAppM ``ZMod.val #[a])
     let .lit (.natVal _) := d | throwError "nonliteral coordinate"
     digits := digits.push d
-  return mkAppN (mkConst ``AspisRefine.PinnedArithmetic.word) digits
+  return mkAppN (Lean.mkConst ``AspisRefine.PinnedArithmetic.word) digits
 
 private def digitsKey (v : Expr) : MetaM String := do
   unless v.isAppOfArity ``AspisRefine.PinnedArithmetic.word 8 do
@@ -91,13 +102,13 @@ private def digitsKey (v : Expr) : MetaM String := do
 
 private def proofAt (lhs rhs p : Expr) : MetaM Expr := do
   let t ← mkEq lhs rhs
-  return mkApp2 (mkConst ``id [Level.zero]) t p
+  return mkApp2 (Lean.mkConst ``id [Level.zero]) t p
 
 abbrev Cache := Std.HashMap Expr (Expr × Expr)
 private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
   if let some r := (← get)[e]? then return r
   if let some declName := (facts.getState (← getEnv)).get? e then
-    let p := mkConst declName
+    let p := Lean.mkConst declName
     let some (_,_,rhs) := (← inferType p).eq? | throwError "invalid terminal fact"
     modify fun s => s.insert e (rhs,p)
     return (rhs,p)
@@ -106,6 +117,14 @@ private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
     let p ← proofAt e r.1 r.2
     modify fun s => s.insert e (r.1,p)
     return (r.1,p)
+  if let some cut := ← cutKey v then
+    let some declName := (cells.getState (← getEnv)).get? cut
+      | throwError "missing named terminal component {cut}"
+    let p := Lean.mkConst declName
+    let some (_,_,rhs) := (← inferType p).eq? | throwError "invalid component equality"
+    let p ← proofAt e rhs p
+    modify fun s => (s.insert e (rhs,p)).insert v (rhs,p)
+    return (rhs,p)
   let (op,args) ← operation v
   let result ← if op == "" then do
       let w ← literal v
@@ -124,7 +143,7 @@ private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
       if op == "pow" then cellKey := cellKey ++ ";" ++ toString args[1]!.natLit!
       let some declName := (cells.getState (← getEnv)).get? cellKey
         | throwError "missing named terminal cell {cellKey}"
-      let cell := mkConst declName
+      let cell := Lean.mkConst declName
       let some (_,_,rhs) := (← inferType cell).eq? | throwError "invalid cell theorem"
       let joined ← if op == "pow" then do
           let ty ← inferType args[0]!
