@@ -7,6 +7,7 @@ set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local irreducible] AspisR1.RoundPairing.quarter Inv.inv
+attribute [local irreducible] HAdd.hAdd HSub.hSub HMul.hMul HPow.hPow HDiv.hDiv Neg.neg
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase AspisR1 AspisFuture.StageD
