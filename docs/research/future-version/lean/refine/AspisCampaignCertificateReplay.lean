@@ -10,6 +10,7 @@ open AspisR1 OraclePortCompactDraft
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw
 open AspisV8R15.ExactTowerBase
+attribute [local irreducible] FinalRows.causalState
 
 /-- Native scalar equality preserves the sample and continuation used by the
 certificate schedule; it need not identify unused block coordinates. -/
@@ -27,8 +28,8 @@ theorem scalar_preserves_schedule (H J : Oracle) (s : State) (row : U8)
   have he := Prod.mk.inj (Result.ok_injective same)
   apply Prod.ext
   · rw [← ej,← eh,he.1]
-  · have hb := congrArg (fun t : Transcript.T => Transcript.stateOfBytes t.state) he.2
-    simpa only [Transcript.state_roundtrip] using hb
+  · have hb := congrArg (fun t : Transcript.T => FinalRows.stateOfBytes t.state) he.2
+    simpa only [FinalRows.state_roundtrip] using hb
 
 /-- All certificate outcomes replay at their causal entry. Payloads and
 successor states are derived from Context and the literal certificate slice. -/
@@ -49,6 +50,7 @@ theorem certificate_schedule_model_replay
   let J := replayOracle (SourceObservations.modelRun D input H).1
   let X := (AspisRows40.Protocol.protocol D).extract
   let st := FinalRows.causalState D X mpub (codecModelBytes proof) parsed H
+  change finalRoundSchedule J certificate n b (st (34+b)) = finalRoundSchedule H certificate n b (st (34+b))
   induction n generalizing b with
   | zero => rfl
   | succ n ih =>
@@ -56,7 +58,7 @@ theorem certificate_schedule_model_replay
     rw [finalRoundSchedule,finalRoundSchedule]
     split
     · cases epair : finalRoundPairModel (finalRoundBytes certificate b) with
-      | none => simp only [epair]
+      | none => rfl
       | some pair =>
         obtain ⟨m,hm,hf⟩ := FinalRows.context_certificate_messages D X pub proof H mpub parsed p g q i ctx certificate hc b (by omega)
         have hr : (finalRoundRow b).val = 34+b := by
@@ -67,8 +69,6 @@ theorem certificate_schedule_model_replay
         have next := (FinalRows.causal_final_step D X mpub (codecModelBytes proof) parsed H q
           (34+b) (by omega) (by omega) (finalRoundRow b) hr (finalRoundBytes certificate b) m hm hf).2
         have tail := ih (b+1) (by omega)
-        dsimp only at duplex
-        simp only [epair]
         rw [congrArg Prod.snd duplex]
         change (match finalRoundSchedule J certificate n (b+1) _ with
           | .abort => .abort | .parse s => .parse s
