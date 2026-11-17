@@ -42,36 +42,43 @@ theorem verifier_full_weight (D : LiteralByteProtocol.Decoder) (input : Input)
         input.statement input.proof T
   have tailCount := DecoderQueryAccounting.starts_le_queries AspisRows40.FinalStarts.decFinal
     (applyTrace T row.1) tail
-  have tailLength : tail.length ≤ 975 := AspisR33.decision_budgetSR33 _ _ _ _
+  have tailLength : tail.length ≤ 975 := AspisR33.decision_budgetSR33 input.stored H
+    (LiteralTranscript.erasePrefix row.2) (LiteralTranscript.erase (input.proof 40))
   have tailWeight := decoderFirstWeight_le_count_mul AspisRows40.FinalStarts.decFinal
     AspisCharge40.charge40 AspisPerStep.RowStarts.capMax
     AspisRowStarts40.charge40_le_capMax (applyTrace T row.1) tail
   have count : (DecodedFirstReadUnionBound.decoderFirstReads AspisRows40.FinalStarts.decFinal
       (applyTrace T row.1) tail : ℚ) ≤ 975 := by exact_mod_cast tailCount.trans tailLength
+  rw [AspisR33.HitMass.verifier, AspisR33.Decision.verifier, eval_bind]
   change decoderFirstWeight _ _ T (row.1 ++ tail) ≤ _
   rw [decoderFirstWeight_append]
   unfold verifierFullCharge
   exact add_le_add rows (tailWeight.trans
     (mul_le_mul_of_nonneg_right count AspisPerStep.RowStarts.capMax_nonneg))
 
+def fullVerifier (D : LiteralByteProtocol.Decoder) (input : Input) :
+    Program Bytes State (Unit × Bool) :=
+  bind (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 input) (fun ok => .done ((),ok))
+
 /-- Whole-block causal event; terminal starts are included by the library
 hitsChain3 on the FULL log, not removed at the row boundary. -/
 theorem verifier_full_mass (D : LiteralByteProtocol.Decoder) (input : Input)
     (T : Table Bytes State) :
-    lazyMean (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 input) T
+    lazyMean (fullVerifier D input) T
       (fun r => indicator (hitsChain3 AspisRows40.FinalStarts.decFinal
         (AspisCharge40.classifier40 AspisOneTx.decodePairS) T r.1)) ≤ verifierFullCharge := by
   apply weighted_decoded_first_read_bound _ _ AspisCharge40.charge40
   · exact AspisCharge40.decFinal_le_charge40 AspisOneTx.decodePairS
   · apply weightedReadsBound_of_traces
     intro H
-    exact verifier_full_weight D input (complete T H) T
+    simpa only [fullVerifier, eval_bind, eval, List.append_nil] using
+      verifier_full_weight D input (complete T H) T
 
 /-- Track the incoming table and full verifier log, under an adaptive prior. -/
 def verifierCampaign (D : LiteralByteProtocol.Decoder) (P : Program Bytes State Input) :
     Program Bytes State (Table Bytes State × List (Bytes × State)) :=
   bind (track P ⟨emptyTable,[],[]⟩) fun ih =>
-    bind (track (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 ih.1)
+    bind (track (fullVerifier D ih.1)
       ⟨ih.2.table,[],[]⟩) fun vh => .done (ih.2.table,vh.2.log)
 
 theorem verifier_campaign_mass (D : LiteralByteProtocol.Decoder)
@@ -82,7 +89,7 @@ theorem verifier_campaign_mass (D : LiteralByteProtocol.Decoder)
   rw [AspisRR.LazyContext.bind_law]
   have bound : lazyMean (track P ⟨emptyTable,[],[]⟩) emptyTable
       (fun r => lazyMean
-        (bind (track (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 r.2.1)
+        (bind (track (fullVerifier D r.2.1)
           ⟨r.2.2.table,[],[]⟩) fun vh => .done (r.2.2.table,vh.2.log))
         (finalTable emptyTable r.1) (fun s => AspisRR.VerifierPrefix.score s.2)) ≤
       lazyMean (track P ⟨emptyTable,[],[]⟩) emptyTable (fun _ => verifierFullCharge) := by
@@ -90,11 +97,13 @@ theorem verifier_campaign_mass (D : LiteralByteProtocol.Decoder)
     intro H
     rw [track_eval]
     simp only [AspisRR.LazyContext.bind_law, lazyMean]
-    rw [AspisRR.VerifierPrefix.track_output_law
-      (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (eval H P).2)
+    have law := AspisRR.VerifierPrefix.track_output_law
+      (fullVerifier D (eval H P).2)
       ⟨finalTable emptyTable (eval H P).1,[],[]⟩
       (finalTable emptyTable (eval H P).1)
-      (fun vh => AspisRR.VerifierPrefix.score (finalTable emptyTable (eval H P).1,vh.2.log))]
+      (fun vh => AspisRR.VerifierPrefix.score (finalTable emptyTable (eval H P).1,vh.2.log))
+    dsimp only [finalTable] at law
+    rw [law]
     exact verifier_full_mass D (eval H P).2 (finalTable emptyTable (eval H P).1)
   simpa only [lazyMean_const] using bound
 
@@ -173,7 +182,8 @@ theorem final_verifier_charged
         emptyTable (snapshot H P).log)
     rw [block]
     simp only [verifierCampaign, prior, eval_bind, track_eval, eval, List.append_nil,
-      AspisRR.VerifierPrefix.score, advance, finalTable, List.nil_append]
+      AspisRR.VerifierPrefix.score, advance, finalTable, List.nil_append, fullVerifier]
+    rfl
   have bound := verifier_campaign_mass D prior
   rw [transport] at bound
   apply le_trans _ bound
