@@ -126,6 +126,39 @@ theorem honest_predicate_does_not_supply_independence :
   intro seed x h H i s value hit
   simp [Round49.emptyCode,eval,Round47.replay] at hit
 
+/-- Independent draws can coincide. Independence cannot turn a probabilistic
+salt statement into pointwise freshness or exclude prior honest leaf reads. -/
+theorem independent_coins_can_coincide :
+    AspisV8R19.OracleResampling.mean (fun t : Bool × Bool =>
+      if t.1 = t.2 then (1 : ℚ) else 0) = 1/2 := by
+  norm_num [AspisV8R19.OracleResampling.mean, Fintype.sum_prod_type,
+    Fintype.sum_bool]
+
+/-- Actual VisitTrace origin diagnostic: a child is first read by honest code,
+then its received hash is used twice in a sampler's node input. No prediction
+of that child hash occurs. This is NOT an accepted-context counterexample. -/
+theorem origin_does_not_descend (H : Bytes → State) (address : Bytes)
+    (different : address ≠ Fixed.nodeAddress (H address) (H address)) :
+    let T : VisitTrace.Trace SRun Unit := .ask .simulator address fun left =>
+      .ask .sampler (Fixed.nodeAddress left left) fun _ => .done ()
+    let z := VisitTrace.run H T
+    z.1[0]? = some (address,H address) ∧
+    z.1[1]? = some (Fixed.nodeAddress (H address) (H address),
+      H (Fixed.nodeAddress (H address) (H address))) ∧
+    z.2.2.1[0]? = some .simulator ∧ z.2.2.1[1]? = some .sampler ∧
+    (∀ k, k < 1 → ∀ answer, z.1[k]? ≠
+      some (Fixed.nodeAddress (H address) (H address),answer)) ∧
+    ¬ NonHonest VisitTrace.Origin.simulator := by
+  intro T z
+  refine ⟨rfl,rfl,rfl,rfl,?_,?_⟩
+  · intro k bound answer eq
+    have zero : k = 0 := by omega
+    subst k
+    exact different (congrArg Prod.fst (Option.some.inj eq))
+  · simp [NonHonest]
+
+#print axioms independent_coins_can_coincide
+#print axioms origin_does_not_descend
 #print axioms build_recorded
 #print axioms leaf_before_root
 #print axioms independence_satisfier
