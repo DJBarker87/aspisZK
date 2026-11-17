@@ -59,21 +59,15 @@ theorem checkpoint_source_facts {R : Type}
     try casesm* Unit
     simp only [Aeneas.Std.lift,Result.ok.injEq] at *
     subst_vars
-    have writeCall : ∃ ca ma cs ci mi initial,
-        checkpointWrites ca ma cs ci mi initial = .ok (.Ok (),out) := by exact ⟨_,_,_,_,_,_,by assumption⟩
-    obtain ⟨ca,ma,cs,ci,mi,initial,writeCall⟩ := writeCall
-    obtain ⟨ms,readMaster,fitC,fitM,wc,wm,writes⟩ := checkpoint_suffix ca ma cs ci mi initial out writeCall
-    have creation : ∃ planned prep runtime after created,
-        create_checkpoint_account_if_needed_v1Trace inst program accounts planned prep runtime [] =
-          .ok ((.Ok created,after),initial) := by exact ⟨_,_,_,_,_,by assumption⟩
-    obtain ⟨planned,prep,runtime,after,created,creation⟩ := creation
-    unfold create_checkpoint_account_if_needed_v1Trace at creation
-    obtain ⟨pre,source,logEq⟩ := collect_inv _ Entry.pool [] initial _ after creation
+    obtain ⟨ms,readMaster,fitC,fitM,wc,wm,writes⟩ :=
+      checkpoint_suffix (R := R) _ _ _ _ _ _ _ (by assumption)
+    unfold create_checkpoint_account_if_needed_v1Trace at *
+    obtain ⟨pre,source,logEq⟩ := collect_inv _ Entry.pool [] _ _ _ (by assumption)
     simp only [List.nil_append] at logEq
-    refine ⟨ma,ca,cs,ms,ci,mi,pre,by assumption,by assumption,?_,?_,readMaster,
+    refine ⟨_,_,_,ms,_,_,pre,by assumption,by assumption,?_,?_,readMaster,
       range_facts _ _ _ _ fitC,range_facts _ _ _ _ fitM,?_,wc,wm⟩
-    · exact checkpoint_planned_master_owner eqRow program ma ca _ _ (by assumption)
-    · exact fresh_input_owner eqRow ca program _ system _ _ systemId (by assumption)
+    · exact checkpoint_planned_master_owner eqRow program _ _ _ _ (by assumption)
+    · exact fresh_input_owner eqRow _ program _ system _ _ systemId (by assumption)
     · exact writes.trans (congrArg (fun log => log ++ _) logEq)
 
 set_option pp.fullNames true
