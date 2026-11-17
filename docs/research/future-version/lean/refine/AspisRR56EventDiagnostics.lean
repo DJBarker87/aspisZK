@@ -26,7 +26,7 @@ def hidden (x : Public) (l : Leaf) : Invocation SRun :=
 
 theorem visible_satisfier (x : Public) (l : Leaf) : Visible (shown x l) l := by
   simp [Visible,shown,Round47.opened,Round47.trace,Round47.eraseCall,Round47.replay,
-    SRun.erase,SEvent.erase,opened,execute,PVSim.Round23.step,readOne,Provenance.empty,
+    SRun.erase,SEvent.erase,PVSim.Round23.openedObserver,PVSim.Round23.trace,opened,execute,PVSim.Round23.step,readOne,Provenance.empty,
     frameAddress,Leaf.address]
 
 theorem visible_violator (x : Public) (l : Leaf) : ¬ Visible (hidden x l) l := by
@@ -105,6 +105,26 @@ theorem supplied_violator (label : State) : ¬ SuppliedLabel [] label := by
   rintro ⟨offset,lt,_⟩
   simp at lt
 
+theorem missing_satisfier (o : Outcome) (x : Public) (l : Leaf) :
+    MissingAt (testObservation { o with forgery := { o.forgery with stored := bytes l.label } }
+      [(l.address,l.label)] [.simulator] [hidden x l])
+      (hidden x l) l.instanceId .C1 l.root := by
+  refine ⟨0,l,hidden_read _ x l,rfl,rfl,supplied_satisfier l.label,?_⟩
+  rintro ⟨k,w,m,_,atCall,visible,_,_⟩
+  cases k with
+  | zero =>
+    simp only [testObservation,List.getElem?_cons_zero,Option.some.injEq] at atCall
+    subst w
+    simp [Visible,hidden,Round47.replay,SRun.erase,SEvent.erase] at visible
+  | succ k => simp [testObservation] at atCall
+
+theorem missing_violator (o : Outcome) (x : Public) (l : Leaf) :
+    ¬ MissingAt (testObservation { o with forgery := { o.forgery with stored := [] } }
+      [(l.address,l.label)] [.simulator] [hidden x l])
+      (hidden x l) l.instanceId .C1 l.root := by
+  rintro ⟨event,m,_,_,_,supplied,_⟩
+  exact supplied_violator m.label supplied
+
 /-- A complete event-level collision satisfier/violator, on the same view type. -/
 theorem collision_satisfier (o : Outcome) (iv : State) :
     Collision iv 1 (testObservation o [([],iv)] [.adversary] []) := by
@@ -117,6 +137,8 @@ theorem collision_violator (o : Outcome) (iv : State) (Q : Nat) :
     ¬ Collision iv Q (testObservation o [] [] []) := by
   exact id
 
+#print axioms missing_satisfier
+#print axioms missing_violator
 #print axioms visible_satisfier
 #print axioms visible_violator
 #print axioms owned_satisfier
