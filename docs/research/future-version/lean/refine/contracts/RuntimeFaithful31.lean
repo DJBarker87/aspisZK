@@ -129,6 +129,69 @@ theorem endpoint_at_every_key {R : Type} (unsigned : InvocationPostState)
     root.post key = fold unsigned signed verifier writePost root.pre log key :=
   congrFun h key
 
+/-- Synthetic identity interpretations, used ONLY to test the endpoint formula.
+They are not asserted to satisfy poolWriteData or copy visibility on a real run. -/
+def identityUnsigned : InvocationPostState := fun _ _ s => s
+def identitySigned : SignedInvocationPostState := fun _ _ _ s => s
+def identityWrite : WriteDataPostState := fun _ _ _ _ s => s
+
+theorem identity_fold {R : Type} (entry : PhysicalAccountState) (log : List (Entry R)) :
+    fold identityUnsigned identitySigned identityUnsigned identityWrite entry log = entry := by
+  unfold fold
+  induction log generalizing entry with
+  | nil => rfl
+  | cons e es ih =>
+    have he : effect identityUnsigned identitySigned identityUnsigned identityWrite entry e = entry := by
+      cases e with
+      | pool c => cases c <;> rfl
+      | verifier v => cases v; rfl
+      | WRITE _ _ _ _ _ => rfl
+    rw [List.foldl_cons,he]
+    exact ih entry
+
+/-- Same 208/209-byte physical endpoints as STATE's sizedState witness.
+Only small width-generic numerals are evaluated here. -/
+def sized (program : solana_pubkey.Pubkey) (n : Nat) (bound : n ≤ Usize.max) :
+    PhysicalAccountState := fun _ =>
+  { copied_owner := program
+    copied_lamports := 0#u64
+    copied_data := ⟨Slice.from (List.replicate n (0#u8)) (by simpa using bound)⟩ }
+
+def entry208 (program : solana_pubkey.Pubkey) : PhysicalAccountState :=
+  sized program 208 (by rcases Usize.bounds_eq with h|h <;> rw [h] <;>
+    norm_num [U32.max,U64.max,U32.numBits,U64.numBits])
+def final209 (program : solana_pubkey.Pubkey) : PhysicalAccountState :=
+  sized program 209 (by rcases Usize.bounds_eq with h|h <;> rw [h] <;>
+    norm_num [U32.max,U64.max,U32.numBits,U64.numBits])
+
+/-- Named 209-byte endpoint test, retaining the supplied nonempty source log's
+CPI children and appending STATE's trailing atom. This tests the proposed row's
+logical content, not joint satisfiability of the adopted primitive contracts.
+The general changed_endpoint_violator above applies to those actual supplied
+interpretations once their fold is proved. -/
+theorem endpoint209_violator {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
+    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent) (r s : R)
+    (log : List (Entry R)) (frames : InvokeRecord R → FrameData)
+    (ix : solana_instruction.Instruction) (signers : List solana_pubkey.Pubkey)
+    (h : run inst program accounts data slot rent r [] = .ok ((.Ok (),s),log)) :
+    ¬ AspisContracts.RuntimeFaithful31 inst program accounts data slot rent r
+      identityUnsigned identitySigned identityUnsigned identityWrite
+      (.call ix accounts signers (entry208 program) (final209 program) true
+        (.seq (invokeBody (entry208 program) frames (invokes log))
+          (.atom (entry208 program) (final209 program)))) := by
+  apply changed_endpoint_violator inst program accounts data slot rent r s
+    identityUnsigned identitySigned identityUnsigned identityWrite _ _ log ix signers _ h
+  rw [identity_fold]
+  intro he
+  have hn := congrArg (fun st : PhysicalAccountState =>
+    (st program).copied_data.deref.val.length) he
+  simp only [final209,entry208,sized,alloc.vec.Vec.deref,alloc.vec.Vec.val,
+    Slice.from_val,List.length_replicate] at hn
+  omega
+
+#print axioms identity_fold
+#print axioms endpoint209_violator
 #print axioms poolEffect
 #print axioms effect
 #print axioms fold
