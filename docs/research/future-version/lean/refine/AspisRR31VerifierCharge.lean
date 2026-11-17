@@ -12,11 +12,15 @@ open FS FS2 R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.CausalFirstHitUnionBound
+open AspisV8R19.AdaptiveFirstReadLaw
+open AspisRR.LazyContext
 open AspisPerStep.WeightedFirstRead
 open AspisR1 OraclePortStoredExperimentC4
 open AspisRR.Repaired AspisRR.Operational
 variable {Tape Seed O X M C Y : Type}
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] AspisR33.dV_aspisR33 AspisRowStarts40.verifierCharge40
+  AspisPerStep.RowStarts.capMax
 
 /-- Explicit conservative terminal allowance, kept separate from row charge. -/
 def verifierFullCharge : ℚ := AspisRowStarts40.verifierCharge40 +
@@ -46,6 +50,7 @@ theorem verifier_full_weight (D : LiteralByteProtocol.Decoder) (input : Input)
       (applyTrace T row.1) tail : ℚ) ≤ 975 := by exact_mod_cast tailCount.trans tailLength
   change decoderFirstWeight _ _ T (row.1 ++ tail) ≤ _
   rw [decoderFirstWeight_append]
+  unfold verifierFullCharge
   exact add_le_add rows (tailWeight.trans
     (mul_le_mul_of_nonneg_right count AspisPerStep.RowStarts.capMax_nonneg))
 
@@ -153,9 +158,16 @@ theorem final_verifier_charged
     apply OracleProgramLawExt.lazyMean_eq_of_eval
     intro H
     rw [eval_observe]
-    rw [verifier_block_generic AspisRows40.FinalStarts.decFinal
+    have block := verifier_block_generic AspisRows40.FinalStarts.decFinal
       (AspisCharge40.classifier40 AspisOneTx.decodePairS) sample code nc pc adv D
-      AspisR33.dV_aspisR33 H]
+      AspisR33.dV_aspisR33 H
+    dsimp only at block
+    dsimp only [Prod.fst, Prod.snd]
+    change AspisRR.VerifierPrefix.score (eval H (verifierCampaign D prior)).2 =
+      indicator (LoggedHit .verifier AspisRows40.FinalStarts.decFinal
+        (AspisCharge40.classifier40 AspisOneTx.decodePairS) (snapshot H P).origins
+        emptyTable (snapshot H P).log)
+    rw [block]
     simp only [verifierCampaign, prior, eval_bind, track_eval, eval, List.append_nil,
       AspisRR.VerifierPrefix.score, advance, finalTable]
   have bound := verifier_campaign_mass D prior
