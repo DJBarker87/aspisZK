@@ -36,6 +36,14 @@ theorem circle_power_odd (n : Nat) (ar ai cr ci : ZMod P)
   rw [pow_succ]
   exact circle_product _ _ _ _ _ _ _ _ ha rfl hr hi
 
+/-- Transport a natural power certificate to the stored-domain integer power. -/
+theorem circle_nat_coordinate (n : Nat) (x y : ZMod P)
+    (h : (g^n).val = (x,y)) : X (g^(n:Int)) = x := by
+  rw [zpow_natCast]
+  exact congrArg Prod.fst h
+
+#print axioms circle_nat_coordinate
+
 /-- Weighted aggregation is Horner evaluation, proved on symbolic values. -/
 theorem rhs2_horner {K E : Type} [Field K] [Field E]
     (iota : K →+* E) (rho : K) (v : Fin 22 → E) :

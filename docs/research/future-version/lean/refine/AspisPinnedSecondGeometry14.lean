@@ -120,18 +120,18 @@ theorem CirclePower552691712 : (g^(552691712:Nat)).val = (1612532951,1899102899)
 theorem CirclePower31641600 : (g^(31641600:Nat)).val = (1880838894,634935479) := by
   exact circle_power_even 15820800 248380748 1612532951 1880838894 634935479 CirclePower15820800 (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (-2538569522083728897) 1880838894 2147483647).mpr (by norm_num)) (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (801044281088054696) 634935479 2147483647).mpr (by norm_num))
 theorem SecondGeometry14X0 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨214912,by omega⟩ = (248380748 : ZMod AspisCircleGroupOrder.P) := by
-  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X
-  change (g^(15820800:Nat)).val.1 = _
-  exact congrArg Prod.fst CirclePower15820800
+  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point
+  change AspisCircleGroupOrder.X (g^(15820800:Int)) = _
+  exact circle_nat_coordinate 15820800 _ _ CirclePower15820800
 #print axioms SecondGeometry14X0
 theorem SecondGeometry14X1 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨214914,by omega⟩ = (1612532951 : ZMod AspisCircleGroupOrder.P) := by
-  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X
-  change (g^(552691712:Nat)).val.1 = _
-  exact congrArg Prod.fst CirclePower552691712
+  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point
+  change AspisCircleGroupOrder.X (g^(552691712:Int)) = _
+  exact circle_nat_coordinate 552691712 _ _ CirclePower552691712
 #print axioms SecondGeometry14X1
 theorem SecondGeometry14X2 : AspisV5FriReleasedLineGeometry.storedLine17X ⟨107456,by omega⟩ = (1880838894 : ZMod AspisCircleGroupOrder.P) := by
-  unfold AspisV5FriReleasedLineGeometry.storedLine17X AspisV5FriReleasedLineGeometry.storedLine17Point AspisV5FriExactLineDomains.line17Point AspisCircleGroupOrder.X
-  change (g^(31641600:Nat)).val.1 = _
-  exact congrArg Prod.fst CirclePower31641600
+  unfold AspisV5FriReleasedLineGeometry.storedLine17X AspisV5FriReleasedLineGeometry.storedLine17Point AspisV5FriExactLineDomains.line17Point
+  change AspisCircleGroupOrder.X (g^(31641600:Int)) = _
+  exact circle_nat_coordinate 31641600 _ _ CirclePower31641600
 #print axioms SecondGeometry14X2
 end AspisRefine.PinnedArithmetic

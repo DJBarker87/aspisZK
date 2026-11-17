@@ -32,9 +32,9 @@ for i,q in enumerate(qs):
   ix=4*(q//4)+(2 if j==1 else 0) if j<2 else 2*(q//4)
   fn='AspisV7ExactOneFoldDomains.storedFirstLineX18' if j<2 else 'AspisV5FriReleasedLineGeometry.storedLine17X'
   s+=f'theorem SecondGeometry{i:02}X{j} : {fn} ⟨{ix},by omega⟩ = ({cpow(n)[0]} : ZMod AspisCircleGroupOrder.P) := by\n'
-  if j<2:s+='  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X\n'
-  else:s+='  unfold AspisV5FriReleasedLineGeometry.storedLine17X AspisV5FriReleasedLineGeometry.storedLine17Point AspisV5FriExactLineDomains.line17Point AspisCircleGroupOrder.X\n'
-  s+=f'  change (g^({n}:Nat)).val.1 = _\n  exact congrArg Prod.fst CirclePower{n}\n#print axioms SecondGeometry{i:02}X{j}\n'
+  if j<2:s+='  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point\n'
+  else:s+='  unfold AspisV5FriReleasedLineGeometry.storedLine17X AspisV5FriReleasedLineGeometry.storedLine17Point AspisV5FriExactLineDomains.line17Point\n'
+  s+=f'  change AspisCircleGroupOrder.X (g^({n}:Int)) = _\n  exact circle_nat_coordinate {n} _ _ CirclePower{n}\n#print axioms SecondGeometry{i:02}X{j}\n'
  m=f'AspisPinnedSecondGeometry{i:02}';emit(m,s+end);mods.append(m);prev=m
 f=rec/'P3-JOIN-R39-GEOMETRY-MODULES.json';t=json.dumps(mods,indent=2)+'\n'
 if check:assert f.read_text()==t
