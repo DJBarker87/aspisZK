@@ -33,6 +33,7 @@ def emptyInstruction20 (r : PaymentRun19) : PaymentRun19 :=
     Aeneas.Std.lift, bind_ok, core.convert.IntoFrom.into,
     core.convert.FromSame.from, core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
+  simp only [bind_ok]
 
  theorem empty_instruction_execution20 (r : PaymentRun19) :
     pair_forest.process_pair_forest_terminal_v1
