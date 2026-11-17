@@ -1182,3 +1182,233 @@ Accepted. 3/3 clean in X21. Proved, conditionally:
 Pending owner: RuntimeOwnerChange8, EntryOwner, RuntimeAtomic6.
 Next, round 11, ONE deliverable: CUSTODY EXCLUSION of the unmatched-debit class (round 4). In every committed transaction, no successful Burn/BurnChecked of the vault, no non-Pool outgoing Transfer/TransferChecked from it, and no CloseAccount of it. Each needs the vault owner's or delegate's signature (CloseAccount: owner or close authority). The owner is the Pool PDA; the delegate and close authority are None (custody constancy, committed_sequence13). nonPool_signer_absent11 gives no PDA signer under non-Pool roots, and the Pool's own source issues only the planned deposit and withdrawal transfers (the shape theorems of VAULT-CONFIG rounds 8 and 12). Cite the spl-token processor's authority checks for each instruction. With that, the prefix fold covers the whole transaction, since no CloseAccount ever happens.
 Status: target not yet established.
+
+## Round 11 — custody-exclusion interface audit; exclusion not established
+
+Status: target not yet established. **The requested custody exclusion is not
+proved, and round 10's prefix fold is not promoted to a whole-transaction fold.**
+The obstacle is an absent source-log-to-raw-call-tree bridge, not a missing
+custody field and not Frozen-input behaviour. This round records a focused
+structural audit of that obstacle. It is not a counterexample to deployed
+execution, a change to the target, or a claim that any actual committed
+transaction contains the synthetic call used by the audit.
+
+Merged `origin/future-version` first, fast-forward `b285ee9ab8f` to
+`3e0bbd8aaec`. Read `/Users/dominic/ZK/AGENTS.md`, the round-10 lead review,
+VAULT-CONFIG/ROUND13, the complete `Root13`, `CommittedTrace13`,
+`Transactions13`, `committed_sequence13`, non-Pool signer theorem and Pool
+source-shape interfaces. The accepted VAULT-CONFIG lane remains COMPLETE as
+its conditional custody/state endpoint composition. It is not retracted or
+strengthened here. New Lean file only:
+[AspisVaultCustodyExclusionGap11](../lean/refine/AspisVaultCustodyExclusionGap11.lean).
+This requested record append is the sole modification to an existing file.
+
+### Exact obstruction and statement audit
+
+`Root13.terminal` uses `RuntimeFaithful31`, whose conclusion is
+`root.post = fold unsigned signed verifier writePost root.pre log` for the
+computed successful source log. `Root13.handler` uses
+`RuntimeFaithfulPool6` with the same endpoint formula. The Pool source-shape
+proofs in rounds 8/12 constrain that **computed log**. These statements do not
+identify its calls with the internal calls in `root`'s raw body.
+`Root13.nonPool` likewise threads its supplied `Step11` observations without
+identifying them with `occurrences6` of the raw body. `traceComplete6` separately
+identifies two raw trees and proves `Raw6`; it contains no equation to the
+Pool source log or to that `Step11` list. These are different carriers, not
+interchangeable uses of the word trace.
+
+The new checked theorem `root13_body_unconstrained11` replaces a call root's
+body by **any** other `Execution21`, retaining the same root instruction,
+infos, signers, before/tentative endpoints, success bit, event list and every
+existing `Root13` premise. `committed_trace_body_unconstrained11` shows that
+this persists through the exact `CommittedTrace13` package (including raw
+preprocessing); `transactions_body_unconstrained11` shows the exact ordered
+`Transactions13` relation also survives. Before/after states and the round-1
+base are unchanged. Thus adding `committed_sequence13` does not identify the
+internal raw occurrences: its custody conclusion is valid on the unchanged
+endpoints of both trees.
+
+`insert11` supplies a specific test: append a successful identity-endpoint
+call to a successful root body. `inserted_occurrence11` proves it occurs in
+the unchanged complete receipt traversal with the exact ancestor list
+`[rootIx.program_id]`. `inserted_burn11` specializes to a supplied instruction
+decoding as `.burn key 0`. This is a conditional structural witness, not a
+constructed physical Burn execution: **it takes the decoder equality as an
+input and does not prove Token success, program identity or deployment
+satisfiability**. Its purpose is to expose the universal body freedom, which
+`root13_body_unconstrained11` proves without any Burn premise.
+
+The auxiliary tests make their limits explicit. `raw_insertion11` retains raw
+validity only when the same `exec` allows that identity call and `writes a a`
+is supplied. It does not establish either fact for a concrete validator.
+`runtime_insertion11` and `token_source_insertion11` preserve round 10's raw
+owner/data/no-CPI projections for the inserted identity atom; no owner mutation
+or Token child call is introduced. `zero_burn_effect11` proves only that the
+existing G1 `RawEffect3` formula permits an identity zero Burn when the amount
+observation and u64 bound hold. It does not establish authority validation.
+Consequently these tests are not a joint model of every adopted contract or
+an on-chain counterexample. In particular they must not be used to claim the
+physical custody target false.
+
+The closest existing source-to-child-list definition is
+`RuntimeCpi.children28Combined30`, in
+[contracts/RuntimeCpi_children30](../lean/refine/contracts/RuntimeCpi_children30.lean).
+It is explicitly an unadopted proposal, is absent from `Root13`, and even its
+direct-child equation would still require callee-body/positional linkage for
+all nested occurrences. It was neither assumed nor adopted in this round.
+Installing a callback saying every raw Token occurrence is a safe source call,
+or assuming no Burn/no Close/no unmatched debit, would carry the requested
+conclusion; no such hypothesis was added.
+
+### Token authority checks and the valid intended route
+
+The pinned Token processor was freshly fetched for source inspection; SHA256
+`400cdf9d6d5d18cb3cade83abda7ad4ffb3894ede5e29c189cf8fa2dfa5160a1`
+matches accepted [ROUND3-SOURCES](VAULT-CONS-ROUND3-SOURCES.json).
+[ROUND11-SOURCES](VAULT-CONS-ROUND11-SOURCES.json) records the check.
+At token reference `3d53b934b90d5b5d5716553fbcbf63aa20a07c70`:
+
+- [Transfer/TransferChecked, processor.rs:272–298](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L272):
+  validate the matching delegate and allowance, otherwise the token owner.
+  Self-transfer and zero amount reach this validation before returning.
+- [Burn/BurnChecked, :620–648](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L620):
+  validate the matching delegate and allowance, otherwise the owner, except
+  the explicit System/incinerator special-owner branch. Zero amount still
+  reaches that check.
+- [CloseAccount, :687–699](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L687):
+  choose the close authority if present, otherwise the owner; validate it
+  except the special-owner branch, which constrains the destination.
+- [validate_owner, :989–1024](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L989):
+  require authority-key equality; the ordinary branch requires signer
+  privilege. The Token-owned multisig branch instead counts distinct
+  configured members, so authority-account signer absence alone is insufficient
+  unless the existing ordinary-authority domain observation is linked.
+
+These checks support the intended SPL authorization projection, with the
+existing ordinary/non-special-owner domain retained. `Initial11` plus custody
+constancy supplies Pool-PDA authority, no delegate and no close authority at
+its proved boundaries. `nonPool_signer_absent11` supplies signer absence on
+its supplied non-Pool observations. Pool source shapes supply the source-log
+whitelist. **What is still needed is a proved/adopted raw operational link
+identifying those observations and source calls with every selected raw
+occurrence, at its actual predecessor state.** Boundary custody must not be
+silently promoted to per-occurrence custody inside a Pool root.
+
+The requested no successful Burn (including zero), no non-Pool-ancestry
+outgoing transfer, no CloseAccount, and no other changed unmatched class are
+all left open here. A single missing Burn exclusion already prevents credit
+for their conjunction. No no-close conclusion is supplied to `stops8`,
+`end_unstopped8` or `receipt_prefix10`.
+
+### Full statements, classification and every hypothesis
+
+[ROUND11-STATEMENTS](VAULT-CONS-ROUND11-STATEMENTS.md) contains the full numbered
+source (every quantifier, definition and proof), final printed principal
+statements and all thirteen final axiom audits. Names are in
+`AspisRefine.Pool.VaultCons.Gap11`. Every theorem is a **local structural
+interface/helper theorem**, not a source-to-model exclusion refinement.
+
+| Theorem | File line | Exact claim/limit |
+|---|---:|---|
+| `root13_body_unconstrained11` | 18 | Existing Root13 evidence survives arbitrary body replacement; no physical validity conclusion. |
+| `inserted_occurrence11` | 44 | The inserted successful call is in the complete raw receipt traversal. |
+| `root13_insertion11` | 57 | Same Root13 evidence for the specific inserted-call tree. |
+| `raw_insertion11` | 75 | Raw validity retained under explicit instruction-result and identity-write inputs. |
+| `runtime_insertion11` | 89 | Per-atom runtime owner/data rules retained for the identity insertion. |
+| `token_source_insertion11` | 104 | Token direct-body owner/no-CPI rule retained, for a foreign enclosing root. |
+| `zero_burn_effect11` | 123 | Existing RawEffect3 formula accepts identity zero burn with amount/u64 bound inputs. |
+| `inserted_burn11` | 131 | Conditional source-package/occurrence witness for a supplied zero-burn decoder equation. |
+| `changed_pre11` / `changed_post11` | 160 / 163 | Body change preserves physical root endpoints. |
+| `changed_thread11` | 166 | Root-list Thread21 retained under the same body map. |
+| `committed_trace_body_unconstrained11` | 178 | Exact committed operational package retained; no raw-source-link conclusion. |
+| `transactions_body_unconstrained11` | 202 | Exact transaction threading retained, including empty lists. |
+
+All keys, instructions, infos, signer lists, physical states, bodies, event
+lists, `f`, writes/exec and writable interpretation are arbitrary **test data**.
+The Root13/CommittedTrace13/Transactions13/Thread21 inputs are the unchanged
+relations being audited, not additional release hypotheses. All their
+source/SDK/primitive/initial-domain/canonical/preprocessing obligations remain
+as expanded in [VAULT-CONFIG-ROUND13](VAULT-CONFIG-ROUND13.md). The raw-insertion
+test's two extra inputs are explicitly hypothetical interpretation outcomes;
+the decoder test's equality is explicitly an instruction-class test input;
+the raw-effect test's amount and bound are its existing formula domain.
+None is promoted to an assumption of a new exclusion theorem. No theorem in
+this round asserts that all these inputs are jointly physically satisfiable.
+No PlatformWord64, arithmetic no-wrap assumption, new contract, axiom, or
+conclusion-carrying structure was introduced.
+
+**Named pending obligations remain RuntimeOwnerChange8 and EntryOwner;
+RuntimeAtomic6 remains named and pending for the separate failed-transaction
+case.** No adoption, discharge or failed-transaction extension is claimed.
+
+### Validation and receipts
+
+The only changed Lean target was compiled first and serially in X21, from
+committed sources. [ROUND11-COMPILES](VAULT-CONS-ROUND11-COMPILES.json) preserves
+both attempts with exact target/command, committed source revision/hash,
+expanded LEAN_PATH, exit, wall time, peak RSS, swap, complete stdout/stderr and
+cgroup admission/limits. Final source revision `bf13df68f1c`.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---:|---:|---:|---:|
+| `VAULT-CONS-r11-gap-01` | 1 | 0:01.79 | 4,705,512 | 0 |
+| `VAULT-CONS-r11-gap-02` | 0 | 0:01.91 | 4,718,468 | 0 |
+
+Gap-01 exposed the shape of `OwnerOnlyData7` in an auxiliary proof: it takes
+both key and foreign-program arguments. Gap-02 corrects that lambda and adds
+the committed-package audit. Failed output is retained as failure evidence;
+only gap-02 is final. [ROUND11-AXIOMS](VAULT-CONS-ROUND11-AXIOMS.json) maps all
+72 external labels in the thirteen final audits to their exact pinned
+TypesExternal/FunsExternal declarations and trust rows, reusing the accepted
+ROUND13 map. Only those externals and propext/Classical.choice/Quot.sound
+appear; no forbidden or unmapped final axiom appears.
+
+Every launch checked `W/p0/HOLD` absent immediately before the capped command.
+Each scope used `MemoryHigh=6 GiB`, `MemoryMax=8 GiB`, `MemorySwapMax=0`, and
+`lean -j1 -M7000 -DElab.async=false`. The path was:
+
+```text
+W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21 : W/p0/vcons/objs-x21 : $(cat W/x21env/env/lean_path_joint.txt)
+```
+
+The first three overlays stayed read-only. The lane overlay is the fresh X21
+overlay established in earlier accepted rounds, before `x21env/joint/out`;
+no object tree was copied. The sealed path's `x20/aeneas-objs` is the X21
+library root. [ROUND11-REUSE](VAULT-CONS-ROUND11-REUSE.json) freshly rechecks
+all **1,386** preceding source/object fingerprints, all matching, including
+Pool emission `4d5140e0925`, pin `25693841f3e`, and verifier raw hashes. New
+source/object fingerprints are retained separately. Unchanged gates rerun: 0.
+No frozen manifest replay, package build, runtime suite, deployment query,
+wallet/key operation or on-chain transaction ran. The receipt collector is
+[ROUND11-COLLECT](VAULT-CONS-ROUND11-COLLECT.py); it launches no builds.
+
+Out of scope remains **custody exclusion of unmatched debits (round 6)** as
+listed in the brief's out-of-scope line; that phrase overlaps this round's
+explicit requested target. This record follows the round-10 lead review's
+more specific direction as the target and does not use the overlapping phrase
+to excuse or claim closure. Also out of scope: **Frozen-input coverage;
+composition; the composed conservation proof; the deployment observation;
+NULLIFIER and double-spend**. None is newly claimed.
+
+### Handoff
+
+Established: a checked structural obstruction to inferring raw instruction
+exclusion from the unchanged Pool source-log/endpoint and committed-sequence
+packages; exact Token authority-check citations. The requested custody
+exclusion and whole-transaction prefix coverage remain unestablished.
+
+Retained: every accepted custody/source/SDK/runtime boundary; pending
+RuntimeOwnerChange8, EntryOwner and the separate RuntimeAtomic6. No new trust
+or exclusion assumption was installed. Validation run: one final focused X21
+compile, thirteen clean final axiom audits; one failed draft retained. Reused:
+1,386 freshly matching fingerprints and accepted dependency/axiom receipts;
+no unchanged gate rerun.
+
+Remaining blocker and next deliverable: establish an ordered operational
+source-log/Step11-to-raw-occurrence bridge, including nested callee bodies and
+actual predecessor/signature observations, under the existing adopted full
+runtime/SPL semantics; then derive the requested exclusion from that bridge,
+custody, signer origins and the source shapes. An endpoint equality cannot
+serve as that bridge. No broader physical claim was weakened.
+
+Status: target not yet established.
