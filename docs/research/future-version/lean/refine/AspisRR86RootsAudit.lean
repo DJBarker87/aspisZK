@@ -27,7 +27,9 @@ theorem equal_pair_roots (x : Public) (t : Tree) (l m : Leaf) (root : State)
   have eq : value = root := by
     simpa [Round47.drawn,Round47.eraseCall,Round47.replay,PVSim.Round23.replay,
       PVSim.Round23.drawn,drawData,receivedRoots,pairRun,SRun.erase,SEvent.erase,
-      Provenance.empty,left,right] using member
+      Provenance.empty,left,right,PVSim.Round23.step,readOne,eventReads,
+      Repaired.frameAddress,Repaired.completeEntry] at member
+    split_ifs at member <;> simpa using member
   subst value
   exact ⟨3,l.instanceId,t,1,2,rfl⟩
 
@@ -64,10 +66,8 @@ theorem source_build_satisfier (x : Public) (base : Leaf) :
         ([(l.address,root),(m.address,root),(Fixed.nodeAddress root root,root)],
           Round47.replay x Provenance.empty.history (pairRun .C1 l m root)) := by
   let root : State := fun _ => 3
-  let l : Leaf := {base with root := root,position := 0,tag := treeTag .C1,
-    payload := 0 :: List.replicate 479 0,label := root}
-  let m : Leaf := {base with root := root,position := 1,tag := treeTag .C1,
-    payload := 1 :: List.replicate 479 1,label := root}
+  let l : Leaf := {base with root := root,position := 0,tag := treeTag .C1, payload := 0 :: List.replicate 479 0,label := root}
+  let m : Leaf := {base with root := root,position := 1,tag := treeTag .C1, payload := 1 :: List.replicate 479 1,label := root}
   have different : m.address ≠ l.address := by
     intro eq
     have octet := congrArg (fun a : Bytes => a[2]?) eq
