@@ -1,0 +1,98 @@
+{
+  "AspisHonestCompletenessStatement": {
+    "source_sha256": "0d6b91cd0f933d8538db9d49bd3a4c2b0e5a6b7cd48a813b3cc6c5e5919326b7",
+    "unchanged": true,
+    "record": "COMPLETE-20261117-COMPILES.json",
+    "receipt": {
+      "attempt": "COMPLETE-statement-5",
+      "target": "AspisHonestCompletenessStatement.lean",
+      "source_revision": "7d83be4da338db314b00f4073e771dcf0ada447d",
+      "source_sha256": "0d6b91cd0f933d8538db9d49bd3a4c2b0e5a6b7cd48a813b3cc6c5e5919326b7",
+      "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/p0/complete/objs-x20:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+      "receipt_path": "/home/dombarker/project-offloads/future-version-20261111/receipts/COMPLETE-statement-5",
+      "argv": "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean\n-j1\n-M7000\n-DElab.async=false\n-o\nobjs-x20/AspisHonestCompletenessStatement.olean\nAspisHonestCompletenessStatement.lean\n",
+      "exit": "0\n",
+      "stdout": "def AspisRefine.Complete.Completeness : {C : Type} \u2192\n  LiteralByteProtocol.Decoder \u2192\n    HonestEvents \u2192 ByteOutput \u2192 (SRun \u2192 List (Attempt C)) \u2192 (C \u2192 Challenge \u2192 Finset Challenge) \u2192 Prop :=\nfun {C} D honestEvents byteOutput audit refusing =>\n  \u2200 (x : R0P.Public HonestSpend.M31) (w : SpendRelation.Wspend) (pub : AspisRR.Public),\n    pub.tag = 2 \u2192\n      SemanticPublicWire.parsePublic pub.pubBytes = some x \u2192\n        SpendRelation.Rspend x w \u2192\n          \u2200 (H : Bytes \u2192 State) (coins : Bytes),\n            have run := (eval H (honestEvents pub w coins)).2;\n            \u00acFailure refusing (audit run) run.result \u2192\n              \u2203 input, Prove_h honestEvents byteOutput pub w coins H = some input \u2227 Transport.ModelAccepts D H input\n'AspisRefine.Complete.Completeness' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Complete.pole_violator' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Complete.cap_violator' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Complete.off_pole_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Complete.explicit_failure' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Complete.explicit_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Complete.relation_inhabited' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": "",
+      "time": "\tCommand being timed: \"timeout 180 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o objs-x20/AspisHonestCompletenessStatement.olean AspisHonestCompletenessStatement.lean\"\n\tUser time (seconds): 1.46\n\tSystem time (seconds): 0.61\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.08\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4421848\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 102065\n\tVoluntary context switches: 497\n\tInvoluntary context switches: 67\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 256\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+      "scope_wall": "1794932202.345008969 1794932204.494721677\n",
+      "cgroup_memory_peak": "382627840\n",
+      "limits": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "admission": "2026-11-17T16:16:42Z try=0 running_scopes=3 running_memory_max_bytes=19327352832 mem_available_bytes=53831208960 load=7 admit\n"
+    }
+  },
+  "Provenance": {
+    "source_sha256": "a0492d69c6763ec11349e6f7e530900d32cd6122299539fce52b512ed7e15191",
+    "unchanged": true,
+    "record": "COMPLETE-20261117-COMPILES.json",
+    "receipt": {
+      "attempt": "COMPLETE-provenance-2",
+      "target": "Provenance.lean",
+      "source_revision": "30481e8a813bf8e66907e3fd0469e5a518087634",
+      "source_sha256": "a0492d69c6763ec11349e6f7e530900d32cd6122299539fce52b512ed7e15191",
+      "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/p0/complete/objs-x20:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+      "receipt_path": "/home/dombarker/project-offloads/future-version-20261111/receipts/COMPLETE-provenance-2",
+      "argv": "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean\n-j1\n-M7000\n-DElab.async=false\n-o\nobjs-x20/Provenance.olean\nProvenance.lean\n",
+      "exit": "0\n",
+      "stdout": "Provenance.lean:164:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332\nProvenance.lean:173:24: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332\nProvenance.lean:389:26: warning: This simp argument is unused:\n  Nat.add_assoc\n\nHint: Omit it from the simp argument list.\n  [apply] simp [replayFrom, ih, Nat.add_comm, Nat.add_left_comm]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'PVSim.Round23.Provenance.erasure_execute' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.commit_order' depends on axioms: [propext, Quot.sound]\n'PVSim.Round23.Provenance.observers_erasure' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.prefix_aligned' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.table_origin_first' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.receipt_classification' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.refusal_classification' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.cache_report' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.origin_first' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.cache_hit' depends on axioms: [propext]\n'PVSim.Round23.Provenance.classification' depends on axioms: [propext, Quot.sound]\n'PVSim.Round23.Provenance.refusal_retry' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.Provenance.retry_distinct' does not depend on any axioms\n",
+      "stderr": "",
+      "time": "\tCommand being timed: \"timeout 180 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o objs-x20/Provenance.olean Provenance.lean\"\n\tUser time (seconds): 4.83\n\tSystem time (seconds): 1.00\n\tPercent of CPU this job got: 100%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:05.82\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4441936\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 102609\n\tVoluntary context switches: 2913\n\tInvoluntary context switches: 159\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 2336\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+      "scope_wall": "1794931953.856825151 1794931959.730026790\n",
+      "cgroup_memory_peak": "424624128\n",
+      "limits": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "admission": "2026-11-17T16:12:33Z try=0 running_scopes=4 running_memory_max_bytes=17179869184 mem_available_bytes=54203486208 load=7 admit\n"
+    }
+  },
+  "Instrumented": {
+    "source_sha256": "398ba8067e461dd786d9810e623c9a0a125b76a69f6e694bef2535d78cca83c4",
+    "unchanged": true,
+    "record": "COMPLETE-20261117-COMPILES.json",
+    "receipt": {
+      "attempt": "COMPLETE-instrumented-1",
+      "target": "Instrumented.lean",
+      "source_revision": "30481e8a813bf8e66907e3fd0469e5a518087634",
+      "source_sha256": "398ba8067e461dd786d9810e623c9a0a125b76a69f6e694bef2535d78cca83c4",
+      "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/p0/complete/objs-x20:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+      "receipt_path": "/home/dombarker/project-offloads/future-version-20261111/receipts/COMPLETE-instrumented-1",
+      "argv": "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean\n-j1\n-M7000\n-DElab.async=false\n-o\nobjs-x20/Instrumented.olean\nInstrumented.lean\n",
+      "exit": "0\n",
+      "stdout": "'PVSim.Round23.draws_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.scope_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.completion_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.chronology_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PVSim.Round23.publication_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": "",
+      "time": "\tCommand being timed: \"timeout 180 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o objs-x20/Instrumented.olean Instrumented.lean\"\n\tUser time (seconds): 1.88\n\tSystem time (seconds): 0.77\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.67\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4401764\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 101667\n\tVoluntary context switches: 739\n\tInvoluntary context switches: 123\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 1008\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+      "scope_wall": "1794931943.838341983 1794931946.568965825\n",
+      "cgroup_memory_peak": "384966656\n",
+      "limits": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "admission": "2026-11-17T16:12:23Z try=0 running_scopes=5 running_memory_max_bytes=25769803776 mem_available_bytes=53555478528 load=7 admit\n"
+    }
+  },
+  "LeafInstance": {
+    "source_sha256": "4bcb3d708aa204f34f81a38574c171956d24327ad438a3ecc7265d55001381ce",
+    "unchanged": true,
+    "record": "COMPLETE-20261117-COMPILES.json",
+    "receipt": {
+      "attempt": "COMPLETE-leaf-1",
+      "target": "LeafInstance.lean",
+      "source_revision": "30481e8a813bf8e66907e3fd0469e5a518087634",
+      "source_sha256": "4bcb3d708aa204f34f81a38574c171956d24327ad438a3ecc7265d55001381ce",
+      "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/p0/complete/objs-x20:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round8/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round7/bound/out:/home/dombarker/project-offloads/future-version-20261111/p0/rebuild-x20/round6/bound/out:/home/dombarker/project-offloads/future-version-20261111/x20/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+      "receipt_path": "/home/dombarker/project-offloads/future-version-20261111/receipts/COMPLETE-leaf-1",
+      "argv": "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean\n-j1\n-M7000\n-DElab.async=false\n-o\nobjs-x20/LeafInstance.olean\nLeafInstance.lean\n",
+      "exit": "0\n",
+      "stdout": "'PVSim.Round23.leaf_exact' depends on axioms: [propext]\n'PVSim.Round23.leaf_rejects_challenge' depends on axioms: [propext, Quot.sound]\n'PVSim.Round23.changed_label_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": "",
+      "time": "\tCommand being timed: \"timeout 180 /home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean -j1 -M7000 -DElab.async=false -o objs-x20/LeafInstance.olean LeafInstance.lean\"\n\tUser time (seconds): 1.38\n\tSystem time (seconds): 0.74\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.13\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4392532\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 101461\n\tVoluntary context switches: 190\n\tInvoluntary context switches: 87\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 176\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+      "scope_wall": "1794931929.199548012 1794931931.402403609\n",
+      "cgroup_memory_peak": "377565184\n",
+      "limits": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "admission": "2026-11-17T16:12:09Z try=0 running_scopes=4 running_memory_max_bytes=17179869184 mem_available_bytes=54434791424 load=6 admit\n"
+    }
+  },
+  "transitive_inputs": {
+    "record": "COMPLETE-20261117-REUSED.json",
+    "note": "Existing dependencies reused by reference; no source or environment change."
+  }
+}

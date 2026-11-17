@@ -7,7 +7,25 @@ privacy.
 
 ## The commit
 
-- **Current pin (17 November): `dd3a383a63f81e33cd14c9b36a846dd8580a1aa7`**, pushed; origin/aspis-next equals it (fast-forward from ea976ef67b6).
+- **Current pin (17 November, later): `aee17fea8c4c1a015fe04de70cef1a283be2519e`**, pushed; origin/aspis-next equals it (fast-forward from dd3a383a63f).
+  - It is the privacy lead's PIN3 (branch codex/pv-aspis-pin3-20261117, pushed, evidence head e6c2f8dde9f; report evidence/pv-pin3-20261117/). It is a client-side prover change, owner-approved. The production diff is 70 lines in two files.
+  - What changes:
+    - C1: the witness compiler rejects non-canonical witness words (canonical scans in pair_forest_trace.rs). Owner, in the privacy lead's session, 17 November: "yes to all", in answer to 'reject non-canonical witness words in the compiler; turn two rare hard errors into ordinary retries; silence the checker's panic output'.
+    - C2: a value-0 CHANGE output is allowed in both forest compile entries. A value-0 recipient output is still refused, and the legacy pair_trace.rs is untouched. Owner, in the lead's session, 17 November: "yes to all" (OWNER-DECISIONS-20261117 item 7).
+    - C3: EqualCirclePoints and prover-side query exhaustion become Rejected (a retry). Same owner words as C1.
+    - The panic-output item is a wallet requirement (HW-SPEC section 12), not a prover change.
+  - Receipts, the candidate's own (evidence/pv-pin3-20261117/host/runs/):
+    - G0 statement tests (default 311+24, client 317+24, glue 3);
+    - G1 four recorded-seed publish hashes equal the pin;
+    - G2 four ELFs rebuilt equal to the pins;
+    - G4 one union client emission, Funs.lean at -M7200 exit 0, axiom audit 3,359/3,359 with no sorryAx, external delta against CAND2 empty;
+    - one end-to-end full withdrawal with change 0 accepted (proof, both transactions and dense checks).
+    The ELFs were built at bc0985ae251. The only later change is one line of crates/aspis-r1-cost-probe/src/prover.rs (a `?` written as an explicit match), and prover.rs compiles only under feature "prover" (lib.rs 20-21), which is not in the on-chain builds. The lead confirmed this reuse argument from source.
+  - Lead check under the no-rerun rule: (a) only, the on-chain span check on host tree lead/src-cand-aee17fea8c4, gives 3,515 spans and 0 differences. (b) and (c) are covered by G2 and the unchanged ELF inputs; they were not rerun.
+  - The full prover suite was not run, and no explicit value-1-note statement test exists: the same path is covered by the full-withdrawal-with-change-0 tests.
+  - **The on-chain emission of record is unchanged.**
+  - Client emission of record: the PIN3 union emission.
+- Earlier pin (17 November): `dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (CAND2).
   - It is the privacy lead's CAND2 (branch codex/pv-aspis-cand2-20261117, pushed, evidence head 27bf88bea22): the fourth client-side prover change (guard4), owner-approved, plus translation-enabling rewrites of the client witness compiler with unchanged behaviour. There is one source commit, 17 paths, under crates/aspis-r1-cost-probe, crates/aspis-statement and two docs/research/v8-r0-zk-20261009/refine glue files. The lead read the spend.rs change: derive_owner_key and derive_nullifier inline their _with bodies.
   - Primary receipts, the candidate's own on these exact source bytes (evidence/pv-cand2-20261117 on that branch):
     - G2: four ELFs equal the pins;

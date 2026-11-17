@@ -150,3 +150,28 @@ Verbatim: "yes to all". The open questions put just before, with the lead's reco
   answer of record. The owner later answered there as well, verbatim: "A". Classification: RuntimeFaithful31 is the
   precise form of the already-adopted runtime trust class (SPL-LEGACY-EXEC21 / RUNTIME-CUSTODY21), an instance of that
   class and not a new kind of trust.
+
+## 8. Completeness staffed in three pieces (relayed by the privacy lead, 17 November around 16:40 UTC)
+
+The owner asked "why are we not working on completeness". The privacy lead relayed the answer to its proposal,
+verbatim: "yes". The proposal, as quoted by the privacy lead:
+
+"Staff completeness as three pieces, none taking budget from the STATE lane's double-spend proof or the Pool link:
+(1) honest prover's self-checks never fail; refusal-rate bound: zk-72, running now, third fact after the client
+candidate lands, 3-4 jobs. (2) On-chain liveness: shape proof plus exhaustive measured table: zk-73, after the
+double-spend theorem, alongside vault conservation, before deposit correctness, 4-7 rounds. (3) Verifier accepts every
+honest proof (model level): zk-11, fifth lane on its freeing slot, first deliverable is the statement against zk-72's
+prover model, 8-15 rounds."
+
+Piece (2) is the lead's, with this approach:
+- (a) a Lean proof from the emitted Pool source that each handler's work depends only on a finite state shape (lanes
+  occupied, page fill, tree level);
+- (b) every shape class measured on the Pool ELF in a local validator, on the new ELF once POOL-R3A lands (changed
+  bytes, so not a rerun).
+CU itself stays measured, because there is no proved BPF cost model; (a) is what makes the measurement exhaustive.
+Known liveness breaks so far:
+- the checkpoint at three or more occupied lanes (being fixed in POOL-R3A);
+- the stranded value-1 note (being fixed by zero-value change);
+- history pages need the keeper;
+- the deposit at page rollover uses 96.5% of the limit.
+Any new trust row, and any change to the contract's wording that completeness brings, still goes to the owner.
