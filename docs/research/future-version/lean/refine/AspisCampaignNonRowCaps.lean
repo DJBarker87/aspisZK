@@ -11,7 +11,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw
 open AspisPerStep.WeightedFirstRead AspisPerStep.RowCharge AspisPerStep.RowStarts
-open BinHonestStartFrames AspisRows40.Starts
+open BinHonestStartFrames AspisRows40.Starts AspisHonestBudgetBase CanonicalAddressEmbedding
 attribute [local instance] Classical.propDecidable
 
 theorem singleton_weight_le (a : Bytes) (answer : State) (T : Table Bytes State)
@@ -69,7 +69,7 @@ parse premise. The universal cap is intentional; it is not a zero-read class. -/
 theorem reseed_cap (pub : UnifiedSampler.Public L) (s answer : State)
     (T : Table Bytes State) :
     decoderFirstWeight AspisRows40.FinalStarts.decFinal campaignCharge T
-      [((OpeningReseedFrame.addr pub.tag (by have := pub.initFits; omega) s).toBytes,answer)] ≤ capMax := by
+      [((OpeningReseedFrame.addr (L:=L) pub.tag (by have := pub.initFits; omega) s).toBytes,answer)] ≤ capMax := by
   exact singleton_weight_le _ _ _ _ capMax_nonneg
     ((campaignCharge_le _ _).trans (AspisRowStarts40.charge40_le_capMax _ _))
 
