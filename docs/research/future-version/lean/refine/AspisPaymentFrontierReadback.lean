@@ -40,6 +40,8 @@ theorem frontier_put_node (bytes : Array U8 688#usize) (node : Array U32 8#usize
     (48+32*i) (48+32*i+j) (by rw [hb,hn]; omega)
   simpa only [Nat.add_sub_cancel_left] using h
 
+attribute [local irreducible] frontierImage frontierAt AspisRefine.Pool.digestEncoderBytes
+
 /-- All twenty writes preserve the first forty-eight bytes. -/
 theorem frontier_image_prefix (a : Array (Array U32 8#usize) 20#usize)
     (bytes : Array U8 688#usize) (k : Nat) (hk : k < 48) :
