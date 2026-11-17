@@ -41,8 +41,9 @@ theorem afterstate_decode_wire
       (frontierAt a.next_frontier j) = .ok true := by
     intro j
     exact tree_digest_pool_canonical _ (hd.2 j)
-  have hf := frontier_decode_image a.next_frontier (afterstateHeader a) hc
-  change decode_afterstate_frontier_v1 (Array.to_slice (afterstateWire a)) = .ok (.Ok a.next_frontier) at hf
+  have hf : decode_afterstate_frontier_v1 (Array.to_slice (afterstateWire a)) = .ok (.Ok a.next_frontier) := by
+    unfold afterstateWire
+    exact frontier_decode_image a.next_frontier (afterstateHeader a) hc
   have hr := digest_codec_roundtrip a.next_root (tree_digest_pool_canonical _ hd.1)
   have hp := afterstate_validation_transport a hv
   have hb : (afterstateWire a).val.length = 688 := by
@@ -67,7 +68,7 @@ theorem afterstate_decode_wire
     List.slice,List.take_append,List.drop_append,List.take_take,List.append_assoc,hi,hn,
     exact,core.array.TryFromArrayCopySlice.try_from,core.result.Result.map_err,
     core.result.Result.Insts.CoreOpsTry.branch,hr,hf,hp,poolPoolV1PairVerifiedAfterstateV1,
-    core.num.U64.from_le_bytes,u64_bytes_roundtrip,
+    u64_bytes_roundtrip,
     core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,liftFun2,
     Slice.Insts.CoreCmpPartialEqSlice,core.slice.cmp.PartialEqSlice.eq,
     core.cmp.PartialEqU8,core.cmp.impls.PartialEqU8.eq,core.cmp.impls.PartialEqU8.ne,List.allM,
