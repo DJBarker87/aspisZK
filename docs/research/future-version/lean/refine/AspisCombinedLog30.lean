@@ -18,8 +18,11 @@ theorem rootWrites_log {R : Type} (page : solana_account_info.AccountInfo)
     have he := Result.ok_injective h
     cases he
     first
-    | (refine ⟨[_,_], ?_, ?_⟩; (simp only [List.append_assoc,List.singleton_append]; rfl); rfl)
-    | (refine ⟨[_], ?_, ?_⟩; rfl; rfl)
+    | (match goal with
+       | ⊢ ∃ ws, ((initial ++ [?a]) ++ [?b]) = _ ∧ _ =>
+         exact ⟨[a,b],by simp only [List.append_assoc,List.singleton_append],rfl⟩)
+    | (match goal with
+       | ⊢ ∃ ws, (initial ++ ?xs) = _ ∧ _ => exact ⟨xs,rfl,rfl⟩)
 
 theorem terminalWrites_log {R : Type} (accounts : Slice solana_account_info.AccountInfo)
     (layout : pair_forest.PairForestSpendLayoutV1)
@@ -32,12 +35,14 @@ theorem terminalWrites_log {R : Type} (accounts : Slice solana_account_info.Acco
   trace_steps h
   all_goals
     have he := Result.ok_injective h
-    casesm* _ × _
+    try casesm* _ × _
     cases he
     obtain ⟨writes,hl,hw⟩ := rootWrites_log _ _ _ _ (by assumption)
-    refine ⟨[_] ++ writes ++ [_], ?_, ?_⟩
-    · simp only [hl,List.append_assoc]; rfl
-    · simp only [List.all_append,List.all_cons,List.all_nil,Entry.isWrite,hw,Bool.and_true,Bool.true_and]
+    match goal with
+    | hl : ?mid = (initial ++ [?firstWrite]) ++ writes ⊢ ∃ ws, (?mid ++ [?lastWrite]) = _ ∧ _ =>
+      refine ⟨[firstWrite] ++ writes ++ [lastWrite], ?_, ?_⟩
+      · simp only [hl,List.append_assoc]
+      · simp only [List.all_append,List.all_cons,List.all_nil,Entry.isWrite,hw,Bool.and_true,Bool.true_and]
 
 /-- Source-derived phase equations and intermediate log endpoints. -/
 theorem terminal_stages {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
@@ -55,7 +60,7 @@ theorem terminal_stages {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   all_goals trace_steps h
   all_goals
     have he := Result.ok_injective h
-    casesm* _ × _
+    try casesm* _ × _
     cases he
     try casesm* Unit
     exact ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption⟩
@@ -76,13 +81,15 @@ theorem combined_log_exact {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   trace_steps h
   all_goals
     have he := Result.ok_injective h
-    casesm* _ × _
+    try casesm* _ × _
     cases he
     obtain ⟨inputs,layout,marker,plan,created,r1,verified,host1,master,image,l1,l2,l3,hp,hv,hs,hw⟩ :=
-      terminal_stages inst program accounts data slot rent r s _ out (by assumption)
+      terminal_stages inst program accounts data slot rent r _ _ _ (by assumption)
+    unfold prepareTrace at hp
+    unfold settleTrace at hs
     obtain ⟨pre,hpre,hl1⟩ := collect_inv _ Entry.pool [] l1 _ r1 hp
     obtain ⟨ix,infos,p,d,hi,hl2⟩ := verifyTrace_log _ _ _ _ _ _ _ _ _ _ hv
-    obtain ⟨post,hpost,hl3⟩ := collect_inv _ Entry.pool l2 l3 _ s hs
+    obtain ⟨post,hpost,hl3⟩ := collect_inv _ Entry.pool l2 l3 _ _ hs
     obtain ⟨writes,hl4,hwrite⟩ := terminalWrites_log _ _ _ _ _ _ _ _ hw
     exact ⟨pre,post,ix,infos,p,d,writes,hi,by simpa only [hl4,hl3,hl2,hl1,List.nil_append,List.append_assoc],hwrite⟩
 
