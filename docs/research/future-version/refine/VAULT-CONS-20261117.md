@@ -831,3 +831,37 @@ Next, round 8, ONE deliverable: a PER-WRITE ownership invariant, by induction ov
 Cite the ADOPTED text for (i): RUNTIME-CUSTODY21, or the runtime trust rows of the 4 November and 10 November decisions. If no adopted row states (i), STOP and quote the closest text; do not assume it.
 Then finish the reduction: the vault endpoint amount equals the fold of the receipts' amountEffect3 effects.
 Status: target not yet established.
+
+## Round 8 — STOP at the required adopted runtime text
+
+Status: target not yet established.
+
+The ONE deliverable remains unproved: per-WRITE legacy Token ownership and the
+per-committed-transaction receipt-only amount fold. Applied the brief and round-7
+lead review's explicit STOP: no adopted row stating the current-owner/zero-data
+owner-reassignment rule was located. The closest adopted RUNTIME-CUSTODY21 text
+is: “For every instruction and nested invocation in the transaction, account data
+writes are permitted only to the account's owning program and through runtime
+writable privileges. CPI privileges cannot be escalated.” This does not state
+program-owner reassignment semantics.
+
+[ROUND8-STOP](VAULT-CONS-ROUND8-STOP.md) gives exact quotations, the 4/10 November
+decision and trust-inventory audit, and two closer historical source observations
+that are not adopted rows. [ROUND8-INPUTS](VAULT-CONS-ROUND8-INPUTS.json) pins the
+inspected source revisions/hashes. Fetched and merged origin/future-version first
+to f689af8c5f8. No new Lean, contract, hypothesis or axioms; no compile or unchanged
+gate rerun. Existing round-7 X21 receipts are cited as unchanged historical evidence,
+not new Pool-dependent proof credit. [ROUND8-LANDING](VAULT-CONS-ROUND8-LANDING.json)
+records review_landing.py. The requested new SPL owner projection is not claimed
+after the prerequisite STOP.
+
+Remaining blocker: locate the adopted rule or resolve its explicit recording and
+adoption with the lead. Then prove the source-cited SPL owner projection, complete
+trace ownership induction and receipt fold. Earlier EntryOwner/RuntimeAtomic6 and
+physical runtime/source linkage obligations remain unchanged.
+
+Out of scope: custody exclusion of unmatched debits (round 6); Frozen-input coverage;
+composition; the composed conservation proof; the deployment observation; NULLIFIER
+and double-spend. No deployment, wallet/key operation or cleanup occurred.
+
+Status: target not yet established.
