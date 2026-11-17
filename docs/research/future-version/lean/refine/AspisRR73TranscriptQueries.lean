@@ -69,7 +69,7 @@ theorem first_transcript_query (D : LiteralByteProtocol.Decoder)
   intro T
   obtain ⟨j,f,atCut,fa,fv,_⟩ := transcript_query_attachment D H G a query
   have initialRead := (indexed_cut H T [] [] j f atCut).2.2.1
-  have existsRead : ∃ i, (VisitTrace.run H T).1[i]? = some (a,H a) := by
+  have existsRead : ∃ i : Nat, (VisitTrace.run H T).1[i]? = some (a,H a) := by
     exact ⟨j,by simpa [fa,fv] using initialRead⟩
   obtain ⟨g,atG,ga,gv,len,_,log,calls⟩ :=
     read_attachment H T (Nat.find existsRead) a (H a) (Nat.find_spec existsRead)
