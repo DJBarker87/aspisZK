@@ -83,7 +83,7 @@ def beginSemantic
                             let cf13 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r13)
                             match cf13 with
                             | core.ops.control_flow.ControlFlow.Continue val6
-                              .ofResult (=>)
+                              =>
                               let zc3 := index_mut_back2 val5
                               let (_, index_mut_back3) ← .ofResult (Array.index_mut_usize zc3 3#usize)
                               let r14 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
@@ -91,7 +91,7 @@ def beginSemantic
                               let cf14 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r14)
                               match cf14 with
                               | core.ops.control_flow.ControlFlow.Continue vr7
-                                .ofResult (=>)
+                                =>
                                 let (r15, transcript8) ← semanticValidated transcript7
                                     vr7
                                 let cf15 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
@@ -434,7 +434,7 @@ def beginSemantic
                                     aspis_r1_cost_probe.r1_wire.Error) residual)
                                 .done (r15, transcript7)
                             | core.ops.control_flow.ControlFlow.Break residual
-                              .ofResult (=>)
+                              =>
                               let r14 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
                                   aspis_core.state_only_prefix.r0.Challenges
                                   (core.convert.FromSame
