@@ -43,6 +43,15 @@ theorem verifier_frontier_image (a : Array (Array U32 8#usize) 20#usize)
     (frontierIter a 0#usize) bytes = _
   exact frontier_encode_image a bytes
 
+/-- The same writer image at the literal zero index produced by Slice::iter. -/
+theorem verifier_frontier_image_native (a : Array (Array U32 8#usize) 20#usize)
+    (bytes : Array U8 688#usize) :
+    encode_pool_v1_pair_verified_afterstate_v1_loop
+      ⟨⟨Array.to_slice a,0⟩,0#usize⟩ bytes = .ok (frontierImage a bytes) := by
+  simpa only [frontierIter,UScalar.ofNatCore_val_eq] using verifier_frontier_image a bytes
+
+#print axioms verifier_frontier_image_native
+
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 500000 in
 /-- Exact afterstate byte image with all twenty digests kept symbolic. -/
@@ -72,15 +81,15 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
     core.slice.Slice.iter,core.iter.traits.iterator.Iterator.enumerate.trait_default,
     core.iter.traits.iterator.Iterator.enumerate.default,
-    afterstateWire,afterstateHeader,frontierIter,verifier_frontier_image,
+    afterstateWire,afterstateHeader,frontierIter,
     List.take_of_length_le]
-  have hh := verifier_frontier_image a.next_frontier (afterstateHeader a)
-  simp only [frontierIter,Array.to_slice,afterstateHeader,UScalar.ofNatCore_val_eq] at hh
-  let finish (v : Result (Array U8 688#usize)) :
-      Result (core.result.Result (Array U8 688#usize) PoolV1PairVerifierTransportErrorV1) :=
-    Aeneas.Std.bind v (fun out => .ok (.Ok out))
-  have hc := congrArg finish hh
-  simpa only [finish,itree_to_std,Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_ok,UScalar.ofNatCore_val_eq] using hc
+  rw [verifier_frontier_image_native]
+  simp only [Aeneas.Std.bind_ok]
+  apply congrArg (fun bytes : Array U8 688#usize =>
+    (.ok (.Ok (frontierImage a.next_frontier bytes)) :
+      Result (core.result.Result (Array U8 688#usize) PoolV1PairVerifierTransportErrorV1)))
+  apply Aeneas.Std.Array.ext
+  simp only [List.append_assoc]
 
 #print axioms afterstate_encode_validated
 #print axioms verifier_frontier_image
