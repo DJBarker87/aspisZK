@@ -47,9 +47,9 @@ theorem handler_custody_freeze12
     stateByte11 (root.post key) = stateByte11 (root.pre key) := by
   have shape : GoodEntries12 out := by
     cases source with
-    | «initialize» d rent r after log h => exact initialize_shape12 solana program accounts d rent r after log h
-    | checkpoint d rent r after log h => exact checkpoint_shape12 solana program accounts d rent r after log h
-    | deposit d rent r after log h => exact deposit_shape12 solana program accounts d rent r after log h
+    | «initialize» d rent r after log h => exact initialize_shape12 solana program accounts d rent r after _ h
+    | checkpoint d rent r after log h => exact checkpoint_shape12 solana program accounts d rent r after _ h
+    | deposit d rent r after log h => exact deposit_shape12 solana program accounts d rent r after _ h
     | terminal => exact False.elim (otherHandlers rfl)
   have excluded a start stop bytes answer
       (member : Entry.WRITE a start stop bytes answer ∈ out) : a.key ≠ key :=
