@@ -149,7 +149,7 @@ elab "source_chain" : tactic => withMainContext do
     let generic := Name.str `AspisRefine.Pool.VaultConfig
       ("safe_" ++ (f.toString.replace "AspisX2." "").replace "." "_")
     let thm := match primitive with
-      | some (_,name) => name
+      | some (_,theoremName) => theoremName
       | none => if f == ``processor.create_or_allocate_pda_v1 then
           `AspisRefine.Pool.VaultConfig.safe_create_pda_placeholder else generic
     let thm := if thm == `AspisRefine.Pool.VaultConfig.safe_create_pda_placeholder then
