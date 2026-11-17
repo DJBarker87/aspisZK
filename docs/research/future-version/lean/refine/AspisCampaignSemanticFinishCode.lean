@@ -124,6 +124,7 @@ theorem semanticFinish_source (D : aspis_core.digest.Digest32 Unit)
     run_ite, run_controlFlow, run_pair, uncurry, Aeneas.Std.bind_assoc, bind_tc_eq, bind_ok, SemanticTranscript.sample_block_source, semanticValidated_source, circleValidated_source, semanticInit_source, publicTranscript_source, beginSemantic_source, semanticRound_source, semanticRounds_source]
   repeat' first
     | rfl
+    | (apply congrArg₂ (ite _))
     | (apply congrArg (Aeneas.Std.bind _); funext x)
     | (split <;> simp_all only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
         DigCode.run, run_ite, run_controlFlow, run_pair, uncurry, Aeneas.Std.bind_assoc, bind_tc_eq, bind_ok, SemanticTranscript.sample_block_source, semanticValidated_source, circleValidated_source, semanticInit_source, publicTranscript_source, beginSemantic_source, semanticRound_source, semanticRounds_source])

@@ -40,6 +40,7 @@ theorem secondAlpha_source (D : aspis_core.digest.Digest32 Unit)
     Transcript.scalar_source, Transcript.scalar_k_source, Transcript.queries_source, Transcript.start_source]
   repeat' first
     | rfl
+    | (apply congrArg₂ (ite _))
     | (apply congrArg (Aeneas.Std.bind _); funext x)
     | (split <;> simp_all only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
         DigCode.run, run_ite, run_controlFlow, run_pair, uncurry,
