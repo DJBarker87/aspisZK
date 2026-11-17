@@ -33,7 +33,8 @@ theorem checkpoint_source_facts {R : Type}
     (rent : solana_rent.Rent) (r s : R) (out : List (Entry R))
     (systemId : solana_sdk_ids.system_program.id = .ok system)
     (h : checkpointTrace inst program accounts data rent r [] = .ok ((.Ok (),s),out)) :
-    ∃ ma ca cs ms ci mi (pre : List (CallRecord R)),
+    ∃ (ma ca : solana_account_info.AccountInfo) (cs ms : Usize)
+      (ci : Array U8 192#usize) (mi : Array U8 384#usize) (pre : List (CallRecord R)),
       Slice.index_usize accounts pair_forest.FOREST_MASTER_ACCOUNT_INDEX = .ok ma ∧
       Slice.index_usize accounts pair_forest.FOREST_MINT_OR_CHECKPOINT_ACCOUNT_INDEX = .ok ca ∧
       ma.owner = program ∧ (ca.owner = program ∨ ca.owner = system) ∧
