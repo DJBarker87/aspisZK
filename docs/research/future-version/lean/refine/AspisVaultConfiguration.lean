@@ -1,4 +1,3 @@
-import AspisCombinedOrder30
 import AspisPoolWithdrawalDelta
 
 namespace AspisRefine.Pool.VaultConfig
@@ -24,7 +23,7 @@ theorem checked_copy
       account.key = canonical ∧ copy.copied_owner = tokenProgram ∧
       token.mint = mint ∧ token.authority = authority ∧ token.amount = 0#u64 ∧ Clean token := by
   unfold processor.require_initialized_empty_vault_copy_v1 at h
-  trace_steps h
+  accepted_steps h
   all_goals
     refine ⟨_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,
       key_eq_of_ne_false eqContract _ _ (by assumption),
@@ -40,7 +39,7 @@ theorem existing_plan_checked (program pool mint : solana_pubkey.Pubkey)
       .ok (.Ok .InitializedEmpty)) :
     processor.require_initialized_empty_vault program pool mint account = .ok (.Ok ()) := by
   unfold processor.plan_vault_initialization at h
-  trace_steps h
+  accepted_steps h
   all_goals assumption
 
 /-- This is a genuine no-CPI branch for every runtime, including logging runtimes. -/
