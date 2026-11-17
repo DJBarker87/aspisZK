@@ -24,6 +24,9 @@ for m in mods:
   axioms[name]=dict(axioms=sorted(names),attempt=r['attempt'])
  for name in re.findall(r"'([^']+)' does not depend on any axioms",out):axioms[name]=dict(axioms=[],attempt=r['attempt'])
  final.append(dict(module=m,file=rel,sha256=h,source_revision=rev,successful_attempt=r['attempt'],exit=0,LEAN_PATH=r['LEAN_PATH']))
+if (rec/'P3-JOIN-R43-ENV.json').exists():
+ objects={r['module']:r for r in json.loads((rec/'P3-JOIN-R43-ENV.json').read_text())['objects']}
+ for r in final:r.update(object=objects[r['module']]['path'],object_sha256=objects[r['module']]['sha256'],object_size=objects[r['module']]['size'])
 (rec/'P3-JOIN-R43-FINAL.json').write_text(json.dumps(final,indent=2)+'\n')
 (rec/'P3-JOIN-R43-METRICS.json').write_text(json.dumps(metrics,indent=2)+'\n')
 (rec/'P3-JOIN-R43-AXIOMS.json').write_text(json.dumps(axioms,indent=2)+'\n')
