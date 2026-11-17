@@ -113,6 +113,7 @@ theorem authority_check_stored_address
     simp only [storedAddress,hs,bind_ok]
     have he : key = expected := key_eq_of_ne_false eqContract _ _ (by assumption)
     have hb : hints.vault_authority = canonicalBump := by
+      apply UScalar.val_eq_imp
       simpa using (show ¬ (hints.vault_authority != canonicalBump) = true by assumption)
     simpa only [he,hb] using hc
 
