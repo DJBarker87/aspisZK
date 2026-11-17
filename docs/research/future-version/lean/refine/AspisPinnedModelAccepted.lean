@@ -59,16 +59,17 @@ theorem pinned_equation_endpoint_of_recorded (D : LiteralByteProtocol.Decoder)
   rw [liftEq,SemanticPayloadView.claimOf_rounds] at hc
   rw [liftEq,SemanticPayloadView.semPolysZ_rounds] at hp
   have claimEq : claim = pinnedSemanticClaim := by
-    have d := Option.some.inj ((dec ⟨14,by omega⟩ (by omega)).symm.trans pinned_semantic_claim_read)
+    have d := Option.some.inj ((dec ⟨14,by omega⟩ (by change 0 < 14; omega)).symm.trans pinned_semantic_claim_read)
     have val := congrArg (fun p => p.val) d
     rw [SemanticPayloadView.claimAt14_payload] at val
     have := SemanticRecordCodec.Payload.maskSum.inj val
-    exact (Option.some.inj hc).symm.trans this
+    have ce : SemanticPayloadView.claimAt14 ps = pinnedSemanticClaim := congrArg Subtype.val this
+    exact (Option.some.inj hc).symm.trans ce
   have polysEq : polys = pinnedSemanticPolynomials := by
     rw [← Option.some.inj hp]
     funext j
     obtain ⟨c,hdc,hec⟩ := pinned_semantic_coefficients_read j
-    have d := Option.some.inj ((dec ⟨15+j.val,by omega⟩ (by omega)).symm.trans hdc)
+    have d := Option.some.inj ((dec ⟨15+j.val,by omega⟩ (by change 0 < 15+j.val; omega)).symm.trans hdc)
     have val := congrArg (fun p => p.val) d
     rw [SemanticPayloadView.coeffAt_payload] at val
     rw [SemanticRecordCodec.Payload.polynomial.inj val]
@@ -111,7 +112,9 @@ theorem pinned_model_accepted_run_of_recorded (D : LiteralByteProtocol.Decoder)
     intro q hdecode
     have same : q = pinnedQueries := Option.some.inj (hdecode.symm.trans hd)
     subst q
-    exact ⟨hf _,hfinal⟩
+    constructor
+    · exact hf (SelectedChallengeMap.rhoOf i.rho)
+    · exact hfinal
   have hl : tr.rounds.length = 40 := by
     simp only [tr,LiteralTranscript.erasePrefix,List.length_map,pinnedTranscript,
       AspisR33.transcript_length]
