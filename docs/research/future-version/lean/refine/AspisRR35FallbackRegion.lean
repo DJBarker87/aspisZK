@@ -7,7 +7,7 @@ In particular c_P*Q_P is retained until the origin mass join is complete. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round35
-open AspisR1 AspisRR.Round32 OraclePortStoredExperimentC4
+open FS AspisR1 AspisRR.Round32 OraclePortStoredExperimentC4
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 
