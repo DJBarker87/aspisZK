@@ -1,0 +1,159 @@
+{
+  "reference": "3d53b934b90d5b5d5716553fbcbf63aa20a07c70",
+  "Pool_emission": "4d5140e0925",
+  "Pool_pin": "25693841f3e",
+  "hashes": {
+    "processor.rs": "400cdf9d6d5d18cb3cade83abda7ad4ffb3894ede5e29c189cf8fa2dfa5160a1",
+    "interface-2.crate": "8c564ac05a7c8d8b12e988a37d82695b5ba4db376d07ea98bc4882c81f96c7f3",
+    "program-Cargo.toml": "bd1ee6a4bed8dc61dac97905afe580696658066eea821932f1f42fa92bd6e12d",
+    "Cargo.lock": "6a8f2110b98f66433645907b647b4057d7f04857911458a695b45d6024a6af0f",
+    "program-instruction.rs": "c2ed9481399f17f25a11461e5abb499286033a0fe0c098f412722dc3998df8bd",
+    "state.rs": "7b0b7bacf9610e0cb7b6182b70b9aa4b036a227c916d7a166e93ae666b5b8cf5",
+    "instruction.rs": "4f26ecac09a04fd307adb52024061996fff3b660c12693bb050313eedeed2fcc",
+    "registry-2.0.0/state.rs": "7b0b7bacf9610e0cb7b6182b70b9aa4b036a227c916d7a166e93ae666b5b8cf5",
+    "registry-2.0.0/instruction.rs": "7f6f247b549e11d07c83059bad918bb2d0a78824867f961a10b239a9880a1a15"
+  },
+  "decoder": "Pinned processor Cargo.lock selects registry spl-token-interface 2.0.0, crate checksum verified. Workspace interface 3.0.0 is not its decoder. No deployed program measurement.",
+  "registry_url": "https://static.crates.io/crates/spl-token-interface/spl-token-interface-2.0.0.crate",
+  "cases": [
+    {
+      "tags": "0,20",
+      "instructions": "InitializeMint / InitializeMint2",
+      "processor_lines": "27\u201380",
+      "effect": "The write target must pack as an 82-byte Mint, so cannot be this existing 165-byte token account. Other positions do not write its amount.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L27"
+    },
+    {
+      "tags": "1,16,18",
+      "instructions": "InitializeAccount / InitializeAccount2 / InitializeAccount3",
+      "processor_lines": "83\u2013171",
+      "effect": "An already Initialized target rejects at 108\u2013111; on any other account, this amount is unchanged. Initializing an uninitialized account is outside the stated domain.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L83"
+    },
+    {
+      "tags": "2,19",
+      "instructions": "InitializeMultisig / InitializeMultisig2",
+      "processor_lines": "173\u2013224",
+      "effect": "The write target packs as a 355-byte Multisig; it cannot be this 165-byte token account.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L173"
+    },
+    {
+      "tags": "3,12",
+      "instructions": "Transfer / TransferChecked",
+      "processor_lines": "227\u2013341",
+      "effect": "Distinct source loses encoded n, destination gains n, checked subtraction/addition 313\u2013320; self-transfer returns at 307\u2013310. Mint, decimals, signer and delegate checks remain source success requirements. Other accounts unchanged.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L227"
+    },
+    {
+      "tags": "4,13",
+      "instructions": "Approve / ApproveChecked",
+      "processor_lines": "344\u2013391",
+      "effect": "Only delegate/allowance fields change, then the same amount is packed.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L344"
+    },
+    {
+      "tags": "5",
+      "instructions": "Revoke",
+      "processor_lines": "395\u2013419",
+      "effect": "Clears delegate/allowance; packs the same amount.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L395"
+    },
+    {
+      "tags": "6",
+      "instructions": "SetAuthority",
+      "processor_lines": "423\u2013517",
+      "effect": "Token owner/close authority or mint authorities change; token amount is packed unchanged.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L423"
+    },
+    {
+      "tags": "7,14",
+      "instructions": "MintTo / MintToChecked",
+      "processor_lines": "521\u2013582",
+      "effect": "Checked addition to destination amount 566\u2013580, and mint supply; other token amounts unchanged. Destination native/frozen and authority/decimals checks are retained by successful execution.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L521"
+    },
+    {
+      "tags": "8,15",
+      "instructions": "Burn / BurnChecked",
+      "processor_lines": "586\u2013667",
+      "effect": "Checked subtraction from source amount and mint supply 655\u2013665. EXPLICIT UNMATCHED DEBIT, independent of Pool ancestry; no burn exclusion is assumed.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L586"
+    },
+    {
+      "tags": "9",
+      "instructions": "CloseAccount",
+      "processor_lines": "671\u2013709",
+      "effect": "Selected non-native source must have amount ZERO (682\u2013684). Moves lamports, then deletes account data: on-chain resize(0), 1041\u20131045; host-test branch zero-fills and retains length, 1030\u20131038. Selected destination gains lamports only. Data deletion is retained separately; it is not a surviving zero token account.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L671"
+    },
+    {
+      "tags": "10,11",
+      "instructions": "FreezeAccount / ThawAccount",
+      "processor_lines": "713\u2013753",
+      "effect": "Only state byte is changed before packing the same amount. With an Initialized selected target, Thaw rejects; either may succeed on a different target. Frozen inputs are outside this round\u2019s principal domain.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L713"
+    },
+    {
+      "tags": "17",
+      "instructions": "SyncNative",
+      "processor_lines": "757\u2013784",
+      "effect": "Selected non-native target rejects at 779\u2013781; success on another native account leaves this amount unchanged. Round-2 native 0\u21921 witness remains the guard counterexample.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L757"
+    },
+    {
+      "tags": "21",
+      "instructions": "GetAccountDataSize",
+      "processor_lines": "789\u2013801",
+      "effect": "Reads mint and writes return data; no account amount write.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L789"
+    },
+    {
+      "tags": "22",
+      "instructions": "InitializeImmutableOwner",
+      "processor_lines": "805\u2013813",
+      "effect": "Selected initialized target rejects; otherwise only a log, no amount write.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L805"
+    },
+    {
+      "tags": "23",
+      "instructions": "AmountToUiAmount",
+      "processor_lines": "818\u2013833",
+      "effect": "Reads mint and writes return data; no amount write.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L818"
+    },
+    {
+      "tags": "24",
+      "instructions": "UiAmountToAmount",
+      "processor_lines": "837\u2013852",
+      "effect": "Reads mint and writes return data; no amount write.",
+      "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L837"
+    }
+  ],
+  "suffix_witness": {
+    "instruction_bytes": [
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      99
+    ],
+    "source": "a distinct funded owner-authorized account",
+    "destination": "selected non-native Initialized token account, matching mint, amount 0",
+    "source_decoder": "Transfer amount 1 (trailing 99 ignored)",
+    "round1_decoder": null,
+    "round1_contribution": [
+      0,
+      0,
+      0
+    ],
+    "unmatched_credit": 1,
+    "pre_amount": 0,
+    "post_amount": 1,
+    "classification": "source decoder + checked arithmetic example, not validator replay; generic movement_accounting3 and amount_projection3 cover this fallback case"
+  }
+}

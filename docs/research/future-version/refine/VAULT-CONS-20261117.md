@@ -270,3 +270,173 @@ Accepted as a correct STOP. Both counterexamples are against MY brief, not the s
 (2) Burn decreases the amount while round 1's contribution1 gives zero, so universal contribution/delta equality is false. That is intended: a Burn of the vault is an UNMATCHED DEBIT, to be excluded by custody (a Burn needs the owner's or delegate's signature; the owner is the PDA, there is no delegate, and nonPool_signer_absent11 / Pool source shape mean no Burn is issued).
 Round 3 (G1 restated, the lane's recommendation): the amount-effect projection for NON-NATIVE Initialized accounts, ENUMERATING every legacy instruction that can change bytes 64..72: Transfer(Checked), MintTo(Checked), Burn(Checked), plus any others found in the pinned processor, including CloseAccount's effect on data. Per-case lemmas give delta = contribution1 for the matched kinds, and expose the unmatched debits (Burn, any other) explicitly for the later custody exclusion.
 Status: target not yet established.
+
+
+## Round 3 — G1 non-native amount-effect projection
+
+Status: target not yet established. **ONE deliverable: G1’s successful-instruction amount projection and explicit accounting classification.** This is a conditional projection of the adopted SPL-LEGACY-EXEC21 row, not a proof of the external Token processor, G2, a conservation composition, or a deployed instance. New Lean/evidence files only; the sole pre-existing-file change is this explicitly requested append. No old model, source, contract, emitted file or accepted round-1 definition changed.
+
+Fetched and merged `origin/future-version` first, fast-forward `96a3b1617ed → 523676b9c38`. Read the complete binding AGENTS rules, round-2 lead review, VAULT-CONFIG record, ROUND13 and the actual `committed_sequence13`, `Transactions13`, `CommittedTrace13`, `Root13` statements. Round 13 remains the unchanged custody/live foundation, including pending EntryOwner and the separate pending RuntimeAtomic6 failed case. It supplies **no amount equation and no receipt linkage**; no new composition with it is claimed here. In particular, Frozen states permitted by round 13 still need a later amount-domain extension or explicit caller split; no initial freeze-authority-None assumption is introduced.
+
+### Adopted row and exact projection
+
+The keyed [contract](../lean/refine/contracts/SPL_LEGACY_EXEC21_amountEffect3.lean) quotes the adopted row verbatim:
+
+```text
+For the measured, deployed legacy Tokenkeg program, its successful instructions
+have the SPL Token state-transition semantics. In particular, for an existing,
+initialized, non-native token account whose token authority is the canonical
+Pool PDA (not a multisig or the system/incinerator special owner), a strict
+decrease in its amount at a token instruction is a Transfer/TransferChecked or
+Burn/BurnChecked from that account. Authority validation succeeds for its
+owner or its recorded delegate; for the delegate, the delegated allowance must
+cover the amount. For this non-multisig authority, validation requires the
+runtime signer privilege. Transfer to a distinct destination of the same mint
+subtracts the encoded amount from source and adds it to destination, with
+checked arithmetic; self-transfer does not create a strict debit. An error
+rolls back that instruction's changes. Token data cannot be changed directly
+by a different program (RUNTIME-CUSTODY21). The decoder and deployed Tokenkeg
+image must be linked to these semantics at release.
+```
+
+`AspisContracts.SPL_LEGACY_EXEC21.amountEffect3` is defined inside the `AspisX2` namespace section of [AspisVaultAmountEffect3.lean:132](../lean/refine/AspisVaultAmountEffect3.lean#L132). The keyed file imports/prints it, following the accepted facade pattern to avoid read-only X21 contracts-directory shadowing. It is a **Prop-valued contract hypothesis**, never an axiom. Its complete source and all local definitions are in [STATEMENTS](VAULT-CONS-ROUND3-STATEMENTS.md); the final printed contract is in [COMPILES](VAULT-CONS-ROUND3-COMPILES.json), `contract-02` stdout.
+
+The interpretation parameter `exec : Instruction → PhysicalAccountState → Option PhysicalAccountState` returns `some after` only for the successful, committed-effect instruction occurrence represented by `r.1`. Actual signer, account-info/meta/borrow identity, runtime/CPI and receipt-occurrence linkage remain for G2/release instantiation. The contract quantifies **every receipt, before/after state and selected key** on its explicit domain; it does not accept a selected safe log or an endpoint balance.
+
+`NonNative3 token account` requires physical owner=the selected legacy Token program, exact data length 165, state byte 108=Initialized, and the four-byte native-option tag at 109..113=0. Further validity, mint, decimals, authority and range checks are supplied by successful Token execution, not postulated as a new amount theorem. No clean-authority, PDA, delegate absence, no-burn, distinct-source, no-close, or Pool-ancestry restriction is used. No PlatformWord64 premise is added.
+
+`instructionOp3` extends round 1’s exact `decodedFlow1` with source-prefix decoding, without altering it. Raw `movement3` gives a (credit,debit) pair in Nat. `RawEffect3` retains the exact raw amount observations, per-account `< 2^64` bounds and the instruction-level checked equation; zero/irrelevant movements also retain the actual eight amount bytes. This is the authorized primitive semantics projection, **not a D/W/U equation**. The close-source alternative instead requires pre-amount zero and post-data `[]`; `vaultAmount1 after = none` follows, rather than being relabeled `some 0`. `ledgerValue3` uses numeric zero for that deletion solely in the augmented arithmetic equation; the principal theorem also returns `RawEffect3` so destruction remains visible. It cannot be used to infer a surviving account.
+
+### Complete source case enumeration
+
+Reference is the same accepted Token source revision `3d53b934b90d5b5d5716553fbcbf63aa20a07c70`, not a measured deployment. Processor SHA256 is `400cdf9d6d5d18cb3cade83abda7ad4ffb3894ede5e29c189cf8fa2dfa5160a1`; account packing `state.rs:131–178` is `7b0b7bacf9610e0cb7b6182b70b9aa4b036a227c916d7a166e93ae666b5b8cf5`. Both freshly match the accepted round-11/2 source receipts. Packing places the eight little-endian amount bytes at [64,72). All source hashes, resolved registry decoder and the concrete suffix example are in [SOURCES](VAULT-CONS-ROUND3-SOURCES.json).
+
+| Wire tags | Legacy instructions | Pinned processor lines | Successful effect on this existing non-native Initialized account |
+|---|---|---|---|
+| 0,20 | InitializeMint / InitializeMint2 | [27–80](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L27) | The write target must pack as an 82-byte Mint, so cannot be this existing 165-byte token account. Other positions do not write its amount. |
+| 1,16,18 | InitializeAccount / InitializeAccount2 / InitializeAccount3 | [83–171](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L83) | An already Initialized target rejects at 108–111; on any other account, this amount is unchanged. Initializing an uninitialized account is outside the stated domain. |
+| 2,19 | InitializeMultisig / InitializeMultisig2 | [173–224](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L173) | The write target packs as a 355-byte Multisig; it cannot be this 165-byte token account. |
+| 3,12 | Transfer / TransferChecked | [227–341](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L227) | Distinct source loses encoded n, destination gains n, checked subtraction/addition 313–320; self-transfer returns at 307–310. Mint, decimals, signer and delegate checks remain source success requirements. Other accounts unchanged. |
+| 4,13 | Approve / ApproveChecked | [344–391](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L344) | Only delegate/allowance fields change, then the same amount is packed. |
+| 5 | Revoke | [395–419](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L395) | Clears delegate/allowance; packs the same amount. |
+| 6 | SetAuthority | [423–517](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L423) | Token owner/close authority or mint authorities change; token amount is packed unchanged. |
+| 7,14 | MintTo / MintToChecked | [521–582](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L521) | Checked addition to destination amount 566–580, and mint supply; other token amounts unchanged. Destination native/frozen and authority/decimals checks are retained by successful execution. |
+| 8,15 | Burn / BurnChecked | [586–667](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L586) | Checked subtraction from source amount and mint supply 655–665. EXPLICIT UNMATCHED DEBIT, independent of Pool ancestry; no burn exclusion is assumed. |
+| 9 | CloseAccount | [671–709](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L671) | Selected non-native source must have amount ZERO (682–684). Moves lamports, then deletes account data: on-chain resize(0), 1041–1045; host-test branch zero-fills and retains length, 1030–1038. Selected destination gains lamports only. Data deletion is retained separately; it is not a surviving zero token account. |
+| 10,11 | FreezeAccount / ThawAccount | [713–753](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L713) | Only state byte is changed before packing the same amount. With an Initialized selected target, Thaw rejects; either may succeed on a different target. Frozen inputs are outside this round’s principal domain. |
+| 17 | SyncNative | [757–784](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L757) | Selected non-native target rejects at 779–781; success on another native account leaves this amount unchanged. Round-2 native 0→1 witness remains the guard counterexample. |
+| 21 | GetAccountDataSize | [789–801](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L789) | Reads mint and writes return data; no account amount write. |
+| 22 | InitializeImmutableOwner | [805–813](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L805) | Selected initialized target rejects; otherwise only a log, no amount write. |
+| 23 | AmountToUiAmount | [818–833](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L818) | Reads mint and writes return data; no amount write. |
+| 24 | UiAmountToAmount | [837–852](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L837) | Reads mint and writes return data; no amount write. |
+
+The dispatch at processor.rs:855–972 and its actual decoder exhaust tags 0..24. Unknown tags reject. An important source-resolution check: the pinned `program/src/instruction.rs` re-exports **registry spl-token-interface 2.0.0**, selected by that program’s Cargo.toml and Cargo.lock. The checked crate checksum is `8c564ac05a7c8d8b12e988a37d82695b5ba4db376d07ea98bc4882c81f96c7f3`; its instruction.rs SHA256 is `7f6f247b549e11d07c83059bad918bb2d0a78824867f961a10b239a9880a1a15`. The repository’s workspace interface is 3.0.0 and includes additional variants 38/45/255; it is **not this processor’s dependency**, so those are not silently counted as successful legacy cases. Registry 2.0.0’s state.rs is byte-for-byte the accepted packing reference. No crate build or deployment replay was needed for this source inspection.
+
+These cases find no other successful positive amount writer on the requested domain. Initialization can reset an *uninitialized* target but rejects this existing initialized target. Close deletes data but can only remove numeric zero in the non-native domain. The host-only close test branch differs from the requested on-chain data effect and is explicitly not the contract’s target.
+
+### Amount classification, source-domain split and witnesses
+
+The principal theorem [amount_projection3](../lean/refine/AspisVaultAmountAccounting3.lean#L61), on a successful same-Token occurrence in the above domain, establishes:
+
+```text
+∃ op, instructionOp3 receipt = some op ∧ RawEffect3 op key before after ∧
+  value_after + W_receipt + UNMATCHED_DEBIT
+    = value_before + D_receipt + U_receipt + UNMATCHED_CREDIT
+```
+
+Here D/W/U are **literally** `contribution1`’s projections, not new receipt definitions. `unmatched3` is a nonnegative pair computed from the explicit instruction occurrence, never an endpoint residual. Self-transfers have zero movement. For canonical Transfer/TransferChecked, Pool ancestry matches D/W exactly, and otherwise an outgoing debit is explicit unmatched debit while an incoming credit is U. `transfer_amount3` gives that per-case equation with the external-debit expression written out; for Pool ancestry that expression reduces to zero. Canonical MintTo/MintToChecked match U for **every** ancestry; `mint_amount3` has no unmatched term. Burn/BurnChecked always expose their source debit through `burn_amount3`, `burn_case3`; no burn or signer exclusion is assumed. `close_case3` exposes deletion and a zero numeric debit. `unchanged_case3` proves equality of actual amount bytes as well as decoded observations for all unchanged cases.
+
+**Additional emitted-domain split, retained rather than silently narrowing successful Token input:** registry decoder instruction.rs:497–513 reads the first eight amount bytes for unchecked transfer/mint/burn; 527–542 uses `unpack_amount_decimals` and ignores its returned suffix for checked variants. Successful legacy payloads can therefore have trailing bytes. Round 1’s `decodedFlow1` requires exact length 9/10, so those successful payloads have `(D,W,U)=(0,0,0)`. The fallback includes the same mathematical amount from the source prefix, and `unrecognized_case3` plus `amount_projection3` exposes **all** of that movement as unmatched credit/debit. The source-only example `[3,1,0,0,0,0,0,0,0,99]`, matching distinct source/destination and successful owner authorization, credits one but contributes zero to round-1 U. This is a domain difference, handled by the binding whole-domain case-split ruling; the exact decoder’s own domain agrees as proved. **Custody cannot exclude this valid incoming unmatched credit.** Later conservation needs source-complete decoding (or a justified normalization/extended ledger), rather than a blanket assertion that all unmatched terms vanish. The accepted round-1 target is left untouched; no end-to-end claim is made about it.
+
+[Witness3](../lean/refine/AspisVaultAmountWitness3.lean) proves `amountEffect_satisfier3`: a fully quantified abstract interpreter with successful read-only tag-23 identity effects satisfies the **same** contract. `satisfier_success3` explicitly proves those successes, so this is not an all-error vacuity witness. It models the amount projection only, not source validation or return data, and is not offered as the real Token/runtime instance. `amountEffect_violator3` proves that an identity interpreter admitting a decoded one-token MintTo into the selected non-native Initialized account violates that contract, with no false endpoint premise. `mint_raw_satisfier3` separately gives the 0→1 raw mint effect; its explicit raw observation premises classify it as a local arithmetic witness. `burn_violates_unaugmented3` proves why the positive Burn case requires an unmatched debit. The round-2 native SyncNative 0→1 counterexample is reused as the non-native guard; its source/byte receipt is unchanged, not rerun.
+
+### Every theorem and hypothesis
+
+[THEOREMS](VAULT-CONS-ROUND3-THEOREMS.json) records each complete theorem statement, file and line. [STATEMENTS](VAULT-CONS-ROUND3-STATEMENTS.md) includes every numbered final source and definition, including the full contract, to expose what the following summaries mean.
+
+| Theorem | File:line | Classification / exact limit |
+|---|---|---|
+| `effect_ledger3` | Accounting3:22 | Local arithmetic projection of RawEffect3; no external source execution proved. |
+| `movement_accounting3` | Accounting3:41 | Local decoder accounting identity vs contribution1 plus both unmatched terms; no execution premise. |
+| `amount_projection3` | Accounting3:61 | Principal conditional adopted-contract projection for ONE successful physical occurrence; no receipt completeness or fold. |
+| `transfer_case3` | Accounting3:81 | Exact decoder Transfer/Checked classification, all aliases/ancestries. |
+| `mint_case3` | Accounting3:90 | Exact decoder MintTo/Checked classification, no ancestry restriction. |
+| `unrecognized_case3` | Accounting3:99 | Absent round-1 flow has zero contribution and full raw unmatched movement. |
+| `burn_case3` | Accounting3:106 | Burn/Checked source debit classified explicitly as unmatched. |
+| `close_case3` | Accounting3:114 | Raw-effect consequence: zero pre-amount, deleted post-data, missing raw observation. |
+| `unchanged_case3` | Accounting3:125 | Raw-effect consequence: unchanged eight bytes and observation. |
+| `burn_violates_unaugmented3` | Accounting3:134 | Local 1→0 arithmetic counterexample with zero D/W/U. |
+| `transfer_amount3` | Accounting3:141 | Conditional same-contract successful Transfer/Checked amount vs contribution1, external debit explicit. |
+| `mint_amount3` | Accounting3:161 | Conditional same-contract successful MintTo/Checked amount vs contribution1 exactly. |
+| `burn_amount3` | Accounting3:180 | Conditional same-contract successful Burn/Checked amount, explicit source debit, no exclusion. |
+| `littleEndian_bound3` | Witness3:12 | Generic mathematical bound, induction on list length, no machine-width assumption. |
+| `observed_bound3` | Witness3:22 | Exact 165-byte image gives raw amount <2^64; no caller range hypothesis. |
+| `readOnly_op3` | Witness3:37 | Raw tag-23/length-9 decoder case. |
+| `amountEffect_satisfier3` | Witness3:44 | Full quantified abstract contract satisfier, not deployed-source refinement. |
+| `satisfier_success3` | Witness3:58 | Explicit tag-23 successes of that same satisfier. |
+| `amountEffect_violator3` | Witness3:65 | Identity-on-positive-mint violates contract on its requested non-native domain. |
+| `mint_raw_satisfier3` | Witness3:79 | Local 0→1 physical-observation raw-effect satisfier; no source call is manufactured. |
+
+Every hypothesis is exposed in those full statements:
+
+1. `exec`, instruction/receipt, public keys, physical states, amount and byte lists are quantified data/interpretation parameters. They do not carry an invariant. The raw decoder equations in the per-case lemmas select the instruction case named by this brief. The single-receipt list retains ancestry; it is not asserted complete or sourced here.
+2. `spl : amountEffect3 exec token` is exactly the authorized SPL-LEGACY-EXEC21 primitive contract projection quoted above, retained as a hypothesis. It supplies instruction arithmetic/packing but mentions neither contribution1 nor custody, a trace invariant or a final balance. It is not discharged by the abstract satisfier.
+3. `program`, `NonNative3` and `success` are the brief’s same-legacy-program, existing non-native Initialized and successful-occurrence preconditions. Source/runtime instances must justify them at the same occurrence. No burn/close exclusion, non-Pool signer absence, clean-domain strengthening or arbitrary extra caller restriction is smuggled in.
+4. Local helpers taking `RawEffect3` transform the principal contract’s raw one-step result; they are labeled **local arithmetic**, not independent source-refinement results. Decoder absence/identity, byte length and tag equations select cases or raw-observation domain. `mint_raw_satisfier3` and `burn_violates_unaugmented3` explicitly take raw 0/1 observations and are only arithmetic witnesses. The full contract satisfier itself has no amount-effect premise.
+5. The `<2^64` account bound is checked raw packing semantics; `observed_bound3` also derives it generically from length. Nat totals are unbounded, with no saturating subtraction, modular ledger sum or word-width axiom. Successful checked arithmetic remains a retained Token-row fact, not a new proof about Rust wrapping sites.
+6. No Root13/Transactions13/CommittedTrace13 invariant is added as an amount assumption. The imported accepted round-13 conditions remain as recorded, with EntryOwner pending and RuntimeAtomic6 pending only for its separate failed case. No failed-transaction amount theorem is asserted here.
+
+### Exact X21 validation and reuse
+
+[COMPILES](VAULT-CONS-ROUND3-COMPILES.json) contains all seven attempts: exact target, committed source revision/SHA256, full expanded LEAN_PATH, command, exit, wall, peak RSS, swaps, cgroup limits/events/admission and complete stdout/stderr (including every final axiom print). Four exact final new modules are clean in X21, including the keyed facade. The raw contract module was compiled first, then its accounting consumer, then witnesses; the final facade prints the adopted contract and audits its dependencies. No package or frozen-manifest replay was warranted for this focused deliverable.
+
+| Attempt (`VAULT-CONS-r3-`) | Target | Source revision | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---|---|---:|---:|---:|---:|
+| effect-01 | AspisVaultAmountEffect3 | `b42de3639d6` | 0 | 0:01.87 | 4710164 | 0 |
+| effect-02 | AspisVaultAmountEffect3 | `ee895174fd4` | 0 | 0:01.76 | 4719444 | 0 |
+| accounting-01 | AspisVaultAmountAccounting3 | `ee895174fd4` | 1 | 0:02.11 | 4712244 | 0 |
+| accounting-02 | AspisVaultAmountAccounting3 | `79c484e6a27` | 0 | 0:02.31 | 4731520 | 0 |
+| witness-01 | AspisVaultAmountWitness3 | `26af86da17e` | 0 | 0:01.90 | 4715820 | 0 |
+| contract-01 | SPL_LEGACY_EXEC21_amountEffect3 | `26af86da17e` | 0 | 0:01.68 | 4693704 | 0 |
+| contract-02 | SPL_LEGACY_EXEC21_amountEffect3 | `96dc9746552` | 0 | 0:01.79 | 4690816 | 0 |
+
+Effect-01 compiled the initial draft; effect-02 added an explicit totalization of the unreachable `(false,none,...)` decoder shape so the generic accounting case analysis remains total. Accounting-01 left one contradictory branch after `simp_all`; accounting-02 closes it with `aesop` and adds the direct same-contract per-case amount corollaries. Its failed recovery audits are retained as failure evidence only. Contract-02 adds the requested verbatim row and per-case source citations to the keyed facade, so it receives a new exact-source receipt. There was no OOM, cap increase, limit increase, unchanged gate rerun or source-independent regression.
+
+Every launch checked `W/p0/HOLD` absent immediately before `FV_CAP_G=8 bash W/fv_slot.sh`; each used `lean -j1 -M7000 -DElab.async=false`, MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. One serial scope at a time; admission evidence records aggregate reservation. Only `W/p0/vcons` was written; replacement used staged `.new` and rename. No file/key was deleted. The lane overlay is the fresh X21 overlay retained from round 1, with new objects only. As specifically ordered in this brief, read-only dependency overlays precede it:
+
+```text
+W/state-rekey/objs-x21:W/p0/rekey/objs-x21:W/p0/vault/objs-x21:
+W/p0/vcons/objs-x21:$(cat W/x21env/env/lean_path_joint.txt)
+```
+
+[REUSE](VAULT-CONS-ROUND3-REUSE.json) freshly checks all **1,118** round-13 local dependency sources and **1,366** host fingerprints against the accepted round-1/13 records (plus round 1’s exact-source conservation-statement receipt). All match. Final new object fingerprints and the exact compile script are retained. The Pool raw hashes match X21 emission **4d5140e0925**, pin **25693841f3e**; verifier hashes match the accepted pin, and sealed X21 objects match prior evidence. Footprint is **1,251,228 bytes** before committing evidence, below 3 GB. This is hash-checked reuse of accepted compiled roots, not a cold/full release rebuild.
+
+[AXIOMS](VAULT-CONS-ROUND3-AXIOMS.json) contains **21 final audits** (20 theorems plus the contract definition). They contain only propext, Classical.choice, Quot.sound and pinned `solana_pubkey.Pubkey`. The latter is the shared X21 TypesExternal declaration, row **SdkTypeModels (HM-A)**, Pool trust-map line 73 / verifier line 45; exact declaration/trust rows are copied from the accepted verified map. No final sorryAx, unmapped external, ofReduceBool, new axiom, unsafe mechanism or width axiom appears. Importing the full Pool custody library does not mean those larger dependencies were used by these amount theorems.
+
+Landing review is captured in [ROUND3-LANDING](VAULT-CONS-ROUND3-LANDING.json), exact command `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`. Pool-dependent proof credit is **X21**, not retired X20/bind diagnostics. This review checks landing/evidence consistency, not owner acceptance or the security target. No wallet/key operation, deployment observation, runtime/adversarial suite, Rust/SBF rebuild or unrelated gate was run.
+
+**Out of scope: G2 receipt completeness (round 3 agenda); the composed conservation proof; the deployment observation; NULLIFIER and double-spend.** No false claim of matching source deposits/withdrawals, full physical history, Frozen-input coverage, burn/custody exclusion or end-to-end balance is made.
+
+### Handoff
+
+Established: the requested non-native Initialized successful legacy Token one-instruction projection, with all 25 legacy instruction tags audited, CloseAccount deletion retained, source-prefix suffix cases covered, and per-case contribution1 agreement plus explicit unmatched credit/debit terms. Full quantified nonvacuous abstract contract satisfier and same-domain violator compile. No external Token implementation or physical observation is proved.
+
+Retained assumptions: the adopted SPL-LEGACY-EXEC21 raw projection on the same successful legacy occurrence and requested domain. Later runtime/source occurrence and deployed image/decoder linkage remain open. Existing round-13 EntryOwner/RuntimeAtomic6 status is unchanged. Incoming suffix credits cannot be excluded by custody and need complete accounting before conservation.
+
+Validation run: four exact final focused X21 modules, 21 final audits; seven attempts retained, one failed arithmetic draft. Reused: freshly checked accepted X21 dependency/axiom/source evidence and round-2 native guard. Remaining blocker: complete physical/source receipt linkage, source settlement attribution, unmatched-effect disposition, and whole-history composition. Next deliverable: G2’s complete occurrence-to-runtime/source fold link, retaining the suffix-accounting and Frozen-domain obligations.
+
+Status: target not yet established.
+
+## Lead review of round 3 (zk-11, 17 November 2026)
+
+Accepted. G1 is DELIVERED. 4/4 clean in X21.
+- The non-native amount-effect projection contracts/SPL_LEGACY_EXEC21_amountEffect3 covers every legacy case, including CloseAccount deletion.
+- Unmatched effects are explicit.
+- There is a non-vacuous satisfier (successful identity effects, not all-error) and a violator.
+A further finding, correctly retained rather than narrowed: the legacy decoder (instruction.rs:497-513 and 527-542) reads the amount from a PREFIX and ignores trailing bytes, so a successful Transfer can carry extra bytes. Round 1's decodedFlow1 demanded the exact length 9/10, so such a transfer INTO the vault moved tokens but counted for nothing in U. Custody cannot exclude it, and it is legitimate.
+The fix is to OUR statement, not the source: round 1's decoder must decode exactly as the pinned processor does. This is a correction of the target's accounting definition, made explicit. Before: exact-length decode. After: processor-prefix decode. It is not a narrowing: the same events now count, in the right term.
+Next, round 4, ONE deliverable:
+(a) VaultConservationStatement4, with decodedFlow4 following instruction.rs's prefix decoding (cite lines), round 1's statement kept as superseded;
+(b) a CLASSIFICATION theorem: under decodedFlow4 and amountEffect3, every non-native vault amount change in a successful instruction is EXACTLY one of D (Pool-ancestry incoming transfer), W (Pool-ancestry outgoing transfer), U (non-Pool incoming transfer or MintTo), or an UNMATCHED DEBIT (Burn, non-Pool outgoing transfer, CloseAccount). The unmatched-debit class is exactly what custody must exclude next.
+G2 (receipt completeness via RuntimeFaithful31/Pool6) moves to round 5.
+Status: target not yet established.
