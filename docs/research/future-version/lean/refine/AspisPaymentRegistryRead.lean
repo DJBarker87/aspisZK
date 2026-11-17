@@ -1,4 +1,5 @@
 import AspisPoolTerminalRequestTransport
+import contracts.CoreOptionResultCombinators_poolResultOk
 
 set_option autoImplicit false
 namespace AspisRefine.Payment
@@ -78,19 +79,22 @@ macro "registry_walk" : tactic => `(tactic|
              <;> first | assumption | exact registry_v2_entry_id _ _ _ _ _ _ _ _ h)
   | (try simp only [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.result.Result.map_err,core.result.Result.ok,bind_ok,Aeneas.Std.lift,Aeneas.Std.uncurry] at h
+      core.result.Result.map_err,okContract,bind_ok,Aeneas.Std.lift,Aeneas.Std.uncurry] at h
      first
      | registry_take
      | (split at h)))
 
 /-- Both registry policies force selection equality at the entry read. -/
-theorem registry_selection_read (pool : solana_pubkey.Pubkey)
+theorem registry_selection_read
+    (okContract : AspisContracts.CoreOptionResultCombinators.poolResultOk)
+    (pool : solana_pubkey.Pubkey)
     (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
     (accounts : Slice solana_account_info.AccountInfo)
     (selection : registry.VerifierSelectionV1) (slot : U64)
     (auth : registry.AuthenticatedVerifierSelectionV1)
     (h : registry.authenticate_verifier_selection_v1 pool policy accounts selection slot = .ok (.Ok auth)) :
     registryEntryRead accounts selection.verifier_program := by
+  unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
   registry_take
   registry_walk
