@@ -14,25 +14,28 @@ open AspisR1 OraclePortCompactDraft
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] proofBytes
 
-/-- Submitted slot 33 is dead: the protocol computes that message itself. -/
+/-- Generic congruence: submitted slot 33 is dead because the protocol
+computes that message itself, for any extractor parameter. -/
+theorem transcript_off33 (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (stored : Bytes) (H : Bytes → State)
+    (pub : LiteralTranscript.Public) (pf pf' : LiteralByteProtocol.Proof)
+    (same : ∀ i, i ≠ 33 → pf i = pf' i) (n : Nat) :
+    AspisR33.transcriptR33 (AspisR33.protocolR33 D E) stored H pub pf n =
+      AspisR33.transcriptR33 (AspisR33.protocolR33 D E) stored H pub pf' n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [AspisR33.transcriptR33,ih,AspisR33.message_ignore33 D E stored pf pf' same]
+
 theorem pinned_transcript_messages (D : LiteralByteProtocol.Decoder)
     (E : LiteralByteProtocol.Extractor) (H : Bytes → State) (n : Nat) :
     LiteralTranscript.erasePrefix (pinnedTranscript D E H n) =
       Messages.transcript D E pinnedPublic proofBytes pinnedParsed H n := by
-  have hp : ∀ n, pinnedTranscript D E H n =
-      AspisR33.transcriptR33 (AspisR33.protocolR33 D E) proofBytes H pinnedPublic
-        (Messages.msgsOf D E pinnedPublic proofBytes pinnedParsed H) n := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      simp only [pinnedTranscript,AspisR33.transcriptR33] at ih ⊢
-      change _ = _ at ih
-      rw [ih]
-      rw [AspisR33.message_ignore33 D E proofBytes pinnedInput.proof
-        (Messages.msgsOf D E pinnedPublic proofBytes pinnedParsed H)
-        (fun i hi => (Messages.msgsOf_off33 D E pinnedPublic proofBytes pinnedParsed H i hi).symm)]
-  exact congrArg LiteralTranscript.erasePrefix (hp n)
+  apply congrArg LiteralTranscript.erasePrefix
+  apply transcript_off33 D E proofBytes H pinnedPublic pinnedInput.proof
+    (Messages.msgsOf D E pinnedPublic proofBytes pinnedParsed H)
+  intro i hi
+  exact (Messages.msgsOf_off33 D E pinnedPublic proofBytes pinnedParsed H i hi).symm
 
 theorem pinned_alignment (D : LiteralByteProtocol.Decoder)
     (E : LiteralByteProtocol.Extractor) (H : Bytes → State) :
@@ -56,8 +59,13 @@ theorem pinned_parse_reached (D : LiteralByteProtocol.Decoder)
     AspisOneTx.parseReachedS proofBytes
       (LiteralTranscript.erasePrefix (pinnedTranscript D E H 40)) = some pinnedParsed := by
   rw [AspisOneTx.parseReachedS,pinned_parse_summed]
-  simp only [Option.bind_some,ite_eq_left (pinned_alignment D E H)]
+  change (if Aligned pinnedParsed (AspisOneTx.take33
+    (LiteralTranscript.erasePrefix (pinnedTranscript D E H 40))) ∧
+    AspisOneTx.AlignedCert pinnedParsed (LiteralTranscript.erasePrefix (pinnedTranscript D E H 40))
+    then some pinnedParsed else none) = some pinnedParsed
+  exact if_pos (pinned_alignment D E H)
 
+#print axioms transcript_off33
 #print axioms pinned_transcript_messages
 #print axioms pinned_alignment
 #print axioms pinned_parse_reached
