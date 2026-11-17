@@ -26,7 +26,7 @@ theorem mean_coordinate {I A : Type} [Fintype I] [Fintype A] [Nonempty A]
     [DecidableEq I] (j : I) (f : A → ℚ) :
     mean (fun coins : I → A => f (coins j)) = mean f := by
   rw [resample_cell j]
-  simp only [Function.update_same, mean_const]
+  simp only [Function.update_self, mean_const]
 
 theorem residual_union_mass (D : LiteralByteProtocol.Decoder) (k : Nat)
     (items : List Submission) :
@@ -37,9 +37,9 @@ theorem residual_union_mass (D : LiteralByteProtocol.Decoder) (k : Nat)
   · simp
   · intro j
     cases he : items[j.val]? with
-    | none => simp [he, indicator, mean_const]; positivity
+    | none => simp [he, indicator, mean_const]
     | some item =>
-        simp only [he, Option.some.injEq, exists_eq_left]
+        simp only [he, Option.some.injEq, exists_eq_right]
         rw [mean_coordinate j]
         exact LiteralFreshBankAbortComposition.bankAbortMass_le _
 
@@ -56,13 +56,13 @@ theorem campaign_mass_pointwise (D : LiteralByteProtocol.Decoder) (s : Strategy)
   · rw [indicator, if_pos bad]
     exact (campaignFailureMass_le_one D k _).trans (le_add_of_nonneg_right (by positivity))
   · rw [indicator, if_neg bad, zero_add]
-    apply le_trans (mean_mono ?_) (residual_union_mass D k _)
+    apply le_trans (mean_mono ?_) (residual_union_mass D k (eval H (run D s [])).2.2)
     intro coins
     apply indicator_mono
-    rintro ⟨j, item, at, accept, fail⟩
-    have mem : item ∈ (eval H (run D s [])).2.2 := List.mem_of_getElem? at
+    rintro ⟨j, item, index, accept, fail⟩
+    have mem : item ∈ (eval H (run D s [])).2.2 := List.mem_of_getElem? index
     have contain := accepted_failure_containment D s Q k budget H item mem accept (coins j) fail
-    exact ⟨j, item, at, contain.resolve_left (fun coll => bad (Or.inl coll)) |>.resolve_left
+    exact ⟨j, item, index, contain.resolve_left (fun coll => bad (Or.inl coll)) |>.resolve_left
       (fun hit => bad (Or.inr hit))⟩
 
 /-- ONE global collision and decoded-hit bound. All verifier calls, including
@@ -97,8 +97,8 @@ theorem failureProbability_conservative (D : LiteralByteProtocol.Decoder) (s : S
           indicator (hitsChain3 AspisRows40.FinalStarts.decFinal
             (AspisCharge40.classifier40 AspisOneTx.decodePairS) emptyTable v.1)) +
           (k:ℚ)*(1/(2:ℚ)^126) := by
-      apply add_le_add_right
-      exact AllAddressFiatShamir.lazyMean_mono_of_eval _ _ _ (fun _ => indicator_or_le _ _)
+      exact add_le_add (AllAddressFiatShamir.lazyMean_mono_of_eval _ _ _
+        (fun _ => indicator_or_le _ _)) le_rfl
     _ ≤ _ := by
       rw [lazyMean_add]
       have coll := collision_mass D s Q k budget
@@ -135,7 +135,8 @@ theorem surcharge_violates (k : Nat) (positive : 0 < k) :
   simp only [Nat.cast_zero, zero_mul, zero_add]
   have bank : 0 ≤ (k:ℚ)*(1/(2:ℚ)^126) := by positivity
   have scan : 0 ≤ (k:ℚ)*(1/(2:ℚ)^454) := by positivity
-  linarith
+  simp only [Nat.zero_add] at hc
+  nlinarith
 
 /-- Exactly the small-work range in which min(1, conservativeRhs 0 t) fails
 to prove the metric. This is a bound obstruction, not an attack lower bound. -/
