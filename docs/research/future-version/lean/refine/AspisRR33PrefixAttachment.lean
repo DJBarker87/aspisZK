@@ -4,6 +4,8 @@ import AspisRRFinalTranscriptClassifier
 /-! Exact transcript attachment on the NEW recovered-prefix route. Decodes40
 is a library interface, not a FreshKS probability premise. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency true
+set_option backward.isDefEq.respectTransparency.types true
 noncomputable section
 namespace AspisRR.Round33
 open FS FS2 R0C.V3 AspisV8PairedCommitment
