@@ -79,7 +79,7 @@ theorem drive_projection (H : Bytes → State) (x0 : Public) (k : Nat)
       have nextAgree : TableAgrees H c.table := by
         rw [ft]; exact finish_agrees H _ agree _ (fun q hq => consistent q (by
           change q ∈ _ ++ raw es
-          exact List.mem_append_right _ hq))
+          exact List.mem_append_left _ hq))
       have rest := ih (k+1) (Provenance.advance x k s (.call c.privateRun))
         (by simpa only [nextStep.1,nextStep.2] using tail)
         (by simpa only [nextStep.1] using nextAgree)
@@ -133,7 +133,8 @@ theorem step_table_reads (x : Public) (s : Acc) (e : Event) :
   | opening l =>
     funext a
     cases hit : s.table l.address with
-    | none => simp [PVSim.Round23.step,eventReads,readOne,Repaired.completeEntry,hit]
+    | none =>
+      by_cases eq : a = l.address <;> simp [PVSim.Round23.step,eventReads,readOne,Repaired.completeEntry,hit,eq]
     | some v => simp [PVSim.Round23.step,eventReads,readOne,Repaired.completeEntry,hit]
 
 /-- First raw ledger answer is exactly the table value, even when LATER
@@ -168,7 +169,7 @@ theorem call_table_ledger (x : Public) (k j : Nat) (es : List SEvent) (s : Acc) 
   induction es generalizing j s with
   | nil => simp [callLedger,Provenance.first]
   | cons e es ih =>
-    rw [List.flatMap_cons,List.foldl_append,ih,callLedger,Provenance.first_append]
+    rw [List.flatMap_cons,List.foldl_append,ih (j+1),callLedger,Provenance.first_append]
     change ((sstep x s e).table a).or _ = _
     rw [event_table_ledger]
     cases Provenance.first (eventLedger x k j e) a <;> simp [Option.or_assoc]
@@ -180,12 +181,15 @@ theorem advance_values (x : Public) (k : Nat) (s : PrefixState) (o : Occurrence)
   | outside b v =>
     change (readOne ⟨s.history.table,[],[],[],false⟩ (b,v)).table a = _
     rw [readOne_table]
-    simp only [Provenance.advance,Provenance.first_append,aligned]
-    by_cases eq : b = a <;> simp [occurrenceLedger,Provenance.first,eq,Option.map_or]
+    simp only [Provenance.advance,Provenance.first_append]
+    have ht := aligned a
+    by_cases eq : b = a <;> simp [occurrenceLedger,Provenance.first,eq,Option.map_or,ht]
+    cases hf : Provenance.first s.ledger a <;> simp [hf] at ht ⊢
+    exact ht
   | call r =>
     change ((r.events.flatMap SEvent.erase).foldl (PVSim.Round23.step x) ⟨s.history.table,[],[],[],false⟩).table a = _
     rw [call_table_ledger x k 0]
-    simp [Provenance.advance,occurrenceLedger,Provenance.first_append,aligned,Option.map_or]
+    simp [Provenance.advance,occurrenceLedger,Provenance.first_append,aligned a,Option.map_or]
 
 theorem drive_values (x0 : Public) (k : Nat) (s : PrefixState) (es : List Cell)
     (aligned : ValueAligned s) : ValueAligned (drive x0 k s es) := by
@@ -247,12 +251,11 @@ theorem drive_addresses (x0 : Public) (k : Nat) (s : PrefixState) (es : List Cel
   | cons e es ih =>
     apply ih
     cases e with
-    | outside source a v => simpa [Provenance.advance,Cell.occurrence,readOne,List.map_append] using aligned
+    | outside source a v => simp [Provenance.advance,Cell.occurrence,Cell.publicInput,occurrenceLedger,readOne,List.map_append,aligned]
     | call x h c =>
       simp only [Provenance.advance,Cell.occurrence,Cell.publicInput,List.map_append,occurrenceLedger]
       rw [call_addresses,execute,events_addresses]
-      simpa using congrArg (fun xs => xs ++
-        ((c.privateRun.events.flatMap SEvent.erase).flatMap (eventReads x)).map Prod.fst) aligned
+      simp only [SRun.erase,List.nil_append,aligned]
 
 def received (H : Bytes → State) (r : Read) : Bytes × State := (r.address,H r.address)
 
@@ -265,7 +268,7 @@ theorem received_log (H : Bytes → State) (x0 : Public) (es : List Cell)
       (fun a => (a,H a)) = (drive x0 0 Provenance.empty es).history.log := by
     rw [List.map_map]
     conv_rhs => rw [← List.map_id (drive x0 0 Provenance.empty es).history.log]
-    apply List.map_congr_left.mpr
+    apply List.map_congr_left
     intro av mem
     exact Prod.ext rfl (consistent av mem).symm
   rw [← eq,← addresses,List.map_map]
