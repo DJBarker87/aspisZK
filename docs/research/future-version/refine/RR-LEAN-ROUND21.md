@@ -6475,3 +6475,10 @@ No unsound additions, raised limits, missing source hashes or exit-zero
 proof placeholders. See RR-LEAN-ROUND47-LANDING.json. Subsequent changes
 are record-only. This validates the stated interpreter results, not the
 requested accepted-reuse partition. Status: target not yet established.
+
+## Lead review of round 47 (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20. Provenance.lean is byte-identical to the privacy lead's ce3936b7fdc; I checked its sha256. The game's honest calls are now STRUCTURED runs, and the erased observers compile, so round 40's fixed observer stands.
+Open: AUTHENTICATING the reused parsed tree against the historical leaf receipts, before the Owned/Reuse/Outside/missing-label split can apply.
+Direction for round 48, ONE deliverable: use the same technique the CAMPAIGN lane used in round 18 (AspisCampaignAcceptedGlobalCollision, AspisCampaignAcceptedMerkle). On an ACCEPTED run, the verifier checked each opened leaf's Merkle path up to the reused root. So each opened leaf EITHER equals the historical leaf receipt at that position (and then receipt_classification applies) OR the two paths disagree somewhere below a common, equal-hash node: a collision in the shared log, charged by kappa. Reuse the campaign theorems; do not re-prove them.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
