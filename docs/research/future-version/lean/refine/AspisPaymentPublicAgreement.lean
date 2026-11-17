@@ -28,6 +28,10 @@ theorem private_transfer_read_agreement (b : Slice U8) :
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1 b =
       mapDecoded poolPoolV1PrivateTransferPublicV1 poolPoolV1PaymentStatementFormatError
         (AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1 b) := by
+  have unwrap_agreement {T : Type} (inst : core.marker.Copy T)
+      (value : core.result.Result T core.array.TryFromSliceError) :
+      AspisX2.aspis_statement.atomic_statement.unwrap_fixed_slice inst value =
+        AspisX1.aspis_statement.atomic_statement.unwrap_fixed_slice inst value := by rfl
   rw [mapDecoded_outer]
   simp only [header_PrivateTransfer,header_Withdrawal,
     AspisX1.Slice.Insts.CoreCmpPartialEqSlice,AspisX2.Slice.Insts.CoreCmpPartialEqSlice,
@@ -68,6 +72,7 @@ theorem private_transfer_read_agreement (b : Slice U8) :
     AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PaymentStatementFormatError.call_once,
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PaymentStatementFormatError.call_once,
     payment_header_agreement,
+    unwrap_agreement,
     common_read_agreement,
     digest_read_agreement,
     transfer_validation_agreement,
@@ -92,6 +97,10 @@ theorem withdrawal_read_agreement (b : Slice U8) :
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1 b =
       mapDecoded poolPoolV1WithdrawalPublicV1 poolPoolV1PaymentStatementFormatError
         (AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1 b) := by
+  have unwrap_agreement {T : Type} (inst : core.marker.Copy T)
+      (value : core.result.Result T core.array.TryFromSliceError) :
+      AspisX2.aspis_statement.atomic_statement.unwrap_fixed_slice inst value =
+        AspisX1.aspis_statement.atomic_statement.unwrap_fixed_slice inst value := by rfl
   rw [mapDecoded_outer]
   simp only [header_PrivateTransfer,header_Withdrawal,
     AspisX1.Slice.Insts.CoreCmpPartialEqSlice,AspisX2.Slice.Insts.CoreCmpPartialEqSlice,
@@ -130,6 +139,7 @@ theorem withdrawal_read_agreement (b : Slice U8) :
     AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PaymentStatementFormatError.call_once,
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PaymentStatementFormatError.call_once,
     payment_header_agreement,
+    unwrap_agreement,
     common_read_agreement,
     digest_read_agreement,
     transfer_validation_agreement,
