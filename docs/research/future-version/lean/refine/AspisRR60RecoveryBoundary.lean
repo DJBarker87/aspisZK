@@ -48,7 +48,7 @@ theorem same_instance_boundary (o : Outcome) (x : Public) (input : Leaf) :
       [.treeBuilt l.instanceId .C1 0 0 l.root],.C1,l,l.label,false,false,(l.label,[]),
       rfl,rfl,rfl,rfl,rfl,rfl⟩
   · rintro ⟨k,v,m,_,hit,visible,_,_⟩
-    have only : v = privateSingle x l := by
+    have sameInvocation : v = privateSingle x l := by
       cases k with
       | zero => simpa only [singleObservation,Round56.testObservation,List.getElem?_cons_zero,Option.some.injEq] using hit.symm
       | succ k => simp [singleObservation,Round56.testObservation] at hit
@@ -80,15 +80,15 @@ theorem ordinary_boundary (o : Outcome) (x : Public) (l : Leaf) :
   refine ⟨?_,?_,?_,?_,no_empty_recovery l.label⟩
   · refine ⟨l.label,false,false,(l.label,[]),rfl,?_,?_⟩
     · simp [Round50.receivedAt,v,ordinaryLeaf,Round47.replay,SEvent.erase,
-        PVSim.Round23.step,eventReads,readOne,Provenance.empty,frameAddress,Leaf.address,completeEntry]
+        PVSim.Round23.step,eventReads,readOne,Provenance.empty,frameAddress,Leaf.address,AspisRR.Repaired.completeEntry]
     · rfl
   · exact ⟨[],[⟨l.address,l.label,.owned 0 1 ⟨l.instanceId,.C1,l.position⟩⟩],rfl,rfl,by simp⟩
   · refine ⟨[],[],x,Provenance.empty.history,v.call,[],
       .query (.leaf l.tag l.payload l.salt) l.label false false (l.label,[]),
       [.commit .C1 l l.label false false (l.label,[])],rfl,rfl,?_,rfl⟩
-    simp [eventLedger,SEvent.erase,eventReads,frameAddress,Leaf.address]
+    simp [eventOrigin,eventLedger,SEvent.erase,eventReads,frameAddress,Leaf.address]
   · rintro ⟨k,w,m,_,hit,visible,_,_⟩
-    have only : w = v := by
+    have sameInvocation : w = v := by
       cases k with
       | zero => simpa only [z,Round56.testObservation,List.getElem?_cons_zero,Option.some.injEq] using hit.symm
       | succ k => simp [z,Round56.testObservation] at hit
