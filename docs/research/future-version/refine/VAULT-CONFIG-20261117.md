@@ -68,3 +68,77 @@ The DEPLOYMENT CHECK (the source accepts an existing token account) is recorded 
 Open: OUTER-ABORT prefixes. An aborted transaction leaves no returned log, so the no-administration theorem does not speak about unreturned prefixes. That is closed by RuntimeAtomic6 (a failed transaction changes nothing), pending the owner.
 Next, round 2, ONE deliverable: restate the invariant citing RuntimeFaithfulPool6 for every handler, and RuntimeAtomic6 as a named hypothesis (pending the owner) for aborted transactions, so that the invariant covers every committed transaction.
 Status: target not yet established.
+
+## Round 2 — 17 November 2026
+
+Status: target not yet established. **The requested full-transaction restatement is not established in this pass.** The accepted round-1 theorem is retained unchanged; its separate configuration-effect interpretation has not been replaced by the adopted endpoint row. Reporting deployment evidence as the only remaining obligation would be unsupported by the statements now on future-version.
+
+Merged `origin/future-version` first (merge `36a41292ee377be1db92098e81c64757a597ed71`); read the lead review above and OWNER-DECISIONS item 7. The adopted terminal row is [contracts/RuntimeFaithful31.lean:68](../lean/refine/contracts/RuntimeFaithful31.lean#L68), `AspisContracts.RuntimeFaithful31`. The STATE all-processor row and failed-transaction row are actually defined in [AspisStateRuntime6.lean:28](../lean/refine/AspisStateRuntime6.lean#L28) and [:41](../lean/refine/AspisStateRuntime6.lean#L41), not in `contracts/` in this merged revision. They are imported unchanged, not redefined. RuntimeFaithfulPool6 is the STATE general instance of the adopted runtime class. RuntimeAtomic6 is a **named hypothesis pending the owner**, per this round's direction; no adoption is claimed here. Stale adoption/proposal wording in imported source comments does not override the owner record or this direction.
+
+### Exact statement audit
+
+The adopted terminal row says, for a selected successful root and an actual successful combined log, `root.post = Faithful31.fold unsigned signed verifier writePost root.pre log`. RuntimeFaithfulPool6 uses that same endpoint formula for a successful `process_instruction` log computed by STATE round 5. These cover the final account endpoint of their selected roots. Their supplied primitive post-state functions are explicitly not constrained by the endpoint definitions themselves. The existing [process_endpoint](../lean/refine/AspisStateRuntime6.lean#L65) computes the processor log and transports its fold under RuntimeFaithfulPool6; it does not prove configuration preservation.
+
+The old `VaultConfig.RuntimeFaithful31` in [AspisVaultPersistence.lean:60](../lean/refine/AspisVaultPersistence.lean#L60) instead says that a complete physical interval projects to a `ReflTransGen (Step pda log)` configuration trace. Its `Step` includes authorization/configuration semantics. This is a different proposition from `AspisContracts.RuntimeFaithful31`. Adoption of the latter is not a proof of an implication to the former. Merely adding the new row as an unused hypothesis, renaming the old hypothesis, or assuming the desired fold invariant would not discharge this bridge.
+
+There is also a transaction boundary beyond every selected root: `Transaction21.before` and `.entry` are deliberately distinct (fees/preprocessing). Root endpoint rows constrain neither this transition nor arbitrary non-Pool roots. Threading the root list does not connect BEFORE to ENTRY. This is a statement-level gap, not a claim that the validator changes vault configuration.
+
+### Validated result and diagnostic
+
+New file [AspisVaultTransaction2.lean](../lean/refine/AspisVaultTransaction2.lean), source commit `11fb9e98900`, SHA256 `6aabe0a2d5543778ee02b0192becf0d44d624673575aec83f224f0ea3e61b461`:
+
+```lean
+-- line 14; conditional transaction/configuration transport
+failed_transaction_configuration
+  (transaction : Transaction21)
+  (runtimeAtomic6 : AspisContracts.RuntimeAtomic6 transaction)
+  (failed : transaction.committed = false)
+  (read : PhysicalAccountState → Image) (tokenProgram pda : solana_pubkey.Pubkey)
+  (base : Configured tokenProgram pda (read transaction.before)) :
+  Configured tokenProgram pda (read transaction.after)
+
+-- line 31; carrier/interface diagnostic, not an emitted-source refinement
+committed_before_unconstrained
+  (transaction : Transaction21) (committed : transaction.committed = true)
+  (before : PhysicalAccountState) :
+  ∃ altered : Transaction21,
+    altered.before = before ∧
+    altered.instructions = transaction.instructions ∧
+    altered.entry = transaction.entry ∧
+    altered.tentative = transaction.tentative ∧
+    altered.after = transaction.after ∧
+    altered.committed = true ∧
+    AspisContracts.RuntimeAtomic6 altered ∧
+    (Thread21 altered.instructions altered.entry altered.tentative ↔
+      Thread21 transaction.instructions transaction.entry transaction.tentative)
+```
+
+The first theorem closes the failed/aborted endpoint case **without a returned-execution or source-log restriction**. RuntimeAtomic6 supplies whole-state equality; `read` is an arbitrary projection, so this specializes to the actual vault observation without new decoding assumptions. Its hypotheses are exactly the named pending row, failure classification, and checked base; its other parameters are carriers/projections. It does not claim failed-prefix CPI logs exist.
+
+The second theorem constructs `{ transaction with before := before }`. It retains the same possibly nonempty instruction list and all root endpoint/source facts, committed endpoint, and entry/tentative threading. RuntimeAtomic6 is vacuous for committed success. It has no assertion hypotheses beyond committed status. This demonstrates the missing preprocessing connection in this carrier; it is **not** a counterexample to on-chain vault safety or to either runtime row. No false emitted/model obligation is asserted, and no security target is weakened.
+
+### Validation and unchanged receipts
+
+[ROUND2-COMPILES](VAULT-CONFIG-ROUND2-COMPILES.json) contains both complete focused receipts, expanded X20 LEAN_PATH, source revision/hash, exact commands, exit status, wall time, peak RSS, swaps, scope admission, and cgroup limits. Attempt `VAULT-r2-transaction-01` exited 1 in 0:00.52, peak 956796 KiB: missing cached `AspisCombinedLog30` import, before proof elaboration. Added references to unchanged STATE/P1 X20 objects in the lane overlay; no object tree was copied. Attempt `VAULT-r2-transaction-02` exited 0 in 0:04.87, peak 4668796 KiB, swaps 0. Both used the smallest new module first, `lean -j1 -M7000 -DElab.async=false`, FV_CAP_G=8, MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0, and a fresh prelaunch `p0/HOLD` check. Jobs were serialized; no package replay ran.
+
+[ROUND2-REUSE](VAULT-CONFIG-ROUND2-REUSE.json) freshly hashes all 1,151 unchanged repository imports and cites matching receipt chains, with no missing hashes. In particular: the unchanged round-1 invariant/persistence/source proofs cite VAULT-CONFIG-20261117-COMPILES; STATE processor logging cites STATE round 5; RuntimeFaithfulPool6/RuntimeAtomic6 cite `STATE1-r6-runtime-01`; the adopted terminal contract cites `P1-ACC-r31-contract-2`. These are reused validations, not new compilations or an emission re-audit. The round-1 audit receipt remains `VAULT-AspisVaultConfigAudit-1794933382797955000`.
+
+[ROUND2-AXIOMS](VAULT-CONFIG-ROUND2-AXIOMS.json) retains the complete statements and both `#print axioms` outputs. Both use `propext` plus pinned external types `solana_pubkey.Pubkey`, `AspisX2.alloc.rc.Rc`, `AspisX2.core.cell.RefCell`; the record links their exact verified trust rows/declarations and maps shortened printed names. No new axiom or forbidden proof mechanism is used. The full landing review is recorded in ROUND2-LANDING; only one new Lean source needs a new compile receipt.
+
+### Remaining obligations and scope
+
+1. Formalize the primitive configuration semantics of the already-adopted SPL-LEGACY-EXEC21 / RUNTIME-CUSTODY21 rows and derive the configuration-effect bridge for the actual combined CPI/WRITE log. The no-administrative-CPI theorem alone does not constrain arbitrary post-state interpretations, verifier descendants, or direct writes.
+2. Compose the full transaction: connect preprocessing to the checked base; thread all successful roots with actual source/root identity; use adopted RuntimeFaithful31 for the terminal occurrence and STATE RuntimeFaithfulPool6 for every other Pool processor occurrence; account for non-Pool roots using the adopted authorization/custody semantics. This must discharge the old physical-interval interpretation, not retain it under a new name.
+3. RuntimeAtomic6 remains named and pending the owner. Its conditional failed/aborted configuration consequence is now proved.
+4. Deployment base evidence remains the exact recorded check above: canonical addresses/bumps, pinned legacy Token owner, expected mint, canonical vault-authority PDA, delegate=None, delegated_amount=0, close_authority=None, is_native=None, and amount=0 at AS8I; retained slot/account bytes/program-runtime identities/signature and faithful observation. The source may accept an existing account. No deployment observation was performed.
+
+**Out of scope: conservation; the deployment observation itself.** The recorded check is a release input. The next concrete deliverable is the adopted primitive-effect/preprocessing bridge followed by the full-transaction invariant; only after those proofs can deployment base evidence be reported as the sole remaining release observation. Status: target not yet established.
+
+## Lead review of round 2 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved: the configuration is preserved by failed and aborted transactions under RuntimeAtomic6 (named, pending the owner), with no returned-log restriction.
+Open for SUCCESSFUL transactions, two bridges:
+(a) primitive configuration preservation: each fold step (Token transfer CPI, System CPIs, WRITEs, the verifier CPI) leaves the vault's authority, delegate, delegated_amount and close_authority unchanged;
+(b) the link from transaction preprocessing to the checked base. This is the same input-serialization question as P1-ACC round 34's entry-owner clause, which is now with the owner.
+Next, round 3, ONE deliverable: (a). Use the Token and System callee semantics already in the adopted RuntimeCpi class (corrected trust row, ASPIS-TRUST-ROWS-20261112.md:103) and SPL-LEGACY-EXEC21. Show that a TransferChecked from the vault changes only the amount fields; that System creates touch only newly created accounts; and that WRITEs touch only the Pool's own data accounts, never the vault's token data. Then the successful-transaction invariant, with (b) as the named entry-owner hypothesis (pending the owner, worded as P1-ACC round 34's clause).
+Status: target not yet established.
