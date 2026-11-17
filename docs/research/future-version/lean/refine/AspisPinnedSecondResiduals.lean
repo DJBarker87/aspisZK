@@ -96,6 +96,33 @@ theorem pinned_payload_second_closed_sum (view : LiteralOpeningView.View) :
   have he := (sub_eq_zero.mp hb).symm
   exact he.trans (selected_second_rhs2 view)
 
+/-- Both forms of the second check on the same actual source-input witness. -/
+theorem pinned_input_second_closed_sum_of_recorded (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (H : Bytes → State) (hrecord : RecordedAgreement H) :
+    let tr := LiteralTranscript.erasePrefix (pinnedTranscript D E H 40)
+    ∃ i : RecordedBinaryExperimentBin.SourceInputs,
+      queries (AspisOneTx.take33 tr) = some pinnedQueries ∧
+      input pinnedParsed pinnedQueries (AspisOneTx.take33 tr) = some i ∧
+      QueryResidualBridge.residuals i.data pinnedQueries = (fun _ => 0) ∧
+      (∑ j : Fin 64, i.data.f j * LiteralOpeningView.eK
+        (∑ k : Fin 22, (SelectedChallengeMap.rhoOf i.rho)^k.val *
+          QueryResidualBridge.basis pinnedQueries k j)) = FinalRhs2 := by
+  dsimp only
+  obtain ⟨i,hq,hi,hzero⟩ := pinned_input_second_residuals_of_recorded D E H hrecord
+  obtain ⟨j,_,hj,hrhs⟩ := pinned_input_rhs2_of_recorded D E H hrecord
+  have same : j = i := Option.some.inj (hj.symm.trans hi)
+  subst j
+  refine ⟨i,hq,hi,hzero,?_⟩
+  have hb : (∑ k : Fin 22, (LiteralOpeningView.eK (SelectedChallengeMap.rhoOf i.rho))^k.val *
+      QueryResidualBridge.residuals i.data pinnedQueries k) = 0 := by
+    rw [hzero]
+    simp only [mul_zero,Finset.sum_const_zero]
+  rw [QueryResidualBridge.residuals_eq LiteralOpeningView.eK _ _,
+    ResidualBatch.weighted_residual_identity] at hb
+  exact (sub_eq_zero.mp hb).symm.trans hrhs
+
+#print axioms pinned_input_second_closed_sum_of_recorded
+
 #print axioms pinned_second_encoder_values
 #print axioms pinned_payload_second_residuals
 #print axioms pinned_input_second_residuals_of_recorded

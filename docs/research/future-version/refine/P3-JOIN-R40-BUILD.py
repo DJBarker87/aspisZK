@@ -11,9 +11,9 @@ b=subprocess.check_output(['git','show',rev+':'+p])
 assert Path(p).read_bytes()==b,'Commit source before uploading'
 with tempfile.NamedTemporaryFile() as f:
  f.write(b);f.flush()
- subprocess.run(['scp','-q',f.name,remote+':'+lane+'/r40-x20-src/'+m+'.lean.new'],check=True)
-subprocess.run(['ssh','-o','BatchMode=yes',remote,
+ subprocess.run(['scp','-q','-o','BatchMode=yes','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=10',f.name,remote+':'+lane+'/r40-x20-src/'+m+'.lean.new'],check=True)
+subprocess.run(['ssh','-o','BatchMode=yes','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=10',remote,
  'mv '+lane+'/r40-x20-src/'+m+'.lean.new '+lane+'/r40-x20-src/'+m+'.lean'],check=True)
-r=subprocess.run(['ssh','-o','BatchMode=yes',remote,
+r=subprocess.run(['ssh','-o','BatchMode=yes','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=10',remote,
  'python3 '+lane+'/r40-compile.py '+m+' '+a+' '+rev])
 raise SystemExit(r.returncode)
