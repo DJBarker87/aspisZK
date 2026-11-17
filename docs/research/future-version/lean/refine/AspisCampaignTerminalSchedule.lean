@@ -56,15 +56,17 @@ theorem terminalReads_eval {A : Type} (q : Program Bytes State A)
     · exact hq.1
     · exact ih (H a) (hq.2 (H a)) cell hc
 
+attribute [local irreducible] hashLeaves
+
 theorem leaves_terminal (stored : Bytes) (p : Parsed) (hp : parseSummed stored = some p)
     (q : Fin 22 → Fin 262144) (kind : Nat) (ps : List Nat) (rev : Live)
     (hps : ∀ pos ∈ ps, pos < 22) : TerminalReads (hashLeaves p q kind ps rev) := by
   induction ps generalizing rev with
-  | nil => trivial
+  | nil => simp only [hashLeaves, TerminalReads]
   | cons pos rest ih =>
+    rw [hashLeaves]
     refine ⟨leaf_terminal stored p hp kind pos (hps pos (by simp)), ?_⟩
     intro d
-    attribute [local irreducible] hashLeaves
     have hh : ∀ x ∈ rest, x < 22 := fun x hx => hps x (List.mem_cons_of_mem pos hx)
     cases rev with
     | nil => exact ih [(index q kind pos,d)] hh
