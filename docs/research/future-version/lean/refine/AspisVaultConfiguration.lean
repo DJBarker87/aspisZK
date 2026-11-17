@@ -8,6 +8,12 @@ def Clean (t : vault.LegacyTokenAccountV1) : Prop :=
   t.has_delegate = false ∧ t.delegated_amount = 0#u64 ∧
   t.has_close_authority = false ∧ t.is_native = false
 
+private theorem bool_false (b : Bool) (h : ¬ b = true) : b = false := by
+  cases b <;> simp_all
+
+private theorem u64_zero (x : U64) (h : ¬ (x != 0#u64) = true) : x = 0#u64 := by
+  simpa only [bne_iff_ne, not_not] using h
+
 /-- The copied post-CPI check establishes the configuration; no Token-program
 initialization semantics are presumed to obtain this returned-copy fact. -/
 theorem checked_copy
@@ -30,7 +36,7 @@ theorem checked_copy
       key_eq_of_ne_false eqContract _ _ (by assumption),
       key_eq_of_ne_false eqContract _ _ (by assumption),
       key_eq_of_ne_false eqContract _ _ (by assumption),?_,?_,?_,?_,?_⟩
-    all_goals simp_all only [Bool.not_eq_true, bne_iff_ne, ne_eq, not_not]
+    all_goals first | exact bool_false _ (by assumption) | exact u64_zero _ (by assumption)
 
 /-- Existing canonical accounts are validated, rather than recreated. -/
 theorem existing_plan_checked (program pool mint : solana_pubkey.Pubkey)
