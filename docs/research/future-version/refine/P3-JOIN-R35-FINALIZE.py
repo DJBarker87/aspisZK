@@ -9,7 +9,7 @@ mods=json.loads((rec/'P3-JOIN-R35-MODULES.json').read_text())
 final=[];missing=[]
 for n in mods:
  p=root/'lean/refine'/(n+'.lean');sha=hashlib.sha256(p.read_bytes()).hexdigest()
- good=[r for r in rows if Path(r['target']).stem==n and r['sha256']==sha and r['exit']==0 and 'sorryAx' not in json.dumps(r)]
+ good=[r for r in rows if Path(r['target']).stem==n and r['sha256']==sha and r['exit']==0 and 'sorryAx' not in json.dumps(r) and '/p0/parse/objs-x20:' in r.get('LEAN_PATH','') and '/x6/objs' not in r.get('LEAN_PATH','')]
  if not good:missing.append(n);continue
  r=good[-1]
  final.append(dict(module=n,sha256=sha,successful_attempt=r['attempt'],exit=0,LEAN_PATH=r['LEAN_PATH']))
@@ -26,6 +26,6 @@ expected=json.loads((rec/'P3-JOIN-R35-STATEMENTS.json').read_text())
 assert {e['name'] for e in expected}=={a['theorem'] for a in audits},'Audit declaration set mismatch'
 assert not bad,bad
 assert 'sorryAx' not in output and 'ofReduceBool' not in output
-(rec/'P3-JOIN-R35-FINAL.json').write_text(json.dumps(dict(source_revision='source-bearing commit recorded after commit',source_identity='Final-source hashes compiled from a3d4dd47bdc0d82ea0c88b6cd68cd97a07bbaf1d plus these additions; OLD bind-first environment required by round 35',final=final),indent=2)+'\n')
+(rec/'P3-JOIN-R35-FINAL.json').write_text(json.dumps(dict(source_revision='source-bearing commit recorded after commit',source_identity='Final-source hashes compiled after merging future-version in fresh p0/parse/objs-x20; see each receipt for source revision and full X20 path',final=final),indent=2)+'\n')
 (rec/'P3-JOIN-R35-AXIOMS.json').write_text(json.dumps(dict(attempt=audit['attempt'],allowed=sorted(allowed),audits=audits,unexpected=bad),indent=2)+'\n')
 print(len(final),'final-source modules;',len(audits),'clean theorem audits')

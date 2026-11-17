@@ -1,7 +1,7 @@
 from pathlib import Path
 import json,datetime
 w=Path('/home/dombarker/project-offloads/future-version-20261111');lane=w/'p0/parse'
-rows=json.loads((lane/'r35-compiles.json').read_text()); intervals=[]
+rows=json.loads((lane/'r35-x20-compiles.json').read_text()); intervals=[]
 for r in rows:
  p=w/'receipts'/r['attempt']
  start=(p/'limits.txt').stat().st_mtime_ns;end=(p/'exit').stat().st_mtime_ns
@@ -12,4 +12,4 @@ for i,a in enumerate(intervals):
   if b['start_ns']>=a['end_ns']:break
   overlaps.append(dict(first=a['attempt'],second=b['attempt'],overlap_ns=min(a['end_ns'],b['end_ns'])-b['start_ns']))
 result=dict(interval_basis='limits.txt and exit receipt mtimes, before launch and after the timed command',overlaps=overlaps,intervals=intervals)
-(lane/'r35-resources.json.new').write_text(json.dumps(result,indent=2)+'\n');(lane/'r35-resources.json.new').replace(lane/'r35-resources.json');print(len(intervals),'completed scopes;',len(overlaps),'overlaps')
+(lane/'r35-x20-resources.json.new').write_text(json.dumps(result,indent=2)+'\n');(lane/'r35-x20-resources.json.new').replace(lane/'r35-x20-resources.json');print(len(intervals),'completed scopes;',len(overlaps),'overlaps')

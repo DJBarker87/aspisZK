@@ -16,6 +16,6 @@ theorem merged_all_of_recorded (H : Bytes → State) (h : RecordedAgreement H) :
   simp only [AspisOneTx.verifyMergedAll, AspisOneTx.mergedPrograms, List.map_cons,
     List.map_nil, OraclePortShortCircuit.short, eval_bind,
     merged_tree0_of_recorded H h, merged_tree1_of_recorded H h,
-    merged_tree2_of_recorded H h, eval]
+    merged_tree2_of_recorded H h, ite_true, eval]
 #print axioms merged_all_of_recorded
 end AspisRefine.Pinned
