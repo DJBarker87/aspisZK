@@ -408,6 +408,6 @@ theorem GammaSum1Horner0 : horner GammaSum1Point GammaSum1Tail0 = (word 20073755
 theorem GammaSum1Spine : List.ofFn GammaSum1Coefficients = GammaSum1Tail0 := by rfl
 def GammaSum1Value : WideExact := (word 2007375530 1987365110 561564341 2083108911 2071066259 780356138 1172598008 742389423)
 theorem GammaSum1Horner : horner GammaSum1Point (List.ofFn GammaSum1Coefficients) = GammaSum1Value := by
-  rw [GammaSum1Spine,GammaSum1Horner0]
+  rw [GammaSum1Value,GammaSum1Spine,GammaSum1Horner0]
 #print axioms GammaSum1Horner
 end AspisRefine.PinnedArithmetic

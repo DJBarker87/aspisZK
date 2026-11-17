@@ -24,7 +24,7 @@ def generate(stem,cs,x):
   s+=f'theorem {stem}Horner{i} : horner {stem}Point {stem}Tail{i} = {w(results[i])} := by\n  rw [{stem}Tail{i}]\n  exact horner_step _ _ _ _ _ {stem}Horner{i+1} {stem}Cell{i:02}\n'
  s+=f'theorem {stem}Spine : List.ofFn {stem}Coefficients = {stem}Tail0 := by rfl\n'
  s+=f'def {stem}Value : WideExact := {w(acc)}\n'
- s+=f'theorem {stem}Horner : horner {stem}Point (List.ofFn {stem}Coefficients) = {stem}Value := by\n  rw [{stem}Spine,{stem}Horner0]\n'
+ s+=f'theorem {stem}Horner : horner {stem}Point (List.ofFn {stem}Coefficients) = {stem}Value := by\n  rw [{stem}Value,{stem}Spine,{stem}Horner0]\n'
  s+=f'#print axioms {stem}Horner\n';m='AspisPinnedArithmetic'+stem;emit(m,s+end);mods.append(m);return acc
 for i,a in enumerate([4706,5170,5634,6098,6567,7031]):
  cs=[low(a+16*k) for k in range(29)];Y.append(cs);sums.append(generate(f'GammaSum{i}',cs,G))

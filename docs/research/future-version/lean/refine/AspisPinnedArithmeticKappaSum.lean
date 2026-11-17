@@ -100,6 +100,6 @@ theorem KappaSumHorner0 : horner KappaSumPoint KappaSumTail0 = (word 116018044 1
 theorem KappaSumSpine : List.ofFn KappaSumCoefficients = KappaSumTail0 := by rfl
 def KappaSumValue : WideExact := (word 116018044 1110049619 2132611052 1170457675 404832017 195049178 1260375072 1092919450)
 theorem KappaSumHorner : horner KappaSumPoint (List.ofFn KappaSumCoefficients) = KappaSumValue := by
-  rw [KappaSumSpine,KappaSumHorner0]
+  rw [KappaSumValue,KappaSumSpine,KappaSumHorner0]
 #print axioms KappaSumHorner
 end AspisRefine.PinnedArithmetic
