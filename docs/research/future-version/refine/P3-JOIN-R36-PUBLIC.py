@@ -33,8 +33,8 @@ for stem,a in [('pubSnapshot',143),('pubFrontier',815)]:
  for i in range(20):dig(stem+f'{i:02}',a+32*i)
  s+=f'def {stem} : SemanticPublicWire.Frontier := !['+','.join(stem+f'{i:02}' for i in range(20))+']\n'
  s+=f'theorem {stem}_bytes : PublicFieldBlockCodec.encodeFrontier {stem} = '+ ' ++ '.join(lit(pub[a+32*i:a+32*(i+1)]) for i in range(20))+' := by\n'
- s+=f'  simp only [PublicFieldBlockCodec.encodeFrontier,FixedWidthDecoder.encode,{stem},List.ofFn_succ,List.ofFn_zero,List.flatMap_cons,List.flatMap_nil,Function.comp_apply]\n'
- s+='  rw ['+', '.join(stem+f'{i:02}_bytes' for i in range(20))+']\n  simp only [List.append_nil]\n'
+ s+=f'  simp only [PublicFieldBlockCodec.encodeFrontier,FixedWidthDecoder.encode,{stem},List.ofFn_succ,List.ofFn_zero,List.flatMap_cons,List.flatMap_nil,Function.comp_apply,Matrix.cons_val_zero,Matrix.cons_val_succ]\n'
+ s+='  rw ['+', '.join(stem+f'{i:02}_bytes' for i in range(20))+']\n  simp only [List.append_nil,List.append_assoc]\n'
 assert pub[0]==0 and pub[69]==1 and pub[134]==0
 index=int.from_bytes(pub[135:143],'little');asset=int.from_bytes(pub[65:69],'little')
 assert pub[-1]==0
@@ -66,13 +66,13 @@ theorem pinned_public_shape : PublicOptionShape.canonical pinnedDecodedPublic :=
 left=lit(pub[:1])+ ' ++ '+ ' ++ '.join(lit(pub[a:a+n]) for a,n in [(1,32),(33,32),(65,4),(69,1),(70,32),(102,32),(134,1),(135,8),(143,640),(783,32),(815,640),(1455,32),(1487,32),(1519,1)])
 s+=named_bytes('publicEncoding',left,'publicBytes',('',24,pub))
 s+='''theorem pinned_public_encoding : SemanticPublicWire.encode pinnedPublicWire = publicBytes := by
+  unfold pinnedPublicWire
   rw [SemanticPublicWire.encode,SemanticPublicWire.header,SemanticPublicWire.afterBytes,
     SemanticPublicWire.bindingBytes]
   simp only [pinnedPublicWire,pubCommon,SemanticPublicWire.encodeBytes32,
     SemanticPublicWire.encodeDestination]
   rw ['''+', '.join(n+'_bytes' for n in ['pubAnchor','pubNullifier','pubRecipient','pubChange','pubSnapshot','pubNextRoot','pubFrontier'])+''']
-  change publicEncoding = publicBytes
-  exact publicEncoding_eq
+  simpa only [publicEncoding,List.append_assoc] using publicEncoding_eq
 
 theorem pinned_public_parse : SemanticPublicWire.parsePublic publicBytes = some pinnedDecodedPublic := by
   rw [← pinned_public_encoding]
