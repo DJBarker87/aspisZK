@@ -6,7 +6,7 @@ SHA256: `636cf4dd6d829f81e4cb934e92c5d9e3a3f7629b32af4bcf500a8666f56cfe87`
 
 ```lean
 1: import AspisRR33PrefixAttachment
-2: 
+2:
 3: /-! Accepted, collision-clean NEW execution supplies its own Decodes40.
 4: No caller-provided final selector or decoding premise is required. -/
 5: set_option autoImplicit false
@@ -22,7 +22,7 @@ SHA256: `636cf4dd6d829f81e4cb934e92c5d9e3a3f7629b32af4bcf500a8666f56cfe87`
 15: open AspisR33 AspisRR.FinalTranscriptClassifier AspisRR.KSSelectedScan
 16: attribute [local irreducible] GenericNoHit.hitFrom AspisAcceptance.bad
 17:   ChargePrefix.charged transcriptR33 FS2.Protocol.transcript
-18: 
+18:
 19: /-- Derives the existing decoding contract from acceptance, not from an
 20: extra simulator-conformance hypothesis. B counts all pre-verifier work. -/
 21: theorem accepted_decodes (D : LiteralByteProtocol.Decoder) (P : Prover) (B : Nat)
@@ -54,7 +54,7 @@ SHA256: `636cf4dd6d829f81e4cb934e92c5d9e3a3f7629b32af4bcf500a8666f56cfe87`
 47:     exact TraceAppend.hitsBad_of_prefix _ _ _ _ h
 48:   exact CleanRun.decodes40_of_final D P H (B+1111) reads noCollision format tag
 49:     (ChargedFinalDecoding.final_decodes D P (B+1111) H reads noCollision format tag late')
-50: 
+50:
 51: /-- Every actual bad transcript hit on an accepted clean run has a canonical
 52: selected site on the recovered prefix, with EXACT final transcript attachment.
 53: This still does not assert that every private-coin extractor failure is a hit. -/
@@ -79,7 +79,7 @@ SHA256: `636cf4dd6d829f81e4cb934e92c5d9e3a3f7629b32af4bcf500a8666f56cfe87`
 72:             (eval H (ChargePrefix.charged D P)).2.1.2 40).rounds) site :=
 73:   prefix_attached D _ H _ (CleanRun.charged_reads D P H)
 74:     (accepted_decodes D P B budget H accept clean) hit
-75: 
+75:
 76: #print axioms accepted_decodes
 77: #print axioms accepted_prefix_attached
 78: #check @accepted_prefix_attached
@@ -95,7 +95,7 @@ SHA256: `eca5bc2996943f0ad744a986ebc4ed058843a7c3240d97d3aafd6e07a25a3854`
 2: import AspisRR33WorkLedger
 3: import AspisRR33CoverageKernel
 4: import AspisRR33FallbackRegion
-5: 
+5:
 6: /-! Focused round-33 closure audit. No RR_honest theorem is asserted. -/
 7: set_option autoImplicit false
 8: #check @AspisRR.Round33.accepted_prefix_attached
@@ -119,19 +119,19 @@ SHA256: `2a7ebd521e65e9d86f55d2cadfc5fa74b0e803ab0c2506a59a4947084998114b`
 ```lean
 1: import AspisRR32ReuseSchedule
 2: import AspisRRRootCoverage
-3: 
+3:
 4: /-! History-dependent Q22 coverage kernels. A chronological source attachment
 5: and the missing-label preimage event remain separate obligations. -/
 6: set_option autoImplicit false
 7: noncomputable section
 8: namespace AspisRR.Round33
 9: open AspisRR.RootCoverage
-10: 
+10:
 11: /-- Exact coverage probability for one fresh uniform Q22 subset. -/
 12: def coverage88 : ℚ := (Nat.choose 88 22 : ℚ) / Nat.choose 262144 22
-13: 
+13:
 14: theorem coverage88_nonneg : 0 ≤ coverage88 := by unfold coverage88; positivity
-15: 
+15:
 16: /-- A root/tree may be selected from arbitrary prior history. The root's
 17: HISTORICAL union, not just the latest call, must have at most 88 positions. -/
 18: theorem conditional_coverage88 {History Root : Type} [Fintype History]
@@ -160,7 +160,7 @@ SHA256: `2a7ebd521e65e9d86f55d2cadfc5fa74b0e803ab0c2506a59a4947084998114b`
 41:     _ ≤ ∑ h, weight h * coverage88 := Finset.sum_le_sum
 42:       (fun h _ => mul_le_mul_of_nonneg_left (pointwise h) (nonnegative h))
 43:     _ = coverage88 := by rw [← Finset.sum_mul, normalized, one_mul]
-44: 
+44:
 45: /-- Composition of the computed conditional kernels across digest-tested
 46: candidates plus the possibly unqueried final submission. No independence
 47: between histories is required. This is coverage only, not accepted reuse. -/
@@ -181,7 +181,7 @@ SHA256: `2a7ebd521e65e9d86f55d2cadfc5fa74b0e803ab0c2506a59a4947084998114b`
 62:     _ = (candidates.card:ℚ)*coverage88 := by simp
 63:     _ ≤ ((Q_H:ℚ)+1)*coverage88 := mul_le_mul_of_nonneg_right
 64:       (by exact_mod_cast count) coverage88_nonneg
-65: 
+65:
 66: #print axioms coverage88_nonneg
 67: #print axioms conditional_coverage88
 68: #print axioms coverage_campaign
@@ -197,36 +197,36 @@ SHA256: `63cc73edd77fe59beef9afbecaf1813a18e1c9fdba6488e33a81b5a8a0920388`
 ```lean
 1: import AspisRR32CoreRegion
 2: import AspisNumeric
-3: 
+3:
 4: /-! Arithmetic of fallback (c), with every unfinished error kept explicit.
 5: These are inequalities between rational expressions, NOT an RR endpoint. -/
 6: set_option autoImplicit false
 7: noncomputable section
 8: namespace AspisRR.Round33
 9: open AspisR1 AspisRR.Round32
-10: 
+10:
 11: /-- The residuals are separate inputs: no value is asserted for any of them. -/
 12: def residual (reuse wh sim erase aliasError : ℚ) : ℚ := reuse + wh + sim + erase + aliasError
-13: 
+13:
 14: def fixedTerms (Q_H Q_P c_sample : Nat) : ℚ :=
 15:   coreTerms Q_H + 975 * AspisPerStep.RowStarts.capMax +
 16:     ((c_sample*Q_P : Nat) : ℚ) * AspisPerStep.RowStarts.capMax
-17: 
+17:
 18: def workBound (Q_H Q_P c_P c_sample : Nat) : Nat :=
 19:   Q_H + c_P*Q_P + c_sample*Q_P + 1111
-20: 
+20:
 21: def fallbackBound (Q_H Q_P c_P c_sample poleCap : Nat)
 22:     (reuse wh sim erase aliasError : ℚ) : ℚ :=
 23:   campaignPoleFactor poleCap Q_P *
 24:     (fixedTerms Q_H Q_P c_sample +
 25:       BinCombinedMerkleCollision.kappa (workBound Q_H Q_P c_P c_sample) +
 26:       residual reuse wh sim erase aliasError)
-27: 
+27:
 28: def remainingMargin (Q_H Q_P c_sample poleCap : Nat)
 29:     (reuse wh sim erase aliasError : ℚ) : ℚ :=
 30:   (((Q_H : ℚ)+1)/(2:ℚ)^100) / campaignPoleFactor poleCap Q_P -
 31:     fixedTerms Q_H Q_P c_sample - residual reuse wh sim erase aliasError
-32: 
+32:
 33: /-- Exact all-term rational test, after subtracting ALL five residuals and
 34: both verifier charges. It becomes a four-parameter region only after the
 35: residual functions and sampler cost have been established. -/
@@ -252,7 +252,7 @@ SHA256: `63cc73edd77fe59beef9afbecaf1813a18e1c9fdba6488e33a81b5a8a0920388`
 55:   unfold fallbackBound remainingMargin
 56:   rw [le_sub_iff_add_le, le_sub_iff_add_le, le_div_iff₀ positive]
 57:   constructor <;> intro h <;> nlinarith only [h]
-58: 
+58:
 59: theorem fallback_normalised_iff (Q_H Q_P c_P c_sample poleCap : Nat)
 60:     (reuse wh sim erase aliasError : ℚ) :
 61:     fallbackBound Q_H Q_P c_P c_sample poleCap reuse wh sim erase aliasError / ((Q_H : ℚ)+1) ≤
@@ -261,13 +261,13 @@ SHA256: `63cc73edd77fe59beef9afbecaf1813a18e1c9fdba6488e33a81b5a8a0920388`
 64:         ((Q_H : ℚ)+1)/(2:ℚ)^100 := by
 65:   rw [div_le_iff₀ (show (0:ℚ) < (Q_H:ℚ)+1 by positivity)]
 66:   constructor <;> intro h <;> nlinarith only [h]
-67: 
+67:
 68: /-- Optimistic baseline: no observed calls and zero residuals. Retains the
 69: full kappa(Q_H+1111), 975 capMax, verifierCharge40 and both constants. -/
 70: def baseline (Q_H : Nat) : ℚ :=
 71:   coreTerms Q_H + 975 * AspisPerStep.RowStarts.capMax +
 72:     BinCombinedMerkleCollision.kappa (Q_H+1111)
-73: 
+73:
 74: theorem baseline_fails_through_27 (Q_H : Nat) (small : Q_H ≤ 27) :
 75:     ((Q_H : ℚ)+1)/(2:ℚ)^100 < baseline Q_H := by
 76:   have cap := AspisNumeric.capMax_ge
@@ -280,7 +280,7 @@ SHA256: `63cc73edd77fe59beef9afbecaf1813a18e1c9fdba6488e33a81b5a8a0920388`
 83:   have constants : (0:ℚ) < 1/(2:ℚ)^126 + 1/(2:ℚ)^454 := by positivity
 84:   unfold baseline coreTerms
 85:   nlinarith only [multiplied, ver, qbound, kpos, constants]
-86: 
+86:
 87: theorem baseline_passes_28 : baseline 28 ≤ (29:ℚ)/(2:ℚ)^100 := by
 88:   have cap := AspisNumeric.capMax_le_tight
 89:   have ver := AspisNumeric.verifierCharge40_le_tight
@@ -288,14 +288,14 @@ SHA256: `63cc73edd77fe59beef9afbecaf1813a18e1c9fdba6488e33a81b5a8a0920388`
 91:   unfold baseline coreTerms BinCombinedMerkleCollision.kappa
 92:   norm_num at cap ver scan ⊢
 93:   linarith
-94: 
+94:
 95: /-- This is the minimum Q_H for the zero-call, zero-residual baseline.
 96: For other costs/errors use fallback_region_iff, not the number 28. -/
 97: theorem baseline_minimum :
 98:     baseline 28 ≤ (29:ℚ)/(2:ℚ)^100 ∧
 99:       ∀ (Q_H : Nat), Q_H < 28 → ((Q_H:ℚ)+1)/(2:ℚ)^100 < baseline Q_H :=
 100:   ⟨baseline_passes_28, fun Q_H h => baseline_fails_through_27 Q_H (by omega)⟩
-101: 
+101:
 102: theorem campaignPoleFactor_ge_one (poleCap Q_P : Nat)
 103:     (range : poleCap * AspisRR.Fixed.reductionMultiplicity < AspisRR.Fixed.rawChallengeCount) :
 104:     1 ≤ campaignPoleFactor poleCap Q_P := by
@@ -307,7 +307,7 @@ SHA256: `63cc73edd77fe59beef9afbecaf1813a18e1c9fdba6488e33a81b5a8a0920388`
 110:     unfold AspisRR.poleFactor
 111:     nlinarith [deltaBar_nonneg poleCap]
 112:   exact one_le_pow₀ factor
-113: 
+113:
 114: /-- Every nonnegative residual and every observed-call budget only worsens
 115: this small-Q obstruction. It applies in particular at poleCap = 1088. -/
 116: theorem fallback_fails_through_27 (Q_H Q_P c_P c_sample poleCap : Nat)
@@ -337,7 +337,7 @@ SHA256: `63cc73edd77fe59beef9afbecaf1813a18e1c9fdba6488e33a81b5a8a0920388`
 140:   unfold fallbackBound
 141:   unfold fixedTerms coreTerms at envelope ⊢
 142:   nlinarith only [multiplied, ver, qbound, constants, kpos, samplerPos, nonnegative, envelope]
-143: 
+143:
 144: #print axioms campaignPoleFactor_ge_one
 145: #print axioms fallback_fails_through_27
 146: #check @fallback_fails_through_27
@@ -357,7 +357,7 @@ SHA256: `e34cb96be28e4c20b6dfee3b80c2928e9e3906c8aa1caf89e176a8a6f766be8b`
 ```lean
 1: import AspisRR32VerifierReduction
 2: import AspisRRFinalTranscriptClassifier
-3: 
+3:
 4: /-! Exact transcript attachment on the NEW recovered-prefix route. Decodes40
 5: is a library interface, not a FreshKS probability premise. -/
 6: set_option autoImplicit false
@@ -373,7 +373,7 @@ SHA256: `e34cb96be28e4c20b6dfee3b80c2928e9e3906c8aa1caf89e176a8a6f766be8b`
 16: attribute [local irreducible] GenericNoHit.hitFrom AspisAcceptance.bad
 17:   AspisRows40.Protocol.protocol transcriptR33 effectiveProof LiteralByteProtocol.protocol
 18:   FS2.Protocol.transcript
-19: 
+19:
 20: /-- No independently chosen final transcript: its challenges are recovered
 21: from this oracle and this charged run's effective proof. -/
 22: theorem prefix_attached (D : LiteralByteProtocol.Decoder) (s : Bytes) (H : Bytes → State)
@@ -405,7 +405,7 @@ SHA256: `e34cb96be28e4c20b6dfee3b80c2928e9e3906c8aa1caf89e176a8a6f766be8b`
 48:       simpa only [e, AspisRows40.Protocol.protocol_msg, LiteralByteProtocol.protocol, FS2.Protocol.chal] using h)
 49:     (by simpa only [AspisRows40.Protocol.protocol_r] using hit)
 50:   simpa only [AspisRows40.Protocol.protocol_r] using connected
-51: 
+51:
 52: #print axioms prefix_attached
 53: #check @prefix_attached
 54: end AspisRR.Round33
@@ -417,7 +417,7 @@ SHA256: `a199c8dcefa67e0c0b42be4b5a8eff63b7217bcb3653bf2742bc5e368c46ef25`
 
 ```lean
 1: import AspisRR31SamplerQueryLaw
-2: 
+2:
 3: /-! Issued-query accounting on the actual model interpreter. The entry cost
 4: is a call-cost precondition, not a source refinement of the client. -/
 5: set_option autoImplicit false
@@ -429,11 +429,11 @@ SHA256: `a199c8dcefa67e0c0b42be4b5a8eff63b7217bcb3653bf2742bc5e368c46ef25`
 11: open AspisR1 OraclePortStoredExperimentC4
 12: variable {Seed : Type}
 13: attribute [local instance] Classical.propDecidable
-14: 
+14:
 15: def EntryQueryCap (entry : Public → Witness → Seed → Program Bytes State Reply)
 16:     (c_P : Nat) : Prop :=
 17:   ∀ x w s H, LiteralProtocol.relation x w → (eval H (entry x w s)).1.length ≤ c_P
-18: 
+18:
 19: theorem prove_cost (entry : Public → Witness → Seed → Program Bytes State Reply)
 20:     (c_P : Nat) (cap : EntryQueryCap entry c_P) (x : Public) (w : Witness)
 21:     (s : Seed) (H : Bytes → State) :
@@ -441,7 +441,7 @@ SHA256: `a199c8dcefa67e0c0b42be4b5a8eff63b7217bcb3653bf2742bc5e368c46ef25`
 23:   by_cases valid : LiteralProtocol.relation x w
 24:   · simpa only [Prove, if_pos valid] using cap x w s H valid
 25:   · simp only [Prove, if_neg valid, eval, List.length_nil]; omega
-26: 
+26:
 27: /-- Rejected explicit calls, sampled calls and repeated/cached reads are all
 28: retained. Counters count adversary reads and entered calls separately. -/
 29: theorem game_work
@@ -475,7 +475,7 @@ SHA256: `a199c8dcefa67e0c0b42be4b5a8eff63b7217bcb3653bf2742bc5e368c46ef25`
 57:       simp only [Prove_h, eval_bind, eval, List.append_nil] at tail ⊢
 58:       simp only [game, Prove_h, eval_bind, eval, List.append_nil, List.length_append]
 59:       nlinarith
-60: 
+60:
 61: /-- B for the pre-verifier prover, from ONE runtime adversary budget and a
 62: separate call budget. Q_P is not counted as adversary digest work. -/
 63: theorem game_budget
@@ -494,7 +494,7 @@ SHA256: `a199c8dcefa67e0c0b42be4b5a8eff63b7217bcb3653bf2742bc5e368c46ef25`
 76:   dsimp only at work counts
 77:   have mul := Nat.mul_le_mul_left (c_P+c_sample) counts.2
 78:   nlinarith
-79: 
+79:
 80: /-- +1111 is the full model verifier's ISSUED calls (136 transcript + 975
 81: terminal); this does not count the replayed projection as new issued calls. -/
 82: theorem experiment_work
@@ -506,7 +506,7 @@ SHA256: `a199c8dcefa67e0c0b42be4b5a8eff63b7217bcb3653bf2742bc5e368c46ef25`
 88:     (eval H P).2.forgery.statement (eval H P).2.forgery.proof
 89:   simp only [experiment, eval_bind, eval, List.append_nil, List.length_append]
 90:   exact Nat.add_le_add (budget H) verifier
-91: 
+91:
 92: /-- Source-to-model attachment of entryCap remains open; the implication
 93: itself uses no assumed total-work bound. -/
 94: theorem total_work
@@ -527,12 +527,12 @@ SHA256: `a199c8dcefa67e0c0b42be4b5a8eff63b7217bcb3653bf2742bc5e368c46ef25`
 109:   intro H
 110:   have h := bound H
 111:   omega
-112: 
+112:
 113: theorem empty_entry_cost (c_P : Nat) :
 114:     EntryQueryCap (fun (_ : Public) (_ : Witness) (_ : Seed) => .done none) c_P := by
 115:   intro x w s H valid
 116:   simp only [eval, List.length_nil]; omega
-117: 
+117:
 118: theorem query_entry_fails_zero (a : Bytes) (x : Public) (w : Witness) (s : Seed)
 119:     (valid : LiteralProtocol.relation x w) :
 120:     ¬ EntryQueryCap (fun (_ : Public) (_ : Witness) (_ : Seed) =>
@@ -541,7 +541,7 @@ SHA256: `a199c8dcefa67e0c0b42be4b5a8eff63b7217bcb3653bf2742bc5e368c46ef25`
 123:   have bound := cap x w s (fun _ => default) valid
 124:   simp only [eval, List.length_cons, List.length_nil] at bound
 125:   omega
-126: 
+126:
 127: #print axioms total_work
 128: #print axioms empty_entry_cost
 129: #print axioms query_entry_fails_zero
