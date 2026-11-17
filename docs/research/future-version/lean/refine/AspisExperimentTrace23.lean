@@ -16,12 +16,30 @@ attribute [local instance] Classical.propDecidable
 attribute [local irreducible] runContext19 observed
 
 
+/-- A transaction-independent free prover can return any input at zero queries.
+Thus it cannot universally identify a fixed settlement statement. -/
+theorem free_prover_statement_impossible23 (defaultInput : Input) (H : Bytes → State)
+    (x : LiteralTranscript.Public) :
+    ¬ ∀ P : Prover, (eval H P).2.statement = x := by
+  intro all
+  let y : LiteralTranscript.Public := { x with tag := if x.tag = 0 then 1 else 0 }
+  let i : Input := { defaultInput with statement := y }
+  have same := all (.done i)
+  have tags := congrArg (fun p : LiteralTranscript.Public => p.tag) same
+  change (if x.tag = 0 then 1 else 0) = x.tag at tags
+  split at tags <;> simp_all
+
 /-- Native observation postprocessing; all errors keep the supplied default.
 No oracle parameter, acceptance predicate or image proof is supplied by a caller. -/
 def contextInput23 (defaultInput : Input) (c : EntryContext) : Input :=
   match observed AspisX1.SolanaDigest.Insts.Aspis_coreDigestDigest32 c with
   | .ok (.Ok o) =>
-    if h : ∃ i, InputImage o.2.1 o.2.2.1 i then Classical.choose h else defaultInput
+    match AspisRefine.Semantic.absPublic o.2.1,
+        AspisOneTx.parseSummed (codecModelBytes o.2.2.1) with
+    | .ok (some pub), some parsed =>
+      { statement := pub, stored := codecModelBytes o.2.2.1,
+        proof := Messages.baseMsgs (codecModelBytes o.2.2.1) parsed }
+    | _, _ => defaultInput
   | _ => defaultInput
 
 /-- The causal adversary produces the complete run and transaction, including
@@ -68,9 +86,9 @@ theorem context_input_image23
   have hn : observed AspisX1.SolanaDigest.Insts.Aspis_coreDigestDigest32 c = .ok (.Ok o) := by
     rw [AspisRefine.solana_instance_eq H runtime]
     exact ho
-  simp only [contextInput23, hn]
-  have hex : ∃ i, InputImage o.2.1 o.2.2.1 i := ⟨i,hi⟩
-  simpa only [dif_pos hex] using Classical.choose_spec hex
+  obtain ⟨pub,parsed,hpub,hparse,_,_,_⟩ := hi
+  simp only [contextInput23, hn, hpub, hparse]
+  exact ⟨pub,parsed,hpub,hparse,rfl,rfl,fun _ _ => rfl⟩
 
 /-- The successful native observation supplies precisely the experiment input,
 including stored proof bytes, public image and every erased off-33 message. -/
@@ -123,6 +141,8 @@ set_option pp.deepTerms true
 set_option pp.maxSteps 1000000
 set_option pp.fullNames true
 set_option pp.piBinderNames true
+#check @free_prover_statement_impossible23
+#print axioms free_prover_statement_impossible23
 #check @producer_eval23
 #print axioms producer_eval23
 #check @producer_history23
