@@ -57,11 +57,26 @@ def Prove_h (honestEvents : HonestEvents) (byteOutput : ByteOutput)
 and transcript domain specification is in the record. No verifier decision
 occurs here. Erasure is result-blind because output is precisely the missing
 extension of the event model. -/
-def OutputProperties (byteOutput : ByteOutput) : Prop :=
+def OutputProperties (honestEvents : HonestEvents) (byteOutput : ByteOutput) : Prop :=
   (∀ pub r s, r.erase = s.erase → output byteOutput pub r = output byteOutput pub s) ∧
-  (∀ pub r, output byteOutput pub r = r.result) ∧
-  (∀ pub r i, output byteOutput pub r = some i → i.statement = pub ∧
-    ∃ p, AspisOneTx.parseSummed i.stored = some p)
+  (∀ pub w coins H,
+    let r := (eval H (honestEvents pub w coins)).2
+    output byteOutput pub r = r.result ∧
+    ∀ i, output byteOutput pub r = some i → i.statement = pub ∧
+      ∃ p, AspisOneTx.parseSummed i.stored = some p)
+
+/-- Provider coherence, separate from the completeness target: preserve coins,
+actual oracle log, and the reached-attempt count. These do not assert honest
+arithmetic or any verifier check. The lambda/chi/compilation attachment is an
+additional specification in the record. -/
+def ProviderProperties {C : Type} (honestEvents : HonestEvents)
+    (audit : SRun → List (Attempt C)) : Prop :=
+  ∀ pub w coins H,
+    let executed := eval H (honestEvents pub w coins)
+    let r := executed.2
+    r.coins = coins ∧
+    (PVSim.Round23.execute pub PVSim.Round23.Provenance.empty.history r.erase).log = executed.1 ∧
+    (audit r).length = (PVSim.Round23.attempts r.erase.events).length
 
 /-- ONE DELIVERABLE: a Prop, deliberately without a proof. Quantification is
 pointwise over every total oracle and every tape outside the stated event.
