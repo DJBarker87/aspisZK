@@ -1551,3 +1551,179 @@ Accepted as partial. Proved:
 review_landing.py at 63386c4ee1e: 3/3 clean. No removal of Q_H ≥ Q_P·c is claimed, correctly.
 Open: the operational query-origin/KS failure join, reuse composition, and the final absolute/normalised RR_honest bound with its #check mapped to the guard table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 25 — operational paid starts (partial)
+
+Merged `origin/future-version` first, at merge revision
+`ae8cf9474254aeabe442c088c6fb73026a593aee` (future-version parent
+`783df0b05e068c91d59b67e2dc9e2ee9052fb273`). Read the complete parent
+AGENTS.md, round-23 and round-24 lead reviews, and host
+`p0/rr/LEAD-NOTES.md`. OLD Lean 4.36.0-rc2, corrected bind-first environment
+retained. No existing Lean module, model, emission, Rust or guard was edited.
+The round-19 interface remains SUPERSEDED on the five repaired points.
+
+This is partial progress on the operational query-origin join, NOT the full
+KS failure join, reuse composition or RR_honest endpoint. There is no new
+claim of removing the overhead condition from RR_honest. No endpoint is
+manufactured by assuming fresh-KS or reused-root probability estimates.
+
+### Exact established claims and limits
+
+All new claims are MODEL/interpreter facts, not source-to-model refinements,
+not composed security results, and not release-artifact closure. Full source,
+file:line, every declaration's full statement, complete final #check and
+#print axioms output are in `RR-LEAN-ROUND25-STATEMENTS.md`.
+
+- `AspisRR.OperationalOrigins.erase_game`,
+  `AspisRR25OperationalOrigins.lean:74`, identifies the marked program with
+  the ACTUAL existing `witnessFreeGame` at Program equality. The mark is
+  fixed at each query constructor, before the answer. Only `.hash` nodes of
+  the adversary are paid. Both prover request forms, all relation gates,
+  sampler queries, rejected/cached simulator work, replies and histories
+  retain their original semantics. This is an operational instantiation of
+  round-24's generic marks, rather than a free marked program.
+- `erase_experiment:121` appends the SAME verifier on the SAME table.
+  `operational_endpoint:148` joins to `experiment D d (allSimGame ...)`
+  under the EXISTING `ValidSample` precondition, using the existing
+  witness-erasure theorem. It proves an operational endpoint IDENTITY,
+  not an RR_honest security endpoint.
+- `game_count:94` and `experiment_count:137` establish the structural paid
+  count on that program. Sampler, simulator and verifier queries are kept
+  and unpaid, not deleted or renamed adversary work. `HashLimit:46` is a
+  structural ADVERSARY work-budget domain, distinct from the older
+  outcome-only `Budget` predicate. It quantifies over every continuation
+  branch. No theorem equates these two budget predicates, or silently
+  strengthens the old endpoint's admissible adversaries.
+- `operational_paid_hit_mass`, `AspisRR25OperationalPaidMass.lean:22`,
+  bounds the ACTUAL all-simulated program's adversary-origin canonical
+  first-hit event by `Q_H * capMax`. It instantiates the existing
+  `decFinal_le_charge40` and `charge40_le_capMax`, so there is NO new
+  per-start density hypothesis, probability estimate, or simulator
+  conformance callback. There is no Q_P*c in THIS paid-start coefficient.
+  This does NOT bound KSFailure or fresh KSFailure. Its classifier is the
+  original `classifier40 decodePairS`, without the final-transcript
+  attachment; this bounds a superevent of final-attached PAID hits, but
+  nothing here supplies the failure-to-hit inclusion.
+- `operational_scan_partition:46` applies the exact canonical KS scan
+  partition to that SAME operational log. The two arms are paid and
+  complementary, NOT adversary and simulator. All later reads stay in
+  `bfollow`'s suffix. This theorem is pointwise and does not postulate a
+  uniform law for an independently programmed simulator.
+- `sampler_read_retained:70` is an exact one-read operational trace with
+  zero adversary hash calls and a simulator making NO reads.
+  `sampler_start_is_unpaid:82` says that IF that read completes the stated
+  bad chain, it is an unpaid hit. These are accounting/interface diagnostics,
+  NOT accepted-forgery witnesses, fresh-root KSFailure counterexamples,
+  concrete source samplers, or a refutation of the requested endpoint.
+  In particular, the latter's Start premise is not claimed inhabited for
+  the final Aspis classifier on an accepted forged transcript.
+
+The generic support results in the first file are also audited in the full
+packet: `erase_lift:26`, `erase_seq:31`, `unpaid_seq_count:38`, `seq_count:127`.
+They establish exact erasure/bind identities and preservation of paid count
+through uncharged code. No structure or class carries a desired conclusion.
+All final axioms are subsets of propext, Classical.choice, Quot.sound;
+no emitted external or word-width assumption appears.
+
+### Every Prop binder / relation to the guard table
+
+| Declaration, binder | Exact role and justification | Guard-table/source status |
+|---|---|---|
+| erase_lift, erase_seq, erase_game, erase_experiment | No Prop hypotheses. Ordinary program/data quantifiers. | Model identities; no simulator guard discharged. |
+| unpaid_seq_count: tail | Structural CountBound of every continuation, generic mathematical domain. | No conformance premise or probability claim. |
+| seq_count: head, tail | Structural CountBound of the marked prefix and every suffix, generic mathematical domain. | No conformance premise or probability claim. |
+| game_count: limit | HashLimit adv Q_H, explicit structural adversary digest-work budget. | Work-domain precondition, NOT one of the simulator Props. Stronger branch domain than the old outcome-only Budget; equivalence OPEN. |
+| experiment_count: bound | Paid CountBound of the input program, supplied by game_count in the operational application. | Mathematical count domain. |
+| operational_endpoint, operational_paid_hit_mass, operational_scan_partition: valid | Existing ValidSample for every honest sampler leaf; the named honest-sampler validity precondition. | Not sampler oracle-origin separation or secret independence. Source sampler attachment OPEN. |
+| operational_paid_hit_mass: limit | Same explicit HashLimit work-budget domain as game_count. | No new simulator security premise. This theorem is not substituted for the old RR_honest statement. |
+| sampler_read_retained | No Prop hypotheses. | Operational accounting identity only. |
+| sampler_start_is_unpaid: start | Exact existing fresh-address, successful-decoder, bfollow-completion and bad-classifier event at the one sampler read. | Conditional diagnostic, not an unconditional simulator Prop or KS failure witness. |
+
+The guard rows SourcePathsFixed and DecoderPathsFixed concern SIMULATOR
+calls; no statement here extends them to the honest sampler. Round-24's
+fresh_simulator_hit_mass and its repaired source/decoder/support/complete
+premises remain available, but no theorem identifies every complementary
+operational hit with its visit event. ConditionalTableLawFixed, the joint
+law, ChronologicalProviderFixed, OperationalRealizationFixed, DrawsFresh,
+DrawsCausal, S2PlusFixed, S6PrimeFixed, S4Fixed, observer admissibilities,
+PoleSetBoundFixed, PoleAfterCommitFixed, S1Fixed, S3Fixed, S5,
+HonestCompilerIdentities, KS library contracts and PublicHybridLawFixed
+retain their earlier OPEN source/conformance status. They are neither
+replaced by HashLimit nor claimed jointly satisfied by these components.
+
+### Remaining requested joins and one coverage count
+
+The next concrete theorem must assemble the actual instrumented simulator
+visits from the repaired code and prove the paid/S/sampler/verifier location
+split on the SAME full chronological log, retaining the exact table before
+each start. Its simulator support must follow from the joint law, and its
+recorded suffix must include all later operational reads. The sampler arm
+needs its own localization or no-final-hit proof from the selected honest
+sampler, not a deduction from simulator-only SourcePathsFixed. The verifier
+arm must use the existing verifier charge rather than being treated as S or
+adversary work. Then connect the original fresh-root extraction failure
+and constants to these final-attached hits through the KS library contracts.
+None of these missing facts is added as a conclusion-shaped hypothesis.
+
+The requested reuse composition is still OPEN. Retain exactly ONE coverage
+count: **m=88 original indices**, an upper bound on the pulled-back opened
+set. The at-most-66 leaf points do not replace this count; exactly 88 distinct
+points is not asserted. The existing finite uniform coverage/preimage
+counting results alone do not establish the operational adaptive reuse event
+inclusion or its conditional sampling law. No numerical reuse mass is newly
+claimed, and no additional count is mixed into an estimate.
+
+There is no final RR_honest theorem or endpoint #check, hence no claimed
+line-by-line endpoint-to-guard mapping. The complete actual COMPONENT checks
+and their Prop mapping are supplied above and in STATEMENTS.md. The old
+absolute bound retains B=Q_H+Q_P*(c_P+c_S); its normalised scan loss remains
+(B+1)/(Q_H+1). The contract uses epsilon/(Q_H+1), with Q_P a separate
+observation budget. The proved Q_H*capMax PAID coefficient does not remove
+that loss from the full KS or RR_honest theorem. No endpoint security table
+or new numerical security claim is issued.
+
+### Validation and resource evidence
+
+Every compile checked HOLD immediately before launch, ran alone in this
+lane under FV_CAP_G=8 fv_slot, 180-second timeout, and
+`lean -j1 -M7000 -DElab.async=false`. Every attempt's exact target, command,
+source revision/hash, OLD bind-first LEAN_PATH, exit, wall, peak RSS, swap,
+cgroup limits, reservation, scope interval, events and full checks/axioms
+are in `RR-LEAN-ROUND25-COMPILES.json`. New attempt names were used throughout.
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. No memory kill occurred.
+
+The initial origins draft had an ambiguous `bind` in a simp list. Replaced
+it with the fully qualified OracleProgramOps.bind before retrying. Its
+failed diagnostics are retained. The origins module was subsequently
+recompiled after adding audits for every helper theorem; the dependent
+paid-mass module was then recompiled against that new object. This is a
+changed-dependency audit, not an unchanged full regression.
+
+| Final target | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| AspisRR25OperationalOrigins | RR25-origins-3 | 0 | 0:05.38 | 4377100 | 0 |
+| AspisRR25OperationalPaidMass | RR25-paid-2 | 0 | 0:08.84 | 4372860 | 0 |
+
+Ran `check_env.sh`: all four pinned verifier/Pool emission source hashes
+matched. Pool objects were not imported. All 93 local RR source hashes
+matched host bytes. Environment, inventory and lane disk usage are in
+`RR-LEAN-ROUND25-ENV.json`; final hashes/attempts in FINAL.json. Compiled
+predecessors were reused by reference, no object tree copied. No package-wide
+or manifest replay, Rust/SBF, runtime, adversarial or privacy suite ran.
+This is focused model evidence, not a coherent release replay.
+
+Status: target not yet established.
+
+Round-25 source landing: `afb59dfc200`. Required
+`review_landing.py HEAD origin/future-version` exited 0: 2/2 committed Lean
+files have clean, hash-matched exit-0 compiles with corrected bind objects
+first. No outside-path edits, unsound constructs, raised limits, co-author
+lines, oversized blobs or exit-0 sorryAx entries. Full output is retained in
+`RR-LEAN-ROUND25-LANDING.json`. The only modified existing file is this
+requested round record. The landing metadata changes no Lean source.
+
+## Lead review of round 25 (zk-11, 17 November 2026)
+
+Accepted as partial, and a key step. Proved: operational mark erasure, paid-query accounting, and paid-start mass ≤ Q_H·capMax, under valid sampling and the explicit structural hash budget. The decoder-start charge is now bounded by ADVERSARY queries alone, which is the core of removing the Q_P·c dependence. review_landing.py at 43ebc148bc2: 2/2 clean. The coverage count stays 88, as stated, the conservative upper bound.
+Open: the operational simulator-visit assembly and sampler/verifier localisation, then the full KS failure join, reuse composition, and the absolute/normalised RR_honest endpoint with its #check mapped to the guard table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
