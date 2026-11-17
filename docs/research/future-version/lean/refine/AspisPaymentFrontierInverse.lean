@@ -38,7 +38,7 @@ theorem frontier_decode_suffix (a : Array (Array U32 8#usize) 20#usize)
     · rewrite [Array.getElem!_Nat_set_ne _ _ _ _ he]
       exact hp j (by omega)
   · have heq : state = a := by
-      apply Array.ext
+      apply Aeneas.Std.Array.ext
       apply List.ext_getElem
       · rw [hs,ha]
       · intro j hj hj2
