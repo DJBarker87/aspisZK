@@ -39,7 +39,9 @@ theorem ghost_classified {Kind : Type} (l : Leaf)
     (R : Public → History → JointCall SRun → List (Bytes × State) →
       Nat → Bytes → State → Kind → Prop) :
     EveryReadExactlyOne (ghostCode l) R := by
-  intro seed x h H i a v hit
+  intro seed x h H i a v
+  dsimp only
+  intro hit
   simp [ghostCode,eval] at hit
 
 /-- This fails a retained H4 clause, without a proposition-valued premise. -/
@@ -47,10 +49,10 @@ theorem ghost_not_h4 (x : Public) (l : Leaf) :
     ¬ Round77.HonestCodeWellFormed4 (ghostCode l) := by
   intro good
   have tree := (good.1.1.1 () x Provenance.empty.history (fun _ => l.label)).2
-  obtain ⟨b,at,_,valid,_⟩ := tree.2.2 0 l.instanceId .C1 1 0 l.root rfl
+  obtain ⟨b,eventEq,_,valid,_⟩ := tree.2.2 0 l.instanceId .C1 1 0 l.root rfl
   cases b with
   | node j left right value =>
-    change j = 0 at at
+    change j = 0 at eventEq
     subst j
     obtain ⟨_,_,⟨v,p,c,o,hit,_⟩,_,_⟩ := valid
     simp [ghostCode,eval,Round47.replay,ghostRun,SRun.eventAt] at hit
@@ -79,10 +81,10 @@ theorem nonempty_owned_read (x : Public) (base : Leaf) (v : State) :
   · exact ⟨v,false,false,(v,[]),by simp [r,extraMarkerRun,l]⟩
   · exact ⟨rfl,rfl,rfl,v,false,false,(v,[]),rfl,rfl⟩
   · intro tree
-    obtain ⟨b,at,_,valid,_⟩ := tree.2.2 2 l.instanceId .C1 1 0 v rfl
+    obtain ⟨b,eventEq,_,valid,_⟩ := tree.2.2 2 l.instanceId .C1 1 0 v rfl
     cases b with
     | node j left right value =>
-      change j = 0 at at
+      change j = 0 at eventEq
       subst j
       obtain ⟨_,_,⟨w,p,c,o,hit,_⟩,_,_⟩ := valid
       simp [r,extraMarkerRun,SRun.eventAt] at hit
