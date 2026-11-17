@@ -205,7 +205,6 @@ theorem all_occurrences10 (path : List Nat) (ancestors : List solana_pubkey.Pubk
     | true =>
       simp only [allReceipts10,occurrences6,ite_true,List.map_cons]
       rw [← ih (path ++ [0]) (ancestors ++ [ix.program_id])]
-      rfl
 
 theorem direct_receipts10 (ix : solana_instruction.Instruction) (e : Execution21)
     (source : TokenWrites8 ix e) (ancestors : List solana_pubkey.Pubkey) :
