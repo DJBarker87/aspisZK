@@ -27,7 +27,7 @@ def hidden (x : Public) (l : Leaf) : Invocation SRun :=
 theorem visible_satisfier (x : Public) (l : Leaf) : Visible (shown x l) l := by
   simp [Visible,shown,Round47.opened,Round47.trace,Round47.eraseCall,Round47.replay,
     SRun.erase,SEvent.erase,PVSim.Round23.openedObserver,PVSim.Round23.trace,opened,execute,PVSim.Round23.step,readOne,Provenance.empty,
-    frameAddress,Leaf.address]
+    eventReads,Repaired.frameAddress,Repaired.completeEntry,Leaf.address]
 
 theorem visible_violator (x : Public) (l : Leaf) : ¬ Visible (hidden x l) l := by
   simp [Visible,hidden,Round47.replay,SRun.erase,SEvent.erase]
