@@ -48,3 +48,12 @@ Horner evaluation and compares it with the selected final word. The 110 zero
 tails are permanent named symbolic theorem applications of `horner_zero_cell`,
 listed in the two EXCEPTIONS manifests. No large recurrence, inverse, first
 fold, or circle power is kernel-normalized.
+
+Scalar congruences in the final generators reduce only one fixed eight-limb
+multiply-add at a time: bounded integer arithmetic with at most a fixed
+tower-operation polynomial (no exponentiation or iteration). Some earlier
+accepted slots use norm_num; later slots use reflexivity only for these small
+closed integer remainder equalities. The tower equality itself is obtained
+from the named generic first_muladd_remainders theorem. This does not normalize
+a concrete Horner chain: each tail uses a separately named predecessor, and
+later modules mark horner/word locally irreducible during composition.

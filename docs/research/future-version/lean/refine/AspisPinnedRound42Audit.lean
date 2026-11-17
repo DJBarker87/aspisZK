@@ -1,6 +1,7 @@
 import AspisPinnedFirstResiduals
 import AspisPinnedFirstCellPreflight
 import AspisPinnedFirstIntegerPreflight
+import AspisPinnedFirstScalarPreflight
 #check @AspisRefine.PinnedArithmetic.first_channels
 #print axioms AspisRefine.PinnedArithmetic.first_channels
 #check @AspisRefine.PinnedArithmetic.coefficient_horner
@@ -609,6 +610,8 @@ import AspisPinnedFirstIntegerPreflight
 #print axioms AspisRefine.PinnedArithmetic.first_muladd_remainders
 #check @AspisRefine.PinnedArithmetic.first_integer_preflight
 #print axioms AspisRefine.PinnedArithmetic.first_integer_preflight
+#check @AspisRefine.PinnedArithmetic.first_scalar_preflight
+#print axioms AspisRefine.PinnedArithmetic.first_scalar_preflight
 #check @AspisRefine.PinnedArithmetic.First00FoldWords
 #print axioms AspisRefine.PinnedArithmetic.First00FoldWords
 #check @AspisRefine.PinnedArithmetic.First00FoldPlus0
