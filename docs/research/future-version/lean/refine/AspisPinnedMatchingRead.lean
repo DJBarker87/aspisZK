@@ -21,6 +21,15 @@ attribute [local irreducible] PinnedCircle0 PinnedCircle1 GammaSum5Low PinnedC0
 abbrev pinnedReadRows (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (H : Bytes → State) := Messages.readRows D E pinnedPublic proofBytes pinnedParsed H pinnedQueries
 
+/-- Extract the common view while all transcript data remain symbolic. -/
+theorem matching_has_view (rs : List (LiteralTranscript.Message × LiteralTranscript.Challenge))
+    (h : ∃ d, LiteralMatchingData.read rs = some d) :
+    ∃ view, LiteralOpeningView.read rs = some view := by
+  obtain ⟨d,hd⟩ := h
+  cases hv : LiteralOpeningView.read rs with
+  | none => simp only [LiteralMatchingData.read,hv,Option.bind_none] at hd; contradiction
+  | some view => exact ⟨view,hv⟩
+
 /-- Restoration preserves ordinary challenges, including their row order. -/
 theorem pinned_read_rows_ordinary (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (H : Bytes → State) (j : Nat) (hj : j < 33) :
@@ -60,30 +69,28 @@ theorem pinned_matching_read_of_recorded (D : LiteralByteProtocol.Decoder)
         (AspisRefine.Pinned.reply1080,Opening1Coefficients)⟩ := by
     simp only [LiteralOpeningStages.readSecond,LiteralOpeningStages.readFirst,
       LiteralOpeningStages.readKappa,LiteralOpeningStages.readGamma,
-      r25,r26,r27,r28,r29,r30,Option.bind_some]
+      r25,r26,r27,r28,r29,r30]
     rfl
-  obtain ⟨d,hd⟩ := Messages.strict_matching_read D E pinnedPublic proofBytes pinnedParsed H
-    pinnedQueries pinned_parse_summed
-  change LiteralMatchingData.read rs = some d at hd
-  cases hv : LiteralOpeningView.read rs with
-  | none => simp only [LiteralMatchingData.read,hv,Option.bind_none] at hd; contradiction
-  | some view =>
-    refine ⟨view,hv,?_⟩
-    apply HonestReaderAssembly.matching
-    · exact hv
-    · exact hs
-    · exact r31
-    · exact (Messages.readRows_words D E pinnedPublic proofBytes pinnedParsed H pinnedQueries
-        pinned_parse_summed).2.2
-    · rw [pinned_read_rows_ordinary D E H 27 (by omega)]
-      exact OpeningDigits27Actual D E H hrecord
-    · rw [pinned_read_rows_ordinary D E H 28 (by omega)]
-      exact OpeningDigits28Actual D E H hrecord
-    · rw [pinned_read_rows_ordinary D E H 29 (by omega)]
-      exact OpeningDigits29Actual D E H hrecord
-    · rw [pinned_read_rows_ordinary D E H 30 (by omega)]
-      exact OpeningDigits30Actual D E H hrecord
+  obtain ⟨view,hv⟩ := matching_has_view rs
+    (Messages.strict_matching_read D E pinnedPublic proofBytes pinnedParsed H
+      pinnedQueries pinned_parse_summed)
+  refine ⟨view,hv,?_⟩
+  apply HonestReaderAssembly.matching
+  · exact hv
+  · exact hs
+  · exact r31
+  · exact (Messages.readRows_words D E pinnedPublic proofBytes pinnedParsed H pinnedQueries
+      pinned_parse_summed).2.2
+  · rw [pinned_read_rows_ordinary D E H 27 (by omega)]
+    exact OpeningDigits27Actual D E H hrecord
+  · rw [pinned_read_rows_ordinary D E H 28 (by omega)]
+    exact OpeningDigits28Actual D E H hrecord
+  · rw [pinned_read_rows_ordinary D E H 29 (by omega)]
+    exact OpeningDigits29Actual D E H hrecord
+  · rw [pinned_read_rows_ordinary D E H 30 (by omega)]
+    exact OpeningDigits30Actual D E H hrecord
 
+#print axioms matching_has_view
 #print axioms pinned_read_rows_ordinary
 #print axioms pinned_matching_read_of_recorded
 end AspisRefine.PinnedArithmetic
