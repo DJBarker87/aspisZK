@@ -72,9 +72,12 @@ theorem leaves_terminal (stored : Bytes) (p : Parsed) (hp : parseSummed stored =
       change TerminalReads (if index q kind pos = j then
         if d = v then hashLeaves p q kind rest ((j,v)::tail) else .done none
         else hashLeaves p q kind rest ((index q kind pos,d)::(j,v)::tail))
-      exact terminalReads_ite (index q kind pos = j) _ _
-        (terminalReads_ite (d = v) _ _ (ih ((j,v)::tail) hh) True.intro)
-        (ih ((index q kind pos,d)::(j,v)::tail) hh)
+      apply terminalReads_ite (index q kind pos = j)
+        (if d = v then hashLeaves p q kind rest ((j,v)::tail) else .done none)
+        (hashLeaves p q kind rest ((index q kind pos,d)::(j,v)::tail))
+      · exact terminalReads_ite (d = v) (hashLeaves p q kind rest ((j,v)::tail))
+          (.done none) (ih ((j,v)::tail) hh) True.intro
+      · exact ih ((index q kind pos,d)::(j,v)::tail) hh
 
 theorem level_terminal (fuel : Nat) (live : Live) (nodes : Bytes) :
     TerminalReads (runLevel fuel live nodes) := by
