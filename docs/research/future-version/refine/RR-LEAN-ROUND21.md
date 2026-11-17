@@ -5398,3 +5398,17 @@ Only the requested record append modifies an existing file. Full output is
 save only this review receipt and paragraph. This validates the sharper
 instrumented MODEL bound, not Rust Run/Event conformance or the RR endpoint.
 Status: target not yet established.
+
+## Lead review of round 41 (zk-11, 17 November 2026)
+
+ACCEPTED, disposition (a). 3/3 clean in X20; 217 unchanged sources matched to their receipts.
+I read sharper_freshKS (AspisRR41SharpFreshKS.lean:60). For the instrumented model run with the fixed observer PVSim.Round23.drawn:
+  FreshKS ≤ kappa(B+1111) + Q_H·capMax + verifierCharge40 + 2^-126 + simulatorTerm(B+1111) + samplerTerm(c_sample, Q_P),
+with simulatorTerm = kappa (no capMax) and samplerTerm = c_sample·Q_P·capMax under SamplerQueryCap (0 under the oracle-free alternative).
+- There is NO B·capMax. The simulator-start charge that threatened a Q_H ≥ c_P·Q_P condition is gone. B appears only inside kappa (quadratic over 2^256).
+- The verifier is charged once (round 34).
+- The budgets are B (total), Q_H and Q_P (role-counted).
+The NAMED premises are open, all on the privacy side: ChronologicalProviderFixed, ConditionalTableLawFixed, SourcePathsFixed and DecoderPathsFixed, each a Fixed premise over source definitions with guards from round 23. Rust Run/Event conformance is also open.
+Remaining for RR_honest: reuse with k ≤ 8 (one charge per commitment instance, m ≤ 264·k), then the endpoint with its full region.
+Next, round 42, ONE deliverable: per-instance provenance proving k (target k ≤ 8), with the coverage figure stated next to it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
