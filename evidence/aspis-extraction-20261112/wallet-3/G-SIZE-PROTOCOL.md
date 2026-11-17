@@ -58,3 +58,12 @@ identified inside our receipt's cgroup, received SIGTERM; the validator shut
 through its own trap. The stop record is premeasurement-stop-27.json.
 WALLET3-build-reserved-31 compiles this driver; WALLET3-size-32 is the first
 measured run. No measured pair was excluded, replaced or repeated.
+
+WALLET3-size-32 also generated zero calls/pairs: twenty-second try-lock polling
+could still miss the short release between continuously queued jobs. It was
+stopped before measurement, with the same zero-call and own-cgroup checks.
+WALLET3-build-queued-33 replaces polling for an occupied slot with a blocking
+advisory-lock waiter; the kernel queues it at release while preserving already
+reserved idle slots. It still reads fresh uptime/scope/load after all locks are
+held, before each pair. WALLET3-size-34 is the first measured run. Neither stop
+removed or repeated a measured pair, and the ten-pair threshold is unchanged.

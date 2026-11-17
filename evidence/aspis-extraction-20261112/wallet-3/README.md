@@ -76,3 +76,13 @@ result is invalid. WALLET3-export-25/26 are the corrected export results.
 WALLET3-size-16 generated no proof: copied fast-snapshot absolute paths failed
 validator startup. The snapshot/account files remain preserved in WALLET-3;
 WALLET3-size-27 uses the portable archive and enforces admission before pair 1.
+
+Pin-drift qualification discovered while cross-checking the four ELFs: the live
+future-version ASPIS-PIN-RECORD now lists client pin
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (CAND2/guard4), succeeding the assigned
+`ea976ef67b607cd4895de3663cc24d4e05965f87`. Its on-chain ELF hashes are unchanged
+and match this run. This lane deliberately keeps the prompt's ea976ef67b6 prover,
+statement/compiler and the exact WALLET-2 timing inputs; it makes no claim that
+the wallet was built or extracted against dd3a383a63f8. The lead should land or
+rebase client-only wallet changes onto the new pin with the relevant focused
+integration/measurement checks; do not silently relabel these old-pin receipts.

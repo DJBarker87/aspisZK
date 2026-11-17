@@ -155,7 +155,24 @@ fn admit_pair(public: &Path, kind: &str, round: usize) -> Vec<std::fs::File> {
         if free && result.status.success() {
             return slots.into_iter().flatten().collect();
         }
-        std::thread::sleep(std::time::Duration::from_secs(20));
+        if !free {
+            // Queue at the kernel lock release; polling can continually miss
+            // short handoffs between other lanes' already admitted jobs.
+            for slot in 1..=4 {
+                if slot == own || slots[slot - 1].is_some() {
+                    continue;
+                }
+                let f = fs::OpenOptions::new()
+                    .write(true)
+                    .open(format!("{w}/lean.lock.{slot}"))
+                    .unwrap();
+                f.lock_exclusive().unwrap();
+                slots[slot - 1] = Some(f);
+                break;
+            }
+        } else {
+            std::thread::sleep(std::time::Duration::from_secs(20));
+        }
     }
 }
 fn keeper_leaves(private: &Path, spend: usize, leaves: &mut [Vec<Digest>]) {
