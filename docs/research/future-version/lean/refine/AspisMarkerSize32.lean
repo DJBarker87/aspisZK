@@ -46,7 +46,7 @@ theorem populated_account
   accepted_steps h
   all_goals
     first
-    | (exfalso; simp_all)
+    | (solve | exfalso; simp_all)
     | (constructor
        · simp_all
        · have bytes := borrow account _ _ _ (by assumption) (by assumption)
