@@ -36,7 +36,7 @@ theorem query_advance_read (D : LiteralByteProtocol.Decoder) (H : Bytes → Stat
   refine List.mem_map.mpr ⟨av,mem,?_⟩
   change av.1.toBytes = a
   rw [eq,advanceA,Addr.toBytes_ofBytes]
-  simp only [OraclePortFrameShapesC6.absorb_bytes] at *
+  simp only [ab,P,OraclePortFrameShapesC6.absorb_bytes]
   rfl
 
 theorem query_state_build (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
