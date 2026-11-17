@@ -42,14 +42,15 @@ def semanticInit
 theorem semanticInit_source (D : aspis_core.digest.Digest32 Unit)
     (hash : Unit) (pub : Slice U8) (root : DigestBytes) :
     (semanticInit hash pub root).run D = aspis_r1_cost_probe.r1_wire.SemanticTranscript.new D hash pub root := by
+  cases hash
   unfold semanticInit aspis_r1_cost_probe.r1_wire.SemanticTranscript.new
   simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult, DigCode.run,
-    run_ite, run_controlFlow, run_pair, uncurry, SemanticTranscript.sample_block_source, semanticValidated_source, circleValidated_source]
+    run_ite, run_controlFlow, run_pair, uncurry, Aeneas.Std.bind_assoc, bind_tc_eq, bind_ok, SemanticTranscript.sample_block_source, semanticValidated_source, circleValidated_source]
   repeat' first
     | rfl
     | (apply congrArg (Aeneas.Std.bind _); funext x)
     | (split <;> simp_all only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
-        DigCode.run, run_ite, run_controlFlow, run_pair, uncurry, SemanticTranscript.sample_block_source, semanticValidated_source, circleValidated_source])
+        DigCode.run, run_ite, run_controlFlow, run_pair, uncurry, Aeneas.Std.bind_assoc, bind_tc_eq, bind_ok, SemanticTranscript.sample_block_source, semanticValidated_source, circleValidated_source])
 
 #check @semanticInit_source
 #print axioms semanticInit_source
