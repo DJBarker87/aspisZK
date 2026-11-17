@@ -5,6 +5,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisCampaign.SemanticCode
 open Aeneas Aeneas.Std AspisX1 AspisRefine
+open Aeneas.Std.Result
 local instance : Monad DigCode where
   pure := .done
   bind := DigCode.bind
