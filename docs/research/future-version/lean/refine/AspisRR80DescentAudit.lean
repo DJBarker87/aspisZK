@@ -73,7 +73,7 @@ theorem leaf_before_root {O : Type} (iv : State) (Q : Nat)
         consistent budget noColl (![a.root,b.root] : BinMerkle32Path.Children) slot
         (buildAddress child)
         (List.mem_map.mpr ⟨_,cr.1,rfl⟩)
-        (by simpa only [Round51.node_address] using
+        (by simpa only [Round51.node_address,buildAddress] using
           (List.mem_map.mpr ⟨_,nr.1,rfl⟩ : Read v.1 (buildAddress (.node k a b value))))
         (cr.2.trans same)
       simpa only [Round51.node_address,buildAddress] using before
