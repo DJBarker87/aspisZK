@@ -565,3 +565,294 @@ Status: target not yet established.
 Accepted. Proved: failure-event monotonicity on the corrected restricted event (KSFail ∧ fresh roots) ∨ (S-root reuse), per option (a), with no bound on plain KSFail; the fresh-root/reuse split; replay-freshness exclusion, the compiled replay case; and that unrestricted input overlap cannot be bounded by kappa. That last result is a useful negative: an S query's input can coincide with x*'s final-transcript state unless S's reads are confined, so the localisation must come from S6' (own prefix plus own labels and roots), not from the collision term alone. review_landing.py at 2c5b7c90be6: 3/3 clean.
 Next (round 15): derive simulator separation from S6' (an S-query input equals a final-transcript state of x* only on the charged duplex state-collision/alias event, using corrected L1), then prove the per-query capMax split and the mixed fresh-root KS bound. The condition Q_H ≥ Q_P·c stays until then.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 15 — concrete first-row separation fragment (partial)
+
+Status: target not yet established. The full simulator separation, actual
+per-query capMax split, mixed fresh-root KS bound and reuse composition have
+NOT been established. This round adds a concrete corrected-L1 fragment and
+its total-log probability bound. It does not claim task 1 in full or tasks
+2/3. The condition Q_H >= Q_P*c stays. Neither rust_failure_bound_oca(_six)
+nor any numerical row, Rust source, emitted Lean, existing Lean module or
+model definition was changed.
+
+### Baseline and environment
+
+Merged origin/future-version first: 0a133da82c55d8477cfe0467b92581810aec72b9 (target 06d695b69597d2e82492eaf282aa66f6d68ec093).
+The focused compiles used that source revision plus the exact source hashes
+in RR-LEAN-ROUND15-RECEIPTS.json and RR-LEAN-ROUND15-FINAL.json. All used the
+OLD verifier environment, rr overlay followed by corrected bind objects,
+env, x6, pinned verifier and Aeneas/Mathlib; no privacy objects. The complete
+LEAN_PATH is printed in EVERY receipt. check_env.sh passed all four pinned
+source hashes; RR-LEAN-ROUND15-ENV.json retains the check and hash comparison
+of existing rr overlay sources to this worktree (no mismatches). Unchanged
+imports/objects and round-13/14 evidence were reused by reference. Lane
+footprint after builds: 8.3 MiB. No cold build or object-tree copy.
+
+Each launch tested p0/HOLD immediately before fv_slot.sh; it was absent.
+All four attempts ran sequentially in separate scopes with FV_CAP_G=8,
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0 and
+lean -j1 -M7000 -DElab.async=false. Receipts retain commands, admission,
+limits, scope intervals, cgroup peaks, GNU time and printed statements/axioms.
+No cap increase, OOM, long-running aggregation or full manifest replay.
+
+### Exact model claims and hypotheses
+
+The complete final statements and definitions follow below. File paths here
+are relative to lean/refine/. These are mathematical/model lemmas; none is
+an emitted-source refinement or composed security endpoint.
+
+* AspisRRKSDomainPrefix.lean:17 `rowZero_injective`: concrete rowZero framing
+  is injective in its State argument. No hypotheses.
+* :24 `publicInit_root_injective`: equality of two publicInit byte addresses
+  implies equality of their roots, for arbitrary public bytes. Its only
+  antecedent is address equality, the local framing question it proves.
+  It first derives equality of the public bytes with the existing framing
+  lemma. In particular this works when both statements are equal: fresh-root
+  KS is NOT silently restricted by NewStatement.
+* :35 `equal_output_origin`: in a consistent complete log with firstReads <= Q,
+  outside Coll iv Q, any two recorded entries with equal outputs have equal
+  input addresses. Hypotheses are literal oracle consistency, total budget,
+  the off-Coll case, the two entries' membership and their output equality.
+  These are local collision/framing antecedents, not simulator security or
+  accepted-run localization premises. The later mass theorem supplies
+  consistency from eval_consistent and budgets from its sole named premise.
+* :51 `publicPrefixMerge` is an explicit event, NOT a replacement for KSFail
+  or S-query overlap. It selects arbitrary public bytes, roots and states
+  AFTER the run, requires different public bytes OR different roots, and
+  requires both publicInit origins and both rowZero origins in the full log,
+  with a common rowZero output. Repeated and cached reads are allowed.
+* :60 `public_prefix_merge_sub_collision`: this event implies the EXISTING
+  Coll iv Q event, under only consistency and total first-read budget.
+  Proof: injectivity off Coll backtracks rowZero outputs to their input
+  states, then backtracks publicInit outputs to public bytes and roots.
+  The four-read provenance is part of the explicit event, not an assumption
+  that all S queries or accepted transcripts have this shape.
+* AspisRRKSDomainPrefixMass.lean:18 `prefix_conflict_mass`: for EVERY Program
+  P and post-run sim/final selectors, the union of publicPrefixMerge,
+  selectedStateCollision and selectedInputConflict has lazy mass at most
+  `6 * (Q_H + Q_S + 1111)^2 / 256^32`. Its SOLE hypothesis is
+  `forall H, firstReads emptyTable (eval H P).1 <= Q_H + Q_S + 1111`, the
+  named complete-log budget. The two selectors are data, not a pre-query
+  choice of x*. Every subevent is contained in the same Coll event before
+  applying its mass bound, so there is ONE kappa, no extra union summand.
+
+Limit of this progress: it handles first-row STATE MERGING through the
+publicInit/rowZero origins. It does not establish that an arbitrary S-query
+input equal to an arbitrary final accepted-transcript state has these
+origins, or violates chronology. It does not cover the later semantic rows,
+opening reseeds, tree/leaf address roles, computed public metadata, or
+programmed-entry laws. Root membership in a concrete S-produced observer is
+not established. Nothing here applies uniform lazy-oracle law to the actual
+programmed S distribution without a coupling proof.
+
+### Why the requested full composition is still open
+
+The existing AspisRRTightScope.S6' quantifies over pubPrefix, build and drawn.
+Its definition asserts only membership in their footprint; the fixed source
+grammar, call-local provenance and chronological realization are not encoded
+by that assertion. `tightened_separation` additionally requires absence of
+BadState for that footprint. Neither S6' nor the first-row lemma supplies the
+full alias probability estimate or an S-origin decoder-start localization.
+We did not turn either of these missing facts into a new hypothesis/structure
+field, or equate the round-13 splitCharge ledger with the actual decoder
+weight. That would assume the requested task rather than prove it.
+
+Read the available privacy note
+`/Users/dominic/aspis-streamb-infra/SIM-CONFORMANCE.md`, section S5/S6,
+lines 480-522 and mismatch rows 650-660. It explicitly keeps the fixed
+provenance-checked grammar and complete causal interpreter pending under
+ReadAssociation/PublicEnvironmentScope; arbitrary builders are not that
+instance. ChronologicalProvider, ConditionalTableLaw, FullPrefixFootprint,
+FreshTranscript, source schedule and saved-label/extractor-cut transport
+remain pending. This is consistent with its model S2+ opening invariants;
+those invariants alone do not supply these joins. No pending privacy claim
+was used as a theorem. The user was asked for any newer landed instance;
+none was available during this run. This is a missing implementation/model
+attachment, NOT a proof that the intended restricted security theorem is
+false. The round-14 unrestricted-overlap counterexample is not promoted to
+an accepted-run or S6'-conforming counterexample.
+
+Consequently no actual adversary/S capMax split or restricted
+(KSFail AND fresh roots) bound was obtained. The round-14 root split and
+round-7 reuse envelope remain available but cannot yet yield the requested
+mixed game estimate. No Rust transport is claimed; it must preserve the
+fresh-root observable and the original endpoint families/ctx/length-domain
+mean. The verifier constants 1111 and verifierCharge40 stay unchanged.
+For future assembly retain m=88 ORIGINAL indices throughout: it upper-bounds
+the pulled-back opened set. The S2+ at-most-66 leaf points do not replace the
+folded pullback's at-most-88 original indices. No assembly or new numeric
+coverage calculation was performed here.
+
+Next concrete deliverable: attach the fixed S read grammar and its reached
+origins (including prefix metadata, cache hits, rejected suffixes and
+materialized programming) to the complete log; backtrack every relevant
+final decoder-start overlap to shared S roots or the existing Coll event.
+Then prove the actual decoder charge decomposition, the oracle-law join and
+the restricted mixed KS estimate before transporting it and composing reuse.
+
+### Focused validation and axioms
+
+| Target | Attempt | Exit | Wall | Peak RSS (KiB) | Swaps |
+|---|---|---:|---|---:|---:|
+| AspisRRKSDomainPrefix | RR15-prefix-1 | 0 | 0:04.23 | 4378896 | 0 |
+| AspisRRKSDomainPrefix | RR15-prefix-2 | 0 | 0:04.44 | 4382556 | 0 |
+| AspisRRKSDomainPrefixMass | RR15-prefix-mass-1 | 1 | 0:04.46 | 4368980 | 0 |
+| AspisRRKSDomainPrefixMass | RR15-prefix-mass-2 | 0 | 0:04.96 | 4374524 | 0 |
+
+Prefix-1 validated the different-public-bytes case. Prefix-2 followed the
+source extension to different roots, including equal statements. Mass-1
+failed because `prefix` is a Lean keyword in its case binder; replacement
+uses hitPrefix. Mass-2 also exposes kappa's exact rational denominator in
+the theorem statement. No unchanged full regression was repeated.
+
+All FIVE final theorem statements have #print axioms in the focused compile:
+the two framing lemmas use [propext, Quot.sound]; the remaining three use
+[propext, Classical.choice, Quot.sound]. No emitted external axiom is reached,
+no external contract is added. The failed syntax attempt's sorryAx print is
+retained only as failure evidence. Neither committed Lean source nor any
+final successful printed axiom set has an admission. No new trust premise.
+
+### Complete final source statements and definitions
+
+#### AspisRRKSDomainPrefix.lean
+
+```lean
+import AspisRRKSDomainInput
+import AspisRRTightScope
+
+/-! A concrete corrected-L1 fragment for publicInit followed by rowZero.
+All origins are in the completed log. This is not the full simulator grammar
+or accepted-transcript localization theorem. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.KSDomain
+open FS FS2 AspisV8PairedCommitment
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.CausalFirstHitUnionBound
+open AspisR1 AspisR1.AllAddressCollision
+open AspisR1.RawTranscriptFrameBytes
+
+theorem rowZero_injective : Function.Injective rowZero := by
+  intro s t he
+  apply AspisRR.ReadScope.bytes_injective
+  exact List.append_cancel_right (List.append_cancel_right he)
+
+/-- Root separation also applies when the final public statement is the same
+as the served one. Fresh-root KS must not assume NewStatement. -/
+theorem publicInit_root_injective (own target : Bytes) (ownRoot targetRoot : State)
+    (equal : publicInit own ownRoot = publicInit target targetRoot) :
+    ownRoot = targetRoot := by
+  have pubs := AspisRR.ReadScope.publicInit_public_injective
+    own target ownRoot targetRoot equal
+  subst target
+  apply AspisRR.ReadScope.bytes_injective
+  exact List.append_cancel_left equal
+
+/-- Equal recorded outputs have the same input off the existing Coll event.
+Cached reads are retained and allowed; only distinct inputs are excluded. -/
+theorem equal_output_origin {O : Type} (iv : State) (Q : Nat)
+    (H : Bytes → State) (r : View Bytes State O)
+    (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+    (budget : firstReads emptyTable r.1 ≤ Q)
+    (outside : ¬ BinCombinedMerkleCollision.Coll iv Q r)
+    (a b : Bytes × State) (ha : a ∈ r.1) (hb : b ∈ r.1)
+    (equal : a.2 = b.2) : a.1 = b.1 := by
+  by_contra different
+  have distinct := AllAddressCollisionTrace.outputs_injective iv
+    BinRawByteCollisionTargets.pred H r.1 Q consistent budget outside a.1 b.1
+    (List.mem_map.mpr ⟨a, ha, rfl⟩) (List.mem_map.mpr ⟨b, hb, rfl⟩) different
+  exact distinct ((consistent a ha).symm.trans (equal.trans (consistent b hb)))
+
+/-- This event permits arbitrary post-run choice of both public byte strings,
+roots and states. It does not select the final domain before the queries.
+Only the actual two-read framing and complete-log membership are required. -/
+def publicPrefixMerge {O : Type} (r : View Bytes State O) : Prop :=
+  ∃ (own target : Bytes) (ownRoot targetRoot u v s : State),
+    (own ≠ target ∨ ownRoot ≠ targetRoot) ∧
+    (publicInit own ownRoot, u) ∈ r.1 ∧
+    (publicInit target targetRoot, v) ∈ r.1 ∧
+    (rowZero u, s) ∈ r.1 ∧ (rowZero v, s) ∈ r.1
+
+/-- Backtracking a first-row state merge through the concrete frames reduces
+it to the SAME total-log collision event. No second collision term is added. -/
+theorem public_prefix_merge_sub_collision {O : Type} (iv : State) (Q : Nat)
+    (H : Bytes → State) (r : View Bytes State O)
+    (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+    (budget : firstReads emptyTable r.1 ≤ Q)
+    (hit : publicPrefixMerge r) : BinCombinedMerkleCollision.Coll iv Q r := by
+  by_contra outside
+  rcases hit with ⟨own, target, ownRoot, targetRoot, u, v, s,
+    different, ho, ht, hu, hv⟩
+  have rows := equal_output_origin iv Q H r consistent budget outside
+    (rowZero u, s) (rowZero v, s) hu hv rfl
+  have states : u = v := rowZero_injective rows
+  have starts := equal_output_origin iv Q H r consistent budget outside
+    (publicInit own ownRoot, u) (publicInit target targetRoot, v) ho ht states
+  rcases different with different | different
+  · exact different (AspisRR.ReadScope.publicInit_public_injective
+      own target ownRoot targetRoot starts)
+  · exact different (publicInit_root_injective own target ownRoot targetRoot starts)
+
+#check @rowZero_injective
+#print axioms rowZero_injective
+#check @publicInit_root_injective
+#print axioms publicInit_root_injective
+#check @equal_output_origin
+#print axioms equal_output_origin
+#check @public_prefix_merge_sub_collision
+#print axioms public_prefix_merge_sub_collision
+end AspisRR.KSDomain
+end
+```
+
+#### AspisRRKSDomainPrefixMass.lean
+
+```lean
+import AspisRRKSDomainPrefix
+
+/-! One total-log collision charge for the concrete first-row prefix lemma
+and the already established completed-log collision subevents. This does not
+bound arbitrary S-footprint aliasing or the mixed KS failure observable. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.KSDomain
+open FS FS2 AspisV8PairedCommitment
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.CausalFirstHitUnionBound
+open AspisR1
+
+/-- All three subevents use ONE kappa over the complete execution, including
+all S work and the unchanged 1111 verifier allowance. The selections in sim,
+final and publicPrefixMerge may depend on the completed adaptive output. -/
+theorem prefix_conflict_mass {O : Type}
+    (sim final : View Bytes State O → List (Bytes × State))
+    (iv : State) (P : Program Bytes State O) (Q_H Q_S : Nat)
+    (budget : ∀ H : Bytes → State,
+      firstReads emptyTable (eval H P).1 ≤ Q_H + Q_S + 1111) :
+    lazyMean P emptyTable (fun r => indicator
+      (publicPrefixMerge r ∨ selectedStateCollision sim final r ∨
+        selectedInputConflict sim final r)) ≤
+      6 * ((Q_H + Q_S + 1111 : Nat) : ℚ)^2 / (256^32 : ℚ) := by
+  apply le_trans _ (BinCombinedMerkleCollision.mass iv _ P budget)
+  apply AllAddressFiatShamir.lazyMean_mono_of_eval
+  intro H
+  classical
+  apply indicator_mono
+  intro hit
+  rcases hit with hitPrefix | collision | input
+  · exact public_prefix_merge_sub_collision iv _ H (eval H P)
+      (FS.eval_consistent H P) (budget H) hitPrefix
+  · exact selected_collision_sub_event sim final iv _ H (eval H P)
+      (FS.eval_consistent H P) (budget H) collision
+  · exact selected_input_sub_event sim final iv _ H (eval H P)
+      (FS.eval_consistent H P) (budget H) input
+
+#check @prefix_conflict_mass
+#print axioms prefix_conflict_mass
+end AspisRR.KSDomain
+end
+```
