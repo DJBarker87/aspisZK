@@ -59,13 +59,13 @@ theorem payment_join {R : Type}
       (((ConcreteVerifierAccepts dc lc) {program_id := selected,accounts := metas,data := sent}
         infos (some (selected,returned)) ∧
         ∃ owned current, ∃ (bytes : Array U8 792#usize),
-          paymentOwnedEntry (accountsToVerifier dc lc infos) = .ok (owned,current) ∧
+          paymentOwnedEntry (paymentCpiEntry dc lc infos) = .ok (owned,current) ∧
           AspisX1.r1_pool_adapter.owned.stage2_owned selected owned sent.slice current = .ok (.Ok bytes) ∧
           ∃ input, AspisRefine.Stage2.RustAccepts ⟨selected,owned,sent.slice,current⟩ H input ∧
             (Transport.ModelAccepts D H input ∨ AspisRefine.Stage2.Bad D X ⟨selected,owned,sent.slice,current⟩ H input)) ∧
         (∃ owned slot, ∃ (bytes : Array U8 792#usize) (resultData : alloc.vec.Vec U8),
     ∃ request validated pub proofData proofSlice,
-      paymentOwnedEntry (accountsToVerifier dc lc infos) = .ok (owned,slot) ∧
+      paymentOwnedEntry (paymentCpiEntry dc lc infos) = .ok (owned,slot) ∧
       AspisX1.r1_pool_adapter.owned.stage2_owned selected owned sent.slice slot = .ok (.Ok bytes) ∧
       (some (selected,returned) : AspisX2.InvocationReturnData) = some (selected,resultData) ∧ resultData.slice.val = bytes.val ∧
       AspisX1.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1 sent.slice = .ok (.Ok request) ∧

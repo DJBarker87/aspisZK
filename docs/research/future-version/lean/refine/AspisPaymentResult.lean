@@ -15,7 +15,7 @@ theorem concrete_result (dc : DataCells) (lc : LamportCells)
     (accepted : ConcreteVerifierAccepts dc lc instruction accounts returned) :
     ∃ owned slot, ∃ (bytes : Array U8 792#usize) (resultData : alloc.vec.Vec U8),
     ∃ request validated pub proofData proofSlice,
-      paymentOwnedEntry (accountsToVerifier dc lc accounts) = .ok (owned,slot) ∧
+      paymentOwnedEntry (paymentCpiEntry dc lc accounts) = .ok (owned,slot) ∧
       r1_pool_adapter.owned.stage2_owned instruction.program_id owned instruction.data.slice slot = .ok (.Ok bytes) ∧
       returned = some (instruction.program_id,resultData) ∧ resultData.slice.val = bytes.val ∧
       decode_pool_v1_pair_forest_terminal_request_v1 instruction.data.slice = .ok (.Ok request) ∧
@@ -47,7 +47,7 @@ theorem concrete_s2entry
     (instruction : AspisX2.solana_instruction.Instruction)
     (accounts : Slice AspisX2.solana_account_info.AccountInfo)
     (returned : AspisX2.InvocationReturnData)
-    (entry : ∀ i a, Slice.index_usize (accountsToVerifier dc lc accounts) i = .ok a → AspisContracts.S2TrustedSdkBorrow.S2Entry.domain a)
+    (entry : ∀ i a, Slice.index_usize (paymentCpiEntry dc lc accounts) i = .ok a → AspisContracts.S2TrustedSdkBorrow.S2Entry.domain a)
     (accepted : ConcreteVerifierAccepts dc lc instruction accounts returned) :
     ∃ (bytes : Array U8 792#usize), ∃ owned current v pub proofSlice rawMaster master poolId,
       r1_pool_adapter.owned.stage2_owned instruction.program_id owned instruction.data.slice current = .ok (.Ok bytes) ∧
@@ -55,7 +55,7 @@ theorem concrete_s2entry
       PoolV1PairForestTerminalStatementV1.semantic_public v.statement = .ok pub ∧
       aspis_r1_cost_probe.verifier.candidate.one_tx.verify_unobserved
         SolanaDigest.Insts.Aspis_coreDigestDigest32 pub proofSlice () = .ok (.Ok ()) ∧
-      Slice.index_usize (accountsToVerifier dc lc accounts) 1#usize = .ok rawMaster ∧
+      Slice.index_usize (paymentCpiEntry dc lc accounts) 1#usize = .ok rawMaster ∧
       decode_pool_v1_pair_forest_master_v1 (cellBytes rawMaster.data) = .ok (.Ok master) ∧
       solana_pubkey.Pubkey.to_bytes rawMaster.key = .ok (semanticPayout pub).pool ∧
       master.identity.pool = (semanticPayout pub).pool ∧
@@ -64,7 +64,7 @@ theorem concrete_s2entry
       solana_pubkey.Pubkey.to_bytes rawMaster.owner = .ok poolId := by
   obtain ⟨bytes,h⟩ := concrete_stage2 dc lc instruction accounts returned accepted
   exact ⟨bytes, stage2_e1d_s2entry cellBytes refBytes borrow deref eqContract instruction.program_id
-    (accountsToVerifier dc lc accounts) entry instruction.data.slice bytes h⟩
+    (paymentCpiEntry dc lc accounts) entry instruction.data.slice bytes h⟩
 
 set_option pp.fullNames true
 set_option pp.universes true

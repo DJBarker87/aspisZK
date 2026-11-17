@@ -9,6 +9,7 @@ open aspis_statement.pool_v1.pair_forest_accounts
 open aspis_statement.pool_v1.pair_forest_terminal
 
 /-- Public Pool wrapper at the PIN SOURCE, concrete verifier graph fixed.
+CPI entry uses the seven-meta readonly projection, excluding infos[7].
 DirectoryPolicyAt still requires the vault-hint/history/upgrade join. The
 frozen deployed Pool ELF is distinct from the pin ELF (Round 16). -/
 theorem payment_process_final_step

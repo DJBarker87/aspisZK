@@ -38,7 +38,7 @@ theorem concrete_acceptance_transport (dc : DataCells) (lc : LamportCells)
     (runtime : AspisContracts.RuntimeSha256Value.digest H)
     (accepted : ConcreteVerifierAccepts dc lc instruction accounts returned) :
     ∃ owned slot, ∃ (bytes : Array U8 792#usize),
-      paymentOwnedEntry (accountsToVerifier dc lc accounts) = .ok (owned,slot) ∧
+      paymentOwnedEntry (paymentCpiEntry dc lc accounts) = .ok (owned,slot) ∧
       r1_pool_adapter.owned.stage2_owned instruction.program_id owned instruction.data.slice slot = .ok (.Ok bytes) ∧
       ∃ input, RustAccepts ⟨instruction.program_id,owned,instruction.data.slice,slot⟩ H input ∧
         (Transport.ModelAccepts D H input ∨ Bad D X ⟨instruction.program_id,owned,instruction.data.slice,slot⟩ H input) := by
