@@ -2,7 +2,7 @@
 This reads object/source hashes only; it launches no compilation.
 """
 from pathlib import Path
-import subprocess,json,re,hashlib
+import subprocess,json,re,hashlib,gzip
 rec=Path(__file__).resolve().parent;root=rec.parent/'lean/refine'
 mods=json.loads((rec/'P3-JOIN-R42-ALL-MODULES.json').read_text())
 deps=sorted({a for m in mods for a in re.findall(r'^import (\S+)',(root/(m+'.lean')).read_text(),re.M)}-set(mods))
@@ -16,7 +16,23 @@ rows=[]
 for m in deps:
  f=root/(m+'.lean')
  if not f.exists():
-  rows.append(dict(module=m,kind='unchanged X20 shared model import; rebuild root by reference'));continue
+  receipt=rec/'rebuild-x20/round6/replay-receipts.json.gz'
+  shared=json.loads(gzip.decompress(receipt.read_bytes()))
+  found=[]
+  def walk(o):
+   if isinstance(o,dict):
+    if o.get('module')==m and o.get('universe')=='bound' and o.get('status')=='reused':found.append(o);return
+    for v in o.values():walk(v)
+   elif isinstance(o,list):
+    for v in o:walk(v)
+  walk(shared);assert len(found)==1,(m,len(found))
+  r=found[0]
+  data=subprocess.check_output(['git','show','HEAD:'+r['path']])
+  assert hashlib.sha256(data).hexdigest()==r['source_sha256']
+  rows.append(dict(module=m,kind='unchanged X20 shared model import; accepted recursive-key inode reference',
+    receipt_record='rebuild-x20/round6/replay-receipts.json.gz',sha256=r['source_sha256'],file=r['path'],
+    source_revision=r['source_revision'],prior_source_revision=r['prior_source_revision'],
+    recursive_key=r['key'],accepted_object_sha256=r['object_sha256']));continue
  sha=hashlib.sha256(f.read_bytes()).hexdigest()
  matches=[(p,r) for p,r in finals if r.get('module')==m and r.get('sha256')==sha and r.get('exit')==0]
  assert matches,m
@@ -38,6 +54,8 @@ print(json.dumps(dict(LEAN_PATH=path,objects=rows)))
 '''
 info=json.loads(subprocess.check_output(['ssh','-o','BatchMode=yes','dombarker@100.108.41.90','python3 -'],input=remote,text=True))
 objects={r['module']:r for r in info['objects']}
-for r in rows:r.update(objects[r['module']])
+for r in rows:
+ r.update(objects[r['module']])
+ if 'accepted_object_sha256' in r:assert r['accepted_object_sha256']==r['object_sha256']
 (rec/'P3-JOIN-R42-REUSE.json').write_text(json.dumps(dict(policy='Owner rule: unchanged source bytes use accepted receipts; no compile reruns.',LEAN_PATH=info['LEAN_PATH'],direct_imports=rows),indent=2)+'\n')
 print(len(rows),'unchanged direct imports resolved')

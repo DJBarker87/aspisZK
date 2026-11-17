@@ -11,7 +11,8 @@ terminal, or batching premise on those theorems.
 
 `RecordedAgreement H` is the unchanged `PinnedProgramAgreement.Agrees recordedPairs H`
 (AspisPinnedManifest.lean:7). It is explicitly authorized by the round brief;
-it asserts H agrees with the recorded answers at the recorded requests. D and
+it is exactly `∀ p ∈ recordedPairs, H p.1 = p.2`
+(AspisPinnedProgramAgreement.lean:10), agreement at the recorded requests. D and
 E are parameters, not success hypotheses. No PlatformWord64 or external
 library contract is used by the result.
 

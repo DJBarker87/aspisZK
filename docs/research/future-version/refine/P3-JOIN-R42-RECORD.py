@@ -16,6 +16,7 @@ def revision(file,sha,started):
 def elapsed(v):return sum(float(n)*60**i for i,n in enumerate(reversed(v.strip().split(':'))))
 resources=[];metrics=[]
 for row in raw:
+ row['scope_command']=['env','FV_CAP_G=8','bash',w+'/fv_slot.sh',row['attempt'],'180']+row['command']
  f=row['receipt_files'];tl=f.get('time.log','');times=list(map(float,f.get('scope_wall','0 0').split()));start,end=times if len(times)==2 else (0,0)
  n=Path(row['target']).stem
  row['source_revision_recorded']=row.get('source_revision')
@@ -43,12 +44,28 @@ for fn,data in [('P3-JOIN-R42-COMPILES.json',raw),('P3-JOIN-R42-FINAL.json',fina
 print('Final compiles',len(final),'of',len(mods),'pending',pending,'accepted declaration audits',len(axioms))
 if '--final' in sys.argv:assert not pending,pending
 statements=['# Round 42 exact theorem statements\n\nAll statements are in namespace `AspisRefine.PinnedArithmetic`, in a noncomputable section. These are local source/codec helpers and recorded-input mathematical-model certificates. They do not prove emitted acceptance, F1B, the final product, FinalPartR33, or ModelAccepts. Generic field/cell/reader hypotheses are displayed in full and discharged in concrete consumers. The experiment top theorems have only RecordedAgreement H; D and E are arbitrary parameters.\n']
+def scope(name):
+ if name.startswith('pinned_input_first'):
+  return 'Recorded-input mathematical model theorem, under RecordedAgreement H only. It does not prove emitted-verifier acceptance, F1B, the final product, FinalPartR33, or ModelAccepts.'
+ if name=='pinned_payload_first_residuals':
+  return 'Model residual certificate on selected payload data, conditional on the displayed word-representation equality. The actual-reader theorem discharges that equality; this helper alone is not a source refinement.'
+ if name=='pinned_first_fold_values' or re.match(r'First\d+FoldActual$',name):
+  return 'Mathematical first-fold equality at the recorded values. It is not alone the actual-reader attachment or an emitted execution theorem.'
+ if re.search(r'(Decode|EncodeSlot|Selected|Packed|Word[0-3]$)',name):
+  return 'Local selected-byte/strict-codec/word-representation helper, with exactly the displayed premises. It does not by itself prove a residual or emitted acceptance.'
+ if name.startswith(('CirclePower','FirstGeometry')) or name.startswith('first_circle_'):
+  return 'Mathematical stored-domain coordinate or bounded binary-power certificate. It does not evaluate or refine emitted verifier execution.'
+ if 'Cell' in name or name in ['first_muladd_cells','first_muladd_remainders','first_cell_preflight','first_integer_preflight','first_scalar_preflight']:
+  return 'One bounded mathematical arithmetic cell or its generic scalar interface; every displayed scalar premise is discharged at concrete uses. This is not a residual-batch or acceptance assumption.'
+ if 'Horner' in name or 'Spine' in name:
+  return 'Mathematical Horner/list representation certificate using named predecessors. It does not alone attach the actual reader or prove emitted acceptance.'
+ return 'Local symbolic mathematical/reader interface with all hypotheses shown explicitly. Its concrete premises are discharged by generated or existing reader certificates; it is not a complete source-to-model security refinement.'
 count=0
 for file in files:
  text=file.read_text()
  for match in re.finditer(r'^theorem (\w+)',text,re.M):
   stop=text.index(':= by',match.end());line=text[:match.start()].count('\n')+1
-  statements.append(f'\n## {file.name}:{line}\n\n```lean\n{text[match.start():stop].rstrip()}\n```\n');count+=1
+  statements.append(f'\n## {file.name}:{line}\n\n{scope(match[1])}\n\n```lean\n{text[match.start():stop].rstrip()}\n```\n');count+=1
 text=''.join(statements);assert len(text.encode())<20_000_000
 (rec/'P3-JOIN-R42-STATEMENTS.md').write_text(text)
 print('Exact statements',count)
