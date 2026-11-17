@@ -1,4 +1,5 @@
 import AspisVaultFreezeGap10
+import AspisVaultConfiguration
 
 /-! Round 11: explicit split of round 9, as ruled in the round-10 FINDING.
 The earlier configurationBytes and freeze counterexample are retained unchanged.
@@ -73,6 +74,21 @@ theorem packed_effect_custody11 (before after : account_write.AccountCopyV1)
   obtain ⟨owner,h,oa,na,d,t,os,ns,hl,ol,nl,dl,_,b,a⟩ := effect
   rw [packed_custody11 after h na d t ns hl nl dl a,
     packed_custody11 before h oa d t os hl ol dl b,owner]
+
+/-- Named round-1 initial domain, not an assumed preservation fact. Borrowed
+and copied images must still be linked to the physical initial image. -/
+def Initial11 (token mint pda : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1) : Prop :=
+  initial.copied_owner = token ∧
+  ∃ parsed, vault.parse_legacy_token_account_v1 initial.copied_data.deref = .ok (.Ok parsed) ∧
+    parsed.mint = mint ∧ parsed.authority = pda ∧ Clean parsed
+
+/-- The named canonical-address precondition of RUNTIME-CUSTODY21. -/
+def Canonical11 (program pda : solana_pubkey.Pubkey) : Prop :=
+  ∃ pool bump, vault.pool_v1_vault_authority_address program pool = .ok (pda,bump)
+
+def Live11 (account : account_write.AccountCopyV1) : Prop :=
+  stateByte11 account = some (1#u8) ∨ stateByte11 account = some (2#u8)
 
 /-- Observation carrier only. `ancestors` lists ALL caller program ids, not
 just the immediate caller. Mint freeze authority is read at THIS occurrence. -/

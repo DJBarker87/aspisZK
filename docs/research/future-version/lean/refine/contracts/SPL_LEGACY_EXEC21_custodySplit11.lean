@@ -12,7 +12,8 @@ This is a contract on decoded occurrences, NOT a proof of deployed execution. -/
 def _root_.AspisContracts.SPL_LEGACY_EXEC21.custodySplit11
     (token mint pda : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1) (events : List Step11) : Prop :=
-  ∀ e ∈ events, e.program = token →
+  Initial11 token mint pda initial →
+  ∀ e ∈ events, e.program = token → Live11 e.before →
     custodyConfigurationBytes e.before = custodyConfigurationBytes initial →
     (PackedEffect11 e.before e.after ∧
       (stateByte11 e.after = stateByte11 e.before ∨ FreezeInstruction11 token mint e)) ∨

@@ -11,19 +11,20 @@ theorem occurrence_split11 (token mint pool pda : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1) (events : List Step11)
     (spl : AspisContracts.SPL_LEGACY_EXEC21.custodySplit11 token mint pda initial events)
     (runtime : AspisContracts.RUNTIME_CUSTODY21.custodySplit11 token pool pda events)
-    (owner : initial.copied_owner = token) (e : Step11) (member : e ∈ events)
+    (initialization : Initial11 token mint pda initial) (canonical : Canonical11 pool pda)
+    (e : Step11) (member : e ∈ events) (live : Live11 e.before)
     (entry : custodyConfigurationBytes e.before = custodyConfigurationBytes initial) :
     pool ∉ e.ancestors →
     custodyConfigurationBytes e.after = custodyConfigurationBytes e.before ∧
     (stateByte11 e.after = stateByte11 e.before ∨ FreezeInstruction11 token mint e) := by
   intro absent
   have beforeOwner : e.before.copied_owner = token :=
-    (congrArg Prod.fst entry).trans owner
+    (congrArg Prod.fst entry).trans initialization.1
   by_cases isToken : e.program = token
-  · rcases spl e member isToken entry with packed | signed
+  · rcases spl initialization e member isToken live entry with packed | signed
     · exact ⟨packed_effect_custody11 _ _ packed.1,packed.2⟩
-    · exact False.elim (absent (runtime.2 e member signed))
-  · obtain ⟨sameOwner,sameData⟩ := runtime.1 e member beforeOwner isToken
+    · exact False.elim (absent ((runtime canonical).2 e member signed))
+  · obtain ⟨sameOwner,sameData⟩ := (runtime canonical).1 e member beforeOwner isToken
     exact ⟨Prod.ext sameOwner (by simp only [custodyConfigurationBytes,sameData]),
       Or.inl (by simp only [stateByte11,sameData])⟩
 
@@ -41,7 +42,8 @@ theorem occurrence_or_pool_ancestor11 (token mint pool pda : solana_pubkey.Pubke
     (initial : account_write.AccountCopyV1) (events : List Step11)
     (spl : AspisContracts.SPL_LEGACY_EXEC21.custodySplit11 token mint pda initial events)
     (runtime : AspisContracts.RUNTIME_CUSTODY21.custodySplit11 token pool pda events)
-    (owner : initial.copied_owner = token) (e : Step11) (member : e ∈ events)
+    (initialization : Initial11 token mint pda initial) (canonical : Canonical11 pool pda)
+    (e : Step11) (member : e ∈ events) (live : Live11 e.before)
     (entry : custodyConfigurationBytes e.before = custodyConfigurationBytes initial) :
     pool ∈ e.ancestors ∨
       (custodyConfigurationBytes e.after = custodyConfigurationBytes e.before ∧
@@ -49,7 +51,7 @@ theorem occurrence_or_pool_ancestor11 (token mint pool pda : solana_pubkey.Pubke
   classical
   by_cases h : pool ∈ e.ancestors
   · exact Or.inl h
-  · exact Or.inr (occurrence_split11 token mint pool pda initial events spl runtime owner e member entry h)
+  · exact Or.inr (occurrence_split11 token mint pool pda initial events spl runtime initialization canonical e member live entry h)
 
 /-- The round-10 symbolic counterexample still changes the OLD projection;
 it preserves the NEW custody projection. This is an explicit split, not an

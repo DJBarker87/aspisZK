@@ -9,6 +9,7 @@ callee has a Pool ancestor; inherited/forwarded privilege is INCLUDED.
 No exclusion from the top-level program alone is asserted. -/
 def _root_.AspisContracts.RUNTIME_CUSTODY21.custodySplit11
     (token pool pda : solana_pubkey.Pubkey) (events : List Step11) : Prop :=
+  Canonical11 pool pda →
   (∀ e ∈ events, e.before.copied_owner = token → e.program ≠ token →
     e.after.copied_owner = e.before.copied_owner ∧
     e.after.copied_data.deref.val = e.before.copied_data.deref.val) ∧
