@@ -77,7 +77,7 @@ theorem accepted_verifier_replay_off_global_collision
     H mpub parsed p g q i ctx guard merkle noDup ht
   rw [admitted_decision_cut _ pub proof .NONE admitted,admitted_decision_cut _ pub proof .NONE admitted,
     prepare_model_replay ContractNe ContractMap D pub proof item.input admitted image H,ctx.2.2.1]
-  exact tail
+  simpa only [bind_tc_eq,bind_ok,finishPrepare,core.result.Result.Insts.CoreOpsTry.branch] using tail
 
 /-- Post-query replay through the literal final decision on accepted runs,
 using the same H-prefix on both sides and the model-log completion in the
