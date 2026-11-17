@@ -70,6 +70,34 @@ theorem no_operational_bridge12
     empty_nonPool_evidence12 pool token mint pda key initial ix child infos state different,
     rfl,rfl⟩
 
+/-- The counterexample also survives the selected-vault filter whenever the
+chosen child instruction mentions that key. This is test instruction data,
+not an extra premise proposed for a release bridge. -/
+theorem selected_vault_counterexample12
+    (pool token mint pda key : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1)
+    (ix child : solana_instruction.Instruction)
+    (infos : Slice solana_account_info.AccountInfo) (state : PhysicalAccountState)
+    (different : ix.program_id ≠ pool)
+    (touch : ∃ m ∈ child.accounts.val, m.pubkey = key) :
+    ∃ root : Execution21,
+      AspisContracts.RUNTIME_CUSTODY21.traceComplete6 Eq identityExec12 root root ∧
+      Root13 pool token mint pda key initial root [] ∧ root.RootSuccess ∧
+      vaultOccurrences6 key root ≠ [] := by
+  classical
+  refine ⟨testRoot12 ix child infos state,complete_testRoot12 ix child infos state,
+    empty_nonPool_evidence12 pool token mint pda key initial ix child infos state different,
+    rfl,?_⟩
+  have member : (⟨[0],(child,[ix.program_id]),state,state⟩ : Occurrence6) ∈
+      vaultOccurrences6 key (testRoot12 ix child infos state) := by
+    apply List.mem_filter.mpr
+    constructor
+    · simp [testRoot12,occurrences6]
+    · exact touch
+  intro empty
+  rw [empty] at member
+  exact List.not_mem_nil member
+
 /-- A fixed validator DOES determine the raw tree. This equality cannot link
 that tree to the independent source log or Step11 list. -/
 theorem fixed_validator_unique12 (writes : Writes6) (exec : Exec6)
@@ -84,11 +112,13 @@ set_option pp.piBinderNames true
 #check @complete_testRoot12
 #check @missing_child12
 #check @no_operational_bridge12
+#check @selected_vault_counterexample12
 #check @fixed_validator_unique12
 #print axioms empty_nonPool_evidence12
 #print axioms complete_testRoot12
 #print axioms missing_child12
 #print axioms no_operational_bridge12
+#print axioms selected_vault_counterexample12
 #print axioms fixed_validator_unique12
 end AspisRefine.Pool.VaultCons.BridgeStop12
 end
