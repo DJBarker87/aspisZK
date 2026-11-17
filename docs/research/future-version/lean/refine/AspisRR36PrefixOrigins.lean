@@ -10,6 +10,8 @@ namespace AspisRR.Round36
 open FS FS2 R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisR1 OraclePortStoredExperimentC4 OraclePortStoredAdmissionC4
+open AspisR33
 open AspisRR.KSSelectedScan AspisRR.VisitTrace
 variable {X M C Y : Type}
 attribute [local instance] Classical.propDecidable
