@@ -58,9 +58,9 @@ theorem drive_index_location (x0 : Public) (k : Nat) (s : PrefixState)
 strict prior-address exclusion needed by the original semantic events. -/
 theorem first_index (rs : List Read) (a : Bytes) (r : Read)
     (first : FirstAt rs a r) :
-    ∃ i, rs[i]? = some r ∧ r.address = a ∧
-      (∀ j, j < i → ∀ (q : Read), rs[j]? = some q → q.address ≠ a) ∧
-      ∀ j (q : Read), rs[j]? = some q → q.address = a → i ≤ j := by
+    ∃ (i : Nat), rs[i]? = some r ∧ r.address = a ∧
+      (∀ (j : Nat), j < i → ∀ (q : Read), rs[j]? = some q → q.address ≠ a) ∧
+      ∀ (j : Nat) (q : Read), rs[j]? = some q → q.address = a → i ≤ j := by
   obtain ⟨pre,post,eq,addr,fresh⟩ := first
   refine ⟨pre.length,?_,addr,?_,?_⟩
   · simp [eq]
@@ -80,9 +80,9 @@ answers of cache hits. This is a local log-transport lemma. -/
 theorem first_received (H : Bytes → State) (rs : List Read) (log : List (Bytes × State))
     (mapped : rs.map (received H) = log) (a : Bytes) (r : Read)
     (first : FirstAt rs a r) :
-    ∃ i, rs[i]? = some r ∧ log[i]? = some (a,H a) ∧
-      (∀ j, j < i → ∀ (av : Bytes × State), log[j]? = some av → av.1 ≠ a) ∧
-      ∀ j (av : Bytes × State), log[j]? = some av → av.1 = a → i ≤ j := by
+    ∃ (i : Nat), rs[i]? = some r ∧ log[i]? = some (a,H a) ∧
+      (∀ (j : Nat), j < i → ∀ (av : Bytes × State), log[j]? = some av → av.1 ≠ a) ∧
+      ∀ (j : Nat) (av : Bytes × State), log[j]? = some av → av.1 = a → i ≤ j := by
   obtain ⟨i,hit,addr,fresh,minimal⟩ := first_index rs a r first
   refine ⟨i,hit,?_,?_,?_⟩
   · rw [← mapped,List.getElem?_map,hit]
