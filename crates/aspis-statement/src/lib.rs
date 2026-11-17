@@ -231,3 +231,9 @@ pub(crate) mod differential_hook {
     extern crate std;
     pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 }
+
+#[cfg(all(test, feature = "pool-v1-pair-forest-writer-reference"))]
+extern crate self as aspis_statement;
+#[cfg(all(test, feature = "pool-v1-pair-forest-writer-reference"))]
+#[path = "../tests/pair_forest_writer_migration.rs"]
+mod cemit2_compiler_fixture_tests;

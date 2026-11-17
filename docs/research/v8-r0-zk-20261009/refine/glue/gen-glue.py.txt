@@ -144,7 +144,7 @@ def rust():
     else if h == {OUTPAIR} {{
         if p.transfer {{ (recip_dr(w, p), change_dr(w, p)) }} else {{ (change_dr(w, p), ZERO8) }}
     }}
-    else if {a0} <= h && h <= {a1} {{ ordered_r(app_cur_r(w, p, h - {a0}), app_sib_r(p, h - {a0}), app_bit_r(p, h - {a0})) }}
+    else if {a0} <= h && h <= {a1} {{ let level = (h - {a0}).try_into().unwrap(); ordered_r(app_cur_r(w, p, level), app_sib_r(p, level), app_bit_r(p, level)) }}
     else {{ (ZERO8, ZERO8) }}
 }}
 

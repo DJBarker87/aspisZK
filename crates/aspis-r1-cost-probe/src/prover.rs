@@ -327,6 +327,9 @@ fn prove_masked_with_attempt<H:Digest32,C:AttemptCheck>(
     let h1_total_balanced=is_some_zero(&aspis_statement::state_only_copy_helper_sum(&sem.columns[26]));
     if !h1_total_balanced { return Err(Error::Semantic); }
     let audit=MaskedFixtureAudit{h1_total_balanced,..audit};
+    #[cfg(test)]
+    let proof=if guard4_tests::use_pin(){prove_from_semantics_guard4_pin(public,variant,hash,backend,sem,(&reserved,context),check)}else{prove_from_semantics(public,variant,hash,backend,sem,(&reserved,context),check)}?;
+    #[cfg(not(test))]
     let proof=prove_from_semantics(public,variant,hash,backend,sem,(&reserved,context),check)?;
     Ok((proof,audit))
 }
@@ -454,6 +457,7 @@ fn prove_from_semantics<H:Digest32,C:AttemptCheck>(public:Public<'_>,variant:Var
     let final_message=fold(&q1,alpha1,false);
     let fbytes=encoded_slice(&final_message);
     let queries=t.queries(31,&fbytes)?;let _rho=t.scalar_k(32,&[]); trace_guard(&w,&sem.alpha,&queries)?;
+    if !guard4::check(&w,&sem.alpha,&weights,gamma,alpha0,alpha1,&queries){return Err(semantic_error(SError::ActivePole));}
     #[cfg(feature="r1p-check")]
     public_check(variant,&R1PublicChallenges{
         alpha:sem.alpha,z:[[sem.z[0].x,sem.z[0].y],[sem.z[1].x,sem.z[1].y]],
@@ -972,6 +976,8 @@ pub(crate) mod test_hooks {
         pub salt_digest:[u8;32],
         pub c1_root:Option<[u8;32]>,
         pub forced_verdict:Option<bool>,
+        /// Test-only classification of the public final coverage predicate.
+        pub guard4:Option<bool>,
         /// The pole hook fired on this attempt (no P_R1 check ran).
         pub pole:bool,
         /// The mask-exhaustion hook fired on this attempt (nothing derived).
@@ -1013,6 +1019,9 @@ pub(crate) mod test_hooks {
         EXHAUST.with(|p| p.borrow_mut().clear());
     }
     pub fn attempts()->Vec<Attempt> { ATTEMPTS.with(|a| a.borrow().clone()) }
+    pub(crate) fn observe_guard4(pass:bool) {
+        ATTEMPTS.with(|a| if let Some(last)=a.borrow_mut().last_mut() {last.guard4=Some(pass);});
+    }
     pub(crate) fn observe_secrets<H:Digest32>(hash:H,mask_nonce:[u8;32],g:&[QM31;1024],salt0:&[u8;32]) {
         let mut bytes=Vec::with_capacity(16*1024);
         for x in g { let mut b=[0;16];x.write_le_bytes(&mut b);bytes.extend_from_slice(&b); }
@@ -1391,7 +1400,7 @@ mod pv_testgaps_20261115 {
 /// ActivePole is the existing detail-free semantic refusal transport; the
 /// attempt boundary maps it to Error::Rejected. No new wire error is added.
 pub(crate) fn check_extra_mask_challenges(round:u32, point:&[K;10])->Result<(),SError> {
-    if round == 9 && (!extra_mask_full_rank(point[8],point[9]) || !trace_guard_early16(point)) {
+    if round == 9 && (!extra_mask_full_rank(point[8],point[9]) || !trace_guard_early16(point) || !guard3::round_guard3(point)) {
         #[cfg(feature="r1p-check")]
         return Err(SError::ActivePole);
         #[cfg(not(feature="r1p-check"))]
@@ -1813,3 +1822,15 @@ fn guard_scale_cell(column:&mut GuardColumn,inverse:M31,i:usize) {
 #[cfg(all(test,feature="r1p-check"))]
 #[path="prover_guard2_tests.rs"]
 mod guard2_tests;
+
+#[path="prover_guard3.rs"]
+mod guard3;
+
+#[cfg(all(test, feature="r1p-check"))]
+#[path="prover_guard4_tests.rs"]
+mod guard4_tests;
+#[path="prover_guard4.rs"]
+mod guard4;
+
+#[cfg(test)]
+include!("prover_guard4_pin.rs");
