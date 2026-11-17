@@ -193,7 +193,10 @@ theorem verifyTrace_log {R : Type}
     have he := Result.ok_injective h
     casesm* _ × _
     cases he
-    exact hostVerify_log _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by assumption)
+    casesm* core.result.Result _ _
+    all_goals simp_all only [Result.ok.injEq, reduceCtorEq,
+      core.ops.control_flow.ControlFlow.Continue.injEq]
+    all_goals exact hostVerify_log _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by assumption)
 
 #print axioms verifier_log_exact
 #print axioms collect_inv
