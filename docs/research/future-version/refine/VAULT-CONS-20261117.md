@@ -1885,3 +1885,94 @@ The first round-15 run was stopped before writing anything, so nothing was commi
 - by the PDA-signer origin (iii), any PDA-authorised effect lies INSIDE such a Pool subtree, including forwarded descendants. So no PDA-authorised net vault debit occurs under a non-Pool root.
 A trust row is a FALLBACK only, and only naming the exact uncovered path. That applies if the gate does not cover every path, if the stack height is not delivered by an adopted row, or if RuntimeFaithful31 does not apply to nested invocations.
 Status: target not yet established.
+
+## Round 15 — nested gate proved; successful-only endpoint scope requires the permitted narrow fallback
+
+Status: target not yet established. **The one requested hybrid per-root/per-transaction conservation deliverable is incomplete.** This landing proves the source part of (B), audits the exact failed implication in the amended endpoint route, defines the permitted narrowly scoped pending outcome row, and proves effective identity/receipt suppression for a nested frame conditional on that row. It does **not** claim (A), the complete non-Pool-root nonnegative amount equation, or committed-transaction conservation. No final balance, raw-child safety, per-occurrence custody invariant or preservation callback is assumed to claim those results.
+
+Merged `origin/future-version` first (merge/source baseline `38527fc3dcb58e2803521c8ac1483474c8e76f70`). Read `/Users/dominic/ZK/AGENTS.md`, round 14's review and its full HYBRID amendment, COMPLETE CONFIG and ROUND13, and audited `committed_sequence13`, `Transactions13`, `CommittedTrace13` and every `Root13` constructor. Their accepted custody statements remain unchanged. All new Lean/evidence files are additions. This explicitly requested Round 15 append is the only existing-file edit. No Rust, model, emission, library or adopted contract was changed.
+
+### Exact failure of the amended endpoint step
+
+The source and stack-height steps work. [AspisVaultNestedResult15.lean:12](../lean/refine/AspisVaultNestedResult15.lean#L12), `nested_not_success15`, proves, for arbitrary program, accounts and instruction bytes:
+
+```text
+runtime_stack_height_v1 = ok height →
+TRANSACTION_LEVEL_STACK_HEIGHT = ok top → height ≠ top →
+process_instruction program accounts data ≠ ok (Ok ())
+```
+
+The hypotheses are precisely RuntimeStackHeight (Pool row 66), SdkConstant (Pool row 30), and the brief's nested-height observation. There is no word-width or successful-source assumption. This includes malformed/short input: the gate precedes the length test and every dispatch path. The proof does not assume external return-data clearing succeeds; an outer Aeneas failure cannot equal the stated successful result.
+
+`nested_no_success_log15`, :28, transports that result through the accepted instrumentation simulation. `nested_computed15`, :46, combines it with the unchanged `nested_no_calls11`: whenever the instrumented process returns `ok (answer, log)` at non-top height, **log = [] and answer is Err**. Thus the log is proved empty, not postulated. For an outer Aeneas abort there is no returned log equation; no successful log can arise there either. Return-data history is not an account effect and is not declared unchanged.
+
+The next proposed step cannot use the adopted endpoint formula at this returned error. [RuntimeFaithful31:68](../lean/refine/contracts/RuntimeFaithful31.lean#L68) is the terminal-handler formula, with source premise `run ... = ok ((Ok (), after), log)` and raw `RootSuccess`. Its all-processor form [AspisStateRuntime6:28](../lean/refine/AspisStateRuntime6.lean#L28), `RuntimeFaithfulPool6`, has source premise `processTrace5 ... [] = ok (Ok (), log)`, via `FaithfulLogs6` at :18. The owner-adoption wording is also explicitly **“After a committed successful root”** ([OWNER-DECISIONS item 7](../OWNER-DECISIONS-20261117.md)). None of these successful premises is the gate's `Err` result. A successful enclosing non-Pool root does not make a caught, rejected Pool child successful.
+
+This scope issue is proved, not inferred from comments: `nested_faithful_vacuous15`, :66, proves `RuntimeFaithfulPool6` for **every** supplied raw node and all four supplied primitive interpretations on that nested source domain, because there is no successful computed source log. `nested_endpoint_gap15`, :81, specializes this to a synthetic raw-successful call with distinct supplied before/after states: the adopted processor endpoint clause still holds, while `node.post ≠ node.pre`. This is an **interface countermodel to that clause alone**, not a claim that the synthetic successful nested call is actual execution or satisfies source-outcome linkage, all runtime semantics, or every adopted projection. The instruction metadata can be chosen to match program/data; the theorem makes no reliance on mismatching metadata. It does not refute the actual intended source property. It rules out the proposed deduction from this successful-only endpoint row at a rejected invocation.
+
+### Permitted fallback: only the nested raw/source outcome path
+
+The amendment explicitly permits a narrow NAMED PENDING row if RuntimeFaithful31 does not cover the nested invocation. [contracts/RuntimePoolNestedOutcome15.lean:24](../lean/refine/contracts/RuntimePoolNestedOutcome15.lean#L24) defines **AspisContracts.RuntimePoolNestedOutcome15**, NOT adopted. Its complete definition, in an AspisX2 namespace section, is:
+
+```lean
+(pool : Pubkey) (height top : Usize) (node : Execution21) : Prop :=
+  match node with
+  | .call ix accounts _ _ _ success _ =>
+      ix.program_id = pool →
+      processor.runtime_stack_height_v1 = .ok height →
+      solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok top →
+      height ≠ top → success = true →
+      processor.process_instruction pool accounts ix.data.slice = .ok (.Ok ())
+  | _ => True
+```
+
+This names exactly the uncovered path: a purported successful raw Pool invocation at a non-top stack height must have the successful emitted processor result on **that call's actual accounts and instruction bytes**. It asserts neither absence of raw children nor any account equality. It does not require an arbitrary rejected-prefix execution/log correspondence. The row is justified as a *pending runtime/source outcome interpretation*, not as an adopted fact, cryptographic assumption or new source theorem. Actual occurrence identity, deployed-source identity and per-invocation height observations must be delivered by the physical instance. No adoption or owner-batch delivery is claimed.
+
+Pinned source motivation is local, immutable Rust at **25693841f3e**, `programs/aspis-pool/src/processor.rs:1087–1100,1248–1265`: the dispatcher calls `require_transaction_level_invocation_v1(runtime_stack_height_v1())?` before parsing/dispatch; the predicate returns `CpiInvocationForbidden` on non-top height. On the Solana target the wrapper calls `get_stack_height`; the host fallback returning the transaction-level constant is explicitly not used as deployed evidence. X21 emitted Funs has the gate at :29652 and processor at :29770. The accepted RuntimeStackHeight/SdkConstant contracts are retained, not replaced with numerical or host-fallback assumptions.
+
+The new row has a satisfier and a violator, both compiled:
+
+* `nested_outcome_satisfier15`, :41: for arbitrary Pool/height/top/ix/accounts/signers/states/body, the raw **false** call satisfies the row; its tentative body and state are unrestricted. Logical inhabitation is not physical instantiation.
+* `nested_outcome_violator15`, :53: under the two adopted height equations, non-top height and `ix.program_id = pool`, every raw **true** call violates the row, even if tentative equals before. It uses the proved source rejection, not a post-state mismatch.
+* `nested_effective_identity15`, :70: for the same arbitrary frame data, the named pending row plus the two height equations, non-top height and Pool program identity imply `success = false`, effective `node.post = before`, and `occurrences6 path ancestors node = []` for arbitrary occurrence path and complete ancestor list. This is a conditional **single-frame** result. It works for arbitrary raw bodies and forwarded descendants. It does not assume that body is empty or that a failed body's tentative endpoint equals before. Effective rollback and subtree receipt suppression use the existing definitions `Execution21.post` and `occurrences6`; they are not a new whole-transaction atomicity claim.
+
+Every theorem's complete statement and numbered source is [ROUND15-STATEMENTS](VAULT-CONS-ROUND15-STATEMENTS.md). Classification: `nested_not_success15`, `nested_no_success_log15`, and `nested_computed15` are local emitted-source results; the vacuity/countermodel and satisfier/violator are logical interface results; `nested_effective_identity15` is a conditional raw-frame result. None is a physical release instantiation, non-Pool-root amount theorem, or composed security theorem.
+
+### (A), complete (B), transaction composition, and RuntimeCpiExact13
+
+**(A) is not established in this landing.** The adopted successful endpoint row remains the correct route for actual top-level Pool roots; it needs no raw children or new runtime row. Source shapes from CONFIG rounds 8/12 are reused. Exact arithmetic must still be applied to the *same primitive interpretations* in that fold and its computed planned transfers. `SafeIx`/`GoodEntries12` constrain builder/tag provenance, not encoded-amount arithmetic; `poolTokenTransferChecked` and `poolAmount12` intentionally leave replacement amount bytes unspecified. Round 3's full adopted `SPL_LEGACY_EXEC21.amountEffect3`/`transfer_amount3` gives the one-instruction arithmetic projection on its Initialized non-native domain, but the successful source-log/fold specialization for all Pool handlers has not been constructed here. No claim that the full adopted SPL row is insufficient or needs new adoption is made. This is remaining proof work, not the pending outcome-row request.
+
+**Complete (B) is not established.** The result above closes only a selected nested frame under the explicitly pending outcome link. With the supported PDA-signer-origin rule (including forwarding), it permits replacing a correctly identified nested Pool subtree by its effective identity, suppressing its whole committed-effect receipt subtree. The remaining non-Pool-root proof must supply that application at each relevant raw ancestor and derive the unsigned Token/foreign-write amount accounting from the retained custody/authority semantics. Neither the boundary-only `committed_sequence13` nor the new single-frame theorem silently provides that raw cut/amount induction. In particular `U` is not defined as a positive endpoint residual; the actual external transfer/MintTo credits still require explicit accounting.
+
+**RuntimeCpiExact13 is not needed by the intended endpoint (A)/nested-effective-identity (B) route, and is not imported or assumed by either new module.** It remains NAMED PENDING from round 14 for the separate raw instruction-translation work, but equating passed/executed instruction bytes does not imply the missing rejected-source/raw-success outcome link. No `RuntimePoolNestedNoCpi14` row is installed: this round proves empty source logs and uses the narrower outcome fallback, without assuming empty raw children.
+
+**No per-committed-transaction amount theorem is claimed.** The exact requested equation remains `A_post + W = A_pre + D + U`, using explicit D/W/U occurrences and no truncated subtraction. Per-transaction composition cannot be advertised before both per-root amount cases are proved. The accepted CONFIG `Root13`/`CommittedTrace13`/`Transactions13` packages and `committed_sequence13` continue to supply their original boundary custody/live conclusions, with their original named contracts. EntryOwner, RuntimeOwnerChange8 and RuntimeAtomic6 keep their prior named-pending status; none is discharged, re-adopted, or used by the new single-frame source/outcome results. RuntimeAtomic6 concerns failed **transactions**, not the already represented effective endpoint of a false nested call.
+
+### Validation and receipts
+
+[ROUND15-COMPILES](VAULT-CONS-ROUND15-COMPILES.json) records all six serial attempts, source snapshot baseline and exact source hashes, commands, expanded LEAN_PATH, complete stdout/stderr, status, wall, RSS, swap, admission and cgroup evidence. Exact final results:
+
+| Attempt | Target | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---|---:|---:|---:|---:|
+| VAULT-CONS-r15-nested-04 | AspisVaultNestedResult15.lean | 0 | 0:01.78 | 4689472 | 0 |
+| VAULT-CONS-r15-outcome-02 | contracts/RuntimePoolNestedOutcome15.lean | 0 | 0:01.70 | 4703680 | 0 |
+
+Nested-01 failed on treating `Projects` as an already simplified source equality; nested-02 then exposed the equality orientation. Nested-03 was clean. Nested-04 added the returned-error/empty-log theorem, and the dependent outcome-02 replay follows that dependency change (outcome-01 was already clean). Earlier failed sources/audits are retained as failed evidence only. All final source hashes match the committed source content. No unchanged regression/manifest, runtime gate or adversarial suite was rerun; no memory kill, raised cap or swap occurred.
+
+Every launch checked `W/p0/HOLD` absent immediately before `FV_CAP_G=8 bash W/fv_slot.sh`, with `lean -j1 -M7000 -DElab.async=false`, MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. Smallest source module first, dependent row next, at most one lane scope at a time. A fresh `W/p0/vcons/objs-x21` was created; the prior overlay was retained at `quarantine/objs-x21-before-r15-38527fc3dcb`, and accepted committed dependencies were referenced by individual resolved symlinks, not copied as an object tree. The first three read-only overlays stayed before ours:
+
+```text
+W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21 : W/p0/vcons/objs-x21 : $(cat W/x21env/env/lean_path_joint.txt)
+```
+
+[ROUND15-REUSE](VAULT-CONS-ROUND15-REUSE.json) freshly hashes all **1,390** paths in ROUND14-REUSE: all match their accepted fingerprints. This includes the custody transaction/root objects and sealed program/library roots, Pool emission **4d5140e0925**, pin **25693841f3e**, raw Pool Funs `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc` and Types `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`. The record includes the overlay references/resolutions, environment-file hash and lane footprint below 3 GB. This is focused X21 compilation with checked accepted-cache reuse, not a coherent full release replay.
+
+[ROUND15-AXIOMS](VAULT-CONS-ROUND15-AXIOMS.json) contains all **eight final theorem audits**, with mappings for **72 pinned emitted external declarations** to their inherited trust rows/declaration locations. Only these externals and propext/Classical.choice/Quot.sound occur. No forbidden or unmapped final axiom appears. Their actual behavior is used only through the enumerated named height/constant contracts; the source proof preserves arbitrary external failures rather than assuming them away.
+
+Landing review: [ROUND15-LANDING](VAULT-CONS-ROUND15-LANDING.txt), `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`. It checks landing/evidence consistency, not establishment of the hybrid target.
+
+Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend**. The explicitly requested per-transaction amount composition is separately marked incomplete above, not confused with the broader out-of-scope composition. No wallet/key/deployment or messaging operation occurred.
+
+Handoff: proved the emitted non-top gate cannot succeed and any returned nested log is empty with an error result. Audited the successful-only adopted endpoint domain; defined the permitted **NAMED PENDING RuntimePoolNestedOutcome15** for exactly the rejected-source/raw-success path, with satisfier/violator; proved effective nested-frame identity and suppression of all committed-effect descendants conditional on it. No per-root or per-transaction conservation established. Validation: two final exact-source focused X21 compiles/eight audits, all six attempts retained; reused 1,390 hash-matching dependency artifacts, no unchanged gates. Remaining: instantiate/discharge the narrow nested outcome link, derive complete non-Pool-root nonnegative amount accounting, and specialize full SPL arithmetic to computed top-level Pool folds. Next deliverable remains the same requested hybrid per-root equations and committed-transaction composition, without raw CPI exactness or a new amount-preservation premise.
+
+Status: target not yet established.
