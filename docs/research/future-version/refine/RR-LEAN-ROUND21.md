@@ -3272,3 +3272,296 @@ Also accepted:
 - the core arithmetic region (kappa(B) ≤ μ4 ⟺ 6B² ≤ 2^256·μ4, plus the pole condition). This is NOT yet the full region.
 Open: deriving the total-work bound B (∀ H, |eval H P| ≤ B) from source call costs; the FreshKS attachment; the chronological reuse composition; and the endpoint with its full region.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 33 — accepted transcript attachment, work ledger, coverage kernel, fallback (partial)
+
+Merged `origin/future-version` first at `be4531ffa9f`; read the complete
+`/Users/dominic/ZK/AGENTS.md`, round-32 lead review above, and host
+`p0/rr/LEAD-NOTES.md`, including the binding (a)/(b)/(c) ruling. The X20
+path was used in every Lean invocation: fresh `p0/rr/objs-x20` first,
+then the exact contents of
+`p0/rebuild-x20/final/lean_path_verifier_bind.txt`. No retired `rr/objs`
+was used. No Rust, emission, model/library definition, existing Lean module,
+wallet or key was changed.
+
+**Disposition: (c).** The accepted-prefix route has a stronger, proved
+exact-transcript attachment, but its join to the operational FreshKS event
+and repaired origin/path mass theorem is NOT closed. Consequently
+`975*capMax` is retained in every proposed endpoint expression here.
+There is no RR_honest endpoint theorem in this round. The compiled arithmetic
+proves failure at **every Q_H <= 27**, for all call budgets and nonnegative
+residuals on the pole domain. The zero-call, zero-residual baseline first
+passes at **Q_H = 28**, including kappa(Q_H+1111), verifierCharge40,
+975*capMax, 2^-126 and 2^-454. This is not a universal threshold for nonzero
+call costs/errors. Its parameter-dependent exact test is given below;
+unknown error terms prevent a numerical full-endpoint threshold.
+
+### Exact claims and limits
+
+All six new modules are MODEL/interpreter/counting/rational-arithmetic
+results. None is an emitted-source refinement, composed RR security theorem,
+or frozen-release result. Every full statement, definition, proof and
+file:line is reproduced in `RR-LEAN-ROUND33-STATEMENTS.md`; every emitted
+#check and #print axioms output is in `RR-LEAN-ROUND33-COMPILES.json`.
+
+| File, declaration | Establishes | Does not establish |
+| --- | --- | --- |
+| AspisRR33PrefixAttachment.lean, prefix_attached | An actual NEW transcript hit reaches the library scan of the SAME log, attached to its exact final prefix/message/challenge; uses existing Decodes40 and actual first-cell reads | Extractor-failure inclusion, oracle-law or source transport |
+| AspisRR33AcceptedPrefix.lean, accepted_decodes | Derives Decodes40 from acceptance, collision cleanliness and total pre-verifier budget using CleanJoin/CleanFacts; no caller decoding premise | Ordinary RR extractor-view equality with the library recorded/enriched experiment |
+| Same, accepted_prefix_attached | Applies the preceding attachment to the recovered charged prefix; no free final selector or extra decoder premise | FreshKS bound or operational four-origin mass bound |
+| AspisRR33WorkLedger.lean, prove_cost | Valid explicit entry uses at most c_P; invalid relation returns with zero queries | Client cost/refusal-domain refinement |
+| Same, game_work | Pointwise issued-log inequality from the actual game recursion and its runtime counters | A bound for a different simulator interpreter |
+| Same, game_budget / experiment_work / total_work | Derives the full issued-work B from entry/sample call costs and one pair of runtime adversary/call limits; +1111 from verifier_issued | Source instance of EntryQueryCap, or budget transport to projected/enriched or repaired ideal runs |
+| Same, empty_entry_cost / query_entry_fails_zero | Satisfier and valid-input one-query violator for the new local cost interface | A production entry instance |
+| AspisRR33CoverageKernel.lean, coverage88_nonneg / conditional_coverage88 | Computes exact uniform Q22 coverage for an arbitrary root selected from prior history, then averages arbitrary normalized nonnegative history weights, provided the HISTORICAL union for that root has <=88 positions | Fresh-uniform conditional law or historical-union bound for the actual source |
+| Same, coverage_campaign | Composes those kernels over <=Q_H+1 candidates, without independence between their histories | ReusedAccept event inclusion, partial-overlap preimage charge, cross-instance root-alias accounting |
+| AspisRR33FallbackRegion.lean, fallback_region_iff / fallback_normalised_iff | Exact collision-share test and absolute/normalised equivalence for the written all-residual expression | An event bound by that expression, or a full four-parameter RR region |
+| Same, baseline_fails_through_27 / baseline_passes_28 / baseline_minimum | Exact minimum Q_H=28 for the optimistic zero-call, zero-residual baseline | That every Q_H>=28 passes, or that nonzero residuals vanish |
+| Same, campaignPoleFactor_ge_one / fallback_fails_through_27 | Extends failure through 27 to every nonnegative residual and every call budget, symbolic poleCap | A numerical full-endpoint threshold above 27 |
+| AspisRR33Audit.lean | One focused closure import with full component checks/axiom audit | An RR_honest declaration or package-wide replay |
+
+### Task 1: what still prevents the FreshKS join
+
+The exact-transcript attachment is now NEW-run, rather than the old
+`AspisRec40`-only adapter. `accepted_prefix_attached` derives its decoder
+premise and selects the canonical scan site with the actual attached
+transcript. The round-32 `verifier_one_charge` remains valid for its own
+recovered row observable.
+
+The required missing implication is NOT simply “extraction fails implies a
+bad transcript hit”: the private-bank abort event must remain, with its
+2^-126 allowance. In addition, `HonestIdeal.KSFailure` applies the extractor
+to `extractorView` of the ORIGINAL RR combined log. The accepted-prefix
+library statement uses `FailureBound.expE = HitMass.projected`: this
+canonicalizes the input, records/compiles/enriches the transcript and repeats
+the verifier on the same oracle. `HitMass.recorded_eval`,
+`HitMass.verifier_enrich` and `HitMass.first_reads` preserve decision and
+first-read facts, but those facts alone do not prove equality/transport of
+the extractor's input, words and private-coin failure event.
+Round-30 `operational_freshKS_mass` transports RR's own whole-log event to
+the repaired interpreter; it does not identify it with this library event.
+
+After that transport, the recovered prefix must be joined to the SAME
+chronological origins/visits and DecoderPathsFixed final observer, with the
+actual replayed transcript (not an independently chosen output-only
+`FinalWhole`). This round proves no probability bound by assuming that join.
+A failed attempt to elaborate the prefix adapter initially expanded
+FS2.Protocol.transcript hundreds of thousands of times. Diagnostics were
+retained; keeping transcript opaque and rewriting the protocol row count
+before matching reduced the focused compile to 2.25 seconds. No limits were
+raised. This was an elaboration failure, not a false mathematical obligation.
+
+### Task 2: B and the source of each term
+
+`total_work` proves, for the actual model `game` followed by its verifier,
+
+```
+∀ H, |eval H (experiment D dV_aspisR33 (game ...))| <=
+  Q_H + c_P*Q_P + 1111 + c_sample*Q_P.
+```
+
+The bound is DERIVED, not an assumed total-work field. The underlying
+inductive invariant is
+`log.length + q + (c_P+c_sample)*j <= final.hashCalls +
+(c_P+c_sample)*final.proverCalls`. It includes cached/repeated reads,
+valid-call failures, invalid explicit-call rejection and sampler queries.
+The sampler term is conservatively charged at every entered prover call.
+
+| Term | Trace to its source | Source-refinement status |
+| --- | --- | --- |
+| Q_H | `Adversary.hash`, `game` increments q once, runtime hashCalls counter | Model count proved; ONE runtime adversary inequality is used |
+| c_P*Q_P | `Prove` / `Prove_h`, at most one entry per entered call, guarded by relation; EntryQueryCap records issued per-call cost | Algebra/recursion proved. Actual client per-call maximum OPEN |
+| c_sample*Q_P | `Prove_h` bind of sample; existing SamplerQueryCap counts all issued reads | Model composition proved; source sampler instance OPEN |
+| 1111 | `AspisR33.verifier_issued`, AspisR33Experiment.lean:110-114 in X20 source: transcript_budget plus decision_budgetSR33 | Existing model theorem reused: 136 row calls plus 975 terminal calls; not an emitted verifier refinement |
+
+Client pin for the cost inventory remains `ea976ef67b6`. Reused
+`RR-LEAN-ROUND11-COSTS.md` gives EVERY Digest32 source site and loop status:
+producer `12*262144+118+maskRefills+dRefills`; refill envelope <=77824;
+public finish <=1526; reservation allowance 1 per entered attempt; retry
+candidate <=8 attempts. `AspisRRCallCost.refill_projection`,
+`eight_attempt_projection` and `proverEnvelope_value` prove only the ledger
+arithmetic, giving candidate 25,801,576. The emitted source-to-ledger
+projection, retry/refill/publication bounds and selected callback/entry
+remain open. This round DOES NOT instantiate c_P with that candidate.
+
+This B theorem is for the parameterized REAL model game. The repaired
+ideal code has its own chronological-provider cost c; deriving its B must
+use that code's actual per-call cost and include materialization reads.
+An honest-prover c_P is not automatically a bound for S. If both execute in
+the selected algorithm, their cost must be c_P+c_S as the earlier lead note
+requires. No simulator reads have been silently omitted from an asserted
+ideal budget. Task 2 is therefore closed as model accounting only, not as
+source cost closure or the budget for the FreshKS library join.
+
+### Task 3: chronological kernel and coverage
+
+The uniform coverage constant is EXACTLY
+
+```
+rho88 = choose(88,22) / choose(262144,22), about 2^-258.030985645.
+```
+
+No factor Q_P or 3 appears in this single selected-root kernel. C1/C2 each
+use <=22 original indices; folded u/4 uses a pullback of <=88. The
+round-32 `originalPositions_card` and its `total66_not_m88` obstruction
+are reused unchanged. `conditional_coverage88` allows an arbitrary root
+choice depending on the earlier history and averages normalized history
+weights; `coverage_campaign` then gives `(Q_H+1)*rho88`. Q_H+1 retains the
+possibly unqueried final candidate, as the existing candidate-accounting
+lemmas require.
+
+This computes/composes the mathematical KERNEL. It does not prove that
+source Q22 selection has that conditional law, that a root's historical
+union equals one producing-instance schedule, or that accepted reuse with
+partial overlap lies in coverage OR the charged SHA-256 preimage event.
+Those remain the chronological event joins. SavedRootUnique/LabelUnique
+and a total 66 bound alone do not supply them. No new hypothesis stating a
+small ReusedAccept probability is introduced.
+
+### Task 4: absolute/normalised expression and exact region
+
+Let M=`reductionMultiplicity`, N=2^256,
+`F=(1-poleCap*M/N)^(-8*Q_P)`,
+`B=Q_H+c_P*Q_P+c_sample*Q_P+1111`, and
+`E=reuse+wh+sim+erase+aliasError`. The expression audited this round is
+
+```
+U = F * (Q_H*capMax + verifierCharge40 + 975*capMax
+         + c_sample*Q_P*capMax + 2^-126 + 2^-454
+         + 6*B^2/2^256 + E).
+```
+
+Absolute test: `U <= (Q_H+1)/2^100`.
+Normalised test: `U/(Q_H+1) <= 2^-100`, including Q_H=0.
+The contract uses the NORMALISED form; Q_P is a separate free-observation
+budget, not adversary work. The contract also requires Q_H<=2^150.
+
+For poleCap*M<N, the EXACT rational region for THIS EXPRESSION is
+
+```
+mu = (Q_H+1)/(2^100*F)
+     - Q_H*capMax - verifierCharge40 - 975*capMax
+     - c_sample*Q_P*capMax - 2^-126 - 2^-454
+     - reuse - wh - sim - erase - aliasError;
+6*B^2 <= 2^256*mu.
+```
+
+Every listed share is subtracted before the collision allowance. This is
+`fallback_region_iff`; no square-root rounding or old Q_H>=Q_P*c_P
+shortcut is used. It is an exact PARAMETER-DEPENDENT threshold test, not a
+numerical endpoint threshold. `fallback_fails_through_27` proves the
+small-Q failure even when all the remaining errors are optimistically zero;
+`baseline_minimum` proves the exact first passing integer 28 for Q_P=0,
+E=0. At Q_H=27 the normalised upper/lower enclosures both exceed 2^-100;
+at 28 both are below it (see NUMERICS.json). No claim is made that all
+larger budgets pass: the quadratic collision term still limits the region.
+
+The reuse, WH, simulator, erasure and alias quantities have NOT been bounded
+from the permitted guard Props. Even the identification of a single shared
+collision event across all future joins needs to be checked; U is not a
+proved endpoint expression merely because its arithmetic is audited.
+Therefore a FULL four-parameter (Q_H,Q_P,c_P,poleCap) region and numerical
+full-RHS threshold are NOT established. Setting the unknown errors to zero
+would silently change the claim. No such substitution is used for an RR
+claim. The exact rational baseline table is explicitly optimistic arithmetic,
+not an RR probability table.
+
+Pole cap for the deployment-facing candidate is **1088**, tied to the client
+pin **ea976ef67b6**. The host lead note reports the privacy lane's emitted
+`PoleSetBound1088` at local unpushed `e5dd16514b1`, with PlatformWord64,
+StdSortPermutationSorted and StdDedupConsecutiveSet. That result is reused
+as a REPORT, not imported/claimed recompiled here. Raw-chi/K association,
+PoleAfterCommit log-index attachment and the public hybrid density still
+remain named obligations. Delta at 1088 is about 2^-113.912537156; F stays
+explicit. The symbolic statements specialize to 1088 using the existing
+`deltaBar_1088_range`. 856 is optional and UNPROVED on that client;
+no new numeric row here uses 856. A later client-side prover change,
+owner-approved, that changes the pole count changes these RR figures and
+requires recomputation. Prior round-32 exponential enclosures are reused;
+exp(8*Q_P*delta) is a lower bound, not an upper bound on F.
+
+### Full checks and guard mapping
+
+The round-19 interface remains SUPERSEDED on the five round-23 repairs.
+Earlier round-19 satisfiers on those points were toy-only, never faithful
+simulator instances. This round does not replace any repaired guard with
+an event-bound assumption. There is NO full RR_honest #check to map: no
+such theorem was proved. `AspisRR33Audit` prints full checks for every new
+composed component, mapped below; the remaining endpoint obligations retain
+the existing guard-table statuses rather than being hidden in a structure.
+
+| Full component-check binder | Guard/precondition, justification and current status |
+| --- | --- |
+| accepted_prefix_attached: D/P/B/H | Data; actual NEW library program and oracle |
+| same: budget | Named total-work precondition; model derivation above, source/ideal instance OPEN |
+| same: accept/clean/hit | Event-domain restrictions of an implication, not assumed conformance or small-mass facts; exact clean accepted behaviour is the named task |
+| total_work: sample/entry/nc/pc/adv/D and costs | Data for the actual model game; no independent shadow adversary budget |
+| same: entryCap | NEW LOCAL COST interface authorized by task 2's source-call-cost precondition. Violator query_entry_fails_zero; satisfier empty_entry_cost. Source instance OPEN at ea976ef67b6; toy does not discharge it |
+| same: sampleCap | Existing SamplerQueryCap row (round 31); sampler_one_query_cap / sampler_query_violates and sampler_free_iff_cap_zero supply existing guards. Source instance OPEN |
+| same: budget | One runtime hashCalls<=Q_H plus separate proverCalls<=Q_P. No HashLimit in addition; total-work conclusion is derived |
+| conditional_coverage88 / coverage_campaign: weights/chosen/opened/candidates | Mathematical data for conditional finite kernels; root selection can depend on prior history |
+| same: nonnegative/normalized | Probability-weight domain for finite averaging, not a conditional freshness assumption |
+| same: cap/count | Mathematical <=88 historical-union and <=Q_H+1 candidate preconditions of task 3. One-schedule cap proved in round 32; source historical-union INSTANCE OPEN. Existing tested/including_final accounting supplies candidate count only after source decoder attachment |
+| fallback_region_iff / campaignPoleFactor_ge_one: range | Exact pole domain poleCap*M<N; at 1088 existing compiled range proof |
+| fallback_fails_through_27: nonnegative/small | Explicit arithmetic domain, nonnegative aggregate errors and Q_H<=27 |
+| all fallback checks: five residuals | DATA, not hypotheses bounding the corresponding events |
+| Endpoint's retained S1Fixed poleCap / S2Plus32 / S3 / S4 / S6Prime / DrawsFresh / DrawsCausal | Repaired guard/model interfaces retained; no production joint instance established in this round |
+| Endpoint's ChronologicalProviderFixed / ConditionalTableLawFixed / OperationalRealizationFixed | Existing same-code chronology/law/public projection guards retained; source instance OPEN |
+| Endpoint's SourcePathsFixed / DecoderPathsFixed / observer admissibility / structural S budget | Existing repaired guards retained; prefix-to-final operational instance and actual c_S OPEN |
+| Endpoint's PoleSetBound / PoleAfterCommit / HonestCompilerIdentities / public hybrid / KS contracts / WH | Existing named obligations retained. 1088 cardinality reported as above; compiler identities remain over ModelRel/Rspend+, not arbitrary Rspend |
+
+No change is claimed to the joint toy's failure to meet meaningful S1/public
+hybrid density for the real client. A toy's normalization/cost satisfier
+cannot establish those source properties.
+
+### Validation, failures and next deliverable
+
+`RR-LEAN-ROUND33-COMPILES.json` records all 16 attempts, exact targets,
+arguments including LEAN_PATH, committed input-source snapshot SHA/revision,
+exit, wall time, peak RSS, swap, cgroup limits/admission/memory events, and
+complete #check/#print axioms output. The source revision field denotes a
+committed snapshot of the exact input file; these compile commands did not
+print a runtime git HEAD. `FINAL.json` matches every final source SHA to
+its clean successful receipt. Six/six final modules compile on X20.
+Every final theorem uses only propext, Classical.choice, Quot.sound;
+there are no emission externals or added axioms. All scopes were sequential,
+8 GiB, MemorySwapMax=0, checked against HOLD immediately before launch.
+Peak observed RSS was 4,408,216 KiB; all time.log Swaps entries are zero.
+No memory kills, raised caps, debug arithmetic gates or unchanged full
+regressions occurred.
+
+Failures retained: work-1 could not find lean on PATH (exit 127); replaced
+with the pinned absolute toolchain path. Work-2 had a no-progress dsimp;
+removed. Region-1 used a reserved identifier; renamed. Region-2 rewrote a
+subtraction under multiplication in the wrong order; replaced by an explicit
+collision-share equivalence. Prefix-1..4 hit deterministic elaborator
+heartbeats, diagnosed as transcript normalization and replaced symbolically,
+not by raising limits. Final focused audit ran ONCE after components were
+green; it is not a frozen package replay. Cached X20 library/previous lane
+objects and the cited cost inventory/round-32 numerical pole enclosures
+were reused. No runtime/adversarial/reproducible-build suite was rerun for
+these unrelated model additions.
+
+Next deliverable: prove extractor-view/private-coin transport from the actual
+RR original log to the canonical recorded/enriched NEW experiment, then
+localize its accepted attached prefix on the repaired chronological origins
+and exact final observer. Separately attach the source whole-call cost and
+the historical per-root opening union plus conditional Q22/preimage law.
+Only after those joins can the guarded RR_honest endpoint, its full #check
+mapping, and its full numerical four-parameter region be stated honestly.
+
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
+
+## Lead review of round 33 (zk-11, 17 November 2026)
+
+Accepted as partial. 6/6 clean, all compiled in X20. Proved:
+- accepted_decodes: Decodes40 follows from acceptance, collision cleanliness and the total pre-verifier budget, with no decoding premise on the caller;
+- the exact accepted-prefix transcript attachment;
+- the model work ledger;
+- the conditional m = 88 coverage kernel (rho88 ≈ 2^-258.03);
+- the fallback arithmetic, stated with poleCap as a parameter and the deployment-facing candidate at 1088, tied to the client pin.
+The (a)/(b)/(c) rule: (c) APPLIES for now. The join of accepted_hit_in_prefix to FreshKS is not proved, so 975·capMax stays. fallback_fails_through_27 proves the expression fails for EVERY Q_H ≤ 27, for all call budgets and all nonnegative residuals. baseline_minimum gives 28 as the first passing value ONLY for the optimistic baseline (Q_P = 0, unknown residuals set to zero). The record correctly refuses to call 28 a threshold for the full endpoint.
+Consequence for the contract (AGENTS.md section 2): under (c), RR_honest CANNOT meet the per-query metric ε ≤ (Q_H+1)/2^100 for Q_H ≤ 27, whatever else is proved. So for the RR row to meet the release target at every Q, the join of type (a) is REQUIRED, not an optimisation. If it cannot be proved, the RR row is reported with its exact failing range. The target is not redefined to start at 28.
+Next: the extractor-view transport of FreshKS into the repaired prefix classifier (the join); then attaching the source costs to B; the chronological reuse and preimage joins; and the endpoint.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
