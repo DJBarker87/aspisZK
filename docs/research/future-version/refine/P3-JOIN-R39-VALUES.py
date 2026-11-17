@@ -8,6 +8,11 @@ old=(rec/'P3-JOIN-R37-GENERATE.py').read_text();exec(old[old.index('def subcell(
 def add(a,b):return reduced(plus(a,b))
 def sub(a,b):return tuple((x-y)%p for x,y in zip(a,b))
 def scale(a,k):return tuple(x*k%p for x in a)
+ordinary_cell=cell
+def cell(name,c,x,a):
+ if a==zero:
+  return (f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(c)} := by\n  rw [show {w(zero)} = (0:WideExact) from rfl,mul_zero,add_zero]\n',c)
+ return ordinary_cell(name,c,x,a)
 mods=[];summary=[]
 for i,q in enumerate(qs):
  stem=f'Second{i:02}';base=10055+832*i;off=base+672
