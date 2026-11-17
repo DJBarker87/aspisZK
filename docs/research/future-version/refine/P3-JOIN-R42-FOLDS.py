@@ -4,10 +4,6 @@
 from pathlib import Path
 exec(Path('docs/research/future-version/refine/P3-JOIN-R36-ARITHMETIC.py').read_text().split('specs=[]')[0])
 # One bounded subtraction of eight base-field coordinates.
-def subcell')[1].split('mods=')[0].join(['def subcell','']) if False else 'pass',ns)
-s37=Path('docs/research/future-version/refine/P3-JOIN-R37-GENERATE.py').read_text()
-start=s37.index('def subcell');stop=s37.index('\n',s37.index('return ',start))
-# subcell is small; shared operation convention is reproduced explicitly.
 def subcell(name,a,b):
  raw=tuple(x-y for x,y in zip(a,b));r=reduced(raw)
  s=f'theorem {name} : {w(a)} - {w(b)} = {w(r)} := by\n  ext <;> norm_num [word,wideU,qm31R]\n'
