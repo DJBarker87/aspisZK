@@ -31,17 +31,28 @@ theorem row0_violator (x : Public) (s v : State) :
   obtain ⟨j,c1,w,lt,_⟩ := good 0 s v rfl
   omega
 
+theorem start_ne_challenge (x : Public) (c1 t : State) :
+    Fixed.semanticStartAddress x c1 ≠ Fixed.challengeInput t := by
+  intro eq
+  have len := congrArg List.length eq
+  simp only [Fixed.semanticStartAddress,Fixed.challengeInput,
+    AspisR1.RawTranscriptFrameBytes.publicInit,List.length_append,
+    List.length_singleton,bytes_length] at len
+  have domain : AspisR1.RawTranscriptFrameBytes.semanticDomain.length = 38 := rfl
+  rw [domain] at len
+  omega
+
 /-- Nonempty local satisfier. This guards ONLY the missing row-zero receipt;
 it deliberately makes no assertion that s is derived from that receipt. -/
 theorem row0_satisfier (x : Public) (c1 w s v : State)
-    (different : ∀ t, Fixed.semanticStartAddress x c1 ≠ Fixed.challengeInput t) :
+    :
     Row0BeforeChallenge x
       [(Fixed.semanticStartAddress x c1,w),(Fixed.challengeInput s,v)] := by
   intro i t a hit
   cases i with
   | zero =>
     have eq := congrArg Prod.fst (Option.some.inj hit)
-    exact False.elim (different t eq)
+    exact False.elim (start_ne_challenge x c1 t eq)
   | succ i =>
     cases i with
     | zero => exact ⟨0,c1,w,by omega,rfl⟩
@@ -77,6 +88,7 @@ theorem code_satisfier : CodeRow0BeforeChallenge Round49.emptyCode := by
   intro seed x h H i s v hit
   simp [Round49.emptyCode,eval] at hit
 
+#print axioms start_ne_challenge
 #print axioms row0_violator
 #print axioms row0_satisfier
 #print axioms code_violator
