@@ -25,11 +25,11 @@ initialize facts : SimplePersistentEnvExtension (Expr × Name) (Std.HashMap Expr
       return s }
 
 elab "terminal_cell " n:ident " key " key:str : command => do
-  let name ← realizeGlobalConstNoOverloadWithInfo n
+  let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo n
   modifyEnv fun env => cells.addEntry env (key.getString,name)
 elab "terminal_fact " n:ident : command => do
-  let name ← realizeGlobalConstNoOverloadWithInfo n
-  let ci ← getConstInfo name
+  let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo n
+  let ci ← liftCoreM <| getConstInfo name
   let some (_,lhs,_) := ci.type.eq? | throwError "expected equality theorem"
   modifyEnv fun env => facts.addEntry env (lhs,name)
 
@@ -57,7 +57,7 @@ elab_rules : term
       let mut e ← elabTerm root none
       synthesizeSyntheticMVarsNoPostponing
       e ← instantiateMVars e
-      for step in steps do
+      for step in steps.getElems do
         let (_,children) ← operation (← shape e)
         let k := step.getNat
         unless k < children.size do throwError "invalid structural subterm path"
@@ -119,11 +119,11 @@ private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
         let (w,p) ← certify args[i]!
         vals := vals.push w
         proofs := proofs.push p
-      let mut key := op
-      for w in vals do key := key ++ ";" ++ (← digitsKey w)
-      if op == "pow" then key := key ++ ";" ++ toString args[1]!.natLit!
-      let some name := (cells.getState (← getEnv)).get? key
-        | throwError "missing named terminal cell {key}"
+      let mut cellKey := op
+      for w in vals do cellKey := cellKey ++ ";" ++ (← digitsKey w)
+      if op == "pow" then cellKey := cellKey ++ ";" ++ toString args[1]!.natLit!
+      let some name := (cells.getState (← getEnv)).get? cellKey
+        | throwError "missing named terminal cell {cellKey}"
       let cell := mkConst name
       let some (_,_,rhs) := (← inferType cell).eq? | throwError "invalid cell theorem"
       let joined ← if op == "pow" then do
