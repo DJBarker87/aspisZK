@@ -1,0 +1,61 @@
+import AspisCombinedOrder30
+import AspisPoolWithdrawalDelta
+
+namespace AspisRefine.Pool.VaultConfig
+open Aeneas Aeneas.Std AspisX2
+
+/-- Configuration decoded by the pinned legacy-token parser. -/
+def Clean (t : vault.LegacyTokenAccountV1) : Prop :=
+  t.has_delegate = false ∧ t.delegated_amount = 0#u64 ∧
+  t.has_close_authority = false ∧ t.is_native = false
+
+/-- The copied post-CPI check establishes the configuration; no Token-program
+initialization semantics are presumed to obtain this returned-copy fact. -/
+theorem checked_copy
+    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (program pool mint : solana_pubkey.Pubkey)
+    (account : solana_account_info.AccountInfo) (copy : account_write.AccountCopyV1)
+    (h : processor.require_initialized_empty_vault_copy_v1 program pool mint account copy = .ok (.Ok ())) :
+    ∃ token canonical tokenProgram authority vaultBump authorityBump,
+      vault.parse_legacy_token_account_v1 copy.copied_data.deref = .ok (.Ok token) ∧
+      vault.pool_v1_vault_token_account_address program pool = .ok (canonical,vaultBump) ∧
+      vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok tokenProgram ∧
+      vault.pool_v1_vault_authority_address program pool = .ok (authority,authorityBump) ∧
+      account.key = canonical ∧ copy.copied_owner = tokenProgram ∧
+      token.mint = mint ∧ token.authority = authority ∧ token.amount = 0#u64 ∧ Clean token := by
+  unfold processor.require_initialized_empty_vault_copy_v1 at h
+  trace_steps h
+  all_goals
+    refine ⟨_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,
+      key_eq_of_ne_false eqContract _ _ (by assumption),
+      key_eq_of_ne_false eqContract _ _ (by assumption),
+      key_eq_of_ne_false eqContract _ _ (by assumption),
+      key_eq_of_ne_false eqContract _ _ (by assumption),?_,?_,?_,?_,?_⟩
+    all_goals first | assumption | (simpa using (by assumption : ¬ _))
+
+/-- Existing canonical accounts are validated, rather than recreated. -/
+theorem existing_plan_checked (program pool mint : solana_pubkey.Pubkey)
+    (account : solana_account_info.AccountInfo)
+    (h : processor.plan_vault_initialization program pool mint account =
+      .ok (.Ok .InitializedEmpty)) :
+    processor.require_initialized_empty_vault program pool mint account = .ok (.Ok ()) := by
+  unfold processor.plan_vault_initialization at h
+  trace_steps h
+  all_goals assumption
+
+/-- This is a genuine no-CPI branch for every runtime, including logging runtimes. -/
+theorem existing_initialization_no_calls {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (r : R) (program pool : solana_pubkey.Pubkey)
+    (mint account token payer system : solana_account_info.AccountInfo)
+    (payerOwner : solana_pubkey.Pubkey) :
+    processor.initialize_vault_account inst r program pool mint account token payer payerOwner system
+      .InitializedEmpty = .ok (.Ok (),r) := by
+  rfl
+
+#check @checked_copy
+#print axioms checked_copy
+#check @existing_plan_checked
+#print axioms existing_plan_checked
+#check @existing_initialization_no_calls
+#print axioms existing_initialization_no_calls
+end AspisRefine.Pool.VaultConfig
