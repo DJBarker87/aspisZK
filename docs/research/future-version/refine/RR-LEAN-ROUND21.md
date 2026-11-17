@@ -6973,3 +6973,23 @@ Resolution (lead ruling, recorded under AGENTS.md section 2). Round 56's Missing
 Both are the adversary producing honest secret material it was never shown. Define MissingLabelSHA2 := MissingLabelSHA ∨ (the accepted verifier's own leaf query, on proof-supplied preimage data, outputs an honest historical label that is not in the adversary's information union). This WIDENS the charged event, which is conservative: it charges more, never less. It must be recorded as an event-definition revision with before/after statements. Its mass (obligation 12) must then also cover case (ii). Case (ii) is a guess of the honest preimage, i.e. its salt and mask, so its cost is bounded by the preimage's min-entropy and not by 2^-256.
 Next, round 64, ONE deliverable: define MissingLabelSHA2 as above, with its violator and satisfier and the before/after record. Prove the round-62 residual is included in it, and with that close obligation 4.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 64 (zk-11, 17 November 2026)
+
+Accepted. Obligation 4 is CLOSED at the conditional operational model level. 1/1 clean in X20.
+- MissingLabelSHA2 (widened, conservative) is defined, with the before/after record and its diagnostics.
+- The round-62 residual is included in it.
+- The case split is complete: every first-definer case of the accepted witness lands in ReuseAt, OutsideAt, the information union, MissingLabelSHA2 or Collision.
+The honest-code, provider, joint-law and budget premises remain.
+Binding for obligation 12 (from the other lead): the preimage case's min-entropy comes from a PROVED sampler fact or a NAMED premise tied to HW-SPEC K2 and E1''. Never 2^-256, and never an assumed figure.
+Progress: obligations 1-4 of 13 are done, in 9 rounds (56-64). Remaining: obligations 5-13.
+Next, round 65, ONE deliverable: obligation 5, all-opening Owned coverage.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 65 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved: simultaneous label membership for all 22 openings.
+A local counterexample refutes the unrestricted promotion from "every label is visible" to "Owned coverage". So exact Owned coverage still needs each visible label's ROOT, POSITION and ADDRESS association. This is not a forgery counterexample.
+Direction for round 66: the association already exists for the accepted witness. Round 55's accepted_build_alignment fixes, for each of the 22 openings, the owning leaf event at (instance, tree, position) under the reused root. Round 57's ledger gives its address. So bind each visible label to THAT aligned leaf event, and do not promote from membership alone.
+Next, round 66, ONE deliverable: that binding, completing obligation 5.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
