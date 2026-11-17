@@ -1,4 +1,4 @@
-import AspisPaymentDigestAgreement
+import AspisPaymentValidationAgreement
 
 set_option autoImplicit false
 namespace AspisRefine.Payment.Codecs
@@ -8,15 +8,16 @@ def poolCommon (p : AspisX1.aspis_statement.pool_v1.payment_relation.CommonPubli
     AspisX2.aspis_statement.pool_v1.payment_relation.CommonPublicV1 :=
   ⟨p.pool,p.deployment_domain,p.anchor_sequence,p.anchor_root,p.nullifier,p.asset_id⟩
 
-theorem digest_canonical_agreement (a : Array U32 8#usize) :
-    AspisX2.aspis_statement.pool_v1.payment_relation.digest_is_canonical a =
-    AspisX1.aspis_statement.pool_v1.payment_relation.digest_is_canonical a := by
-  unfold AspisX2.aspis_statement.pool_v1.payment_relation.digest_is_canonical
-    AspisX1.aspis_statement.pool_v1.payment_relation.digest_is_canonical
-    AspisX2.aspis_core.field.P AspisX1.aspis_core.field.P
-  rfl
+theorem transfer_discriminant_agreement :
+    read_discriminant AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer =
+    read_discriminant AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer := by rfl
 
-#print axioms digest_canonical_agreement
+theorem withdrawal_discriminant_agreement :
+    read_discriminant AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal =
+    read_discriminant AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal := by rfl
+
+#print axioms transfer_discriminant_agreement
+#print axioms withdrawal_discriminant_agreement
 
 theorem payment_header_agreement (a : Array U8 216#usize) (magic : Array U8 4#usize)
     (kind : AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind) :
@@ -26,7 +27,7 @@ theorem payment_header_agreement (a : Array U8 216#usize) (magic : Array U8 4#us
   cases kind
   all_goals
     rw [mapDecoded_outer]
-    simp only [AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.read_discriminant,
+    simp only [transfer_discriminant_agreement,withdrawal_discriminant_agreement,AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.read_discriminant,
       AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.read_discriminant,poolPoolV1TransitionKind,
       AspisX1.aspis_statement.pool_v1.payment_relation.require_header,
       AspisX2.aspis_statement.pool_v1.payment_relation.require_header,
@@ -71,8 +72,7 @@ theorem common_read_agreement (a : Array U8 216#usize) :
   rw [mapDecoded_outer]
   simp only [AspisX1.aspis_statement.pool_v1.payment_relation.decode_common,
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_common,
-    AspisX1.aspis_statement.pool_v1.payment_relation.validate_common,
-    AspisX2.aspis_statement.pool_v1.payment_relation.validate_common,
+    common_validation_agreement,
     AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
     AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
     AspisX1.aspis_statement.pool_v1.payment_relation.AMOUNT_OR_RESERVED_OFFSET,
