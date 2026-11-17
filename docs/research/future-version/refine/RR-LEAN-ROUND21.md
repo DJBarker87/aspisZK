@@ -4992,3 +4992,182 @@ The witness: identical execution permits DIFFERENT observer choices. Reused and 
 (c) is retained, and the vacuity check from round 37 stays OPEN.
 This is a game-definition gap, not a proof gap. The fix is to FIX the draw observer by definition: the simulator's own draw log, i.e. a fixed instrumenter over the simulator program. That is legitimate because the simulator is a construction of the proof, not deployed code. I have asked the privacy lead whether their conformance model (codex/pv-sim-conf-20261116) already defines it, so the two lanes do not diverge. Round 40 waits for that answer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 40 — fixed PVSim.Round23 draw observer (17 November 2026)
+
+One deliverable: the RR observer instance for the instrumented model run and
+its round-37 simulator charge. Read the accepted round-39 lead review above;
+merged origin/future-version bd9fefde3ba before work. Client pin remains
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (client-side prover change,
+owner-approved). No Rust or emitted Lean was edited.
+
+### Fixed construction, exact provenance, and claim
+
+The privacy lead's `832084b4ad9` files were read using `git show`, including
+round23/REPORT.md (observer/admissibility table) and DECLARATIONS.json.
+`lean/refine/LeafInstance.lean` and `lean/refine/Instrumented.lean` are BYTE
+IDENTICAL copies, with their original import/module names and namespace,
+not a second instrumenter. Their SHA256s are respectively
+`4bcb3d708aa204f34f81a38574c171956d24327ad438a3ecc7265d55001381ce` and
+`398ba8067e461dd786d9810e623c9a0a125b76a69f6e694bef2535d78cca83c4`.
+RR-LEAN-ROUND40-INPUTS.json records the exact source paths, hashes of both
+reports, the Rust files inspected, and 35 byte-matched existing contract
+sources from the privacy lead's INPUTS.json. The copies compile in X20.
+
+`AspisRR40FixedObserver.lean:20` defines the game observer `Round40.own T`
+by `Round37.produced T PVSim.Round23.drawn`. There is no free draw observer
+in the new instance. Its tape is exactly `PVSim.Round23.Run`; its simulator
+is exactly `PVSim.Round23.simulator runs`, with the independently supplied
+DATA law `runs` still open. `drawn` (Instrumented:163), `source.draws` (:148)
+and `drawData` (:107) share the same definition. The original
+`draws_admissible` theorem (:180) is compiled, not replaced by a new contract.
+Event:20, Run:29, step:67 and execute:80 are copied unchanged; scope:164,
+trace:167, openedObserver:168 and pole:169 remain the privacy lead's originals.
+
+`Round40.observer_gap_empty` (:24) proves, for every trace T and every RR run r,
+
+```
+¬ Round38.ObserverGap (Round37.produced T PVSim.Round23.drawn) (Round40.own T) r.
+```
+
+This is pointwise on the entire parsed/unparsed domain, with no support,
+parsing, observer inclusion, admissibility or small-mass hypothesis. It
+closes the round-38 comparison residual for THIS fixed observer. It does not
+assert that all arbitrary historical observer choices agree.
+
+`Round40.fixed_simulator_mass` (:47) specializes round 37 to that observer,
+that tape, the privacy lead's simulator, and `PVSim.Round23.path`. Its exact
+full statement and proof are in RR-LEAN-ROUND40-STATEMENTS.md; the elaborated
+statement is in RR-LEAN-ROUND40-COMPILES.json. For the same experiment T,
+extractor coins and final simulator-origin event, it proves
+
+```
+lazyMean (observe T) emptyTable
+  (fun r => coinScore (fun rr coins =>
+    FreshKS (Round40.own T) rr coins ∧
+    FinalOriginHit .simulator (fun _ => whole r.2) r.2)
+    (r.2.log,r.2.output)) ≤ kappa Q.
+```
+
+The simulator arm has no `capMax` multiplier and no observer-gap allowance.
+This is a conditional MODEL theorem for the instrumented model run. It is
+not an unconditional source-instance discharge or a composed RR endpoint.
+
+### Required refusal check at the moved pin
+
+At dd3a383a63f, prover.rs:1399-1407 adds the round-9 extra-mask/early16/guard3
+refusal; :459-465 puts trace_guard and guard4 before public_check and
+publish_compact (:466). `semantic_error` (:398-402) maps ActivePole to
+Rejected with r1p-check; retry_attempt (:941-959) retries Rejected, returns
+only a successful proof, and aborts on other errors. host_semantic.rs:321-327
+retains C1 and challenge work before its helper can refuse. These are source
+READINGS, not a Lean source-to-model refinement. Refused attempts publish
+nothing, but the private/oracle work already reached must survive.
+
+The named interpreter already has the required representation and retention:
+
+- `attempts` (:43) filters only by Event.prefix, never result/publication.
+  AttemptPublic.none is a digest-only prefix, not a fabricated precommit;
+  no reached public-prefix read is represented by no prefix event. Each
+  entered/reached retry prefix remains in chronological event order.
+- `privateValues` (:86) collects label and salt bytes at EVERY save, including
+  saves before a refusal. It never selects only opening events or successful
+  attempts. No absent future save/opening must be fabricated at a cut.
+- `receivedRoots` (:92) traverses EVERY query, including cached responses,
+  using the evolving table; neither bottom nor later publication filters it.
+  A guard3 stop is a shorter reached event sequence; a guard4 stop retains
+  its longer query prefix. `execute` folds the same reached events without
+  clearing the table/log on a refusal. Prefix answers are public metadata,
+  separately retained by publicData, as in the original model.
+- Run.result is separate DATA. Setting it to none does not change drawData.
+  Refusal alone emits no opening/publication event. A whole-call retry is
+  represented by concatenating reached event prefixes, not resetting them.
+
+The new model lemmas `result_independent` (:30), `attempts_append` (:36), and
+`privateValues_append` (:42) prove precisely result-independence and prefix
+retention through concatenation, without assuming success or conditioning on
+publication. No interpreter change is required for these model facts; no
+privacy-lead diff was needed or applied. This check does NOT certify that a
+Rust event provider actually emits all those prefixes/saves/queries. That
+source join remains open, including consumed entropy before a save and all
+new guard cuts. Run.coins retains raw consumed coins; privateValues is the
+specified save-time projection, not a claim that arbitrary entropy is already
+attached to saves. The source provider, tape-to-save provenance and
+conditional value law remain exactly the REPORT.md boundaries.
+
+### Hypotheses and what remains open
+
+The gap/retention lemmas have no Prop premises. Mathematical/data parameters
+are the trace/run, public input/history, result, and event lists.
+The mass theorem retains precisely round 37's named preconditions:
+
+| Premise | Meaning and justification |
+|---|---|
+| provider: ChronologicalProviderFixed n c code | Complete causal code/read attachment; retained round-37 construction premise, not discharged by observer fixing |
+| law: ConditionalTableLawFixed (PVSim.Round23.simulator runs) n code | SAME joint run/record law for the fixed model interpreter; retained provider-law premise |
+| source: SourcePathsFixed (PVSim.Round23.simulator runs) PVSim.Round23.drawn PVSim.Round23.path | Producing-read/drawn-root/path association; retained round-37 path premise, now with both observers fixed |
+| budget: all H, firstReads of erased T ≤ Q | Named round-37 total-read bound, including failed attempts |
+| decoder: all H and actual visits, DecoderPathsFixed at canonical selected starts | Retained selected successful decoder association on the same experiment, final whole and history |
+
+These are not new assumptions or discharged source facts. In particular a
+Run field carries none of them. The open DATA law is not asserted to be
+source-generated by the new observer theorem. No new hypothesis contains the
+observer-gap conclusion. No claim of uniformity, freshness, causality or
+whole-client conformance follows from the definitional observer equality.
+
+OUT OF SCOPE: the same-site verifier-ledger comparison; reuse k ≤ 8; the
+endpoint. The round-37 vacuity/source reachability check remains open beyond
+fixing the observer. Conformance of Run/Event to the Rust prover stays open.
+For a composed whole-game result, conservative route (c), its B*capMax term,
+exact region and total budget remain available and are not removed by this
+simulator-arm instance.
+
+### Validation and reused evidence
+
+All compile launches checked absence of W/p0/HOLD immediately before launch,
+used a unique fv_slot scope at FV_CAP_G=8, high=6 GiB, max=8 GiB and swap=0,
+Lean 4.36.0-rc2 `-j1 -M7000 -DElab.async=false`, and the X20 path of record:
+rr/objs-x20 first, then rebuild-x20/final/lean_path_verifier_bind.txt.
+No retired overlay is on the path. Fresh copies of source were compiled
+from committed revision `07fea93906ecdd0f242f0c09aa3193e5a6d5d632`.
+
+| Target | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| LeafInstance | rr-r40-leaf-1 | 0 | 0:01.62 | 4391152 | 0 |
+| Instrumented | rr-r40-instrumented-1 | 0 | 0:01.78 | 4401936 | 0 |
+| AspisRR40FixedObserver | rr-r40-fixed-1 | 0 | 0:01.68 | 4410400 | 0 |
+
+RR-LEAN-ROUND40-COMPILES.json contains every full command, target/source hash,
+revision, LEAN_PATH, exit, wall, peak RSS, swaps, cgroup limits/admission/events,
+and #print axioms output. Every new top theorem is audited there. The gap,
+result-independence and mass theorems use [propext, Classical.choice,
+Quot.sound]; append theorems use [propext]. Copied leaf/admissibility results
+also use subsets of those three. No external or additional axiom appears.
+The copied leaf theorem's existing supported/positive/distinct-label premises
+are unchanged; it is not part of the new mass proof.
+
+RR-LEAN-ROUND40-REUSE.json rechecks and cites all 214 unchanged source hashes
+against round-39 evidence (including rr-r39-observer-2), chaining to the
+round-37/38 successful receipts. No unchanged full regression, Rust/SBF,
+Aeneas or runtime suite was rerun. The failed local provenance lookup of a
+nonexistent top-level contract path on the privacy branch was corrected by
+checking its INPUTS.json; all 35 retained contract references match current
+source bytes. This was not a compiler failure. Landing review is recorded
+separately in RR-LEAN-ROUND40-LANDING.json.
+
+Remaining blocker: actual causal/source run law and path/decoder attachment,
+then the separate verifier-ledger comparison and reuse obligations.
+Next deliverable: attach the fixed model run/event provider to the guarded
+client's complete reached prefixes, or discharge the next separately assigned
+comparison. Status: target not yet established.
+
+## Lead review of round 40 (zk-11, 17 November 2026)
+
+Accepted. 3/3 clean in X20; 214 unchanged sources matched to their receipts.
+- The game's draw observer is now FIXED to PVSim.Round23.drawn, the privacy lead's named observer. The copied Instrumented.lean and LeafInstance.lean are byte-identical to the originals at codex/pv-sim-conf-20261116 832084b4ad9: I checked the sha256 of each pair (398ba806… and 4bcb3d70…). Nothing was forked.
+- For it, the observer-gap event is proved EMPTY, so round 37's kappa-only simulator charge now holds for the game's own observer. The round-37 vacuity check is CLOSED.
+- The refusal check (guard3/guard4) was done; refused attempts are retained correctly, and no interpreter change was needed.
+The scope is the instrumented MODEL run. Conformance of Run/Event to the Rust prover, and the provider and path premises, remain open on the privacy side.
+Next, round 41, ONE deliverable: the same-site verifier-ledger comparison. That completes the sharper FreshKS bound, with Q_H·capMax instead of B·capMax, for the fixed observer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
