@@ -109,7 +109,7 @@ assert result.v==expected
 (rec/'P3-JOIN-R43-DAG.json').write_text(json.dumps(dict(nodes=[dict(name=n.expr,op=n.op,body=n.body,value=n.v,args=[x.expr for x in n.args]) for n in nodes],parts=[x.expr for x in parts],circles=[[x.expr,y.expr] for x,y in cs],relation=relation.expr,query=query.expr,queries=[x.expr for x in qs],result=result.expr),indent=2)+'\n')
 # Every node has one arithmetic operation; shared predecessors are named.
 baseimports='import AspisPinnedProductCells\n'
-header=head+'open AspisR1\nattribute [local irreducible] word\n'
+header=head+'open AspisR1\n'
 params=[]
 for k,pair in enumerate([77,80]):params.append(f'def ProductParameter{k} : WideExact := {w(challenge(pair,4))}\n')
 mods=[];chunk=75

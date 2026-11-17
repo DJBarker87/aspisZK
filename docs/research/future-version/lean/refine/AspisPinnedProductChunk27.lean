@@ -4,7 +4,6 @@ noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase
 open AspisR1
-attribute [local irreducible] word
 def ProductNode2025 : WideExact := ProductNode2024 - (word 1 0 0 0 0 0 0 0)
 theorem ProductNode2025Value : ProductNode2025 = (word 380174507 0 0 0 0 0 0 0) := by
   unfold ProductNode2025
