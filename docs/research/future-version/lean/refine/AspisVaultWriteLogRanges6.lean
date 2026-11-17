@@ -160,7 +160,7 @@ theorem initialize_log_ranges {R : Type}
       simp only [List.append_assoc]
       refine ⟨_,rfl,?_⟩
       intro a start stop bytes answer member
-      simp only [List.mem_cons,List.mem_singleton,List.mem_nil,or_false] at member
+      simp only [List.mem_append,List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at member
       rcases member with member | member | member | member | member | member | member | member | member
       all_goals cases member
       all_goals first
