@@ -17,11 +17,11 @@ attribute [local instance] Classical.propDecidable
 
 /-- A fresh, successfully decoded start at a literal binary parent address.
 The model includes its 0x12 domain byte: 64 child bytes, 65 address bytes. -/
-def TermStart (a : Bytes) (T : Table Bytes State) : Prop :=
+def TermStart (a : Bytes) (T : Bytes → Option State) : Prop :=
   T a = none ∧ AspisRows40.FinalStarts.decFinal a T ≠ none ∧
     ∃ children : BinMerkle32Path.Children, a = BinMerkle32Path.nodeInput children
 
-theorem termStart_length (a : Bytes) (T : Table Bytes State) (h : TermStart a T) :
+theorem termStart_length (a : Bytes) (T : Bytes → Option State) (h : TermStart a T) :
     a.length = 65 := by
   obtain ⟨_, _, children, rfl⟩ := h
   exact BinMerkle32Path.nodeInput_length children
@@ -35,6 +35,7 @@ theorem absorb_payload_length (a : Addr SelectedTranscriptParams.L)
     (s : State) (label : AspisV8R19.DuplexFrames.Byte) (data : Bytes)
     (hp : parseAbsorb a = some (s,label,data)) : data.length = 31 := by
   unfold parseAbsorb at hp
+  dsimp only at hp
   split at hp
   · have he := Option.some.inj hp
     have hd : a.toBytes.drop 34 = data := congrArg (fun x => x.2.2) he
