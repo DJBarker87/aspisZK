@@ -27,7 +27,7 @@ theorem context_final_check_replay
     (message certificate : Slice U8) (hc : Join.CertificateSlice proof certificate)
     (claim rhs : aspis_core.field.wide_exact.WideExact) (cc : CanonE claim) (cr : CanonE rhs)
     (ec : absE claim = i.data.p1.eval i.data.alpha1)
-    (er : absE rhs = OraclePortStoredDecisionDraftC4.rhs2Of LiteralOpeningView.eK
+    (er : absE rhs = AspisFuture.StageD.rhs2Of LiteralOpeningView.eK
       (SelectedChallengeMap.rhoOf i.rho) (QueryResidualBridge.values i.data q))
     (geometry : verifier.QueryGeometry)
     (success : verifier.candidate.one_tx.final_sumcheck_checks (dig H) p message claim rhs
