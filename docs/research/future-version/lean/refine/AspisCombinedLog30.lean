@@ -4,6 +4,16 @@ namespace AspisRefine.Pool.Combined30
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.Result Logged28
 noncomputable section
 
+/-- Exact primitive WRITE append, including a returned ProgramError. An outer
+Aeneas abort/divergence remains an abort/divergence with no returned log. -/
+theorem write_returned {R : Type} (account : solana_account_info.AccountInfo)
+    (start stop : Usize) (bytes : Slice U8) (initial : List (Entry R))
+    (answer : core.result.Result Unit solana_program_error.ProgramError)
+    (h : account_write.write_account_data_v1 account start stop bytes = .ok answer) :
+    write account start stop bytes initial =
+      .ok (answer,initial ++ [.WRITE account start stop bytes answer]) := by
+  simp only [write,emit,h,bind_ok]
+
 def Entry.isWrite {R : Type} : Entry R → Bool
   | .WRITE _ _ _ _ _ => true
   | _ => false
@@ -95,6 +105,7 @@ theorem combined_log_exact {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     obtain ⟨writes,hl4,hwrite⟩ := terminalWrites_log _ _ _ _ _ _ _ _ hw
     exact ⟨pre,post,ix,infos,p,d,writes,hi,by simpa only [hl4,hl3,hl2,hl1,List.nil_append,List.append_assoc],hwrite⟩
 
+#print axioms write_returned
 #print axioms rootWrites_log
 #print axioms terminalWrites_log
 #print axioms terminal_stages

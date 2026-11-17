@@ -12,6 +12,8 @@ set_option pp.fullNames true
 #print axioms AspisRefine.Pool.Combined30.hostVerify_simulation
 #check @AspisRefine.Pool.Combined30.verifyTrace_simulation
 #print axioms AspisRefine.Pool.Combined30.verifyTrace_simulation
+#check @AspisRefine.Pool.Combined30.write_returned
+#print axioms AspisRefine.Pool.Combined30.write_returned
 #check @AspisRefine.Pool.Combined30.rootWrites_log
 #print axioms AspisRefine.Pool.Combined30.rootWrites_log
 #check @AspisRefine.Pool.Combined30.terminalWrites_log
