@@ -5780,3 +5780,146 @@ Accepted as an honest NEGATIVE endpoint round. 1/1 clean in X20. RR_honest is NO
 Reporting correction, accepted: the hybrid losses Y = Σ_j(εSim_j + εErase_j + εAlias_j) sit INSIDE the pole factor, i.e. F·(idealBound + Y). Earlier prose that put Y outside is superseded. This is a reporting fix; the contract and model are unchanged.
 Next, round 44, ONE deliverable: join (1), ReusedAccept ≤ (Q_H+1)·C(264k,22)/C(2^18,22) + its alias and label terms, for the instrumented run.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 44 — generalized kernel and receipt attachment; join (1) remains open (17 November 2026)
+
+**The one requested deliverable is not completed.** No theorem in this round
+establishes `Pr[ReusedAccept] <= (Q_H+1)*C(264*k,22)/C(262144,22)` plus
+named alias and label charges for the instrumented execution. In particular,
+the generalized kernel below is not presented as the accepted-event inclusion.
+The outstanding step is a proof obligation, not a newly adopted assumption.
+
+Merged `origin/future-version` first, fast-forward from bc37cbfb855 to
+85498159faf733755af0860d0af2ccc0f3aa5b3a. Read the round-43 lead review
+immediately above and the host's rr/LEAD-NOTES.md. Client pin remains
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (client-side prover change,
+owner-approved). Rechecked all three client source hashes from
+RR-LEAN-ROUND43-INPUTS.json against that pin's git objects: prover.rs
+`a2aaa87289f28290a564df7c5449a850bcd3eb3a4f2981a16b529dcaacef3605`,
+prover_guard3.rs
+`19495133547c00b589dd28a5e91760df57b0a50ff14e4e3423287177ae475825`,
+prover_guard4.rs
+`59c22b529ff8051b428842473e3e182a2bd9fb6e7311a73cfd2851027a1d536e`.
+No Rust, emission, existing Lean theorem or model definition was changed.
+
+### Exact claims and all hypotheses
+
+All new declarations are in `lean/refine/AspisRR44CoverageKernel.lean`.
+SHA256: `e4a3861659494ddea002dc048d3637b05d32b79d16753b10d18aef049cc2f149`.
+RR-LEAN-ROUND44-STATEMENTS.md contains the complete elaborated statements
+and axiom prints from the final clean compilation. The finite kernels use
+rational weights, as round 33 does; they are not yet the lazy probability
+law of VisitTrace.
+
+| Declaration, file line | Established | Every propositional hypothesis and justification |
+| --- | --- | --- |
+| coverage_nonneg, :22 | C(264*k,22)/C(262144,22) is nonnegative for every natural k | None |
+| coverage_le, :27 | The uniform-subset coverage fraction for one union is at most coverage k | opened.card <= 264*k; the historical-envelope premise, to be obtained from round 42 after instance/union attachment |
+| conditional_coverage, :39 | The same bound averaged over arbitrary normalized pre-candidate histories | Nonnegative weights; sum of weights = 1 (finite conditional probability kernel); each selected union has cardinality <=264*k (historical envelope). History is finite. Root choice and opened union are data fixed by that history |
+| coverage_campaign, :61 | Sum of those conditional kernels <= (Q_H+1)*coverage k | candidates.card <= Q_H+1 (named candidate budget); nonnegative, normalized weights per candidate (conditional kernels); cap for each selected union (historical envelope). History is finite. No independence between histories or candidates |
+| sha256_envelope, :83 | The existing single-uniform-SHA-label envelope <= coverage k + Q/2^256 | G.card <= Q (finite guesses); opened.card <=264*k (historical envelope). G contains Fin(2^256) labels. Calls RootCoverage.aspis_reused_root_opening_bound explicitly |
+| accepted_reuse_receipt, :101 | For the SAME deterministic VisitTrace execution and fixed Round40.own observer, accepted reuse supplies a parsed committed tree root and an actual invocation whose draw observer contains that root | ReusedAccept on that exact execution, the antecedent being decomposed. No source conformance, save membership, coverage, event-inclusion or probability-bound premise. H, T and extractor coins are data |
+
+`coverage k` is defined at :17. k remains an arbitrary natural parameter;
+no k=1, k<=8 or numerical k cap is assumed. The intended source of its
+instance interpretation remains W-INSTANCE-OWNERSHIP. Round42.original_union_bound
+is unchanged and its evidence is reused; this round does NOT infer an
+instance identity merely from a received root value.
+
+These are model counting and deterministic observer lemmas, not emitted-code
+refinements or a composed security theorem. The SHA specialization is ONLY
+for one uniform SHA-256 label. It is neither a multi-path preimage estimate
+nor a bound for Poseidon2 labels. No 2^-256 term is attributed to Poseidon2.
+
+### Why the event join is still missing
+
+The actual receipt theorem follows RootSplit.ReusedAccept -> RootSplit.Reused
+-> Round37.produced_at -> membership in the actual invocation list. This
+removes a possible observer-equality assumption from that small step. It
+does not use acceptance to establish an authenticated opening or a label hit.
+
+The two carriers are still distinct: PVSim.Round23.drawData.roots is
+`receivedRoots`, collecting received values at query events (Instrumented.lean:
+receivedRoots/drawData), while Round42.savingCalls filters completion **save**
+events keyed by CommitmentId. Received derivation values must be associated
+with the correct saved commitment instance, with other coincidences assigned
+to an explicit alias event. Saved-root/label immutability alone does not
+perform that association. This is a description of the unproved step, not
+a counterexample to the intended bound or to the intended client.
+
+Next, successful merged authentication must imply either that all original
+Q22 positions lie in the corresponding historical saved/opened union, or
+that a genuinely unopened SHA leaf label is recovered/guessed, or a named
+alias/collision event occurs. The exact event partition, its chronological
+missing-label/path union accounting, and its mapping to pre-candidate Q22
+conditional subset kernels have NOT been proved here. In particular:
+
+- `coverage_campaign` still takes abstract candidates; the existing generic
+  tested/including-final count is not an implementation of their transcript
+  classifier or probability transport.
+- No final adaptively selected proof is assumed uniform. Such an assumption
+  would bypass the grinding join rather than prove it.
+- No new hypothesis carries the requested accepted-reuse inclusion, and no
+  residual event is renamed a bounded alias/label term without a proof.
+
+Thus this round supplies prerequisites only. The lead's explicitly requested
+join (1) remains the next deliverable. Its aliases and multi-label terms are
+not quantitatively instantiated by this record.
+
+### Validation and receipts
+
+All compiles target ONLY AspisRR44CoverageKernel.lean on the host, sequentially,
+with HOLD checked before every launch. Exact per-attempt commands, source
+revisions/hashes, full LEAN_PATH, exits, stdout/stderr (including failed
+attempts), wall/RSS/swap, admission reservations and cgroup limits are retained
+in RR-LEAN-ROUND44-COMPILES.json. Invocation form:
+
+    FV_CAP_G=8 bash $W/fv_slot.sh rr-r44-kernel-N 180 bash -c <recorded command>
+    lean -j1 -M7000 -DElab.async=false -o <overlay object.new> <lane source>
+
+The path is rr/objs-x20 followed by the exact contents of
+p0/rebuild-x20/final/lean_path_verifier_bind.txt (SHA256
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2).
+No retired object path, copied object tree or package-wide replay. The lane
+footprint after validation is 34,040 KiB, below 3 GB.
+
+| Attempt suffix | Exit | Wall | Peak RSS KiB | Swap | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1 | 0:00.47 | 1466924 | 0 | Missing installed Round42 dependency object |
+| 2 | 1 | 0:10.77 | 4401148 | 0 | SHA composition and receipt type elaboration errors |
+| 3 | 1 | 0:09.29 | 4412024 | 0 | Same remaining elaboration sites after an insufficient correction |
+| 4 | 1 | 0:14.55 | 4486492 | 0 | Default heartbeat limit at SHA bound composition |
+| 5 | 1 | 0:13.82 | 4492888 | 0 | Making choose opaque did not solve rational-expression unification |
+| 6 | 1 | 0:14.08 | 4493436 | 0 | Diagnostic declaration placement error and retained heartbeat diagnostic |
+| 7 | 1 | 0:14.55 | 4523028 | 0 | Rejected redundant reducibility attribute; composition still hit default limit |
+| 8 | 0 | 0:01.75 | 4421280 | 0 | Clean final module and all six axiom audits |
+
+Attempt 1's dependency failure was resolved without recompiling unchanged
+source: verified the host Round42 source matches committed SHA256
+e04410da9095637644662280b93f9628278d0673d881de51341b9f671309ca60
+and the clean rr-r42-instance-2 receipt, then renamed that existing
+`.olean.new` into place. Reuse evidence: RR-LEAN-ROUND42-COMPILES.json.
+Attempts 4-7 were proof/elaboration failures, not memory kills. The final
+proof composes inequalities through explicit monotonicity subgoals instead
+of asking elaboration to normalize the large rational expressions. No
+heartbeat, recursion, memory or other proof limit was raised.
+
+Final source revision: 6074c981952e2111a647a82a462107f4efdfc953.
+Final receipt: W/receipts/rr-r44-kernel-8/ (copied verbatim in the JSON).
+MemoryHigh=6442450944, MemoryMax=8589934592, MemorySwapMax=0.
+All six final `#print axioms` results are exactly
+`[propext, Classical.choice, Quot.sound]`; no emitted external or new trust
+row. Failed-source axiom output in earlier receipts is not clean evidence.
+No unchanged regression was repeated, no Rust/runtime suite was needed,
+and no source/emission conformance claim is made.
+
+Out of scope: **join (2), the instrumented hybrid law; join (3), quantitative
+WHSuccess; the RR_honest endpoint.** W-INSTANCE-OWNERSHIP source discharge
+also remains wallet work. None is claimed established.
+
+Handoff: the 264*k conditional coverage kernels and single-SHA-label finite
+envelope are proved, and actual accepted reuse is attached to an actual
+invocation receipt. The requested accepted-reuse-to-coverage/alias/missing-label
+partition and its conditional law attachment remain unproved. This is
+partial work on the one requested join, not completion of that deliverable.
+Status: target not yet established.
