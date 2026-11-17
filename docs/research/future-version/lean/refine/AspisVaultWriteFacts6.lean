@@ -22,7 +22,7 @@ theorem program_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
   simp only [history.require_program_account, core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
     solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey, eqRow,
-    decide_eq_false different, bind_ok, Bool.not_false, ite_true] at h
+    decide_eq_false different, Aeneas.Std.bind_tc_eq, bind_ok, Bool.not_false, ite_true] at h
   cases h
 
 theorem checked_copy_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
@@ -37,7 +37,7 @@ theorem checked_copy_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     history.require_program_account_owner_v1, core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
     solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey, eqRow,
-    decide_eq_false different, bind_ok, Bool.not_false, ite_true,
+    decide_eq_false different, Aeneas.Std.bind_tc_eq, bind_ok, Bool.not_false, ite_true,
     core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame] at h
@@ -54,7 +54,7 @@ theorem zeroed_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
   simp only [pair_forest.require_program_owned_zeroed, history.require_program_account,
     core.cmp.impls.PartialEqShared.ne, core.cmp.PartialEq.ne.trait_default,
     core.cmp.PartialEq.ne.default, solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey,
-    eqRow, decide_eq_false different, bind_ok, Bool.not_false, ite_true,
+    eqRow, decide_eq_false different, Aeneas.Std.bind_tc_eq, bind_ok, Bool.not_false, ite_true,
     core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame] at h
@@ -121,11 +121,11 @@ theorem checkpoint_suffix {R : Type}
   trace_steps h
   all_goals
     casesm* Unit
-    simp only [Result.ok.injEq] at h
-    obtain ⟨rfl,rfl⟩ := Prod.mk.inj h
-    simp_all only [Result.ok.injEq]
+    have he := Result.ok_injective h
+    cases he
     refine ⟨_,by assumption,by assumption,by assumption,by assumption,by assumption,?_⟩
     simp only [List.append_assoc]
+    rfl
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
