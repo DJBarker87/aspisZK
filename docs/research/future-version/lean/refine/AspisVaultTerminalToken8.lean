@@ -72,7 +72,7 @@ theorem checked_instruction8
     cases he
     have shape := data_shape8 _ _ _ _ _ _ _ (by assumption) (by assumption) (by assumption)
       (by simp [Array.to_slice,Array.length])
-    refine ⟨by assumption,by simpa only [vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT] using shape.1,shape.2,
+    refine ⟨by assumption,by simpa only [vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,alloc.vec.Vec.val] using shape.1,by simpa only [alloc.vec.Vec.val] using shape.2,
       {pubkey := source,is_signer := false,is_writable := true},
       {pubkey := destination,is_signer := false,is_writable := true},?_,?_,rfl,rfl⟩
     · simp [alloc.slice.Slice.into_vec,Array.to_slice,Array.make,Slice.index_usize,Slice.from_val]
