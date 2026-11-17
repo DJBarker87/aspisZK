@@ -53,7 +53,7 @@ theorem movement_accounting3 (pool token key : solana_pubkey.Pubkey) (r : Receip
       simp only [instructionOp3, hf, Option.some.injEq] at decoded <;>
       subst op <;>
       simp [contribution1, program, hf, movement3, unmatched3] <;>
-      split_ifs <;> simp_all
+      split_ifs <;> simp_all <;> aesop
 
 /-- Principal one-occurrence theorem: the physical amount equation contains
 BOTH unmatched terms. No term is excluded by custody or silently put in U.
@@ -136,9 +136,68 @@ theorem burn_violates_unaugmented3 (before after : account_write.AccountCopyV1)
     ledgerValue3 after + 0 ≠ ledgerValue3 before + 0 + 0 := by
   simp [ledgerValue3, hb, ha]
 
+/-- Matched Transfer/TransferChecked: exact amount vs contribution1, with
+only the external-debit term added. Pool ancestry makes that term zero. -/
+theorem transfer_amount3
+    (exec : solana_instruction.Instruction → PhysicalAccountState → Option PhysicalAccountState)
+    (pool token key source dest : solana_pubkey.Pubkey) (n : Nat)
+    (spl : AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 exec token)
+    (r : Receipt1) (before after : PhysicalAccountState)
+    (program : r.1.program_id = token) (domain : NonNative3 token (before key))
+    (success : exec r.1 before = some after)
+    (decoded : decodedFlow1 r = some (false,some source,dest,n)) :
+    ledgerValue3 (after key) + (contribution1 pool token key r).2.1 +
+      (if source ≠ dest ∧ pool ∉ r.2 ∧ source = key then n else 0) =
+    ledgerValue3 (before key) + (contribution1 pool token key r).1 +
+      (contribution1 pool token key r).2.2 := by
+  obtain ⟨op, hop, _, equation⟩ := amount_projection3 exec pool token key spl r before after
+    program domain success
+  have known := (transfer_case3 pool token key source dest r n decoded).1
+  have ident := Option.some.inj (known.symm.trans hop)
+  subst op
+  simpa [unmatched3, decoded] using equation
+
+/-- MintTo/MintToChecked: exact amount vs U, without an ancestry restriction. -/
+theorem mint_amount3
+    (exec : solana_instruction.Instruction → PhysicalAccountState → Option PhysicalAccountState)
+    (pool token key dest : solana_pubkey.Pubkey) (n : Nat)
+    (spl : AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 exec token)
+    (r : Receipt1) (before after : PhysicalAccountState)
+    (program : r.1.program_id = token) (domain : NonNative3 token (before key))
+    (success : exec r.1 before = some after)
+    (decoded : decodedFlow1 r = some (true,none,dest,n)) :
+    ledgerValue3 (after key) + (contribution1 pool token key r).2.1 =
+    ledgerValue3 (before key) + (contribution1 pool token key r).1 +
+      (contribution1 pool token key r).2.2 := by
+  obtain ⟨op, hop, _, equation⟩ := amount_projection3 exec pool token key spl r before after
+    program domain success
+  have known := (mint_case3 pool token key dest r n decoded).1
+  have ident := Option.some.inj (known.symm.trans hop)
+  subst op
+  simpa [unmatched3, decoded] using equation
+
+/-- Burn/BurnChecked successful physical effect, never excluded here. -/
+theorem burn_amount3
+    (exec : solana_instruction.Instruction → PhysicalAccountState → Option PhysicalAccountState)
+    (token key source : solana_pubkey.Pubkey) (n : Nat)
+    (spl : AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 exec token)
+    (r : Receipt1) (before after : PhysicalAccountState)
+    (program : r.1.program_id = token) (domain : NonNative3 token (before key))
+    (success : exec r.1 before = some after)
+    (decoded : instructionOp3 r = some (.burn source n)) :
+    ledgerValue3 (after key) + (if source = key then n else 0) =
+      ledgerValue3 (before key) := by
+  obtain ⟨op, hop, effect⟩ := spl r before after key program domain success
+  have ident := Option.some.inj (decoded.symm.trans hop)
+  subst op
+  simpa [movement3] using effect_ledger3 (.burn source n) key (before key) (after key) effect
+
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #print amount_projection3
+#print axioms transfer_amount3
+#print axioms mint_amount3
+#print axioms burn_amount3
 #print axioms effect_ledger3
 #print axioms movement_accounting3
 #print axioms amount_projection3
