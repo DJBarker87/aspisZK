@@ -334,7 +334,29 @@ theorem SecondAggregateHorner0 : horner (LiteralOpeningView.eK PinnedRho) Second
   exact horner_step _ _ _ _ _ SecondAggregateHorner1 SecondAggregateCell00
 theorem SecondAggregateSpine : List.ofFn PinnedSecondValues = SecondAggregateTail0 := by rfl
 theorem SecondAggregateValue : AspisFuture.StageD.rhs2Of LiteralOpeningView.eK PinnedRho PinnedSecondValues = FinalRhs2 := by
-  rw [rhs2_horner,SecondAggregateSpine,SecondAggregateHorner0]
+  rw [rhs2_horner,SecondAggregateSpine,SecondAggregateHorner0,FinalRhs2]
+theorem SecondAggregateInput00 : PinnedSecondValues ⟨0,by omega⟩ = Second00Value := by rfl
+theorem SecondAggregateInput01 : PinnedSecondValues ⟨1,by omega⟩ = Second01Value := by rfl
+theorem SecondAggregateInput02 : PinnedSecondValues ⟨2,by omega⟩ = Second02Value := by rfl
+theorem SecondAggregateInput03 : PinnedSecondValues ⟨3,by omega⟩ = Second03Value := by rfl
+theorem SecondAggregateInput04 : PinnedSecondValues ⟨4,by omega⟩ = Second04Value := by rfl
+theorem SecondAggregateInput05 : PinnedSecondValues ⟨5,by omega⟩ = Second05Value := by rfl
+theorem SecondAggregateInput06 : PinnedSecondValues ⟨6,by omega⟩ = Second06Value := by rfl
+theorem SecondAggregateInput07 : PinnedSecondValues ⟨7,by omega⟩ = Second07Value := by rfl
+theorem SecondAggregateInput08 : PinnedSecondValues ⟨8,by omega⟩ = Second08Value := by rfl
+theorem SecondAggregateInput09 : PinnedSecondValues ⟨9,by omega⟩ = Second09Value := by rfl
+theorem SecondAggregateInput10 : PinnedSecondValues ⟨10,by omega⟩ = Second10Value := by rfl
+theorem SecondAggregateInput11 : PinnedSecondValues ⟨11,by omega⟩ = Second11Value := by rfl
+theorem SecondAggregateInput12 : PinnedSecondValues ⟨12,by omega⟩ = Second12Value := by rfl
+theorem SecondAggregateInput13 : PinnedSecondValues ⟨13,by omega⟩ = Second13Value := by rfl
+theorem SecondAggregateInput14 : PinnedSecondValues ⟨14,by omega⟩ = Second14Value := by rfl
+theorem SecondAggregateInput15 : PinnedSecondValues ⟨15,by omega⟩ = Second15Value := by rfl
+theorem SecondAggregateInput16 : PinnedSecondValues ⟨16,by omega⟩ = Second16Value := by rfl
+theorem SecondAggregateInput17 : PinnedSecondValues ⟨17,by omega⟩ = Second17Value := by rfl
+theorem SecondAggregateInput18 : PinnedSecondValues ⟨18,by omega⟩ = Second18Value := by rfl
+theorem SecondAggregateInput19 : PinnedSecondValues ⟨19,by omega⟩ = Second19Value := by rfl
+theorem SecondAggregateInput20 : PinnedSecondValues ⟨20,by omega⟩ = Second20Value := by rfl
+theorem SecondAggregateInput21 : PinnedSecondValues ⟨21,by omega⟩ = Second21Value := by rfl
 attribute [local irreducible] words PinnedOpeningPayloads PinnedSecondValues
 theorem selected_second_values (view : LiteralOpeningView.View) :
   QueryResidualBridge.values
@@ -343,28 +365,50 @@ theorem selected_second_values (view : LiteralOpeningView.View) :
     pinnedQueries = PinnedSecondValues := by
   funext j
   fin_cases j
-  · exact Second00Actual
-  · exact Second01Actual
-  · exact Second02Actual
-  · exact Second03Actual
-  · exact Second04Actual
-  · exact Second05Actual
-  · exact Second06Actual
-  · exact Second07Actual
-  · exact Second08Actual
-  · exact Second09Actual
-  · exact Second10Actual
-  · exact Second11Actual
-  · exact Second12Actual
-  · exact Second13Actual
-  · exact Second14Actual
-  · exact Second15Actual
-  · exact Second16Actual
-  · exact Second17Actual
-  · exact Second18Actual
-  · exact Second19Actual
-  · exact Second20Actual
-  · exact Second21Actual
+  · rw [SecondAggregateInput00]
+    exact Second00Actual
+  · rw [SecondAggregateInput01]
+    exact Second01Actual
+  · rw [SecondAggregateInput02]
+    exact Second02Actual
+  · rw [SecondAggregateInput03]
+    exact Second03Actual
+  · rw [SecondAggregateInput04]
+    exact Second04Actual
+  · rw [SecondAggregateInput05]
+    exact Second05Actual
+  · rw [SecondAggregateInput06]
+    exact Second06Actual
+  · rw [SecondAggregateInput07]
+    exact Second07Actual
+  · rw [SecondAggregateInput08]
+    exact Second08Actual
+  · rw [SecondAggregateInput09]
+    exact Second09Actual
+  · rw [SecondAggregateInput10]
+    exact Second10Actual
+  · rw [SecondAggregateInput11]
+    exact Second11Actual
+  · rw [SecondAggregateInput12]
+    exact Second12Actual
+  · rw [SecondAggregateInput13]
+    exact Second13Actual
+  · rw [SecondAggregateInput14]
+    exact Second14Actual
+  · rw [SecondAggregateInput15]
+    exact Second15Actual
+  · rw [SecondAggregateInput16]
+    exact Second16Actual
+  · rw [SecondAggregateInput17]
+    exact Second17Actual
+  · rw [SecondAggregateInput18]
+    exact Second18Actual
+  · rw [SecondAggregateInput19]
+    exact Second19Actual
+  · rw [SecondAggregateInput20]
+    exact Second20Actual
+  · rw [SecondAggregateInput21]
+    exact Second21Actual
 theorem selected_second_rhs2 (view : LiteralOpeningView.View) :
   AspisFuture.StageD.rhs2Of LiteralOpeningView.eK PinnedRho
     (QueryResidualBridge.values
