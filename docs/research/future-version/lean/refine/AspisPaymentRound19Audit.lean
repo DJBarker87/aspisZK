@@ -26,3 +26,10 @@ set_option pp.piBinderNames true
 #print AspisRefine.Payment.Targets.EntryBorrowDomain
 #print AspisRefine.Payment.Targets.SetterSuffix
 #print AspisRefine.Payment.Targets.ReturnLast
+
+#print AspisRefine.Payment.Targets.CanonicalVault19
+#print AspisRefine.Payment.Targets.PoolHistoryCreation19
+#print AspisRefine.Payment.Targets.PoolHistoryAuthority19
+#print AspisRefine.Payment.Targets.PoolHistoryPrestate19
+#print AspisRefine.Payment.Targets.PoolUpgradeAuthority19
+#print AspisRefine.Payment.Targets.PoolImageAt19
