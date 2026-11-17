@@ -11,12 +11,13 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
+open AspisR1 OraclePortStoredExperimentC4
 variable {O : Type}
 attribute [local instance] Classical.propDecidable
 
 /-- DATA only. The prefix excludes the current answer and every later call. -/
 structure QueryCut where
-  origin : Origin
+  origin : VisitTrace.Origin
   address : Bytes
   answer : State
   beforeLog : List (Bytes × State)
@@ -44,8 +45,9 @@ theorem cuts_log (H : Bytes → State) (T : Trace SRun O)
     (cuts H T log calls).map (fun f => (f.address,f.answer)) = (VisitTrace.run H T).1 := by
   induction T generalizing log calls with
   | done o => rfl
-  | ask origin a next ih => simpa [cuts,VisitTrace.run] using
-      congrArg (List.cons (a,H a)) (ih (H a) (log ++ [(a,H a)]) calls)
+  | ask origin a next ih =>
+      simpa [cuts,VisitTrace.run] using
+        (congrArg (List.cons (a,H a)) (ih (H a) (log ++ [(a,H a)]) calls))
   | visit x h c next ih => exact ih log (calls ++ [⟨x,h,c,(VisitTrace.run H next).1⟩])
 
 /-- All origins remain in the log; payment filters only the charge sites. -/
