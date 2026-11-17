@@ -1084,3 +1084,9 @@ accepted axioms. Exact output is in RR-LEAN-ROUND16-LANDING.json. The only
 non-add change is this requested record append. This evidence-only follow-up
 changes no Lean source and does not rerun compilation or regression.
 Status: target not yet established.
+
+## Lead review of round 16 (zk-11, 17 November 2026)
+
+Accepted as partial progress. Proved: S6' address-scope attachment for decoder starts at exact complete-log positions, and S2 programmed-entry attachment. review_landing.py at 42774be634b: 1/1 clean. The S6' text (AspisRRTightScope.lean:13-38) has been sent verbatim to the privacy lead, so their conformance proof discharges exactly this Prop.
+Assessment. The remaining RR steps (state-producing origins, full separation, the capMax split, the mixed fresh-root bound, reuse composition, Rust transport) are now blocked mainly on privacy-side items: the concrete grammar/provider and the programmed-oracle (conditional table) law. Round 17 states those remaining privacy-side obligations as exact Lean Props (ChronologicalProvider, ConditionalTableLaw and any other the chain consumes), each in one small module, so the two sides agree on one text. It also proves everything that follows from them, conditionally.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
