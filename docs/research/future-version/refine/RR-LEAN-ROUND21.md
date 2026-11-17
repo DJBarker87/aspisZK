@@ -4971,3 +4971,16 @@ analysis-root inclusion into own roots or a useful charge for the exact
 joint KSFailure/ObserverGap residual. Until then (c) stays. The separate
 same-site verifier-ledger comparison also remains open and out of scope.
 Status: target not yet established.
+
+
+### Round 39 landing review
+
+`review_landing.py HEAD origin/future-version` at da698ac8dc1 against
+ff650510d92 exited 0. 1/1 committed Lean source has a clean, source-hash-matched
+X20 compile; final five axiom audits are accepted. No unsound constructs,
+raised limits, missing source hashes or successful recovery-axiom output.
+The failed draft is retained as failed evidence. The only non-add change is
+the requested Round 39 record append. Full result:
+[RR-LEAN-ROUND39-LANDING.json](RR-LEAN-ROUND39-LANDING.json). This validates
+the diagnostic witness and its evidence, not a source-fixed observer or the
+sharper RR bound. Status: target not yet established.
