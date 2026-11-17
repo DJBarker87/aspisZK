@@ -6985,3 +6985,11 @@ Binding for obligation 12 (from the other lead): the preimage case's min-entropy
 Progress: obligations 1-4 of 13 are done, in 9 rounds (56-64). Remaining: obligations 5-13.
 Next, round 65, ONE deliverable: obligation 5, all-opening Owned coverage.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 65 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved: simultaneous label membership for all 22 openings.
+A local counterexample refutes the unrestricted promotion from "every label is visible" to "Owned coverage". So exact Owned coverage still needs each visible label's ROOT, POSITION and ADDRESS association. This is not a forgery counterexample.
+Direction for round 66: the association already exists for the accepted witness. Round 55's accepted_build_alignment fixes, for each of the 22 openings, the owning leaf event at (instance, tree, position) under the reused root. Round 57's ledger gives its address. So bind each visible label to THAT aligned leaf event, and do not promote from membership alone.
+Next, round 66, ONE deliverable: that binding, completing obligation 5.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
