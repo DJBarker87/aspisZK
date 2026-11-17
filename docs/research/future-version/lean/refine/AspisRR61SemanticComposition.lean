@@ -57,11 +57,11 @@ theorem leaf_classification :
   · obtain ⟨other,different,defined⟩ := cross
     obtain ⟨before,after,x,h,call,pre,post,tree,leaf,value,p,c,o,eq,events,idEq,addr,answer,owner⟩ := defined
     obtain ⟨i,hit,log,transport⟩ := Round60.reuse_transport H (VisitTrace.run H T) _ mapped l.address r firstAt
-    obtain ⟨k',v',t',l',callHit,leafRead',instance,addr',offset⟩ := owned_first_coordinate H x0 n c sample runs code honest provider law nc pc adv D i r before.length pre.length ⟨other,tree,leaf.position⟩ hit (by simpa only [idEq] using owner)
+    obtain ⟨k',v',t',l',callHit,leafRead',instanceEq,addr',offset⟩ := owned_first_coordinate H x0 n c sample runs code honest provider law nc pc adv D i r before.length pre.length ⟨other,tree,leaf.position⟩ hit (by simpa only [idEq] using owner)
     have firstAddr := (Round60.first_index _ l.address r firstAt)
     obtain ⟨_,_,rAddr,_,_⟩ := firstAddr
     have semantic := transport l.instanceId k' v' pre.length t' l' callHit leafRead' offset
-      (by simpa only [instance] using different) (addr'.trans rAddr)
+      (by simpa only [instanceEq] using different) (addr'.trans rAddr)
     exact Or.inr (Or.inl ⟨other,different,⟨before,after,x,h,call,pre,post,tree,leaf,value,p,c,o,eq,events,idEq,addr,answer,owner⟩,semantic⟩)
   · exact Or.inr (Or.inr (Or.inl ordinary))
   · obtain ⟨before,after,source,split,owner⟩ := outside
