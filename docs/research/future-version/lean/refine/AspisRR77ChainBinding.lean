@@ -97,7 +97,7 @@ theorem chain_binding {O : Type} (iv : State) (Q : Nat)
     | step n k b t w other earlierR boundR readR =>
       have eq := inject _ _ _ _ (List.mem_of_getElem? read) (List.mem_of_getElem? readR) same
       have prev := producing_predecessor x y c1 c2 s t p q (n+1) (by omega) eq
-      have past := ih (by omega) k t other prev
+      have past := ih k t other prev
       refine ⟨past.1,?_⟩
       intro hn
       by_cases atTag : n+1 = 55
