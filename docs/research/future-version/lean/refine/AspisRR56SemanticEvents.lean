@@ -62,12 +62,18 @@ def Available (calls : List (Invocation SRun)) (cut : Nat)
     l.instanceId = id ∧ l.root = root ∧ l.position = position ∧
     l.address = address ∧ l.label = label
 
+/-- All 22 requirements, retaining duplicates, on one instance and one cut. -/
+def Covered (calls : List (Invocation SRun)) (id : CommitmentId) (root : State)
+    (requirements : Fin 22 → Nat × Bytes × State) : Prop :=
+  ∀ pos, Available calls calls.length id root (requirements pos).1
+    (requirements pos).2.1 (requirements pos).2.2
+
 /-- The cut is the end of the actual honest-call history, before the terminal
 verifier. Selecting earlier adaptive candidates/cuts is obligation 8. -/
 def OwnedAt (z : Observation) (p : OraclePortCompactDraft.Parsed)
     (q : Fin 22 → Fin 262144) (kind : Nat) (id : CommitmentId) : Prop :=
-  ∀ pos, pos < 22 → Available z.2.2.2 z.2.2.2.length id (committedRoot p kind)
-    (index q kind pos) (leaf p kind pos) (oracle z (leaf p kind pos))
+  Covered z.2.2.2 id (committedRoot p kind) (fun pos =>
+    (index q kind pos.val, leaf p kind pos.val, oracle z (leaf p kind pos.val)))
 
 /-- Absolute read offset of a structured event within its actual call.
 Ghosts and two-event commits use their erasure widths, not event indices. -/
@@ -174,8 +180,7 @@ theorem semantic_reused (D : LiteralByteProtocol.Decoder)
   obtain ⟨p,q,kind,k,v,id,t,candidate,_,_⟩ := event
   have output := congrArg Prod.snd (run_projection H T)
   refine ⟨accept,new,p,?_,kind,candidate.2.2.1,?_⟩
-  · change AspisOneTx.parseSummed (eval H (VisitTrace.erase T)).2.1.forgery.stored = some p
-    rw [← output]; exact candidate.1
+  · rw [← output]; exact candidate.1
   · change committedRoot p kind ∈ Round37.produced T Round47.drawn (eval H (VisitTrace.erase T))
     rw [Round37.produced_at]
     exact List.mem_flatMap.mpr ⟨v,List.mem_of_getElem? candidate.2.2.2.1,candidate.2.2.2.2⟩
@@ -190,6 +195,17 @@ theorem events_ext (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)
     (Collision iv Q z ↔ Collision iv Q z') := by
   subst z'; exact ⟨Iff.rfl,Iff.rfl,Iff.rfl,Iff.rfl,Iff.rfl⟩
 
+theorem events_replay (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)
+    (T : Trace SRun (Outcome × Bool)) (H : Bytes → State) :
+    let z := VisitTrace.run H T
+    (Owned D (VisitTrace.run (oracle z) T) ↔ Owned D z) ∧
+    (Reuse D (VisitTrace.run (oracle z) T) ↔ Reuse D z) ∧
+    (Outside D (VisitTrace.run (oracle z) T) ↔ Outside D z) ∧
+    (MissingLabelSHA D (VisitTrace.run (oracle z) T) ↔ MissingLabelSHA D z) ∧
+    (Collision iv Q (VisitTrace.run (oracle z) T) ↔ Collision iv Q z) := by
+  exact events_ext D iv Q _ _ (Round37.replay_run T H)
+
+#print axioms events_replay
 #print axioms collision_actual
 #print axioms candidate_unique
 #print axioms semantic_reused
