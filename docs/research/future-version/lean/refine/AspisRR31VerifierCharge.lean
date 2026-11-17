@@ -15,7 +15,7 @@ open AspisV8R19.CausalFirstHitUnionBound
 open AspisV8R19.AdaptiveFirstReadLaw
 open AspisRR.LazyContext
 open AspisPerStep.WeightedFirstRead
-open AspisR1 OraclePortStoredExperimentC4
+open AspisR1 OraclePortStoredExperimentC4 DecodedFirstReadUnionBound
 open AspisRR.Repaired AspisRR.Operational
 variable {Tape Seed O X M C Y : Type}
 attribute [local instance] Classical.propDecidable
@@ -90,7 +90,11 @@ theorem verifier_campaign_mass (D : LiteralByteProtocol.Decoder)
     intro H
     rw [track_eval]
     simp only [AspisRR.LazyContext.bind_law, lazyMean]
-    rw [AspisRR.VerifierPrefix.track_output_law]
+    rw [AspisRR.VerifierPrefix.track_output_law
+      (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (eval H P).2)
+      ⟨finalTable emptyTable (eval H P).1,[],[]⟩
+      (finalTable emptyTable (eval H P).1)
+      (fun vh => AspisRR.VerifierPrefix.score (finalTable emptyTable (eval H P).1,vh.2.log))]
     exact verifier_full_mass D (eval H P).2 (finalTable emptyTable (eval H P).1)
   simpa only [lazyMean_const] using bound
 
@@ -169,7 +173,7 @@ theorem final_verifier_charged
         emptyTable (snapshot H P).log)
     rw [block]
     simp only [verifierCampaign, prior, eval_bind, track_eval, eval, List.append_nil,
-      AspisRR.VerifierPrefix.score, advance, finalTable]
+      AspisRR.VerifierPrefix.score, advance, finalTable, List.nil_append]
   have bound := verifier_campaign_mass D prior
   rw [transport] at bound
   apply le_trans _ bound
