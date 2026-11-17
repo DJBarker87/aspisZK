@@ -7,11 +7,16 @@ import AspisHonestReaderAssembly
 
 /-! Full payload and challenge attachment to the decision's matching read. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisRefine.Pinned
+attribute [local irreducible] PinnedCircle0 PinnedCircle1 GammaSum5Low PinnedC0
+  Opening0Coefficients Opening1Coefficients FinalMessageValues PinnedGamma PinnedKappa
+  Opening0Point Opening1Point words
 
 abbrev pinnedReadRows (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (H : Bytes → State) := Messages.readRows D E pinnedPublic proofBytes pinnedParsed H pinnedQueries
@@ -56,6 +61,7 @@ theorem pinned_matching_read_of_recorded (D : LiteralByteProtocol.Decoder)
     simp only [LiteralOpeningStages.readSecond,LiteralOpeningStages.readFirst,
       LiteralOpeningStages.readKappa,LiteralOpeningStages.readGamma,
       r25,r26,r27,r28,r29,r30,Option.bind_some]
+    rfl
   obtain ⟨d,hd⟩ := Messages.strict_matching_read D E pinnedPublic proofBytes pinnedParsed H
     pinnedQueries pinned_parse_summed
   change LiteralMatchingData.read rs = some d at hd
