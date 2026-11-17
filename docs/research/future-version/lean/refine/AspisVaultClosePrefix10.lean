@@ -96,7 +96,7 @@ theorem end_unstopped8 (writes : Writes6) (exec : Exec6)
   | atom => rfl
   | seq x y hx hy =>
     have h := Bool.or_eq_false_iff.mp notStopped
-    simpa [prefixEnd8,h.1] using hy raw.2.1 h.2
+    simpa [prefixEnd8,h.1,Execution21.post] using hy raw.2.1 h.2
   | call ix infos signers b a success body ih =>
     cases success with
     | false => rfl
@@ -155,14 +155,14 @@ theorem close_prefix10 (writes : Writes6) (exec : Exec6)
       · simpa [prefixEnd8,ns] using second.1
       · have fold := receipt_append8 token key _ _ _ _ _ first.2.2
           (by rw [endpoint,raw.2.2]; exact second.2.2)
-        simpa [prefixReceipts8,prefixEnd8,ns] using fold
+        simpa [prefixReceipts8,prefixEnd8,ns,Execution21.pre] using fold
   | call ix infos signers b a success body ih =>
     cases success with
     | false => exact ⟨entry,True.intro,rfl⟩
     | true =>
       by_cases programEq : ix.program_id = token
       · by_cases close : Closes8 ix key
-        · simp [prefixEnd8,prefixReceipts8,PrefixOwners8,programEq,close,ReceiptFold7]
+        · simp [prefixEnd8,prefixReceipts8,PrefixOwners8,programEq,close,ReceiptFold7,Execution21.pre]
           exact entry
         · have direct := direct_owner8 writes exec token key ix body raw.2.1 (source.1 programEq)
             close (by rw [raw.2.2.1]; exact entry)
@@ -170,7 +170,7 @@ theorem close_prefix10 (writes : Writes6) (exec : Exec6)
           obtain ⟨op,decoded,effect⟩ := spl (ix,ancestors) b a key programEq
             (domain.1 programEq) raw.1
           simp only [prefixEnd8,prefixReceipts8,PrefixOwners8,ite_true,programEq,
-            if_pos close,if_neg close,Execution21.pre]
+            if_neg close,Execution21.pre]
           refine ⟨owner,direct.2,?_⟩
           exact ⟨vaultAmount1 (a key),by
             simp only [ReceiptStep7,programEq,ite_true]
