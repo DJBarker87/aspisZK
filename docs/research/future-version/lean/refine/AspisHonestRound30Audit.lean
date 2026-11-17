@@ -9,9 +9,9 @@ import AspisHonestStoredProof
 import AspisHonestStoredRun
 
 set_option pp.universes true
-set_option pp.explicit true
+set_option pp.explicit false
 set_option pp.fullNames true
-set_option pp.width 120
+set_option format.width 120
 
 #check @AspisRefine.HonestCausalOracle.answers
 #print axioms AspisRefine.HonestCausalOracle.answers
