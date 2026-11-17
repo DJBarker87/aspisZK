@@ -3425,3 +3425,10 @@ Exact output is in RR-LEAN-ROUND19-LANDING.json.
 | AspisRRObligationHybridFixed | RR19-hybrid-2 | 0 | 4.77 s | 4384412 | 0 |
 
 Status: target not yet established.
+
+## Lead review of round 19 (zk-11, 17 November 2026)
+
+Accepted. All ten remaining Props are now declared in fixed form over named observers, each with a SEPARATE admissibility Prop and a target violator lemma. The admissibility Props are themselves guarded (the "Trivialising observer rejected" table), so vacuity does not move up a level. The joint toy satisfier covers nine Props; the rest are marked "satisfier: privacy-side conformance". The privacy request list (record ~line 2712) gives each observer's Lean type, its admissibility Prop and the exact source function or object at ea976ef67b6. New guards use only the three logical axioms. review_landing.py at c933f9b1492: 4/4 clean.
+The simulator-side interface is now complete and guarded. RR's remaining open items are (a) the privacy lead's observers and conformance proofs against the request list, with the quantitative pre-call guess sets, charges and hybrid errors; and (b) on our side, the capMax/mixed-KS transport over the fixed Props.
+Next (round 20): resume (b) conditional on the fixed Props: the capMax split, the mixed fresh-root KS bound, reuse composition, and the RR_honest per-query bound without Q_H ≥ Q_P·c, all conditional and with every premise in the guard table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
