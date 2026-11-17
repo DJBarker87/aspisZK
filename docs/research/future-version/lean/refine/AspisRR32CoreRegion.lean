@@ -56,7 +56,7 @@ theorem core_collision_iff (Q_H Q_P c poleCap : Nat) :
   unfold BinCombinedMerkleCollision.kappa
   have eq : (256:ℚ)^32 = (2:ℚ)^256 := by norm_num
   rw [eq, div_le_iff₀ (by positivity)]
-  rw [mul_comm]
+  simp only [mul_comm]
 
 #print axioms campaignPoleFactor_positive
 #print axioms core_region_iff
