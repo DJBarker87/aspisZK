@@ -169,7 +169,8 @@ theorem query_binding {O : Type} (iv : State) (Q : Nat)
       · rw [h]; omega
       · omega
     apply ih a b (n-1) u w (by omega) _ priorR previousPhase (congrArg Fixed.challengeInput prev)
-    simpa only [Nat.add_sub_cancel] using prior
+    rw [show 64+(d+1)-1 = 64+d by omega] at prior
+    exact prior
 
 #print axioms phase64
 #print axioms first_query_binding
