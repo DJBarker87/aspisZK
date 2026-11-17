@@ -2,6 +2,7 @@ import AspisVaultWriteLoads6
 import AspisVaultWriteLogRanges6
 import AspisStateMarkerAdmission
 import AspisPoolHandlerSourceChecks
+import AspisPoolWriteKeyDisjoint
 
 noncomputable section
 namespace AspisRefine.Pool.VaultConfig.Write6
@@ -25,7 +26,6 @@ theorem terminal_source_stages {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   all_goals trace_steps h
   all_goals
     have he := Result.ok_injective h
-    try casesm* _ × _
     cases he
     try casesm* Unit
     exact ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,by assumption⟩
