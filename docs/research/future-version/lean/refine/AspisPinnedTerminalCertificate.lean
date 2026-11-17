@@ -69,11 +69,11 @@ private def cutKey (v : Expr) : MetaM (Option String) := do
   let head := f.constName?.getD .anonymous
   unless [``R0P.g2High, ``R0P.g2Low, ``R0P.copyPatternValuesLiteral,
       ``R0P.SemSource.laneAt].contains head do return none
-  let prefix := if head == ``R0P.g2High then "high" else if head == ``R0P.g2Low then "low"
+  let cutLabel := if head == ``R0P.g2High then "high" else if head == ``R0P.g2Low then "low"
     else if head == ``R0P.SemSource.laneAt then "lane" else "pattern"
   let args := v.getAppArgs
   let k ← reduce (mkProj ``Fin 0 args[args.size-1]!)
-  return some (prefix ++ ";" ++ toString k.natLit!)
+  return some (cutLabel ++ ";" ++ toString k.natLit!)
 
 private def literal (v : Expr) : MetaM Expr := do
   if v.isAppOfArity ``AspisRefine.PinnedArithmetic.word 8 then
