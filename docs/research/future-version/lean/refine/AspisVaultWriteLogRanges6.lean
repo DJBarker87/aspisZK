@@ -41,9 +41,98 @@ theorem page_log_ranges {R : Type}
       | (rcases added with added | added <;> cases added <;>
           exact ⟨rfl,range_facts _ _ _ _ (by assumption),rfl,by assumption⟩)
 
+/-- AS8D: lane and page, with the exact computed page selector, source
+length reads, and every emitted WRITE (not only the final page write). -/
+theorem deposit_log_ranges {R : Type}
+    (accounts : Slice solana_account_info.AccountInfo) (writable : Usize)
+    (created : Option Usize) (mode : pair_forest.PairForestDepositPageModeV1)
+    (inputs : pair_forest.DepositInputsV1) (initial out : List (Entry R))
+    (h : depositWrites accounts writable created mode inputs initial = .ok (.Ok (),out)) :
+    ∃ la pi pw pe pa ll pl,
+      Slice.index_usize accounts pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX = .ok la ∧
+      pair_forest.deposit_page_write_v1 mode writable la.key inputs = .ok (pi,pw,pe) ∧
+      Slice.index_usize accounts pi = .ok pa ∧
+      pair_forest.account_data_len_v1 la = .ok (.Ok ll) ∧
+      pair_forest.created_or_account_data_len_v1 created pa = .ok (.Ok pl) ∧
+      ∀ a start stop bytes answer, .WRITE a start stop bytes answer ∈ out →
+        .WRITE a start stop bytes answer ∈ initial ∨
+          (((a = la ∧ Checked ll start stop bytes) ∨ (a = pa ∧ Checked pl start stop bytes)) ∧
+            answer = .Ok () ∧
+            account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) := by
+  unfold depositWrites write emit at h
+  simp only [Aeneas.Std.lift, bind_ok] at h
+  trace_steps h
+  all_goals
+    try casesm* Unit
+    have he := Result.ok_injective h
+    cases he
+    refine ⟨_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,by assumption,?_⟩
+    intro a start stop bytes answer member
+    have pageFacts := page_log_ranges (R := R) _ _ _ _ _ (by assumption) (by assumption)
+      a start stop bytes answer member
+    rcases pageFacts with old | page
+    · simp only [List.mem_append,List.mem_singleton] at old
+      rcases old with old | lane
+      · exact Or.inl old
+      · cases lane
+        exact Or.inr ⟨Or.inl ⟨rfl,range_facts _ _ _ _ (by assumption)⟩,rfl,by assumption⟩
+    · exact Or.inr ⟨Or.inr ⟨page.1,page.2.1⟩,page.2.2⟩
+
+/-- ASQ8: lane, page (one or two WRITEs), marker. The lengths and input
+positions are source facts and no physical state is quantified here. -/
+theorem terminal_log_ranges {R : Type}
+    (accounts : Slice solana_account_info.AccountInfo)
+    (layout : pair_forest.PairForestSpendLayoutV1)
+    (lane : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)
+    (verified : pair_forest.TerminalVerifiedV1) (image : Array U8 208#usize)
+    (created : Option Usize) (initial out : List (Entry R))
+    (h : terminalWrites accounts layout lane verified image created initial = .ok (.Ok (),out)) :
+    ∃ la pi pw pe pa ma ll pl ml,
+      Slice.index_usize accounts 2#usize = .ok la ∧
+      pair_forest.terminal_page_write_v1 layout.page la.key lane.tree.root
+        verified.authenticated.value.verified_afterstate = .ok (pi,pw,pe) ∧
+      Slice.index_usize accounts pi = .ok pa ∧
+      Slice.index_usize accounts layout.marker_index = .ok ma ∧
+      pair_forest.account_data_len_v1 la = .ok (.Ok ll) ∧
+      pair_forest.account_data_len_v1 pa = .ok (.Ok pl) ∧
+      pair_forest.created_or_account_data_len_v1 created ma = .ok (.Ok ml) ∧
+      ∀ a start stop bytes answer, .WRITE a start stop bytes answer ∈ out →
+        .WRITE a start stop bytes answer ∈ initial ∨
+          (((a = la ∧ Checked ll start stop bytes) ∨ (a = pa ∧ Checked pl start stop bytes) ∨
+            (a = ma ∧ Checked ml start stop bytes)) ∧ answer = .Ok () ∧
+            account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) := by
+  unfold terminalWrites write emit at h
+  simp only [Aeneas.Std.lift, bind_ok,
+    pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value] at h
+  trace_steps h
+  all_goals
+    try casesm* Unit
+    have he := Result.ok_injective h
+    cases he
+    refine ⟨_,_,_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,
+      by assumption,by assumption,by assumption,?_⟩
+    intro a start stop bytes answer member
+    simp only [List.mem_append,List.mem_singleton] at member
+    rcases member with prior | marker
+    · have pageFacts := page_log_ranges (R := R) _ _ _ _ _ (by assumption) (by assumption)
+        a start stop bytes answer prior
+      rcases pageFacts with old | page
+      · simp only [List.mem_append,List.mem_singleton] at old
+        rcases old with old | lane
+        · exact Or.inl old
+        · cases lane
+          exact Or.inr ⟨Or.inl ⟨rfl,range_facts _ _ _ _ (by assumption)⟩,rfl,by assumption⟩
+      · exact Or.inr ⟨Or.inr (Or.inl ⟨page.1,page.2.1⟩),page.2.2⟩
+    · cases marker
+      exact Or.inr ⟨Or.inr (Or.inr ⟨rfl,range_facts _ _ _ _ (by assumption)⟩),rfl,by assumption⟩
+
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #check @page_log_ranges
+#check @deposit_log_ranges
+#check @terminal_log_ranges
 #print axioms page_log_ranges
+#print axioms deposit_log_ranges
+#print axioms terminal_log_ranges
 end AspisRefine.Pool.VaultConfig.Write6
 end
