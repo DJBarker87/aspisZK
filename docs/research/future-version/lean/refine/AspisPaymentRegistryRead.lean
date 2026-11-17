@@ -97,7 +97,7 @@ elab "registry_if" : tactic => withoutRecover <| withMainContext do
   let ty ← whnf (← inferType (mkFVar hid))
   let some (_,lhs,_) := ty.eq? | throwError "not equality: {ty}"
   unless lhs.isAppOf ``ite do throwError "not root if"
-  let cs ← PrettyPrinter.delab lhs.getAppArgs[1]!
+  let cs ← Term.exprToSyntax lhs.getAppArgs[1]!
   let h := mkIdent `h
   let hc := mkIdent `hc
   let cond := lhs.getAppArgs[1]!.consumeMData
@@ -193,9 +193,9 @@ elab "registry_finish_v1" : tactic => withoutRecover <| withMainContext do
             rhs.getAppArgs.back!.isConstOf ``Bool.false then
           witness := some decl.fvarId
   let some fid := witness | throwError "not at the selected-id check"
-  let eqn := mkIdent (← fid.getUserName)
+  let eqn ← Term.exprToSyntax (mkFVar fid)
   let he := mkIdent `he
-  evalTactic (← `(tactic| have $he:ident := pool_byte_array_eq_of_ne_false _ _ $eqn:ident))
+  evalTactic (← `(tactic| have $he:ident := pool_byte_array_eq_of_ne_false _ _ $eqn:term))
   evalTactic (← `(tactic| (unfold registryEntryRead; exact ⟨_,_,_,_,by assumption,by assumption,by assumption,Or.inl ⟨_,by assumption,by assumption⟩⟩)))
 
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
@@ -225,7 +225,6 @@ theorem registry_v2_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v2 at h
   registry_walk
-  all_goals registry_v2_finish
 
 #print axioms registry_v2_read
 
@@ -249,7 +248,6 @@ theorem registry_selection_read
   case neg =>
     unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
     registry_walk
-    all_goals registry_if
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
