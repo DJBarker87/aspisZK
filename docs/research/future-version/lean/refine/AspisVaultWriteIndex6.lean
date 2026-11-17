@@ -1,5 +1,6 @@
 import AspisVaultWriteFacts6
 
+set_option linter.unusedSimpArgs false
 namespace AspisRefine.Pool.VaultConfig.Write6
 open Aeneas Aeneas.Std AspisX2
 
@@ -29,12 +30,14 @@ theorem initialize_index (slot : Usize) (bound : slot.val < 9) :
   split
   · rename_i zero
     subst slot
+    unfold pair_forest.FOREST_MASTER_ACCOUNT_INDEX
     rfl
   · simp only [Aeneas.Std.lift,bind_tc_eq,bind_ok]
     congr 1
     apply UScalar.val_eq_imp
-    have add : (Usize.wrapping_add pair_forest.FOREST_FIRST_LANE_ACCOUNT_INDEX slot).val =
-        1 + slot.val := small_add _ _ (by simp [pair_forest.FOREST_FIRST_LANE_ACCOUNT_INDEX]; omega)
+    unfold pair_forest.FOREST_FIRST_LANE_ACCOUNT_INDEX
+    have add : (Usize.wrapping_add 1#usize slot).val =
+        1 + slot.val := small_add _ _ (by scalar_tac; omega)
     rw [ordered_sub _ _ (by rw [add]; scalar_tac),add]
     scalar_tac
 
