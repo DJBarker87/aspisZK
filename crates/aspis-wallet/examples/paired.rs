@@ -389,6 +389,14 @@ fn main() {
         let request_sha256 = hex(&Sha256::digest(
             encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap(),
         ));
+        if let Ok(reference)=std::env::var("ASPIS_SIZE_REFERENCE") {
+            let reference:Value=serde_json::from_slice(&fs::read(reference).unwrap()).unwrap();
+            let kind=if withdrawal {"withdrawal"}else{"transfer"};
+            for old in reference["pairs"].as_array().unwrap().iter().filter(|r|r["kind"]==kind) {
+                assert_eq!(old["compiled_public_sha256"].as_str(),Some(input_sha256.as_str()));
+                assert_eq!(old["request_sha256"].as_str(),Some(request_sha256.as_str()));
+            }
+        }
         for round in 0..5 {
             let _pair_locks = admit_pair(
                 &public,
