@@ -865,3 +865,11 @@ composition; the composed conservation proof; the deployment observation; NULLIF
 and double-spend. No deployment, wallet/key operation or cleanup occurred.
 
 Status: target not yet established.
+
+## Lead review of round 8 and ruling: RuntimeOwnerChange8, named and pending (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. The audit is right: the adopted RUNTIME-CUSTODY21 limits DATA writes to the owning program, but no adopted row limits reassignment of the PROGRAM OWNER.
+This is a standard Solana runtime rule. The runtime's account-change checks allow an owner change only by the current owner program, only on a writable non-executable account, and only when the data is zero-initialized. It is a runtime assumption of the class covered by the 4 November standing delegation ("must still be recorded as trust rows and reported"). Recent runtime rows (RuntimeAtomic6, the System funding-owner) went to the owner for explicit adoption, so for consistency:
+Ruling: define RuntimeOwnerChange8 as a NAMED PENDING runtime trust row, like EntryOwner and RuntimeAtomic6. Quote the rule from the pinned validator source (cite the agave file and lines for the owner-change check at the toolchain/runtime version of record). Give a satisfier and a violator. Carry it as a hypothesis, NOT adopted, and send it to the owner through the other lead's batch. The proofs proceed conditionally on it.
+Next, round 9, ONE deliverable: with RuntimeOwnerChange8 as a named pending hypothesis, the per-WRITE Token-owner invariant and the receipt fold (vault endpoint amount = fold of the receipts' amountEffect3 effects).
+Status: target not yet established.
