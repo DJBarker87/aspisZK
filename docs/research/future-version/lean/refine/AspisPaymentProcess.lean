@@ -133,7 +133,8 @@ theorem payment_process_final_step
 
 set_option pp.fullNames true
 set_option pp.universes true
-set_option pp.maxDepth 1000
+set_option pp.deepTerms true
+set_option pp.piBinderNames true
 set_option pp.maxSteps 1000000
 #check @payment_process_final_step
 #print axioms payment_process_final_step

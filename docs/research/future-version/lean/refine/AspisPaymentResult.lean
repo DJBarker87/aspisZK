@@ -68,7 +68,8 @@ theorem concrete_s2entry
 
 set_option pp.fullNames true
 set_option pp.universes true
-set_option pp.maxDepth 1000
+set_option pp.deepTerms true
+set_option pp.piBinderNames true
 set_option pp.maxSteps 1000000
 #check @concrete_s2entry
 #print axioms concrete_s2entry

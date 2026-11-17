@@ -49,7 +49,8 @@ theorem concrete_acceptance_transport (dc : DataCells) (lc : LamportCells)
 
 set_option pp.fullNames true
 set_option pp.universes true
-set_option pp.maxDepth 1000
+set_option pp.deepTerms true
+set_option pp.piBinderNames true
 set_option pp.maxSteps 1000000
 #check @concrete_acceptance_transport
 #print axioms concrete_acceptance_transport
