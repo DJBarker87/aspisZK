@@ -21,8 +21,13 @@ theorem initial_live13 (token mint pda : solana_pubkey.Pubkey)
     have eq : x = vault.SPL_TOKEN_ACCOUNT_STATE_INITIALIZED := by
       simpa only [bne_iff_ne,not_not] using ne
     rw [eq] at index
-    simpa [Slice.index_usize,Slice.index,stateByte11,vault.TOKEN_ACCOUNT_STATE_OFFSET,
-      vault.SPL_TOKEN_ACCOUNT_STATE_INITIALIZED] using index
+    simp only [Slice.index_usize,vault.TOKEN_ACCOUNT_STATE_OFFSET,
+      vault.SPL_TOKEN_ACCOUNT_STATE_INITIALIZED] at index
+    cases lookup : initial.copied_data.deref.val[108]? with
+    | none => simp [lookup] at index
+    | some value =>
+      simp [lookup] at index
+      simpa [stateByte11,List.head?_drop,lookup] using index
 
 #print axioms initial_live13
 end AspisRefine.Pool.VaultConfig.Sequence13
