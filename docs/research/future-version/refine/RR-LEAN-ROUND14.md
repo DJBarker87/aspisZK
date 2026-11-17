@@ -1727,3 +1727,25 @@ def PublicHybridDensity (cap : Nat)
 ```
 
 Status: target not yet established.
+
+### Round 17 landing review and handoff
+
+review_landing.py HEAD origin/future-version at f2b916a1280 passed, exit 0:
+8/8 new Lean files have source-hash-matched clean bind-first compiles, no
+unsound source constructs, raised limits or missing source hashes. The only
+non-add change is this requested record append. RR-LEAN-ROUND17-LANDING.json
+retains the exact command/output. The three error-generated sorryAx audit
+lines belong only to retained failed attempts; no exit-0 committed source
+shows sorryAx. All six final new theorem audits have only the three accepted
+axioms. This evidence-only follow-up changes no Lean and reruns no build.
+
+Established: exact Prop interfaces, general recorded-path backtracking,
+fresh-path separation, provider read attachment, posterior/reply-law transport,
+and selected decoder separation conditional on the new OPEN DecoderPaths
+obligation. Not established: actual provider/codec/site instances, the causal
+capMax/mixed fresh-root KS transport, reuse composition, final per-query
+RR_honest bound, or Rust transport. Q_H >= Q_P*c remains. Next deliverable is
+the actual final-classifier DecoderPaths proof and causal restricted-hit
+transport, followed by the reuse law/event join. No source-refinement or
+release claim is made.
+Status: target not yet established.
