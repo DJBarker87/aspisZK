@@ -3804,3 +3804,26 @@ Accepted as partial. Proved: selected-start separation, and the conditional per-
 Owed from the host note (added while the round ran): name the tenth fixed Prop that the joint toy does not satisfy, and say why; and give the final RR_honest theorem's #check mapped line by line to the guard table.
 Next (round 21): connect classifier coverage and the selected ledger to the KS first-hit observable under the programmed interpreter (the lane's stated next step), then the mixed fresh-root KS bound, reuse composition and the RR_honest per-query endpoint.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 21 — canonical KS first-hit connection (partial)
+
+Merged origin/future-version at 7e6987c20cf before compiling. The canonical
+selection now uses the library decoderFirstWeight fresh/decode gate. New
+proofs identify its exact ledger/count, give bidirectional classifier-hit
+coverage and connect that observable to the same conditional provider call
+law and ordinary interpreter trace. A deterministic actual-KS cap gate is
+proved on the canonical DecoderPathsFixed instance; the previous arbitrary
+parser selection is not silently replaced.
+
+The tenth new guard-table row is PublicHybridLawFixed. The nine-Prop abort
+toy does not supply its operational-family attachment; this is not a theorem
+that the toy fails that Prop. Seven of the ten new rows are outside the
+nine-Prop conjunction. A new constant-family satisfier records the distinction.
+
+The full statement/domain/guard audit, exact claims and limits, remaining
+mixed-KS/reuse/endpoint blockers, original-index upper bound 88, source hashes
+and all new declarations are in [RR-LEAN-ROUND21.md](RR-LEAN-ROUND21.md).
+Final focused bind-first receipts are in ROUND21-COMPILES.json / FINAL.json.
+No mixed fresh-root KS bound or new RR_honest endpoint is claimed.
+Status: target not yet established.
