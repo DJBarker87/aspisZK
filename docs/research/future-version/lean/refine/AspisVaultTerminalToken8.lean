@@ -169,20 +169,20 @@ theorem physical_domain8
     transferVault4 before source.key dest.key key := by
   refine ⟨addressed,?_⟩
   have own : (before key).copied_owner = token := (congrArg Prod.fst config).trans owner
-  have data := congrArg Prod.snd config
+  have data : (before key).copied_data = (entry key).copied_data := congrArg Prod.snd config
   rcases addressed with same | same
   · obtain ⟨g,release,bytes,t,hb,hd,hp,native,clean⟩ := rs
     have image := borrow source g release bytes hb hd
     rw [← same] at image
     have current : (before key).copied_data.deref = bytes := by
-      rw [data,image]
+      rw [data,← image]
     refine ⟨t,token,tokenId,own,?_,?_,native,fun _ => clean rfl⟩
     · rw [current]; exact hp
     · rw [current,token_parse_length bytes t hp]; omega
   · obtain ⟨g,release,bytes,t,hb,hd,hp,native,_⟩ := rd
     have image := borrow dest g release bytes hb hd
     rw [← same] at image
-    have current : (before key).copied_data.deref = bytes := by rw [data,image]
+    have current : (before key).copied_data.deref = bytes := by rw [data,← image]
     refine ⟨t,token,tokenId,own,?_,?_,native,?_⟩
     · rw [current]; exact hp
     · rw [current,token_parse_length bytes t hp]; omega
