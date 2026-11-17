@@ -175,14 +175,14 @@ theorem physical_domain8
     have image := borrow source g release bytes hb hd
     rw [← same] at image
     have current : (before key).copied_data.deref = bytes := by
-      rw [data,← image]
+      rw [data]; exact image.symm
     refine ⟨t,token,tokenId,own,?_,?_,native,fun _ => clean rfl⟩
     · rw [current]; exact hp
     · rw [current,token_parse_length bytes t hp]; omega
   · obtain ⟨g,release,bytes,t,hb,hd,hp,native,_⟩ := rd
     have image := borrow dest g release bytes hb hd
     rw [← same] at image
-    have current : (before key).copied_data.deref = bytes := by rw [data,← image]
+    have current : (before key).copied_data.deref = bytes := by rw [data]; exact image.symm
     refine ⟨t,token,tokenId,own,?_,?_,native,?_⟩
     · rw [current]; exact hp
     · rw [current,token_parse_length bytes t hp]; omega
