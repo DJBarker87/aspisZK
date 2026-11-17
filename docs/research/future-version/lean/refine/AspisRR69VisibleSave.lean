@@ -5,7 +5,7 @@ an added honest-code hypothesis. All are derived from the named premise. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round69
-open FS FS2 AspisV8PairedCommitment
+open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
@@ -36,9 +36,9 @@ theorem step_save (x : Public) (s : Acc) (e : Event) (l : Leaf) :
     · exact Or.inr ⟨m,rfl,h.symm⟩
   | opening m =>
     cases hit : s.table m.address with
-    | none => simp [PVSim.Round23.step,hit,read_save,Leaf.saved,Leaf.install]
+    | none => simp [PVSim.Round23.step,hit,readOne,Leaf.saved,Leaf.install]
     | some v => simp [PVSim.Round23.step,hit,read_save]
-  | prefix a d b =>
+  | «prefix» a d b =>
     intro h
     exact Or.inl ((reads_save _ _ l).mp h)
   | query f v p c o =>
@@ -69,10 +69,10 @@ theorem visible_save (v : Invocation SRun) (l : Leaf)
   rcases events_save v.publicInput ⟨v.history.table,[],[],[],false⟩ _ l hit with h | ⟨m,mem,eq⟩
   · cases h
   obtain ⟨t,saved⟩ := Round68.erased_save _ structured m mem
-  have meta : m.instanceId = l.instanceId ∧ m.root = l.root ∧
+  have metadata : m.instanceId = l.instanceId ∧ m.root = l.root ∧
       m.position = l.position ∧ m.label = l.label := by
     simpa only [Leaf.saved,CompletionEvent.save.injEq] using eq
-  exact ⟨t,m,saved,meta.1,meta.2.2.1,meta.2.2.2⟩
+  exact ⟨t,m,saved,metadata.1,metadata.2.2.1,metadata.2.2.2⟩
 
 def StructuredVisits (H : Bytes → State) {O : Type} : VisitTrace.Trace SRun O → Prop
   | .done _ => True
