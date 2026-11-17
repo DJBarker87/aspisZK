@@ -50,16 +50,19 @@ inductive Thread21 : List Execution21 → PhysicalAccountState → PhysicalAccou
   | nil (s) : Thread21 [] s s
   | cons (e es b a) : e.pre = b → Thread21 es e.post a → Thread21 (e :: es) b a
 
-/-- Transaction data; tentative is discarded on abort. This is the account
-execution state, excluding validator fee charging outside instruction execution. -/
+/-- Complete transaction endpoints. Entry includes validator preprocessing
+(fees); rolledBack retains the runtime-specified fee/nonce effects on failure.
+Neither is silently equated to the original pre-state. -/
 structure Transaction21 where
   instructions : List Execution21
   before : PhysicalAccountState
+  entry : PhysicalAccountState
   tentative : PhysicalAccountState
+  rolledBack : PhysicalAccountState
   committed : Bool
 
 def Transaction21.after (t : Transaction21) : PhysicalAccountState :=
-  if t.committed then t.tentative else t.before
+  if t.committed then t.tentative else t.rolledBack
 
 /-- Exact selected-root identity and source outcome. This is an operational
 source/validator realization target, not a custody or field-agreement axiom.
@@ -83,8 +86,12 @@ def TransactionRealisation21
     (invoke : solana_instruction.Instruction → Slice solana_account_info.AccountInfo →
       List solana_pubkey.Pubkey → PhysicalAccountState → PhysicalAccountState →
       Bool → Execution21 → Prop)
+    (rollback : PhysicalAccountState → PhysicalAccountState → PhysicalAccountState →
+      PhysicalAccountState → Prop)
     (r : PaymentRun19) (t : Transaction21) : Prop :=
-  Thread21 t.instructions t.before t.tentative ∧
+  atom t.before t.entry ∧
+  (t.committed = false → rollback t.before t.entry t.tentative t.rolledBack) ∧
+  Thread21 t.instructions t.entry t.tentative ∧
   (∀ e ∈ t.instructions, e.Valid atom invoke) ∧
   (t.committed = true ↔ ∀ e ∈ t.instructions, e.RootSuccess) ∧
   ∃ e ∈ t.instructions, SourceCall21 r e
@@ -94,10 +101,12 @@ def TransactionRealisation21
     (invoke : solana_instruction.Instruction → Slice solana_account_info.AccountInfo →
       List solana_pubkey.Pubkey → PhysicalAccountState → PhysicalAccountState →
       Bool → Execution21 → Prop)
+    (rollback : PhysicalAccountState → PhysicalAccountState → PhysicalAccountState →
+      PhysicalAccountState → Prop)
     (r : PaymentRun19) (t : Transaction21)
-    (realised : TransactionRealisation21 atom invoke r t)
+    (realised : TransactionRealisation21 atom invoke rollback r t)
     (committed : t.committed = true) : HandlerSuccess19 r := by
-  obtain ⟨_,_,hc,e,he,hs⟩ := realised
+  obtain ⟨_,_,_,_,hc,e,he,hs⟩ := realised
   have hok := hc.mp committed e he
   cases e with
   | atom b a => exact False.elim hs
@@ -109,7 +118,7 @@ def TransactionRealisation21
       | Err err => simp only [Execution21.RootSuccess] at hok; simp_all
 
  theorem rollback21 (t : Transaction21) (h : t.committed = false) :
-    t.after = t.before := by simp [Transaction21.after,h]
+    t.after = t.rolledBack := by simp [Transaction21.after,h]
 
 /-- Small exact arithmetic countermodel: two individually exact settlements
 produce a net transaction payout that is neither decoded instruction amount.

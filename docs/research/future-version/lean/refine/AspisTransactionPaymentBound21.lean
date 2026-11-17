@@ -23,12 +23,14 @@ def realisedPayout21
     (invoke : AspisX2.solana_instruction.Instruction → Slice AspisX2.solana_account_info.AccountInfo →
       List solana_pubkey.Pubkey → AspisX2.PhysicalAccountState → AspisX2.PhysicalAccountState →
       Bool → Execution21 → Prop)
+    (rollback : AspisX2.PhysicalAccountState → AspisX2.PhysicalAccountState →
+      AspisX2.PhysicalAccountState → AspisX2.PhysicalAccountState → Prop)
     (run : (Bytes → State) → PaymentRun19) (tx : (Bytes → State) → Transaction21)
     (statementAt : (Bytes → State) → LiteralTranscript.Public)
     (vault : (Bytes → State) → solana_pubkey.Pubkey)
     (H : Bytes → State) (x : LiteralTranscript.Public) (amount : Nat)
     (destination : Adapter.Address) : Prop :=
-  TransactionRealisation21 atom invoke (run H) (tx H) ∧
+  TransactionRealisation21 atom invoke rollback (run H) (tx H) ∧
   physicalPayout19 (fun H => (tx H).committed) statementAt vault
     (fun H => (tx H).before) (fun H => (tx H).after) H x amount destination
 
@@ -54,6 +56,8 @@ theorem realised_payout_without_extraction_bound21
     (invoke : AspisX2.solana_instruction.Instruction → Slice AspisX2.solana_account_info.AccountInfo →
       List solana_pubkey.Pubkey → AspisX2.PhysicalAccountState → AspisX2.PhysicalAccountState →
       Bool → Execution21 → Prop)
+    (rollback : AspisX2.PhysicalAccountState → AspisX2.PhysicalAccountState →
+      AspisX2.PhysicalAccountState → AspisX2.PhysicalAccountState → Prop)
     (statementAt : (Bytes → State) → LiteralTranscript.Public)
     (vault : (Bytes → State) → solana_pubkey.Pubkey)
     (dc : DataCells) (lc : LamportCells) (response : AspisX2.InvocationSemantics)
@@ -74,24 +78,24 @@ theorem realised_payout_without_extraction_bound21
     (setterSuffix : ∀ H, Targets.SetterSuffix dc lc
       (runContext19 dc lc (run H) fallback).program_id writes setWrites)
     (imageHash : solana_pubkey.Pubkey → U64 → String)
-    (idImage : ∀ H, (realisedPayout21 atom invoke run tx statementAt vault) H x amount destination → Targets.VerifierImageAt imageHash
+    (idImage : ∀ H, (realisedPayout21 atom invoke rollback run tx statementAt vault) H x amount destination → Targets.VerifierImageAt imageHash
       (runContext19 dc lc (run H) fallback).program_id (run H).slot)
     (computeUnits : (Bytes → State) → Nat) (computeBudget : Nat)
-    (cu : ∀ H, (realisedPayout21 atom invoke run tx statementAt vault) H x amount destination → computeUnits H ≤ computeBudget)
-    (payoutFields : ∀ H, (realisedPayout21 atom invoke run tx statementAt vault) H x amount destination → ∃ inputs pub,
+    (cu : ∀ H, (realisedPayout21 atom invoke rollback run tx statementAt vault) H x amount destination → computeUnits H ≤ computeBudget)
+    (payoutFields : ∀ H, (realisedPayout21 atom invoke rollback run tx statementAt vault) H x amount destination → ∃ inputs pub,
       AspisX2.pair_forest.load_terminal_inputs_v1
         (run H).program (run H).accounts (run H).data = .ok (.Ok inputs) ∧
       inputs.request.public = .Withdrawal pub ∧
       pub.amount.val = amount ∧ pub.destination_token_account = destination)
-    (statementImage : ∀ H, (realisedPayout21 atom invoke run tx statementAt vault) H x amount destination → (eval H P).2.statement = x)
-    (runtimeDigest : ∀ H, (realisedPayout21 atom invoke run tx statementAt vault) H x amount destination →
+    (statementImage : ∀ H, (realisedPayout21 atom invoke rollback run tx statementAt vault) H x amount destination → (eval H P).2.statement = x)
+    (runtimeDigest : ∀ H, (realisedPayout21 atom invoke rollback run tx statementAt vault) H x amount destination →
       AspisContracts.RuntimeSha256Value.digest H)
-    (inputImage : ∀ H o, (realisedPayout21 atom invoke run tx statementAt vault) H x amount destination →
+    (inputImage : ∀ H o, (realisedPayout21 atom invoke rollback run tx statementAt vault) H x amount destination →
       observed (AspisRefine.dig H) (runContext19 dc lc (run H) fallback) = .ok (.Ok o) →
       InputImage o.2.1 o.2.2.1 (eval H P).2) :
     mean (fun H : {q // q ∈ LengthDomain.domain (LengthDomain.lengthLimit P)} → State =>
       mean (fun coins : GSConcreteByteDecoderBank.RawCoins =>
-        indicator (payWithoutExtraction19 (realisedPayout21 atom invoke run tx statementAt vault) D P
+        indicator (payWithoutExtraction19 (realisedPayout21 atom invoke rollback run tx statementAt vault) D P
           (Extension.extendWith (LengthDomain.domain (LengthDomain.lengthLimit P)) H g)
           x amount destination coins))) ≤
       BinCombinedMerkleCollision.kappa (Q+1111) +
@@ -99,11 +103,11 @@ theorem realised_payout_without_extraction_bound21
           1/(2:ℚ)^126 + 1/(2:ℚ)^454 + poolJoinLoss19 := by
   apply payout_without_extraction_bound19 D X ContractNe ContractMap ContractAny
     ContractUnwrap ContractReserve ContractClone P Q hq g
-    (realisedPayout21 atom invoke run tx statementAt vault) x amount destination
+    (realisedPayout21 atom invoke rollback run tx statementAt vault) x amount destination
     run fallback dc lc response boundary eqContract neContract enter entryReconstruction
     entryBorrowDomain execute pinnedExecution writes form6 setWrites form5 setterSuffix
     imageHash idImage computeUnits computeBudget cu
-    (fun H hp => committed_source_success21 atom invoke (run H) (tx H) hp.1 hp.2.1)
+    (fun H hp => committed_source_success21 atom invoke rollback (run H) (tx H) hp.1 hp.2.1)
     payoutFields statementImage runtimeDigest inputImage
 
 set_option pp.deepTerms true
