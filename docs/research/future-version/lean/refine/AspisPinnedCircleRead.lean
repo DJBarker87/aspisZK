@@ -64,6 +64,8 @@ theorem PinnedGammaDecode : OpeningRecordCodec.decode .gamma (rowBytes pinnedPar
     rfl
   rw [he,OpeningRecordCodec.decode_encode]
 
+attribute [local reducible] GammaSum0Low GammaSum1Low GammaSum2Low GammaSum3Low GammaSum4Low
+
 /-- All six vectors retain the codec's selected order, including extra and before-Z1. -/
 theorem PinnedYFromPayloads : SelectedOpeningClaims.Y PinnedCircle0 PinnedCircle1 GammaSum5Low =
     PinnedY := by
