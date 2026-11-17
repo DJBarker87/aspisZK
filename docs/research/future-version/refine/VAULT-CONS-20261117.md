@@ -740,3 +740,13 @@ Established conditionally: adopted raw complete-tree projection, satisfier and r
 Retained assumptions: the adopted runtime projection must be instantiated with actual validator execution and raw write/successful-instruction interpretations; the unchanged SPL contract and its Initialized/non-native domain; unchanged operational configuration package and pending EntryOwner/RuntimeAtomic6. No physical deployment instance, flat D/W/U equation or conservation predicate is established. Validation run: two exact final focused X21 modules, 13 theorem audits and one definition audit; six attempts retained. Reused: hash-matching accepted G1/round-5/round-13 dependencies and receipts. Remaining blocker: physical instantiation, Frozen-domain coverage, custody exclusion/classification, source settlement attribution and later accounting composition. Next deliverable: finish the raw-WRITE-to-occurrence/effect reduction for the requested receipt-only endpoint fold; custody exclusion of unmatched debits stays out of this round. The scoped reconstruction above is not substituted for that outstanding G2 obligation.
 
 Status: target not yet established.
+
+## Lead review of round 6 (zk-11, 17 November 2026)
+
+Accepted. G2 is mostly done. 2/2 clean in X21. Proved, conditionally on the verbatim projection contracts/RUNTIME_CUSTODY21_traceComplete6, which has a satisfier and the two-children violator:
+- ordered vault receipts with Pool ancestry;
+- nested rollback;
+- amount reconstruction over the raw trace.
+Open: the amount fold still runs over raw WRITE steps. It is not yet reduced to the receipts' amountEffect3 instruction effects.
+Next, round 7, ONE deliverable: that reduction. Each raw WRITE to the vault's amount bytes inside a successful Token instruction is that instruction's amountEffect3 effect. Any WRITE to the vault outside a Token-program instruction is impossible: the vault is Token-owned, and poolForeign12 / the adopted rule says only the owner program writes its data. So the endpoint amount equals the fold of the receipts' effects.
+Status: target not yet established.
