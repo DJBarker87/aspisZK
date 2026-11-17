@@ -18,7 +18,7 @@ macro "project_eval" : tactic => `(tactic|
   | exact projects_refl _
   | exact appendCall_projects _ _ _ _
   | apply projects_return
-  | progress dsimp only [Aeneas.Std.uncurry, eraseState, id_eq]
+  | (fail_if_no_progress dsimp only [Aeneas.Std.uncurry, eraseState, id_eq])
   | (guard_project_bind; apply projects_bind (erase := id))
   | (guard_project_bind; apply projects_bind (erase := eraseState))
   | (intro logValue; casesm* _ × _)
