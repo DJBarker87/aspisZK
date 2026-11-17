@@ -11,7 +11,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw
 open AspisR1 OraclePortStoredExperimentC4 OraclePortStoredAdmissionC4
-open AspisPerStep.WeightedFirstRead
+open AspisPerStep.WeightedFirstRead DecodedFirstReadUnionBound
 attribute [local instance] Classical.propDecidable
 
 theorem submission_before_budget (D : LiteralByteProtocol.Decoder) (s : Strategy)
@@ -35,7 +35,7 @@ theorem submission_before_budget (D : LiteralByteProtocol.Decoder) (s : Strategy
       · have h := ih _ _ later
         have hv := AspisR33.verifier_issued D input.stored H input.statement input.proof
         simp only [erase, List.map_append, List.length_append, erase_label,
-          List.length_map] at h
+          List.length_map, label, AspisR33.HitMass.verifier] at h ⊢
         simp only [counts]
         omega
 
@@ -46,8 +46,8 @@ theorem item_before_budget (D : LiteralByteProtocol.Decoder) (s : Strategy)
   have h := submission_before_budget D s H [] item mem
   have hq := (budget H).1
   have hk := (budget H).2
-  simpa only [erase, List.map_nil, List.length_nil, Nat.zero_add] using
-    h.trans (Nat.add_le_add_left (Nat.add_le_add hq (Nat.mul_le_mul_left 1111 hk)) 0)
+  simp only [erase, List.map_nil, List.length_nil, Nat.zero_add] at h
+  exact h.trans (Nat.add_le_add hq (Nat.mul_le_mul_left 1111 hk))
 
 theorem hitsBad_mono {I A : Type} [DecidableEq I]
     (b c : I → Table I A → A → Prop) (h : ∀ a t f, b a t f → c a t f)
@@ -81,12 +81,21 @@ theorem no_hit_of_zero_reads {I A : Type} [DecidableEq I]
         apply ih
         simpa [hf] using hz
 
+theorem firstReads_applyTrace_append {I A : Type} [DecidableEq I]
+    (t : Table I A) (pre tail : List (I × A)) :
+    firstReads t (pre ++ tail) = firstReads t pre + firstReads (applyTrace t pre) tail := by
+  induction pre generalizing t with
+  | nil => simp [firstReads, applyTrace]
+  | cons cell rest ih =>
+      simp only [List.cons_append, firstReads, applyTrace, ih]
+      split_ifs <;> omega
+
 theorem hitsBad_repeat_suffix {I A : Type} [DecidableEq I] [Fintype A] [Inhabited A]
     (bad : I → Table I A → A → Prop) (pre tail : List (I × A)) :
     hitsBad bad emptyTable ((pre ++ tail) ++ tail) ↔ hitsBad bad emptyTable (pre ++ tail) := by
   rw [hitsBad_append]
   have hz := OracleProgramRecording.firstReads_repeat_suffix pre tail
-  rw [firstReads_append] at hz
+  rw [firstReads_applyTrace_append] at hz
   have zero : firstReads (applyTrace emptyTable (pre ++ tail)) tail = 0 := by omega
   exact or_iff_left (no_hit_of_zero_reads bad _ _ zero)
 
@@ -154,8 +163,11 @@ theorem accepted_failure_containment (D : LiteralByteProtocol.Decoder) (s : Stra
   · exact Or.inl (item_collision_is_global D s Q k budget H item mem collision)
   have clean : ¬ RecordedBinaryExperimentBin.binaryCollision (B+1111)
       (eval H (AspisR33.FailureBound.expE D P)) := by
-    simpa only [← snapshot_eval D s H item mem] using collision
-  have prefix := (AspisR33.CleanJoin.no_third_route D P B cap).1
+    change ¬ RecordedBinaryExperimentBin.binaryCollision (B+1111)
+      (eval H (AspisR33.exp D (prefixProgram (erase item.before) item.input)))
+    rw [← snapshot_eval D s H item mem]
+    exact collision
+  have hitPrefix := (AspisR33.CleanJoin.no_third_route D P B cap).1
   by_cases hit : AspisR33.HitMass.prefixHit (AspisCharge40.classifier40 AspisOneTx.decodePairS)
       D P (eval H (AspisR33.exp D P))
   · apply Or.inr ∘ Or.inl
@@ -168,7 +180,7 @@ theorem accepted_failure_containment (D : LiteralByteProtocol.Decoder) (s : Stra
   · apply Or.inr ∘ Or.inr
     obtain ⟨checks, nohit⟩ := AspisR33.FailureBound.clean40_at D P B
       (AspisR33.CleanJoin.accepted_checks40 D P B cap)
-      (AspisR33.CleanJoin.word_alignment40 D P B cap) prefix H ha
+      (AspisR33.CleanJoin.word_alignment40 D P B cap) hitPrefix H ha
       (not_or.mpr ⟨clean, hit⟩)
     rw [← snapshot_eval D s H item mem] at checks nohit
     by_contra bank
@@ -183,6 +195,7 @@ theorem accepted_failure_containment (D : LiteralByteProtocol.Decoder) (s : Stra
 #print axioms hitsBad_mono
 #print axioms hitsBad_append
 #print axioms no_hit_of_zero_reads
+#print axioms firstReads_applyTrace_append
 #print axioms hitsBad_repeat_suffix
 #print axioms item_collision_is_global
 #print axioms snapshot_charged_prefix
