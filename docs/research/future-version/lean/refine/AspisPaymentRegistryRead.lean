@@ -128,7 +128,7 @@ elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
     let args := lhs.getAppArgs
     let action := args[args.size-2]!
     let value ← withTransparency .all <| whnf action
-    unless value.isAppOf ``Aeneas.Std.Result.ok do throwError "next action is not pure"
+    unless value.isAppOf ``Aeneas.Std.Result.ok do throwError "next action is not pure: {value}"
     next := (args[args.size-1]!).beta #[value.getAppArgs.back!]
   else
     next ← withTransparency .all <| whnf lhs
@@ -201,6 +201,7 @@ theorem registry_selection_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
   registry_walk
+  all_goals registry_reduce
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
