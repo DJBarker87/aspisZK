@@ -30,7 +30,7 @@ theorem checked_copy
       key_eq_of_ne_false eqContract _ _ (by assumption),
       key_eq_of_ne_false eqContract _ _ (by assumption),
       key_eq_of_ne_false eqContract _ _ (by assumption),?_,?_,?_,?_,?_⟩
-    all_goals first | assumption | (simpa using (by assumption : ¬ _))
+    all_goals simp_all [Clean]
 
 /-- Existing canonical accounts are validated, rather than recreated. -/
 theorem existing_plan_checked (program pool mint : solana_pubkey.Pubkey)
@@ -49,7 +49,9 @@ theorem existing_initialization_no_calls {R : Type} (inst : processor.PoolCpiRun
     (payerOwner : solana_pubkey.Pubkey) :
     processor.initialize_vault_account inst r program pool mint account token payer payerOwner system
       .InitializedEmpty = .ok (.Ok (),r) := by
-  rfl
+  unfold processor.initialize_vault_account
+    processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq
+  simp [read_discriminant]
 
 #check @checked_copy
 #print axioms checked_copy
