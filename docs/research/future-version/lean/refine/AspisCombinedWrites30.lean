@@ -126,11 +126,12 @@ macro "trace_project" : tactic => `(tactic|
   | exact emit_projects _ _ _
   | exact projects_refl _
   | apply projects_return
-  | (fail_if_no_progress dsimp only [StateT.run, StateT.bind, StateT.pure, MonadLift.monadLift,
+  | (fail_if_no_progress dsimp only [StateT.instMonad, Bind.bind, StateT.run, StateT.bind, StateT.pure, MonadLift.monadLift,
       liftM, MonadLiftT.monadLift, plain, Aeneas.Std.uncurry, id_eq, write])
   | (guard_project_bind; apply projects_bind (erase := id))
   | (guard_project_bind; apply projects_bind (erase := Prod.fst))
-  | (intro value; try casesm* _ × _)
+  | (rintro ⟨value,log⟩)
+  | intro value
   | split)
 
 theorem rootWrites_simulation {R : Type} (page : solana_account_info.AccountInfo)
