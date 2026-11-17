@@ -818,7 +818,7 @@ increase was involved. Its failed source is retained in lane quarantine;
 its placeholder axiom diagnostics are not accepted evidence. Attempt 2 and
 the dependent campaign module both passed cleanly.
 
-Unchanged-source evidence: the JSON audits **697/697 reused committed
+Unchanged-source evidence: the JSON audits **702/702 reused committed
 refinement sources** by exact SHA256 against prior X20 or NULLIFIER receipts,
 with a per-file record reference. In particular the adapter's
 `AspisAdapterReturn`, `AspisAdapterDeploymentEntry`, `BindPublicEndpoint` and
