@@ -107,7 +107,10 @@ theorem actual_leaf_read :
   have actual := (Round50.operational_shared_log H n c sample runs code provider law nc pc adv D AspisR33.dV_aspisR33 v (List.mem_of_getElem? hit)).subset included
   have value := FS.eval_consistent H (VisitTrace.erase T) _ actual
   rw [label] at value
-  exact ⟨fallback,pole,commit,origin,event,label,by simpa only [value] using (reads j t l fallback pole commit origin event).2⟩
+  have labelH : l.label = H l.address := value
+  refine ⟨fallback,pole,commit,origin,event,label,?_⟩
+  rw [labelH]
+  exact (reads j t l fallback pole commit origin event).2
 
 /-- Indexed inverse ownership. Neither the invocation nor readOffset equality
 is a caller hypothesis. -/
@@ -150,7 +153,9 @@ theorem owned_first_coordinate :
     have lengths := congrArg List.length (drive_addresses x0 0 Provenance.empty before rfl)
     refine ⟨k,v,t,l,atCall,actual_leaf_read H x0 n c sample runs code honest provider law nc pc adv D k v atCall _ _ _ _ _ _ _ event,rfl,congrArg Read.address rEq,?_⟩
     simp only [List.length_map] at widths lengths
-    simpa [Round56.readOffset,vh,vc,events,widths,← lengths,prior,allReads] using idx.symm
+    have preLen : (drive x0 0 Provenance.empty before).ledger.length = h.log.length := by
+      simpa only [prior] using lengths
+    simpa [Round56.readOffset,vh,vc,vx,events,widths,preLen,allReads] using idx.symm
 end Actual
 
 #print axioms indexed_location
