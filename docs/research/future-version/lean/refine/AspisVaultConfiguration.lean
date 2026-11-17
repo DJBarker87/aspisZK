@@ -38,6 +38,45 @@ theorem checked_copy
       key_eq_of_ne_false eqContract _ _ (by assumption),?_,?_,?_,?_,?_⟩
     all_goals first | exact bool_false _ (by assumption) | exact u64_zero _ (by assumption)
 
+/-- The existing-account route establishes the same fields on the borrowed
+image. The borrow-to-physical-state correspondence remains a runtime boundary. -/
+theorem checked_existing
+    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (program pool mint : solana_pubkey.Pubkey)
+    (account : solana_account_info.AccountInfo)
+    (h : processor.require_initialized_empty_vault program pool mint account = .ok (.Ok ())) :
+    ∃ bytes token canonical tokenProgram authority vaultBump authorityBump,
+      vault.parse_legacy_token_account_v1 bytes = .ok (.Ok token) ∧
+      vault.pool_v1_vault_token_account_address program pool = .ok (canonical,vaultBump) ∧
+      vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok tokenProgram ∧
+      vault.pool_v1_vault_authority_address program pool = .ok (authority,authorityBump) ∧
+      account.key = canonical ∧ account.owner = tokenProgram ∧
+      token.mint = mint ∧ token.authority = authority ∧ token.amount = 0#u64 ∧ Clean token := by
+  unfold processor.require_initialized_empty_vault at h
+  accepted_steps h
+  all_goals
+    refine ⟨_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,
+      key_eq_of_ne_false eqContract _ _ (by assumption),
+      key_eq_of_ne_false eqContract _ _ (by assumption),
+      key_eq_of_ne_false eqContract _ _ (by assumption),
+      key_eq_of_ne_false eqContract _ _ (by assumption),?_,?_,?_,?_,?_⟩
+    all_goals first | exact bool_false _ (by assumption) | exact u64_zero _ (by assumption)
+
+/-- The newly created route must pass the copied post-CPI validator. -/
+theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (r out : R) (program pool : solana_pubkey.Pubkey)
+    (mint account token payer system : solana_account_info.AccountInfo)
+    (payerOwner : solana_pubkey.Pubkey)
+    (h : processor.initialize_vault_account inst r program pool mint account token payer payerOwner system
+      .CreateAndInitialize = .ok (.Ok (),out)) :
+    ∃ copy, processor.require_initialized_empty_vault_copy_v1 program pool mint.key account copy =
+      .ok (.Ok ()) := by
+  unfold processor.initialize_vault_account at h
+  simp only [processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq,
+    read_discriminant,bind_ok] at h
+  accepted_steps h
+  all_goals exact ⟨_,by assumption⟩
+
 /-- Existing canonical accounts are validated, rather than recreated. -/
 theorem existing_plan_checked (program pool mint : solana_pubkey.Pubkey)
     (account : solana_account_info.AccountInfo)
@@ -59,6 +98,10 @@ theorem existing_initialization_no_calls {R : Type} (inst : processor.PoolCpiRun
     processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq
   simp [read_discriminant]
 
+#check @checked_existing
+#print axioms checked_existing
+#check @new_initialization_checked
+#print axioms new_initialization_checked
 #check @checked_copy
 #print axioms checked_copy
 #check @existing_plan_checked
