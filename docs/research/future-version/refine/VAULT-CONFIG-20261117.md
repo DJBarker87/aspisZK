@@ -142,3 +142,68 @@ Open for SUCCESSFUL transactions, two bridges:
 (b) the link from transaction preprocessing to the checked base. This is the same input-serialization question as P1-ACC round 34's entry-owner clause, which is now with the owner.
 Next, round 3, ONE deliverable: (a). Use the Token and System callee semantics already in the adopted RuntimeCpi class (corrected trust row, ASPIS-TRUST-ROWS-20261112.md:103) and SPL-LEGACY-EXEC21. Show that a TransferChecked from the vault changes only the amount fields; that System creates touch only newly created accounts; and that WRITEs touch only the Pool's own data accounts, never the vault's token data. Then the successful-transaction invariant, with (b) as the named entry-owner hypothesis (pending the owner, worded as P1-ACC round 34's clause).
 Status: target not yet established.
+
+## Round 3 — 17 November 2026
+
+Status: target not yet established. **The requested primitive-to-fold deliverable is incomplete.** This round supplies a byte-operation lemma and a conditional physical WRITE lemma, not a proof that every entry of each computed successful Pool log preserves configuration. In particular, neither the old `VaultConfig.RuntimeFaithful31` effect-trace assumption nor a new preservation callback is used to advertise closure.
+
+Merged `origin/future-version` first, fast-forward from `3559cf6ffe5` to `09eedc90322`; read the round-2 lead review and P1-ACC-ROUND34-ENTRY-OWNER.md. The adopted terminal endpoint row is `AspisContracts.RuntimeFaithful31`, and the other processors use `AspisContracts.RuntimeFaithfulPool6`. These endpoint equations still need their actual supplied primitive interpretations; endpoint fidelity alone does not impose callee behavior. The corrected RuntimeCpi row explicitly includes Token and System callee semantics. No claim that these semantics require new owner adoption is made.
+
+### Exact new statements and their limits
+
+New source: [AspisVaultPrimitive3.lean](../lean/refine/AspisVaultPrimitive3.lean), namespace `AspisRefine.Pool.VaultConfig.Primitive3`. Full elaborated statements and axiom sets are in [ROUND3-STATEMENTS](VAULT-CONFIG-ROUND3-STATEMENTS.txt).
+
+* `replaceAmount_configuration`, line 33, is a **local list-operation theorem**. For every byte list of length at least 72 and every replacement list of length 8, replacing `[64,72)` leaves `take 64 ++ drop 72` unchanged. It does not assume the requested configuration equality. This operation retains the mint `[0,32)`, token authority `[32,64)`, delegate tag/key `[72,108)`, state byte 108, native tag/reserve `[109,121)`, delegated amount `[121,129)`, and close-authority tag/key `[129,165)`. `configurationBytes`, line 23, pairs this projection with the physical program owner. Unlike the old `Image`, this projection includes mint and the actual optional-key bytes. **The theorem does not prove that a particular CPI post-state equals this replacement operation.** That callee-to-post-state connection is still required.
+* `input_key_ne_vault`, line 47, is a **conditional physical/source interface lemma**. Given the exact named entry-owner clause, a successful source slice-index equation, physical Token ownership of the vault at root entry, and an input account owner different from Token, that input's key differs from the vault key. It does not prove the source account's owner from a handler name.
+* `input_write_vault_unchanged`, line 63, is a **conditional primitive WRITE theorem**, stronger than configuration preservation: the entire vault `AccountCopyV1` is unchanged. It uses the existing `AccountWriteBoundary.poolWriteData` contract; the entry-owner clause; the preceding input-index/owner facts; a writer-to-input key equality, covering refreshed copies; successful emitted WRITE; and its exact ordering, length and physical bounds. The frame conclusion is derived from the write contract after proving key inequality. **Those per-WRITE source facts and physical bounds have not been extracted for all computed handler logs here.** They are intermediate obligations, not new release assumptions that may be left on the requested final theorem.
+
+The named entry hypothesis is `entryOwner : Primitive3.EntryOwner accounts root`, pending the owner. Its definition at lines 13–17 is exactly the displayed clause in P1-ACC round 34:
+
+```lean
+∀ (i : Aeneas.Std.Usize) (a : AspisX2.solana_account_info.AccountInfo),
+  Aeneas.Std.Slice.index_usize accounts i = .ok a →
+    (root.pre a.key).copied_owner = a.owner
+```
+
+It covers every input position, including duplicates, for the same selected root's physical pre-state after preprocessing. It makes no preservation assertion, and does not identify `transaction.before` with `root.pre`. No new axiom, adopted row, structure carrying preservation, word-width assumption, or model change is introduced.
+
+### Primitive audit and what is still unproved
+
+The domain for preservation is an already initialized, clean, non-native vault, physically owned by legacy Token. The creation route of AS8I establishes configuration; its System assignment and InitializeAccount3 cannot be called configuration-preserving steps from an uninitialized account. The accepted round-1 AS8I proof already distinguishes that route from the initialized-existing route.
+
+For TransferChecked, the adopted full Token semantics must be instantiated with the actual source and destination and the same invocation post-state functions that occur in `Faithful31.fold`. An owner-authorized debit with `delegate=None` leaves delegate and delegated amount unchanged; a credit does not update destination authority, delegate, allowance, native reserve, mint or close authority; self-transfer returns without a mutation. In contrast, **a delegated source debit can decrease `delegated_amount` and clear `delegate`**. Thus a theorem that TransferChecked preserves arbitrary source configuration would be false. The clean-base condition is essential; it must be propagated through the fold, rather than dropped or replaced with a callee-name assertion. The actual source/destination checked arithmetic is not proved by the new list lemma.
+
+Reference inspection: [Token processor](https://github.com/solana-program/token/blob/main/program/src/processor.rs), `process_transfer`, and [Token state packing](https://github.com/solana-program/token/blob/main/interface/src/state.rs), `Account::pack_into_slice` and the COption packers. These describe the effect shape, not a measurement of the deployed image. The authority, mint, native and close fields are not assigned by transfer. Only the delegate-authorized branch assigns allowance/delegate; native transfers can also move lamports. For absent options, packing does not overwrite their unused payload bytes. The clean non-native owner-debit and destination packing therefore have the amount replacement shape proved above. This inspection is **not a new formal Token callee instantiation** and GitHub main is not represented as the deployment pin.
+
+For System create/allocate/assign, callee semantics restrict data/owner mutation to the addressed creation/allocation/assignment target; System transfers and create payers can also change lamports. Therefore “only newly created accounts” must not be read as whole-account equality for the payer. A complete primitive proof must handle the assign-to-current-owner no-op as well as the System-owned target case, rule out a clean Token-owned vault as a mutated target, and retain the payer lamport effect. No System callee post-state instantiation was added this round.
+
+For WRITE, the new helper derives preservation once the writer is tied to a non-Token-owned original input by key and the checked write bounds are supplied. Claiming that **all** emitted WRITEs satisfy these premises remains open. For the verifier, the stronger source-derived result already exists unchanged: `AspisRefine.State.Fold7.verifyTrace_fold7`, AspisStateVerifierFold7.lean:186, proves the actual computed verifier suffix leaves the **entire** physical account state unchanged under its SDK-meta, form-6 boundary, and runtime-frame contracts. Its unchanged source hash and `STATE1-r7-verifier-01` receipt are cited in ROUND3-REUSE, with its statement/axioms in STATE-ROUND7-CHECKS/AXIOMS. It was inspected and reused, not recompiled or newly proved here.
+
+No requested field was found to be unspecified by the adopted **full** Token/System semantics on the clean initialized domain. Consequently this record does not assert a field-level semantic STOP or ask for a replacement trust row. The remaining work is to formalize and compose the existing callee semantics and source facts. The amount-list theorem by itself is not that work's completion.
+
+### Successful fold invariant — statement of the remaining target, NOT a theorem in this landing
+
+For the actual computed successful combined log `log`, let
+`s₀ = root.pre` and `sⱼ₊₁ = Faithful31.effect unsigned signed verifier writePost sⱼ log[j]`.
+Starting with the checked clean initialized physical vault at `s₀`, the required prefix conclusion is, for every `j ≤ log.length`,
+
+```lean
+configurationBytes ((Faithful31.fold unsigned signed verifier writePost
+  root.pre (log.take j)) vaultKey) = configurationBytes (root.pre vaultKey)
+```
+
+The endpoint consequence is
+`configurationBytes (root.post vaultKey) = configurationBytes (root.pre vaultKey)`.
+Use adopted `AspisContracts.RuntimeFaithful31` for the terminal occurrence and adopted `AspisContracts.RuntimeFaithfulPool6` for the other actual processor occurrences, together with the exact named pending `entryOwner` hypothesis above. The primitive contracts must be the adopted RuntimeCpi Token/System callee semantics and SPL-LEGACY-EXEC21, plus existing write/read-back/frame/SDK contracts on the **same** interpretation functions. Source invocation/WRITE provenance, bounds and clean-prefix induction must be proved, not hypotheses storing the preservation conclusion. This landing does not supply that induction or those concrete callee instances and does not label this displayed target as established. Whole-transaction BEFORE/preprocessing and arbitrary non-Pool roots are not consequences of the owner-only clause.
+
+### Validation and receipts
+
+[ROUND3-COMPILES](VAULT-CONFIG-ROUND3-COMPILES.json) retains every focused attempt's exact source revision/hash, command, expanded X20 LEAN_PATH, exit, wall time, peak RSS, swap, admission, cgroup limits and complete output. `VAULT-r3-primitive-01` exited 1 (0:02.82, 4,666,136 KiB, swaps 0): two small list-calculation goals were unsolved. `-02` exited 0 (0:05.68, 4,678,536 KiB, swaps 0). After removing an unrelated preprocessing diagnostic and reducing imports, final `VAULT-r3-primitive-03` exited 0 (0:04.29, 4,649,112 KiB, swaps 0), without warnings. Final source revision `72d87ece89f`, SHA256 `4803dd1694992c122ece2c734c2a5a3d28ad064cc66add1be42cfa2b6523beed`. There was no unchanged regression rerun.
+
+Each compile checked HOLD before launch and ran serially in FV_CAP_G=8 `fv_slot.sh`, with `lean -j1 -M7000 -DElab.async=false`, MemoryHigh 6 GiB, MemoryMax 8 GiB and MemorySwapMax 0. The lane overlay remains `W/p0/vault/objs-x20`, followed by the exact X20 final path (path-file SHA256 `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2`); no retired overlay was used. Footprint remains 43 MiB. Host source replacement used `.new` plus rename; no key, wallet, account, Rust, emitted source, library or model was modified or deleted.
+
+[ROUND3-AXIOMS](VAULT-CONFIG-ROUND3-AXIOMS.json) audits all three final theorems. Accepted logical axioms are propext, Classical.choice and Quot.sound. The four pinned external declarations are Pubkey (SdkTypeModels/HM-A), Rc and RefCell (S2TrustedSdkBorrow), and write_account_data_v1 (AccountWriteBoundary); each retains its verified trust-map entry. No forbidden final axiom appears. [ROUND3-REUSE](VAULT-CONFIG-ROUND3-REUSE.json) freshly hashes 1,151 unchanged round-2 sources and cites their receipt chains, plus the unchanged STATE verifier proof. In particular, the original no-admin/init/persistence results retain VAULT-CONFIG-20261117-COMPILES receipts, the endpoint row retains `P1-ACC-r31-contract-2`, STATE runtime rows retain `STATE1-r6-runtime-01`, and failed-transaction configuration retains `VAULT-r2-transaction-02`. These are reused results, not a new full replay.
+
+The four pinned emission source hashes and the X20 path hash were rechecked and matched the brief exactly; this recheck is not a new emission rebuild. The final statement/axiom checks ran as part of the smallest changed module compile; no package or manifest replay was launched. `review_landing.py HEAD origin/future-version` is recorded in ROUND3-LANDING.
+
+**Out of scope: conservation; the deployment observation.** The next deliverable remains the requested actual primitive-callee/source-to-fold proof, including all WRITE witnesses and prefix induction, followed by endpoint transport under the two adopted fidelity rows with the exact named pending entry-owner clause. Status: target not yet established.

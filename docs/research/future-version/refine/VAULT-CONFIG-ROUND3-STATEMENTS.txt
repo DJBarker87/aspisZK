@@ -1,0 +1,39 @@
+AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount_configuration : ∀ (bytes amount : List Aeneas.Std.U8)
+  (size : 72 ≤ bytes.length) (amountSize : amount.length = 8),
+  List.take 64 (AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount bytes amount) ++
+      List.drop 72 (AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount bytes amount) =
+    List.take 64 bytes ++ List.drop 72 bytes
+AspisRefine.Pool.VaultConfig.Primitive3.input_key_ne_vault : ∀
+  (accounts : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo) (root : AspisRefine.Payment.Execution21)
+  (entryOwner : AspisRefine.Pool.VaultConfig.Primitive3.EntryOwner accounts root) (index : Aeneas.Std.Usize)
+  (account : AspisX2.solana_account_info.AccountInfo)
+  (input : accounts.index_usize index = Aeneas.Std.Result.ok account) (vault tokenProgram : solana_pubkey.Pubkey)
+  (vaultOwner : (root.pre vault).copied_owner = tokenProgram) (foreignOwner : account.owner ≠ tokenProgram),
+  account.key ≠ vault
+AspisRefine.Pool.VaultConfig.Primitive3.input_write_vault_unchanged : ∀ (post : AspisX2.WriteDataPostState)
+  (writeRow : AspisContracts.AccountWriteBoundary.poolWriteData post)
+  (accounts : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo) (root : AspisRefine.Payment.Execution21)
+  (entryOwner : AspisRefine.Pool.VaultConfig.Primitive3.EntryOwner accounts root) (index : Aeneas.Std.Usize)
+  (account writer : AspisX2.solana_account_info.AccountInfo)
+  (input : accounts.index_usize index = Aeneas.Std.Result.ok account) (sameKey : writer.key = account.key)
+  (vault tokenProgram : solana_pubkey.Pubkey) (vaultOwner : (root.pre vault).copied_owner = tokenProgram)
+  (foreignOwner : account.owner ≠ tokenProgram) (start stop : Aeneas.Std.Usize) (bytes : Aeneas.Std.Slice Aeneas.Std.U8)
+  (before : AspisX2.PhysicalAccountState) (ordered : ↑start ≤ ↑stop) (length : ↑stop - ↑start = (↑bytes).length)
+  (bounds : ↑stop ≤ (↑(before writer.key).copied_data.deref).length)
+  (success :
+    AspisX2.account_write.write_account_data_v1 writer start stop bytes =
+      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok ())),
+  post writer start stop bytes before vault = before vault
+'AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount_configuration' depends on axioms: [propext, Quot.sound]
+'AspisRefine.Pool.VaultConfig.Primitive3.input_key_ne_vault' depends on axioms: [propext,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX2.alloc.rc.Rc,
+ AspisX2.core.cell.RefCell]
+'AspisRefine.Pool.VaultConfig.Primitive3.input_write_vault_unchanged' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX2.account_write.write_account_data_v1,
+ AspisX2.alloc.rc.Rc,
+ AspisX2.core.cell.RefCell]
