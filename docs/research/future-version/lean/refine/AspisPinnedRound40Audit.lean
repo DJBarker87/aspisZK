@@ -9,6 +9,7 @@ import AspisPinnedFinalSampler38
 import AspisPinnedFinalSampler39
 import AspisPinnedNaturalEvalCells
 import AspisPinnedScalarHornerCells
+import AspisPinnedSecondClosedSum
 import AspisPinnedSecondEncoder00
 import AspisPinnedSecondEncoder01
 import AspisPinnedSecondEncoder02
@@ -288,6 +289,8 @@ import AspisPinnedSecondResiduals
 #print axioms AspisRefine.PinnedArithmetic.doubled_cell
 #check @AspisRefine.PinnedArithmetic.scalar_horner_cells
 #print axioms AspisRefine.PinnedArithmetic.scalar_horner_cells
+#check @AspisRefine.PinnedArithmetic.second_closed_sum_of_zero
+#print axioms AspisRefine.PinnedArithmetic.second_closed_sum_of_zero
 #check @AspisRefine.PinnedArithmetic.CirclePower1516904448
 #print axioms AspisRefine.PinnedArithmetic.CirclePower1516904448
 #check @AspisRefine.PinnedArithmetic.SecondEncoder00X

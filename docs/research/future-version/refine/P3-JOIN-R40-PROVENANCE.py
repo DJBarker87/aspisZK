@@ -6,7 +6,7 @@ mods=json.loads((rec/'P3-JOIN-R40-MODULES.json').read_text())
 imports=sorted({m for n in mods for m in re.findall(r'^import (\S+)',(out/(n+'.lean')).read_text(),re.M)}-set(mods))
 local={m:hashlib.sha256((out/(m+'.lean')).read_bytes()).hexdigest() for m in imports if (out/(m+'.lean')).exists()}
 code='''from pathlib import Path
-import json,hashlib,datetime
+import json,hashlib,datetime,subprocess
 w=Path('/home/dombarker/project-offloads/future-version-20261111');lane=w/'p0/parse'
 f=w/'p0/rebuild-x20/final/lean_path_verifier_bind.txt'
 roots=[lane/'objs-x20']+[Path(p) for p in f.read_text().strip().split(':')]
@@ -21,7 +21,9 @@ for program,stem,expected in [('verifier','Funs','7f1be3f7d253e6aadbc02e4716d332
  result['environment'].setdefault('pinned_hashes',[]).append(dict(path=str(p),sha256=h))
 for row in json.loads((lane/'r40-x20-compiles.json').read_text()):
  p=w/'receipts'/row['attempt'];a=(p/'limits.txt').stat().st_mtime_ns;b=(p/'exit').stat().st_mtime_ns
- result['scopes'].append(dict(attempt=row['attempt'],start_ns=a,end_ns=b,limits=(p/'limits.txt').read_text(),admission=(p/'admission.log').read_text(),memory_events=(p/'memory_events').read_text()))
+ birth=int(subprocess.check_output(['stat','-c','%W',str(p)],text=True).strip())
+ scope_start=float((p/'scope_wall').read_text().split()[0])
+ result['scopes'].append(dict(attempt=row['attempt'],queue_wait_seconds=max(0,scope_start-birth) if birth>0 else None,start_ns=a,end_ns=b,limits=(p/'limits.txt').read_text(),admission=(p/'admission.log').read_text(),memory_events=(p/'memory_events').read_text()))
 result['scopes'].sort(key=lambda r:r['start_ns'])
 result['overlaps']=[(a['attempt'],b['attempt']) for a,b in zip(result['scopes'],result['scopes'][1:]) if a['end_ns']>b['start_ns']]
 print(json.dumps(result))
