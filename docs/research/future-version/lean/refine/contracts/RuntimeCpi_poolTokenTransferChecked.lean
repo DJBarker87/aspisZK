@@ -115,7 +115,10 @@ theorem unsigned_configuration {R : Type}
     (success : solana_program.program.invoke ix infos = .ok (.Ok ())) :
     configurationBytes (poolEffect unsigned signed before (.invoke r s ix infos (.Ok ())) key) =
       configurationBytes (before key) := by
-  exact bytes_configuration _ _ vault.2.choose_spec.2.choose_spec.2.2.2.1
+  have size : 72 ≤ (before key).copied_data.deref.val.length := by
+    obtain ⟨token, program, _, _, _, size, _, _⟩ := vault.2
+    exact size
+  exact bytes_configuration _ _ size
     (row.1 ix infos before source destination key instruction vault success)
 
 /-- Actual signed fold primitive; seeds are the occurrence's supplied seeds. -/
@@ -130,7 +133,10 @@ theorem signed_configuration {R : Type}
     (success : solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ())) :
     configurationBytes (poolEffect unsigned signed before
       (.invoke_signed r s ix infos seeds (.Ok ())) key) = configurationBytes (before key) := by
-  exact bytes_configuration _ _ vault.2.choose_spec.2.choose_spec.2.2.2.1
+  have size : 72 ≤ (before key).copied_data.deref.val.length := by
+    obtain ⟨token, program, _, _, _, size, _, _⟩ := vault.2
+    exact size
+  exact bytes_configuration _ _ size
     (row.2 ix infos seeds before source destination key instruction vault success)
 
 /-- Structural satisfier only: identity has an allowed unchanged byte effect.
