@@ -1,8 +1,5 @@
 import AspisVaultInvariant
 
-set_option pp.width 120
-set_option pp.maxDepth 1000
-
 #check @AspisRefine.Pool.VaultConfig.push_head
 #print axioms AspisRefine.Pool.VaultConfig.push_head
 #check @AspisRefine.Pool.VaultConfig.extend_head
