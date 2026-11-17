@@ -7,7 +7,7 @@ open Aeneas Aeneas.Std AspisX2 Logged28
 one of the four actual emitted handlers, with an initially empty call log.
 No constructor stores a configuration or no-administration assertion. -/
 inductive SourceCall {R : Type} (inst : processor.PoolCpiRuntimeV1 R) : List (CallRecord R) → Prop where
-  | initialize (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
+  | init (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
       (data : Slice U8)  (rent : solana_rent.Rent) (r out : R)
       (answer : core.result.Result Unit solana_program_error.ProgramError) (log : List (CallRecord R))
       (run : pair_forest.process_pair_forest_initialize_with_runtime_v1 (logged inst) program accounts data rent (r,[]) =
@@ -32,7 +32,7 @@ theorem source_call_safe {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (log : List (CallRecord R)) (source : SourceCall inst log) :
     ∀ entry ∈ log, SafeIx (instruction entry) := by
   cases source with
-  | initialize program accounts data rent r out answer log run =>
+  | init program accounts data rent r out answer log run =>
     exact safe_pair_forest_process_pair_forest_initialize_with_runtime_v1 inst program accounts data rent (r,[]) answer (out,log) run (by intro e he; cases he)
   | checkpoint program accounts data rent r out answer log run =>
     exact safe_pair_forest_process_pair_forest_checkpoint_with_runtime_v1 inst program accounts data rent (r,[]) answer (out,log) run (by intro e he; cases he)
