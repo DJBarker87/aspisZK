@@ -23,6 +23,7 @@ theorem frontier_validation_next (a : Array (Array U32 8#usize) 20#usize)
     Array.to_slice,Slice.len,Slice.length,UScalar.lt_equiv,UScalar.ofNatCore_val_eq,hl,hi,ite_true] at h
   rw [hindex] at h
   simp only [Aeneas.Std.bind_ok] at h
+  trace_state
   obtain ⟨b,hb,h⟩ := bind_ok_inv _ _ _ h
   cases b with
   | false => simp at h
