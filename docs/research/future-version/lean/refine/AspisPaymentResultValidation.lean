@@ -6,6 +6,15 @@ set_option autoImplicit false
 namespace AspisRefine.Payment.Codecs
 open Aeneas Aeneas.Std AspisRefine.Pool
 
+open Lean Elab Tactic Meta in
+elab "codec_pair" : tactic => withoutRecover <| withMainContext do
+  for d in (← getLCtx).getFVarIds.reverse do
+    if (← whnf (← inferType (mkFVar d))).isAppOf ``Prod then
+      let goals ← (← getMainGoal).cases d
+      replaceMainGoal (goals.toList.map (·.mvarId))
+      return
+  throwError "no symbolic pair"
+
 /-- Account and tree checks use the same verifier digest loop. -/
 theorem account_tree_digest_agreement (a : Array U32 8#usize) :
     AspisX1.aspis_statement.pool_v1.pair_forest_accounts.digest_is_canonical a =
@@ -80,14 +89,16 @@ theorem afterstate_encode_transport
   rewrite [hp]
   simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch,
     poolPoolV1PairVerifiedAfterstateV1,digest_encoder_returns]
-  simpa only [AspisX1.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC,
+  refine Eq.trans ?_ he
+  simp only [AspisX1.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC,
     AspisX2.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC,
     AspisX1.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION,
     AspisX2.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION,
     AspisX1.aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_STORAGE_FORMAT_VERSION,
     AspisX2.aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_STORAGE_FORMAT_VERSION,
     AspisX1.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
-    AspisX2.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION] using he
+    AspisX2.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION]
+  repeat' (first | codec_simp | codec_transport | codec_bind | codec_pure | codec_cases | codec_split | codec_pair)
 
 open AspisX1 aspis_statement.pool_v1.pair_forest_terminal in
 /-- The result validator derives its nonzero bindings and exact canonical output lane. -/
