@@ -16,10 +16,23 @@ def emptyInstruction20 (r : PaymentRun19) : PaymentRun19 :=
  theorem empty_instruction_load20 (r : PaymentRun19) :
     pair_forest.load_terminal_inputs_v1 r.program r.accounts (emptyInstruction20 r).data =
       .ok (.Err solana_program_error.ProgramError.InvalidInstructionData) := by
-  simp only [emptyInstruction20, pair_forest.load_terminal_inputs_v1,
+  have hlen : Slice.len (emptyInstruction20 r).data = 0#usize := by
+    apply UScalar.val_eq_imp
+    simp [emptyInstruction20, Slice.len]
+  have hsub : (0#usize).checked_sub 4#usize = none := by
+    have hs := Usize.checked_sub_bv_spec 0#usize 4#usize
+    cases h : (0#usize).checked_sub 4#usize with
+    | none => rfl
+    | some z =>
+      rw [h] at hs
+      have hn := hs.1
+      scalar_tac
+  simp only [pair_forest.load_terminal_inputs_v1,
     pair_forest.split_pair_forest_terminal_bump_hints_v1,
-    pair_forest.POOL_V1_PAIR_FOREST_TERMINAL_BUMP_HINT_BYTES]
-  rfl
+    pair_forest.POOL_V1_PAIR_FOREST_TERMINAL_BUMP_HINT_BYTES, hlen, hsub,
+    Aeneas.Std.lift, bind_ok, core.convert.IntoFrom.into,
+    core.convert.FromSame, core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
 
  theorem empty_instruction_execution20 (r : PaymentRun19) :
     pair_forest.process_pair_forest_terminal_v1
