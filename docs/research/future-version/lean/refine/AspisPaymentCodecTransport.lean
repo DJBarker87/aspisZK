@@ -39,6 +39,7 @@ theorem bind_same {α β : Type} (r : Result α) (k l : α → Result β)
   cases r <;> simp_all
 
 #print axioms mapOuter_bind
+#print axioms mapOuter_ok
 #print axioms bind_mapOuter
 #print axioms mapDecoded_outer
 #print axioms bind_same
