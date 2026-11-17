@@ -281,8 +281,8 @@ means only the particular local obligation, never model acceptance.
 | 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Closed for the local construction in Round 27: `HonestOpeningConstruction` binds the placed coefficients and word, proves all six selected functional values (including honest point/extra claims), exact semantic alpha-slice alignment, actual V and both ordered encoder-fold matching equations at every index, and constructs rows 25–30 with strict staged readback. Root authentication, complete stored-proof assembly and actual transcript/oracle realization remain later gates. |
 | 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Closed for the local algebra in Round 27: `HonestOpeningConstruction.honest_final_checks` proves the actual `FirstBatch`, exactly six constructed `(challenge,c0,c2)` rounds and `AspisAcceptance.FinalCheck` with the actual relation/query claims, for any ordered 22-query vector. Both ordered folds, degree-six coefficient payloads and boundaries are constructed, with no check or acceptance premise. Certificate bytes, R33 row-33/34–39 shape/readback and the causal program remain in milestones 10–11/14. |
 | 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | CLOSED locally in Round 29: `HonestChosenAuthentication.chosen_authentication` constructs one stored authentication wire with actual packed C1/C2/V openings and the 296/296/254 slots at mergedStart; all three unchanged verifyMerged calls and verifyMergedAll return true. Roots are computed from full, query-independent payload families under the same H. The actual explicit-oracle row-31 result decodes to exactly the authenticated vector. Full parse/semantic/certificate readback remains milestone 14. |
-| 11 | `honest_causal_program`: compose the constructed rows with actual transcript/state transitions and explicit abort branches | 350–700 lines | Open. All challenge-dependent messages must use preceding challenges only. Rows 33–39 require their exact R33 schedule. |
-| 12 | `successful_oracle_table_consistent`: construct one address/value table, prove equal-address answers agree, and extend it to a total H | 300–900 lines | Open, high integration risk. Include absorb/squeeze/advance/Merkle address coincidences and all exceptional challenge conditions. No noncollision hypothesis. |
+| 11 | `honest_causal_program`: compose the constructed rows with actual transcript/state transitions and explicit abort branches | 350–700 lines | CLOSED locally in Round 30: `HonestCausalTranscript.forty_rows`/`program_result`, `HonestCausalSemantic.read`, `HonestCertificate.aligned` and `HonestStoredAlignment.reached` construct the actual forty-row R33 schedule, its reached semantic values, stored certificate rows and full parser/alignment result. Row 33 is the actual prefix-derived message, retaining its explicit reader-failure fallback. Typed field/word/certificate data remain parameters; their terminal reader/equation/authentication join is milestone 14. This is pointwise model construction, not universal honest-prover completeness. |
+| 12 | `successful_oracle_table_consistent`: construct one address/value table, prove equal-address answers agree, and extend it to a total H | 300–900 lines | CLOSED locally in Round 30: the R29 explicit total oracle is joined to the actual forty-row schedule. `HonestCausalOracle.reached_address` identifies the actual labelled squeeze reads (including chi and eta), `later_address` proves separation at later ordinary rows, `chronology` gives operational order, and `consistent` proves every answer is from the same H, including repeated addresses. Query realization/separation is reused from R29. Merkle roots/slots compute with that H; no independently forced hash table or collision premise is added. Full assembled-word/authentication and acceptance remain milestone 14. |
 | 13 | `constructed_blocks_good`: prove `GoodBlocks` on that H’s actual eight blocks (and remaining exceptional challenges) | 100–250 lines | CLOSED locally in Round 29: `HonestQuerySuccess.actual_good`/`actual_success`, `HonestQueryDecode.actual_result`/`decode_chosen`, and `HonestAuthenticationJoin.byte_query_decode` prove actual block realization, successful 22-query scanning and exact ordered decode for every row-31 prefix/message. Chosen semantic zeros are realized at the actual samplers. This does not construct the complete 40-row run. |
 | 14 | `honest_successful_sampling_accepts`: assemble the proven guards, parses, semantic/opening/Merkle/arithmetic identities and successful sampler into `ModelAccepts` | 250–500 lines | Open. May have an intermediate block-success implication, but instantiate it from 12–13 for the existential. No acceptance/check endpoint as an assumption. |
 | 15 | `model_accepted_run`: choose the constructed H/input and apply `Transport.experiment_acceptance` for the experiment flag | 20–50 lines | Open. Exact existential target above, with D as data and no added hypotheses. |
@@ -768,5 +768,59 @@ remaining causal/serialization join. The target
 unchanged and unproved. Milestones 11–12/14–15 and the separate pinned-proof /
 SHA-provenance gate remain open. Exact claims and validation are in the
 Round 29 record and its statement/compile/axioms/source-identity artifacts.
+
+Status: target not yet established.
+
+
+## Round 30 closure — milestones 11 and 12; full stored parser/alignment
+
+Milestones **11 and 12 are CLOSED locally** at the scopes in the ledger.
+Milestones 1–10 and 13 retain their previously accepted local scopes.
+Milestones **14 and 15 remain OPEN**, as does the separate pinned SHA/proof
+provenance gate. `model_accepted_run (D : Decoder)` and both original
+existential acceptance conjuncts are unchanged and unproved.
+
+The complete operational `rowsR33` result is joined to its actual mathematical
+forty-row transcript, using the same explicit total oracle from Round 29.
+The first 25 reached semantic entries have zero ordinary values and zero
+continuations; chi (row 1), theta (row 2), mu (row 13) and eta (row 14) are
+therefore all realized. Their actual squeeze query is identified at index 1
+of the corresponding row trace. The addresses at increasing ordinary rows
+are distinct. The chronological Program trace is the flattening of row traces
+in increasing row order; every answer equals H at its address, even when an
+address repeats. The row-26 reseed, nonzero gamma mapper, successful row-31
+query vector and query continuation are preserved exactly. No independence,
+freshness, collision-free or runtime hypothesis is introduced.
+
+The final oracle must answer the chosen **theta = mu = 0 at those actual
+transcript addresses**, and now does; the same reached-address proof realizes
+**chi = eta = 0**. This discharges the remaining two chosen-zero entries from
+the Round 29 lead review. Merkle computations continue to use H itself.
+An overlap with a transcript address receives H's unique answer by construction.
+This is an existential-oracle model construction, with no SHA identification.
+
+`HonestStoredProof.parsed` proves forward parsing of the complete 55815-byte
+wire with typed canonical field regions and actual packed C1/C2/V codecs.
+`HonestCertificate` serializes all six canonical pairs into the 384-byte tail,
+proves fixed-width readback, canonical pair decoding and actual row-34..39
+alignment. `HonestStoredAlignment.reached` proves `parseReachedS` succeeds
+on the same stored wire and causal run, using the independently constructed
+valid public spend. This includes first-33 alignment and certificate alignment;
+it does not assert that `input`/`LiteralMatchingData.read` succeeds or that
+row 33's reader succeeds. Its zero fallback remains visible.
+
+The construction still has typed payload, opening-family, slot and certificate
+data parameters. They are data, not propositions carrying checks. The remaining
+milestone-14 work is to instantiate them jointly from the existing placed
+semantic/opening/final constructions, identify all restored word/claim reads,
+select the authenticated slots on this same Parsed value, and prove the
+terminal semantic/boundary/first-batch/final checks. Parsing and an arbitrary
+canonical certificate do not establish those equations. Milestone 7's digest,
+copy, occupancy, coefficient descent and semantic serialization results are
+reused under their accepted scope, without promoting them to acceptance.
+
+See Round 30 in [P3-JOIN-20261116.md](P3-JOIN-20261116.md) and the R30
+statement/receipt/axiom/identity records. Symbolic count and codec lemmas replace
+concrete transcript reduction; no resource or recursion limit was raised.
 
 Status: target not yet established.
