@@ -92,8 +92,10 @@ theorem settlement_config8
     (owner : (entry key).copied_owner = token)
     (config : systemConfig5 (fold u s v w entry initial key) = systemConfig5 (entry key)) :
     configurationBytes (fold u s v w entry out key) = configurationBytes (entry key) := by
+  have ho : (fold u s v w entry initial key).copied_owner = (entry key).copied_owner := congrArg Prod.fst config
+  have hd : (fold u s v w entry initial key).copied_data = (entry key).copied_data := congrArg Prod.snd config
   have projected : configurationBytes (fold u s v w entry initial key) = configurationBytes (entry key) :=
-    Prod.ext (congrArg Prod.fst config) (congrArg (fun data => data.deref.val.take 64 ++ data.deref.val.drop 72) (congrArg Prod.snd config))
+    Prod.ext ho (congrArg (fun data => data.deref.val.take 64 ++ data.deref.val.drop 72) hd)
   cases plan with
   | none =>
     unfold settleTrace at h
@@ -101,22 +103,24 @@ theorem settlement_config8
     rw [settlement_none] at hc
     have he := Result.ok_injective hc
     cases he
-    simpa using (hl ▸ projected)
+    rw [hl]
+    simpa only [List.map_nil,List.append_nil] using projected
   | some p =>
     obtain ⟨source,dest,rs,rd,ne,built,writable⟩ := terminal_domain8 eqRow metas program accounts plannerMaster
       inputs.master inputs.request start inputs.hints p planned
-    obtain ⟨infos,poolBytes,va,da,call,log⟩ := by
-      unfold settleTrace at h
-      obtain ⟨calls,hc,hl⟩ := collect_inv _ Entry.pool initial out _ after h
-      obtain ⟨infos,bytes,va,da,call,log⟩ := settlement_log solana r after [] calls accounts settlementMaster start p hc
-      exact ⟨infos,bytes,va,da,call,by simpa only [log,List.nil_append,List.map_cons,List.map_nil] using hl⟩
+    unfold settleTrace at h
+    obtain ⟨calls,hc,hl⟩ := collect_inv _ Entry.pool initial out _ after h
+    obtain ⟨infos,poolBytes,va,da,call,log⟩ := settlement_log solana r after [] calls accounts settlementMaster start p hc
+    have logEq : out = initial ++ [.pool (.invoke_signed_copy_two_v1 r after p.instruction
+        (Array.to_slice infos) (terminalSettlementSeeds poolBytes p) 0#usize 2#usize (.Ok (va,da)))] := by
+      simpa only [log,List.nil_append,List.map_cons,List.map_nil] using hl
     have ok := raw_copy_two8 copySuccess _ _ _ _ _ _ _ _ call
     have executeOk : execute p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p)
         0#usize 2#usize = .ok (.Ok (va,da)) := by
       unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1 at call
       rw [← boundary]
       raw_success8 call
-    rw [log,fold_append]
+    rw [logEq,fold_append]
     change configurationBytes (s p.instruction (Array.to_slice infos) (terminalSettlementSeeds poolBytes p)
       (fold u s v w entry initial) key) = _
     by_cases addressed : instructionWritable p.instruction key
