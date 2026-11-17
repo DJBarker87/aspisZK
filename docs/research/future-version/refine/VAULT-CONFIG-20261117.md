@@ -56,3 +56,15 @@ Final audit receipt: `VAULT-AspisVaultConfigAudit-1794933382797955000`, exit 0, 
 Established: source-checked initialization of the canonical vault configuration on both actual AS8I routes; exact original/logged returned executions and no administrative Token CPI for all four specified emitted handlers; induction of configuration preservation over a complete source-covered interval under named RuntimeFaithful31. Reused: unchanged pinned emissions, X20 environment and cached source-helper proofs with cited receipts. Validation: all 23 added Lean files clean in X20 and one final 76-theorem statement/axiom audit. Remaining: deployed base/history/runtime interpretation and an unconditional event-prefix theorem for outer Aeneas abort/divergence if the literal all-issued-CPI claim is required beyond committed configuration persistence. Next deliverable: instantiate the retained deployment base and RuntimeFaithful31 for STATE, and provide prefix/event semantics before advertising an all-event trace theorem. Conservation and row adoption remain out of scope.
 
 Status: target not yet established.
+
+## Lead review of round 1 (zk-11, 17 November 2026)
+
+Accepted. 23/23 clean in X20; 76 statement and axiom audits. The call lists are COMPUTED, through the logging erasure (AspisVaultLogSimulation and AspisPoolLoggedSimulation28), and are not assumed. Proved:
+- source-checked initialisation of the canonical vault configuration on BOTH actual AS8I routes;
+- no administrative Token CPI (Approve, SetAuthority or CloseAccount on the vault) in any returned execution of AS8I, AS8C, AS8D or ASQ8;
+- the configuration invariant composed over all covered source handler logs in an interval (pool_vault_configuration_invariant), with persistence conditional on the runtime row.
+Update since the brief: RuntimeFaithful31 has been ADOPTED by the owner (17 November, item 7). Its general all-instruction form, RuntimeFaithfulPool6, is owned by the STATE lane, and "a failed transaction changes nothing" (RuntimeAtomic6) is with the owner. Persistence results conditional on RuntimeFaithful31 therefore rest on adopted trust for the terminal handler. For the other handlers, cite RuntimeFaithfulPool6.
+The DEPLOYMENT CHECK (the source accepts an existing token account) is recorded exactly: canonical addresses and bumps; owner is the pinned legacy Token program; expected mint; authority is the vault-authority PDA; delegate None; delegated_amount 0; close_authority None; is_native None; and amount 0 at AS8I. That is a release/devnet observation item for the other lead.
+Open: OUTER-ABORT prefixes. An aborted transaction leaves no returned log, so the no-administration theorem does not speak about unreturned prefixes. That is closed by RuntimeAtomic6 (a failed transaction changes nothing), pending the owner.
+Next, round 2, ONE deliverable: restate the invariant citing RuntimeFaithfulPool6 for every handler, and RuntimeAtomic6 as a named hypothesis (pending the owner) for aborted transactions, so that the invariant covers every committed transaction.
+Status: target not yet established.
