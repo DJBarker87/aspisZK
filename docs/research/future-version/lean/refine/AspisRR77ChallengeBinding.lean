@@ -21,8 +21,8 @@ theorem phase64 (x y : Public) (c1 c2 s t : State) (p q : Nat → Bytes)
     have marker := congrArg (fun a : Bytes => (a.drop 32).take 2) eq
     simp [RawTranscriptFrameBytes.absorb,RawTranscriptFrameBytes.rowZero,
       Fixed.advanceInput,RawTranscriptFrameBytes.label,List.append_assoc,
-      List.drop_append,bytes_length] at marker
-    omega
+      List.drop_append,bytes_length] at marker <;>
+      simp only [Fin.ext_iff] at marker <;> omega
 
 /-- The first Q22 squeeze binds against ANY squeeze in an honest chained
 call, not a caller-assumed matching phase. Both actual local logs must be
@@ -68,7 +68,7 @@ theorem first_query_binding {O : Type} (iv : State) (Q : Nat)
   · left
     cases x
     cases y
-    simp_all only [UnifiedSampler.Public.mk.injEq]
+    simp only [UnifiedSampler.Public.mk.injEq]
     exact ⟨pub,tag (by omega)⟩
   · exact False.elim (coll collision)
 
