@@ -12,10 +12,12 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw
 open AspisV8R19.CausalFirstHitUnionBound
-open AspisR1 DecodedFirstReadUnionBound
+open AspisR1 DecodedFirstReadUnionBound OraclePortStoredExperimentC4
 open AspisPerStep.WeightedFirstRead AspisPerStep.RowStarts
-open AspisCharge40
+open AspisCharge40 AspisRowStarts40
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] AspisR33.dV_aspisR33 AspisRowStarts40.verifierCharge40
+  AspisPerStep.RowStarts.capMax
 
 def verifierFullCharge : ℚ := AspisRowStarts40.verifierCharge40 +
   975 * AspisPerStep.RowStarts.capMax
@@ -86,7 +88,7 @@ theorem fullCharge_nonneg : 0 ≤ verifierFullCharge := by
     split_ifs <;> first
       | exact add_nonneg (classCap_nonneg _) capMax_nonneg
       | simpa using classCap_nonneg n
-      | exact AspisCharge40.finalCap_nonneg n
+      | exact AspisRowStarts40.finalCap_nonneg n
   exact add_nonneg rows (mul_nonneg (by norm_num) capMax_nonneg)
 
 theorem global_decoded_mass (D : LiteralByteProtocol.Decoder) (s : Strategy)
