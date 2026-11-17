@@ -17,6 +17,8 @@ attribute [local irreducible] Nat.choose
 def coverage (k : Nat) : ℚ :=
   (Nat.choose (264*k) 22 : ℚ) / Nat.choose 262144 22
 
+attribute [local irreducible] coverage Rat.add Rat.div Rat.ofInt
+
 theorem coverage_nonneg (k : Nat) : 0 ≤ coverage k := by
   unfold coverage
   positivity
@@ -78,7 +80,6 @@ theorem coverage_campaign {Candidate History Root : Type} [Fintype History]
 
 /-- SHA-256 only: ONE uniform missing label in one history. This uses the
 existing opening-envelope bound, and does not model Poseidon2 labels. -/
-set_option diagnostics true in
 theorem sha256_envelope (k Q : Nat) (opened : Finset (Fin 262144))
     (G : Finset (Fin (2^256))) (guesses : G.card ≤ Q)
     (cap : opened.card ≤ 264*k) :
