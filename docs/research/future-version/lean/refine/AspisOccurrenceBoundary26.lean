@@ -47,7 +47,8 @@ theorem occurrence25_violator (read : Reads) (i : Invocation) (s : State) :
   have bad := h [] 0 (.invoke i) s
     { rejectingObservation [] 0 (.invoke i) s with segment := [] } rfl
   obtain ⟨a,ha,_⟩ := bad
-  exact List.noConfusion ha
+  change ([] : List Attempt) = [a] at ha
+  cases ha
 
 abbrev Signature := solana_pubkey.Pubkey × solana_instruction.Instruction ×
   Slice solana_account_info.AccountInfo × Option (Slice (Slice (Slice U8)))
@@ -107,10 +108,124 @@ theorem reached_invoke_not_erased26 (read : Reads) (step : Step)
 Existence of a settlement's path in the supplied tree is still a separate task. -/
 theorem occurrence_pair_unique26 (path : List Nat) (ri ci rj cj : Nat)
     (first : path = [ri,ci]) (second : path = [rj,cj]) : ri = rj ∧ ci = cj := by
-  simpa only [List.cons.injEq, List.nil.injEq, and_true] using first.symm.trans second
+  simpa only [List.cons.injEq, and_true] using first.symm.trans second
+
+
+def invocationCount : Operation → Nat
+  | .invoke _ => 1
+  | .silent _ _ => 0
+
+def invocationCountList (ops : List Operation) : Nat := (ops.map invocationCount).sum
+
+def attempts (outs : List Observation) : List Attempt := outs.flatMap Observation.segment
+
+def paths (parent : List Nat) (k : Nat) : Nat → List (List Nat)
+  | 0 => []
+  | n + 1 => (parent ++ [k]) :: paths parent (k+1) n
+
+private theorem paths_add (parent : List Nat) (k m n : Nat) :
+    paths parent k (m+n) = paths parent k m ++ paths parent (k+m) n := by
+  induction m generalizing k with
+  | zero => simp [paths]
+  | succ m ih => simpa [paths, Nat.succ_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+      congrArg (List.cons (parent ++ [k])) (ih (k+1))
+
+theorem step_cursor26 (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+    (parent : List Nat) (k : Nat) (op : Operation) (s : State) (out : Observation)
+    (observed : step parent k op s out) : out.cursor = k + invocationCount op := by
+  have h := RuntimeCpiOccurrence25 parent k op s out observed
+  cases op with
+  | silent result after => simpa [invocationCount] using h.2.2.2.1
+  | invoke i => obtain ⟨a,_,_,hc,_⟩ := h; exact hc
+
+theorem step_paths26 (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+    (parent : List Nat) (k : Nat) (op : Operation) (s : State) (out : Observation)
+    (observed : step parent k op s out) :
+    out.segment.map Attempt.path = paths parent k (invocationCount op) := by
+  have h := RuntimeCpiOccurrence25 parent k op s out observed
+  cases op with
+  | silent result after => rw [h.2.2.1]; rfl
+  | invoke i =>
+    obtain ⟨a,ha,hp,_⟩ := h
+    simp only [ha, List.map_cons, List.map_nil, hp, invocationCount, paths]
+
+/-- Every observed attempt, including rejection, gets the next cursor. -/
+theorem operational_cursor26 (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+    (parent : List Nat) (k : Nat) (s : State) (ops : List Operation)
+    (outs : List Observation) (endCursor : Nat) (after : State)
+    (evaluation : Sequence step parent k s ops outs endCursor after) :
+    endCursor = k + invocationCountList ops := by
+  induction evaluation with
+  | nil => simp [invocationCountList]
+  | stop k s op out h _ =>
+    simpa [invocationCountList] using step_cursor26 read step RuntimeCpiOccurrence25 parent k op s out h
+  | next k s op out ops outs ec after h _ rest ih =>
+    rw [ih, step_cursor26 read step RuntimeCpiOccurrence25 parent k op s out h]
+    simp [invocationCountList, Nat.add_assoc]
+
+theorem operational_paths26 (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+    (parent : List Nat) (k : Nat) (s : State) (ops : List Operation)
+    (outs : List Observation) (endCursor : Nat) (after : State)
+    (evaluation : Sequence step parent k s ops outs endCursor after) :
+    (attempts outs).map Attempt.path = paths parent k (invocationCountList ops) := by
+  induction evaluation with
+  | nil => rfl
+  | stop k s op out h _ =>
+    simpa [attempts, invocationCountList] using step_paths26 read step RuntimeCpiOccurrence25 parent k op s out h
+  | next k s op out ops outs ec after h _ rest ih =>
+    simp only [attempts, List.flatMap_cons, List.map_append]
+    rw [step_paths26 read step RuntimeCpiOccurrence25 parent k op s out h, ih,
+      step_cursor26 read step RuntimeCpiOccurrence25 parent k op s out h]
+    simpa [invocationCountList] using (paths_add parent k (invocationCount op) (invocationCountList ops)).symm
+
+private theorem paths_lookup (parent : List Nat) (k n ci : Nat) (path : List Nat)
+    (h : (paths parent k n)[ci]? = some path) : path = parent ++ [k+ci] := by
+  induction n generalizing k ci with
+  | zero => simp [paths] at h
+  | succ n ih =>
+    cases ci with
+    | zero => simpa [paths] using h.symm
+    | succ ci =>
+      have hh : (paths parent (k+1) n)[ci]? = some path := by simpa [paths] using h
+      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using ih (k+1) ci hh
+
+/-- Unique indices for each observed OPERATIONAL attempt, starting at an actual
+root position supplied by transaction evaluation. No equality of instructions
+is used. The supplied-root/emitted-evaluator instance is not established here. -/
+theorem operational_attempt_attribution26 (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+    (ri : Nat) (s : State) (ops : List Operation) (outs : List Observation)
+    (endCursor : Nat) (after : State)
+    (evaluation : Sequence step [ri] 0 s ops outs endCursor after)
+    (ci : Nat) (a : Attempt) (lookup : (attempts outs)[ci]? = some a) :
+    a.path = [ri,ci] ∧ ∃! index : Nat × Nat, a.path = [index.1,index.2] := by
+  have hp := operational_paths26 read step RuntimeCpiOccurrence25 [ri] 0 s ops outs endCursor after evaluation
+  have hh := congrArg (fun xs => xs[ci]?) hp
+  simp only [List.getElem?_map, lookup, Option.map_some] at hh
+  have ha := paths_lookup [ri] 0 (invocationCountList ops) ci a.path hh.symm
+  simp only [Nat.zero_add, List.cons_append, List.nil_append] at ha
+  refine ⟨ha, ⟨(ri,ci), ha, ?_⟩⟩
+  intro index hi
+  rcases index with ⟨rj,cj⟩
+  obtain ⟨hr,hc⟩ := occurrence_pair_unique26 a.path rj cj ri ci hi ha
+  exact Prod.ext hr hc
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
+#check @step_cursor26
+#print axioms step_cursor26
+#check @step_paths26
+#print axioms step_paths26
+#check @operational_cursor26
+#print axioms operational_cursor26
+#check @operational_paths26
+#print axioms operational_paths26
+#check @operational_attempt_attribution26
+#print axioms operational_attempt_attribution26
 #check @rejecting_step_total
 #check @occurrence25_satisfier
 #check @occurrence25_violator
