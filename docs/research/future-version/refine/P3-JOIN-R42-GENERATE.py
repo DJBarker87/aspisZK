@@ -75,8 +75,9 @@ for i,q in enumerate(qs):
   tag=stem+f'Slot{t}';s=f'import AspisPinned{m}\n'+('' if i==0 and t<2 else 'import AspisPinnedFirstCells\n')+('import AspisPinnedFirstIntegerCells\n' if i>=2 else '')+head+extra+('' if i==0 and t<3 else 'set_option linter.unusedTactic false\nset_option linter.unnecessarySeqFocus false\n');acc=zero;rs={29:zero}
   for j in reversed(range(29)):
    txt,acc=cell(tag+f'Cell{j}',vs[j],G,acc);s+=txt;rs[j]=acc
+  if i>=3:s+='attribute [local irreducible] horner word PinnedGamma\n'
   s+=f'def {tag}Tail29 : List WideExact := []\n'
-  s+=f'theorem {tag}Horner29 : horner PinnedGamma {tag}Tail29 = {w(zero)} := by rfl\n'
+  s+=f'theorem {tag}Horner29 : horner PinnedGamma {tag}Tail29 = {w(zero)} := by '+(f'rw [{tag}Tail29,horner,word]; rfl\n' if i>=3 else 'rfl\n')
   for j in reversed(range(29)):
    s+=f'def {tag}Tail{j} : List WideExact := {w(vs[j])} :: {tag}Tail{j+1}\n'
    s+=f'theorem {tag}Horner{j} : horner PinnedGamma {tag}Tail{j} = {w(rs[j])} := by\n  rw [{tag}Tail{j}]\n  exact horner_step _ _ _ _ _ {tag}Horner{j+1} {tag}Cell{j}\n'

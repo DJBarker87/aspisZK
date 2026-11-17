@@ -294,8 +294,9 @@ theorem First14Slot3Cell0 : (word 673822466 0 0 0 0 0 0 0) + (word 1381464199 85
     (by rfl)
     (by rfl)
     (by rfl)
+attribute [local irreducible] horner word PinnedGamma
 def First14Slot3Tail29 : List WideExact := []
-theorem First14Slot3Horner29 : horner PinnedGamma First14Slot3Tail29 = (word 0 0 0 0 0 0 0 0) := by rfl
+theorem First14Slot3Horner29 : horner PinnedGamma First14Slot3Tail29 = (word 0 0 0 0 0 0 0 0) := by rw [First14Slot3Tail29,horner,word]; rfl
 def First14Slot3Tail28 : List WideExact := (word 1511565977 1609901445 1717746555 2054666899 0 0 0 0) :: First14Slot3Tail29
 theorem First14Slot3Horner28 : horner PinnedGamma First14Slot3Tail28 = (word 1511565977 1609901445 1717746555 2054666899 0 0 0 0) := by
   rw [First14Slot3Tail28]
