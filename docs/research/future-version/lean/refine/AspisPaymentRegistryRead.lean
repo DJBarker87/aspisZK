@@ -49,6 +49,14 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
   pool_reject_true
   exact pool_byte_array_eq_of_ne_false _ _ (by assumption)
 
+open Lean Elab Tactic Meta in
+elab "registry_take" : tactic => do
+  evalTactic (← `(tactic| obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h))
+  let x ← getFVarId (mkIdent `x)
+  let ty ← inferType (mkFVar x)
+  if ty.isAppOf ``Prod then
+    evalTactic (← `(tactic| rcases x with ⟨x,y⟩))
+
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
@@ -60,10 +68,9 @@ macro "registry_walk" : tactic => `(tactic|
              <;> first | assumption | exact registry_v2_entry_id _ _ _ _ _ _ _ _ h)
   | (simp only [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.result.Result.map_err,core.result.Result.ok,bind_ok,Aeneas.Std.uncurry] at h
+      core.result.Result.map_err,core.result.Result.ok,bind_ok,Aeneas.Std.lift,Aeneas.Std.uncurry] at h
      first
-     | (obtain ⟨⟨x,y⟩,hx,h⟩ := bind_ok_inv _ _ _ h)
-     | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
+     | registry_take
      | (split at h)))
 
 /-- Both registry policies force selection equality at the entry read. -/
