@@ -145,6 +145,7 @@ theorem deposit_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     have sg := safe_pair_forest_settle_deposit_transfer_v1 inst _ _ _ _ _ _ settle (by simp [GoodLog])
       (deposit_plan_safe _ _ _ _ _ _ (by assumption))
     simp only [Prod.mk.injEq] at *
+    repeat' casesm _ ∧ _
     subst_vars
     apply deposit_writes_shape12 _ _ _ _ _ _ _ (by assumption)
     try simp only [List.nil_append]
