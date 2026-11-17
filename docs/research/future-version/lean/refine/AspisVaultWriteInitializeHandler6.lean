@@ -6,6 +6,21 @@ namespace AspisRefine.Pool.VaultConfig.Write6
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Pool Logged28 Combined30
 open AspisRefine.State.Log5
 
+open Lean Meta Elab Tactic in
+elab "select_initialize_stage6" : tactic => withMainContext do
+  for decl in ← getLCtx do
+    let ty := (← instantiateMVars decl.type).consumeMData
+    unless ty.isAppOfArity ``Eq 3 do continue
+    let lhs := ty.getAppArgs[1]!.consumeMData
+    unless lhs.isAppOf ``initializeWrites do continue
+    let args := lhs.getAppArgs
+    let created ← Term.exprToSyntax args[2]!
+    let master ← Term.exprToSyntax args[3]!
+    let lanes ← Term.exprToSyntax args[4]!
+    evalTactic (← `(tactic| refine ⟨$created,$master,$lanes,?_⟩))
+    return
+  throwError "no actual initialize WRITE stage"
+
 /-- All COMPUTED successful AS8I WRITEs, with their actual admission and
 length provenance. Slot 0 is master, slots 1--8 are lanes. -/
 theorem initialize_source_facts {R : Type}
@@ -45,7 +60,8 @@ theorem initialize_source_facts {R : Type}
     unfold create_initialize_accounts_v1Trace at *
     obtain ⟨pre,source,logEq⟩ := collect_inv _ Entry.pool [] _ _ _ (by assumption)
     simp only [List.nil_append] at logEq
-    refine ⟨_,_,_,pre,writes,by assumption,?_,?_,?_⟩
+    select_initialize_stage6
+    refine ⟨pre,writes,by assumption,?_,?_,?_⟩
     · rw [← logEq]
       assumption
     · exact writeEq.trans (congrArg (fun log => log ++ _) logEq)
