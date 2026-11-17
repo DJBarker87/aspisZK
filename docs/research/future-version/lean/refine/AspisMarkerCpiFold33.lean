@@ -226,6 +226,8 @@ theorem settlement_fold_frame
     ∀ key, key ≠ p.vault → key ≠ p.destination →
       fold u s v w before (calls.map Entry.pool) key = before key := by
   obtain ⟨infos,bytes,a,b,hcall,hl⟩ := settlement_log solana r after [] calls accounts master start p h
+  change processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1
+    r p.instruction (Array.to_slice infos) (terminalSettlementSeeds bytes p) 0#usize 2#usize = _ at hcall
   rw [solana_signed_copy_two execute boundary] at hcall
   obtain ⟨answer,hc,he⟩ := bind_ok_inv _ _ _ hcall
   have he := congrArg Prod.fst (Result.ok_injective he)
