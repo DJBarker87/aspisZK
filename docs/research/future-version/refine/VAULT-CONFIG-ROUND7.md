@@ -90,7 +90,7 @@ Important reused X21 receipts, included in ROUND7-REUSE:
 
 [ROUND7-AXIOMS](VAULT-CONFIG-ROUND7-AXIOMS.json) audits all three final theorems. Only `propext`, `Classical.choice`, `Quot.sound` and 68 pinned external constants occur. Every external is attributed by exact name to its declaration and trust rows through the accepted X21 re-key axiom map. No unmapped or forbidden axiom appears. The new source has no proof oracle, incomplete proof, changed model or increased elaboration limits. [Collector](VAULT-CONFIG-ROUND7-COLLECT.py) documents the compile-free evidence collection.
 
-Landing review is retained in [ROUND7-LANDING](VAULT-CONFIG-ROUND7-LANDING.json). Pool-dependent credit is restricted to the exact terminal WRITE-suffix/endpoint component backed by these X21 receipts; no credit for the requested complete successful-transaction invariant is claimed.
+Landing review `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `df721a83731` exited 0. [ROUND7-LANDING](VAULT-CONFIG-ROUND7-LANDING.json) retains its full output and tool hash. It reports new-files-only, no conflicts/outside-path changes, no unsound constructs or raised limits, 1/1 clean committed-source compile receipts, and 1/1 X21-environment compiles for Pool-dependent credit. Its separate legacy X20 counter is zero, as expected for this X21-only run. Pool-dependent credit is restricted to the exact terminal WRITE-suffix/endpoint component backed by these X21 receipts; no credit for the requested complete successful-transaction invariant is claimed.
 
 ## Handoff
 
