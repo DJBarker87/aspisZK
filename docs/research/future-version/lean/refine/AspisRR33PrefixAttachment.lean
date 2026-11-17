@@ -28,11 +28,10 @@ theorem prefix_attached (D : LiteralByteProtocol.Decoder) (s : Bytes) (H : Bytes
     ∃ site ∈ scan AspisRows40.FinalStarts.decFinal 0 emptyTable v.1,
       siteHit AspisRows40.FinalStarts.decFinal
         (attached (AspisAcceptance.bad AspisOneTx.decodePairS) v.2.1.1
-          ((AspisRows40.Protocol.protocol D).transcript H v.2.1.1
-            (effectiveProof D s H v.2.1.1 v.2.1.2) 40).rounds) site := by
+          (transcriptR33 (pr D) s H v.2.1.1 v.2.1.2 40).rounds) site := by
   let e : RawCutProverCompiler.RunView :=
     (v.1, ((v.2.1.1, effectiveProof D s H v.2.1.1 v.2.1.2), true))
-  rw [transcript_effective] at hit
+  rw [transcript_effective] at hit ⊢
   apply hit_reaches_attached_scan (AspisRows40.Protocol.protocol D)
     (AspisAcceptance.bad AspisOneTx.decodePairS) AspisRows40.FinalStarts.decFinal H e
   · intro n a hn hf
