@@ -8,6 +8,7 @@ No probability/event inequality is a hypothesis or a conclusion here. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round32
+open AspisR1
 
 def coreTerms (Q_H : Nat) : ℚ :=
   (Q_H : ℚ) * AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40 +
