@@ -125,7 +125,7 @@ theorem freshKS_simulator_mass (iv : State) (Q n c : Nat)
   intro H
   rw [eval_observe]
   unfold HonestIdeal.coinScore
-  rw [← mean_const (indicator
+  rw [← mean_const (X := HonestIdeal.Coins) (indicator
     (FreshSimulatorStart drawn (fun _ => whole (snapshot H T)) (snapshot H T)))]
   apply mean_mono
   intro coins
