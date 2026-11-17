@@ -7,7 +7,27 @@ privacy.
 
 ## The commit
 
-- **Current pin (17 November, later): `aee17fea8c4c1a015fe04de70cef1a283be2519e`**, pushed; origin/aspis-next equals it (fast-forward from dd3a383a63f).
+- **Current pin (17 November, evening): `25693841f3e5e57814811a6a05ccb14d4147b957`**, pushed; origin/aspis-next equals it. It is an ON-CHAIN Pool change, owner-approved (OWNER-DECISIONS-20261117 item 7, "yes to all", together with item 1A's bump hardening at the next on-chain change). It is the lane POOL-R3A source commit 4d5140e0925 (branch aspis/pool-r3a-20261117), cherry-picked onto aee17fea8c4. The two change sets touch disjoint files: three Pool files here, client crates in PIN3.
+  - The change:
+    - AS8C decodes lanes with the Pool-owned-invariant codec (decode_checkpoint_lanes_box_v1). The soundness argument is in the lane README: lanes are Pool-owned PDAs written only by Pool code that keeps the root and frontier relation. Address, owner, master, lane-id, bump, canonicality, capacity, inactive-frontier, genesis, chronology and freshness checks stay. The invariant itself is not proved.
+    - The withdrawal signs with the canonical vault-authority bump, derived in the shared planner (vault.withdrawal_vault_authority_v1). It covers the forest settlement and the pair withdrawal. The caller-supplied hint no longer supplies signing seeds.
+  - Results:
+    - Compute, measured on solana-test-validator and LiteSVM (POOL-R3A and POOL-R3B): AS8C with 0 to 8 occupied lanes stays under 190,000 CU, against failure at 3 or more before (lead-pin-checks/checkpoint-cu-20261117). The retained WALLET-4 state takes 189,429 CU. The withdrawal terminal costs +1,451 CU (1,240,813 to 1,242,264). Deposit, transfer and initialize are unchanged within 7 CU.
+    - Heap: checkpoint 7,936 (HB 8,088); withdrawal 13,788 (HB 13,788).
+    - Plants: wrong lane id, master, owner, stored bump and a non-canonical authority hint all reject.
+    - G-ROUND: 113 of 113 Pool tests pass. Every remaining failure or timeout matches the base run (POOLR3B round-parity and client-attribution receipts; two client tests that time out are kept explicitly).
+    - RAC: 190 post-call reads, zero unexplained.
+  - ELFs:
+    - verifier (measurement 6d0b85c5…, deployable ef97ff9e…), upload and registry are byte-equal to the earlier pins;
+    - **new Pool `9bfa408ab9f819cd75ce765921fda4adc25015d7850588665235207c8728c873`**. The lead rebuilt it from this pin's own tree (LEAD-pin-25693841f3e-pool-1) and it is byte-identical to the lane's.
+  - **The on-chain emission of record CHANGES for the Pool** (lane run W/pool-r3a/x7/runs/4d5140e0925):
+    - Pool Funs.lean 610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc;
+    - Types.lean 1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8 (Source comments only);
+    - templates unchanged.
+    Exactly two Funs bodies changed. The verifier's four raw files are byte-equal to X7-d634ff96a62. Why the emission of this pin tree equals the lane's: the only extra difference is PIN3's client files, and check (a) on PIN3 found none of the emitted on-chain items' spans changed.
+  - **Re-keying.** The soundness lead's reach check found 18 transitive Pool callers, named by 56 landed lean files (P1-ACC, VAULT-CONFIG, STATE). Until the X21 environment exists and those files are re-compiled against the new emission, every Pool-side result stands for the PRE-R3A emission. The verifier-side results are unaffected.
+  - **Devnet:** not yet upgraded. The lead shows the owner the design and gate results first.
+- Previous pin (17 November, later): `aee17fea8c4c1a015fe04de70cef1a283be2519e` (PIN3, client-only), fast-forward from dd3a383a63f.
   - It is the privacy lead's PIN3 (branch codex/pv-aspis-pin3-20261117, pushed, evidence head e6c2f8dde9f; report evidence/pv-pin3-20261117/). It is a client-side prover change, owner-approved. The production diff is 70 lines in two files.
   - What changes:
     - C1: the witness compiler rejects non-canonical witness words (canonical scans in pair_forest_trace.rs). Owner, in the privacy lead's session, 17 November: "yes to all", in answer to 'reject non-canonical witness words in the compiler; turn two rare hard errors into ordinary retries; silence the checker's panic output'.
