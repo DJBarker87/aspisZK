@@ -13,6 +13,10 @@ theorem field_byte_read_agreement (a : Array U8 4#usize) :
 
 #print axioms field_byte_read_agreement
 
+section
+unseal Aeneas.Std.Result
+attribute [local implicit_reducible] Aeneas.Std.Result
+
 /-- Normalization for ITree binds exposed by control-flow case splitting. -/
 theorem itree_bind_ok {α β : Type} (x : α) (k : α → Result β) :
     Aeneas.Data.Coinductive.ITree.bind (.ok x : Result α) k = k x :=
@@ -26,6 +30,7 @@ theorem mapOuter_itree_bind {α β γ : Type} (f : β → γ) (r : Result α)
 
 #print axioms itree_bind_ok
 #print axioms mapOuter_itree_bind
+end
 
 open Lean Elab Tactic Meta in
 elab "codec_bind" : tactic => withoutRecover <| withMainContext do
