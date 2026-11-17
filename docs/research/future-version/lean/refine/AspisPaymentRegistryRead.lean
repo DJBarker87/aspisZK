@@ -184,7 +184,7 @@ elab "registry_finish_v1" : tactic => withoutRecover <| withMainContext do
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
-  repeat' first
+  iterate 12 first
   | registry_finish_v1
   | registry_v2_finish
   | registry_contra
