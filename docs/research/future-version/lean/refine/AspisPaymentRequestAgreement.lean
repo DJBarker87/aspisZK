@@ -4,6 +4,19 @@ set_option autoImplicit false
 namespace AspisRefine.Payment.Codecs
 open Aeneas Aeneas.Std
 
+/-- The tag decoder preserves both transition constructors and rejection. -/
+theorem transition_read_agreement (tag : U8) :
+    AspisX2.aspis_statement.pool_v1.pair_forest_terminal.transition_kind tag =
+    mapDecoded poolPoolV1TransitionKind poolPoolV1PairForestTerminalFormatErrorV1
+      (AspisX1.aspis_statement.pool_v1.pair_forest_terminal.transition_kind tag) := by
+  rw [mapDecoded_outer]
+  simp only [AspisX1.aspis_statement.pool_v1.pair_forest_terminal.transition_kind,
+    AspisX2.aspis_statement.pool_v1.pair_forest_terminal.transition_kind,
+    Aeneas.Std.lift,Aeneas.Std.bind_ok]
+  codec_walk
+
+#print axioms transition_read_agreement
+
 set_option maxHeartbeats 1000000 in
 /-- Whole-domain comparison, including the exactly-320-byte branch. -/
 theorem request_read_agreement
@@ -18,8 +31,7 @@ theorem request_read_agreement
   rw [mapDecoded_outer]
   simp only [AspisX1.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1,
     AspisX2.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1,
-    AspisX1.aspis_statement.pool_v1.pair_forest_terminal.transition_kind,
-    AspisX2.aspis_statement.pool_v1.pair_forest_terminal.transition_kind,
+    transition_read_agreement,
     AspisX1.aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
     AspisX2.aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
     AspisX1.aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC,
@@ -60,7 +72,6 @@ theorem request_read_agreement
     AspisX1.P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1.call_once,
     AspisX2.P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1.call_once]
   codec_walk
-  all_goals (simp only [Aeneas.Std.Result.ok,Aeneas.Data.Coinductive.ITree.itree_ret_bind]; codec_walk)
 
 #print axioms request_read_agreement
 end AspisRefine.Payment.Codecs
