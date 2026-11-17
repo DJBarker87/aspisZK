@@ -17,7 +17,8 @@ for m in mods:
  final.append(dict(module=m,file=str(p),sha256=h,successful_attempt=r['attempt'],exit=0,source_revision=r['source_revision'],LEAN_PATH=r['LEAN_PATH'],**metrics))
  for match in re.finditer(r'^theorem (\w+)',s,re.M):
   start=match.start();end=start+re.search(r' :=(?: by|\n)',s[start:]).start();line=s[:start].count('\n')+1;count+=1
-  statements.append(f'### {m}.lean:{line}\n\n```lean\n'+s[start:end].strip()+'\n```\n')
+  context=s[s.index('variable '):s.index('\n\n/--')]+'\n\n' if m=='AspisPinnedSecondClosedSum' else ''
+  statements.append(f'### {m}.lean:{line}\n\n```lean\n'+context+s[start:end].strip()+'\n```\n')
 (rec/'P3-JOIN-R40-FINAL.json').write_text(json.dumps(dict(source_revision=git('rev-parse','HEAD'),theorem_count=count,final=final),indent=2)+'\n')
 (rec/'P3-JOIN-R40-STATEMENTS.md').write_text('# Round 40 exact theorem statements\n\n'+''.join(statements))
 print(len(mods),'clean modules;',count,'theorem statements')
