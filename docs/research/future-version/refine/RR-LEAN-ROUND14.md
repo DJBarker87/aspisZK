@@ -3797,3 +3797,10 @@ review_landing.py HEAD origin/future-version at 5c21a778c13: exit 0;
 no unsound constructs, raised limits, missing source hashes or final
 sorryAx. Full output: RR-LEAN-ROUND20-LANDING.json. Record-only trailing
 whitespace was then removed; Lean source hashes are unchanged.
+
+## Lead review of round 20 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved: selected-start separation, and the conditional per-query capMax gate from the fixed path Props. Also an operand-provenance diagnostic, recorded rather than overstated: scope, freshness and causality ALONE do not give all-query input-state separation. Only the selected decoded starts are separated, via the fixed path Props, and literal overlap is not in general a small collision event. review_landing.py at 5589ead0c60: 2/2 clean.
+Owed from the host note (added while the round ran): name the tenth fixed Prop that the joint toy does not satisfy, and say why; and give the final RR_honest theorem's #check mapped line by line to the guard table.
+Next (round 21): connect classifier coverage and the selected ledger to the KS first-hit observable under the programmed interpreter (the lane's stated next step), then the mixed fresh-root KS bound, reuse composition and the RR_honest per-query endpoint.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
