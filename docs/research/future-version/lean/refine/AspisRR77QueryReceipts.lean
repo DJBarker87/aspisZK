@@ -31,7 +31,7 @@ theorem query_advance_read (D : LiteralByteProtocol.Decoder) (H : Bytes → Stat
   let P := LiteralTranscript.erasePrefix ((LiteralByteProtocol.protocol D).transcript H x pf 31)
   let ab := UnifiedSampler.absorb SelectedTranscriptParams.params 31 P b
   have pair := (QuerySamplerBridge.reads_pairs SelectedTranscriptParams.params
-    (fun a => H a.toBytes) ab UnifiedSampler.liftQuery d hd).2
+    (fun a => H a.toBytes) ab (UnifiedSampler.liftQuery (Cv := LiteralTranscript.E)) d hd).2
   obtain ⟨av,mem,eq⟩ := List.mem_map.mp pair
   refine List.mem_map.mpr ⟨av,mem,?_⟩
   change av.1.toBytes = a
