@@ -3432,3 +3432,360 @@ Accepted. All ten remaining Props are now declared in fixed form over named obse
 The simulator-side interface is now complete and guarded. RR's remaining open items are (a) the privacy lead's observers and conformance proofs against the request list, with the quantitative pre-call guess sets, charges and hybrid errors; and (b) on our side, the capMax/mixed-KS transport over the fixed Props.
 Next (round 20): resume (b) conditional on the fixed Props: the capMax split, the mixed fresh-root KS bound, reuse composition, and the RR_honest per-query bound without Q_H ≥ Q_P·c, all conditional and with every premise in the guard table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 20 — selected-start cap and operand-provenance finding
+
+Merged origin/future-version at `a9789ea6add`; exact parents are in git.
+The exact merged source revision is recorded in every compile entry.
+This round is PARTIAL. It does not establish the requested mixed fresh-root
+KS bound or RR_honest per-adversary-query endpoint. No security target,
+query metric, fixed Prop, or existing module has been weakened or changed.
+
+### Claims and limits
+
+1. `AspisRR.Fixed.SelectedCap.no_selected_decode`: with the SAME fixed
+   `SourcePathsFixed` and `DecoderPathsFixed` interfaces, a selected S start
+   cannot decode off the existing full-log Coll event when every final root
+   is absent from the call's drawn roots. It preserves the chronological
+   table and the complete log, including prior/rejected/cached work.
+   This is a model theorem rerouting the existing conditional path lemma,
+   not a new source-refinement result. It uses the symbolic common-shape
+   backtracking argument; no preselection of the final statement is made.
+2. `adversary_query_cap` and `simulator_query_cap`: the explicitly defined
+   single-query upper cap is at most capMax for A, and at most
+   `if Coll then capMax else 0` for selected S queries. This is a cap ledger,
+   **not** an equality with decoderFirstWeight or a KS hit-mass estimate.
+   No inference from this ledger to the mixed KS failure event is claimed.
+3. `AspisRR.Fixed.OperandGap`: an independent immutable source DATA observer
+   can list `.challenge s` in its frames while listing no draws. At that
+   SAME source, ScopeAdmissible, S6PrimeFixed, DrawsAdmissible, DrawsFresh
+   (zero charge for EVERY guess set), and DrawsCausal hold jointly.
+   SourcePathsAdmissible and SourcePathsFixed also hold with an empty site
+   inventory. Literal input overlap has unit call-law mass; corrected L1's
+   BadState footprint-alias event holds deterministically. A consistent
+   three-read transcript with this challenge query exists outside Coll.
+   These are model interface diagnostics, **not** a counterexample to
+   accepted fresh-root KS failure, the actual client simulator, or Rust.
+   In particular the diagnostic does not prove acceptance, fresh parsed
+   roots, or classifier coverage, and must not be reported as doing so.
+
+The distinction matters: S6PrimeFixed constrains membership in frames;
+DrawsFresh constrains labels/roots in draws; DrawsCausal constrains dependence
+of draws on local inputs. None of these three definitions connects EVERY
+OwnFrame state operand to those draws. The exact round-19 source-attachment
+request already asks for this provenance in prose. Its satisfaction by Rust
+is still open; equality to a separately chosen source DATA observer alone
+is not that source theorem. Corrected L1 excludes queries OFF an alias event;
+it cannot itself show that this event has the zero DrawHit charge. The
+selected path theorem avoids this gap only at sites covered by DecoderPaths.
+No unconditional all-S-query separation claim is made here.
+
+### Premise-to-guard audit
+
+Round-19's guard table remains authoritative; this table lists EVERY Prop
+premise of the new selected-start/cap theorems. There are no hypotheses
+assuming a mixed KS estimate, a failure-event inclusion, a security bound,
+or a ledger equality that is the desired conclusion.
+
+| Premise (source binder) | Guard row / exact role and status |
+|---|---|
+| source : SourcePathsFixed S drawn path | SourcePathsFixed; source/Draws attachments still privacy-side conformance; used without alteration |
+| decoder : DecoderPathsFixed H r.1 h ow.1 (path x h ow.1) final | DecoderPathsFixed; SAME final/path; actual parser/classifier source attachment open |
+| supported : ow ∈ S x h | Positive-support domain of SourcePathsFixed, not an extra simulator property |
+| positive : 0 < ow.2 | Positive-support domain of SourcePathsFixed |
+| consistent : ∀ q ∈ r.1, q.2 = H q.1 | Existing KS/collision library log-consistency contract; obtained by FS.eval_consistent for actual oracle programs, not asserted of a programmed simulator distribution |
+| budget : firstReads emptyTable r.1 ≤ Q | Existing full-log collision-library budget, including S and verifier work; no adversary-only replacement |
+| outside : ¬ Coll iv Q r (only no_selected_decode) | Event restriction; removed by the explicit collision gate in simulator_query_cap |
+| complete : (h.log ++ ow.1.log).Sublist r.1 | Existing chronological log-assembly interface from conditional_decoder_separation; concrete interpreter/source join still owed |
+| fresh : ∀ root ∈ final.roots, root ∉ drawn.roots | Requested fresh-root EVENT restriction for this call; correspondence of actual produced-root union across calls is still owed |
+| selected : i ∈ final.selected | DecoderPathsFixed's selected-start domain; no coverage of unselected starts inferred |
+| position : ow.1.log[i]? = some av | Exact chronological query-position domain, including duplicates |
+
+`adversary_query_cap` has no Prop hypothesis. All OperandGap theorems have
+no Prop hypotheses: base, s, answer, pub, root, iv, x, h, r and guesses are
+DATA parameters. Their full quantifiers appear below. In particular base
+has only the DATA fields of SourceCall, not a hidden contract/conclusion.
+No new external axiom or simulator premise is introduced.
+
+The scope/draw guards do reject disagreeing observers at a FIXED source.
+The diagnostic does not contradict that fact. It shows why source operand
+provenance / classifier-site coverage cannot be inferred merely from these
+observer equalities. An empty true source inventory satisfies the guard;
+a false empty inventory for the actual source would not.
+
+### Remaining requested deliverables
+
+| Item | Round-20 disposition |
+|---|---|
+| all S-query input-state separation with explicit collision/alias mass | Not established. Literal overlap is not in general a small Coll event; diagnostic retained. The selected decoded-start consequence of the fixed path Props is established. Full source-operand and alias-law join still needed. |
+| capMax split | Established for the explicitly defined selected-query cap only. Existing round-13 split_charge_le remains a deterministic explicit-ledger fact; neither is promoted to the KS first-hit ledger. |
+| mixed (KSFail ∧ fresh roots) and reuse composition | Not established. Need an actual final classifier/first-hit localization and a probability-law transport for the SAME programmed interpreter. No plain KSFail bound in S's world is asserted. |
+| RR_honest absolute and normalised bound without Q_H ≥ Q_P*c | Not established. No new endpoint theorem, and no false #check for it. Existing total-budget conditional endpoint remains unchanged. |
+
+No new reuse-envelope estimate or count was composed. The retained
+conservative choice is **88** with its stated upper-bound sentence:
+For future assembly retain m=88 ORIGINAL indices throughout: it upper-bounds
+the pulled-back opened set. The S2+ at-most-66 leaf points do not replace the
+folded pullback's at-most-88 original indices. No tightened envelope is mixed
+into that choice, and no assertion of exactly 88 distinct points is made.
+The whole-history union and conditional saved-label law remain obligations.
+
+For the lead's joint-toy question: the nine-Prop toy is precisely
+abort_joint_nine_fixed. It proves S1Fixed only with **abortReal**, not the
+client Real law and a useful client epsilon. The sole density interface
+needed to turn the toy into a client RR hybrid is **PublicHybridLawFixed**
+for the actual operational family; it is not proved for that family.
+The record does not assert the stronger and inaccurate claim that exactly
+one of all sixteen guarded Props lacks a joint-toy theorem: round 19 names
+seven additional conformance rows, and those remain open as recorded.
+
+### Validation
+
+Ran environment check_env.sh: all four pinned emitted source hashes OK.
+OLD 4.36.0-rc2 environment retained, with corrected bind objects first:
+rr/objs : lead/lean_path_verifier_bind.txt. No emitted Lean, Rust, shared
+library or existing lane module was edited. Twenty-eight unchanged RR
+predecessor source hashes matched host overlay sources and their objects
+were present; reused by reference (ROUND20-REUSE.json). No object tree copied.
+
+Every launch checked HOLD, used a fresh attempt with FV_CAP_G=8,
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0 and
+lean -j1 -M7000 -DElab.async=false. Full commands, exact source hash/revision,
+LEAN_PATH, admission reservation, wall/RSS/swap and axioms output for EVERY
+attempt are in ROUND20-COMPILES.json. Failed elaboration diagnostics are
+retained; only final hash-matched clean exits are accepted. No memory kill.
+No full manifest or unchanged runtime/Rust/privacy suite rerun.
+
+| Final module | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| AspisRRFixedOperandGap | RR20-gap-3 | 0 | 0:03.99 | 4391276 | 0 |
+| AspisRRFixedSelectedCap | RR20-selected-2 | 0 | 0:04.15 | 4389676 | 0 |
+
+All nine final theorem axiom sets are subsets of propext, Classical.choice,
+Quot.sound. No emitted external appears. Historical failed drafts contain
+sorryAx diagnostics; no final source-hash-matched exit-0 entry does.
+
+### Complete statements and source locations
+
+The following exact source listings are the full statements and proofs of
+all new theorems. Each listing identifies its sha256; line numbers are
+included for file:line citation. These are model/helper results, not a
+source refinement, whole mixed-KS bound, or release security theorem.
+
+`docs/research/future-version/lean/refine/AspisRRFixedOperandGap.lean` — sha256 `87d612dadc6884d4b83f233380a1c2d2bcbb46bd9366d17d4f0a922a7b33a4e2`.
+
+```lean
+  1 import AspisRRObligationRemainingFixed
+  2 import AspisRRKSDomainOverlap
+  3 
+  4 /-! Model diagnostic for the round-20 separation step. A fixed source DATA
+  5 observer can contain a transcript operand without including it in draws.
+  6 This is not an instance of the Rust client or a KS-failure counterexample. -/
+  7 set_option autoImplicit false
+  8 noncomputable section
+  9 namespace AspisRR.Fixed.OperandGap
+ 10 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+ 11 open AspisV8R19.MemoizedProgramLaw
+ 12 open FS AspisR1
+ 13 open AspisRR.ReadScope AspisRR.ScopePrefetch AspisRR.KSDomain
+ 14 
+ 15 /-- No reconstruction from the call log; immutable source data. The missing
+ 16 invariant is precisely the relation between frames and draw provenance. -/
+ 17 def source (base : SourceCall) (s : State) : SourceObserver :=
+ 18   fun _ _ _ => { base with
+ 19     draws := ⟨[], [], ⟨[], []⟩⟩
+ 20     frames := [.challenge s]
+ 21     sourceSites := ∅
+ 22     paths := fun _ => none }
+ 23 
+ 24 def record (s answer : State) : CallRecord :=
+ 25   ⟨none, fun _ => none, [(challengeInput s,answer)], [], false⟩
+ 26 
+ 27 def drawn (base : SourceCall) (s : State) : DrawsObserver :=
+ 28   fun x h r => (source base s x h r).draws
+ 29 
+ 30 theorem fixed_scope (base : SourceCall) (s answer : State) :
+ 31     ScopeAdmissible (source base s) (sourceFootprint (source base s)) ∧
+ 32     S6PrimeFixed (singletonSimulator (record s answer))
+ 33       (sourceFootprint (source base s)) := by
+ 34   refine ⟨rfl, ?_⟩
+ 35   intro x h ow member positive av read
+ 36   have eq := List.mem_singleton.mp member
+ 37   subst ow
+ 38   have eq := List.mem_singleton.mp read
+ 39   subst av
+ 40   apply List.mem_append_right
+ 41   exact List.mem_singleton.mpr rfl
+ 42 
+ 43 theorem fixed_draws (base : SourceCall) (s answer : State)
+ 44     (guesses : History → Finset Bytes) :
+ 45     DrawsAdmissible (source base s) (drawn base s) ∧
+ 46     DrawsFresh (singletonSimulator (record s answer)) (drawn base s) guesses
+ 47       (fun _ => 0) ∧
+ 48     DrawsCausal (source base s) (drawn base s) := by
+ 49   refine ⟨rfl, ?_, ?_⟩
+ 50   · intro x h
+ 51     constructor
+ 52     · exact le_refl _
+ 53     · simp [probability, singletonSimulator, DrawHit, drawn, source]
+ 54   · intro x h r h' r' coins answers metadata
+ 55     rfl
+ 56 
+ 57 /-- Guarded path attachment is also satisfied: the site inventory is empty.
+ 58 It does not assert that every transcript operand is a source site. -/
+ 59 theorem fixed_empty_paths (base : SourceCall) (s answer : State) :
+ 60     SourcePathsAdmissible (source base s) (fun _ _ _ _ => none) ∧
+ 61     SourcePathsFixed (singletonSimulator (record s answer)) (drawn base s)
+ 62       (fun _ _ _ _ => none) := by
+ 63   refine ⟨⟨rfl, ?_⟩, ?_⟩
+ 64   · intro x h r i
+ 65     simp [source]
+ 66   · intro x h ow member positive H consistent i av root suffixes read annotation
+ 67     cases annotation
+ 68 
+ 69 /-- Literal overlap has unit mass under this unit call law, despite zero
+ 70 DrawHit mass for EVERY pre-call guess set. This is not a collision bound. -/
+ 71 theorem input_overlap_mass_one (s answer : State) (x : Public) (h : History) :
+ 72     probability (singletonSimulator (record s answer) x h)
+ 73       (fun r => ∃ av ∈ r.log, av.1.take 32 = bytes s) = 1 := by
+ 74   have hit : ∃ av ∈ (record s answer).log, av.1.take 32 = bytes s := by
+ 75     refine ⟨(challengeInput s,answer), List.mem_singleton_self _, ?_⟩
+ 76     simp [challengeInput, bytes_length]
+ 77   simp [singletonSimulator, probability, hit]
+ 78 
+ 79 /-- Corrected L1's explicit alias event holds deterministically here. Thus
+ 80 zero DrawHit charge cannot pay for this alias event under the fixed Props. -/
+ 81 theorem footprint_alias (base : SourceCall) (s : State) (x : Public)
+ 82     (h : History) (r : CallRecord) :
+ 83     BadState (sourceFootprint (source base s) x h r) (bytes s) := by
+ 84   refine ⟨challengeInput s, ?_, Or.inl rfl⟩
+ 85   apply List.mem_append_right
+ 86   exact List.mem_singleton.mpr rfl
+ 87 
+ 88 /-- The operand can be the state of a recorded transcript in a consistent
+ 89 complete log OUTSIDE the existing collision event. No hash axiom is assumed.
+ 90 The final origin is earlier, so corrected L1's chronology is respected. -/
+ 91 theorem operand_overlap_outside_collision (iv : State) (pub : Bytes) (root : State) :
+ 92     ∃ H : Bytes → State,
+ 93       let s := H (AspisR1.RawTranscriptFrameBytes.rowZero
+ 94         (H (AspisR1.RawTranscriptFrameBytes.publicInit pub root)))
+ 95       (record s (H (challengeInput s))).log = (eval H (prefetch pub root)).1.drop 2 ∧
+ 96       ¬ BinCombinedMerkleCollision.Coll iv (0 + 3 + 1111)
+ 97         (eval H (prefetch pub root)) := by
+ 98   obtain ⟨H, overlap, outside⟩ := overlap_outside_collision iv pub root
+ 99   refine ⟨H, ?_, outside⟩
+100   rw [prefetch_trace]
+101   rfl
+102 
+103 #print axioms footprint_alias
+104 #print axioms fixed_scope
+105 #print axioms fixed_draws
+106 #print axioms fixed_empty_paths
+107 #print axioms input_overlap_mass_one
+108 #print axioms operand_overlap_outside_collision
+109 end AspisRR.Fixed.OperandGap
+110 end
+```
+
+`docs/research/future-version/lean/refine/AspisRRFixedSelectedCap.lean` — sha256 `be41a18ff4b5309dbbdb1023ea978c11e7dccc55fd3dc6f72f2ce4533c7194d6`.
+
+```lean
+  1 import AspisRRObligationRemainingFixed
+  2 import AspisRRProviderConsequences
+  3 import AspisRowStarts
+  4 
+  5 /-! Fixed-Prop selected-start separation and its per-query cap. This does not
+  6 identify the selected ledger with the KS library's full first-hit observable.
+  7 In particular no mixed KS estimate is a hypothesis of these theorems. -/
+  8 set_option autoImplicit false
+  9 noncomputable section
+ 10 namespace AspisRR.Fixed.SelectedCap
+ 11 attribute [local instance] Classical.propDecidable
+ 12 open FS AspisV8PairedCommitment AspisR1
+ 13 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+ 14 open AspisV8R19.MemoizedProgramLaw
+ 15 open AspisRR.ReadScope
+ 16 
+ 17 /-- The guarded path Props suffice at classifier-selected successful starts.
+ 18 Scope and draw freshness are not substituted for these path attachments. -/
+ 19 theorem no_selected_decode {O : Type} (iv : State) (Q : Nat)
+ 20     (S : Simulator) (drawn : DrawsObserver) (path : PathsObserver)
+ 21     (source : SourcePathsFixed S drawn path)
+ 22     (x : Public) (h : History) (ow : CallRecord × ℚ)
+ 23     (supported : ow ∈ S x h) (positive : 0 < ow.2)
+ 24     (H : Bytes → State) (r : View Bytes State O)
+ 25     (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+ 26     (budget : firstReads emptyTable r.1 ≤ Q)
+ 27     (outside : ¬ BinCombinedMerkleCollision.Coll iv Q r)
+ 28     (complete : (h.log ++ ow.1.log).Sublist r.1)
+ 29     (final : FinalObserver)
+ 30     (decoder : DecoderPathsFixed H r.1 h ow.1 (path x h ow.1) final)
+ 31     (fresh : ∀ root ∈ (final ow.1).roots, root ∉ (drawn x h ow.1).roots)
+ 32     (i : Nat) (av : Bytes × State) (selected : i ∈ (final ow.1).selected)
+ 33     (position : ow.1.log[i]? = some av) :
+ 34     AspisRows40.FinalStarts.decFinal av.1
+ 35       (AspisRR.LazyContext.finalTable h.table (ow.1.log.take i)) = none :=
+ 36   AspisRR.Obligations.conditional_decoder_separation iv Q S (fun x => x.pubBytes)
+ 37     drawn path source x h ow supported positive H r consistent budget outside complete
+ 38     (final ow.1).target (final ow.1).roots (fun i => i ∈ (final ow.1).selected)
+ 39     decoder fresh i av selected position
+ 40 
+ 41 /-- A cap ledger for one selected query, retaining its chronological table.
+ 42 This is an upper cap, not the library's decoderFirstWeight. -/
+ 43 def queryCap (T : Table Bytes State) (address : Bytes) : ℚ := by
+ 44   classical
+ 45   exact if AspisRows40.FinalStarts.decFinal address T = none then 0
+ 46     else AspisPerStep.RowStarts.capMax
+ 47 
+ 48 theorem adversary_query_cap (T : Table Bytes State) (address : Bytes) :
+ 49     queryCap T address ≤ AspisPerStep.RowStarts.capMax := by
+ 50   classical
+ 51   unfold queryCap
+ 52   split
+ 53   · exact AspisPerStep.RowStarts.capMax_nonneg
+ 54   · exact le_refl _
+ 55 
+ 56 /-- S's selected query costs zero off the ONE full-log collision event.
+ 57 The adversary cap above has no such gate. All path and log premises are
+ 58 visible; final selection and roots may be taken after execution. -/
+ 59 theorem simulator_query_cap {O : Type} (iv : State) (Q : Nat)
+ 60     (S : Simulator) (drawn : DrawsObserver) (path : PathsObserver)
+ 61     (source : SourcePathsFixed S drawn path)
+ 62     (x : Public) (h : History) (ow : CallRecord × ℚ)
+ 63     (supported : ow ∈ S x h) (positive : 0 < ow.2)
+ 64     (H : Bytes → State) (r : View Bytes State O)
+ 65     (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+ 66     (budget : firstReads emptyTable r.1 ≤ Q)
+ 67     (complete : (h.log ++ ow.1.log).Sublist r.1)
+ 68     (final : FinalObserver)
+ 69     (decoder : DecoderPathsFixed H r.1 h ow.1 (path x h ow.1) final)
+ 70     (fresh : ∀ root ∈ (final ow.1).roots, root ∉ (drawn x h ow.1).roots)
+ 71     (i : Nat) (av : Bytes × State) (selected : i ∈ (final ow.1).selected)
+ 72     (position : ow.1.log[i]? = some av) :
+ 73     queryCap (AspisRR.LazyContext.finalTable h.table (ow.1.log.take i)) av.1 ≤
+ 74       if BinCombinedMerkleCollision.Coll iv Q r then AspisPerStep.RowStarts.capMax else 0 := by
+ 75   classical
+ 76   by_cases collision : BinCombinedMerkleCollision.Coll iv Q r
+ 77   · rw [if_pos collision]
+ 78     exact adversary_query_cap _ _
+ 79   · rw [if_neg collision]
+ 80     have absent := no_selected_decode iv Q S drawn path source x h ow supported
+ 81       positive H r consistent budget collision complete final decoder fresh i av selected position
+ 82     simp only [queryCap, absent, if_true, le_refl]
+ 83 
+ 84 #check @no_selected_decode
+ 85 #print axioms no_selected_decode
+ 86 #check @adversary_query_cap
+ 87 #print axioms adversary_query_cap
+ 88 #check @simulator_query_cap
+ 89 #print axioms simulator_query_cap
+ 90 end AspisRR.Fixed.SelectedCap
+ 91 end
+```
+
+Remaining blocker: source operand provenance and actual classifier coverage,
+then the selected-ledger / first-hit probability transport under the programmed
+interpreter. Next deliverable: prove that exact event/log/conditional-law
+attachment before applying the mixed fresh-root KS library and reuse envelope.
+Status: target not yet established.
