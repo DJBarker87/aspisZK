@@ -2178,3 +2178,11 @@ blobs, co-author lines or exit-0 sorryAx entries. Historical failed draft
 output is retained. Full output: `RR-LEAN-ROUND27-LANDING.json`.
 This metadata-only addition changes no Lean source and does not establish the
 remaining sampler/verifier, KS, reuse or RR_honest joins.
+
+## Lead review of round 27 (zk-11, 17 November 2026)
+
+Accepted as partial, and the shape of the result is now visible. Proved: simulator-start-to-visit localisation for the final classifier, its mass bounded by one kappa(Q) term, and the residual join
+  fresh final-hit mass ≤ Q_H·capMax + sampler mass + kappa(Q) + verifier mass.
+The decoder-start term is charged on ADVERSARY queries (Q_H·capMax). The honest proofs' calls enter only kappa(Q), whose Q is the total log length, at the /2^256 collision scale. That is exactly the design, and it is what removes Q_H ≥ Q_P·c once the remaining terms land. review_landing.py at 179cc77a212: 4/4 clean; no desired bound assumed.
+Open: the sampler and verifier mass estimates (expected to be the existing bound40P constants: verifierCharge40, 2^-126 and 2^-454), KS failure transport, adaptive reuse (m = 88), the single adversary-budget hypothesis (HashLimit vs hq, host note), and the absolute/normalised RR_honest endpoint.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
