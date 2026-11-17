@@ -184,12 +184,124 @@ theorem close_prefix10 (writes : Writes6) (exec : Exec6)
         · rw [raw.2.2.1] at child
           exact child.2.2
 
+/-- Unfiltered receipts of the unchanged complete occurrence traversal. -/
+def allReceipts10 (ancestors : List solana_pubkey.Pubkey) : Execution21 → List Receipt1
+  | .atom .. => []
+  | .seq x y => allReceipts10 ancestors x ++ allReceipts10 ancestors y
+  | .call ix _ _ _ _ success body => if success then
+      (ix,ancestors) :: allReceipts10 (ancestors ++ [ix.program_id]) body else []
+
+theorem all_occurrences10 (path : List Nat) (ancestors : List solana_pubkey.Pubkey)
+    (e : Execution21) :
+    allReceipts10 ancestors e = (occurrences6 path ancestors e).map Occurrence6.receipt := by
+  induction e generalizing path ancestors with
+  | atom => rfl
+  | seq x y hx hy => simp [allReceipts10,occurrences6,List.map_append,hx,hy]
+  | call ix infos signers b a success body ih =>
+    cases success <;> simp [allReceipts10,occurrences6,ih]
+
+theorem direct_receipts10 (ix : solana_instruction.Instruction) (e : Execution21)
+    (source : TokenWrites8 ix e) (ancestors : List solana_pubkey.Pubkey) :
+    allReceipts10 ancestors e = [] := by
+  induction e with
+  | atom => rfl
+  | seq x y hx hy => simp [allReceipts10,hx source.1,hy source.2]
+  | call => exact False.elim source
+
+/-- No invented receipts: exact ordered prefix of the FULL unchanged
+occurrence traversal, including non-vault receipts (their effects are zero).
+When no selected close occurs the list is the entire traversal. -/
+theorem receipt_prefix10 (token key : solana_pubkey.Pubkey) (e : Execution21)
+    (source : AspisContracts.SPL_LEGACY_EXEC21.ownerChange8 token e)
+    (ancestors : List solana_pubkey.Pubkey) :
+    (∃ tail, allReceipts10 ancestors e = prefixReceipts8 token key ancestors e ++ tail) ∧
+    (stops8 token key e = false → allReceipts10 ancestors e = prefixReceipts8 token key ancestors e) := by
+  induction e generalizing ancestors with
+  | atom => exact ⟨⟨[],rfl⟩,fun _ => rfl⟩
+  | seq x y hx hy =>
+    have first := hx source.1 ancestors
+    have second := hy source.2 ancestors
+    by_cases stop : stops8 token key x = true
+    · obtain ⟨tail,eq⟩ := first.1
+      refine ⟨⟨tail ++ allReceipts10 ancestors y,?_⟩,?_⟩
+      · simp [allReceipts10,prefixReceipts8,stop,eq,List.append_assoc]
+      · simp [stops8,stop]
+    · have ns : stops8 token key x = false := Bool.eq_false_iff.mpr stop
+      obtain ⟨tail,eq⟩ := second.1
+      refine ⟨⟨tail,?_⟩,?_⟩
+      · simp [allReceipts10,prefixReceipts8,ns,first.2 ns,eq,List.append_assoc]
+      · intro noStop
+        have ny := (Bool.or_eq_false_iff.mp noStop).2
+        simp [allReceipts10,prefixReceipts8,ns,first.2 ns,second.2 ny]
+  | call ix infos signers b a success body ih =>
+    cases success with
+    | false => exact ⟨⟨[],rfl⟩,fun _ => rfl⟩
+    | true =>
+      by_cases program : ix.program_id = token
+      · have noChildren := direct_receipts10 ix body (source.1 program) (ancestors ++ [ix.program_id])
+        by_cases close : Closes8 ix key
+        · refine ⟨⟨[(ix,ancestors)],?_⟩,?_⟩
+          · simp [allReceipts10,prefixReceipts8,program,close,noChildren]
+          · simp [stops8,program,close]
+        · simp [allReceipts10,prefixReceipts8,program,close,noChildren]
+      · have child := ih source.2 (ancestors ++ [ix.program_id])
+        obtain ⟨tail,eq⟩ := child.1
+        refine ⟨⟨tail,?_⟩,?_⟩
+        · simp [allReceipts10,prefixReceipts8,program,eq]
+        · intro noStop
+          have childStop : stops8 token key body = false := by simpa [stops8,program] using noStop
+          simp [allReceipts10,prefixReceipts8,program,child.2 childStop]
+
+/-- Physical observation bridge. The accepted Transactions13/CommittedTrace13/
+Root13 packages supply root-entry ownership via committed_sequence13; it is
+not an extra prefix-custody premise. Pending EntryOwner is retained in Root13.
+No transaction amount composition or unmatched-close exclusion is concluded. -/
+theorem committed_root_prefix10 (writes : Writes6) (exec : Exec6)
+    (writable : solana_pubkey.Pubkey → solana_pubkey.Pubkey → Bool)
+    (pool system token mint pda key : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1)
+    (initialization : AspisRefine.Pool.VaultConfig.Split11.Initial11 token mint pda initial)
+    (canonical : AspisRefine.Pool.VaultConfig.Split11.Canonical11 pool pda)
+    (distinct : token ≠ system)
+    (ts : List AspisRefine.Pool.VaultConfig.Sequence13.ObservedTransaction13)
+    (source : ∀ t ∈ ts, AspisRefine.Pool.VaultConfig.Sequence13.CommittedTrace13 pool system token mint pda key initial t)
+    (before after : PhysicalAccountState)
+    (thread : AspisRefine.Pool.VaultConfig.Sequence13.Transactions13 ts before after)
+    (postInitialization : before key = initial)
+    (t : AspisRefine.Pool.VaultConfig.Sequence13.ObservedTransaction13) (tx : t ∈ ts)
+    (r : AspisRefine.Pool.VaultConfig.Sequence13.ObservedRoot13) (root : r ∈ t.2)
+    (validator : Execution21)
+    (complete : AspisContracts.RUNTIME_CUSTODY21.traceComplete6 writes exec validator r.1)
+    (runtime : Runtime8 writable system r.1)
+    (tokenSource : AspisContracts.SPL_LEGACY_EXEC21.ownerChange8 token r.1)
+    (spl : AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 exec token)
+    (domain : AmountDomain6 token key r.1) :
+    (prefixEnd8 token key r.1 key).copied_owner = token ∧
+    PrefixOwners8 token key r.1 ∧
+    ReceiptFold7 token key (prefixReceipts8 token key [] r.1)
+      (vaultAmount1 (r.1.pre key)) (vaultAmount1 (prefixEnd8 token key r.1 key)) := by
+  have sequence := AspisRefine.Pool.VaultConfig.Sequence13.committed_sequence13
+    pool system token mint pda key initial initialization canonical distinct ts source
+    before after thread postInitialization
+  have boundary := ((sequence.2.2.2 t tx).2.2.2.2 r root).1
+  have entry : (r.1.pre key).copied_owner = token :=
+    (congrArg Prod.fst boundary).trans initialization.1
+  exact close_prefix10 writes exec writable token key system spl r.1
+    (complete.1.symm ▸ complete.2) runtime tokenSource domain
+    (Ne.symm distinct) entry []
+
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #check @close_prefix10
+#check @receipt_prefix10
+#check @committed_root_prefix10
 #print axioms direct_owner8
 #print axioms end_unstopped8
 #print axioms receipt_append8
 #print axioms close_prefix10
+#print axioms all_occurrences10
+#print axioms direct_receipts10
+#print axioms receipt_prefix10
+#print axioms committed_root_prefix10
 end AspisRefine.Pool.VaultCons.Owner8
 end
