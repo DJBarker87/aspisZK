@@ -18,4 +18,5 @@ for m in mods:
  if m=='AspisPinnedProductGroups' and 'Nat.testBit' not in s:s=s.replace('maskColumn,','maskColumn,AspisWeightsInactive.masks,Nat.testBit,Nat.reduceShiftRight,Nat.reduceAnd,Nat.reduceBNe,Bool.false_eq_true,Bool.true_eq_false,')
  if 'set_option linter.unusedSimpArgs false' not in s:s=s.replace('set_option autoImplicit false','set_option autoImplicit false\nset_option linter.unusedSimpArgs false')
  if ('Part' in m or m=='AspisPinnedProductCircles') and 'irreducible] AspisR1.RoundPairing.quarter' not in s:s=s.replace('noncomputable section','attribute [local irreducible] AspisR1.RoundPairing.quarter Inv.inv\nnoncomputable section')
+ if (m.startswith('AspisPinnedProductPart') and m!='AspisPinnedProductPart0') or m=='AspisPinnedProductCircles':s=s.replace('product_word_one,','product_word_one,pow_zero,pow_one,zero_add,add_zero,one_mul,mul_one,') if 'pow_zero,pow_one,zero_add' not in s else s
  p.write_text(s)

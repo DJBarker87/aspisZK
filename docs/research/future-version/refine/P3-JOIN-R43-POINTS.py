@@ -26,13 +26,16 @@ for i,pt in enumerate(dag['points']):
 # Prove the five factors separately before the five-factor product.
 for i,pt in enumerate(dag['points']):
  root=pt['root'];s=f'import AspisPinnedProductChunk{int(root[-4:])//75:02}\nimport AspisPinnedProductPoints\n'+head
- s+='attribute [local irreducible] '+' '.join(x for x in pt['points'] if x in nodes)+'\n'
+ opaque=list(dict.fromkeys(x for x in pt['points'] if x in nodes))
+ if opaque:s+='attribute [local irreducible] '+' '.join(opaque)+'\n'
  for d,fs in enumerate(pt['factors']):
   s+=f'def ProductPoint{i}Factor{d} : Fin 4 → WideExact := !['+','.join('('+x+')' for x in fs)+']\n'
   s+=f'theorem ProductPoint{i}Factor{d}Shape : pointFactor ProductPoint{i}Vector {d} = ProductPoint{i}Factor{d} := by\n  funext t\n  fin_cases t\n'
   ns=sorted(set(y for x in fs for y in ancestors(x,pt['points'])))
   for t in range(4):s+='  · simp only ['+','.join(ns)+',ProductPoint'+str(i)+'Factor'+str(d)+',ProductPoint'+str(i)+'Vector,pointFactor,pairFactor,product_word_zero,product_word_one]\n    rfl\n'
   s+=f'#print axioms ProductPoint{i}Factor{d}Shape\n'
+ opaque_factors=list(dict.fromkeys(x for fs in pt['factors'] for x in fs if x in nodes and x not in opaque))
+ if opaque_factors:s+='attribute [local irreducible] '+' '.join(opaque_factors)+'\n'
  for d,c in enumerate(pt['contractions']):
   if d<2:expr=f'scalarFactor Opening{d}Point (ProductPoint{i}Factor{d})';rule='product_scalar_shape'
   else:expr=f'digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final{2*(d-2):02}Point) (LiteralOpeningView.eK Final{2*(d-2)+1:02}Point) (ProductPoint{i}Factor{d})';rule='product_digit_shape'
