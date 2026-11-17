@@ -118,7 +118,7 @@ any mask, oracle read or publication. So the honest wallet's witnesses must lie 
 The redirect-resistance game's honest sampler (Prove_h) produces only witnesses in this domain. HonestCompilerIdentities
 is quantified over Rspend+ / ModelRel, not over Rspend.
 
-## 9. Nonce keys and the attempt index (added 17 November 2026; the privacy lead's slice-2 proofs against the emitted code at ea976ef67b6, branch codex/pv-slice2e-20261116 e70b8c78a209, local)
+## 9. Nonce keys and the attempt index (added 17 November 2026; the privacy lead's slice-2 proofs against the emitted code at ea976ef67b6, branch codex/pv-slice2e-20261116, local commit e70b8c78a209, not yet on origin; no release claim cites it until it is on origin and replayed from the pushed commit)
 
 Proved against the emitted code. The nonce of attempt k is keys[k], the domain separator of that attempt's secret
 derivations (provider, reservation, context/capability, mask seed, D seed, every salt family). It is not a proof field

@@ -281,3 +281,18 @@ The ledger figure in 11.1 (Q_P ≤ 2^11) is the current ledger's. With zk-72's c
   seed/mask-expansion reads sit at private-seed addresses and are charged with the seed term.
 - Open named premises on the simulator side: PoleSetBound (|P(w)| ≤ 856 for every witness, on the EMITTED
   predicate), PoleAfterCommit, S1-S6.
+
+## 13. Citation status of privacy-side evidence (17 November 2026)
+
+Every privacy-lane branch cited by this plan, ONE-TRANSACTION-GAME.md section 12 or HW-SPEC is a LOCAL COMMIT, NOT ON
+ORIGIN. The privacy lead is asking the owner for permission to push. No release claim may cite any of them until it is
+on origin and replayed from the pushed commit.
+- codex/pv-slice2e-20261116 e70b8c78a209: slice 2 on the pin's emission (nonce, retry loop, visible return). Local.
+- codex/pv-refusal-20261116: step 1 c8445529c84 (inventory, pole stage); step 2 partial 103590f4910. Local, moving.
+- codex/pv-refusalB-20261116: honest-compiler families. Local, in progress.
+- codex/pv-sim-conf-20261116 cd7ed5fbd0d: conformance note (S2+ work running). Local, moving.
+- codex/pv-c56-20261115 9aa1b6465e2: commitment-tree proofs, against the EARLIER pin's emission (3df10bfced17); the
+  re-key replay against ea976ef67b6 is pending. Cite as "pin 3df10 emission, re-key pending". Local.
+- codex/pv-c5a2-20261116 acc4109dfdb: traversal association, partial. Local.
+- codex/pv-sim-20261116 and lanes 1g (89f4416422f), 4 (7670f064a2a), 5 (2edc1da252c), 23g (40cbd1426c7): simulator
+  and prover-check slices. Local.
