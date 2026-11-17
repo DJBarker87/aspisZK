@@ -8,6 +8,7 @@ import AspisSemanticPublicProjection
 /-! The form-5 source-call nullifier agrees with the decoded model public.
 Runtime cell attribution and the Pool marker write are separate obligations. -/
 set_option autoImplicit false
+set_option linter.unusedSimpArgs false
 noncomputable section
 namespace AspisRefine.PublishedNullifier
 open Aeneas Aeneas.Std AspisX1 AspisR1 AspisRefine
@@ -81,7 +82,11 @@ theorem result_nullifier_bytes (r : PoolV1PairForestTerminalResultV1)
   have hl : r.selected_lane_account.val.length = 32 := by have := r.selected_lane_account.property; scalar_tac
   have hn : (Pool.digestEncoderBytes r.nullifier).val.length = 32 := by
     have := (Pool.digestEncoderBytes r.nullifier).property; scalar_tac
-  simp only [Payment.Codecs.resultWire,Array.from_val,List.append_assoc,
+  have hdm : r.master_account.val.drop 64 = [] := List.drop_eq_nil_of_le (by omega)
+  have hdl : r.selected_lane_account.val.drop 32 = [] := List.drop_eq_nil_of_le (by omega)
+  have htn : (Pool.digestEncoderBytes r.nullifier).val.take 32 =
+      (Pool.digestEncoderBytes r.nullifier).val := List.take_of_length_le (by omega)
+  simp only [Nat.reduceAdd,Nat.reduceSub,hdm,hdl,htn,Payment.Codecs.resultWire,Array.from_val,List.append_assoc,
     List.drop_append,List.length_cons,List.length_nil,hm,hl,
     List.drop_succ_cons,List.drop_zero,List.nil_append,List.drop_nil,
     List.take_append,hn,List.take_length,List.take_zero,List.append_nil]
