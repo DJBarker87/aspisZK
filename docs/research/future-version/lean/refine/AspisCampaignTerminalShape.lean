@@ -47,7 +47,7 @@ theorem absorb_node_iff (s : State) (label : AspisV8R19.DuplexFrames.Byte) (data
     have hl := bytes_length s
     simp [he] at hl
   simp only [absorb, List.length_append, bytes_length, List.length_cons, List.length_nil]
-  rw [List.append_assoc, List.head?_append_of_ne_nil _ _ hs, hb]
+  rw [List.append_assoc, List.head?_append_of_ne_nil _ hs, hb]
   simp only [Option.some.injEq]
   omega
 
