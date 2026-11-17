@@ -87,7 +87,7 @@ theorem settlement_log {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   obtain ⟨_,tokens,infos,back,poolBytes,v,d,_,_,_,hc,_⟩ :=
     settle_withdrawal_calls_exact (logged inst) (r,log) (s,out) accounts master start p h
   dsimp only [logged] at hc
-  obtain ⟨hc,hl⟩ := appendCall_inv r s log out _ _ (.Ok (v,d)) hc
+  obtain ⟨hc,hl⟩ := appendCall_inv r s log out _ _ _ hc
   exact ⟨infos,poolBytes,v,d,hc,hl⟩
 
 /-- The absent-plan branch is successful and appends no invocation. -/
