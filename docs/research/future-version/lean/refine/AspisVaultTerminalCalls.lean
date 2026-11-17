@@ -56,7 +56,7 @@ elab "terminal_bind_match" h:ident : tactic => withMainContext do
   for arg in lhs.getAppArgs do
     if let some app ← matchMatcherApp? arg true then
       for disc in app.discrs do
-        let mut base := disc.consumeMData
+        let mut base := (← withReducible (whnf disc)).consumeMData
         for _ in [0:8] do
           match base with
           | .proj _ _ e => base := e
