@@ -45,33 +45,37 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
   have hi : (core.num.U64.to_le_bytes a.next_pair_index).val.length = 8 := by
     have := (core.num.U64.to_le_bytes a.next_pair_index).property; scalar_tac
   have hf : a.next_frontier.val.length = 20 := by have := a.next_frontier.property; scalar_tac
-  unfold encode_pool_v1_pair_verified_afterstate_v1
-  rw [hv]
-  simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
-  simp [Aeneas.Std.bind_ok,Aeneas.Std.uncurry,Aeneas.Std.lift,
-    verifier_digest_image,
-    core.array.Array.index_mut,core.ops.index.IndexMutSlice,
-    core.slice.index.Slice.index_mut,
-    core.slice.index.SliceIndexRangeToUsizeSlice.index_mut,
-    core.slice.index.SliceIndexRangeUsizeSlice.index_mut,
-    core.slice.Slice.copy_from_slice,Array.to_slice,Array.from_slice,
-    Array.update,Array.repeat,Array.make,Slice.len,Slice.length,
-    Slice.drop,List.slice,List.setSlice!,List.take_append,List.drop_append,
-    List.take_take,List.append_assoc,hr,hi,hf,
-    POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC,POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION,
-    aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_STORAGE_FORMAT_VERSION,
-    aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
-    core.slice.Slice.iter,core.iter.traits.iterator.Iterator.enumerate.trait_default,
-    core.iter.traits.iterator.Iterator.enumerate.default,
-    afterstateWire,afterstateHeader,frontierIter,
-    List.take_of_length_le]
-  rw [verifier_frontier_image_native a.next_frontier]
-  simp only [Aeneas.Std.bind_ok]
-  apply congrArg (fun bytes : Array U8 688#usize =>
-    (.ok (.Ok (frontierImage a.next_frontier bytes)) :
-      Result (core.result.Result (Array U8 688#usize) PoolV1PairVerifierTransportErrorV1)))
-  apply Aeneas.Std.Array.ext
-  simp only [List.append_assoc]
+  conv_lhs =>
+    unfold encode_pool_v1_pair_verified_afterstate_v1
+    rw [hv]
+    simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
+    simp [Aeneas.Std.bind_ok,Aeneas.Std.uncurry,Aeneas.Std.lift,
+      verifier_digest_image,
+      core.array.Array.index_mut,core.ops.index.IndexMutSlice,
+      core.slice.index.Slice.index_mut,
+      core.slice.index.SliceIndexRangeToUsizeSlice.index_mut,
+      core.slice.index.SliceIndexRangeUsizeSlice.index_mut,
+      core.slice.Slice.copy_from_slice,Array.to_slice,Array.from_slice,
+      Array.update,Array.repeat,Array.make,Slice.len,Slice.length,
+      Slice.drop,List.slice,List.setSlice!,List.take_append,List.drop_append,
+      List.take_take,List.append_assoc,hr,hi,hf,
+      POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC,POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION,
+      aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_STORAGE_FORMAT_VERSION,
+      aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
+      core.slice.Slice.iter,core.iter.traits.iterator.Iterator.enumerate.trait_default,
+      core.iter.traits.iterator.Iterator.enumerate.default,
+      List.take_of_length_le]
+    arg 1
+    rw [verifier_frontier_image_native a.next_frontier]
+  conv_lhs =>
+    simp only [Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_ok]
+  conv_rhs => unfold afterstateWire
+  all_goals
+    apply congrArg (fun bytes : Array U8 688#usize =>
+      (.ok (.Ok (frontierImage a.next_frontier bytes)) :
+        Result (core.result.Result (Array U8 688#usize) PoolV1PairVerifierTransportErrorV1)))
+    apply Aeneas.Std.Array.ext
+    simp only [afterstateHeader,Array.from_val,List.append_assoc]
 
 #print axioms afterstate_encode_validated
 #print axioms afterstate_encode_wire
