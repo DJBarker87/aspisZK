@@ -26,6 +26,15 @@ theorem rootWrites_fold {R : Type}
     simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect,rootPagePost]
     simp_all only []
 
+theorem rootWrites_source {R : Type} (page : solana_account_info.AccountInfo)
+    (pw : pair_forest.RootPageWriteV1) (initial out : List (Entry R))
+    (h : rootWrites page pw initial = .ok (.Ok (),out)) :
+    pair_forest.write_root_page_v1 page pw = .ok (.Ok ()) := by
+  have sim := rootWrites_simulation page pw initial
+  unfold Projects at sim
+  rw [h] at sim
+  simpa only [bind_ok] using sim.symm
+
 open Lean Meta Elab Tactic in
 elab "select_write_witnesses" : tactic => withMainContext do
   let mut la := none
@@ -133,6 +142,7 @@ theorem terminalWrites_fold {R : Type}
     simp only [Aeneas.Std.lift,Result.ok.injEq] at *
     subst_vars
     have page := rootWrites_fold u s v w before _ _ _ _ (by assumption)
+    have sourcePage := rootWrites_source _ _ _ _ (by assumption)
     select_write_witnesses
     · assumption
     · assumption
@@ -152,7 +162,7 @@ theorem terminalWrites_fold {R : Type}
       rw [fold_append,page]
       simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect]
       try simp_all only []
-      rfl
+      try rfl
 
 /-- Owner preservation is needed as well as byte-length preservation. -/
 theorem checked_write_fields
@@ -222,6 +232,7 @@ theorem root_page_fields
         exact ⟨(second key).1.trans (first key).1,(second key).2.trans (first key).2⟩
 
 
+#print axioms rootWrites_source
 #print axioms rootWrites_fold
 #print axioms terminalWrites_fold
 #print axioms checked_write_fields
