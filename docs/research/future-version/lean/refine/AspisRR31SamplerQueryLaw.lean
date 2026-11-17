@@ -192,6 +192,7 @@ theorem originWork_total (H : Bytes → State) (P : Trace Tape O) :
   induction P with
   | done o => rfl
   | ask origin a k ih =>
+      have step := ih (H a)
       simp only [erase, eval, List.length_cons, originWork, mark, AspisRR.MarkedMass.work] at *
       cases origin <;> simp only [choose, reduceCtorEq, decide_true, decide_false,
         ite_true, ite_false, Nat.zero_add] <;> omega
@@ -258,7 +259,9 @@ theorem sampler_free_mass
     apply OracleProgramLawExt.lazyMean_eq_of_eval
     intro H
     rw [eval_observe]
-    simp only [indicator, if_neg (sampler_free_final_absent sample free code nc pc adv D d whole H)]
+    have absent : ¬ FinalOriginHit .sampler whole (snapshot H P) :=
+      sampler_free_final_absent sample free code nc pc adv D d whole H
+    simp only [indicator, if_neg absent]
   simpa only [lazyMean_const] using eq
 
 #check @sampler_free_final_absent
