@@ -13,22 +13,22 @@ def rootWrites {R : Type}
   | pair_forest.RootPageWriteV1.TwoRootPrefix «prefix» =>
     let s ← lift (Array.to_slice «prefix»)
     let i ← history.ROOT_PAGE_TWO_ROOT_PREFIX_BYTES
-    write page 0#usize i s
+    AspisRefine.Pool.Combined30.write page 0#usize i s
   | pair_forest.RootPageWriteV1.AppendOne append =>
     let s ← lift (Array.to_slice append.root_bytes)
     let r ←
-      write page append.root_start
+      AspisRefine.Pool.Combined30.write page append.root_start
         append.root_end s
     match r with
     | core.result.Result.Ok _ =>
       let s1 ← lift (Array.to_slice append.filled_bytes)
-      write page append.filled_start
+      AspisRefine.Pool.Combined30.write page append.filled_start
         append.filled_end s1
     | core.result.Result.Err _ => ok r
   | pair_forest.RootPageWriteV1.OneRootPrefix «prefix» =>
     let s ← lift (Array.to_slice «prefix»)
     let i ← history.ROOT_PAGE_ONE_ROOT_PREFIX_BYTES
-    write page 0#usize i s
+    AspisRefine.Pool.Combined30.write page 0#usize i s
 
 def terminalWrites {R : Type}
   (accounts : Slice solana_account_info.AccountInfo)
@@ -127,7 +127,7 @@ macro "trace_project" : tactic => `(tactic|
   | exact projects_refl _
   | apply projects_return
   | (fail_if_no_progress dsimp only [StateT.run, StateT.bind, StateT.pure, MonadLift.monadLift,
-      plain, Aeneas.Std.uncurry, id_eq, write])
+      liftM, MonadLiftT.monadLift, plain, Aeneas.Std.uncurry, id_eq, write])
   | (guard_project_bind; apply projects_bind (erase := id))
   | (guard_project_bind; apply projects_bind (erase := Prod.fst))
   | (intro value; try casesm* _ × _)
