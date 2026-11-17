@@ -7226,3 +7226,20 @@ Corrections recorded: the adopted binary parent prefix is 0x12, not 0x18; `UNPRO
 What remains is a MODEL-side gap, not a source gap. In the model, leaf payloads and transcript absorb payloads are unrestricted in length, so a generic leaf frame can coincide with a generic absorb frame (AspisRR83FrameOverlap). The source rules this out by fixed widths: the leaf is exactly 0x10 || tree_tag || value || salt32, with the value width fixed per tree, and absorb payload lengths follow row_shape (r1_wire.rs:38-48).
 Round 84, ONE deliverable: attach the SOURCE WIDTHS as part of HonestReadsClassified (the fixed leaf layout per tree, and row_shape absorb lengths), then prove model-level frame separation for honest reads. If any pair of honest frame kinds still overlaps under the source widths, route that pair to Coll causally or STOP and name it. Then install HonestRunsClassified, with the violator and a nonempty satisfier, and prove the first-read bridge.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 84 (zk-11, 17 November 2026)
+
+Accepted. 2/2 clean in X20. Conditional model result:
+- the source widths are attached inside the classification;
+- model frame separation holds under them (round 83's generic overlap no longer applies);
+- HonestRunsClassified := HonestCodeWellFormed4 ∧ HonestReadsClassified is INSTALLED, with round 81's violator and a NONEMPTY satisfier;
+- the FIRST-READ BRIDGE is proved: every honest first read of a source-width salted leaf lies in its own call's structured tree.
+Client conformance of the classification at aee17fea8c4 stays a wallet/client item, beside S0 and TranscriptChained.
+Next, round 85, ONE deliverable: apply the bridge to round 81's honest-child branch and CLOSE the unmatched-root route. The theorem: an unmatched root implies one of
+- published before f (same instance), contradicting unmatched;
+- OutsideAt2;
+- ReuseAt;
+- DuplicateHonestLeaf;
+- Coll.
+Fresh prediction goes to Coll (round 79). Also check the zk-72 note on the PRIVATE-ATTEMPT binding: its input is public, and a coincidence with a state32 absorb is a fresh-answer hit, which goes to Coll by round 79 unless a length exclusion applies (notes file).
+Status: target not yet established. Redirect resistance of observed proofs: not established.

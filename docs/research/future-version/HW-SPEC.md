@@ -228,3 +228,8 @@ is checked against the wallet source (lane WALLET), and the source-to-model even
   challenge read follows the producing chain row 0 -> 26 -> 31 from the bound statement prefix. This is the RR premise
   HonestCodeWellFormed4's TranscriptChained clause. Source attachment, at the client pin: r1_wire.rs 311-337,
   transcript.rs, and prover.rs 445-465. It is a conformance item next to S0, checked against the prover-entry source.
+- R0 (added 17 November 2026, from RR-LEAN rounds 82-84). The honest prover's oracle reads are exactly the kinds in the
+  RR source census at client source aee17fea8c4: Merkle leaves and nodes, transcript, reseed, attempt binding, mask
+  seed and expansion, salt derivation, and nonce SHA-256. Each read uses its source-fixed input width and is attached to
+  its own call. This is the RR premise HonestRunsClassified, a conformance item next to S0 and T0 against the
+  prover-entry source.
