@@ -1,6 +1,7 @@
 import AspisVaultWriteFacts6
 import AspisPoolRootWritePhysical
 
+set_option linter.unusedSimpArgs false
 noncomputable section
 namespace AspisRefine.Pool.VaultConfig.Write6
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Pool Logged28 Combined30
@@ -60,12 +61,14 @@ theorem deposit_log_ranges {R : Type}
             answer = .Ok () ∧
             account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) := by
   unfold depositWrites write emit at h
-  simp only [Aeneas.Std.lift, bind_ok] at h
   trace_steps h
   all_goals
-    try casesm* Unit
     have he := Result.ok_injective h
+    try casesm* _ × _
     cases he
+    try casesm* Unit
+    simp only [Aeneas.Std.lift,Result.ok.injEq] at *
+    subst_vars
     refine ⟨_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,by assumption,?_⟩
     intro a start stop bytes answer member
     have pageFacts := page_log_ranges (R := R) _ _ _ _ _ (by assumption) (by assumption)
@@ -102,13 +105,15 @@ theorem terminal_log_ranges {R : Type}
             (a = ma ∧ Checked ml start stop bytes)) ∧ answer = .Ok () ∧
             account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) := by
   unfold terminalWrites write emit at h
-  simp only [Aeneas.Std.lift, bind_ok,
-    pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value] at h
+  simp only [bind_ok, pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value] at h
   trace_steps h
   all_goals
-    try casesm* Unit
     have he := Result.ok_injective h
+    try casesm* _ × _
     cases he
+    try casesm* Unit
+    simp only [Aeneas.Std.lift,Result.ok.injEq] at *
+    subst_vars
     refine ⟨_,_,_,_,_,_,_,_,_,by assumption,by assumption,by assumption,by assumption,
       by assumption,by assumption,by assumption,?_⟩
     intro a start stop bytes answer member
