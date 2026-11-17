@@ -101,9 +101,41 @@ theorem payment_runtime_graph (dc : DataCells) (lc : LamportCells)
     concrete_of_execution dc lc instruction infos bytes data hp h hbytes,
     (AspisRefine.Adapter.instruction_emits_buffer _ _ _ bytes hp h).2⟩
 
+/-- Form-5/form-6 assembly: byte visibility is derived from the atomic setter
+contract. `suffix` identifies that real boundary as the final action of this
+invocation; it is the remaining runtime trace target, not assumed acceptance. -/
+theorem payment_runtime_from_forms (dc : DataCells) (lc : LamportCells)
+    (writes : InvocationWrites)
+    (form6 : AspisContracts.RuntimeCpi_RuntimeReturnData.paymentWrites writes)
+    (setWrites : solana_pubkey.Pubkey → Slice U8 → Result ReturnWrites)
+    (form5 : AspisContracts.RuntimeReturnData.paymentSetWrite setWrites)
+    (instruction : AspisX2.solana_instruction.Instruction)
+    (infos : Slice AspisX2.solana_account_info.AccountInfo)
+    (priorWrites : ReturnWrites) (bytes : Array U8 792#usize)
+    (hp : AspisX1.r1_pool_adapter.process instruction.program_id (paymentCpiEntry dc lc infos)
+      instruction.data.slice = .ok (.Ok (some bytes)))
+    (h : AspisX1.process_r1_cost_probe_instruction instruction.program_id (paymentCpiEntry dc lc infos)
+      instruction.data.slice = .ok (.Ok ()))
+    (suffix : writes instruction infos = do
+      let ws ← setWrites instruction.program_id (Array.to_slice bytes)
+      .ok (.Ok (priorWrites ++ ws))) :
+    ∃ data, data.slice.val = bytes.val ∧
+      AspisX2.account_write.invoke_for_return_data_v1 instruction infos =
+        .ok (.Ok (some (instruction.program_id,data))) ∧
+      ConcreteVerifierAccepts dc lc instruction infos (some (instruction.program_id,data)) := by
+  obtain ⟨data,hbytes,hset⟩ := payment_form5_write setWrites form5 instruction.program_id
+    (paymentCpiEntry dc lc infos) instruction.data.slice bytes hp h
+  have ht : writes instruction infos = .ok (.Ok (priorWrites ++ [(instruction.program_id,data)])) := by
+    rw [suffix,hset]
+    simp only [bind_ok]
+  obtain ⟨hr,hgraph,_⟩ := payment_runtime_graph dc lc writes form6 instruction infos
+    priorWrites bytes data hp h ht hbytes
+  exact ⟨data,hbytes,hr,hgraph⟩
+
 #print axioms source_trace_of_bytes
 #print axioms payment_form5_write
 #print axioms payment_return_from_trace
 #print axioms payment_runtime_graph
+#print axioms payment_runtime_from_forms
 end AspisRefine.Payment
 end

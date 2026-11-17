@@ -34,6 +34,8 @@ set_option pp.maxSteps 1000000
 #print axioms AspisRefine.Payment.payment_return_from_trace
 #check @AspisRefine.Payment.payment_runtime_graph
 #print axioms AspisRefine.Payment.payment_runtime_graph
+#check @AspisRefine.Payment.payment_runtime_from_forms
+#print axioms AspisRefine.Payment.payment_runtime_from_forms
 #check @AspisRefine.Payment.supported_loader_cases
 #print axioms AspisRefine.Payment.supported_loader_cases
 #check @AspisRefine.Payment.verifier_program_checks

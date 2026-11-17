@@ -64,6 +64,22 @@ def ReturnLast (dc : DataCells) (lc : LamportCells)
     ∃ priorWrites data, data.slice.val = bytes.val ∧
       writes ix infos = .ok (.Ok (priorWrites ++ [(ix.program_id,data)]))
 
+/-- P1ACC-JOIN-RETURN-SUFFIX: identify the real form-5 boundary as the final
+runtime action. Form-5/form-6 contracts plus this target yield the operational
+return and concrete graph by payment_runtime_from_forms. It is NOT supplied
+by the source setter's pure .ok result. -/
+def SetterSuffix (dc : DataCells) (lc : LamportCells)
+    (selected : solana_pubkey.Pubkey) (writes : InvocationWrites)
+    (setWrites : solana_pubkey.Pubkey → Slice U8 → Result ReturnWrites) : Prop :=
+  ∀ ix infos (bytes : Array U8 792#usize), PaymentCall ix infos → ix.program_id = selected →
+    AspisX1.r1_pool_adapter.process ix.program_id (paymentCpiEntry dc lc infos)
+      ix.data.slice = .ok (.Ok (some bytes)) →
+    AspisX1.process_r1_cost_probe_instruction ix.program_id (paymentCpiEntry dc lc infos)
+      ix.data.slice = .ok (.Ok ()) →
+    ∃ priorWrites, writes ix infos = do
+      let ws ← setWrites ix.program_id (Array.to_slice bytes)
+      .ok (.Ok (priorWrites ++ ws))
+
 /-- P1ACC-JOIN-ID-IMAGE. `imageHash` is a deployed-code measurement at the
 execution slot. This is the DEPLOYABLE pin verifier hash, not the measurement
 build and not either Pool ELF. A Pubkey/loader check does not prove this. -/
