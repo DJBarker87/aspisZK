@@ -192,8 +192,7 @@ macro "registry_walk" : tactic => `(tactic|
   | registry_result_ok
   | registry_reduce
   | registry_take
-  | registry_unfold_v2
-  | (split at h))
+  | registry_unfold_v2)
 
 
 /-- V2 provenance, proved separately to keep the branch proof focused. -/
