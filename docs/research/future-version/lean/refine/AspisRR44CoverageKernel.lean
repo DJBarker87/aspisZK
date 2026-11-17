@@ -6,9 +6,12 @@ import AspisRR40FixedObserver
 These are finite counting results. They do not identify accepted reuse with
 an envelope, or supply the chronological Q22/label laws of VisitTrace. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency true
+set_option backward.isDefEq.respectTransparency.types true
 noncomputable section
 namespace AspisRR.Round44
 open FS FS2 AspisRR.RootCoverage
+attribute [local irreducible] Nat.choose
 
 /-- k counts actual saving calls for one instance, not roots or attempts. -/
 def coverage (k : Nat) : ℚ :=
