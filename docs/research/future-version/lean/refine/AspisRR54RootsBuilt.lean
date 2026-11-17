@@ -71,6 +71,18 @@ theorem built_root_read (x : Public) (h : History) (r : SRun) (root : State)
       Round53.completed_root_read x h r good done id t level rootEvent root marker
     exact ⟨level,le,re,a,b,v,p,c,o,rfl,atEvent,received⟩
 
+/-- A recovered owning read is a real entry of this call's replay log. -/
+theorem root_read_logged (x : Public) (h : History) (r : SRun) (root : State)
+    (reader : RootRead x h r root) :
+    ∃ address, (address,root) ∈ Round49.sharedLog x h r := by
+  obtain ⟨done,id,t,height,rootEvent,marker,leaf | node⟩ := reader
+  · obtain ⟨_,l,v,p,c,o,atEvent,_,_,_,received⟩ := leaf
+    refine ⟨l.address,?_⟩
+    simpa only [received] using commit_logged x h r rootEvent t l v p c o atEvent
+  · obtain ⟨level,le,re,a,b,v,p,c,o,_,atEvent,received⟩ := node
+    refine ⟨Fixed.nodeAddress a b,?_⟩
+    simpa only [received] using node_logged x h r rootEvent id t level 0 le re a b v p c o atEvent
+
 /-- Exact round-52 run, including its collision-free chosen value, violates
 root coverage; this remains a diagnostic, not an accepted forgery. -/
 theorem ordinary_violator (x : Public) (a b v : State) :
@@ -220,15 +232,16 @@ theorem roots_member (H : Bytes → State) (T : VisitTrace.Trace SRun O)
 
 /-- EVERY reused root (not just one selected witness) has an owning read in
 an actual invocation. Provider/joint law/total-first-read budget remain explicit
-in this operational interface, even though deterministic coverage needs only
-honest. They are not discharged or replaced by a coverage callback. -/
+in this operational interface. Provider and joint law transport the owning
+read to the ACTUAL shared log; the budget is retained for the collision
+consumer. None is discharged or replaced by a coverage callback. -/
 theorem operational_root_reads (H : Bytes → State) (n c Q : Nat)
     (sample : Nat → Fin n → Program Bytes State Public)
     (runs : Public → History → Law SRun)
     (code : Fin n → Public → History → Program Bytes State (JointCall SRun))
     (honest : HonestCodeWellFormed2 code)
-    (_provider : ChronologicalProviderFixed n c code)
-    (_law : ConditionalTableLawFixed (Round47.simulator runs) n code)
+    (provider : ChronologicalProviderFixed n c code)
+    (law : ConditionalTableLawFixed (Round47.simulator runs) n code)
     (nc pc : Nat → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)
     (d : Decision) :
     let T := VisitTrace.experiment D d
@@ -236,7 +249,8 @@ theorem operational_root_reads (H : Bytes → State) (n c Q : Nat)
     (∀ H', firstReads emptyTable (eval H' (VisitTrace.erase T)).1 ≤ Q) →
     ∀ root ∈ Round47.own T (eval H (VisitTrace.erase T)),
       ∃ v ∈ (VisitTrace.run H T).2.2.2,
-        RootRead v.publicInput v.history v.call.privateRun root := by
+        RootRead v.publicInput v.history v.call.privateRun root ∧
+        ∃ address, (address,root) ∈ (eval H (VisitTrace.erase T)).1 ∧ H address = root := by
   intro T _budget root member
   have roots : RootVisits H T := by
     apply roots_seq H _ _ (roots_game H sample code honest.2 nc pc adv
@@ -251,9 +265,13 @@ theorem operational_root_reads (H : Bytes → State) (n c Q : Nat)
   change root ∈ Round37.produced T Round47.drawn (eval H (VisitTrace.erase T)) at member
   rw [Round37.produced_at] at member
   obtain ⟨v,invoked,reported⟩ := List.mem_flatMap.mp member
-  exact ⟨v,invoked,built_root_read _ _ _ root
+  have reader := built_root_read _ _ _ root
     (Round51.wellformed_member H T good v invoked).2
-    (roots_member H T roots v invoked root reported)⟩
+    (roots_member H T roots v invoked root reported)
+  obtain ⟨address,logged⟩ := root_read_logged _ _ _ root reader
+  have included := operational_shared_log H n c sample runs code provider law nc pc adv D d v invoked
+  have actual := included.subset logged
+  exact ⟨v,invoked,reader,address,actual,(FS.eval_consistent H _ _ actual).symm⟩
 
 /-- Direct attachment of ReusedAccept to a completion and its owning read;
 no caller supplies a marker or an association equation. -/
@@ -273,7 +291,10 @@ theorem accepted_root_read (H : Bytes → State) (n c Q : Nat)
     ∃ p, AspisOneTx.parseSummed (eval H (VisitTrace.erase T)).2.1.forgery.stored = some p ∧
       ∃ kind < 3, ∃ v ∈ (VisitTrace.run H T).2.2.2,
         RootRead v.publicInput v.history v.call.privateRun
-          (OraclePortBatchDraft.committedRoot p kind) := by
+          (OraclePortBatchDraft.committedRoot p kind) ∧
+        ∃ address, (address,OraclePortBatchDraft.committedRoot p kind) ∈
+          (eval H (VisitTrace.erase T)).1 ∧
+          H address = OraclePortBatchDraft.committedRoot p kind := by
   intro T budget accepted
   obtain ⟨p,parsed,kind,bound,member⟩ := accepted.2.2
   obtain ⟨v,invoked,reader⟩ := operational_root_reads H n c Q sample runs code
@@ -297,6 +318,7 @@ theorem completed_single_no_node (t : Tree) (l : Leaf) :
     | succ j => simp [SRun.eventAt,completedSingle]
 
 #print axioms built_root_read
+#print axioms root_read_logged
 #print axioms ordinary_violator
 #print axioms ordinary_code_wellformed
 #print axioms ordinary_code_violator
