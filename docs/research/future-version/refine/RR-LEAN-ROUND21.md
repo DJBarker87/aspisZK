@@ -7243,3 +7243,16 @@ Next, round 85, ONE deliverable: apply the bridge to round 81's honest-child bra
 - Coll.
 Fresh prediction goes to Coll (round 79). Also check the zk-72 note on the PRIVATE-ATTEMPT binding: its input is public, and a coincidence with a state32 absorb is a fresh-answer hit, which goes to Coll by round 79 unless a length exclusion applies (notes file).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 85, and a POSSIBLE VACUITY of RootsBuilt (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20.
+- PRIVATE-ATTEMPT/absorb equality is excluded by LENGTH (public_binding_not_absorb). That settles the zk-72 note.
+- Same-instance publication remains open.
+The observer audit raises a serious question. The fixed observer Round47.drawn.roots = Instrumented.receivedRoots (Instrumented.lean:90-97) collects EVERY query answer, leaf and internal-node answers included, not only completed roots. Round54.RootsBuilt (adopted into HonestCodeWellFormed2 in round 62, and carried through H4 and HonestRunsClassified) demands a BuiltRoot marker for EVERY such value. The lane's depth-one source-width build (two C1 leaves, one parent) FAILS RootsBuilt whenever the leaf answer differs from the parent answer, which is the generic case.
+If NO genuine honest tree build of depth ≥ 1 satisfies RootsBuilt, then HonestCodeWellFormed2 and everything built on it is satisfiable only by degenerate honest code. The RR theorem would then be VACUOUS for the real prover. The nonempty satisfiers so far (round 77's 73 transcript reads, and round 84's) may not contain a tree build. This must be settled BEFORE any further step relies on these premises (AGENTS.md section 3: check that the premises are satisfiable).
+Round 86, ONE deliverable, an AUDIT:
+(a) Decide whether RootsBuilt (and hence HonestRunsClassified) is satisfiable by an honest run containing a source-shaped tree build of depth ≥ 1. Either compile such a satisfier, or prove that every depth-≥1 build fails it.
+(b) If it fails: define RootsBuilt' restricted to COMPLETED roots (observer values carrying a treeBuilt marker, or equivalently the root answers of completed builds), with a violator and a depth-18-shaped satisfier. List EVERY accepted theorem of rounds 62-85 that consumes RootsBuilt, and for each say whether it still holds with RootsBuilt' (re-prove the cheap ones) or which needs rework.
+Record (b) as a CORRECTION of an honest-code premise, with before/after. It is not a security-event change.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
