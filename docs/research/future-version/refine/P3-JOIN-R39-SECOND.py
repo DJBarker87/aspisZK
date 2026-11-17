@@ -12,6 +12,7 @@ cache={0:(1,0),1:(2,1268011823)}
 def cpow(n):
  if n not in cache:cache[n]=cmul(cpow(n//2),cpow(n//2)) if n%2==0 else cmul(cpow(n-1),cache[1])
  return cache[n]
+def scalar(raw,z):return f"(by norm_num; exact (ZMod.intCast_eq_intCast_iff' ({raw}) {z} {p}).mpr (by norm_num))"
 mods=[];known={0,1};prev='AspisPinnedSecondFoldCertificates'
 for i,q in enumerate(qs):
  ns=[2048+8192*rev(q//4*4,18),2048+8192*rev(q//4*4+2,18),4096+16384*rev(q//4*2,17)]
@@ -23,8 +24,8 @@ for i,q in enumerate(qs):
   if n in known:return
   pred=n//2 if n%2==0 else n-1;certify(pred);a,b=cpow(pred);c,d=cpow(n)
   s+=f'theorem CirclePower{n} : (g^({n}:Nat)).val = ({c},{d}) := by\n'
-  if n%2==0:s+=f'  exact circle_power_even {pred} {a} {b} {c} {d} CirclePower{pred} (by norm_num) (by norm_num)\n'
-  else:s+=f'  exact circle_power_odd {pred} {a} {b} {c} {d} CirclePower{pred} (by norm_num) (by norm_num)\n'
+  if n%2==0:s+=f'  exact circle_power_even {pred} {a} {b} {c} {d} CirclePower{pred} {scalar(a*a-b*b,c)} {scalar(2*a*b,d)}\n'
+  else:s+=f'  exact circle_power_odd {pred} {a} {b} {c} {d} CirclePower{pred} {scalar(a*2-b*1268011823,c)} {scalar(a*1268011823+b*2,d)}\n'
   known.add(n)
  for n in ns:certify(n)
  for j,n in enumerate(ns):
