@@ -92,7 +92,7 @@ theorem attacker_count (D : LiteralByteProtocol.Decoder) (s : Strategy)
       simp only [run, eval, counts]
       rw [ih]
       simp [attackerCalls, List.filter_append, List.length_append, Nat.add_assoc,
-        Nat.add_comm]
+        Nat.add_comm] <;> omega
   | submit input next ih =>
       simp only [run, eval_bind, OracleProgramRecording.eval_record, eval, counts]
       rw [ih]
