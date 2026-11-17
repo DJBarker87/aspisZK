@@ -408,3 +408,11 @@ Lead dispositions for round 14:
 2. The mixed A/S theorem: localise S-origin decoder-start charges to the final transcript off the collision event. Charge an S query capMax only if its input state equals a state on the final accepted transcript, and bound the union of those events by the proved kappa term. Prove the main theorem from the per-query charge split.
 3. Then plan the Rust transport (same endpoint families) and the removal of the Q_H ≥ Q_P·c condition.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+### Correction to disposition 1 (zk-11, 17 November 2026, after the one-tx lead's check)
+Disposition 1 ("keep the original failure event exactly; derive RR by monotonicity") is WRONG as stated. In the world
+containing S's programmed answers, plain KSFail is not small. Replay counterexample: A outputs S's (x_j, π_j)
+unchanged; it verifies, and the extractor on the combined log fails, so Pr[KSFail] ≈ 1. Superseded by option (a): the
+mixed theorem bounds KSFail ∧ (no commitment root of the forged proof is S-produced), the round-7 root split. Reused S
+roots go to the charged reuse envelope. RR's event implies (KSFail ∧ fresh roots) ∨ (S-root reuse), and monotonicity
+applies only to that restricted event. The replay case is to be compiled as a lemma.
