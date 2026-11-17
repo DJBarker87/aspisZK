@@ -25,7 +25,10 @@ theorem rejecting_step_total (parent : List Nat) (k : Nat) (op : Operation) (s :
     ∃ out, rejectingStep parent k op s out := ⟨_, rfl⟩
 
 theorem occurrence25_satisfier (read : Reads) :
-    AspisContracts.RuntimeCpi.occurrence25 read rejectingStep := by
+    AspisContracts.RuntimeCpi.occurrence25 (fun _ _ _ _ => True) read rejectingStep := by
+  constructor
+  · intro parent k op s
+    exact ⟨fun _ => ⟨_,rfl⟩, fun _ => True.intro⟩
   intro parent k op s out h
   change out = rejectingObservation parent k op s at h
   subst out
@@ -62,7 +65,10 @@ theorem entering_step_total (read : Reads) (parent : List Nat) (k : Nat)
     (op : Operation) (s : State) : ∃ out, enteringStep read parent k op s out := ⟨_, rfl⟩
 
 theorem entering_step_satisfier (read : Reads) :
-    AspisContracts.RuntimeCpi.occurrence25 read (enteringStep read) := by
+    AspisContracts.RuntimeCpi.occurrence25 (fun _ _ _ _ => True) read (enteringStep read) := by
+  constructor
+  · intro parent k op s
+    exact ⟨fun _ => ⟨_,rfl⟩, fun _ => True.intro⟩
   intro parent k op s out h
   change out = enteringObservation read parent k op s at h
   subst out
@@ -78,13 +84,25 @@ def erasingStep : Step := fun parent k op s out =>
   out = { rejectingObservation parent k op s with segment := [] }
 
 theorem occurrence25_violator (read : Reads) (i : Invocation) (s : State) :
-    ¬ AspisContracts.RuntimeCpi.occurrence25 read erasingStep := by
+    ¬ AspisContracts.RuntimeCpi.occurrence25 (fun _ _ _ _ => True) read erasingStep := by
   intro h
-  have bad := h [] 0 (.invoke i) s
+  have bad := h.2 [] 0 (.invoke i) s
     { rejectingObservation [] 0 (.invoke i) s with segment := [] } rfl
   obtain ⟨a,ha,_⟩ := bad
   change ([] : List Attempt) = [a] at ha
   cases ha
+
+/-- The coverage clause rules out losing a reached invoke by supplying no
+observation. It does not derive Reached from SourceCall21. -/
+theorem reached_invocation_attempt26 (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
+    (parent : List Nat) (k : Nat) (i : Invocation) (s : State)
+    (sourceReached : reached parent k (.invoke i) s) :
+    ∃ out a, step parent k (.invoke i) s out ∧ out.segment = [a] ∧
+      a.path = parent ++ [k] ∧ out.cursor = k+1 := by
+  obtain ⟨out,ho⟩ := (RuntimeCpiOccurrence25.1 parent k (.invoke i) s).mp sourceReached
+  obtain ⟨a,ha,hp,hc,_⟩ := RuntimeCpiOccurrence25.2 parent k (.invoke i) s out ho
+  exact ⟨out,a,ho,ha,hp,hc⟩
 
 abbrev Signature := solana_pubkey.Pubkey × solana_instruction.Instruction ×
   Slice solana_account_info.AccountInfo × Option (Slice (Slice (Slice U8)))
@@ -101,12 +119,12 @@ def observedSignatures (outs : List Observation) : List Signature :=
 
 def reachedSignatures (ops : List Operation) : List Signature := ops.flatMap signatures
 
-theorem step_signatures (read : Reads) (step : Step)
-    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+theorem step_signatures (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
     (parent : List Nat) (k : Nat) (op : Operation) (s : State) (out : Observation)
     (observed : step parent k op s out) :
     out.segment.map Attempt.signature = signatures op := by
-  have h := RuntimeCpiOccurrence25 parent k op s out observed
+  have h := RuntimeCpiOccurrence25.2 parent k op s out observed
   cases op with
   | silent result after => rw [h.2.2.1]; rfl
   | invoke i =>
@@ -115,8 +133,8 @@ theorem step_signatures (read : Reads) (step : Step)
 
 /-- Conditional ordered multiplicity for an OPERATIONAL DERIVATION.
 This does not assert that SourceCall21 supplies that derivation. -/
-theorem ordered_operational_correspondence26 (read : Reads) (step : Step)
-    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+theorem ordered_operational_correspondence26 (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
     (parent : List Nat) (k : Nat) (s : State) (ops : List Operation)
     (outs : List Observation) (endCursor : Nat) (after : State)
     (evaluation : Sequence step parent k s ops outs endCursor after) :
@@ -125,18 +143,18 @@ theorem ordered_operational_correspondence26 (read : Reads) (step : Step)
   | nil => rfl
   | stop k s op out h _ =>
     simpa only [observedSignatures,reachedSignatures,List.flatMap_cons,List.flatMap_nil,
-      List.append_nil] using step_signatures read step RuntimeCpiOccurrence25 parent k op s out h
+      List.append_nil] using step_signatures reached read step RuntimeCpiOccurrence25 parent k op s out h
   | next k s op out ops outs endCursor after h _ rest ih =>
     simp only [observedSignatures, reachedSignatures,List.flatMap_cons] at ih ⊢
-    rw [step_signatures read step RuntimeCpiOccurrence25 parent k op s out h, ih]
+    rw [step_signatures reached read step RuntimeCpiOccurrence25 parent k op s out h, ih]
 
 /-- An invocation observation with an erased immediate segment is excluded.
 This is a local boundary fact; it does not yet exclude erasedTransaction24. -/
-theorem reached_invoke_not_erased26 (read : Reads) (step : Step)
-    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+theorem reached_invoke_not_erased26 (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
     (parent : List Nat) (k : Nat) (i : Invocation) (s : State) (out : Observation)
     (observed : step parent k (.invoke i) s out) : out.segment ≠ [] := by
-  obtain ⟨a,ha,_⟩ := RuntimeCpiOccurrence25 parent k (.invoke i) s out observed
+  obtain ⟨a,ha,_⟩ := RuntimeCpiOccurrence25.2 parent k (.invoke i) s out observed
   rw [ha]
   exact List.cons_ne_nil _ _
 
@@ -167,21 +185,21 @@ private theorem paths_add (parent : List Nat) (k m n : Nat) :
     simpa [paths, Nat.succ_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
       (congrArg (List.cons (parent ++ [k])) (ih (k+1)))
 
-theorem step_cursor26 (read : Reads) (step : Step)
-    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+theorem step_cursor26 (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
     (parent : List Nat) (k : Nat) (op : Operation) (s : State) (out : Observation)
     (observed : step parent k op s out) : out.cursor = k + invocationCount op := by
-  have h := RuntimeCpiOccurrence25 parent k op s out observed
+  have h := RuntimeCpiOccurrence25.2 parent k op s out observed
   cases op with
   | silent result after => simpa [invocationCount] using h.2.2.2.1
   | invoke i => obtain ⟨a,_,_,hc,_⟩ := h; exact hc
 
-theorem step_paths26 (read : Reads) (step : Step)
-    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+theorem step_paths26 (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
     (parent : List Nat) (k : Nat) (op : Operation) (s : State) (out : Observation)
     (observed : step parent k op s out) :
     out.segment.map Attempt.path = paths parent k (invocationCount op) := by
-  have h := RuntimeCpiOccurrence25 parent k op s out observed
+  have h := RuntimeCpiOccurrence25.2 parent k op s out observed
   cases op with
   | silent result after => rw [h.2.2.1]; rfl
   | invoke i =>
@@ -189,8 +207,8 @@ theorem step_paths26 (read : Reads) (step : Step)
     simp only [ha, List.map_cons, List.map_nil, hp, invocationCount, paths]
 
 /-- Every observed attempt, including rejection, gets the next cursor. -/
-theorem operational_cursor26 (read : Reads) (step : Step)
-    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+theorem operational_cursor26 (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
     (parent : List Nat) (k : Nat) (s : State) (ops : List Operation)
     (outs : List Observation) (endCursor : Nat) (after : State)
     (evaluation : Sequence step parent k s ops outs endCursor after) :
@@ -198,13 +216,13 @@ theorem operational_cursor26 (read : Reads) (step : Step)
   induction evaluation with
   | nil => simp [invocationCountList]
   | stop k s op out h _ =>
-    simpa [invocationCountList] using step_cursor26 read step RuntimeCpiOccurrence25 parent k op s out h
+    simpa [invocationCountList] using step_cursor26 reached read step RuntimeCpiOccurrence25 parent k op s out h
   | next k s op out ops outs ec after h _ rest ih =>
-    rw [ih, step_cursor26 read step RuntimeCpiOccurrence25 parent k op s out h]
+    rw [ih, step_cursor26 reached read step RuntimeCpiOccurrence25 parent k op s out h]
     simp [invocationCountList, Nat.add_assoc]
 
-theorem operational_paths26 (read : Reads) (step : Step)
-    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+theorem operational_paths26 (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
     (parent : List Nat) (k : Nat) (s : State) (ops : List Operation)
     (outs : List Observation) (endCursor : Nat) (after : State)
     (evaluation : Sequence step parent k s ops outs endCursor after) :
@@ -212,12 +230,12 @@ theorem operational_paths26 (read : Reads) (step : Step)
   induction evaluation with
   | nil => rfl
   | stop k s op out h _ =>
-    simpa [attempts, invocationCountList] using step_paths26 read step RuntimeCpiOccurrence25 parent k op s out h
+    simpa [attempts, invocationCountList] using step_paths26 reached read step RuntimeCpiOccurrence25 parent k op s out h
   | next k s op out ops outs ec after h _ rest ih =>
     simp only [attempts] at ih
     simp only [attempts, List.flatMap_cons, List.map_append]
-    rw [step_paths26 read step RuntimeCpiOccurrence25 parent k op s out h, ih,
-      step_cursor26 read step RuntimeCpiOccurrence25 parent k op s out h]
+    rw [step_paths26 reached read step RuntimeCpiOccurrence25 parent k op s out h, ih,
+      step_cursor26 reached read step RuntimeCpiOccurrence25 parent k op s out h]
     simpa [invocationCountList] using (paths_add parent k (invocationCount op) (invocationCountList ops)).symm
 
 private theorem paths_lookup (parent : List Nat) (k n ci : Nat) (path : List Nat)
@@ -234,14 +252,14 @@ private theorem paths_lookup (parent : List Nat) (k n ci : Nat) (path : List Nat
 /-- Unique indices for each observed OPERATIONAL attempt, starting at an actual
 root position supplied by transaction evaluation. No equality of instructions
 is used. The supplied-root/emitted-evaluator instance is not established here. -/
-theorem operational_attempt_attribution26 (read : Reads) (step : Step)
-    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
+theorem operational_attempt_attribution26 (reached : Reached) (read : Reads) (step : Step)
+    (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 reached read step)
     (ri : Nat) (s : State) (ops : List Operation) (outs : List Observation)
     (endCursor : Nat) (after : State)
     (evaluation : Sequence step [ri] 0 s ops outs endCursor after)
     (ci : Nat) (a : Attempt) (lookup : (attempts outs)[ci]? = some a) :
     a.path = [ri,ci] ∧ ∃! index : Nat × Nat, a.path = [index.1,index.2] := by
-  have hp := operational_paths26 read step RuntimeCpiOccurrence25 [ri] 0 s ops outs endCursor after evaluation
+  have hp := operational_paths26 reached read step RuntimeCpiOccurrence25 [ri] 0 s ops outs endCursor after evaluation
   have hh := congrArg (fun xs => xs[ci]?) hp
   simp only [List.getElem?_map, lookup, Option.map_some] at hh
   have ha := paths_lookup [ri] 0 (invocationCountList ops) ci a.path hh.symm
@@ -254,6 +272,8 @@ theorem operational_attempt_attribution26 (read : Reads) (step : Step)
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
+#check @reached_invocation_attempt26
+#print axioms reached_invocation_attempt26
 #check @step_cursor26
 #print axioms step_cursor26
 #check @step_paths26

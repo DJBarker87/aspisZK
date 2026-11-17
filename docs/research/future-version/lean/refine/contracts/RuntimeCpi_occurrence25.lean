@@ -227,6 +227,8 @@ structure Observation where
   cursor : Nat
   actions : List Action
 
+abbrev Reached := List Nat → Nat → Operation → State → Prop
+
 abbrev Step := List Nat → Nat → Operation → State → Observation → Prop
 
 /-- Clauses 1--4 for ONE supplied operational boundary observation. -/
@@ -250,11 +252,15 @@ open AspisRefine.Occurrence25
 
 /-- RuntimeCpi-Occurrence25: NOT an axiom and NOT adopted. `Step` is supplied
 by the validator/emission execution correspondence, independently of Conforms.
-Coverage is for reached operations represented by Step, not for arbitrary
-successful pure function equations. Clause 5 is implemented by Sequence below.
+The independent Reached relation is the source-operation domain; its exact
+coverage by Step is required, so an empty Step cannot omit a reached invoke.
+It is not an arbitrary successful pure function equation. Clause 5 is
+implemented by Sequence below.
 No whole-handler child-list or settlement-attribution equation occurs here. -/
 def _root_.AspisContracts.RuntimeCpi.occurrence25
+    (reached : AspisRefine.Occurrence25.Reached)
     (read : AspisRefine.Occurrence25.Reads) (step : AspisRefine.Occurrence25.Step) : Prop :=
+  (∀ parent k op before, reached parent k op before ↔ ∃ out, step parent k op before out) ∧
   ∀ parent k op before out, step parent k op before out → Conforms read parent k op before out
 
 end AspisX2
