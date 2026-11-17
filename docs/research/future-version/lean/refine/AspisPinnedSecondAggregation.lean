@@ -21,6 +21,7 @@ import AspisPinnedSecondValue19
 import AspisPinnedSecondValue20
 import AspisPinnedSecondValue21
 import AspisPinnedFinalInitial
+import AspisPinnedRho
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
@@ -28,7 +29,6 @@ open AspisWideTower AspisV8R15.ExactTowerBase
 open AspisR1 OraclePortCompactDraft OraclePortStoredDecisionDraftC4
 open AspisRefine.Pinned
 def PinnedSecondValues : Fin 22 → WideExact := ![Second00Value,Second01Value,Second02Value,Second03Value,Second04Value,Second05Value,Second06Value,Second07Value,Second08Value,Second09Value,Second10Value,Second11Value,Second12Value,Second13Value,Second14Value,Second15Value,Second16Value,Second17Value,Second18Value,Second19Value,Second20Value,Second21Value]
-def PinnedRho : QM31Exact := (word 1891420045 413190407 1093543573 967485479 0 0 0 0).re
 theorem SecondAggregateCell21 : (word 1040057053 385749726 529247356 1350300937 1342666760 1606872357 1401204602 752424604) + (word 1891420045 413190407 1093543573 967485479 0 0 0 0) * (word 0 0 0 0 0 0 0 0) = (word 1040057053 385749726 529247356 1350300937 1342666760 1606872357 1401204602 752424604) := by
   rw [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,mul_zero,add_zero]
 theorem SecondAggregateCell20 : (word 103522102 551816184 813519252 1052641604 842002380 1687878920 794133548 1468305330) + (word 1891420045 413190407 1093543573 967485479 0 0 0 0) * (word 1040057053 385749726 529247356 1350300937 1342666760 1606872357 1401204602 752424604) = (word 1371552245 2091079701 1663159237 1415087822 1832493245 588614150 1356604634 572547450) := by

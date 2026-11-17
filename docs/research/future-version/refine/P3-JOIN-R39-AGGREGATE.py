@@ -2,10 +2,10 @@
 from pathlib import Path
 exec(Path('docs/research/future-version/refine/P3-JOIN-R39-VALUES.py').read_text().split('mods=[];summary')[0])
 data=json.loads((rec/'P3-JOIN-R39-SECOND-DATA.json').read_text());vs=[tuple(d['value']) for d in data];rho=challenge(113,4)
-s=''.join(f'import AspisPinnedSecondValue{i:02}\n' for i in range(22))+'import AspisPinnedFinalInitial\n'+head
+s=''.join(f'import AspisPinnedSecondValue{i:02}\n' for i in range(22))+'import AspisPinnedFinalInitial\nimport AspisPinnedRho\n'+head
 s+='open AspisR1 OraclePortCompactDraft OraclePortStoredDecisionDraftC4\nopen AspisRefine.Pinned\n'
 s+='def PinnedSecondValues : Fin 22 → WideExact := !['+','.join(f'Second{i:02}Value' for i in range(22))+']\n'
-s+=f'def PinnedRho : QM31Exact := {w(rho)}.re\n'
+
 acc=zero;results={22:zero}
 for i in reversed(range(22)):
  txt,acc=cell(f'SecondAggregateCell{i:02}',vs[i],rho,acc);s+=txt;results[i]=acc
