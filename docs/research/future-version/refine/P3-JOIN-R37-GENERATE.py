@@ -51,6 +51,8 @@ s+='theorem FinalRoundsLength : FinalRounds.length = 6 := by rfl\n'
 s+='attribute [local irreducible] nextClaim\n'
 s+='theorem FinalClaimValue : finalClaim LiteralOpeningView.eK FinalRounds FinalInitial = Final05Result := by\n  unfold FinalRounds\n'
 for i in range(6):
+ prev='FinalInitial' if i==0 else f'Final{i-1:02}Result'
+ s+=f'  rw [show {prev} = Final{i:02}Claim from rfl]\n'
  s+=f'  rw [finalClaim]\n  rw [show nextClaim LiteralOpeningView.eK _ (Final{i:02}Point,Final{i:02}Constant,Final{i:02}Quadratic) = Final{i:02}Result from Final{i:02}Update]\n'
 s+='  rw [finalClaim]\n#print axioms FinalRoundsLength\n#print axioms FinalClaimValue\n'
 m='AspisPinnedFinalClaim';emit(m,s+end);mods.append(m)
