@@ -17,6 +17,10 @@ privacy.
   - The lead's (a)(b)(c) on host tree lead/src-cand-dd3a383a63f8 (`W/lead/candchecks-dd3a383a63f8/`) gave a=0 b=0 c=0: no span differences beyond the listed lines; five ELFs equal; all eight on-chain Lean files, both externals tables and the rows equal; 42 gate lines. (b) and (c) duplicate G2 and G3 on the same bytes. Under the owner's no-rerun rule (17 November) they are not repeated for future candidates. A first run, on a host tree whose archive left out the changed docs glue file, failed in Charon. That was a staging error, recorded in `W/lead/candchecks-dd3a383a63f/`.
   - **The on-chain emission of record is unchanged.**
   - Client emission of record: the CAND2 union emission (G4, the hash above).
+  - Owner adoptions of 17 November (OWNER-DECISIONS-20261117 item 6):
+    - NULLIFIER-BIND-1 (Poseidon2 collision resistance, a cryptographic assumption, generic level about 2^124);
+    - SPL-LEGACY-EXEC21 and RUNTIME-CUSTODY21 (trust rows).
+    POOL-VAULT-CONFIG21 is deferred as a requirement to be proved.
   - Open at this pin, none blocking:
     - eight new std trust rows for client-only externals: drafted in the 16 November adopted form (evidence/pv-cand2-20261117/client-new-rows.md). Their wording awaits the owner's adoption. Three (Chunks, Chunks::next, slice::chunks) are also reached on chain by Pool hash_fields under the existing CoreSliceIteratorModel row;
     - the test prover::retry_tests::pv_r3a_os_entry_matches_pointer_free_entry was corrected: the old expectation of identical shapes under independent entropy was wrong. One historical refusal at attempt 6 has a cause that is STILL UNKNOWN, and 24 fresh attempts did not reproduce it;
