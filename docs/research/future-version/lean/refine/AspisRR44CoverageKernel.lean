@@ -17,7 +17,7 @@ attribute [local irreducible] Nat.choose
 def coverage (k : Nat) : ℚ :=
   (Nat.choose (264*k) 22 : ℚ) / Nat.choose 262144 22
 
-attribute [local irreducible] coverage Rat.add Rat.div Rat.ofInt
+attribute [local irreducible] coverage
 
 theorem coverage_nonneg (k : Nat) : 0 ≤ coverage k := by
   unfold coverage
@@ -86,16 +86,14 @@ theorem sha256_envelope (k Q : Nat) (opened : Finset (Fin 262144))
     ((openingEnvelope 22 opened G).card : ℚ) /
       ((choices (Pos := Fin 262144) 22).card * ((2:ℚ)^256)) ≤
       coverage k + (Q:ℚ)/(2:ℚ)^256 := by
-  have bound := aspis_reused_root_opening_bound Q opened G guesses
   have mono : (Nat.choose opened.card 22 : ℚ) / Nat.choose 262144 22 ≤ coverage k := by
     unfold coverage
     apply div_le_div_of_nonneg_right _ (by positivity)
     exact_mod_cast Nat.choose_le_choose 22 cap
-  calc
-    _ ≤ (Nat.choose opened.card 22 : ℚ) / Nat.choose 262144 22 +
-        (Q:ℚ)/(2:ℚ)^256 := bound
-    _ ≤ coverage k + (Q:ℚ)/(2:ℚ)^256 :=
-      add_le_add_right mono ((Q:ℚ)/(2:ℚ)^256)
+  apply le_trans (aspis_reused_root_opening_bound Q opened G guesses)
+  apply add_le_add
+  · exact mono
+  · exact le_refl _
 
 /-- Actual fixed-observer accepted reuse yields a parsed tree and a receipt
 in an actual VisitTrace invocation. This proves receipt attachment only;
