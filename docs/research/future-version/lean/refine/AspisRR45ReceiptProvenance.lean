@@ -30,7 +30,7 @@ theorem received_query (x : AspisRR.Public) (s : Acc) (es : List Event)
       rcases List.mem_cons.mp member with eq | rest
       · exact ⟨[],f,a,p,c,o,es,rfl,eq⟩
       · exact tail rest
-    | prefix a d b => exact tail member
+    | «prefix» a d b => exact tail member
     | save l => exact tail member
     | opening l => exact tail member
 
@@ -65,7 +65,7 @@ theorem cached_receipt_without_save (x : AspisRR.Public) (h : AspisRR.History)
     (drawn x h (replay x h (queryOnly frame answer))).roots = [cached] ∧
     trace x h (replay x h (queryOnly frame answer)) =
       [.read (frameAddress x frame) cached] := by
-  simp [drawn,drawData,queryOnly,receivedRoots,replay,trace,execute,step,
+  simp [drawn,drawData,queryOnly,receivedRoots,replay,trace,execute,PVSim.Round23.step,
     eventReads,readOne,hit]
 
 /-- Both repaired immutability laws hold for that trace. They do not turn a
