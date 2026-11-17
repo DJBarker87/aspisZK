@@ -185,7 +185,6 @@ theorem advance_values (x : Public) (k : Nat) (s : PrefixState) (o : Occurrence)
     have ht := aligned a
     by_cases eq : b = a <;> simp [occurrenceLedger,Provenance.first,eq,Option.map_or,ht]
     cases hf : Provenance.first s.ledger a <;> simp [hf] at ht ⊢
-    exact ht
   | call r =>
     change ((r.events.flatMap SEvent.erase).foldl (PVSim.Round23.step x) ⟨s.history.table,[],[],[],false⟩).table a = _
     rw [call_table_ledger x k 0]
@@ -255,7 +254,7 @@ theorem drive_addresses (x0 : Public) (k : Nat) (s : PrefixState) (es : List Cel
     | call x h c =>
       simp only [Provenance.advance,Cell.occurrence,Cell.publicInput,List.map_append,occurrenceLedger]
       rw [call_addresses,execute,events_addresses]
-      simp only [SRun.erase,List.nil_append,aligned]
+      simp only [SRun.erase,List.map_nil,List.nil_append,aligned]
 
 def received (H : Bytes → State) (r : Read) : Bytes × State := (r.address,H r.address)
 
