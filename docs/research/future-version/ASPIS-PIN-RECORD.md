@@ -406,7 +406,12 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
     - the input is the honest withdrawal `HonestSpend.explicitData`, with input 2, withdrawal 1, change 1 and the corrected 1,524-byte public encoding.
   - Its only parameter is D. There is no acceptance, check, semantic, collision-free, runtime or honest-run hypothesis.
   - The lead checked that ModelAccepts is the acceptance event of the model failure bound that `transport` and the Rust-level bound consume (`AspisDigTransport.lean:57-60`, `experiment_acceptance`). So the model's failure event is not vacuous on the acceptance side.
-  - Scope: this is model non-vacuity only. It does not concern SHA-256, the actual pinned proof bytes (`pinned_model_accepted_run`, still open) or the deployed Rust verifier's acceptance.
+  - Scope: this is model non-vacuity only. It does not concern SHA-256, the actual pinned proof bytes or the deployed Rust verifier's acceptance.
+  - **Pinned gate closed (P1-PARSE round 45, 17 November):** `pinned_model_accepted_run_of_recorded` (`AspisPinnedModelAccepted.lean:90`) gives, for every decoder D and oracle H, that RecordedAgreement H implies ModelAccepts D H pinnedInput.
+    - pinnedInput is the actual recorded devnet proof.
+    - RecordedAgreement H is the ONLY condition: H agrees with the 1,081 recorded F1B pairs (`AspisPinnedManifest.lean:7`).
+    - That agreement with real SHA-256 is MEASURED (F1B), not proved.
+    - So the unchanged model accepts a real deployed proof under any oracle consistent with the recorded hashes.
   - Earlier text, superseded: "neither model has a compiled accepted run. One OLD witness with an honest row 33 covers the NEW model (soundness lead, post-pin)."
 - Model public statement corrected (16 November, lane R-BIND, future-version d8556ab09fa, `lean/refine/bind/`). The model's R0P.Public lacked the binding suffix that the deployed public_bytes carries (pool, deployment domain, destination flag and, for a withdrawal, destination: 1520 and 1524 bytes), so its strict public parse rejected every deployed statement. The PIN2 binding model (research, pin2-public-binding-20261110) is ported to 4.36:
   - R0P.Public gains `pool`, `deploymentDomain` and `destination`;
