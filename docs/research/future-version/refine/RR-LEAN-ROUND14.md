@@ -856,3 +856,32 @@ theorem prefix_conflict_mass {O : Type}
 end AspisRR.KSDomain
 end
 ```
+
+
+### Round 15 landing review and handoff
+
+review_landing.py against origin/future-version at c807fa65b95 passed (exit 0):
+2/2 new Lean files have hash-matched clean bind-first compiles, no unsound
+constructs, raised limits, missing source hashes or successful admission
+prints. The only non-add change is the requested Round 15 append to this
+record. RR-LEAN-ROUND15-LANDING.json retains the exact command/output; the
+second review invocation captured the missing evidence artifact and did not
+rerun Lean or a regression. This evidence-only commit changes no Lean source.
+
+Established: concrete rowZero/root framing injectivity, off-Coll output-origin
+uniqueness, and post-selected two-read first-row prefix merging implies the
+existing total-log Coll. Its union with the existing state collision and
+input chronology-violation events has mass at most
+6*(Q_H+Q_S+1111)^2/2^256, with one kappa. Only the complete-log budget is a
+premise of the mass theorem; consistency is discharged by eval_consistent.
+No new simulator-security or oracle-law assumption was introduced.
+Validation: focused predecessor and dependent compiles, every final theorem's
+axioms, pinned environment/hash check, source-matched cached imports and
+landing review. No full manifest, Rust or Aeneas replay.
+Remaining: concrete S6' grammar/provenance/causal provider and programmed
+oracle-law join; general accepted-transcript separation, actual capMax split,
+restricted mixed fresh-root KS bound, reuse composition and Rust transport.
+Next: source/model origin attachment and backtracking for every relevant
+S-origin decoder start. Q_H >= Q_P*c remains; use the m=88 original-index
+pullback consistently in future assembly.
+Status: target not yet established.
