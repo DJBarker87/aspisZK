@@ -1,0 +1,62 @@
+import AspisPoolTerminalRequestTransport
+
+set_option autoImplicit false
+namespace AspisRefine.Payment
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Pool
+
+/-- The entry at index one was actually borrowed and decoded by the Pool.
+The header at index zero authenticates its policy; it contains no verifier id. -/
+def registryEntryRead (accounts : Slice solana_account_info.AccountInfo)
+    (id : Array U8 32#usize) : Prop :=
+  ∃ a d back bytes,
+    Slice.index_usize accounts 1#usize = .ok a ∧
+    solana_account_info.AccountInfo.try_borrow_data a = .ok (.Ok d,back) ∧
+    core.cell.Ref.Insts.CoreOpsDerefDeref.deref d = .ok bytes ∧
+    ((∃ e, aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1 bytes =
+        .ok (.Ok e) ∧ e.verifier_program = id) ∨
+     (∃ e, aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2 bytes =
+        .ok (.Ok e) ∧ e.verifier_program = id))
+
+-- Only traverse the finite source control flow. Do not unfold arithmetic,
+-- account decoders, or SDK implementations.
+set_option hygiene false in
+macro "registry_walk" : tactic => `(tactic|
+  repeat' first
+  | (solve | simp_all only [Result.ok.injEq,core.result.Result.ok,
+      core.result.Result.Ok.injEq,core.result.Result.Err.injEq,
+      core.result.Result.Insts.CoreOpsTry.branch,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+      core.result.Result.map_err,bind_ok])
+  | (progress simp only [core.result.Result.Insts.CoreOpsTry.branch,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+      core.result.Result.map_err,bind_ok,Aeneas.Std.uncurry] at h)
+  | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
+             <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
+  | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inr ⟨_,?_,?_⟩⟩
+             <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
+  | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
+  | (split at h))
+
+/-- V2's checked equality, independently of all loader/PDA checks. -/
+theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
+    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
+    (selection : registry.VerifierSelectionV1)
+    (entry : aspis_statement.pool_v1.verifier_registry.VerifierRegistryEntryV2)
+    (generation : U64) (loader : solana_pubkey.Pubkey) (slot : U64)
+    (auth : registry.AuthenticatedVerifierSelectionV1)
+    (h : registry.verifier_selection_from_entry_v2 pool policy selection entry generation loader slot = .ok (.Ok auth)) :
+    entry.verifier_program = selection.verifier_program := by
+  unfold registry.verifier_selection_from_entry_v2 at h
+  repeat' first
+  | (solve | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
+  | (solve | simp_all only [core.result.Result.Insts.CoreOpsTry.branch,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+      core.result.Result.map_err,bind_ok,Result.ok.injEq])
+  | (progress simp only [core.result.Result.Insts.CoreOpsTry.branch,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+      core.result.Result.map_err,bind_ok] at h)
+  | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
+  | (split at h)
+
+#print axioms registry_v2_entry_id
+end AspisRefine.Payment
