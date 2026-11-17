@@ -34,10 +34,13 @@ theorem semantic_view_none (P : LiteralTranscript.Prefix) (m : LiteralTranscript
     (h : MerkleMessage m) : LiteralSemanticView.read P m = none := by
   unfold LiteralSemanticView.read
   split
-  · simp only [semantic_parseMessage_none _ _ m h]
-    simp only [Option.bind_eq_none_iff]
-    intro pub hp c1 hc
-    split <;> rfl
+  · apply Option.bind_eq_none_iff.mpr
+    intro pub hp
+    apply Option.bind_eq_none_iff.mpr
+    intro c1 hc
+    split
+    · rfl
+    · simp only [semantic_parseMessage_none _ _ m h, Option.bind_none]
   · rfl
 
 theorem readAt_current_none {A : Type} (P : LiteralTranscript.Prefix)
