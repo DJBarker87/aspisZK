@@ -5929,3 +5929,14 @@ against 85498159faf exited 0; 1/1 changed Lean files clean in X20,
 all hashes recorded, no unsound additions or raised limits, no exit-zero
 sorryAx. Trial merged tree f5cec7e31b9e. See RR-LEAN-ROUND44-LANDING.json.
 This validates the partial prerequisites, not the requested join (1).
+
+## Lead review of round 44 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20, with zero swap. Proved:
+- the coverage kernel generalised from 88 to 264·k;
+- its SHA-256 envelope specialisation;
+- the attachment of the actual invocation receipts.
+k stays symbolic, and no 2^-256 is used for Poseidon2 labels. Both are correct.
+Open in join (1): the partition of accepted reuse into coverage, alias and missing-label cases, and the attachment of the conditional Q22 law.
+Next, round 45, ONE deliverable: that partition, i.e. accepted reuse ⊆ coverage event ∪ alias event ∪ missing-label event, each with its named term.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
