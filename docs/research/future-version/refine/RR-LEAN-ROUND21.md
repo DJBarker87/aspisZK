@@ -6957,3 +6957,9 @@ Remaining:
 - obligations 5-13.
 Next, round 62, ONE deliverable: 4(b).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 62 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. The accepted-witness theorem keeps a THIRD case: the label is neither historically visible to the adversary nor supplied in the stored proof bytes. It was not eliminated, and no event was weakened. That is correct.
+Direction: this residual should not be ELIMINATED. It is exactly what the MissingLabelSHA arm exists for. If an accepted proof uses a SHA-256 label that the adversary never saw and that is not in its own proof bytes, the adversary produced a value that matches an unseen uniform SHA-256 output: a guessing event, charged per guess (about Q/2^256 per label, plus the candidate count). So round 63 should prove that the residual case IS round 56's MissingLabelSHA event for the accepted witness, an inclusion rather than an elimination. That completes obligation 4. The missing-label mass bound itself is obligation 12.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
