@@ -164,7 +164,8 @@ theorem deposit_settlement_shape16
     casesm* core.result.Result _ _
     all_goals
       simp_all only [Result.ok.injEq,reduceCtorEq,core.ops.control_flow.ControlFlow.Continue.injEq]
-      solve_by_elim (maxDepth := 3) [unsigned_copy_shape16]
+      all_goals
+        exact unsigned_copy_shape16 unsignedCopy r a plan.instruction _ _ calls (by assumption) safe
 
 theorem deposit_shape16 (unsignedCopy : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.unsignedCopySuccess16)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
