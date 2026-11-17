@@ -39,6 +39,11 @@ elab "codec_bind" : tactic => withoutRecover <| withMainContext do
   unless (lhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" &&
       (rhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" do
     throwError "not shared bind shape"
+  let la := lhs.getAppArgs
+  let ra := rhs.getAppArgs
+  unless la.size ≥ 2 && ra.size ≥ 2 do throwError "not a binary bind application"
+  unless ← withTransparency .reducible (isDefEq la[la.size-2]! ra[ra.size-2]!) do
+    throwError "distinct source actions"
   evalTactic (← `(tactic| apply bind_same; intro x))
 
 open Lean Elab Tactic Meta in
