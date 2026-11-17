@@ -20,6 +20,7 @@ theorem frontier_block_read (a : Array (Array U32 8#usize) 20#usize)
   obtain ⟨hm,ha,he,hn⟩ := frontier_indices i hi
   have hb : (frontierImage a bytes).val.length = 688 := by
     have := (frontierImage a bytes).property; scalar_tac
+  have hend : 80+32*i.val ≤ 688 := by omega
   have hguard :
       Usize.wrapping_add 48#usize (Usize.wrapping_mul 32#usize i) ≤
         Usize.wrapping_add (Usize.wrapping_add 48#usize (Usize.wrapping_mul 32#usize i)) 32#usize ∧
@@ -28,7 +29,7 @@ theorem frontier_block_read (a : Array (Array U32 8#usize) 20#usize)
     omega
   simp only [core.slice.index.Slice.index,
     core.slice.index.SliceIndexRangeUsizeSlice.index,Array.to_slice,Slice.length,
-    hb,hguard,ite_true,ha,he]
+    Slice.from_val,hb,hend,hguard,UScalar.le_equiv,ha,he,and_true,true_and,ite_true]
   apply congrArg Result.ok
   apply Slice.ext
   exact frontier_image_block a bytes ⟨i.val,hi⟩
@@ -54,12 +55,13 @@ theorem frontier_decode_step (a : Array (Array U32 8#usize) 20#usize)
   have hlen : state.val.length = 20 := by have := state.property; scalar_tac
   have hu : Array.update state i (frontierAt a ⟨i.val,hi⟩) =
       .ok (state.set i (frontierAt a ⟨i.val,hi⟩)) := by
-    simp [Array.update,Array.set,hlen,hi]
+    simp [Array.update,hlen,hi]
+    unfold Array.set
+    rfl
   simp only [decode_afterstate_frontier_v1_loop.body,hlt,ite_true,Aeneas.Std.lift,
     Aeneas.Std.bind_ok,frontier_block_read a bytes i hi,afterstate_exact32,
     core.result.Result.Insts.CoreOpsTry.branch,digest_codec_roundtrip _ hc,
     core.result.Result.map_err,hu]
-  rfl
 
 #print axioms frontier_block_read
 #print axioms afterstate_exact32
