@@ -13,7 +13,7 @@ open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 /-- State-producing inputs in source order. 0: public initialization;
 1/2: row 0 absorb/advance; 3..54: rows 1..26 absorb/advance;
 55: tag reseed of the row-26 advance answer; 56..63: rows 27..30;
-64: row-31 absorb; 65..72: eight Q22 advances; 73/74: row 32.
+64: row-31 absorb; 65..72: eight Q22 advances; 73..88: rows 32..39.
 Squeezes do not update state. Payloads are the literal framed bytes on both semantic and opening rows. -/
 def producingInput (x : Public) (c1 : State) (payload : Nat → Bytes)
     (n : Nat) (s : State) : Bytes :=
@@ -26,14 +26,15 @@ def producingInput (x : Public) (c1 : State) (payload : Nat → Bytes)
   else if n ≤ 64 then
     if n % 2 = 0 then AspisR1.RawTranscriptFrameBytes.absorb s ((n-56)/2+27) (payload ((n-56)/2+27))
     else Fixed.advanceInput s
-  else if n = 73 then AspisR1.RawTranscriptFrameBytes.absorb s 32 (payload 32)
+  else if 73 ≤ n ∧ n % 2 = 1 then
+    AspisR1.RawTranscriptFrameBytes.absorb s ((n-73)/2+32) (payload ((n-73)/2+32))
   else Fixed.advanceInput s
 
 /-- Exactly the phases whose state can be squeezed. Includes rejected calls,
 early semantic challenges, all eight Q22 blocks, and final rho. -/
 def ChallengePhase (n : Nat) : Prop :=
   (n ≤ 53 ∧ n % 2 = 1) ∨
-  (56 ≤ n ∧ n ≤ 64 ∧ n % 2 = 0) ∨ (65 ≤ n ∧ n ≤ 71) ∨ n = 73
+  (56 ≤ n ∧ n ≤ 64 ∧ n % 2 = 0) ∨ (65 ≤ n ∧ n ≤ 71) ∨ (73 ≤ n ∧ n ≤ 87 ∧ n % 2 = 1)
 
 /-- Each edge is an indexed earlier read in THIS log. The step uses the
 previous edge's received answer, including cache hits. No freely supplied
@@ -45,9 +46,14 @@ inductive ChainAt (x : Public) (log : List (Bytes × State))
       ChainAt x log c1 payload 0 j s
   | step (n j k : Nat) (s t : State)
       (prior : ChainAt x log c1 payload n j s)
-      (earlier : j < k) (bound : n < 74)
+      (earlier : j < k) (bound : n < 88)
       (read : log[k]? = some (producingInput x c1 payload (n+1) s,t)) :
       ChainAt x log c1 payload (n+1) k t
+  | resume32 (n j k : Nat) (s t : State)
+      (prior : ChainAt x log c1 payload n j s)
+      (selected : 65 ≤ n ∧ n ≤ 71) (earlier : j < k)
+      (read : log[k]? = some (producingInput x c1 payload 73 s,t)) :
+      ChainAt x log c1 payload 73 k t
 
 def LogTranscriptChained (x : Public) (log : List (Bytes × State)) : Prop :=
   ∀ (i : Nat) (s v : State), log[i]? = some (Fixed.challengeInput s,v) →
@@ -70,6 +76,9 @@ theorem chain_start_before (x : Public) (log : List (Bytes × State))
   induction chain with
   | start j s read => exact ⟨j,s,le_refl _,read⟩
   | step n j k s t prior earlier bound read ih =>
+    obtain ⟨a,w,le,hit⟩ := ih
+    exact ⟨a,w,by omega,hit⟩
+  | resume32 n j k s t prior selected earlier read ih =>
     obtain ⟨a,w,le,hit⟩ := ih
     exact ⟨a,w,by omega,hit⟩
 

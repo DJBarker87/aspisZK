@@ -71,7 +71,7 @@ theorem chain_binding {O : Type} (iv : State) (Q : Nat)
     (x y : Public) (L R : List (Bytes × State))
     (leftMem : ∀ a ∈ L, a ∈ v.1) (rightMem : ∀ a ∈ R, a ∈ v.1)
     (c1 c2 : State) (p q : Nat → Bytes) (n j k : Nat) (s t : State)
-    (leftChain : ChainAt x L c1 p n j s)
+    (hn : n ≤ 64) (leftChain : ChainAt x L c1 p n j s)
     (rightChain : ChainAt y R c2 q n k t) (same : s = t) :
     (x.pubBytes = y.pubBytes ∧ (55 ≤ n → x.tag = y.tag)) ∨
       BinCombinedMerkleCollision.Coll iv Q v := by
@@ -97,13 +97,15 @@ theorem chain_binding {O : Type} (iv : State) (Q : Nat)
     | step n k b t w other earlierR boundR readR =>
       have eq := inject _ _ _ _ (List.mem_of_getElem? read) (List.mem_of_getElem? readR) same
       have prev := producing_predecessor x y c1 c2 s t p q (n+1) (by omega) eq
-      have past := ih k t other prev
+      have past := ih (by omega) k t other prev
       refine ⟨past.1,?_⟩
       intro hn
       by_cases atTag : n+1 = 55
       · rw [atTag] at eq
         exact reseed_tag x y c1 c2 s t p q eq
       · exact past.2 (by omega)
+    | resume32 n k b t w other selectedR earlierR readR => omega
+  | resume32 n j k s t prior selected earlier read ih => omega
 
 #print axioms producing_predecessor
 #print axioms reseed_tag

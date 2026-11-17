@@ -78,9 +78,12 @@ theorem chain_append (x : Public) (log tail : List (Bytes × State))
   | step n j k s t prior earlier bound read ih =>
     exact .step n j k s t ih earlier bound
       (by rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp read).1]; exact read)
+  | resume32 n j k s t prior selected earlier read ih =>
+    exact .resume32 n j k s t ih selected earlier
+      (by rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp read).1]; exact read)
 
 theorem build_chain (H : Bytes → State) (x : Public) (c1 : State)
-    (payload : Nat → Bytes) (n : Nat) (hn : n ≤ 74) :
+    (payload : Nat → Bytes) (n : Nat) (hn : n ≤ 88) :
     ChainAt x (buildLog H x c1 payload n) c1 payload n n (buildState H x c1 payload n) := by
   induction n with
   | zero => exact .start 0 _ rfl

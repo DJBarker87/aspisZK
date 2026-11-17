@@ -61,9 +61,20 @@ theorem first_query_binding {O : Type} (iv : State) (Q : Nat)
         have eq := (Round50.recorded_equal_or_collision iv Q H v consistent budget
           _ _ ha hb (va.symm.trans (states.trans vb))).resolve_right coll
         exact phase64 x y c1 c2 u w p q (n+1) phase eq
+      | resume32 n a b w t priorR selected earlierR readR =>
+        have va : s = H (producingInput x c1 p 64 u) :=
+          consistent _ (leftMem _ (List.mem_of_getElem? read))
+        have vb : t = H (producingInput y c2 q 73 w) :=
+          consistent _ (rightMem _ (List.mem_of_getElem? readR))
+        have eq := (Round50.recorded_equal_or_collision iv Q H v consistent budget
+          _ _ (by simpa [va] using leftMem _ (List.mem_of_getElem? read))
+          (by simpa [vb] using rightMem _ (List.mem_of_getElem? readR))
+          (va.symm.trans (states.trans vb))).resolve_right coll
+        have impossible := phase64 x y c1 c2 u w p q 73 phase eq
+        omega
   subst n
   have bound := chain_binding iv Q H v consistent budget x y L R leftMem rightMem
-    c1 c2 p q 64 j k s t leftChain rightChain states
+    c1 c2 p q 64 j k s t (by omega) leftChain rightChain states
   rcases bound with ⟨pub,tag⟩ | collision
   · left
     cases x
@@ -72,7 +83,84 @@ theorem first_query_binding {O : Type} (iv : State) (Q : Nat)
     exact ⟨pub,tag (by omega)⟩
   · exact False.elim (coll collision)
 
+theorem phase_advance (y : Public) (c2 s t : State) (q : Nat → Bytes)
+    (n : Nat) (hn : ChallengePhase n)
+    (eq : Fixed.advanceInput s = producingInput y c2 q n t) : 65 ≤ n ∧ n ≤ 71 := by
+  unfold producingInput at eq
+  split_ifs at eq <;> simp only [ChallengePhase] at hn
+  all_goals first | omega | skip
+  all_goals
+    have marker := congrArg (fun a : Bytes => (a.drop 32).take 2) eq
+    simp [RawTranscriptFrameBytes.absorb,RawTranscriptFrameBytes.rowZero,
+      Fixed.advanceInput,List.append_assoc,bytes_length] at marker
+
+theorem query_advance (x : Public) (c s : State) (p : Nat → Bytes)
+    (n : Nat) (lo : 65 ≤ n) (hi : n ≤ 72) :
+    producingInput x c p n s = Fixed.advanceInput s := by
+  simp [producingInput,show n ≠ 0 by omega,show n ≠ 1 by omega,
+    show n ≠ 55 by omega,show ¬ n ≤ 54 by omega,show ¬ n ≤ 64 by omega,
+    show ¬ (73 ≤ n ∧ n % 2 = 1) by omega]
+
+/-- All eight possible Q22 squeezes, against every honest challenge phase.
+No assumption of phase equality, identical prefixes or queried is made. -/
+theorem query_binding {O : Type} (iv : State) (Q : Nat)
+    (H : Bytes → State) (v : View Bytes State O)
+    (consistent : ∀ q ∈ v.1, q.2 = H q.1)
+    (budget : FS.firstReads (fun _ => none) v.1 ≤ Q)
+    (x y : Public) (L R : List (Bytes × State))
+    (leftMem : ∀ a ∈ L, a ∈ v.1) (rightMem : ∀ a ∈ R, a ∈ v.1)
+    (c1 c2 : State) (p q : Nat → Bytes) (d j k n : Nat) (s t : State)
+    (hd : d ≤ 7) (leftChain : ChainAt x L c1 p (64+d) j s)
+    (rightChain : ChainAt y R c2 q n k t)
+    (phase : ChallengePhase n) (same : Fixed.challengeInput s = Fixed.challengeInput t) :
+    x = y ∨ BinCombinedMerkleCollision.Coll iv Q v := by
+  by_cases coll : BinCombinedMerkleCollision.Coll iv Q v
+  · exact Or.inr coll
+  induction d generalizing j k n s t with
+  | zero => exact first_query_binding iv Q H v consistent budget x y L R
+      leftMem rightMem c1 c2 p q j k n s t leftChain rightChain phase same
+  | succ d ih =>
+    have states : s = t := by
+      have take := congrArg (fun a : Bytes => a.take 32) same
+      simp [Fixed.challengeInput,bytes_length] at take
+      exact List.ofFn_injective take
+    cases leftChain with
+    | step m a b u s prior earlier bound read =>
+      have endEq (addr : Bytes) (t : State) (readR : (addr,t) ∈ R)
+          (st : s = t) : Fixed.advanceInput u = addr := by
+        have va : s = H (producingInput x c1 p (64+(d+1)) u) :=
+          consistent _ (leftMem _ (List.mem_of_getElem? read))
+        have vb : t = H addr := consistent _ (rightMem _ readR)
+        have eq := (Round50.recorded_equal_or_collision iv Q H v consistent budget
+          _ _ (by simpa [va] using leftMem _ (List.mem_of_getElem? read))
+          (by simpa [vb] using rightMem _ readR) (va.symm.trans (st.trans vb))).resolve_right coll
+        rwa [query_advance x c1 u p _ (by omega) (by omega)] at eq
+      cases rightChain with
+      | start k t readR => simp [ChallengePhase] at phase
+      | step m a b w t priorR earlierR boundR readR =>
+        have eq := endEq _ t (List.mem_of_getElem? readR) states
+        have limits := phase_advance y c2 u w q (m+1) phase eq
+        rw [query_advance y c2 w q (m+1) limits.1 (by omega)] at eq
+        have prev : u = w := by
+          have take := congrArg (fun a : Bytes => a.take 32) eq
+          simp [Fixed.advanceInput,bytes_length] at take
+          exact List.ofFn_injective take
+        have previousPhase : ChallengePhase m := by
+          unfold ChallengePhase
+          by_cases m = 64
+          · subst m; omega
+          · omega
+        exact ih a a m u w (by omega) prior priorR previousPhase (congrArg Fixed.challengeInput prev)
+      | resume32 m a b w t priorR selectedR earlierR readR =>
+        have eq := endEq _ t (List.mem_of_getElem? readR) states
+        have limits := phase_advance y c2 u w q 73 phase eq
+        omega
+    | resume32 m a b u s prior selected earlier read => omega
+
 #print axioms phase64
 #print axioms first_query_binding
+#print axioms phase_advance
+#print axioms query_advance
+#print axioms query_binding
 end AspisRR.Round77
 end
