@@ -1,0 +1,56 @@
+[
+  {
+    "source_sha256": "e78c6fd2911c02ca7f7050701656dec05deef93b26f60718d378008df1a18807",
+    "module": "contracts.SdkAddressDerivation_poolFindCreate",
+    "order": 1,
+    "attempt": "REKEY-X21-r5b-001-1794942817050178231",
+    "source_revision": "0c8a05be67718fedb11ce6868a4b12963d06b926",
+    "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+    "command": [
+      "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+      "-j1",
+      "-M7000",
+      "-DElab.async=false",
+      "-R",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src",
+      "-o",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21/contracts/SdkAddressDerivation_poolFindCreate.olean",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/contracts/SdkAddressDerivation_poolFindCreate.lean"
+    ],
+    "axioms_command": [
+      "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+      "-j1",
+      "-M7000",
+      "-DElab.async=false",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/audit/1.lean"
+    ],
+    "scope_command": [
+      "bash",
+      "/home/dombarker/project-offloads/future-version-20261111/fv_slot.sh",
+      "REKEY-X21-r5b-001-1794942817050178231",
+      "600",
+      "bash",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/r5b-module-receipts/001/run.sh"
+    ],
+    "hold_checked_absent_utc": "2026-11-17T19:13:37Z",
+    "exit": 1,
+    "receipt": {
+      "time.log": "Command exited with non-zero status 1\n\tCommand being timed: \"timeout 600 bash /home/dombarker/project-offloads/future-version-20261111/p0/rekey/r5b-module-receipts/001/run.sh\"\n\tUser time (seconds): 0.69\n\tSystem time (seconds): 0.37\n\tPercent of CPU this job got: 100%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:01.06\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 2714452\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 69599\n\tVoluntary context switches: 162\n\tInvoluntary context switches: 37\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 24\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1\n",
+      "scope_wall": "1794942817.071804782 1794942818.187975703\n",
+      "slot.txt": "slot 1\ncpus 0-3\ncap 8G high 6144M\n",
+      "stdout.log": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/contracts/SdkAddressDerivation_poolFindCreate.lean:49:2: error: Dependent elimination failed: Failed to solve equation\n  (fun x =>\n      match x with\n      | 0 => PUnit.unit\n      | n.succ =>\n        Data.Coinductive.PF.map (Data.Coinductive.ITreeF RustEffect (core.result.Result Unit Unit))\n          (fun c => c.approx n) (Data.Coinductive.ITreeF.ret (core.result.Result.Ok ()))) =\n    fun x =>\n    match x with\n    | 0 => PUnit.unit\n    | n.succ =>\n      Data.Coinductive.PF.map (Data.Coinductive.ITreeF RustEffect (core.result.Result Unit Unit)) (fun c => c.approx n)\n        (Data.Coinductive.ITreeF.ret (core.result.Result.Err ()))\n'AspisContracts.SdkAddressDerivation.unit_satisfier' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisContracts.SdkAddressDerivation.unit_violator' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'AspisContracts.SdkAddressDerivation.poolFindCreate' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address]\n",
+      "cgroup_memory_peak": "248385536\n",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "argv.txt": "bash\n/home/dombarker/project-offloads/future-version-20261111/p0/rekey/r5b-module-receipts/001/run.sh\n",
+      "stderr.log": "",
+      "exit": "1\n",
+      "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+      "admission.log": "2026-11-17T19:13:37Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=58130169856 load=0 admit\n"
+    },
+    "compile_log": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/contracts/SdkAddressDerivation_poolFindCreate.lean:49:2: error: Dependent elimination failed: Failed to solve equation\n  (fun x =>\n      match x with\n      | 0 => PUnit.unit\n      | n.succ =>\n        Data.Coinductive.PF.map (Data.Coinductive.ITreeF RustEffect (core.result.Result Unit Unit))\n          (fun c => c.approx n) (Data.Coinductive.ITreeF.ret (core.result.Result.Ok ()))) =\n    fun x =>\n    match x with\n    | 0 => PUnit.unit\n    | n.succ =>\n      Data.Coinductive.PF.map (Data.Coinductive.ITreeF RustEffect (core.result.Result Unit Unit)) (fun c => c.approx n)\n        (Data.Coinductive.ITreeF.ret (core.result.Result.Err ()))\n'AspisContracts.SdkAddressDerivation.unit_satisfier' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisContracts.SdkAddressDerivation.unit_violator' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'AspisContracts.SdkAddressDerivation.poolFindCreate' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address]\n",
+    "axioms_log": "",
+    "compile_exit": 1,
+    "status": "failed",
+    "first_error": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/contracts/SdkAddressDerivation_poolFindCreate.lean:49:2: error: Dependent elimination failed: Failed to solve equation"
+  }
+]
