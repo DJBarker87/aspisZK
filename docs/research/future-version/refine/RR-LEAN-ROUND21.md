@@ -4326,3 +4326,13 @@ receipts; no unsound constructs, raised limits, outside-path changes,
 missing hashes, or exit-0 recovery axioms. RR-LEAN-ROUND36-LANDING.json
 retains the exact reviewed revisions and stdout. Subsequent edits are
 record-only; no unchanged compilation or review is repeated.
+
+## Lead review of round 36 (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20; unchanged files cited by receipt. Proved: the prefix-index-preserving origin PARTITION, i.e. every prefix hit carries its exact origin, with indices preserved.
+The (a)/(b)/(c) rule: (c) still applies for now. B·capMax is kept, and the exact parameter region is recorded.
+The FreshKS composition is not closed. Two pieces are missing:
+- the produced/drawn-root association;
+- the comparison with the verifier ledger.
+Next, round 37, ONE deliverable: the produced/drawn-root association, i.e. that the root of each simulator-programmed hit is a root the simulator drew. Then simulator-origin hits are charged through the simulator term.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
