@@ -32,15 +32,16 @@ theorem free_prover_statement_impossible23 (defaultInput : Input) (H : Bytes →
 /-- Native observation postprocessing; all errors keep the supplied default.
 No oracle parameter, acceptance predicate or image proof is supplied by a caller. -/
 def contextInput23 (defaultInput : Input) (c : EntryContext) : Input :=
-  match observed AspisX1.SolanaDigest.Insts.Aspis_coreDigestDigest32 c with
-  | .ok (.Ok o) =>
-    match AspisRefine.Semantic.absPublic o.2.1,
-        AspisOneTx.parseSummed (codecModelBytes o.2.2.1) with
-    | .ok (some pub), some parsed =>
-      { statement := pub, stored := codecModelBytes o.2.2.1,
-        proof := Messages.baseMsgs (codecModelBytes o.2.2.1) parsed }
-    | _, _ => defaultInput
-  | _ => defaultInput
+  if ho : ∃ o, observed AspisX1.SolanaDigest.Insts.Aspis_coreDigestDigest32 c = .ok (.Ok o) then
+    let o := Classical.choose ho
+    if hp : ∃ pub, AspisRefine.Semantic.absPublic o.2.1 = .ok (some pub) then
+      match AspisOneTx.parseSummed (codecModelBytes o.2.2.1) with
+      | some parsed =>
+        { statement := Classical.choose hp, stored := codecModelBytes o.2.2.1,
+          proof := Messages.baseMsgs (codecModelBytes o.2.2.1) parsed }
+      | none => defaultInput
+    else defaultInput
+  else defaultInput
 
 /-- The causal adversary produces the complete run and transaction, including
 failure paths. P is derived by oracle-independent postprocessing, never free.
@@ -87,7 +88,14 @@ theorem context_input_image23
     rw [AspisRefine.solana_instance_eq H runtime]
     exact ho
   obtain ⟨pub,parsed,hpub,hparse,_,_,_⟩ := hi
-  simp only [contextInput23, hn, hpub, hparse]
+  have obs : ∃ o, observed AspisX1.SolanaDigest.Insts.Aspis_coreDigestDigest32 c = .ok (.Ok o) := ⟨o,hn⟩
+  have same : Classical.choose obs = o :=
+    core.result.Result.Ok.inj (Result.ok_injective ((Classical.choose_spec obs).symm.trans hn))
+  simp only [contextInput23, dif_pos obs, same]
+  have pubs : ∃ pub, AspisRefine.Semantic.absPublic o.2.1 = .ok (some pub) := ⟨pub,hpub⟩
+  have samePub : Classical.choose pubs = pub :=
+    Option.some.inj (Result.ok_injective ((Classical.choose_spec pubs).symm.trans hpub))
+  simp only [dif_pos pubs, samePub, hparse]
   exact ⟨pub,parsed,hpub,hparse,rfl,rfl,fun _ _ => rfl⟩
 
 /-- The successful native observation supplies precisely the experiment input,
