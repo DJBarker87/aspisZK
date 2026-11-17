@@ -1711,3 +1711,26 @@ will forbid publishing the count only if a later analysis shows that hiding it i
 under the same conformance gate.
 The scope question (build the production wallet now, or keep RR spec-based until a wallet exists before mainnet) is
 with the owner.
+
+### 12.7 What the simulator must provide (S2+), and the current per-query condition (17 November 2026)
+
+S2+ (the simulator's commitment behaviour; it replaces S2, which RR-LEAN round 7 showed too weak: arbitrary
+programming makes reused-root coverage 1). On the charged good domain, i.e. outside the bad events each of which is
+a charged term of εRR (collision, alias, salt-guess, conflict):
+(a) leaf-only installation: S defines oracle points only at its own call's OPENED salted-leaf addresses
+    (10 || tag || payload || salt32); node, root, absorption and challenge addresses are ordinary reads;
+(b) opened-set bound: per attempt 44 + |{u/4}| ≤ 66 (22 direct indices in each of C1 and C2, plus the distinct folded
+    quarter-indices); siblings are reads; rejected attempts open nothing, so the per-call maximum is 66;
+(c) saved-label chronology: each label is fixed when committed, installed at most once at opening, never
+    overwritten; unopened leaves have no S-defined point.
+Status: proved at model level by the privacy lead (SIM-CONFORMANCE.md, codex/pv-sim-conf-20261116 8abee310952,
+LOCAL, NOT ON ORIGIN); the source simulator refinement is pending. The other simulator requirements are S1, S3, S4,
+S5, S6' (read scope: own public prefix plus this call's own labels and roots), PoleSetBound, PoleAfterCommit and
+HonestCompilerIdentities over Rspend+ / ModelRel. All are named, all are open.
+
+Per-adversary-query condition (current). The existing KS bound charges every digest query in the program's log
+(AspisStage2TransportOCA.lean:79-80), including the honest proofs' Q_P·c calls, which cost the adversary nothing.
+So, until the per-domain KS variant (RR-LEAN rounds 13-14) is proved and transported, the RR bound certifies 100 bits
+per adversary query only while Q_H ≥ Q_P·c. In general the per-query bound carries the factor
+(Q_H + Q_P·c + 1)/(Q_H + 1). c = c_P + c_S is a source maximum not yet proved (candidate c_P ≈ 2^24.6 per call).
+RR_honest remains NOT YET REACHABLE (12.1).
