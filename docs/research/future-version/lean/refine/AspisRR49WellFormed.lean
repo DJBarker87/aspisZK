@@ -113,7 +113,9 @@ theorem tree_satisfier (x : Public) (t : Tree) (l : Leaf)
     (root : l.label = l.root) (pos : l.position = 0) :
     WellFormedTree x Provenance.empty.history (single t l l.label) := by
   intro u q saved
-  obtain ⟨rfl,rfl⟩ := (single_saved t u l q l.label).mp saved
+  obtain ⟨eu,eq⟩ := (single_saved t u l q l.label).mp saved
+  subst u
+  subst q
   refine ⟨0,.leaf l,root,?_,?_⟩
   · refine ⟨rfl,rfl,pos,(single_saved t t l l l.label).mpr ⟨rfl,rfl⟩,?_⟩
     simp [sharedLog,single,execute,SRun.erase,SEvent.erase,PVSim.Round23.step,
@@ -133,7 +135,7 @@ theorem honest_satisfier : HonestCodeWellFormed emptyCode := by
     have len := congrArg List.length eq
     simp [emptyCode,eval,Round47.replay] at len
   · intro t l saved
-    simpa [emptyCode,eval,Round47.replay,Saved] using saved
+    simp [emptyCode,eval,Round47.replay,Saved] at saved
 
 def badCode (t : Tree) (l : Leaf) (v : State) :
     Unit → Public → History → Program Bytes State (JointCall SRun) :=
@@ -182,5 +184,18 @@ theorem node_only_received (x : Public) (a b v : State) :
 #print axioms honest_violator
 #print axioms node_only_wellformed
 #print axioms node_only_received
+set_option pp.fullNames true
+#check @WellFormedCommit
+#check @WellFormedTree
+#check @HonestCodeWellFormed
+#check @single_saved
+#check @commit_violator
+#check @commit_satisfier
+#check @tree_violator
+#check @tree_satisfier
+#check @honest_satisfier
+#check @honest_violator
+#check @node_only_wellformed
+#check @node_only_received
 end AspisRR.Round49
 end
