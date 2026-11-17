@@ -58,6 +58,15 @@ open Lean Elab Tactic Meta in
 elab "codec_split" : tactic => withoutRecover <| withMainContext do
   let type ← whnf (← getMainTarget)
   let some (_,lhs,_) := type.eq? | throwError "not equality"
+  let mut candidate := lhs
+  if (lhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" then
+    let args := lhs.getAppArgs
+    unless args.size ≥ 2 do throwError "not a source bind"
+    candidate := args[args.size-2]!
+  let n := candidate.getAppFn.constName?.getD Name.anonymous
+  unless n == ``ite || n.toString.contains "match" ||
+      n.toString.endsWith ".casesOn" || n.toString.endsWith ".rec" do
+    throwError "no visible control-flow branch"
   evalTactic (← `(tactic| split))
 
 open Lean Elab Tactic Meta in
@@ -82,7 +91,7 @@ elab "codec_simp" : tactic => withoutRecover <| withMainContext do
 
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
-  repeat' (first | codec_simp | (rw [mapOuter_bind]) | codec_bind | codec_pure | codec_cases | codec_split))
+  repeat' (first | codec_simp | codec_bind | codec_pure | codec_cases | codec_split))
 
 /-- Both canonical digest readers preserve every outer effect. Their sole
 inner rejection is NonCanonicalDigest. No canonicality premise is assumed. -/
