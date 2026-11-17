@@ -30,7 +30,7 @@ def cell(name,c,x,a):
  raw=plus(c,times(x,a));v=reduced(raw)
  args=' '.join(map(str,c+x+a+v))
  txt=f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_cells {args}\n'
- for r,z in zip(raw,v):txt+=f"    ((ZMod.intCast_eq_intCast_iff' ({r}) {z} {p}).mpr (by norm_num))\n"
+ for r,z in zip(raw,v):txt+=f"    (by norm_num <;> exact (ZMod.intCast_eq_intCast_iff' ({r}) {z} {p}).mpr (by norm_num))\n"
  return txt,v
 def scalar(raw,z):return f"(by norm_num; exact (ZMod.intCast_eq_intCast_iff' ({raw}) {z} {p}).mpr (by norm_num))"
 G=tuple(map(int,re.search(r'def PinnedGamma.*word ([\d ]+)',(out/'AspisPinnedClaimedValue.lean').read_text())[1].split()))
