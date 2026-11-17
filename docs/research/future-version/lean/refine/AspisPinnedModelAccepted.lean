@@ -19,7 +19,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRefine.Pinned
 attribute [local irreducible] words proofBytes pinnedSemanticPolynomials pinnedSemanticPoints
   pinnedSemanticClaim pinnedSemanticLastValue AspisR33.transcriptR33
-  AspisPairResidual.firstResiduals LiteralOpeningView.eK SelectedChallengeMap.rhoOf
+  AspisPairResidual.firstResiduals SelectedChallengeMap.rhoOf
 
 /-- Attach the proved semantic equations to the actual reader's universal
 claim and polynomial witnesses. All decoding observations come from stored bytes. -/
