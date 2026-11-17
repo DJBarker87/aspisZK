@@ -1,4 +1,4 @@
-import AspisStateLogAudit5
+import AspisStateWriteLogs5
 import AspisVaultPrimitive3
 import AspisPoolWithdrawalDelta
 import AspisPoolWriteRanges
