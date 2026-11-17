@@ -9,6 +9,7 @@ namespace AspisCampaign.InputBoundary
 open Aeneas Aeneas.Std AspisX1 aspis_r1_cost_probe
 open AspisRefine AspisRefine.Parser AspisRefine.Join AspisRefine.Stage2
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+attribute [local instance] Classical.propDecidable
 
 /-- A failed Rust result or nonreturning Aeneas result never runs next. -/
 theorem continueVerifier_non_success
