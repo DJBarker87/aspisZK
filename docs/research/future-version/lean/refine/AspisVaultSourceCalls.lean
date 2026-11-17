@@ -90,7 +90,7 @@ open Lean Meta Elab Tactic in
 elab "source_chain" : tactic => withMainContext do
   let goal ← getMainGoal
   let target ← instantiateMVars (← goal.getType)
-  unless target.isAppOf ``GoodLog do throwError "not a log goal"
+  unless target.isAppOf ``GoodLog do throwError "not a log goal {target}, repr {repr target}"
   let state := target.getAppArgs.back!
   let mut diagnostic := ""
   for d in (← getLCtx).decls.toList.reverse do
