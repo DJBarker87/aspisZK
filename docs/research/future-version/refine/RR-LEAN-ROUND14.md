@@ -2552,3 +2552,10 @@ row. Finally reroute the remaining consumers and compile their focused bridges.
 Only then resume capMax/mixed-KS. This round has not reached that gate.
 
 Status: target not yet established.
+
+## Lead review of round 18 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved: concrete byte constructors for the address grammar, opening-schedule counting, S1Fixed with δ pinned, S3Fixed, S5 guarded, and ChronologicalProviderFixed, ConditionalTableLawFixed and OperationalRealizationFixed, each with a violator lemma. One toy (abort) simulator jointly satisfies the six guarded Props; its S1 uses a toy Real law, so it shows consistency, not a useful ε. Three consumers are rerouted. review_landing.py at 3a507f7d695: 6/6 clean. The guard table (record line ~1850) is the authoritative remaining-work list.
+Still OPEN, and correctly not faked (no isPole = False substitutes, no empty annotations): S6'Fixed, DrawsFresh, DrawsCausal, S2PlusFixed, PoleSetBoundFixed, PoleAfterCommitFixed, S4Fixed, SourcePathsFixed, DecoderPathsFixed and PublicHybridLawFixed. Most need a concrete SOURCE observer that only the privacy side's source refinement can supply: draws/received-answer provenance, the completion/save/install observer, the emitted pole set, the chronological pole/commit observers, the published-bytes observer (G-BROADCAST), and the hybrid family.
+Next (round 19): declare each open Prop in its fixed form over NAMED observer parameters whose required properties are themselves stated as fixed Props, with the observer to be supplied by the privacy side. Give each a violator lemma that holds for every admissible observer. Then produce the request list for the privacy lead: observer name, its type, and what it must satisfy.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
