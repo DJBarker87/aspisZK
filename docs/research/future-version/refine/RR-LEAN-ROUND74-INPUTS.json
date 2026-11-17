@@ -1,0 +1,721 @@
+{
+  "revision": "784081d4a2dcc6c601c9d5e9df8cdbeeeca41734",
+  "client_pin": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+  "validation": "Statement inspection only; no new Lean, compile, axioms audit or host job. Prior receipts cited as reused evidence, not rerun.",
+  "inputs": [
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRRGame.lean",
+      "sha256": "b4c215fb4cf69fba87e6c1b5dce9644278d011064e3a424aa3302d28ffe83446",
+      "declarations": [
+        {
+          "line": 14,
+          "text": "abbrev Public := RawCutProverCompiler.Public"
+        },
+        {
+          "line": 15,
+          "text": "abbrev Witness := SpendRelation.Wspend"
+        },
+        {
+          "line": 16,
+          "text": "abbrev Reply := Option Input"
+        },
+        {
+          "line": 35,
+          "text": "def Prove {Seed : Type} (entry : Public \u2192 Witness \u2192 Seed \u2192 Program Bytes State Reply)"
+        },
+        {
+          "line": 43,
+          "text": "def Prove_h {Seed : Type}"
+        },
+        {
+          "line": 54,
+          "text": "def game {Seed : Type}"
+        },
+        {
+          "line": 71,
+          "text": "def experiment (D : LiteralByteProtocol.Decoder) (d : Decision)"
+        },
+        {
+          "line": 75,
+          "text": "abbrev Run := View Bytes State (Outcome \u00d7 Bool)"
+        },
+        {
+          "line": 79,
+          "text": "def extractorView (r : Run) : RawCutProverCompiler.RunView :="
+        },
+        {
+          "line": 82,
+          "text": "def NewStatement (r : Run) : Prop := r.2.1.forgery.statement \u2209 r.2.1.queried"
+        },
+        {
+          "line": 85,
+          "text": "def WinRR (r : Run) (coins : GSConcreteByteDecoderBank.RawCoins) : Prop :="
+        },
+        {
+          "line": 90,
+          "text": "def SharesNullifier (x y : Public) : Prop :="
+        },
+        {
+          "line": 96,
+          "text": "def Win_h (r : Run) : Prop :="
+        },
+        {
+          "line": 101,
+          "text": "def weakMass (P : Program Bytes State (Outcome \u00d7 Bool)) : \u211a := by"
+        },
+        {
+          "line": 106,
+          "text": "def honestMass (P : Program Bytes State (Outcome \u00d7 Bool)) : \u211a := by"
+        },
+        {
+          "line": 112,
+          "text": "def weakBound (Q_H Q_P c_P c_S : Nat) (\u03b5KS : Nat \u2192 \u211a)"
+        },
+        {
+          "line": 117,
+          "text": "def Budget (Q_H Q_P : Nat) (P : Program Bytes State (Outcome \u00d7 Bool)) : Prop :="
+        },
+        {
+          "line": 123,
+          "text": "def realExperiment {Seed Tape : Type}"
+        },
+        {
+          "line": 133,
+          "text": "def RR_weak {Seed Tape : Type} [Fintype Tape] [Nonempty Tape]"
+        },
+        {
+          "line": 153,
+          "text": "def RR_honest {Seed Tape : Type} [Fintype Tape] [Nonempty Tape]"
+        },
+        {
+          "line": 170,
+          "text": "theorem extractor_failure_iff (r : Run) (c : GSConcreteByteDecoderBank.RawCoins) :"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRRRootSplit.lean",
+      "sha256": "2e814392255dfcd55c9040c4c1d3a046d155d43000975af422cb4c372e7917ff",
+      "declarations": [
+        {
+          "line": 16,
+          "text": "def Reused (produced : Run \u2192 List State) (r : Run) : Prop :="
+        },
+        {
+          "line": 20,
+          "text": "def FreshKS (produced : Run \u2192 List State) (r : Run) (c : Coins) : Prop :="
+        },
+        {
+          "line": 23,
+          "text": "def ReusedAccept (produced : Run \u2192 List State) (r : Run) (_c : Coins) : Prop :="
+        },
+        {
+          "line": 28,
+          "text": "theorem ideal_win_root_split (produced : Run \u2192 List State)"
+        },
+        {
+          "line": 38,
+          "text": "theorem root_split_score (produced : Run \u2192 List State) (r : Run) :"
+        },
+        {
+          "line": 59,
+          "text": "theorem ideal_root_split_mass {Tape : Type} [Fintype Tape] [Nonempty Tape]"
+        },
+        {
+          "line": 80,
+          "text": "theorem RR_honest_round7_split {Seed Tape : Type} [Fintype Tape] [Nonempty Tape]"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR23Observers.lean",
+      "sha256": "105c9f4a32374be91897750e504353cbe17c1a8faee5c4fde367e2beeadcd2ad",
+      "declarations": [
+        {
+          "line": 15,
+          "text": "def openingStartAddress (variant : Fin 256) (semanticState : State) : Bytes :="
+        },
+        {
+          "line": 27,
+          "text": "def attemptPrefix (x : Public) (a : AttemptPublic) : List Bytes :="
+        },
+        {
+          "line": 32,
+          "text": "abbrev FinalObservation := AspisRR.Fixed.FinalObservation"
+        },
+        {
+          "line": 46,
+          "text": "def frameAddress (x : Public) : OwnFrame \u2192 Bytes"
+        },
+        {
+          "line": 56,
+          "text": "abbrev PathAnnotation := Nat \u2192 Option (State \u00d7 List Bytes)"
+        },
+        {
+          "line": 77,
+          "text": "abbrev SourceObserver (Tape : Type) := Public \u2192 History \u2192 JointCall Tape \u2192 SourceCall"
+        },
+        {
+          "line": 78,
+          "text": "abbrev DrawsObserver (Tape : Type) := Public \u2192 History \u2192 JointCall Tape \u2192 Draws"
+        },
+        {
+          "line": 79,
+          "text": "abbrev ScopeObserver (Tape : Type) := Public \u2192 History \u2192 JointCall Tape \u2192 List Bytes"
+        },
+        {
+          "line": 80,
+          "text": "abbrev ChronologyObserver (Tape : Type) := Public \u2192 History \u2192 JointCall Tape \u2192 Finset Nat"
+        },
+        {
+          "line": 81,
+          "text": "abbrev PublicationObserver (Tape : Type) := Public \u2192 History \u2192 JointCall Tape \u2192 Reply"
+        },
+        {
+          "line": 82,
+          "text": "abbrev PathsObserver (Tape : Type) := Public \u2192 History \u2192 JointCall Tape \u2192 PathAnnotation"
+        },
+        {
+          "line": 84,
+          "text": "def sourceFootprint (source : (SourceObserver Tape)) (x : Public) (h : History)"
+        },
+        {
+          "line": 89,
+          "text": "def DrawsAdmissible (source : (SourceObserver Tape)) (drawn : (DrawsObserver Tape)) : Prop :="
+        },
+        {
+          "line": 92,
+          "text": "def ScopeAdmissible (source : (SourceObserver Tape)) (scope : (ScopeObserver Tape)) : Prop :="
+        },
+        {
+          "line": 95,
+          "text": "def CompletionAdmissible (source : (SourceObserver Tape))"
+        },
+        {
+          "line": 100,
+          "text": "def ChronologyAdmissible (source : (SourceObserver Tape))"
+        },
+        {
+          "line": 105,
+          "text": "def PublicationAdmissible (source : (SourceObserver Tape))"
+        },
+        {
+          "line": 110,
+          "text": "def SourcePathsAdmissible (source : (SourceObserver Tape)) (path : (PathsObserver Tape)) : Prop :="
+        },
+        {
+          "line": 114,
+          "text": "abbrev FinalObserver (Tape : Type) := JointCall Tape \u2192 FinalObservation"
+        },
+        {
+          "line": 116,
+          "text": "def DecoderAdmissible (parsed : (FinalObserver Tape)) (final : (FinalObserver Tape)) : Prop :="
+        },
+        {
+          "line": 121,
+          "text": "abbrev PoleObserver (K : Type) := Witness \u2192 History \u2192 K \u2192 Finset K"
+        },
+        {
+          "line": 123,
+          "text": "def PoleSetAdmissible {K : Type} (emitted poles : PoleObserver K) : Prop :="
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR23Targets.lean",
+      "sha256": "badfe0d0ca111f7bb01bf2aea474a0207017e8bf70233ee662b48767414409c1",
+      "declarations": [
+        {
+          "line": 14,
+          "text": "def S6PrimeFixed (S : (Simulator Tape)) (scope : (ScopeObserver Tape)) : Prop :="
+        },
+        {
+          "line": 21,
+          "text": "def DrawHit (d : Draws) (guesses : Finset Bytes) : Prop :="
+        },
+        {
+          "line": 28,
+          "text": "def DrawsFresh (S : (Simulator Tape)) (drawn : (DrawsObserver Tape))"
+        },
+        {
+          "line": 40,
+          "text": "def DrawsCausal (S : Simulator Tape) (source : SourceObserver Tape)"
+        },
+        {
+          "line": 49,
+          "text": "def S2PlusFixed (S : (Simulator Tape))"
+        },
+        {
+          "line": 54,
+          "text": "def PoleSetBoundFixed {K : Type} (poles : PoleObserver K) : Prop :="
+        },
+        {
+          "line": 58,
+          "text": "def PoleAfterCommitFixed (S : (Simulator Tape))"
+        },
+        {
+          "line": 64,
+          "text": "def S4Fixed (S : (Simulator Tape)) (c : Nat) (publication : (PublicationObserver Tape)) : Prop :="
+        },
+        {
+          "line": 68,
+          "text": "def SourcePathsFixed (S : (Simulator Tape)) (drawn : (DrawsObserver Tape))"
+        },
+        {
+          "line": 78,
+          "text": "def DecoderPathsFixed (H : Bytes \u2192 State) (log : List (Bytes \u00d7 State))"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR23ParsedSeparation.lean",
+      "sha256": "2ea6c6ab88475e0693c80d8b656cfc70782eb0190515b8a93ccc4fcda47f3203",
+      "declarations": [
+        {
+          "line": 20,
+          "text": "theorem final_simulator_hit_collision {O : Type} (iv : State) (Q : Nat)"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR25OperationalPaidMass.lean",
+      "sha256": "47624255ff77629409e811f30a399cc3d735d547d433d44fcee65e3950bca07c",
+      "declarations": [
+        {
+          "line": 22,
+          "text": "theorem operational_paid_hit_mass"
+        },
+        {
+          "line": 46,
+          "text": "theorem operational_scan_partition"
+        },
+        {
+          "line": 70,
+          "text": "theorem sampler_read_retained"
+        },
+        {
+          "line": 82,
+          "text": "theorem sampler_start_is_unpaid"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR26OperationalVisits.lean",
+      "sha256": "47ef25c109519d8b19263548ca3a735dad0f9e2d83b21d5c90ba256b11cfd5c1",
+      "declarations": [
+        {
+          "line": 17,
+          "text": "theorem track_reply (P : Program Bytes State (JointCall Tape)) (h : History)"
+        },
+        {
+          "line": 29,
+          "text": "def invoke (code : Public \u2192 History \u2192 Program Bytes State (JointCall Tape))"
+        },
+        {
+          "line": 34,
+          "text": "theorem erase_invoke (code : Public \u2192 History \u2192 Program Bytes State (JointCall Tape))"
+        },
+        {
+          "line": 42,
+          "text": "def game"
+        },
+        {
+          "line": 64,
+          "text": "theorem erase_game"
+        },
+        {
+          "line": 90,
+          "text": "def experiment (D : LiteralByteProtocol.Decoder) (d : Decision)"
+        },
+        {
+          "line": 95,
+          "text": "theorem erase_experiment (D : LiteralByteProtocol.Decoder) (d : Decision)"
+        },
+        {
+          "line": 102,
+          "text": "theorem operational_endpoint (n : Nat)"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR56SemanticEvents.lean",
+      "sha256": "670631e9992ebaaf62301705bf130db8557c947b15d60fe5784d28e2ceee3f08",
+      "declarations": [
+        {
+          "line": 20,
+          "text": "abbrev Observation := List (Bytes \u00d7 State) \u00d7 (Outcome \u00d7 Bool) \u00d7"
+        },
+        {
+          "line": 23,
+          "text": "def view (z : Observation) : AspisRR.Run := (z.1,z.2.1)"
+        },
+        {
+          "line": 24,
+          "text": "def oracle (z : Observation) : Bytes \u2192 State := OracleProgramReplay.oracleOf z.1"
+        },
+        {
+          "line": 26,
+          "text": "def queries (D : LiteralByteProtocol.Decoder) (z : Observation) :="
+        },
+        {
+          "line": 34,
+          "text": "def Candidate (D : LiteralByteProtocol.Decoder) (z : Observation)"
+        },
+        {
+          "line": 43,
+          "text": "def Instance (v : Invocation SRun) (id : CommitmentId) (t : Tree)"
+        },
+        {
+          "line": 50,
+          "text": "def Visible (v : Invocation SRun) (l : Leaf) : Prop :="
+        },
+        {
+          "line": 58,
+          "text": "def Available (calls : List (Invocation SRun)) (cut : Nat)"
+        },
+        {
+          "line": 66,
+          "text": "def Covered (calls : List (Invocation SRun)) (id : CommitmentId) (root : State)"
+        },
+        {
+          "line": 73,
+          "text": "def OwnedAt (z : Observation) (p : OraclePortCompactDraft.Parsed)"
+        },
+        {
+          "line": 80,
+          "text": "def readOffset (v : Invocation SRun) (event : Nat) : Nat :="
+        },
+        {
+          "line": 88,
+          "text": "def LeafRead (z : Observation) (v : Invocation SRun) (event : Nat)"
+        },
+        {
+          "line": 97,
+          "text": "def ReuseAt (z : Observation) (id : CommitmentId) (address : Bytes) : Prop :="
+        },
+        {
+          "line": 105,
+          "text": "def OutsideAt (z : Observation) (v : Invocation SRun) (id : CommitmentId)"
+        },
+        {
+          "line": 115,
+          "text": "def SuppliedLabel (stored : Bytes) (label : State) : Prop :="
+        },
+        {
+          "line": 122,
+          "text": "def MissingAt (z : Observation) (v : Invocation SRun) (id : CommitmentId)"
+        },
+        {
+          "line": 131,
+          "text": "def Semantic (D : LiteralByteProtocol.Decoder) (z : Observation)"
+        },
+        {
+          "line": 137,
+          "text": "def Owned (D : LiteralByteProtocol.Decoder) (z : Observation) : Prop :="
+        },
+        {
+          "line": 139,
+          "text": "def Reuse (D : LiteralByteProtocol.Decoder) (z : Observation) : Prop :="
+        },
+        {
+          "line": 142,
+          "text": "def Outside (D : LiteralByteProtocol.Decoder) (z : Observation) : Prop :="
+        },
+        {
+          "line": 145,
+          "text": "def MissingLabelSHA (D : LiteralByteProtocol.Decoder) (z : Observation) : Prop :="
+        },
+        {
+          "line": 147,
+          "text": "def Collision (iv : State) (Q : Nat) (z : Observation) : Prop :="
+        },
+        {
+          "line": 152,
+          "text": "theorem collision_actual (iv : State) (Q : Nat)"
+        },
+        {
+          "line": 162,
+          "text": "theorem candidate_unique (D : LiteralByteProtocol.Decoder) (z : Observation)"
+        },
+        {
+          "line": 172,
+          "text": "theorem semantic_reused (D : LiteralByteProtocol.Decoder)"
+        },
+        {
+          "line": 191,
+          "text": "theorem events_ext (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)"
+        },
+        {
+          "line": 198,
+          "text": "theorem events_replay (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR64MissingLabelSHA2.lean",
+      "sha256": "b4976f64de40b2f45a2a8fba169b757c7cede12441f2b6670320595c65502340",
+      "declarations": [
+        {
+          "line": 21,
+          "text": "def terminal (D : LiteralByteProtocol.Decoder) (z : Round56.Observation) :="
+        },
+        {
+          "line": 26,
+          "text": "def UnseenPreimage (calls : List (Invocation SRun)) (reads : List (Bytes \u00d7 State))"
+        },
+        {
+          "line": 35,
+          "text": "def PreimageAt (D : LiteralByteProtocol.Decoder) (z : Round56.Observation)"
+        },
+        {
+          "line": 44,
+          "text": "def MissingLabelSHA2 (D : LiteralByteProtocol.Decoder) (z : Round56.Observation) : Prop :="
+        },
+        {
+          "line": 48,
+          "text": "theorem widens (D : LiteralByteProtocol.Decoder) (z : Round56.Observation) :"
+        },
+        {
+          "line": 53,
+          "text": "theorem preimage_satisfier (x : Public) (l : Leaf) :"
+        },
+        {
+          "line": 65,
+          "text": "theorem preimage_violator (x : Public) (l : Leaf) :"
+        },
+        {
+          "line": 73,
+          "text": "theorem terminal_accept (H : Bytes \u2192 State) (G : Trace SRun Outcome)"
+        },
+        {
+          "line": 99,
+          "text": "theorem information_or_missing2 (H : Bytes \u2192 State) (G : Trace SRun Outcome)"
+        },
+        {
+          "line": 139,
+          "text": "theorem residual_included (H : Bytes \u2192 State) (G : Trace SRun Outcome)"
+        },
+        {
+          "line": 163,
+          "text": "theorem accepted_first_definer_cases (H : Bytes \u2192 State) (x0 : Public) (iv : State) (n c Q : Nat)"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR67DuplicateHonestLeaf.lean",
+      "sha256": "5aa25da7f7c03fbed33402b9fdda83a3d19e5545eb3cafc68eec79440340a82b",
+      "declarations": [
+        {
+          "line": 19,
+          "text": "def HonestSave (calls : List (Invocation SRun)) (t : Tree) (l : Leaf) : Prop :="
+        },
+        {
+          "line": 24,
+          "text": "def coordinate (t : Tree) (l : Leaf) := (l.instanceId,t,l.position)"
+        },
+        {
+          "line": 29,
+          "text": "def DuplicateHonestLeaf (z : Round56.Observation) : Prop :="
+        },
+        {
+          "line": 34,
+          "text": "theorem widens (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)"
+        },
+        {
+          "line": 46,
+          "text": "theorem duplicate_satisfier (o : Outcome) (x : Public) (l : Leaf) :"
+        },
+        {
+          "line": 61,
+          "text": "theorem duplicate_violator (o : Outcome) (x : Public) (l : Leaf) :"
+        },
+        {
+          "line": 77,
+          "text": "theorem saved_coordinates (z : Round56.Observation) (t u : Tree) (l m : Leaf)"
+        },
+        {
+          "line": 86,
+          "text": "def observerRun (l : Leaf) : SRun :="
+        },
+        {
+          "line": 89,
+          "text": "def observer (x : Public) (l : Leaf) : Invocation SRun :="
+        },
+        {
+          "line": 92,
+          "text": "theorem observer_visible (x : Public) (l : Leaf) : Round56.Visible (observer x l) l := by"
+        },
+        {
+          "line": 102,
+          "text": "def observerCode (l : Leaf) :"
+        },
+        {
+          "line": 106,
+          "text": "theorem observer_code_wellformed (l : Leaf) :"
+        },
+        {
+          "line": 141,
+          "text": "theorem visible_not_owner_off_events (o : Outcome) (x : Public) (iv : State)"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR69PositionInterface.lean",
+      "sha256": "446669899c28e788e062184900e6d55d0e8a52a3a82feb56d4c517e2541c8f23",
+      "declarations": [
+        {
+          "line": 19,
+          "text": "def Available' (calls : List (Invocation SRun)) (cut : Nat)"
+        },
+        {
+          "line": 24,
+          "text": "def openedPositions (calls : List (Invocation SRun)) (cut : Nat)"
+        },
+        {
+          "line": 30,
+          "text": "theorem available_exact (calls : List (Invocation SRun)) (cut : Nat)"
+        },
+        {
+          "line": 50,
+          "text": "def Covered' (z : Round56.Observation) (q : Fin 22 \u2192 Fin 262144)"
+        },
+        {
+          "line": 57,
+          "text": "theorem kernel_requirement (z : Round56.Observation) (q : Fin 22 \u2192 Fin 262144)"
+        },
+        {
+          "line": 67,
+          "text": "theorem kernel_covered_iff (opened choice : Finset (Fin 262144)) :"
+        },
+        {
+          "line": 72,
+          "text": "theorem available_implies (calls : List (Invocation SRun)) (cut : Nat)"
+        },
+        {
+          "line": 79,
+          "text": "theorem satisfier (x : Public) (l : Leaf) :"
+        },
+        {
+          "line": 83,
+          "text": "theorem violator (id : CommitmentId) (position : Nat) :"
+        },
+        {
+          "line": 90,
+          "text": "theorem strictly_weaker (x : Public) (l : Leaf) :"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR72ChronologicalCandidates.lean",
+      "sha256": "fcfb31827f86dfa2d36e979957ad0ec361bd1765174ad194573c581d675b1e7d",
+      "declarations": [
+        {
+          "line": 26,
+          "text": "def cuts (H : Bytes \u2192 State) : Trace SRun O \u2192"
+        },
+        {
+          "line": 35,
+          "text": "def paid (H : Bytes \u2192 State) (T : Trace SRun O) : List QueryCut :="
+        },
+        {
+          "line": 40,
+          "text": "def family (H : Bytes \u2192 State) (T : Trace SRun O) : Finset Nat :="
+        },
+        {
+          "line": 43,
+          "text": "theorem cuts_log (H : Bytes \u2192 State) (T : Trace SRun O)"
+        },
+        {
+          "line": 54,
+          "text": "theorem paid_length (H : Bytes \u2192 State) (T : Trace SRun O)"
+        },
+        {
+          "line": 67,
+          "text": "theorem cut_prefix (H : Bytes \u2192 State) (T : Trace SRun O)"
+        },
+        {
+          "line": 88,
+          "text": "theorem charged_slot (H : Bytes \u2192 State) (T : Trace SRun O) (i : Nat)"
+        },
+        {
+          "line": 101,
+          "text": "theorem final_slot (H : Bytes \u2192 State) (T : Trace SRun O) :"
+        },
+        {
+          "line": 107,
+          "text": "theorem operational_count {Seed : Type} (H : Bytes \u2192 State)"
+        },
+        {
+          "line": 120,
+          "text": "theorem experiment_count {Seed : Type} (H : Bytes \u2192 State)"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR72PriorCutAudit.lean",
+      "sha256": "ea4aa50e76c3d72e691e78bca0e50bf125eb9ddc4f7087ea906904bd2ed783d3",
+      "declarations": [
+        {
+          "line": 20,
+          "text": "theorem prior_cap (H : Bytes \u2192 State) (T : Trace SRun O) (f : QueryCut)"
+        },
+        {
+          "line": 37,
+          "text": "theorem operational_prior_cap {Seed : Type} (H : Bytes \u2192 State)"
+        },
+        {
+          "line": 55,
+          "text": "theorem later_inventory (H : Bytes \u2192 State) (x : Public) (l : Leaf) (a : Bytes) :"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR73QueryOccurrences.lean",
+      "sha256": "61cfdd1f039e2c9a6c1afe4b848860eb789236b4a92267d5f8d6895dd9b9bd26",
+      "declarations": [
+        {
+          "line": 18,
+          "text": "theorem indexed_cut (H : Bytes \u2192 State) (T : Trace SRun O)"
+        },
+        {
+          "line": 45,
+          "text": "theorem read_attachment (H : Bytes \u2192 State) (T : Trace SRun O)"
+        },
+        {
+          "line": 69,
+          "text": "theorem occurrence_cut (H : Bytes \u2192 State) (T : Trace SRun O)"
+        },
+        {
+          "line": 96,
+          "text": "theorem occurrence_information (H : Bytes \u2192 State) (T : Trace SRun O)"
+        },
+        {
+          "line": 109,
+          "text": "def opened (f : Round72.QueryCut) (root : CommitmentId \u00d7 Nat) : Finset Round70.Raw :="
+        },
+        {
+          "line": 113,
+          "text": "theorem opened_cap (H : Bytes \u2192 State) (T : Trace SRun O)"
+        }
+      ]
+    },
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR73TranscriptQueries.lean",
+      "sha256": "9cec5dd370714ac456d412b137b1d8d75d02ec328d5e386a65b6165a61124a9b",
+      "declarations": [
+        {
+          "line": 18,
+          "text": "def queryChain (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)"
+        },
+        {
+          "line": 25,
+          "text": "theorem transcript_query_attachment (D : LiteralByteProtocol.Decoder)"
+        },
+        {
+          "line": 59,
+          "text": "theorem first_transcript_query (D : LiteralByteProtocol.Decoder)"
+        }
+      ]
+    }
+  ]
+}

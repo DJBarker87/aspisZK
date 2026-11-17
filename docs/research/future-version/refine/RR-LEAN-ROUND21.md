@@ -7071,3 +7071,24 @@ Lead guidance for round 74 (principles; the lane has discretion on the route):
 (3) Coverage transport: prove the accepted openings are among the revealed positions at the prior cut of the selected instance (round 69's Available' at the cut, not at the terminal inventory).
 If (2) has no existing event to go to, STOP and report it as a design gap; do not invent an event.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 74 and DESIGN RULING on non-adversary first definitions (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. Records only; no claims. The audit is right on three points:
+- In AspisRRGame, `sample` is universally quantified and runs reads with origin sampler before invoke, so nothing stops it first-defining a challenge input.
+- Round 72's paid family filters adversary origins only.
+- No existing event charges a sampler first definition by origin.
+
+Ruling, with before/after recorded under AGENTS.md section 3:
+
+(a) HONEST-PROVER / SIMULATOR first definitions (origin = code/simulator). Route by INPUT BINDING, not by origin. Since R-BIND, the challenge input's transcript prefix binds the public statement. So if the accepted proof's challenge input was first defined by an honest proof's query, that prefix, statement included, equals the honest proof's prefix. Then the accepted statement ∈ queried, which contradicts NewStatement. The only escape is two different prefixes with the same chained state, which is the existing Collision event. Round 75 must PROVE this exclusion, with the transcript-prefix transport the audit notes (the challenge input may hold a chained state rather than literal bytes; equal chained state with different prefixes is Collision). If the statement is NOT bound in every challenge input that reaches the Q22 challenge, STOP and report which input.
+
+(b) SAMPLER first definitions. Charge them. Sampler reads join the paid family:
+  before: |paid| ≤ Q_H + 1;
+  after:  |paid| ≤ Q_H + Q_S + 1, where Q_S is the total number of oracle reads made by the honest sampler across the run.
+This is a CHANGE to an intermediate count, not to the security events, and it is conservative. It adds no premise; Q_S is a parameter of the bound.
+In the deployed system the sampler is the wallet's note generator. A future, OPTIONAL sharpening (not now) is a wallet requirement that the sampler never queries the transcript domain, giving Q_S = 0. It would be recorded like W-INSTANCE-OWNERSHIP. The metric consequence (Q_S is honest work counted on the attacker's side of t/ε) goes in the endpoint record when obligation 13 is stated.
+
+(c) Principles (1) and (3) from round 73 stand: a selector decoded from the input against previously published honest roots, and Available' at the prior cut.
+Round 75 ONE deliverable: (a) the input-binding exclusion of honest and simulator first definitions (or a precise STOP), together with the Q_H + Q_S + 1 count for (b).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
