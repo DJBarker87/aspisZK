@@ -3775,3 +3775,5 @@ plus the preimage partition before an endpoint/region claim.
 
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+Round-34 landing review: `python3 /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `075bbcd2036` exited 0: **7/7** committed Lean files have clean exit-0 X20 receipts; no unsound constructs, raised limits, outside-path changes, missing source hashes, or exit-0 sorryAx. `RR-LEAN-ROUND34-LANDING.json` records the reviewed revisions. Subsequent changes here are record-only.
