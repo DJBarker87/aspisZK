@@ -50,13 +50,13 @@ elab "codec_cases" : tactic => withoutRecover <| withMainContext do
 
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
-  repeat' ((try simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,
+  repeat' (first | (progress simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,
     Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,mapInner,id_eq,core.convert.FromSame.from,
-    poolPoolV1PaymentStatementFormatError]) <;> first
+    poolPoolV1PaymentStatementFormatError])
     | codec_bind
     | codec_pure
     | codec_split
-    | codec_cases))
+    | codec_cases)
 
 /-- Both canonical digest readers preserve every outer effect. Their sole
 inner rejection is NonCanonicalDigest. No canonicality premise is assumed. -/
