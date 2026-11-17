@@ -90,8 +90,7 @@ elab "codec_split" : tactic => withoutRecover <| withMainContext do
     unless args.size ≥ 2 do throwError "not a source bind"
     candidate := args[args.size-2]!
   let n := candidate.getAppFn.constName?.getD Name.anonymous
-  unless n == ``ite || n.toString.contains "match" ||
-      n.toString.endsWith ".casesOn" || n.toString.endsWith ".rec" do
+  unless n == ``ite do
     throwError "no visible control-flow branch"
   logInfo m!"codec_split {n}; types {← (← getLCtx).getFVarIds.mapM (fun d => do pure ((← inferType (mkFVar d)).getAppFn))}"
   evalTactic (← `(tactic| split))
@@ -100,7 +99,7 @@ open Lean Elab Tactic Meta in
 elab "codec_cases" : tactic => withoutRecover <| withMainContext do
   for d in (← getLCtx).getFVarIds.reverse do
     let ty := (← whnf (← inferType (mkFVar d))).consumeMData
-    if ty.isAppOf ``core.result.Result || ty.isAppOf ``core.ops.control_flow.ControlFlow ||
+    if ty.isAppOf ``Option || ty.isAppOf ``core.result.Result || ty.isAppOf ``core.ops.control_flow.ControlFlow ||
         ty.isConstOf ``AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind then
       logInfo m!"codec_cases {ty.getAppFn}"
       let goals ← (← getMainGoal).cases d
