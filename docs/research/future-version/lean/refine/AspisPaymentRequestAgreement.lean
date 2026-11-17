@@ -13,7 +13,8 @@ theorem transition_read_agreement (tag : U8) :
   simp only [AspisX1.aspis_statement.pool_v1.pair_forest_terminal.transition_kind,
     AspisX2.aspis_statement.pool_v1.pair_forest_terminal.transition_kind,
     Aeneas.Std.lift,Aeneas.Std.bind_ok]
-  codec_walk
+  split_ifs <;>
+    simp [mapOuter,mapInner,poolPoolV1TransitionKind,poolPoolV1PairForestTerminalFormatErrorV1]
 
 #print axioms transition_read_agreement
 
@@ -32,6 +33,8 @@ theorem request_read_agreement
   simp only [AspisX1.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1,
     AspisX2.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1,
     transition_read_agreement,
+    AspisX1.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.Payment.constructor,
+    AspisX2.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.Payment.constructor,
     AspisX1.aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
     AspisX2.aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
     AspisX1.aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC,
