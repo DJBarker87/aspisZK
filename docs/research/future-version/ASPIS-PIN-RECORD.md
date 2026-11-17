@@ -271,7 +271,24 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - Weights: GeomFact_equalityTables follows from the landed final_equality_tables_refines after unfolding its abbreviations, but the one-line wrapper theorem is not yet compiled. Until it is, Weights stays modulo that wrapper.
       - SecondFoldOCA: with P1-GEOM.
       - FirstFoldOCA and Sem: open.
-    - **Rust-level bound: all seven endpoints proved; modulo one named source fact and six named library contracts (P2-SEM round 13, 17 November).** This supersedes the entry below.
+    - **Rust-level bound proved modulo six named library contracts (trust rows) only (P2-SEM round 14 and P2-SEM-B round 5, 17 November).** This supersedes the two entries below.
+      - rust_failure_bound_oca_lib_ctx (`AspisStage2TransportOCALib.lean`) applies the seven-endpoint theorem with the proved SemBFact_evaluate_with_selectors (`AspisSemBEvaluate.lean`), so the kernel checks the application.
+      - Its statement is textually identical to the seven-endpoint theorem's, with right-hand side exactly failure_bound40P_model's.
+      - Its remaining parameters:
+        - D and X;
+        - the library contracts sliceArrayNe, arrayMap, chunksExactU8, unwrapOrElse, tryReserveExact and rangeClone;
+        - hq.
+        The deployed form, deployed_acceptance_oca_lib, also takes RuntimeSha256Value.digest.
+      - The lead verified the application (lines 43-46), the parameter list, and the statement text against the seven-endpoint theorem.
+      - The emitted-external axiom set is unchanged.
+      - No assumption about Aspis's own code remains in this theorem.
+      - It does not by itself establish the 100-bit target. Still owed:
+        - the committed-tree replay (REBUILD-X20, including a gate that compiles this family with no linked overlay objects);
+        - campaign accounting (D4, with the owner);
+        - the model accepted-run witness (P1-PARSE milestones 10-15);
+        - the payment join with the Pool;
+        - redirect resistance, a separate property (ONE-TRANSACTION-GAME 12.1-12.7).
+    - **Rust-level bound: all seven endpoints proved; modulo one named source fact and six named library contracts (P2-SEM round 13, 17 November).**
       - rust_failure_bound_oca_seven_ctx (`AspisStage2TransportOCASeven.lean`) has the same statement as rust_failure_bound_oca_six_ctx, with exactly failure_bound40P_model's right-hand side: kappa(Q+1111) + (Q·capMax + verifierCharge40) + 2^-126 + 2^-454. hsem is discharged by applying hsem_with_library_digest directly.
       - Its remaining parameters:
         - D and X;
