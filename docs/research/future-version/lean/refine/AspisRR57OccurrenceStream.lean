@@ -93,7 +93,7 @@ theorem coordinate_spec (es : List Cell) (k : Nat)
         obtain ⟨m,before,after,coord,eq,len,count⟩ := ih k (by simpa [calls] using atCall)
         refine ⟨m+1,.call x h c :: before,after,?_,by simp [eq],by simp [len],?_⟩
         · simp [coordinate,coord]
-        · simp [calls,count]
+        · simpa only [calls,List.filterMap_cons,List.length_cons,Nat.add_right_cancel_iff] using congrArg (·+1) count
 
 /-- Every original absolute structured-event index survives unchanged. -/
 theorem invocation_embedding (H : Bytes → State) (T : Trace SRun O)
@@ -108,9 +108,9 @@ theorem invocation_embedding (H : Bytes → State) (T : Trace SRun O)
     rw [calls_scan,List.getElem?_map,atCall]; rfl
   obtain ⟨m,before,after,coord,eq,len,count⟩ := coordinate_spec _ k _ atData
   refine ⟨m,before,after,coord,eq,len,count,?_,?_⟩
-  · simp [stream,eq,Cell.occurrence]
+  · simp [stream,eq,Cell.occurrence,invocationData]
   · intro j
-    simp [stream,eq,← len,List.getElem?_append,Cell.occurrence]
+    simp [stream,eq,← len,Cell.occurrence,invocationData]
 
 theorem scan_seq (H : Bytes → State) (P : Trace SRun O) (k : O → Trace SRun R) :
     scan H (VisitTrace.seq P k) = scan H P ++ scan H (k (eval H (VisitTrace.erase P)).2) := by
@@ -139,6 +139,7 @@ theorem trace_log_seq (H : Bytes → State) (P : Trace SRun O) (k : O → Trace 
     (VisitTrace.run H (VisitTrace.seq P k)).1 =
       (VisitTrace.run H P).1 ++ (VisitTrace.run H (k (eval H (VisitTrace.erase P)).2)).1 := by
   rw [congrArg Prod.fst (VisitTrace.run_projection H _),VisitTrace.erase_seq,eval_bind]
+  dsimp only
   rw [← congrArg Prod.fst (VisitTrace.run_projection H P),← congrArg Prod.fst (VisitTrace.run_projection H _)]
 
 theorem drive_append (x0 : Public) (k : Nat) (s : PrefixState) (a b : List Cell) :
