@@ -1353,3 +1353,17 @@ all final swaps 0, cap 8 GiB / no swap; observed lane footprint 16,276,079 bytes
 The source revision above is the commit for every model guard/status row in
 this round's table. This follow-up changes only review metadata.
 Status: target not yet established.
+
+## Lead review of round 23 (zk-11, 17 November 2026)
+
+Accepted. All five interface repairs are applied in new modules:
+- the openingStart frame;
+- the typed attempt-public records;
+- the instrumented private run with the joint run/record law;
+- DrawsFresh guarded by a reachable-history support invariant, with the same emptyReachable predicate used for the toy;
+- completion keyed by commitment instance.
+The guards are re-proved and consumers re-routed; landed modules are untouched. The verbatim packet is RR-LEAN-ROUND23-STATEMENTS.md (carriers, Props, file:line, sha256). review_landing.py at c250510e0b4: 16/16 clean.
+Supersession, stated plainly: the round-19 (and round-22) interface is SUPERSEDED on the privacy lead's five points. The round-19 "satisfier or obligation" entries for those Props were satisfiable only by a toy, never by a faithful simulator, which is the satisfiability half of the vacuity rule. The round-19 guard table must not be cited for them.
+Owed (host note, added while the round ran): a LEMMA that nothing the adversary or the KS extractor reads depends on the instrumented private run beyond the public CallRecord projection.
+Next (round 24): that lemma, then the mixed fresh-root KS mass bound, reuse composition and the RR_honest endpoint over the repaired Props.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
