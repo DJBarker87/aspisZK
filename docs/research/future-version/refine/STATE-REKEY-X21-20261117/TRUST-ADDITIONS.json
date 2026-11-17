@@ -1,0 +1,81 @@
+{
+  "status": "Status: target not yet established",
+  "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/state-rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+  "note": "Existing emitted externals observed by STATE audits but absent from Stream A successful-module audit union; no new trust row introduced.",
+  "trust_map_source": "/Users/dominic/aspis-lead-infra/ASPIS-POOL-EXTERNALS-TRUST-MAP-20261114.tsv",
+  "trust_map_sha256": "c94587b0d770a5900a4a185648da98c3c58cba5af875e8c5807d797048edcf9c",
+  "external_axioms": [
+    {
+      "axiom": "AspisX2.Slice.Insts.CoreCmpPartialEqArray.eq",
+      "rust_path": "core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::eq",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/FunsExternal.lean.gz",
+      "line": 41,
+      "trust_rows": [
+        {
+          "rust_path": "core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::eq",
+          "kind": "function",
+          "x7_class": "std",
+          "trust_row": "CoreArraySliceOps (HM-D)",
+          "note": "members incl. new: array each_ref, &[T] ne",
+          "aspis_callers": "aspis_statement::pool_v1::payment_relation::encode_pool_v1_private_transfer_public_v1 (crates/aspis-statement/src/pool_v1/payment_relation.rs:290)",
+          "trust_map_program": "pool",
+          "trust_map_line": 3
+        }
+      ]
+    },
+    {
+      "axiom": "AspisX2.solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT",
+      "rust_path": "solana_instruction::TRANSACTION_LEVEL_STACK_HEIGHT",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/FunsExternal.lean.gz",
+      "line": 297,
+      "trust_rows": [
+        {
+          "rust_path": "solana_instruction::TRANSACTION_LEVEL_STACK_HEIGHT",
+          "kind": "function",
+          "x7_class": "SDK",
+          "trust_row": "SdkConstant",
+          "note": "constant by value, evaluated value in the manifest, checked by hash",
+          "aspis_callers": "no Aspis caller in the LLBC (called from std/SDK code or a trait instance)",
+          "trust_map_program": "pool",
+          "trust_map_line": 30
+        }
+      ]
+    },
+    {
+      "axiom": "AspisX2.solana_clock.Clock.Insts.Solana_sysvarSysvar.get",
+      "rust_path": "solana_sysvar::clock::{impl solana_sysvar::Sysvar for solana_clock::Clock}::get",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/FunsExternal.lean.gz",
+      "line": 499,
+      "trust_rows": [
+        {
+          "rust_path": "solana_sysvar::clock::{impl solana_sysvar::Sysvar for solana_clock::Clock}::get",
+          "kind": "function",
+          "x7_class": "Solana runtime",
+          "trust_row": "RuntimeClockSlotBinding",
+          "note": "existing",
+          "aspis_callers": "aspis_pool::processor::dispatch_pool_instruction_v1 (programs/aspis-pool/src/processor.rs:707)",
+          "trust_map_program": "pool",
+          "trust_map_line": 58
+        }
+      ]
+    },
+    {
+      "axiom": "AspisX2.processor.runtime_stack_height_v1",
+      "rust_path": "aspis_pool::processor::runtime_stack_height_v1",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/FunsExternal.lean.gz",
+      "line": 575,
+      "trust_rows": [
+        {
+          "rust_path": "aspis_pool::processor::runtime_stack_height_v1",
+          "kind": "function",
+          "x7_class": "runtime wrapper",
+          "trust_row": "RuntimeStackHeight (new runtime row)",
+          "note": "both realisations; host value and CPI-depth assumption owed (zk-db item 2)",
+          "aspis_callers": "",
+          "trust_map_program": "pool",
+          "trust_map_line": 61
+        }
+      ]
+    }
+  ]
+}
