@@ -18,7 +18,7 @@ open Aeneas Aeneas.Std
 /-- Byte slice/array PartialEq returns ordinary list equality, without abort. -/
 def sliceArrayEq : Prop :=
   ∀ {n : Usize} (s : Slice U8) (a : Array U8 n),
-    Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 s a =
+    AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 s a =
       .ok (decide (s.val = a.val))
 
 #print axioms sliceArrayEq
