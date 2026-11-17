@@ -80,7 +80,7 @@ theorem pinned_equation_endpoint_of_recorded (D : LiteralByteProtocol.Decoder)
     have hj := opening_read_challenges (pinnedReadRows D E H) v hv' (15+j.val) (by omega)
     rw [pinned_read_rows_ordinary D E H _ (by omega),
       pinned_semantic_points_of_recorded D E H hrecord j] at hj
-    simpa only [List.getD_eq_getElem?_getD,hj,Option.getD_some]
+    simp only [List.getD_eq_getElem?_getD,hj,Option.getD_some]
   rw [claimEq,polysEq,alphaEq,ht]
   exact pinned_semantic_polynomial_equations
 
@@ -113,7 +113,8 @@ theorem pinned_model_accepted_run_of_recorded (D : LiteralByteProtocol.Decoder)
     have same : q = pinnedQueries := Option.some.inj (hdecode.symm.trans hd)
     subst q
     constructor
-    · exact hf (SelectedChallengeMap.rhoOf i.rho)
+    · unfold AspisAcceptance.FirstBatch
+      exact hf (SelectedChallengeMap.rhoOf i.rho)
     · exact hfinal
   have hl : tr.rounds.length = 40 := by
     simp only [tr,LiteralTranscript.erasePrefix,List.length_map,pinnedTranscript,
