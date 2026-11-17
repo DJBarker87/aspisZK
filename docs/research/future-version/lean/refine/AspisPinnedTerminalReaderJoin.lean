@@ -50,13 +50,30 @@ theorem pinned_terminal_rows (D : LiteralByteProtocol.Decoder)
   rw [pinned_transcript_messages]
   exact Messages.typedRows_take33 _ _ _
 
+theorem terminal_cut_public_bytes_congr (tr tr' : RawCutTranscriptRun.ErasedPrefix)
+    (he : tr = tr') :
+    (AspisOneTx.take33 tr).statement.pubBytes = (AspisOneTx.take33 tr').statement.pubBytes := by
+  exact congrArg (fun p => (AspisOneTx.take33 p).statement.pubBytes) he
+
+theorem terminal_cut_public_bytes (tr : RawCutTranscriptRun.ErasedPrefix) :
+    (AspisOneTx.take33 tr).statement.pubBytes = tr.statement.pubBytes := by rfl
+
+theorem terminal_public_bytes_congr (pub pub' : LiteralTranscript.Public) (he : pub = pub') :
+    pub.pubBytes = pub'.pubBytes := by exact congrArg (fun p => p.pubBytes) he
+
 theorem pinned_terminal_public_bytes (D : LiteralByteProtocol.Decoder)
     (E : LiteralByteProtocol.Extractor) (H : Bytes → State) :
     (AspisOneTx.take33 (LiteralTranscript.erasePrefix
       (pinnedTranscript D E H 40))).statement.pubBytes = publicBytes := by
-  change (pinnedTranscript D E H 40).statement.pubBytes = publicBytes
-  rw [AspisR33.transcript_statement]
-  rfl
+  have h1 := terminal_cut_public_bytes_congr _ _ (pinned_transcript_messages D E H 40)
+  have h2 := terminal_cut_public_bytes (Messages.transcript D E pinnedPublic proofBytes pinnedParsed H 40)
+  have h3 := terminal_public_bytes_congr _ _
+    (Messages.transcript_statement D E pinnedPublic proofBytes pinnedParsed H 40)
+  have h4 : pinnedPublic.pubBytes = publicBytes := by rfl
+  exact h1.trans (h2.trans (h3.trans h4))
+#print axioms terminal_cut_public_bytes_congr
+#print axioms terminal_cut_public_bytes
+#print axioms terminal_public_bytes_congr
 
 #print axioms terminal_matching_rebase
 #print axioms terminal_opening_rebase
