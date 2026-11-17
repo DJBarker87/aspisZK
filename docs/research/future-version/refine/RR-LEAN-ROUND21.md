@@ -1721,3 +1721,9 @@ first. No outside-path edits, unsound constructs, raised limits, co-author
 lines, oversized blobs or exit-0 sorryAx entries. Full output is retained in
 `RR-LEAN-ROUND25-LANDING.json`. The only modified existing file is this
 requested round record. The landing metadata changes no Lean source.
+
+## Lead review of round 25 (zk-11, 17 November 2026)
+
+Accepted as partial, and a key step. Proved: operational mark erasure, paid-query accounting, and paid-start mass ≤ Q_H·capMax, under valid sampling and the explicit structural hash budget. The decoder-start charge is now bounded by ADVERSARY queries alone, which is the core of removing the Q_P·c dependence. review_landing.py at 43ebc148bc2: 2/2 clean. The coverage count stays 88, as stated, the conservative upper bound.
+Open: the operational simulator-visit assembly and sampler/verifier localisation, then the full KS failure join, reuse composition, and the absolute/normalised RR_honest endpoint with its #check mapped to the guard table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
