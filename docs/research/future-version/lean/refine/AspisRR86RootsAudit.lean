@@ -25,13 +25,81 @@ theorem equal_pair_roots (x : Public) (t : Tree) (l m : Leaf) (root : State)
     RootsBody x Provenance.empty.history (pairRun t l m root) := by
   intro value member
   have eq : value = root := by
-    simpa [Round47.drawn,Round47.eraseCall,Round47.replay,PVSim.Round23.replay,
+    simp [Round47.drawn,Round47.eraseCall,Round47.replay,PVSim.Round23.replay,
       PVSim.Round23.drawn,drawData,receivedRoots,pairRun,SRun.erase,SEvent.erase,
       Provenance.empty,left,right,PVSim.Round23.step,readOne,eventReads,
       Repaired.frameAddress,Repaired.completeEntry] at member
     split_ifs at member <;> simpa using member
   subst value
   exact ⟨3,l.instanceId,t,1,2,rfl⟩
+
+/-- All leaves, internal reads and the completion belong to the SAME full
+build under the existing bidirectional coverage predicate. -/
+theorem pair_tree_wellformed (x : Public) (t : Tree) (l m : Leaf) (root : State)
+    (lr : l.root = root) (mr : m.root = root)
+    (ids : m.instanceId = l.instanceId) (lp : l.position = 0) (mp : m.position = 1)
+    (different : m.address ≠ l.address) :
+    WellFormedTree x Provenance.empty.history (pairRun t l m root) := by
+  have valid := pair_valid x t l m root lr mr ids lp mp different
+  have coverage : ∀ j q,
+      (∃ v p c o, (pairRun t l m root).eventAt j = some (.commit t q v p c o) ∧
+        q.instanceId = l.instanceId) ↔ (j,q) ∈ (pairBuild l m root).leaves := by
+    intro j q
+    cases j with
+    | zero => simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves,eq_comm]
+    | succ j => cases j with
+      | zero => simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves,eq_comm,ids]
+      | succ j => cases j with
+        | zero => simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves]
+        | succ j => cases j with
+          | zero => simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves]
+          | succ j => simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves]
+  refine ⟨?_,?_,?_⟩
+  · intro u q saved
+    have eq : u = t ∧ (q = l ∨ q = m) := by
+      simpa [Round49.Saved,pairRun] using saved
+    rcases eq with ⟨rfl,rfl | rfl⟩
+    · refine ⟨1,pairBuild l m root,3,lr.symm,?_,by change 2 < 3; omega,?_,?_⟩
+      · simpa only [lr] using valid
+      · simpa only [lr] using (show (pairRun t l m root).eventAt 3 =
+          some (.treeBuilt l.instanceId t 1 2 root) from rfl)
+      · exact coverage
+    · refine ⟨1,pairBuild l m root,3,mr.symm,?_,by change 2 < 3; omega,?_,?_⟩
+      · simpa only [mr,ids] using valid
+      · simpa only [mr,ids] using (show (pairRun t l m root).eventAt 3 =
+          some (.treeBuilt l.instanceId t 1 2 root) from rfl)
+      · simpa only [ids] using coverage
+  · intro j id u level index le re a b answer pole commit origin hit
+    cases j with
+    | zero => simp [pairRun,SRun.eventAt] at hit
+    | succ j => cases j with
+      | zero => simp [pairRun,SRun.eventAt] at hit
+      | succ j => cases j with
+        | zero =>
+          have eq : l.instanceId = id ∧ t = u ∧ 0 = level ∧ 0 = index ∧
+              0 = le ∧ 1 = re ∧ l.label = a ∧ m.label = b ∧ root = answer ∧
+              false = pole ∧ false = commit ∧ (root,[]) = origin := by
+            simpa [pairRun,SRun.eventAt] using hit
+          rcases eq with ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+          exact ⟨1,pairBuild l m root,3,root,rfl,valid,by change 2 < 3; omega,
+            rfl,by simp [pairBuild,TreeBuild.nodes,TreeBuild.root]⟩
+        | succ j => cases j with
+          | zero => simp [pairRun,SRun.eventAt] at hit
+          | succ j => simp [pairRun,SRun.eventAt] at hit
+  · intro done id u n e value hit
+    cases done with
+    | zero => simp [pairRun,SRun.eventAt] at hit
+    | succ done => cases done with
+      | zero => simp [pairRun,SRun.eventAt] at hit
+      | succ done => cases done with
+        | zero => simp [pairRun,SRun.eventAt] at hit
+        | succ done => cases done with
+          | zero =>
+            have eq : l.instanceId = id ∧ t = u ∧ 1 = n ∧ 2 = e ∧ root = value := by
+              simpa [pairRun,SRun.eventAt] using hit
+            rcases eq with ⟨rfl,rfl,rfl,rfl,rfl⟩
+            exact ⟨pairBuild l m root,rfl,rfl,valid,by omega⟩
+          | succ done => simp [pairRun,SRun.eventAt] at hit
 
 /-- Public input is explicit in the program used below. -/
 def buildProgram (x : Public) (t : Tree) (l m : Leaf) :
@@ -62,6 +130,7 @@ theorem source_build_satisfier (x : Public) (base : Leaf) :
       (pairBuild l m root).valid x Provenance.empty.history (pairRun .C1 l m root)
         l.instanceId .C1 root 0 ∧
       RootsBody x Provenance.empty.history (pairRun .C1 l m root) ∧
+      WellFormedTree x Provenance.empty.history (pairRun .C1 l m root) ∧
       eval (fun _ => root) (buildProgram x .C1 l m) =
         ([(l.address,root),(m.address,root),(Fixed.nodeAddress root root,root)],
           Round47.replay x Provenance.empty.history (pairRun .C1 l m root)) := by
@@ -73,14 +142,16 @@ theorem source_build_satisfier (x : Public) (base : Leaf) :
     have octet := congrArg (fun a : Bytes => a[2]?) eq
     change some (1 : Fin 256) = some 0 at octet
     exact (by decide : some (1 : Fin 256) ≠ some 0) octet
-  refine ⟨l,m,root,?_,?_,different,?_,?_,?_⟩
-  · exact ⟨rfl,by change (0 :: List.replicate 479 (0 : Fin 256)).length = 480; simp⟩
-  · exact ⟨rfl,by change (1 :: List.replicate 479 (1 : Fin 256)).length = 480; simp⟩
+  refine ⟨l,m,root,?_,?_,different,?_,?_,?_,?_⟩
+  · exact ⟨rfl,by change (0 :: List.replicate 479 (0 : Fin 256)).length = 480; rw [List.length_cons,List.length_replicate]⟩
+  · exact ⟨rfl,by change (1 :: List.replicate 479 (1 : Fin 256)).length = 480; rw [List.length_cons,List.length_replicate]⟩
   · exact pair_valid x .C1 l m root rfl rfl rfl rfl rfl different
   · exact equal_pair_roots x .C1 l m root rfl rfl
+  · exact pair_tree_wellformed x .C1 l m root rfl rfl rfl rfl rfl different
   · exact program_constant x .C1 l m root rfl rfl rfl rfl
 
 #print axioms equal_pair_roots
+#print axioms pair_tree_wellformed
 #print axioms program_constant
 #print axioms source_build_satisfier
 end AspisRR.Round86
