@@ -345,6 +345,27 @@ theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     unfold frontierImage
     exact frontier_put_node _ _ 19 j (by omega) hj
 
+
+/-- A whole bounded frontier block equals the node's symbolic encoded bytes. -/
+theorem frontier_image_block (a : Array (Array U32 8#usize) 20#usize)
+    (bytes : Array U8 688#usize) (i : Fin 20) :
+    (frontierImage a bytes).val.slice (48+32*i.val) (80+32*i.val) =
+      (digestEncoderBytes (frontierAt a i)).val := by
+  have hb : (frontierImage a bytes).val.length = 688 := by
+    have := (frontierImage a bytes).property; scalar_tac
+  have hn : (digestEncoderBytes (frontierAt a i)).val.length = 32 := by
+    have := (digestEncoderBytes (frontierAt a i)).property; scalar_tac
+  apply List.ext_getElem!
+  · rw [List.slice_length,hb,hn]
+    omega
+  · intro j hj
+    have hj32 : j < 32 := by
+      rw [List.slice_length,hb] at hj
+      omega
+    rewrite [List.getElem!_slice _ _ _ _ (by omega)]
+    exact frontier_image_node a bytes i j hj32
+
+#print axioms frontier_image_block
 #print axioms frontier_put_get
 #print axioms frontier_put_before
 #print axioms frontier_put_node
