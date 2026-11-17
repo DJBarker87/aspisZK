@@ -46,7 +46,8 @@ theorem unit_violator : ¬ findCreateRelation
       (core.result.Result.Err () : core.result.Result Unit Unit)) := by
   intro h
   have bad := h () () (0#u8) rfl
-  cases bad
+  have impossible := Result.ok_injective bad
+  cases impossible
 
 #print axioms unit_satisfier
 #print axioms unit_violator
