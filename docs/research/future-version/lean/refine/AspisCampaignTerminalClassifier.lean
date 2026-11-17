@@ -35,7 +35,9 @@ theorem semantic_view_none (P : LiteralTranscript.Prefix) (m : LiteralTranscript
   unfold LiteralSemanticView.read
   split
   · simp only [semantic_parseMessage_none _ _ m h]
-    cases hread : LiteralSemanticPrefix.read LiteralSemanticView.eK 0 P.rounds <;> simp [hread]
+    simp only [Option.bind_eq_none_iff]
+    intro pub hp c1 hc
+    split <;> rfl
   · rfl
 
 theorem readAt_current_none {A : Type} (P : LiteralTranscript.Prefix)
