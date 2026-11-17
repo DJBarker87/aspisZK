@@ -36,7 +36,10 @@ theorem embedded_event_coordinate (x0 : Public) (before after : List Cell)
   rw [ledger,events,callLedger_append]
   simp only [Nat.zero_add,callLedger]
   have inside : i < (eventLedger x before.length es.length e).length :=
-    List.lt_length_of_getElem? read
+by
+      by_contra bound
+      rw [List.getElem?_eq_none (by omega)] at read
+      contradiction
   simpa [List.getElem?_append,inside,List.append_assoc,Nat.add_assoc] using read
 
 /-- Both the raw provenance read (including its actual owner origin) and
@@ -85,11 +88,13 @@ theorem operational_leaf_coordinate (H : Bytes → State) (x0 : Public) (n c : N
       some ⟨l.address,fallback,.owned m j ⟨l.instanceId,t,l.position⟩⟩ := by
     simpa only [s,same,offset] using rawRead
   refine ⟨atRead,?_⟩
-  have receivedEq := (operational_replay H x0 n c sample runs code provider law nc pc adv D d).2.2.1
+  have receivedEq : s.ledger.map (received H) = (eval H (VisitTrace.erase T)).1 :=
+    (operational_replay H x0 n c sample runs code provider law nc pc adv D d).2.2.1
   have receivedAt := congrArg (fun log : List (Bytes × State) => log[Round56.readOffset v j]?) receivedEq
   rw [List.getElem?_map,atRead] at receivedAt
   have logProjection := congrArg Prod.fst (VisitTrace.run_projection H T)
-  simpa only [received,Option.map_some,← logProjection] using receivedAt.symm
+  rw [← logProjection] at receivedAt
+  exact receivedAt.symm
 
 #print axioms callLedger_append
 #print axioms embedded_event_coordinate
