@@ -298,7 +298,9 @@ theorem completed_single_wellformed (x : Public) (t : Tree) (l : Leaf)
       simp [TreeBuild.leaves,ej,eq]
     · intro mem
       have eq : j = 0 ∧ q = l := by simpa [TreeBuild.leaves] using mem
-      rcases eq with ⟨rfl,rfl⟩
+      rcases eq with ⟨ej,eq⟩
+      subst j
+      subst q
       exact ⟨l.label,false,false,(l.label,[]),rfl,rfl⟩
   · intro j id u level index le re a b answer pole commit origin atEvent
     cases j with
