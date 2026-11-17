@@ -103,7 +103,7 @@ elab "system_good" : tactic => withMainContext do
     unless ← isDefEq rhs.getAppArgs.back! ix do continue
     let built ← mkAppM ctor (lhs.getAppArgs ++ #[mkFVar d.fvarId])
     let result ← mkAppM ``Or.inl #[built]
-    closeMainGoal result
+    closeMainGoal `system_good result
     return
   throwError "no System builder equation"
 
