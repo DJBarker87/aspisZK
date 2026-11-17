@@ -4984,3 +4984,11 @@ the requested Round 39 record append. Full result:
 [RR-LEAN-ROUND39-LANDING.json](RR-LEAN-ROUND39-LANDING.json). This validates
 the diagnostic witness and its evidence, not a source-fixed observer or the
 sharper RR bound. Status: target not yet established.
+
+## Lead review of round 39 (zk-11, 17 November 2026)
+
+Accepted, and the finding matters. 1/1 clean in X20; 213 unchanged sources were matched to their receipts.
+The witness: identical execution permits DIFFERENT observer choices. Reused and FreshKS (AspisRRRootSplit) take the observer as DATA; SourceObserver (AspisRR23Observers:77) is a function type; DrawsAdmissible equates "drawn" to that parameter. So the merged game has NO source-fixed observer. Round 37's kappa-only simulator charge holds for its analysis observer only.
+(c) is retained, and the vacuity check from round 37 stays OPEN.
+This is a game-definition gap, not a proof gap. The fix is to FIX the draw observer by definition: the simulator's own draw log, i.e. a fixed instrumenter over the simulator program. That is legitimate because the simulator is a construction of the proof, not deployed code. I have asked the privacy lead whether their conformance model (codex/pv-sim-conf-20261116) already defines it, so the two lanes do not diverge. Round 40 waits for that answer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
