@@ -135,12 +135,15 @@ elab "dedup_write_source6" : tactic => withMainContext do
   for decl in ← getLCtx do
     let ty := (← instantiateMVars decl.type).consumeMData
     unless ty.isAppOfArity ``Eq 3 do continue
-    let lhs := ty.getAppArgs[1]!
+    let lhs := ty.getAppArgs[1]!.consumeMData
     let rhs := ty.getAppArgs[2]!
     unless rhs.isAppOf ``Aeneas.Std.Result.ok do continue
     let val := rhs.getAppArgs.back!
     for (oldLhs,oldVal,oldProof) in seen do
-      unless oldLhs == lhs do continue
+      unless oldLhs.getAppFn == lhs.getAppFn do continue
+      unless lhs.isAppOf ``Aeneas.Std.Slice.index_usize ||
+          lhs.isAppOf ``aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES do continue
+      unless ← withReducible (isDefEq oldLhs lhs) do continue
       if ← isDefEq oldVal val then continue
       let oldSyn ← Term.exprToSyntax oldProof
       let newSyn ← Term.exprToSyntax (mkFVar decl.fvarId)
