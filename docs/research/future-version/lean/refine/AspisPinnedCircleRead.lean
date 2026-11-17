@@ -14,13 +14,12 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisR1 OraclePortCompactDraft
-open AspisRefine.Pinned
+open AspisRefine.Pinned AspisRefine.PinnedCertificates
 
 def PinnedCircle0 : CircleRecordCodec.Payload 0 :=
   Fin.append GammaSum0Low (Fin.append GammaSum1Low (Fin.append GammaSum2Low GammaSum3Low))
 def PinnedCircle1 : CircleRecordCodec.Payload 1 := GammaSum4Low
 
-attribute [local irreducible] GammaSum0Low GammaSum1Low GammaSum2Low GammaSum3Low GammaSum4Low
 
 theorem PinnedCircle0Physical : sem25Physical = HonestCompactValues.compactValues PinnedCircle0 := by
   rw [← sem25Physical_read]
@@ -33,14 +32,18 @@ theorem PinnedCircle1Physical : sem26Physical = HonestCompactValues.compactValue
   sem26Physical_read.symm.trans GammaSum4CompactRead
 
 theorem PinnedCircle0Logical : sem25Logical = CircleRecordCodec.encode PinnedCircle0 := by
-  rw [sem25Logical,PinnedCircle0Physical,HonestCompactValues.compactValues_expand]
+  have hx := HonestCompactValues.compactValues_expand PinnedCircle0
+  change expand 116 (HonestCompactValues.compactValues PinnedCircle0) = _ at hx
+  rw [sem25Logical,PinnedCircle0Physical,hx]
   change HonestCompactRows.header 25 ++ SelectedFieldSequenceCodec.encodeLow PinnedCircle0 =
     RecordFrameCodec.frame 4 (SelectedFieldSequenceCodec.encodeLow PinnedCircle0)
   rw [RecordFrameCodec.frame,SelectedFieldSequenceCodec.encodeLow_length]
   rfl
 
 theorem PinnedCircle1Logical : sem26Logical = CircleRecordCodec.encode PinnedCircle1 := by
-  rw [sem26Logical,PinnedCircle1Physical,HonestCompactValues.compactValues_expand]
+  have hx := HonestCompactValues.compactValues_expand PinnedCircle1
+  change expand 29 (HonestCompactValues.compactValues PinnedCircle1) = _ at hx
+  rw [sem26Logical,PinnedCircle1Physical,hx]
   change HonestCompactRows.header 26 ++ SelectedFieldSequenceCodec.encodeLow PinnedCircle1 =
     RecordFrameCodec.frame 5 (SelectedFieldSequenceCodec.encodeLow PinnedCircle1)
   rw [RecordFrameCodec.frame,SelectedFieldSequenceCodec.encodeLow_length]
@@ -58,13 +61,12 @@ theorem PinnedCircle1Decode : CircleRecordCodec.decode 1 (rowBytes pinnedParsed 
 
 theorem PinnedGammaDecode : OpeningRecordCodec.decode .gamma (rowBytes pinnedParsed 27) =
     some GammaSum5Low := by
-  have he : rowBytes pinnedParsed 27 = OpeningRecordCodec.encode GammaSum5Low := by
+  have he : rowBytes pinnedParsed 27 = OpeningRecordCodec.encode (row := .gamma) GammaSum5Low := by
     change framed (expand 29 (slice proofBytes 7031 464)) = _
     rw [GammaSum5CompactRead,HonestCompactValues.compactValues_expand]
     rfl
   rw [he,OpeningRecordCodec.decode_encode]
 
-attribute [local reducible] GammaSum0Low GammaSum1Low GammaSum2Low GammaSum3Low GammaSum4Low
 
 /-- All six vectors retain the codec's selected order, including extra and before-Z1. -/
 theorem PinnedYFromPayloads : SelectedOpeningClaims.Y PinnedCircle0 PinnedCircle1 GammaSum5Low =
