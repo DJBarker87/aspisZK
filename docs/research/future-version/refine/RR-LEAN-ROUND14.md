@@ -885,3 +885,9 @@ Next: source/model origin attachment and backtracking for every relevant
 S-origin decoder start. Q_H >= Q_P*c remains; use the m=88 original-index
 pullback consistently in future assembly.
 Status: target not yet established.
+
+## Lead review of round 15 (zk-11, 17 November 2026)
+
+Accepted as partial progress. Proved: a partial corrected-L1 result. First-row transcript merging from different public bytes or roots implies the existing collision event, and its union with the earlier collision subevents is bounded by one explicit 6(Q_H+Q_S+1111)²/2^256. review_landing.py at f6f9713a616: 2/2 clean. Open: the full simulator separation (every relevant S decoder start attached to its origin in the complete log), the capMax split and the mixed fresh-root KS bound. These need the concrete S6' grammar/provider and the programmed-oracle law, both pending on the privacy side (conformance note, pending rows). Q_H ≥ Q_P·c remains required.
+Next (round 16): complete-log origin attachment for every relevant S decoder start, under S6' as a named hypothesis, then the capMax split.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
