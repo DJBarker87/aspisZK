@@ -109,7 +109,7 @@ theorem freeze_copy_exists10 (before : account_write.AccountCopyV1)
   let after : account_write.AccountCopyV1 :=
     { before with copied_data := alloc.vec.Vec.from (freezeData10 front tail (2#u8)) bound }
   have bytes : after.copied_data.deref.val = freezeData10 front tail (2#u8) := by
-    simp [after, alloc.vec.Vec.deref, alloc.vec.Vec.from, Slice.from]
+    simp only [after, alloc.vec.Vec.deref, Slice.from_val, alloc.vec.Vec.from_val]
   exact ⟨after,rfl,rfl,bytes,
     freeze_changes_configuration10 before after front tail prefixLength tailLength beforeBytes bytes⟩
 
