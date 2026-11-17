@@ -4,7 +4,7 @@ Status: target not yet established.
 
 ## Scope and exact claims
 
-Merged origin/future-version `6d7305b6f34bcc1d0a01cb1c2bc3d78dce5720f7` first; merge/launch-parent revision `0a15476905735b41288011ad30412ec0d9f84315`. The final origin refresh has the same tip. OLD Lean 4.36.0-rc2 verifier environment, with corrected bind objects before env/x6; no X20 environment is used. Read /Users/dominic/ZK/AGENTS.md in full. Existing source, model, Rust, emission and Aeneas libraries are unchanged.
+Merged origin/future-version `6d7305b6f34bcc1d0a01cb1c2bc3d78dce5720f7` first; merge/launch-parent revision `0a15476905735b41288011ad30412ec0d9f84315`. The first post-compile origin refresh had the same tip; the later closing refresh is recorded below. OLD Lean 4.36.0-rc2 verifier environment, with corrected bind objects before env/x6; no X20 environment is used. Read /Users/dominic/ZK/AGENTS.md in full. Existing source, model, Rust, emission and Aeneas libraries are unchanged.
 
 New module: `lean/refine/AspisStage2TransportOCASeven.lean`.
 
@@ -413,5 +413,15 @@ AspisRefine.Stage2.deployed_acceptance_oca_seven : ∀ (D : AspisR1.LiteralByteP
  core.iter.traits.iterator.Iterator.any.default.{u_1, u_2, u_3},
  core.ops.range.Range.Insts.CoreCloneClone.clone.{u_1}]
 ```
+
+Status: target not yet established.
+
+## Closing landing review
+
+Proof/evidence commit: `ae4d2de23080055797073b2983f755cefcd83ce7`. Ran `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py ae4d2de2308 origin/future-version` from `/Users/dominic/ZK/.worktrees/future-version`: exit 0, trial merged tree `a55b45c3f152`. Seven additions, all inside permitted directories; 1/1 Lean file has clean final exit-0 and bind-first evidence, no missing hash, no forbidden construct, no raised limit, no co-author line, no trial merge conflict. Largest blob: 841,089 bytes. The evidence histogram includes the retained failed printer-option attempt; only the final clean source hash is accepted.
+
+The closing refresh observed and merged origin/future-version `fbc50bc4f99b8301c6c3bcb9195a05975d5a4e4e` (RR-LEAN round 14). None of its changed files intersects the recorded 821-module dependency closure; the compiled source and dependency hashes are unchanged. No redundant compilation was run. It adds no SEM-B selector-evaluation producer, so the exact fact remains an explicit hypothesis and no library-only form is claimed.
+
+Handoff: the three requested seven-endpoint theorems are proved, with exact bound40P RHS and exact remaining semantic fact, six library contracts, bound query-budget guard, and deployed-only runtime digest identification. Full statements, checks, axioms and compile receipts are recorded above and in companion artifacts. Unchanged OLD dependencies were reused by reference. Remaining blocker: exact SEM-B copy-evaluation source refinement; next deliverable: instantiate that producer when landed, then continue release-artifact closure.
 
 Status: target not yet established.
