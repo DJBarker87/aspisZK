@@ -121,3 +121,5 @@ set_option format.width 120
 #print axioms AspisRefine.HonestStoredRun.stored_parse
 #check @AspisRefine.HonestStoredRun.constructed
 #print axioms AspisRefine.HonestStoredRun.constructed
+#check @AspisRefine.HonestStoredAlignment.physical
+#print axioms AspisRefine.HonestStoredAlignment.physical
