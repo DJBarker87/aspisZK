@@ -86,14 +86,18 @@ theorem sha256_envelope (k Q : Nat) (opened : Finset (Fin 262144))
     unfold coverage
     apply div_le_div_of_nonneg_right _ (by positivity)
     exact_mod_cast Nat.choose_le_choose 22 cap
-  exact bound.trans (add_le_add_right mono _)
+  calc
+    _ ≤ (Nat.choose opened.card 22 : ℚ) / Nat.choose 262144 22 +
+        (Q:ℚ)/(2:ℚ)^256 := bound
+    _ ≤ coverage k + (Q:ℚ)/(2:ℚ)^256 :=
+      add_le_add_right mono ((Q:ℚ)/(2:ℚ)^256)
 
 /-- Actual fixed-observer accepted reuse yields a parsed tree and a receipt
 in an actual VisitTrace invocation. This proves receipt attachment only;
 no save-instance or coverage conclusion is inserted as a premise. -/
 theorem accepted_reuse_receipt
     (T : AspisRR.VisitTrace.Trace PVSim.Round23.Run (AspisRR.Outcome × Bool))
-    (H : Bytes → State)
+    (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
     (coins : AspisRR.HonestIdeal.Coins)
     (accepted : AspisRR.RootSplit.ReusedAccept (AspisRR.Round40.own T)
       (AspisV8R19.MemoizedProgramLaw.eval H (AspisRR.VisitTrace.erase T)) coins) :
