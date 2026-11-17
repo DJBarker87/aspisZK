@@ -4,7 +4,6 @@ import AspisRRFinalTranscriptClassifier
 /-! Exact transcript attachment on the NEW recovered-prefix route. Decodes40
 is a library interface, not a FreshKS probability premise. -/
 set_option autoImplicit false
-set_option diagnostics true
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 noncomputable section
@@ -16,6 +15,7 @@ open AspisR1 OraclePortStoredExperimentC4 OraclePortStoredAdmissionC4
 open AspisR33 AspisRR.FinalTranscriptClassifier AspisRR.KSSelectedScan
 attribute [local irreducible] GenericNoHit.hitFrom AspisAcceptance.bad
   AspisRows40.Protocol.protocol transcriptR33 effectiveProof LiteralByteProtocol.protocol
+  FS2.Protocol.transcript
 
 /-- No independently chosen final transcript: its challenges are recovered
 from this oracle and this charged run's effective proof. -/
@@ -33,18 +33,21 @@ theorem prefix_attached (D : LiteralByteProtocol.Decoder) (s : Bytes) (H : Bytes
   let e : RawCutProverCompiler.RunView :=
     (v.1, ((v.2.1.1, effectiveProof D s H v.2.1.1 v.2.1.2), true))
   rw [transcript_effective] at hit ⊢
-  apply hit_reaches_attached_scan (AspisRows40.Protocol.protocol D)
+  have connected := hit_reaches_attached_scan (AspisRows40.Protocol.protocol D)
     (AspisAcceptance.bad AspisOneTx.decodePairS) AspisRows40.FinalStarts.decFinal H e
-  · intro n a hn hf
-    exact reads n a (by simpa only [AspisRows40.Protocol.protocol_r] using hn)
-      (by rw [chain_effective]; exact hf)
-  · exact AspisRec40.CleanRun.chains_read D
-  · intro n a hn hf
-    have h := decodes n a (by simpa only [AspisRows40.Protocol.protocol_r] using hn)
-      (by rw [chain_effective]; exact hf)
-    rw [transcript_effective, effectiveMessage_eq, chain_effective] at h
-    simpa only [e, AspisRows40.Protocol.protocol_msg, LiteralByteProtocol.protocol, FS2.Protocol.chal] using h
-  · simpa only [AspisRows40.Protocol.protocol_r] using hit
+    (by
+      intro n a hn hf
+      exact reads n a (by simpa only [AspisRows40.Protocol.protocol_r] using hn)
+        (by rw [chain_effective]; exact hf))
+    (AspisRec40.CleanRun.chains_read D)
+    (by
+      intro n a hn hf
+      have h := decodes n a (by simpa only [AspisRows40.Protocol.protocol_r] using hn)
+        (by rw [chain_effective]; exact hf)
+      rw [transcript_effective, effectiveMessage_eq, chain_effective] at h
+      simpa only [e, AspisRows40.Protocol.protocol_msg, LiteralByteProtocol.protocol, FS2.Protocol.chal] using h)
+    (by simpa only [AspisRows40.Protocol.protocol_r] using hit)
+  simpa only [AspisRows40.Protocol.protocol_r] using connected
 
 #print axioms prefix_attached
 #check @prefix_attached
