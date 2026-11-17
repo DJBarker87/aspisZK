@@ -76,19 +76,24 @@ theorem accepted_witness_composition (H : Bytes → State) (x0 : Public) (iv : S
   have out : z.2.1.1 = (eval H (VisitTrace.erase G)).2 := by
     have same := congrArg (fun w : AspisRR.Run => w.2.1) (run_projection H T)
     simpa [T,VisitTrace.erase_experiment,AspisRR.experiment,eval_bind,eval] using same
-  have parseEq : p' = p := Option.some.inj (parsed.symm.trans (by simpa only [out] using candidate.1))
+  have actualParse : AspisOneTx.parseSummed (eval H (VisitTrace.erase G)).2.forgery.stored = some p := by
+    have cp := candidate.1
+    change AspisOneTx.parseSummed z.2.1.1.forgery.stored = some p at cp
+    rw [← out]
+    exact cp
+  have parseEq : p' = p := Option.some.inj (parsed.symm.trans actualParse)
   subst p'
   -- Only authenticated leaf addresses are exported here. pathQueries is the
   -- internal accepted-path witness; no equality with decoded q is assumed or
   -- needed for the address-only semantic arms.
   have align (pos : Nat) (posBound : pos < 22) :
       ∃ ap : Path (BinMultiproof.slots 18 (index pathQueries kind pos)),
-        BuildRoute b (BinMultiproof.slots 18 (index pathQueries kind pos)) (leaf p kind pos)
+        Round55.BuildRoute b (BinMultiproof.slots 18 (index pathQueries kind pos)) (leaf p kind pos)
           (inputTrace H ap (H (leaf p kind pos))) := by
     obtain ⟨ap,root,reads⟩ := paths kind candidate.2.2.1 pos posBound
     rw [← projection] at reads
     have leafEq := (AspisOneTx.leaf_fields_summed _ p parsed kind pos candidate.2.2.1 posBound).1
-    have route := Round51.build_alignment iv Q H (eval H (VisitTrace.erase T)) (FS.eval_consistent H _)
+    have route := Round55.build_alignment iv Q H (eval H (VisitTrace.erase T)) (FS.eval_consistent H _)
       (budget H) v.publicInput v.history v.call.privateRun included id t (committedRoot p kind)
       b 0 valid (tag kind) (OraclePortPackedChoiceC4.payload p kind pos) (salt p kind pos) ap
       (by rw [← leafEq]; exact reads) (by rw [← leafEq]; exact root.trans rootEq.symm)
@@ -99,7 +104,7 @@ theorem accepted_witness_composition (H : Bytes → State) (x0 : Public) (iv : S
   obtain ⟨ap0,route0⟩ := align 0 (by omega)
   have heightEq : height = 18 := by
     simpa only [BinMultiproof.slots_length] using
-      (Round51.route_positions v.publicInput v.history v.call.privateRun k id t _ b 0 route0 valid).1
+      (Round55.route_positions v.publicInput v.history v.call.privateRun k id t _ b 0 route0 valid).1
   subst height
   refine ⟨id,t,done,rootEvent,b,marker,eventEq,rootEq,valid,?_,?_,?_⟩
   · intro pos bound
