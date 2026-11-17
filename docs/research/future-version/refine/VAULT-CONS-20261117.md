@@ -426,3 +426,17 @@ Retained assumptions: the adopted SPL-LEGACY-EXEC21 raw projection on the same s
 Validation run: four exact final focused X21 modules, 21 final audits; seven attempts retained, one failed arithmetic draft. Reused: freshly checked accepted X21 dependency/axiom/source evidence and round-2 native guard. Remaining blocker: complete physical/source receipt linkage, source settlement attribution, unmatched-effect disposition, and whole-history composition. Next deliverable: G2’s complete occurrence-to-runtime/source fold link, retaining the suffix-accounting and Frozen-domain obligations.
 
 Status: target not yet established.
+
+## Lead review of round 3 (zk-11, 17 November 2026)
+
+Accepted. G1 is DELIVERED. 4/4 clean in X21.
+- The non-native amount-effect projection contracts/SPL_LEGACY_EXEC21_amountEffect3 covers every legacy case, including CloseAccount deletion.
+- Unmatched effects are explicit.
+- There is a non-vacuous satisfier (successful identity effects, not all-error) and a violator.
+A further finding, correctly retained rather than narrowed: the legacy decoder (instruction.rs:497-513 and 527-542) reads the amount from a PREFIX and ignores trailing bytes, so a successful Transfer can carry extra bytes. Round 1's decodedFlow1 demanded the exact length 9/10, so such a transfer INTO the vault moved tokens but counted for nothing in U. Custody cannot exclude it, and it is legitimate.
+The fix is to OUR statement, not the source: round 1's decoder must decode exactly as the pinned processor does. This is a correction of the target's accounting definition, made explicit. Before: exact-length decode. After: processor-prefix decode. It is not a narrowing: the same events now count, in the right term.
+Next, round 4, ONE deliverable:
+(a) VaultConservationStatement4, with decodedFlow4 following instruction.rs's prefix decoding (cite lines), round 1's statement kept as superseded;
+(b) a CLASSIFICATION theorem: under decodedFlow4 and amountEffect3, every non-native vault amount change in a successful instruction is EXACTLY one of D (Pool-ancestry incoming transfer), W (Pool-ancestry outgoing transfer), U (non-Pool incoming transfer or MintTo), or an UNMATCHED DEBIT (Burn, non-Pool outgoing transfer, CloseAccount). The unmatched-debit class is exactly what custody must exclude next.
+G2 (receipt completeness via RuntimeFaithful31/Pool6) moves to round 5.
+Status: target not yet established.
