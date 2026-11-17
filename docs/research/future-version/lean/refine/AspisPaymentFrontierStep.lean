@@ -22,18 +22,22 @@ theorem frontier_indices (i : Usize) (h : i.val < 20) :
   have hs : 688 < Usize.size := by simpa using (688#usize).hSize
   have hm : (Usize.wrapping_mul 32#usize i).val = 32*i.val := by
     rw [Usize.wrapping_mul_val_eq]
+    simp only [UScalar.ofNatCore_val_eq]
     change (32*i.val) % Usize.size = 32*i.val
     exact Nat.mod_eq_of_lt (by omega)
   have ha : (Usize.wrapping_add 48#usize (Usize.wrapping_mul 32#usize i)).val = 48+32*i.val := by
     rw [Usize.wrapping_add_val_eq,hm]
+    simp only [UScalar.ofNatCore_val_eq]
     change (48+32*i.val) % Usize.size = 48+32*i.val
     exact Nat.mod_eq_of_lt (by omega)
   refine ⟨hm,ha,?_,?_⟩
   · rw [Usize.wrapping_add_val_eq,ha]
+    simp only [UScalar.ofNatCore_val_eq]
     change (48+32*i.val+32) % Usize.size = 80+32*i.val
     rw [Nat.mod_eq_of_lt (by omega)]
     omega
   · rw [Usize.wrapping_add_val_eq]
+    simp only [UScalar.ofNatCore_val_eq]
     change (i.val+1) % Usize.size = i.val+1
     exact Nat.mod_eq_of_lt (by omega)
 
