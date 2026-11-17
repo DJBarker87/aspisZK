@@ -1,79 +1,122 @@
-# X21-ENV preflight: packaging blocked
+# X21-ENV R3A environment record
 
 Status: target not yet established. Tool record, nothing proved.
 
-Lane X21-ENV for zk-73, 17 November 2026. Branch aspis/x21-env-20261117,
-base c9056f4d52f73a61149516ad9b81553f38f586e5. Pin
-25693841f3e5e57814811a6a05ccb14d4147b957. W is
-/home/dombarker/project-offloads/future-version-20261111 on dombarker@100.108.41.90.
+Lane X21-ENV for zk-73, 17 November 2026. Branch aspis/x21-env-20261117.
+Pin: `25693841f3e5e57814811a6a05ccb14d4147b957`. W is
+`/home/dombarker/project-offloads/future-version-20261111` on dombarker@100.108.41.90.
+Round 1's refusal record and receipts remain in host-record; this round implements
+[LEAD-AUDIT-R3A.md](LEAD-AUDIT-R3A.md). Nothing here is a proof or proof-lane cutover.
 
-**env/x21 is not established.** The installed packaging step cannot accept this
-lane or the new Pool emission. ASPIS-PIN-RULES section 3 explicitly requires a
-separately reviewed audit and input-record update for a changed emission.
-No accepting replacement was invented, and no existing gate was loosened.
-The lead must supply that reviewed update before the dependent work can run.
+The four files in `docs/research/future-version/env/x21/` now name the assembled
+X21 program objects, patched X20 Aeneas objects, and X20's respective package roots.
+Their sibling SHA256SUMS seals them. All REBUILD-X20 roots are excluded, including
+final/unbound-out. There is no placeholder and no X20 program-object fallback.
 
-## Recorded inputs and refusals
+## Installation and accepted inputs
 
-[scripts/preflight.sh](scripts/preflight.sh) copies exactly eight raw Lean files
-and two externals tables from W/pool-r3a/x7/runs/4d5140e0925 to
-W/x21env/runs/4d5140e0925; no Rust, Charon, native objects or keys are copied.
-[raw-copy.sha256](host-record/raw-copy.sha256) records all ten inputs. Pool Funs
-is 610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc;
-Pool Types is 1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8.
-[installed-driver.sha256](host-record/installed-driver.sha256) and
-[installed-inputs.json](host-record/installed-inputs.json) seal the installed
-entry point and audit record inspected during this preflight.
+The NEW `W/x7/bin/fv_package_joint_r3a.sh` and its five helper/input files are
+installed beside the old files. The original X19 packaging algorithm is unchanged
+apart from its Pool principal hash constants. The R3A input table changes exactly
+Pool Funs, Types and externals.tsv, as reviewed; verifier inputs, templates,
+trust roots, dependency-type dumps, feature resolves and sharing checks retain
+their seals. The run root must be exactly the nonsymlink
+`W/x21env/runs/4d5140e0925`. No installed file was edited, including after install.
+`round2/record/bin-before-r3a.sha256`, `bin-after-r3a.sha256` and
+`bin-preserved-r3a.log` show every pre-existing installed file unchanged.
+`round2/joint/driver-before.json` and gates.json also seal the new installation
+through compilation. Host writes outside W/x21env were limited to the explicitly
+authorized new x7/bin files and standard fv_slot locks/receipts.
 
-The actual `fv_package_joint.sh` invocation exits 1 immediately, before any
-compute or slot, because it permits only nonsymlink runs under W/x7/runs or
-W/x21/runs. [entrypoint.log](host-record/entrypoint.log) retains the traceback.
-Its unchanged worker is then invoked diagnostically under fv_slot.sh:
-X21ENV-audited-input-preflight exits 1 at the audited-input mismatch for Pool
-Funs. This independently demonstrates that merely allowing the directory would
-not admit R3A. No joint directory is generated. See the full
-[receipt](host-record/receipts/X21ENV-audited-input-preflight/stderr.log).
-The copied Pool externals.tsv also differs from the sealed input table;
-[externals.diff](host-record/externals.diff) retains the full textual difference.
-Its audit must be included in the reviewed update. All four verifier raw files,
-both Pool templates and the verifier externals table retain the sealed hashes,
-as [input-comparison.json](host-record/input-comparison.json) records.
-Other installed restrictions include X21-only attempt prefixes, the old X19
-loader's principal hashes, and equality to all X19 final03 packaged sources.
+Round 1's ten copied raw inputs and input-comparison receipt are reused unchanged.
+Pool Funs is `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc`;
+Types is `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`;
+externals is `cf9caa49a30af6774226d69eacaa440f23c3c2dff7b2a27aa904091eaf156de8`.
+No emission, Rust build, runtime gate or round-1 contaminated control was repeated.
 
-## Stale-object exclusion diagnostic
+The required plants precede acceptance: `X21ENV-r3a-plant-extra-body` and
+`X21ENV-r3a-plant-class` exit 1 at the audited-input hash check; an unaudited
+root exits 1 before compute. `round2/record/r3a-plants.json` records all three.
+The extra-body plant adds a let to a third definition; the class plant changes
+an actual table cell. The semantic externals checker also requires identical
+row sets and all columns except caller metadata; source comparison allows only
+the two reviewed definition bodies and Source lines.
 
-The proposed policy excludes all REBUILD-X20 roots, including the mixed bound
-rounds and final/unbound-out. No placeholder or stale fallback is included.
-[scripts/guard.sh](scripts/guard.sh) runs a planted contaminated control first:
-[Guard.lean](host-record/Guard.lean), importing the actual landed
-AspisPoolHandlerStep, exits 0 with the old round/program objects. With the
-[candidate path](host-record/candidate-lean-path.txt), it exits 1 because that
-module cannot resolve. [guard-results.txt](host-record/guard-results.txt) and
-the two full receipts retain both outcomes. This is a candidate-path diagnostic,
-not a completed environment gate; X21 program objects do not yet exist.
+## Compilation and reuse
 
-## Remaining work
+`X21ENV-r3a-package` exits 0, preserving reconstruction, union, type-selection,
+principal-file and raw-byte gates and their original plants. The ten packaged
+program/shared sources match X19 final03 except the two reviewed Pool bodies
+and Source comments. See `round2/joint/source-delta.json` and gates-plants.txt.
 
-No packaged module was compiled or reused in this lane. No joint smoke,
-#print axioms or compiled declaration-inventory gate ran. No env/x21 path files
-or SHA256SUMS are published, because they would name an unbuilt environment.
-After the reviewed packaging update, run the required packaging, reuse-layout
-checks, per-module builds, inventory/axioms gates, joint smoke and final stale
-resolution test before sealing those files. [PROPOSAL.md](PROPOSAL.md) contains
-only the proposed cutover and `X21_ENV_25693841F3E` landing-check changes.
-No pin docs, installed driver, X20, p0 or x6 objects were modified.
+Eight modules reuse X20 objects **by hard-link reference**, not copies or symlinks:
+AspisShared.{TypesExternal,FunsExternal}, all four AspisX1 modules, and
+AspisX2.{TypesExternal,FunsExternal}. Their packaged source bytes equal X20's.
+`round2/joint/reuse.json` records source/object hashes and identical device/inode
+pairs for every referenced object and companion. Imported type declarations
+retain identical kernel types in the compiled inventory. References must remain
+immutable; a future rebuild uses fresh output paths and must not overwrite them.
 
-Three admitted scopes used 8 GiB MemoryMax, 6 GiB MemoryHigh and zero swap;
-admission was checked separately before each Lean invocation. Attempt budget
-used: 3/60. [receipts-summary.tsv](host-record/receipts-summary.tsv) records
-commands via argv.txt, exits, wall time, RSS, cgroup peak and swap. All receipt
-inputs are pinned by the raw and driver manifests and the candidate path file.
-The lightweight entry-point rejection has no slot receipt because it never
-reached a compute job. All Lean ran on the host; none ran on the Mac.
+`X21ENV-r3a2-AspisX2-Types` and `X21ENV-r3a2-AspisX2-Funs` exit 0, using
+`lean -j1 -M7000 -DElab.async=false`, never lake, against W/x20/aeneas-objs.
+JointSmoke exits 0 (`X21ENV-r3a2-JointSmoke`). The first installed-driver
+orchestration had successfully packaged and calibrated NativePlant, then stopped
+at `X21ENV-r3a-AspisX2-Types`: Lean chooses a namespace directory before locating
+individual module files, so the attempted X20 fallback could not find the
+unchanged TypesExternal under X21's AspisX2 directory. This was a resolution
+failure, not memory pressure. `scripts/complete_r3a.py` resumes without repeating
+packaging or NativePlant, assembles the hard-link references, removes that fallback
+and compiles the two changed modules. The installed entry point was not edited.
+Its original full-build orchestration is not a successful replay receipt;
+`round2/joint/gates.json` records the composed package/continuation result.
 
-Operational deviation: initial script upload mistakenly wrote
-W/x21env-preflight.tmp outside W/x21env. It was immediately moved into
-W/x21env/scripts/preflight.sh before execution. No pre-existing lane file was
-modified. Subsequent task writes stayed under W/x21env, apart from fv_slot.sh's
-standard shared locks/receipts. No wallet/account key action occurred.
+## Inventory, axioms and stale-object guard
+
+`X21ENV-r3a2-{x20,x21}-inventory` record kernel types, universe parameters and
+available definition values for program declarations. There are 12,325 X21
+program declarations; only `AspisX2.pair_forest.decode_checkpoint_lanes_box_v1`
+and `AspisX2.vault.withdrawal_vault_authority_v1` have changed definition values.
+Every surviving declaration has identical type and universe parameters. The old
+vault body's compiler-generated `_proof_1` array-length obligation disappears;
+its exact name and reference from the old changed body are checked explicitly.
+It is a consequence of that reviewed body change, not an added/removed source
+declaration. Compressed inventories are retained in round2/gates-r3a. Packaged sources
+are retained byte-for-byte as .lean.gz files under round2/joint/src;
+packaged-sources.json hashes their uncompressed bytes.
+
+The initial post-check refused this auxiliary removal. The diagnostic and old
+auxiliary record (`X21ENV-r3a-inventory-diagnose`, `X21ENV-r3a-aux-owner`) identify
+its owning changed body. The corrected checker permits only that precise derived
+auxiliary disappearance and still fires on an added declaration, third changed
+value and changed type; the failed checker revision is retained.
+`X21ENV-r3a-postcheck2` exits 0. No Lean inventory compile was repeated.
+
+`X21ENV-r3a2-changed-axioms` exits 0. Both changed declarations show only
+propext, Classical.choice, Quot.sound and pinned generated externals. The checker
+calibrates rejection of sorryAx before accepting the real output.
+`round2/gates-r3a/postcheck.json` lists every accepted external and all checker
+plants. These externals remain trust assumptions; no assumption is discharged.
+
+The unchanged round-1 control `X21ENV-stale-control` exits 0 importing the actual
+landed Pool-dependent AspisPoolHandlerStep through stale round roots. With the
+real X21 objects and final joint path, `X21ENV-r3a2-stale-excluded-real` exits 1
+with `unknown module prefix 'AspisPoolHandlerStep'`. All four published paths
+exclude every REBUILD-X20 root; unbound preserves X20's additional Cli package.
+The original compiles/guard use the published unbound package list, which
+adds only Cli. Final X21ENV-r3a-bound-smoke exits 0 and
+X21ENV-r3a-bound-guard exits 1 on the exact published bound path shared by the
+other three files. These checks have a changed path input, not an unchanged replay.
+
+## Receipts and remaining work
+
+`round2/receipts/`, receipts-summary.tsv, round2-inputs.json, packaged-sources.json,
+objects.json and reuse.json retain commands, exits, time, RSS, cgroup peaks, swap,
+source/driver/input hashes and object identities. All jobs use fv_slot admission,
+8 GiB MemoryMax, 6 GiB MemoryHigh and zero swap. Compilation's peak RSS is about
+2.04 GiB. Attempt budget used: 22/60, including round 1 and collection. Round 1's records remain unchanged. No local Lean, symlink, wallet/key
+operation, edit to X20/p0/x6, pin-doc change or review_landing.py change occurred.
+
+[PROPOSAL.md](PROPOSAL.md) supplies the proposed cutover and landing check only.
+The lead must review/adopt that cutover; Pool-dependent landed refinements still
+need an X21 re-key/recompile. The translation environment does not establish the
+soundness/privacy target. No further environment build blocker remains.
