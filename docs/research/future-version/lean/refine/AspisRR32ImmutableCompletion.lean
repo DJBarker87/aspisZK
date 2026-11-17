@@ -33,6 +33,17 @@ theorem S2Plus32_old (S : Simulator Tape)
     (good : S2Plus32 S spec opened trace) : S2PlusFixed S spec opened trace :=
   ⟨good.1, good.2.1, good.2.2.1⟩
 
+/-- The label repair follows from the root repair and the old save law.
+Consequently an independent label violator satisfying BOTH is impossible. -/
+theorem label_unique_of_root_and_old (tr : CompletionTrace)
+    (roots : SavedRootUnique tr)
+    (old : ∀ id root pos v w, .save id root pos v ∈ tr →
+      .save id root pos w ∈ tr → v = w) : SavedLabelUnique tr := by
+  intro id r s i v w first second
+  have same := roots id r s i i v w first second
+  subst s
+  exact old id r i v w first second
+
 theorem changed_root_fails (id : CommitmentId) (r s v w : State) (i j : Nat)
     (different : r ≠ s) :
     ¬ SavedRootUnique [.save id r i v, .save id s j w] := by
@@ -80,6 +91,7 @@ theorem abort_ImmutableCompletion32 (tape : Tape) :
   constructor <;> intro id r s i <;> simp [SavedRootUnique, SavedLabelUnique] at *
 
 #print axioms S2Plus32_old
+#print axioms label_unique_of_root_and_old
 #print axioms changed_root_fails
 #print axioms changed_label_fails
 #print axioms source_changed_root_fails
