@@ -1429,3 +1429,215 @@ Next, round 12, ONE deliverable: the operational BRIDGE. Split round 6's raw com
 - for non-Pool roots, via RUNTIME_CUSTODY21.nonPoolOrigins11's complete-trace clause.
 The bridge must make a body replacement impossible: the segment is determined by the trace, not supplied alongside it. Then the custody exclusion (Burn, non-Pool transfer out, CloseAccount) is round 13.
 Status: target not yet established.
+
+## Round 12 — STOP: the stipulated complete-trace clause is absent
+
+**The requested operational bridge is not established.** The current interfaces
+admit a raw-complete successful non-Pool root with a successful child while
+`Root13` uses an empty `Step11` list. This is now a checked simultaneous
+countermodel to the proposed inference, including `traceComplete6`, rather
+than only round 11's evidence-preserving body substitution. Per the binding
+false-obligation rule, this round stops the bridge claim, records the exact
+counterexample, and does not add a hypothesis carrying occurrence completeness.
+It is an interface counterexample, **not a physical validator counterexample**.
+
+Merged `origin/future-version` first, fast-forward `ad755a4aebd` to
+`00795a8dba0`. Read the round-11 lead review, VAULT-CONFIG's record and round-13
+composition, and the definitions behind `committed_sequence13`, `Transactions13`,
+`CommittedTrace13`, and all three `Root13` constructors. No preceding file's
+formal definitions, emitted Lean, Rust, library, or model were changed.
+
+### Exact obstruction to the one requested deliverable
+
+The requested non-Pool premise, **“nonPoolOrigins11's complete-trace clause,”
+does not exist in the merged source**. Its whole definition is
+[AspisVaultOriginProjection11.lean:46](../lean/refine/AspisVaultOriginProjection11.lean#L46):
+
+```lean
+Canonical11 pool pda → root ≠ pool →
+∀ e ∈ events, pda ∈ e.signers → ∃ origin : PoolOrigin11,
+  AspisContracts.RuntimeStackHeight.nested11 origin ∧
+  processTrace5 pool origin.accounts origin.data [] = .ok (origin.answer,origin.log) ∧
+  origin.log ≠ []
+```
+
+It neither takes a raw tree nor enumerates occurrences. Empty `events` satisfies
+it. The other two non-Pool semantic projections universally quantify the same
+supplied events; both also hold for `[]`. `Thread11 [] before after` requires
+only `before = after`. The `.nonPool` constructor therefore genuinely accepts
+the empty list for an identity-endpoint root containing successful children.
+The root program in the test is the actual outer instruction's program id,
+with that id distinct from Pool; the finding does not exploit a mismatched id.
+
+On the Pool side, `processTrace5_simulation` (DispatcherLogs5:161) is an erasure
+`Projects Prod.fst` to emitted `processor.process_instruction`; it has no raw
+`Execution21` parameter. The round-9 source-log chain and combined-log environment
+remain reusable source evidence. `RuntimeFaithfulPool6` (StateRuntime6:28)
+expands to `FaithfulLogs6`, universally relating each successful computed log
+to `Endpoint ... log root`. That is `root.post = fold ... root.pre log`;
+it has no child-body occurrence equation. The terminal `RuntimeFaithful31`
+clause has the same endpoint limitation. No source erasure theorem recursively
+instruments arbitrary callees. Round 11's body replacement therefore remains
+possible at these interfaces. A raw tree traversal alone cannot discharge this
+source/observation linkage.
+
+`traceComplete6 writes exec validator observed` **does** determine the raw tree:
+it is `observed = validator ∧ Raw6 writes exec validator`. A fixed validator
+cannot admit two different observed trees; `fixed_validator_unique12` proves
+that exact fact. This must not be confused with linking the fixed tree to an
+independent source log or `Step11` list. The counterexample uses one and the
+same tree for both validator and observed, so it satisfies this stronger raw
+identity rather than evading it. Changing the validator would change the
+physical input; no theorem here licenses that replacement for a fixed run.
+
+### Checked counterexample and complete statements
+
+All new theorem names are in `AspisRefine.Pool.VaultCons.BridgeStop12`, file
+[AspisVaultOperationalBridgeStop12.lean](../lean/refine/AspisVaultOperationalBridgeStop12.lean).
+[ROUND12-STATEMENTS](VAULT-CONS-ROUND12-STATEMENTS.md) contains the full numbered
+source, complete printed statements and final axiom outputs, with no elided
+constructor or premise.
+
+The test interpretations and raw tree are explicit:
+
+```lean
+identityExec12 := fun _ s => some s
+-- writes is Eq
+ testRoot12 ix child infos state :=
+  .call ix infos [] state state true
+    (.call child infos [] state state true (.atom state state))
+```
+
+The principal full statement (`no_operational_bridge12`, line 59) is:
+
+```lean
+theorem no_operational_bridge12
+    (pool token mint pda key : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1)
+    (ix child : solana_instruction.Instruction)
+    (infos : Slice solana_account_info.AccountInfo) (state : PhysicalAccountState)
+    (different : ix.program_id ≠ pool) :
+    ∃ root : Execution21,
+      AspisContracts.RUNTIME_CUSTODY21.traceComplete6 Eq identityExec12 root root ∧
+      Root13 pool token mint pda key initial root [] ∧ root.RootSuccess ∧
+      (occurrences6 [] [] root).length = 2
+```
+
+| Theorem | Line | Exact established claim and limit |
+|---|---:|---|
+| `empty_nonPool_evidence12` | 25 | Constructs `.nonPool` evidence for `testRoot12` and `[]`, proving every original contract field; no assumed Root13 satisfier. |
+| `complete_testRoot12` | 42 | The same test tree satisfies raw completeness under Eq writes and the explicit identity interpretation; recursive child validity and endpoint threading are proved. |
+| `missing_child12` | 49 | Exact round-6 traversal has one child occurrence and two including the root. Thus omitting the top-level call from a segment does not repair the empty observation list. |
+| `no_operational_bridge12` | 59 | Combines complete raw trace, constructed Root13 evidence, success and nonempty occurrences in one witness. It refutes occurrence-completeness of these interfaces, not the full runtime semantics. |
+| `selected_vault_counterexample12` | 76 | The same complete Root13-empty counterexample has nonempty `vaultOccurrences6 key root` if the chosen child instruction mentions the vault key. |
+| `fixed_validator_unique12` | 103 | Two complete observations of one fixed validator are equal. It supplies no source-log/Step11 correspondence. |
+
+The selected-vault variant additionally takes
+`touch : ∃ m ∈ child.accounts.val, m.pubkey = key`, an explicit choice of test
+instruction metadata; it is not a new release premise. The constructed child
+is at path `[0]` with ancestry `[ix.program_id]` and before/after `state`. Its
+filter membership is proved from that metadata.
+
+Every hypothesis is exposed: keys, initial account copy, instructions, infos
+and physical state are arbitrary **test data**; `different` is exactly the
+non-Pool case distinction. `identityExec12` and Eq writes are explicit test
+interpretations, not new deployment assumptions. `fixed_validator_unique12`
+has arbitrary existing writes/exec/trees and two original traceComplete6
+premises. No additional canonicality, initialization, source success,
+PlatformWord64, exclusion, decoder, preservation, or completeness premise was
+introduced. No theorem claims these interpretations instantiate a validator
+or SPL image. This STOP does not change the accepted custody conclusions or
+their domain; it identifies an absent observation-link premise.
+
+**RuntimeOwnerChange8 and EntryOwner remain named and pending;
+RuntimeAtomic6 remains named and pending for the separate failed-transaction
+case.** None is adopted, discharged or replaced. Even discharging endpoint
+facts would not prove the missing occurrence identity.
+
+### Validation and receipts
+
+The smallest and only changed Lean module was compiled serially in X21 from
+committed sources. [ROUND12-COMPILES](VAULT-CONS-ROUND12-COMPILES.json) retains
+all five attempts with exact command, source revision/hash, expanded LEAN_PATH,
+exit, wall time, peak RSS, swap, cgroup admission/limits and complete stdout
+and stderr. Final source revision `b97b39695e8`.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---:|---:|---:|---:|
+| `VAULT-CONS-r12-stop-01` | 1 | 0:01.76 | 4,699,328 | 0 |
+| `VAULT-CONS-r12-stop-02` | 0 | 0:01.78 | 4,709,452 | 0 |
+| `VAULT-CONS-r12-stop-03` | 1 | 0:01.83 | 4,699,740 | 0 |
+| `VAULT-CONS-r12-stop-04` | 1 | 0:01.80 | 4,698,924 | 0 |
+| `VAULT-CONS-r12-stop-05` | 0 | 0:01.85 | 4,710,084 | 0 |
+
+Stop-01 had an incorrectly nested conjunction constructor for recursive raw
+validity. Stop-02 spells out the child conjunction and checks the unfiltered
+counterexample. Stop-03 adds the selected-vault variant and fails on the
+Boolean predicate required by List.filter; stop-04 exposes that simplification
+did not convert that Boolean proof. Stop-05 uses `decide_eq_true touch` and
+is the final clean source. All failed drafts are retained solely as failure
+evidence, including Lean's error-recovery axiom output; they supply no accepted
+proof. These are changed-source focused attempts, not unchanged gate replays.
+[ROUND12-AXIOMS](VAULT-CONS-ROUND12-AXIOMS.json) contains six final audits and
+maps every one of the 72 emitted external labels to pinned declarations and
+trust rows via the accepted VAULT-CONFIG ROUND13 mapping. Final audits contain
+only these externals and propext/Classical.choice/Quot.sound; no forbidden or
+unmapped final axiom occurs. No external behavior contract is used to justify
+a physical interpretation in these structural tests.
+
+Every compile checked `W/p0/HOLD` absent immediately before its launch through
+`FV_CAP_G=8 bash W/fv_slot.sh`, with MemoryHigh=6 GiB, MemoryMax=8 GiB,
+MemorySwapMax=0 and `lean -j1 -M7000 -DElab.async=false`. Expanded path:
+
+```text
+W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21 : W/p0/vcons/objs-x21 : $(cat W/x21env/env/lean_path_joint.txt)
+```
+
+The first three overlays were read-only. The lane overlay is the fresh X21
+overlay established in accepted earlier rounds, ahead of `x21env/joint/out`;
+only a new module object was added. No old environment overlay or copied
+object tree was introduced. [ROUND12-REUSE](VAULT-CONS-ROUND12-REUSE.json)
+rechecks all 1,388 preceding fingerprints, all matching both before compilation
+and during receipt collection. This includes Pool emission **4d5140e0925**,
+pin **25693841f3e**, raw Pool Funs/Types SHA256
+`610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc` /
+`1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`,
+and the accepted verifier raw hashes. New source/object fingerprints are
+retained separately. Lane footprint: 4,131,820 bytes, below 3 GB.
+[ROUND12-COLLECT](VAULT-CONS-ROUND12-COLLECT.py) launches no builds.
+Unchanged gates rerun: **0**. No manifest/package replay, runtime/adversarial
+suite, deployment observation, wallet/key operation or transaction ran.
+
+Landing evidence is [ROUND12-LANDING](VAULT-CONS-ROUND12-LANDING.json), from
+`python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`.
+It checks landing/evidence consistency, not acceptance of the operational target.
+
+Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input
+coverage; composition; the composed conservation proof; the deployment
+observation; NULLIFIER and double-spend**. Custody exclusion is deferred to
+the next round and is not proved here.
+
+### Handoff
+
+Established: a raw-complete, successful non-Pool interface counterexample to
+the proposed Root13 occurrence bridge, with an explicitly constructed empty
+observation list and one successful child, including after the selected-vault
+filter when the child names that key; fixed-validator raw-tree uniqueness.
+The requested operational bridge is **not** established and the round-11 body
+replacement obstruction is not discharged.
+
+Retained: all prior source/SDK/runtime contracts and named pending
+RuntimeOwnerChange8, EntryOwner, RuntimeAtomic6. No new trust or bridge premise.
+Validation run: one final focused X21 compile and six final axiom audits;
+three failed drafts and the superseded clean draft retained. Reused: 1,388 freshly matching fingerprints and
+accepted dependency/axiom receipts; no unchanged gate replay.
+
+Blocker: nonPoolOrigins11 lacks the stipulated complete-trace clause;
+RuntimeFaithfulPool6 supplies only endpoints. Next deliverable: a source/runtime
+operational semantics connecting the exact raw call body, computed Pool
+primitive log, recursive callee execution, and complete decoded Step11
+observations. Derive occurrence identity from that semantics before excluding
+body replacement. Installing the desired equality as a hypothesis would not
+prove this deliverable. No physical security contract was weakened.
+
+Status: target not yet established.
