@@ -3578,7 +3578,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
 ```lean
   1 import AspisRRObligationRemainingFixed
   2 import AspisRRKSDomainOverlap
-  3 
+  3
   4 /-! Model diagnostic for the round-20 separation step. A fixed source DATA
   5 observer can contain a transcript operand without including it in draws.
   6 This is not an instance of the Rust client or a KS-failure counterexample. -/
@@ -3589,7 +3589,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  11 open AspisV8R19.MemoizedProgramLaw
  12 open FS AspisR1
  13 open AspisRR.ReadScope AspisRR.ScopePrefetch AspisRR.KSDomain
- 14 
+ 14
  15 /-- No reconstruction from the call log; immutable source data. The missing
  16 invariant is precisely the relation between frames and draw provenance. -/
  17 def source (base : SourceCall) (s : State) : SourceObserver :=
@@ -3598,13 +3598,13 @@ source refinement, whole mixed-KS bound, or release security theorem.
  20     frames := [.challenge s]
  21     sourceSites := ∅
  22     paths := fun _ => none }
- 23 
+ 23
  24 def record (s answer : State) : CallRecord :=
  25   ⟨none, fun _ => none, [(challengeInput s,answer)], [], false⟩
- 26 
+ 26
  27 def drawn (base : SourceCall) (s : State) : DrawsObserver :=
  28   fun x h r => (source base s x h r).draws
- 29 
+ 29
  30 theorem fixed_scope (base : SourceCall) (s answer : State) :
  31     ScopeAdmissible (source base s) (sourceFootprint (source base s)) ∧
  32     S6PrimeFixed (singletonSimulator (record s answer))
@@ -3617,7 +3617,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  39   subst av
  40   apply List.mem_append_right
  41   exact List.mem_singleton.mpr rfl
- 42 
+ 42
  43 theorem fixed_draws (base : SourceCall) (s answer : State)
  44     (guesses : History → Finset Bytes) :
  45     DrawsAdmissible (source base s) (drawn base s) ∧
@@ -3631,7 +3631,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  53     · simp [probability, singletonSimulator, DrawHit, drawn, source]
  54   · intro x h r h' r' coins answers metadata
  55     rfl
- 56 
+ 56
  57 /-- Guarded path attachment is also satisfied: the site inventory is empty.
  58 It does not assert that every transcript operand is a source site. -/
  59 theorem fixed_empty_paths (base : SourceCall) (s answer : State) :
@@ -3643,7 +3643,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  65     simp [source]
  66   · intro x h ow member positive H consistent i av root suffixes read annotation
  67     cases annotation
- 68 
+ 68
  69 /-- Literal overlap has unit mass under this unit call law, despite zero
  70 DrawHit mass for EVERY pre-call guess set. This is not a collision bound. -/
  71 theorem input_overlap_mass_one (s answer : State) (x : Public) (h : History) :
@@ -3653,7 +3653,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  75     refine ⟨(challengeInput s,answer), List.mem_singleton_self _, ?_⟩
  76     simp [challengeInput, bytes_length]
  77   simp [singletonSimulator, probability, hit]
- 78 
+ 78
  79 /-- Corrected L1's explicit alias event holds deterministically here. Thus
  80 zero DrawHit charge cannot pay for this alias event under the fixed Props. -/
  81 theorem footprint_alias (base : SourceCall) (s : State) (x : Public)
@@ -3662,7 +3662,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  84   refine ⟨challengeInput s, ?_, Or.inl rfl⟩
  85   apply List.mem_append_right
  86   exact List.mem_singleton.mpr rfl
- 87 
+ 87
  88 /-- The operand can be the state of a recorded transcript in a consistent
  89 complete log OUTSIDE the existing collision event. No hash axiom is assumed.
  90 The final origin is earlier, so corrected L1's chronology is respected. -/
@@ -3677,7 +3677,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  99   refine ⟨H, ?_, outside⟩
 100   rw [prefetch_trace]
 101   rfl
-102 
+102
 103 #print axioms footprint_alias
 104 #print axioms fixed_scope
 105 #print axioms fixed_draws
@@ -3694,7 +3694,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
   1 import AspisRRObligationRemainingFixed
   2 import AspisRRProviderConsequences
   3 import AspisRowStarts
-  4 
+  4
   5 /-! Fixed-Prop selected-start separation and its per-query cap. This does not
   6 identify the selected ledger with the KS library's full first-hit observable.
   7 In particular no mixed KS estimate is a hypothesis of these theorems. -/
@@ -3706,7 +3706,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  13 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
  14 open AspisV8R19.MemoizedProgramLaw
  15 open AspisRR.ReadScope
- 16 
+ 16
  17 /-- The guarded path Props suffice at classifier-selected successful starts.
  18 Scope and draw freshness are not substituted for these path attachments. -/
  19 theorem no_selected_decode {O : Type} (iv : State) (Q : Nat)
@@ -3730,14 +3730,14 @@ source refinement, whole mixed-KS bound, or release security theorem.
  37     drawn path source x h ow supported positive H r consistent budget outside complete
  38     (final ow.1).target (final ow.1).roots (fun i => i ∈ (final ow.1).selected)
  39     decoder fresh i av selected position
- 40 
+ 40
  41 /-- A cap ledger for one selected query, retaining its chronological table.
  42 This is an upper cap, not the library's decoderFirstWeight. -/
  43 def queryCap (T : Table Bytes State) (address : Bytes) : ℚ := by
  44   classical
  45   exact if AspisRows40.FinalStarts.decFinal address T = none then 0
  46     else AspisPerStep.RowStarts.capMax
- 47 
+ 47
  48 theorem adversary_query_cap (T : Table Bytes State) (address : Bytes) :
  49     queryCap T address ≤ AspisPerStep.RowStarts.capMax := by
  50   classical
@@ -3745,7 +3745,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  52   split
  53   · exact AspisPerStep.RowStarts.capMax_nonneg
  54   · exact le_refl _
- 55 
+ 55
  56 /-- S's selected query costs zero off the ONE full-log collision event.
  57 The adversary cap above has no such gate. All path and log premises are
  58 visible; final selection and roots may be taken after execution. -/
@@ -3773,7 +3773,7 @@ source refinement, whole mixed-KS bound, or release security theorem.
  80     have absent := no_selected_decode iv Q S drawn path source x h ow supported
  81       positive H r consistent budget collision complete final decoder fresh i av selected position
  82     simp only [queryCap, absent, if_true, le_refl]
- 83 
+ 83
  84 #check @no_selected_decode
  85 #print axioms no_selected_decode
  86 #check @adversary_query_cap
@@ -3789,3 +3789,11 @@ then the selected-ledger / first-hit probability transport under the programmed
 interpreter. Next deliverable: prove that exact event/log/conditional-law
 attachment before applying the mixed fresh-root KS library and reuse envelope.
 Status: target not yet established.
+
+### Round 20 landing review
+
+review_landing.py HEAD origin/future-version at 5c21a778c13: exit 0;
+2/2 new Lean files have clean hash-matched bind-first compile entries;
+no unsound constructs, raised limits, missing source hashes or final
+sorryAx. Full output: RR-LEAN-ROUND20-LANDING.json. Record-only trailing
+whitespace was then removed; Lean source hashes are unchanged.
