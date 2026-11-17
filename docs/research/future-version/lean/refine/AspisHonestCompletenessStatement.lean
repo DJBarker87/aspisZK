@@ -37,7 +37,11 @@ def Failure {C : Type} (refusing : C → Challenge → Finset Challenge)
 
 /-- Named byte-output parameter: must depend only on public data and structured
 events/coins, with no extra oracle calls or witness argument. -/
-abbrev ByteOutput := AspisRR.Public → SRun → AspisRR.Reply
+abbrev ByteOutput := AspisRR.Public → Bytes → List SEvent → AspisRR.Reply
+
+/-- Result-blind application: the serializer cannot read r.result. -/
+def output (byteOutput : ByteOutput) (pub : AspisRR.Public) (r : SRun) : AspisRR.Reply :=
+  byteOutput pub r.coins r.events
 
 /-- Structured honest causal provider, still requiring the privacy extension.
 This type stores DATA only and contains no validity or acceptance field. -/
@@ -47,16 +51,16 @@ abbrev HonestEvents := AspisRR.Public → AspisRR.Witness → Bytes → Program 
 def Prove_h (honestEvents : HonestEvents) (byteOutput : ByteOutput)
     (pub : AspisRR.Public) (w : AspisRR.Witness) (coins : Bytes)
     (H : Bytes → State) : AspisRR.Reply :=
-  byteOutput pub (eval H (honestEvents pub w coins)).2
+  output byteOutput pub (eval H (honestEvents pub w coins)).2
 
 /-- Minimal machine-readable output obligations; the full byte/event readback
 and transcript domain specification is in the record. No verifier decision
 occurs here. Erasure is result-blind because output is precisely the missing
 extension of the event model. -/
 def OutputProperties (byteOutput : ByteOutput) : Prop :=
-  (∀ pub r s, r.erase = s.erase → byteOutput pub r = byteOutput pub s) ∧
-  (∀ pub r, byteOutput pub r = r.result) ∧
-  (∀ pub r i, byteOutput pub r = some i → i.statement = pub ∧
+  (∀ pub r s, r.erase = s.erase → output byteOutput pub r = output byteOutput pub s) ∧
+  (∀ pub r, output byteOutput pub r = r.result) ∧
+  (∀ pub r i, output byteOutput pub r = some i → i.statement = pub ∧
     ∃ p, AspisOneTx.parseSummed i.stored = some p)
 
 /-- ONE DELIVERABLE: a Prop, deliberately without a proof. Quantification is
@@ -94,7 +98,7 @@ outside Failure, independently of its reply. -/
 theorem off_pole_allowed {C : Type} (refusing : C → Challenge → Finset Challenge)
     (a : Attempt C) (miss : a.chi ∉ refusing a.compilation a.lambda)
     (reply : AspisRR.Reply) : ¬ Failure refusing [a] reply := by
-  simp only [Failure, List.mem_singleton, exists_eq_left, List.reduceEqDiff,
+  simp only [Failure, List.mem_singleton, exists_eq_left, List.cons_ne_nil,
     List.length_singleton, Nat.reduceLT, Nat.reduceEqDiff, false_and, or_false]
   exact miss
 
