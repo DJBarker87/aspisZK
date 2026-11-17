@@ -293,7 +293,7 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - No assumption about Aspis's own code remains in this theorem.
       - It does not by itself establish the 100-bit target. Still owed:
         - the committed-tree replay: DONE (REBUILD-X20 gate approved; cutover e5c6d4de07d; this family compiles there with no linked overlay objects and with axioms equal to their records);
-        - campaign accounting (D4): the metric was decided by the owner on 17 November (OWNER-DECISIONS-20261117 item 4: t/ε(t) ≥ 2^100, with t = hash invocations + submissions). The campaign theorem, (Q_tot + k)/2^100, is owed;
+        - campaign accounting (D4): the metric was decided by the owner on 17 November (OWNER-DECISIONS-20261117 item 4: t/ε(t) ≥ 2^100, with t = hash invocations + submissions). MODEL campaign theorem proved (CAMPAIGN round 7, AspisCampaign.Round7.campaign: failure ≤ min 1 (kappa(Q_tot+1111k) + Q_tot·capMax + k·(verifierCharge40 + 975·21·c + 2^-126 + 2^-454)) ≤ (Q_tot+k)/2^100, adaptive, one shared oracle, explicit per-verification terminal charge of about 0.152 work units in total per submission). Owed: the attacker's on-chain view (at least eight logged error classes, compute units, logs) and the join to the pinned verifier (round 8);
         - the model accepted-run witness (P1-PARSE milestones 10-15);
         - the payment join with the Pool;
         - redirect resistance, a separate property (ONE-TRANSACTION-GAME 12.1-12.7).
