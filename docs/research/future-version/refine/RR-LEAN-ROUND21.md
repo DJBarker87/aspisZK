@@ -1541,3 +1541,13 @@ limits, co-author lines or oversized blobs. Historical failed drafts remain
 in receipts; no clean exit-0 entry contains sorryAx. Full review output is
 `RR-LEAN-ROUND24-LANDING.json`. This metadata-only addition changes no Lean
 source and does not complete the mixed fresh-root KS or RR_honest endpoint.
+
+## Lead review of round 24 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved:
+- the private-run non-leak lemma (the adversary's view and the KS extractor's input depend only on the public CallRecord projection);
+- a causal marked-start mass bound;
+- the repaired fresh simulator-hit collision bound.
+review_landing.py at 63386c4ee1e: 3/3 clean. No removal of Q_H ≥ Q_P·c is claimed, correctly.
+Open: the operational query-origin/KS failure join, reuse composition, and the final absolute/normalised RR_honest bound with its #check mapped to the guard table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
