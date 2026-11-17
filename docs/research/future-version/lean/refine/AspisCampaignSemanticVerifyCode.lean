@@ -31,17 +31,11 @@ def semanticVerify
       | core.ops.control_flow.ControlFlow.Continue val2 =>
         semanticFinish «public» p val1 val2
       | core.ops.control_flow.ControlFlow.Break residual =>
-        .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          (aspis_r1_cost_probe.r1_semantic.Verified Unit) (core.convert.FromSame
-          aspis_r1_cost_probe.r1_wire.Error) residual)
+        .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (aspis_r1_cost_probe.r1_semantic.Verified Unit) (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
     | core.ops.control_flow.ControlFlow.Break residual =>
-      .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-        (aspis_r1_cost_probe.r1_semantic.Verified Unit) (core.convert.FromSame
-        aspis_r1_cost_probe.r1_wire.Error) residual)
+      .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (aspis_r1_cost_probe.r1_semantic.Verified Unit) (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
   | core.ops.control_flow.ControlFlow.Break residual =>
-    .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-      (aspis_r1_cost_probe.r1_semantic.Verified Unit) (core.convert.FromSame
-      aspis_r1_cost_probe.r1_wire.Error) residual)
+    .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (aspis_r1_cost_probe.r1_semantic.Verified Unit) (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
 
 /-- All outcomes, with no acceptance or sampler-success premise. -/
 theorem semanticVerify_source (D : aspis_core.digest.Digest32 Unit)

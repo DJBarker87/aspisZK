@@ -42,8 +42,7 @@ def beginSemantic
             match cf5 with
             | core.ops.control_flow.ControlFlow.Continue val2 =>
               let zc := Array.repeat 10#usize aspis_core.field.QM31.ZERO
-              let r6 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix»
-                  3#u8)
+              let r6 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 3#u8)
               let cf6 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r6)
               match cf6 with
               | core.ops.control_flow.ControlFlow.Continue vr3 =>
@@ -52,8 +51,7 @@ def beginSemantic
                 match cf7 with
                 | core.ops.control_flow.ControlFlow.Continue val3 =>
                   let (_, index_mut_back) ← .ofResult (Array.index_mut_usize zc 0#usize)
-                  let r8 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                      «prefix» 4#u8)
+                  let r8 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 4#u8)
                   let cf8 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r8)
                   match cf8 with
                   | core.ops.control_flow.ControlFlow.Continue vr4 =>
@@ -63,8 +61,7 @@ def beginSemantic
                     | core.ops.control_flow.ControlFlow.Continue val4 =>
                       let zc1 := index_mut_back val3
                       let (_, index_mut_back1) ← .ofResult (Array.index_mut_usize zc1 1#usize)
-                      let r10 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                          «prefix» 5#u8)
+                      let r10 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 5#u8)
                       let cf10 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r10)
                       match cf10 with
                       | core.ops.control_flow.ControlFlow.Continue vr5 =>
@@ -74,8 +71,7 @@ def beginSemantic
                         | core.ops.control_flow.ControlFlow.Continue val5 =>
                           let zc2 := index_mut_back1 val4
                           let (_, index_mut_back2) ← .ofResult (Array.index_mut_usize zc2 2#usize)
-                          let r12 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                              «prefix» 6#u8)
+                          let r12 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 6#u8)
                           let cf12 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r12)
                           match cf12 with
                           | core.ops.control_flow.ControlFlow.Continue vr6 =>
@@ -85,332 +81,173 @@ def beginSemantic
                             | core.ops.control_flow.ControlFlow.Continue val6 =>
                               let zc3 := index_mut_back2 val5
                               let (_, index_mut_back3) ← .ofResult (Array.index_mut_usize zc3 3#usize)
-                              let r14 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                                  «prefix» 7#u8)
+                              let r14 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 7#u8)
                               let cf14 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r14)
                               match cf14 with
                               | core.ops.control_flow.ControlFlow.Continue vr7 =>
-                                let (r15, transcript8) ← semanticValidated transcript7
-                                    vr7
-                                let cf15 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                    r15)
+                                let (r15, transcript8) ← semanticValidated transcript7 vr7
+                                let cf15 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r15)
                                 match cf15 with
                                 | core.ops.control_flow.ControlFlow.Continue val7 =>
                                   let zc4 := index_mut_back3 val6
                                   let (_, index_mut_back4) ← .ofResult (Array.index_mut_usize zc4 4#usize)
-                                  let r16 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                                      «prefix» 8#u8)
-                                  let cf16 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                      r16)
+                                  let r16 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 8#u8)
+                                  let cf16 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r16)
                                   match cf16 with
                                   | core.ops.control_flow.ControlFlow.Continue vr8 =>
-                                    let (r17, transcript9) ← semanticValidated
-                                        transcript8 vr8
-                                    let cf17 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                        r17)
+                                    let (r17, transcript9) ← semanticValidated transcript8 vr8
+                                    let cf17 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r17)
                                     match cf17 with
                                     | core.ops.control_flow.ControlFlow.Continue val8 =>
                                       let zc5 := index_mut_back4 val7
                                       let (_, index_mut_back5) ← .ofResult (Array.index_mut_usize zc5 5#usize)
-                                      let r18 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                                          «prefix» 9#u8)
-                                      let cf18 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                          r18)
+                                      let r18 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 9#u8)
+                                      let cf18 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r18)
                                       match cf18 with
                                       | core.ops.control_flow.ControlFlow.Continue vr9 =>
-                                        let (r19, transcript10) ← semanticValidated
-                                            transcript9 vr9
-                                        let cf19 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                            r19)
+                                        let (r19, transcript10) ← semanticValidated transcript9 vr9
+                                        let cf19 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r19)
                                         match cf19 with
                                         | core.ops.control_flow.ControlFlow.Continue val9 =>
                                           let zc6 := index_mut_back5 val8
                                           let (_, index_mut_back6) ← .ofResult (Array.index_mut_usize zc6 6#usize)
-                                          let r20 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                                              «prefix» 10#u8)
-                                          let cf20 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                              r20)
+                                          let r20 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 10#u8)
+                                          let cf20 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r20)
                                           match cf20 with
                                           | core.ops.control_flow.ControlFlow.Continue vr10 =>
-                                            let (r21, transcript11) ← semanticValidated
-                                                transcript10 vr10
-                                            let cf21 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                r21)
+                                            let (r21, transcript11) ← semanticValidated transcript10 vr10
+                                            let cf21 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r21)
                                             match cf21 with
                                             | core.ops.control_flow.ControlFlow.Continue val10 =>
                                               let zc7 := index_mut_back6 val9
-                                              let (_, index_mut_back7) ← .ofResult (Array.index_mut_usize zc7
-                                                  7#usize)
-                                              let r22 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                                                  «prefix» 11#u8)
-                                              let cf22 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                  r22)
+                                              let (_, index_mut_back7) ← .ofResult (Array.index_mut_usize zc7 7#usize)
+                                              let r22 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 11#u8)
+                                              let cf22 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r22)
                                               match cf22 with
                                               | core.ops.control_flow.ControlFlow.Continue vr11 =>
-                                                let (r23, transcript12) ← semanticValidated
-                                                    transcript11 vr11
-                                                let cf23 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                    r23)
+                                                let (r23, transcript12) ← semanticValidated transcript11 vr11
+                                                let cf23 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r23)
                                                 match cf23 with
                                                 | core.ops.control_flow.ControlFlow.Continue val11 =>
-                                                  let zc8 :=
-                                                    .ofResult (index_mut_back7 val10)
-                                                  let (_, index_mut_back8) ← .ofResult (Array.index_mut_usize zc8
-                                                      8#usize)
-                                                  let r24 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                                                      «prefix» 12#u8)
-                                                  let cf24 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                      r24)
+                                                  let zc8 := index_mut_back7 val10
+                                                  let (_, index_mut_back8) ← .ofResult (Array.index_mut_usize zc8 8#usize)
+                                                  let r24 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 12#u8)
+                                                  let cf24 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r24)
                                                   match cf24 with
                                                   | core.ops.control_flow.ControlFlow.Continue vr12 =>
-                                                    let (r25, transcript13) ← semanticValidated
-                                                        transcript12 vr12
-                                                    let cf25 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                        r25)
+                                                    let (r25, transcript13) ← semanticValidated transcript12 vr12
+                                                    let cf25 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r25)
                                                     match cf25 with
                                                     | core.ops.control_flow.ControlFlow.Continue val12 =>
-                                                      let zc9 :=
-                                                        .ofResult (index_mut_back8 val11)
-                                                      let (_, index_mut_back9)
-                                                        .ofResult (←)
-                                                        .ofResult (Array.index_mut_usize
-                                                          zc9 9#usize)
-                                                      let r26 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                                                          «prefix» 13#u8)
-                                                      let cf26 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                          r26)
+                                                      let zc9 := index_mut_back8 val11
+                                                      let (_, index_mut_back9) ← .ofResult (Array.index_mut_usize zc9 9#usize)
+                                                      let r26 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 13#u8)
+                                                      let cf26 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r26)
                                                       match cf26 with
                                                       | core.ops.control_flow.ControlFlow.Continue vr13 =>
-                                                        let (r27, transcript14)
-                                                          .ofResult (←)
-                                                          semanticValidated
-                                                            transcript13 vr13
-                                                        let cf27 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                            r27)
+                                                        let (r27, transcript14) ← semanticValidated transcript13 vr13
+                                                        let cf27 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r27)
                                                         match cf27 with
                                                         | core.ops.control_flow.ControlFlow.Continue val13 =>
-                                                          let r28 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record
-                                                              «prefix» 14#u8)
-                                                          let cf28 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                              r28)
+                                                          let r28 ← .ofResult (aspis_r1_cost_probe.r1_wire.Prefix.validated_record «prefix» 14#u8)
+                                                          let cf28 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r28)
                                                           match cf28 with
                                                           | core.ops.control_flow.ControlFlow.Continue vr14 =>
-                                                            let (r29,
-                                                              .ofResult (transcript15) ←)
-                                                              semanticValidated
-                                                                transcript14
-                                                                vr14
-                                                            let cf29 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch
-                                                                r29)
+                                                            let (r29, transcript15) ← semanticValidated transcript14 vr14
+                                                            let cf29 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r29)
                                                             match cf29 with
                                                             | core.ops.control_flow.ControlFlow.Continue val14 =>
-                                                              let zc10 :=
-                                                                .ofResult (index_mut_back9
-                                                                  val12)
-                                                              .ofResult (ok
-                                                                (core.result.Result.Ok
-                                                                {
-                                                                  lambda := val,
-                                                                  chi := val1,
-                                                                  theta := val2,
-                                                                  zc := zc10,
-                                                                  mu := val13,
-                                                                  eta := val14
-                                                                },
-                                                                transcript15))
+                                                              let zc10 := index_mut_back9 val12
+                                                              .done (core.result.Result.Ok { lambda := val, chi := val1, theta := val2, zc := zc10, mu := val13, eta := val14 }, transcript15)
                                                             | core.ops.control_flow.ControlFlow.Break residual =>
-                                                              let r30 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                                  aspis_core.state_only_prefix.r0.Challenges
-                                                                  (core.convert.FromSame
-                                                                  aspis_r1_cost_probe.r1_wire.Error)
-                                                                  residual)
-                                                              .done (r30,
-                                                                transcript15)
+                                                              let r30 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
+                                                              .done (r30, transcript15)
                                                           | core.ops.control_flow.ControlFlow.Break residual =>
-                                                            let r29 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                                aspis_core.state_only_prefix.r0.Challenges
-                                                                (core.convert.FromSame
-                                                                aspis_r1_cost_probe.r1_wire.Error)
-                                                                residual)
-                                                            .done (r29,
-                                                              transcript14)
+                                                            let r29 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
+                                                            .done (r29, transcript14)
                                                         | core.ops.control_flow.ControlFlow.Break residual =>
-                                                          let r28 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                              aspis_core.state_only_prefix.r0.Challenges
-                                                              (core.convert.FromSame
-                                                              aspis_r1_cost_probe.r1_wire.Error)
-                                                              residual)
-                                                          .done (r28,
-                                                            transcript14)
+                                                          let r28 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
+                                                          .done (r28, transcript14)
                                                       | core.ops.control_flow.ControlFlow.Break residual =>
-                                                        let r27 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                            aspis_core.state_only_prefix.r0.Challenges
-                                                            (core.convert.FromSame
-                                                            aspis_r1_cost_probe.r1_wire.Error)
-                                                            residual)
+                                                        let r27 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                                         .done (r27, transcript13)
                                                     | core.ops.control_flow.ControlFlow.Break residual =>
-                                                      let r26 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                          aspis_core.state_only_prefix.r0.Challenges
-                                                          (core.convert.FromSame
-                                                          aspis_r1_cost_probe.r1_wire.Error)
-                                                          residual)
+                                                      let r26 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                                       .done (r26, transcript13)
                                                   | core.ops.control_flow.ControlFlow.Break residual =>
-                                                    let r25 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                        aspis_core.state_only_prefix.r0.Challenges
-                                                        (core.convert.FromSame
-                                                        aspis_r1_cost_probe.r1_wire.Error)
-                                                        residual)
+                                                    let r25 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                                     .done (r25, transcript12)
                                                 | core.ops.control_flow.ControlFlow.Break residual =>
-                                                  let r24 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                      aspis_core.state_only_prefix.r0.Challenges
-                                                      (core.convert.FromSame
-                                                      aspis_r1_cost_probe.r1_wire.Error)
-                                                      residual)
+                                                  let r24 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                                   .done (r24, transcript12)
                                               | core.ops.control_flow.ControlFlow.Break residual =>
-                                                let r23 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                    aspis_core.state_only_prefix.r0.Challenges
-                                                    (core.convert.FromSame
-                                                    aspis_r1_cost_probe.r1_wire.Error)
-                                                    residual)
+                                                let r23 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                                 .done (r23, transcript11)
                                             | core.ops.control_flow.ControlFlow.Break residual =>
-                                              let r22 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                  aspis_core.state_only_prefix.r0.Challenges
-                                                  (core.convert.FromSame
-                                                  aspis_r1_cost_probe.r1_wire.Error)
-                                                  residual)
+                                              let r22 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                               .done (r22, transcript11)
                                           | core.ops.control_flow.ControlFlow.Break residual =>
-                                            let r21 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                                aspis_core.state_only_prefix.r0.Challenges
-                                                (core.convert.FromSame
-                                                aspis_r1_cost_probe.r1_wire.Error)
-                                                residual)
+                                            let r21 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                             .done (r21, transcript10)
                                         | core.ops.control_flow.ControlFlow.Break residual =>
-                                          let r20 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                              aspis_core.state_only_prefix.r0.Challenges
-                                              (core.convert.FromSame
-                                              aspis_r1_cost_probe.r1_wire.Error)
-                                              residual)
+                                          let r20 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                           .done (r20, transcript10)
                                       | core.ops.control_flow.ControlFlow.Break residual =>
-                                        let r19 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                            aspis_core.state_only_prefix.r0.Challenges
-                                            (core.convert.FromSame
-                                            aspis_r1_cost_probe.r1_wire.Error)
-                                            residual)
+                                        let r19 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                         .done (r19, transcript9)
                                     | core.ops.control_flow.ControlFlow.Break residual =>
-                                      let r18 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                          aspis_core.state_only_prefix.r0.Challenges
-                                          (core.convert.FromSame
-                                          aspis_r1_cost_probe.r1_wire.Error)
-                                          residual)
+                                      let r18 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                       .done (r18, transcript9)
                                   | core.ops.control_flow.ControlFlow.Break residual =>
-                                    let r17 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                        aspis_core.state_only_prefix.r0.Challenges
-                                        (core.convert.FromSame
-                                        aspis_r1_cost_probe.r1_wire.Error)
-                                        residual)
+                                    let r17 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                     .done (r17, transcript8)
                                 | core.ops.control_flow.ControlFlow.Break residual =>
-                                  let r16 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                      aspis_core.state_only_prefix.r0.Challenges
-                                      (core.convert.FromSame
-                                      aspis_r1_cost_probe.r1_wire.Error)
-                                      residual)
+                                  let r16 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                   .done (r16, transcript8)
                               | core.ops.control_flow.ControlFlow.Break residual =>
-                                let r15 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                    aspis_core.state_only_prefix.r0.Challenges
-                                    (core.convert.FromSame
-                                    aspis_r1_cost_probe.r1_wire.Error) residual)
+                                let r15 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                                 .done (r15, transcript7)
                             | core.ops.control_flow.ControlFlow.Break residual =>
-                              let r14 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                  aspis_core.state_only_prefix.r0.Challenges
-                                  (core.convert.FromSame
-                                  aspis_r1_cost_probe.r1_wire.Error) residual)
+                              let r14 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                               .done (r14, transcript7)
                           | core.ops.control_flow.ControlFlow.Break residual =>
-                            let r13 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                aspis_core.state_only_prefix.r0.Challenges
-                                (core.convert.FromSame
-                                aspis_r1_cost_probe.r1_wire.Error) residual)
+                            let r13 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                             .done (r13, transcript6)
                         | core.ops.control_flow.ControlFlow.Break residual =>
-                          let r12 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                              aspis_core.state_only_prefix.r0.Challenges
-                              (core.convert.FromSame
-                              aspis_r1_cost_probe.r1_wire.Error) residual)
+                          let r12 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                           .done (r12, transcript6)
                       | core.ops.control_flow.ControlFlow.Break residual =>
-                        let r11 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                            aspis_core.state_only_prefix.r0.Challenges
-                            (core.convert.FromSame
-                            aspis_r1_cost_probe.r1_wire.Error) residual)
+                        let r11 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                         .done (r11, transcript5)
                     | core.ops.control_flow.ControlFlow.Break residual =>
-                      let r10 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                          aspis_core.state_only_prefix.r0.Challenges
-                          (core.convert.FromSame
-                          aspis_r1_cost_probe.r1_wire.Error) residual)
+                      let r10 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                       .done (r10, transcript5)
                   | core.ops.control_flow.ControlFlow.Break residual =>
-                    let r9 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                        aspis_core.state_only_prefix.r0.Challenges
-                        (core.convert.FromSame
-                        aspis_r1_cost_probe.r1_wire.Error) residual)
+                    let r9 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                     .done (r9, transcript4)
                 | core.ops.control_flow.ControlFlow.Break residual =>
-                  let r8 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                      aspis_core.state_only_prefix.r0.Challenges
-                      (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error)
-                      residual)
+                  let r8 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                   .done (r8, transcript4)
               | core.ops.control_flow.ControlFlow.Break residual =>
-                let r7 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                    aspis_core.state_only_prefix.r0.Challenges
-                    (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error)
-                    residual)
+                let r7 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
                 .done (r7, transcript3)
             | core.ops.control_flow.ControlFlow.Break residual =>
-              let r6 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                  aspis_core.state_only_prefix.r0.Challenges
-                  (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error)
-                  residual)
+              let r6 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
               .done (r6, transcript3)
           | core.ops.control_flow.ControlFlow.Break residual =>
-            let r5 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                aspis_core.state_only_prefix.r0.Challenges
-                (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error)
-                residual)
+            let r5 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
             .done (r5, transcript2)
         | core.ops.control_flow.ControlFlow.Break residual =>
-          let r4 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame
-              aspis_r1_cost_probe.r1_wire.Error) residual)
+          let r4 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
           .done (r4, transcript2)
       | core.ops.control_flow.ControlFlow.Break residual =>
-        let r3 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame
-            aspis_r1_cost_probe.r1_wire.Error) residual)
+        let r3 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
         .done (r3, transcript1)
     | core.ops.control_flow.ControlFlow.Break residual =>
-      let r2 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame
-          aspis_r1_cost_probe.r1_wire.Error) residual)
+      let r2 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
       .done (r2, transcript1)
   | core.ops.control_flow.ControlFlow.Break residual =>
-    let r1 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-        aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame
-        aspis_r1_cost_probe.r1_wire.Error) residual)
+    let r1 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_core.state_only_prefix.r0.Challenges (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
     .done (r1, transcript)
 
 /-- All outcomes, with no acceptance or sampler-success premise. -/

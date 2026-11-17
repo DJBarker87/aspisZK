@@ -31,12 +31,10 @@ def semanticRound
     match cf1 with
     | core.ops.control_flow.ControlFlow.Continue val =>
       let boundary ← .ofResult (aspis_r1_cost_probe.r1_semantic.semantic_boundary val)
-      let b ← .ofResult (core.cmp.PartialEq.ne.trait_default
-          aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31 boundary running)
+      let b ← .ofResult (core.cmp.PartialEq.ne.trait_default aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31 boundary running)
       if b
       then
-        .done (core.result.Result.Err (aspis_r1_cost_probe.r1_wire.Error.Boundary
-          round))
+        .done (core.result.Result.Err (aspis_r1_cost_probe.r1_wire.Error.Boundary round))
       else
         let cf2 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r)
         match cf2 with
@@ -49,26 +47,13 @@ def semanticRound
             let value ← .ofResult (aspis_r1_cost_probe.r1_semantic.semantic_value val alpha1 round)
             .done (core.result.Result.Ok (value, alpha1, transcript1))
           | core.ops.control_flow.ControlFlow.Break residual =>
-            .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              (aspis_core.field.QM31 × (Array aspis_core.field.QM31 10#usize)
-              × (aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit))
-              (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error)
-              residual)
+            .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (aspis_core.field.QM31 × (Array aspis_core.field.QM31 10#usize) × (aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit)) (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
         | core.ops.control_flow.ControlFlow.Break residual =>
-          .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            (aspis_core.field.QM31 × (Array aspis_core.field.QM31 10#usize) ×
-            (aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit))
-            (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
+          .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (aspis_core.field.QM31 × (Array aspis_core.field.QM31 10#usize) × (aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit)) (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
     | core.ops.control_flow.ControlFlow.Break residual =>
-      .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-        (aspis_core.field.QM31 × (Array aspis_core.field.QM31 10#usize) ×
-        (aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit))
-        (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
+      .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (aspis_core.field.QM31 × (Array aspis_core.field.QM31 10#usize) × (aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit)) (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
   | core.ops.control_flow.ControlFlow.Break residual =>
-    .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-      (aspis_core.field.QM31 × (Array aspis_core.field.QM31 10#usize) ×
-      (aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit))
-      (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
+    .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual (aspis_core.field.QM31 × (Array aspis_core.field.QM31 10#usize) × (aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit)) (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual)
 
 /-- All outcomes, with no acceptance or sampler-success premise. -/
 theorem semanticRound_source (D : aspis_core.digest.Digest32 Unit)

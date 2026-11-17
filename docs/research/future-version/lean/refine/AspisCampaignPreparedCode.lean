@@ -19,8 +19,7 @@ def preparedNew
     aspis_r1_cost_probe.verifier.Error) × (Array
     aspis_core.field.wide_exact.WideExact 29#usize))
   := do
-  let a ← .ofResult (aspis_r1_cost_probe.r1_wire.SemanticTranscript.impl.state
-      dummy sem.transcript)
+  let a ← .ofResult (aspis_r1_cost_probe.r1_wire.SemanticTranscript.impl.state dummy sem.transcript)
   let t ← Transcript.start a v.variant
   let (gamma, t1) ← Transcript.scalar t 27#u8 v.y1 true
   let a1 ← .ofResult (aspis_core.field.wide_exact.WideExact.to_le_bytes v.inactive)
@@ -39,34 +38,16 @@ def preparedNew
       let s1 ← .ofResult (lift (Array.to_slice (Std.Array.empty Std.U8)))
       let (rho, t6) ← Transcript.scalar_k t5 i1 s1
       let g1 ← .ofResult (aspis_r1_cost_probe.weights.powers 29#usize gamma)
-      let r1 ← .ofResult (aspis_r1_cost_probe.verifier.prepared_claim
-          dummy sem v.y1 v.inactive g1 kappa)
+      let r1 ← .ofResult (aspis_r1_cost_probe.verifier.prepared_claim dummy sem v.y1 v.inactive g1 kappa)
       let cf1 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r1)
       match cf1 with
       | core.ops.control_flow.ControlFlow.Continue val1 =>
-        .done (core.result.Result.Ok
-          {
-            variant := v.variant,
-            roots := sem.roots,
-            gamma,
-            kappa,
-            alpha := (Array.make 2#usize [ alpha0, we ]),
-            rho,
-            queries := val,
-            semantic_alpha := sem.alpha,
-            z := sem.z,
-            claim := val1,
-            state := t6.state
-          }, g1)
+        .done (core.result.Result.Ok { variant := v.variant, roots := sem.roots, gamma, kappa, alpha := (Array.make 2#usize [ alpha0, we ]), rho, queries := val, semantic_alpha := sem.alpha, z := sem.z, claim := val1, state := t6.state }, g1)
       | core.ops.control_flow.ControlFlow.Break residual =>
-        let r2 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            aspis_r1_cost_probe.verifier.Prepared (core.convert.FromSame
-            aspis_r1_cost_probe.verifier.Error) residual)
+        let r2 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_r1_cost_probe.verifier.Prepared (core.convert.FromSame aspis_r1_cost_probe.verifier.Error) residual)
         .done (r2, g1)
     | core.ops.control_flow.ControlFlow.Break residual =>
-      let r1 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          aspis_r1_cost_probe.verifier.Prepared (core.convert.FromSame
-          aspis_r1_cost_probe.verifier.Error) residual)
+      let r1 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_r1_cost_probe.verifier.Prepared (core.convert.FromSame aspis_r1_cost_probe.verifier.Error) residual)
       .done (r1, g)
   else
     let (r, t5) ← Transcript.queries t4 30#u8 v.final_message
@@ -77,34 +58,16 @@ def preparedNew
       let s1 ← .ofResult (lift (Array.to_slice (Std.Array.empty Std.U8)))
       let (rho, t6) ← Transcript.scalar_k t5 i1 s1
       let g1 ← .ofResult (aspis_r1_cost_probe.weights.powers 29#usize gamma)
-      let r1 ← .ofResult (aspis_r1_cost_probe.verifier.prepared_claim
-          dummy sem v.y1 v.inactive g1 kappa)
+      let r1 ← .ofResult (aspis_r1_cost_probe.verifier.prepared_claim dummy sem v.y1 v.inactive g1 kappa)
       let cf1 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r1)
       match cf1 with
       | core.ops.control_flow.ControlFlow.Continue val1 =>
-        .done (core.result.Result.Ok
-          {
-            variant := v.variant,
-            roots := sem.roots,
-            gamma,
-            kappa,
-            alpha := (Array.make 2#usize [ alpha0, we ]),
-            rho,
-            queries := val,
-            semantic_alpha := sem.alpha,
-            z := sem.z,
-            claim := val1,
-            state := t6.state
-          }, g1)
+        .done (core.result.Result.Ok { variant := v.variant, roots := sem.roots, gamma, kappa, alpha := (Array.make 2#usize [ alpha0, we ]), rho, queries := val, semantic_alpha := sem.alpha, z := sem.z, claim := val1, state := t6.state }, g1)
       | core.ops.control_flow.ControlFlow.Break residual =>
-        let r2 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            aspis_r1_cost_probe.verifier.Prepared (core.convert.FromSame
-            aspis_r1_cost_probe.verifier.Error) residual)
+        let r2 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_r1_cost_probe.verifier.Prepared (core.convert.FromSame aspis_r1_cost_probe.verifier.Error) residual)
         .done (r2, g1)
     | core.ops.control_flow.ControlFlow.Break residual =>
-      let r1 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          aspis_r1_cost_probe.verifier.Prepared (core.convert.FromSame
-          aspis_r1_cost_probe.verifier.Error) residual)
+      let r1 ← .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual aspis_r1_cost_probe.verifier.Prepared (core.convert.FromSame aspis_r1_cost_probe.verifier.Error) residual)
       .done (r1, g)
 
 theorem preparedNew_source (D : aspis_core.digest.Digest32 Unit)
