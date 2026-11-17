@@ -88,7 +88,7 @@ theorem terminal_handler_physical_settlement
   have hidentity' : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program master.key
       (masterDirectory (fun key => (before key).copied_data.deref) fallback master.key).identity tokens destination pub.amount
       (some vh) = .ok (.Ok p) := by simpa only [hdir] using hidentity
-  obtain ⟨infos,seeds,v,d,hcall,hstep,rowB,paid⟩ := identity_settlement_physical_paid
+  obtain ⟨infos,seeds,v,d,hcall,hstep,rowB,paid⟩ := identity_settlement_physical_paid findCreate
     eqContract okAnd metas before borrow execute post boundary visibility frame clone program destination
     (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)
     (fun _ => vh) tokens accounts master pub.amount layout.token_start p rt1 rt2 hidentity' hsettle
