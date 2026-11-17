@@ -101,10 +101,10 @@ theorem final_slot (H : Bytes → State) (T : Trace SRun O) :
 /-- Runtime accounting, including preprocessing and repeated adversary asks.
 Honest/sampler/verifier queries stay in T and its prefix logs, without being
 silently reclassified as paid work. -/
-theorem operational_count (H : Bytes → State)
-    (sample : Nat → Fin 1 → Program Bytes State Public)
-    (code : Fin 1 → Public → History → Program Bytes State (JointCall SRun))
-    (nc pc : Nat → Fin 1) (adv : Adversary)
+theorem operational_count {Seed : Type} (H : Bytes → State)
+    (sample : Nat → Seed → Program Bytes State Public)
+    (code : Seed → Public → History → Program Bytes State (JointCall SRun))
+    (nc pc : Nat → Seed) (adv : Adversary)
     (D : LiteralByteProtocol.Decoder) (d : Decision) :
     let T := VisitTrace.experiment D d
       (VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
@@ -113,7 +113,7 @@ theorem operational_count (H : Bytes → State)
   simp only [family,Finset.card_range,paid]
   rw [paid_length,paid_work_counter]
 
-/-- Same count for arbitrary seed type, not a one-seed restriction. -/
+/-- The intended pointwise adversary query budget supplies the count. -/
 theorem experiment_count {Seed : Type} (H : Bytes → State)
     (sample : Nat → Seed → Program Bytes State Public)
     (code : Seed → Public → History → Program Bytes State (JointCall SRun))
@@ -124,9 +124,7 @@ theorem experiment_count {Seed : Type} (H : Bytes → State)
     (eval H (VisitTrace.erase T)).2.1.hashCalls ≤ Q_H →
       (family H T).card ≤ Q_H+1 := by
   intro T budget
-  have count : (family H T).card = (eval H (VisitTrace.erase T)).2.1.hashCalls + 1 := by
-    simp only [family,Finset.card_range,paid]
-    rw [paid_length,paid_work_counter]
+  have count := operational_count H sample code nc pc adv D d
   omega
 
 #print axioms cuts_log
