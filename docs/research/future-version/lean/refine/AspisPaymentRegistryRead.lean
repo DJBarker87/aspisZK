@@ -83,6 +83,7 @@ theorem registry_selection_read (pool : solana_pubkey.Pubkey)
     (h : registry.authenticate_verifier_selection_v1 pool policy accounts selection slot = .ok (.Ok auth)) :
     registryEntryRead accounts selection.verifier_program := by
   unfold registry.authenticate_verifier_selection_v1 at h
+  registry_take
   registry_walk
 
 #print axioms registry_selection_read
