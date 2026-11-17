@@ -80,7 +80,7 @@ private def literal (v : Expr) : MetaM Expr := do
     mkProj ``QuadraticAlgebra 0 (mkProj ``QuadraticAlgebra 1 (mkProj ``QuadraticAlgebra 1 v)),
     mkProj ``QuadraticAlgebra 1 (mkProj ``QuadraticAlgebra 1 (mkProj ``QuadraticAlgebra 1 v))] do
     let d ← withTransparency .all <| reduce (← mkAppM ``ZMod.val #[a])
-    unless d.isNatLit do throwError "nonliteral coordinate"
+    let .lit (.natVal _) := d | throwError "nonliteral coordinate"
     digits := digits.push d
   return mkAppN (mkConst ``AspisRefine.PinnedArithmetic.word) digits
 
@@ -96,7 +96,7 @@ private def proofAt (lhs rhs p : Expr) : MetaM Expr := do
 abbrev Cache := Std.HashMap Expr (Expr × Expr)
 private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
   if let some r := (← get)[e]? then return r
-  if let some name := facts.getState (← getEnv) |>.get? e then
+  if let some name := (facts.getState (← getEnv)).get? e then
     let p := mkConst name
     let some (_,_,rhs) := (← inferType p).eq? | throwError "invalid terminal fact"
     modify fun s => s.insert e (rhs,p)
@@ -122,7 +122,7 @@ private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
       let mut key := op
       for w in vals do key := key ++ ";" ++ (← digitsKey w)
       if op == "pow" then key := key ++ ";" ++ toString args[1]!.natLit!
-      let some name := cells.getState (← getEnv) |>.get? key
+      let some name := (cells.getState (← getEnv)).get? key
         | throwError "missing named terminal cell {key}"
       let cell := mkConst name
       let some (_,_,rhs) := (← inferType cell).eq? | throwError "invalid cell theorem"
