@@ -42,6 +42,11 @@ def hash : Input → R0P.Digest M31Exact
   | .owner sk => R0P.ownerKey sk
   | .note t => R0P.noteCommitment t.1 t.2.1 t.2.2.1 t.2.2.2
 
+theorem hash_noteInput (p : Public) (w : Wspend) :
+    hash (.note (noteInput p w)) = note p w := by
+  unfold hash noteInput note
+  rfl
+
 /-- Equal serialized field inputs imply equal structured inputs. -/
 theorem words_injective : Function.Injective words := by
   intro a b h
@@ -86,13 +91,13 @@ theorem collision_candidate (p q : Public) (w z : Wspend)
     (h : NoteCommitmentCollision p q w z ∨ OwnerKeyCollision w z) :
     ∃ c ∈ candidates (p,w) (q,z), Valid c := by
   rcases h with h | h
-  · refine ⟨(.note (noteInput p w), .note (noteInput q z)), by simp [candidates], ?_⟩
+  · refine ⟨(.note (noteInput p w), .note (noteInput q z)), List.mem_cons_self, ?_⟩
     have hn : noteInput p w ≠ noteInput q z := by
-      simpa only [noteInput, Prod.mk.injEq] using h.2
+      simpa only [ne_eq, noteInput, Prod.mk.injEq] using h.2
     refine ⟨fun e => hn (Input.note.inj e), rfl, ?_⟩
-    change note p w = note q z
+    rw [hash_noteInput, hash_noteInput]
     exact h.1
-  · exact ⟨(.owner w.sk, .owner z.sk), by simp [candidates],
+  · exact ⟨(.owner w.sk, .owner z.sk), List.mem_cons_of_mem _ List.mem_cons_self,
       fun e => h.1 (Input.owner.inj e), rfl, h.2⟩
 
 /-- One extractor invocation for an existing accepted position, using exactly
@@ -236,6 +241,7 @@ theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
   exact (noteReuse_le_success D s k).trans
     ((le_add_of_nonneg_left hn).trans (add_le_add bound (le_refl (successProbability D s k))))
 
+#check @hash_noteInput
 #check @words_injective
 #check @valid_encoded
 #check @B_succeeds
@@ -250,6 +256,7 @@ theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
 #check @noteReuse_le_success
 #check @failure_nonneg
 #check @reduction_bound
+#print axioms hash_noteInput
 #print axioms words_injective
 #print axioms valid_encoded
 #print axioms B_succeeds
