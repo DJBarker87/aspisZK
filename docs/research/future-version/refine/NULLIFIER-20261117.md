@@ -549,7 +549,17 @@ No limit increase or memory-killed retry occurred. Failed diagnostic outputs
 include generated placeholder/self dependencies and are NOT accepted proof
 evidence; the final exit-0 attempt has only standard axioms.
 
-LANDING_PENDING
+Landing review at `9dd1ccaafc7`:
+`python3 /Users/dominic/aspis-lead-infra/review_landing.py HEAD future-version`,
+exit 0. Trial merge is conflict-free and adds exactly the one new Lean
+module and the round-2 JSON receipt, plus this appended record. No changes
+outside the permitted paths, no unsound constructs, no raised limits, no
+attribution lines. 1/1 changed Lean source has its exact hash, clean exit-0
+compile and X20 evidence; no exit-0 entry for the committed source contains
+an admission. Historical failed attempts are reported separately by the
+reviewer and are not accepted audits. Full review stdout/stderr is retained
+in the new JSON. The retired bind-first counter is informational; X20 is the
+applicable environment check.
 
 Out of scope: the Poseidon parameters and security estimate; the source link;
 the STATE marker invariant. The reduction is model-only. No Rust or emitted
