@@ -56,20 +56,20 @@ noncomputable section
 namespace AspisRefine.Pool.VaultConfig.FreezeGap10
 open Aeneas Aeneas.Std AspisX2 Primitive3
 
-/-- The prefix is mint+owner+amount+delegate; state is byte 108, tail is
+/-- The front is mint+owner+amount+delegate; state is byte 108, tail is
 native reserve+delegated amount+close authority. All remain symbolic. -/
-def freezeData10 (prefix tail : List U8) (state : U8) : List U8 :=
-  prefix ++ [state] ++ tail
+def freezeData10 (front tail : List U8) (state : U8) : List U8 :=
+  front ++ [state] ++ tail
 
 /-- State byte 108 is visible as byte 100 of configurationBytes: precisely
 8 amount bytes were removed. No concrete large term is reduced. -/
 theorem state_visible10 (account : account_write.AccountCopyV1)
-    (prefix tail : List U8) (state : U8)
-    (prefixLength : prefix.length = 108)
-    (bytes : account.copied_data.deref.val = freezeData10 prefix tail state) :
+    (front tail : List U8) (state : U8)
+    (prefixLength : front.length = 108)
+    (bytes : account.copied_data.deref.val = freezeData10 front tail state) :
     ((configurationBytes account).2.drop 100).head? = some state := by
   simp only [configurationBytes,bytes,freezeData10]
-  have short : 64 ≤ prefix.length := by omega
+  have short : 64 ≤ front.length := by omega
   simp [List.take_append,List.drop_append,prefixLength,
     List.length_take,Nat.min_eq_left short]
 
@@ -77,15 +77,15 @@ theorem state_visible10 (account : account_write.AccountCopyV1)
 state byte have different configurationBytes, even with IDENTICAL program owner
 and all other bytes. The shape is the standard 165-byte legacy account. -/
 theorem freeze_changes_configuration10 (before after : account_write.AccountCopyV1)
-    (prefix tail : List U8)
-    (prefixLength : prefix.length = 108) (tailLength : tail.length = 56)
-    (beforeBytes : before.copied_data.deref.val = freezeData10 prefix tail (1#u8))
-    (afterBytes : after.copied_data.deref.val = freezeData10 prefix tail (2#u8)) :
+    (front tail : List U8)
+    (prefixLength : front.length = 108) (tailLength : tail.length = 56)
+    (beforeBytes : before.copied_data.deref.val = freezeData10 front tail (1#u8))
+    (afterBytes : after.copied_data.deref.val = freezeData10 front tail (2#u8)) :
     configurationBytes after ≠ configurationBytes before := by
   intro equal
   have observed := congrArg (fun c => (c.2.drop 100).head?) equal
-  rw [state_visible10 after prefix tail (2#u8) prefixLength afterBytes,
-    state_visible10 before prefix tail (1#u8) prefixLength beforeBytes] at observed
+  rw [state_visible10 after front tail (2#u8) prefixLength afterBytes,
+    state_visible10 before front tail (1#u8) prefixLength beforeBytes] at observed
   have scalar := congrArg (fun x : U8 => x.val) (Option.some.inj observed)
   contradiction
 
@@ -96,26 +96,26 @@ hypothesis of a configuration difference. Mint freeze authorization and actual
 Token execution are source-semantics facts discussed in the record, not a
 fabricated realization of an opaque emitted call. -/
 theorem freeze_copy_exists10 (before : account_write.AccountCopyV1)
-    (prefix tail : List U8)
-    (prefixLength : prefix.length = 108) (tailLength : tail.length = 56)
-    (beforeBytes : before.copied_data.deref.val = freezeData10 prefix tail (1#u8)) :
+    (front tail : List U8)
+    (prefixLength : front.length = 108) (tailLength : tail.length = 56)
+    (beforeBytes : before.copied_data.deref.val = freezeData10 front tail (1#u8)) :
     ∃ after : account_write.AccountCopyV1,
       after.copied_owner = before.copied_owner ∧
       after.copied_lamports = before.copied_lamports ∧
-      after.copied_data.deref.val = freezeData10 prefix tail (2#u8) ∧
+      after.copied_data.deref.val = freezeData10 front tail (2#u8) ∧
       configurationBytes after ≠ configurationBytes before := by
-  have bound : (freezeData10 prefix tail (2#u8)).length ≤ Usize.max := by
+  have bound : (freezeData10 front tail (2#u8)).length ≤ Usize.max := by
     have old := before.copied_data.property
     change before.copied_data.deref.val.length ≤ Usize.max at old
     rw [beforeBytes] at old
     simpa only [freezeData10,List.length_append,List.length_singleton] using old
   let after : account_write.AccountCopyV1 :=
-    { before with copied_data := alloc.vec.Vec.from (freezeData10 prefix tail (2#u8)) bound }
-  have bytes : after.copied_data.deref.val = freezeData10 prefix tail (2#u8) := by
+    { before with copied_data := alloc.vec.Vec.from (freezeData10 front tail (2#u8)) bound }
+  have bytes : after.copied_data.deref.val = freezeData10 front tail (2#u8) := by
     change (alloc.vec.Vec.from _ bound).val = _
     exact alloc.vec.Vec.from_val _ _
   exact ⟨after,rfl,rfl,bytes,
-    freeze_changes_configuration10 before after prefix tail prefixLength tailLength beforeBytes bytes⟩
+    freeze_changes_configuration10 before after front tail prefixLength tailLength beforeBytes bytes⟩
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
