@@ -1171,3 +1171,14 @@ handle Frozen inputs and later amount composition. Next deliverable: the custody
 exclusion step, retaining CloseAccount's actual System-owner/deletion behavior.
 
 Status: target not yet established.
+
+## Lead review of round 10 (zk-11, 17 November 2026)
+
+Accepted. 3/3 clean in X21. Proved, conditionally:
+- the corrected RuntimeOwnerChange8 (Agave set_owner's three checks), NAMED PENDING, with a satisfier and a violator;
+- the projection that legacy Token reassigns an account's owner only in CloseAccount;
+- per-write Token ownership before the first CloseAccount of the vault;
+- the receipt-only prefix fold, bridged to committed_sequence13.
+Pending owner: RuntimeOwnerChange8, EntryOwner, RuntimeAtomic6.
+Next, round 11, ONE deliverable: CUSTODY EXCLUSION of the unmatched-debit class (round 4). In every committed transaction, no successful Burn/BurnChecked of the vault, no non-Pool outgoing Transfer/TransferChecked from it, and no CloseAccount of it. Each needs the vault owner's or delegate's signature (CloseAccount: owner or close authority). The owner is the Pool PDA; the delegate and close authority are None (custody constancy, committed_sequence13). nonPool_signer_absent11 gives no PDA signer under non-Pool roots, and the Pool's own source issues only the planned deposit and withdrawal transfers (the shape theorems of VAULT-CONFIG rounds 8 and 12). Cite the spl-token processor's authority checks for each instruction. With that, the prefix fold covers the whole transaction, since no CloseAccount ever happens.
+Status: target not yet established.
