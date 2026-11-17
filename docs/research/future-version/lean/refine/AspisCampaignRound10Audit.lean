@@ -1,4 +1,4 @@
-import AspisCampaignScanBoundary
+import AspisCampaignBoundaryReplay
 import AspisStage2TransportOCALib
 import AspisX2.Funs
 import AspisCampaignObservedBound
@@ -27,6 +27,10 @@ set_option pp.universes true
 #print axioms AspisCampaign.InputBoundary.scan_rejection_replay
 #check @AspisCampaign.InputBoundary.outside_inputImage_iff
 #print axioms AspisCampaign.InputBoundary.outside_inputImage_iff
+#check @AspisCampaign.InputBoundary.verifier_outside_admission
+#print axioms AspisCampaign.InputBoundary.verifier_outside_admission
+#check @AspisCampaign.InputBoundary.boundary_result_replay
+#print axioms AspisCampaign.InputBoundary.boundary_result_replay
 #print AspisCampaign.SourceObservations.VerifierResultFactorisation
 #print AspisCampaign.SourceObservations.EntryResultFactorisation
 #check @AspisContracts.CoreArraySliceOps.sliceArrayNe
