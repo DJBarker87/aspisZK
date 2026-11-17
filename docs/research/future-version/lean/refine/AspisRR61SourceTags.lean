@@ -10,7 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace Round57 Round58 Round59 Round50
-open AspisR1 OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortBatchDraft
+open AspisR1 OraclePortStoredExperimentC4
 attribute [local instance] Classical.propDecidable
 
 /-- Tags on the original occurrence stream. Calls retain all read widths. -/
@@ -55,7 +55,8 @@ theorem tags_invoke {O : Type} (H : Bytes → State) (n c : Nat)
   simp only [VisitTrace.invoke,scan_seq,scan_lift_simulator,List.nil_append,
     VisitTrace.erase_lift,track_eval,scan,sourceTags,List.flatMap_cons]
   rw [tags_seq,tags_lift,track_eval]
-  simp only [VisitTrace.run]
+  simp only [VisitTrace.run,VisitTrace.erase_lift,track_eval,scan,sourceTags,List.flatMap_cons]
+  change List.replicate _ _ ++ sourceTags _ = _
   have good := track_agrees H (code t x h) h agree
   rw [track_eval] at good
   rw [tail _ _ good,logged.1]
@@ -84,7 +85,7 @@ theorem tags_game (H : Bytes → State) (n c : Nat)
   | prove_h i k ih =>
     simp only [VisitTrace.game,scan_seq,VisitTrace.erase_lift,track_eval]
     rw [scan_lift_outside H .sampler (by decide),sourceTags,List.flatMap_append]
-    rw [tags_seq,tags_lift,track_eval]
+    rw [tags_seq,tags_lift,VisitTrace.erase_lift,track_eval]
     have good := track_agrees H (sample i (nc j)) h agree
     rw [track_eval] at good
     rw [← sourceTags,tags_outside]
@@ -109,6 +110,7 @@ theorem operational_tags (H : Bytes → State) (n c : Nat)
   rw [tags_seq,tags_seq]
   simp only [VisitTrace.run,List.append_nil]
   rw [← sourceTags,head,tags_lift,tags_outside]
+  simp [scan,sourceTags]
 
 #print axioms operational_tags
 #print axioms tags_seq
