@@ -531,6 +531,8 @@ import AspisPinnedFirstResiduals
 #print axioms AspisRefine.PinnedArithmetic.First00Slot3Spine
 #check @AspisRefine.PinnedArithmetic.First00Slot3Actual
 #print axioms AspisRefine.PinnedArithmetic.First00Slot3Actual
+#check @AspisRefine.PinnedArithmetic.first_circle_coordinates
+#print axioms AspisRefine.PinnedArithmetic.first_circle_coordinates
 #check @AspisRefine.PinnedArithmetic.CirclePower237
 #print axioms AspisRefine.PinnedArithmetic.CirclePower237
 #check @AspisRefine.PinnedArithmetic.CirclePower474
