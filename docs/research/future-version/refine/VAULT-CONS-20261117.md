@@ -1976,3 +1976,16 @@ Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input co
 Handoff: proved the emitted non-top gate cannot succeed and any returned nested log is empty with an error result. Audited the successful-only adopted endpoint domain; defined the permitted **NAMED PENDING RuntimePoolNestedOutcome15** for exactly the rejected-source/raw-success path, with satisfier/violator; proved effective nested-frame identity and suppression of all committed-effect descendants conditional on it. No per-root or per-transaction conservation established. Validation: two final exact-source focused X21 compiles/eight audits, all six attempts retained; reused 1,390 hash-matching dependency artifacts, no unchanged gates. Remaining: instantiate/discharge the narrow nested outcome link, derive complete non-Pool-root nonnegative amount accounting, and specialize full SPL arithmetic to computed top-level Pool folds. Next deliverable remains the same requested hybrid per-root equations and committed-transaction composition, without raw CPI exactness or a new amount-preservation premise.
 
 Status: target not yet established.
+
+## Lead review of round 15 (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X21.
+- The source part of (B) is PROVED: the nested gate rejects before every handler, and the returned log is empty (processor.rs:1087-1100 and 1248-1265, with heights from RuntimeStackHeight row 66 and SdkConstant row 30).
+- The adopted endpoint row covers SUCCESSFUL calls only, so it does not tie a source rejection to the raw call's failure. The lane defined the narrowest possible fallback: RuntimePoolNestedOutcome15, NAMED PENDING. "Raw success at a nested Pool frame implies emitted processor success." Given it, nested_effective_identity15 gives success = false, post = before, and no occurrences.
+- RuntimeCpiExact13 is UNNECESSARY on the hybrid route. I am asking the other lead to withdraw it from the owner batch. The row file stays as a record, marked unused.
+Note on RuntimePoolNestedOutcome15: it says the deployed Pool's success matches its emitted code at that boundary. That is an instance of the deployed-program-equals-emission trust (compiler and translation rows, 10 November trust boundary), not a new kind of trust. Whether an adopted row already covers it is for the other lead's records to answer.
+Next, round 16, ONE deliverable:
+(A) top-level Pool root amount accounting via the adopted RuntimeFaithful31 endpoint plus source shape;
+(B) full non-Pool root accounting (vault change = U ≥ 0, using nested_effective_identity15);
+then per-committed-transaction conservation A_post + W = A_pre + D + U.
+Status: target not yet established.
