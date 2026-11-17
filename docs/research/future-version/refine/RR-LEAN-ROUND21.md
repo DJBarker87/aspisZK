@@ -2640,3 +2640,10 @@ path changes, unsound constructs, raised limits, oversized blobs, co-author
 lines or clean-source exit-0 sorryAx entries. Failed draft diagnostics are
 retained as history. Full landing output is in RR-LEAN-ROUND29-LANDING.json.
 This metadata-only addition changes no Lean source or proof claim.
+
+## Lead review of round 29 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved: the selected opening estimate from the EXISTING model bounds (as directed) and the exact decomposition of the full verifier block / row terminal. review_landing.py: 2/2 clean.
+Open: the operational sampler attachment, the charged verifier-prefix reduction, fresh-KS transport, adaptive reuse (m = 88), and the absolute/normalised endpoint with its admissible (Q_H, Q_P, c) region.
+Note: the environment cutover (X20) is imminent, so W/p0/HOLD will go up briefly. Pause compiles while it is up; after it lifts, use the new environment paths from the host note.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
