@@ -10,7 +10,7 @@ open AspisR1 OraclePortCompactDraft
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw
 open AspisV8R15.ExactTowerBase
-attribute [local irreducible] FinalRows.causalState
+attribute [local irreducible] AspisR33.transcriptR33
 
 /-- Native scalar equality preserves the sample and continuation used by the
 certificate schedule; it need not identify unused block coordinates. -/
@@ -52,7 +52,7 @@ theorem certificate_schedule_model_replay
   let st := FinalRows.causalState D X mpub (codecModelBytes proof) parsed H
   change finalRoundSchedule J certificate n b (st (34+b)) = finalRoundSchedule H certificate n b (st (34+b))
   induction n generalizing b with
-  | zero => rfl
+  | zero => simp only [finalRoundSchedule]
   | succ n ih =>
     change finalRoundSchedule J certificate (n+1) b (st (34+b)) = _
     rw [finalRoundSchedule,finalRoundSchedule]
@@ -60,6 +60,7 @@ theorem certificate_schedule_model_replay
     · cases epair : finalRoundPairModel (finalRoundBytes certificate b) with
       | none => rfl
       | some pair =>
+        rcases pair with ⟨c0,c2⟩
         obtain ⟨m,hm,hf⟩ := FinalRows.context_certificate_messages D X pub proof H mpub parsed p g q i ctx certificate hc b (by omega)
         have hr : (finalRoundRow b).val = 34+b := by
           simp only [finalRoundRow,U8.ofNatCore_val_eq,Nat.mod_eq_of_lt (by omega : 34+b < 256)]
@@ -69,11 +70,9 @@ theorem certificate_schedule_model_replay
         have next := (FinalRows.causal_final_step D X mpub (codecModelBytes proof) parsed H q
           (34+b) (by omega) (by omega) (finalRoundRow b) hr (finalRoundBytes certificate b) m hm hf).2
         have tail := ih (b+1) (by omega)
-        rw [congrArg Prod.snd duplex]
-        change (match finalRoundSchedule J certificate n (b+1) _ with
-          | .abort => .abort | .parse s => .parse s
-          | .done rs s => .done ((R0P.SemSource.qm31Sample (finalRoundDuplex J (st (34+b)) (finalRoundRow b) (finalRoundBytes certificate b)).1,pair)::rs) s) = _
-        rw [congrArg Prod.fst duplex]
+        obtain ⟨sampleEq,stateEq⟩ := Prod.mk.inj duplex
+        dsimp only
+        rw [stateEq,sampleEq]
         have next' : (finalRoundDuplex H (st (34+b)) (finalRoundRow b) (finalRoundBytes certificate b)).2 = st (34+(b+1)) := by
           simpa only [show 34+(b+1) = (34+b)+1 by omega] using next.symm
         rw [next',tail]
