@@ -1,0 +1,96 @@
+--- AspisPaymentProcess.lean:payment_process_final_step:before
++++ AspisPaymentProcess.lean:payment_process_final_step:after
+@@ -1,4 +1,5 @@
+ theorem payment_process_final_step
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+--- AspisPoolDirectoryScope.lean:identity_plan_shared_model:before
++++ AspisPoolDirectoryScope.lean:identity_plan_shared_model:after
+@@ -1,4 +1,5 @@
+ theorem identity_plan_shared_model
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+     (preData : solana_pubkey.Pubkey → Slice U8)
+--- AspisPoolFixedIds.lean:authority_check_stored_address:before
++++ AspisPoolFixedIds.lean:authority_check_stored_address:after
+@@ -1,4 +1,5 @@
+ theorem authority_check_stored_address
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+     (program pool key owner authority : solana_pubkey.Pubkey)
+--- AspisPoolFixedIds.lean:identity_plan_fixed_keys:before
++++ AspisPoolFixedIds.lean:identity_plan_fixed_keys:after
+@@ -1,4 +1,5 @@
+ theorem identity_plan_fixed_keys
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+     (program pool destination : solana_pubkey.Pubkey)
+--- AspisPoolHandlerPhysicalSettlement.lean:terminal_handler_physical_settlement:before
++++ AspisPoolHandlerPhysicalSettlement.lean:terminal_handler_physical_settlement:after
+@@ -1,4 +1,5 @@
+ theorem terminal_handler_physical_settlement
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+--- AspisPoolHandlerStep.lean:terminal_handler_settlement_step:before
++++ AspisPoolHandlerStep.lean:terminal_handler_settlement_step:after
+@@ -1,4 +1,5 @@
+ theorem terminal_handler_settlement_step
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+--- AspisPoolPhysicalSettlement.lean:identity_settlement_physical_paid:before
++++ AspisPoolPhysicalSettlement.lean:identity_settlement_physical_paid:after
+@@ -1,4 +1,5 @@
+ theorem identity_settlement_physical_paid
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+     (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+--- AspisPoolPlanWorld.lean:identity_plan_model:before
++++ AspisPoolPlanWorld.lean:identity_plan_model:after
+@@ -1,4 +1,5 @@
+ theorem identity_plan_model
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+     (preData : solana_pubkey.Pubkey → Slice U8)
+--- AspisPoolPublicPhysicalSettlement.lean:terminal_process_physical_settlement:before
++++ AspisPoolPublicPhysicalSettlement.lean:terminal_process_physical_settlement:after
+@@ -1,4 +1,5 @@
+ theorem terminal_process_physical_settlement
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+--- AspisPoolStepWorld.lean:identity_settlement_step:before
++++ AspisPoolStepWorld.lean:identity_settlement_step:after
+@@ -1,4 +1,5 @@
+ theorem identity_settlement_step
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+     (preData : solana_pubkey.Pubkey → Slice U8)
+--- AspisPoolWholeHandlerStep.lean:terminal_handler_final_step:before
++++ AspisPoolWholeHandlerStep.lean:terminal_handler_final_step:after
+@@ -1,4 +1,5 @@
+ theorem terminal_handler_final_step
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+--- AspisPoolWholeProcessStep.lean:terminal_process_final_step:before
++++ AspisPoolWholeProcessStep.lean:terminal_process_final_step:after
+@@ -1,4 +1,5 @@
+ theorem terminal_process_final_step
++    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
+     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)

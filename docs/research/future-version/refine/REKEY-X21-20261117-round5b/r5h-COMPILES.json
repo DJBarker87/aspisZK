@@ -1,0 +1,58 @@
+[
+  {
+    "source_sha256": "2103e04a506608e9dca691423b60cc025861343ab213bfacc727209409e3e641",
+    "module": "AspisPoolFixedIds",
+    "order": 1,
+    "attempt": "REKEY-X21-r5h-001-1794943397271668085",
+    "source_revision": "95fd4ed057be84962689eab5f2f59936921f30cb",
+    "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+    "command": [
+      "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+      "-j1",
+      "-M7000",
+      "-DElab.async=false",
+      "-R",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src",
+      "-o",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21/AspisPoolFixedIds.olean",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPoolFixedIds.lean"
+    ],
+    "axioms_command": [
+      "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+      "-j1",
+      "-M7000",
+      "-DElab.async=false",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/audit/1.lean"
+    ],
+    "scope_command": [
+      "bash",
+      "/home/dombarker/project-offloads/future-version-20261111/fv_slot.sh",
+      "REKEY-X21-r5h-001-1794943397271668085",
+      "600",
+      "bash",
+      "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/r5h-module-receipts/001/run.sh"
+    ],
+    "hold_checked_absent_utc": "2026-11-17T19:23:17Z",
+    "exit": 1,
+    "receipt": {
+      "time.log": "Command exited with non-zero status 1\n\tCommand being timed: \"timeout 600 bash /home/dombarker/project-offloads/future-version-20261111/p0/rekey/r5h-module-receipts/001/run.sh\"\n\tUser time (seconds): 1.73\n\tSystem time (seconds): 0.38\n\tPercent of CPU this job got: 100%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.12\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 2768684\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 70062\n\tVoluntary context switches: 529\n\tInvoluntary context switches: 57\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 24\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 1\n",
+      "scope_wall": "1794943397.293235782 1794943399.466443697\n",
+      "slot.txt": "slot 1\ncpus 0-3\ncap 8G high 6144M\n",
+      "stdout.log": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPoolFixedIds.lean:116:6: error: Type mismatch: After simplification, term\n  have this := hc\u271d;\n  this\n has type\n  \u2191hints.vault_authority = \u2191canonicalBump\nbut is expected to have type\n  hints.vault_authority = canonicalBump\n'AspisRefine.Pool.resultKey_ok' depends on axioms: [propext, Classical.choice, Quot.sound, solana_pubkey.Pubkey]\n'AspisRefine.Pool.stored_match_address' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq]\n'AspisRefine.Pool.vault_check_stored_address' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref]\n'AspisRefine.Pool.authority_check_stored_address' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_sdk_ids.system_program.id,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref]\n'AspisRefine.Pool.identity_plan_fixed_keys' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.system_program.id,\n core.result.Result.is_ok_and,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]\n",
+      "cgroup_memory_peak": "289570816\n",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "argv.txt": "bash\n/home/dombarker/project-offloads/future-version-20261111/p0/rekey/r5h-module-receipts/001/run.sh\n",
+      "stderr.log": "",
+      "exit": "1\n",
+      "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+      "admission.log": "2026-11-17T19:23:17Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=58122481664 load=0 admit\n"
+    },
+    "compile_log": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPoolFixedIds.lean:116:6: error: Type mismatch: After simplification, term\n  have this := hc\u271d;\n  this\n has type\n  \u2191hints.vault_authority = \u2191canonicalBump\nbut is expected to have type\n  hints.vault_authority = canonicalBump\n'AspisRefine.Pool.resultKey_ok' depends on axioms: [propext, Classical.choice, Quot.sound, solana_pubkey.Pubkey]\n'AspisRefine.Pool.stored_match_address' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq]\n'AspisRefine.Pool.vault_check_stored_address' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref]\n'AspisRefine.Pool.authority_check_stored_address' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_sdk_ids.system_program.id,\n core.result.Result.is_ok_and,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref]\n'AspisRefine.Pool.identity_plan_fixed_keys' depends on axioms: [propext,\n sorryAx,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.system_program.id,\n core.result.Result.is_ok_and,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]\n",
+    "axioms_log": "",
+    "compile_exit": 1,
+    "status": "failed",
+    "first_error": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPoolFixedIds.lean:116:6: error: Type mismatch: After simplification, term",
+    "controller_source_revision": "current-fixed",
+    "provenance": "exact committed source revision verified by sha256; controller shorthand retained separately"
+  }
+]
