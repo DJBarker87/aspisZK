@@ -1,7 +1,8 @@
 # Round 75 — sampler charge and input-binding stop
 
-Base: d3d5fb59c32 (origin/future-version fetched and merged first; already up
-to date). Client pin: aee17fea8c4c1a015fe04de70cef1a283be2519e.
+Initial HEAD: d3d5fb59c32. origin/future-version was fetched and merged first
+(already up to date). Before landing, also merged the advanced origin at
+1ddf4e3bf13 into bc17d46449d. Imported RR dependencies did not change. Client pin: aee17fea8c4c1a015fe04de70cef1a283be2519e.
 Read the complete /Users/dominic/ZK/AGENTS.md, round-55 obligation list and
 round-74 DESIGN RULING. This is a partial result on obligation 8.
 

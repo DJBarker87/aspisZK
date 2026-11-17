@@ -35,7 +35,8 @@ for p in sorted((root.parent/'lean/refine').glob('AspisRR75*.lean')):
     parts.append('```\n\n')
 (root/'RR-LEAN-ROUND75-STATEMENTS.md').write_text(''.join(parts))
 data['sources']=sources
-data['merged_origin_future_version']='d3d5fb59c32'
+data['initial_head']='d3d5fb59c32'
+data['final_merged_origin_future_version']='1ddf4e3bf13'
 data['client_pin']='aee17fea8c4c1a015fe04de70cef1a283be2519e'
 (root/'RR-LEAN-ROUND75-INPUTS.json').write_text(json.dumps(data,indent=2)+'\n')
 for a in attempts:
