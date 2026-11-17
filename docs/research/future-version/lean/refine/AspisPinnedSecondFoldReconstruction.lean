@@ -48,21 +48,26 @@ theorem second_channels (V : Fin 262144 → WideExact) (i : Fin 65536)
   rw [hv]
   exact SecondFoldRestoration.channel_encode_decode c i
 
+/-- Cubic curve evaluation, proved before specializing the tower instance. -/
+theorem cubic_horner {K : Type} [Field K] (c : Fin 4 → K) (alpha : K) :
+    AspisV5FunctionalBatching.batchedDiscrepancy c alpha =
+      horner alpha (List.ofFn c) := by
+  rw [horner_ofFn]
+  simp [AspisV5FunctionalBatching.batchedDiscrepancy,Fin.sum_univ_succ]
+  ring
+
 /-- The four-channel curve is a symbolic Horner evaluation. -/
 theorem second_curve_horner (V : Fin 262144 → WideExact) (i : Fin 65536)
     (c : Fin 4 → WideExact) (alpha : WideExact)
     (hc : (fun s => SecondFoldRestoration.channels V s i) = c) :
     curveValue (SecondFoldRestoration.channels V) alpha i =
       horner alpha (List.ofFn c) := by
-  rw [horner_ofFn]
   change AspisV5FunctionalBatching.batchedDiscrepancy
     (fun s => SecondFoldRestoration.channels V s i) alpha = _
   rw [hc]
-  simp only [AspisV5FunctionalBatching.batchedDiscrepancy,Fin.sum_univ_succ,
-    Fin.val_zero,Fin.val_succ,pow_zero,mul_one]
-  change c 0 + c 1*alpha + c 2*alpha^2 + c 3*alpha^3 =
-    c 0 + (c 1*alpha + (c 2*alpha^2 + (c 3*alpha^3 + 0)))
-  ring
+  exact cubic_horner c alpha
+
+#print axioms cubic_horner
 
 /-- Normalize the four evaluation slots before using concrete field cells. -/
 theorem radix4_evaluate_normalized {K : Type} [Field K]
@@ -71,7 +76,7 @@ theorem radix4_evaluate_normalized {K : Type} [Field K]
       ![(a+x2*c)+x0*(b+x2*d),(a+x2*c)+(-x0)*(b+x2*d),
         (a-x2*c)+x1*(b-x2*d),(a-x2*c)+(-x1)*(b-x2*d)] := by
   funext t
-  fin_cases t <;> simp only [radix4Evaluate,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> ring
+  fin_cases t <;> simp [radix4Evaluate] <;> ring
 
 #print axioms radix4_evaluate_normalized
 #print axioms second_channels
