@@ -43,6 +43,10 @@ theorem afterstate_encode_validated (a : PoolV1PairVerifiedAfterstateV1)
     simp [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
 
+open Lean Elab Tactic in
+elab "aswire_mark" label:str : conv => do
+  IO.FS.writeFile ("/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-conv-1794912059588404000-" ++ label.getString) "checked\n"
+
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 500000 in
 /-- Exact afterstate byte image with all twenty digests kept symbolic. -/
@@ -56,8 +60,11 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
   have hf : a.next_frontier.val.length = 20 := by have := a.next_frontier.property; scalar_tac
   conv_lhs =>
     unfold encode_pool_v1_pair_verified_afterstate_v1
+    aswire_mark "unfold"
     rw [hv]
+    aswire_mark "validate"
     simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
+    aswire_mark "branch"
     simp [Aeneas.Std.bind_ok,Aeneas.Std.uncurry,Aeneas.Std.lift,
       verifier_digest_image,
       core.array.Array.index_mut,core.ops.index.IndexMutSlice,
@@ -74,8 +81,10 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
       core.slice.Slice.iter,core.iter.traits.iterator.Iterator.enumerate.trait_default,
       core.iter.traits.iterator.Iterator.enumerate.default,
       List.take_of_length_le]
+    aswire_mark "prefix"
     arg 1
     rw [verifier_frontier_image_native a.next_frontier]
+    aswire_mark "loop"
   conv_lhs =>
     simp only [Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_ok]
   conv_rhs => unfold afterstateWire
