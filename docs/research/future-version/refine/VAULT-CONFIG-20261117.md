@@ -253,3 +253,14 @@ Open:
 - the fold induction.
 PAUSED. The pin moved on chain to 25693841f3e (POOL-R3A). The checkpoint and terminal handler paths these WRITE facts unfold are in the changed caller set, so further Pool-side rounds against the pre-R3A emission would be partly wasted. This lane resumes after the X21 cutover and the Stream A re-key pass, which will recompile rounds 1-6 against the R3A emission and list any failures.
 Status: target not yet established.
+
+## Lead review of round 7 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X21, the current pin. Proved: the actual terminal WRITE-suffix induction and its connection to the endpoint.
+Open:
+- configuration preservation over the CPI PREFIX: the Token, System and verifier CPIs before the writes, composing rounds 4-5 over the terminal log;
+- the physical predecessor correspondence for the other handlers;
+- the full RuntimeFaithfulPool6 composition.
+EntryOwner and RuntimeAtomic6 remain named and pending.
+Next, round 8, ONE deliverable: the terminal handler's CPI-prefix preservation, composed with round 7, giving the COMPLETE terminal-handler configuration invariant under RuntimeFaithful31. Other handlers come after.
+Status: target not yet established.
