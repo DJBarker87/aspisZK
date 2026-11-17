@@ -278,14 +278,32 @@ theorem completed_single_wellformed (x : Public) (t : Tree) (l : Leaf)
   refine ⟨?_,?_,?_⟩
   · intro u q saved
     have eq : u = t ∧ q = l := by simpa [Round49.Saved,completedSingle] using saved
-    rcases eq with ⟨rfl,rfl⟩
+    rcases eq with ⟨eu,eq⟩
+    subst u
+    subst q
     refine ⟨0,.leaf 0 l,1,root,valid,by decide,rfl,?_⟩
     intro j q
     cases j with
-    | zero => simp [SRun.eventAt,completedSingle,TreeBuild.leaves]
+    | zero =>
+      simp only [SRun.eventAt,completedSingle,List.getElem?_cons_zero,Option.some.injEq,
+        SEvent.commit.injEq,TreeBuild.leaves,List.mem_singleton,Prod.mk.injEq,true_and]
+      constructor
+      · rintro ⟨v,p,c,o,⟨_,eq,_,_,_,_⟩,same⟩
+        exact ⟨rfl,eq.symm⟩
+      · rintro ⟨_,eq⟩
+        subst q
+        exact ⟨l.label,false,false,(l.label,[]),⟨rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl⟩
     | succ j =>
       cases j with
-      | zero => simp [SRun.eventAt,completedSingle,TreeBuild.leaves]
+      | zero =>
+      simp only [SRun.eventAt,completedSingle,List.getElem?_cons_zero,Option.some.injEq,
+        SEvent.commit.injEq,TreeBuild.leaves,List.mem_singleton,Prod.mk.injEq,true_and]
+      constructor
+      · rintro ⟨v,p,c,o,⟨_,eq,_,_,_,_⟩,same⟩
+        exact ⟨rfl,eq.symm⟩
+      · rintro ⟨_,eq⟩
+        subst q
+        exact ⟨l.label,false,false,(l.label,[]),⟨rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl⟩
       | succ j => simp [SRun.eventAt,completedSingle,TreeBuild.leaves]
   · intro j id u level index le re a b answer pole commit origin atEvent
     cases j with
