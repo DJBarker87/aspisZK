@@ -89,8 +89,7 @@ theorem terminal_accept (H : Bytes → State) (G : Trace SRun Outcome)
     exact projection.symm
   have ok : (eval J (VisitTrace.erase T)).2.2 = true := by rw [replay]; exact accepted
   have actual : z.2.1.2 = true := by
-    rw [congrArg Prod.snd (run_projection H T)]
-    exact accepted
+    exact (congrArg (fun w : AspisRR.Run => w.2.2) (run_projection H T)).trans accepted
   refine ⟨actual,?_⟩
   simpa only [T,VisitTrace.erase_experiment,AspisRR.experiment,eval_bind,eval,out,
     terminal,J] using ok
