@@ -23,32 +23,38 @@ theorem SecondEncoder12Double0 : doubledFactor ((word 551477562 0 0 0 0 0 0 0)) 
   have h : doubledFactor (551477562 : ZMod AspisCircleGroupOrder.P) 1 = 1583344558 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (608255002778927687) 1583344558 2147483647).mpr (by norm_num))
   have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
   rw [NaturalEmbedding.map_doubledFactor] at hm
-  simpa only [embedded_scalar_word] using hm
+  rw [show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (551477562:ZMod AspisCircleGroupOrder.P) = (word 551477562 0 0 0 0 0 0 0) from embedded_scalar_word 551477562,show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (1583344558:ZMod AspisCircleGroupOrder.P) = (word 1583344558 0 0 0 0 0 0 0) from embedded_scalar_word 1583344558] at hm
+  exact hm
 theorem SecondEncoder12Double1 : doubledFactor ((word 1583344558 0 0 0 0 0 0 0)) 1 = (word 593766554 0 0 0 0 0 0 0) := by
   have h : doubledFactor (1583344558 : ZMod AspisCircleGroupOrder.P) 1 = 593766554 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (5013959978696430727) 593766554 2147483647).mpr (by norm_num))
   have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
   rw [NaturalEmbedding.map_doubledFactor] at hm
-  simpa only [embedded_scalar_word] using hm
+  rw [show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (1583344558:ZMod AspisCircleGroupOrder.P) = (word 1583344558 0 0 0 0 0 0 0) from embedded_scalar_word 1583344558,show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (593766554:ZMod AspisCircleGroupOrder.P) = (word 593766554 0 0 0 0 0 0 0) from embedded_scalar_word 593766554] at hm
+  exact hm
 theorem SecondEncoder12Double2 : doubledFactor ((word 593766554 0 0 0 0 0 0 0)) 1 = (word 1225990766 0 0 0 0 0 0 0) := by
   have h : doubledFactor (593766554 : ZMod AspisCircleGroupOrder.P) 1 = 1225990766 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (705117441298069831) 1225990766 2147483647).mpr (by norm_num))
   have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
   rw [NaturalEmbedding.map_doubledFactor] at hm
-  simpa only [embedded_scalar_word] using hm
+  rw [show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (593766554:ZMod AspisCircleGroupOrder.P) = (word 593766554 0 0 0 0 0 0 0) from embedded_scalar_word 593766554,show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (1225990766:ZMod AspisCircleGroupOrder.P) = (word 1225990766 0 0 0 0 0 0 0) from embedded_scalar_word 1225990766] at hm
+  exact hm
 theorem SecondEncoder12Double3 : doubledFactor ((word 1225990766 0 0 0 0 0 0 0)) 1 = (word 224033483 0 0 0 0 0 0 0) := by
   have h : doubledFactor (1225990766 : ZMod AspisCircleGroupOrder.P) 1 = 224033483 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (3006106716634533511) 224033483 2147483647).mpr (by norm_num))
   have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
   rw [NaturalEmbedding.map_doubledFactor] at hm
-  simpa only [embedded_scalar_word] using hm
+  rw [show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (1225990766:ZMod AspisCircleGroupOrder.P) = (word 1225990766 0 0 0 0 0 0 0) from embedded_scalar_word 1225990766,show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (224033483:ZMod AspisCircleGroupOrder.P) = (word 224033483 0 0 0 0 0 0 0) from embedded_scalar_word 224033483] at hm
+  exact hm
 theorem SecondEncoder12Double4 : doubledFactor ((word 224033483 0 0 0 0 0 0 0)) 1 = (word 1645050813 0 0 0 0 0 0 0) := by
   have h : doubledFactor (224033483 : ZMod AspisCircleGroupOrder.P) 1 = 1645050813 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (100382003010222577) 1645050813 2147483647).mpr (by norm_num))
   have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
   rw [NaturalEmbedding.map_doubledFactor] at hm
-  simpa only [embedded_scalar_word] using hm
+  rw [show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (224033483:ZMod AspisCircleGroupOrder.P) = (word 224033483 0 0 0 0 0 0 0) from embedded_scalar_word 224033483,show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (1645050813:ZMod AspisCircleGroupOrder.P) = (word 1645050813 0 0 0 0 0 0 0) from embedded_scalar_word 1645050813] at hm
+  exact hm
 theorem SecondEncoder12Double5 : doubledFactor ((word 1645050813 0 0 0 0 0 0 0)) 1 = (word 406560988 0 0 0 0 0 0 0) := by
   have h : doubledFactor (1645050813 : ZMod AspisCircleGroupOrder.P) 1 = 406560988 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (5412384354703921937) 406560988 2147483647).mpr (by norm_num))
   have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
   rw [NaturalEmbedding.map_doubledFactor] at hm
-  simpa only [embedded_scalar_word] using hm
+  rw [show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (1645050813:ZMod AspisCircleGroupOrder.P) = (word 1645050813 0 0 0 0 0 0 0) from embedded_scalar_word 1645050813,show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (406560988:ZMod AspisCircleGroupOrder.P) = (word 406560988 0 0 0 0 0 0 0) from embedded_scalar_word 406560988] at hm
+  exact hm
 theorem SecondEncoder12Twice0 : doubledFactor (word 551477562 0 0 0 0 0 0 0) 2 = (word 593766554 0 0 0 0 0 0 0) := by
   rw [show (2:Nat) = 1+1 from rfl,AspisV5FriNaturalBasisRadix4.doubledFactor_add,SecondEncoder12Double0,SecondEncoder12Double1]
 theorem SecondEncoder12Twice2 : doubledFactor (word 593766554 0 0 0 0 0 0 0) 2 = (word 224033483 0 0 0 0 0 0 0) := by
@@ -94,7 +100,9 @@ theorem SecondEncoder12N2_0 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 0+16*(4*j.val+0) = 0+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate00]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate00]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨16+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -102,7 +110,9 @@ theorem SecondEncoder12N2_0 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 0+16*(4*j.val+1) = 16+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate16]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate16]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨32+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -110,7 +120,9 @@ theorem SecondEncoder12N2_0 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 0+16*(4*j.val+2) = 32+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate32]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate32]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨48+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -118,7 +130,9 @@ theorem SecondEncoder12N2_0 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 0+16*(4*j.val+3) = 48+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate48]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate48]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_0Even SecondEncoder12N2_0Odd) SecondEncoder12N2_0Join
 theorem SecondEncoder12N2_4Even : (word 826798254 1904578664 1291927052 1994897758 289426841 727445281 869799204 1927009626) + (word 224033483 0 0 0 0 0 0 0) * (word 1427230089 1648723266 2446663 1517011596 2000549500 628428508 932028528 208088860) = (word 1650665297 1033647727 1262065766 263754408 652373739 293858645 1556567327 1917110218) := by
   exact scalar_horner_cells 224033483 826798254 1904578664 1291927052 1994897758 289426841 727445281 869799204 1927009626 1427230089 1648723266 2446663 1517011596 2000549500 628428508 932028528 208088860 1650665297 1033647727 1262065766 263754408 652373739 293858645 1556567327 1917110218
@@ -159,7 +173,9 @@ theorem SecondEncoder12N2_4 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 4+16*(4*j.val+0) = 4+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate04]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate04]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨20+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -167,7 +183,9 @@ theorem SecondEncoder12N2_4 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 4+16*(4*j.val+1) = 20+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate20]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate20]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨36+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -175,7 +193,9 @@ theorem SecondEncoder12N2_4 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 4+16*(4*j.val+2) = 36+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate36]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate36]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨52+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -183,7 +203,9 @@ theorem SecondEncoder12N2_4 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 4+16*(4*j.val+3) = 52+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate52]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate52]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_4Even SecondEncoder12N2_4Odd) SecondEncoder12N2_4Join
 theorem SecondEncoder12N2_8Even : (word 40985726 2077261552 815186184 1221210842 1266598038 1679999064 600855812 1700107522) + (word 224033483 0 0 0 0 0 0 0) * (word 2032020984 1186504707 368739285 347985122 1258351098 1129109443 119468654 1066674864) = (word 1025160762 2078772538 759023501 107194127 812681776 695740027 1515006836 1689078804) := by
   exact scalar_horner_cells 224033483 40985726 2077261552 815186184 1221210842 1266598038 1679999064 600855812 1700107522 2032020984 1186504707 368739285 347985122 1258351098 1129109443 119468654 1066674864 1025160762 2078772538 759023501 107194127 812681776 695740027 1515006836 1689078804
@@ -224,7 +246,9 @@ theorem SecondEncoder12N2_8 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 8+16*(4*j.val+0) = 8+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate08]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate08]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨24+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -232,7 +256,9 @@ theorem SecondEncoder12N2_8 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 8+16*(4*j.val+1) = 24+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate24]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate24]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨40+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -240,7 +266,9 @@ theorem SecondEncoder12N2_8 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 8+16*(4*j.val+2) = 40+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate40]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate40]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨56+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -248,7 +276,9 @@ theorem SecondEncoder12N2_8 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 8+16*(4*j.val+3) = 56+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate56]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate56]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_8Even SecondEncoder12N2_8Odd) SecondEncoder12N2_8Join
 theorem SecondEncoder12N2_12Even : (word 791729310 1099013888 1545474896 546014370 1055382302 600854957 2017071000 1058194325) + (word 224033483 0 0 0 0 0 0 0) * (word 770888467 789102194 1194338439 133011904 1639320894 179525265 1889270345 1780791738) = (word 130967280 2066684418 1686225570 1938664490 1418819166 1683937231 1469694618 858484886) := by
   exact scalar_horner_cells 224033483 791729310 1099013888 1545474896 546014370 1055382302 600854957 2017071000 1058194325 770888467 789102194 1194338439 133011904 1639320894 179525265 1889270345 1780791738 130967280 2066684418 1686225570 1938664490 1418819166 1683937231 1469694618 858484886
@@ -289,7 +319,9 @@ theorem SecondEncoder12N2_12 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 12+16*(4*j.val+0) = 12+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate12]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate12]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨28+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -297,7 +329,9 @@ theorem SecondEncoder12N2_12 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 12+16*(4*j.val+1) = 28+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate28]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate28]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨44+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -305,7 +339,9 @@ theorem SecondEncoder12N2_12 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 12+16*(4*j.val+2) = 44+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate44]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate44]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨60+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -313,7 +349,9 @@ theorem SecondEncoder12N2_12 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 12+16*(4*j.val+3) = 60+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate60]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate60]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_12Even SecondEncoder12N2_12Odd) SecondEncoder12N2_12Join
 theorem SecondEncoder12N1_0Even : (word 127703322 1854637919 264981762 1525980706 955391976 785057821 118387627 1489760138) + (word 593766554 0 0 0 0 0 0 0) * (word 1593535888 657219952 1953740421 1241405366 494298123 1522814137 1088597424 1255866424) = (word 176034878 1493986941 1293067331 1429685191 255685560 1362807432 1967075509 1797604896) := by
   exact scalar_horner_cells 593766554 127703322 1854637919 264981762 1525980706 955391976 785057821 118387627 1489760138 1593535888 657219952 1953740421 1241405366 494298123 1522814137 1088597424 1255866424 176034878 1493986941 1293067331 1429685191 255685560 1362807432 1967075509 1797604896
@@ -419,7 +457,9 @@ theorem SecondEncoder12N2_1 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 1+16*(4*j.val+0) = 1+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate01]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate01]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨17+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -427,7 +467,9 @@ theorem SecondEncoder12N2_1 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 1+16*(4*j.val+1) = 17+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate17]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate17]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨33+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -435,7 +477,9 @@ theorem SecondEncoder12N2_1 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 1+16*(4*j.val+2) = 33+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate33]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate33]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨49+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -443,7 +487,9 @@ theorem SecondEncoder12N2_1 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 1+16*(4*j.val+3) = 49+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate49]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate49]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_1Even SecondEncoder12N2_1Odd) SecondEncoder12N2_1Join
 theorem SecondEncoder12N2_5Even : (word 701766016 1786921711 929497062 45896138 1452004862 952601227 536486153 158584055) + (word 224033483 0 0 0 0 0 0 0) * (word 1365805159 507202732 734531367 1262848629 1131543424 67322234 1552721576 1738479331) = (word 1080918688 1504799695 428531208 2094605243 366118114 736085267 866520284 589334671) := by
   exact scalar_horner_cells 224033483 701766016 1786921711 929497062 45896138 1452004862 952601227 536486153 158584055 1365805159 507202732 734531367 1262848629 1131543424 67322234 1552721576 1738479331 1080918688 1504799695 428531208 2094605243 366118114 736085267 866520284 589334671
@@ -484,7 +530,9 @@ theorem SecondEncoder12N2_5 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 5+16*(4*j.val+0) = 5+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate05]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate05]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨21+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -492,7 +540,9 @@ theorem SecondEncoder12N2_5 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 5+16*(4*j.val+1) = 21+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate21]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate21]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨37+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -500,7 +550,9 @@ theorem SecondEncoder12N2_5 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 5+16*(4*j.val+2) = 37+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate37]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate37]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨53+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -508,7 +560,9 @@ theorem SecondEncoder12N2_5 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 5+16*(4*j.val+3) = 53+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate53]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate53]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_5Even SecondEncoder12N2_5Odd) SecondEncoder12N2_5Join
 theorem SecondEncoder12N2_9Even : (word 1738068416 1038636041 1981653355 1620136026 1954754734 1932749779 1253966448 1154563041) + (word 224033483 0 0 0 0 0 0 0) * (word 919343220 499620580 1936402594 675935549 1080748348 573538804 1303715547 1571772747) = (word 1304468341 105128315 477267476 1723586376 239149035 1244052917 975907617 1552863382) := by
   exact scalar_horner_cells 224033483 1738068416 1038636041 1981653355 1620136026 1954754734 1932749779 1253966448 1154563041 919343220 499620580 1936402594 675935549 1080748348 573538804 1303715547 1571772747 1304468341 105128315 477267476 1723586376 239149035 1244052917 975907617 1552863382
@@ -549,7 +603,9 @@ theorem SecondEncoder12N2_9 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 9+16*(4*j.val+0) = 9+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate09]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate09]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨25+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -557,7 +613,9 @@ theorem SecondEncoder12N2_9 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 9+16*(4*j.val+1) = 25+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate25]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate25]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨41+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -565,7 +623,9 @@ theorem SecondEncoder12N2_9 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 9+16*(4*j.val+2) = 41+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate41]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate41]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨57+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -573,7 +633,9 @@ theorem SecondEncoder12N2_9 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 9+16*(4*j.val+3) = 57+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate57]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate57]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_9Even SecondEncoder12N2_9Odd) SecondEncoder12N2_9Join
 theorem SecondEncoder12N2_13Even : (word 2040755468 716815140 1477303637 773613905 1592352310 281416948 631311106 1835926509) + (word 224033483 0 0 0 0 0 0 0) * (word 1958184019 1834450816 1665574902 1894693592 1896311131 662530775 324417899 1624795963) = (word 1150555471 1883702017 1375183713 875402693 1019735479 618195548 855637469 402495918) := by
   exact scalar_horner_cells 224033483 2040755468 716815140 1477303637 773613905 1592352310 281416948 631311106 1835926509 1958184019 1834450816 1665574902 1894693592 1896311131 662530775 324417899 1624795963 1150555471 1883702017 1375183713 875402693 1019735479 618195548 855637469 402495918
@@ -614,7 +676,9 @@ theorem SecondEncoder12N2_13 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 13+16*(4*j.val+0) = 13+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate13]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate13]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨29+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -622,7 +686,9 @@ theorem SecondEncoder12N2_13 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 13+16*(4*j.val+1) = 29+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate29]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate29]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨45+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -630,7 +696,9 @@ theorem SecondEncoder12N2_13 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 13+16*(4*j.val+2) = 45+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate45]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate45]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨61+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -638,7 +706,9 @@ theorem SecondEncoder12N2_13 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 13+16*(4*j.val+3) = 61+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate61]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate61]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_13Even SecondEncoder12N2_13Odd) SecondEncoder12N2_13Join
 theorem SecondEncoder12N1_1Even : (word 317613346 1171569714 1993775978 455213995 185442573 1141631459 630070542 1886105377) + (word 593766554 0 0 0 0 0 0 0) * (word 1112173142 691262740 637554072 504856824 161443853 2052472150 265766037 2030333847) = (word 1916536091 729969678 17226333 849236487 1295397151 787320467 2103044260 1274564693) := by
   exact scalar_horner_cells 593766554 317613346 1171569714 1993775978 455213995 185442573 1141631459 630070542 1886105377 1112173142 691262740 637554072 504856824 161443853 2052472150 265766037 2030333847 1916536091 729969678 17226333 849236487 1295397151 787320467 2103044260 1274564693
@@ -744,7 +814,9 @@ theorem SecondEncoder12N2_2 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 2+16*(4*j.val+0) = 2+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate02]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate02]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨18+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -752,7 +824,9 @@ theorem SecondEncoder12N2_2 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 2+16*(4*j.val+1) = 18+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate18]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate18]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨34+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -760,7 +834,9 @@ theorem SecondEncoder12N2_2 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 2+16*(4*j.val+2) = 34+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate34]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate34]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨50+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -768,7 +844,9 @@ theorem SecondEncoder12N2_2 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 2+16*(4*j.val+3) = 50+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate50]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate50]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_2Even SecondEncoder12N2_2Odd) SecondEncoder12N2_2Join
 theorem SecondEncoder12N2_6Even : (word 1734560868 546381972 1639882131 1252371562 893595628 1094481224 76206554 443509071) + (word 224033483 0 0 0 0 0 0 0) * (word 1400394723 422684986 1748176610 103254916 107062810 1179612014 1103261431 804441243) = (word 2102081688 949800920 396752425 1166709751 94943281 289484428 1733083335 670569399) := by
   exact scalar_horner_cells 224033483 1734560868 546381972 1639882131 1252371562 893595628 1094481224 76206554 443509071 1400394723 422684986 1748176610 103254916 107062810 1179612014 1103261431 804441243 2102081688 949800920 396752425 1166709751 94943281 289484428 1733083335 670569399
@@ -809,7 +887,9 @@ theorem SecondEncoder12N2_6 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 6+16*(4*j.val+0) = 6+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate06]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate06]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨22+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -817,7 +897,9 @@ theorem SecondEncoder12N2_6 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 6+16*(4*j.val+1) = 22+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate22]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate22]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨38+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -825,7 +907,9 @@ theorem SecondEncoder12N2_6 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 6+16*(4*j.val+2) = 38+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate38]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate38]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨54+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -833,7 +917,9 @@ theorem SecondEncoder12N2_6 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 6+16*(4*j.val+3) = 54+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate54]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate54]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_6Even SecondEncoder12N2_6Odd) SecondEncoder12N2_6Join
 theorem SecondEncoder12N2_10Even : (word 81466254 1563301421 217830750 1781109876 1736384049 144298571 839653157 1077327547) + (word 224033483 0 0 0 0 0 0 0) * (word 1077550674 1865434086 1617690904 189370635 1377716938 1338708756 227398819 1443889058) = (word 2129362978 558172431 530924531 2057980278 180211724 1460961900 311516857 1084757495) := by
   exact scalar_horner_cells 224033483 81466254 1563301421 217830750 1781109876 1736384049 144298571 839653157 1077327547 1077550674 1865434086 1617690904 189370635 1377716938 1338708756 227398819 1443889058 2129362978 558172431 530924531 2057980278 180211724 1460961900 311516857 1084757495
@@ -874,7 +960,9 @@ theorem SecondEncoder12N2_10 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 10+16*(4*j.val+0) = 10+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate10]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate10]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨26+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -882,7 +970,9 @@ theorem SecondEncoder12N2_10 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 10+16*(4*j.val+1) = 26+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate26]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate26]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨42+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -890,7 +980,9 @@ theorem SecondEncoder12N2_10 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 10+16*(4*j.val+2) = 42+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate42]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate42]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨58+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -898,7 +990,9 @@ theorem SecondEncoder12N2_10 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 10+16*(4*j.val+3) = 58+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate58]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate58]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_10Even SecondEncoder12N2_10Odd) SecondEncoder12N2_10Join
 theorem SecondEncoder12N2_14Even : (word 957752921 125264841 891846573 610486465 2109076135 49218582 372688874 8561597) + (word 224033483 0 0 0 0 0 0 0) * (word 1004505928 1022597149 1565631316 1432639353 1457205385 158525068 1613242693 976766208) = (word 1632169780 1823254522 1442794700 454483215 1625317801 1830741598 858658680 1142307113) := by
   exact scalar_horner_cells 224033483 957752921 125264841 891846573 610486465 2109076135 49218582 372688874 8561597 1004505928 1022597149 1565631316 1432639353 1457205385 158525068 1613242693 976766208 1632169780 1823254522 1442794700 454483215 1625317801 1830741598 858658680 1142307113
@@ -939,7 +1033,9 @@ theorem SecondEncoder12N2_14 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 14+16*(4*j.val+0) = 14+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate14]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate14]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨30+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -947,7 +1043,9 @@ theorem SecondEncoder12N2_14 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 14+16*(4*j.val+1) = 30+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate30]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate30]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨46+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -955,7 +1053,9 @@ theorem SecondEncoder12N2_14 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 14+16*(4*j.val+2) = 46+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate46]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate46]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨62+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -963,7 +1063,9 @@ theorem SecondEncoder12N2_14 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 14+16*(4*j.val+3) = 62+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate62]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate62]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_14Even SecondEncoder12N2_14Odd) SecondEncoder12N2_14Join
 theorem SecondEncoder12N1_2Even : (word 1982461072 1913545819 1196485639 83539792 814250409 584122902 1235002875 2067525534) + (word 593766554 0 0 0 0 0 0 0) * (word 2059782303 310902484 346768510 1034339982 1749134382 918564058 468073295 189655337) = (word 1972085384 1671331761 2046480617 886583520 1404880586 2075750654 183727217 648855678) := by
   exact scalar_horner_cells 593766554 1982461072 1913545819 1196485639 83539792 814250409 584122902 1235002875 2067525534 2059782303 310902484 346768510 1034339982 1749134382 918564058 468073295 189655337 1972085384 1671331761 2046480617 886583520 1404880586 2075750654 183727217 648855678
@@ -1069,7 +1171,9 @@ theorem SecondEncoder12N2_3 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 3+16*(4*j.val+0) = 3+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate03]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate03]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨19+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1077,7 +1181,9 @@ theorem SecondEncoder12N2_3 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 3+16*(4*j.val+1) = 19+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate19]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate19]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨35+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1085,7 +1191,9 @@ theorem SecondEncoder12N2_3 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 3+16*(4*j.val+2) = 35+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate35]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate35]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨51+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1093,7 +1201,9 @@ theorem SecondEncoder12N2_3 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 3+16*(4*j.val+3) = 51+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate51]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate51]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_3Even SecondEncoder12N2_3Odd) SecondEncoder12N2_3Join
 theorem SecondEncoder12N2_7Even : (word 569767527 1427717573 1504072235 766459532 1136083084 527494939 376967863 1273957856) + (word 224033483 0 0 0 0 0 0 0) * (word 1353093512 731853579 67160740 1619860889 236269217 1263539210 832904608 769335086) = (word 295705220 1343551094 2028737329 881669561 432934747 383579552 871542098 1719754388) := by
   exact scalar_horner_cells 224033483 569767527 1427717573 1504072235 766459532 1136083084 527494939 376967863 1273957856 1353093512 731853579 67160740 1619860889 236269217 1263539210 832904608 769335086 295705220 1343551094 2028737329 881669561 432934747 383579552 871542098 1719754388
@@ -1134,7 +1244,9 @@ theorem SecondEncoder12N2_7 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 7+16*(4*j.val+0) = 7+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate07]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate07]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨23+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1142,7 +1254,9 @@ theorem SecondEncoder12N2_7 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 7+16*(4*j.val+1) = 23+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate23]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate23]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨39+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1150,7 +1264,9 @@ theorem SecondEncoder12N2_7 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 7+16*(4*j.val+2) = 39+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate39]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate39]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨55+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1158,7 +1274,9 @@ theorem SecondEncoder12N2_7 : naturalEval (fun j : Fin 4 => FinalMessageValues �
     change 7+16*(4*j.val+3) = 55+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate55]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate55]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_7Even SecondEncoder12N2_7Odd) SecondEncoder12N2_7Join
 theorem SecondEncoder12N2_11Even : (word 1706684148 921988922 1154085551 662839737 1908473997 360723301 765506805 1449232563) + (word 224033483 0 0 0 0 0 0 0) * (word 1339962493 1073833835 520806336 1910940601 598849932 1244099351 2020040453 2037057138) = (word 1966614083 1957024247 2110254101 1666715516 1292706462 1483987250 540216259 974171004) := by
   exact scalar_horner_cells 224033483 1706684148 921988922 1154085551 662839737 1908473997 360723301 765506805 1449232563 1339962493 1073833835 520806336 1910940601 598849932 1244099351 2020040453 2037057138 1966614083 1957024247 2110254101 1666715516 1292706462 1483987250 540216259 974171004
@@ -1199,7 +1317,9 @@ theorem SecondEncoder12N2_11 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 11+16*(4*j.val+0) = 11+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate11]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate11]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨27+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1207,7 +1327,9 @@ theorem SecondEncoder12N2_11 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 11+16*(4*j.val+1) = 27+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate27]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate27]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨43+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1215,7 +1337,9 @@ theorem SecondEncoder12N2_11 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 11+16*(4*j.val+2) = 43+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate43]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate43]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨59+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1223,7 +1347,9 @@ theorem SecondEncoder12N2_11 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 11+16*(4*j.val+3) = 59+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate59]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate59]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_11Even SecondEncoder12N2_11Odd) SecondEncoder12N2_11Join
 theorem SecondEncoder12N2_15Even : (word 1739234899 1697759587 959978287 1273913376 1086921205 2138272825 1925879882 1533915518) + (word 224033483 0 0 0 0 0 0 0) * (word 1773492390 1851153202 1624910221 909678176 2081799927 1049870639 1464528567 94345376) = (word 1243228641 809019870 1286659717 98529620 1037117835 1555777545 560622100 680404859) := by
   exact scalar_horner_cells 224033483 1739234899 1697759587 959978287 1273913376 1086921205 2138272825 1925879882 1533915518 1773492390 1851153202 1624910221 909678176 2081799927 1049870639 1464528567 94345376 1243228641 809019870 1286659717 98529620 1037117835 1555777545 560622100 680404859
@@ -1264,7 +1390,9 @@ theorem SecondEncoder12N2_15 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 15+16*(4*j.val+0) = 15+64*j.val
     omega
   rw [hl0]
-  rw [natural_eval_one,final_coordinate15]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate15]
   have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨31+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1272,7 +1400,9 @@ theorem SecondEncoder12N2_15 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 15+16*(4*j.val+1) = 31+64*j.val
     omega
   rw [hl1]
-  rw [natural_eval_one,final_coordinate31]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate31]
   have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨47+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1280,7 +1410,9 @@ theorem SecondEncoder12N2_15 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 15+16*(4*j.val+2) = 47+64*j.val
     omega
   rw [hl2]
-  rw [natural_eval_one,final_coordinate47]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate47]
   have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨63+64*j.val,by omega⟩) := by
     funext j
     apply congrArg FinalMessageValues
@@ -1288,7 +1420,9 @@ theorem SecondEncoder12N2_15 : naturalEval (fun j : Fin 4 => FinalMessageValues 
     change 15+16*(4*j.val+3) = 63+64*j.val
     omega
   rw [hl3]
-  rw [natural_eval_one,final_coordinate63]
+  rw [natural_eval_one]
+  simp only [Fin.val_zero,Nat.mul_zero,Nat.add_zero]
+  rw [final_coordinate63]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 1645050813 0 0 0 0 0 0 0)*b) SecondEncoder12N2_15Even SecondEncoder12N2_15Odd) SecondEncoder12N2_15Join
 theorem SecondEncoder12N1_3Even : (word 1633377153 360871868 1062864580 1067109961 84294549 1262765197 1075880861 1723232691) + (word 593766554 0 0 0 0 0 0 0) * (word 1074842059 1148605849 1869329213 697195771 972708861 1054458975 1353204626 693126409) = (word 822030397 801360728 331875317 743401243 433908970 1685059446 20789494 163162063) := by
   exact scalar_horner_cells 593766554 1633377153 360871868 1062864580 1067109961 84294549 1262765197 1075880861 1723232691 1074842059 1148605849 1869329213 697195771 972708861 1054458975 1353204626 693126409 822030397 801360728 331875317 743401243 433908970 1685059446 20789494 163162063
@@ -1425,7 +1559,8 @@ theorem SecondEncoder12Actual : ConcreteProjection.secondEncoder FinalMessageVal
   unfold ConcreteProjection.secondEncoder
   change naturalEval FinalMessageValues (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (AspisV5FriReleasedLineGeometry.storedLine16X ⟨54992,by omega⟩)) = _
   rw [SecondEncoder12X]
-  simpa only [Nat.one_mul,Nat.zero_add,embedded_scalar_word] using SecondEncoder12N0_0
+  rw [show algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (551477562:ZMod AspisCircleGroupOrder.P) = (word 551477562 0 0 0 0 0 0 0) from embedded_scalar_word 551477562,Second12Value]
+  simpa only [Nat.one_mul,Nat.zero_add] using SecondEncoder12N0_0
 #print axioms SecondEncoder12X
 #print axioms SecondEncoder12Actual
 end AspisRefine.PinnedArithmetic
