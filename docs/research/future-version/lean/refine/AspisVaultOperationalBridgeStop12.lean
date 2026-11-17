@@ -93,7 +93,7 @@ theorem selected_vault_counterexample12
     apply List.mem_filter.mpr
     constructor
     · simp [testRoot12,occurrences6]
-    · exact touch
+    · simpa only [decide_eq_true_eq,touches6] using touch
   intro empty
   rw [empty] at member
   exact List.not_mem_nil member
