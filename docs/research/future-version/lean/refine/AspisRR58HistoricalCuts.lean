@@ -31,7 +31,11 @@ theorem information_append (a b : List Cell) (id : CommitmentId) (root : State) 
 theorem outside_information (source : VisitTrace.Origin) (log : List (Bytes × State))
     (id : CommitmentId) (root : State) :
     information (log.map (fun av => Cell.outside source av.1 av.2)) log.length id root = ∅ := by
-  simp [information,Cell.visible,List.flatMap_map]
+  have taken : (log.map (fun av => Cell.outside source av.1 av.2)).take log.length =
+      log.map (fun av => Cell.outside source av.1 av.2) := by
+    rw [List.take_map,List.take_length]
+  simp only [information,taken,List.flatMap_map,Function.comp_def,Cell.visible]
+  simp
 
 /-- The precise terminal historical cut is before verifier work. Full-trace
 and pre-verifier unions agree even though all verifier occurrences remain in
