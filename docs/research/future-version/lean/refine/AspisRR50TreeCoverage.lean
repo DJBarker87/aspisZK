@@ -70,8 +70,21 @@ theorem eventAt_split (r : SRun) (j : Nat) (e : SEvent)
     (atEvent : r.eventAt j = some e) :
     ∃ before after, r.events = before ++ e :: after ∧ before.length = j := by
   have atEvent' : r.events[j]? = some e := atEvent
-  obtain ⟨before,after,eq,len⟩ := List.getElem?_eq_some_iff.mp atEvent'
-  exact ⟨before,after,eq,len⟩
+  have split : ∀ (es : List SEvent) (i : Nat), es[i]? = some e →
+      ∃ before after, es = before ++ e :: after ∧ before.length = i := by
+    intro es
+    induction es with
+    | nil => intro i hit; simp at hit
+    | cons a es ih =>
+      intro i hit
+      cases i with
+      | zero =>
+        have eq : a = e := Option.some.inj hit
+        exact ⟨[],es,by simp [eq],rfl⟩
+      | succ i =>
+        obtain ⟨before,after,eq,len⟩ := ih i hit
+        exact ⟨a::before,after,by simp [eq],by simp [len]⟩
+  exact split r.events j atEvent' 
 
 /-- Every covered leaf gives the exact syntactic receipt needed by the
 provenance classifier; metadata equality is independent of address equality. -/
