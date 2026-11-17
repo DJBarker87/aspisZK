@@ -44,7 +44,7 @@ theorem pinned_semantic_terminal_of_recorded
       queries (AspisOneTx.take33 tr) = some pinnedQueries ∧
       input pinnedParsed pinnedQueries (AspisOneTx.take33 tr) = some i ∧
       LiteralOpeningView.read (typedRows pinnedParsed pinnedQueries (AspisOneTx.take33 tr)) = some view ∧
-      R3SemanticRemainingJoins.terminal pinnedDecodedPublic view i.data = pinnedSemanticLastValue := by
+      R3SemanticRemainingJoins.terminal i.decoded view i.data = pinnedSemanticLastValue := by
   dsimp only
   obtain ⟨i,hq,hi,hm,_,_⟩ := pinned_source_input_of_recorded D E H hrecord
   obtain ⟨view,hv,hd⟩ := pinned_matching_read_of_recorded D E H hrecord
@@ -52,6 +52,13 @@ theorem pinned_semantic_terminal_of_recorded
       (LiteralTranscript.erasePrefix (pinnedTranscript D E H 40))) = pinnedReadRows D E H := by
     rw [pinned_transcript_messages]
     exact Messages.typedRows_take33 _ _ _
+  have hp := (input_fields pinnedParsed pinnedQueries (AspisOneTx.take33
+      (LiteralTranscript.erasePrefix (pinnedTranscript D E H 40))) i hi).1.1
+  change SemanticPublicWire.parsePublic (pinnedTranscript D E H 40).statement.pubBytes = some i.decoded at hp
+  rw [AspisR33.transcript_statement] at hp
+  change SemanticPublicWire.parsePublic publicBytes = some i.decoded at hp
+  have hdecoded : i.decoded = pinnedDecodedPublic :=
+    Option.some.inj (hp.symm.trans pinned_public_parse)
   rw [he,hd] at hm
   have same := (Option.some.inj hm).symm
   have hy : i.data.Y = PinnedY := by
@@ -60,7 +67,8 @@ theorem pinned_semantic_terminal_of_recorded
   refine ⟨i,view,hq,hi,?_,?_⟩
   · rw [he]
     exact hv
-  · exact terminal_common_value view i.data
+  · rw [hdecoded]
+    exact terminal_common_value view i.data
       (terminal_common_challenges_of_recorded D E H hrecord view hv) hy
 
 #print axioms terminal_common_value
