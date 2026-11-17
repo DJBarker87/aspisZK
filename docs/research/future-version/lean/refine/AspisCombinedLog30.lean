@@ -17,7 +17,7 @@ theorem rootWrites_log {R : Type} (page : solana_account_info.AccountInfo)
   all_goals
     have he := Result.ok_injective h
     cases he
-    simp only [List.append_assoc]
+    try simp only [List.append_assoc]
     refine ⟨?_, ?_, ?_⟩
     rotate_left
     · apply congrArg (List.append initial)
@@ -39,7 +39,7 @@ theorem terminalWrites_log {R : Type} (accounts : Slice solana_account_info.Acco
     cases he
     obtain ⟨writes,hl,hw⟩ := rootWrites_log _ _ _ _ (by assumption)
     rw [hl]
-    simp only [List.append_assoc]
+    try simp only [List.append_assoc]
     refine ⟨?_, ?_, ?_⟩
     rotate_left
     · apply congrArg (List.append initial)
