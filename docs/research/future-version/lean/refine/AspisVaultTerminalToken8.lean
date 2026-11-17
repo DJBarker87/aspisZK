@@ -165,12 +165,12 @@ theorem physical_domain8
     (config : systemConfig5 (before key) = systemConfig5 (entry key))
     (source dest : solana_account_info.AccountInfo)
     (rs : ReadDomain8 source true) (rd : ReadDomain8 dest false)
-    (ne : source.key ≠ dest.key) (alias : key = source.key ∨ key = dest.key) :
+    (ne : source.key ≠ dest.key) (addressed : key = source.key ∨ key = dest.key) :
     transferVault4 before source.key dest.key key := by
-  refine ⟨alias,?_⟩
+  refine ⟨addressed,?_⟩
   have own : (before key).copied_owner = token := (congrArg Prod.fst config).trans owner
   have data := congrArg Prod.snd config
-  rcases alias with same | same
+  rcases addressed with same | same
   · obtain ⟨g,release,bytes,t,hb,hd,hp,native,clean⟩ := rs
     have image := borrow source g release bytes hb hd
     rw [← same] at image
