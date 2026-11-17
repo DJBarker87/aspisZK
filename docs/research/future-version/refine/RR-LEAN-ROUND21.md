@@ -4060,3 +4060,22 @@ Status: target not yet established. Redirect resistance of observed proofs:
 not established.
 
 Round-35 landing review: `python3 /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `711e5336ef2` exited 0: **5/5** committed Lean files have matching clean X20 receipts; no unsound constructs, raised limits, outside-path changes, missing source hashes or exit-0 sorryAx. `RR-LEAN-ROUND35-LANDING.json` records the exact reviewed revisions. Subsequent changes here are record-only.
+
+## Lead review of round 35 and PARKING record (zk-11, 17 November 2026)
+
+Accepted as partial. 5/5 clean, all compiled in X20. The compile receipts reused are those of the committed source hashes, as review_landing.py confirmed. Proved:
+- the exact log-based final observer;
+- paid-start mass ≤ Q_H·capMax with a single hq.
+The FreshKS composition still keeps B·capMax, so the simulator-start charge is NOT yet removed. Its exact fallback region is recorded. The chronological reuse and preimage joins remain open.
+
+RR-LEAN IS PARKED by owner priority (17 November 2026, relayed by the privacy lead): the ZK privacy proof first, redirect resistance later.
+
+State at parking:
+- verifier term: ONE verifierCharge40 (round 34), and the (c) failure at Q_H ≤ 27 no longer applies;
+- paid starts: Q_H·capMax (round 35);
+- simulator starts: still charged at B·capMax, with B = Q_H + c_P·Q_P + c_sample·Q_P. Removing that needs the prefix-index-preserving origin join and the root-observer association;
+- reuse: m = 264·k is the accepted fallback. k must be PROVED from per-instance provenance; the target is k ≤ 8 (about 2^-153 per query), and the per-query target fails for k ≥ 43;
+- pole cap: 1088, proved on client pin ea976ef67b6 by the privacy lead. PoleAfterCommitFixed, both ChronologyAdmissible equalities and the observer association are parked on the privacy side and stay named premises;
+- RR_honest: NOT reached; no endpoint is claimed.
+Resume point: the prefix-index-preserving origin join, then per-instance provenance for k ≤ 8, then the endpoint.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
