@@ -326,3 +326,16 @@ Both are projections, with no new trust.
 Every root kind is now covered: the terminal handler (round 8), the other Pool handlers (round 12), and non-Pool roots (round 11).
 Next, round 13, ONE deliverable: composition over any sequence of committed transactions. Given round 1's initial configuration, the custody configuration is constant, and the state byte changes only through mint-authorised Freeze/Thaw (never, when the initial freeze authority is None). EntryOwner and RuntimeAtomic6 stay named; failed transactions are covered only through RuntimeAtomic6.
 Status: target not yet established.
+
+## Lead review of round 13: VAULT-CONFIG composed (zk-11, 17 November 2026)
+
+Accepted. 5/5 clean in X21.
+committed_sequence13 (AspisVaultTransactionSequence13.lean:122). Starting from round 1's post-initialisation image, for ANY finite ordered sequence of committed transactions, each with any finite ordered mix of terminal-Pool, other-Pool and non-Pool roots:
+- the custody configuration bytes equal the initial bytes at every root boundary;
+- the state byte changes only at a mint-authorised Freeze/Thaw.
+committed_sequence_initial_none13 (:142): with an initial mint freeze authority of None, the state byte is also constant. This uses ONE mint history across the whole sequence.
+failed_transaction13 (:181): failed transactions, only under the pending RuntimeAtomic6.
+New contract RUNTIME_CUSTODY21.preprocess13: transaction preprocessing changes no account's owner, and changes data only for System-owned accounts (the fee debit). I read it. It projects the RUNTIME-CUSTODY21 complete-trace paragraph already quoted in AspisVaultFreezeGap10. No new trust.
+Retained, named: EntryOwner (pending owner); RuntimeAtomic6 (pending owner; failed case only); the round-1 post-check to physical link, and the physical deployment observation. Both of those last two are deployment items.
+The lane is COMPLETE as a conditional source/runtime composition (rounds 1-13). It is not conservation, and not a deployment instance. Paused.
+Status: target not yet established.
