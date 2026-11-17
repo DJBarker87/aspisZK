@@ -33,8 +33,8 @@ theorem frontier_decode_suffix (a : Array (Array U32 8#usize) 20#usize)
     · rewrite [Array.getElem!_Nat_set_eq _ _ _ _ ⟨he,by change j.val < state.val.length; omega⟩]
       unfold frontierAt
       simp only [Array.getElem!_Nat_eq]
-      subst he
-      simp [getElem!_pos]
+      have hja : j.val < a.val.length := by omega
+      simpa only [he,getElem!_pos,hja]
     · rewrite [Array.getElem!_Nat_set_ne _ _ _ _ he]
       exact hp j (by omega)
   · have heq : state = a := by
