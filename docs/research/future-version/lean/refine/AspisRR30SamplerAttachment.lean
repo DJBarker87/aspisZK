@@ -30,6 +30,7 @@ theorem sampler_call_attachment
       OriginHit .sampler dec bad H (k r.2)
         (advance t (eval H sample).1) after := by
   intro r
+  dsimp only [r]
   rw [originHit_seq, originHit_lift]
   simp only [true_and, erase_lift, track_eval]
 
