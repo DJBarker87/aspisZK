@@ -21,7 +21,7 @@ macro "project_eval" : tactic => `(tactic|
   | (fail_if_no_progress dsimp only [Aeneas.Std.uncurry, eraseState, id_eq])
   | (guard_project_bind; apply projects_bind (erase := id))
   | (guard_project_bind; apply projects_bind (erase := eraseState))
-  | (intro logValue; casesm* _ × _)
+  | (intro logValue; try casesm* _ × _)
   | split)
 
 theorem seed_simulation {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
