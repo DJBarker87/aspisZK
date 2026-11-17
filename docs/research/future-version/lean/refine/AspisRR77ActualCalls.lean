@@ -124,7 +124,7 @@ theorem executed_invoke (H : Bytes → State) (n c : Nat)
   rw [complete_agrees H h.table agree] at logged
   have good := track_agrees H (code t x h) h agree
   rw [track_eval] at good ⊢
-  exact ⟨⟨t,agree,rfl,logged⟩,tail _ _ good⟩
+  exact ⟨⟨t,agree,rfl,logged.symm⟩,tail _ _ good⟩
 
 theorem executed_game (H : Bytes → State) (n c : Nat)
     (sample : Nat → Fin n → Program Bytes State Public)
