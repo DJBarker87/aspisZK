@@ -33,10 +33,10 @@ macro "finish_write_shape12" h:ident good:ident : tactic => `(tactic|
      cases he
      try casesm* Unit
      subst_vars
-     simp only [List.append_assoc]
+     try simp only [List.append_assoc]
      first
-     | exact good
-     | (apply (good_append12 _ _).mpr; exact ⟨good,by simp [GoodEntries12]⟩)))
+     | exact $good
+     | (apply (good_append12 _ _).mpr; exact ⟨$good,by simp [GoodEntries12]⟩)))
 
 theorem root_shape12 {R : Type} (a : solana_account_info.AccountInfo)
     (pw : pair_forest.RootPageWriteV1) (initial out : List (Entry R))
@@ -147,7 +147,6 @@ theorem deposit_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     simp only [Prod.mk.injEq] at *
     subst_vars
     apply deposit_writes_shape12 _ _ _ _ _ _ _ (by assumption)
-    rw [postEq,preEq]
     simp only [List.nil_append]
     exact (good_append12 _ _).mpr ⟨good_pool12 _ pre pg,good_pool12 _ post sg⟩
 
