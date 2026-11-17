@@ -10,6 +10,8 @@ open FS FS2 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw
+open AspisV8R19.CausalFirstHitUnionBound
+open AspisR1.DecodedFirstReadUnionBound
 open AspisR1 OraclePortStoredExperimentC4
 open AspisPerStep.WeightedFirstRead
 open AspisRR.KSSelectedScan
@@ -74,7 +76,7 @@ theorem full_weight_sharp_residual (D : LiteralByteProtocol.Decoder) (input : In
       ((terminalLedger D input H T).map
         (fun s => AspisCharge40.charge40 s.address s.before)).sum := by
   rw [full_weight_exact]
-  apply add_le_add_right
+  apply add_le_add _ (le_refl _)
   simpa only [AspisR33.Starts.verifier, eval_bind, eval, List.append_nil] using
     AspisR33.RowStarts40.verifier_weight40 D input.stored (fun _ _ => true)
       H input.statement input.proof T
