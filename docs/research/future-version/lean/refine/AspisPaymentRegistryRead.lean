@@ -100,9 +100,12 @@ elab "registry_if" : tactic => withoutRecover <| withMainContext do
   let cs ← PrettyPrinter.delab lhs.getAppArgs[1]!
   let h := mkIdent `h
   let hc := mkIdent `hc
-  evalTactic (← `(tactic| by_cases $hc:ident : $cs:term <;> first
-    | rw [if_pos $hc:ident] at $h:ident
-    | rw [if_neg $hc:ident] at $h:ident))
+  evalTactic (← `(tactic| first
+    | (have $hc:ident : $cs:term := by assumption; rw [if_pos $hc:ident] at $h:ident)
+    | (have $hc:ident : ¬ $cs:term := by assumption; rw [if_neg $hc:ident] at $h:ident)
+    | (by_cases $hc:ident : $cs:term <;> first
+      | rw [if_pos $hc:ident] at $h:ident
+      | rw [if_neg $hc:ident] at $h:ident)))
 
 open Lean Elab Tactic Meta in
 elab "registry_unfold_v2" : tactic => withoutRecover <| withMainContext do
@@ -142,15 +145,42 @@ elab "registry_contra" : tactic => withoutRecover <| withMainContext do
   let h := mkIdent `h
   evalTactic (← `(tactic| solve | simp at $h:ident))
 
+open Lean Elab Tactic Meta in
+elab "registry_result_ok" : tactic => withoutRecover <| withMainContext do
+  let hid ← getFVarId (mkIdent `h)
+  let ty ← whnf (← inferType (mkFVar hid))
+  let some (_,lhs,_) := ty.eq? | throwError "not equality"
+  unless lhs.getAppFn.constName!.toString.endsWith ".bind" do throwError "not bind"
+  let args := lhs.getAppArgs
+  unless args[args.size-2]!.isAppOf ``core.result.Result.ok do throwError "not Result ok"
+  let h := mkIdent `h
+  let contract := mkIdent `okContract
+  evalTactic (← `(tactic| rw [$contract:ident] at $h:ident))
+
+open Lean Elab Tactic Meta in
+elab "registry_finish_v1" : tactic => withoutRecover <| withMainContext do
+  let mut witness : Option FVarId := none
+  for decl in ← getLCtx do
+    let ty ← whnf decl.type
+    if let some (_,lhs,rhs) := ty.eq? then
+      if lhs.isAppOf ``core.array.equality.PartialEqArray.ne && rhs.isAppOf ``Result.ok then
+        if lhs.getAppArgs.back!.isAppOf ``registry.VerifierSelectionV1.verifier_program &&
+            rhs.getAppArgs.back!.isConstOf ``Bool.false then
+          witness := some decl.fvarId
+  let some fid := witness | throwError "not at the selected-id check"
+  let eqn := mkIdent (← fid.getUserName)
+  let he := mkIdent `he
+  evalTactic (← `(tactic| have $he:ident := pool_byte_array_eq_of_ne_false _ _ $eqn:ident))
+  evalTactic (← `(tactic| (unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩ <;> assumption)))
+
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
   repeat' first
-  | (solve | contradiction)
-  | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
-             <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
+  | registry_finish_v1
   | registry_v2_finish
   | registry_contra
+  | registry_result_ok
   | registry_reduce
   | registry_take
   | registry_if
