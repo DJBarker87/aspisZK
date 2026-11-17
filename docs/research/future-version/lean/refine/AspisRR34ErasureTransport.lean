@@ -73,25 +73,25 @@ theorem rows_terminal_erasure (D : LiteralByteProtocol.Decoder) (s : Bytes)
     (d : OracleDecisionFeasibilityCore.Decision) (pf pf' : LiteralByteProtocol.Proof)
     (same : ∀ n, LiteralTranscript.erase (pf n) = LiteralTranscript.erase (pf' n))
     (k i : Nat) (P Q : LiteralTranscript.Prefix)
-    (prefix : LiteralTranscript.erasePrefix P = LiteralTranscript.erasePrefix Q) :
+    (hpref : LiteralTranscript.erasePrefix P = LiteralTranscript.erasePrefix Q) :
     bind (rowsR33 (pr D) s pf k i P)
       (fun R => d (LiteralTranscript.erasePrefix R) (LiteralTranscript.erase (pf 40))) =
     bind (rowsR33 (pr D) s pf' k i Q)
       (fun R => d (LiteralTranscript.erasePrefix R) (LiteralTranscript.erase (pf' 40))) := by
   induction k generalizing i P Q with
-  | zero => simp only [rowsR33, AspisV8R19.OracleProgramOps.bind, prefix, same]
+  | zero => simp only [rowsR33, AspisV8R19.OracleProgramOps.bind, hpref, same]
   | succ k ih =>
     have msg : LiteralTranscript.erase ((pr D).msg s pf i P) =
         LiteralTranscript.erase ((pr D).msg s pf' i Q) := by
       by_cases hi : i = 33
       · simp only [pr, protocolR33, hi, if_pos]
         unfold derived33 read33
-        rw [prefix]
+        rw [hpref]
       · simpa only [pr, protocolR33, if_neg hi] using same i
     have samp : LiteralByteSampler.samp i P ((pr D).msg s pf i P) =
         LiteralByteSampler.samp i Q ((pr D).msg s pf' i Q) := by
       unfold LiteralByteSampler.samp LiteralTranscript.samp
-      rw [prefix, msg]
+      rw [hpref, msg]
     simp only [rowsR33, program_bind_assoc]
     change bind (LiteralByteSampler.samp i P _).toProgram _ =
       bind (LiteralByteSampler.samp i Q _).toProgram _
@@ -99,7 +99,7 @@ theorem rows_terminal_erasure (D : LiteralByteProtocol.Decoder) (s : Bytes)
     congr 1
     funext c
     apply ih
-    rw [LiteralTranscript.erasePrefix_ext, LiteralTranscript.erasePrefix_ext, prefix, msg]
+    rw [LiteralTranscript.erasePrefix_ext, LiteralTranscript.erasePrefix_ext, hpref, msg]
 
 theorem verifier_canon (D : LiteralByteProtocol.Decoder) (d : Decision) (i : Input) :
     HitMass.verifier D d (canonInput i) = HitMass.verifier D d i := by
