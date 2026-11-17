@@ -32,6 +32,8 @@ elab "name_deposit_stage6" wiName:ident crName:ident moName:ident inpName:ident 
     let inp ← Term.exprToSyntax args[5]!
     let ini ← Term.exprToSyntax args[6]!
     let ret := ty.getAppArgs[2]!.getAppArgs.back!
+    let answer ← whnf (← mkAppM ``Prod.fst #[ret])
+    unless answer.isAppOf ``core.result.Result.Ok do continue
     let fin ← Term.exprToSyntax (← mkAppM ``Prod.snd #[ret])
     evalTactic (← `(tactic|
       (let $wiName := $wi
@@ -76,7 +78,7 @@ theorem deposit_source_facts {R : Type}
       deposit_log_ranges accounts writtenIndex createdLength selectedMode loadedInputs initialWrites finalWrites (by assumption)
     obtain ⟨laneInput,laneIndex,laneOwner⟩ := deposit_loaded_lane_owner eqRow program accounts data loadedInputs (by assumption)
     have laneEq := Result.ok_injective (laneIndex.symm.trans hla)
-    cases laneEq
+    have laneOwned : la.owner = program := by rw [← laneEq]; exact laneOwner
     obtain ⟨pageInput,pageIndex,pageOwner⟩ := deposit_page_input_owner eqRow program system accounts
       _ _ loadedInputs.lane loadedInputs.append.root_sequence selectedMode _ _ systemId (by assumption) (by assumption)
     unfold prepare_deposit_writable_page_v1Trace settle_deposit_transfer_v1Trace at *
@@ -88,11 +90,11 @@ theorem deposit_source_facts {R : Type}
       (deposit_page_write_index selectedMode writtenIndex la.key loadedInputs pi pw pe hpage).trans preparedIndex
     have pageIndex' : Slice.index_usize accounts pi = .ok pageInput := by rw [selected]; exact pageIndex
     have pageEq : pageInput = pa := Result.ok_injective (pageIndex'.symm.trans hpa)
-    cases pageEq
+    have pageOwned : pa.owner = program ∨ pa.owner = system := by rw [← pageEq]; exact pageOwner
     have logPrefixEq : initialWrites = (pre ++ post).map Entry.pool := by
       rw [postEq,preEq]
       simp only [List.nil_append,List.map_append]
-    refine ⟨la,pa,pi,ll,pl,createdLength,hla,hpa,?_,laneOwner,pageOwner,hll,hpl,?_⟩
+    refine ⟨la,pa,pi,ll,pl,createdLength,hla,hpa,?_,laneOwned,pageOwned,hll,hpl,?_⟩
     · rw [selected]
       cases selectedMode <;> simp [selected_deposit_page,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
     · intro a start stop bytes answer member
