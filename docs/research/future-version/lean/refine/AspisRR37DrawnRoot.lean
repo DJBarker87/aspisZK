@@ -27,7 +27,7 @@ theorem selected_root_drawn {O : Type} (iv : State) (Q : Nat)
     (final : (FinalObserver Tape))
     (decoder : DecoderPathsFixed H r.1 h ow.1 (path x h ow.1) final)
     (i : Nat) (av : Bytes × State) (selected : i ∈ (final ow.1).selected)
-    (position : ow.1.log[i]? = some av) :
+    (position : ow.1.log[i]? = some av)
     (decoded : AspisRows40.FinalStarts.decFinal av.1
       (AspisRR.LazyContext.finalTable h.table (ow.1.log.take i)) ≠ none) :
     ∃ root suffixes, path x h ow.1 i = some (root,suffixes) ∧
