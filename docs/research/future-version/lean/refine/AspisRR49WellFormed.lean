@@ -121,7 +121,12 @@ theorem tree_satisfier (x : Public) (t : Tree) (l : Leaf)
     simp [sharedLog,single,execute,SRun.erase,SEvent.erase,PVSim.Round23.step,
       eventReads,readOne,Provenance.empty,frameAddress,Leaf.address]
   · intro q
-    simp [single_saved,Build.leaves]
+    simp only [single_saved,Build.leaves,List.mem_singleton, true_and]
+    constructor
+    · exact And.left
+    · intro eq
+      subst q
+      exact ⟨rfl,rfl⟩
 
 /-- Empty honest code remains a useful satisfier on ALL histories, including
 ones whose table already contains arbitrary words. -/
