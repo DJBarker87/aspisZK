@@ -43,7 +43,7 @@ theorem complete_testRoot12 (ix child : solana_instruction.Instruction)
     (infos : Slice solana_account_info.AccountInfo) (state : PhysicalAccountState) :
     AspisContracts.RUNTIME_CUSTODY21.traceComplete6 Eq identityExec12
       (testRoot12 ix child infos state) (testRoot12 ix child infos state) := by
-  exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  exact ⟨rfl,rfl,⟨rfl,rfl,rfl,rfl⟩,rfl,rfl⟩
 
 /-- Nonempty CHILD content, even when the top-level occurrence is excluded. -/
 theorem missing_child12 (ix child : solana_instruction.Instruction)
