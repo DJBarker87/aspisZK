@@ -1,5 +1,4 @@
 import AspisPaymentResultValidation
-import AspisPoolRequestDecode
 import contracts.CoreArraySliceOps_poolSliceArrayNe
 
 set_option autoImplicit false
@@ -16,6 +15,21 @@ theorem pool_result_bytes : POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES = .ok 792#
   rewrite [AspisRefine.Parser.usize_add_result 8#usize 96#usize 104#usize (by decide)]
   simp only [Aeneas.Std.bind_ok,pool_afterstate_bytes]
   exact AspisRefine.Parser.usize_add_result 104#usize 688#usize 792#usize (by decide)
+
+/-- The two finite transition tags emitted by the verifier encode their Pool counterparts. -/
+theorem result_transition_tag
+    (k : AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind) :
+    transition_kind (match k with | .PrivateTransfer => 1#u8 | .Withdrawal => 2#u8) =
+      .ok (.Ok (poolPoolV1TransitionKind k)) := by
+  have h1 : UScalar.cast .U8 (U8.wrapping_add 1#u8 0#u8) = 1#u8 := by
+    unfold UScalar.cast U8.wrapping_add
+    decide
+  have h2 : UScalar.cast .U8 (U8.wrapping_add 2#u8 0#u8) = 2#u8 := by
+    unfold UScalar.cast U8.wrapping_add
+    decide
+  cases k <;> simp only [poolPoolV1TransitionKind,transition_kind,Aeneas.Std.lift,bind_ok,h1,h2] <;> simp
+
+#print axioms result_transition_tag
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1000000 in
@@ -47,7 +61,9 @@ theorem result_decode_wire
   simp only [Array.to_slice] at had
   unfold decode_pool_v1_pair_forest_terminal_result_v1
   rewrite [pool_result_bytes]
+  have ht := result_transition_tag r.transition_kind
   cases hk : r.transition_kind <;>
+    simp only [hk,poolPoolV1TransitionKind] at ht <;>
     simp only [poolPoolV1PairForestTerminalResultV1,poolPoolV1TransitionKind,hk] at hp ⊢ <;>
     simp [resultWire,hk,bind_ok,Aeneas.Std.lift,hne,hd,had,hp,
       core.array.TryFromArrayCopySlice.try_from,core.array.TryFromSharedArraySlice.try_from,
@@ -61,7 +77,7 @@ theorem result_decode_wire
       hmaster,hlane,hnull,hast,
       POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC,POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
       aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
-      transition_transfer,transition_withdrawal,h32,RESULT_MASTER_OFFSET,RESULT_SELECTED_LANE_OFFSET,
+      ht,h32,RESULT_MASTER_OFFSET,RESULT_SELECTED_LANE_OFFSET,
       RESULT_NULLIFIER_OFFSET,RESULT_AFTERSTATE_OFFSET]
 
 /-- Every successful verifier encoding decodes to the total field translation in the Pool. -/
