@@ -14,8 +14,12 @@ open AspisR1 OraclePortCompactDraft
 open AspisRefine.Pinned
 '''
 w=lambda a:'(word '+' '.join(map(str,a))+')'
-s+='def pinnedSemanticPolynomials : Fin 10 → Polynomial WideExact := !['+','.join(f'SemanticCoefficientCodec.polynomial Semantic{i:02}Low' for i in range(10))+']\n'
-s+='def pinnedSemanticPoints : Fin 10 → WideExact := !['+','.join(f'Semantic{i:02}Point' for i in range(10))+']\n'
+s+='def pinnedSemanticPolynomials (i : Fin 10) : Polynomial WideExact :=\n  match i.val with\n'
+for i in range(10):s+=f'  | {i} => OpeningPolynomialView.polynomial Semantic{i:02}Coefficients\n'
+s+='  | _ => 0\n'
+s+='def pinnedSemanticPoints (i : Fin 10) : WideExact :=\n  match i.val with\n'
+for i in range(10):s+=f'  | {i} => Semantic{i:02}Point\n'
+s+='  | _ => 0\n'
 s+='def pinnedSemanticClaim : WideExact := '+w([1331167883,278441743,521958331,650578608,0,0,0,0])+'\n' if False else ''
 # The boundary certificate's exact first claim comes directly from its source.
 import re
@@ -23,8 +27,8 @@ claim=re.search(r'theorem Semantic00Boundary :.*?eval 1 = (\(word [0-9 ]+\)) :='
 s+='def pinnedSemanticClaim : WideExact := '+claim+'\n'
 s+='def pinnedSemanticLastValue : WideExact := '+w(d[9]['value'])+'\n'
 for i in range(10):
- s+=f'theorem pinned_semantic_polynomial{i:02} : pinnedSemanticPolynomials {i} = OpeningPolynomialView.polynomial Semantic{i:02}Coefficients := by rfl\n'
- s+=f'theorem pinned_semantic_point{i:02} : pinnedSemanticPoints {i} = Semantic{i:02}Point := by rfl\n'
+ s+=f'theorem pinned_semantic_polynomial{i:02} : pinnedSemanticPolynomials ⟨{i},by omega⟩ = OpeningPolynomialView.polynomial Semantic{i:02}Coefficients := by rfl\n'
+ s+=f'theorem pinned_semantic_point{i:02} : pinnedSemanticPoints ⟨{i},by omega⟩ = Semantic{i:02}Point := by rfl\n'
 s+='attribute [local irreducible] pinnedSemanticPolynomials pinnedSemanticPoints word\n'
 s+='''/-- All ten sumcheck boundary equations and the exact last evaluation.
 The terminal argument is the computed last value, not an assumed terminal join. -/
@@ -38,7 +42,7 @@ theorem pinned_semantic_polynomial_equations :
     fin_cases j
 '''
 for i in range(9):
- s+=f'    · rw [pinned_semantic_polynomial{i+1:02},pinned_semantic_polynomial{i:02},pinned_semantic_point{i:02},Semantic{i:02}Polynomial]\n      exact Semantic{i+1:02}Boundary\n'
+ s+=f'    · change (pinnedSemanticPolynomials ⟨{i+1},by omega⟩).eval 0 + (pinnedSemanticPolynomials ⟨{i+1},by omega⟩).eval 1 = (pinnedSemanticPolynomials ⟨{i},by omega⟩).eval (pinnedSemanticPoints ⟨{i},by omega⟩)\n      rw [pinned_semantic_polynomial{i+1:02},pinned_semantic_polynomial{i:02},pinned_semantic_point{i:02},Semantic{i:02}Polynomial]\n      exact Semantic{i+1:02}Boundary\n'
 s+='  · rw [pinned_semantic_polynomial09,pinned_semantic_point09,pinnedSemanticLastValue]\n    exact Semantic09Polynomial\n'
 s+='''/-- Coefficients in these equations are the actual stored parser's reads. -/
 theorem pinned_semantic_coefficients_read (i : Fin 10) :
@@ -58,7 +62,7 @@ theorem pinned_semantic_points_of_recorded (D : LiteralByteProtocol.Decoder)
       some (pinnedSemanticPoints i) := by
   fin_cases i
 '''
-for i in range(10):s+=f'  · rw [pinned_semantic_point{i:02}]\n    exact SemanticDigits{i:02}Actual D E H h\n'
+for i in range(10):s+=f'  · change LiteralChallengeRead.ordinaryAt (pinnedTranscript D E H 40).rounds {15+i} = some (pinnedSemanticPoints ⟨{i},by omega⟩)\n    rw [pinned_semantic_point{i:02}]\n    exact SemanticDigits{i:02}Actual D E H h\n'
 s+='''#print axioms pinned_semantic_polynomial_equations
 #print axioms pinned_semantic_coefficients_read
 #print axioms pinned_semantic_points_of_recorded
