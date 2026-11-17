@@ -1865,3 +1865,14 @@ Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input co
 Handoff: established the named pending exact CPI-translation row and its logical witnesses, with a raw-only test locating the residual source/actual-caller occurrence derivation. No custody induction, source-to-raw global specialization or exclusion result is claimed. Validation run: two focused X21 source compiles, their two fresh-overlay checks and seven distinct final axiom audits; reused: hash-checked accepted dependencies and prior interface evidence. Remaining blocker: the source-call/actual-boundary occurrence proof, followed by the raw Token custody induction. Next deliverable: that operational occurrence derivation and then the still-requested induction/exclusion, without strengthening the adopted endpoint row or assuming the target.
 
 Status: target not yet established.
+
+## Lead review of round 14 and ruling: a hybrid route minimising new trust (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X21. RuntimeCpiExact13 is defined (NAMED PENDING), with pinned Agave citations, a satisfier, a violator and a raw-interface test.
+Missing: that a raw Pool invocation node's CPI arguments ARE the operations the Pool SOURCE computes for that input. No proof derives this; it is the boundary between "the runtime runs the deployed Pool" and "the deployed Pool is the emitted source". The adopted RuntimeFaithful31 gives it only at ENDPOINTS: post = fold(computed log, pre).
+Ruling, a HYBRID route that minimises new trust:
+(A) TOP-LEVEL Pool roots: use the ADOPTED endpoint form directly. RuntimeFaithful31 gives vault post = fold of the computed log over vault pre. The computed log contains only the planned deposit/withdrawal transfers (source shape, VAULT-CONFIG rounds 8 and 12). So the root's vault change is exactly its D/W terms. No raw children and no new row.
+(B) NON-POOL roots: on the raw trace. A vault Burn, transfer-out or Close needs a PDA signer, hence (by (iii)) an ancestor Pool invocation that ran invoke_signed. Under a non-Pool root, any Pool invocation is NESTED, and the emitted dispatcher's nested gate makes NO calls (nested_no_calls11). The one missing link is that a nested raw Pool invocation makes no raw CPI. State it as a NARROW named pending row, RuntimePoolNestedNoCpi14: "a raw invocation of the Pool program at a non-top stack height has no child invocations". Quote the source of nested_no_calls11 as its motivation; it is a runtime-execution-of-deployed-code fact. Satisfier and violator.
+This needs no general raw-occurrence form of RuntimeFaithful31, only the narrow nested case.
+Round 15, ONE deliverable: (A) and (B), giving the custody exclusion and conservation per root, then composed over a committed transaction. Pending, named: RuntimeOwnerChange8, RuntimeCpiExact13 (if still needed; say whether (A)/(B) avoid it), RuntimePoolNestedNoCpi14, EntryOwner, RuntimeAtomic6.
+Status: target not yet established.
