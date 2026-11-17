@@ -220,3 +220,15 @@ Open:
 - the successful-fold induction.
 Next, round 4, ONE deliverable: the Token TransferChecked instance. State the adopted Token transfer semantics as a Prop contract in contracts/, quoting the adopted RuntimeCpi Token row (ASPIS-TRUST-ROWS-20261112.md:103) exactly, with the same post-function that Faithful31.fold uses. Then prove that a TransferChecked from or to the vault preserves configurationBytes, using replaceAmount_configuration. System instances and the fold induction come later.
 Status: target not yet established.
+
+## Lead review of round 4 (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X20. contracts/RuntimeCpi_poolTokenTransferChecked.lean quotes the ADOPTED RuntimeCpi row and SPL-LEGACY-EXEC21 verbatim and is explicitly their byte-effect PROJECTION for clean, non-native TransferChecked, not a new adoption. I read it:
+- the new amount is deliberately left unspecified;
+- authority, mint and decimals checks are not claimed;
+- delegated sources are excluded by Clean;
+- the unsigned and signed post-functions are literally the fold parameters.
+It has a satisfier and a concrete violator. Unsigned and signed configuration preservation are proved for transfers from or to the vault.
+Release item: the record repeats SPL-LEGACY-EXEC21's own condition that the decoder and the deployed Tokenkeg image are linked to these semantics at release. That goes on the release deployment list.
+Next, round 5, ONE deliverable: the System callee instances (create/allocate/assign with seed, and transfer). Project the adopted RuntimeCpi System semantics the same way; prove that they touch only their addressed targets, never the vault's token data or owner; and note where lamports change (payer and transfer), since the vault's lamports are not configuration fields.
+Status: target not yet established.
