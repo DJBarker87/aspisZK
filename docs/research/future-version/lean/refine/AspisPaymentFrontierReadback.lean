@@ -21,22 +21,291 @@ theorem frontier_put_get (bytes : Array U8 688#usize) (node : Array U32 8#usize)
   · exact Array.setSlice!_getElem!_middle _ _ _ _ (by rw [hb,hn]; omega)
   · exact Array.setSlice!_getElem!_suffix _ _ _ _ (by rw [hn]; omega)
 
-/-- All frontier writes preserve the first forty-eight bytes. -/
+/-- A write preserves every byte strictly before its block. -/
+theorem frontier_put_before (bytes : Array U8 688#usize) (node : Array U32 8#usize)
+    (i k : Nat) (hk : k < 48+32*i) :
+    (frontierPut bytes i node)[k]! = bytes[k]! := by
+  change (bytes.setSlice! (48+32*i) (digestEncoderBytes node).val)[k]! = _
+  exact Array.setSlice!_getElem!_prefix _ _ _ _ hk
+
+/-- A bounded block writes exactly its symbolic digest image. -/
+theorem frontier_put_node (bytes : Array U8 688#usize) (node : Array U32 8#usize)
+    (i j : Nat) (hi : i < 20) (hj : j < 32) :
+    (frontierPut bytes i node)[48+32*i+j]! = (digestEncoderBytes node).val[j]! := by
+  have hb : bytes.length = 688 := by have := bytes.property; scalar_tac
+  have hn : (digestEncoderBytes node).val.length = 32 := by
+    have := (digestEncoderBytes node).property; scalar_tac
+  change (bytes.setSlice! (48+32*i) (digestEncoderBytes node).val)[48+32*i+j]! = _
+  have h := Array.setSlice!_getElem!_middle bytes (digestEncoderBytes node).val
+    (48+32*i) (48+32*i+j) (by rw [hb,hn]; omega)
+  simpa only [Nat.add_sub_cancel_left] using h
+
+/-- All twenty writes preserve the first forty-eight bytes. -/
 theorem frontier_image_prefix (a : Array (Array U32 8#usize) 20#usize)
     (bytes : Array U8 688#usize) (k : Nat) (hk : k < 48) :
     (frontierImage a bytes)[k]! = bytes[k]! := by
-  simp (disch := omega) only [frontierImage,frontier_put_get,if_pos]
+  unfold frontierImage
+  rw [frontier_put_before _ _ 19 k (by omega)]
+  rw [frontier_put_before _ _ 18 k (by omega)]
+  rw [frontier_put_before _ _ 17 k (by omega)]
+  rw [frontier_put_before _ _ 16 k (by omega)]
+  rw [frontier_put_before _ _ 15 k (by omega)]
+  rw [frontier_put_before _ _ 14 k (by omega)]
+  rw [frontier_put_before _ _ 13 k (by omega)]
+  rw [frontier_put_before _ _ 12 k (by omega)]
+  rw [frontier_put_before _ _ 11 k (by omega)]
+  rw [frontier_put_before _ _ 10 k (by omega)]
+  rw [frontier_put_before _ _ 9 k (by omega)]
+  rw [frontier_put_before _ _ 8 k (by omega)]
+  rw [frontier_put_before _ _ 7 k (by omega)]
+  rw [frontier_put_before _ _ 6 k (by omega)]
+  rw [frontier_put_before _ _ 5 k (by omega)]
+  rw [frontier_put_before _ _ 4 k (by omega)]
+  rw [frontier_put_before _ _ 3 k (by omega)]
+  rw [frontier_put_before _ _ 2 k (by omega)]
+  rw [frontier_put_before _ _ 1 k (by omega)]
+  rw [frontier_put_before _ _ 0 k (by omega)]
 
-/-- Every node block reads back its own symbolic digest bytes after all twenty writes. -/
+/-- Each node reads back its own symbolic image after the later disjoint writes. -/
 theorem frontier_image_node (a : Array (Array U32 8#usize) 20#usize)
     (bytes : Array U8 688#usize) (i : Fin 20) (j : Nat) (hj : j < 32) :
     (frontierImage a bytes)[48+32*i.val+j]! =
       (digestEncoderBytes (frontierAt a i)).val[j]! := by
-  fin_cases i <;>
-    simp (disch := omega) only [frontierImage,frontier_put_get,if_pos,if_neg,
-      Nat.add_sub_cancel_left,Nat.add_sub_cancel]
+  fin_cases i
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    rw [frontier_put_before _ _ 8 _ (by omega)]
+    rw [frontier_put_before _ _ 7 _ (by omega)]
+    rw [frontier_put_before _ _ 6 _ (by omega)]
+    rw [frontier_put_before _ _ 5 _ (by omega)]
+    rw [frontier_put_before _ _ 4 _ (by omega)]
+    rw [frontier_put_before _ _ 3 _ (by omega)]
+    rw [frontier_put_before _ _ 2 _ (by omega)]
+    rw [frontier_put_before _ _ 1 _ (by omega)]
+    exact frontier_put_node _ _ 0 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    rw [frontier_put_before _ _ 8 _ (by omega)]
+    rw [frontier_put_before _ _ 7 _ (by omega)]
+    rw [frontier_put_before _ _ 6 _ (by omega)]
+    rw [frontier_put_before _ _ 5 _ (by omega)]
+    rw [frontier_put_before _ _ 4 _ (by omega)]
+    rw [frontier_put_before _ _ 3 _ (by omega)]
+    rw [frontier_put_before _ _ 2 _ (by omega)]
+    exact frontier_put_node _ _ 1 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    rw [frontier_put_before _ _ 8 _ (by omega)]
+    rw [frontier_put_before _ _ 7 _ (by omega)]
+    rw [frontier_put_before _ _ 6 _ (by omega)]
+    rw [frontier_put_before _ _ 5 _ (by omega)]
+    rw [frontier_put_before _ _ 4 _ (by omega)]
+    rw [frontier_put_before _ _ 3 _ (by omega)]
+    exact frontier_put_node _ _ 2 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    rw [frontier_put_before _ _ 8 _ (by omega)]
+    rw [frontier_put_before _ _ 7 _ (by omega)]
+    rw [frontier_put_before _ _ 6 _ (by omega)]
+    rw [frontier_put_before _ _ 5 _ (by omega)]
+    rw [frontier_put_before _ _ 4 _ (by omega)]
+    exact frontier_put_node _ _ 3 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    rw [frontier_put_before _ _ 8 _ (by omega)]
+    rw [frontier_put_before _ _ 7 _ (by omega)]
+    rw [frontier_put_before _ _ 6 _ (by omega)]
+    rw [frontier_put_before _ _ 5 _ (by omega)]
+    exact frontier_put_node _ _ 4 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    rw [frontier_put_before _ _ 8 _ (by omega)]
+    rw [frontier_put_before _ _ 7 _ (by omega)]
+    rw [frontier_put_before _ _ 6 _ (by omega)]
+    exact frontier_put_node _ _ 5 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    rw [frontier_put_before _ _ 8 _ (by omega)]
+    rw [frontier_put_before _ _ 7 _ (by omega)]
+    exact frontier_put_node _ _ 6 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    rw [frontier_put_before _ _ 8 _ (by omega)]
+    exact frontier_put_node _ _ 7 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    rw [frontier_put_before _ _ 9 _ (by omega)]
+    exact frontier_put_node _ _ 8 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    rw [frontier_put_before _ _ 10 _ (by omega)]
+    exact frontier_put_node _ _ 9 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    rw [frontier_put_before _ _ 11 _ (by omega)]
+    exact frontier_put_node _ _ 10 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    rw [frontier_put_before _ _ 12 _ (by omega)]
+    exact frontier_put_node _ _ 11 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    rw [frontier_put_before _ _ 13 _ (by omega)]
+    exact frontier_put_node _ _ 12 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    rw [frontier_put_before _ _ 14 _ (by omega)]
+    exact frontier_put_node _ _ 13 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    rw [frontier_put_before _ _ 15 _ (by omega)]
+    exact frontier_put_node _ _ 14 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    rw [frontier_put_before _ _ 16 _ (by omega)]
+    exact frontier_put_node _ _ 15 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    rw [frontier_put_before _ _ 17 _ (by omega)]
+    exact frontier_put_node _ _ 16 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    rw [frontier_put_before _ _ 18 _ (by omega)]
+    exact frontier_put_node _ _ 17 j (by omega) hj
+  · unfold frontierImage
+    rw [frontier_put_before _ _ 19 _ (by omega)]
+    exact frontier_put_node _ _ 18 j (by omega) hj
+  · unfold frontierImage
+    exact frontier_put_node _ _ 19 j (by omega) hj
 
 #print axioms frontier_put_get
+#print axioms frontier_put_before
+#print axioms frontier_put_node
 #print axioms frontier_image_prefix
 #print axioms frontier_image_node
 end AspisRefine.Payment.Codecs
