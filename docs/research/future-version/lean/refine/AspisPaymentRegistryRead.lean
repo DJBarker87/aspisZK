@@ -148,7 +148,13 @@ elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
     let action := args[args.size-2]!
     let value ← registryWhnf action
     unless value.isAppOf ``Aeneas.Std.Result.ok do throwError "next action is not pure: {value}"
-    next := (args[args.size-1]!).beta #[value.getAppArgs.back!]
+    let args := args.set! (args.size-2) value
+    next := mkAppN lhs.getAppFn args
+    let goal ← (← getMainGoal).replaceLocalDeclDefEq hid (← mkEq next rhs)
+    replaceMainGoal [goal]
+    let h := mkIdent `h
+    evalTactic (← `(tactic| rw [Aeneas.Std.bind_ok] at $h:ident))
+    return
   else
     next ← registryWhnf lhs
   if next == lhs then throwError "no head reduction"
@@ -219,6 +225,7 @@ theorem registry_v2_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v2 at h
   registry_walk
+  all_goals registry_v2_finish
 
 #print axioms registry_v2_read
 
@@ -242,6 +249,7 @@ theorem registry_selection_read
   case neg =>
     unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
     registry_walk
+    all_goals registry_if
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
