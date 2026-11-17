@@ -1,4 +1,5 @@
 import AspisPinnedFirstResiduals
+import AspisPinnedFirstCellPreflight
 #check @AspisRefine.PinnedArithmetic.first_channels
 #print axioms AspisRefine.PinnedArithmetic.first_channels
 #check @AspisRefine.PinnedArithmetic.coefficient_horner
@@ -533,6 +534,10 @@ import AspisPinnedFirstResiduals
 #print axioms AspisRefine.PinnedArithmetic.First00Slot3Actual
 #check @AspisRefine.PinnedArithmetic.first_circle_coordinates
 #print axioms AspisRefine.PinnedArithmetic.first_circle_coordinates
+#check @AspisRefine.PinnedArithmetic.first_circle_X
+#print axioms AspisRefine.PinnedArithmetic.first_circle_X
+#check @AspisRefine.PinnedArithmetic.first_circle_Y
+#print axioms AspisRefine.PinnedArithmetic.first_circle_Y
 #check @AspisRefine.PinnedArithmetic.CirclePower237
 #print axioms AspisRefine.PinnedArithmetic.CirclePower237
 #check @AspisRefine.PinnedArithmetic.CirclePower474
@@ -593,6 +598,12 @@ import AspisPinnedFirstResiduals
 #print axioms AspisRefine.PinnedArithmetic.FirstGeometry00X
 #check @AspisRefine.PinnedArithmetic.FirstGeometry00Y
 #print axioms AspisRefine.PinnedArithmetic.FirstGeometry00Y
+#check @AspisRefine.PinnedArithmetic.first_neg_base
+#print axioms AspisRefine.PinnedArithmetic.first_neg_base
+#check @AspisRefine.PinnedArithmetic.first_evaluate_coordinates
+#print axioms AspisRefine.PinnedArithmetic.first_evaluate_coordinates
+#check @AspisRefine.PinnedArithmetic.first_cell_preflight
+#print axioms AspisRefine.PinnedArithmetic.first_cell_preflight
 #check @AspisRefine.PinnedArithmetic.First00FoldWords
 #print axioms AspisRefine.PinnedArithmetic.First00FoldWords
 #check @AspisRefine.PinnedArithmetic.First00FoldPlus0
