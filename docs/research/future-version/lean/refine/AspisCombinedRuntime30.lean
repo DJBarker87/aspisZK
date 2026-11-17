@@ -3,6 +3,8 @@ import AspisPoolLoggedSimulation28
 namespace AspisRefine.Pool.Combined30
 open Aeneas Aeneas.Std AspisX2
 open Logged28
+open Aeneas.Std.Result
+noncomputable section
 
 abbrev ReturnData := core.result.Result (Option (solana_pubkey.Pubkey × alloc.vec.Vec U8)) solana_program_error.ProgramError
 inductive VerifierRecord (V : Type) where
@@ -70,7 +72,7 @@ theorem verifier_simulation
   (lane : solana_account_info.AccountInfo)
   (registry_accounts : Slice solana_account_info.AccountInfo)
   (verifier_program : solana_account_info.AccountInfo)
-  (verifier_checkpoint : Slice solana_account_info.AccountInfo) (runtime : R) : (log : List (VerifierRecord R)) :
+  (verifier_checkpoint : Slice solana_account_info.AccountInfo) (runtime : R) (log : List (VerifierRecord R)) :
     Projects eraseVerifier
       (pair_forest_dispatch.invoke_pair_forest_terminal_with_runtime_v1 (loggedVerifier PairForestVerifierRuntimeV1Inst)
         plan proof master checkpoint lane registry_accounts verifier_program verifier_checkpoint (runtime,log))
