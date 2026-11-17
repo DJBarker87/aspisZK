@@ -9,6 +9,7 @@ namespace AspisRefine.Pool.VaultCons
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment
 open AspisRefine.Pool.VaultConfig.Split11
 open AspisRefine.Pool.VaultConfig.Sequence13
+attribute [local instance] Classical.propDecidable
 
 /-- Mathematical little-endian decoding, with no machine-word arithmetic. -/
 def littleEndian1 : List U8 → Nat
