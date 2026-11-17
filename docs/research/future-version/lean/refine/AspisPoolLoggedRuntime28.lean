@@ -93,7 +93,7 @@ theorem appendCall_projects {R A : Type} (r : R) (log : List (CallRecord R))
     (call : Result (A × R)) (record : R → R → A → CallRecord R) :
     Projects eraseState (appendCall r log call record) call := by
   simp only [Projects, appendCall, bind_tc_eq, Aeneas.Std.bind_assoc,
-    Aeneas.Std.uncurry, bind_ok, eraseState, Aeneas.Std.bind_pure]
+    Aeneas.Std.uncurry, bind_ok, eraseState, Prod.mk.eta, Aeneas.Std.bind_pure]
 
 /-- Exact append equation, including failed Solana calls that return ProgramError. -/
 theorem appendCall_returned {R A : Type} (r s : R) (log : List (CallRecord R))
