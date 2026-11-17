@@ -15,7 +15,7 @@ t,r=cell('FourQuarterCell',zero,(4,)+(0,)*7,q);assert r==one
 t=t.split(' := by')[0]+''' := by
   ext <;> first
     | (change (0 : M31Exact) = 0; rfl)
-    | (change (4 : M31Exact) * 536870912 = 1; norm_num)
+    | (change (4 : M31Exact) * 536870912 = 1; norm_num; exact (ZMod.intCast_eq_intCast_iff' (2147483648) 1 2147483647).mpr (by norm_num))
 '''
 s+=t
 s+=f'''theorem QuarterValue : (RoundPairing.quarter : WideExact) = {w(q)} := by

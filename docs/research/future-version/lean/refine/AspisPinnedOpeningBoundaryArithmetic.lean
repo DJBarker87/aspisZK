@@ -8,7 +8,7 @@ open AspisR1
 theorem FourQuarterCell : (word 0 0 0 0 0 0 0 0) + (word 4 0 0 0 0 0 0 0) * (word 536870912 0 0 0 0 0 0 0) = (word 1 0 0 0 0 0 0 0) := by
   ext <;> first
     | (change (0 : M31Exact) = 0; rfl)
-    | (change (4 : M31Exact) * 536870912 = 1; norm_num)
+    | (change (4 : M31Exact) * 536870912 = 1; norm_num; exact (ZMod.intCast_eq_intCast_iff' (2147483648) 1 2147483647).mpr (by norm_num))
 theorem QuarterValue : (RoundPairing.quarter : WideExact) = (word 536870912 0 0 0 0 0 0 0) := by
   unfold RoundPairing.quarter
   apply inverse_of_product_one
