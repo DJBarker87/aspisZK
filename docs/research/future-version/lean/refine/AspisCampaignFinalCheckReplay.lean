@@ -86,7 +86,7 @@ theorem context_final_check_replay
   unfold Parser.finalSumcheckStages
   simp only [transcript.Transcript.resume,pstate,bind_tc_eq,bind_ok]
   rw [hraw]
-  simp only [bind_ok,uncurry]
+  simp only [bind_ok,uncurry,lift,verifier.candidate.one_tx.ROW_CLAIMS]
   change Aeneas.Std.bind (transcript.Transcript.scalar_k (dig J) ⟨bytesOf (st 33),()⟩
     33#u8 (Array.to_slice raw)) _ = _
   rw [scalarEq]
