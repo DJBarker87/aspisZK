@@ -14,7 +14,17 @@ theorem terminal_common_value (view : LiteralOpeningView.View)
     R3SemanticRemainingJoins.terminal pinnedDecodedPublic view data = pinnedSemanticLastValue
 ```
 
-## AspisPinnedSemanticTerminal.lean:39
+## AspisPinnedSemanticTerminal.lean:37
+
+```lean
+theorem terminal_input_value (i : RecordedBinaryExperimentBin.SourceInputs)
+    (view : LiteralOpeningView.View) (hpub : i.decoded = pinnedDecodedPublic)
+    (hch : ∀ j : Fin 25, (view.semantic.map Prod.snd).getD j.val 0 = TerminalChallenges j)
+    (hy : i.data.Y = PinnedY) :
+    R3SemanticRemainingJoins.terminal i.decoded view i.data = pinnedSemanticLastValue
+```
+
+## AspisPinnedSemanticTerminal.lean:47
 
 ```lean
 theorem pinned_semantic_terminal_of_recorded
@@ -25,7 +35,7 @@ theorem pinned_semantic_terminal_of_recorded
       queries (AspisOneTx.take33 tr) = some pinnedQueries ∧
       input pinnedParsed pinnedQueries (AspisOneTx.take33 tr) = some i ∧
       LiteralOpeningView.read (typedRows pinnedParsed pinnedQueries (AspisOneTx.take33 tr)) = some view ∧
-      R3SemanticRemainingJoins.terminal pinnedDecodedPublic view i.data = pinnedSemanticLastValue
+      R3SemanticRemainingJoins.terminal i.decoded view i.data = pinnedSemanticLastValue
 ```
 
 ## AspisPinnedTerminalArguments.lean:15
@@ -337,6 +347,352 @@ theorem terminal_common_challenges_of_recorded (D : LiteralByteProtocol.Decoder)
     (v : LiteralOpeningView.View) (hv : LiteralOpeningView.read (pinnedReadRows D E H) = some v)
     (j : Fin 25) :
     (v.semantic.map Prod.snd).getD j.val 0 = TerminalChallenges j
+```
+
+## AspisPinnedTerminalCopyActive.lean:9
+
+```lean
+theorem TerminalCopyActiveCheckpoint61 : terminal_subterm% (R0P.copyActiveLiteral AspisRefine.PinnedArithmetic.TerminalCopySelectors) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 159790128 1444166705 1303590025 895511319 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyActive.lean:12
+
+```lean
+theorem TerminalCopyActiveCheckpoint115 : terminal_subterm% (R0P.copyActiveLiteral AspisRefine.PinnedArithmetic.TerminalCopySelectors) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1659624856 2024606118 2016991176 1892531223 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyActive.lean:15
+
+```lean
+theorem TerminalCopyActiveCheckpoint171 : terminal_subterm% (R0P.copyActiveLiteral AspisRefine.PinnedArithmetic.TerminalCopySelectors) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1239836074 1679949949 1041225669 1495210366 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyActive.lean:18
+
+```lean
+theorem TerminalCopyActiveCheckpoint227 : terminal_subterm% (R0P.copyActiveLiteral AspisRefine.PinnedArithmetic.TerminalCopySelectors) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1222727029 1713063390 1123010028 1183041805 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyActive.lean:21
+
+```lean
+theorem TerminalCopyActiveCheckpoint281 : terminal_subterm% (R0P.copyActiveLiteral AspisRefine.PinnedArithmetic.TerminalCopySelectors) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1011347343 2051260937 1016022699 1735323319 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyActive.lean:24
+
+```lean
+theorem TerminalCopyActiveCheckpoint352 : terminal_subterm% (R0P.copyActiveLiteral AspisRefine.PinnedArithmetic.TerminalCopySelectors) via [0,0,0,0,0,0] = (word 2026937017 577552603 1212951025 128351551 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyActive.lean:27
+
+```lean
+theorem TerminalCopyActiveCheckpoint407 : terminal_subterm% (R0P.copyActiveLiteral AspisRefine.PinnedArithmetic.TerminalCopySelectors) via [0] = (word 282457385 1152934008 509939461 375348449 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyActive.lean:30
+
+```lean
+theorem TerminalCopyActive : terminal_subterm% (R0P.copyActiveLiteral AspisRefine.PinnedArithmetic.TerminalCopySelectors) via [] = (word 1710844757 1924038304 949748485 1524831736 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyArguments.lean:14
+
+```lean
+theorem terminal_copy_lane_shape : terminalLane 28 =
+    R0P.copyActiveLiteral TerminalCopySelectors *
+      R0P.copyResidual TerminalCopyRow (PinnedY 0 26) (TerminalChallenges 1)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:9
+
+```lean
+theorem TerminalCopyCV0Checkpoint96 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2109515199 1932361035 1912864145 2068937126 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:12
+
+```lean
+theorem TerminalCopyCV0Checkpoint192 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 921499364 608899097 1786181650 1215038954 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:15
+
+```lean
+theorem TerminalCopyCV0Checkpoint288 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 788817354 1300292980 8059874 825003667 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:18
+
+```lean
+theorem TerminalCopyCV0Checkpoint384 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 576196732 1098332337 79784529 996287707 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:21
+
+```lean
+theorem TerminalCopyCV0Checkpoint480 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1848985636 1700984528 1748877093 1206342456 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:24
+
+```lean
+theorem TerminalCopyCV0Checkpoint576 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 731557133 210441528 309322203 690074538 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:27
+
+```lean
+theorem TerminalCopyCV0Checkpoint672 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 739206107 113661284 940157443 52423895 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:30
+
+```lean
+theorem TerminalCopyCV0Checkpoint768 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2128891185 681426325 189517880 621052872 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:33
+
+```lean
+theorem TerminalCopyCV0Checkpoint864 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 910740588 1980641910 716723639 1136802291 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:36
+
+```lean
+theorem TerminalCopyCV0Checkpoint960 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [0,0,0,0,0,0,0,0,0,0,0] = (word 2076160682 1182693574 1033262600 1789336914 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV0.lean:39
+
+```lean
+theorem TerminalCopyCV0 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 0) via [] = (word 1098969570 35986234 99583594 1336351386 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCV1.lean:9
+
+```lean
+theorem TerminalCopyCV1 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerValues 1) via [] = (word 236731256 30553696 1541664375 1873984418 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:9
+
+```lean
+theorem TerminalCopyCW0Checkpoint76 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1371931162 1996721007 1227845808 303875600 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:12
+
+```lean
+theorem TerminalCopyCW0Checkpoint162 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2038303587 1393914458 441775694 546623294 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:15
+
+```lean
+theorem TerminalCopyCW0Checkpoint252 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240387730 450676074 1578575076 503298503 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:18
+
+```lean
+theorem TerminalCopyCW0Checkpoint341 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 104659226 951415130 374425899 137750402 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:21
+
+```lean
+theorem TerminalCopyCW0Checkpoint416 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1904426069 2134446186 1890447689 2046077883 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:24
+
+```lean
+theorem TerminalCopyCW0Checkpoint491 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 88952509 702270030 1881028724 1022984691 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:27
+
+```lean
+theorem TerminalCopyCW0Checkpoint566 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1328443267 87754872 1513527076 618141081 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:30
+
+```lean
+theorem TerminalCopyCW0Checkpoint641 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0] = (word 950612611 908574883 1454910608 1384028928 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW0.lean:33
+
+```lean
+theorem TerminalCopyCW0 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 0) via [] = (word 248407672 1105954462 963276404 1174578446 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyCW1.lean:9
+
+```lean
+theorem TerminalCopyCW1 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.consumerWeights 1) via [] = (word 1151452263 189518954 969356765 1102807274 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV0.lean:10
+
+```lean
+theorem TerminalCopyPV0Checkpoint96 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1450506490 304318354 2035994086 692574822 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV0.lean:13
+
+```lean
+theorem TerminalCopyPV0Checkpoint192 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1430004490 1541087990 1477770702 2039096787 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV0.lean:16
+
+```lean
+theorem TerminalCopyPV0Checkpoint288 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1442566546 89902271 307859284 449287936 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV0.lean:19
+
+```lean
+theorem TerminalCopyPV0Checkpoint384 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1953653077 520497385 306835371 1613975599 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV0.lean:22
+
+```lean
+theorem TerminalCopyPV0Checkpoint480 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1375855798 278719851 1864970924 1137759117 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV0.lean:25
+
+```lean
+theorem TerminalCopyPV0Checkpoint576 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1039907798 695670700 177632040 2122445879 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV0.lean:28
+
+```lean
+theorem TerminalCopyPV0Checkpoint672 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 0) via [0,0,0,0,0,0] = (word 707590952 751089919 1864495696 770585980 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV0.lean:31
+
+```lean
+theorem TerminalCopyPV0 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 0) via [] = (word 1922000484 944541316 453346317 1459925188 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV1.lean:9
+
+```lean
+theorem TerminalCopyPV1Checkpoint96 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 1) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2014571337 1054973204 601376385 798797923 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV1.lean:12
+
+```lean
+theorem TerminalCopyPV1Checkpoint192 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 1) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 746396314 522037770 522821735 2125811216 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV1.lean:15
+
+```lean
+theorem TerminalCopyPV1Checkpoint288 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 1) via [0,0,0,0,0,0,0,0,0,0] = (word 707805653 2081154295 2117020692 1882108592 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPV1.lean:18
+
+```lean
+theorem TerminalCopyPV1 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerValues 1) via [] = (word 254924116 941797598 1852989061 1680784337 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW0.lean:9
+
+```lean
+theorem TerminalCopyPW0Checkpoint76 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2143482446 1194459129 900771406 306365095 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW0.lean:12
+
+```lean
+theorem TerminalCopyPW0Checkpoint159 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 106286596 1455301171 1877645763 1011865541 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW0.lean:15
+
+```lean
+theorem TerminalCopyPW0Checkpoint246 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1289717595 729355956 1779517627 1377168897 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW0.lean:18
+
+```lean
+theorem TerminalCopyPW0Checkpoint321 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 650567460 1598410303 828202969 1186359267 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW0.lean:21
+
+```lean
+theorem TerminalCopyPW0Checkpoint396 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 31113068 593153959 846565341 748491662 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW0.lean:24
+
+```lean
+theorem TerminalCopyPW0 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 0) via [] = (word 1771813152 1027814527 280526641 119300597 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW1.lean:9
+
+```lean
+theorem TerminalCopyPW1Checkpoint89 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 1) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2012893657 723455864 1676498302 80120795 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW1.lean:12
+
+```lean
+theorem TerminalCopyPW1Checkpoint171 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 1) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 629688164 1718256762 2108191764 1463620609 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW1.lean:15
+
+```lean
+theorem TerminalCopyPW1Checkpoint246 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 1) via [0] = (word 56542562 1280463086 1274707943 1690480476 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyPW1.lean:18
+
+```lean
+theorem TerminalCopyPW1 : terminal_subterm% (AspisRefine.PinnedArithmetic.TerminalCopyRow.producerWeights 1) via [] = (word 1033736763 1608193736 1258804186 1624537235 0 0 0 0)
+```
+
+## AspisPinnedTerminalCopyShape.lean:8
+
+```lean
+theorem terminal_copy_residual_shape {K : Type} [Field K]
+    (row : R0P.CopyRowExtension K) (helper chi : K) :
+    R0P.copyResidual row helper chi =
+      ((chi - row.producerValues 0) * (chi - row.producerValues 1)) *
+        (helper * ((chi - row.consumerValues 0) * (chi - row.consumerValues 1)) +
+          (row.consumerWeights 0 * (chi - row.consumerValues 1) +
+            row.consumerWeights 1 * (chi - row.consumerValues 0))) -
+      ((chi - row.consumerValues 0) * (chi - row.consumerValues 1)) *
+        (row.producerWeights 0 * (chi - row.producerValues 1) +
+          row.producerWeights 1 * (chi - row.producerValues 0))
+```
+
+## AspisPinnedTerminalCopyShape.lean:33
+
+```lean
+theorem terminal_copy_evaluate_shape {K : Type} [Field K]
+    (openings : Fin 16 → K) (helper : K) (selectors : R0P.CopySelectors K)
+    (lambda chi : K) (appendIndex : Nat) (variant : R0P.Variant) :
+    (R0P.copyEvaluateWithSelectors openings helper selectors lambda chi appendIndex variant).1 =
+      R0P.copyActiveLiteral selectors *
+        R0P.copyResidual (terminal_copy_row_of openings selectors lambda appendIndex variant) helper chi
 ```
 
 ## AspisPinnedTerminalHigh00.lean:8
@@ -4275,12577 +4631,12577 @@ theorem TerminalLow15Checkpoint720 : terminal_subterm% (R0P.g2Low AspisRefine.Pi
 theorem TerminalLow15 : terminal_subterm% (R0P.g2Low AspisRefine.PinnedArithmetic.terminalSelector 15) via [] = (word 1787248603 1213195680 1863519547 1713855030 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:9
+## AspisPinnedTerminalMain00Part00.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint90 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2043729895 1874051316 1795154256 1850682597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:12
+## AspisPinnedTerminalMain00Part00.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint182 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:15
+## AspisPinnedTerminalMain00Part00.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint210 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:18
+## AspisPinnedTerminalMain00Part00.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint238 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:21
+## AspisPinnedTerminalMain00Part00.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint266 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:24
+## AspisPinnedTerminalMain00Part00.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint274 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:27
+## AspisPinnedTerminalMain00Part00.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint289 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:30
+## AspisPinnedTerminalMain00Part00.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint308 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:33
+## AspisPinnedTerminalMain00Part00.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint327 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:36
+## AspisPinnedTerminalMain00Part00.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint346 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:39
+## AspisPinnedTerminalMain00Part00.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint353 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:42
+## AspisPinnedTerminalMain00Part00.lean:42
 
 ```lean
 theorem TerminalMain00Checkpoint369 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:45
+## AspisPinnedTerminalMain00Part00.lean:45
 
 ```lean
 theorem TerminalMain00Checkpoint389 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:48
+## AspisPinnedTerminalMain00Part00.lean:48
 
 ```lean
 theorem TerminalMain00Checkpoint409 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:51
+## AspisPinnedTerminalMain00Part00.lean:51
 
 ```lean
 theorem TerminalMain00Checkpoint429 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:54
+## AspisPinnedTerminalMain00Part00.lean:54
 
 ```lean
 theorem TerminalMain00Checkpoint437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:57
+## AspisPinnedTerminalMain00Part00.lean:57
 
 ```lean
 theorem TerminalMain00Checkpoint449 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:60
+## AspisPinnedTerminalMain00Part00.lean:60
 
 ```lean
 theorem TerminalMain00Checkpoint465 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:63
+## AspisPinnedTerminalMain00Part00.lean:63
 
 ```lean
 theorem TerminalMain00Checkpoint481 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:66
+## AspisPinnedTerminalMain00Part00.lean:66
 
 ```lean
 theorem TerminalMain00Checkpoint497 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:69
+## AspisPinnedTerminalMain00Part00.lean:69
 
 ```lean
 theorem TerminalMain00Checkpoint505 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:72
+## AspisPinnedTerminalMain00Part00.lean:72
 
 ```lean
 theorem TerminalMain00Checkpoint507 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:75
+## AspisPinnedTerminalMain00Part00.lean:75
 
 ```lean
 theorem TerminalMain00Checkpoint517 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:78
+## AspisPinnedTerminalMain00Part00.lean:78
 
 ```lean
 theorem TerminalMain00Checkpoint533 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:81
+## AspisPinnedTerminalMain00Part00.lean:81
 
 ```lean
 theorem TerminalMain00Checkpoint549 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:84
+## AspisPinnedTerminalMain00Part00.lean:84
 
 ```lean
 theorem TerminalMain00Checkpoint565 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:87
+## AspisPinnedTerminalMain00Part00.lean:87
 
 ```lean
 theorem TerminalMain00Checkpoint573 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:90
+## AspisPinnedTerminalMain00Part00.lean:90
 
 ```lean
 theorem TerminalMain00Checkpoint579 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 1773579705 678057363 555687311 2138223106 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:93
+## AspisPinnedTerminalMain00Part00.lean:93
 
 ```lean
 theorem TerminalMain00Checkpoint581 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0] = (word 118972643 2049152124 180021151 37473121 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:96
+## AspisPinnedTerminalMain00Part00.lean:96
 
 ```lean
 theorem TerminalMain00Checkpoint595 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:99
+## AspisPinnedTerminalMain00Part00.lean:99
 
 ```lean
 theorem TerminalMain00Checkpoint614 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:102
+## AspisPinnedTerminalMain00Part00.lean:102
 
 ```lean
 theorem TerminalMain00Checkpoint633 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:105
+## AspisPinnedTerminalMain00Part00.lean:105
 
 ```lean
 theorem TerminalMain00Checkpoint652 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:108
+## AspisPinnedTerminalMain00Part00.lean:108
 
 ```lean
 theorem TerminalMain00Checkpoint659 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:111
+## AspisPinnedTerminalMain00Part00.lean:111
 
 ```lean
 theorem TerminalMain00Checkpoint670 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:114
+## AspisPinnedTerminalMain00Part00.lean:114
 
 ```lean
 theorem TerminalMain00Checkpoint677 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 770641679 2019868217 1590807790 1532153633 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:117
+## AspisPinnedTerminalMain00Part00.lean:117
 
 ```lean
 theorem TerminalMain00Checkpoint679 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1] = (word 1856354362 669142154 858613276 1682950984 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:120
+## AspisPinnedTerminalMain00Part00.lean:120
 
 ```lean
 theorem TerminalMain00Checkpoint694 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:123
+## AspisPinnedTerminalMain00Part00.lean:123
 
 ```lean
 theorem TerminalMain00Checkpoint713 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:126
+## AspisPinnedTerminalMain00Part00.lean:126
 
 ```lean
 theorem TerminalMain00Checkpoint732 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:129
+## AspisPinnedTerminalMain00Part00.lean:129
 
 ```lean
 theorem TerminalMain00Checkpoint751 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:132
+## AspisPinnedTerminalMain00Part00.lean:132
 
 ```lean
 theorem TerminalMain00Checkpoint758 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:135
+## AspisPinnedTerminalMain00Part00.lean:135
 
 ```lean
 theorem TerminalMain00Checkpoint760 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:138
+## AspisPinnedTerminalMain00Part00.lean:138
 
 ```lean
 theorem TerminalMain00Checkpoint763 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,1,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:141
+## AspisPinnedTerminalMain00Part00.lean:141
 
 ```lean
 theorem TerminalMain00Checkpoint766 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,1,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:144
+## AspisPinnedTerminalMain00Part00.lean:144
 
 ```lean
 theorem TerminalMain00Checkpoint768 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:147
+## AspisPinnedTerminalMain00Part00.lean:147
 
 ```lean
 theorem TerminalMain00Checkpoint769 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,1,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:150
+## AspisPinnedTerminalMain00Part00.lean:150
 
 ```lean
 theorem TerminalMain00Checkpoint775 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1610900510 1804894867 4707004 1415981870 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:153
+## AspisPinnedTerminalMain00Part00.lean:153
 
 ```lean
 theorem TerminalMain00Checkpoint777 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0] = (word 184631029 1046852475 1690828059 1656959117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:156
+## AspisPinnedTerminalMain00Part00.lean:156
 
 ```lean
 theorem TerminalMain00Checkpoint791 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:159
+## AspisPinnedTerminalMain00Part00.lean:159
 
 ```lean
 theorem TerminalMain00Checkpoint810 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:162
+## AspisPinnedTerminalMain00Part00.lean:162
 
 ```lean
 theorem TerminalMain00Checkpoint829 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:165
+## AspisPinnedTerminalMain00Part00.lean:165
 
 ```lean
 theorem TerminalMain00Checkpoint848 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:168
+## AspisPinnedTerminalMain00Part00.lean:168
 
 ```lean
 theorem TerminalMain00Checkpoint855 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:171
+## AspisPinnedTerminalMain00Part00.lean:171
 
 ```lean
 theorem TerminalMain00Checkpoint866 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:174
+## AspisPinnedTerminalMain00Part00.lean:174
 
 ```lean
 theorem TerminalMain00Checkpoint873 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1082557335 1026780791 716987644 818068360 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:177
+## AspisPinnedTerminalMain00Part00.lean:177
 
 ```lean
 theorem TerminalMain00Checkpoint875 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1] = (word 1771364453 653272600 2123080669 125537545 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:180
+## AspisPinnedTerminalMain00Part00.lean:180
 
 ```lean
 theorem TerminalMain00Checkpoint893 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:183
+## AspisPinnedTerminalMain00Part00.lean:183
 
 ```lean
 theorem TerminalMain00Checkpoint912 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:186
+## AspisPinnedTerminalMain00Part00.lean:186
 
 ```lean
 theorem TerminalMain00Checkpoint931 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:189
+## AspisPinnedTerminalMain00Part00.lean:189
 
 ```lean
 theorem TerminalMain00Checkpoint950 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:192
+## AspisPinnedTerminalMain00Part00.lean:192
 
 ```lean
 theorem TerminalMain00Checkpoint957 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:195
+## AspisPinnedTerminalMain00Part00.lean:195
 
 ```lean
 theorem TerminalMain00Checkpoint961 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:198
+## AspisPinnedTerminalMain00Part00.lean:198
 
 ```lean
 theorem TerminalMain00Checkpoint965 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 1773579705 678057363 555687311 2138223106 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:201
+## AspisPinnedTerminalMain00Part01.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint967 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0] = (word 118972643 2049152124 180021151 37473121 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:204
+## AspisPinnedTerminalMain00Part01.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint981 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:207
+## AspisPinnedTerminalMain00Part01.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint1000 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:210
+## AspisPinnedTerminalMain00Part01.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint1019 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:213
+## AspisPinnedTerminalMain00Part01.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint1038 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:216
+## AspisPinnedTerminalMain00Part01.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint1045 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:219
+## AspisPinnedTerminalMain00Part01.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint1050 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:222
+## AspisPinnedTerminalMain00Part01.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint1054 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0] = (word 770641679 2019868217 1590807790 1532153633 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:225
+## AspisPinnedTerminalMain00Part01.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint1056 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1] = (word 1856354362 669142154 858613276 1682950984 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:228
+## AspisPinnedTerminalMain00Part01.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint1071 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:231
+## AspisPinnedTerminalMain00Part01.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint1090 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:234
+## AspisPinnedTerminalMain00Part01.lean:42
 
 ```lean
 theorem TerminalMain00Checkpoint1109 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:237
+## AspisPinnedTerminalMain00Part01.lean:45
 
 ```lean
 theorem TerminalMain00Checkpoint1128 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:240
+## AspisPinnedTerminalMain00Part01.lean:48
 
 ```lean
 theorem TerminalMain00Checkpoint1135 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:243
+## AspisPinnedTerminalMain00Part01.lean:51
 
 ```lean
 theorem TerminalMain00Checkpoint1139 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:246
+## AspisPinnedTerminalMain00Part01.lean:54
 
 ```lean
 theorem TerminalMain00Checkpoint1143 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0] = (word 1610900510 1804894867 4707004 1415981870 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:249
+## AspisPinnedTerminalMain00Part01.lean:57
 
 ```lean
 theorem TerminalMain00Checkpoint1145 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0] = (word 184631029 1046852475 1690828059 1656959117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:252
+## AspisPinnedTerminalMain00Part01.lean:60
 
 ```lean
 theorem TerminalMain00Checkpoint1159 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:255
+## AspisPinnedTerminalMain00Part01.lean:63
 
 ```lean
 theorem TerminalMain00Checkpoint1178 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:258
+## AspisPinnedTerminalMain00Part01.lean:66
 
 ```lean
 theorem TerminalMain00Checkpoint1197 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:261
+## AspisPinnedTerminalMain00Part01.lean:69
 
 ```lean
 theorem TerminalMain00Checkpoint1216 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:264
+## AspisPinnedTerminalMain00Part01.lean:72
 
 ```lean
 theorem TerminalMain00Checkpoint1223 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:267
+## AspisPinnedTerminalMain00Part01.lean:75
 
 ```lean
 theorem TerminalMain00Checkpoint1228 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:270
+## AspisPinnedTerminalMain00Part01.lean:78
 
 ```lean
 theorem TerminalMain00Checkpoint1232 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0] = (word 1082557335 1026780791 716987644 818068360 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:273
+## AspisPinnedTerminalMain00Part01.lean:81
 
 ```lean
 theorem TerminalMain00Checkpoint1234 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1] = (word 1771364453 653272600 2123080669 125537545 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:276
+## AspisPinnedTerminalMain00Part01.lean:84
 
 ```lean
 theorem TerminalMain00Checkpoint1253 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:279
+## AspisPinnedTerminalMain00Part01.lean:87
 
 ```lean
 theorem TerminalMain00Checkpoint1272 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:282
+## AspisPinnedTerminalMain00Part01.lean:90
 
 ```lean
 theorem TerminalMain00Checkpoint1291 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:285
+## AspisPinnedTerminalMain00Part01.lean:93
 
 ```lean
 theorem TerminalMain00Checkpoint1310 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:288
+## AspisPinnedTerminalMain00Part01.lean:96
 
 ```lean
 theorem TerminalMain00Checkpoint1317 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:291
+## AspisPinnedTerminalMain00Part01.lean:99
 
 ```lean
 theorem TerminalMain00Checkpoint1321 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:294
+## AspisPinnedTerminalMain00Part01.lean:102
 
 ```lean
 theorem TerminalMain00Checkpoint1326 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0] = (word 89241017 1188346481 1169092177 1965592279 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:297
+## AspisPinnedTerminalMain00Part01.lean:105
 
 ```lean
 theorem TerminalMain00Checkpoint1328 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0] = (word 1753968189 1661229062 2073297912 315920668 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:300
+## AspisPinnedTerminalMain00Part01.lean:108
 
 ```lean
 theorem TerminalMain00Checkpoint1342 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:303
+## AspisPinnedTerminalMain00Part01.lean:111
 
 ```lean
 theorem TerminalMain00Checkpoint1361 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:306
+## AspisPinnedTerminalMain00Part01.lean:114
 
 ```lean
 theorem TerminalMain00Checkpoint1380 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:309
+## AspisPinnedTerminalMain00Part01.lean:117
 
 ```lean
 theorem TerminalMain00Checkpoint1399 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:312
+## AspisPinnedTerminalMain00Part01.lean:120
 
 ```lean
 theorem TerminalMain00Checkpoint1406 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:315
+## AspisPinnedTerminalMain00Part01.lean:123
 
 ```lean
 theorem TerminalMain00Checkpoint1411 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:318
+## AspisPinnedTerminalMain00Part01.lean:126
 
 ```lean
 theorem TerminalMain00Checkpoint1416 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0] = (word 487952285 646700736 1809747552 1029765362 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:321
+## AspisPinnedTerminalMain00Part01.lean:129
 
 ```lean
 theorem TerminalMain00Checkpoint1418 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1] = (word 1417766929 478054599 781260689 764729694 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:324
+## AspisPinnedTerminalMain00Part01.lean:132
 
 ```lean
 theorem TerminalMain00Checkpoint1433 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:327
+## AspisPinnedTerminalMain00Part01.lean:135
 
 ```lean
 theorem TerminalMain00Checkpoint1452 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:330
+## AspisPinnedTerminalMain00Part01.lean:138
 
 ```lean
 theorem TerminalMain00Checkpoint1471 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:333
+## AspisPinnedTerminalMain00Part01.lean:141
 
 ```lean
 theorem TerminalMain00Checkpoint1490 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:336
+## AspisPinnedTerminalMain00Part01.lean:144
 
 ```lean
 theorem TerminalMain00Checkpoint1497 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:339
+## AspisPinnedTerminalMain00Part01.lean:147
 
 ```lean
 theorem TerminalMain00Checkpoint1501 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:342
+## AspisPinnedTerminalMain00Part01.lean:150
 
 ```lean
 theorem TerminalMain00Checkpoint1506 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0] = (word 594788570 1792899933 1871982345 1258933575 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:345
+## AspisPinnedTerminalMain00Part01.lean:153
 
 ```lean
 theorem TerminalMain00Checkpoint1508 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0] = (word 1726107955 987650078 914966093 892364246 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:348
+## AspisPinnedTerminalMain00Part01.lean:156
 
 ```lean
 theorem TerminalMain00Checkpoint1522 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:351
+## AspisPinnedTerminalMain00Part01.lean:159
 
 ```lean
 theorem TerminalMain00Checkpoint1541 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:354
+## AspisPinnedTerminalMain00Part01.lean:162
 
 ```lean
 theorem TerminalMain00Checkpoint1560 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:357
+## AspisPinnedTerminalMain00Part01.lean:165
 
 ```lean
 theorem TerminalMain00Checkpoint1579 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:360
+## AspisPinnedTerminalMain00Part01.lean:168
 
 ```lean
 theorem TerminalMain00Checkpoint1586 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:363
+## AspisPinnedTerminalMain00Part01.lean:171
 
 ```lean
 theorem TerminalMain00Checkpoint1591 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:366
+## AspisPinnedTerminalMain00Part01.lean:174
 
 ```lean
 theorem TerminalMain00Checkpoint1596 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0] = (word 738127285 1211647752 769053154 1837047243 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:369
+## AspisPinnedTerminalMain00Part01.lean:177
 
 ```lean
 theorem TerminalMain00Checkpoint1598 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1] = (word 711641783 904403993 323988329 2144926911 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:372
+## AspisPinnedTerminalMain00Part01.lean:180
 
 ```lean
 theorem TerminalMain00Checkpoint1613 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:375
+## AspisPinnedTerminalMain00Part01.lean:183
 
 ```lean
 theorem TerminalMain00Checkpoint1628 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:378
+## AspisPinnedTerminalMain00Part01.lean:186
 
 ```lean
 theorem TerminalMain00Checkpoint1643 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:381
+## AspisPinnedTerminalMain00Part01.lean:189
 
 ```lean
 theorem TerminalMain00Checkpoint1658 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:384
+## AspisPinnedTerminalMain00Part01.lean:192
 
 ```lean
 theorem TerminalMain00Checkpoint1665 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:387
+## AspisPinnedTerminalMain00Part01.lean:195
 
 ```lean
 theorem TerminalMain00Checkpoint1669 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:390
+## AspisPinnedTerminalMain00Part01.lean:198
 
 ```lean
 theorem TerminalMain00Checkpoint1674 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0] = (word 605744262 1211555281 332103424 1080019267 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:393
+## AspisPinnedTerminalMain00Part02.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint1676 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0] = (word 1293960378 8624475 919882891 595708268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:396
+## AspisPinnedTerminalMain00Part02.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint1686 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:399
+## AspisPinnedTerminalMain00Part02.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint1701 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:402
+## AspisPinnedTerminalMain00Part02.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint1716 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:405
+## AspisPinnedTerminalMain00Part02.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint1731 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:408
+## AspisPinnedTerminalMain00Part02.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint1738 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:411
+## AspisPinnedTerminalMain00Part02.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint1743 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:414
+## AspisPinnedTerminalMain00Part02.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint1748 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0] = (word 1515802363 438693481 924552692 992343304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:417
+## AspisPinnedTerminalMain00Part02.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint1750 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1] = (word 815820834 1835297852 1563340215 1092014698 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:420
+## AspisPinnedTerminalMain00Part02.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint1761 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:423
+## AspisPinnedTerminalMain00Part02.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint1776 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:426
+## AspisPinnedTerminalMain00Part02.lean:42
 
 ```lean
 theorem TerminalMain00Checkpoint1791 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:429
+## AspisPinnedTerminalMain00Part02.lean:45
 
 ```lean
 theorem TerminalMain00Checkpoint1806 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:432
+## AspisPinnedTerminalMain00Part02.lean:48
 
 ```lean
 theorem TerminalMain00Checkpoint1813 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:435
+## AspisPinnedTerminalMain00Part02.lean:51
 
 ```lean
 theorem TerminalMain00Checkpoint1817 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:438
+## AspisPinnedTerminalMain00Part02.lean:54
 
 ```lean
 theorem TerminalMain00Checkpoint1822 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0] = (word 1581723174 848934750 1167957583 1935510923 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:441
+## AspisPinnedTerminalMain00Part02.lean:57
 
 ```lean
 theorem TerminalMain00Checkpoint1824 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0] = (word 965677464 8179169 1626987963 352482145 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:444
+## AspisPinnedTerminalMain00Part02.lean:60
 
 ```lean
 theorem TerminalMain00Checkpoint1834 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:447
+## AspisPinnedTerminalMain00Part02.lean:63
 
 ```lean
 theorem TerminalMain00Checkpoint1849 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:450
+## AspisPinnedTerminalMain00Part02.lean:66
 
 ```lean
 theorem TerminalMain00Checkpoint1864 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:453
+## AspisPinnedTerminalMain00Part02.lean:69
 
 ```lean
 theorem TerminalMain00Checkpoint1879 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:456
+## AspisPinnedTerminalMain00Part02.lean:72
 
 ```lean
 theorem TerminalMain00Checkpoint1886 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:459
+## AspisPinnedTerminalMain00Part02.lean:75
 
 ```lean
 theorem TerminalMain00Checkpoint1891 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:462
+## AspisPinnedTerminalMain00Part02.lean:78
 
 ```lean
 theorem TerminalMain00Checkpoint1896 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0] = (word 1257158627 1688137770 1079161799 1169228224 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:465
+## AspisPinnedTerminalMain00Part02.lean:81
 
 ```lean
 theorem TerminalMain00Checkpoint1898 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1] = (word 1895501428 974521239 914061488 1690707017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:468
+## AspisPinnedTerminalMain00Part02.lean:84
 
 ```lean
 theorem TerminalMain00Checkpoint1913 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:471
+## AspisPinnedTerminalMain00Part02.lean:87
 
 ```lean
 theorem TerminalMain00Checkpoint1928 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:474
+## AspisPinnedTerminalMain00Part02.lean:90
 
 ```lean
 theorem TerminalMain00Checkpoint1943 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:477
+## AspisPinnedTerminalMain00Part02.lean:93
 
 ```lean
 theorem TerminalMain00Checkpoint1958 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:480
+## AspisPinnedTerminalMain00Part02.lean:96
 
 ```lean
 theorem TerminalMain00Checkpoint1965 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:483
+## AspisPinnedTerminalMain00Part02.lean:99
 
 ```lean
 theorem TerminalMain00Checkpoint1969 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:486
+## AspisPinnedTerminalMain00Part02.lean:102
 
 ```lean
 theorem TerminalMain00Checkpoint1974 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0] = (word 1244356874 1369535135 1378502034 1601402085 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:489
+## AspisPinnedTerminalMain00Part02.lean:105
 
 ```lean
 theorem TerminalMain00Checkpoint1976 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0] = (word 725330027 1072593185 1001143529 1486121139 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:492
+## AspisPinnedTerminalMain00Part02.lean:108
 
 ```lean
 theorem TerminalMain00Checkpoint1986 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:495
+## AspisPinnedTerminalMain00Part02.lean:111
 
 ```lean
 theorem TerminalMain00Checkpoint2001 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:498
+## AspisPinnedTerminalMain00Part02.lean:114
 
 ```lean
 theorem TerminalMain00Checkpoint2016 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:501
+## AspisPinnedTerminalMain00Part02.lean:117
 
 ```lean
 theorem TerminalMain00Checkpoint2031 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:504
+## AspisPinnedTerminalMain00Part02.lean:120
 
 ```lean
 theorem TerminalMain00Checkpoint2038 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:507
+## AspisPinnedTerminalMain00Part02.lean:123
 
 ```lean
 theorem TerminalMain00Checkpoint2043 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:510
+## AspisPinnedTerminalMain00Part02.lean:126
 
 ```lean
 theorem TerminalMain00Checkpoint2048 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0] = (word 968558146 183364719 1654399846 1471391818 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:513
+## AspisPinnedTerminalMain00Part02.lean:129
 
 ```lean
 theorem TerminalMain00Checkpoint2050 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1] = (word 1954556160 1934198439 2094793991 1605521350 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:516
+## AspisPinnedTerminalMain00Part02.lean:132
 
 ```lean
 theorem TerminalMain00Checkpoint2061 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:519
+## AspisPinnedTerminalMain00Part02.lean:135
 
 ```lean
 theorem TerminalMain00Checkpoint2076 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:522
+## AspisPinnedTerminalMain00Part02.lean:138
 
 ```lean
 theorem TerminalMain00Checkpoint2091 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:525
+## AspisPinnedTerminalMain00Part02.lean:141
 
 ```lean
 theorem TerminalMain00Checkpoint2106 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:528
+## AspisPinnedTerminalMain00Part02.lean:144
 
 ```lean
 theorem TerminalMain00Checkpoint2113 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:531
+## AspisPinnedTerminalMain00Part02.lean:147
 
 ```lean
 theorem TerminalMain00Checkpoint2117 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:534
+## AspisPinnedTerminalMain00Part02.lean:150
 
 ```lean
 theorem TerminalMain00Checkpoint2122 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0] = (word 1233670054 1805570552 163451080 1392765680 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:537
+## AspisPinnedTerminalMain00Part02.lean:153
 
 ```lean
 theorem TerminalMain00Checkpoint2124 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0] = (word 2050695779 384532354 1622718567 1455657725 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:540
+## AspisPinnedTerminalMain00Part02.lean:156
 
 ```lean
 theorem TerminalMain00Checkpoint2134 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:543
+## AspisPinnedTerminalMain00Part02.lean:159
 
 ```lean
 theorem TerminalMain00Checkpoint2149 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:546
+## AspisPinnedTerminalMain00Part02.lean:162
 
 ```lean
 theorem TerminalMain00Checkpoint2164 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:549
+## AspisPinnedTerminalMain00Part02.lean:165
 
 ```lean
 theorem TerminalMain00Checkpoint2179 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:552
+## AspisPinnedTerminalMain00Part02.lean:168
 
 ```lean
 theorem TerminalMain00Checkpoint2186 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:555
+## AspisPinnedTerminalMain00Part02.lean:171
 
 ```lean
 theorem TerminalMain00Checkpoint2191 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:558
+## AspisPinnedTerminalMain00Part02.lean:174
 
 ```lean
 theorem TerminalMain00Checkpoint2196 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0] = (word 1705688082 1725844932 1479528558 1973427987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:561
+## AspisPinnedTerminalMain00Part02.lean:177
 
 ```lean
 theorem TerminalMain00Checkpoint2198 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1] = (word 1226064309 1639066958 1201747437 1236710326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:564
+## AspisPinnedTerminalMain00Part02.lean:180
 
 ```lean
 theorem TerminalMain00Checkpoint2238 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:567
+## AspisPinnedTerminalMain00Part02.lean:183
 
 ```lean
 theorem TerminalMain00Checkpoint2263 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:570
+## AspisPinnedTerminalMain00Part02.lean:186
 
 ```lean
 theorem TerminalMain00Checkpoint2285 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:573
+## AspisPinnedTerminalMain00Part02.lean:189
 
 ```lean
 theorem TerminalMain00Checkpoint2304 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:576
+## AspisPinnedTerminalMain00Part02.lean:192
 
 ```lean
 theorem TerminalMain00Checkpoint2333 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:579
+## AspisPinnedTerminalMain00Part02.lean:195
 
 ```lean
 theorem TerminalMain00Checkpoint2358 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:582
+## AspisPinnedTerminalMain00Part02.lean:198
 
 ```lean
 theorem TerminalMain00Checkpoint2362 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:585
+## AspisPinnedTerminalMain00Part03.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint2387 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:588
+## AspisPinnedTerminalMain00Part03.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint2412 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:591
+## AspisPinnedTerminalMain00Part03.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint2441 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:594
+## AspisPinnedTerminalMain00Part03.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint2466 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:597
+## AspisPinnedTerminalMain00Part03.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint2470 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:600
+## AspisPinnedTerminalMain00Part03.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint2481 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1374647139 526435038 573125809 701194899 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:603
+## AspisPinnedTerminalMain00Part03.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint2483 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,0] = (word 1453094925 1742261459 103807414 1009319171 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:606
+## AspisPinnedTerminalMain00Part03.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint2502 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:609
+## AspisPinnedTerminalMain00Part03.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint2521 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:612
+## AspisPinnedTerminalMain00Part03.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint2524 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:615
+## AspisPinnedTerminalMain00Part03.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint2526 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:618
+## AspisPinnedTerminalMain00Part03.lean:42
 
 ```lean
 theorem TerminalMain00Checkpoint2529 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0,1,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:621
+## AspisPinnedTerminalMain00Part03.lean:45
 
 ```lean
 theorem TerminalMain00Checkpoint2531 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:624
+## AspisPinnedTerminalMain00Part03.lean:48
 
 ```lean
 theorem TerminalMain00Checkpoint2532 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,1,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:627
+## AspisPinnedTerminalMain00Part03.lean:51
 
 ```lean
 theorem TerminalMain00Checkpoint2535 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,1,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:630
+## AspisPinnedTerminalMain00Part03.lean:54
 
 ```lean
 theorem TerminalMain00Checkpoint2537 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:633
+## AspisPinnedTerminalMain00Part03.lean:57
 
 ```lean
 theorem TerminalMain00Checkpoint2548 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0] = (word 1414070034 1451726187 331889785 1821075813 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:636
+## AspisPinnedTerminalMain00Part03.lean:60
 
 ```lean
 theorem TerminalMain00Checkpoint2550 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,0,1] = (word 1772230732 1583248933 189139872 1508832489 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:639
+## AspisPinnedTerminalMain00Part03.lean:63
 
 ```lean
 theorem TerminalMain00Checkpoint2570 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:642
+## AspisPinnedTerminalMain00Part03.lean:66
 
 ```lean
 theorem TerminalMain00Checkpoint2589 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:645
+## AspisPinnedTerminalMain00Part03.lean:69
 
 ```lean
 theorem TerminalMain00Checkpoint2598 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:648
+## AspisPinnedTerminalMain00Part03.lean:72
 
 ```lean
 theorem TerminalMain00Checkpoint2604 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:651
+## AspisPinnedTerminalMain00Part03.lean:75
 
 ```lean
 theorem TerminalMain00Checkpoint2615 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1845960864 1046907877 378985291 1380322010 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:654
+## AspisPinnedTerminalMain00Part03.lean:78
 
 ```lean
 theorem TerminalMain00Checkpoint2617 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,0] = (word 1045556823 171378539 1880297471 1319384557 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:657
+## AspisPinnedTerminalMain00Part03.lean:81
 
 ```lean
 theorem TerminalMain00Checkpoint2636 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:660
+## AspisPinnedTerminalMain00Part03.lean:84
 
 ```lean
 theorem TerminalMain00Checkpoint2655 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:663
+## AspisPinnedTerminalMain00Part03.lean:87
 
 ```lean
 theorem TerminalMain00Checkpoint2658 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:666
+## AspisPinnedTerminalMain00Part03.lean:90
 
 ```lean
 theorem TerminalMain00Checkpoint2660 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0,0,1,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:669
+## AspisPinnedTerminalMain00Part03.lean:93
 
 ```lean
 theorem TerminalMain00Checkpoint2663 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0,1,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:672
+## AspisPinnedTerminalMain00Part03.lean:96
 
 ```lean
 theorem TerminalMain00Checkpoint2665 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:675
+## AspisPinnedTerminalMain00Part03.lean:99
 
 ```lean
 theorem TerminalMain00Checkpoint2666 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,1,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:678
+## AspisPinnedTerminalMain00Part03.lean:102
 
 ```lean
 theorem TerminalMain00Checkpoint2669 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,1,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:681
+## AspisPinnedTerminalMain00Part03.lean:105
 
 ```lean
 theorem TerminalMain00Checkpoint2671 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:684
+## AspisPinnedTerminalMain00Part03.lean:108
 
 ```lean
 theorem TerminalMain00Checkpoint2682 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1159562831 38098537 246193069 1695084985 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:687
+## AspisPinnedTerminalMain00Part03.lean:111
 
 ```lean
 theorem TerminalMain00Checkpoint2684 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,0,0,0,1,1] = (word 2112524348 1640397266 211681944 1390675765 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:690
+## AspisPinnedTerminalMain00Part03.lean:114
 
 ```lean
 theorem TerminalMain00Checkpoint2707 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:693
+## AspisPinnedTerminalMain00Part03.lean:117
 
 ```lean
 theorem TerminalMain00Checkpoint2726 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:696
+## AspisPinnedTerminalMain00Part03.lean:120
 
 ```lean
 theorem TerminalMain00Checkpoint2731 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:699
+## AspisPinnedTerminalMain00Part03.lean:123
 
 ```lean
 theorem TerminalMain00Checkpoint2733 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:702
+## AspisPinnedTerminalMain00Part03.lean:126
 
 ```lean
 theorem TerminalMain00Checkpoint2741 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 1374647139 526435038 573125809 701194899 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:705
+## AspisPinnedTerminalMain00Part03.lean:129
 
 ```lean
 theorem TerminalMain00Checkpoint2743 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0] = (word 1453094925 1742261459 103807414 1009319171 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:708
+## AspisPinnedTerminalMain00Part03.lean:132
 
 ```lean
 theorem TerminalMain00Checkpoint2762 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:711
+## AspisPinnedTerminalMain00Part03.lean:135
 
 ```lean
 theorem TerminalMain00Checkpoint2781 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:714
+## AspisPinnedTerminalMain00Part03.lean:138
 
 ```lean
 theorem TerminalMain00Checkpoint2784 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:717
+## AspisPinnedTerminalMain00Part03.lean:141
 
 ```lean
 theorem TerminalMain00Checkpoint2787 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:720
+## AspisPinnedTerminalMain00Part03.lean:144
 
 ```lean
 theorem TerminalMain00Checkpoint2789 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:723
+## AspisPinnedTerminalMain00Part03.lean:147
 
 ```lean
 theorem TerminalMain00Checkpoint2797 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0] = (word 1414070034 1451726187 331889785 1821075813 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:726
+## AspisPinnedTerminalMain00Part03.lean:150
 
 ```lean
 theorem TerminalMain00Checkpoint2799 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1] = (word 1772230732 1583248933 189139872 1508832489 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:729
+## AspisPinnedTerminalMain00Part03.lean:153
 
 ```lean
 theorem TerminalMain00Checkpoint2819 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:732
+## AspisPinnedTerminalMain00Part03.lean:156
 
 ```lean
 theorem TerminalMain00Checkpoint2838 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:735
+## AspisPinnedTerminalMain00Part03.lean:159
 
 ```lean
 theorem TerminalMain00Checkpoint2843 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:738
+## AspisPinnedTerminalMain00Part03.lean:162
 
 ```lean
 theorem TerminalMain00Checkpoint2845 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:741
+## AspisPinnedTerminalMain00Part03.lean:165
 
 ```lean
 theorem TerminalMain00Checkpoint2853 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0] = (word 1845960864 1046907877 378985291 1380322010 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:744
+## AspisPinnedTerminalMain00Part03.lean:168
 
 ```lean
 theorem TerminalMain00Checkpoint2855 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0] = (word 1045556823 171378539 1880297471 1319384557 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:747
+## AspisPinnedTerminalMain00Part03.lean:171
 
 ```lean
 theorem TerminalMain00Checkpoint2874 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:750
+## AspisPinnedTerminalMain00Part03.lean:174
 
 ```lean
 theorem TerminalMain00Checkpoint2893 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:753
+## AspisPinnedTerminalMain00Part03.lean:177
 
 ```lean
 theorem TerminalMain00Checkpoint2896 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:756
+## AspisPinnedTerminalMain00Part03.lean:180
 
 ```lean
 theorem TerminalMain00Checkpoint2899 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:759
+## AspisPinnedTerminalMain00Part03.lean:183
 
 ```lean
 theorem TerminalMain00Checkpoint2901 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:762
+## AspisPinnedTerminalMain00Part03.lean:186
 
 ```lean
 theorem TerminalMain00Checkpoint2909 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0] = (word 1159562831 38098537 246193069 1695084985 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:765
+## AspisPinnedTerminalMain00Part03.lean:189
 
 ```lean
 theorem TerminalMain00Checkpoint2911 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1] = (word 2112524348 1640397266 211681944 1390675765 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:768
+## AspisPinnedTerminalMain00Part03.lean:192
 
 ```lean
 theorem TerminalMain00Checkpoint2935 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:771
+## AspisPinnedTerminalMain00Part03.lean:195
 
 ```lean
 theorem TerminalMain00Checkpoint2954 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:774
+## AspisPinnedTerminalMain00Part03.lean:198
 
 ```lean
 theorem TerminalMain00Checkpoint2959 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:777
+## AspisPinnedTerminalMain00Part04.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint2961 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:780
+## AspisPinnedTerminalMain00Part04.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint2972 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0] = (word 1117345171 1075674400 1431201325 69099841 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:783
+## AspisPinnedTerminalMain00Part04.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint2974 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0] = (word 960406128 1212239074 303933637 123756477 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:786
+## AspisPinnedTerminalMain00Part04.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint2993 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:789
+## AspisPinnedTerminalMain00Part04.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint3012 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:792
+## AspisPinnedTerminalMain00Part04.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint3015 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:795
+## AspisPinnedTerminalMain00Part04.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint3018 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:798
+## AspisPinnedTerminalMain00Part04.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint3020 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:801
+## AspisPinnedTerminalMain00Part04.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint3031 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0] = (word 1871059489 1530519369 560329138 1196420326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:804
+## AspisPinnedTerminalMain00Part04.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint3033 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1] = (word 2122415289 1763380162 1467260045 233835737 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:807
+## AspisPinnedTerminalMain00Part04.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint3053 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:810
+## AspisPinnedTerminalMain00Part04.lean:42
 
 ```lean
 theorem TerminalMain00Checkpoint3072 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:813
+## AspisPinnedTerminalMain00Part04.lean:45
 
 ```lean
 theorem TerminalMain00Checkpoint3077 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:816
+## AspisPinnedTerminalMain00Part04.lean:48
 
 ```lean
 theorem TerminalMain00Checkpoint3079 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:819
+## AspisPinnedTerminalMain00Part04.lean:51
 
 ```lean
 theorem TerminalMain00Checkpoint3090 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0] = (word 1119035675 844376477 1381466417 1508608232 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:822
+## AspisPinnedTerminalMain00Part04.lean:54
 
 ```lean
 theorem TerminalMain00Checkpoint3092 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0] = (word 1740804116 356291063 289657516 1257152018 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:825
+## AspisPinnedTerminalMain00Part04.lean:57
 
 ```lean
 theorem TerminalMain00Checkpoint3111 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:828
+## AspisPinnedTerminalMain00Part04.lean:60
 
 ```lean
 theorem TerminalMain00Checkpoint3130 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:831
+## AspisPinnedTerminalMain00Part04.lean:63
 
 ```lean
 theorem TerminalMain00Checkpoint3133 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:834
+## AspisPinnedTerminalMain00Part04.lean:66
 
 ```lean
 theorem TerminalMain00Checkpoint3136 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:837
+## AspisPinnedTerminalMain00Part04.lean:69
 
 ```lean
 theorem TerminalMain00Checkpoint3138 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:840
+## AspisPinnedTerminalMain00Part04.lean:72
 
 ```lean
 theorem TerminalMain00Checkpoint3149 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0] = (word 1156556329 589813578 1557000834 269439590 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:843
+## AspisPinnedTerminalMain00Part04.lean:75
 
 ```lean
 theorem TerminalMain00Checkpoint3151 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1] = (word 1882158184 2139769719 1994605697 469793352 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:846
+## AspisPinnedTerminalMain00Part04.lean:78
 
 ```lean
 theorem TerminalMain00Checkpoint3175 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:849
+## AspisPinnedTerminalMain00Part04.lean:81
 
 ```lean
 theorem TerminalMain00Checkpoint3194 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:852
+## AspisPinnedTerminalMain00Part04.lean:84
 
 ```lean
 theorem TerminalMain00Checkpoint3199 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:855
+## AspisPinnedTerminalMain00Part04.lean:87
 
 ```lean
 theorem TerminalMain00Checkpoint3201 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:858
+## AspisPinnedTerminalMain00Part04.lean:90
 
 ```lean
 theorem TerminalMain00Checkpoint3212 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0] = (word 963336993 1778563580 844569625 1444219613 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:861
+## AspisPinnedTerminalMain00Part04.lean:93
 
 ```lean
 theorem TerminalMain00Checkpoint3214 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0] = (word 1591238199 649019953 1541794232 1178732887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:864
+## AspisPinnedTerminalMain00Part04.lean:96
 
 ```lean
 theorem TerminalMain00Checkpoint3233 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:867
+## AspisPinnedTerminalMain00Part04.lean:99
 
 ```lean
 theorem TerminalMain00Checkpoint3252 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:870
+## AspisPinnedTerminalMain00Part04.lean:102
 
 ```lean
 theorem TerminalMain00Checkpoint3255 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:873
+## AspisPinnedTerminalMain00Part04.lean:105
 
 ```lean
 theorem TerminalMain00Checkpoint3258 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:876
+## AspisPinnedTerminalMain00Part04.lean:108
 
 ```lean
 theorem TerminalMain00Checkpoint3260 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:879
+## AspisPinnedTerminalMain00Part04.lean:111
 
 ```lean
 theorem TerminalMain00Checkpoint3271 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0] = (word 929310122 2103865779 845328864 436306259 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:882
+## AspisPinnedTerminalMain00Part04.lean:114
 
 ```lean
 theorem TerminalMain00Checkpoint3273 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1] = (word 586827419 2145816828 512739423 377115270 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:885
+## AspisPinnedTerminalMain00Part04.lean:117
 
 ```lean
 theorem TerminalMain00Checkpoint3293 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:888
+## AspisPinnedTerminalMain00Part04.lean:120
 
 ```lean
 theorem TerminalMain00Checkpoint3312 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:891
+## AspisPinnedTerminalMain00Part04.lean:123
 
 ```lean
 theorem TerminalMain00Checkpoint3317 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:894
+## AspisPinnedTerminalMain00Part04.lean:126
 
 ```lean
 theorem TerminalMain00Checkpoint3319 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:897
+## AspisPinnedTerminalMain00Part04.lean:129
 
 ```lean
 theorem TerminalMain00Checkpoint3330 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0] = (word 1519931912 1818274911 578497539 1549908554 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:900
+## AspisPinnedTerminalMain00Part04.lean:132
 
 ```lean
 theorem TerminalMain00Checkpoint3332 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0] = (word 1614015094 771837444 934605522 830249727 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:903
+## AspisPinnedTerminalMain00Part04.lean:135
 
 ```lean
 theorem TerminalMain00Checkpoint3351 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:906
+## AspisPinnedTerminalMain00Part04.lean:138
 
 ```lean
 theorem TerminalMain00Checkpoint3370 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:909
+## AspisPinnedTerminalMain00Part04.lean:141
 
 ```lean
 theorem TerminalMain00Checkpoint3373 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:912
+## AspisPinnedTerminalMain00Part04.lean:144
 
 ```lean
 theorem TerminalMain00Checkpoint3376 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:915
+## AspisPinnedTerminalMain00Part04.lean:147
 
 ```lean
 theorem TerminalMain00Checkpoint3378 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:918
+## AspisPinnedTerminalMain00Part04.lean:150
 
 ```lean
 theorem TerminalMain00Checkpoint3389 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0] = (word 1925129701 1100480457 1217637310 1619108137 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:921
+## AspisPinnedTerminalMain00Part04.lean:153
 
 ```lean
 theorem TerminalMain00Checkpoint3391 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1] = (word 1348256836 1555808512 16640730 1481978751 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:924
+## AspisPinnedTerminalMain00Part04.lean:156
 
 ```lean
 theorem TerminalMain00Checkpoint3415 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:927
+## AspisPinnedTerminalMain00Part04.lean:159
 
 ```lean
 theorem TerminalMain00Checkpoint3434 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:930
+## AspisPinnedTerminalMain00Part04.lean:162
 
 ```lean
 theorem TerminalMain00Checkpoint3439 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:933
+## AspisPinnedTerminalMain00Part04.lean:165
 
 ```lean
 theorem TerminalMain00Checkpoint3441 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:936
+## AspisPinnedTerminalMain00Part04.lean:168
 
 ```lean
 theorem TerminalMain00Checkpoint3452 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0] = (word 1447464825 415540644 785686062 1993452421 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:939
+## AspisPinnedTerminalMain00Part04.lean:171
 
 ```lean
 theorem TerminalMain00Checkpoint3454 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0] = (word 1444619687 1662317339 1508416424 848761934 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:942
+## AspisPinnedTerminalMain00Part04.lean:174
 
 ```lean
 theorem TerminalMain00Checkpoint3473 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:945
+## AspisPinnedTerminalMain00Part04.lean:177
 
 ```lean
 theorem TerminalMain00Checkpoint3492 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:948
+## AspisPinnedTerminalMain00Part04.lean:180
 
 ```lean
 theorem TerminalMain00Checkpoint3495 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:951
+## AspisPinnedTerminalMain00Part04.lean:183
 
 ```lean
 theorem TerminalMain00Checkpoint3498 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:954
+## AspisPinnedTerminalMain00Part04.lean:186
 
 ```lean
 theorem TerminalMain00Checkpoint3500 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:957
+## AspisPinnedTerminalMain00Part04.lean:189
 
 ```lean
 theorem TerminalMain00Checkpoint3511 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0] = (word 996483628 902294233 525055081 331149983 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:960
+## AspisPinnedTerminalMain00Part04.lean:192
 
 ```lean
 theorem TerminalMain00Checkpoint3513 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1] = (word 221484706 2076268165 544804283 164708569 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:963
+## AspisPinnedTerminalMain00Part04.lean:195
 
 ```lean
 theorem TerminalMain00Checkpoint3533 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:966
+## AspisPinnedTerminalMain00Part04.lean:198
 
 ```lean
 theorem TerminalMain00Checkpoint3552 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:969
+## AspisPinnedTerminalMain00Part05.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint3557 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:972
+## AspisPinnedTerminalMain00Part05.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint3559 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:975
+## AspisPinnedTerminalMain00Part05.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint3570 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0] = (word 1074758091 1301890333 1535603387 268966304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:978
+## AspisPinnedTerminalMain00Part05.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint3572 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0] = (word 724404217 1750039911 1679326573 1589381648 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:981
+## AspisPinnedTerminalMain00Part05.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint3591 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:984
+## AspisPinnedTerminalMain00Part05.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint3610 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:987
+## AspisPinnedTerminalMain00Part05.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint3613 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:990
+## AspisPinnedTerminalMain00Part05.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint3616 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:993
+## AspisPinnedTerminalMain00Part05.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint3618 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:996
+## AspisPinnedTerminalMain00Part05.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint3629 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0] = (word 1228142725 1472383458 1581877089 1404694683 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:999
+## AspisPinnedTerminalMain00Part05.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint3631 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1] = (word 1487939942 1099117952 898670250 327483019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1002
+## AspisPinnedTerminalMain00Part05.lean:42
 
 ```lean
 theorem TerminalMain00Checkpoint3640 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,0] = (word 402533716 108446356 1023007669 1333659201 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1005
+## AspisPinnedTerminalMain00Part05.lean:45
 
 ```lean
 theorem TerminalMain00Checkpoint3693 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0] = (word 1198581821 811853193 490608870 2116136602 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1008
+## AspisPinnedTerminalMain00Part05.lean:48
 
 ```lean
 theorem TerminalMain00Checkpoint3703 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 883338063 1673867301 455838401 1718448616 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1011
+## AspisPinnedTerminalMain00Part05.lean:51
 
 ```lean
 theorem TerminalMain00Checkpoint3711 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1884100251 1652304605 1203065778 623459750 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1014
+## AspisPinnedTerminalMain00Part05.lean:54
 
 ```lean
 theorem TerminalMain00Checkpoint3719 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0] = (word 1453455420 240007496 1724927996 900177136 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1017
+## AspisPinnedTerminalMain00Part05.lean:57
 
 ```lean
 theorem TerminalMain00Checkpoint3727 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0] = (word 367202555 1474829084 1100293957 1918999086 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1020
+## AspisPinnedTerminalMain00Part05.lean:60
 
 ```lean
 theorem TerminalMain00Checkpoint3735 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,0,0,0,0,0,0] = (word 1437507467 1321141780 1326861944 31394816 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1023
+## AspisPinnedTerminalMain00Part05.lean:63
 
 ```lean
 theorem TerminalMain00Checkpoint3743 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,0,0,0,0] = (word 1744113402 1740216279 2020290677 542983902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1026
+## AspisPinnedTerminalMain00Part05.lean:66
 
 ```lean
 theorem TerminalMain00Checkpoint3751 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,0,0] = (word 411678771 85044007 1903468933 2095967641 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1029
+## AspisPinnedTerminalMain00Part05.lean:69
 
 ```lean
 theorem TerminalMain00Checkpoint3778 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1,1,1,1,0,0,0] = (word 1125093005 97587221 1109894024 1575805410 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1032
+## AspisPinnedTerminalMain00Part05.lean:72
 
 ```lean
 theorem TerminalMain00Checkpoint3784 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,0,1,1] = (word 40949222 1563517434 2122109288 981469505 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1035
+## AspisPinnedTerminalMain00Part05.lean:75
 
 ```lean
 theorem TerminalMain00Checkpoint3802 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1038
+## AspisPinnedTerminalMain00Part05.lean:78
 
 ```lean
 theorem TerminalMain00Checkpoint3821 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1041
+## AspisPinnedTerminalMain00Part05.lean:81
 
 ```lean
 theorem TerminalMain00Checkpoint3840 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1044
+## AspisPinnedTerminalMain00Part05.lean:84
 
 ```lean
 theorem TerminalMain00Checkpoint3859 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1047
+## AspisPinnedTerminalMain00Part05.lean:87
 
 ```lean
 theorem TerminalMain00Checkpoint3866 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1050
+## AspisPinnedTerminalMain00Part05.lean:90
 
 ```lean
 theorem TerminalMain00Checkpoint3870 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1053
+## AspisPinnedTerminalMain00Part05.lean:93
 
 ```lean
 theorem TerminalMain00Checkpoint3874 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 1773579705 678057363 555687311 2138223106 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1056
+## AspisPinnedTerminalMain00Part05.lean:96
 
 ```lean
 theorem TerminalMain00Checkpoint3876 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 118972643 2049152124 180021151 37473121 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1059
+## AspisPinnedTerminalMain00Part05.lean:99
 
 ```lean
 theorem TerminalMain00Checkpoint3890 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1062
+## AspisPinnedTerminalMain00Part05.lean:102
 
 ```lean
 theorem TerminalMain00Checkpoint3909 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1065
+## AspisPinnedTerminalMain00Part05.lean:105
 
 ```lean
 theorem TerminalMain00Checkpoint3928 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1068
+## AspisPinnedTerminalMain00Part05.lean:108
 
 ```lean
 theorem TerminalMain00Checkpoint3947 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1071
+## AspisPinnedTerminalMain00Part05.lean:111
 
 ```lean
 theorem TerminalMain00Checkpoint3954 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1074
+## AspisPinnedTerminalMain00Part05.lean:114
 
 ```lean
 theorem TerminalMain00Checkpoint3959 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1077
+## AspisPinnedTerminalMain00Part05.lean:117
 
 ```lean
 theorem TerminalMain00Checkpoint3963 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 770641679 2019868217 1590807790 1532153633 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1080
+## AspisPinnedTerminalMain00Part05.lean:120
 
 ```lean
 theorem TerminalMain00Checkpoint3965 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1856354362 669142154 858613276 1682950984 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1083
+## AspisPinnedTerminalMain00Part05.lean:123
 
 ```lean
 theorem TerminalMain00Checkpoint3980 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1086
+## AspisPinnedTerminalMain00Part05.lean:126
 
 ```lean
 theorem TerminalMain00Checkpoint3999 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1089
+## AspisPinnedTerminalMain00Part05.lean:129
 
 ```lean
 theorem TerminalMain00Checkpoint4018 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1092
+## AspisPinnedTerminalMain00Part05.lean:132
 
 ```lean
 theorem TerminalMain00Checkpoint4037 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1095
+## AspisPinnedTerminalMain00Part05.lean:135
 
 ```lean
 theorem TerminalMain00Checkpoint4044 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1098
+## AspisPinnedTerminalMain00Part05.lean:138
 
 ```lean
 theorem TerminalMain00Checkpoint4048 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1101
+## AspisPinnedTerminalMain00Part05.lean:141
 
 ```lean
 theorem TerminalMain00Checkpoint4052 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1610900510 1804894867 4707004 1415981870 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1104
+## AspisPinnedTerminalMain00Part05.lean:144
 
 ```lean
 theorem TerminalMain00Checkpoint4054 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 184631029 1046852475 1690828059 1656959117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1107
+## AspisPinnedTerminalMain00Part05.lean:147
 
 ```lean
 theorem TerminalMain00Checkpoint4068 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1110
+## AspisPinnedTerminalMain00Part05.lean:150
 
 ```lean
 theorem TerminalMain00Checkpoint4087 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1113
+## AspisPinnedTerminalMain00Part05.lean:153
 
 ```lean
 theorem TerminalMain00Checkpoint4106 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1116
+## AspisPinnedTerminalMain00Part05.lean:156
 
 ```lean
 theorem TerminalMain00Checkpoint4125 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1119
+## AspisPinnedTerminalMain00Part05.lean:159
 
 ```lean
 theorem TerminalMain00Checkpoint4132 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1122
+## AspisPinnedTerminalMain00Part05.lean:162
 
 ```lean
 theorem TerminalMain00Checkpoint4137 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1125
+## AspisPinnedTerminalMain00Part05.lean:165
 
 ```lean
 theorem TerminalMain00Checkpoint4141 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1082557335 1026780791 716987644 818068360 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1128
+## AspisPinnedTerminalMain00Part05.lean:168
 
 ```lean
 theorem TerminalMain00Checkpoint4143 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1771364453 653272600 2123080669 125537545 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1131
+## AspisPinnedTerminalMain00Part05.lean:171
 
 ```lean
 theorem TerminalMain00Checkpoint4183 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1134
+## AspisPinnedTerminalMain00Part05.lean:174
 
 ```lean
 theorem TerminalMain00Checkpoint4202 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1137
+## AspisPinnedTerminalMain00Part05.lean:177
 
 ```lean
 theorem TerminalMain00Checkpoint4207 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1140
+## AspisPinnedTerminalMain00Part05.lean:180
 
 ```lean
 theorem TerminalMain00Checkpoint4209 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1143
+## AspisPinnedTerminalMain00Part05.lean:183
 
 ```lean
 theorem TerminalMain00Checkpoint4217 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1374647139 526435038 573125809 701194899 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1146
+## AspisPinnedTerminalMain00Part05.lean:186
 
 ```lean
 theorem TerminalMain00Checkpoint4219 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0] = (word 1453094925 1742261459 103807414 1009319171 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1149
+## AspisPinnedTerminalMain00Part05.lean:189
 
 ```lean
 theorem TerminalMain00Checkpoint4238 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1152
+## AspisPinnedTerminalMain00Part05.lean:192
 
 ```lean
 theorem TerminalMain00Checkpoint4257 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1155
+## AspisPinnedTerminalMain00Part05.lean:195
 
 ```lean
 theorem TerminalMain00Checkpoint4260 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1158
+## AspisPinnedTerminalMain00Part05.lean:198
 
 ```lean
 theorem TerminalMain00Checkpoint4263 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1161
+## AspisPinnedTerminalMain00Part06.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint4265 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1164
+## AspisPinnedTerminalMain00Part06.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint4273 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 1414070034 1451726187 331889785 1821075813 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1167
+## AspisPinnedTerminalMain00Part06.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint4275 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1] = (word 1772230732 1583248933 189139872 1508832489 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1170
+## AspisPinnedTerminalMain00Part06.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint4295 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1173
+## AspisPinnedTerminalMain00Part06.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint4314 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1176
+## AspisPinnedTerminalMain00Part06.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint4319 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1179
+## AspisPinnedTerminalMain00Part06.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint4321 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1182
+## AspisPinnedTerminalMain00Part06.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint4329 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1845960864 1046907877 378985291 1380322010 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1185
+## AspisPinnedTerminalMain00Part06.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint4331 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0] = (word 1045556823 171378539 1880297471 1319384557 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1188
+## AspisPinnedTerminalMain00Part06.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint4350 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1191
+## AspisPinnedTerminalMain00Part06.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint4369 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1194
+## AspisPinnedTerminalMain00Part06.lean:42
 
 ```lean
 theorem TerminalMain00Checkpoint4372 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1197
+## AspisPinnedTerminalMain00Part06.lean:45
 
 ```lean
 theorem TerminalMain00Checkpoint4375 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1200
+## AspisPinnedTerminalMain00Part06.lean:48
 
 ```lean
 theorem TerminalMain00Checkpoint4377 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1203
+## AspisPinnedTerminalMain00Part06.lean:51
 
 ```lean
 theorem TerminalMain00Checkpoint4385 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1159562831 38098537 246193069 1695084985 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1206
+## AspisPinnedTerminalMain00Part06.lean:54
 
 ```lean
 theorem TerminalMain00Checkpoint4387 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1] = (word 2112524348 1640397266 211681944 1390675765 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1209
+## AspisPinnedTerminalMain00Part06.lean:57
 
 ```lean
 theorem TerminalMain00Checkpoint4408 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,0] = (word 1270465551 489029362 1174971181 536565681 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1212
+## AspisPinnedTerminalMain00Part06.lean:60
 
 ```lean
 theorem TerminalMain00Checkpoint4414 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,0,1,1,1,1,1,1] = (word 1017947876 1291550691 1630300303 176562872 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1215
+## AspisPinnedTerminalMain00Part06.lean:63
 
 ```lean
 theorem TerminalMain00Checkpoint4436 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1218
+## AspisPinnedTerminalMain00Part06.lean:66
 
 ```lean
 theorem TerminalMain00Checkpoint4455 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1221
+## AspisPinnedTerminalMain00Part06.lean:69
 
 ```lean
 theorem TerminalMain00Checkpoint4474 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1224
+## AspisPinnedTerminalMain00Part06.lean:72
 
 ```lean
 theorem TerminalMain00Checkpoint4493 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1227
+## AspisPinnedTerminalMain00Part06.lean:75
 
 ```lean
 theorem TerminalMain00Checkpoint4500 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1230
+## AspisPinnedTerminalMain00Part06.lean:78
 
 ```lean
 theorem TerminalMain00Checkpoint4504 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1233
+## AspisPinnedTerminalMain00Part06.lean:81
 
 ```lean
 theorem TerminalMain00Checkpoint4508 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 1773579705 678057363 555687311 2138223106 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1236
+## AspisPinnedTerminalMain00Part06.lean:84
 
 ```lean
 theorem TerminalMain00Checkpoint4510 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 118972643 2049152124 180021151 37473121 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1239
+## AspisPinnedTerminalMain00Part06.lean:87
 
 ```lean
 theorem TerminalMain00Checkpoint4524 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1242
+## AspisPinnedTerminalMain00Part06.lean:90
 
 ```lean
 theorem TerminalMain00Checkpoint4543 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1245
+## AspisPinnedTerminalMain00Part06.lean:93
 
 ```lean
 theorem TerminalMain00Checkpoint4562 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1248
+## AspisPinnedTerminalMain00Part06.lean:96
 
 ```lean
 theorem TerminalMain00Checkpoint4581 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1251
+## AspisPinnedTerminalMain00Part06.lean:99
 
 ```lean
 theorem TerminalMain00Checkpoint4588 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1254
+## AspisPinnedTerminalMain00Part06.lean:102
 
 ```lean
 theorem TerminalMain00Checkpoint4593 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1257
+## AspisPinnedTerminalMain00Part06.lean:105
 
 ```lean
 theorem TerminalMain00Checkpoint4597 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 770641679 2019868217 1590807790 1532153633 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1260
+## AspisPinnedTerminalMain00Part06.lean:108
 
 ```lean
 theorem TerminalMain00Checkpoint4599 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1856354362 669142154 858613276 1682950984 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1263
+## AspisPinnedTerminalMain00Part06.lean:111
 
 ```lean
 theorem TerminalMain00Checkpoint4614 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1266
+## AspisPinnedTerminalMain00Part06.lean:114
 
 ```lean
 theorem TerminalMain00Checkpoint4633 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1269
+## AspisPinnedTerminalMain00Part06.lean:117
 
 ```lean
 theorem TerminalMain00Checkpoint4652 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1272
+## AspisPinnedTerminalMain00Part06.lean:120
 
 ```lean
 theorem TerminalMain00Checkpoint4671 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1275
+## AspisPinnedTerminalMain00Part06.lean:123
 
 ```lean
 theorem TerminalMain00Checkpoint4678 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1278
+## AspisPinnedTerminalMain00Part06.lean:126
 
 ```lean
 theorem TerminalMain00Checkpoint4682 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1281
+## AspisPinnedTerminalMain00Part06.lean:129
 
 ```lean
 theorem TerminalMain00Checkpoint4686 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1610900510 1804894867 4707004 1415981870 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1284
+## AspisPinnedTerminalMain00Part06.lean:132
 
 ```lean
 theorem TerminalMain00Checkpoint4688 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 184631029 1046852475 1690828059 1656959117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1287
+## AspisPinnedTerminalMain00Part06.lean:135
 
 ```lean
 theorem TerminalMain00Checkpoint4702 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1290
+## AspisPinnedTerminalMain00Part06.lean:138
 
 ```lean
 theorem TerminalMain00Checkpoint4721 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1293
+## AspisPinnedTerminalMain00Part06.lean:141
 
 ```lean
 theorem TerminalMain00Checkpoint4740 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1296
+## AspisPinnedTerminalMain00Part06.lean:144
 
 ```lean
 theorem TerminalMain00Checkpoint4759 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1299
+## AspisPinnedTerminalMain00Part06.lean:147
 
 ```lean
 theorem TerminalMain00Checkpoint4766 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1302
+## AspisPinnedTerminalMain00Part06.lean:150
 
 ```lean
 theorem TerminalMain00Checkpoint4771 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1305
+## AspisPinnedTerminalMain00Part06.lean:153
 
 ```lean
 theorem TerminalMain00Checkpoint4775 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1082557335 1026780791 716987644 818068360 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1308
+## AspisPinnedTerminalMain00Part06.lean:156
 
 ```lean
 theorem TerminalMain00Checkpoint4777 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1771364453 653272600 2123080669 125537545 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1311
+## AspisPinnedTerminalMain00Part06.lean:159
 
 ```lean
 theorem TerminalMain00Checkpoint4816 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1314
+## AspisPinnedTerminalMain00Part06.lean:162
 
 ```lean
 theorem TerminalMain00Checkpoint4835 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1317
+## AspisPinnedTerminalMain00Part06.lean:165
 
 ```lean
 theorem TerminalMain00Checkpoint4840 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1320
+## AspisPinnedTerminalMain00Part06.lean:168
 
 ```lean
 theorem TerminalMain00Checkpoint4842 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1323
+## AspisPinnedTerminalMain00Part06.lean:171
 
 ```lean
 theorem TerminalMain00Checkpoint4850 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1374647139 526435038 573125809 701194899 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1326
+## AspisPinnedTerminalMain00Part06.lean:174
 
 ```lean
 theorem TerminalMain00Checkpoint4852 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,0] = (word 1453094925 1742261459 103807414 1009319171 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1329
+## AspisPinnedTerminalMain00Part06.lean:177
 
 ```lean
 theorem TerminalMain00Checkpoint4871 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1332
+## AspisPinnedTerminalMain00Part06.lean:180
 
 ```lean
 theorem TerminalMain00Checkpoint4890 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1335
+## AspisPinnedTerminalMain00Part06.lean:183
 
 ```lean
 theorem TerminalMain00Checkpoint4893 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1338
+## AspisPinnedTerminalMain00Part06.lean:186
 
 ```lean
 theorem TerminalMain00Checkpoint4896 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1341
+## AspisPinnedTerminalMain00Part06.lean:189
 
 ```lean
 theorem TerminalMain00Checkpoint4898 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1344
+## AspisPinnedTerminalMain00Part06.lean:192
 
 ```lean
 theorem TerminalMain00Checkpoint4906 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 1414070034 1451726187 331889785 1821075813 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1347
+## AspisPinnedTerminalMain00Part06.lean:195
 
 ```lean
 theorem TerminalMain00Checkpoint4908 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,0,1] = (word 1772230732 1583248933 189139872 1508832489 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1350
+## AspisPinnedTerminalMain00Part06.lean:198
 
 ```lean
 theorem TerminalMain00Checkpoint4928 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1353
+## AspisPinnedTerminalMain00Part07.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint4947 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1356
+## AspisPinnedTerminalMain00Part07.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint4952 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1359
+## AspisPinnedTerminalMain00Part07.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint4954 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1362
+## AspisPinnedTerminalMain00Part07.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint4962 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1845960864 1046907877 378985291 1380322010 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1365
+## AspisPinnedTerminalMain00Part07.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint4964 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,0] = (word 1045556823 171378539 1880297471 1319384557 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1368
+## AspisPinnedTerminalMain00Part07.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint4983 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1371
+## AspisPinnedTerminalMain00Part07.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint5002 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1374
+## AspisPinnedTerminalMain00Part07.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint5005 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1377
+## AspisPinnedTerminalMain00Part07.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint5008 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1380
+## AspisPinnedTerminalMain00Part07.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint5010 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1383
+## AspisPinnedTerminalMain00Part07.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint5018 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1159562831 38098537 246193069 1695084985 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1386
+## AspisPinnedTerminalMain00Part07.lean:42
 
 ```lean
 theorem TerminalMain00Checkpoint5020 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0,1,1,1,0,0,0,1,1] = (word 2112524348 1640397266 211681944 1390675765 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1389
+## AspisPinnedTerminalMain00Part07.lean:45
 
 ```lean
 theorem TerminalMain00Checkpoint5040 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,0] = (word 1757155050 383925889 596044230 735044825 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1392
+## AspisPinnedTerminalMain00Part07.lean:48
 
 ```lean
 theorem TerminalMain00Checkpoint5045 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0,1,1,1,1,1,1] = (word 972747420 687176814 1466301173 1005287333 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1395
+## AspisPinnedTerminalMain00Part07.lean:51
 
 ```lean
 theorem TerminalMain00Checkpoint5051 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [0] = (word 928078744 1119959979 1461406084 1060555671 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1398
+## AspisPinnedTerminalMain00Part07.lean:54
 
 ```lean
 theorem TerminalMain00Checkpoint5067 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1401
+## AspisPinnedTerminalMain00Part07.lean:57
 
 ```lean
 theorem TerminalMain00Checkpoint5086 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1404
+## AspisPinnedTerminalMain00Part07.lean:60
 
 ```lean
 theorem TerminalMain00Checkpoint5105 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1407
+## AspisPinnedTerminalMain00Part07.lean:63
 
 ```lean
 theorem TerminalMain00Checkpoint5124 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1410
+## AspisPinnedTerminalMain00Part07.lean:66
 
 ```lean
 theorem TerminalMain00Checkpoint5131 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1413
+## AspisPinnedTerminalMain00Part07.lean:69
 
 ```lean
 theorem TerminalMain00Checkpoint5135 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1416
+## AspisPinnedTerminalMain00Part07.lean:72
 
 ```lean
 theorem TerminalMain00Checkpoint5139 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 1773579705 678057363 555687311 2138223106 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1419
+## AspisPinnedTerminalMain00Part07.lean:75
 
 ```lean
 theorem TerminalMain00Checkpoint5141 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 118972643 2049152124 180021151 37473121 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1422
+## AspisPinnedTerminalMain00Part07.lean:78
 
 ```lean
 theorem TerminalMain00Checkpoint5155 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1425
+## AspisPinnedTerminalMain00Part07.lean:81
 
 ```lean
 theorem TerminalMain00Checkpoint5174 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1428
+## AspisPinnedTerminalMain00Part07.lean:84
 
 ```lean
 theorem TerminalMain00Checkpoint5193 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1431
+## AspisPinnedTerminalMain00Part07.lean:87
 
 ```lean
 theorem TerminalMain00Checkpoint5212 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1434
+## AspisPinnedTerminalMain00Part07.lean:90
 
 ```lean
 theorem TerminalMain00Checkpoint5219 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1437
+## AspisPinnedTerminalMain00Part07.lean:93
 
 ```lean
 theorem TerminalMain00Checkpoint5224 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1440
+## AspisPinnedTerminalMain00Part07.lean:96
 
 ```lean
 theorem TerminalMain00Checkpoint5228 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 770641679 2019868217 1590807790 1532153633 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1443
+## AspisPinnedTerminalMain00Part07.lean:99
 
 ```lean
 theorem TerminalMain00Checkpoint5230 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1856354362 669142154 858613276 1682950984 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1446
+## AspisPinnedTerminalMain00Part07.lean:102
 
 ```lean
 theorem TerminalMain00Checkpoint5245 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1449
+## AspisPinnedTerminalMain00Part07.lean:105
 
 ```lean
 theorem TerminalMain00Checkpoint5264 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1452
+## AspisPinnedTerminalMain00Part07.lean:108
 
 ```lean
 theorem TerminalMain00Checkpoint5283 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1455
+## AspisPinnedTerminalMain00Part07.lean:111
 
 ```lean
 theorem TerminalMain00Checkpoint5302 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1458
+## AspisPinnedTerminalMain00Part07.lean:114
 
 ```lean
 theorem TerminalMain00Checkpoint5309 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1461
+## AspisPinnedTerminalMain00Part07.lean:117
 
 ```lean
 theorem TerminalMain00Checkpoint5313 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1464
+## AspisPinnedTerminalMain00Part07.lean:120
 
 ```lean
 theorem TerminalMain00Checkpoint5317 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1610900510 1804894867 4707004 1415981870 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1467
+## AspisPinnedTerminalMain00Part07.lean:123
 
 ```lean
 theorem TerminalMain00Checkpoint5319 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 184631029 1046852475 1690828059 1656959117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1470
+## AspisPinnedTerminalMain00Part07.lean:126
 
 ```lean
 theorem TerminalMain00Checkpoint5333 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1473
+## AspisPinnedTerminalMain00Part07.lean:129
 
 ```lean
 theorem TerminalMain00Checkpoint5352 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1476
+## AspisPinnedTerminalMain00Part07.lean:132
 
 ```lean
 theorem TerminalMain00Checkpoint5371 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1479
+## AspisPinnedTerminalMain00Part07.lean:135
 
 ```lean
 theorem TerminalMain00Checkpoint5390 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1482
+## AspisPinnedTerminalMain00Part07.lean:138
 
 ```lean
 theorem TerminalMain00Checkpoint5397 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1485
+## AspisPinnedTerminalMain00Part07.lean:141
 
 ```lean
 theorem TerminalMain00Checkpoint5402 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1488
+## AspisPinnedTerminalMain00Part07.lean:144
 
 ```lean
 theorem TerminalMain00Checkpoint5406 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1082557335 1026780791 716987644 818068360 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1491
+## AspisPinnedTerminalMain00Part07.lean:147
 
 ```lean
 theorem TerminalMain00Checkpoint5408 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1771364453 653272600 2123080669 125537545 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1494
+## AspisPinnedTerminalMain00Part07.lean:150
 
 ```lean
 theorem TerminalMain00Checkpoint5448 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1497
+## AspisPinnedTerminalMain00Part07.lean:153
 
 ```lean
 theorem TerminalMain00Checkpoint5467 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1500
+## AspisPinnedTerminalMain00Part07.lean:156
 
 ```lean
 theorem TerminalMain00Checkpoint5472 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1503
+## AspisPinnedTerminalMain00Part07.lean:159
 
 ```lean
 theorem TerminalMain00Checkpoint5474 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1506
+## AspisPinnedTerminalMain00Part07.lean:162
 
 ```lean
 theorem TerminalMain00Checkpoint5482 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1374647139 526435038 573125809 701194899 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1509
+## AspisPinnedTerminalMain00Part07.lean:165
 
 ```lean
 theorem TerminalMain00Checkpoint5484 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,0] = (word 1453094925 1742261459 103807414 1009319171 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1512
+## AspisPinnedTerminalMain00Part07.lean:168
 
 ```lean
 theorem TerminalMain00Checkpoint5503 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1515
+## AspisPinnedTerminalMain00Part07.lean:171
 
 ```lean
 theorem TerminalMain00Checkpoint5522 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1518
+## AspisPinnedTerminalMain00Part07.lean:174
 
 ```lean
 theorem TerminalMain00Checkpoint5525 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1521
+## AspisPinnedTerminalMain00Part07.lean:177
 
 ```lean
 theorem TerminalMain00Checkpoint5528 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1524
+## AspisPinnedTerminalMain00Part07.lean:180
 
 ```lean
 theorem TerminalMain00Checkpoint5530 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1527
+## AspisPinnedTerminalMain00Part07.lean:183
 
 ```lean
 theorem TerminalMain00Checkpoint5538 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 1414070034 1451726187 331889785 1821075813 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1530
+## AspisPinnedTerminalMain00Part07.lean:186
 
 ```lean
 theorem TerminalMain00Checkpoint5540 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,0,1] = (word 1772230732 1583248933 189139872 1508832489 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1533
+## AspisPinnedTerminalMain00Part07.lean:189
 
 ```lean
 theorem TerminalMain00Checkpoint5560 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1536
+## AspisPinnedTerminalMain00Part07.lean:192
 
 ```lean
 theorem TerminalMain00Checkpoint5579 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1539
+## AspisPinnedTerminalMain00Part07.lean:195
 
 ```lean
 theorem TerminalMain00Checkpoint5584 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1542
+## AspisPinnedTerminalMain00Part07.lean:198
 
 ```lean
 theorem TerminalMain00Checkpoint5586 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1545
+## AspisPinnedTerminalMain00Part08.lean:9
 
 ```lean
 theorem TerminalMain00Checkpoint5594 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1845960864 1046907877 378985291 1380322010 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1548
+## AspisPinnedTerminalMain00Part08.lean:12
 
 ```lean
 theorem TerminalMain00Checkpoint5596 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,0] = (word 1045556823 171378539 1880297471 1319384557 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1551
+## AspisPinnedTerminalMain00Part08.lean:15
 
 ```lean
 theorem TerminalMain00Checkpoint5615 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1554
+## AspisPinnedTerminalMain00Part08.lean:18
 
 ```lean
 theorem TerminalMain00Checkpoint5634 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1557
+## AspisPinnedTerminalMain00Part08.lean:21
 
 ```lean
 theorem TerminalMain00Checkpoint5637 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1560
+## AspisPinnedTerminalMain00Part08.lean:24
 
 ```lean
 theorem TerminalMain00Checkpoint5640 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1563
+## AspisPinnedTerminalMain00Part08.lean:27
 
 ```lean
 theorem TerminalMain00Checkpoint5642 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1566
+## AspisPinnedTerminalMain00Part08.lean:30
 
 ```lean
 theorem TerminalMain00Checkpoint5650 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1159562831 38098537 246193069 1695084985 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1569
+## AspisPinnedTerminalMain00Part08.lean:33
 
 ```lean
 theorem TerminalMain00Checkpoint5652 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0,1,1,1,0,0,0,1,1] = (word 2112524348 1640397266 211681944 1390675765 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1572
+## AspisPinnedTerminalMain00Part08.lean:36
 
 ```lean
 theorem TerminalMain00Checkpoint5673 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,0] = (word 2035491883 1968126182 1263638552 399420879 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1575
+## AspisPinnedTerminalMain00Part08.lean:39
 
 ```lean
 theorem TerminalMain00Checkpoint5678 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [1,1,1,1,1,1] = (word 668283110 1104933291 1263130535 958812104 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain00.lean:1578
+## AspisPinnedTerminalMain00Part08.lean:42
 
 ```lean
 theorem TerminalMain00 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 0) via [] = (word 120707230 218835892 772561284 1537644117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:9
+## AspisPinnedTerminalMain01Part00.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint90 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2043729895 1874051316 1795154256 1850682597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:12
+## AspisPinnedTerminalMain01Part00.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint182 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:15
+## AspisPinnedTerminalMain01Part00.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint210 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:18
+## AspisPinnedTerminalMain01Part00.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint238 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:21
+## AspisPinnedTerminalMain01Part00.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint266 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:24
+## AspisPinnedTerminalMain01Part00.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint274 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:27
+## AspisPinnedTerminalMain01Part00.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint289 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:30
+## AspisPinnedTerminalMain01Part00.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint309 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:33
+## AspisPinnedTerminalMain01Part00.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint329 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:36
+## AspisPinnedTerminalMain01Part00.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint349 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:39
+## AspisPinnedTerminalMain01Part00.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint357 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:42
+## AspisPinnedTerminalMain01Part00.lean:42
 
 ```lean
 theorem TerminalMain01Checkpoint373 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:45
+## AspisPinnedTerminalMain01Part00.lean:45
 
 ```lean
 theorem TerminalMain01Checkpoint392 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:48
+## AspisPinnedTerminalMain01Part00.lean:48
 
 ```lean
 theorem TerminalMain01Checkpoint411 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:51
+## AspisPinnedTerminalMain01Part00.lean:51
 
 ```lean
 theorem TerminalMain01Checkpoint430 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:54
+## AspisPinnedTerminalMain01Part00.lean:54
 
 ```lean
 theorem TerminalMain01Checkpoint437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:57
+## AspisPinnedTerminalMain01Part00.lean:57
 
 ```lean
 theorem TerminalMain01Checkpoint449 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:60
+## AspisPinnedTerminalMain01Part00.lean:60
 
 ```lean
 theorem TerminalMain01Checkpoint465 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:63
+## AspisPinnedTerminalMain01Part00.lean:63
 
 ```lean
 theorem TerminalMain01Checkpoint481 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:66
+## AspisPinnedTerminalMain01Part00.lean:66
 
 ```lean
 theorem TerminalMain01Checkpoint497 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:69
+## AspisPinnedTerminalMain01Part00.lean:69
 
 ```lean
 theorem TerminalMain01Checkpoint505 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:72
+## AspisPinnedTerminalMain01Part00.lean:72
 
 ```lean
 theorem TerminalMain01Checkpoint507 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:75
+## AspisPinnedTerminalMain01Part00.lean:75
 
 ```lean
 theorem TerminalMain01Checkpoint517 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:78
+## AspisPinnedTerminalMain01Part00.lean:78
 
 ```lean
 theorem TerminalMain01Checkpoint533 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:81
+## AspisPinnedTerminalMain01Part00.lean:81
 
 ```lean
 theorem TerminalMain01Checkpoint549 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:84
+## AspisPinnedTerminalMain01Part00.lean:84
 
 ```lean
 theorem TerminalMain01Checkpoint565 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:87
+## AspisPinnedTerminalMain01Part00.lean:87
 
 ```lean
 theorem TerminalMain01Checkpoint573 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:90
+## AspisPinnedTerminalMain01Part00.lean:90
 
 ```lean
 theorem TerminalMain01Checkpoint579 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 89241017 1188346481 1169092177 1965592279 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:93
+## AspisPinnedTerminalMain01Part00.lean:93
 
 ```lean
 theorem TerminalMain01Checkpoint581 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0] = (word 1753968189 1661229062 2073297912 315920668 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:96
+## AspisPinnedTerminalMain01Part00.lean:96
 
 ```lean
 theorem TerminalMain01Checkpoint595 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:99
+## AspisPinnedTerminalMain01Part00.lean:99
 
 ```lean
 theorem TerminalMain01Checkpoint614 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:102
+## AspisPinnedTerminalMain01Part00.lean:102
 
 ```lean
 theorem TerminalMain01Checkpoint633 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:105
+## AspisPinnedTerminalMain01Part00.lean:105
 
 ```lean
 theorem TerminalMain01Checkpoint652 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:108
+## AspisPinnedTerminalMain01Part00.lean:108
 
 ```lean
 theorem TerminalMain01Checkpoint659 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:111
+## AspisPinnedTerminalMain01Part00.lean:111
 
 ```lean
 theorem TerminalMain01Checkpoint670 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:114
+## AspisPinnedTerminalMain01Part00.lean:114
 
 ```lean
 theorem TerminalMain01Checkpoint677 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 487952285 646700736 1809747552 1029765362 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:117
+## AspisPinnedTerminalMain01Part00.lean:117
 
 ```lean
 theorem TerminalMain01Checkpoint679 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1] = (word 1417766929 478054599 781260689 764729694 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:120
+## AspisPinnedTerminalMain01Part00.lean:120
 
 ```lean
 theorem TerminalMain01Checkpoint694 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:123
+## AspisPinnedTerminalMain01Part00.lean:123
 
 ```lean
 theorem TerminalMain01Checkpoint713 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:126
+## AspisPinnedTerminalMain01Part00.lean:126
 
 ```lean
 theorem TerminalMain01Checkpoint732 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:129
+## AspisPinnedTerminalMain01Part00.lean:129
 
 ```lean
 theorem TerminalMain01Checkpoint751 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:132
+## AspisPinnedTerminalMain01Part00.lean:132
 
 ```lean
 theorem TerminalMain01Checkpoint758 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:135
+## AspisPinnedTerminalMain01Part00.lean:135
 
 ```lean
 theorem TerminalMain01Checkpoint760 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:138
+## AspisPinnedTerminalMain01Part00.lean:138
 
 ```lean
 theorem TerminalMain01Checkpoint763 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,1,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:141
+## AspisPinnedTerminalMain01Part00.lean:141
 
 ```lean
 theorem TerminalMain01Checkpoint766 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,1,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:144
+## AspisPinnedTerminalMain01Part00.lean:144
 
 ```lean
 theorem TerminalMain01Checkpoint768 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:147
+## AspisPinnedTerminalMain01Part00.lean:147
 
 ```lean
 theorem TerminalMain01Checkpoint769 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,1,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:150
+## AspisPinnedTerminalMain01Part00.lean:150
 
 ```lean
 theorem TerminalMain01Checkpoint775 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 594788570 1792899933 1871982345 1258933575 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:153
+## AspisPinnedTerminalMain01Part00.lean:153
 
 ```lean
 theorem TerminalMain01Checkpoint777 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0] = (word 1726107955 987650078 914966093 892364246 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:156
+## AspisPinnedTerminalMain01Part00.lean:156
 
 ```lean
 theorem TerminalMain01Checkpoint791 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:159
+## AspisPinnedTerminalMain01Part00.lean:159
 
 ```lean
 theorem TerminalMain01Checkpoint810 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:162
+## AspisPinnedTerminalMain01Part00.lean:162
 
 ```lean
 theorem TerminalMain01Checkpoint829 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:165
+## AspisPinnedTerminalMain01Part00.lean:165
 
 ```lean
 theorem TerminalMain01Checkpoint848 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:168
+## AspisPinnedTerminalMain01Part00.lean:168
 
 ```lean
 theorem TerminalMain01Checkpoint855 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:171
+## AspisPinnedTerminalMain01Part00.lean:171
 
 ```lean
 theorem TerminalMain01Checkpoint866 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:174
+## AspisPinnedTerminalMain01Part00.lean:174
 
 ```lean
 theorem TerminalMain01Checkpoint873 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 738127285 1211647752 769053154 1837047243 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:177
+## AspisPinnedTerminalMain01Part00.lean:177
 
 ```lean
 theorem TerminalMain01Checkpoint875 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1] = (word 711641783 904403993 323988329 2144926911 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:180
+## AspisPinnedTerminalMain01Part00.lean:180
 
 ```lean
 theorem TerminalMain01Checkpoint893 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:183
+## AspisPinnedTerminalMain01Part00.lean:183
 
 ```lean
 theorem TerminalMain01Checkpoint912 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:186
+## AspisPinnedTerminalMain01Part00.lean:186
 
 ```lean
 theorem TerminalMain01Checkpoint931 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:189
+## AspisPinnedTerminalMain01Part00.lean:189
 
 ```lean
 theorem TerminalMain01Checkpoint950 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:192
+## AspisPinnedTerminalMain01Part00.lean:192
 
 ```lean
 theorem TerminalMain01Checkpoint957 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:195
+## AspisPinnedTerminalMain01Part00.lean:195
 
 ```lean
 theorem TerminalMain01Checkpoint961 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:198
+## AspisPinnedTerminalMain01Part00.lean:198
 
 ```lean
 theorem TerminalMain01Checkpoint966 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 1773579705 678057363 555687311 2138223106 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:201
+## AspisPinnedTerminalMain01Part01.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint968 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0] = (word 118972643 2049152124 180021151 37473121 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:204
+## AspisPinnedTerminalMain01Part01.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint982 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:207
+## AspisPinnedTerminalMain01Part01.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint1001 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:210
+## AspisPinnedTerminalMain01Part01.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint1020 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:213
+## AspisPinnedTerminalMain01Part01.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint1039 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:216
+## AspisPinnedTerminalMain01Part01.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint1046 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:219
+## AspisPinnedTerminalMain01Part01.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint1051 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:222
+## AspisPinnedTerminalMain01Part01.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint1056 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0] = (word 770641679 2019868217 1590807790 1532153633 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:225
+## AspisPinnedTerminalMain01Part01.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint1058 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1] = (word 1856354362 669142154 858613276 1682950984 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:228
+## AspisPinnedTerminalMain01Part01.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint1073 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:231
+## AspisPinnedTerminalMain01Part01.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint1092 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:234
+## AspisPinnedTerminalMain01Part01.lean:42
 
 ```lean
 theorem TerminalMain01Checkpoint1111 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:237
+## AspisPinnedTerminalMain01Part01.lean:45
 
 ```lean
 theorem TerminalMain01Checkpoint1130 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:240
+## AspisPinnedTerminalMain01Part01.lean:48
 
 ```lean
 theorem TerminalMain01Checkpoint1137 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:243
+## AspisPinnedTerminalMain01Part01.lean:51
 
 ```lean
 theorem TerminalMain01Checkpoint1141 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:246
+## AspisPinnedTerminalMain01Part01.lean:54
 
 ```lean
 theorem TerminalMain01Checkpoint1146 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0] = (word 1610900510 1804894867 4707004 1415981870 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:249
+## AspisPinnedTerminalMain01Part01.lean:57
 
 ```lean
 theorem TerminalMain01Checkpoint1148 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0] = (word 184631029 1046852475 1690828059 1656959117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:252
+## AspisPinnedTerminalMain01Part01.lean:60
 
 ```lean
 theorem TerminalMain01Checkpoint1162 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:255
+## AspisPinnedTerminalMain01Part01.lean:63
 
 ```lean
 theorem TerminalMain01Checkpoint1181 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:258
+## AspisPinnedTerminalMain01Part01.lean:66
 
 ```lean
 theorem TerminalMain01Checkpoint1200 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:261
+## AspisPinnedTerminalMain01Part01.lean:69
 
 ```lean
 theorem TerminalMain01Checkpoint1219 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:264
+## AspisPinnedTerminalMain01Part01.lean:72
 
 ```lean
 theorem TerminalMain01Checkpoint1226 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:267
+## AspisPinnedTerminalMain01Part01.lean:75
 
 ```lean
 theorem TerminalMain01Checkpoint1231 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:270
+## AspisPinnedTerminalMain01Part01.lean:78
 
 ```lean
 theorem TerminalMain01Checkpoint1236 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0] = (word 1082557335 1026780791 716987644 818068360 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:273
+## AspisPinnedTerminalMain01Part01.lean:81
 
 ```lean
 theorem TerminalMain01Checkpoint1238 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1] = (word 1771364453 653272600 2123080669 125537545 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:276
+## AspisPinnedTerminalMain01Part01.lean:84
 
 ```lean
 theorem TerminalMain01Checkpoint1257 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:279
+## AspisPinnedTerminalMain01Part01.lean:87
 
 ```lean
 theorem TerminalMain01Checkpoint1276 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:282
+## AspisPinnedTerminalMain01Part01.lean:90
 
 ```lean
 theorem TerminalMain01Checkpoint1295 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:285
+## AspisPinnedTerminalMain01Part01.lean:93
 
 ```lean
 theorem TerminalMain01Checkpoint1314 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:288
+## AspisPinnedTerminalMain01Part01.lean:96
 
 ```lean
 theorem TerminalMain01Checkpoint1321 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:291
+## AspisPinnedTerminalMain01Part01.lean:99
 
 ```lean
 theorem TerminalMain01Checkpoint1325 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:294
+## AspisPinnedTerminalMain01Part01.lean:102
 
 ```lean
 theorem TerminalMain01Checkpoint1329 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0] = (word 89241017 1188346481 1169092177 1965592279 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:297
+## AspisPinnedTerminalMain01Part01.lean:105
 
 ```lean
 theorem TerminalMain01Checkpoint1331 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0] = (word 1753968189 1661229062 2073297912 315920668 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:300
+## AspisPinnedTerminalMain01Part01.lean:108
 
 ```lean
 theorem TerminalMain01Checkpoint1345 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:303
+## AspisPinnedTerminalMain01Part01.lean:111
 
 ```lean
 theorem TerminalMain01Checkpoint1364 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:306
+## AspisPinnedTerminalMain01Part01.lean:114
 
 ```lean
 theorem TerminalMain01Checkpoint1383 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:309
+## AspisPinnedTerminalMain01Part01.lean:117
 
 ```lean
 theorem TerminalMain01Checkpoint1402 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:312
+## AspisPinnedTerminalMain01Part01.lean:120
 
 ```lean
 theorem TerminalMain01Checkpoint1409 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:315
+## AspisPinnedTerminalMain01Part01.lean:123
 
 ```lean
 theorem TerminalMain01Checkpoint1414 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:318
+## AspisPinnedTerminalMain01Part01.lean:126
 
 ```lean
 theorem TerminalMain01Checkpoint1418 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0] = (word 487952285 646700736 1809747552 1029765362 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:321
+## AspisPinnedTerminalMain01Part01.lean:129
 
 ```lean
 theorem TerminalMain01Checkpoint1420 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1] = (word 1417766929 478054599 781260689 764729694 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:324
+## AspisPinnedTerminalMain01Part01.lean:132
 
 ```lean
 theorem TerminalMain01Checkpoint1435 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:327
+## AspisPinnedTerminalMain01Part01.lean:135
 
 ```lean
 theorem TerminalMain01Checkpoint1454 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:330
+## AspisPinnedTerminalMain01Part01.lean:138
 
 ```lean
 theorem TerminalMain01Checkpoint1473 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:333
+## AspisPinnedTerminalMain01Part01.lean:141
 
 ```lean
 theorem TerminalMain01Checkpoint1492 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:336
+## AspisPinnedTerminalMain01Part01.lean:144
 
 ```lean
 theorem TerminalMain01Checkpoint1499 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:339
+## AspisPinnedTerminalMain01Part01.lean:147
 
 ```lean
 theorem TerminalMain01Checkpoint1503 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:342
+## AspisPinnedTerminalMain01Part01.lean:150
 
 ```lean
 theorem TerminalMain01Checkpoint1507 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0] = (word 594788570 1792899933 1871982345 1258933575 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:345
+## AspisPinnedTerminalMain01Part01.lean:153
 
 ```lean
 theorem TerminalMain01Checkpoint1509 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0] = (word 1726107955 987650078 914966093 892364246 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:348
+## AspisPinnedTerminalMain01Part01.lean:156
 
 ```lean
 theorem TerminalMain01Checkpoint1523 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:351
+## AspisPinnedTerminalMain01Part01.lean:159
 
 ```lean
 theorem TerminalMain01Checkpoint1542 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:354
+## AspisPinnedTerminalMain01Part01.lean:162
 
 ```lean
 theorem TerminalMain01Checkpoint1561 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:357
+## AspisPinnedTerminalMain01Part01.lean:165
 
 ```lean
 theorem TerminalMain01Checkpoint1580 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:360
+## AspisPinnedTerminalMain01Part01.lean:168
 
 ```lean
 theorem TerminalMain01Checkpoint1587 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:363
+## AspisPinnedTerminalMain01Part01.lean:171
 
 ```lean
 theorem TerminalMain01Checkpoint1592 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:366
+## AspisPinnedTerminalMain01Part01.lean:174
 
 ```lean
 theorem TerminalMain01Checkpoint1596 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0] = (word 738127285 1211647752 769053154 1837047243 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:369
+## AspisPinnedTerminalMain01Part01.lean:177
 
 ```lean
 theorem TerminalMain01Checkpoint1598 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1] = (word 711641783 904403993 323988329 2144926911 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:372
+## AspisPinnedTerminalMain01Part01.lean:180
 
 ```lean
 theorem TerminalMain01Checkpoint1613 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:375
+## AspisPinnedTerminalMain01Part01.lean:183
 
 ```lean
 theorem TerminalMain01Checkpoint1628 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:378
+## AspisPinnedTerminalMain01Part01.lean:186
 
 ```lean
 theorem TerminalMain01Checkpoint1643 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:381
+## AspisPinnedTerminalMain01Part01.lean:189
 
 ```lean
 theorem TerminalMain01Checkpoint1658 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:384
+## AspisPinnedTerminalMain01Part01.lean:192
 
 ```lean
 theorem TerminalMain01Checkpoint1665 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:387
+## AspisPinnedTerminalMain01Part01.lean:195
 
 ```lean
 theorem TerminalMain01Checkpoint1669 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:390
+## AspisPinnedTerminalMain01Part01.lean:198
 
 ```lean
 theorem TerminalMain01Checkpoint1674 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0] = (word 605744262 1211555281 332103424 1080019267 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:393
+## AspisPinnedTerminalMain01Part02.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint1676 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0] = (word 1293960378 8624475 919882891 595708268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:396
+## AspisPinnedTerminalMain01Part02.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint1686 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:399
+## AspisPinnedTerminalMain01Part02.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint1701 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:402
+## AspisPinnedTerminalMain01Part02.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint1716 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:405
+## AspisPinnedTerminalMain01Part02.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint1731 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:408
+## AspisPinnedTerminalMain01Part02.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint1738 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:411
+## AspisPinnedTerminalMain01Part02.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint1743 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:414
+## AspisPinnedTerminalMain01Part02.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint1748 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0] = (word 1515802363 438693481 924552692 992343304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:417
+## AspisPinnedTerminalMain01Part02.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint1750 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1] = (word 815820834 1835297852 1563340215 1092014698 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:420
+## AspisPinnedTerminalMain01Part02.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint1761 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:423
+## AspisPinnedTerminalMain01Part02.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint1776 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:426
+## AspisPinnedTerminalMain01Part02.lean:42
 
 ```lean
 theorem TerminalMain01Checkpoint1791 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:429
+## AspisPinnedTerminalMain01Part02.lean:45
 
 ```lean
 theorem TerminalMain01Checkpoint1806 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:432
+## AspisPinnedTerminalMain01Part02.lean:48
 
 ```lean
 theorem TerminalMain01Checkpoint1813 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:435
+## AspisPinnedTerminalMain01Part02.lean:51
 
 ```lean
 theorem TerminalMain01Checkpoint1817 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:438
+## AspisPinnedTerminalMain01Part02.lean:54
 
 ```lean
 theorem TerminalMain01Checkpoint1822 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0] = (word 1581723174 848934750 1167957583 1935510923 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:441
+## AspisPinnedTerminalMain01Part02.lean:57
 
 ```lean
 theorem TerminalMain01Checkpoint1824 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0] = (word 965677464 8179169 1626987963 352482145 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:444
+## AspisPinnedTerminalMain01Part02.lean:60
 
 ```lean
 theorem TerminalMain01Checkpoint1834 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:447
+## AspisPinnedTerminalMain01Part02.lean:63
 
 ```lean
 theorem TerminalMain01Checkpoint1849 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:450
+## AspisPinnedTerminalMain01Part02.lean:66
 
 ```lean
 theorem TerminalMain01Checkpoint1864 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:453
+## AspisPinnedTerminalMain01Part02.lean:69
 
 ```lean
 theorem TerminalMain01Checkpoint1879 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:456
+## AspisPinnedTerminalMain01Part02.lean:72
 
 ```lean
 theorem TerminalMain01Checkpoint1886 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:459
+## AspisPinnedTerminalMain01Part02.lean:75
 
 ```lean
 theorem TerminalMain01Checkpoint1891 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:462
+## AspisPinnedTerminalMain01Part02.lean:78
 
 ```lean
 theorem TerminalMain01Checkpoint1896 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0] = (word 1257158627 1688137770 1079161799 1169228224 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:465
+## AspisPinnedTerminalMain01Part02.lean:81
 
 ```lean
 theorem TerminalMain01Checkpoint1898 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1] = (word 1895501428 974521239 914061488 1690707017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:468
+## AspisPinnedTerminalMain01Part02.lean:84
 
 ```lean
 theorem TerminalMain01Checkpoint1913 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:471
+## AspisPinnedTerminalMain01Part02.lean:87
 
 ```lean
 theorem TerminalMain01Checkpoint1928 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:474
+## AspisPinnedTerminalMain01Part02.lean:90
 
 ```lean
 theorem TerminalMain01Checkpoint1943 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:477
+## AspisPinnedTerminalMain01Part02.lean:93
 
 ```lean
 theorem TerminalMain01Checkpoint1958 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:480
+## AspisPinnedTerminalMain01Part02.lean:96
 
 ```lean
 theorem TerminalMain01Checkpoint1965 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:483
+## AspisPinnedTerminalMain01Part02.lean:99
 
 ```lean
 theorem TerminalMain01Checkpoint1969 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:486
+## AspisPinnedTerminalMain01Part02.lean:102
 
 ```lean
 theorem TerminalMain01Checkpoint1974 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0] = (word 1244356874 1369535135 1378502034 1601402085 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:489
+## AspisPinnedTerminalMain01Part02.lean:105
 
 ```lean
 theorem TerminalMain01Checkpoint1976 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0] = (word 725330027 1072593185 1001143529 1486121139 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:492
+## AspisPinnedTerminalMain01Part02.lean:108
 
 ```lean
 theorem TerminalMain01Checkpoint1986 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:495
+## AspisPinnedTerminalMain01Part02.lean:111
 
 ```lean
 theorem TerminalMain01Checkpoint2001 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:498
+## AspisPinnedTerminalMain01Part02.lean:114
 
 ```lean
 theorem TerminalMain01Checkpoint2016 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:501
+## AspisPinnedTerminalMain01Part02.lean:117
 
 ```lean
 theorem TerminalMain01Checkpoint2031 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:504
+## AspisPinnedTerminalMain01Part02.lean:120
 
 ```lean
 theorem TerminalMain01Checkpoint2038 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:507
+## AspisPinnedTerminalMain01Part02.lean:123
 
 ```lean
 theorem TerminalMain01Checkpoint2043 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:510
+## AspisPinnedTerminalMain01Part02.lean:126
 
 ```lean
 theorem TerminalMain01Checkpoint2048 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0] = (word 968558146 183364719 1654399846 1471391818 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:513
+## AspisPinnedTerminalMain01Part02.lean:129
 
 ```lean
 theorem TerminalMain01Checkpoint2050 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1] = (word 1954556160 1934198439 2094793991 1605521350 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:516
+## AspisPinnedTerminalMain01Part02.lean:132
 
 ```lean
 theorem TerminalMain01Checkpoint2061 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:519
+## AspisPinnedTerminalMain01Part02.lean:135
 
 ```lean
 theorem TerminalMain01Checkpoint2076 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:522
+## AspisPinnedTerminalMain01Part02.lean:138
 
 ```lean
 theorem TerminalMain01Checkpoint2091 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:525
+## AspisPinnedTerminalMain01Part02.lean:141
 
 ```lean
 theorem TerminalMain01Checkpoint2106 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:528
+## AspisPinnedTerminalMain01Part02.lean:144
 
 ```lean
 theorem TerminalMain01Checkpoint2113 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:531
+## AspisPinnedTerminalMain01Part02.lean:147
 
 ```lean
 theorem TerminalMain01Checkpoint2117 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:534
+## AspisPinnedTerminalMain01Part02.lean:150
 
 ```lean
 theorem TerminalMain01Checkpoint2122 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0] = (word 1233670054 1805570552 163451080 1392765680 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:537
+## AspisPinnedTerminalMain01Part02.lean:153
 
 ```lean
 theorem TerminalMain01Checkpoint2124 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0] = (word 2050695779 384532354 1622718567 1455657725 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:540
+## AspisPinnedTerminalMain01Part02.lean:156
 
 ```lean
 theorem TerminalMain01Checkpoint2134 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:543
+## AspisPinnedTerminalMain01Part02.lean:159
 
 ```lean
 theorem TerminalMain01Checkpoint2149 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:546
+## AspisPinnedTerminalMain01Part02.lean:162
 
 ```lean
 theorem TerminalMain01Checkpoint2164 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:549
+## AspisPinnedTerminalMain01Part02.lean:165
 
 ```lean
 theorem TerminalMain01Checkpoint2179 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:552
+## AspisPinnedTerminalMain01Part02.lean:168
 
 ```lean
 theorem TerminalMain01Checkpoint2186 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:555
+## AspisPinnedTerminalMain01Part02.lean:171
 
 ```lean
 theorem TerminalMain01Checkpoint2191 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:558
+## AspisPinnedTerminalMain01Part02.lean:174
 
 ```lean
 theorem TerminalMain01Checkpoint2196 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0] = (word 1705688082 1725844932 1479528558 1973427987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:561
+## AspisPinnedTerminalMain01Part02.lean:177
 
 ```lean
 theorem TerminalMain01Checkpoint2198 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1] = (word 1226064309 1639066958 1201747437 1236710326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:564
+## AspisPinnedTerminalMain01Part02.lean:180
 
 ```lean
 theorem TerminalMain01Checkpoint2238 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:567
+## AspisPinnedTerminalMain01Part02.lean:183
 
 ```lean
 theorem TerminalMain01Checkpoint2263 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:570
+## AspisPinnedTerminalMain01Part02.lean:186
 
 ```lean
 theorem TerminalMain01Checkpoint2291 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:573
+## AspisPinnedTerminalMain01Part02.lean:189
 
 ```lean
 theorem TerminalMain01Checkpoint2316 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:576
+## AspisPinnedTerminalMain01Part02.lean:192
 
 ```lean
 theorem TerminalMain01Checkpoint2339 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:579
+## AspisPinnedTerminalMain01Part02.lean:195
 
 ```lean
 theorem TerminalMain01Checkpoint2358 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:582
+## AspisPinnedTerminalMain01Part02.lean:198
 
 ```lean
 theorem TerminalMain01Checkpoint2362 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:585
+## AspisPinnedTerminalMain01Part03.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint2387 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:588
+## AspisPinnedTerminalMain01Part03.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint2412 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:591
+## AspisPinnedTerminalMain01Part03.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint2441 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:594
+## AspisPinnedTerminalMain01Part03.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint2466 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:597
+## AspisPinnedTerminalMain01Part03.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint2470 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:600
+## AspisPinnedTerminalMain01Part03.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint2481 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1117345171 1075674400 1431201325 69099841 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:603
+## AspisPinnedTerminalMain01Part03.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint2483 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,0] = (word 960406128 1212239074 303933637 123756477 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:606
+## AspisPinnedTerminalMain01Part03.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint2502 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:609
+## AspisPinnedTerminalMain01Part03.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint2521 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:612
+## AspisPinnedTerminalMain01Part03.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint2524 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:615
+## AspisPinnedTerminalMain01Part03.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint2526 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:618
+## AspisPinnedTerminalMain01Part03.lean:42
 
 ```lean
 theorem TerminalMain01Checkpoint2529 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0,1,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:621
+## AspisPinnedTerminalMain01Part03.lean:45
 
 ```lean
 theorem TerminalMain01Checkpoint2531 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:624
+## AspisPinnedTerminalMain01Part03.lean:48
 
 ```lean
 theorem TerminalMain01Checkpoint2532 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,1,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:627
+## AspisPinnedTerminalMain01Part03.lean:51
 
 ```lean
 theorem TerminalMain01Checkpoint2535 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,1,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:630
+## AspisPinnedTerminalMain01Part03.lean:54
 
 ```lean
 theorem TerminalMain01Checkpoint2537 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:633
+## AspisPinnedTerminalMain01Part03.lean:57
 
 ```lean
 theorem TerminalMain01Checkpoint2548 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0] = (word 1871059489 1530519369 560329138 1196420326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:636
+## AspisPinnedTerminalMain01Part03.lean:60
 
 ```lean
 theorem TerminalMain01Checkpoint2550 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,0,1] = (word 2122415289 1763380162 1467260045 233835737 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:639
+## AspisPinnedTerminalMain01Part03.lean:63
 
 ```lean
 theorem TerminalMain01Checkpoint2570 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:642
+## AspisPinnedTerminalMain01Part03.lean:66
 
 ```lean
 theorem TerminalMain01Checkpoint2589 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:645
+## AspisPinnedTerminalMain01Part03.lean:69
 
 ```lean
 theorem TerminalMain01Checkpoint2598 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:648
+## AspisPinnedTerminalMain01Part03.lean:72
 
 ```lean
 theorem TerminalMain01Checkpoint2604 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:651
+## AspisPinnedTerminalMain01Part03.lean:75
 
 ```lean
 theorem TerminalMain01Checkpoint2615 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1119035675 844376477 1381466417 1508608232 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:654
+## AspisPinnedTerminalMain01Part03.lean:78
 
 ```lean
 theorem TerminalMain01Checkpoint2617 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,0] = (word 1740804116 356291063 289657516 1257152018 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:657
+## AspisPinnedTerminalMain01Part03.lean:81
 
 ```lean
 theorem TerminalMain01Checkpoint2636 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:660
+## AspisPinnedTerminalMain01Part03.lean:84
 
 ```lean
 theorem TerminalMain01Checkpoint2655 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:663
+## AspisPinnedTerminalMain01Part03.lean:87
 
 ```lean
 theorem TerminalMain01Checkpoint2658 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:666
+## AspisPinnedTerminalMain01Part03.lean:90
 
 ```lean
 theorem TerminalMain01Checkpoint2660 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0,0,1,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:669
+## AspisPinnedTerminalMain01Part03.lean:93
 
 ```lean
 theorem TerminalMain01Checkpoint2663 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0,1,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:672
+## AspisPinnedTerminalMain01Part03.lean:96
 
 ```lean
 theorem TerminalMain01Checkpoint2665 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:675
+## AspisPinnedTerminalMain01Part03.lean:99
 
 ```lean
 theorem TerminalMain01Checkpoint2666 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,1,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:678
+## AspisPinnedTerminalMain01Part03.lean:102
 
 ```lean
 theorem TerminalMain01Checkpoint2669 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,1,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:681
+## AspisPinnedTerminalMain01Part03.lean:105
 
 ```lean
 theorem TerminalMain01Checkpoint2671 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:684
+## AspisPinnedTerminalMain01Part03.lean:108
 
 ```lean
 theorem TerminalMain01Checkpoint2682 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1156556329 589813578 1557000834 269439590 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:687
+## AspisPinnedTerminalMain01Part03.lean:111
 
 ```lean
 theorem TerminalMain01Checkpoint2684 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,0,0,0,1,1] = (word 1882158184 2139769719 1994605697 469793352 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:690
+## AspisPinnedTerminalMain01Part03.lean:114
 
 ```lean
 theorem TerminalMain01Checkpoint2707 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:693
+## AspisPinnedTerminalMain01Part03.lean:117
 
 ```lean
 theorem TerminalMain01Checkpoint2726 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:696
+## AspisPinnedTerminalMain01Part03.lean:120
 
 ```lean
 theorem TerminalMain01Checkpoint2731 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:699
+## AspisPinnedTerminalMain01Part03.lean:123
 
 ```lean
 theorem TerminalMain01Checkpoint2733 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:702
+## AspisPinnedTerminalMain01Part03.lean:126
 
 ```lean
 theorem TerminalMain01Checkpoint2744 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 1374647139 526435038 573125809 701194899 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:705
+## AspisPinnedTerminalMain01Part03.lean:129
 
 ```lean
 theorem TerminalMain01Checkpoint2746 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0] = (word 1453094925 1742261459 103807414 1009319171 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:708
+## AspisPinnedTerminalMain01Part03.lean:132
 
 ```lean
 theorem TerminalMain01Checkpoint2765 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:711
+## AspisPinnedTerminalMain01Part03.lean:135
 
 ```lean
 theorem TerminalMain01Checkpoint2784 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:714
+## AspisPinnedTerminalMain01Part03.lean:138
 
 ```lean
 theorem TerminalMain01Checkpoint2787 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:717
+## AspisPinnedTerminalMain01Part03.lean:141
 
 ```lean
 theorem TerminalMain01Checkpoint2790 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:720
+## AspisPinnedTerminalMain01Part03.lean:144
 
 ```lean
 theorem TerminalMain01Checkpoint2792 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:723
+## AspisPinnedTerminalMain01Part03.lean:147
 
 ```lean
 theorem TerminalMain01Checkpoint2803 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0] = (word 1414070034 1451726187 331889785 1821075813 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:726
+## AspisPinnedTerminalMain01Part03.lean:150
 
 ```lean
 theorem TerminalMain01Checkpoint2805 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1] = (word 1772230732 1583248933 189139872 1508832489 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:729
+## AspisPinnedTerminalMain01Part03.lean:153
 
 ```lean
 theorem TerminalMain01Checkpoint2825 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:732
+## AspisPinnedTerminalMain01Part03.lean:156
 
 ```lean
 theorem TerminalMain01Checkpoint2844 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:735
+## AspisPinnedTerminalMain01Part03.lean:159
 
 ```lean
 theorem TerminalMain01Checkpoint2849 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:738
+## AspisPinnedTerminalMain01Part03.lean:162
 
 ```lean
 theorem TerminalMain01Checkpoint2851 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:741
+## AspisPinnedTerminalMain01Part03.lean:165
 
 ```lean
 theorem TerminalMain01Checkpoint2862 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0] = (word 1845960864 1046907877 378985291 1380322010 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:744
+## AspisPinnedTerminalMain01Part03.lean:168
 
 ```lean
 theorem TerminalMain01Checkpoint2864 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0] = (word 1045556823 171378539 1880297471 1319384557 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:747
+## AspisPinnedTerminalMain01Part03.lean:171
 
 ```lean
 theorem TerminalMain01Checkpoint2883 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:750
+## AspisPinnedTerminalMain01Part03.lean:174
 
 ```lean
 theorem TerminalMain01Checkpoint2902 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:753
+## AspisPinnedTerminalMain01Part03.lean:177
 
 ```lean
 theorem TerminalMain01Checkpoint2905 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:756
+## AspisPinnedTerminalMain01Part03.lean:180
 
 ```lean
 theorem TerminalMain01Checkpoint2908 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:759
+## AspisPinnedTerminalMain01Part03.lean:183
 
 ```lean
 theorem TerminalMain01Checkpoint2910 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:762
+## AspisPinnedTerminalMain01Part03.lean:186
 
 ```lean
 theorem TerminalMain01Checkpoint2921 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0] = (word 1159562831 38098537 246193069 1695084985 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:765
+## AspisPinnedTerminalMain01Part03.lean:189
 
 ```lean
 theorem TerminalMain01Checkpoint2923 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1] = (word 2112524348 1640397266 211681944 1390675765 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:768
+## AspisPinnedTerminalMain01Part03.lean:192
 
 ```lean
 theorem TerminalMain01Checkpoint2947 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:771
+## AspisPinnedTerminalMain01Part03.lean:195
 
 ```lean
 theorem TerminalMain01Checkpoint2966 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:774
+## AspisPinnedTerminalMain01Part03.lean:198
 
 ```lean
 theorem TerminalMain01Checkpoint2971 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:777
+## AspisPinnedTerminalMain01Part04.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint2973 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:780
+## AspisPinnedTerminalMain01Part04.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint2981 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0] = (word 1117345171 1075674400 1431201325 69099841 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:783
+## AspisPinnedTerminalMain01Part04.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint2983 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0] = (word 960406128 1212239074 303933637 123756477 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:786
+## AspisPinnedTerminalMain01Part04.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint3002 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:789
+## AspisPinnedTerminalMain01Part04.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint3021 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:792
+## AspisPinnedTerminalMain01Part04.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint3024 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:795
+## AspisPinnedTerminalMain01Part04.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint3027 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:798
+## AspisPinnedTerminalMain01Part04.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint3029 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:801
+## AspisPinnedTerminalMain01Part04.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint3037 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0] = (word 1871059489 1530519369 560329138 1196420326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:804
+## AspisPinnedTerminalMain01Part04.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint3039 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1] = (word 2122415289 1763380162 1467260045 233835737 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:807
+## AspisPinnedTerminalMain01Part04.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint3059 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:810
+## AspisPinnedTerminalMain01Part04.lean:42
 
 ```lean
 theorem TerminalMain01Checkpoint3078 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:813
+## AspisPinnedTerminalMain01Part04.lean:45
 
 ```lean
 theorem TerminalMain01Checkpoint3083 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:816
+## AspisPinnedTerminalMain01Part04.lean:48
 
 ```lean
 theorem TerminalMain01Checkpoint3085 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:819
+## AspisPinnedTerminalMain01Part04.lean:51
 
 ```lean
 theorem TerminalMain01Checkpoint3093 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0] = (word 1119035675 844376477 1381466417 1508608232 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:822
+## AspisPinnedTerminalMain01Part04.lean:54
 
 ```lean
 theorem TerminalMain01Checkpoint3095 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0] = (word 1740804116 356291063 289657516 1257152018 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:825
+## AspisPinnedTerminalMain01Part04.lean:57
 
 ```lean
 theorem TerminalMain01Checkpoint3114 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:828
+## AspisPinnedTerminalMain01Part04.lean:60
 
 ```lean
 theorem TerminalMain01Checkpoint3133 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:831
+## AspisPinnedTerminalMain01Part04.lean:63
 
 ```lean
 theorem TerminalMain01Checkpoint3136 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:834
+## AspisPinnedTerminalMain01Part04.lean:66
 
 ```lean
 theorem TerminalMain01Checkpoint3139 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:837
+## AspisPinnedTerminalMain01Part04.lean:69
 
 ```lean
 theorem TerminalMain01Checkpoint3141 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:840
+## AspisPinnedTerminalMain01Part04.lean:72
 
 ```lean
 theorem TerminalMain01Checkpoint3149 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0] = (word 1156556329 589813578 1557000834 269439590 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:843
+## AspisPinnedTerminalMain01Part04.lean:75
 
 ```lean
 theorem TerminalMain01Checkpoint3151 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1] = (word 1882158184 2139769719 1994605697 469793352 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:846
+## AspisPinnedTerminalMain01Part04.lean:78
 
 ```lean
 theorem TerminalMain01Checkpoint3175 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:849
+## AspisPinnedTerminalMain01Part04.lean:81
 
 ```lean
 theorem TerminalMain01Checkpoint3194 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:852
+## AspisPinnedTerminalMain01Part04.lean:84
 
 ```lean
 theorem TerminalMain01Checkpoint3199 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:855
+## AspisPinnedTerminalMain01Part04.lean:87
 
 ```lean
 theorem TerminalMain01Checkpoint3201 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:858
+## AspisPinnedTerminalMain01Part04.lean:90
 
 ```lean
 theorem TerminalMain01Checkpoint3212 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0] = (word 963336993 1778563580 844569625 1444219613 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:861
+## AspisPinnedTerminalMain01Part04.lean:93
 
 ```lean
 theorem TerminalMain01Checkpoint3214 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0] = (word 1591238199 649019953 1541794232 1178732887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:864
+## AspisPinnedTerminalMain01Part04.lean:96
 
 ```lean
 theorem TerminalMain01Checkpoint3233 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:867
+## AspisPinnedTerminalMain01Part04.lean:99
 
 ```lean
 theorem TerminalMain01Checkpoint3252 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:870
+## AspisPinnedTerminalMain01Part04.lean:102
 
 ```lean
 theorem TerminalMain01Checkpoint3255 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:873
+## AspisPinnedTerminalMain01Part04.lean:105
 
 ```lean
 theorem TerminalMain01Checkpoint3258 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:876
+## AspisPinnedTerminalMain01Part04.lean:108
 
 ```lean
 theorem TerminalMain01Checkpoint3260 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:879
+## AspisPinnedTerminalMain01Part04.lean:111
 
 ```lean
 theorem TerminalMain01Checkpoint3271 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0] = (word 929310122 2103865779 845328864 436306259 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:882
+## AspisPinnedTerminalMain01Part04.lean:114
 
 ```lean
 theorem TerminalMain01Checkpoint3273 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1] = (word 586827419 2145816828 512739423 377115270 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:885
+## AspisPinnedTerminalMain01Part04.lean:117
 
 ```lean
 theorem TerminalMain01Checkpoint3293 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:888
+## AspisPinnedTerminalMain01Part04.lean:120
 
 ```lean
 theorem TerminalMain01Checkpoint3312 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:891
+## AspisPinnedTerminalMain01Part04.lean:123
 
 ```lean
 theorem TerminalMain01Checkpoint3317 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:894
+## AspisPinnedTerminalMain01Part04.lean:126
 
 ```lean
 theorem TerminalMain01Checkpoint3319 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:897
+## AspisPinnedTerminalMain01Part04.lean:129
 
 ```lean
 theorem TerminalMain01Checkpoint3330 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0] = (word 1519931912 1818274911 578497539 1549908554 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:900
+## AspisPinnedTerminalMain01Part04.lean:132
 
 ```lean
 theorem TerminalMain01Checkpoint3332 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0] = (word 1614015094 771837444 934605522 830249727 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:903
+## AspisPinnedTerminalMain01Part04.lean:135
 
 ```lean
 theorem TerminalMain01Checkpoint3351 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:906
+## AspisPinnedTerminalMain01Part04.lean:138
 
 ```lean
 theorem TerminalMain01Checkpoint3370 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:909
+## AspisPinnedTerminalMain01Part04.lean:141
 
 ```lean
 theorem TerminalMain01Checkpoint3373 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:912
+## AspisPinnedTerminalMain01Part04.lean:144
 
 ```lean
 theorem TerminalMain01Checkpoint3376 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:915
+## AspisPinnedTerminalMain01Part04.lean:147
 
 ```lean
 theorem TerminalMain01Checkpoint3378 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:918
+## AspisPinnedTerminalMain01Part04.lean:150
 
 ```lean
 theorem TerminalMain01Checkpoint3389 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0] = (word 1925129701 1100480457 1217637310 1619108137 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:921
+## AspisPinnedTerminalMain01Part04.lean:153
 
 ```lean
 theorem TerminalMain01Checkpoint3391 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1] = (word 1348256836 1555808512 16640730 1481978751 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:924
+## AspisPinnedTerminalMain01Part04.lean:156
 
 ```lean
 theorem TerminalMain01Checkpoint3415 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:927
+## AspisPinnedTerminalMain01Part04.lean:159
 
 ```lean
 theorem TerminalMain01Checkpoint3434 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:930
+## AspisPinnedTerminalMain01Part04.lean:162
 
 ```lean
 theorem TerminalMain01Checkpoint3439 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:933
+## AspisPinnedTerminalMain01Part04.lean:165
 
 ```lean
 theorem TerminalMain01Checkpoint3441 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:936
+## AspisPinnedTerminalMain01Part04.lean:168
 
 ```lean
 theorem TerminalMain01Checkpoint3452 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0] = (word 1447464825 415540644 785686062 1993452421 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:939
+## AspisPinnedTerminalMain01Part04.lean:171
 
 ```lean
 theorem TerminalMain01Checkpoint3454 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0] = (word 1444619687 1662317339 1508416424 848761934 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:942
+## AspisPinnedTerminalMain01Part04.lean:174
 
 ```lean
 theorem TerminalMain01Checkpoint3473 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:945
+## AspisPinnedTerminalMain01Part04.lean:177
 
 ```lean
 theorem TerminalMain01Checkpoint3492 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:948
+## AspisPinnedTerminalMain01Part04.lean:180
 
 ```lean
 theorem TerminalMain01Checkpoint3495 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:951
+## AspisPinnedTerminalMain01Part04.lean:183
 
 ```lean
 theorem TerminalMain01Checkpoint3498 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:954
+## AspisPinnedTerminalMain01Part04.lean:186
 
 ```lean
 theorem TerminalMain01Checkpoint3500 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:957
+## AspisPinnedTerminalMain01Part04.lean:189
 
 ```lean
 theorem TerminalMain01Checkpoint3511 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0] = (word 996483628 902294233 525055081 331149983 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:960
+## AspisPinnedTerminalMain01Part04.lean:192
 
 ```lean
 theorem TerminalMain01Checkpoint3513 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1] = (word 221484706 2076268165 544804283 164708569 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:963
+## AspisPinnedTerminalMain01Part04.lean:195
 
 ```lean
 theorem TerminalMain01Checkpoint3533 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:966
+## AspisPinnedTerminalMain01Part04.lean:198
 
 ```lean
 theorem TerminalMain01Checkpoint3552 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:969
+## AspisPinnedTerminalMain01Part05.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint3557 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:972
+## AspisPinnedTerminalMain01Part05.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint3559 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:975
+## AspisPinnedTerminalMain01Part05.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint3570 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0] = (word 1074758091 1301890333 1535603387 268966304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:978
+## AspisPinnedTerminalMain01Part05.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint3572 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0] = (word 724404217 1750039911 1679326573 1589381648 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:981
+## AspisPinnedTerminalMain01Part05.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint3591 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:984
+## AspisPinnedTerminalMain01Part05.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint3610 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:987
+## AspisPinnedTerminalMain01Part05.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint3613 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:990
+## AspisPinnedTerminalMain01Part05.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint3616 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:993
+## AspisPinnedTerminalMain01Part05.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint3618 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:996
+## AspisPinnedTerminalMain01Part05.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint3629 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0] = (word 1228142725 1472383458 1581877089 1404694683 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:999
+## AspisPinnedTerminalMain01Part05.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint3631 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1] = (word 1487939942 1099117952 898670250 327483019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1002
+## AspisPinnedTerminalMain01Part05.lean:42
 
 ```lean
 theorem TerminalMain01Checkpoint3640 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,0] = (word 1709755325 2108630285 1479331410 1625696814 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1005
+## AspisPinnedTerminalMain01Part05.lean:45
 
 ```lean
 theorem TerminalMain01Checkpoint3693 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0] = (word 1198581821 811853193 490608870 2116136602 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1008
+## AspisPinnedTerminalMain01Part05.lean:48
 
 ```lean
 theorem TerminalMain01Checkpoint3703 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 883338063 1673867301 455838401 1718448616 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1011
+## AspisPinnedTerminalMain01Part05.lean:51
 
 ```lean
 theorem TerminalMain01Checkpoint3711 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1884100251 1652304605 1203065778 623459750 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1014
+## AspisPinnedTerminalMain01Part05.lean:54
 
 ```lean
 theorem TerminalMain01Checkpoint3719 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 1453455420 240007496 1724927996 900177136 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1017
+## AspisPinnedTerminalMain01Part05.lean:57
 
 ```lean
 theorem TerminalMain01Checkpoint3727 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0] = (word 367202555 1474829084 1100293957 1918999086 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1020
+## AspisPinnedTerminalMain01Part05.lean:60
 
 ```lean
 theorem TerminalMain01Checkpoint3735 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0] = (word 1437507467 1321141780 1326861944 31394816 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1023
+## AspisPinnedTerminalMain01Part05.lean:63
 
 ```lean
 theorem TerminalMain01Checkpoint3743 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,0,0,0,0] = (word 1744113402 1740216279 2020290677 542983902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1026
+## AspisPinnedTerminalMain01Part05.lean:66
 
 ```lean
 theorem TerminalMain01Checkpoint3751 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,0,0] = (word 411678771 85044007 1903468933 2095967641 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1029
+## AspisPinnedTerminalMain01Part05.lean:69
 
 ```lean
 theorem TerminalMain01Checkpoint3778 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1,0,1,0,0,0] = (word 1125093005 97587221 1109894024 1575805410 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1032
+## AspisPinnedTerminalMain01Part05.lean:72
 
 ```lean
 theorem TerminalMain01Checkpoint3787 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,0,1,1,1,1] = (word 1469047389 1835142738 824331982 128882591 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1035
+## AspisPinnedTerminalMain01Part05.lean:75
 
 ```lean
 theorem TerminalMain01Checkpoint3807 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1038
+## AspisPinnedTerminalMain01Part05.lean:78
 
 ```lean
 theorem TerminalMain01Checkpoint3826 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1041
+## AspisPinnedTerminalMain01Part05.lean:81
 
 ```lean
 theorem TerminalMain01Checkpoint3845 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1044
+## AspisPinnedTerminalMain01Part05.lean:84
 
 ```lean
 theorem TerminalMain01Checkpoint3864 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1047
+## AspisPinnedTerminalMain01Part05.lean:87
 
 ```lean
 theorem TerminalMain01Checkpoint3871 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1050
+## AspisPinnedTerminalMain01Part05.lean:90
 
 ```lean
 theorem TerminalMain01Checkpoint3875 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1053
+## AspisPinnedTerminalMain01Part05.lean:93
 
 ```lean
 theorem TerminalMain01Checkpoint3879 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 89241017 1188346481 1169092177 1965592279 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1056
+## AspisPinnedTerminalMain01Part05.lean:96
 
 ```lean
 theorem TerminalMain01Checkpoint3881 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 1753968189 1661229062 2073297912 315920668 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1059
+## AspisPinnedTerminalMain01Part05.lean:99
 
 ```lean
 theorem TerminalMain01Checkpoint3895 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1062
+## AspisPinnedTerminalMain01Part05.lean:102
 
 ```lean
 theorem TerminalMain01Checkpoint3914 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1065
+## AspisPinnedTerminalMain01Part05.lean:105
 
 ```lean
 theorem TerminalMain01Checkpoint3933 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1068
+## AspisPinnedTerminalMain01Part05.lean:108
 
 ```lean
 theorem TerminalMain01Checkpoint3952 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1071
+## AspisPinnedTerminalMain01Part05.lean:111
 
 ```lean
 theorem TerminalMain01Checkpoint3959 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1074
+## AspisPinnedTerminalMain01Part05.lean:114
 
 ```lean
 theorem TerminalMain01Checkpoint3964 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1077
+## AspisPinnedTerminalMain01Part05.lean:117
 
 ```lean
 theorem TerminalMain01Checkpoint3968 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 487952285 646700736 1809747552 1029765362 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1080
+## AspisPinnedTerminalMain01Part05.lean:120
 
 ```lean
 theorem TerminalMain01Checkpoint3970 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1417766929 478054599 781260689 764729694 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1083
+## AspisPinnedTerminalMain01Part05.lean:123
 
 ```lean
 theorem TerminalMain01Checkpoint3985 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1086
+## AspisPinnedTerminalMain01Part05.lean:126
 
 ```lean
 theorem TerminalMain01Checkpoint4004 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1089
+## AspisPinnedTerminalMain01Part05.lean:129
 
 ```lean
 theorem TerminalMain01Checkpoint4023 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1092
+## AspisPinnedTerminalMain01Part05.lean:132
 
 ```lean
 theorem TerminalMain01Checkpoint4042 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1095
+## AspisPinnedTerminalMain01Part05.lean:135
 
 ```lean
 theorem TerminalMain01Checkpoint4049 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1098
+## AspisPinnedTerminalMain01Part05.lean:138
 
 ```lean
 theorem TerminalMain01Checkpoint4053 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1101
+## AspisPinnedTerminalMain01Part05.lean:141
 
 ```lean
 theorem TerminalMain01Checkpoint4057 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 594788570 1792899933 1871982345 1258933575 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1104
+## AspisPinnedTerminalMain01Part05.lean:144
 
 ```lean
 theorem TerminalMain01Checkpoint4059 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 1726107955 987650078 914966093 892364246 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1107
+## AspisPinnedTerminalMain01Part05.lean:147
 
 ```lean
 theorem TerminalMain01Checkpoint4073 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1110
+## AspisPinnedTerminalMain01Part05.lean:150
 
 ```lean
 theorem TerminalMain01Checkpoint4092 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1113
+## AspisPinnedTerminalMain01Part05.lean:153
 
 ```lean
 theorem TerminalMain01Checkpoint4111 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1116
+## AspisPinnedTerminalMain01Part05.lean:156
 
 ```lean
 theorem TerminalMain01Checkpoint4130 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1119
+## AspisPinnedTerminalMain01Part05.lean:159
 
 ```lean
 theorem TerminalMain01Checkpoint4137 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1122
+## AspisPinnedTerminalMain01Part05.lean:162
 
 ```lean
 theorem TerminalMain01Checkpoint4142 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1125
+## AspisPinnedTerminalMain01Part05.lean:165
 
 ```lean
 theorem TerminalMain01Checkpoint4146 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 738127285 1211647752 769053154 1837047243 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1128
+## AspisPinnedTerminalMain01Part05.lean:168
 
 ```lean
 theorem TerminalMain01Checkpoint4148 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 711641783 904403993 323988329 2144926911 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1131
+## AspisPinnedTerminalMain01Part05.lean:171
 
 ```lean
 theorem TerminalMain01Checkpoint4188 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1134
+## AspisPinnedTerminalMain01Part05.lean:174
 
 ```lean
 theorem TerminalMain01Checkpoint4207 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1137
+## AspisPinnedTerminalMain01Part05.lean:177
 
 ```lean
 theorem TerminalMain01Checkpoint4212 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1140
+## AspisPinnedTerminalMain01Part05.lean:180
 
 ```lean
 theorem TerminalMain01Checkpoint4214 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1143
+## AspisPinnedTerminalMain01Part05.lean:183
 
 ```lean
 theorem TerminalMain01Checkpoint4222 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1117345171 1075674400 1431201325 69099841 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1146
+## AspisPinnedTerminalMain01Part05.lean:186
 
 ```lean
 theorem TerminalMain01Checkpoint4224 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0] = (word 960406128 1212239074 303933637 123756477 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1149
+## AspisPinnedTerminalMain01Part05.lean:189
 
 ```lean
 theorem TerminalMain01Checkpoint4243 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1152
+## AspisPinnedTerminalMain01Part05.lean:192
 
 ```lean
 theorem TerminalMain01Checkpoint4262 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1155
+## AspisPinnedTerminalMain01Part05.lean:195
 
 ```lean
 theorem TerminalMain01Checkpoint4265 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1158
+## AspisPinnedTerminalMain01Part05.lean:198
 
 ```lean
 theorem TerminalMain01Checkpoint4268 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1161
+## AspisPinnedTerminalMain01Part06.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint4270 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1164
+## AspisPinnedTerminalMain01Part06.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint4278 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 1871059489 1530519369 560329138 1196420326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1167
+## AspisPinnedTerminalMain01Part06.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint4280 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1] = (word 2122415289 1763380162 1467260045 233835737 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1170
+## AspisPinnedTerminalMain01Part06.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint4300 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1173
+## AspisPinnedTerminalMain01Part06.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint4319 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1176
+## AspisPinnedTerminalMain01Part06.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint4324 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1179
+## AspisPinnedTerminalMain01Part06.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint4326 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1182
+## AspisPinnedTerminalMain01Part06.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint4334 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1119035675 844376477 1381466417 1508608232 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1185
+## AspisPinnedTerminalMain01Part06.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint4336 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0] = (word 1740804116 356291063 289657516 1257152018 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1188
+## AspisPinnedTerminalMain01Part06.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint4355 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1191
+## AspisPinnedTerminalMain01Part06.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint4374 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1194
+## AspisPinnedTerminalMain01Part06.lean:42
 
 ```lean
 theorem TerminalMain01Checkpoint4377 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1197
+## AspisPinnedTerminalMain01Part06.lean:45
 
 ```lean
 theorem TerminalMain01Checkpoint4380 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1200
+## AspisPinnedTerminalMain01Part06.lean:48
 
 ```lean
 theorem TerminalMain01Checkpoint4382 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1203
+## AspisPinnedTerminalMain01Part06.lean:51
 
 ```lean
 theorem TerminalMain01Checkpoint4390 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1156556329 589813578 1557000834 269439590 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1206
+## AspisPinnedTerminalMain01Part06.lean:54
 
 ```lean
 theorem TerminalMain01Checkpoint4392 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1] = (word 1882158184 2139769719 1994605697 469793352 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1209
+## AspisPinnedTerminalMain01Part06.lean:57
 
 ```lean
 theorem TerminalMain01Checkpoint4413 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,0] = (word 1088269083 277214119 662249035 501346016 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1212
+## AspisPinnedTerminalMain01Part06.lean:60
 
 ```lean
 theorem TerminalMain01Checkpoint4418 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0,1,1,1,1,1,1] = (word 644901200 1769614905 1149658373 2045167378 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1215
+## AspisPinnedTerminalMain01Part06.lean:63
 
 ```lean
 theorem TerminalMain01Checkpoint4424 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,0] = (word 2131363141 1258427964 788340565 1849357033 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1218
+## AspisPinnedTerminalMain01Part06.lean:66
 
 ```lean
 theorem TerminalMain01Checkpoint4440 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1221
+## AspisPinnedTerminalMain01Part06.lean:69
 
 ```lean
 theorem TerminalMain01Checkpoint4459 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1224
+## AspisPinnedTerminalMain01Part06.lean:72
 
 ```lean
 theorem TerminalMain01Checkpoint4478 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1227
+## AspisPinnedTerminalMain01Part06.lean:75
 
 ```lean
 theorem TerminalMain01Checkpoint4497 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1230
+## AspisPinnedTerminalMain01Part06.lean:78
 
 ```lean
 theorem TerminalMain01Checkpoint4504 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1233
+## AspisPinnedTerminalMain01Part06.lean:81
 
 ```lean
 theorem TerminalMain01Checkpoint4508 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1236
+## AspisPinnedTerminalMain01Part06.lean:84
 
 ```lean
 theorem TerminalMain01Checkpoint4512 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 89241017 1188346481 1169092177 1965592279 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1239
+## AspisPinnedTerminalMain01Part06.lean:87
 
 ```lean
 theorem TerminalMain01Checkpoint4514 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 1753968189 1661229062 2073297912 315920668 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1242
+## AspisPinnedTerminalMain01Part06.lean:90
 
 ```lean
 theorem TerminalMain01Checkpoint4528 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1245
+## AspisPinnedTerminalMain01Part06.lean:93
 
 ```lean
 theorem TerminalMain01Checkpoint4547 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1248
+## AspisPinnedTerminalMain01Part06.lean:96
 
 ```lean
 theorem TerminalMain01Checkpoint4566 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1251
+## AspisPinnedTerminalMain01Part06.lean:99
 
 ```lean
 theorem TerminalMain01Checkpoint4585 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1254
+## AspisPinnedTerminalMain01Part06.lean:102
 
 ```lean
 theorem TerminalMain01Checkpoint4592 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1257
+## AspisPinnedTerminalMain01Part06.lean:105
 
 ```lean
 theorem TerminalMain01Checkpoint4597 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1260
+## AspisPinnedTerminalMain01Part06.lean:108
 
 ```lean
 theorem TerminalMain01Checkpoint4601 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 487952285 646700736 1809747552 1029765362 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1263
+## AspisPinnedTerminalMain01Part06.lean:111
 
 ```lean
 theorem TerminalMain01Checkpoint4603 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1417766929 478054599 781260689 764729694 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1266
+## AspisPinnedTerminalMain01Part06.lean:114
 
 ```lean
 theorem TerminalMain01Checkpoint4618 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1269
+## AspisPinnedTerminalMain01Part06.lean:117
 
 ```lean
 theorem TerminalMain01Checkpoint4637 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1272
+## AspisPinnedTerminalMain01Part06.lean:120
 
 ```lean
 theorem TerminalMain01Checkpoint4656 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1275
+## AspisPinnedTerminalMain01Part06.lean:123
 
 ```lean
 theorem TerminalMain01Checkpoint4675 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1278
+## AspisPinnedTerminalMain01Part06.lean:126
 
 ```lean
 theorem TerminalMain01Checkpoint4682 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1281
+## AspisPinnedTerminalMain01Part06.lean:129
 
 ```lean
 theorem TerminalMain01Checkpoint4686 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1284
+## AspisPinnedTerminalMain01Part06.lean:132
 
 ```lean
 theorem TerminalMain01Checkpoint4690 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 594788570 1792899933 1871982345 1258933575 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1287
+## AspisPinnedTerminalMain01Part06.lean:135
 
 ```lean
 theorem TerminalMain01Checkpoint4692 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 1726107955 987650078 914966093 892364246 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1290
+## AspisPinnedTerminalMain01Part06.lean:138
 
 ```lean
 theorem TerminalMain01Checkpoint4706 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1293
+## AspisPinnedTerminalMain01Part06.lean:141
 
 ```lean
 theorem TerminalMain01Checkpoint4725 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1296
+## AspisPinnedTerminalMain01Part06.lean:144
 
 ```lean
 theorem TerminalMain01Checkpoint4744 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1299
+## AspisPinnedTerminalMain01Part06.lean:147
 
 ```lean
 theorem TerminalMain01Checkpoint4763 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1302
+## AspisPinnedTerminalMain01Part06.lean:150
 
 ```lean
 theorem TerminalMain01Checkpoint4770 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1305
+## AspisPinnedTerminalMain01Part06.lean:153
 
 ```lean
 theorem TerminalMain01Checkpoint4775 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1308
+## AspisPinnedTerminalMain01Part06.lean:156
 
 ```lean
 theorem TerminalMain01Checkpoint4779 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 738127285 1211647752 769053154 1837047243 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1311
+## AspisPinnedTerminalMain01Part06.lean:159
 
 ```lean
 theorem TerminalMain01Checkpoint4781 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 711641783 904403993 323988329 2144926911 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1314
+## AspisPinnedTerminalMain01Part06.lean:162
 
 ```lean
 theorem TerminalMain01Checkpoint4820 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1317
+## AspisPinnedTerminalMain01Part06.lean:165
 
 ```lean
 theorem TerminalMain01Checkpoint4839 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1320
+## AspisPinnedTerminalMain01Part06.lean:168
 
 ```lean
 theorem TerminalMain01Checkpoint4844 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1323
+## AspisPinnedTerminalMain01Part06.lean:171
 
 ```lean
 theorem TerminalMain01Checkpoint4846 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1326
+## AspisPinnedTerminalMain01Part06.lean:174
 
 ```lean
 theorem TerminalMain01Checkpoint4854 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1117345171 1075674400 1431201325 69099841 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1329
+## AspisPinnedTerminalMain01Part06.lean:177
 
 ```lean
 theorem TerminalMain01Checkpoint4856 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,0] = (word 960406128 1212239074 303933637 123756477 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1332
+## AspisPinnedTerminalMain01Part06.lean:180
 
 ```lean
 theorem TerminalMain01Checkpoint4875 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1335
+## AspisPinnedTerminalMain01Part06.lean:183
 
 ```lean
 theorem TerminalMain01Checkpoint4894 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1338
+## AspisPinnedTerminalMain01Part06.lean:186
 
 ```lean
 theorem TerminalMain01Checkpoint4897 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1341
+## AspisPinnedTerminalMain01Part06.lean:189
 
 ```lean
 theorem TerminalMain01Checkpoint4900 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1344
+## AspisPinnedTerminalMain01Part06.lean:192
 
 ```lean
 theorem TerminalMain01Checkpoint4902 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1347
+## AspisPinnedTerminalMain01Part06.lean:195
 
 ```lean
 theorem TerminalMain01Checkpoint4910 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 1871059489 1530519369 560329138 1196420326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1350
+## AspisPinnedTerminalMain01Part06.lean:198
 
 ```lean
 theorem TerminalMain01Checkpoint4912 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,0,1] = (word 2122415289 1763380162 1467260045 233835737 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1353
+## AspisPinnedTerminalMain01Part07.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint4932 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1356
+## AspisPinnedTerminalMain01Part07.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint4951 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1359
+## AspisPinnedTerminalMain01Part07.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint4956 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1362
+## AspisPinnedTerminalMain01Part07.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint4958 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1365
+## AspisPinnedTerminalMain01Part07.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint4966 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1119035675 844376477 1381466417 1508608232 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1368
+## AspisPinnedTerminalMain01Part07.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint4968 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,0] = (word 1740804116 356291063 289657516 1257152018 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1371
+## AspisPinnedTerminalMain01Part07.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint4987 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1374
+## AspisPinnedTerminalMain01Part07.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint5006 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1377
+## AspisPinnedTerminalMain01Part07.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint5009 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1380
+## AspisPinnedTerminalMain01Part07.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint5012 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1383
+## AspisPinnedTerminalMain01Part07.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint5014 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1386
+## AspisPinnedTerminalMain01Part07.lean:42
 
 ```lean
 theorem TerminalMain01Checkpoint5022 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1156556329 589813578 1557000834 269439590 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1389
+## AspisPinnedTerminalMain01Part07.lean:45
 
 ```lean
 theorem TerminalMain01Checkpoint5024 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0,1,1,1,0,0,0,1,1] = (word 1882158184 2139769719 1994605697 469793352 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1392
+## AspisPinnedTerminalMain01Part07.lean:48
 
 ```lean
 theorem TerminalMain01Checkpoint5044 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,0] = (word 670518423 3298784 1913597225 702836701 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1395
+## AspisPinnedTerminalMain01Part07.lean:51
 
 ```lean
 theorem TerminalMain01Checkpoint5049 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [0,1,1,1,1,1,1] = (word 1203915583 581930177 1035630031 538653794 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1398
+## AspisPinnedTerminalMain01Part07.lean:54
 
 ```lean
 theorem TerminalMain01Checkpoint5071 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1401
+## AspisPinnedTerminalMain01Part07.lean:57
 
 ```lean
 theorem TerminalMain01Checkpoint5090 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1404
+## AspisPinnedTerminalMain01Part07.lean:60
 
 ```lean
 theorem TerminalMain01Checkpoint5109 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1407
+## AspisPinnedTerminalMain01Part07.lean:63
 
 ```lean
 theorem TerminalMain01Checkpoint5128 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1410
+## AspisPinnedTerminalMain01Part07.lean:66
 
 ```lean
 theorem TerminalMain01Checkpoint5135 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1413
+## AspisPinnedTerminalMain01Part07.lean:69
 
 ```lean
 theorem TerminalMain01Checkpoint5139 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1416
+## AspisPinnedTerminalMain01Part07.lean:72
 
 ```lean
 theorem TerminalMain01Checkpoint5143 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 89241017 1188346481 1169092177 1965592279 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1419
+## AspisPinnedTerminalMain01Part07.lean:75
 
 ```lean
 theorem TerminalMain01Checkpoint5145 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 1753968189 1661229062 2073297912 315920668 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1422
+## AspisPinnedTerminalMain01Part07.lean:78
 
 ```lean
 theorem TerminalMain01Checkpoint5159 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1425
+## AspisPinnedTerminalMain01Part07.lean:81
 
 ```lean
 theorem TerminalMain01Checkpoint5178 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1428
+## AspisPinnedTerminalMain01Part07.lean:84
 
 ```lean
 theorem TerminalMain01Checkpoint5197 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1431
+## AspisPinnedTerminalMain01Part07.lean:87
 
 ```lean
 theorem TerminalMain01Checkpoint5216 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1434
+## AspisPinnedTerminalMain01Part07.lean:90
 
 ```lean
 theorem TerminalMain01Checkpoint5223 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1437
+## AspisPinnedTerminalMain01Part07.lean:93
 
 ```lean
 theorem TerminalMain01Checkpoint5228 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1440
+## AspisPinnedTerminalMain01Part07.lean:96
 
 ```lean
 theorem TerminalMain01Checkpoint5232 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 487952285 646700736 1809747552 1029765362 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1443
+## AspisPinnedTerminalMain01Part07.lean:99
 
 ```lean
 theorem TerminalMain01Checkpoint5234 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1417766929 478054599 781260689 764729694 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1446
+## AspisPinnedTerminalMain01Part07.lean:102
 
 ```lean
 theorem TerminalMain01Checkpoint5249 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1449
+## AspisPinnedTerminalMain01Part07.lean:105
 
 ```lean
 theorem TerminalMain01Checkpoint5268 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1452
+## AspisPinnedTerminalMain01Part07.lean:108
 
 ```lean
 theorem TerminalMain01Checkpoint5287 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1455
+## AspisPinnedTerminalMain01Part07.lean:111
 
 ```lean
 theorem TerminalMain01Checkpoint5306 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1458
+## AspisPinnedTerminalMain01Part07.lean:114
 
 ```lean
 theorem TerminalMain01Checkpoint5313 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1461
+## AspisPinnedTerminalMain01Part07.lean:117
 
 ```lean
 theorem TerminalMain01Checkpoint5317 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1464
+## AspisPinnedTerminalMain01Part07.lean:120
 
 ```lean
 theorem TerminalMain01Checkpoint5321 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 594788570 1792899933 1871982345 1258933575 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1467
+## AspisPinnedTerminalMain01Part07.lean:123
 
 ```lean
 theorem TerminalMain01Checkpoint5323 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 1726107955 987650078 914966093 892364246 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1470
+## AspisPinnedTerminalMain01Part07.lean:126
 
 ```lean
 theorem TerminalMain01Checkpoint5337 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1473
+## AspisPinnedTerminalMain01Part07.lean:129
 
 ```lean
 theorem TerminalMain01Checkpoint5356 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1476
+## AspisPinnedTerminalMain01Part07.lean:132
 
 ```lean
 theorem TerminalMain01Checkpoint5375 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1479
+## AspisPinnedTerminalMain01Part07.lean:135
 
 ```lean
 theorem TerminalMain01Checkpoint5394 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1482
+## AspisPinnedTerminalMain01Part07.lean:138
 
 ```lean
 theorem TerminalMain01Checkpoint5401 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1485
+## AspisPinnedTerminalMain01Part07.lean:141
 
 ```lean
 theorem TerminalMain01Checkpoint5406 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1488
+## AspisPinnedTerminalMain01Part07.lean:144
 
 ```lean
 theorem TerminalMain01Checkpoint5410 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 738127285 1211647752 769053154 1837047243 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1491
+## AspisPinnedTerminalMain01Part07.lean:147
 
 ```lean
 theorem TerminalMain01Checkpoint5412 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 711641783 904403993 323988329 2144926911 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1494
+## AspisPinnedTerminalMain01Part07.lean:150
 
 ```lean
 theorem TerminalMain01Checkpoint5452 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1497
+## AspisPinnedTerminalMain01Part07.lean:153
 
 ```lean
 theorem TerminalMain01Checkpoint5471 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1500
+## AspisPinnedTerminalMain01Part07.lean:156
 
 ```lean
 theorem TerminalMain01Checkpoint5476 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1503
+## AspisPinnedTerminalMain01Part07.lean:159
 
 ```lean
 theorem TerminalMain01Checkpoint5478 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1506
+## AspisPinnedTerminalMain01Part07.lean:162
 
 ```lean
 theorem TerminalMain01Checkpoint5486 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1117345171 1075674400 1431201325 69099841 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1509
+## AspisPinnedTerminalMain01Part07.lean:165
 
 ```lean
 theorem TerminalMain01Checkpoint5488 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,0] = (word 960406128 1212239074 303933637 123756477 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1512
+## AspisPinnedTerminalMain01Part07.lean:168
 
 ```lean
 theorem TerminalMain01Checkpoint5507 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1515
+## AspisPinnedTerminalMain01Part07.lean:171
 
 ```lean
 theorem TerminalMain01Checkpoint5526 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1518
+## AspisPinnedTerminalMain01Part07.lean:174
 
 ```lean
 theorem TerminalMain01Checkpoint5529 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1521
+## AspisPinnedTerminalMain01Part07.lean:177
 
 ```lean
 theorem TerminalMain01Checkpoint5532 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1524
+## AspisPinnedTerminalMain01Part07.lean:180
 
 ```lean
 theorem TerminalMain01Checkpoint5534 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1527
+## AspisPinnedTerminalMain01Part07.lean:183
 
 ```lean
 theorem TerminalMain01Checkpoint5542 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 1871059489 1530519369 560329138 1196420326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1530
+## AspisPinnedTerminalMain01Part07.lean:186
 
 ```lean
 theorem TerminalMain01Checkpoint5544 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,0,1] = (word 2122415289 1763380162 1467260045 233835737 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1533
+## AspisPinnedTerminalMain01Part07.lean:189
 
 ```lean
 theorem TerminalMain01Checkpoint5564 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1536
+## AspisPinnedTerminalMain01Part07.lean:192
 
 ```lean
 theorem TerminalMain01Checkpoint5583 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1539
+## AspisPinnedTerminalMain01Part07.lean:195
 
 ```lean
 theorem TerminalMain01Checkpoint5588 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1542
+## AspisPinnedTerminalMain01Part07.lean:198
 
 ```lean
 theorem TerminalMain01Checkpoint5590 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1545
+## AspisPinnedTerminalMain01Part08.lean:9
 
 ```lean
 theorem TerminalMain01Checkpoint5598 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1119035675 844376477 1381466417 1508608232 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1548
+## AspisPinnedTerminalMain01Part08.lean:12
 
 ```lean
 theorem TerminalMain01Checkpoint5600 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,0] = (word 1740804116 356291063 289657516 1257152018 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1551
+## AspisPinnedTerminalMain01Part08.lean:15
 
 ```lean
 theorem TerminalMain01Checkpoint5619 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1554
+## AspisPinnedTerminalMain01Part08.lean:18
 
 ```lean
 theorem TerminalMain01Checkpoint5638 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1557
+## AspisPinnedTerminalMain01Part08.lean:21
 
 ```lean
 theorem TerminalMain01Checkpoint5641 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1560
+## AspisPinnedTerminalMain01Part08.lean:24
 
 ```lean
 theorem TerminalMain01Checkpoint5644 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1563
+## AspisPinnedTerminalMain01Part08.lean:27
 
 ```lean
 theorem TerminalMain01Checkpoint5646 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1566
+## AspisPinnedTerminalMain01Part08.lean:30
 
 ```lean
 theorem TerminalMain01Checkpoint5654 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1156556329 589813578 1557000834 269439590 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1569
+## AspisPinnedTerminalMain01Part08.lean:33
 
 ```lean
 theorem TerminalMain01Checkpoint5656 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0,1,1,1,0,0,0,1,1] = (word 1882158184 2139769719 1994605697 469793352 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1572
+## AspisPinnedTerminalMain01Part08.lean:36
 
 ```lean
 theorem TerminalMain01Checkpoint5677 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,0] = (word 1734934122 83720576 1591341094 558350425 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1575
+## AspisPinnedTerminalMain01Part08.lean:39
 
 ```lean
 theorem TerminalMain01Checkpoint5682 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [1,1,1,1,1,1] = (word 856652198 1640926897 588508228 587253625 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain01.lean:1578
+## AspisPinnedTerminalMain01Part08.lean:42
 
 ```lean
 theorem TerminalMain01 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 1) via [] = (word 1308035661 1947753558 1759342123 1025026572 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:9
+## AspisPinnedTerminalMain02Part00.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint90 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2043729895 1874051316 1795154256 1850682597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:12
+## AspisPinnedTerminalMain02Part00.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint178 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:15
+## AspisPinnedTerminalMain02Part00.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint202 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:18
+## AspisPinnedTerminalMain02Part00.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint226 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:21
+## AspisPinnedTerminalMain02Part00.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint250 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:24
+## AspisPinnedTerminalMain02Part00.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint258 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:27
+## AspisPinnedTerminalMain02Part00.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint273 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:30
+## AspisPinnedTerminalMain02Part00.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint293 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:33
+## AspisPinnedTerminalMain02Part00.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint313 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:36
+## AspisPinnedTerminalMain02Part00.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint333 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:39
+## AspisPinnedTerminalMain02Part00.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint341 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:42
+## AspisPinnedTerminalMain02Part00.lean:42
 
 ```lean
 theorem TerminalMain02Checkpoint357 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:45
+## AspisPinnedTerminalMain02Part00.lean:45
 
 ```lean
 theorem TerminalMain02Checkpoint377 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:48
+## AspisPinnedTerminalMain02Part00.lean:48
 
 ```lean
 theorem TerminalMain02Checkpoint397 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:51
+## AspisPinnedTerminalMain02Part00.lean:51
 
 ```lean
 theorem TerminalMain02Checkpoint417 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:54
+## AspisPinnedTerminalMain02Part00.lean:54
 
 ```lean
 theorem TerminalMain02Checkpoint425 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:57
+## AspisPinnedTerminalMain02Part00.lean:57
 
 ```lean
 theorem TerminalMain02Checkpoint437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:60
+## AspisPinnedTerminalMain02Part00.lean:60
 
 ```lean
 theorem TerminalMain02Checkpoint452 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:63
+## AspisPinnedTerminalMain02Part00.lean:63
 
 ```lean
 theorem TerminalMain02Checkpoint467 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:66
+## AspisPinnedTerminalMain02Part00.lean:66
 
 ```lean
 theorem TerminalMain02Checkpoint482 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:69
+## AspisPinnedTerminalMain02Part00.lean:69
 
 ```lean
 theorem TerminalMain02Checkpoint489 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:72
+## AspisPinnedTerminalMain02Part00.lean:72
 
 ```lean
 theorem TerminalMain02Checkpoint491 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:75
+## AspisPinnedTerminalMain02Part00.lean:75
 
 ```lean
 theorem TerminalMain02Checkpoint501 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:78
+## AspisPinnedTerminalMain02Part00.lean:78
 
 ```lean
 theorem TerminalMain02Checkpoint517 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:81
+## AspisPinnedTerminalMain02Part00.lean:81
 
 ```lean
 theorem TerminalMain02Checkpoint533 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:84
+## AspisPinnedTerminalMain02Part00.lean:84
 
 ```lean
 theorem TerminalMain02Checkpoint549 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:87
+## AspisPinnedTerminalMain02Part00.lean:87
 
 ```lean
 theorem TerminalMain02Checkpoint557 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:90
+## AspisPinnedTerminalMain02Part00.lean:90
 
 ```lean
 theorem TerminalMain02Checkpoint563 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 605744262 1211555281 332103424 1080019267 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:93
+## AspisPinnedTerminalMain02Part00.lean:93
 
 ```lean
 theorem TerminalMain02Checkpoint565 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0] = (word 1293960378 8624475 919882891 595708268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:96
+## AspisPinnedTerminalMain02Part00.lean:96
 
 ```lean
 theorem TerminalMain02Checkpoint575 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:99
+## AspisPinnedTerminalMain02Part00.lean:99
 
 ```lean
 theorem TerminalMain02Checkpoint590 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:102
+## AspisPinnedTerminalMain02Part00.lean:102
 
 ```lean
 theorem TerminalMain02Checkpoint605 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:105
+## AspisPinnedTerminalMain02Part00.lean:105
 
 ```lean
 theorem TerminalMain02Checkpoint620 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:108
+## AspisPinnedTerminalMain02Part00.lean:108
 
 ```lean
 theorem TerminalMain02Checkpoint627 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:111
+## AspisPinnedTerminalMain02Part00.lean:111
 
 ```lean
 theorem TerminalMain02Checkpoint638 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:114
+## AspisPinnedTerminalMain02Part00.lean:114
 
 ```lean
 theorem TerminalMain02Checkpoint645 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 1515802363 438693481 924552692 992343304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:117
+## AspisPinnedTerminalMain02Part00.lean:117
 
 ```lean
 theorem TerminalMain02Checkpoint647 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1] = (word 815820834 1835297852 1563340215 1092014698 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:120
+## AspisPinnedTerminalMain02Part00.lean:120
 
 ```lean
 theorem TerminalMain02Checkpoint658 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:123
+## AspisPinnedTerminalMain02Part00.lean:123
 
 ```lean
 theorem TerminalMain02Checkpoint673 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:126
+## AspisPinnedTerminalMain02Part00.lean:126
 
 ```lean
 theorem TerminalMain02Checkpoint688 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:129
+## AspisPinnedTerminalMain02Part00.lean:129
 
 ```lean
 theorem TerminalMain02Checkpoint703 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:132
+## AspisPinnedTerminalMain02Part00.lean:132
 
 ```lean
 theorem TerminalMain02Checkpoint710 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:135
+## AspisPinnedTerminalMain02Part00.lean:135
 
 ```lean
 theorem TerminalMain02Checkpoint712 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:138
+## AspisPinnedTerminalMain02Part00.lean:138
 
 ```lean
 theorem TerminalMain02Checkpoint715 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,1,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:141
+## AspisPinnedTerminalMain02Part00.lean:141
 
 ```lean
 theorem TerminalMain02Checkpoint718 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,1,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:144
+## AspisPinnedTerminalMain02Part00.lean:144
 
 ```lean
 theorem TerminalMain02Checkpoint720 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:147
+## AspisPinnedTerminalMain02Part00.lean:147
 
 ```lean
 theorem TerminalMain02Checkpoint721 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,1,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:150
+## AspisPinnedTerminalMain02Part00.lean:150
 
 ```lean
 theorem TerminalMain02Checkpoint727 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1581723174 848934750 1167957583 1935510923 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:153
+## AspisPinnedTerminalMain02Part00.lean:153
 
 ```lean
 theorem TerminalMain02Checkpoint729 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0] = (word 965677464 8179169 1626987963 352482145 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:156
+## AspisPinnedTerminalMain02Part00.lean:156
 
 ```lean
 theorem TerminalMain02Checkpoint739 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:159
+## AspisPinnedTerminalMain02Part00.lean:159
 
 ```lean
 theorem TerminalMain02Checkpoint754 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:162
+## AspisPinnedTerminalMain02Part00.lean:162
 
 ```lean
 theorem TerminalMain02Checkpoint769 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:165
+## AspisPinnedTerminalMain02Part00.lean:165
 
 ```lean
 theorem TerminalMain02Checkpoint784 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:168
+## AspisPinnedTerminalMain02Part00.lean:168
 
 ```lean
 theorem TerminalMain02Checkpoint791 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:171
+## AspisPinnedTerminalMain02Part00.lean:171
 
 ```lean
 theorem TerminalMain02Checkpoint802 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:174
+## AspisPinnedTerminalMain02Part00.lean:174
 
 ```lean
 theorem TerminalMain02Checkpoint809 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1257158627 1688137770 1079161799 1169228224 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:177
+## AspisPinnedTerminalMain02Part00.lean:177
 
 ```lean
 theorem TerminalMain02Checkpoint811 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1] = (word 1895501428 974521239 914061488 1690707017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:180
+## AspisPinnedTerminalMain02Part00.lean:180
 
 ```lean
 theorem TerminalMain02Checkpoint829 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:183
+## AspisPinnedTerminalMain02Part00.lean:183
 
 ```lean
 theorem TerminalMain02Checkpoint848 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:186
+## AspisPinnedTerminalMain02Part00.lean:186
 
 ```lean
 theorem TerminalMain02Checkpoint867 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:189
+## AspisPinnedTerminalMain02Part00.lean:189
 
 ```lean
 theorem TerminalMain02Checkpoint886 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:192
+## AspisPinnedTerminalMain02Part00.lean:192
 
 ```lean
 theorem TerminalMain02Checkpoint893 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:195
+## AspisPinnedTerminalMain02Part00.lean:195
 
 ```lean
 theorem TerminalMain02Checkpoint897 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:198
+## AspisPinnedTerminalMain02Part00.lean:198
 
 ```lean
 theorem TerminalMain02Checkpoint902 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 1773579705 678057363 555687311 2138223106 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:201
+## AspisPinnedTerminalMain02Part01.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint904 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0] = (word 118972643 2049152124 180021151 37473121 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:204
+## AspisPinnedTerminalMain02Part01.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint918 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:207
+## AspisPinnedTerminalMain02Part01.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint937 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:210
+## AspisPinnedTerminalMain02Part01.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint956 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:213
+## AspisPinnedTerminalMain02Part01.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint975 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:216
+## AspisPinnedTerminalMain02Part01.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint982 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:219
+## AspisPinnedTerminalMain02Part01.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint987 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:222
+## AspisPinnedTerminalMain02Part01.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint992 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0] = (word 770641679 2019868217 1590807790 1532153633 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:225
+## AspisPinnedTerminalMain02Part01.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint994 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1] = (word 1856354362 669142154 858613276 1682950984 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:228
+## AspisPinnedTerminalMain02Part01.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint1009 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:231
+## AspisPinnedTerminalMain02Part01.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint1028 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:234
+## AspisPinnedTerminalMain02Part01.lean:42
 
 ```lean
 theorem TerminalMain02Checkpoint1047 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:237
+## AspisPinnedTerminalMain02Part01.lean:45
 
 ```lean
 theorem TerminalMain02Checkpoint1066 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:240
+## AspisPinnedTerminalMain02Part01.lean:48
 
 ```lean
 theorem TerminalMain02Checkpoint1073 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:243
+## AspisPinnedTerminalMain02Part01.lean:51
 
 ```lean
 theorem TerminalMain02Checkpoint1077 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:246
+## AspisPinnedTerminalMain02Part01.lean:54
 
 ```lean
 theorem TerminalMain02Checkpoint1082 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0] = (word 1610900510 1804894867 4707004 1415981870 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:249
+## AspisPinnedTerminalMain02Part01.lean:57
 
 ```lean
 theorem TerminalMain02Checkpoint1084 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0] = (word 184631029 1046852475 1690828059 1656959117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:252
+## AspisPinnedTerminalMain02Part01.lean:60
 
 ```lean
 theorem TerminalMain02Checkpoint1098 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:255
+## AspisPinnedTerminalMain02Part01.lean:63
 
 ```lean
 theorem TerminalMain02Checkpoint1117 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:258
+## AspisPinnedTerminalMain02Part01.lean:66
 
 ```lean
 theorem TerminalMain02Checkpoint1136 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:261
+## AspisPinnedTerminalMain02Part01.lean:69
 
 ```lean
 theorem TerminalMain02Checkpoint1155 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:264
+## AspisPinnedTerminalMain02Part01.lean:72
 
 ```lean
 theorem TerminalMain02Checkpoint1162 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:267
+## AspisPinnedTerminalMain02Part01.lean:75
 
 ```lean
 theorem TerminalMain02Checkpoint1167 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:270
+## AspisPinnedTerminalMain02Part01.lean:78
 
 ```lean
 theorem TerminalMain02Checkpoint1172 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0] = (word 1082557335 1026780791 716987644 818068360 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:273
+## AspisPinnedTerminalMain02Part01.lean:81
 
 ```lean
 theorem TerminalMain02Checkpoint1174 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1] = (word 1771364453 653272600 2123080669 125537545 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:276
+## AspisPinnedTerminalMain02Part01.lean:84
 
 ```lean
 theorem TerminalMain02Checkpoint1193 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:279
+## AspisPinnedTerminalMain02Part01.lean:87
 
 ```lean
 theorem TerminalMain02Checkpoint1212 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:282
+## AspisPinnedTerminalMain02Part01.lean:90
 
 ```lean
 theorem TerminalMain02Checkpoint1231 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:285
+## AspisPinnedTerminalMain02Part01.lean:93
 
 ```lean
 theorem TerminalMain02Checkpoint1250 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:288
+## AspisPinnedTerminalMain02Part01.lean:96
 
 ```lean
 theorem TerminalMain02Checkpoint1257 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:291
+## AspisPinnedTerminalMain02Part01.lean:99
 
 ```lean
 theorem TerminalMain02Checkpoint1261 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:294
+## AspisPinnedTerminalMain02Part01.lean:102
 
 ```lean
 theorem TerminalMain02Checkpoint1266 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0] = (word 89241017 1188346481 1169092177 1965592279 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:297
+## AspisPinnedTerminalMain02Part01.lean:105
 
 ```lean
 theorem TerminalMain02Checkpoint1268 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0] = (word 1753968189 1661229062 2073297912 315920668 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:300
+## AspisPinnedTerminalMain02Part01.lean:108
 
 ```lean
 theorem TerminalMain02Checkpoint1282 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:303
+## AspisPinnedTerminalMain02Part01.lean:111
 
 ```lean
 theorem TerminalMain02Checkpoint1301 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:306
+## AspisPinnedTerminalMain02Part01.lean:114
 
 ```lean
 theorem TerminalMain02Checkpoint1320 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:309
+## AspisPinnedTerminalMain02Part01.lean:117
 
 ```lean
 theorem TerminalMain02Checkpoint1339 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:312
+## AspisPinnedTerminalMain02Part01.lean:120
 
 ```lean
 theorem TerminalMain02Checkpoint1346 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:315
+## AspisPinnedTerminalMain02Part01.lean:123
 
 ```lean
 theorem TerminalMain02Checkpoint1351 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:318
+## AspisPinnedTerminalMain02Part01.lean:126
 
 ```lean
 theorem TerminalMain02Checkpoint1356 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0] = (word 487952285 646700736 1809747552 1029765362 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:321
+## AspisPinnedTerminalMain02Part01.lean:129
 
 ```lean
 theorem TerminalMain02Checkpoint1358 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1] = (word 1417766929 478054599 781260689 764729694 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:324
+## AspisPinnedTerminalMain02Part01.lean:132
 
 ```lean
 theorem TerminalMain02Checkpoint1373 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:327
+## AspisPinnedTerminalMain02Part01.lean:135
 
 ```lean
 theorem TerminalMain02Checkpoint1392 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:330
+## AspisPinnedTerminalMain02Part01.lean:138
 
 ```lean
 theorem TerminalMain02Checkpoint1411 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:333
+## AspisPinnedTerminalMain02Part01.lean:141
 
 ```lean
 theorem TerminalMain02Checkpoint1430 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:336
+## AspisPinnedTerminalMain02Part01.lean:144
 
 ```lean
 theorem TerminalMain02Checkpoint1437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:339
+## AspisPinnedTerminalMain02Part01.lean:147
 
 ```lean
 theorem TerminalMain02Checkpoint1441 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:342
+## AspisPinnedTerminalMain02Part01.lean:150
 
 ```lean
 theorem TerminalMain02Checkpoint1446 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0] = (word 594788570 1792899933 1871982345 1258933575 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:345
+## AspisPinnedTerminalMain02Part01.lean:153
 
 ```lean
 theorem TerminalMain02Checkpoint1448 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0] = (word 1726107955 987650078 914966093 892364246 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:348
+## AspisPinnedTerminalMain02Part01.lean:156
 
 ```lean
 theorem TerminalMain02Checkpoint1462 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:351
+## AspisPinnedTerminalMain02Part01.lean:159
 
 ```lean
 theorem TerminalMain02Checkpoint1481 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:354
+## AspisPinnedTerminalMain02Part01.lean:162
 
 ```lean
 theorem TerminalMain02Checkpoint1500 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:357
+## AspisPinnedTerminalMain02Part01.lean:165
 
 ```lean
 theorem TerminalMain02Checkpoint1519 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:360
+## AspisPinnedTerminalMain02Part01.lean:168
 
 ```lean
 theorem TerminalMain02Checkpoint1526 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:363
+## AspisPinnedTerminalMain02Part01.lean:171
 
 ```lean
 theorem TerminalMain02Checkpoint1531 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:366
+## AspisPinnedTerminalMain02Part01.lean:174
 
 ```lean
 theorem TerminalMain02Checkpoint1536 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0] = (word 738127285 1211647752 769053154 1837047243 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:369
+## AspisPinnedTerminalMain02Part01.lean:177
 
 ```lean
 theorem TerminalMain02Checkpoint1538 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1] = (word 711641783 904403993 323988329 2144926911 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:372
+## AspisPinnedTerminalMain02Part01.lean:180
 
 ```lean
 theorem TerminalMain02Checkpoint1553 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:375
+## AspisPinnedTerminalMain02Part01.lean:183
 
 ```lean
 theorem TerminalMain02Checkpoint1568 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:378
+## AspisPinnedTerminalMain02Part01.lean:186
 
 ```lean
 theorem TerminalMain02Checkpoint1583 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:381
+## AspisPinnedTerminalMain02Part01.lean:189
 
 ```lean
 theorem TerminalMain02Checkpoint1598 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:384
+## AspisPinnedTerminalMain02Part01.lean:192
 
 ```lean
 theorem TerminalMain02Checkpoint1605 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:387
+## AspisPinnedTerminalMain02Part01.lean:195
 
 ```lean
 theorem TerminalMain02Checkpoint1609 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:390
+## AspisPinnedTerminalMain02Part01.lean:198
 
 ```lean
 theorem TerminalMain02Checkpoint1613 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0] = (word 605744262 1211555281 332103424 1080019267 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:393
+## AspisPinnedTerminalMain02Part02.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint1615 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0] = (word 1293960378 8624475 919882891 595708268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:396
+## AspisPinnedTerminalMain02Part02.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint1625 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:399
+## AspisPinnedTerminalMain02Part02.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint1640 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:402
+## AspisPinnedTerminalMain02Part02.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint1655 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:405
+## AspisPinnedTerminalMain02Part02.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint1670 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:408
+## AspisPinnedTerminalMain02Part02.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint1677 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:411
+## AspisPinnedTerminalMain02Part02.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint1682 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:414
+## AspisPinnedTerminalMain02Part02.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint1686 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0] = (word 1515802363 438693481 924552692 992343304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:417
+## AspisPinnedTerminalMain02Part02.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint1688 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1] = (word 815820834 1835297852 1563340215 1092014698 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:420
+## AspisPinnedTerminalMain02Part02.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint1699 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:423
+## AspisPinnedTerminalMain02Part02.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint1714 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:426
+## AspisPinnedTerminalMain02Part02.lean:42
 
 ```lean
 theorem TerminalMain02Checkpoint1729 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:429
+## AspisPinnedTerminalMain02Part02.lean:45
 
 ```lean
 theorem TerminalMain02Checkpoint1744 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:432
+## AspisPinnedTerminalMain02Part02.lean:48
 
 ```lean
 theorem TerminalMain02Checkpoint1751 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:435
+## AspisPinnedTerminalMain02Part02.lean:51
 
 ```lean
 theorem TerminalMain02Checkpoint1755 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:438
+## AspisPinnedTerminalMain02Part02.lean:54
 
 ```lean
 theorem TerminalMain02Checkpoint1759 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0] = (word 1581723174 848934750 1167957583 1935510923 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:441
+## AspisPinnedTerminalMain02Part02.lean:57
 
 ```lean
 theorem TerminalMain02Checkpoint1761 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0] = (word 965677464 8179169 1626987963 352482145 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:444
+## AspisPinnedTerminalMain02Part02.lean:60
 
 ```lean
 theorem TerminalMain02Checkpoint1771 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:447
+## AspisPinnedTerminalMain02Part02.lean:63
 
 ```lean
 theorem TerminalMain02Checkpoint1786 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:450
+## AspisPinnedTerminalMain02Part02.lean:66
 
 ```lean
 theorem TerminalMain02Checkpoint1801 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:453
+## AspisPinnedTerminalMain02Part02.lean:69
 
 ```lean
 theorem TerminalMain02Checkpoint1816 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:456
+## AspisPinnedTerminalMain02Part02.lean:72
 
 ```lean
 theorem TerminalMain02Checkpoint1823 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:459
+## AspisPinnedTerminalMain02Part02.lean:75
 
 ```lean
 theorem TerminalMain02Checkpoint1828 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:462
+## AspisPinnedTerminalMain02Part02.lean:78
 
 ```lean
 theorem TerminalMain02Checkpoint1832 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0] = (word 1257158627 1688137770 1079161799 1169228224 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:465
+## AspisPinnedTerminalMain02Part02.lean:81
 
 ```lean
 theorem TerminalMain02Checkpoint1834 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1] = (word 1895501428 974521239 914061488 1690707017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:468
+## AspisPinnedTerminalMain02Part02.lean:84
 
 ```lean
 theorem TerminalMain02Checkpoint1849 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:471
+## AspisPinnedTerminalMain02Part02.lean:87
 
 ```lean
 theorem TerminalMain02Checkpoint1864 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:474
+## AspisPinnedTerminalMain02Part02.lean:90
 
 ```lean
 theorem TerminalMain02Checkpoint1879 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:477
+## AspisPinnedTerminalMain02Part02.lean:93
 
 ```lean
 theorem TerminalMain02Checkpoint1894 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:480
+## AspisPinnedTerminalMain02Part02.lean:96
 
 ```lean
 theorem TerminalMain02Checkpoint1901 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:483
+## AspisPinnedTerminalMain02Part02.lean:99
 
 ```lean
 theorem TerminalMain02Checkpoint1905 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:486
+## AspisPinnedTerminalMain02Part02.lean:102
 
 ```lean
 theorem TerminalMain02Checkpoint1910 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0] = (word 1244356874 1369535135 1378502034 1601402085 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:489
+## AspisPinnedTerminalMain02Part02.lean:105
 
 ```lean
 theorem TerminalMain02Checkpoint1912 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0] = (word 725330027 1072593185 1001143529 1486121139 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:492
+## AspisPinnedTerminalMain02Part02.lean:108
 
 ```lean
 theorem TerminalMain02Checkpoint1922 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:495
+## AspisPinnedTerminalMain02Part02.lean:111
 
 ```lean
 theorem TerminalMain02Checkpoint1937 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:498
+## AspisPinnedTerminalMain02Part02.lean:114
 
 ```lean
 theorem TerminalMain02Checkpoint1952 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:501
+## AspisPinnedTerminalMain02Part02.lean:117
 
 ```lean
 theorem TerminalMain02Checkpoint1967 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:504
+## AspisPinnedTerminalMain02Part02.lean:120
 
 ```lean
 theorem TerminalMain02Checkpoint1974 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:507
+## AspisPinnedTerminalMain02Part02.lean:123
 
 ```lean
 theorem TerminalMain02Checkpoint1979 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:510
+## AspisPinnedTerminalMain02Part02.lean:126
 
 ```lean
 theorem TerminalMain02Checkpoint1984 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0] = (word 968558146 183364719 1654399846 1471391818 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:513
+## AspisPinnedTerminalMain02Part02.lean:129
 
 ```lean
 theorem TerminalMain02Checkpoint1986 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1] = (word 1954556160 1934198439 2094793991 1605521350 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:516
+## AspisPinnedTerminalMain02Part02.lean:132
 
 ```lean
 theorem TerminalMain02Checkpoint1997 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:519
+## AspisPinnedTerminalMain02Part02.lean:135
 
 ```lean
 theorem TerminalMain02Checkpoint2012 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:522
+## AspisPinnedTerminalMain02Part02.lean:138
 
 ```lean
 theorem TerminalMain02Checkpoint2027 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:525
+## AspisPinnedTerminalMain02Part02.lean:141
 
 ```lean
 theorem TerminalMain02Checkpoint2042 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:528
+## AspisPinnedTerminalMain02Part02.lean:144
 
 ```lean
 theorem TerminalMain02Checkpoint2049 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:531
+## AspisPinnedTerminalMain02Part02.lean:147
 
 ```lean
 theorem TerminalMain02Checkpoint2053 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:534
+## AspisPinnedTerminalMain02Part02.lean:150
 
 ```lean
 theorem TerminalMain02Checkpoint2058 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0] = (word 1233670054 1805570552 163451080 1392765680 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:537
+## AspisPinnedTerminalMain02Part02.lean:153
 
 ```lean
 theorem TerminalMain02Checkpoint2060 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0] = (word 2050695779 384532354 1622718567 1455657725 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:540
+## AspisPinnedTerminalMain02Part02.lean:156
 
 ```lean
 theorem TerminalMain02Checkpoint2070 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:543
+## AspisPinnedTerminalMain02Part02.lean:159
 
 ```lean
 theorem TerminalMain02Checkpoint2085 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:546
+## AspisPinnedTerminalMain02Part02.lean:162
 
 ```lean
 theorem TerminalMain02Checkpoint2100 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:549
+## AspisPinnedTerminalMain02Part02.lean:165
 
 ```lean
 theorem TerminalMain02Checkpoint2115 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:552
+## AspisPinnedTerminalMain02Part02.lean:168
 
 ```lean
 theorem TerminalMain02Checkpoint2122 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:555
+## AspisPinnedTerminalMain02Part02.lean:171
 
 ```lean
 theorem TerminalMain02Checkpoint2127 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:558
+## AspisPinnedTerminalMain02Part02.lean:174
 
 ```lean
 theorem TerminalMain02Checkpoint2132 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0] = (word 1705688082 1725844932 1479528558 1973427987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:561
+## AspisPinnedTerminalMain02Part02.lean:177
 
 ```lean
 theorem TerminalMain02Checkpoint2134 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1] = (word 1226064309 1639066958 1201747437 1236710326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:564
+## AspisPinnedTerminalMain02Part02.lean:180
 
 ```lean
 theorem TerminalMain02Checkpoint2174 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:567
+## AspisPinnedTerminalMain02Part02.lean:183
 
 ```lean
 theorem TerminalMain02Checkpoint2199 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:570
+## AspisPinnedTerminalMain02Part02.lean:186
 
 ```lean
 theorem TerminalMain02Checkpoint2227 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:573
+## AspisPinnedTerminalMain02Part02.lean:189
 
 ```lean
 theorem TerminalMain02Checkpoint2252 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:576
+## AspisPinnedTerminalMain02Part02.lean:192
 
 ```lean
 theorem TerminalMain02Checkpoint2281 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:579
+## AspisPinnedTerminalMain02Part02.lean:195
 
 ```lean
 theorem TerminalMain02Checkpoint2306 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:582
+## AspisPinnedTerminalMain02Part02.lean:198
 
 ```lean
 theorem TerminalMain02Checkpoint2310 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:585
+## AspisPinnedTerminalMain02Part03.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint2329 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:588
+## AspisPinnedTerminalMain02Part03.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint2348 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:591
+## AspisPinnedTerminalMain02Part03.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint2377 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:594
+## AspisPinnedTerminalMain02Part03.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint2402 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:597
+## AspisPinnedTerminalMain02Part03.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint2406 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:600
+## AspisPinnedTerminalMain02Part03.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint2417 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0] = (word 963336993 1778563580 844569625 1444219613 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:603
+## AspisPinnedTerminalMain02Part03.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint2419 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,0] = (word 1591238199 649019953 1541794232 1178732887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:606
+## AspisPinnedTerminalMain02Part03.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint2438 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:609
+## AspisPinnedTerminalMain02Part03.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint2457 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:612
+## AspisPinnedTerminalMain02Part03.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint2460 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:615
+## AspisPinnedTerminalMain02Part03.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint2462 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:618
+## AspisPinnedTerminalMain02Part03.lean:42
 
 ```lean
 theorem TerminalMain02Checkpoint2465 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0,1,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:621
+## AspisPinnedTerminalMain02Part03.lean:45
 
 ```lean
 theorem TerminalMain02Checkpoint2467 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:624
+## AspisPinnedTerminalMain02Part03.lean:48
 
 ```lean
 theorem TerminalMain02Checkpoint2468 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,1,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:627
+## AspisPinnedTerminalMain02Part03.lean:51
 
 ```lean
 theorem TerminalMain02Checkpoint2471 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,1,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:630
+## AspisPinnedTerminalMain02Part03.lean:54
 
 ```lean
 theorem TerminalMain02Checkpoint2473 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:633
+## AspisPinnedTerminalMain02Part03.lean:57
 
 ```lean
 theorem TerminalMain02Checkpoint2484 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0] = (word 929310122 2103865779 845328864 436306259 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:636
+## AspisPinnedTerminalMain02Part03.lean:60
 
 ```lean
 theorem TerminalMain02Checkpoint2486 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,0,1] = (word 586827419 2145816828 512739423 377115270 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:639
+## AspisPinnedTerminalMain02Part03.lean:63
 
 ```lean
 theorem TerminalMain02Checkpoint2506 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:642
+## AspisPinnedTerminalMain02Part03.lean:66
 
 ```lean
 theorem TerminalMain02Checkpoint2525 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:645
+## AspisPinnedTerminalMain02Part03.lean:69
 
 ```lean
 theorem TerminalMain02Checkpoint2534 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:648
+## AspisPinnedTerminalMain02Part03.lean:72
 
 ```lean
 theorem TerminalMain02Checkpoint2540 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:651
+## AspisPinnedTerminalMain02Part03.lean:75
 
 ```lean
 theorem TerminalMain02Checkpoint2551 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1519931912 1818274911 578497539 1549908554 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:654
+## AspisPinnedTerminalMain02Part03.lean:78
 
 ```lean
 theorem TerminalMain02Checkpoint2553 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,0] = (word 1614015094 771837444 934605522 830249727 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:657
+## AspisPinnedTerminalMain02Part03.lean:81
 
 ```lean
 theorem TerminalMain02Checkpoint2572 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:660
+## AspisPinnedTerminalMain02Part03.lean:84
 
 ```lean
 theorem TerminalMain02Checkpoint2591 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:663
+## AspisPinnedTerminalMain02Part03.lean:87
 
 ```lean
 theorem TerminalMain02Checkpoint2594 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:666
+## AspisPinnedTerminalMain02Part03.lean:90
 
 ```lean
 theorem TerminalMain02Checkpoint2596 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0,0,1,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:669
+## AspisPinnedTerminalMain02Part03.lean:93
 
 ```lean
 theorem TerminalMain02Checkpoint2599 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0,1,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:672
+## AspisPinnedTerminalMain02Part03.lean:96
 
 ```lean
 theorem TerminalMain02Checkpoint2601 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:675
+## AspisPinnedTerminalMain02Part03.lean:99
 
 ```lean
 theorem TerminalMain02Checkpoint2602 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,1,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:678
+## AspisPinnedTerminalMain02Part03.lean:102
 
 ```lean
 theorem TerminalMain02Checkpoint2605 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,1,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:681
+## AspisPinnedTerminalMain02Part03.lean:105
 
 ```lean
 theorem TerminalMain02Checkpoint2607 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:684
+## AspisPinnedTerminalMain02Part03.lean:108
 
 ```lean
 theorem TerminalMain02Checkpoint2618 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1925129701 1100480457 1217637310 1619108137 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:687
+## AspisPinnedTerminalMain02Part03.lean:111
 
 ```lean
 theorem TerminalMain02Checkpoint2620 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,0,0,0,1,1] = (word 1348256836 1555808512 16640730 1481978751 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:690
+## AspisPinnedTerminalMain02Part03.lean:114
 
 ```lean
 theorem TerminalMain02Checkpoint2643 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:693
+## AspisPinnedTerminalMain02Part03.lean:117
 
 ```lean
 theorem TerminalMain02Checkpoint2662 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:696
+## AspisPinnedTerminalMain02Part03.lean:120
 
 ```lean
 theorem TerminalMain02Checkpoint2667 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:699
+## AspisPinnedTerminalMain02Part03.lean:123
 
 ```lean
 theorem TerminalMain02Checkpoint2669 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:702
+## AspisPinnedTerminalMain02Part03.lean:126
 
 ```lean
 theorem TerminalMain02Checkpoint2680 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 1374647139 526435038 573125809 701194899 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:705
+## AspisPinnedTerminalMain02Part03.lean:129
 
 ```lean
 theorem TerminalMain02Checkpoint2682 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0] = (word 1453094925 1742261459 103807414 1009319171 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:708
+## AspisPinnedTerminalMain02Part03.lean:132
 
 ```lean
 theorem TerminalMain02Checkpoint2701 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:711
+## AspisPinnedTerminalMain02Part03.lean:135
 
 ```lean
 theorem TerminalMain02Checkpoint2720 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:714
+## AspisPinnedTerminalMain02Part03.lean:138
 
 ```lean
 theorem TerminalMain02Checkpoint2723 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:717
+## AspisPinnedTerminalMain02Part03.lean:141
 
 ```lean
 theorem TerminalMain02Checkpoint2726 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:720
+## AspisPinnedTerminalMain02Part03.lean:144
 
 ```lean
 theorem TerminalMain02Checkpoint2728 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:723
+## AspisPinnedTerminalMain02Part03.lean:147
 
 ```lean
 theorem TerminalMain02Checkpoint2739 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0] = (word 1414070034 1451726187 331889785 1821075813 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:726
+## AspisPinnedTerminalMain02Part03.lean:150
 
 ```lean
 theorem TerminalMain02Checkpoint2741 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1] = (word 1772230732 1583248933 189139872 1508832489 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:729
+## AspisPinnedTerminalMain02Part03.lean:153
 
 ```lean
 theorem TerminalMain02Checkpoint2761 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:732
+## AspisPinnedTerminalMain02Part03.lean:156
 
 ```lean
 theorem TerminalMain02Checkpoint2780 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:735
+## AspisPinnedTerminalMain02Part03.lean:159
 
 ```lean
 theorem TerminalMain02Checkpoint2785 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:738
+## AspisPinnedTerminalMain02Part03.lean:162
 
 ```lean
 theorem TerminalMain02Checkpoint2787 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:741
+## AspisPinnedTerminalMain02Part03.lean:165
 
 ```lean
 theorem TerminalMain02Checkpoint2798 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0] = (word 1845960864 1046907877 378985291 1380322010 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:744
+## AspisPinnedTerminalMain02Part03.lean:168
 
 ```lean
 theorem TerminalMain02Checkpoint2800 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0] = (word 1045556823 171378539 1880297471 1319384557 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:747
+## AspisPinnedTerminalMain02Part03.lean:171
 
 ```lean
 theorem TerminalMain02Checkpoint2819 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:750
+## AspisPinnedTerminalMain02Part03.lean:174
 
 ```lean
 theorem TerminalMain02Checkpoint2838 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:753
+## AspisPinnedTerminalMain02Part03.lean:177
 
 ```lean
 theorem TerminalMain02Checkpoint2841 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:756
+## AspisPinnedTerminalMain02Part03.lean:180
 
 ```lean
 theorem TerminalMain02Checkpoint2844 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:759
+## AspisPinnedTerminalMain02Part03.lean:183
 
 ```lean
 theorem TerminalMain02Checkpoint2846 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:762
+## AspisPinnedTerminalMain02Part03.lean:186
 
 ```lean
 theorem TerminalMain02Checkpoint2857 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0] = (word 1159562831 38098537 246193069 1695084985 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:765
+## AspisPinnedTerminalMain02Part03.lean:189
 
 ```lean
 theorem TerminalMain02Checkpoint2859 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1] = (word 2112524348 1640397266 211681944 1390675765 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:768
+## AspisPinnedTerminalMain02Part03.lean:192
 
 ```lean
 theorem TerminalMain02Checkpoint2883 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:771
+## AspisPinnedTerminalMain02Part03.lean:195
 
 ```lean
 theorem TerminalMain02Checkpoint2902 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:774
+## AspisPinnedTerminalMain02Part03.lean:198
 
 ```lean
 theorem TerminalMain02Checkpoint2907 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:777
+## AspisPinnedTerminalMain02Part04.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint2909 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:780
+## AspisPinnedTerminalMain02Part04.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint2920 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0] = (word 1117345171 1075674400 1431201325 69099841 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:783
+## AspisPinnedTerminalMain02Part04.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint2922 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0] = (word 960406128 1212239074 303933637 123756477 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:786
+## AspisPinnedTerminalMain02Part04.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint2941 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:789
+## AspisPinnedTerminalMain02Part04.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint2960 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:792
+## AspisPinnedTerminalMain02Part04.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint2963 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:795
+## AspisPinnedTerminalMain02Part04.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint2966 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:798
+## AspisPinnedTerminalMain02Part04.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint2968 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:801
+## AspisPinnedTerminalMain02Part04.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint2979 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0] = (word 1871059489 1530519369 560329138 1196420326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:804
+## AspisPinnedTerminalMain02Part04.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint2981 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1] = (word 2122415289 1763380162 1467260045 233835737 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:807
+## AspisPinnedTerminalMain02Part04.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint3001 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:810
+## AspisPinnedTerminalMain02Part04.lean:42
 
 ```lean
 theorem TerminalMain02Checkpoint3020 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:813
+## AspisPinnedTerminalMain02Part04.lean:45
 
 ```lean
 theorem TerminalMain02Checkpoint3025 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:816
+## AspisPinnedTerminalMain02Part04.lean:48
 
 ```lean
 theorem TerminalMain02Checkpoint3027 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:819
+## AspisPinnedTerminalMain02Part04.lean:51
 
 ```lean
 theorem TerminalMain02Checkpoint3038 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0] = (word 1119035675 844376477 1381466417 1508608232 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:822
+## AspisPinnedTerminalMain02Part04.lean:54
 
 ```lean
 theorem TerminalMain02Checkpoint3040 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0] = (word 1740804116 356291063 289657516 1257152018 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:825
+## AspisPinnedTerminalMain02Part04.lean:57
 
 ```lean
 theorem TerminalMain02Checkpoint3059 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:828
+## AspisPinnedTerminalMain02Part04.lean:60
 
 ```lean
 theorem TerminalMain02Checkpoint3078 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:831
+## AspisPinnedTerminalMain02Part04.lean:63
 
 ```lean
 theorem TerminalMain02Checkpoint3081 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:834
+## AspisPinnedTerminalMain02Part04.lean:66
 
 ```lean
 theorem TerminalMain02Checkpoint3084 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:837
+## AspisPinnedTerminalMain02Part04.lean:69
 
 ```lean
 theorem TerminalMain02Checkpoint3086 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:840
+## AspisPinnedTerminalMain02Part04.lean:72
 
 ```lean
 theorem TerminalMain02Checkpoint3097 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0] = (word 1156556329 589813578 1557000834 269439590 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:843
+## AspisPinnedTerminalMain02Part04.lean:75
 
 ```lean
 theorem TerminalMain02Checkpoint3099 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1] = (word 1882158184 2139769719 1994605697 469793352 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:846
+## AspisPinnedTerminalMain02Part04.lean:78
 
 ```lean
 theorem TerminalMain02Checkpoint3123 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:849
+## AspisPinnedTerminalMain02Part04.lean:81
 
 ```lean
 theorem TerminalMain02Checkpoint3142 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:852
+## AspisPinnedTerminalMain02Part04.lean:84
 
 ```lean
 theorem TerminalMain02Checkpoint3147 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:855
+## AspisPinnedTerminalMain02Part04.lean:87
 
 ```lean
 theorem TerminalMain02Checkpoint3149 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:858
+## AspisPinnedTerminalMain02Part04.lean:90
 
 ```lean
 theorem TerminalMain02Checkpoint3157 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0] = (word 963336993 1778563580 844569625 1444219613 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:861
+## AspisPinnedTerminalMain02Part04.lean:93
 
 ```lean
 theorem TerminalMain02Checkpoint3159 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0] = (word 1591238199 649019953 1541794232 1178732887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:864
+## AspisPinnedTerminalMain02Part04.lean:96
 
 ```lean
 theorem TerminalMain02Checkpoint3178 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:867
+## AspisPinnedTerminalMain02Part04.lean:99
 
 ```lean
 theorem TerminalMain02Checkpoint3197 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:870
+## AspisPinnedTerminalMain02Part04.lean:102
 
 ```lean
 theorem TerminalMain02Checkpoint3200 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:873
+## AspisPinnedTerminalMain02Part04.lean:105
 
 ```lean
 theorem TerminalMain02Checkpoint3203 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:876
+## AspisPinnedTerminalMain02Part04.lean:108
 
 ```lean
 theorem TerminalMain02Checkpoint3205 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:879
+## AspisPinnedTerminalMain02Part04.lean:111
 
 ```lean
 theorem TerminalMain02Checkpoint3213 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0] = (word 929310122 2103865779 845328864 436306259 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:882
+## AspisPinnedTerminalMain02Part04.lean:114
 
 ```lean
 theorem TerminalMain02Checkpoint3215 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1] = (word 586827419 2145816828 512739423 377115270 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:885
+## AspisPinnedTerminalMain02Part04.lean:117
 
 ```lean
 theorem TerminalMain02Checkpoint3235 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:888
+## AspisPinnedTerminalMain02Part04.lean:120
 
 ```lean
 theorem TerminalMain02Checkpoint3254 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:891
+## AspisPinnedTerminalMain02Part04.lean:123
 
 ```lean
 theorem TerminalMain02Checkpoint3259 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:894
+## AspisPinnedTerminalMain02Part04.lean:126
 
 ```lean
 theorem TerminalMain02Checkpoint3261 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:897
+## AspisPinnedTerminalMain02Part04.lean:129
 
 ```lean
 theorem TerminalMain02Checkpoint3269 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0] = (word 1519931912 1818274911 578497539 1549908554 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:900
+## AspisPinnedTerminalMain02Part04.lean:132
 
 ```lean
 theorem TerminalMain02Checkpoint3271 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0] = (word 1614015094 771837444 934605522 830249727 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:903
+## AspisPinnedTerminalMain02Part04.lean:135
 
 ```lean
 theorem TerminalMain02Checkpoint3290 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:906
+## AspisPinnedTerminalMain02Part04.lean:138
 
 ```lean
 theorem TerminalMain02Checkpoint3309 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:909
+## AspisPinnedTerminalMain02Part04.lean:141
 
 ```lean
 theorem TerminalMain02Checkpoint3312 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:912
+## AspisPinnedTerminalMain02Part04.lean:144
 
 ```lean
 theorem TerminalMain02Checkpoint3315 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:915
+## AspisPinnedTerminalMain02Part04.lean:147
 
 ```lean
 theorem TerminalMain02Checkpoint3317 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:918
+## AspisPinnedTerminalMain02Part04.lean:150
 
 ```lean
 theorem TerminalMain02Checkpoint3325 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0] = (word 1925129701 1100480457 1217637310 1619108137 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:921
+## AspisPinnedTerminalMain02Part04.lean:153
 
 ```lean
 theorem TerminalMain02Checkpoint3327 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1] = (word 1348256836 1555808512 16640730 1481978751 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:924
+## AspisPinnedTerminalMain02Part04.lean:156
 
 ```lean
 theorem TerminalMain02Checkpoint3351 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:927
+## AspisPinnedTerminalMain02Part04.lean:159
 
 ```lean
 theorem TerminalMain02Checkpoint3370 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:930
+## AspisPinnedTerminalMain02Part04.lean:162
 
 ```lean
 theorem TerminalMain02Checkpoint3375 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:933
+## AspisPinnedTerminalMain02Part04.lean:165
 
 ```lean
 theorem TerminalMain02Checkpoint3377 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:936
+## AspisPinnedTerminalMain02Part04.lean:168
 
 ```lean
 theorem TerminalMain02Checkpoint3388 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0] = (word 1447464825 415540644 785686062 1993452421 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:939
+## AspisPinnedTerminalMain02Part04.lean:171
 
 ```lean
 theorem TerminalMain02Checkpoint3390 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0] = (word 1444619687 1662317339 1508416424 848761934 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:942
+## AspisPinnedTerminalMain02Part04.lean:174
 
 ```lean
 theorem TerminalMain02Checkpoint3409 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:945
+## AspisPinnedTerminalMain02Part04.lean:177
 
 ```lean
 theorem TerminalMain02Checkpoint3428 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:948
+## AspisPinnedTerminalMain02Part04.lean:180
 
 ```lean
 theorem TerminalMain02Checkpoint3431 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:951
+## AspisPinnedTerminalMain02Part04.lean:183
 
 ```lean
 theorem TerminalMain02Checkpoint3434 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:954
+## AspisPinnedTerminalMain02Part04.lean:186
 
 ```lean
 theorem TerminalMain02Checkpoint3436 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:957
+## AspisPinnedTerminalMain02Part04.lean:189
 
 ```lean
 theorem TerminalMain02Checkpoint3447 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0] = (word 996483628 902294233 525055081 331149983 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:960
+## AspisPinnedTerminalMain02Part04.lean:192
 
 ```lean
 theorem TerminalMain02Checkpoint3449 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1] = (word 221484706 2076268165 544804283 164708569 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:963
+## AspisPinnedTerminalMain02Part04.lean:195
 
 ```lean
 theorem TerminalMain02Checkpoint3469 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:966
+## AspisPinnedTerminalMain02Part04.lean:198
 
 ```lean
 theorem TerminalMain02Checkpoint3488 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:969
+## AspisPinnedTerminalMain02Part05.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint3493 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:972
+## AspisPinnedTerminalMain02Part05.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint3495 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:975
+## AspisPinnedTerminalMain02Part05.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint3506 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0] = (word 1074758091 1301890333 1535603387 268966304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:978
+## AspisPinnedTerminalMain02Part05.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint3508 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0] = (word 724404217 1750039911 1679326573 1589381648 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:981
+## AspisPinnedTerminalMain02Part05.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint3527 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:984
+## AspisPinnedTerminalMain02Part05.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint3546 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:987
+## AspisPinnedTerminalMain02Part05.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint3549 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:990
+## AspisPinnedTerminalMain02Part05.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint3552 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:993
+## AspisPinnedTerminalMain02Part05.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint3554 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:996
+## AspisPinnedTerminalMain02Part05.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint3565 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0] = (word 1228142725 1472383458 1581877089 1404694683 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:999
+## AspisPinnedTerminalMain02Part05.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint3567 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1] = (word 1487939942 1099117952 898670250 327483019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1002
+## AspisPinnedTerminalMain02Part05.lean:42
 
 ```lean
 theorem TerminalMain02Checkpoint3576 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,0] = (word 519153730 953381166 1958564274 375249400 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1005
+## AspisPinnedTerminalMain02Part05.lean:45
 
 ```lean
 theorem TerminalMain02Checkpoint3629 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0] = (word 1198581821 811853193 490608870 2116136602 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1008
+## AspisPinnedTerminalMain02Part05.lean:48
 
 ```lean
 theorem TerminalMain02Checkpoint3639 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 883338063 1673867301 455838401 1718448616 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1011
+## AspisPinnedTerminalMain02Part05.lean:51
 
 ```lean
 theorem TerminalMain02Checkpoint3647 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1884100251 1652304605 1203065778 623459750 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1014
+## AspisPinnedTerminalMain02Part05.lean:54
 
 ```lean
 theorem TerminalMain02Checkpoint3655 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 1453455420 240007496 1724927996 900177136 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1017
+## AspisPinnedTerminalMain02Part05.lean:57
 
 ```lean
 theorem TerminalMain02Checkpoint3663 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0] = (word 367202555 1474829084 1100293957 1918999086 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1020
+## AspisPinnedTerminalMain02Part05.lean:60
 
 ```lean
 theorem TerminalMain02Checkpoint3671 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0] = (word 1437507467 1321141780 1326861944 31394816 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1023
+## AspisPinnedTerminalMain02Part05.lean:63
 
 ```lean
 theorem TerminalMain02Checkpoint3679 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,0,0,0,0] = (word 1744113402 1740216279 2020290677 542983902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1026
+## AspisPinnedTerminalMain02Part05.lean:66
 
 ```lean
 theorem TerminalMain02Checkpoint3687 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,0,0] = (word 411678771 85044007 1903468933 2095967641 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1029
+## AspisPinnedTerminalMain02Part05.lean:69
 
 ```lean
 theorem TerminalMain02Checkpoint3714 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1,0,1,0,0,0] = (word 1125093005 97587221 1109894024 1575805410 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1032
+## AspisPinnedTerminalMain02Part05.lean:72
 
 ```lean
 theorem TerminalMain02Checkpoint3723 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,0,1,1,1,1] = (word 74732985 79030480 2141946468 454683022 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1035
+## AspisPinnedTerminalMain02Part05.lean:75
 
 ```lean
 theorem TerminalMain02Checkpoint3739 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1038
+## AspisPinnedTerminalMain02Part05.lean:78
 
 ```lean
 theorem TerminalMain02Checkpoint3754 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1041
+## AspisPinnedTerminalMain02Part05.lean:81
 
 ```lean
 theorem TerminalMain02Checkpoint3769 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1044
+## AspisPinnedTerminalMain02Part05.lean:84
 
 ```lean
 theorem TerminalMain02Checkpoint3784 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1047
+## AspisPinnedTerminalMain02Part05.lean:87
 
 ```lean
 theorem TerminalMain02Checkpoint3791 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1050
+## AspisPinnedTerminalMain02Part05.lean:90
 
 ```lean
 theorem TerminalMain02Checkpoint3795 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1053
+## AspisPinnedTerminalMain02Part05.lean:93
 
 ```lean
 theorem TerminalMain02Checkpoint3799 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 605744262 1211555281 332103424 1080019267 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1056
+## AspisPinnedTerminalMain02Part05.lean:96
 
 ```lean
 theorem TerminalMain02Checkpoint3801 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 1293960378 8624475 919882891 595708268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1059
+## AspisPinnedTerminalMain02Part05.lean:99
 
 ```lean
 theorem TerminalMain02Checkpoint3811 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1062
+## AspisPinnedTerminalMain02Part05.lean:102
 
 ```lean
 theorem TerminalMain02Checkpoint3826 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1065
+## AspisPinnedTerminalMain02Part05.lean:105
 
 ```lean
 theorem TerminalMain02Checkpoint3841 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1068
+## AspisPinnedTerminalMain02Part05.lean:108
 
 ```lean
 theorem TerminalMain02Checkpoint3856 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1071
+## AspisPinnedTerminalMain02Part05.lean:111
 
 ```lean
 theorem TerminalMain02Checkpoint3863 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1074
+## AspisPinnedTerminalMain02Part05.lean:114
 
 ```lean
 theorem TerminalMain02Checkpoint3868 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1077
+## AspisPinnedTerminalMain02Part05.lean:117
 
 ```lean
 theorem TerminalMain02Checkpoint3872 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 1515802363 438693481 924552692 992343304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1080
+## AspisPinnedTerminalMain02Part05.lean:120
 
 ```lean
 theorem TerminalMain02Checkpoint3874 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 815820834 1835297852 1563340215 1092014698 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1083
+## AspisPinnedTerminalMain02Part05.lean:123
 
 ```lean
 theorem TerminalMain02Checkpoint3885 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1086
+## AspisPinnedTerminalMain02Part05.lean:126
 
 ```lean
 theorem TerminalMain02Checkpoint3900 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1089
+## AspisPinnedTerminalMain02Part05.lean:129
 
 ```lean
 theorem TerminalMain02Checkpoint3915 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1092
+## AspisPinnedTerminalMain02Part05.lean:132
 
 ```lean
 theorem TerminalMain02Checkpoint3930 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1095
+## AspisPinnedTerminalMain02Part05.lean:135
 
 ```lean
 theorem TerminalMain02Checkpoint3937 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1098
+## AspisPinnedTerminalMain02Part05.lean:138
 
 ```lean
 theorem TerminalMain02Checkpoint3941 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1101
+## AspisPinnedTerminalMain02Part05.lean:141
 
 ```lean
 theorem TerminalMain02Checkpoint3945 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1581723174 848934750 1167957583 1935510923 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1104
+## AspisPinnedTerminalMain02Part05.lean:144
 
 ```lean
 theorem TerminalMain02Checkpoint3947 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 965677464 8179169 1626987963 352482145 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1107
+## AspisPinnedTerminalMain02Part05.lean:147
 
 ```lean
 theorem TerminalMain02Checkpoint3957 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1110
+## AspisPinnedTerminalMain02Part05.lean:150
 
 ```lean
 theorem TerminalMain02Checkpoint3972 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1113
+## AspisPinnedTerminalMain02Part05.lean:153
 
 ```lean
 theorem TerminalMain02Checkpoint3987 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1116
+## AspisPinnedTerminalMain02Part05.lean:156
 
 ```lean
 theorem TerminalMain02Checkpoint4002 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1119
+## AspisPinnedTerminalMain02Part05.lean:159
 
 ```lean
 theorem TerminalMain02Checkpoint4009 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1122
+## AspisPinnedTerminalMain02Part05.lean:162
 
 ```lean
 theorem TerminalMain02Checkpoint4014 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1125
+## AspisPinnedTerminalMain02Part05.lean:165
 
 ```lean
 theorem TerminalMain02Checkpoint4018 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1257158627 1688137770 1079161799 1169228224 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1128
+## AspisPinnedTerminalMain02Part05.lean:168
 
 ```lean
 theorem TerminalMain02Checkpoint4020 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1895501428 974521239 914061488 1690707017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1131
+## AspisPinnedTerminalMain02Part05.lean:171
 
 ```lean
 theorem TerminalMain02Checkpoint4060 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1134
+## AspisPinnedTerminalMain02Part05.lean:174
 
 ```lean
 theorem TerminalMain02Checkpoint4079 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1137
+## AspisPinnedTerminalMain02Part05.lean:177
 
 ```lean
 theorem TerminalMain02Checkpoint4084 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1140
+## AspisPinnedTerminalMain02Part05.lean:180
 
 ```lean
 theorem TerminalMain02Checkpoint4086 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1143
+## AspisPinnedTerminalMain02Part05.lean:183
 
 ```lean
 theorem TerminalMain02Checkpoint4094 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 963336993 1778563580 844569625 1444219613 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1146
+## AspisPinnedTerminalMain02Part05.lean:186
 
 ```lean
 theorem TerminalMain02Checkpoint4096 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0] = (word 1591238199 649019953 1541794232 1178732887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1149
+## AspisPinnedTerminalMain02Part05.lean:189
 
 ```lean
 theorem TerminalMain02Checkpoint4115 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1152
+## AspisPinnedTerminalMain02Part05.lean:192
 
 ```lean
 theorem TerminalMain02Checkpoint4134 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1155
+## AspisPinnedTerminalMain02Part05.lean:195
 
 ```lean
 theorem TerminalMain02Checkpoint4137 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1158
+## AspisPinnedTerminalMain02Part05.lean:198
 
 ```lean
 theorem TerminalMain02Checkpoint4140 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1161
+## AspisPinnedTerminalMain02Part06.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint4142 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1164
+## AspisPinnedTerminalMain02Part06.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint4150 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 929310122 2103865779 845328864 436306259 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1167
+## AspisPinnedTerminalMain02Part06.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint4152 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1] = (word 586827419 2145816828 512739423 377115270 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1170
+## AspisPinnedTerminalMain02Part06.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint4172 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1173
+## AspisPinnedTerminalMain02Part06.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint4191 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1176
+## AspisPinnedTerminalMain02Part06.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint4196 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1179
+## AspisPinnedTerminalMain02Part06.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint4198 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1182
+## AspisPinnedTerminalMain02Part06.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint4206 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1519931912 1818274911 578497539 1549908554 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1185
+## AspisPinnedTerminalMain02Part06.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint4208 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0] = (word 1614015094 771837444 934605522 830249727 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1188
+## AspisPinnedTerminalMain02Part06.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint4227 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1191
+## AspisPinnedTerminalMain02Part06.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint4246 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1194
+## AspisPinnedTerminalMain02Part06.lean:42
 
 ```lean
 theorem TerminalMain02Checkpoint4249 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1197
+## AspisPinnedTerminalMain02Part06.lean:45
 
 ```lean
 theorem TerminalMain02Checkpoint4252 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1200
+## AspisPinnedTerminalMain02Part06.lean:48
 
 ```lean
 theorem TerminalMain02Checkpoint4254 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1203
+## AspisPinnedTerminalMain02Part06.lean:51
 
 ```lean
 theorem TerminalMain02Checkpoint4262 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1925129701 1100480457 1217637310 1619108137 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1206
+## AspisPinnedTerminalMain02Part06.lean:54
 
 ```lean
 theorem TerminalMain02Checkpoint4264 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1] = (word 1348256836 1555808512 16640730 1481978751 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1209
+## AspisPinnedTerminalMain02Part06.lean:57
 
 ```lean
 theorem TerminalMain02Checkpoint4285 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,0] = (word 1173019918 2104896011 1502840299 173818094 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1212
+## AspisPinnedTerminalMain02Part06.lean:60
 
 ```lean
 theorem TerminalMain02Checkpoint4290 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0,1,1,1,1,1,1] = (word 109246163 2144685846 229505873 1834132351 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1215
+## AspisPinnedTerminalMain02Part06.lean:63
 
 ```lean
 theorem TerminalMain02Checkpoint4296 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,0] = (word 597394644 1988984204 661893071 1514817868 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1218
+## AspisPinnedTerminalMain02Part06.lean:66
 
 ```lean
 theorem TerminalMain02Checkpoint4308 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1221
+## AspisPinnedTerminalMain02Part06.lean:69
 
 ```lean
 theorem TerminalMain02Checkpoint4323 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1224
+## AspisPinnedTerminalMain02Part06.lean:72
 
 ```lean
 theorem TerminalMain02Checkpoint4338 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1227
+## AspisPinnedTerminalMain02Part06.lean:75
 
 ```lean
 theorem TerminalMain02Checkpoint4353 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1230
+## AspisPinnedTerminalMain02Part06.lean:78
 
 ```lean
 theorem TerminalMain02Checkpoint4360 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1233
+## AspisPinnedTerminalMain02Part06.lean:81
 
 ```lean
 theorem TerminalMain02Checkpoint4364 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1236
+## AspisPinnedTerminalMain02Part06.lean:84
 
 ```lean
 theorem TerminalMain02Checkpoint4368 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 605744262 1211555281 332103424 1080019267 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1239
+## AspisPinnedTerminalMain02Part06.lean:87
 
 ```lean
 theorem TerminalMain02Checkpoint4370 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 1293960378 8624475 919882891 595708268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1242
+## AspisPinnedTerminalMain02Part06.lean:90
 
 ```lean
 theorem TerminalMain02Checkpoint4380 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1245
+## AspisPinnedTerminalMain02Part06.lean:93
 
 ```lean
 theorem TerminalMain02Checkpoint4395 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1248
+## AspisPinnedTerminalMain02Part06.lean:96
 
 ```lean
 theorem TerminalMain02Checkpoint4410 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1251
+## AspisPinnedTerminalMain02Part06.lean:99
 
 ```lean
 theorem TerminalMain02Checkpoint4425 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1254
+## AspisPinnedTerminalMain02Part06.lean:102
 
 ```lean
 theorem TerminalMain02Checkpoint4432 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1257
+## AspisPinnedTerminalMain02Part06.lean:105
 
 ```lean
 theorem TerminalMain02Checkpoint4437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1260
+## AspisPinnedTerminalMain02Part06.lean:108
 
 ```lean
 theorem TerminalMain02Checkpoint4441 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 1515802363 438693481 924552692 992343304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1263
+## AspisPinnedTerminalMain02Part06.lean:111
 
 ```lean
 theorem TerminalMain02Checkpoint4443 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 815820834 1835297852 1563340215 1092014698 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1266
+## AspisPinnedTerminalMain02Part06.lean:114
 
 ```lean
 theorem TerminalMain02Checkpoint4454 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1269
+## AspisPinnedTerminalMain02Part06.lean:117
 
 ```lean
 theorem TerminalMain02Checkpoint4469 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1272
+## AspisPinnedTerminalMain02Part06.lean:120
 
 ```lean
 theorem TerminalMain02Checkpoint4484 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1275
+## AspisPinnedTerminalMain02Part06.lean:123
 
 ```lean
 theorem TerminalMain02Checkpoint4499 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1278
+## AspisPinnedTerminalMain02Part06.lean:126
 
 ```lean
 theorem TerminalMain02Checkpoint4506 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1281
+## AspisPinnedTerminalMain02Part06.lean:129
 
 ```lean
 theorem TerminalMain02Checkpoint4510 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1284
+## AspisPinnedTerminalMain02Part06.lean:132
 
 ```lean
 theorem TerminalMain02Checkpoint4514 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1581723174 848934750 1167957583 1935510923 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1287
+## AspisPinnedTerminalMain02Part06.lean:135
 
 ```lean
 theorem TerminalMain02Checkpoint4516 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 965677464 8179169 1626987963 352482145 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1290
+## AspisPinnedTerminalMain02Part06.lean:138
 
 ```lean
 theorem TerminalMain02Checkpoint4526 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1293
+## AspisPinnedTerminalMain02Part06.lean:141
 
 ```lean
 theorem TerminalMain02Checkpoint4541 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1296
+## AspisPinnedTerminalMain02Part06.lean:144
 
 ```lean
 theorem TerminalMain02Checkpoint4556 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1299
+## AspisPinnedTerminalMain02Part06.lean:147
 
 ```lean
 theorem TerminalMain02Checkpoint4571 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1302
+## AspisPinnedTerminalMain02Part06.lean:150
 
 ```lean
 theorem TerminalMain02Checkpoint4578 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1305
+## AspisPinnedTerminalMain02Part06.lean:153
 
 ```lean
 theorem TerminalMain02Checkpoint4583 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1308
+## AspisPinnedTerminalMain02Part06.lean:156
 
 ```lean
 theorem TerminalMain02Checkpoint4587 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1257158627 1688137770 1079161799 1169228224 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1311
+## AspisPinnedTerminalMain02Part06.lean:159
 
 ```lean
 theorem TerminalMain02Checkpoint4589 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1895501428 974521239 914061488 1690707017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1314
+## AspisPinnedTerminalMain02Part06.lean:162
 
 ```lean
 theorem TerminalMain02Checkpoint4628 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1317
+## AspisPinnedTerminalMain02Part06.lean:165
 
 ```lean
 theorem TerminalMain02Checkpoint4647 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1320
+## AspisPinnedTerminalMain02Part06.lean:168
 
 ```lean
 theorem TerminalMain02Checkpoint4652 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1323
+## AspisPinnedTerminalMain02Part06.lean:171
 
 ```lean
 theorem TerminalMain02Checkpoint4654 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1326
+## AspisPinnedTerminalMain02Part06.lean:174
 
 ```lean
 theorem TerminalMain02Checkpoint4662 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 963336993 1778563580 844569625 1444219613 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1329
+## AspisPinnedTerminalMain02Part06.lean:177
 
 ```lean
 theorem TerminalMain02Checkpoint4664 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,0] = (word 1591238199 649019953 1541794232 1178732887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1332
+## AspisPinnedTerminalMain02Part06.lean:180
 
 ```lean
 theorem TerminalMain02Checkpoint4683 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1335
+## AspisPinnedTerminalMain02Part06.lean:183
 
 ```lean
 theorem TerminalMain02Checkpoint4702 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1338
+## AspisPinnedTerminalMain02Part06.lean:186
 
 ```lean
 theorem TerminalMain02Checkpoint4705 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1341
+## AspisPinnedTerminalMain02Part06.lean:189
 
 ```lean
 theorem TerminalMain02Checkpoint4708 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1344
+## AspisPinnedTerminalMain02Part06.lean:192
 
 ```lean
 theorem TerminalMain02Checkpoint4710 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1347
+## AspisPinnedTerminalMain02Part06.lean:195
 
 ```lean
 theorem TerminalMain02Checkpoint4718 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 929310122 2103865779 845328864 436306259 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1350
+## AspisPinnedTerminalMain02Part06.lean:198
 
 ```lean
 theorem TerminalMain02Checkpoint4720 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,0,1] = (word 586827419 2145816828 512739423 377115270 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1353
+## AspisPinnedTerminalMain02Part07.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint4740 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1356
+## AspisPinnedTerminalMain02Part07.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint4759 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1359
+## AspisPinnedTerminalMain02Part07.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint4764 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1362
+## AspisPinnedTerminalMain02Part07.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint4766 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1365
+## AspisPinnedTerminalMain02Part07.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint4774 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1519931912 1818274911 578497539 1549908554 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1368
+## AspisPinnedTerminalMain02Part07.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint4776 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,0] = (word 1614015094 771837444 934605522 830249727 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1371
+## AspisPinnedTerminalMain02Part07.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint4795 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1374
+## AspisPinnedTerminalMain02Part07.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint4814 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1377
+## AspisPinnedTerminalMain02Part07.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint4817 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1380
+## AspisPinnedTerminalMain02Part07.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint4820 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1383
+## AspisPinnedTerminalMain02Part07.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint4822 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1386
+## AspisPinnedTerminalMain02Part07.lean:42
 
 ```lean
 theorem TerminalMain02Checkpoint4830 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1925129701 1100480457 1217637310 1619108137 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1389
+## AspisPinnedTerminalMain02Part07.lean:45
 
 ```lean
 theorem TerminalMain02Checkpoint4832 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0,1,1,1,0,0,0,1,1] = (word 1348256836 1555808512 16640730 1481978751 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1392
+## AspisPinnedTerminalMain02Part07.lean:48
 
 ```lean
 theorem TerminalMain02Checkpoint4852 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,0] = (word 1322741340 803688046 1855348299 1098541885 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1395
+## AspisPinnedTerminalMain02Part07.lean:51
 
 ```lean
 theorem TerminalMain02Checkpoint4857 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [0,1,1,1,1,1,1] = (word 976874578 1420087776 1223102321 481086275 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1398
+## AspisPinnedTerminalMain02Part07.lean:54
 
 ```lean
 theorem TerminalMain02Checkpoint4875 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1401
+## AspisPinnedTerminalMain02Part07.lean:57
 
 ```lean
 theorem TerminalMain02Checkpoint4890 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1404
+## AspisPinnedTerminalMain02Part07.lean:60
 
 ```lean
 theorem TerminalMain02Checkpoint4905 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1407
+## AspisPinnedTerminalMain02Part07.lean:63
 
 ```lean
 theorem TerminalMain02Checkpoint4920 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1410
+## AspisPinnedTerminalMain02Part07.lean:66
 
 ```lean
 theorem TerminalMain02Checkpoint4927 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1413
+## AspisPinnedTerminalMain02Part07.lean:69
 
 ```lean
 theorem TerminalMain02Checkpoint4931 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1416
+## AspisPinnedTerminalMain02Part07.lean:72
 
 ```lean
 theorem TerminalMain02Checkpoint4935 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 605744262 1211555281 332103424 1080019267 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1419
+## AspisPinnedTerminalMain02Part07.lean:75
 
 ```lean
 theorem TerminalMain02Checkpoint4937 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 1293960378 8624475 919882891 595708268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1422
+## AspisPinnedTerminalMain02Part07.lean:78
 
 ```lean
 theorem TerminalMain02Checkpoint4947 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1425
+## AspisPinnedTerminalMain02Part07.lean:81
 
 ```lean
 theorem TerminalMain02Checkpoint4962 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1428
+## AspisPinnedTerminalMain02Part07.lean:84
 
 ```lean
 theorem TerminalMain02Checkpoint4977 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1431
+## AspisPinnedTerminalMain02Part07.lean:87
 
 ```lean
 theorem TerminalMain02Checkpoint4992 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1434
+## AspisPinnedTerminalMain02Part07.lean:90
 
 ```lean
 theorem TerminalMain02Checkpoint4999 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1437
+## AspisPinnedTerminalMain02Part07.lean:93
 
 ```lean
 theorem TerminalMain02Checkpoint5004 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1440
+## AspisPinnedTerminalMain02Part07.lean:96
 
 ```lean
 theorem TerminalMain02Checkpoint5008 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 1515802363 438693481 924552692 992343304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1443
+## AspisPinnedTerminalMain02Part07.lean:99
 
 ```lean
 theorem TerminalMain02Checkpoint5010 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 815820834 1835297852 1563340215 1092014698 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1446
+## AspisPinnedTerminalMain02Part07.lean:102
 
 ```lean
 theorem TerminalMain02Checkpoint5021 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1449
+## AspisPinnedTerminalMain02Part07.lean:105
 
 ```lean
 theorem TerminalMain02Checkpoint5036 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1452
+## AspisPinnedTerminalMain02Part07.lean:108
 
 ```lean
 theorem TerminalMain02Checkpoint5051 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1455
+## AspisPinnedTerminalMain02Part07.lean:111
 
 ```lean
 theorem TerminalMain02Checkpoint5066 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1458
+## AspisPinnedTerminalMain02Part07.lean:114
 
 ```lean
 theorem TerminalMain02Checkpoint5073 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1461
+## AspisPinnedTerminalMain02Part07.lean:117
 
 ```lean
 theorem TerminalMain02Checkpoint5077 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1464
+## AspisPinnedTerminalMain02Part07.lean:120
 
 ```lean
 theorem TerminalMain02Checkpoint5081 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1581723174 848934750 1167957583 1935510923 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1467
+## AspisPinnedTerminalMain02Part07.lean:123
 
 ```lean
 theorem TerminalMain02Checkpoint5083 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 965677464 8179169 1626987963 352482145 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1470
+## AspisPinnedTerminalMain02Part07.lean:126
 
 ```lean
 theorem TerminalMain02Checkpoint5093 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1473
+## AspisPinnedTerminalMain02Part07.lean:129
 
 ```lean
 theorem TerminalMain02Checkpoint5108 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1476
+## AspisPinnedTerminalMain02Part07.lean:132
 
 ```lean
 theorem TerminalMain02Checkpoint5123 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1479
+## AspisPinnedTerminalMain02Part07.lean:135
 
 ```lean
 theorem TerminalMain02Checkpoint5138 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1482
+## AspisPinnedTerminalMain02Part07.lean:138
 
 ```lean
 theorem TerminalMain02Checkpoint5145 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1485
+## AspisPinnedTerminalMain02Part07.lean:141
 
 ```lean
 theorem TerminalMain02Checkpoint5150 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1488
+## AspisPinnedTerminalMain02Part07.lean:144
 
 ```lean
 theorem TerminalMain02Checkpoint5154 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1257158627 1688137770 1079161799 1169228224 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1491
+## AspisPinnedTerminalMain02Part07.lean:147
 
 ```lean
 theorem TerminalMain02Checkpoint5156 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1895501428 974521239 914061488 1690707017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1494
+## AspisPinnedTerminalMain02Part07.lean:150
 
 ```lean
 theorem TerminalMain02Checkpoint5196 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1497
+## AspisPinnedTerminalMain02Part07.lean:153
 
 ```lean
 theorem TerminalMain02Checkpoint5215 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1500
+## AspisPinnedTerminalMain02Part07.lean:156
 
 ```lean
 theorem TerminalMain02Checkpoint5220 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1503
+## AspisPinnedTerminalMain02Part07.lean:159
 
 ```lean
 theorem TerminalMain02Checkpoint5222 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1506
+## AspisPinnedTerminalMain02Part07.lean:162
 
 ```lean
 theorem TerminalMain02Checkpoint5230 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 963336993 1778563580 844569625 1444219613 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1509
+## AspisPinnedTerminalMain02Part07.lean:165
 
 ```lean
 theorem TerminalMain02Checkpoint5232 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,0] = (word 1591238199 649019953 1541794232 1178732887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1512
+## AspisPinnedTerminalMain02Part07.lean:168
 
 ```lean
 theorem TerminalMain02Checkpoint5251 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1515
+## AspisPinnedTerminalMain02Part07.lean:171
 
 ```lean
 theorem TerminalMain02Checkpoint5270 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1518
+## AspisPinnedTerminalMain02Part07.lean:174
 
 ```lean
 theorem TerminalMain02Checkpoint5273 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1521
+## AspisPinnedTerminalMain02Part07.lean:177
 
 ```lean
 theorem TerminalMain02Checkpoint5276 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1524
+## AspisPinnedTerminalMain02Part07.lean:180
 
 ```lean
 theorem TerminalMain02Checkpoint5278 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1527
+## AspisPinnedTerminalMain02Part07.lean:183
 
 ```lean
 theorem TerminalMain02Checkpoint5286 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 929310122 2103865779 845328864 436306259 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1530
+## AspisPinnedTerminalMain02Part07.lean:186
 
 ```lean
 theorem TerminalMain02Checkpoint5288 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,0,1] = (word 586827419 2145816828 512739423 377115270 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1533
+## AspisPinnedTerminalMain02Part07.lean:189
 
 ```lean
 theorem TerminalMain02Checkpoint5308 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1536
+## AspisPinnedTerminalMain02Part07.lean:192
 
 ```lean
 theorem TerminalMain02Checkpoint5327 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1539
+## AspisPinnedTerminalMain02Part07.lean:195
 
 ```lean
 theorem TerminalMain02Checkpoint5332 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1542
+## AspisPinnedTerminalMain02Part07.lean:198
 
 ```lean
 theorem TerminalMain02Checkpoint5334 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1545
+## AspisPinnedTerminalMain02Part08.lean:9
 
 ```lean
 theorem TerminalMain02Checkpoint5342 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1519931912 1818274911 578497539 1549908554 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1548
+## AspisPinnedTerminalMain02Part08.lean:12
 
 ```lean
 theorem TerminalMain02Checkpoint5344 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,0] = (word 1614015094 771837444 934605522 830249727 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1551
+## AspisPinnedTerminalMain02Part08.lean:15
 
 ```lean
 theorem TerminalMain02Checkpoint5363 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1554
+## AspisPinnedTerminalMain02Part08.lean:18
 
 ```lean
 theorem TerminalMain02Checkpoint5382 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1557
+## AspisPinnedTerminalMain02Part08.lean:21
 
 ```lean
 theorem TerminalMain02Checkpoint5385 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1560
+## AspisPinnedTerminalMain02Part08.lean:24
 
 ```lean
 theorem TerminalMain02Checkpoint5388 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1563
+## AspisPinnedTerminalMain02Part08.lean:27
 
 ```lean
 theorem TerminalMain02Checkpoint5390 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1566
+## AspisPinnedTerminalMain02Part08.lean:30
 
 ```lean
 theorem TerminalMain02Checkpoint5398 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1925129701 1100480457 1217637310 1619108137 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1569
+## AspisPinnedTerminalMain02Part08.lean:33
 
 ```lean
 theorem TerminalMain02Checkpoint5400 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0,1,1,1,0,0,0,1,1] = (word 1348256836 1555808512 16640730 1481978751 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1572
+## AspisPinnedTerminalMain02Part08.lean:36
 
 ```lean
 theorem TerminalMain02Checkpoint5421 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,0] = (word 2146400358 1702316374 1204576380 1073348017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1575
+## AspisPinnedTerminalMain02Part08.lean:39
 
 ```lean
 theorem TerminalMain02Checkpoint5426 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [1,1,1,1,1,1] = (word 1188383826 971761750 2129492580 1611150269 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain02.lean:1578
+## AspisPinnedTerminalMain02Part08.lean:42
 
 ```lean
 theorem TerminalMain02 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 2) via [] = (word 371776071 765254849 1477570353 1131160826 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:9
+## AspisPinnedTerminalMain03Part00.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint90 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2043729895 1874051316 1795154256 1850682597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:12
+## AspisPinnedTerminalMain03Part00.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint178 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:15
+## AspisPinnedTerminalMain03Part00.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint202 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:18
+## AspisPinnedTerminalMain03Part00.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint226 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:21
+## AspisPinnedTerminalMain03Part00.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint250 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:24
+## AspisPinnedTerminalMain03Part00.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint258 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:27
+## AspisPinnedTerminalMain03Part00.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint273 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:30
+## AspisPinnedTerminalMain03Part00.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint293 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:33
+## AspisPinnedTerminalMain03Part00.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint313 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:36
+## AspisPinnedTerminalMain03Part00.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint333 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:39
+## AspisPinnedTerminalMain03Part00.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint341 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:42
+## AspisPinnedTerminalMain03Part00.lean:42
 
 ```lean
 theorem TerminalMain03Checkpoint357 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:45
+## AspisPinnedTerminalMain03Part00.lean:45
 
 ```lean
 theorem TerminalMain03Checkpoint377 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:48
+## AspisPinnedTerminalMain03Part00.lean:48
 
 ```lean
 theorem TerminalMain03Checkpoint397 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:51
+## AspisPinnedTerminalMain03Part00.lean:51
 
 ```lean
 theorem TerminalMain03Checkpoint417 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:54
+## AspisPinnedTerminalMain03Part00.lean:54
 
 ```lean
 theorem TerminalMain03Checkpoint425 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:57
+## AspisPinnedTerminalMain03Part00.lean:57
 
 ```lean
 theorem TerminalMain03Checkpoint437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:60
+## AspisPinnedTerminalMain03Part00.lean:60
 
 ```lean
 theorem TerminalMain03Checkpoint453 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:63
+## AspisPinnedTerminalMain03Part00.lean:63
 
 ```lean
 theorem TerminalMain03Checkpoint469 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:66
+## AspisPinnedTerminalMain03Part00.lean:66
 
 ```lean
 theorem TerminalMain03Checkpoint485 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:69
+## AspisPinnedTerminalMain03Part00.lean:69
 
 ```lean
 theorem TerminalMain03Checkpoint493 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:72
+## AspisPinnedTerminalMain03Part00.lean:72
 
 ```lean
 theorem TerminalMain03Checkpoint495 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:75
+## AspisPinnedTerminalMain03Part00.lean:75
 
 ```lean
 theorem TerminalMain03Checkpoint505 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:78
+## AspisPinnedTerminalMain03Part00.lean:78
 
 ```lean
 theorem TerminalMain03Checkpoint520 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:81
+## AspisPinnedTerminalMain03Part00.lean:81
 
 ```lean
 theorem TerminalMain03Checkpoint535 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:84
+## AspisPinnedTerminalMain03Part00.lean:84
 
 ```lean
 theorem TerminalMain03Checkpoint550 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:87
+## AspisPinnedTerminalMain03Part00.lean:87
 
 ```lean
 theorem TerminalMain03Checkpoint557 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:90
+## AspisPinnedTerminalMain03Part00.lean:90
 
 ```lean
 theorem TerminalMain03Checkpoint563 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 1244356874 1369535135 1378502034 1601402085 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:93
+## AspisPinnedTerminalMain03Part00.lean:93
 
 ```lean
 theorem TerminalMain03Checkpoint565 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,0] = (word 725330027 1072593185 1001143529 1486121139 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:96
+## AspisPinnedTerminalMain03Part00.lean:96
 
 ```lean
 theorem TerminalMain03Checkpoint575 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:99
+## AspisPinnedTerminalMain03Part00.lean:99
 
 ```lean
 theorem TerminalMain03Checkpoint590 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:102
+## AspisPinnedTerminalMain03Part00.lean:102
 
 ```lean
 theorem TerminalMain03Checkpoint605 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:105
+## AspisPinnedTerminalMain03Part00.lean:105
 
 ```lean
 theorem TerminalMain03Checkpoint620 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:108
+## AspisPinnedTerminalMain03Part00.lean:108
 
 ```lean
 theorem TerminalMain03Checkpoint627 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:111
+## AspisPinnedTerminalMain03Part00.lean:111
 
 ```lean
 theorem TerminalMain03Checkpoint638 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:114
+## AspisPinnedTerminalMain03Part00.lean:114
 
 ```lean
 theorem TerminalMain03Checkpoint645 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 968558146 183364719 1654399846 1471391818 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:117
+## AspisPinnedTerminalMain03Part00.lean:117
 
 ```lean
 theorem TerminalMain03Checkpoint647 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,0,1] = (word 1954556160 1934198439 2094793991 1605521350 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:120
+## AspisPinnedTerminalMain03Part00.lean:120
 
 ```lean
 theorem TerminalMain03Checkpoint658 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:123
+## AspisPinnedTerminalMain03Part00.lean:123
 
 ```lean
 theorem TerminalMain03Checkpoint673 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:126
+## AspisPinnedTerminalMain03Part00.lean:126
 
 ```lean
 theorem TerminalMain03Checkpoint688 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:129
+## AspisPinnedTerminalMain03Part00.lean:129
 
 ```lean
 theorem TerminalMain03Checkpoint703 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:132
+## AspisPinnedTerminalMain03Part00.lean:132
 
 ```lean
 theorem TerminalMain03Checkpoint710 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:135
+## AspisPinnedTerminalMain03Part00.lean:135
 
 ```lean
 theorem TerminalMain03Checkpoint712 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:138
+## AspisPinnedTerminalMain03Part00.lean:138
 
 ```lean
 theorem TerminalMain03Checkpoint715 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,1,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:141
+## AspisPinnedTerminalMain03Part00.lean:141
 
 ```lean
 theorem TerminalMain03Checkpoint718 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,1,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:144
+## AspisPinnedTerminalMain03Part00.lean:144
 
 ```lean
 theorem TerminalMain03Checkpoint720 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:147
+## AspisPinnedTerminalMain03Part00.lean:147
 
 ```lean
 theorem TerminalMain03Checkpoint721 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,1,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:150
+## AspisPinnedTerminalMain03Part00.lean:150
 
 ```lean
 theorem TerminalMain03Checkpoint727 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1233670054 1805570552 163451080 1392765680 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:153
+## AspisPinnedTerminalMain03Part00.lean:153
 
 ```lean
 theorem TerminalMain03Checkpoint729 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,0] = (word 2050695779 384532354 1622718567 1455657725 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:156
+## AspisPinnedTerminalMain03Part00.lean:156
 
 ```lean
 theorem TerminalMain03Checkpoint739 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:159
+## AspisPinnedTerminalMain03Part00.lean:159
 
 ```lean
 theorem TerminalMain03Checkpoint754 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:162
+## AspisPinnedTerminalMain03Part00.lean:162
 
 ```lean
 theorem TerminalMain03Checkpoint769 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:165
+## AspisPinnedTerminalMain03Part00.lean:165
 
 ```lean
 theorem TerminalMain03Checkpoint784 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:168
+## AspisPinnedTerminalMain03Part00.lean:168
 
 ```lean
 theorem TerminalMain03Checkpoint791 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:171
+## AspisPinnedTerminalMain03Part00.lean:171
 
 ```lean
 theorem TerminalMain03Checkpoint802 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:174
+## AspisPinnedTerminalMain03Part00.lean:174
 
 ```lean
 theorem TerminalMain03Checkpoint809 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1705688082 1725844932 1479528558 1973427987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:177
+## AspisPinnedTerminalMain03Part00.lean:177
 
 ```lean
 theorem TerminalMain03Checkpoint811 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,0,0,0,1,1] = (word 1226064309 1639066958 1201747437 1236710326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:180
+## AspisPinnedTerminalMain03Part00.lean:180
 
 ```lean
 theorem TerminalMain03Checkpoint829 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:183
+## AspisPinnedTerminalMain03Part00.lean:183
 
 ```lean
 theorem TerminalMain03Checkpoint848 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:186
+## AspisPinnedTerminalMain03Part00.lean:186
 
 ```lean
 theorem TerminalMain03Checkpoint867 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:189
+## AspisPinnedTerminalMain03Part00.lean:189
 
 ```lean
 theorem TerminalMain03Checkpoint886 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:192
+## AspisPinnedTerminalMain03Part00.lean:192
 
 ```lean
 theorem TerminalMain03Checkpoint893 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:195
+## AspisPinnedTerminalMain03Part00.lean:195
 
 ```lean
 theorem TerminalMain03Checkpoint897 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:198
+## AspisPinnedTerminalMain03Part00.lean:198
 
 ```lean
 theorem TerminalMain03Checkpoint902 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 1773579705 678057363 555687311 2138223106 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:201
+## AspisPinnedTerminalMain03Part01.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint904 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,0] = (word 118972643 2049152124 180021151 37473121 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:204
+## AspisPinnedTerminalMain03Part01.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint918 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:207
+## AspisPinnedTerminalMain03Part01.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint937 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:210
+## AspisPinnedTerminalMain03Part01.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint956 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:213
+## AspisPinnedTerminalMain03Part01.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint975 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:216
+## AspisPinnedTerminalMain03Part01.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint982 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0] = (word 1115329626 525974039 1939661063 1139889921 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:219
+## AspisPinnedTerminalMain03Part01.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint987 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:222
+## AspisPinnedTerminalMain03Part01.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint992 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0] = (word 770641679 2019868217 1590807790 1532153633 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:225
+## AspisPinnedTerminalMain03Part01.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint994 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,0,1] = (word 1856354362 669142154 858613276 1682950984 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:228
+## AspisPinnedTerminalMain03Part01.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint1009 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:231
+## AspisPinnedTerminalMain03Part01.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint1028 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:234
+## AspisPinnedTerminalMain03Part01.lean:42
 
 ```lean
 theorem TerminalMain03Checkpoint1047 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:237
+## AspisPinnedTerminalMain03Part01.lean:45
 
 ```lean
 theorem TerminalMain03Checkpoint1066 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:240
+## AspisPinnedTerminalMain03Part01.lean:48
 
 ```lean
 theorem TerminalMain03Checkpoint1073 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:243
+## AspisPinnedTerminalMain03Part01.lean:51
 
 ```lean
 theorem TerminalMain03Checkpoint1077 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:246
+## AspisPinnedTerminalMain03Part01.lean:54
 
 ```lean
 theorem TerminalMain03Checkpoint1082 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0] = (word 1610900510 1804894867 4707004 1415981870 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:249
+## AspisPinnedTerminalMain03Part01.lean:57
 
 ```lean
 theorem TerminalMain03Checkpoint1084 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,0] = (word 184631029 1046852475 1690828059 1656959117 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:252
+## AspisPinnedTerminalMain03Part01.lean:60
 
 ```lean
 theorem TerminalMain03Checkpoint1098 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1512274864 121551877 767861111 384491949 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:255
+## AspisPinnedTerminalMain03Part01.lean:63
 
 ```lean
 theorem TerminalMain03Checkpoint1117 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1328972039 1376710752 1386374768 1410138596 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:258
+## AspisPinnedTerminalMain03Part01.lean:66
 
 ```lean
 theorem TerminalMain03Checkpoint1136 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 304283369 1980603521 50939833 1920683881 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:261
+## AspisPinnedTerminalMain03Part01.lean:69
 
 ```lean
 theorem TerminalMain03Checkpoint1155 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 515164998 71693020 1451873077 115585597 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:264
+## AspisPinnedTerminalMain03Part01.lean:72
 
 ```lean
 theorem TerminalMain03Checkpoint1162 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0] = (word 948201306 307654901 1429447829 142263087 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:267
+## AspisPinnedTerminalMain03Part01.lean:75
 
 ```lean
 theorem TerminalMain03Checkpoint1167 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:270
+## AspisPinnedTerminalMain03Part01.lean:78
 
 ```lean
 theorem TerminalMain03Checkpoint1172 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0] = (word 1082557335 1026780791 716987644 818068360 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:273
+## AspisPinnedTerminalMain03Part01.lean:81
 
 ```lean
 theorem TerminalMain03Checkpoint1174 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,0,1,0,0,1,1] = (word 1771364453 653272600 2123080669 125537545 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:276
+## AspisPinnedTerminalMain03Part01.lean:84
 
 ```lean
 theorem TerminalMain03Checkpoint1193 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:279
+## AspisPinnedTerminalMain03Part01.lean:87
 
 ```lean
 theorem TerminalMain03Checkpoint1212 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:282
+## AspisPinnedTerminalMain03Part01.lean:90
 
 ```lean
 theorem TerminalMain03Checkpoint1231 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:285
+## AspisPinnedTerminalMain03Part01.lean:93
 
 ```lean
 theorem TerminalMain03Checkpoint1250 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:288
+## AspisPinnedTerminalMain03Part01.lean:96
 
 ```lean
 theorem TerminalMain03Checkpoint1257 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:291
+## AspisPinnedTerminalMain03Part01.lean:99
 
 ```lean
 theorem TerminalMain03Checkpoint1261 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:294
+## AspisPinnedTerminalMain03Part01.lean:102
 
 ```lean
 theorem TerminalMain03Checkpoint1266 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0] = (word 89241017 1188346481 1169092177 1965592279 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:297
+## AspisPinnedTerminalMain03Part01.lean:105
 
 ```lean
 theorem TerminalMain03Checkpoint1268 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,0] = (word 1753968189 1661229062 2073297912 315920668 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:300
+## AspisPinnedTerminalMain03Part01.lean:108
 
 ```lean
 theorem TerminalMain03Checkpoint1282 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:303
+## AspisPinnedTerminalMain03Part01.lean:111
 
 ```lean
 theorem TerminalMain03Checkpoint1301 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:306
+## AspisPinnedTerminalMain03Part01.lean:114
 
 ```lean
 theorem TerminalMain03Checkpoint1320 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:309
+## AspisPinnedTerminalMain03Part01.lean:117
 
 ```lean
 theorem TerminalMain03Checkpoint1339 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:312
+## AspisPinnedTerminalMain03Part01.lean:120
 
 ```lean
 theorem TerminalMain03Checkpoint1346 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0] = (word 140716467 1919387696 142225618 303815019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:315
+## AspisPinnedTerminalMain03Part01.lean:123
 
 ```lean
 theorem TerminalMain03Checkpoint1351 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:318
+## AspisPinnedTerminalMain03Part01.lean:126
 
 ```lean
 theorem TerminalMain03Checkpoint1356 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1,0,0] = (word 487952285 646700736 1809747552 1029765362 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:321
+## AspisPinnedTerminalMain03Part01.lean:129
 
 ```lean
 theorem TerminalMain03Checkpoint1358 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,0,1] = (word 1417766929 478054599 781260689 764729694 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:324
+## AspisPinnedTerminalMain03Part01.lean:132
 
 ```lean
 theorem TerminalMain03Checkpoint1373 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:327
+## AspisPinnedTerminalMain03Part01.lean:135
 
 ```lean
 theorem TerminalMain03Checkpoint1392 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:330
+## AspisPinnedTerminalMain03Part01.lean:138
 
 ```lean
 theorem TerminalMain03Checkpoint1411 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:333
+## AspisPinnedTerminalMain03Part01.lean:141
 
 ```lean
 theorem TerminalMain03Checkpoint1430 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:336
+## AspisPinnedTerminalMain03Part01.lean:144
 
 ```lean
 theorem TerminalMain03Checkpoint1437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:339
+## AspisPinnedTerminalMain03Part01.lean:147
 
 ```lean
 theorem TerminalMain03Checkpoint1441 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:342
+## AspisPinnedTerminalMain03Part01.lean:150
 
 ```lean
 theorem TerminalMain03Checkpoint1446 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0,0,0] = (word 594788570 1792899933 1871982345 1258933575 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:345
+## AspisPinnedTerminalMain03Part01.lean:153
 
 ```lean
 theorem TerminalMain03Checkpoint1448 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,0] = (word 1726107955 987650078 914966093 892364246 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:348
+## AspisPinnedTerminalMain03Part01.lean:156
 
 ```lean
 theorem TerminalMain03Checkpoint1462 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 940216715 2125110605 1861003280 1431952579 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:351
+## AspisPinnedTerminalMain03Part01.lean:159
 
 ```lean
 theorem TerminalMain03Checkpoint1481 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 883333144 2108111028 1253373271 1988012447 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:354
+## AspisPinnedTerminalMain03Part01.lean:162
 
 ```lean
 theorem TerminalMain03Checkpoint1500 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1492395323 1103390819 445804377 440701987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:357
+## AspisPinnedTerminalMain03Part01.lean:165
 
 ```lean
 theorem TerminalMain03Checkpoint1519 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 2121268367 675235819 2092623104 792916061 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:360
+## AspisPinnedTerminalMain03Part01.lean:168
 
 ```lean
 theorem TerminalMain03Checkpoint1526 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0] = (word 2144400191 974094684 1090253642 788880745 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:363
+## AspisPinnedTerminalMain03Part01.lean:171
 
 ```lean
 theorem TerminalMain03Checkpoint1531 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:366
+## AspisPinnedTerminalMain03Part01.lean:174
 
 ```lean
 theorem TerminalMain03Checkpoint1536 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0] = (word 738127285 1211647752 769053154 1837047243 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:369
+## AspisPinnedTerminalMain03Part01.lean:177
 
 ```lean
 theorem TerminalMain03Checkpoint1538 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,0,1,0,0,1,1] = (word 711641783 904403993 323988329 2144926911 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:372
+## AspisPinnedTerminalMain03Part01.lean:180
 
 ```lean
 theorem TerminalMain03Checkpoint1553 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:375
+## AspisPinnedTerminalMain03Part01.lean:183
 
 ```lean
 theorem TerminalMain03Checkpoint1568 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:378
+## AspisPinnedTerminalMain03Part01.lean:186
 
 ```lean
 theorem TerminalMain03Checkpoint1583 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:381
+## AspisPinnedTerminalMain03Part01.lean:189
 
 ```lean
 theorem TerminalMain03Checkpoint1598 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:384
+## AspisPinnedTerminalMain03Part01.lean:192
 
 ```lean
 theorem TerminalMain03Checkpoint1605 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:387
+## AspisPinnedTerminalMain03Part01.lean:195
 
 ```lean
 theorem TerminalMain03Checkpoint1609 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:390
+## AspisPinnedTerminalMain03Part01.lean:198
 
 ```lean
 theorem TerminalMain03Checkpoint1614 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0,0,0] = (word 605744262 1211555281 332103424 1080019267 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:393
+## AspisPinnedTerminalMain03Part02.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint1616 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,0] = (word 1293960378 8624475 919882891 595708268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:396
+## AspisPinnedTerminalMain03Part02.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint1626 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:399
+## AspisPinnedTerminalMain03Part02.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint1641 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:402
+## AspisPinnedTerminalMain03Part02.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint1656 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:405
+## AspisPinnedTerminalMain03Part02.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint1671 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:408
+## AspisPinnedTerminalMain03Part02.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint1678 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0] = (word 722329026 1486244217 628723152 1742879810 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:411
+## AspisPinnedTerminalMain03Part02.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint1683 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:414
+## AspisPinnedTerminalMain03Part02.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint1688 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1,0,0] = (word 1515802363 438693481 924552692 992343304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:417
+## AspisPinnedTerminalMain03Part02.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint1690 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,0,1] = (word 815820834 1835297852 1563340215 1092014698 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:420
+## AspisPinnedTerminalMain03Part02.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint1701 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:423
+## AspisPinnedTerminalMain03Part02.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint1716 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:426
+## AspisPinnedTerminalMain03Part02.lean:42
 
 ```lean
 theorem TerminalMain03Checkpoint1731 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:429
+## AspisPinnedTerminalMain03Part02.lean:45
 
 ```lean
 theorem TerminalMain03Checkpoint1746 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:432
+## AspisPinnedTerminalMain03Part02.lean:48
 
 ```lean
 theorem TerminalMain03Checkpoint1753 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:435
+## AspisPinnedTerminalMain03Part02.lean:51
 
 ```lean
 theorem TerminalMain03Checkpoint1757 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:438
+## AspisPinnedTerminalMain03Part02.lean:54
 
 ```lean
 theorem TerminalMain03Checkpoint1762 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0,0,0] = (word 1581723174 848934750 1167957583 1935510923 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:441
+## AspisPinnedTerminalMain03Part02.lean:57
 
 ```lean
 theorem TerminalMain03Checkpoint1764 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,0] = (word 965677464 8179169 1626987963 352482145 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:444
+## AspisPinnedTerminalMain03Part02.lean:60
 
 ```lean
 theorem TerminalMain03Checkpoint1774 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240669544 1808731317 466257089 1833859131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:447
+## AspisPinnedTerminalMain03Part02.lean:63
 
 ```lean
 theorem TerminalMain03Checkpoint1789 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 1520887358 1392026049 1165754472 1080775969 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:450
+## AspisPinnedTerminalMain03Part02.lean:66
 
 ```lean
 theorem TerminalMain03Checkpoint1804 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1227799290 469788930 1058653956 1922241722 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:453
+## AspisPinnedTerminalMain03Part02.lean:69
 
 ```lean
 theorem TerminalMain03Checkpoint1819 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 466616575 1639853057 1258377033 2111405801 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:456
+## AspisPinnedTerminalMain03Part02.lean:72
 
 ```lean
 theorem TerminalMain03Checkpoint1826 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0] = (word 1959297932 759924875 72943539 906209268 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:459
+## AspisPinnedTerminalMain03Part02.lean:75
 
 ```lean
 theorem TerminalMain03Checkpoint1831 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:462
+## AspisPinnedTerminalMain03Part02.lean:78
 
 ```lean
 theorem TerminalMain03Checkpoint1836 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1,0,0] = (word 1257158627 1688137770 1079161799 1169228224 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:465
+## AspisPinnedTerminalMain03Part02.lean:81
 
 ```lean
 theorem TerminalMain03Checkpoint1838 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,0,1,0,0,1,1] = (word 1895501428 974521239 914061488 1690707017 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:468
+## AspisPinnedTerminalMain03Part02.lean:84
 
 ```lean
 theorem TerminalMain03Checkpoint1853 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:471
+## AspisPinnedTerminalMain03Part02.lean:87
 
 ```lean
 theorem TerminalMain03Checkpoint1868 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:474
+## AspisPinnedTerminalMain03Part02.lean:90
 
 ```lean
 theorem TerminalMain03Checkpoint1883 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:477
+## AspisPinnedTerminalMain03Part02.lean:93
 
 ```lean
 theorem TerminalMain03Checkpoint1898 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:480
+## AspisPinnedTerminalMain03Part02.lean:96
 
 ```lean
 theorem TerminalMain03Checkpoint1905 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:483
+## AspisPinnedTerminalMain03Part02.lean:99
 
 ```lean
 theorem TerminalMain03Checkpoint1909 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:486
+## AspisPinnedTerminalMain03Part02.lean:102
 
 ```lean
 theorem TerminalMain03Checkpoint1913 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0] = (word 1244356874 1369535135 1378502034 1601402085 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:489
+## AspisPinnedTerminalMain03Part02.lean:105
 
 ```lean
 theorem TerminalMain03Checkpoint1915 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,0] = (word 725330027 1072593185 1001143529 1486121139 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:492
+## AspisPinnedTerminalMain03Part02.lean:108
 
 ```lean
 theorem TerminalMain03Checkpoint1925 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:495
+## AspisPinnedTerminalMain03Part02.lean:111
 
 ```lean
 theorem TerminalMain03Checkpoint1940 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:498
+## AspisPinnedTerminalMain03Part02.lean:114
 
 ```lean
 theorem TerminalMain03Checkpoint1955 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:501
+## AspisPinnedTerminalMain03Part02.lean:117
 
 ```lean
 theorem TerminalMain03Checkpoint1970 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:504
+## AspisPinnedTerminalMain03Part02.lean:120
 
 ```lean
 theorem TerminalMain03Checkpoint1977 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:507
+## AspisPinnedTerminalMain03Part02.lean:123
 
 ```lean
 theorem TerminalMain03Checkpoint1982 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:510
+## AspisPinnedTerminalMain03Part02.lean:126
 
 ```lean
 theorem TerminalMain03Checkpoint1986 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,0] = (word 968558146 183364719 1654399846 1471391818 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:513
+## AspisPinnedTerminalMain03Part02.lean:129
 
 ```lean
 theorem TerminalMain03Checkpoint1988 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,0,1] = (word 1954556160 1934198439 2094793991 1605521350 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:516
+## AspisPinnedTerminalMain03Part02.lean:132
 
 ```lean
 theorem TerminalMain03Checkpoint1999 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:519
+## AspisPinnedTerminalMain03Part02.lean:135
 
 ```lean
 theorem TerminalMain03Checkpoint2014 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:522
+## AspisPinnedTerminalMain03Part02.lean:138
 
 ```lean
 theorem TerminalMain03Checkpoint2029 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:525
+## AspisPinnedTerminalMain03Part02.lean:141
 
 ```lean
 theorem TerminalMain03Checkpoint2044 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:528
+## AspisPinnedTerminalMain03Part02.lean:144
 
 ```lean
 theorem TerminalMain03Checkpoint2051 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:531
+## AspisPinnedTerminalMain03Part02.lean:147
 
 ```lean
 theorem TerminalMain03Checkpoint2055 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:534
+## AspisPinnedTerminalMain03Part02.lean:150
 
 ```lean
 theorem TerminalMain03Checkpoint2059 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0,0,0] = (word 1233670054 1805570552 163451080 1392765680 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:537
+## AspisPinnedTerminalMain03Part02.lean:153
 
 ```lean
 theorem TerminalMain03Checkpoint2061 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,0] = (word 2050695779 384532354 1622718567 1455657725 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:540
+## AspisPinnedTerminalMain03Part02.lean:156
 
 ```lean
 theorem TerminalMain03Checkpoint2071 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:543
+## AspisPinnedTerminalMain03Part02.lean:159
 
 ```lean
 theorem TerminalMain03Checkpoint2086 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:546
+## AspisPinnedTerminalMain03Part02.lean:162
 
 ```lean
 theorem TerminalMain03Checkpoint2101 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:549
+## AspisPinnedTerminalMain03Part02.lean:165
 
 ```lean
 theorem TerminalMain03Checkpoint2116 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:552
+## AspisPinnedTerminalMain03Part02.lean:168
 
 ```lean
 theorem TerminalMain03Checkpoint2123 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:555
+## AspisPinnedTerminalMain03Part02.lean:171
 
 ```lean
 theorem TerminalMain03Checkpoint2128 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:558
+## AspisPinnedTerminalMain03Part02.lean:174
 
 ```lean
 theorem TerminalMain03Checkpoint2132 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0] = (word 1705688082 1725844932 1479528558 1973427987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:561
+## AspisPinnedTerminalMain03Part02.lean:177
 
 ```lean
 theorem TerminalMain03Checkpoint2134 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,0,1,1,1,1,1,0,0,1,1] = (word 1226064309 1639066958 1201747437 1236710326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:564
+## AspisPinnedTerminalMain03Part02.lean:180
 
 ```lean
 theorem TerminalMain03Checkpoint2174 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:567
+## AspisPinnedTerminalMain03Part02.lean:183
 
 ```lean
 theorem TerminalMain03Checkpoint2199 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:570
+## AspisPinnedTerminalMain03Part02.lean:186
 
 ```lean
 theorem TerminalMain03Checkpoint2227 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:573
+## AspisPinnedTerminalMain03Part02.lean:189
 
 ```lean
 theorem TerminalMain03Checkpoint2252 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:576
+## AspisPinnedTerminalMain03Part02.lean:192
 
 ```lean
 theorem TerminalMain03Checkpoint2281 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:579
+## AspisPinnedTerminalMain03Part02.lean:195
 
 ```lean
 theorem TerminalMain03Checkpoint2306 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:582
+## AspisPinnedTerminalMain03Part02.lean:198
 
 ```lean
 theorem TerminalMain03Checkpoint2310 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:585
+## AspisPinnedTerminalMain03Part03.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint2335 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:588
+## AspisPinnedTerminalMain03Part03.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint2360 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:591
+## AspisPinnedTerminalMain03Part03.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint2383 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:594
+## AspisPinnedTerminalMain03Part03.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint2402 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:597
+## AspisPinnedTerminalMain03Part03.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint2406 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:600
+## AspisPinnedTerminalMain03Part03.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint2417 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1447464825 415540644 785686062 1993452421 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:603
+## AspisPinnedTerminalMain03Part03.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint2419 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,0] = (word 1444619687 1662317339 1508416424 848761934 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:606
+## AspisPinnedTerminalMain03Part03.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint2438 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:609
+## AspisPinnedTerminalMain03Part03.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint2457 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:612
+## AspisPinnedTerminalMain03Part03.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint2460 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:615
+## AspisPinnedTerminalMain03Part03.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint2462 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:618
+## AspisPinnedTerminalMain03Part03.lean:42
 
 ```lean
 theorem TerminalMain03Checkpoint2465 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0,1,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:621
+## AspisPinnedTerminalMain03Part03.lean:45
 
 ```lean
 theorem TerminalMain03Checkpoint2467 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:624
+## AspisPinnedTerminalMain03Part03.lean:48
 
 ```lean
 theorem TerminalMain03Checkpoint2468 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,1,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:627
+## AspisPinnedTerminalMain03Part03.lean:51
 
 ```lean
 theorem TerminalMain03Checkpoint2471 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,1,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:630
+## AspisPinnedTerminalMain03Part03.lean:54
 
 ```lean
 theorem TerminalMain03Checkpoint2473 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:633
+## AspisPinnedTerminalMain03Part03.lean:57
 
 ```lean
 theorem TerminalMain03Checkpoint2484 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1,0,0] = (word 996483628 902294233 525055081 331149983 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:636
+## AspisPinnedTerminalMain03Part03.lean:60
 
 ```lean
 theorem TerminalMain03Checkpoint2486 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,0,1] = (word 221484706 2076268165 544804283 164708569 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:639
+## AspisPinnedTerminalMain03Part03.lean:63
 
 ```lean
 theorem TerminalMain03Checkpoint2506 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:642
+## AspisPinnedTerminalMain03Part03.lean:66
 
 ```lean
 theorem TerminalMain03Checkpoint2525 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:645
+## AspisPinnedTerminalMain03Part03.lean:69
 
 ```lean
 theorem TerminalMain03Checkpoint2534 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:648
+## AspisPinnedTerminalMain03Part03.lean:72
 
 ```lean
 theorem TerminalMain03Checkpoint2540 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:651
+## AspisPinnedTerminalMain03Part03.lean:75
 
 ```lean
 theorem TerminalMain03Checkpoint2551 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1074758091 1301890333 1535603387 268966304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:654
+## AspisPinnedTerminalMain03Part03.lean:78
 
 ```lean
 theorem TerminalMain03Checkpoint2553 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,0] = (word 724404217 1750039911 1679326573 1589381648 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:657
+## AspisPinnedTerminalMain03Part03.lean:81
 
 ```lean
 theorem TerminalMain03Checkpoint2572 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:660
+## AspisPinnedTerminalMain03Part03.lean:84
 
 ```lean
 theorem TerminalMain03Checkpoint2591 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:663
+## AspisPinnedTerminalMain03Part03.lean:87
 
 ```lean
 theorem TerminalMain03Checkpoint2594 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:666
+## AspisPinnedTerminalMain03Part03.lean:90
 
 ```lean
 theorem TerminalMain03Checkpoint2596 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0,0,1,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:669
+## AspisPinnedTerminalMain03Part03.lean:93
 
 ```lean
 theorem TerminalMain03Checkpoint2599 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0,1,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:672
+## AspisPinnedTerminalMain03Part03.lean:96
 
 ```lean
 theorem TerminalMain03Checkpoint2601 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:675
+## AspisPinnedTerminalMain03Part03.lean:99
 
 ```lean
 theorem TerminalMain03Checkpoint2602 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,1,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:678
+## AspisPinnedTerminalMain03Part03.lean:102
 
 ```lean
 theorem TerminalMain03Checkpoint2605 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,1,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:681
+## AspisPinnedTerminalMain03Part03.lean:105
 
 ```lean
 theorem TerminalMain03Checkpoint2607 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:684
+## AspisPinnedTerminalMain03Part03.lean:108
 
 ```lean
 theorem TerminalMain03Checkpoint2618 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1228142725 1472383458 1581877089 1404694683 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:687
+## AspisPinnedTerminalMain03Part03.lean:111
 
 ```lean
 theorem TerminalMain03Checkpoint2620 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,0,0,0,1,1] = (word 1487939942 1099117952 898670250 327483019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:690
+## AspisPinnedTerminalMain03Part03.lean:114
 
 ```lean
 theorem TerminalMain03Checkpoint2643 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:693
+## AspisPinnedTerminalMain03Part03.lean:117
 
 ```lean
 theorem TerminalMain03Checkpoint2662 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:696
+## AspisPinnedTerminalMain03Part03.lean:120
 
 ```lean
 theorem TerminalMain03Checkpoint2667 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:699
+## AspisPinnedTerminalMain03Part03.lean:123
 
 ```lean
 theorem TerminalMain03Checkpoint2669 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:702
+## AspisPinnedTerminalMain03Part03.lean:126
 
 ```lean
 theorem TerminalMain03Checkpoint2680 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0] = (word 1374647139 526435038 573125809 701194899 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:705
+## AspisPinnedTerminalMain03Part03.lean:129
 
 ```lean
 theorem TerminalMain03Checkpoint2682 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,0] = (word 1453094925 1742261459 103807414 1009319171 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:708
+## AspisPinnedTerminalMain03Part03.lean:132
 
 ```lean
 theorem TerminalMain03Checkpoint2701 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:711
+## AspisPinnedTerminalMain03Part03.lean:135
 
 ```lean
 theorem TerminalMain03Checkpoint2720 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:714
+## AspisPinnedTerminalMain03Part03.lean:138
 
 ```lean
 theorem TerminalMain03Checkpoint2723 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,1] = (word 859600618 71710427 294208540 1977922308 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:717
+## AspisPinnedTerminalMain03Part03.lean:141
 
 ```lean
 theorem TerminalMain03Checkpoint2726 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:720
+## AspisPinnedTerminalMain03Part03.lean:144
 
 ```lean
 theorem TerminalMain03Checkpoint2728 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:723
+## AspisPinnedTerminalMain03Part03.lean:147
 
 ```lean
 theorem TerminalMain03Checkpoint2739 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1,0,0] = (word 1414070034 1451726187 331889785 1821075813 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:726
+## AspisPinnedTerminalMain03Part03.lean:150
 
 ```lean
 theorem TerminalMain03Checkpoint2741 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,0,1] = (word 1772230732 1583248933 189139872 1508832489 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:729
+## AspisPinnedTerminalMain03Part03.lean:153
 
 ```lean
 theorem TerminalMain03Checkpoint2761 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:732
+## AspisPinnedTerminalMain03Part03.lean:156
 
 ```lean
 theorem TerminalMain03Checkpoint2780 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:735
+## AspisPinnedTerminalMain03Part03.lean:159
 
 ```lean
 theorem TerminalMain03Checkpoint2785 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:738
+## AspisPinnedTerminalMain03Part03.lean:162
 
 ```lean
 theorem TerminalMain03Checkpoint2787 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:741
+## AspisPinnedTerminalMain03Part03.lean:165
 
 ```lean
 theorem TerminalMain03Checkpoint2798 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0,0,0] = (word 1845960864 1046907877 378985291 1380322010 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:744
+## AspisPinnedTerminalMain03Part03.lean:168
 
 ```lean
 theorem TerminalMain03Checkpoint2800 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,0] = (word 1045556823 171378539 1880297471 1319384557 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:747
+## AspisPinnedTerminalMain03Part03.lean:171
 
 ```lean
 theorem TerminalMain03Checkpoint2819 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1961596705 1671665203 1450748989 1668228379 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:750
+## AspisPinnedTerminalMain03Part03.lean:174
 
 ```lean
 theorem TerminalMain03Checkpoint2838 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 847455413 1710259060 735325607 1257590811 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:753
+## AspisPinnedTerminalMain03Part03.lean:177
 
 ```lean
 theorem TerminalMain03Checkpoint2841 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,0,1] = (word 1489493498 1348785207 1592620372 481070051 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:756
+## AspisPinnedTerminalMain03Part03.lean:180
 
 ```lean
 theorem TerminalMain03Checkpoint2844 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:759
+## AspisPinnedTerminalMain03Part03.lean:183
 
 ```lean
 theorem TerminalMain03Checkpoint2846 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:762
+## AspisPinnedTerminalMain03Part03.lean:186
 
 ```lean
 theorem TerminalMain03Checkpoint2857 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1,0,0] = (word 1159562831 38098537 246193069 1695084985 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:765
+## AspisPinnedTerminalMain03Part03.lean:189
 
 ```lean
 theorem TerminalMain03Checkpoint2859 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,0,1,0,0,1,1] = (word 2112524348 1640397266 211681944 1390675765 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:768
+## AspisPinnedTerminalMain03Part03.lean:192
 
 ```lean
 theorem TerminalMain03Checkpoint2883 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:771
+## AspisPinnedTerminalMain03Part03.lean:195
 
 ```lean
 theorem TerminalMain03Checkpoint2902 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:774
+## AspisPinnedTerminalMain03Part03.lean:198
 
 ```lean
 theorem TerminalMain03Checkpoint2907 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:777
+## AspisPinnedTerminalMain03Part04.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint2909 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:780
+## AspisPinnedTerminalMain03Part04.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint2920 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0] = (word 1117345171 1075674400 1431201325 69099841 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:783
+## AspisPinnedTerminalMain03Part04.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint2922 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0] = (word 960406128 1212239074 303933637 123756477 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:786
+## AspisPinnedTerminalMain03Part04.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint2941 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:789
+## AspisPinnedTerminalMain03Part04.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint2960 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:792
+## AspisPinnedTerminalMain03Part04.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint2963 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,0,1] = (word 746154026 1823628639 1962567256 1646016871 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:795
+## AspisPinnedTerminalMain03Part04.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint2966 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:798
+## AspisPinnedTerminalMain03Part04.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint2968 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:801
+## AspisPinnedTerminalMain03Part04.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint2979 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1,0,0] = (word 1871059489 1530519369 560329138 1196420326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:804
+## AspisPinnedTerminalMain03Part04.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint2981 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,1] = (word 2122415289 1763380162 1467260045 233835737 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:807
+## AspisPinnedTerminalMain03Part04.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint3001 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:810
+## AspisPinnedTerminalMain03Part04.lean:42
 
 ```lean
 theorem TerminalMain03Checkpoint3020 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:813
+## AspisPinnedTerminalMain03Part04.lean:45
 
 ```lean
 theorem TerminalMain03Checkpoint3025 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:816
+## AspisPinnedTerminalMain03Part04.lean:48
 
 ```lean
 theorem TerminalMain03Checkpoint3027 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:819
+## AspisPinnedTerminalMain03Part04.lean:51
 
 ```lean
 theorem TerminalMain03Checkpoint3038 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0] = (word 1119035675 844376477 1381466417 1508608232 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:822
+## AspisPinnedTerminalMain03Part04.lean:54
 
 ```lean
 theorem TerminalMain03Checkpoint3040 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,0] = (word 1740804116 356291063 289657516 1257152018 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:825
+## AspisPinnedTerminalMain03Part04.lean:57
 
 ```lean
 theorem TerminalMain03Checkpoint3059 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1843125828 448454795 986457719 2007967904 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:828
+## AspisPinnedTerminalMain03Part04.lean:60
 
 ```lean
 theorem TerminalMain03Checkpoint3078 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 1195345949 1138401693 305853675 1794120729 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:831
+## AspisPinnedTerminalMain03Part04.lean:63
 
 ```lean
 theorem TerminalMain03Checkpoint3081 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,1] = (word 1806821419 1023324292 362332786 1840061973 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:834
+## AspisPinnedTerminalMain03Part04.lean:66
 
 ```lean
 theorem TerminalMain03Checkpoint3084 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:837
+## AspisPinnedTerminalMain03Part04.lean:69
 
 ```lean
 theorem TerminalMain03Checkpoint3086 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:840
+## AspisPinnedTerminalMain03Part04.lean:72
 
 ```lean
 theorem TerminalMain03Checkpoint3097 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1,0,0] = (word 1156556329 589813578 1557000834 269439590 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:843
+## AspisPinnedTerminalMain03Part04.lean:75
 
 ```lean
 theorem TerminalMain03Checkpoint3099 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,0,1,0,0,1,1] = (word 1882158184 2139769719 1994605697 469793352 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:846
+## AspisPinnedTerminalMain03Part04.lean:78
 
 ```lean
 theorem TerminalMain03Checkpoint3123 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:849
+## AspisPinnedTerminalMain03Part04.lean:81
 
 ```lean
 theorem TerminalMain03Checkpoint3142 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:852
+## AspisPinnedTerminalMain03Part04.lean:84
 
 ```lean
 theorem TerminalMain03Checkpoint3147 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:855
+## AspisPinnedTerminalMain03Part04.lean:87
 
 ```lean
 theorem TerminalMain03Checkpoint3149 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:858
+## AspisPinnedTerminalMain03Part04.lean:90
 
 ```lean
 theorem TerminalMain03Checkpoint3160 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0] = (word 963336993 1778563580 844569625 1444219613 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:861
+## AspisPinnedTerminalMain03Part04.lean:93
 
 ```lean
 theorem TerminalMain03Checkpoint3162 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,0] = (word 1591238199 649019953 1541794232 1178732887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:864
+## AspisPinnedTerminalMain03Part04.lean:96
 
 ```lean
 theorem TerminalMain03Checkpoint3181 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:867
+## AspisPinnedTerminalMain03Part04.lean:99
 
 ```lean
 theorem TerminalMain03Checkpoint3200 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:870
+## AspisPinnedTerminalMain03Part04.lean:102
 
 ```lean
 theorem TerminalMain03Checkpoint3203 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,1] = (word 185718038 1613477660 812816803 253673574 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:873
+## AspisPinnedTerminalMain03Part04.lean:105
 
 ```lean
 theorem TerminalMain03Checkpoint3206 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:876
+## AspisPinnedTerminalMain03Part04.lean:108
 
 ```lean
 theorem TerminalMain03Checkpoint3208 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:879
+## AspisPinnedTerminalMain03Part04.lean:111
 
 ```lean
 theorem TerminalMain03Checkpoint3219 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,0,0] = (word 929310122 2103865779 845328864 436306259 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:882
+## AspisPinnedTerminalMain03Part04.lean:114
 
 ```lean
 theorem TerminalMain03Checkpoint3221 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,0,1] = (word 586827419 2145816828 512739423 377115270 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:885
+## AspisPinnedTerminalMain03Part04.lean:117
 
 ```lean
 theorem TerminalMain03Checkpoint3241 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:888
+## AspisPinnedTerminalMain03Part04.lean:120
 
 ```lean
 theorem TerminalMain03Checkpoint3260 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:891
+## AspisPinnedTerminalMain03Part04.lean:123
 
 ```lean
 theorem TerminalMain03Checkpoint3265 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:894
+## AspisPinnedTerminalMain03Part04.lean:126
 
 ```lean
 theorem TerminalMain03Checkpoint3267 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:897
+## AspisPinnedTerminalMain03Part04.lean:129
 
 ```lean
 theorem TerminalMain03Checkpoint3278 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0,0,0] = (word 1519931912 1818274911 578497539 1549908554 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:900
+## AspisPinnedTerminalMain03Part04.lean:132
 
 ```lean
 theorem TerminalMain03Checkpoint3280 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,0] = (word 1614015094 771837444 934605522 830249727 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:903
+## AspisPinnedTerminalMain03Part04.lean:135
 
 ```lean
 theorem TerminalMain03Checkpoint3299 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 567716714 1897195225 373609567 1820460976 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:906
+## AspisPinnedTerminalMain03Part04.lean:138
 
 ```lean
 theorem TerminalMain03Checkpoint3318 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 806508009 336772464 1459937809 17167198 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:909
+## AspisPinnedTerminalMain03Part04.lean:141
 
 ```lean
 theorem TerminalMain03Checkpoint3321 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,0,1] = (word 827150970 508913770 144621872 1861085676 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:912
+## AspisPinnedTerminalMain03Part04.lean:144
 
 ```lean
 theorem TerminalMain03Checkpoint3324 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:915
+## AspisPinnedTerminalMain03Part04.lean:147
 
 ```lean
 theorem TerminalMain03Checkpoint3326 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:918
+## AspisPinnedTerminalMain03Part04.lean:150
 
 ```lean
 theorem TerminalMain03Checkpoint3337 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1,0,0] = (word 1925129701 1100480457 1217637310 1619108137 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:921
+## AspisPinnedTerminalMain03Part04.lean:153
 
 ```lean
 theorem TerminalMain03Checkpoint3339 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,0,1,0,0,1,1] = (word 1348256836 1555808512 16640730 1481978751 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:924
+## AspisPinnedTerminalMain03Part04.lean:156
 
 ```lean
 theorem TerminalMain03Checkpoint3363 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:927
+## AspisPinnedTerminalMain03Part04.lean:159
 
 ```lean
 theorem TerminalMain03Checkpoint3382 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:930
+## AspisPinnedTerminalMain03Part04.lean:162
 
 ```lean
 theorem TerminalMain03Checkpoint3387 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:933
+## AspisPinnedTerminalMain03Part04.lean:165
 
 ```lean
 theorem TerminalMain03Checkpoint3389 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:936
+## AspisPinnedTerminalMain03Part04.lean:168
 
 ```lean
 theorem TerminalMain03Checkpoint3397 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0] = (word 1447464825 415540644 785686062 1993452421 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:939
+## AspisPinnedTerminalMain03Part04.lean:171
 
 ```lean
 theorem TerminalMain03Checkpoint3399 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,0] = (word 1444619687 1662317339 1508416424 848761934 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:942
+## AspisPinnedTerminalMain03Part04.lean:174
 
 ```lean
 theorem TerminalMain03Checkpoint3418 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:945
+## AspisPinnedTerminalMain03Part04.lean:177
 
 ```lean
 theorem TerminalMain03Checkpoint3437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:948
+## AspisPinnedTerminalMain03Part04.lean:180
 
 ```lean
 theorem TerminalMain03Checkpoint3440 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:951
+## AspisPinnedTerminalMain03Part04.lean:183
 
 ```lean
 theorem TerminalMain03Checkpoint3443 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:954
+## AspisPinnedTerminalMain03Part04.lean:186
 
 ```lean
 theorem TerminalMain03Checkpoint3445 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:957
+## AspisPinnedTerminalMain03Part04.lean:189
 
 ```lean
 theorem TerminalMain03Checkpoint3453 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1,0,0] = (word 996483628 902294233 525055081 331149983 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:960
+## AspisPinnedTerminalMain03Part04.lean:192
 
 ```lean
 theorem TerminalMain03Checkpoint3455 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,0,1] = (word 221484706 2076268165 544804283 164708569 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:963
+## AspisPinnedTerminalMain03Part04.lean:195
 
 ```lean
 theorem TerminalMain03Checkpoint3475 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:966
+## AspisPinnedTerminalMain03Part04.lean:198
 
 ```lean
 theorem TerminalMain03Checkpoint3494 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:969
+## AspisPinnedTerminalMain03Part05.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint3499 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:972
+## AspisPinnedTerminalMain03Part05.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint3501 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:975
+## AspisPinnedTerminalMain03Part05.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint3509 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0] = (word 1074758091 1301890333 1535603387 268966304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:978
+## AspisPinnedTerminalMain03Part05.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint3511 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,0] = (word 724404217 1750039911 1679326573 1589381648 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:981
+## AspisPinnedTerminalMain03Part05.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint3530 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:984
+## AspisPinnedTerminalMain03Part05.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint3549 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:987
+## AspisPinnedTerminalMain03Part05.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint3552 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,0,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:990
+## AspisPinnedTerminalMain03Part05.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint3555 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:993
+## AspisPinnedTerminalMain03Part05.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint3557 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:996
+## AspisPinnedTerminalMain03Part05.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint3565 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1,0,0] = (word 1228142725 1472383458 1581877089 1404694683 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:999
+## AspisPinnedTerminalMain03Part05.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint3567 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0,1,1,1,1,1,0,0,1,1] = (word 1487939942 1099117952 898670250 327483019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1002
+## AspisPinnedTerminalMain03Part05.lean:42
 
 ```lean
 theorem TerminalMain03Checkpoint3576 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,0] = (word 773558881 299391541 861453240 1640924218 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1005
+## AspisPinnedTerminalMain03Part05.lean:45
 
 ```lean
 theorem TerminalMain03Checkpoint3629 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0] = (word 1198581821 811853193 490608870 2116136602 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1008
+## AspisPinnedTerminalMain03Part05.lean:48
 
 ```lean
 theorem TerminalMain03Checkpoint3639 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 883338063 1673867301 455838401 1718448616 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1011
+## AspisPinnedTerminalMain03Part05.lean:51
 
 ```lean
 theorem TerminalMain03Checkpoint3647 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1884100251 1652304605 1203065778 623459750 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1014
+## AspisPinnedTerminalMain03Part05.lean:54
 
 ```lean
 theorem TerminalMain03Checkpoint3655 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 1453455420 240007496 1724927996 900177136 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1017
+## AspisPinnedTerminalMain03Part05.lean:57
 
 ```lean
 theorem TerminalMain03Checkpoint3663 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0] = (word 367202555 1474829084 1100293957 1918999086 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1020
+## AspisPinnedTerminalMain03Part05.lean:60
 
 ```lean
 theorem TerminalMain03Checkpoint3671 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,0,0,0,0,0,0] = (word 1437507467 1321141780 1326861944 31394816 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1023
+## AspisPinnedTerminalMain03Part05.lean:63
 
 ```lean
 theorem TerminalMain03Checkpoint3679 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,0,0,0,0] = (word 1744113402 1740216279 2020290677 542983902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1026
+## AspisPinnedTerminalMain03Part05.lean:66
 
 ```lean
 theorem TerminalMain03Checkpoint3687 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,0,0] = (word 411678771 85044007 1903468933 2095967641 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1029
+## AspisPinnedTerminalMain03Part05.lean:69
 
 ```lean
 theorem TerminalMain03Checkpoint3714 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1,0,1,0,0,0] = (word 1125093005 97587221 1109894024 1575805410 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1032
+## AspisPinnedTerminalMain03Part05.lean:72
 
 ```lean
 theorem TerminalMain03Checkpoint3723 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,0,1,1,1,1] = (word 172635571 1505931643 30174238 191379816 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1035
+## AspisPinnedTerminalMain03Part05.lean:75
 
 ```lean
 theorem TerminalMain03Checkpoint3739 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1038
+## AspisPinnedTerminalMain03Part05.lean:78
 
 ```lean
 theorem TerminalMain03Checkpoint3754 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1041
+## AspisPinnedTerminalMain03Part05.lean:81
 
 ```lean
 theorem TerminalMain03Checkpoint3769 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1044
+## AspisPinnedTerminalMain03Part05.lean:84
 
 ```lean
 theorem TerminalMain03Checkpoint3784 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1047
+## AspisPinnedTerminalMain03Part05.lean:87
 
 ```lean
 theorem TerminalMain03Checkpoint3791 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1050
+## AspisPinnedTerminalMain03Part05.lean:90
 
 ```lean
 theorem TerminalMain03Checkpoint3795 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1053
+## AspisPinnedTerminalMain03Part05.lean:93
 
 ```lean
 theorem TerminalMain03Checkpoint3799 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 1244356874 1369535135 1378502034 1601402085 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1056
+## AspisPinnedTerminalMain03Part05.lean:96
 
 ```lean
 theorem TerminalMain03Checkpoint3801 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 725330027 1072593185 1001143529 1486121139 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1059
+## AspisPinnedTerminalMain03Part05.lean:99
 
 ```lean
 theorem TerminalMain03Checkpoint3811 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1062
+## AspisPinnedTerminalMain03Part05.lean:102
 
 ```lean
 theorem TerminalMain03Checkpoint3826 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1065
+## AspisPinnedTerminalMain03Part05.lean:105
 
 ```lean
 theorem TerminalMain03Checkpoint3841 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1068
+## AspisPinnedTerminalMain03Part05.lean:108
 
 ```lean
 theorem TerminalMain03Checkpoint3856 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1071
+## AspisPinnedTerminalMain03Part05.lean:111
 
 ```lean
 theorem TerminalMain03Checkpoint3863 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1074
+## AspisPinnedTerminalMain03Part05.lean:114
 
 ```lean
 theorem TerminalMain03Checkpoint3868 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1077
+## AspisPinnedTerminalMain03Part05.lean:117
 
 ```lean
 theorem TerminalMain03Checkpoint3872 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 968558146 183364719 1654399846 1471391818 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1080
+## AspisPinnedTerminalMain03Part05.lean:120
 
 ```lean
 theorem TerminalMain03Checkpoint3874 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1954556160 1934198439 2094793991 1605521350 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1083
+## AspisPinnedTerminalMain03Part05.lean:123
 
 ```lean
 theorem TerminalMain03Checkpoint3885 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1086
+## AspisPinnedTerminalMain03Part05.lean:126
 
 ```lean
 theorem TerminalMain03Checkpoint3900 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1089
+## AspisPinnedTerminalMain03Part05.lean:129
 
 ```lean
 theorem TerminalMain03Checkpoint3915 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1092
+## AspisPinnedTerminalMain03Part05.lean:132
 
 ```lean
 theorem TerminalMain03Checkpoint3930 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1095
+## AspisPinnedTerminalMain03Part05.lean:135
 
 ```lean
 theorem TerminalMain03Checkpoint3937 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1098
+## AspisPinnedTerminalMain03Part05.lean:138
 
 ```lean
 theorem TerminalMain03Checkpoint3941 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1101
+## AspisPinnedTerminalMain03Part05.lean:141
 
 ```lean
 theorem TerminalMain03Checkpoint3945 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1233670054 1805570552 163451080 1392765680 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1104
+## AspisPinnedTerminalMain03Part05.lean:144
 
 ```lean
 theorem TerminalMain03Checkpoint3947 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 2050695779 384532354 1622718567 1455657725 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1107
+## AspisPinnedTerminalMain03Part05.lean:147
 
 ```lean
 theorem TerminalMain03Checkpoint3957 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1110
+## AspisPinnedTerminalMain03Part05.lean:150
 
 ```lean
 theorem TerminalMain03Checkpoint3972 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1113
+## AspisPinnedTerminalMain03Part05.lean:153
 
 ```lean
 theorem TerminalMain03Checkpoint3987 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1116
+## AspisPinnedTerminalMain03Part05.lean:156
 
 ```lean
 theorem TerminalMain03Checkpoint4002 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1119
+## AspisPinnedTerminalMain03Part05.lean:159
 
 ```lean
 theorem TerminalMain03Checkpoint4009 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1122
+## AspisPinnedTerminalMain03Part05.lean:162
 
 ```lean
 theorem TerminalMain03Checkpoint4014 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1125
+## AspisPinnedTerminalMain03Part05.lean:165
 
 ```lean
 theorem TerminalMain03Checkpoint4018 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1705688082 1725844932 1479528558 1973427987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1128
+## AspisPinnedTerminalMain03Part05.lean:168
 
 ```lean
 theorem TerminalMain03Checkpoint4020 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1226064309 1639066958 1201747437 1236710326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1131
+## AspisPinnedTerminalMain03Part05.lean:171
 
 ```lean
 theorem TerminalMain03Checkpoint4060 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1134
+## AspisPinnedTerminalMain03Part05.lean:174
 
 ```lean
 theorem TerminalMain03Checkpoint4079 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1137
+## AspisPinnedTerminalMain03Part05.lean:177
 
 ```lean
 theorem TerminalMain03Checkpoint4084 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1140
+## AspisPinnedTerminalMain03Part05.lean:180
 
 ```lean
 theorem TerminalMain03Checkpoint4086 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1143
+## AspisPinnedTerminalMain03Part05.lean:183
 
 ```lean
 theorem TerminalMain03Checkpoint4094 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1447464825 415540644 785686062 1993452421 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1146
+## AspisPinnedTerminalMain03Part05.lean:186
 
 ```lean
 theorem TerminalMain03Checkpoint4096 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,0] = (word 1444619687 1662317339 1508416424 848761934 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1149
+## AspisPinnedTerminalMain03Part05.lean:189
 
 ```lean
 theorem TerminalMain03Checkpoint4115 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1152
+## AspisPinnedTerminalMain03Part05.lean:192
 
 ```lean
 theorem TerminalMain03Checkpoint4134 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1155
+## AspisPinnedTerminalMain03Part05.lean:195
 
 ```lean
 theorem TerminalMain03Checkpoint4137 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1158
+## AspisPinnedTerminalMain03Part05.lean:198
 
 ```lean
 theorem TerminalMain03Checkpoint4140 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1161
+## AspisPinnedTerminalMain03Part06.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint4142 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1164
+## AspisPinnedTerminalMain03Part06.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint4150 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 996483628 902294233 525055081 331149983 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1167
+## AspisPinnedTerminalMain03Part06.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint4152 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,0,1] = (word 221484706 2076268165 544804283 164708569 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1170
+## AspisPinnedTerminalMain03Part06.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint4172 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1173
+## AspisPinnedTerminalMain03Part06.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint4191 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1176
+## AspisPinnedTerminalMain03Part06.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint4196 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1179
+## AspisPinnedTerminalMain03Part06.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint4198 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1182
+## AspisPinnedTerminalMain03Part06.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint4206 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1074758091 1301890333 1535603387 268966304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1185
+## AspisPinnedTerminalMain03Part06.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint4208 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,0] = (word 724404217 1750039911 1679326573 1589381648 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1188
+## AspisPinnedTerminalMain03Part06.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint4227 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1191
+## AspisPinnedTerminalMain03Part06.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint4246 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1194
+## AspisPinnedTerminalMain03Part06.lean:42
 
 ```lean
 theorem TerminalMain03Checkpoint4249 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1197
+## AspisPinnedTerminalMain03Part06.lean:45
 
 ```lean
 theorem TerminalMain03Checkpoint4252 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1200
+## AspisPinnedTerminalMain03Part06.lean:48
 
 ```lean
 theorem TerminalMain03Checkpoint4254 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1203
+## AspisPinnedTerminalMain03Part06.lean:51
 
 ```lean
 theorem TerminalMain03Checkpoint4262 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1228142725 1472383458 1581877089 1404694683 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1206
+## AspisPinnedTerminalMain03Part06.lean:54
 
 ```lean
 theorem TerminalMain03Checkpoint4264 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0,1,1,1,0,0,0,1,1] = (word 1487939942 1099117952 898670250 327483019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1209
+## AspisPinnedTerminalMain03Part06.lean:57
 
 ```lean
 theorem TerminalMain03Checkpoint4285 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,0] = (word 970999976 1095171778 1241369432 328062689 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1212
+## AspisPinnedTerminalMain03Part06.lean:60
 
 ```lean
 theorem TerminalMain03Checkpoint4290 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0,1,1,1,1,1,1] = (word 1299241157 1408979067 1164869480 1495981853 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1215
+## AspisPinnedTerminalMain03Part06.lean:63
 
 ```lean
 theorem TerminalMain03Checkpoint4296 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,0] = (word 396190346 690944295 1873717441 180981150 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1218
+## AspisPinnedTerminalMain03Part06.lean:66
 
 ```lean
 theorem TerminalMain03Checkpoint4308 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1221
+## AspisPinnedTerminalMain03Part06.lean:69
 
 ```lean
 theorem TerminalMain03Checkpoint4323 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1224
+## AspisPinnedTerminalMain03Part06.lean:72
 
 ```lean
 theorem TerminalMain03Checkpoint4338 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1227
+## AspisPinnedTerminalMain03Part06.lean:75
 
 ```lean
 theorem TerminalMain03Checkpoint4353 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1230
+## AspisPinnedTerminalMain03Part06.lean:78
 
 ```lean
 theorem TerminalMain03Checkpoint4360 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1233
+## AspisPinnedTerminalMain03Part06.lean:81
 
 ```lean
 theorem TerminalMain03Checkpoint4364 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1236
+## AspisPinnedTerminalMain03Part06.lean:84
 
 ```lean
 theorem TerminalMain03Checkpoint4368 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 1244356874 1369535135 1378502034 1601402085 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1239
+## AspisPinnedTerminalMain03Part06.lean:87
 
 ```lean
 theorem TerminalMain03Checkpoint4370 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 725330027 1072593185 1001143529 1486121139 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1242
+## AspisPinnedTerminalMain03Part06.lean:90
 
 ```lean
 theorem TerminalMain03Checkpoint4380 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1245
+## AspisPinnedTerminalMain03Part06.lean:93
 
 ```lean
 theorem TerminalMain03Checkpoint4395 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1248
+## AspisPinnedTerminalMain03Part06.lean:96
 
 ```lean
 theorem TerminalMain03Checkpoint4410 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1251
+## AspisPinnedTerminalMain03Part06.lean:99
 
 ```lean
 theorem TerminalMain03Checkpoint4425 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1254
+## AspisPinnedTerminalMain03Part06.lean:102
 
 ```lean
 theorem TerminalMain03Checkpoint4432 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1257
+## AspisPinnedTerminalMain03Part06.lean:105
 
 ```lean
 theorem TerminalMain03Checkpoint4437 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1260
+## AspisPinnedTerminalMain03Part06.lean:108
 
 ```lean
 theorem TerminalMain03Checkpoint4441 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 968558146 183364719 1654399846 1471391818 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1263
+## AspisPinnedTerminalMain03Part06.lean:111
 
 ```lean
 theorem TerminalMain03Checkpoint4443 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1954556160 1934198439 2094793991 1605521350 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1266
+## AspisPinnedTerminalMain03Part06.lean:114
 
 ```lean
 theorem TerminalMain03Checkpoint4454 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1269
+## AspisPinnedTerminalMain03Part06.lean:117
 
 ```lean
 theorem TerminalMain03Checkpoint4469 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1272
+## AspisPinnedTerminalMain03Part06.lean:120
 
 ```lean
 theorem TerminalMain03Checkpoint4484 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1275
+## AspisPinnedTerminalMain03Part06.lean:123
 
 ```lean
 theorem TerminalMain03Checkpoint4499 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1278
+## AspisPinnedTerminalMain03Part06.lean:126
 
 ```lean
 theorem TerminalMain03Checkpoint4506 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1281
+## AspisPinnedTerminalMain03Part06.lean:129
 
 ```lean
 theorem TerminalMain03Checkpoint4510 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1284
+## AspisPinnedTerminalMain03Part06.lean:132
 
 ```lean
 theorem TerminalMain03Checkpoint4514 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1233670054 1805570552 163451080 1392765680 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1287
+## AspisPinnedTerminalMain03Part06.lean:135
 
 ```lean
 theorem TerminalMain03Checkpoint4516 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 2050695779 384532354 1622718567 1455657725 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1290
+## AspisPinnedTerminalMain03Part06.lean:138
 
 ```lean
 theorem TerminalMain03Checkpoint4526 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1293
+## AspisPinnedTerminalMain03Part06.lean:141
 
 ```lean
 theorem TerminalMain03Checkpoint4541 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1296
+## AspisPinnedTerminalMain03Part06.lean:144
 
 ```lean
 theorem TerminalMain03Checkpoint4556 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1299
+## AspisPinnedTerminalMain03Part06.lean:147
 
 ```lean
 theorem TerminalMain03Checkpoint4571 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1302
+## AspisPinnedTerminalMain03Part06.lean:150
 
 ```lean
 theorem TerminalMain03Checkpoint4578 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1305
+## AspisPinnedTerminalMain03Part06.lean:153
 
 ```lean
 theorem TerminalMain03Checkpoint4583 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1308
+## AspisPinnedTerminalMain03Part06.lean:156
 
 ```lean
 theorem TerminalMain03Checkpoint4587 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1705688082 1725844932 1479528558 1973427987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1311
+## AspisPinnedTerminalMain03Part06.lean:159
 
 ```lean
 theorem TerminalMain03Checkpoint4589 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1226064309 1639066958 1201747437 1236710326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1314
+## AspisPinnedTerminalMain03Part06.lean:162
 
 ```lean
 theorem TerminalMain03Checkpoint4628 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1317
+## AspisPinnedTerminalMain03Part06.lean:165
 
 ```lean
 theorem TerminalMain03Checkpoint4647 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1320
+## AspisPinnedTerminalMain03Part06.lean:168
 
 ```lean
 theorem TerminalMain03Checkpoint4652 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1323
+## AspisPinnedTerminalMain03Part06.lean:171
 
 ```lean
 theorem TerminalMain03Checkpoint4654 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1326
+## AspisPinnedTerminalMain03Part06.lean:174
 
 ```lean
 theorem TerminalMain03Checkpoint4662 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1447464825 415540644 785686062 1993452421 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1329
+## AspisPinnedTerminalMain03Part06.lean:177
 
 ```lean
 theorem TerminalMain03Checkpoint4664 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,0] = (word 1444619687 1662317339 1508416424 848761934 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1332
+## AspisPinnedTerminalMain03Part06.lean:180
 
 ```lean
 theorem TerminalMain03Checkpoint4683 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1335
+## AspisPinnedTerminalMain03Part06.lean:183
 
 ```lean
 theorem TerminalMain03Checkpoint4702 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1338
+## AspisPinnedTerminalMain03Part06.lean:186
 
 ```lean
 theorem TerminalMain03Checkpoint4705 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1341
+## AspisPinnedTerminalMain03Part06.lean:189
 
 ```lean
 theorem TerminalMain03Checkpoint4708 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1344
+## AspisPinnedTerminalMain03Part06.lean:192
 
 ```lean
 theorem TerminalMain03Checkpoint4710 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1347
+## AspisPinnedTerminalMain03Part06.lean:195
 
 ```lean
 theorem TerminalMain03Checkpoint4718 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 996483628 902294233 525055081 331149983 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1350
+## AspisPinnedTerminalMain03Part06.lean:198
 
 ```lean
 theorem TerminalMain03Checkpoint4720 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,0,1] = (word 221484706 2076268165 544804283 164708569 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1353
+## AspisPinnedTerminalMain03Part07.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint4740 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1356
+## AspisPinnedTerminalMain03Part07.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint4759 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1359
+## AspisPinnedTerminalMain03Part07.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint4764 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1362
+## AspisPinnedTerminalMain03Part07.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint4766 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1365
+## AspisPinnedTerminalMain03Part07.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint4774 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1074758091 1301890333 1535603387 268966304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1368
+## AspisPinnedTerminalMain03Part07.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint4776 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,0] = (word 724404217 1750039911 1679326573 1589381648 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1371
+## AspisPinnedTerminalMain03Part07.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint4795 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1374
+## AspisPinnedTerminalMain03Part07.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint4814 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1377
+## AspisPinnedTerminalMain03Part07.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint4817 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1380
+## AspisPinnedTerminalMain03Part07.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint4820 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1383
+## AspisPinnedTerminalMain03Part07.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint4822 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1386
+## AspisPinnedTerminalMain03Part07.lean:42
 
 ```lean
 theorem TerminalMain03Checkpoint4830 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1228142725 1472383458 1581877089 1404694683 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1389
+## AspisPinnedTerminalMain03Part07.lean:45
 
 ```lean
 theorem TerminalMain03Checkpoint4832 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0,1,1,1,0,0,0,1,1] = (word 1487939942 1099117952 898670250 327483019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1392
+## AspisPinnedTerminalMain03Part07.lean:48
 
 ```lean
 theorem TerminalMain03Checkpoint4852 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,0] = (word 997353398 675864710 306584939 253017123 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1395
+## AspisPinnedTerminalMain03Part07.lean:51
 
 ```lean
 theorem TerminalMain03Checkpoint4857 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [0,1,1,1,1,1,1] = (word 63006928 1561532490 286437579 623179673 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1398
+## AspisPinnedTerminalMain03Part07.lean:54
 
 ```lean
 theorem TerminalMain03Checkpoint4875 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1401
+## AspisPinnedTerminalMain03Part07.lean:57
 
 ```lean
 theorem TerminalMain03Checkpoint4890 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1404
+## AspisPinnedTerminalMain03Part07.lean:60
 
 ```lean
 theorem TerminalMain03Checkpoint4905 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1407
+## AspisPinnedTerminalMain03Part07.lean:63
 
 ```lean
 theorem TerminalMain03Checkpoint4920 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1410
+## AspisPinnedTerminalMain03Part07.lean:66
 
 ```lean
 theorem TerminalMain03Checkpoint4927 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1413
+## AspisPinnedTerminalMain03Part07.lean:69
 
 ```lean
 theorem TerminalMain03Checkpoint4931 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0] = (word 1459256869 1592370040 253319375 2077584485 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1416
+## AspisPinnedTerminalMain03Part07.lean:72
 
 ```lean
 theorem TerminalMain03Checkpoint4935 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,0,0,0] = (word 1244356874 1369535135 1378502034 1601402085 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1419
+## AspisPinnedTerminalMain03Part07.lean:75
 
 ```lean
 theorem TerminalMain03Checkpoint4937 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,0] = (word 725330027 1072593185 1001143529 1486121139 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1422
+## AspisPinnedTerminalMain03Part07.lean:78
 
 ```lean
 theorem TerminalMain03Checkpoint4947 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1425
+## AspisPinnedTerminalMain03Part07.lean:81
 
 ```lean
 theorem TerminalMain03Checkpoint4962 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1428
+## AspisPinnedTerminalMain03Part07.lean:84
 
 ```lean
 theorem TerminalMain03Checkpoint4977 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1431
+## AspisPinnedTerminalMain03Part07.lean:87
 
 ```lean
 theorem TerminalMain03Checkpoint4992 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1434
+## AspisPinnedTerminalMain03Part07.lean:90
 
 ```lean
 theorem TerminalMain03Checkpoint4999 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0] = (word 70603851 465514879 1807700234 2004602768 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1437
+## AspisPinnedTerminalMain03Part07.lean:93
 
 ```lean
 theorem TerminalMain03Checkpoint5004 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0] = (word 227178283 1962907132 852172784 483118743 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1440
+## AspisPinnedTerminalMain03Part07.lean:96
 
 ```lean
 theorem TerminalMain03Checkpoint5008 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,1,0,0] = (word 968558146 183364719 1654399846 1471391818 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1443
+## AspisPinnedTerminalMain03Part07.lean:99
 
 ```lean
 theorem TerminalMain03Checkpoint5010 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,0,1] = (word 1954556160 1934198439 2094793991 1605521350 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1446
+## AspisPinnedTerminalMain03Part07.lean:102
 
 ```lean
 theorem TerminalMain03Checkpoint5021 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1449
+## AspisPinnedTerminalMain03Part07.lean:105
 
 ```lean
 theorem TerminalMain03Checkpoint5036 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1452
+## AspisPinnedTerminalMain03Part07.lean:108
 
 ```lean
 theorem TerminalMain03Checkpoint5051 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1455
+## AspisPinnedTerminalMain03Part07.lean:111
 
 ```lean
 theorem TerminalMain03Checkpoint5066 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1458
+## AspisPinnedTerminalMain03Part07.lean:114
 
 ```lean
 theorem TerminalMain03Checkpoint5073 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1461
+## AspisPinnedTerminalMain03Part07.lean:117
 
 ```lean
 theorem TerminalMain03Checkpoint5077 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0] = (word 2030899942 1592471294 1968648923 2097792369 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1464
+## AspisPinnedTerminalMain03Part07.lean:120
 
 ```lean
 theorem TerminalMain03Checkpoint5081 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,0,0,0] = (word 1233670054 1805570552 163451080 1392765680 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1467
+## AspisPinnedTerminalMain03Part07.lean:123
 
 ```lean
 theorem TerminalMain03Checkpoint5083 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,0] = (word 2050695779 384532354 1622718567 1455657725 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1470
+## AspisPinnedTerminalMain03Part07.lean:126
 
 ```lean
 theorem TerminalMain03Checkpoint5093 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 763534466 267787064 1503761976 2034996186 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1473
+## AspisPinnedTerminalMain03Part07.lean:129
 
 ```lean
 theorem TerminalMain03Checkpoint5108 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0] = (word 2077011894 97480276 1030356641 298337501 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1476
+## AspisPinnedTerminalMain03Part07.lean:132
 
 ```lean
 theorem TerminalMain03Checkpoint5123 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0] = (word 1049135583 1508779445 1973674810 1238459586 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1479
+## AspisPinnedTerminalMain03Part07.lean:135
 
 ```lean
 theorem TerminalMain03Checkpoint5138 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,0] = (word 73011802 437100980 139913395 1633000101 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1482
+## AspisPinnedTerminalMain03Part07.lean:138
 
 ```lean
 theorem TerminalMain03Checkpoint5145 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0] = (word 1432093142 1987228221 486813648 385974035 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1485
+## AspisPinnedTerminalMain03Part07.lean:141
 
 ```lean
 theorem TerminalMain03Checkpoint5150 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0] = (word 1566611805 1102981752 1126656867 138995666 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1488
+## AspisPinnedTerminalMain03Part07.lean:144
 
 ```lean
 theorem TerminalMain03Checkpoint5154 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,1,0,0] = (word 1705688082 1725844932 1479528558 1973427987 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1491
+## AspisPinnedTerminalMain03Part07.lean:147
 
 ```lean
 theorem TerminalMain03Checkpoint5156 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,0,1,1,1,0,0,0,1,1] = (word 1226064309 1639066958 1201747437 1236710326 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1494
+## AspisPinnedTerminalMain03Part07.lean:150
 
 ```lean
 theorem TerminalMain03Checkpoint5196 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1497
+## AspisPinnedTerminalMain03Part07.lean:153
 
 ```lean
 theorem TerminalMain03Checkpoint5215 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1500
+## AspisPinnedTerminalMain03Part07.lean:156
 
 ```lean
 theorem TerminalMain03Checkpoint5220 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0] = (word 2145135091 506773233 932871886 34832495 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1503
+## AspisPinnedTerminalMain03Part07.lean:159
 
 ```lean
 theorem TerminalMain03Checkpoint5222 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1] = (word 2078227999 1084956938 591774575 389647163 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1506
+## AspisPinnedTerminalMain03Part07.lean:162
 
 ```lean
 theorem TerminalMain03Checkpoint5230 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,0,0,0] = (word 1447464825 415540644 785686062 1993452421 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1509
+## AspisPinnedTerminalMain03Part07.lean:165
 
 ```lean
 theorem TerminalMain03Checkpoint5232 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,0] = (word 1444619687 1662317339 1508416424 848761934 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1512
+## AspisPinnedTerminalMain03Part07.lean:168
 
 ```lean
 theorem TerminalMain03Checkpoint5251 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1515
+## AspisPinnedTerminalMain03Part07.lean:171
 
 ```lean
 theorem TerminalMain03Checkpoint5270 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1518
+## AspisPinnedTerminalMain03Part07.lean:174
 
 ```lean
 theorem TerminalMain03Checkpoint5273 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,0,1] = (word 214538278 408542960 2116024281 283159920 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1521
+## AspisPinnedTerminalMain03Part07.lean:177
 
 ```lean
 theorem TerminalMain03Checkpoint5276 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,0,0] = (word 2093650849 281992301 752440974 2130059038 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1524
+## AspisPinnedTerminalMain03Part07.lean:180
 
 ```lean
 theorem TerminalMain03Checkpoint5278 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1] = (word 543888551 796881510 1450013822 1851612295 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1527
+## AspisPinnedTerminalMain03Part07.lean:183
 
 ```lean
 theorem TerminalMain03Checkpoint5286 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,1,0,0] = (word 996483628 902294233 525055081 331149983 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1530
+## AspisPinnedTerminalMain03Part07.lean:186
 
 ```lean
 theorem TerminalMain03Checkpoint5288 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,0,1] = (word 221484706 2076268165 544804283 164708569 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1533
+## AspisPinnedTerminalMain03Part07.lean:189
 
 ```lean
 theorem TerminalMain03Checkpoint5308 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1536
+## AspisPinnedTerminalMain03Part07.lean:192
 
 ```lean
 theorem TerminalMain03Checkpoint5327 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1539
+## AspisPinnedTerminalMain03Part07.lean:195
 
 ```lean
 theorem TerminalMain03Checkpoint5332 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0] = (word 540314709 1128498136 137389362 1355684902 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1542
+## AspisPinnedTerminalMain03Part07.lean:198
 
 ```lean
 theorem TerminalMain03Checkpoint5334 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0,0,0,1] = (word 1739958591 1396474188 1481839900 1025881562 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1545
+## AspisPinnedTerminalMain03Part08.lean:9
 
 ```lean
 theorem TerminalMain03Checkpoint5342 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,0,0,0] = (word 1074758091 1301890333 1535603387 268966304 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1548
+## AspisPinnedTerminalMain03Part08.lean:12
 
 ```lean
 theorem TerminalMain03Checkpoint5344 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,0] = (word 724404217 1750039911 1679326573 1589381648 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1551
+## AspisPinnedTerminalMain03Part08.lean:15
 
 ```lean
 theorem TerminalMain03Checkpoint5363 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0] = (word 1315394808 188119891 1516561358 1497117576 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1554
+## AspisPinnedTerminalMain03Part08.lean:18
 
 ```lean
 theorem TerminalMain03Checkpoint5382 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,0,1] = (word 464034595 110279167 993779223 1003994734 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1557
+## AspisPinnedTerminalMain03Part08.lean:21
 
 ```lean
 theorem TerminalMain03Checkpoint5385 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1] = (word 261515672 1003294543 1753646835 49727341 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1560
+## AspisPinnedTerminalMain03Part08.lean:24
 
 ```lean
 theorem TerminalMain03Checkpoint5388 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1,0,0] = (word 1793828264 651946882 1051163238 625105386 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1563
+## AspisPinnedTerminalMain03Part08.lean:27
 
 ```lean
 theorem TerminalMain03Checkpoint5390 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,1] = (word 664112537 1985079616 1840165451 1184953131 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1566
+## AspisPinnedTerminalMain03Part08.lean:30
 
 ```lean
 theorem TerminalMain03Checkpoint5398 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,1,0,0] = (word 1228142725 1472383458 1581877089 1404694683 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1569
+## AspisPinnedTerminalMain03Part08.lean:33
 
 ```lean
 theorem TerminalMain03Checkpoint5400 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0,1,1,1,0,0,0,1,1] = (word 1487939942 1099117952 898670250 327483019 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1572
+## AspisPinnedTerminalMain03Part08.lean:36
 
 ```lean
 theorem TerminalMain03Checkpoint5421 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,0] = (word 1705981153 994049837 1069469012 1312261887 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1575
+## AspisPinnedTerminalMain03Part08.lean:39
 
 ```lean
 theorem TerminalMain03Checkpoint5426 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [1,1,1,1,1,1] = (word 1445307811 695102781 1268070189 533051580 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain03.lean:1578
+## AspisPinnedTerminalMain03Part08.lean:42
 
 ```lean
 theorem TerminalMain03 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 3) via [] = (word 1512717945 35023059 274437163 163357761 0 0 0 0)
@@ -17703,304 +18059,16 @@ theorem TerminalMain27Checkpoint58 : terminal_subterm% (AspisRefine.PinnedArithm
 theorem TerminalMain27 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 27) via [] = (word 1847410153 1545281607 2123357494 2108478276 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain28.lean:9
+## AspisPinnedTerminalMain28.lean:10
 
 ```lean
-theorem TerminalMain28Checkpoint61 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 159790128 1444166705 1303590025 895511319 0 0 0 0)
+theorem TerminalCopyResidual : R0P.copyResidual TerminalCopyRow (PinnedY 0 26) (TerminalChallenges 1) = (word 1618885947 189125509 772625169 147752086 0 0 0 0)
 ```
 
-## AspisPinnedTerminalMain28.lean:12
+## AspisPinnedTerminalMain28.lean:14
 
 ```lean
-theorem TerminalMain28Checkpoint115 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1659624856 2024606118 2016991176 1892531223 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:15
-
-```lean
-theorem TerminalMain28Checkpoint171 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1239836074 1679949949 1041225669 1495210366 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:18
-
-```lean
-theorem TerminalMain28Checkpoint227 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1222727029 1713063390 1123010028 1183041805 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:21
-
-```lean
-theorem TerminalMain28Checkpoint281 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1011347343 2051260937 1016022699 1735323319 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:24
-
-```lean
-theorem TerminalMain28Checkpoint352 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [0,0,0,0,0,0,0] = (word 2026937017 577552603 1212951025 128351551 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:27
-
-```lean
-theorem TerminalMain28Checkpoint407 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [0,0] = (word 282457385 1152934008 509939461 375348449 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:30
-
-```lean
-theorem TerminalMain28Checkpoint516 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1450506490 304318354 2035994086 692574822 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:33
-
-```lean
-theorem TerminalMain28Checkpoint612 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1430004490 1541087990 1477770702 2039096787 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:36
-
-```lean
-theorem TerminalMain28Checkpoint708 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1442566546 89902271 307859284 449287936 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:39
-
-```lean
-theorem TerminalMain28Checkpoint804 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1953653077 520497385 306835371 1613975599 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:42
-
-```lean
-theorem TerminalMain28Checkpoint900 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1375855798 278719851 1864970924 1137759117 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:45
-
-```lean
-theorem TerminalMain28Checkpoint996 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1039907798 695670700 177632040 2122445879 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:48
-
-```lean
-theorem TerminalMain28Checkpoint1092 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,0,1,0,0,0,0,0,0] = (word 707590952 751089919 1864495696 770585980 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:51
-
-```lean
-theorem TerminalMain28Checkpoint1237 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2014571337 1054973204 601376385 798797923 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:54
-
-```lean
-theorem TerminalMain28Checkpoint1333 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 746396314 522037770 522821735 2125811216 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:57
-
-```lean
-theorem TerminalMain28Checkpoint1429 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0,1,1,0,0,0,0,0,0,0,0,0,0] = (word 707805653 2081154295 2117020692 1882108592 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:60
-
-```lean
-theorem TerminalMain28Checkpoint1511 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,0] = (word 1476685433 430690696 929805224 695714904 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:63
-
-```lean
-theorem TerminalMain28Checkpoint1596 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2109515199 1932361035 1912864145 2068937126 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:66
-
-```lean
-theorem TerminalMain28Checkpoint1680 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 921499364 608899097 1786181650 1215038954 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:69
-
-```lean
-theorem TerminalMain28Checkpoint1764 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 788817354 1300292980 8059874 825003667 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:72
-
-```lean
-theorem TerminalMain28Checkpoint1848 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 576196732 1098332337 79784529 996287707 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:75
-
-```lean
-theorem TerminalMain28Checkpoint1932 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1848985636 1700984528 1748877093 1206342456 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:78
-
-```lean
-theorem TerminalMain28Checkpoint2016 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 731557133 210441528 309322203 690074538 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:81
-
-```lean
-theorem TerminalMain28Checkpoint2100 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 739206107 113661284 940157443 52423895 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:84
-
-```lean
-theorem TerminalMain28Checkpoint2184 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2128891185 681426325 189517880 621052872 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:87
-
-```lean
-theorem TerminalMain28Checkpoint2268 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 910740588 1980641910 716723639 1136802291 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:90
-
-```lean
-theorem TerminalMain28Checkpoint2352 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0] = (word 2076160682 1182693574 1033262600 1789336914 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:93
-
-```lean
-theorem TerminalMain28Checkpoint2430 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,0,1,0] = (word 1197829742 1662164555 930040977 1047058108 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:96
-
-```lean
-theorem TerminalMain28Checkpoint2499 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1371931162 1996721007 1227845808 303875600 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:99
-
-```lean
-theorem TerminalMain28Checkpoint2540 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2038303587 1393914458 441775694 546623294 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:102
-
-```lean
-theorem TerminalMain28Checkpoint2585 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 240387730 450676074 1578575076 503298503 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:105
-
-```lean
-theorem TerminalMain28Checkpoint2629 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 104659226 951415130 374425899 137750402 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:108
-
-```lean
-theorem TerminalMain28Checkpoint2659 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1904426069 2134446186 1890447689 2046077883 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:111
-
-```lean
-theorem TerminalMain28Checkpoint2689 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 88952509 702270030 1881028724 1022984691 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:114
-
-```lean
-theorem TerminalMain28Checkpoint2719 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1328443267 87754872 1513527076 618141081 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:117
-
-```lean
-theorem TerminalMain28Checkpoint2749 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 950612611 908574883 1454910608 1384028928 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:120
-
-```lean
-theorem TerminalMain28Checkpoint2772 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,0,1,1,0] = (word 460142927 845625175 747502 625208336 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:123
-
-```lean
-theorem TerminalMain28Checkpoint2816 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2143482446 1194459129 900771406 306365095 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:126
-
-```lean
-theorem TerminalMain28Checkpoint2846 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 106286596 1455301171 1877645763 1011865541 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:129
-
-```lean
-theorem TerminalMain28Checkpoint2876 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 1289717595 729355956 1779517627 1377168897 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:132
-
-```lean
-theorem TerminalMain28Checkpoint2906 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 650567460 1598410303 828202969 1186359267 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:135
-
-```lean
-theorem TerminalMain28Checkpoint2936 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 31113068 593153959 846565341 748491662 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:138
-
-```lean
-theorem TerminalMain28Checkpoint2966 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,0,0] = (word 1771813152 1027814527 280526641 119300597 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:141
-
-```lean
-theorem TerminalMain28Checkpoint2997 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 2012893657 723455864 1676498302 80120795 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:144
-
-```lean
-theorem TerminalMain28Checkpoint3027 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] = (word 629688164 1718256762 2108191764 1463620609 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:147
-
-```lean
-theorem TerminalMain28Checkpoint3057 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1,1,0,0] = (word 56542562 1280463086 1274707943 1690480476 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:150
-
-```lean
-theorem TerminalMain28Checkpoint3061 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1,1,1] = (word 2137161130 166282772 852419963 1461290708 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:153
-
-```lean
-theorem TerminalMain28Checkpoint3063 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [1] = (word 1618885947 189125509 772625169 147752086 0 0 0 0)
-```
-
-## AspisPinnedTerminalMain28.lean:156
-
-```lean
-theorem TerminalMain28 : terminal_subterm% (AspisRefine.PinnedArithmetic.terminalLane 28) via [] = (word 682062329 1628314373 705830446 536074747 0 0 0 0)
+theorem TerminalMain28 : terminalLane 28 = (word 682062329 1628314373 705830446 536074747 0 0 0 0)
 ```
 
 ## AspisPinnedTerminalMask.lean:8
@@ -69933,6 +70001,91 @@ theorem TerminalCell_ef8b898762d7c772 : (word 228282652 1150735979 524650064 145
 theorem TerminalCell_878379b00f0e286c : (word 826489 1935936853 1265584782 1081008042 0 0 0 0) + (word 822241274 1582897819 1117915929 140652650 0 0 0 0) = (word 823067763 1371351025 236017064 1221660692 0 0 0 0)
 ```
 
+## AspisPinnedTerminalReaderJoin.lean:14
+
+```lean
+theorem terminal_matching_rebase (rs rs' : TerminalRows)
+    (i : RecordedBinaryExperimentBin.SourceInputs) (he : rs = rs')
+    (hm : LiteralMatchingData.read rs = some i.data) :
+    LiteralMatchingData.read rs' = some i.data
+```
+
+## AspisPinnedTerminalReaderJoin.lean:19
+
+```lean
+theorem terminal_opening_rebase (rs rs' : TerminalRows)
+    (v : LiteralOpeningView.View) (he : rs = rs')
+    (hv : LiteralOpeningView.read rs' = some v) :
+    LiteralOpeningView.read rs = some v
+```
+
+## AspisPinnedTerminalReaderJoin.lean:24
+
+```lean
+theorem terminal_selected_Y (rs : TerminalRows)
+    (i : RecordedBinaryExperimentBin.SourceInputs)
+    (payloads : SelectedOpeningData.Payloads)
+    (W : Fin 29 → MatchingSupport.InitialWord AspisWideTower.WideExact)
+    (V : MatchingSupport.FinalWord AspisWideTower.WideExact)
+    (F : Fin 6 → MatchingSupport.Functional AspisWideTower.WideExact)
+    (F0 : MatchingSupport.Functional AspisWideTower.WideExact)
+    (gamma kappa alpha0 alpha1 : AspisWideTower.WideExact)
+    (hm : LiteralMatchingData.read rs = some i.data)
+    (hd : LiteralMatchingData.read rs = some
+      (SelectedOpeningData.data payloads W V F F0 gamma kappa alpha0 alpha1)) :
+    i.data.Y = SelectedOpeningClaims.Y payloads.row25 payloads.row26 payloads.row27
+```
+
+## AspisPinnedTerminalReaderJoin.lean:39
+
+```lean
+theorem terminal_input_public_eq (p : Parsed) (q : Fin 22 → Fin 262144)
+    (tr : RawCutTranscriptRun.ErasedPrefix) (i : RecordedBinaryExperimentBin.SourceInputs)
+    (pub : R0P.Public SemanticPublicWire.M31)
+    (hi : input p q tr = some i)
+    (hp : SemanticPublicWire.parsePublic tr.statement.pubBytes = some pub) : i.decoded = pub
+```
+
+## AspisPinnedTerminalReaderJoin.lean:46
+
+```lean
+theorem pinned_terminal_rows (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (H : Bytes → State) :
+    typedRows pinnedParsed pinnedQueries (AspisOneTx.take33
+      (LiteralTranscript.erasePrefix (pinnedTranscript D E H 40))) = pinnedReadRows D E H
+```
+
+## AspisPinnedTerminalReaderJoin.lean:53
+
+```lean
+theorem terminal_cut_public_bytes_congr (tr tr' : RawCutTranscriptRun.ErasedPrefix)
+    (he : tr = tr') :
+    (AspisOneTx.take33 tr).statement.pubBytes = (AspisOneTx.take33 tr').statement.pubBytes
+```
+
+## AspisPinnedTerminalReaderJoin.lean:58
+
+```lean
+theorem terminal_cut_public_bytes (tr : RawCutTranscriptRun.ErasedPrefix) :
+    (AspisOneTx.take33 tr).statement.pubBytes = tr.statement.pubBytes
+```
+
+## AspisPinnedTerminalReaderJoin.lean:61
+
+```lean
+theorem terminal_public_bytes_congr (pub pub' : LiteralTranscript.Public) (he : pub = pub') :
+    pub.pubBytes = pub'.pubBytes
+```
+
+## AspisPinnedTerminalReaderJoin.lean:64
+
+```lean
+theorem pinned_terminal_public_bytes (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (H : Bytes → State) :
+    (AspisOneTx.take33 (LiteralTranscript.erasePrefix
+      (pinnedTranscript D E H 40))).statement.pubBytes = publicBytes
+```
+
 ## AspisPinnedTerminalView.lean:12
 
 ```lean
@@ -69951,4 +70104,18 @@ theorem opening_read_challenges
     (v : LiteralOpeningView.View) (h : LiteralOpeningView.read rs = some v)
     (j : Nat) (hj : j < 25) :
     (v.semantic.map Prod.snd)[j]? = LiteralChallengeRead.ordinaryAt rs j
+```
+
+## AspisPinnedTerminalWitness.lean:10
+
+```lean
+theorem pinned_terminal_witness_of_recorded (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (H : Bytes → State) (hrecord : RecordedAgreement H) :
+    let tr := LiteralTranscript.erasePrefix (pinnedTranscript D E H 40)
+    ∃ (i : RecordedBinaryExperimentBin.SourceInputs) (view : LiteralOpeningView.View),
+      queries (AspisOneTx.take33 tr) = some pinnedQueries ∧
+      input pinnedParsed pinnedQueries (AspisOneTx.take33 tr) = some i ∧
+      LiteralOpeningView.read (typedRows pinnedParsed pinnedQueries (AspisOneTx.take33 tr)) = some view ∧
+      LiteralOpeningView.read (pinnedReadRows D E H) = some view ∧
+      i.decoded = pinnedDecodedPublic ∧ i.data.Y = PinnedY
 ```
