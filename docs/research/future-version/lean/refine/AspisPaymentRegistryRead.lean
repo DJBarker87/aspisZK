@@ -47,16 +47,16 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
     (h : registry.verifier_selection_from_entry_v2 pool policy selection entry generation loader slot = .ok (.Ok auth)) :
     entry.verifier_program = selection.verifier_program := by
   unfold registry.verifier_selection_from_entry_v2 at h
-  repeat' first
-  | (solve | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
-  | (solve | simp_all only [core.result.Result.Insts.CoreOpsTry.branch,
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.result.Result.map_err,bind_ok,Result.ok.injEq])
-  | (simp only [core.result.Result.Insts.CoreOpsTry.branch,
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.result.Result.map_err,bind_ok] at h)
-  | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
-  | (split at h)
+  pool_take
+  pool_take
+  simp only [Aeneas.Std.lift,bind_ok] at h
+  pool_take
+  pool_try
+  pool_take
+  pool_reject_true
+  pool_reject_true
+  pool_reject_true
+  exact pool_byte_array_eq_of_ne_false _ _ (by assumption)
 
 #print axioms registry_v2_entry_id
 end AspisRefine.Payment
