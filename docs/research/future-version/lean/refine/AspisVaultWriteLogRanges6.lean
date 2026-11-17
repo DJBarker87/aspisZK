@@ -153,11 +153,12 @@ theorem initialize_log_ranges {R : Type}
     try casesm* Unit
     have fit : pair_forest.initialize_writes_fit_v1 accounts created master lanes = .ok (.Ok true) := by assumption
     unfold pair_forest.initialize_writes_fit_v1 at fit
+    simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.lift, bind_ok] at fit
     trace_steps fit
     all_goals
       simp only [Aeneas.Std.lift,Result.ok.injEq] at *
       subst_vars
-      simp only [initialize_lane_index 0#usize 1#usize (by decide) (by rfl),
+      simp only [pair_forest.FOREST_MASTER_ACCOUNT_INDEX,initialize_lane_index 0#usize 1#usize (by decide) (by rfl),
         initialize_lane_index 1#usize 2#usize (by decide) (by rfl),
         initialize_lane_index 2#usize 3#usize (by decide) (by rfl),
         initialize_lane_index 3#usize 4#usize (by decide) (by rfl),
