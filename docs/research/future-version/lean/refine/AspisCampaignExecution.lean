@@ -81,9 +81,10 @@ theorem run_log (D : LiteralByteProtocol.Decoder) (s : Strategy)
   induction s generalizing pre with
   | done => simp [run, eval, erase]
   | ask a next ih =>
-      simpa only [run, eval, List.map_append, List.map_cons, List.map_nil,
-        List.singleton_append, List.append_assoc] using
-        ih (H a) (pre ++ [(.attacker, (a, H a))])
+      simp only [run, eval]
+      rw [ih]
+      simp only [List.map_append, List.map_cons, List.map_nil,
+        List.singleton_append, List.append_assoc]
   | submit input next ih =>
       simp only [run, eval_bind, OracleProgramRecording.eval_record, eval,
         List.append_nil]
@@ -113,7 +114,7 @@ theorem attacker_count (D : LiteralByteProtocol.Decoder) (s : Strategy)
       simp only [run, eval, counts]
       rw [ih]
       simp [attackerCalls, List.filter_append, List.length_append, Nat.add_assoc,
-        Nat.add_comm, Nat.add_left_comm]
+        Nat.add_comm]
   | submit input next ih =>
       simp only [run, eval_bind, OracleProgramRecording.eval_record, eval, counts]
       rw [ih]
