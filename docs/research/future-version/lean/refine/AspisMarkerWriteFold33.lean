@@ -81,7 +81,10 @@ elab "select_write_witnesses" : tactic => withMainContext do
   let some ll := laneLen | throwError "missing lane len"
   let some pl := pageLen | throwError "missing page len"
   let vals := [laneAccount,page,marker,index,plan,err,laneEnd,ll,pl,markerLen]
-  let syn ← vals.mapM Term.exprToSyntax
+  let mut syn : List (TSyntax `term) := []
+  for e in vals do
+    let stx ← Term.exprToSyntax e
+    syn := syn ++ [stx]
   evalTactic (← `(tactic| refine ⟨$(syn[0]!),$(syn[1]!),$(syn[2]!),$(syn[3]!),$(syn[4]!),$(syn[5]!),$(syn[6]!),$(syn[7]!),$(syn[8]!),$(syn[9]!),?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩))
 
 /-- Includes the lane WRITE, both possible page WRITEs, and final marker
@@ -223,5 +226,49 @@ theorem root_page_fields
 #print axioms terminalWrites_fold
 #print axioms checked_write_fields
 #print axioms root_page_fields
+theorem terminal_post_fields
+    (post : WriteDataPostState)
+    (boundary : AspisContracts.AccountWriteBoundary.poolWriteData post)
+    (before : PhysicalAccountState)
+    (la pa ma : solana_account_info.AccountInfo)
+    (verified : pair_forest.TerminalVerifiedV1) (image : Array U8 208#usize)
+    (pw : pair_forest.RootPageWriteV1) (le ll pl ml : Usize)
+    (hl : ll.val = (before la.key).copied_data.deref.val.length)
+    (hp : pl.val = (before pa.key).copied_data.deref.val.length)
+    (hm : ml.val = (before ma.key).copied_data.deref.val.length)
+    (fl : pair_forest.write_range_fits_v1 ll 0#usize le
+      (Slice.len (Array.to_slice verified.next_lane_image)) = .ok true)
+    (fp : pair_forest.root_page_write_fits_v1 pw pl = .ok true)
+    (fm : pair_forest.write_range_fits_v1 ml 0#usize
+      aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+      (Slice.len (Array.to_slice image)) = .ok true)
+    (wl : account_write.write_account_data_v1 la 0#usize le
+      (Array.to_slice verified.next_lane_image) = .ok (.Ok ()))
+    (wp : pair_forest.write_root_page_v1 pa pw = .ok (.Ok ()))
+    (wm : account_write.write_account_data_v1 ma 0#usize
+      aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+      (Array.to_slice image) = .ok (.Ok ())) :
+    (∀ key, (terminalWritePost post la pa ma le verified image pw before key).copied_owner =
+      (before key).copied_owner ∧
+      (terminalWritePost post la pa ma le verified image pw before key).copied_data.deref.val.length =
+      (before key).copied_data.deref.val.length) ∧
+    (∀ key, (rootPagePost post pa pw (post la 0#usize le (Array.to_slice verified.next_lane_image) before) key).copied_owner =
+      (before key).copied_owner ∧
+      (rootPagePost post pa pw (post la 0#usize le (Array.to_slice verified.next_lane_image) before) key).copied_data.deref.val.length =
+      (before key).copied_data.deref.val.length) := by
+  have first := checked_write_fields post boundary la 0#usize le
+    (Array.to_slice verified.next_lane_image) before ll hl fl wl
+  have second := root_page_fields post boundary pa pw
+    (post la 0#usize le (Array.to_slice verified.next_lane_image) before) pl
+    (hp.trans (first pa.key).2.symm) fp wp
+  have third := checked_write_fields post boundary ma 0#usize
+    aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+    (Array.to_slice image) _ ml
+    (hm.trans ((second ma.key).2.trans (first ma.key).2).symm) fm wm
+  exact ⟨fun key => ⟨(third key).1.trans ((second key).1.trans (first key).1),
+      (third key).2.trans ((second key).2.trans (first key).2)⟩,
+    fun key => ⟨(second key).1.trans (first key).1,(second key).2.trans (first key).2⟩⟩
+
+#print axioms terminal_post_fields
 end AspisRefine.State.MarkerFold33
 end
