@@ -72,13 +72,13 @@ theorem pair_tree_wellformed (x : Public) (t : Tree) (l m : Leaf) (root : State)
     · subst q
       refine ⟨1,pairBuild l m root,3,lr.symm,?_,by change 2 < 3; omega,?_,?_⟩
       · simpa only [lr] using valid
-      · simpa only [lr] using (show (pairRun t l m root).eventAt 3 =
+      · simpa only [lr,pairBuild,TreeBuild.event] using (show (pairRun t l m root).eventAt 3 =
           some (.treeBuilt l.instanceId t 1 2 root) from rfl)
       · exact coverage
     · subst q
       refine ⟨1,pairBuild l m root,3,mr.symm,?_,by change 2 < 3; omega,?_,?_⟩
       · simpa only [mr,ids] using valid
-      · simpa only [mr,ids] using (show (pairRun t l m root).eventAt 3 =
+      · simpa only [mr,ids,pairBuild,TreeBuild.event] using (show (pairRun t l m root).eventAt 3 =
           some (.treeBuilt l.instanceId t 1 2 root) from rfl)
       · simpa only [ids] using coverage
   · intro j id u level index le re a b answer pole commit origin hit
@@ -113,6 +113,23 @@ theorem pair_tree_wellformed (x : Public) (t : Tree) (l m : Leaf) (root : State)
             exact ⟨pairBuild l m root,rfl,rfl,valid,by omega⟩
           | succ done => simp [pairRun,SRun.eventAt] at hit
 
+/-- Bidirectional full-build coverage checks every structured commit answer.
+This uses the existing predicate, not a new honest-code assumption. -/
+theorem tree_implies_commit (x : Public) (h : History) (r : SRun)
+    (good : WellFormedTree x h r) : Round49.WellFormedCommit x h r := by
+  intro before after t l v p c o split
+  have atEvent : r.eventAt before.length = some (.commit t l v p c o) := by
+    simp [SRun.eventAt,split]
+  have saved : Round49.Saved r t l := ⟨v,p,c,o,by simp [split]⟩
+  obtain ⟨n,b,done,root,valid,prior,marker,coverage⟩ := good.1 t l saved
+  have mem := (coverage before.length l).mp ⟨v,p,c,o,atEvent,rfl⟩
+  obtain ⟨_,_,vv,pp,cc,oo,hit,received⟩ :=
+    covered_leaf_receipt x h r l.instanceId t l.root b 0 before.length l valid mem
+  have eq := Option.some.inj (atEvent.symm.trans hit)
+  cases eq
+  have take : r.events.take before.length = before := by simp [split]
+  simpa only [receivedAt,take] using received.symm
+
 /-- Public input is explicit in the program used below. -/
 def buildProgram (x : Public) (t : Tree) (l m : Leaf) :
     Program Bytes State (JointCall SRun) :=
@@ -143,6 +160,7 @@ theorem source_build_satisfier (x : Public) (base : Leaf) :
         l.instanceId .C1 root 0 ∧
       RootsBody x Provenance.empty.history (pairRun .C1 l m root) ∧
       WellFormedTree x Provenance.empty.history (pairRun .C1 l m root) ∧
+      Round49.WellFormedCommit x Provenance.empty.history (pairRun .C1 l m root) ∧
       eval (fun _ => root) (buildProgram x .C1 l m) =
         ([(l.address,root),(m.address,root),(Fixed.nodeAddress root root,root)],
           Round47.replay x Provenance.empty.history (pairRun .C1 l m root)) := by
@@ -154,16 +172,19 @@ theorem source_build_satisfier (x : Public) (base : Leaf) :
     have octet := congrArg (fun a : Bytes => a[2]?) eq
     change some (1 : Fin 256) = some 0 at octet
     exact (by decide : some (1 : Fin 256) ≠ some 0) octet
-  refine ⟨l,m,root,?_,?_,different,?_,?_,?_,?_⟩
+  refine ⟨l,m,root,?_,?_,different,?_,?_,?_,?_,?_⟩
   · exact ⟨rfl,by change (0 :: List.replicate 479 (0 : Fin 256)).length = 480; rw [List.length_cons,List.length_replicate]⟩
   · exact ⟨rfl,by change (1 :: List.replicate 479 (1 : Fin 256)).length = 480; rw [List.length_cons,List.length_replicate]⟩
   · exact pair_valid x .C1 l m root rfl rfl rfl rfl rfl different
   · exact equal_pair_roots x .C1 l m root rfl rfl
   · exact pair_tree_wellformed x .C1 l m root rfl rfl rfl rfl rfl different
+  · exact tree_implies_commit x _ _
+      (pair_tree_wellformed x .C1 l m root rfl rfl rfl rfl rfl different)
   · exact program_constant x .C1 l m root rfl rfl rfl rfl
 
 #print axioms equal_pair_roots
 #print axioms pair_tree_wellformed
+#print axioms tree_implies_commit
 #print axioms program_constant
 #print axioms source_build_satisfier
 end AspisRR.Round86
