@@ -13,7 +13,10 @@ open AspisR1 AspisWideTower OraclePortCompactDraft OraclePortSelectedDraft Oracl
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisRefine.Pinned
 open scoped BigOperators
-attribute [local irreducible] words
+local instance pinnedWideField : Field WideExact := inferInstance
+attribute [local irreducible] QuadraticAlgebra.instField ZMod.instField
+attribute [local irreducible] words proofBytes PinnedOpeningPayloads FinalMessageValues
+  PinnedSecondValues word SelectedOpeningData.data ConcreteProjection.secondEncoder
 
 theorem pinned_second_encoder_values (j : Fin 22) :
     ConcreteProjection.secondEncoder FinalMessageValues (parentIndex (pinnedQueries j)) =
@@ -50,8 +53,9 @@ theorem pinned_payload_second_residuals (view : LiteralOpeningView.View) :
   funext j
   unfold QueryResidualBridge.residuals
   rw [congrFun (selected_second_values view) j]
-  change PinnedSecondValues j - ConcreteProjection.secondEncoder FinalMessageValues
-    (parentIndex (pinnedQueries j)) = 0
+  rw [SelectedOpeningData.data_f]
+  rw [show PinnedOpeningPayloads.row31 = FinalMessageValues by
+    unfold PinnedOpeningPayloads; rfl]
   rw [pinned_second_encoder_values,sub_self]
 
 /-- Model input witness shared by the decision's unchanged reader. -/
