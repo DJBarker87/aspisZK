@@ -6826,3 +6826,22 @@ The lane stopped correctly at the tree-ownership boundary. WellFormedTree needs 
 The campaign accepted-Merkle lemmas (accepted_merkle_context, accepted_shared_parent_collision, accepted_collision_global) cover the CANDIDATE side and the campaign log. They do not give an ownership-tagged historical tree, or transport a historical comparison collision into the RR VisitTrace log. No such application was claimed.
 RR-LEAN is RE-PARKED on the privacy-owned tree-build extension. Resume point: with buildNode/treeBuilt landed, prove the source-fixed build and coverage equations, then authenticate accepted reuse (historical ownership plus collision transport into the VisitTrace log), then receipt_classification for the partition.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 50 (zk-11, 17 November 2026)
+
+Accepted as partial. 4/4 clean in X20, with zero swap. (The worker left 54 commits unpushed; the lead pushed them.)
+- The Provenance v2 mirror is refreshed, sha256 2e027d6c… verified. Round 47 and round 49 recompile against v2.
+- Proved: indexed tree coverage; historical receipt classification; generic path authentication; transport into the shared log; the kappa collision charge.
+LANDED-FILE NOTE: AspisRR47StructuredReuse.lean (landed) changed IN PLACE by ONE proof line (`left`, line 98). Its theorem STATEMENT is unchanged. The change was forced by Provenance v2 adding a constructor to Reuse, a mirror refresh the privacy lead asked for. This is an exception to "no landed .lean edited in place", and I have flagged it to the other lead for an explicit accept. The alternative is a new RR47 v2 file plus a pinned old mirror. RR-LEAN-20261116.md changed append-only.
+Open: derive the historical and accepted verifier paths and discharge their recorded-path premises, then instantiate the five-arm partition under HonestCodeWellFormed. The provider, joint-law and total-first-read budget premises remain.
+Next, round 51, ONE deliverable: that path derivation and the instantiated partition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 51 (zk-11, 17 November 2026)
+
+Accepted as partial. 4/4 clean in X20, pushed. Proved:
+- the historical paths (from WellFormedTree under HonestCodeWellFormed) and the accepted paths, both derived in the shared RR log;
+- the conditional authentication, instantiated.
+Open: the five-arm partition. The last step is to associate the reused ROOT's actual first definer with the historical build, depth and position.
+Next, round 52, ONE deliverable: that association, using Provenance v2's origin machinery (origin_first and table_origin_first for the first definer of the root's address; the ownedNode origin for built nodes; node_receipt_classification). Either the root's first definer is the ownedNode/treeBuilt of a historical instance at the expected height and position (then Owned or Reuse by instance), or the adversary defined it first (Outside), or a collision. Then the full partition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

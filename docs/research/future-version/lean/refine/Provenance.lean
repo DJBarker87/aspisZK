@@ -1,7 +1,8 @@
 import Instrumented
 
 /- Authored structured-run MODEL. No Rust attachment is asserted here.
-   Internal-node queries remain ordinary events. No prior-history parameter. -/
+   Instance-owned tree-build syntax; no tree well-formedness or Rust attachment.
+   No prior-history parameter. -/
 set_option autoImplicit false
 noncomputable section
 namespace PVSim.Round23.Provenance
@@ -38,14 +39,25 @@ inductive SEvent where
   | ordinary (event : Event)
   | commit (tree : Tree) (leaf : Leaf) (answer : State)
       (pole commit : Bool) (origin : State × List Bytes)
+  /-- level is the children's height; this node has height level+1 and index index.
+      Child references are absolute structured-event indices, including ghost markers.
+      Link/label consistency is intentionally left to the consumer's WellFormedTree. -/
+  | buildNode (instanceId : CommitmentId) (tree : Tree)
+      (level index leftEvent rightEvent : Nat) (left right answer : State)
+      (pole commit : Bool) (origin : State × List Bytes)
+  /-- Ghost completion; rootEvent is an absolute structured-event index. -/
+  | treeBuilt (instanceId : CommitmentId) (tree : Tree)
+      (height rootEvent : Nat) (root : State)
 
 def SEvent.tag : SEvent → Option Tag
-  | .ordinary _ => none
   | .commit t l _ _ _ _ => some ⟨l.instanceId,t,l.position⟩
+  | _ => none
 
 def SEvent.erase : SEvent → List Event
   | .ordinary e => [e]
   | .commit _ l v p c o => [.query (.leaf l.tag l.payload l.salt) v p c o, .save l]
+  | .buildNode _ _ _ _ _ _ l r v p c o => [.query (.node l r) v p c o]
+  | .treeBuilt _ _ _ _ _ => []
 
 structure SRun where
   coins : Bytes
@@ -53,6 +65,33 @@ structure SRun where
   result : Reply
 
 def SRun.erase (r : SRun) : Run := ⟨r.coins, r.events.flatMap SEvent.erase, r.result⟩
+
+/-- Absolute STRUCTURED event lookup. Neither read offsets nor erased positions. -/
+def SRun.eventAt (r : SRun) (j : Nat) : Option SEvent := r.events[j]?
+
+/-- Erased position of the start of structured event j; ghosts have width zero,
+    commits width two. This is NOT an Origin index or an observer read offset. -/
+def erasedOffset (es : List SEvent) (j : Nat) : Nat :=
+  ((es.take j).flatMap SEvent.erase).length
+
+theorem erasure_split (before after : List SEvent) (e : SEvent) :
+    (before ++ e :: after).flatMap SEvent.erase =
+      before.flatMap SEvent.erase ++ e.erase ++ after.flatMap SEvent.erase := by
+  simp [List.flatMap_append, List.append_assoc]
+
+theorem erasedOffset_at (before after : List SEvent) (e : SEvent) :
+    erasedOffset (before ++ e :: after) before.length =
+      (before.flatMap SEvent.erase).length := by
+  simp [erasedOffset]
+
+/-- Each erased event of e occurs at its prefix-width offset, not at its
+    structured index. Together with erasure_split this handles zero-width ghosts. -/
+theorem erased_event_at (before after : List SEvent) (e : SEvent) (i : Nat)
+    (inside : i < e.erase.length) :
+    ((before ++ e :: after).flatMap SEvent.erase)[
+      erasedOffset (before ++ e :: after) before.length + i]? = e.erase[i]? := by
+  rw [erasure_split, erasedOffset_at]
+  simp [List.getElem?_append, inside]
 
 def sstep (x : Public) (s : Acc) (e : SEvent) : Acc :=
   e.erase.foldl (step x) s
@@ -72,6 +111,22 @@ theorem commit_order (x : Public) (s : Acc) (t : Tree) (l : Leaf)
       { step x s (.query (.leaf l.tag l.payload l.salt) v p c o) with
         tr := (step x s (.query (.leaf l.tag l.payload l.salt) v p c o)).tr ++ [l.saved] } := rfl
 
+/-- The node receives the cached word when present, exactly as an ordinary query. -/
+theorem buildNode_step (x : Public) (s : Acc) (id : CommitmentId) (t : Tree)
+    (level index le re : Nat) (l r v : State) (p c : Bool) (o : State × List Bytes) :
+    sstep x s (.buildNode id t level index le re l r v p c o) =
+      readOne s (frameAddress x (.node l r),v) := rfl
+
+theorem buildNode_received (x : Public) (s : Acc) (id : CommitmentId) (t : Tree)
+    (level index le re : Nat) (l r v : State) (p c : Bool) (o : State × List Bytes) :
+    (sstep x s (.buildNode id t level index le re l r v p c o)).log =
+      s.log ++ [(frameAddress x (.node l r),
+        (s.table (frameAddress x (.node l r))).getD v)] := rfl
+
+theorem treeBuilt_step (x : Public) (s : Acc) (id : CommitmentId) (t : Tree)
+    (height rootEvent : Nat) (root : State) :
+    sstep x s (.treeBuilt id t height rootEvent root) = s := rfl
+
 /-- All existing observers (including every SourceCall field) factor through
     erasure, even if two structured runs carry different ownership syntax. -/
 theorem observers_erasure (x : Public) (h : History) (r s : SRun)
@@ -89,6 +144,8 @@ inductive Origin where
   | outside (occurrence : Nat)
   | ordinary (call event : Nat)
   | owned (call event : Nat) (tag : Tag)
+  | ownedNode (call event : Nat) (instanceId : CommitmentId) (tree : Tree)
+      (level index : Nat)
   deriving DecidableEq
 
 structure Read where
@@ -96,10 +153,12 @@ structure Read where
   answer : State
   origin : Origin
 
-def eventOrigin (k j : Nat) (e : SEvent) : Origin :=
-  match e.tag with
-  | none => .ordinary k j
-  | some t => .owned k j t
+/-- Origin.event always counts STRUCTURED events; k counts all occurrences.
+    Payload origin annotations remain untouched; their observer indices count reads. -/
+def eventOrigin (k j : Nat) : SEvent → Origin
+  | .commit t l _ _ _ _ => .owned k j ⟨l.instanceId,t,l.position⟩
+  | .buildNode id t level index _ _ _ _ _ _ _ _ => .ownedNode k j id t level index
+  | _ => .ordinary k j
 
 def eventLedger (x : Public) (k j : Nat) (e : SEvent) : List Read :=
   (e.erase.flatMap (eventReads x)).map fun av => ⟨av.1,av.2,eventOrigin k j e⟩
@@ -332,7 +391,8 @@ def classify (wanted : Origin) : Origin → Class
 def Owned (wanted found : Origin) : Prop := found = wanted
 def Reuse (wanted found : Origin) : Prop :=
   (∃ k j, found = .ordinary k j) ∨
-  (∃ k j t, found = .owned k j t ∧ found ≠ wanted)
+  (∃ k j t, found = .owned k j t ∧ found ≠ wanted) ∨
+  (∃ k j id t level index, found = .ownedNode k j id t level index ∧ found ≠ wanted)
 def Outside (found : Origin) : Prop := ∃ n, found = .outside n
 
 /-- Disjoint, exhaustive cases; equality includes call/event and the complete tag.
@@ -348,7 +408,30 @@ theorem classification (k j : Nat) (t : Tag) (found : Origin) :
   | owned n e u =>
     by_cases eq : Origin.owned n e u = .owned k j t
     · simp [Owned, Reuse, Outside, eq]
-    · refine ⟨Or.inr (Or.inl (Or.inr ⟨n,e,u,rfl,eq⟩)), ?_, ?_, ?_⟩
+    · refine ⟨Or.inr (Or.inl (Or.inr (Or.inl ⟨n,e,u,rfl,eq⟩))), ?_, ?_, ?_⟩
+      · simp [Owned, eq]
+      · simp [Outside]
+      · simp [Outside]
+
+  | ownedNode n e id tree level index => simp [Owned, Reuse, Outside]
+
+/-- Node counterpart: full call/event/instance/tree/level/index identity. -/
+theorem node_classification (k j : Nat) (id : CommitmentId) (t : Tree)
+    (level index : Nat) (found : Origin) :
+    (Owned (.ownedNode k j id t level index) found ∨
+      Reuse (.ownedNode k j id t level index) found ∨ Outside found) ∧
+    ¬ (Owned (.ownedNode k j id t level index) found ∧
+      Reuse (.ownedNode k j id t level index) found) ∧
+    ¬ (Owned (.ownedNode k j id t level index) found ∧ Outside found) ∧
+    ¬ (Reuse (.ownedNode k j id t level index) found ∧ Outside found) := by
+  cases found with
+  | outside n => simp [Owned, Reuse, Outside]
+  | ordinary n e => simp [Owned, Reuse, Outside]
+  | owned n e u => simp [Owned, Reuse, Outside]
+  | ownedNode n e other tree lev idx =>
+    by_cases eq : Origin.ownedNode n e other tree lev idx = .ownedNode k j id t level index
+    · simp [Owned, Reuse, Outside, eq]
+    · refine ⟨Or.inr (Or.inl (Or.inr (Or.inr ⟨n,e,other,tree,lev,idx,rfl,eq⟩))), ?_, ?_, ?_⟩
       · simp [Owned, eq]
       · simp [Outside]
       · simp [Outside]
@@ -426,6 +509,71 @@ theorem receipt_classification (x : Public) (os : List Occurrence) (r : Receipt)
   obtain ⟨found,hf⟩ := receipt_has_origin x os r atReceipt
   exact ⟨found,hf,classification r.call r.event _ found⟩
 
+/-- Syntactic node occurrence, without child-link or fold assumptions. -/
+structure NodeReceipt where
+  call : Nat
+  event : Nat
+  instanceId : CommitmentId
+  tree : Tree
+  level : Nat
+  index : Nat
+  left : State
+  right : State
+
+def NodeReceipt.owner (r : NodeReceipt) : Origin :=
+  .ownedNode r.call r.event r.instanceId r.tree r.level r.index
+
+def NodeReceipt.address (x : Public) (r : NodeReceipt) : Bytes :=
+  frameAddress x (.node r.left r.right)
+
+def NodeReceipt.at (r : NodeReceipt) (os : List Occurrence) : Prop :=
+  ∃ before after run es fs le re answer p c o,
+    os = before ++ .call run :: after ∧ before.length = r.call ∧
+    run.events = es ++ .buildNode r.instanceId r.tree r.level r.index le re
+      r.left r.right answer p c o :: fs ∧ es.length = r.event
+
+theorem node_nonempty (x : Public) (k j : Nat) (before after : List SEvent)
+    (id : CommitmentId) (t : Tree) (level index le re : Nat)
+    (l r v : State) (p c : Bool) (o : State × List Bytes) :
+    first (callLedger x k j (before ++
+      .buildNode id t level index le re l r v p c o :: after))
+      (frameAddress x (.node l r)) ≠ none := by
+  induction before generalizing j with
+  | nil => simp [callLedger, eventLedger, SEvent.erase, eventReads, first]
+  | cons e es ih =>
+    rw [List.cons_append, callLedger, first_append]
+    intro hn
+    exact ih (j+1) (Option.or_eq_none_iff.mp hn).2
+
+theorem node_has_origin (x : Public) (os : List Occurrence) (r : NodeReceipt)
+    (atReceipt : r.at os) : ∃ found, report (runPrefix x os) (r.address x) = some found := by
+  obtain ⟨before,after,run,es,fs,le,re,v,p,c,o,hist,_,events,_⟩ := atReceipt
+  subst os
+  have hn := node_nonempty x before.length 0 es fs r.instanceId r.tree r.level r.index le re r.left r.right v p c o
+  rw [← events] at hn
+  let s := replayFrom x 0 empty before
+  obtain ⟨more,hm⟩ := replay_extends x after (before.length+1) (advance x before.length s (.call run))
+  have hfinal : (runPrefix x (before ++ Occurrence.call run :: after)).ledger =
+      s.ledger ++ callLedger x before.length 0 run.events ++ more := by
+    simpa [runPrefix, replayFrom_append, replayFrom, s, advance, occurrenceLedger] using hm
+  have notnone : first (runPrefix x (before ++ Occurrence.call run :: after)).ledger (r.address x) ≠ none := by
+    rw [hfinal, first_append, first_append]
+    intro h
+    exact hn (Option.or_eq_none_iff.mp (Option.or_eq_none_iff.mp h).1).2
+  cases hf : first (runPrefix x (before ++ Occurrence.call run :: after)).ledger (r.address x) with
+  | none => exact False.elim (notnone hf)
+  | some q => exact ⟨q.origin,by simp [report,origins,hf]⟩
+
+theorem node_receipt_classification (x : Public) (os : List Occurrence) (r : NodeReceipt)
+    (atReceipt : r.at os) :
+    ∃ found, report (runPrefix x os) (r.address x) = some found ∧
+      (Owned r.owner found ∨ Reuse r.owner found ∨ Outside found) ∧
+      ¬ (Owned r.owner found ∧ Reuse r.owner found) ∧
+      ¬ (Owned r.owner found ∧ Outside found) ∧
+      ¬ (Reuse r.owner found ∧ Outside found) := by
+  obtain ⟨found,hf⟩ := node_has_origin x os r atReceipt
+  exact ⟨found,hf,node_classification r.call r.event r.instanceId r.tree r.level r.index found⟩
+
 /-- Result-blind execution and provenance; bottom is retained as an occurrence. -/
 def SRun.withResult (r : SRun) (result : Reply) : SRun := { r with result := result }
 
@@ -472,6 +620,23 @@ theorem retry_distinct (k n j e : Nat) (t u : Tag) (later : k ≠ n) :
   intro eq
   exact later (Origin.owned.inj eq).1
 
+theorem retry_node_distinct (k n j e : Nat) (id other : CommitmentId)
+    (t u : Tree) (level index lev idx : Nat) (later : k ≠ n) :
+    Origin.ownedNode k j id t level index ≠ Origin.ownedNode n e other u lev idx := by
+  intro eq
+  exact later (Origin.ownedNode.inj eq).1
+
+#print axioms erasure_split
+#print axioms erasedOffset_at
+#print axioms erased_event_at
+#print axioms buildNode_step
+#print axioms buildNode_received
+#print axioms treeBuilt_step
+#print axioms node_classification
+#print axioms node_nonempty
+#print axioms node_has_origin
+#print axioms node_receipt_classification
+#print axioms retry_node_distinct
 #print axioms erasure_execute
 #print axioms commit_order
 #print axioms observers_erasure
