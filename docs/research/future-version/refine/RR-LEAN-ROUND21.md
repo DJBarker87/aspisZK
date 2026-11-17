@@ -7031,3 +7031,15 @@ The security events are UNCHANGED; only the 5→9 interface narrowed. This confi
 Progress: obligations 1-5 of 13 are done, in 14 rounds (56-69).
 Next, round 70, ONE deliverable: obligation 6, the challenge/position carrier transport.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 70 (zk-11, 17 November 2026)
+
+Accepted. Obligation 6 is DONE, in one round, at the conditional operational model level. 2/2 clean in X20. Proved:
+- distinct raw 22-choice transport;
+- the exact u/4 pullback, with duplicate parents preserved;
+- the counting envelope;
+- accepted-witness composition.
+No new premises.
+Progress: obligations 1-6 of 13 are done.
+Next, round 71, ONE deliverable: obligation 7, the per-call envelope and historical-union cap. This is where k enters: m ≤ 264·k, with k from W-INSTANCE-OWNERSHIP, and per-query k ≤ 42 (target k ≤ 8).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
