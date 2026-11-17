@@ -42,13 +42,13 @@ theorem drive_index_location (x0 : Public) (k : Nat) (s : PrefixState)
   induction es generalizing k s with
   | nil => exact Or.inl hit
   | cons e es ih =>
-    rcases ih (k+1) (advance (e.publicInput x0) k s e.occurrence) hit with head | tail
+    rcases ih (k+1) (Provenance.advance (e.publicInput x0) k s e.occurrence) hit with head | tail
     · by_cases lt : i < s.ledger.length
-      · exact Or.inl (by simpa [advance,List.getElem?_append,lt] using head)
+      · exact Or.inl (by simpa [Provenance.advance,List.getElem?_append,lt] using head)
       · right
         refine ⟨[],e,es,i-s.ledger.length,rfl,?_,?_⟩
         · simp only [drive]; omega
-        · simpa [advance,List.getElem?_append,lt] using head
+        · simpa [Provenance.advance,List.getElem?_append,lt] using head
     · obtain ⟨pre,e',post,offset,eq,idx,atEvent⟩ := tail
       right
       refine ⟨e::pre,e',post,offset,by simp [eq],idx,?_⟩
@@ -59,8 +59,8 @@ strict prior-address exclusion needed by the original semantic events. -/
 theorem first_index (rs : List Read) (a : Bytes) (r : Read)
     (first : FirstAt rs a r) :
     ∃ i, rs[i]? = some r ∧ r.address = a ∧
-      (∀ j, j < i → ∀ q, rs[j]? = some q → q.address ≠ a) ∧
-      ∀ j q, rs[j]? = some q → q.address = a → i ≤ j := by
+      (∀ j, j < i → ∀ (q : Read), rs[j]? = some q → q.address ≠ a) ∧
+      ∀ j (q : Read), rs[j]? = some q → q.address = a → i ≤ j := by
   obtain ⟨pre,post,eq,addr,fresh⟩ := first
   refine ⟨pre.length,?_,addr,?_,?_⟩
   · simp [eq]
@@ -81,8 +81,8 @@ theorem first_received (H : Bytes → State) (rs : List Read) (log : List (Bytes
     (mapped : rs.map (received H) = log) (a : Bytes) (r : Read)
     (first : FirstAt rs a r) :
     ∃ i, rs[i]? = some r ∧ log[i]? = some (a,H a) ∧
-      (∀ j, j < i → ∀ av, log[j]? = some av → av.1 ≠ a) ∧
-      ∀ j av, log[j]? = some av → av.1 = a → i ≤ j := by
+      (∀ j, j < i → ∀ (av : Bytes × State), log[j]? = some av → av.1 ≠ a) ∧
+      ∀ j (av : Bytes × State), log[j]? = some av → av.1 = a → i ≤ j := by
   obtain ⟨i,hit,addr,fresh,minimal⟩ := first_index rs a r first
   refine ⟨i,hit,?_,?_,?_⟩
   · rw [← mapped,List.getElem?_map,hit]
