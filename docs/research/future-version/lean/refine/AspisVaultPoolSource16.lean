@@ -131,6 +131,25 @@ theorem checkpoint_shape16 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     rw [logEq]
     exact good_pool16 _ calls (nt_pair_forest_create_checkpoint_account_if_needed_v1 inst _ _ _ _ _ _ _ source (by simp [NoTransferLog16]))
 
+theorem unsigned_copy_shape16
+    (unsignedCopy : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.unsignedCopySuccess16)
+    (r a : processor.SolanaPoolCpiRuntimeV1) (ix : solana_instruction.Instruction)
+    (infos : Slice solana_account_info.AccountInfo) (copies : account_write.AccountCopyV1 × account_write.AccountCopyV1)
+    (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
+    (h : (logged solana).invoke_copy_two_v1 (r,[]) ix infos 0#usize 2#usize = .ok (.Ok copies,(a,calls)))
+    (safe : SafeIx ix) : GoodEntries16 (calls.map Entry.pool) := by
+  dsimp only [logged] at h
+  obtain ⟨call,log⟩ := appendCall_inv r a [] calls _ _ _ h
+  rw [log]
+  intro e mem
+  simp only [List.nil_append,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at mem
+  subst e
+  right
+  refine ⟨safe,?_⟩
+  apply unsignedCopy _ _ _ _ _
+  unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_copy_two_v1 at call
+  raw_success8 call
+
 theorem deposit_settlement_shape16
     (unsignedCopy : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.unsignedCopySuccess16)
     (r a : processor.SolanaPoolCpiRuntimeV1) (accounts : Slice solana_account_info.AccountInfo)
@@ -138,22 +157,12 @@ theorem deposit_settlement_shape16
     (h : pair_forest.settle_deposit_transfer_v1 (logged solana) (r,[]) accounts start plan = .ok (.Ok (),(a,calls)))
     (safe : SafeIx plan.instruction) : GoodEntries16 (calls.map Entry.pool) := by
   unfold pair_forest.settle_deposit_transfer_v1 at h
-  accepted_steps h
+  repeat' (accepted_steps h; casesm _ × _)
   all_goals
     have he := Result.ok_injective h
     cases he
-    rename_i copied
-    unfold logged appendCall at *
-    repeat' (first | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h) | casesm _ × _)
-    all_goals
-      try (have he := Result.ok_injective h; cases he)
-      intro e mem
-      simp only [List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false,List.nil_append] at mem
-      subst e
-      right
-      refine ⟨safe,?_⟩
-      apply unsignedCopy _ _ _ _ _
-      first | assumption | (unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_copy_two_v1 at *; raw_success8 (by assumption))
+    apply unsigned_copy_shape16 unsignedCopy r a plan.instruction _ _ calls _ safe
+    assumption
 
 theorem deposit_shape16 (unsignedCopy : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.unsignedCopySuccess16)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
@@ -252,6 +261,7 @@ theorem terminal_shape16
 #print axioms deposit_writes_shape16
 #print axioms initialize_shape16
 #print axioms checkpoint_shape16
+#print axioms unsigned_copy_shape16
 #print axioms deposit_settlement_shape16
 #print axioms deposit_shape16
 #print axioms terminal_shape16
