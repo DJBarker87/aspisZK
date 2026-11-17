@@ -15,31 +15,46 @@ theorem program_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (writable : Bool)
     (h : history.require_program_account account program writable = .ok (.Ok ())) :
     account.owner = program := by
-  unfold history.require_program_account at h
-  accepted_steps h
-  all_goals exact key_eq_of_ne_false eqRow _ _ (by assumption)
+  classical
+  by_contra different
+  simp only [history.require_program_account, core.cmp.impls.PartialEqShared.ne,
+    core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
+    solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey, eqRow,
+    decide_eq_false different, bind_ok, Bool.not_false, ite_true] at h
+  cases h
 
 theorem checked_copy_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (account : solana_account_info.AccountInfo) (copy : account_write.AccountCopyV1)
     (program : solana_pubkey.Pubkey) (size : Usize) (rent : solana_rent.Rent)
     (h : pair_forest.require_program_owned_zeroed_copy_v1 account copy program size rent = .ok (.Ok ())) :
     copy.copied_owner = program := by
-  unfold pair_forest.require_program_owned_zeroed_copy_v1 at h
-  accepted_steps h
-  all_goals
-    have guard : history.require_program_account_owner_v1 account copy.copied_owner program true = .ok (.Ok ()) := by assumption
-    unfold history.require_program_account_owner_v1 at guard
-    accepted_steps guard
-    all_goals exact key_eq_of_ne_false eqRow _ _ (by assumption)
+  classical
+  by_contra different
+  simp only [pair_forest.require_program_owned_zeroed_copy_v1,
+    history.require_program_account_owner_v1, core.cmp.impls.PartialEqShared.ne,
+    core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
+    solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey, eqRow,
+    decide_eq_false different, bind_ok, Bool.not_false, ite_true,
+    core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+    core.convert.FromSame] at h
+  cases h
 
 theorem zeroed_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (account : solana_account_info.AccountInfo) (program : solana_pubkey.Pubkey)
     (size : Usize) (rent : solana_rent.Rent)
     (h : pair_forest.require_program_owned_zeroed account program size rent = .ok (.Ok ())) :
     account.owner = program := by
-  unfold pair_forest.require_program_owned_zeroed at h
-  accepted_steps h
-  all_goals exact program_owner eqRow account program true (by assumption)
+  classical
+  by_contra different
+  simp only [pair_forest.require_program_owned_zeroed, history.require_program_account,
+    core.cmp.impls.PartialEqShared.ne, core.cmp.PartialEq.ne.trait_default,
+    core.cmp.PartialEq.ne.default, solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey,
+    eqRow, decide_eq_false different, bind_ok, Bool.not_false, ite_true,
+    core.result.Result.Insts.CoreOpsTry.branch,
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+    core.convert.FromSame] at h
+  cases h
 
 /-- A fresh target's ORIGINAL metadata is Pool- or System-owned. The source
 does not change AccountInfo.owner when the CPI returns a refreshed copy. -/
@@ -49,10 +64,16 @@ theorem fresh_input_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (systemId : solana_sdk_ids.system_program.id = .ok system)
     (h : processor.plan_fresh_program_pda account program expected size = .ok (.Ok preparation)) :
     account.owner = program ∨ account.owner = system := by
+  classical
+  by_cases hp : account.owner = program
+  · exact Or.inl hp
+  by_cases hs : account.owner = system
+  · exact Or.inr hs
+  exfalso
   unfold processor.plan_fresh_program_pda at h
-  rw [eqRow account.owner program, systemId, eqRow account.owner system] at h
+  simp only [eqRow, systemId, decide_eq_false hp, decide_eq_false hs, bind_ok,
+    Bool.false_eq_true, ite_false] at h
   accepted_steps h
-  all_goals simp_all only [Result.ok.injEq, Bool.false_eq_true, decide_eq_true_eq]
 
 /-- The checked subtraction, including its no-wrap proof, is reused from
 write_range_checked; this result is width-generic. -/
@@ -91,8 +112,11 @@ theorem checkpoint_suffix {R : Type}
           aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES
           (Array.to_slice mi) (.Ok ())] := by
   unfold checkpointWrites write emit at h
+  simp only [Aeneas.Std.lift, bind_ok, core.result.Result.Insts.CoreOpsTry.branch] at h
   trace_steps h
   all_goals
+    casesm* Unit
+    simp_all only [Aeneas.Std.lift, Result.ok.injEq]
     have he := Result.ok_injective h
     cases he
     refine ⟨_,by assumption,by assumption,by assumption,by assumption,by assumption,?_⟩
