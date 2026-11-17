@@ -136,6 +136,7 @@ The deployable verifier embeds Pool 4hxEyoU8… and registry 9pWwAcBg…, the co
     module resolves only after it is re-compiled in X21 (guard test in evidence/aspis-extraction-20261112/x21-env/).
   - Every landed module that reaches AspisX2 counts for the new pin only once it has a clean X21 compile. Until then it
     stands for the pre-R3A Pool emission. The landing checker reports X21 compiles from now on.
+  - RE-KEY COMPLETE (17 November, late): every landed Pool-dependent module has a clean X21 receipt (Stream A 233 of 233, aspis/rekey-x21-20261117; STATE 26 of 26, refine/STATE-REKEY-X21-20261117/). So every landed Pool-side theorem stands for the pin 25693841f3e, with the one recorded statement change (the findCreate binder) below.
   - Verifier-only modules keep their X20 compiles. The verifier emission is byte-identical, and its program objects are
     reused by hard-link reference.
   - Re-key passes: the soundness lead does Stream A (P1-ACC, VAULT-CONFIG and other importers of the 18 changed-path
