@@ -1930,3 +1930,12 @@ runtime, adversarial or privacy suite was run. This is focused hash-matched
 model evidence, not a coherent formal release replay. Landing review follows.
 
 Status: target not yet established.
+
+Round-26 source landing: `db665f65050`. Required
+`review_landing.py HEAD origin/future-version` exited 0: **9/9** committed Lean
+sources have clean, hash-matched exit-0 compiles with corrected bind objects
+first. No outside-path changes, unsound constructs, raised limits, oversized
+blobs, co-author lines or final exit-0 sorryAx entries. Historical failed
+attempt diagnostics remain in the receipts. Full review output is
+`RR-LEAN-ROUND26-LANDING.json`. This metadata-only addition changes no Lean
+source and does not complete the mixed KS/reuse/RR_honest endpoint.
