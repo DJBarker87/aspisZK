@@ -24,7 +24,7 @@ theorem first_channels (W : Fin 1048576 → WideExact) (i : Fin 262144)
 theorem coefficient_horner {K : Type} [Field K] (alpha : K) (c : Fin 4 → K) :
     coefficientFoldValue alpha c = horner alpha (List.ofFn c) := by
   rw [horner_ofFn]
-  simp only [coefficientFoldValue,Fin.sum_univ_succ,Fin.val_zero,Fin.val_succ]
+  simp [coefficientFoldValue,Fin.sum_univ_succ]
   ring
 
 theorem first_curve_horner (W : Fin 1048576 → WideExact) (i : Fin 262144)
@@ -105,7 +105,6 @@ theorem opening_read_word (rs : LiteralAcceptanceTerminal.TranscriptRounds)
           have he := Option.some.inj hv
           cases he
           rfl
-          done
   · contradiction
 
 #print axioms coefficient_horner
