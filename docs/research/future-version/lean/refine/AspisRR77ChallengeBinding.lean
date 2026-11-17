@@ -117,7 +117,8 @@ theorem query_binding {O : Type} (iv : State) (Q : Nat)
   by_cases coll : BinCombinedMerkleCollision.Coll iv Q v
   · exact Or.inr coll
   induction d generalizing j k n s t with
-  | zero => exact first_query_binding iv Q H v consistent budget x y L R
+  | zero =>
+    exact first_query_binding iv Q H v consistent budget x y L R
       leftMem rightMem c1 c2 p q j k n s t leftChain rightChain phase same
   | succ d ih =>
     have states : s = t := by

@@ -89,10 +89,57 @@ theorem opening_build_step (H : Bytes → State) (x : Public) (c1 : State)
     show 2*r+3 ≠ 55 by omega,show ¬ 2*r+3 ≤ 54 by omega,
     show 2*r+3 ≤ 64 by omega,show (2*r+3)%2 ≠ 0 by omega]
 
+def beforePhase (r : Nat) : Nat := if r ≤ 26 then 2*r else 2*r+1
+
+theorem actual_initial (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
+    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)
+    (shape : pf 0 = .initial c1 word) (p : Nat → Bytes) :
+    actualState D H x pf 1 = buildState H x c1 p 2 := by
+  rw [actualState,RawCutLiteralTranscriptSuccessor.actual_successor_state]
+  change (eval H (LiteralByteSampler.samp 0 _ (pf 0)).toProgram).2.2 = _
+  rw [shape,RawCutLiteralStateSuccessor.initial_state]
+  simp only [PublicInitFrame.addr_bytes,PublicInitFrame.row0_bytes,
+    advanceA,Addr.toBytes_ofBytes]
+  rfl
+
+theorem actual_before (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
+    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)
+    (b : Nat → SelectedTranscriptParams.Message)
+    (initial : pf 0 = .initial c1 word)
+    (payload : ∀ r, 0 < r → r ≤ 31 → LiteralTranscript.erase (pf r) = .payload (b r))
+    (r : Nat) (lo : 1 ≤ r) (hi : r ≤ 31) :
+    actualState D H x pf r = buildState H x c1 (fun r => (b r).val) (beforePhase r) := by
+  induction r with
+  | zero => omega
+  | succ r ih =>
+    by_cases zero : r = 0
+    · subst r
+      exact actual_initial D H x pf c1 word initial _
+    have previous := ih (by omega) (by omega)
+    by_cases reseed : r = 26
+    · subst r
+      rw [actual_reseed D H x pf (b 26) (payload 26 (by omega) (by omega)),previous]
+      change _ = buildState H x c1 (fun r => (b r).val) 55
+      rw [buildState]
+      change _ = H (RawTranscriptFrameBytes.reseed x.tag (buildState H x c1 (fun r => (b r).val) 54))
+      rw [semantic_build_step H x c1 _ 26 (by omega) (by omega)]
+      rfl
+    · rw [actual_ordinary D H x pf r zero reseed (by omega) (b r)
+        (payload r (by omega) (by omega)),previous]
+      by_cases semantic : r ≤ 25
+      · have step := semantic_build_step H x c1 (fun r => (b r).val) r (by omega) (by omega)
+        simpa [beforePhase,show r ≤ 26 by omega,show r+1 ≤ 26 by omega,
+          Nat.mul_add,Nat.add_assoc] using step.symm
+      · have step := opening_build_step H x c1 (fun r => (b r).val) r (by omega) (by omega)
+        simpa [beforePhase,show ¬ r ≤ 26 by omega,show ¬ r+1 ≤ 26 by omega,
+          Nat.mul_add,Nat.add_assoc] using step.symm
+
 #print axioms sampler_erased
 #print axioms actual_ordinary
 #print axioms actual_reseed
 #print axioms semantic_build_step
 #print axioms opening_build_step
+#print axioms actual_initial
+#print axioms actual_before
 end AspisRR.Round77
 end
