@@ -42,8 +42,12 @@ theorem full_fold_marker
     (runtime after : processor.SolanaPoolCpiRuntimeV1)
     (out : List (Entry processor.SolanaPoolCpiRuntimeV1))
     (h : run solana program accounts data slot rent runtime [] = .ok ((.Ok (),after),out)) :
-    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo),
+    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo) (image208Dummy : Array U8 208#usize) prefix,
       Slice.index_usize accounts layout.marker_index = .ok account ∧
+      out = prefix ++ [.WRITE account 0#usize
+        aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+        (Array.to_slice image208Dummy) (.Ok ())] ∧
+      (fold unsigned signed verifier writePost before prefix account.key).copied_data.deref.val.length = 208 ∧
       (fold unsigned signed verifier writePost before out account.key).copied_data.deref.val.length = 208 ∧
       ( (before account.key).copied_owner = account.owner →
         (fold unsigned signed verifier writePost before out account.key).copied_owner = program) := by
@@ -89,7 +93,7 @@ theorem full_fold_marker
     have size3 : (fold unsigned signed verifier writePost before l3 ma.key).copied_data.deref.val.length = 208 := by
       rw [markerStable]
       exact markerLength
-    obtain ⟨la,pa,ma',pi,pw,pe,le,ll,pl,ml,hla,hpa,hma',hpage,hle,hll,hpl,hml,fl,fp,fm,wl,wp,wm,hfold⟩ :=
+    obtain ⟨la,pa,ma',pi,pw,pe,le,ll,pl,ml,hla,hpa,hma',hpage,hle,hll,hpl,hml,fl,fp,fm,wl,wp,wm,hfold,writePrefix,writeLog,prefixFold⟩ :=
       terminalWrites_fold unsigned signed verifier writePost before accounts layout inputs.lane verified image
         created l3 _ hw
     have em := Result.ok_injective (hma'.symm.trans hma)
@@ -129,7 +133,9 @@ theorem full_fold_marker
     obtain ⟨finalFields,prewriteFields⟩ := terminal_post_fields writePost writeBoundary
       (fold unsigned signed verifier writePost before l3) la pa ma verified image pw le ll pl ml
       lenL lenP lenM fl fp fm wl wp wm
-    refine ⟨layout,ma,hma,?_,?_⟩
+    refine ⟨layout,ma,image,writePrefix,hma,writeLog,?_,?_,?_⟩
+    · rw [prefixFold,(prewriteFields ma.key).2]
+      exact size3
     · rw [hfold,(finalFields ma.key).2]
       exact size3
     · intro ownerRead

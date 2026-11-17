@@ -130,7 +130,12 @@ theorem terminalWrites_fold {R : Type}
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
         (Array.to_slice image) = .ok (.Ok ()) ∧
       fold u s v w before out = terminalWritePost w la pa ma le verified image pw
-        (fold u s v w before initial) := by
+        (fold u s v w before initial) ∧
+      ∃ prefix, out = prefix ++ [.WRITE ma 0#usize
+        aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+        (Array.to_slice image) (.Ok ())] ∧
+        fold u s v w before prefix = rootPagePost w pa pw
+          (w la 0#usize le (Array.to_slice verified.next_lane_image) (fold u s v w before initial)) := by
   unfold terminalWrites write emit at h
   simp only [pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value,bind_ok] at h
   trace_steps h
@@ -158,11 +163,13 @@ theorem terminalWrites_fold {R : Type}
     · assumption
     · assumption
     · assumption
-    · unfold terminalWritePost
-      rw [fold_append,page]
-      simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect]
-      try simp_all only []
-      try rfl
+    · constructor
+      · unfold terminalWritePost
+        rw [fold_append,page]
+        rfl
+      · refine ⟨_,rfl,?_⟩
+        rw [page]
+        rfl
 
 /-- Owner preservation is needed as well as byte-length preservation. -/
 theorem checked_write_fields
