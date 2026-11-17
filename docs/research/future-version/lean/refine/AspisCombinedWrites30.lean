@@ -121,18 +121,18 @@ theorem emit_projects {R A : Type} (x : Result A) (record : A → Entry R) (log 
   simp only [Projects, emit, bind_tc_eq, Aeneas.Std.bind_assoc, bind_ok, Aeneas.Std.bind_pure]
 
 macro "trace_project" : tactic => `(tactic|
-  repeat' first
-  | exact plain_projects _ _
-  | exact emit_projects _ _ _
-  | exact projects_refl _
-  | apply projects_return
-  | (fail_if_no_progress dsimp only [StateT.instMonad, Bind.bind, StateT.run, StateT.bind, StateT.pure, MonadLift.monadLift,
-      liftM, MonadLiftT.monadLift, plain, Aeneas.Std.uncurry, id_eq, write])
-  | (guard_project_bind; apply projects_bind (erase := id))
-  | (guard_project_bind; apply projects_bind (erase := Prod.fst))
-  | (rintro ⟨value,log⟩)
-  | intro value
-  | split)
+  repeat' (dsimp only [StateT.instMonad, Bind.bind, StateT.run, StateT.bind, StateT.pure,
+      MonadLift.monadLift, liftM, MonadLiftT.monadLift, Aeneas.Std.uncurry, id_eq, write]
+    first
+    | exact plain_projects _ _
+    | exact emit_projects _ _ _
+    | exact projects_refl _
+    | apply projects_return
+    | (guard_project_bind; apply projects_bind (erase := id))
+    | (guard_project_bind; apply projects_bind (erase := Prod.fst))
+    | (rintro ⟨value,log⟩)
+    | intro value
+    | split))
 
 theorem rootWrites_simulation {R : Type} (page : solana_account_info.AccountInfo)
     (w : pair_forest.RootPageWriteV1) (log : List (Entry R)) :
