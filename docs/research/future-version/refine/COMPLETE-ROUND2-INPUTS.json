@@ -1,0 +1,38 @@
+{
+  "evidence/pv-sim-20261116/refusal/step2/lean/PoleBound1088.lean": {
+    "revision": "b07561b20f67837ee02ea3200bfc2c8fb44ea28d",
+    "sha256": "ee2fe37d8231bce105915d1c97676da507e59e380bfddfa3e8fbe2fc079292f0"
+  },
+  "evidence/pv-sim-20261116/refusal/step2/lean/PoleBoundary.lean": {
+    "revision": "b07561b20f67837ee02ea3200bfc2c8fb44ea28d",
+    "sha256": "16d37b01ba3e1dd19416ba47d3a37b36956e1f67e263f32c417c0c20dcae43a4"
+  },
+  "evidence/pv-sim-20261116/refusal/step2/lean/PoleConsumerJoin.lean": {
+    "revision": "b07561b20f67837ee02ea3200bfc2c8fb44ea28d",
+    "sha256": "47f1dbe86b83fc0ce98e90fb7dd3feece48eb8c41d1bbfb39b8e30f50d752121"
+  },
+  "evidence/pv-sim-20261116/refusal/step2/lean/PoleConcreteField.lean": {
+    "revision": "b07561b20f67837ee02ea3200bfc2c8fb44ea28d",
+    "sha256": "158370b014514348a73eaedca70aefa42be44c0379b4017d3d845f3d4df51bf4"
+  },
+  "evidence/pv-sim-20261116/refusal/step2/FIELD-ASSOCIATION.md": {
+    "revision": "b07561b20f67837ee02ea3200bfc2c8fb44ea28d",
+    "sha256": "fab49adc56e74c3f02250bd855de3f26fa7416a2f653c2c4381668cbf9239548"
+  },
+  "evidence/pv-sim-20261116/refusal/step2/CONSUMER-POLES.md": {
+    "revision": "b07561b20f67837ee02ea3200bfc2c8fb44ea28d",
+    "sha256": "3d6e5a2291bef6fbfb1b94e0639d068f397bb2527b818d38ecf697427ed2d588"
+  },
+  "evidence/pv-sim-20261116/refusal/step2/REFUSAL-RESULT.md": {
+    "revision": "b07561b20f67837ee02ea3200bfc2c8fb44ea28d",
+    "sha256": "2cf19d2f60b12911da0be15a8c2ebd9a147311359f8bca8cecbc39cd3f7facb8"
+  },
+  "evidence/pv-top-20261117/REFUSAL-RATE-RESULT.md": {
+    "revision": "02b2bf8b746211dc0114ef112843fef0112b1edc",
+    "sha256": "0d35241e3994d9bc4634b6047b74a58e0b3d616f3251e133526ae88026e2ce86"
+  },
+  "host_lead_note": {
+    "path": "/home/dombarker/project-offloads/future-version-20261111/p0/complete/LEAD-NOTES.md",
+    "text": "\nLEAD NOTE (privacy lead prover-side lemmas LANDED; do not duplicate): codex/pv-top-20261117 commit 53df4e69d4b, lean/ProverCompleteness.lean (namespace ProverCompleteness; statements in evidence/pv-top-20261117/COMPLETENESS-RESULT.md). Key: DegreeModel :37; message_exact :63; sumcheck_complete :86 (every challenge passes every Boundary and Terminal equation); sumcheck28_complete :104 (d=27, nodes 0..27); initial_from_relation :127; helper_complete :138; swapped_links_cancel :162; aggregate_exception_bound :231 (272 for 136 links); compression_collision_bound :258. Their open source attachments: per-variable degree <= 27; initial claim = Boolean sum; registry links = the 136 gated equalities. Cite these by commit, copied byte-identical if needed, and use them for the prover side of the completeness statement.\n\nLEAD NOTE (round 2 CORRECTION from the privacy lead, binding; read before stating the failure event): the pole set is only ONE refusal site. At the pin an honest attempt is also refused by:\n- mask/D sampler exhaustion (16 consecutive rejected M31 candidates; PH:672-679, PE:1030-1044);\n- the extra-mask rank check (prover.rs:1402-1449);\n- the early and late trace_guard ranks (:1635-1653);\n- the guard3 selected-1272 minor (prover_guard3.rs:1281-1320);\n- guard4 padding/aggregate/semantic coverage (prover_guard4.rs:189-200, 241-243; depends on z0, z1, gamma, the fold challenges and the 22 query positions);\n- CoreCheck false or a caught panic (prover.rs:722, 758, 788).\nIn the candidate now building, z0==z1 and fewer than 22 distinct query indices in 64 draws also become Rejected. Non-refusal terminal outcomes (Entropy, Allocation, Semantic from the self-checks) are separate.\nSo: `refusing` := the UNION of these predicates on the attempt's coins and challenges, each defined from the source (cite the file:line), NOT the pole set alone. Bound each component by a NAMED hypothesis, EXCEPT the pole part, which is proved (PoleSetBound1088). The privacy lead will send per-predicate bounds (REFUSAL-RATE-RESULT.md on codex/pv-top-20261117). Do NOT prove \"about 1088*c/N\" for the whole event. Do prove the failure probability <= pole term + sum of the named component bounds + the retry-cap term, and keep the vacuity guards (a violator showing the union is not everything).\n\nLEAD NOTE (per-predicate refusal results from the privacy lead; codex/pv-top-20261117 02b2bf8b746, evidence/pv-top-20261117/REFUSAL-RATE-RESULT.md; paper analysis, NOT Lean):\nBOUNDED (still paper bounds, so state each as a NAMED hypothesis carrying the stated figure, unless and until Lean-proved):\n- pole: 1088*a_Q < 2^-113 per cut (Lean-proved as PoleSetBound1088);\n- mask/D sampler exhaustion: <= 25471*2^-496 per attempt;\n- extra-mask rank: <= min(1, 55*c_Q^2/p), with p = 2^31-1 (base field), about 2.6e-8;\n- z0==z1: <= a_Q*(1+2*p^2*a_Q);\n- <22 distinct indices in 64 draws: < 2^-520.\nOPEN, named hypotheses with no figure: early/late trace_guard; guard3 (nested elimination); guard4 (query-position dependence); CoreCheck false or caught panic.\nChallenge laws: K draws are rank mod Q of a 256-bit block (c_Q density factors); gamma is uniform on E*.\nThere is NO total per-attempt rho, so the retry-cap term has NO number yet: state it symbolically. The failure probability is dominated by base-field terms (about 1e-8 to 1e-4 per attempt), not 2^-113. Do not claim otherwise.\n"
+  }
+}
