@@ -280,7 +280,7 @@ theorem verifyTrace_simulation {R : Type}
   (host : Unit) (log : List (Entry R)) :
     Projects Prod.fst (verifyTrace program_id accounts inputs layout current_slot host log) (pair_forest.verify_terminal_v1 pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1 program_id accounts inputs layout current_slot host) := by
   unfold verifyTrace pair_forest.verify_terminal_v1
-  trace_project
+  cases h : layout.verifier_checkpoint_index <;> simp only [h] <;> trace_project
   all_goals first | exact hostVerify_simulation _ _ _ _ _ _ _ _ _ _ _ _ _
 
 #print axioms collect_projects
