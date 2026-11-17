@@ -30,7 +30,7 @@ def TreeBuild.leaves : {n : Nat} → TreeBuild n → List (Nat × Leaf)
 /-- Cached-or-fallback answer at an absolute structured index. -/
 def receivedAt (x : Public) (h : History) (r : SRun) (j : Nat)
     (address : Bytes) (fallback : State) : State :=
-  (((r.events.take j).flatMap SEvent.erase).foldl (step x)
+  (((r.events.take j).flatMap SEvent.erase).foldl (PVSim.Round23.step x)
     ⟨h.table,[],[],[],false⟩).table address |>.getD fallback
 
 /-- Equations concern the word actually received. Child links and metadata
@@ -133,35 +133,35 @@ theorem readFold_log_extends (rs : List (Bytes × State)) (s : Acc) :
       by simpa [readOne,List.append_assoc] using eq⟩
 
 theorem step_log_extends (x : Public) (e : Event) (s : Acc) :
-    ∃ more, (step x s e).log = s.log ++ more := by
+    ∃ more, (PVSim.Round23.step x s e).log = s.log ++ more := by
   cases e with
-  | save l => exact ⟨[],by simp [step]⟩
+  | save l => exact ⟨[],by simp [PVSim.Round23.step]⟩
   | «prefix» a d b => exact readFold_log_extends _ _
   | query f v p c o => exact ⟨[(frameAddress x f,(s.table (frameAddress x f)).getD v)],rfl⟩
   | opening l =>
     cases hit : s.table l.address <;>
-      simp [step,hit,readOne]
+      simp [PVSim.Round23.step,hit,readOne]
 
 theorem events_log_extends (x : Public) (es : List Event) (s : Acc) :
-    ∃ more, (es.foldl (step x) s).log = s.log ++ more := by
+    ∃ more, (es.foldl (PVSim.Round23.step x) s).log = s.log ++ more := by
   induction es generalizing s with
   | nil => exact ⟨[],by simp⟩
   | cons e es ih =>
     obtain ⟨first,ef⟩ := step_log_extends x e s
-    obtain ⟨rest,er⟩ := ih (step x s e)
+    obtain ⟨rest,er⟩ := ih (PVSim.Round23.step x s e)
     exact ⟨first ++ rest,by simpa [ef,List.append_assoc] using er⟩
 
 theorem query_logged (x : Public) (h : History) (es before after : List Event)
     (f : OwnFrame) (v : State) (p c : Bool) (o : State × List Bytes)
     (split : es = before ++ .query f v p c o :: after) :
-    (frameAddress x f,((before.foldl (step x) ⟨h.table,[],[],[],false⟩).table
+    (frameAddress x f,((before.foldl (PVSim.Round23.step x) ⟨h.table,[],[],[],false⟩).table
       (frameAddress x f)).getD v) ∈
-      (es.foldl (step x) ⟨h.table,[],[],[],false⟩).log := by
+      (es.foldl (PVSim.Round23.step x) ⟨h.table,[],[],[],false⟩).log := by
   rw [split,List.foldl_append,List.foldl_cons]
   obtain ⟨more,eq⟩ := events_log_extends x after
-    (step x (before.foldl (step x) ⟨h.table,[],[],[],false⟩) (.query f v p c o))
+    (PVSim.Round23.step x (before.foldl (PVSim.Round23.step x) ⟨h.table,[],[],[],false⟩) (.query f v p c o))
   rw [eq]
-  exact List.mem_append_left _ (List.mem_append_right _ (by simp [step,readOne]))
+  exact List.mem_append_left _ (List.mem_append_right _ (by simp [PVSim.Round23.step,readOne]))
 
 theorem commit_logged (x : Public) (h : History) (r : SRun)
     (j : Nat) (t : Tree) (l : Leaf) (v : State) (p c : Bool) (o : State × List Bytes)
