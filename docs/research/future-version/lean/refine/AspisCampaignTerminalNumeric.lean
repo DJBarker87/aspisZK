@@ -19,7 +19,7 @@ def candidateRhs (Q k : Nat) : ℚ := Numeric.rhs Q k + (k:ℚ)*975*terminalEnve
 
 theorem terminalEnvelope_nonneg : 0 ≤ terminalEnvelope := by
   unfold terminalEnvelope
-  positivity
+  exact mul_nonneg (by norm_num) circleCeiling_nonneg
 
 theorem terminalEnvelope_eq : terminalEnvelope = AspisRowDensity.QM31.capPair :=
   capPair_eq_ceiling.symm
@@ -51,12 +51,9 @@ theorem candidate_range_core (q k : ℚ) (hq : 0 ≤ q) (hk : 0 ≤ k)
   have hcoef := coefficient_le
   unfold submissionCoefficient at hcoef
   have hsub := mul_le_mul_of_nonneg_left hcoef (by positivity : (0:ℚ) ≤ k/2^100)
-  have he : (k/(2:ℚ)^100)*((2:ℚ)^100 *
-      (AspisRowStarts40.verifierCharge40 + 975*terminalEnvelope +
-        1/(2:ℚ)^126 + 1/(2:ℚ)^454)) =
-      k*(AspisRowStarts40.verifierCharge40 + 975*terminalEnvelope +
-        1/(2:ℚ)^126 + 1/(2:ℚ)^454) := by ring
+  have he (c : ℚ) : (k/(2:ℚ)^100)*((2:ℚ)^100*c) = k*c := by ring
   rw [he] at hsub
+  generalize 1/(2:ℚ)^454 = scan at hsub ⊢
   norm_num at hc hqcap hsub ⊢
   linarith
 
@@ -66,6 +63,7 @@ theorem candidate_le_work_small (Q k : Nat) (ht : Q+k ≤ 2^100) :
   have h := candidate_range_core Q k (Nat.cast_nonneg _) (Nat.cast_nonneg _) hh
   unfold candidateRhs Numeric.rhs BinCombinedMerkleCollision.kappa
   push_cast
+  generalize 1/(2:ℚ)^454 = scan at h ⊢
   linarith
 
 /-- The normalized candidate expression has no failing work range once
