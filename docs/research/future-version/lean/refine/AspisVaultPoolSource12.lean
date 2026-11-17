@@ -25,15 +25,15 @@ theorem good_pool12 {R : Type} (r : R) (calls : List (CallRecord R))
   obtain ⟨c,hc,rfl⟩ := List.mem_map.mp member
   exact h c hc
 
-macro "finish_write_shape12" h:ident : tactic => `(tactic|
+macro "finish_write_shape12" h:ident good:ident : tactic => `(tactic|
   (trace_steps $h
    all_goals
      have he := Result.ok_injective $h
      try casesm* _ × _
      cases he
      try casesm* Unit
-     simp_all only [Aeneas.Std.lift,Result.ok.injEq]
      subst_vars
+     simp only [List.append_assoc]
      first
      | exact good
      | (apply (good_append12 _ _).mpr; exact ⟨good,by simp [GoodEntries12]⟩)))
@@ -43,7 +43,7 @@ theorem root_shape12 {R : Type} (a : solana_account_info.AccountInfo)
     (h : rootWrites a pw initial = .ok (.Ok (),out))
     (good : GoodEntries12 initial) : GoodEntries12 out := by
   cases pw <;> unfold rootWrites write emit at h
-  all_goals finish_write_shape12 h
+  all_goals finish_write_shape12 h good
 
 theorem initialize_writes_shape12 {R : Type} (accounts : Slice solana_account_info.AccountInfo)
     (created : pair_forest.InitializeCreatedV1) (master : Array U8 384#usize)
@@ -51,7 +51,7 @@ theorem initialize_writes_shape12 {R : Type} (accounts : Slice solana_account_in
     (h : initializeWrites accounts created master lanes initial = .ok (.Ok (),out))
     (good : GoodEntries12 initial) : GoodEntries12 out := by
   unfold initializeWrites write emit at h
-  finish_write_shape12 h
+  finish_write_shape12 h good
 
 theorem checkpoint_writes_shape12 {R : Type} (ca ma : solana_account_info.AccountInfo)
     (len : Usize) (ci : Array U8 192#usize) (mi : Array U8 384#usize)
@@ -59,7 +59,7 @@ theorem checkpoint_writes_shape12 {R : Type} (ca ma : solana_account_info.Accoun
     (h : checkpointWrites ca ma len ci mi initial = .ok (.Ok (),out))
     (good : GoodEntries12 initial) : GoodEntries12 out := by
   unfold checkpointWrites write emit at h
-  finish_write_shape12 h
+  finish_write_shape12 h good
 
 theorem deposit_writes_shape12 {R : Type} (accounts : Slice solana_account_info.AccountInfo)
     (index : Usize) (created : Option Usize) (mode : pair_forest.PairForestDepositPageModeV1)
@@ -143,6 +143,9 @@ theorem deposit_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     obtain ⟨post,settle,postEq⟩ := collect_inv _ Entry.pool _ _ _ _ (by assumption)
     have pg := safe_pair_forest_prepare_deposit_writable_page_v1 inst _ _ _ _ _ _ _ _ _ prepare (by simp [GoodLog])
     have sg := safe_pair_forest_settle_deposit_transfer_v1 inst _ _ _ _ _ _ settle (by simp [GoodLog])
+      (deposit_plan_safe _ _ _ _ _ _ (by assumption))
+    simp only [Prod.mk.injEq] at *
+    subst_vars
     apply deposit_writes_shape12 _ _ _ _ _ _ _ (by assumption)
     rw [postEq,preEq]
     simp only [List.nil_append]
