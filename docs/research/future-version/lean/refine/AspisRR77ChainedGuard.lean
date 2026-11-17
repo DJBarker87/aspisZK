@@ -116,11 +116,11 @@ theorem chained_satisfier (c1 : State) (payload : Nat → Bytes) :
   constructor
   · refine ⟨⟨?_,?_⟩,?_⟩
     · intro seed x h H
-      simpa [chainedCode,eval_bind,build_eval,eval] using Round54.honest_satisfier.1 seed x h H
+      simpa [chainedCode,Round49.emptyCode,eval_bind,build_eval,eval] using Round54.honest_satisfier.1 seed x h H
     · intro seed x h H
-      simpa [chainedCode,eval_bind,build_eval,eval] using Round54.honest_satisfier.2 seed x h H
+      simpa [chainedCode,Round49.emptyCode,eval_bind,build_eval,eval] using Round54.honest_satisfier.2 seed x h H
     · intro seed x h H
-      simpa [chainedCode,eval_bind,build_eval,eval] using Round68.honest_satisfier.2 seed x h H
+      simpa [chainedCode,Round49.emptyCode,eval_bind,build_eval,eval] using Round68.honest_satisfier.2 seed x h H
   · intro seed x h H i s v hit
     let K := complete h.table H
     have he : (eval K (chainedCode c1 payload seed x h)).1 =
@@ -136,7 +136,8 @@ theorem chained_satisfier (c1 : State) (payload : Nat → Bytes) :
       have states : s = buildState K x c1 payload 71 := by
         have take := congrArg (fun a : Bytes => a.take 32) eq
         simp [Fixed.challengeInput,List.take_append,bytes_length] at take
-        exact bytes_injective take
+        funext k
+        simpa [bytes] using congrArg (fun a : Bytes => a[k.val]?) take
       subst s
       have hi : i = 72 := by
         by_contra ne
