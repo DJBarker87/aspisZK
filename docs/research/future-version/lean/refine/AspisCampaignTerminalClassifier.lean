@@ -35,7 +35,7 @@ theorem semantic_view_none (P : LiteralTranscript.Prefix) (m : LiteralTranscript
   unfold LiteralSemanticView.read
   split
   · simp only [semantic_parseMessage_none _ _ m h]
-    cases LiteralSemanticPrefix.read LiteralSemanticView.eK 0 P.rounds <;> simp
+    cases hread : LiteralSemanticPrefix.read LiteralSemanticView.eK 0 P.rounds <;> simp [hread]
   · rfl
 
 theorem readAt_current_none {A : Type} (P : LiteralTranscript.Prefix)
@@ -100,7 +100,8 @@ theorem classifier_support (P : LiteralTranscript.Prefix) (m : LiteralTranscript
     P.round = 25 ∨ P.round = 26 ∨ P.round = 32 := by
   by_cases hs : P.round < 25
   · rw [AspisAcceptance.bad_lt32 P m c (by omega)] at hb
-    simp [LiteralClassifier.bad, hs, LiteralSemanticDensity.event,
+    cases c with
+    | mk value state => cases value <;> simp [LiteralClassifier.bad, hs, LiteralSemanticDensity.event,
       LiteralSemanticView.bad, semantic_view_none P m h] at hb
   · by_cases he : P.round < 32
     · rw [AspisAcceptance.bad_lt32 P m c he] at hb
@@ -109,13 +110,17 @@ theorem classifier_support (P : LiteralTranscript.Prefix) (m : LiteralTranscript
       rcases hh with hh | hh | hh | hh | hh | hh | hh
       · exact Or.inl hh
       · exact Or.inr (Or.inl hh)
-      · simp [LiteralClassifier.bad, hs, hh, LiteralOrdinaryDensity.event,
+      · cases c with
+        | mk value state => cases value <;> simp [LiteralClassifier.bad, hs, hh, LiteralOrdinaryDensity.event,
           LiteralOpeningEvents.gammaBad, opening_gamma_none P m h hh] at hb
-      · simp [LiteralClassifier.bad, hs, hh, LiteralOrdinaryDensity.event,
+      · cases c with
+        | mk value state => cases value <;> simp [LiteralClassifier.bad, hs, hh, LiteralOrdinaryDensity.event,
           LiteralOpeningEvents.kappaBad, opening_kappa_none P m h hh] at hb
-      · simp [LiteralClassifier.bad, hs, hh, LiteralOrdinaryDensity.event,
+      · cases c with
+        | mk value state => cases value <;> simp [LiteralClassifier.bad, hs, hh, LiteralOrdinaryDensity.event,
           LiteralOpeningEvents.firstBad, opening_first_none P m h hh] at hb
-      · simp [LiteralClassifier.bad, hs, hh, LiteralOrdinaryDensity.event,
+      · cases c with
+        | mk value state => cases value <;> simp [LiteralClassifier.bad, hs, hh, LiteralOrdinaryDensity.event,
           LiteralOpeningEvents.secondBad, opening_second_none P m h hh] at hb
       · have hq := matching_query_none P m h hh
         unfold LiteralClassifier.bad at hb
