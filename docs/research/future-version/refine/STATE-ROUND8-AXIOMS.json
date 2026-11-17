@@ -1,0 +1,110 @@
+{
+  "status": "target not yet established",
+  "RuntimeAtomic6_status": "named unadopted hypothesis with the owner; unused",
+  "plants": [
+    {
+      "plant": "wrong-hash",
+      "rejected": true
+    },
+    {
+      "plant": "sorryAx",
+      "rejected": true
+    },
+    {
+      "plant": "nonliteral-LEAN_PATH",
+      "rejected": true
+    }
+  ],
+  "modules": [
+    {
+      "module": "AspisStatePayerBoundary8",
+      "source_sha256": "23dbbea772fc9d6a7bb9392947369a156723788301bdcc813d0afa26857c101f",
+      "attempt": "STATE1-r8-boundary-04",
+      "declarations": [
+        {
+          "name": "AspisRefine.State.Fold8.fresh_target_excludes_marker8",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.Ref",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.data_is_empty",
+            "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+            "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Fold8.payer_marker_owner8",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_sdk_ids.native_loader.id",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Fold8.borrowed_token_excludes_marker8",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.Ref",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne",
+            "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "AspisStateWriteExclusion8",
+      "source_sha256": "a9f991a84610a62308c09e521631f0b2ff7d316cfd0662d8ec3f5ddedaae2ed5",
+      "attempt": "STATE1-r8-write-01",
+      "declarations": [
+        {
+          "name": "AspisRefine.State.Fold8.checked_write_marker_frame8",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.account_write.write_account_data_v1",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.Ref",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne",
+            "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Fold8.forest_image_sizes_exclude_marker8",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ]
+    }
+  ],
+  "new_axioms": [],
+  "comparison": "All names occur in STATE-ROUND6-AXIOMS or P1-ACC-ROUND32-EXTERNALS after optional AspisX2 qualification. No external discharge."
+}
