@@ -52,10 +52,11 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
 open Lean Elab Tactic Meta in
 elab "registry_take" : tactic => do
   evalTactic (← `(tactic| obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h))
-  let x ← getFVarId (mkIdent `x)
-  let ty ← inferType (mkFVar x)
-  if ty.isAppOf ``Prod then
-    evalTactic (← `(tactic| rcases x with ⟨x,y⟩))
+  withMainContext do
+    let x ← getFVarId (mkIdent `x)
+    let ty ← inferType (mkFVar x)
+    if ty.isAppOf ``Prod then
+      evalTactic (← `(tactic| rcases x with ⟨x,y⟩))
 
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
