@@ -66,13 +66,15 @@ theorem leaves_terminal (stored : Bytes) (p : Parsed) (hp : parseSummed stored =
     intro d
     have hh : ∀ x ∈ rest, x < 22 := fun x hx => hps x (List.mem_cons_of_mem pos hx)
     cases rev with
-    | nil => exact ih _ hh
+    | nil => exact ih [(index q kind pos,d)] hh
     | cons entry tail =>
-      change TerminalReads (if index q kind pos = entry.1 then
-        if d = entry.2 then hashLeaves p q kind rest (entry::tail) else .done none
-        else hashLeaves p q kind rest ((index q kind pos,d)::entry::tail))
-      exact terminalReads_ite _ _ _
-        (terminalReads_ite _ _ _ (ih _ hh) trivial) (ih _ hh)
+      rcases entry with ⟨j,v⟩
+      change TerminalReads (if index q kind pos = j then
+        if d = v then hashLeaves p q kind rest ((j,v)::tail) else .done none
+        else hashLeaves p q kind rest ((index q kind pos,d)::(j,v)::tail))
+      exact terminalReads_ite (index q kind pos = j) _ _
+        (terminalReads_ite (d = v) _ _ (ih ((j,v)::tail) hh) True.intro)
+        (ih ((index q kind pos,d)::(j,v)::tail) hh)
 
 theorem level_terminal (fuel : Nat) (live : Live) (nodes : Bytes) :
     TerminalReads (runLevel fuel live nodes) := by
