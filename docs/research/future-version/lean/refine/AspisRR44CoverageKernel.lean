@@ -8,7 +8,7 @@ an envelope, or supply the chronological Q22/label laws of VisitTrace. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round44
-open AspisRR.RootCoverage
+open FS FS2 AspisRR.RootCoverage
 
 /-- k counts actual saving calls for one instance, not roots or attempts. -/
 def coverage (k : Nat) : ℚ :=
@@ -82,9 +82,10 @@ theorem sha256_envelope (k Q : Nat) (opened : Finset (Fin 262144))
       ((choices (Pos := Fin 262144) 22).card * ((2:ℚ)^256)) ≤
       coverage k + (Q:ℚ)/(2:ℚ)^256 := by
   have bound := aspis_reused_root_opening_bound Q opened G guesses
-  have mono := coverage_le k opened cap
-  rw [reused_root_coverage] at mono
-  simp only [Fintype.card_fin] at mono
+  have mono : (Nat.choose opened.card 22 : ℚ) / Nat.choose 262144 22 ≤ coverage k := by
+    unfold coverage
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    exact_mod_cast Nat.choose_le_choose 22 cap
   exact bound.trans (add_le_add_right mono _)
 
 /-- Actual fixed-observer accepted reuse yields a parsed tree and a receipt
@@ -92,7 +93,7 @@ in an actual VisitTrace invocation. This proves receipt attachment only;
 no save-instance or coverage conclusion is inserted as a premise. -/
 theorem accepted_reuse_receipt
     (T : AspisRR.VisitTrace.Trace PVSim.Round23.Run (AspisRR.Outcome × Bool))
-    (H : AspisV8R19.SourceDuplexStep.Bytes → AspisV8R19.DuplexFrames.State)
+    (H : Bytes → State)
     (coins : AspisRR.HonestIdeal.Coins)
     (accepted : AspisRR.RootSplit.ReusedAccept (AspisRR.Round40.own T)
       (AspisV8R19.MemoizedProgramLaw.eval H (AspisRR.VisitTrace.erase T)) coins) :
