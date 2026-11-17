@@ -59,8 +59,8 @@ theorem circleValidated_source (D : aspis_core.digest.Digest32 Unit)
     aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.row,
     aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.framed,
     Bind.bind, DigCode.run_bind, DigCode.run_ofResult, bind_ok, bind_tc_eq, uncurry]
-  split <;> simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
-    SemanticTranscript.sample_block_source, bind_ok, DigCode.run]
+  split <;> simp_all only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
+    SemanticTranscript.sample_block_source, bind_ok, DigCode.run, uncurry]
   all_goals first | rfl | {
     apply congrArg (Aeneas.Std.bind _)
     funext p
