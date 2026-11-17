@@ -195,6 +195,22 @@ macro "registry_walk" : tactic => `(tactic|
   | (split at h))
 
 
+/-- V2 provenance, proved separately to keep the branch proof focused. -/
+theorem registry_v2_read
+    (okContract : AspisContracts.CoreOptionResultCombinators.poolResultOk)
+    (pool : solana_pubkey.Pubkey)
+    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
+    (accounts : Slice solana_account_info.AccountInfo)
+    (selection : registry.VerifierSelectionV1) (slot : U64)
+    (auth : registry.AuthenticatedVerifierSelectionV1)
+    (h : registry.authenticate_verifier_selection_v2 pool policy accounts selection slot = .ok (.Ok auth)) :
+    registryEntryRead accounts selection.verifier_program := by
+  unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
+  unfold registry.authenticate_verifier_selection_v2 at h
+  registry_walk
+
+#print axioms registry_v2_read
+
 /-- Both registry policies force selection equality at the entry read. -/
 theorem registry_selection_read
     (okContract : AspisContracts.CoreOptionResultCombinators.poolResultOk)
@@ -205,9 +221,16 @@ theorem registry_selection_read
     (auth : registry.AuthenticatedVerifierSelectionV1)
     (h : registry.authenticate_verifier_selection_v1 pool policy accounts selection slot = .ok (.Ok auth)) :
     registryEntryRead accounts selection.verifier_program := by
-  unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
-  registry_walk
+  pool_take
+  registry_try
+  pool_take
+  simp only [Aeneas.Std.lift,bind_ok] at h
+  registry_if
+  case pos => exact registry_v2_read okContract pool policy accounts selection slot auth h
+  case neg =>
+    unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
+    registry_walk
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
