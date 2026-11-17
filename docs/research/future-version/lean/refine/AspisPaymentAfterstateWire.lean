@@ -54,15 +54,25 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
   have hi : (core.num.U64.to_le_bytes a.next_pair_index).val.length = 8 := by
     have := (core.num.U64.to_le_bytes a.next_pair_index).property; scalar_tac
   have hf : a.next_frontier.val.length = 20 := by have := a.next_frontier.property; scalar_tac
-  unfold encode_pool_v1_pair_verified_afterstate_v1 afterstateWire
+  generalize hWire : afterstateWire = wireFn
+  unfold encode_pool_v1_pair_verified_afterstate_v1
   generalize hLoop : AspisX1.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1_loop = loopFn
-  generalize hImage : frontierImage = imageFn
+  have hImageSeed : frontierImage = frontierImage := rfl
+  generalize hImage : frontierImage = imageFn at hImageSeed
+  clear hImageSeed
+  have hWireImage : wireFn a = imageFn a.next_frontier (afterstateHeader a) := by
+    exact ((congrArg (fun f => f a) hWire.symm).trans
+      (show afterstateWire a = frontierImage a.next_frontier (afterstateHeader a) from by
+        unfold afterstateWire
+        rfl)).trans
+          (congrArg (fun f => f a.next_frontier (afterstateHeader a)) hImage)
   have hLoopImage (nodes : Array (Array U32 8#usize) 20#usize) (bytes : Array U8 688#usize) :
       loopFn ⟨⟨Array.to_slice nodes,0⟩,0#usize⟩ bytes = .ok (imageFn nodes bytes) := by
     exact ((congrArg
       (fun f => f ⟨⟨Array.to_slice nodes,0⟩,0#usize⟩ bytes) hLoop.symm).trans
         (verifier_frontier_image_native nodes bytes)).trans
           (congrArg (fun f => (.ok (f nodes bytes) : Result (Array U8 688#usize))) hImage)
+  rw [hWireImage]
   rw [hv]
   simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
   simp [Aeneas.Std.bind_ok,Aeneas.Std.uncurry,Aeneas.Std.lift,
