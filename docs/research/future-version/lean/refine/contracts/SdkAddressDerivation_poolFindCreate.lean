@@ -58,6 +58,7 @@ theorem unit_satisfier : findCreateRelation
     rfl
   · intro s
     rw [search]
+    simp only [bind_ok]
     rfl
 
 /-- Find-success/create-Err cannot satisfy the contract. -/
