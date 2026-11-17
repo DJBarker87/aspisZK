@@ -48,12 +48,34 @@ elab "prepared_good" : tactic => withMainContext do
 macro "terminal_good" : tactic => `(tactic|
   (repeat' first | assumption | source_chain | system_good | token_good | prepared_good))
 
+open Lean Meta Elab Tactic in
+elab "terminal_bind_match" h:ident : tactic => withMainContext do
+  let t := (← instantiateMVars (← (← getFVarId h).getDecl).type).consumeMData
+  let lhs := t.getAppArgs[1]!
+  unless lhs.isAppOf ``Aeneas.Std.bind || lhs.isAppOf ``Bind.bind do throwError "not bind"
+  for arg in lhs.getAppArgs do
+    if let some app ← matchMatcherApp? arg true then
+      for disc in app.discrs do
+        let mut base := disc.consumeMData
+        for _ in [0:8] do
+          match base with
+          | .proj _ _ e => base := e
+          | _ =>
+            if base.isAppOf ``Prod.fst || base.isAppOf ``Prod.snd then
+              base := base.getAppArgs.back!
+        if base.isFVar then
+          let ds ← Term.exprToSyntax base
+          evalTactic (← `(tactic| cases ($ds)))
+          return
+  throwError "no bind-head source matcher"
+
 macro "terminal_trace_steps" h:ident : tactic => `(tactic|
   repeat' first
   | (fail_if_no_progress simp only [bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.uncurry,bind_ok] at $h:ident)
   | source_head $h
   | (guard_source_ok $h; solve | (have he := Result.ok_injective $h; cases he))
   | source_try $h
+  | terminal_bind_match $h
   | (guard_source_bind $h; obtain ⟨x,hx,$h⟩ := bind_ok_inv _ _ _ $h)
   | source_if $h
   | source_match $h
