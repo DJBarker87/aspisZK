@@ -117,3 +117,23 @@ any mask, oracle read or publication. So the honest wallet's witnesses must lie 
   stated, not dropped.
 The redirect-resistance game's honest sampler (Prove_h) produces only witnesses in this domain. HonestCompilerIdentities
 is quantified over Rspend+ / ModelRel, not over Rspend.
+
+## 9. Nonce keys and the attempt index (added 17 November 2026; the privacy lead's slice-2 proofs against the emitted code at ea976ef67b6, branch codex/pv-slice2e-20261116 e70b8c78a209, local)
+
+Proved against the emitted code. The nonce of attempt k is keys[k], the domain separator of that attempt's secret
+derivations (provider, reservation, context/capability, mask seed, D seed, every salt family). It is not a proof field
+and does not enter the semantic transcript. It reaches published data in exactly two ways:
+(a) indirectly, through opened salt bytes derived from it together with private seeds, which do not reveal it;
+(b) as the address of the proof account the publishing attempt uses: the per-attempt keys ARE proof-account keys, so
+    the used key is public on chain.
+The seven unused keys are not published by the entry. A nonce-reservation refusal ends the call as a Semantic error
+(not a retry).
+Consequence, amending E1 and B3:
+- E1'. The eight keys per call are fresh from the OS CSPRNG, independent, never derived from a seed, counter or secret,
+  and never reused. The USED key is public. The UNUSED keys and the ORDER of the eight must not be published,
+  logged off-device or derivable. In particular the wallet must not pre-create the eight proof accounts on chain or
+  otherwise expose the key list.
+- B3'. Under E1', the published bytes reveal one account key per successful call and not its position, so the attempt
+  index is not observable from the bytes. The game still models the attempt count as OBSERVABLE (12.6), so nothing
+  in the proofs depends on E1'. A wallet violating E1' (predictable keys, or pre-created accounts) WOULD reveal the
+  index; this is listed as a conformance item.
