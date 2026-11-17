@@ -142,3 +142,52 @@ Consequence, amending E1 and B3:
   index is not observable from the bytes. The game still models the attempt count as OBSERVABLE (12.6), so nothing
   in the proofs depends on E1'. A wallet violating E1' (predictable keys, or pre-created accounts) WOULD reveal the
   index; this is listed as a conformance item.
+
+## 10. Corrections from the wallet build (17 November 2026; lane WALLET-1, branch aspis/wallet-20261117 2b872224dde)
+
+The owner decided on 17 November that the production wallet is built now and that this specification is its
+requirements (OWNER-DECISIONS-20261117 item 2). The first build lane found two places where this specification
+contradicts the pinned on-chain interfaces. Both are errors in the specification, not in the code. They are corrected
+here, and no on-chain change is proposed.
+
+- K5' (corrects K5 for deposits). The pinned deposit instruction (AS8D) carries the new note's owner key (bytes 8..40)
+  and salt (bytes 48..80) in the clear, because the Pool computes the deposited commitment on chain
+  (pinned_deposit_publishes_opening_despite_k5 in crates/aspis-wallet decodes both). So a DEPOSITED note's opening
+  (owner key, value, asset, salt) is public. This holds at the pin; the wallet does not choose it. Consequences:
+  - εWH for spending a deposited note rests on the nullifier key alone, through the one-wayness of derive_owner_key
+    (K4). The salt adds nothing for a deposited note. εWH is derived with the full deposit opening as public auxiliary
+    information.
+  - Notes created by transfers and change are unaffected. Their salts are published only inside the K6 encrypted
+    payload.
+  - K5 otherwise stands: nothing else secret-derived is published.
+- E1'' (replaces the address clause of E1'). The pinned upload program writes only accounts at
+  Pubkey::create_with_seed(base, seed, upload_program), with the base's signature, and a seed of 1 to 32 bytes of UTF-8.
+  So a raw random key cannot be a proof-account address. Per entry call, the wallet:
+  - generates a fresh ephemeral base keypair from the OS CSPRNG;
+  - draws eight independent seeds, each 32 characters from a 64-symbol URL-safe alphabet (192 bits), from the OS
+    CSPRNG;
+  - passes keys[k] = create_with_seed(base, seed_k, upload_program) as the eight nonce keys.
+  Only the used attempt's base, seed and address become public, through its upload and CLOSE instructions. The unused
+  seeds, their order, and any ordinal or common tag must not be published, logged off-device or derivable. The eight
+  accounts are never pre-created. After CLOSE, the base's lamports are returned to the payer. Collision of two keys
+  across a campaign is bounded by about (8·Q_P)^2/2^193 plus the hash-collision term of create_with_seed (SHA-256).
+  E2 (the durable ledger) remains the primary no-reuse protection. The privacy lead reviews this nonce law against the
+  slice-2 result, whose proof treats keys as caller-supplied distinct values.
+- Privacy lead's review of K5' and E1'' (17 November):
+  - Slice-2 holds verbatim for derived-address keys. Its keys argument is universally quantified with NO premise of
+    distinctness, uniformity or secrecy; distinctness of what is reserved is its CONCLUSION, enforced by the ledger. It
+    says nothing about unpredictability or distribution of keys, or about what unused keys reveal; E1'' carries those
+    as its own conditions:
+    (a) the base and the eight seeds are drawn independently of the witness and of the prover's private entropy blocks;
+    (b) the seeds are independent of each other, never derived from one master by a public rule;
+    (c) the published tuple does not encode the attempt index (if it ever does, the per-proof privacy statement must
+        include the index as a visible output);
+    (d) unused seeds are wiped with the other attempt secrets.
+  - Shared base: the privacy lead sees no leak (unused addresses are SHA-256 of a never-published 192-bit seed), as a
+    reading, not a proved result.
+  - K5' εWH, checked against source: the nullifier is H(nullifier_key, salt) (crates/aspis-statement/src/spend.rs
+    125-127; pool_v1/pair_trace.rs 247-252) and the owner key is H(nullifier_key) (spend.rs 121-123). For a deposited
+    note the salt is public, so nullifier_key is the only secret input to both; spending it still requires
+    nullifier_key, and the public salt does not let an observer compute the note's nullifier.
+- Open from the lane, carried as conformance items: the deposit, upload and submission path; the E2 operational clauses
+  on a real device; and full public-transcript conformance, including failures and re-proofs.
