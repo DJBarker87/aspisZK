@@ -2632,3 +2632,11 @@ replay. review_landing.py is run on the source landing and recorded separately.
 
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+Round-29 source landing: `e9cce793a27`. Required `review_landing.py HEAD
+origin/future-version` exited 0: **2/2** committed Lean sources have clean,
+hash-matched exit-0 compiles with corrected bind objects first. No outside-
+path changes, unsound constructs, raised limits, oversized blobs, co-author
+lines or clean-source exit-0 sorryAx entries. Failed draft diagnostics are
+retained as history. Full landing output is in RR-LEAN-ROUND29-LANDING.json.
+This metadata-only addition changes no Lean source or proof claim.
