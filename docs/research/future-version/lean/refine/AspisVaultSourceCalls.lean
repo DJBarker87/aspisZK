@@ -86,19 +86,49 @@ macro "system_good" : tactic => `(tactic|
     [SystemBuilt.create, SystemBuilt.transfer, SystemBuilt.allocate, SystemBuilt.assign,
      SystemBuilt.createSeed, SystemBuilt.allocateSeed, SystemBuilt.assignSeed]))
 
-syntax "chain_good" : tactic
-macro_rules
-| `(tactic| chain_good) => `(tactic|
-  first
-  | assumption
-  | system_good
-  | (apply invoke_good <;> chain_good)
-  | (apply invoke_signed_good <;> chain_good)
-  | (apply invoke_copy_v1_good <;> chain_good)
-  | (apply invoke_copy_two_v1_good <;> chain_good)
-  | (apply invoke_signed_copy_v1_good <;> chain_good)
-  | (apply invoke_signed_copy_owner_and_account_v1_good <;> chain_good)
-  | (apply invoke_signed_copy_two_v1_good <;> chain_good))
+open Lean Meta Elab Tactic in
+elab "source_chain" : tactic => withMainContext do
+  let goal ← getMainGoal
+  let target ← instantiateMVars (← goal.getType)
+  unless target.isAppOf ``GoodLog do throwError "not a log goal"
+  let state := target.getAppArgs.back!
+  for d in (← getLCtx).decls.toList.reverse do
+    let some d := d | continue
+    let t ← instantiateMVars d.type
+    unless t.isAppOf ``Eq do continue
+    let lhs := t.getAppArgs[1]!
+    let rhs := t.getAppArgs[2]!
+    unless rhs.isAppOf ``Aeneas.Std.Result.ok do continue
+    let ret := rhs.getAppArgs.back!
+    let args := lhs.getAppArgs
+    let f := lhs.getAppFn.constName?
+    let some f := f | continue
+    let table : List (Name × Name) := [
+      (``processor.PoolCpiRuntimeV1.invoke, ``invoke_good),
+      (``processor.PoolCpiRuntimeV1.invoke_signed, ``invoke_signed_good),
+      (``processor.PoolCpiRuntimeV1.invoke_copy_v1, ``invoke_copy_v1_good),
+      (``processor.PoolCpiRuntimeV1.invoke_copy_two_v1, ``invoke_copy_two_v1_good),
+      (``processor.PoolCpiRuntimeV1.invoke_signed_copy_v1, ``invoke_signed_copy_v1_good),
+      (``processor.PoolCpiRuntimeV1.invoke_signed_copy_owner_and_account_v1, ``invoke_signed_copy_owner_and_account_v1_good),
+      (``processor.PoolCpiRuntimeV1.invoke_signed_copy_two_v1, ``invoke_signed_copy_two_v1_good)]
+    let some (_,thm) := table.find? (fun x => x.1 == f) | continue
+    let saved ← saveState
+    try
+      let out ← mkAppM ``Prod.snd #[ret]
+      unless ← isDefEq out state do saved.restore; continue
+      let inst := args[1]!
+      unless inst.isAppOf ``logged do saved.restore; continue
+      let original := inst.getAppArgs.back!
+      let answer ← mkAppM ``Prod.fst #[ret]
+      let proof ← mkAppM thm (#[original,args[2]!,out] ++ args.extract 3 args.size ++ #[answer,mkFVar d.fvarId])
+      let gs ← goal.apply proof
+      replaceMainGoal gs
+      return
+    catch _ => saved.restore
+  throwError "no source call returning this runtime"
+
+macro "chain_good" : tactic => `(tactic|
+  (repeat' first | assumption | source_chain | system_good))
 
 theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (runtime : R × List (CallRecord R)) (payer : solana_account_info.AccountInfo) (payer_owner : solana_pubkey.Pubkey) (account : solana_account_info.AccountInfo) (system_program_account : solana_account_info.AccountInfo) (exact_bytes : Std.Usize) (owner : solana_pubkey.Pubkey) (signer_seeds : Slice (Slice Std.U8)) (answer : core.result.Result Unit solana_program_error.ProgramError)
@@ -108,11 +138,9 @@ theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   unfold processor.create_or_allocate_pda_v1 at h
   accepted_steps h
   all_goals
-    first
-    | (have he := Result.ok_injective h; cases he
-       chain_good)
-    | chain_good
-  all_goals system_good
+    have he := Result.ok_injective h
+    cases he
+    chain_good
 
 #check @safe_create_pda
 #print axioms safe_create_pda
