@@ -34,6 +34,10 @@ def TerminalReads {A : Type} : Program Bytes State A → Prop
   | .done _ => True
   | .ask a next => TerminalAddress a ∧ ∀ v, TerminalReads (next v)
 
+theorem terminalReads_ite {A : Type} (c : Prop) [Decidable c]
+    (x y : Program Bytes State A) (hx : TerminalReads x) (hy : TerminalReads y) :
+    TerminalReads (if c then x else y) := by split <;> assumption
+
 theorem terminalReads_bind {A B : Type} (q : Program Bytes State A)
     (f : A → Program Bytes State B) (hq : TerminalReads q)
     (hf : ∀ a, TerminalReads (f a)) : TerminalReads (bind q f) := by
@@ -67,12 +71,8 @@ theorem leaves_terminal (stored : Bytes) (p : Parsed) (hp : parseSummed stored =
       change TerminalReads (if index q kind pos = entry.1 then
         if d = entry.2 then hashLeaves p q kind rest (entry::tail) else .done none
         else hashLeaves p q kind rest ((index q kind pos,d)::entry::tail))
-      by_cases hi : index q kind pos = entry.1
-      · rw [if_pos hi]
-        by_cases hv : d = entry.2
-        · rw [if_pos hv]; exact ih _ hh
-        · rw [if_neg hv]; trivial
-      · rw [if_neg hi]; exact ih _ hh
+      exact terminalReads_ite _ _ _
+        (terminalReads_ite _ _ _ (ih _ hh) trivial) (ih _ hh)
 
 theorem level_terminal (fuel : Nat) (live : Live) (nodes : Bytes) :
     TerminalReads (runLevel fuel live nodes) := by
