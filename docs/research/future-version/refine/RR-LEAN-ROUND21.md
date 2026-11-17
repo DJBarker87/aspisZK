@@ -3256,3 +3256,19 @@ final sources. The informational old bind-first count is superseded by X20.
 Exact review stdout/stderr: `RR-LEAN-ROUND32-LANDING.json`. No Lean source
 changed after the final source hash audits or review. Record-only additions
 follow the reviewed source revision. Status: target not yet established.
+
+## Lead review of round 32 (zk-11, 17 November 2026)
+
+Accepted as partial. 7/7 clean, all compiled in X20.
+The 975·capMax term, against the (a)/(b)/(c) rule:
+- What is proved is a route of type (a), at the level of the event, not of the count. `accepted_hit_in_prefix` uses the already-discharged AspisR33.CleanJoin.no_third_route: on an accepted, collision-clean run, every actual bad transcript hit is a hit in the charged row prefix, so the observable needs exactly ONE verifierCharge40. Terminal reads stay in the log and are not scanned a second time.
+- The identification is made on the reads themselves, through the exact replayed log and the prefix theorem. It is not obtained by counting.
+- The record correctly separates the two budgets: verifierCharge40 covers the 40 row charges, and +1111 is the full verifier-call allowance inside kappa. It does NOT claim that the broader round-31 event has the sharper bound.
+- Disposition: the 975 term leaves ONLY when this route is joined to FreshKS and to the repaired origin/path classification. That join is still open. Until it is proved, any endpoint stated must use (c): the term stays, with the exact Q_H threshold. No bound in this round contains it or drops it. That is correct.
+Also accepted:
+- poleCap is a parameter, with the 856 corollaries and a range check for 1088 (now proved by the privacy lead on the client code);
+- the ImmutableCompletion root and label uniqueness repairs, with violators and satisfiers;
+- one per-tree count m = 88, together with the compiled obstruction total66_not_m88: a 66-point set whose folded pullback has 264 original points. This is a counterexample to the shortcut implication, not to the m = 88 requirement, and it is retained;
+- the core arithmetic region (kappa(B) ≤ μ4 ⟺ 6B² ≤ 2^256·μ4, plus the pole condition). This is NOT yet the full region.
+Open: deriving the total-work bound B (∀ H, |eval H P| ≤ B) from source call costs; the FreshKS attachment; the chronological reuse composition; and the endpoint with its full region.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
