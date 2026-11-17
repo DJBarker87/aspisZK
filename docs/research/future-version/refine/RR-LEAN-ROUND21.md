@@ -2647,3 +2647,112 @@ Accepted as partial. Proved: the selected opening estimate from the EXISTING mod
 Open: the operational sampler attachment, the charged verifier-prefix reduction, fresh-KS transport, adaptive reuse (m = 88), and the absolute/normalised endpoint with its admissible (Q_H, Q_P, c) region.
 Note: the environment cutover (X20) is imminent, so W/p0/HOLD will go up briefly. Pause compiles while it is up; after it lifts, use the new environment paths from the host note.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 30 — operational attachment drafts; validation blocked by X20 HOLD
+
+Merged `origin/future-version` FIRST. Merge revision `d05c40d4680` is the same
+source tree as the original merge `9f772668277`; only its message was amended
+to the required suffix. Read the complete parent AGENTS.md, round-23 and
+round-29 lead reviews, lane host notes, pin record, trust rows and refinement
+plan. No Rust, emission, library, existing Lean module or guard was edited.
+
+**No new theorem is claimed established in this round.** The lead's host
+HOLD appeared during inspection: `2026-11-17T04:55:09Z`, for the X20 environment
+cutover. It remained active at `05:13:11Z` and at the final environment capture.
+No compile was launched while it was present. The focused sampler compile,
+then dependent KS interpreter compile, remain pending. No package-wide
+replay, unchanged regression, manifest, Rust/SBF or other build was launched.
+No compile receipt, exit-0 result, wall/RSS/swap measurement or axiom output
+has been manufactured. `RR-LEAN-ROUND30-ENV.json` records the HOLD, OLD
+bind-first path, four pinned emission hash checks and lane footprint.
+
+Two UNCOMPILED drafts are preserved in full, with file:line and SHA256, in
+`RR-LEAN-ROUND30-STATEMENTS.md` / `RR-LEAN-ROUND30-DRAFTS.json`. The corresponding
+local `.lean` files are intentionally UNTRACKED and NOT landed. Their #check
+and #print axioms commands have NOT run:
+
+- `AspisRR30SamplerAttachment.sampler_call_attachment` is drafted as an exact
+  sampler-call split: PrefixHit on the actual sampler query log, with the
+  entire later continuation and after-log retained for bfollow, OR a later
+  sampler-origin hit at the table advanced by those same reads. No Prop
+  hypotheses. The tracked history and incoming start table stay distinct.
+- `final_sampler_game` is drafted to identify the exact FinalOriginHit
+  .sampler with OriginHit in the SAME game, retaining the WHOLE verifier log
+  as completion suffix and the SAME final classifier/outcome/whole. No Prop
+  hypotheses; no erased terminal reads or zero-query sampler substitute.
+- `AspisRR30KSInterpreterTransport.observed_run_score` is drafted as exact
+  lazy-expectation equality for ANY score of the complete log and output,
+  using eval_observe and run_projection. No Prop hypotheses.
+- `operational_freshKS_mass` specializes that identity to EXISTING
+  RootSplit.FreshKS / coinScore and the SAME allSimGame experiment, through
+  operational_endpoint. Its only Prop hypotheses are existing ValidSample
+  for every sample and REPAIRED OperationalRealizationFixed for the SAME code
+  and simulator. This is an EVENT-LAW identity, not a failure-mass estimate,
+  even if the draft compiles. `produced` stays observer DATA; its attachment
+  to actual simulator draws is not supplied.
+
+The selected sampler's quantitative operational attachment remains OPEN.
+The current parameter is arbitrary
+`sample : Nat → Fin n → Program Bytes State Public`. ValidSample constrains
+returned pairs and permits arbitrary oracle prefixes, as already proved in
+AspisRR26SamplerDomain. Round-29's independent-answer estimates fix their
+algebraic bad-set parameters before the answer; neither this arbitrary
+Program nor the final-adaptive whole supplies that query law or those
+parameters. A source/declaration-name clarification was requested during the
+run. No reply had arrived at handoff. This is not a counterexample to the
+actual honest sampler; it is not permission to replace it or assume the
+required inclusion/small mass.
+
+The charged verifier reduction remains OPEN. Both arms of
+final_verifier_rows_terminal must be handled: row starts with the entire
+terminal completion suffix, and starts IN the terminal decision. The saved
+row event bounded in round 28 has no suffix. Arbitrary `d` carries no
+terminal no-start contract. No arm was silently dropped or asserted zero.
+
+The fresh-KS probability bound remains OPEN. Even a compiled event-law
+transport would still need accepted/final-decoding/recovered-log contracts
+connecting the failure event to the SAME final-classifier event and library
+constants. Plain KSFailure in the programmed world is not claimed small.
+
+Reuse retains ONE conservative coverage count: **m = 88 ORIGINAL indices**,
+upper-bounding the pulled-back opened set. It is not 88 distinct openings,
+not a leaf-label count and not a second factor multiplying 66. The finite
+uniform envelope remains reused counting evidence. The chronological
+conditional-position law, adaptive root selection, saved-label preimage
+alternative and source-event inclusion have not been composed.
+
+There is NO absolute or normalised RR_honest endpoint and no endpoint #check
+in this round. No Q_H >= Q_P*c premise was added. The endpoint must retain
+ONE runtime hq (round 28), normalise by Q_H+1, and derive its admissible
+(Q_H,Q_P,c) region from the ENTIRE rhs_per_query margin after capMax,
+constant allowances, one reuse term, additive hybrid/WH terms, the explicit
+pole factor and kappa(Q_H+Q_P*c+1111). The region must be recomputed when c_P
+is proved; c_P/c_S remain symbolic. No numerical security row is claimed.
+
+Draft binder audit (NOT a checked endpoint mapping): Tape/Seed/O/X/M/C/Y/n
+are carrier DATA; dec/bad/D/d are decoder/classifier DATA; sample/code/sim,
+nc/pc/adv, H/h/t/k/after, whole/produced and score are execution/observer DATA.
+All suffixes and the full extractor log are retained. `valid` is the existing
+honest-sampler validity domain, not a query-law estimate. `realization` is the
+REPAIRED OperationalRealizationFixed row, with violator
+extra_read_fails_operational_fixed and toy satisfier abort_operational; its
+actual source instance remains OPEN. No new guard or mass premise was added.
+The full draft binder order is visible in STATEMENTS; actual printed checks
+and axioms are unavailable because no compile ran.
+
+Round-23 repairs remain in force. The round-19/22 interface is SUPERSEDED on
+the five privacy conformance points; its toy satisfiers were never faithful
+simulator instances. All other guard/source-instance and named KS, WH, pole,
+compiler and hybrid obligations retain round-29 status. These drafts do not
+reduce that list by bundling hypotheses.
+
+Next: after the lead releases HOLD, read the host's post-cutover path note
+and honor the requested environment, compile the smallest sampler draft
+first in ONE 8-GiB/no-swap scope, then its dependent KS interpreter draft;
+retain all diagnostics and print axioms. Obtain the selected operational
+sampler declaration and prove its query-law attachment before claiming its
+small mass. Then finish the charged verifier reduction, fresh-KS bound,
+chronological reuse and the absolute/normalised endpoint with full guard map.
+
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
