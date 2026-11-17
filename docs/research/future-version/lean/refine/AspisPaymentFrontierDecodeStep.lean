@@ -2,6 +2,7 @@ import AspisPaymentFrontierReadback
 import AspisPaymentTreeDigest
 
 set_option autoImplicit false
+set_option pp.fullNames true
 namespace AspisRefine.Payment.Codecs
 open Aeneas Aeneas.Std AspisRefine.Pool AspisX2
 open aspis_statement.pool_v1.pair_terminal
@@ -32,7 +33,7 @@ theorem frontier_block_read (a : Array (Array U32 8#usize) 20#usize)
     Slice.from_val,hb,hend,hguard,UScalar.le_equiv,ha,he,and_true,true_and,ite_true]
   apply congrArg Result.ok
   apply Slice.ext
-  exact frontier_image_block a bytes ⟨i.val,hi⟩
+  simpa only [Slice.from_val] using frontier_image_block a bytes ⟨i.val,hi⟩
 
 /-- Copying an already exact thirty-two-byte array preserves that array. -/
 theorem afterstate_exact32 (b : Array U8 32#usize) :
@@ -48,15 +49,14 @@ theorem frontier_decode_step (a : Array (Array U32 8#usize) 20#usize)
     (hc : aspis_statement.pool_v1.payment_relation.digest_is_canonical
       (frontierAt a ⟨i.val,hi⟩) = .ok true) :
     decode_afterstate_frontier_v1_loop.body (Array.to_slice (frontierImage a bytes)) state i =
-      .ok (.cont (state.set i (frontierAt a ⟨i.val,hi⟩),Usize.wrapping_add i 1#usize)) := by
+      .ok (.cont (Aeneas.Std.Array.set state i (frontierAt a ⟨i.val,hi⟩),Usize.wrapping_add i 1#usize)) := by
   have hlt : i < aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_DEPTH := by
     simpa only [aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_DEPTH,
       UScalar.lt_equiv,UScalar.ofNatCore_val_eq] using hi
   have hlen : state.val.length = 20 := by have := state.property; scalar_tac
   have hu : Array.update state i (frontierAt a ⟨i.val,hi⟩) =
-      .ok (state.set i (frontierAt a ⟨i.val,hi⟩)) := by
+      .ok (Aeneas.Std.Array.set state i (frontierAt a ⟨i.val,hi⟩)) := by
     simp [Array.update,hlen,hi]
-    unfold Array.set
     rfl
   simp only [decode_afterstate_frontier_v1_loop.body,hlt,ite_true,Aeneas.Std.lift,
     Aeneas.Std.bind_ok,frontier_block_read a bytes i hi,afterstate_exact32,
