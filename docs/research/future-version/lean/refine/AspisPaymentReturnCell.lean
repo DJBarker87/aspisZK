@@ -39,7 +39,9 @@ theorem payment_return_shape (priorWrites : ReturnWrites) (program : solana_pubk
     data.slice.val.length = 792 ∧ data.slice.val.length ≤ 1024 := by
   have hlen : data.slice.val.length = 792 := by rw [hbytes]; exact bytes.property
   have hn : data.slice.val.isEmpty = false := by
-    cases hl : data.slice.val <;> simp_all
+    cases hs : data.slice.val with
+    | nil => rw [hs] at hlen; simp at hlen
+    | cons a rest => rfl
   rw [observe_last]
   exact ⟨by simp [observeWrite,hn],hlen,by omega⟩
 
