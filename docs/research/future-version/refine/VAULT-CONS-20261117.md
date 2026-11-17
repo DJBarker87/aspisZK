@@ -1780,3 +1780,99 @@ Round 14, ONE deliverable, conditional on RuntimeCpiExact13 (named pending):
 - the application of (v) to the identical raw nodes, including forwarded privilege;
 - then the custody exclusion of round 4's unmatched-debit class.
 Status: target not yet established.
+
+
+## Round 14 — pending CPI translation row; raw custody/exclusion remains incomplete
+
+Status: target not yet established. **The requested custody induction and exclusion are not established in this landing.** The completed part is the named pending `RuntimeCpiExact13` row with exact-pin source citations, satisfier, violators and focused X21 receipts. A new raw-only interface test records the remaining source/occurrence derivation. This does not replace the requested target with that test. No new custody, no-Burn, no-Close, safe-child or source-faithfulness hypothesis is installed.
+
+Merged `origin/future-version` first, fast-forward to `35afc704834`; source commit for all four focused compiles is `ead85e147ba`. Read `/Users/dominic/ZK/AGENTS.md`, the round-13 review/ruling, the COMPLETE CONFIG record and ROUND13, and the actual `committed_sequence13`, `Transactions13`, `CommittedTrace13` and `Root13` statements. `committed_sequence13` remains a boundary theorem; it is not used to supply raw predecessor custody. No `Root13` bridge is used by either new proof. Existing sources, model, emission and runtime contracts remain unchanged. The explicitly requested record append is the sole existing-file edit.
+
+### Named pending runtime row
+
+[contracts/RuntimeCpiExact13.lean:28](../lean/refine/contracts/RuntimeCpiExact13.lean#L28) defines, in an AspisX2 namespace section:
+
+```lean
+AspisContracts.RuntimeCpiExact13
+    (passed executed : solana_instruction.Instruction) : Prop :=
+  executed.program_id = passed.program_id ∧
+  executed.accounts = passed.accounts ∧ executed.data = passed.data
+```
+
+`passed` must be the actual caller argument at this very invoke/invoke_signed boundary, and `executed` the corresponding translated child Instruction. Ordered account-meta vector equality retains pubkeys, both flags and duplicates. This is a necessary condition when the runtime executes a child; it does not assert that a rejected CPI executes one. It does not identify account_infos, signer seeds or effective privileges, or assert that a source-safe selected instruction was actually passed. **NAMED PENDING, NOT adopted**, kept separate from the unchanged adopted `RuntimeFaithfulPool6`, as the landing ruling requires. No owner adoption or delivery to an owner batch is claimed.
+
+Exact runtime reference: Agave **c4b48df969a9e4f121e14a389bd7bec34c752507**. In [program-runtime/src/cpi.rs:538–600](https://github.com/anza-xyz/agave/blob/c4b48df969a9e4f121e14a389bd7bec34c752507/program-runtime/src/cpi.rs#L538-L600), the Rust translation reads the caller's StableInstruction, reads the ordered metas and bytes, validates Boolean representations, and constructs the Instruction. The defining fragments, verbatim, at lines 593 and 598–599 are:
+
+```rust
+accounts.push(account_meta.clone());
+data: data.to_vec(),
+program_id: ix.program_id,
+```
+
+The C translation is :676–742. The common path :796–808 translates the instruction and passes it to `prepare_next_cpi_instruction`; :839–842 executes the callee. [invoke_context.rs:346–489](https://github.com/anza-xyz/agave/blob/c4b48df969a9e4f121e14a389bd7bec34c752507/program-runtime/src/invoke_context.rs#L346-L489) resolves the account/program indices and installs the instruction bytes and caller index. [ROUND14-SOURCES](VAULT-CONS-ROUND14-SOURCES.json) retains immutable URLs, exact file hashes, sizes and audited line ranges. This is a source audit supporting a pending contract, not a formal replay of Agave or a deployment observation.
+
+**Requested meta flags and effective privileges are distinct.** `invoke_context.rs:380–424` unions signer/writable flags for repeated account keys, then :440–453 checks privilege escalation against the caller or derived signers. Thus the requested-meta equality above must not be instantiated with a reconstructed list of effective AccountInfo flags. For duplicate metas with different flags those effective flags differ from individual requested flags. This is an explicit interpretation boundary, not a restriction to unique accounts and not a counterexample to exact instruction translation. Inherited/forwarded signer privilege is still permitted by the adopted origin rule; no immediate-caller-is-Pool shortcut is introduced.
+
+The row has these **local logical results**, not source-to-model or custody results:
+
+| Theorem | File:line | Full claim and hypotheses |
+|---|---|---|
+| `RuntimeCpiExact13_satisfier` | RuntimeCpiExact13:37 | For every Instruction `ix`, `RuntimeCpiExact13 ix ix`; no assertion premise. |
+| `RuntimeCpiExact13_eq` | :40 | For Instructions `passed executed`, `RuntimeCpiExact13 passed executed → executed = passed`; the only premise is the named pending row. |
+| `RuntimeCpiExact13_program_violator` | :48 | For Instructions `passed executed`, `executed.program_id ≠ passed.program_id → ¬ RuntimeCpiExact13 passed executed`. |
+| `RuntimeCpiExact13_metas_violator` | :53 | For Instructions `passed executed`, `executed.accounts ≠ passed.accounts → ¬ RuntimeCpiExact13 passed executed`. |
+| `RuntimeCpiExact13_data_violator` | :58 | For Instructions `passed executed`, `executed.data ≠ passed.data → ¬ RuntimeCpiExact13 passed executed`. |
+
+The violators' mismatch premises specify the tested input changes; they are not preservation or exclusion hypotheses. The satisfier proves the contract is logically inhabited, not that its actual runtime instance has been established. All complete numbered declarations and final audits are in [ROUND14-STATEMENTS](VAULT-CONS-ROUND14-STATEMENTS.md).
+
+### Remaining derivation: caller computation to the same raw boundary
+
+The narrow pending row equates **an actual caller argument** and **its actual translated child**. To apply `deposit_shape12`, `initialize_shape12`, `checkpoint_shape12` and the terminal source lemmas at a raw node, one still needs a derivation that the corresponding actual caller argument is that occurrence of the **computed source operation**. This is the source-execution/occurrence proof in round-13 item (iv), not another owner-adoption request. It is not contained in the new row's three equalities. The accepted log-erasure theorems compute source logs; the accepted endpoint rows quantify over those successful logs but do not identify their occurrences with the body of an `Execution21`. `traceComplete6` identifies observed with validator and checks `Raw6`; it contains no source operation argument. Instantiating `RuntimeCpiExact13` with a chosen computed safe instruction without proving that it was passed would assume precisely that missing link.
+
+This distinction is made explicit by [AspisVaultCpiExactBoundary14.lean](../lean/refine/AspisVaultCpiExactBoundary14.lean):
+
+* `burnZero14`, :17, is a concrete legacy Burn(0) wire instruction, with vault, mint and signing-authority metas. It is data only.
+* `burn_decode14`, :25, proves for every `token key mint pda` and arbitrary ancestor list that `instructionOp3 (burnZero14 token key mint pda, ancestors) = some (.burn key 0)`. There is no assertion hypothesis.
+* `raw_exact_burn14`, :36, proves for every root Instruction, infos, state, Token/vault/mint/PDA key data: the tree consisting of a successful root and a successful Burn(0) child is `traceComplete6 Eq (fun _ s => some s) e e`; the child satisfies `RuntimeCpiExact13 child child`; and an actual positional member of `vaultOccurrences6 key e` has that exact instruction, the root program in its complete ancestry, a decoded Burn(0), and round-4 `classOf4 = unmatchedDebit`. The child's runtime signer list contains the PDA. No assertion premise and no independent receipt list is supplied.
+
+This is a **structural countermodel to inference from raw completeness plus exact translation alone**. It is not asserted to be the pinned Pool's execution, an SPL interpreter, or a model satisfying every adopted semantic projection. In particular, the arbitrary identity interpreter is explicitly not offered as the physical Token instance. Burn(0) does not meet the changed-amount guard in the principal round-4 class statement; it instead tests the additional explicitly requested exclusion of every vault Burn, including zero Burn. The test therefore neither refutes that guarded statement nor establishes failure of the actual custody target. It shows why exact translation alone cannot supply source provenance. Prior endpoint/body countermodels remain reused evidence, not rerun gates.
+
+Consequently **(ii) raw custody induction, application of (v) to all identical raw nodes including forwarded privilege, and the final round-4 custody exclusion remain unproved**. No per-occurrence invariant or assumed safe-raw-child field is used to close them. There is no claim that the actual pinned-source obligation is false. The next concrete derivation is an operational source-call occurrence theorem: on an actual successful Pool frame, connect every issued runtime boundary in order to its computed source operation, retaining returned errors and forwarding boundaries; then use the pending exact-translation row to identify the raw child. That proof must be supplied, not folded silently into RuntimeCpiExact13 or RuntimeFaithfulPool6. The raw per-Token mutation/authority induction can then consume those identical operations together with the already supported authority/origin projections and pending owner-change justification.
+
+### Validation, hypotheses, and reuse
+
+[ROUND14-COMPILES](VAULT-CONS-ROUND14-COMPILES.json) records the exact targets, source revision/hashes, commands, expanded LEAN_PATH, complete stdout/stderr, wall/RSS/swap, cgroup limits, admission evidence and all final axiom output:
+
+| Attempt | Target | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---|---:|---:|---:|---:|
+| VAULT-CONS-r14-exact-01 | contracts/RuntimeCpiExact13.lean | 0 | 0:01.07 | 2714808 | 0 |
+| VAULT-CONS-r14-boundary-01 | AspisVaultCpiExactBoundary14.lean | 0 | 0:02.19 | 4724760 | 0 |
+| VAULT-CONS-r14-exact-fresh-01 | contracts/RuntimeCpiExact13.lean | 0 | 0:01.10 | 2710712 | 0 |
+| VAULT-CONS-r14-boundary-fresh-01 | AspisVaultCpiExactBoundary14.lean | 0 | 0:02.23 | 4724840 | 0 |
+
+Each serial launch checked `p0/HOLD` absent immediately before `FV_CAP_G=8 bash W/fv_slot.sh`, with `lean -j1 -M7000 -DElab.async=false`, MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. The smallest changed module compiled first. One unused simp-argument warning in the byte decoder is retained in its clean receipt. The first pair checked the new sources in the accepted existing X21 overlay. To satisfy the brief’s fresh-overlay requirement literally, the second pair checked them after replacing that overlay with a fresh directory and references to accepted objects. This is the identified environment/artifact change justifying the second pair; no unchanged full regression was repeated. No failure, OOM, increased cap, package-wide build or full manifest occurred.
+
+X21 path: `W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21 : W/p0/vcons/objs-x21 : $(cat W/x21env/env/lean_path_joint.txt)`. The first three overlays stayed read-only. The prior lane X21 overlay was retained at `W/p0/vcons/quarantine/objs-x21-before-r14-ead85e147ba`; `W/p0/vcons/objs-x21` is now a fresh directory with 17 individual symlink references to accepted X21 artifacts and freshly compiled objects for the two new sources. The full reference/resolution inventory is in ROUND14-REUSE. No retired overlay or copied object tree was introduced. The identical sealed X21 path and unchanged dependency content were reused by reference. [ROUND14-REUSE](VAULT-CONS-ROUND14-REUSE.json) freshly hashes all **1,390** paths in the round-12 reuse record; every source/object/emission fingerprint matches, including Pool emission **4d5140e0925**, pin **25693841f3e**, raw Funs `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc`, Types `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`. The lane footprint remains below 3 GB. These are focused compiles with checked cache reuse, not a fresh coherent release replay.
+
+[ROUND14-AXIOMS](VAULT-CONS-ROUND14-AXIOMS.json) records all seven audits. They use only propext, Classical.choice, Quot.sound and three pinned external type declarations: `solana_pubkey.Pubkey` (SdkTypeModels/HM-A), `AspisX2.alloc.rc.Rc` and `AspisX2.core.cell.RefCell` (S2TrustedSdkBorrow), with exact inherited trust-map/declaration mappings. No forbidden or unmapped axiom appears.
+
+Every new theorem hypothesis is enumerated above. No new top theorem assumes clean custody at later nodes. The intended future induction retains the clean initialized base/canonical address facts, actual raw complete-tree interpretation, SPL/runtime authority/origin/mutation projections and existing named pending owner-change/entry boundaries; this landing does not assert their concrete physical instance. Failed transactions would additionally retain pending RuntimeAtomic6; no failed-transaction theorem is added here.
+
+Landing review: [ROUND14-LANDING](VAULT-CONS-ROUND14-LANDING.txt), `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`; it checks evidence/landing consistency, not the custody result. No wallet/key, deployment or messaging operation was performed.
+
+Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend**. The requested round-4 custody exclusion remains the unchanged, uncompleted target.
+
+Handoff: established the named pending exact CPI-translation row and its logical witnesses, with a raw-only test locating the residual source/actual-caller occurrence derivation. No custody induction, source-to-raw global specialization or exclusion result is claimed. Validation run: two focused X21 source compiles, their two fresh-overlay checks and seven distinct final axiom audits; reused: hash-checked accepted dependencies and prior interface evidence. Remaining blocker: the source-call/actual-boundary occurrence proof, followed by the raw Token custody induction. Next deliverable: that operational occurrence derivation and then the still-requested induction/exclusion, without strengthening the adopted endpoint row or assuming the target.
+
+Status: target not yet established.
+
+## Lead review of round 14 and ruling: a hybrid route minimising new trust (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X21. RuntimeCpiExact13 is defined (NAMED PENDING), with pinned Agave citations, a satisfier, a violator and a raw-interface test.
+Missing: that a raw Pool invocation node's CPI arguments ARE the operations the Pool SOURCE computes for that input. No proof derives this; it is the boundary between "the runtime runs the deployed Pool" and "the deployed Pool is the emitted source". The adopted RuntimeFaithful31 gives it only at ENDPOINTS: post = fold(computed log, pre).
+Ruling, a HYBRID route that minimises new trust:
+(A) TOP-LEVEL Pool roots: use the ADOPTED endpoint form directly. RuntimeFaithful31 gives vault post = fold of the computed log over vault pre. The computed log contains only the planned deposit/withdrawal transfers (source shape, VAULT-CONFIG rounds 8 and 12). So the root's vault change is exactly its D/W terms. No raw children and no new row.
+(B) NON-POOL roots: on the raw trace. A vault Burn, transfer-out or Close needs a PDA signer, hence (by (iii)) an ancestor Pool invocation that ran invoke_signed. Under a non-Pool root, any Pool invocation is NESTED, and the emitted dispatcher's nested gate makes NO calls (nested_no_calls11). The one missing link is that a nested raw Pool invocation makes no raw CPI. State it as a NARROW named pending row, RuntimePoolNestedNoCpi14: "a raw invocation of the Pool program at a non-top stack height has no child invocations". Quote the source of nested_no_calls11 as its motivation; it is a runtime-execution-of-deployed-code fact. Satisfier and violator.
+This needs no general raw-occurrence form of RuntimeFaithful31, only the narrow nested case.
+Round 15, ONE deliverable: (A) and (B), giving the custody exclusion and conservation per root, then composed over a committed transaction. Pending, named: RuntimeOwnerChange8, RuntimeCpiExact13 (if still needed; say whether (A)/(B) avoid it), RuntimePoolNestedNoCpi14, EntryOwner, RuntimeAtomic6.
+Status: target not yet established.
