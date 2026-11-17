@@ -35,13 +35,13 @@ theorem verifier_front_gate
   rw [parse_packed_shape_result ContractNe]
   split <;> simp only [bind_ok, core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-    core.convert.FromSame, bind_tc_eq, bind_ok]
+    core.convert.FromSame.from, bind_tc_eq, bind_ok]
   unfold joinScan continueVerifier
   congr 1
   funext r
   cases r <;> simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-    core.convert.FromSame, bind_tc_eq, bind_ok]
+    core.convert.FromSame.from, bind_tc_eq, bind_ok]
 
 /-- Wrong lengths are exactly Parse, for every public input and digest.
 The check happens before the digest-dependent continuation. -/
@@ -111,7 +111,7 @@ theorem finish_result_exact (inst : aspis_core.digest.Digest32 Unit)
     funext pe
     simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.convert.FromSame, bind_tc_eq, bind_ok]
+      core.convert.FromSame.from, bind_tc_eq, bind_ok]
 
 /-- The whole result of finish on a header rejection is oracle independent;
 this includes failure of the opaque logging boundary. -/
@@ -126,9 +126,6 @@ theorem finish_header_rejection
   rw [finish_result_exact, verifier_front_gate ContractNe, h]
   simp only [Bool.false_eq_true, ite_false, finishResult, bind_tc_eq, bind_ok,
     SourceObservations.error_exact, Aeneas.Std.bind_assoc]
-  congr 1
-  funext u
-  simp only [bind_ok]
 
 /-- The precise model-image domain. No acceptance is asserted, and no caller
 restriction is hidden. The off-33 messages are constructed from the parser. -/
@@ -140,8 +137,7 @@ theorem inputImage_exists_iff (pub : Public) (proof : Slice U8) :
   · rintro ⟨input,mpub,parsed,hpub,hparse,_⟩
     exact ⟨⟨mpub,hpub⟩,⟨parsed,hparse⟩⟩
   · rintro ⟨⟨mpub,hpub⟩,⟨parsed,hparse⟩⟩
-    exact ⟨{ stored := codecModelBytes proof, statement := mpub,
-      proof := Messages.baseMsgs (codecModelBytes proof) parsed },
+    exact ⟨{ stored := codecModelBytes proof, statement := mpub, proof := Messages.baseMsgs (codecModelBytes proof) parsed },
       mpub,parsed,hpub,hparse,rfl,rfl,fun _ _ => rfl⟩
 
 set_option pp.fullNames true
