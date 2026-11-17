@@ -89,7 +89,7 @@ elab "registry_v2_finish" : tactic => withoutRecover <| withMainContext do
   let h := mkIdent `h
   let he := mkIdent `he
   evalTactic (← `(tactic| have $he:ident := registry_v2_entry_id _ _ _ _ _ _ _ _ $h:ident))
-  evalTactic (← `(tactic| (unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inr ⟨_,?_,?_⟩⟩ <;> assumption)))
+  evalTactic (← `(tactic| (unfold registryEntryRead; exact ⟨_,_,_,_,by assumption,by assumption,by assumption,Or.inr ⟨_,by assumption,by assumption⟩⟩)))
 
 open Lean Elab Tactic Meta in
 elab "registry_if" : tactic => withoutRecover <| withMainContext do
@@ -196,7 +196,7 @@ elab "registry_finish_v1" : tactic => withoutRecover <| withMainContext do
   let eqn := mkIdent (← fid.getUserName)
   let he := mkIdent `he
   evalTactic (← `(tactic| have $he:ident := pool_byte_array_eq_of_ne_false _ _ $eqn:ident))
-  evalTactic (← `(tactic| (unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩ <;> assumption)))
+  evalTactic (← `(tactic| (unfold registryEntryRead; exact ⟨_,_,_,_,by assumption,by assumption,by assumption,Or.inl ⟨_,by assumption,by assumption⟩⟩)))
 
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
