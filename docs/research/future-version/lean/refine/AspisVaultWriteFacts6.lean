@@ -19,11 +19,10 @@ theorem program_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
   classical
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   by_contra different
-  simp only [history.require_program_account, core.cmp.impls.PartialEqShared.ne,
+  simp [history.require_program_account, core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
     solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey, eqRow,
     decide_eq_false different, Aeneas.Std.bind_tc_eq, bind_ok, Bool.not_false, ite_true] at h
-  cases h
 
 theorem checked_copy_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (account : solana_account_info.AccountInfo) (copy : account_write.AccountCopyV1)
@@ -33,7 +32,7 @@ theorem checked_copy_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
   classical
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   by_contra different
-  simp only [pair_forest.require_program_owned_zeroed_copy_v1,
+  simp [pair_forest.require_program_owned_zeroed_copy_v1,
     history.require_program_account_owner_v1, core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
     solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey, eqRow,
@@ -41,7 +40,6 @@ theorem checked_copy_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame] at h
-  cases h
 
 theorem zeroed_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (account : solana_account_info.AccountInfo) (program : solana_pubkey.Pubkey)
@@ -51,14 +49,13 @@ theorem zeroed_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
   classical
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   by_contra different
-  simp only [pair_forest.require_program_owned_zeroed, history.require_program_account,
+  simp [pair_forest.require_program_owned_zeroed, history.require_program_account,
     core.cmp.impls.PartialEqShared.ne, core.cmp.PartialEq.ne.trait_default,
     core.cmp.PartialEq.ne.default, solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey,
     eqRow, decide_eq_false different, Aeneas.Std.bind_tc_eq, bind_ok, Bool.not_false, ite_true,
     core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame] at h
-  cases h
 
 /-- A fresh target's ORIGINAL metadata is Pool- or System-owned. The source
 does not change AccountInfo.owner when the CPI returns a refreshed copy. -/
