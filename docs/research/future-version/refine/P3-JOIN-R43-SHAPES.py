@@ -2,9 +2,12 @@ from pathlib import Path
 import json,re
 rec=Path(__file__).parent;out=rec.parent/'lean/refine';dag=json.loads((rec/'P3-JOIN-R43-DAG.json').read_text());nodes={n['name']:n for n in dag['nodes']}
 head='''set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase AspisR1 AspisFuture.StageD
+open AspisRefine.Pinned
 open AspisWeightsModel AspisWeightsFactors AspisWeightsComponents AspisWeightsInactive AspisWeightsLibra
 open scoped BigOperators
 attribute [local irreducible] word TerminalChallenges Opening0Point Opening1Point PinnedKappa
@@ -17,7 +20,7 @@ def ancestors(root,stop=()):
   seen.add(n)
   for a in nodes[n]['args']:add(a)
  add(root);return sorted(seen)
-common='Fin.sum_univ_succ,Fin.sum_univ_zero,RingHom.id_apply'
+common='Fin.sum_univ_succ,Fin.sum_univ_zero,RingHom.id_apply,product_word_zero,product_word_one,product_word_two'
 parts=dag['parts'];defs=['groupedInactiveTensor,inactiveTensor,maskColumn,groupSum,ProductRoundList,eqw',
 'pointMle,scalarFactor,digitDot,pointFactor,pairFactor,SemanticTransport.points,SelectedOpeningFunctionals.alpha,ProductSemantic,eqw,R0P.SemSource.successorPoint,R0P.SemSource.succCarry,R0P.SemSource.xor12Point']
 mods=[]

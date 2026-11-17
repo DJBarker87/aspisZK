@@ -934,7 +934,7 @@ theorem ProductNode1107Value : ProductNode1107 = (word 1654535945 1204994456 255
   rw [ProductNode1106Value]
   exact product_inverse (word 243140849 276123164 2118476880 1143024704 0 0 0 0) (word 1654535945 1204994456 255726334 1636040365 0 0 0 0) (by
     exact by
-      simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_add] using (first_muladd_remainders 0 0 0 0 0 0 0 0 243140849 276123164 2118476880 1143024704 0 0 0 0 1654535945 1204994456 255726334 1636040365 0 0 0 0 1 0 0 0 0 0 0 0
+      simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_add,show (word 1 0 0 0 0 0 0 0) = (1:WideExact) from rfl] using (first_muladd_remainders 0 0 0 0 0 0 0 0 243140849 276123164 2118476880 1143024704 0 0 0 0 1654535945 1204994456 255726334 1636040365 0 0 0 0 1 0 0 0 0 0 0 0
       (by rfl)
       (by rfl)
       (by rfl)

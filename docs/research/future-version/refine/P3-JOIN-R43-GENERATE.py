@@ -117,7 +117,7 @@ mods=[];chunk=75
 def mac(c,x,a,z):return 'first_muladd_remainders '+' '.join(map(str,c+x+a+z))+'\n'+8*'    (by rfl)\n'
 def bounded(op,a,b,v):
  if op=='add':return 'by\n    simpa only [show '+w(one)+' = (1:WideExact) from rfl,one_mul] using ('+mac(a,one,b,v).rstrip()+')\n'
- if op=='mul':return 'by\n    simpa only [show '+w(zero)+' = (0:WideExact) from rfl,zero_add] using ('+mac(zero,a,b,v).rstrip()+')\n'
+ if op=='mul':return 'by\n    simpa only [show '+w(zero)+' = (0:WideExact) from rfl,zero_add'+(',show '+w(one)+' = (1:WideExact) from rfl' if v==one else '')+'] using ('+mac(zero,a,b,v).rstrip()+')\n'
  if op=='sub':return 'product_sub '+w(a)+' '+w(b)+' '+w(v)+' ('+bounded('add',v,b,a).rstrip()+')\n'
 for start in range(0,len(nodes),chunk):
  index=start//chunk;mod=f'AspisPinnedProductChunk{index:02}';mods.append(mod)
