@@ -1,5 +1,6 @@
 import AspisMarkerPrepareFold33
 import AspisMarkerWriteFold33
+import AspisPoolVerifierPredicate
 
 noncomputable section
 namespace AspisRefine.State.MarkerFold33
@@ -42,11 +43,11 @@ theorem full_fold_marker
     (runtime after : processor.SolanaPoolCpiRuntimeV1)
     (out : List (Entry processor.SolanaPoolCpiRuntimeV1))
     (h : run solana program accounts data slot rent runtime [] = .ok ((.Ok (),after),out)) :
-    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo) (image208Dummy : Array U8 208#usize) prefix,
+    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo) (markerImage : Array U8 208#usize) prefix,
       Slice.index_usize accounts layout.marker_index = .ok account ∧
       out = prefix ++ [.WRITE account 0#usize
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
-        (Array.to_slice image208Dummy) (.Ok ())] ∧
+        (Array.to_slice markerImage) (.Ok ())] ∧
       (fold unsigned signed verifier writePost before prefix account.key).copied_data.deref.val.length = 208 ∧
       (fold unsigned signed verifier writePost before out account.key).copied_data.deref.val.length = 208 ∧
       ( (before account.key).copied_owner = account.owner →
@@ -145,5 +146,76 @@ theorem full_fold_marker
       · exact createdOwner hc
 
 #print axioms full_fold_marker
+
+/-- Adopted endpoint transfer: STATE's pre-WRITE and post lengths are exactly
+208, excluding 209 on the full source log. The metadata implication is retained
+explicitly; the endpoint row does not reconstruct AccountInfo.owner. -/
+theorem root_marker_size
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
+    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (createExecute : SignedCopyOneSemantics)
+    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)
+    (unsigned : InvocationPostState) (signed : SignedInvocationPostState)
+    (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute signed)
+    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)
+    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)
+    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)
+    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)
+    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsigned)
+    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame signed)
+    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute signed)
+    (VerifierAccepts : VerifierAcceptance) (response : InvocationSemantics)
+    (verifier : InvocationPostState)
+    (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData
+      (verifierInvocation VerifierAccepts response))
+    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame
+      (verifierInvocation VerifierAccepts response) verifier)
+    (execute : SignedCopyTwoSemantics)
+    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)
+    (frame : AspisContracts.RuntimeCpi.poolFrame execute signed)
+    (writePost : WriteDataPostState)
+    (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)
+    (root : Execution21)
+    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes
+      (fun key => (root.pre key).copied_data.deref))
+    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
+    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
+    (runtime after : processor.SolanaPoolCpiRuntimeV1)
+    (out : List (Entry processor.SolanaPoolCpiRuntimeV1))
+    (h : run solana program accounts data slot rent runtime [] = .ok ((.Ok (),after),out))
+    (faithful : AspisContracts.RuntimeFaithful31 solana program accounts data slot rent runtime
+      unsigned signed verifier writePost root)
+    (success : root.RootSuccess) :
+    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo)
+      (markerImage : Array U8 208#usize) prefix,
+      Slice.index_usize accounts layout.marker_index = .ok account ∧
+      out = prefix ++ [.WRITE account 0#usize
+        aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
+        (Array.to_slice markerImage) (.Ok ())] ∧
+      (fold unsigned signed verifier writePost root.pre prefix account.key).copied_data.deref.val.length = 208 ∧
+      (root.post account.key).copied_data.deref.val.length = 208 ∧
+      (root.post account.key).copied_data.deref.val.length ≠ 209 ∧
+      ((root.pre account.key).copied_owner = account.owner →
+        (root.post account.key).copied_owner = program ∧
+        (root.post account.key).copied_data.deref.val.length = 208) := by
+  obtain ⟨layout,account,image,prefix,hi,hl,hpre,hlen,howner⟩ := full_fold_marker eqRow clone metas
+    createExecute createBoundary unsigned signed createVisible createMeta allocateMeta assignMeta transferMeta
+    unsignedFrame signedFrame createFrame (verifierInvocation VerifierAccepts response) verifier
+    verifierBoundary verifierFrame execute boundary frame writePost writeBoundary root.pre borrow
+    program accounts data slot rent runtime after out h
+  have endpoint := faithful success after out h
+  change root.post = fold unsigned signed verifier writePost root.pre out at endpoint
+  have postLen : (root.post account.key).copied_data.deref.val.length = 208 := by
+    rw [endpoint]
+    exact hlen
+  refine ⟨layout,account,image,prefix,hi,hl,hpre,postLen,?_,?_⟩
+  · omega
+  · intro entryOwner
+    refine ⟨?_,postLen⟩
+    rw [endpoint]
+    exact howner entryOwner
+
+#print axioms root_marker_size
 end AspisRefine.State.MarkerFold33
 end
