@@ -48,11 +48,12 @@ theorem pool_frontier_validation_complete (a : Array (Array U32 8#usize) 20#usiz
     rewrite [loop.eq_1]
     simp only [AspisX2.aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate_loop.body,
       Aeneas.Std.lift,Aeneas.Std.bind_ok,hlen,hlt',ite_true,hidx,hc ⟨i.val,hlt⟩]
-    change AspisX2.aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate_loop
-      a (Usize.wrapping_add i 1#usize) = _
-    apply pool_frontier_validation_complete a hc _
     have hn := (frontier_indices i hlt).2.2.2
-    omega
+    have hnext := pool_frontier_validation_complete a hc
+      (Usize.wrapping_add i 1#usize) (by omega)
+    unfold AspisX2.aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate_loop at hnext
+    simpa only [AspisX2.aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate_loop.body,
+      Aeneas.Std.lift,Aeneas.Std.bind_ok,hlen] using hnext
   · have hlt' : ¬ i < 20#usize := by simpa only [UScalar.lt_equiv,UScalar.ofNatCore_val_eq] using hlt
     unfold AspisX2.aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate_loop
     rewrite [loop.eq_1]
