@@ -78,7 +78,14 @@ theorem afterstate_encode_transport
   rewrite [hp]
   simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch,
     poolPoolV1PairVerifiedAfterstateV1,digest_encoder_returns]
-  exact he
+  simpa only [AspisX1.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC,
+    AspisX2.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC,
+    AspisX1.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION,
+    AspisX2.aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION,
+    AspisX1.aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_STORAGE_FORMAT_VERSION,
+    AspisX2.aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_STORAGE_FORMAT_VERSION,
+    AspisX1.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
+    AspisX2.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION] using he
 
 open AspisX1 aspis_statement.pool_v1.pair_forest_terminal in
 /-- The result validator derives its nonzero bindings and exact canonical output lane. -/
@@ -113,7 +120,9 @@ theorem result_validation_bindings (r : PoolV1PairForestTerminalResultV1)
         by_cases he : r.output_lane != lane
         · simp only [he,ite_true] at h
           simp at h
-        · have heq : r.output_lane = lane := by simpa using he
+        · have heq : r.output_lane = lane := by
+            apply UScalar.val_eq_imp
+            simpa using he
           exact ⟨hb,hb1,heq ▸ hv⟩
 
 /-- The successful verifier result validator implies the Pool result validator. -/
