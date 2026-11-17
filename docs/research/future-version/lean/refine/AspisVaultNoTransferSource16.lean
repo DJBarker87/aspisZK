@@ -362,8 +362,48 @@ theorem nt_pair_forest_prepare_deposit_writable_page_v1 {R : Type} (inst : proce
 
 #check @nt_pair_forest_prepare_deposit_writable_page_v1
 #print axioms nt_pair_forest_prepare_deposit_writable_page_v1
+theorem nt_processor_create_pair_forest_nullifier_marker_if_needed_v1 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (runtime : R × List (CallRecord R)) (program_id : solana_pubkey.Pubkey) (master_account : solana_account_info.AccountInfo) (master_signer_seeds : Slice (Slice Std.U8)) (marker_account : solana_account_info.AccountInfo) (payer : solana_account_info.AccountInfo) (system_program_account : solana_account_info.AccountInfo) (planned : nullifier.PlannedPairForestNullifierMarkerV1) (rent : solana_rent.Rent) (answer : core.result.Result (nullifier.PlannedPairForestNullifierMarkerV1 ×
+    (Option Std.Usize)) solana_program_error.ProgramError)
+    (final : R × List (CallRecord R))
+    (h : processor.create_pair_forest_nullifier_marker_if_needed_v1 (logged inst) runtime program_id master_account master_signer_seeds marker_account payer system_program_account planned rent = .ok (answer,final))
+    (hi : NoTransferLog16 runtime)  : NoTransferLog16 final := by
+  unfold processor.create_pair_forest_nullifier_marker_if_needed_v1 at h
+  accepted_steps h
+  all_goals
+    first
+    | (have he := Result.ok_injective h; cases he; nt_handler_good16)
+    | nt_handler_good16
+
+#check @nt_processor_create_pair_forest_nullifier_marker_if_needed_v1
+#print axioms nt_processor_create_pair_forest_nullifier_marker_if_needed_v1
+
+theorem nt_pair_forest_prepare_terminal_marker_v1 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (program_id : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1) (rent : solana_rent.Rent) (runtime : R × List (CallRecord R)) (answer : core.result.Result (pair_forest.PairForestSpendLayoutV1 ×
+    nullifier.PlannedPairForestNullifierMarkerV1 × (Option
+    vault.LegacyWithdrawalTransferPlanV1) × (Option Std.Usize))
+    solana_program_error.ProgramError)
+    (final : R × List (CallRecord R))
+    (h : pair_forest.prepare_terminal_marker_v1 (logged inst) program_id accounts inputs rent runtime = .ok (answer,final))
+    (hi : NoTransferLog16 runtime)  : NoTransferLog16 final := by
+  unfold pair_forest.prepare_terminal_marker_v1 at h
+  accepted_steps h
+  all_goals
+    first
+    | (have he := Result.ok_injective h; cases he; nt_handler_good16)
+    | nt_handler_good16
+
+#check @nt_pair_forest_prepare_terminal_marker_v1
+#print axioms nt_pair_forest_prepare_terminal_marker_v1
 
 #print axioms append_noTransfer16
 #print axioms init_bytes_noTransfer16
+#print axioms invoke_nt16
+#print axioms invoke_signed_nt16
+#print axioms invoke_copy_v1_nt16
+#print axioms invoke_copy_two_v1_nt16
+#print axioms invoke_signed_copy_v1_nt16
+#print axioms invoke_signed_copy_owner_and_account_v1_nt16
+#print axioms invoke_signed_copy_two_v1_nt16
 end AspisRefine.Pool.VaultCons.Hybrid16
 end
