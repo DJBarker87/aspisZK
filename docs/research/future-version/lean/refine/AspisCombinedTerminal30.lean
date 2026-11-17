@@ -4,6 +4,21 @@ namespace AspisRefine.Pool.Combined30
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.Result Logged28
 noncomputable section
 
+macro "terminal_project" : tactic => `(tactic|
+  repeat' ((try dsimp only [StateT.instMonad, Bind.bind, StateT.run, StateT.bind, StateT.pure,
+      MonadLift.monadLift, liftM, MonadLiftT.monadLift, Aeneas.Std.uncurry, id_eq, write]); first
+    | exact plain_projects _ _
+    | exact emit_projects _ _ _
+    | exact projects_refl _
+    | apply projects_return
+    | (guard_project_bind; apply projects_bind (erase := id))
+    | (guard_project_bind; apply projects_bind (erase := Prod.fst))
+    | (rintro ⟨value,log⟩)
+    | intro value
+    | (progress casesm* _ × _)
+    | split))
+
+
 def prepareTrace {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (inputs : pair_forest.TerminalInputsV1) (rent : solana_rent.Rent) (r : R) :=
@@ -77,7 +92,7 @@ theorem terminalTrace_simulation
         pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1
         program_id accounts instruction_data current_slot rent runtime host) := by
   unfold terminalTrace pair_forest.process_pair_forest_terminal_with_host_v1
-  trace_project
+  terminal_project
   all_goals first
   | exact verifyTrace_simulation _ _ _ _ _ _ _
   | exact terminalWrites_simulation _ _ _ _ _ _ _
@@ -98,7 +113,7 @@ theorem run_simulation {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     Projects Prod.fst (run inst program accounts data slot rent r log)
       (pair_forest.process_pair_forest_terminal_v1 inst program accounts data slot rent r) := by
   unfold run pair_forest.process_pair_forest_terminal_v1
-  trace_project
+  terminal_project
   all_goals exact terminalTrace_simulation _ _ _ _ _ _ _ _ _
 
 theorem successful_run_logged {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
