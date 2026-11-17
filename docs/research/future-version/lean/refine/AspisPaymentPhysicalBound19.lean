@@ -150,6 +150,8 @@ theorem physical_payout_without_extraction_bound19
     imageHash idImage computeUnits computeBudget cu payoutEntry payoutFields statementImage
     runtimeDigest inputImage
 
+set_option pp.deepTerms true
+set_option pp.maxSteps 1000000
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #check @physical_payout_without_extraction_bound19

@@ -140,6 +140,8 @@ theorem payout_without_extraction_bound19
   simpa only [poolJoinLoss19,add_zero] using
     (le_trans transport (le_trans (le_add_of_nonneg_right scan_nonneg) bound))
 
+set_option pp.deepTerms true
+set_option pp.maxSteps 1000000
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #check @payment_extractor_statement19
