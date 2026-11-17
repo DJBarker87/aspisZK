@@ -31,7 +31,11 @@ milestones={
 'size-27':'zero calls; premeasurement-stop-27.json; admission reservation correction',
 'refunds-30':'public finalized receipt summary; no RPC or cleanup',
 'build-reserved-31':'final paired.rs; paired-code.sha256',
-'size-32':'first measured run; final paired.rs, identical WALLET-2 hashes',
+'size-32':'zero calls; premeasurement-stop-32.json; kernel-queue correction',
+'build-queued-33':'185b71046f5 final paired.rs; paired-code.sha256',
+'size-34':'first measured run; 185b71046f5, identical WALLET-2 inputs',
+'source-audit-35':'457 assigned-pin source hashes; PINNED-INPUTS.sha256',
+'source-plant-36':'focused copied-source hash mutation FIRE/PASS; source-hash-plant.json',
 }
 def value(file):return file.read_text().strip() if file.exists() else None
 rows=[]

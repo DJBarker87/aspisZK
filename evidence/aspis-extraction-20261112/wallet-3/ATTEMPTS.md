@@ -11,6 +11,8 @@ All commands, caps, admission snapshots, output, timing, RSS, cgroup peak and sw
 | WALLET3-build-07 | 0 | 0:03.98 | 239856 | 223858688 | 0 | intermediate driver; superseded |
 | WALLET3-build-12 | 0 | 0:10.94 | 276684 | 238321664 | 0 | 00ab2d39884; final production-library unit run |
 | WALLET3-build-paired-15 | 0 | 0:02.68 | 234992 | 138915840 | 0 | 5249c0047d1; paired-code.sha256 (superseded driver) |
+| WALLET3-build-queued-33 | 0 | 0:01.47 | 236004 | 142417920 | 0 | 185b71046f5 final paired.rs; paired-code.sha256 |
+| WALLET3-build-reserved-31 | 0 | 0:02.40 | 236408 | 142110720 | 0 | final paired.rs; paired-code.sha256 |
 | WALLET3-build-resume-20 | 101 | 0:01.43 | 238156 | 127750144 | 0 | driver compilation failed on scoped verifier variable |
 | WALLET3-build-resume-22 | 0 | 0:02.38 | 248752 | 161980416 | 0 | 88686f8d57c; resume-code.sha256 |
 | WALLET3-check-01 | 101 | 1:20.78 | 541156 | 1035935744 | 0 | uncommitted development snapshot; compile failed; not release evidence |
@@ -28,9 +30,13 @@ All commands, caps, admission snapshots, output, timing, RSS, cgroup peak and sw
 | WALLET3-resume-23 | 0 | 5:14.57 | 2207988 | 3362643968 | 0 | 88686f8d57c local driver; final same-pool spend path |
 | WALLET3-rollover-11 | 0 | 0:07.75 | 1564028 | 1644154880 | 0 | unchanged AS8D + heap diagnostic; no proof |
 | WALLET3-size-16 | 1 | 1:00.15 | 310904 | 578527232 | 0 | startup failed, zero proof calls; portable archive correction |
-| WALLET3-size-27 | None | None | None | None | None | zero calls; premeasurement-stop-27.json; admission reservation correction |
+| WALLET3-size-27 | 143 | 6:41.95 | 1863820 | 2190647296 | 0 | zero calls; premeasurement-stop-27.json; admission reservation correction |
+| WALLET3-size-32 | 143 | 5:11.90 | 1793668 | 2180481024 | 0 | zero calls; premeasurement-stop-32.json; kernel-queue correction |
+| WALLET3-size-34 | 0 | 14:10.58 | 2235612 | 3623559168 | 0 | first measured run; 185b71046f5, identical WALLET-2 inputs |
+| WALLET3-source-audit-35 | 0 | 0:00.05 | 3696 | 10797056 | 0 | 457 assigned-pin source hashes; PINNED-INPUTS.sha256 |
+| WALLET3-source-plant-36 | 0 | 0:00.03 | 16192 | 8515584 | 0 | focused copied-source hash mutation FIRE/PASS; source-hash-plant.json |
 | WALLET3-stage-14 | 0 | 0:01.69 | 11440 | 2811961344 | 0 | read-only WALLET-2 complete device/validator copy |
 | WALLET3-test-02 | 0 | 0:02.37 | 270948 | 215453696 | 0 | uncommitted development snapshot; superseded focused development |
 | WALLET3-transfer-plant-18 | 0 | 1:17.39 | 471272 | 644997120 | 0 | 88686f8d57c test-only transfer expansion; plants-18 hashes |
 
-26 of 80 receipt directories recorded. Missing exit means still running, never PASS. Failed/aborted attempts are retained.
+32 of 80 receipt directories recorded. Missing exit means still running, never PASS. Failed/aborted attempts are retained.

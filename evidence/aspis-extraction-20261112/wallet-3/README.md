@@ -86,3 +86,18 @@ statement/compiler and the exact WALLET-2 timing inputs; it makes no claim that
 the wallet was built or extracted against dd3a383a63f8. The lead should land or
 rebase client-only wallet changes onto the new pin with the relevant focused
 integration/measurement checks; do not silently relabel these old-pin receipts.
+
+Final outcome: WALLET3-size-34 completed all ten alternating pairs with the
+original WALLET-2 request/compiled-public hashes. Every pair passes the unchanged
++10% rule; maximum ratio 1.005571. Admission load ranged 1.35–2.55, no other heavy
+scope, three other slot locks held, MemoryHigh=MemoryMax=8 GiB, swap disabled,
+zero pressure/OOM events. Scope exit0, wall14:10.58, RSS2,235,612 KiB, cgroup peak
+3,623,559,168 bytes. No failed pair triggered the prover-free diagnostic.
+
+The exact assigned-pin host audit matches 457 source/manifest files, with a
+copied-source mutation FIRE/PASS. The newer dd3a383a63f8 client is not covered.
+All final results, limits and corrections are in REPORT.md; SIZE.md has the
+complete timing table. 32 of 80 scoped attempts were used, with every exit and
+resource receipt retained. `broadcast_supported()` stays false: keeper unit-note
+redemption still needs lead/owner disposition, and newer-pin integration and
+wallet extraction/refinement remain. No key cleanup or proof claim.
