@@ -31,8 +31,8 @@ theorem queried_or_collision (H : Bytes → State) (iv : State) (n c Q : Nat)
     let r := eval H (VisitTrace.erase T)
     (∀ K, FS.firstReads (fun _ => none) (eval K (VisitTrace.erase T)).1 ≤ Q) →
     r.2.2 = true →
-    ∀ v, v ∈ (VisitTrace.run H T).2.2.2 →
-    ∀ d, d < 8 → ∀ i answer,
+    ∀ (v : Invocation SRun), v ∈ (VisitTrace.run H T).2.2.2 →
+    ∀ (d : Nat), d < 8 → ∀ (i : Nat) (answer : State),
       v.call.log[i]? = some (actualQueryInput D H r.2.1.forgery d,answer) →
       r.2.1.forgery.statement ∈ r.2.1.queried ∨ BinCombinedMerkleCollision.Coll iv Q r := by
   intro G T r budget accepted v member d hd i answer read
