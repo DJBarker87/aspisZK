@@ -74,8 +74,12 @@ theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1
   unfold processor.initialize_vault_account at h
   simp only [processor.VaultPreparationV1.Insts.CoreCmpPartialEqVaultPreparationV1.eq,
     processor.VaultPreparationV1.read_discriminant,bind_ok] at h
+  norm_num only at h
   accepted_steps h
-  all_goals exact ⟨_,by assumption⟩
+  all_goals
+    have he := Result.ok_injective h
+    cases he
+    exact ⟨_,by assumption⟩
 
 /-- Existing canonical accounts are validated, rather than recreated. -/
 theorem existing_plan_checked (program pool mint : solana_pubkey.Pubkey)

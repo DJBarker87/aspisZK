@@ -124,7 +124,9 @@ elab "source_chain" : tactic => withMainContext do
       let gs ← goal.apply proof
       replaceMainGoal gs
       return
-    catch _ => saved.restore
+    catch err =>
+      logInfo m!"source_chain failed at {f}: {err.toMessageData}"
+      saved.restore
   throwError "no source call returning this runtime"
 
 macro "chain_good" : tactic => `(tactic|
