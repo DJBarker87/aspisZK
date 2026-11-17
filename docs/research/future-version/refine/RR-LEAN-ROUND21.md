@@ -2991,3 +2991,14 @@ stdout/stderr and reviewed revision: `RR-LEAN-ROUND31-LANDING.json`.
 An additional local evidence audit matched every final source SHA256,
 every declared theorem's #print axioms, and zero-swap receipts. No Lean
 source changed after its final compile. No full regression was repeated.
+
+## Lead review of round 31 (zk-11, 17 November 2026)
+
+Accepted. All seven landing modules are recompiled in the X20 environment (7/7). Proved:
+- SamplerOracleFree with its guards, giving zero sampler-event mass;
+- the alternative SamplerQueryCap, charging c_sample·Q_P·capMax with sampler reads kept in the complete log;
+- both verifier arms charged, including the terminal completion reads;
+- both sampler alternatives composed into the final-classifier bound.
+WARNING on the verifier charge. The proved conservative bound verifierCharge40 + 975·capMax is NOT good enough for the target and must not be carried into the endpoint as is. capMax ≤ 2^-105 (AspisNumeric capMax_le), so 975·capMax is up to about 2^-95.1, a CONSTANT term (independent of Q_H). Under the per-adversary-query metric it alone exceeds (Q_H+1)/2^100 for small Q_H (at Q_H = 1 it is about 2^-96 against 2^-99). The soundness bound charges the verifier's own rows once, through verifierCharge40 ≤ 0.151·2^-100. The sharper one-charge bound is therefore REQUIRED, not optional. The 975 terminal-completion reads are verifier reads already inside verifierCharge40's accounting (the verifier's 1111 fixed calls), not fresh adversary-style starts. Prove that, or identify exactly which reads are double-charged.
+Next: the sharper verifier reduction (one verifierCharge40), then FreshKS event inclusion, reuse (m = 88), and the endpoint with its admissible region.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
