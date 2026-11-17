@@ -60,8 +60,7 @@ theorem recorded_two (H : Bytes → State) (log : List (Bytes × State)) (x : Pu
   · apply recorded_next H log x c1 p n good
     simpa only [first] using read.1
   · rw [show n+1+1 = n+2 by omega,second]
-    change (Fixed.advanceInput (H (producingInput x c1 p (n+1) (buildState H x c1 p n))),_) ∈ log
-    simpa only [first] using read.2
+    simpa only [buildState,first] using read.2
 
 /-- Canonical sampler prefix receipts are generated from its actual evaluated
 row logs. These helper premises are instantiated from chain_reads40, not
