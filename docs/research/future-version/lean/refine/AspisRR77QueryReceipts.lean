@@ -26,6 +26,7 @@ theorem query_advance_read (D : LiteralByteProtocol.Decoder) (H : Bytes → Stat
   rw [chain,sampler_erased 31 _ _ b shape,LiteralByteSampler.eval_eq]
   simp only [mapView,List.map_map,Function.comp_def]
   unfold LiteralTranscript.samp
+  simp only [LiteralTranscript.erase]
   rw [UnifiedSampler.row_query]
   let P := LiteralTranscript.erasePrefix ((LiteralByteProtocol.protocol D).transcript H x pf 31)
   let ab := UnifiedSampler.absorb SelectedTranscriptParams.params 31 P b
