@@ -39,6 +39,9 @@ theorem result_decode_wire
     have := (digestEncoderBytes r.nullifier).property; scalar_tac
   have hast : (afterstateWire r.verified_afterstate).val.length = 688 := by
     have := (afterstateWire r.verified_afterstate).property; scalar_tac
+  have h32 (h : 32 < 2 ^ UScalarTy.Usize.numBits) : Usize.ofNatCore 32 h = 32#usize := by
+    apply UScalar.val_eq_imp
+    rfl
   unfold AspisContracts.CoreArraySliceOps.poolSliceArrayNe at hne
   simp only [Array.to_slice] at had
   unfold decode_pool_v1_pair_forest_terminal_result_v1
@@ -57,7 +60,7 @@ theorem result_decode_wire
       hmaster,hlane,hnull,hast,
       POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC,POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
       aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
-      transition_transfer,transition_withdrawal,RESULT_MASTER_OFFSET,RESULT_SELECTED_LANE_OFFSET,
+      transition_kind,h32,RESULT_MASTER_OFFSET,RESULT_SELECTED_LANE_OFFSET,
       RESULT_NULLIFIER_OFFSET,RESULT_AFTERSTATE_OFFSET]
 
 /-- Every successful verifier encoding decodes to the total field translation in the Pool. -/
