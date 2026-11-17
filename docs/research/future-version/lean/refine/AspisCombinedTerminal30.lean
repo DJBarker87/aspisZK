@@ -15,7 +15,7 @@ macro "terminal_project" : tactic => `(tactic|
     | (guard_project_bind; apply projects_bind (erase := Prod.fst))
     | (rintro ⟨value,log⟩)
     | intro value
-    | (progress casesm* _ × _)
+    | (casesm _ × _)
     | split))
 
 
