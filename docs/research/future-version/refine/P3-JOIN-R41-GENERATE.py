@@ -91,27 +91,50 @@ for root in roots:
    certify(op,a,b,v)
   vs.append(v)
  values[root['tag']]=vs
+ if root['tag']=='outer':baseDeclCount=len(decls)
  if root['tag'].startswith(('high','low','pattern','main')):
   tag=root['tag'];kind='lane' if tag.startswith('main') else ''.join(c for c in tag if c.isalpha())
   knownCuts[kind+';'+str(int(''.join(c for c in tag if c.isdigit())))]=vs[-1]
 assert values['outer'][-1]==(97765112,1541802242,1682355918,66352639,0,0,0,0),values['outer'][-1]
 
 mods=[];previous='AspisPinnedTerminalPreflightCells'
-for i in range(0,len(decls),80):
+for i in range(0,baseDeclCount,80):
  n=f'AspisPinnedTerminalNumeric{i//80:03}'
- emit(n,f'import {previous}\n'+head+''.join(decls[i:i+80])+end)
+ emit(n,f'import {previous}\n'+head+''.join(decls[i:min(i+80,baseDeclCount)])+end)
  previous=n;mods.append(n)
 previousCells=previous
+extraCells=None
+for i in range(baseDeclCount,len(decls),80):
+ n=f'AspisPinnedTerminalNumericExtra{(i-baseDeclCount)//80:03}'
+ emit(n,f'import {previous}\n'+head+''.join(decls[i:i+80])+end)
+ previous=n;extraCells=n;mods.append(n)
 previous='AspisPinnedTerminalHigh00'
 summary=[]
-for root in roots:
+copyRoots=[r for r in roots if r['tag'].startswith('copy')]
+proofRoots=[r for r in roots if not r['tag'].startswith('copy')]
+index=next(i for i,r in enumerate(proofRoots) if r['tag']=='main28')
+proofRoots[index:index]=copyRoots
+for root in proofRoots:
  tag=root['tag']
  if tag=='high00':continue
  label=tag[0].upper()+tag[1:];n='AspisPinnedTerminal'+label
  imports=f'import {previous}\n'
  if previous=='AspisPinnedTerminalHigh00':imports+=f'import {previousCells}\n'
+ if tag=='copyPV0':
+  imports+='import AspisPinnedTerminalCopyArguments\n'
+  if extraCells:imports+=f'import {extraCells}\n'
  s=imports+head+opacity+root['attributes']
- if tag=='main28':s+='/- The composer applies terminal_copy_residual_shape before concrete row substitution. -/\n'
+ if tag=='main28':
+  s+='attribute [local irreducible] R0P.copyResidual TerminalCopyRow\n'
+  s+=f'theorem TerminalCopyResidual : R0P.copyResidual TerminalCopyRow (PinnedY 0 26) (TerminalChallenges 1) = {w(values[tag][-2])} := by\n'
+  s+='  rw [terminal_copy_residual_shape,TerminalCopyPV0,TerminalCopyPV1,TerminalCopyPW0,TerminalCopyPW1,TerminalCopyCV0,TerminalCopyCV1,TerminalCopyCW0,TerminalCopyCW1]\n  terminal_certificate\n'
+  s+='#print axioms TerminalCopyResidual\n'
+  s+=f'theorem TerminalMain28 : terminalLane 28 = {w(values[tag][-1])} := by\n'
+  s+='  rw [terminal_copy_lane_shape,TerminalCopyActive,TerminalCopyResidual]\n  terminal_certificate\n'
+  s+='terminal_fact TerminalMain28\nterminal_cell TerminalMain28 cell_key "lane;28"\n#print axioms TerminalMain28\n'
+  emit(n,s+end);mods.append(n);previous=n
+  summary.append(dict(tag=tag,module=n,root_value=values[tag][-1],nodes=len(root['dag']),checkpoints=2))
+  continue
  blocks=[]
  work=[];count=0
  for i,node in enumerate(root['dag']):
