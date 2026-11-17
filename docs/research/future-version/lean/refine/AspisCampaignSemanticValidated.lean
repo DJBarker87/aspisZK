@@ -59,8 +59,13 @@ theorem semanticValidated_source (D : aspis_core.digest.Digest32 Unit)
     (self : SemanticTranscript.T) (record : aspis_r1_cost_probe.r1_wire.ValidatedRecord) :
     (semanticValidated self record).run D =
       aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated D self record := by
-  simp only [semanticValidated, Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
-    DigCode.run, run_ite, run_controlFlow, run_pair, SemanticTranscript.sample_block_source, aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated]
+  unfold semanticValidated aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated
+  repeat' first
+    | rfl
+    | progress simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
+        DigCode.run, run_ite, SemanticTranscript.sample_block_source]
+    | (apply congrArg (Aeneas.Std.bind _); funext x)
+    | split
 
 #print axioms run_ite
 #print axioms run_controlFlow
