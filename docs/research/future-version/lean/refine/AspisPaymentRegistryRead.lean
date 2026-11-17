@@ -118,7 +118,8 @@ theorem registry_selection_read
     registryEntryRead accounts selection.verifier_program := by
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
-  registry_walk
+  registry_take
+  all_goals registry_walk
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
