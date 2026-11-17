@@ -26,7 +26,7 @@ theorem pinned_read_rows_ordinary (D : LiteralByteProtocol.Decoder) (E : Literal
   rw [← pinned_transcript_messages]
   have ht (rs : List (LiteralTranscript.Message × LiteralTranscript.Challenge)) :
       LiteralChallengeRead.ordinaryAt (rs.take 33) j = LiteralChallengeRead.ordinaryAt rs j := by
-    simp only [LiteralChallengeRead.ordinaryAt,List.getElem?_take,if_pos hj]
+    simp only [LiteralChallengeRead.ordinaryAt,List.getElem?_take,ite_eq_left hj]
   rw [ht,typed_ordinary]
 
 theorem pinned_matching_read_of_recorded (D : LiteralByteProtocol.Decoder)
@@ -38,18 +38,18 @@ theorem pinned_matching_read_of_recorded (D : LiteralByteProtocol.Decoder)
           (words pinnedParsed pinnedQueries).final view.functionals view.baseFunctional
           PinnedGamma PinnedKappa Opening0Point Opening1Point) := by
   let rs := pinnedReadRows D E H
-  have at {A : Type} (j : Nat) (hlo : 0 < j) (hhi : j < 33) (f : Bytes → Option A)
+  have read_at {A : Type} (j : Nat) (hlo : 0 < j) (hhi : j < 33) (f : Bytes → Option A)
       (a : A) (ha : f (rowBytes pinnedParsed j) = some a) :
       LiteralOpeningStages.readAt rs j f = some a :=
     Messages.readRows_readAt D E pinnedPublic proofBytes pinnedParsed H pinnedQueries
       pinned_parse_summed j hlo hhi f a ha
-  have r25 := at 25 (by omega) (by omega) _ _ PinnedCircle0Decode
-  have r26 := at 26 (by omega) (by omega) _ _ PinnedCircle1Decode
-  have r27 := at 27 (by omega) (by omega) _ _ PinnedGammaDecode
-  have r28 := at 28 (by omega) (by omega) _ _ PinnedKappaPayloadDecode
-  have r29 := at 29 (by omega) (by omega) _ _ PinnedOpening0Decode
-  have r30 := at 30 (by omega) (by omega) _ _ PinnedOpening1Decode
-  have r31 := at 31 (by omega) (by omega) _ _ PinnedFinalMessageDecode
+  have r25 := read_at 25 (by omega) (by omega) _ _ PinnedCircle0Decode
+  have r26 := read_at 26 (by omega) (by omega) _ _ PinnedCircle1Decode
+  have r27 := read_at 27 (by omega) (by omega) _ _ PinnedGammaDecode
+  have r28 := read_at 28 (by omega) (by omega) _ _ PinnedKappaPayloadDecode
+  have r29 := read_at 29 (by omega) (by omega) _ _ PinnedOpening0Decode
+  have r30 := read_at 30 (by omega) (by omega) _ _ PinnedOpening1Decode
+  have r31 := read_at 31 (by omega) (by omega) _ _ PinnedFinalMessageDecode
   have hs : LiteralOpeningStages.readSecond rs =
       some ⟨⟨⟨⟨PinnedCircle0,PinnedCircle1,GammaSum5Low⟩,PinnedC0⟩,Opening0Coefficients⟩,
         (AspisRefine.Pinned.reply1080,Opening1Coefficients)⟩ := by
