@@ -1,0 +1,147 @@
+{
+  "audits": [
+    {
+      "theorem": "AspisContracts.RuntimeCpiExact13_satisfier",
+      "axioms": [
+        "propext",
+        "solana_pubkey.Pubkey"
+      ]
+    },
+    {
+      "theorem": "AspisContracts.RuntimeCpiExact13_eq",
+      "axioms": [
+        "propext",
+        "solana_pubkey.Pubkey"
+      ]
+    },
+    {
+      "theorem": "AspisContracts.RuntimeCpiExact13_program_violator",
+      "axioms": [
+        "propext",
+        "solana_pubkey.Pubkey"
+      ]
+    },
+    {
+      "theorem": "AspisContracts.RuntimeCpiExact13_metas_violator",
+      "axioms": [
+        "propext",
+        "solana_pubkey.Pubkey"
+      ]
+    },
+    {
+      "theorem": "AspisContracts.RuntimeCpiExact13_data_violator",
+      "axioms": [
+        "propext",
+        "solana_pubkey.Pubkey"
+      ]
+    },
+    {
+      "theorem": "AspisRefine.Pool.VaultCons.CpiBoundary14.burn_decode14",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey"
+      ]
+    },
+    {
+      "theorem": "AspisRefine.Pool.VaultCons.CpiBoundary14.raw_exact_burn14",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell"
+      ]
+    }
+  ],
+  "mapping_source": "VAULT-CONS-ROUND12-AXIOMS.json",
+  "external_axioms": [
+    {
+      "axiom": "AspisX2.alloc.rc.Rc",
+      "rust_path": "alloc::rc::Rc",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/TypesExternal.lean.gz",
+      "line": 64,
+      "trust_rows": [
+        {
+          "rust_path": "alloc::rc::Rc",
+          "kind": "type",
+          "x7_class": "std",
+          "trust_row": "S2TrustedSdkBorrow",
+          "note": "",
+          "aspis_callers": "",
+          "trust_map_program": "pool",
+          "trust_map_line": 72
+        },
+        {
+          "rust_path": "alloc::rc::Rc",
+          "kind": "type",
+          "x7_class": "std",
+          "trust_row": "S2TrustedSdkBorrow",
+          "note": "",
+          "aspis_callers": "",
+          "trust_map_program": "verifier",
+          "trust_map_line": 44
+        }
+      ]
+    },
+    {
+      "axiom": "AspisX2.core.cell.RefCell",
+      "rust_path": "core::cell::RefCell",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/TypesExternal.lean.gz",
+      "line": 29,
+      "trust_rows": [
+        {
+          "rust_path": "core::cell::RefCell",
+          "kind": "type",
+          "x7_class": "std",
+          "trust_row": "S2TrustedSdkBorrow",
+          "note": "",
+          "aspis_callers": "",
+          "trust_map_program": "pool",
+          "trust_map_line": 67
+        },
+        {
+          "rust_path": "core::cell::RefCell",
+          "kind": "type",
+          "x7_class": "std",
+          "trust_row": "S2TrustedSdkBorrow",
+          "note": "",
+          "aspis_callers": "",
+          "trust_map_program": "verifier",
+          "trust_map_line": 40
+        }
+      ]
+    },
+    {
+      "axiom": "solana_pubkey.Pubkey",
+      "rust_path": "solana_pubkey::Pubkey",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisShared/TypesExternal.lean.gz",
+      "line": 27,
+      "trust_rows": [
+        {
+          "rust_path": "solana_pubkey::Pubkey",
+          "kind": "type",
+          "x7_class": "SDK",
+          "trust_row": "SdkTypeModels (HM-A)",
+          "note": "",
+          "aspis_callers": "",
+          "trust_map_program": "pool",
+          "trust_map_line": 73
+        },
+        {
+          "rust_path": "solana_pubkey::Pubkey",
+          "kind": "type",
+          "x7_class": "SDK",
+          "trust_row": "SdkTypeModels (HM-A)",
+          "note": "",
+          "aspis_callers": "",
+          "trust_map_program": "verifier",
+          "trust_map_line": 45
+        }
+      ]
+    }
+  ],
+  "unmapped_or_forbidden": []
+}

@@ -1,0 +1,50 @@
+{
+  "runtime_pin": "c4b48df969a9e4f121e14a389bd7bec34c752507",
+  "source_audit_only": true,
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/anza-xyz/agave/c4b48df969a9e4f121e14a389bd7bec34c752507/program-runtime/src/cpi.rs",
+      "sha256": "df2f5e7d4d24150cb218b90ddda8bcf411f32bf097874db9e7adad30ba9312b9",
+      "bytes": 93793,
+      "audited_line_ranges": [
+        [
+          538,
+          600
+        ],
+        [
+          676,
+          742
+        ],
+        [
+          796,
+          808
+        ],
+        [
+          839,
+          842
+        ]
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/anza-xyz/agave/c4b48df969a9e4f121e14a389bd7bec34c752507/program-runtime/src/invoke_context.rs",
+      "sha256": "7303c29ff2018408c23a2e4d526e798f13b4d5bd049139d4644f6f413c5b731e",
+      "bytes": 79810,
+      "audited_line_ranges": [
+        [
+          346,
+          400
+        ],
+        [
+          403,
+          453
+        ],
+        [
+          456,
+          489
+        ]
+      ]
+    }
+  ],
+  "quotation": "accounts.push(account_meta.clone());\ndata: data.to_vec(),\nprogram_id: ix.program_id,",
+  "finding": "Exact requested Instruction translation is separate from effective callee privileges, which union signer/writable flags for duplicate keys. Neither path computes Pool source-log provenance."
+}
