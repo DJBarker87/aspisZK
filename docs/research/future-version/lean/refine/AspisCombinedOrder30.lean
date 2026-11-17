@@ -39,14 +39,14 @@ theorem verifier_log_exact {V : Type} (inst : pair_forest_dispatch.PairForestVer
   pool_take
   pool_take
   try simp only [Aeneas.Std.lift, bind_ok] at h
-  pool_clone
-  pool_clone
-  pool_clone
-  pool_clone
-  pool_clone
-  pool_clone
-  pool_clone
-  pool_clone
+  obtain ⟨⟨ai, back⟩, hclone, h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨⟨ai, back⟩, hclone, h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨⟨ai, back⟩, hclone, h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨⟨ai, back⟩, hclone, h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨⟨ai, back⟩, hclone, h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨⟨ai, back⟩, hclone, h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨⟨ai, back⟩, hclone, h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨⟨ai, back⟩, hclone, h⟩ := bind_ok_inv _ _ _ h
   try simp only [Aeneas.Std.lift, bind_ok] at h
   obtain ⟨⟨returned,nextRuntime⟩,hinvoke,h⟩ := bind_ok_inv _ _ _ h
   try dsimp only [Aeneas.Std.uncurry] at h
