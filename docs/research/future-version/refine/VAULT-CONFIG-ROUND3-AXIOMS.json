@@ -1,0 +1,93 @@
+{
+  "status": "target not yet established",
+  "attempt": "VAULT-r3-primitive-03",
+  "source_sha256": "4803dd1694992c122ece2c734c2a5a3d28ad064cc66add1be42cfa2b6523beed",
+  "theorems": [
+    {
+      "name": "AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount_configuration",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.Primitive3.input_key_ne_vault",
+      "axioms": [
+        "propext",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.Primitive3.input_write_vault_unchanged",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.account_write.write_account_data_v1",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell"
+      ]
+    }
+  ],
+  "externals": [
+    {
+      "name": "AspisX2.account_write.write_account_data_v1",
+      "trust_rows": [
+        {
+          "program": "pool",
+          "row": "AccountWriteBoundary",
+          "source": "Source: 'programs/aspis-pool/src/account_write.rs', lines 20:0-27:1 -/"
+        }
+      ],
+      "map_record": "../round5/external-map-verified.json",
+      "verified": true
+    },
+    {
+      "name": "AspisX2.alloc.rc.Rc",
+      "trust_rows": [
+        {
+          "program": "pool",
+          "row": "S2TrustedSdkBorrow",
+          "source": "Source: '/rustc/library/alloc/src/rc.rs', lines 324:0-327:1"
+        }
+      ],
+      "map_record": "../round5/external-map-verified.json",
+      "verified": true
+    },
+    {
+      "name": "AspisX2.core.cell.RefCell",
+      "trust_rows": [
+        {
+          "program": "pool",
+          "row": "S2TrustedSdkBorrow",
+          "source": "Source: '/rustc/library/core/src/cell.rs', lines 852:0-852:29"
+        }
+      ],
+      "map_record": "../round5/external-map-verified.json",
+      "verified": true
+    },
+    {
+      "name": "solana_pubkey.Pubkey",
+      "trust_rows": [
+        {
+          "program": "verifier",
+          "row": "SdkTypeModels (HM-A)",
+          "source": "Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-pubkey-2.4.0/src/lib.rs', lines 166:0-166:17"
+        },
+        {
+          "program": "pool",
+          "row": "SdkTypeModels (HM-A)",
+          "source": "Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-pubkey-2.4.0/src/lib.rs', lines 166:0-166:17"
+        }
+      ],
+      "map_record": "../round5/external-map-verified.json",
+      "verified": true
+    }
+  ],
+  "forbidden_axioms": [],
+  "output": "AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount_configuration : \u2200 (bytes amount : List Aeneas.Std.U8)\n  (size : 72 \u2264 bytes.length) (amountSize : amount.length = 8),\n  List.take 64 (AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount bytes amount) ++\n      List.drop 72 (AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount bytes amount) =\n    List.take 64 bytes ++ List.drop 72 bytes\nAspisRefine.Pool.VaultConfig.Primitive3.input_key_ne_vault : \u2200\n  (accounts : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo) (root : AspisRefine.Payment.Execution21)\n  (entryOwner : AspisRefine.Pool.VaultConfig.Primitive3.EntryOwner accounts root) (index : Aeneas.Std.Usize)\n  (account : AspisX2.solana_account_info.AccountInfo)\n  (input : accounts.index_usize index = Aeneas.Std.Result.ok account) (vault tokenProgram : solana_pubkey.Pubkey)\n  (vaultOwner : (root.pre vault).copied_owner = tokenProgram) (foreignOwner : account.owner \u2260 tokenProgram),\n  account.key \u2260 vault\nAspisRefine.Pool.VaultConfig.Primitive3.input_write_vault_unchanged : \u2200 (post : AspisX2.WriteDataPostState)\n  (writeRow : AspisContracts.AccountWriteBoundary.poolWriteData post)\n  (accounts : Aeneas.Std.Slice AspisX2.solana_account_info.AccountInfo) (root : AspisRefine.Payment.Execution21)\n  (entryOwner : AspisRefine.Pool.VaultConfig.Primitive3.EntryOwner accounts root) (index : Aeneas.Std.Usize)\n  (account writer : AspisX2.solana_account_info.AccountInfo)\n  (input : accounts.index_usize index = Aeneas.Std.Result.ok account) (sameKey : writer.key = account.key)\n  (vault tokenProgram : solana_pubkey.Pubkey) (vaultOwner : (root.pre vault).copied_owner = tokenProgram)\n  (foreignOwner : account.owner \u2260 tokenProgram) (start stop : Aeneas.Std.Usize) (bytes : Aeneas.Std.Slice Aeneas.Std.U8)\n  (before : AspisX2.PhysicalAccountState) (ordered : \u2191start \u2264 \u2191stop) (length : \u2191stop - \u2191start = (\u2191bytes).length)\n  (bounds : \u2191stop \u2264 (\u2191(before writer.key).copied_data.deref).length)\n  (success :\n    AspisX2.account_write.write_account_data_v1 writer start stop bytes =\n      Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok ())),\n  post writer start stop bytes before vault = before vault\n'AspisRefine.Pool.VaultConfig.Primitive3.replaceAmount_configuration' depends on axioms: [propext, Quot.sound]\n'AspisRefine.Pool.VaultConfig.Primitive3.input_key_ne_vault' depends on axioms: [propext,\n Quot.sound,\n solana_pubkey.Pubkey,\n AspisX2.alloc.rc.Rc,\n AspisX2.core.cell.RefCell]\n'AspisRefine.Pool.VaultConfig.Primitive3.input_write_vault_unchanged' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n AspisX2.account_write.write_account_data_v1,\n AspisX2.alloc.rc.Rc,\n AspisX2.core.cell.RefCell]\n"
+}
