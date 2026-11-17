@@ -115,7 +115,8 @@ structure Frame where
   instruction : solana_instruction.Instruction
   infos : Slice solana_account_info.AccountInfo
   signers : List solana_pubkey.Pubkey
-  before tentative : PhysicalAccountState
+  before : PhysicalAccountState
+  tentative : PhysicalAccountState
   result : Outcome Unit
   body : AspisRefine.Payment.Execution21
 
@@ -125,7 +126,8 @@ structure Attempt where
   instruction : solana_instruction.Instruction
   infos : Slice solana_account_info.AccountInfo
   seeds : Option (Slice (Slice (Slice U8)))
-  before after : State
+  before : State
+  after : State
   result : Outcome Unit
   entered : Option Frame
 
@@ -199,7 +201,7 @@ def beforeInvoke (i : Invocation) (s : State) : State :=
   | .forReturnData => {s with returnData := none}
   | _ => s
 
-def prefix (i : Invocation) : List Action :=
+def actionsBefore (i : Invocation) : List Action :=
   match i.method with
   | .forReturnData => [.clear]
   | _ => []
@@ -234,7 +236,7 @@ def Conforms (read : Reads) (parent : List Nat) (k : Nat)
     a.seeds = i.method.seeds ∧ a.before = beforeInvoke i before ∧
     a.faithful ∧ (a.result.succeeded = true → ∃ f, a.entered = some f) ∧
     out.after = a.after ∧ out.result = (finish read i a).1 ∧
-    out.actions = prefix i ++ [.attempt a] ++ (finish read i a).2
+    out.actions = actionsBefore i ++ [.attempt a] ++ (finish read i a).2
 
 /-- RuntimeCpi-Occurrence25: NOT an axiom and NOT adopted. `Step` is supplied
 by the validator/emission execution correspondence, independently of Conforms.
