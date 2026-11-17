@@ -63,7 +63,7 @@ theorem pinned_public_shape : PublicOptionShape.canonical pinnedDecodedPublic :=
 '''
 # Symbolic encoder is reduced by its named field certificates. Byte comparison
 # uses the accepted 64-byte named-atom algorithm, never whole-public reduction.
-left=lit(pub[:1])+ ' ++ '+ ' ++ '.join(lit(pub[a:a+n]) for a,n in [(1,32),(33,32),(65,4),(69,1),(70,32),(102,32),(134,1),(135,8),(143,640),(783,32),(815,640),(1455,32),(1487,32),(1519,1)])
+left=lit(pub[:1])+ ' ++ '+ ' ++ '.join(lit(pub[a:a+n]) for a,n in [(1,32),(33,32),(65,4),(69,1),(70,32),(102,32),(134,1),(135,8),*[(143+32*i,32) for i in range(20)],(783,32),*[(815+32*i,32) for i in range(20)],(1455,32),(1487,32),(1519,1)])
 s+=named_bytes('publicEncoding',left,'publicBytes',('',24,pub))
 s+='''theorem pinned_public_encoding : SemanticPublicWire.encode pinnedPublicWire = publicBytes := by
   unfold pinnedPublicWire
@@ -72,7 +72,7 @@ s+='''theorem pinned_public_encoding : SemanticPublicWire.encode pinnedPublicWir
   simp only [pinnedPublicWire,pubCommon,SemanticPublicWire.encodeBytes32,
     SemanticPublicWire.encodeDestination]
   rw ['''+', '.join(n+'_bytes' for n in ['pubAnchor','pubNullifier','pubRecipient','pubChange','pubSnapshot','pubNextRoot','pubFrontier'])+''']
-  simpa only [publicEncoding,List.append_assoc] using publicEncoding_eq
+  with_unfolding_all simpa only [publicEncoding,List.append_assoc] using publicEncoding_eq
 
 theorem pinned_public_parse : SemanticPublicWire.parsePublic publicBytes = some pinnedDecodedPublic := by
   rw [← pinned_public_encoding]
