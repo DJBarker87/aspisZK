@@ -138,10 +138,8 @@ theorem source_pair_exists (x : Public) (base : Leaf) :
         (Round47.replay x Provenance.empty.history (pairRun .C1 l m root))).roots,
         Round54.BuiltRoot (pairRun .C1 l m root) value) := by
   let root : State := fun _ => 3
-  let l : Leaf := { base with root := root, position := 0,
-    tag := treeTag .C1, payload := 0 :: List.replicate 479 0, label := fun _ => 1 }
-  let m : Leaf := { base with root := root, position := 1,
-    tag := treeTag .C1, payload := 1 :: List.replicate 479 1, label := fun _ => 2 }
+  let l : Leaf := { base with root := root, position := 0, tag := treeTag .C1, payload := 0 :: List.replicate 479 0, label := fun _ => 1 }
+  let m : Leaf := { base with root := root, position := 1, tag := treeTag .C1, payload := 1 :: List.replicate 479 1, label := fun _ => 2 }
   have different : m.address ≠ l.address := by
     intro eq
     have octet := congrArg (fun a : Bytes => a[2]?) eq
