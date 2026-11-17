@@ -31,6 +31,7 @@ theorem common_validation_agreement
     AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P,
     digest_canonical_agreement]
   codec_walk
+  all_goals codec_cases
 
 theorem transfer_validation_agreement
     (pool deployment : Array U8 32#usize) (sequence : U64)
@@ -48,6 +49,7 @@ theorem transfer_validation_agreement
     core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,mapInner]
   codec_walk
+  all_goals codec_cases
 
 #print axioms transfer_validation_agreement
 
@@ -67,6 +69,7 @@ theorem withdrawal_validation_agreement
     core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,mapInner]
   codec_walk
+  all_goals codec_cases
 
 #print axioms withdrawal_validation_agreement
 
