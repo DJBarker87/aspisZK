@@ -1,6 +1,8 @@
 import AspisPinnedProductChunk00
 /-! Structural identities only: evaluate no concrete tower arithmetic. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisR1 AspisWideTower AspisV8R15.ExactTowerBase
@@ -26,8 +28,11 @@ theorem product_parts_context (cs ds : List WideExact)
       optimizedRelWMle ds z k a0 a1 r0 r1 r2 r3 r4 r5 := by
   have ha : SelectedOpeningFunctionals.alpha cs = SelectedOpeningFunctionals.alpha ds := by
     funext j; exact h j
-  unfold optimizedRelWMle optimizedParts mleParts
-  simp only [ha]
+  unfold optimizedRelWMle
+  apply Finset.sum_congr rfl
+  intro j _
+  congr 1
+  fin_cases j <;> simp [optimizedParts,mleParts,ha]
 
 theorem product_circle_coordinates
     (fallback : AspisR0.ChordGeometry.Point WideExact) (t : QM31Exact) (ht : t.im ≠ 0) :
@@ -36,7 +41,7 @@ theorem product_circle_coordinates
        2 * LiteralOpeningView.eK t / (1 + (LiteralOpeningView.eK t)^2)) := by
   rw [R0P.SemSource.circleSampleParameterWith,dif_pos ht]
   simp only [R0P.SemSource.embedCirclePoint, AspisV8R19.SamplerCirclePolicy.point,
-    AspisV8R15.ExactTowerChord.px, AspisV8R15.ExactTowerChord.py,
+    AspisV8R15.CircleChord.px, AspisV8R15.CircleChord.py,
     map_div,map_sub,map_add,map_pow,map_one,map_mul,map_ofNat]
   rfl
 
