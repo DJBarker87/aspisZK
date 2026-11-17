@@ -150,7 +150,7 @@ elab "source_chain" : tactic => withMainContext do
   throwError "no source call returning this runtime: {diagnostic}"
 
 macro "chain_good" : tactic => `(tactic|
-  (first | assumption | source_chain | system_good))
+  (first | assumption | source_chain))
 
 theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (runtime : R × List (CallRecord R)) (payer : solana_account_info.AccountInfo) (payer_owner : solana_pubkey.Pubkey) (account : solana_account_info.AccountInfo) (system_program_account : solana_account_info.AccountInfo) (exact_bytes : Std.Usize) (owner : solana_pubkey.Pubkey) (signer_seeds : Slice (Slice Std.U8)) (answer : core.result.Result Unit solana_program_error.ProgramError)
