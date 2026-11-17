@@ -224,3 +224,12 @@ Assumptions retained: the unchanged round-13 source/runtime/SDK operational doma
 Validation run: one clean focused X21 statement compile and eight final definition dependency audits; one failed draft retained. Reused: freshly fingerprinted accepted round-13 dependency/axiom maps and sealed X21 environment. Remaining blocker: complete physical/source receipt linkage and exact primitive/planner amount effects; custody-only projections are insufficient. Next deliverable: prove raw amount/source decoding and source-attributed deposit/withdrawal effects against full adopted SPL semantics, then compose them over the existing root/transaction threading.
 
 Status: target not yet established.
+
+## Lead review of round 1 (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X21. The target is compiled as goals, not hypotheses: VaultConservationStatement1 (line 100), with D/W/U, the treatment of self-transfers and MintTo, and positional occurrence lists. The mismatch list is thorough. Each row is classified and cited, and it correctly places the parser's rejection of a Frozen vault, and MintTo, inside U.
+The two REAL interface gaps are the agenda:
+(G1) AMOUNT SEMANTICS. The adopted Token projections in use (poolTokenTransferChecked, poolAmount12) fix byte LOCATIONS only, not amount values. A projection of the adopted SPL-LEGACY-EXEC21 is needed for the amount effect of each legacy Token instruction on an Initialized account: Transfer/TransferChecked subtracts from the source and adds to the destination (checked); MintTo/MintToChecked adds; Burn/BurnChecked subtracts; every other instruction leaves the amount unchanged. This projects the row already adopted (legacy Token executes as its source), so it adds no new trust, provided it quotes the row and cites the pinned spl-token processor source.
+(G2) RECEIPT COMPLETENESS. Root13's events are unconstrained. The link from the complete runtime trace to the complete list of instruction occurrences is the job of the ADOPTED RuntimeFaithful31 (an exhaustive endpoint fold of the combined log) and RuntimeFaithfulPool6. That is round 3.
+Next, round 2, ONE deliverable: G1, the amount-effect projection with a satisfier and a violator, plus the per-instruction amount lemmas on the vault's account (contribution1 agrees with the projected effect). Arithmetic is in Nat with a u64 bound per account.
+Status: target not yet established.
