@@ -97,7 +97,7 @@ theorem runtime_insertion11
       (.call rootIx rootInfos rootSigners b a true body)) :
     Runtime8 writable program
       (insert11 rootIx extraIx rootInfos extraInfos rootSigners extraSigners b a body) := by
-  exact ⟨runtime,⟨fun _ => ⟨rfl,rfl⟩,fun _ changed => False.elim (changed rfl)⟩⟩
+  exact ⟨runtime,⟨fun _ _ => rfl,fun _ changed => False.elim (changed rfl)⟩⟩
 
 /-- The direct Token no-CPI/owner-change projection also accepts this
 identity body. The enclosing root is foreign, as an actual Pool root is. -/
@@ -146,6 +146,67 @@ theorem inserted_burn11
       rootSigners burnSigners b a body events source,rfl,rfl,rfl,
     (burnIx,[rootIx.program_id]),inserted_occurrence11 _ _ _ _ _ _ _ _ _,decoded⟩
 
+/-- Change only each root's internal body. All transaction fields except
+its instruction list remain literal projections of the original observation. -/
+def changeBody11 (f : Execution21 → Execution21) : Execution21 → Execution21
+  | .call ix infos signers b a success body => .call ix infos signers b a success (f body)
+  | other => other
+
+def changeTransaction11 (f : Execution21 → Execution21) (t : ObservedTransaction13) :
+    ObservedTransaction13 :=
+  let roots := t.2.map (fun r => (changeBody11 f r.1,r.2))
+  ({t.1 with instructions := roots.map Prod.fst}, roots)
+
+theorem changed_pre11 (f : Execution21 → Execution21) (e : Execution21) :
+    (changeBody11 f e).pre = e.pre := by cases e <;> rfl
+
+theorem changed_post11 (f : Execution21 → Execution21) (e : Execution21) :
+    (changeBody11 f e).post = e.post := by cases e <;> rfl
+
+theorem changed_thread11 (f : Execution21 → Execution21) (es : List Execution21)
+    (b a : PhysicalAccountState) (thread : Thread21 es b a) :
+    Thread21 (es.map (changeBody11 f)) b a := by
+  induction thread with
+  | nil => exact .nil _
+  | cons e es b a first tail ih =>
+    exact .cons _ _ _ _ ((changed_pre11 f e).trans first)
+      (by rw [changed_post11]; exact ih)
+
+/-- The complete existing CommittedTrace13 package is insensitive to these
+body changes. Raw validator/source linkage is NOT a conclusion of this lemma.
+In particular this is not an assertion that the changed tree is physical. -/
+theorem committed_trace_body_unconstrained11
+    (f : Execution21 → Execution21)
+    (pool system token mint pda key : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1) (t : ObservedTransaction13)
+    (source : CommittedTrace13 pool system token mint pda key initial t) :
+    CommittedTrace13 pool system token mint pda key initial (changeTransaction11 f t) := by
+  obtain ⟨committed,roots,thread,evidence,preprocess⟩ := source
+  refine ⟨committed,rfl,?_,?_,preprocess⟩
+  · have mapped := changed_thread11 f _ _ _ thread
+    rw [roots] at mapped
+    simpa [changeTransaction11,List.map_map,Function.comp_def] using mapped
+  · intro r mem
+    obtain ⟨old,member,rfl⟩ := List.mem_map.mp mem
+    obtain ⟨src,success⟩ := evidence old member
+    rcases old with ⟨e,events⟩
+    cases e with
+    | atom => exact False.elim success
+    | seq => exact False.elim success
+    | call ix infos signers b a outcome body =>
+      exact ⟨root13_body_unconstrained11 pool token mint pda key initial
+        ix infos signers b a outcome body (f body) events src,success⟩
+
+/-- Physical transaction threading, including the empty sequence, also
+survives. This is exactly Transactions13, not a weakened sequence carrier. -/
+theorem transactions_body_unconstrained11 (f : Execution21 → Execution21)
+    (ts : List ObservedTransaction13) (before after : PhysicalAccountState)
+    (thread : Transactions13 ts before after) :
+    Transactions13 (ts.map (changeTransaction11 f)) before after := by
+  induction ts generalizing before with
+  | nil => exact thread
+  | cons t ts ih => exact ⟨thread.1,ih _ thread.2⟩
+
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #check @root13_body_unconstrained11
@@ -162,5 +223,12 @@ set_option pp.piBinderNames true
 #print axioms token_source_insertion11
 #print axioms zero_burn_effect11
 #print axioms inserted_burn11
+#check @committed_trace_body_unconstrained11
+#check @transactions_body_unconstrained11
+#print axioms changed_pre11
+#print axioms changed_post11
+#print axioms changed_thread11
+#print axioms committed_trace_body_unconstrained11
+#print axioms transactions_body_unconstrained11
 end AspisRefine.Pool.VaultCons.Gap11
 end
