@@ -5412,3 +5412,150 @@ The NAMED premises are open, all on the privacy side: ChronologicalProviderFixed
 Remaining for RR_honest: reuse with k ≤ 8 (one charge per commitment instance, m ≤ 264·k), then the endpoint with its full region.
 Next, round 42, ONE deliverable: per-instance provenance proving k (target k ≤ 8), with the coverage figure stated next to it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 42 — per-instance provenance, k ≤ 8 (17 November 2026)
+
+ONE deliverable: the per-instance call-count audit. **k ≤ 8 is not derivable
+from the current model.** It is not asserted as a new premise. The precise
+missing wallet/source fact is below. Status: target not yet established.
+
+### Inputs and scope
+
+Merged origin/future-version, fast-forward a8f47924505 → 3796282f065, before
+work. Read the round-41 lead review immediately above and host
+W/p0/rr/LEAD-NOTES.md, including the corrected k≤42 coverage threshold.
+Client reading is pinned to dd3a383a63f81e33cd14c9b36a846dd8580a1aa7
+(client-side prover change, owner-approved); exact source hashes are in
+RR-LEAN-ROUND42-INPUTS.json. No Rust or emitted Lean changed.
+Out of scope: the endpoint; Rust conformance; the privacy-side Fixed premises.
+No claim about those obligations is closed by this round.
+
+### What is proved, and the obstruction
+
+AspisRR42InstanceProvenance.lean:14 defines savingCalls by filtering a finite
+set of distinct call numbers for an actual Repaired.CompletionEvent.save with
+the selected CommitmentId. k is its cardinality. This counts proving CALLS
+that save, not attempts, root values, or number of saved leaves.
+
+- arbitrary_call_count:19: for every n, id, root and label, n distinct call
+  traces each containing the same single save have k=n. No hypotheses.
+- repeated_saves_immutable:25: n repetitions of that save satisfy BOTH global
+  SavedRootUnique and SavedLabelUnique. No hypotheses. Repeated calls are
+  compatible with these two laws; immutability does not prove provenance.
+- original_union_bound:45: the union of original positions over saving calls
+  has m≤264·k, CONDITIONAL on each such call contributing ≤264 positions.
+  The only Prop hypothesis is perCall, the S2+ / four-point pullback envelope
+  named in the brief. This generic finite-union result does not attach that
+  envelope to source saves. Full statements/proofs are in
+  RR-LEAN-ROUND42-STATEMENTS.md, with compiler-expanded types in COMPILES.json.
+
+The counterexample concerns what the KEY and immutability laws imply; it is
+not claimed to satisfy every privacy-side Fixed premise or to be a client
+execution. It suffices to refute inferring a call cap from those laws alone.
+The fixed observer/call-law attachment remains open, as in round 41.
+
+The round-23 CommitmentId is exactly { attempt : Nat, tree : Fin 3 }
+(AspisRR23Carriers.lean:67); it has neither an entry-call coordinate nor a
+proved global interpretation of attempt. CompletionAdmissible equates local
+observers (AspisRR23Observers.lean:95-98). Neither that equality nor
+ImmutableCompletion32 asserts disjoint instance ownership ACROSS calls.
+The game and round-41 theorems quantify over supplied code; their call counter
+is not proved to be the attempt number stored in save events. Renaming an
+attempt Nat to a global identifier would not establish that missing join.
+
+### Required wallet fact: W-INSTANCE-OWNERSHIP (open requirement)
+
+For the production publication entry, instrument every newly constructed
+C1/C2/folded tree with its generation provenance: (entry invocation, entered
+attempt, tree kind). The wallet must use the production entropy provider and
+durable E2 reservation ledger, including across restarts and P1 re-proofs;
+never resume a cached tree/mask/salt family to obtain a different opening
+schedule, or publish internal/rejected attempt openings. Prove the following
+source-to-model EVENT attachment, rather than assuming a numeric k cap:
+
+1. Every saved position has the provenance of the tree actually constructed
+   by that invocation/attempt; the round-23 attempt coordinate encodes a
+   globally unique generation, or provide an explicit injective encoding of
+   the full provenance into it. Distinct tree generations remain distinct
+   instances even if their roots coincide; do not assume root injectivity.
+2. Each entered retry rebuilds the commitment backend with newly reserved
+   nonce and fresh masks/salts; no tree/opening cache is carried to a later
+   attempt or entry call. Every re-proof gets a new generation. Fresh random
+   bytes alone are not a deterministic distinct-root theorem: any alias or
+   collision needed for root-based coverage needs its separate charged event.
+3. A refused attempt returns no published bytes/openings and creates no
+   adversary-visible saved-position contribution. Distinguish private
+   internal work from published openings. Attach this to the fixed completion
+   observer, including every guard3/guard4/error return and the outer upload
+   path. An already published proof may be rebroadcast unchanged; it adds no
+   new positions. Its original save provenance must be retained.
+
+These facts yield at most ONE distinct saving call per generation (k≤1,
+hence ≤8), without a campaign Q_P cap. Alternatively a bounded cross-call
+reuse design must prove its durable ownership/schedule policy permits at most
+eight DISTINCT saving calls per instance; ATTEMPT_CAP=8 does not prove that.
+Do not add a structure carrying k≤8 as a substitute for this event proof.
+
+HW-SPEC K1-K3 and C1-C3 concern note generation/compiler-domain retries;
+they do not identify proving-tree instances. R1 requires fresh masks/salts
+per internal attempt, R2 forbids failed-call publication, P1 requires fresh
+randomness for re-proof, and E1''/E2/E3 supply address nonce generation,
+durable no-reuse and OS entropy. P/OPEN-P allows unbounded re-proofs per spend.
+Together these are the intended wallet requirements, but no theorem here
+connects them to the model's CompletionId/save inventory. W-INSTANCE-OWNERSHIP
+makes that missing connection explicit for the wallet now being built.
+
+At client pin dd3a383a63f, prover.rs:293 reserves/builds attempt material;
+:325 constructs fresh semantics; :450-451 derives folded salts/leaves;
+:460 returns before :466 publish_compact on guard4 failure. Guard3 refusal is
+:1403-1404, mapped via semantic_error (:398 onward) to Rejected. The retry
+core (:943-962) checks the local cap, asks provider.attempt_secrets(k), returns
+on success and recurses on Rejected. This is SOURCE READING, not a Lean
+refinement. It supports the refusal shape but proves neither the provider's
+freshness for arbitrary callers nor the observer's cross-call id provenance.
+The guard4 predicate itself has no publication callback. No runtime or Rust
+suite is claimed.
+
+### Coverage next to the unproved cap
+
+Proved generic envelope: m≤264·k. Conditional coverage expression:
+
+    C(264k,22) / C(2^18,22).
+
+**k≤8 remains OPEN**; at k=8, m≤2112 and the exact expression is
+C(2112,22)/C(262144,22), whose log2 is
+−153.18039100063401801115173795829621496650974809442464… .
+If ownership establishes k≤1, m≤264 and log2 coverage is
+−220.32015143740941838153540618898297185993516435677767… .
+The expressions are exact; the displayed logarithms are rounded numerical
+evaluations, not exact terminating decimals or Lean real-number theorems.
+INPUTS.json retains exact numerator/denominator integers and the 85-digit
+calculation. k=42 gives −100.4211503346225…; k=43 gives −99.6736091578114… .
+Thus the coverage term alone fits 2^-100 only through k=42, as ruled by the
+lead. It must share the per-query budget with the other terms; this round
+makes no endpoint claim. The campaign factor T≤Q_H+1 multiplies coverage;
+normalizing by that adversary-query denominator leaves coverage itself.
+
+### Validation and reuse
+
+Smallest and only changed module compiled in X20 through fv_slot with HOLD
+checked before each launch. All new top theorems have #print axioms. Final
+rr-r42-instance-2: exit 0, wall 0:01.67, peak RSS 4,392,488 KiB, swap 0;
+source revision b2996714caa; SHA256
+e04410da9095637644662280b93f9628278d0673d881de51341b9f671309ca60.
+Axioms: arbitrary_call_count and original_union_bound use only propext,
+Classical.choice, Quot.sound; repeated_saves_immutable uses only propext.
+No emitted externals or new axioms. Full command, exact LEAN_PATH, source
+hash/revision, resource/admission receipts and expanded statements are in
+RR-LEAN-ROUND42-COMPILES.json. MemoryHigh=6 GiB, MemoryMax=8 GiB,
+MemorySwapMax=0. The first draft failed solely because an unqualified
+CompletionTrace resolved to the older carrier; the retained failed receipt
+is not accepted evidence. Qualification fixed it; no limits changed.
+Reused unchanged predecessor objects by reference on the existing X20 rr
+source-built overlay and pinned rebuild path. No object tree copied, no
+package/full-manifest replay, no old environment, and no Rust/privacy replay.
+
+Remaining blocker/next deliverable: the wallet generation-to-save event
+attachment W-INSTANCE-OWNERSHIP, then instantiate k and the coverage term.
+The endpoint and all round-41 source/Fixed obligations remain deferred.
+Status: target not yet established.
