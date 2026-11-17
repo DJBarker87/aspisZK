@@ -1,4 +1,9 @@
 #![cfg(feature = "pair-forest-account-evidence")]
+//! POOL-R3A reference policy (owner-approved 17 November 2026): the frozen checkpoint alone uses the frozen
+//! Pool-owned-invariant lane reader instead of its strict reader. That existing reader is enabled unconditionally
+//! in this test mirror. No other frozen operation, comparison, fixture mutation or assertion changes. The unmodified
+//! strict reference fails at random case 9; that failure is retained in the lane evidence. The script
+//! checkpoint-reference.py derives and checks these exact substitutions from dd3a383a63f, with mutation controls.
 //! Differential tests of the Pool's round-2 rewritten stages against the FROZEN Pool source (3d700effcab).
 //!
 //! Stream C, branch streamc/pooltests-20261115, first written on 43f80fd9d67 (round 2f, final), rebased onto 80a44547ef4 (round 2g). Tests on listed inputs; nothing
@@ -3364,10 +3369,6 @@ pub(crate) mod frozen {
     /// terminal or deposit audit features. Checkpoint keeps the generic strict
     /// codec, and each caller must independently authenticate the retained
     /// history root before any CPI or persistence.
-    #[cfg(any(
-        feature = "pair-forest-source-invariant-audit",
-        feature = "pair-forest-deposit-invariant-audit"
-    ))]
     fn decode_lane_account_from_program_invariant_v1(
         program_id: &Pubkey,
         master: &Pubkey,
@@ -3550,7 +3551,7 @@ pub(crate) mod frozen {
     ) -> Result<Box<[PoolV1PairForestLaneStateV1; POOL_V1_PAIR_FOREST_LANE_COUNT]>, ProgramError> {
         let mut lane_states = Vec::with_capacity(POOL_V1_PAIR_FOREST_LANE_COUNT);
         for lane in 0..POOL_V1_PAIR_FOREST_LANE_COUNT {
-            lane_states.push(decode_lane_account(
+            lane_states.push(decode_lane_account_from_program_invariant_v1(
                 program_id,
                 master,
                 lane as u8,
