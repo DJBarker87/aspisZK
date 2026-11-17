@@ -89,7 +89,9 @@ theorem created_marker_log_fields
     have he := Option.some.inj hcreated
     have hn := congrArg UScalar.val he
     refine ⟨owner,length,?_⟩
-    simpa [alloc.vec.Vec.len,alloc.vec.Vec.deref,Slice.len,length] using hn
+    have hn : n.val = copy.copied_data.deref.val.length := by
+      simpa [alloc.vec.Vec.len,alloc.vec.Vec.deref,Slice.len] using hn
+    exact hn.trans length
 
 #print axioms seed_log_copy
 #print axioms created_marker_log_fields
