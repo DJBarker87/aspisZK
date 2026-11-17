@@ -1533,3 +1533,11 @@ and source inventory by `RR-LEAN-ROUND24-ENV.json`. Landing review is recorded
 below after committing these source bytes.
 
 Status: target not yet established.
+
+Round-24 source landing: `8656ef312dc`. Required `review_landing.py HEAD
+origin/future-version` exited 0: 3/3 final Lean sources have clean hash-matched
+exit-0 bind-first compiles; no outside-path edits, unsound constructs, raised
+limits, co-author lines or oversized blobs. Historical failed drafts remain
+in receipts; no clean exit-0 entry contains sorryAx. Full review output is
+`RR-LEAN-ROUND24-LANDING.json`. This metadata-only addition changes no Lean
+source and does not complete the mixed fresh-root KS or RR_honest endpoint.
