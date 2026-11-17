@@ -40,7 +40,9 @@ theorem opening_honest (l : Leaf) : Round77.HonestCodeWellFormed4 (openingCode l
         cases j <;> simp [openingCode,eval,Round47.replay,openingRun,SRun.eventAt] at hit
       · intro done id t n rootEvent root hit
         cases done <;> simp [openingCode,eval,Round47.replay,openingRun,SRun.eventAt] at hit
-  · intro seed x h H root mem
+  · intro seed x h H
+    dsimp only
+    intro root mem
     simp [openingCode,eval,Round47.drawn,Round47.eraseCall,Round47.replay,
       PVSim.Round23.drawn,drawData,receivedRoots,openingRun,SRun.erase,SEvent.erase] at mem
   · intro seed x h H q
@@ -50,7 +52,7 @@ theorem opening_honest (l : Leaf) : Round77.HonestCodeWellFormed4 (openingCode l
     | zero =>
       have eq : Fixed.challengeInput s = l.address :=
         (congrArg Prod.fst (Option.some.inj hit)).symm
-      exact False.elim (l.leaf_rejects_challenge ⟨s,eq⟩)
+      exact False.elim (leaf_rejects_challenge l ⟨s,eq.symm⟩)
     | succ i => simp [openingCode,eval] at hit
 
 /-- The simulator read is inside invoke and the completed call is genuine,
