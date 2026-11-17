@@ -43,7 +43,7 @@ theorem context_merkle_model_replay
   have source := (Merkle.merged_merkle_verifyMergedAll ContractAny J proof parsed p q wire hq hr0 hr1).mpr
     (by rw [he]; exact merkle)
   rw [Merkle.joinMerkle_folded_root pub proof J parsed p wire (by omega),source]
-  rfl
+  simp only [bind_ok]
 
 /-- Accepted source tail replay. The two field identities used for row 33
 are derived from the reached arithmetic and off-collision payload consistency. -/
