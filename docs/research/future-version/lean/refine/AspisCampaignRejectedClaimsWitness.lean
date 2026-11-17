@@ -24,7 +24,9 @@ theorem selected_position (j : Fin 22) :
     OraclePortStoredDecisionDraftC4.selectedPosition secondSiblingQueries 2 (j.val / 4) =
       some (first j).val := by
   rcases j with ⟨j,hj⟩
-  interval_cases j <;> rfl
+  interval_cases j <;>
+    norm_num [OraclePortStoredDecisionDraftC4.selectedPosition,
+      OraclePortSelectedDraft.index, secondSiblingQueries, first, List.range_succ]
 
 theorem first_ne_one (j : Fin 22) : first j ≠ 1 := by
   intro h
