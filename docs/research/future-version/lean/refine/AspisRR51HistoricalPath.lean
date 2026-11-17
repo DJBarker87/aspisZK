@@ -115,7 +115,7 @@ theorem build_path (H : Bytes → State) (x : Public) (h : History) (r : SRun)
         simpa only [foldPath,fill] using hash
       · intro q hq
         simp only [BinMerkle32Leaf.fullTrace,trace_append,fold,inputTrace,fill,
-          List.mem_cons,List.mem_append,List.mem_singleton] at hq
+          List.mem_cons,List.mem_append,List.not_mem_nil,or_false] at hq
         rcases hq with eq | old | eq
         · subst q
           exact reads _ List.mem_cons_self
