@@ -10,6 +10,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisR1 OraclePortStoredExperimentC4 OraclePortStoredAdmissionC4
 open AspisR33 CanonicalCutEnrichedTranscript AspisRR.VisitTrace
+variable {Tape : Type}
 attribute [local irreducible] transcriptR33
 
 /-- Collect the actual causal row transcript without an oracle-valued input. -/
@@ -30,7 +31,10 @@ theorem collect_output (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes
           (eval H (canon P)).2.statement (eval H (canon P)).2.proof 40) := by
   have rows := congrArg Prod.snd (rows_eval (pr D) (eval H (canon P)).2.stored H
     (eval H (canon P)).2.statement (eval H (canon P)).2.proof 40 0)
-  simp only [transcriptR33, Nat.zero_add] at rows
+  change (eval H (rowsR33 (pr D) (eval H (canon P)).2.stored
+    (eval H (canon P)).2.proof 40 0 ⟨(eval H (canon P)).2.statement,[]⟩)).2 =
+      transcriptR33 (pr D) (eval H (canon P)).2.stored H
+        (eval H (canon P)).2.statement (eval H (canon P)).2.proof 40 at rows
   simp only [collectRows, eval_bind, eval]
   rw [rows]
 
@@ -54,7 +58,6 @@ theorem recorded_output (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Byte
   unfold Round34.finalWholeAt
   rw [ChargePrefix.charged_eval, ChargePrefix.base_eval]
   rw [transcript_enrich]
-  rfl
 
 /-- Public complete-log observer; no private execution is re-sampled. -/
 def exactWhole (D : LiteralByteProtocol.Decoder) (P : Prover) : SnapshotWhole Tape :=
