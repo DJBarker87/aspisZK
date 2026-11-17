@@ -730,6 +730,11 @@ quarters of them are copies.
   recomputing the first, and it does not arise. The verifier calls charged per
   earlier attempt become Aspis's count instead of R1's.
   - *Recommendation:* decide it together with R1's pending item; no new rule.
+  - *Decided, owner, 2026-11-17:* use the commonly defined standard
+    (OWNER-DECISIONS-20261117.md, item 4). The rule is t/ε(t) ≥ 2^100, where t is the
+    attacker's hash invocations plus one step per submitted proof. Only provable
+    bounds count, and there is no grinding credit. A campaign of k submissions is
+    therefore claimed at (Q_tot + k)/2^100. The campaign theorem is owed.
 - **D5. Withdrawal payout inside the proved game (WD, section 1.2a).**
   - *Decided, owner, 2026-11-11:* "i say yes" (recorded by the lead in
     V8-LESSONS-CHECK.md, finding 3). Form (B) is the Aspis one-phase outcome.
