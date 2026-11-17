@@ -63,6 +63,10 @@ theorem handler_runtime_stages {R H : Type}
   unfold pair_forest.process_pair_forest_terminal_with_host_v1 at h
   accepted_steps h
   all_goals
+    have hr := congrArg (fun x => x.2.1) (Result.ok_injective h)
+    dsimp only at hr
+    cases hr
+    try casesm* Unit
     exact ⟨_,_,_,_,_,_,_,_,_,_,by assumption,by assumption,by assumption,
       by assumption,by assumption,by assumption,by assumption⟩
 
@@ -74,13 +78,14 @@ theorem settlement_log {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (p : vault.LegacyWithdrawalTransferPlanV1)
     (h : pair_forest.settle_terminal_withdrawal_v1 (logged inst) (r,log) accounts master start (some p) =
       .ok (.Ok (),(s,out))) :
-    ∃ infos poolBytes v d,
+    ∃ (infos : Array solana_account_info.AccountInfo 5#usize) poolBytes v d,
       inst.invoke_signed_copy_two_v1 r p.instruction (Array.to_slice infos)
         (terminalSettlementSeeds poolBytes p) 0#usize 2#usize = .ok (.Ok (v,d),s) ∧
       out = log ++ [.invoke_signed_copy_two_v1 r s p.instruction (Array.to_slice infos)
         (terminalSettlementSeeds poolBytes p) 0#usize 2#usize (.Ok (v,d))] := by
   obtain ⟨_,tokens,infos,back,poolBytes,v,d,_,_,_,hc,_⟩ :=
     settle_withdrawal_calls_exact (logged inst) (r,log) (s,out) accounts master start p h
+  dsimp only [logged] at hc
   obtain ⟨hc,hl⟩ := appendCall_inv r s log out _ _ (.Ok (v,d)) hc
   exact ⟨infos,poolBytes,v,d,hc,hl⟩
 
