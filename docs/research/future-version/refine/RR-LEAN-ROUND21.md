@@ -6901,3 +6901,26 @@ Accepted. Obligation 1 is DONE. 3/3 clean in X20. The five events (Owned, Reuse,
 Remaining: obligations 2-13 of 13.
 Next, round 57, ONE deliverable: obligation 2, the occurrence-ledger and first-definer transport.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 57 (zk-11, 17 November 2026)
+
+Accepted. Obligation 2 is DONE at the operational model level. 6/6 clean in X20. Proved:
+- the actual occurrence stream;
+- the invocation, event and read coordinates;
+- equality of the shared table and log;
+- first-definer transport, including prior history and cache hits.
+The provider and joint-law source attachment stays assumed, at client pin aee17fea8c4.
+Remaining: obligations 3-13 of 13. (RR is model-side and unaffected by the POOL-R3A re-key.)
+Next, round 58, ONE deliverable: obligation 3, the historical information union and typed association.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 58 (zk-11, 17 November 2026)
+
+Accepted. Obligation 3 is DONE at the conditional operational model level. 4/4 clean in X20. That is the right environment, because RR is model-side and imports no Pool emission; review_landing's X21 line applies only to Pool-dependent credit. Proved:
+- the exact historical information union;
+- chronological cuts;
+- typed association, with explicit mismatch events.
+The well-formedness, provider/joint-law and budget premises remain.
+Remaining: obligations 4-13 of 13.
+Next, round 59, ONE deliverable: obligation 4, the semantic interpretation of the first-definer cases.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
