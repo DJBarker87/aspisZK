@@ -41,8 +41,8 @@ theorem accepted_prefix (D : LiteralByteProtocol.Decoder) (P : Prover)
       ∃ b : SelectedTranscriptParams.Message,
         LiteralTranscript.erase ((AspisR33.Run.input P H).proof r) = .payload b := by
     obtain ⟨b,c,row,_⟩ := rows r valid.1 (by omega)
-    obtain ⟨c',at⟩ := OraclePortReachedRootsC6.erased_index D P H r (by omega)
-    exact ⟨b,congrArg Prod.fst (Option.some.inj (at.symm.trans row))⟩
+    obtain ⟨c',atRow⟩ := OraclePortReachedRootsC6.erased_index D P H r (by omega)
+    exact ⟨b,congrArg Prod.fst (Option.some.inj (atRow.symm.trans row))⟩
   let b : Nat → SelectedTranscriptParams.Message := fun r =>
     if valid : 0 < r ∧ r ≤ 31 then Classical.choose (payloads r valid)
     else ⟨[],by simp⟩
