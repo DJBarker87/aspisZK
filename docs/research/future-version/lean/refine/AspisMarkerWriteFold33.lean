@@ -51,16 +51,14 @@ theorem terminalWrites_fold {R : Type}
     try casesm* _ × _
     cases he
     simp_all only [Aeneas.Std.lift,Result.ok.injEq]
-    match goal with
-    | hp : rootWrites ?pa ?pw ?prefix = .ok (.Ok _,?middle),
-      hma : Slice.index_usize accounts layout.marker_index = .ok ?ma ⊢ _ =>
-      have page := rootWrites_fold u s v w before pa pw prefix middle hp
-      refine ⟨la,pa,ma,pw,?_,hla,hma,?_⟩
-      rotate_left
-      rw [fold_append]
-      change w _ _ _ _ (fold u s v w before _) = _
-      rw [page]
-      rfl
+    have page := rootWrites_fold u s v w before _ _ _ _ (by assumption)
+    refine ⟨la,?_,?_,?_,?_,hla,?_,?_⟩
+    rotate_left 4
+    · assumption
+    · unfold terminalWritePost
+      rw [fold_append,page]
+      simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect]
+      simp_all only []
 
 /-- Owner preservation is needed as well as byte-length preservation. -/
 theorem checked_write_fields
