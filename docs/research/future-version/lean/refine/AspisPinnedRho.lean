@@ -39,6 +39,7 @@ theorem pinned_rho_tail_of_recorded (D : LiteralByteProtocol.Decoder)
       PinnedRho := by
   have hst := pinned_query_tail_state_of_recorded D E H hrecord
   unfold Messages.rhoTail
+  dsimp only
   rw [hst]
   change SelectedChallengeMap.rhoOf
     (R0P.SemSource.semChal (step H (H request0112)).1) = _
