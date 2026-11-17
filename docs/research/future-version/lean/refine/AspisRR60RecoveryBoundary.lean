@@ -50,8 +50,8 @@ theorem same_instance_boundary (o : Outcome) (x : Public) (input : Leaf) :
   · rintro ⟨k,v,m,_,hit,visible,_,_⟩
     have sameInvocation : v = privateSingle x l := by
       cases k with
-      | zero => simpa only [singleObservation,Round56.testObservation,List.getElem?_cons_zero,Option.some.injEq] using hit.symm
-      | succ k => simp [singleObservation,Round56.testObservation] at hit
+      | zero => simpa only [z,singleObservation,Round56.testObservation,List.getElem?_cons_zero,Option.some.injEq] using hit.symm
+      | succ k => simp [z,singleObservation,Round56.testObservation] at hit
     subst v
     have opening := visible.1
     simp [privateSingle,Round47.replay,Round50.completedSingle,SRun.erase,SEvent.erase] at opening
