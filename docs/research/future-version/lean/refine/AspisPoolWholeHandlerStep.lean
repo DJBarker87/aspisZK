@@ -19,6 +19,7 @@ physical write. VerifierAccepts remains a variable; directory coherence is the
 explicit caller policy below. This proves step, not a verifier payment join
 or a whole-handler Paid.others assertion about non-token state. -/
 theorem terminal_handler_final_step
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
@@ -176,7 +177,7 @@ theorem terminal_handler_final_step
       (localIdentity master.key) tokens destination pub.amount (some vh) = .ok (.Ok p) := by
     simpa only [localIdentity,hdir] using hidentity
   have policy := directoryPolicy inputs master vh hload hm hvh
-  have modelPlan := identity_plan_shared_model eqContract okAnd (fun key => (before key).copied_data.deref)
+  have modelPlan := identity_plan_shared_model findCreate eqContract okAnd (fun key => (before key).copied_data.deref)
     borrow program master.key destination sharedIdentity localIdentity sharedHints (fun _ => vh) policy
     tokens pub.amount p hidentity'
   have requestLocal := loaded_request_transport eqContract keyBytes (fun key => (before key).copied_data.deref)

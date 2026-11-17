@@ -37,6 +37,7 @@ theorem fixed_ids_at
 This discharges transport, not the policy. In particular it does not promote
 valid stored bumps to canonical bumps. -/
 theorem identity_plan_shared_model
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (preData : solana_pubkey.Pubkey → Slice U8)
@@ -56,7 +57,7 @@ theorem identity_plan_shared_model
   have hshared : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program pool (identity pool)
       accounts destination amount (some (hints pool)) = .ok (.Ok p) := by
     simpa only [hi,hh] using h
-  exact identity_plan_model eqContract okAnd preData borrow program pool destination
+  exact identity_plan_model findCreate eqContract okAnd preData borrow program pool destination
     identity hints accounts amount p hshared
 
 #print axioms DirectoryPolicyAt

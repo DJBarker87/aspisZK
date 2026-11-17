@@ -15,6 +15,7 @@ unchanged model step and its Paid conclusion, including the derived RowB.
 This is at the identity-planner/settlement boundary. Binding its before-state
 to the public handler across marker creation and later writes is separate. -/
 theorem identity_settlement_physical_paid
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
@@ -54,7 +55,7 @@ theorem identity_settlement_physical_paid
         (identityWithdrawalRequest program master.key destination identity hints amount)
         (payoutPlan p).keys (physicalWorld before)
         (physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) := by
-  obtain ⟨infos,seeds,v,d,hcall,hstep⟩ := identity_settlement_step eqContract okAnd
+  obtain ⟨infos,seeds,v,d,hcall,hstep⟩ := identity_settlement_step findCreate eqContract okAnd
     (fun key => (before key).copied_data.deref) borrow execute (physicalPostData post before)
     boundary visibility clone program destination identity hints planningAccounts accounts master amount
     start p runtime runtimeOut hp hs

@@ -13,6 +13,7 @@ CPI entry uses the seven-meta readonly projection, excluding infos[7].
 DirectoryPolicyAt still requires the vault-hint/history/upgrade join. The
 frozen deployed Pool ELF is distinct from the pin ELF (Round 16). -/
 theorem payment_process_final_step
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
@@ -126,7 +127,7 @@ theorem payment_process_final_step
         AspisPayout.step (fixedPoolIds program sharedIdentity sharedHints)
           (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (physicalWorld before)
           (fun _ => physicalWorld final) id = some (physicalWorld final) := by
-  exact terminal_process_final_step eqContract keyBytes okAnd neContract clone metas before borrow fallback
+  exact terminal_process_final_step findCreate eqContract keyBytes okAnd neContract clone metas before borrow fallback
     sharedIdentity sharedHints createExecute createPost createBoundary createVisible unsignedPost
     createMeta allocateMeta assignMeta transferMeta unsignedFrame signedFrame createFrame
     (ConcreteVerifierAccepts dc lc) response verifierBoundary verifierPost verifierFrame execute settlementPost boundary

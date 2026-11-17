@@ -13,6 +13,7 @@ read interpretation and the runtime invocation semantics. The theorem ends
 at settlement's post-CPI state; the later account-write stage is reached by
 the source trace but is not included in this Paid result. -/
 theorem terminal_handler_physical_settlement
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
