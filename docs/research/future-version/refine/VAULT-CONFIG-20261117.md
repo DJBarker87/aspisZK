@@ -207,3 +207,16 @@ Each compile checked HOLD before launch and ran serially in FV_CAP_G=8 `fv_slot.
 The four pinned emission source hashes and the X20 path hash were rechecked and matched the brief exactly; this recheck is not a new emission rebuild. The final statement/axiom checks ran as part of the smallest changed module compile; no package or manifest replay was launched. `review_landing.py HEAD origin/future-version` is recorded in ROUND3-LANDING.
 
 **Out of scope: conservation; the deployment observation.** The next deliverable remains the requested actual primitive-callee/source-to-fold proof, including all WRITE witnesses and prefix induction, followed by endpoint transport under the two adopted fidelity rows with the exact named pending entry-owner clause. Status: target not yet established.
+
+## Lead review of round 3 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved:
+- replaceAmount_configuration: replacing the amount bytes [64,72) leaves every other byte unchanged;
+- input_key_ne_vault and input_write_vault_unchanged: a checked Pool WRITE leaves the whole vault account unchanged, conditional on the named pending entry-owner clause, worded exactly as P1-ACC round 34.
+The record finds NO field left unspecified by the adopted full Token/System semantics on the clean initialised domain, so no field-level stop is needed. That is good news.
+Open:
+- instantiating the Token TransferChecked and System callee semantics with the actual fold post-functions;
+- the source facts for EVERY emitted WRITE;
+- the successful-fold induction.
+Next, round 4, ONE deliverable: the Token TransferChecked instance. State the adopted Token transfer semantics as a Prop contract in contracts/, quoting the adopted RuntimeCpi Token row (ASPIS-TRUST-ROWS-20261112.md:103) exactly, with the same post-function that Faithful31.fold uses. Then prove that a TransferChecked from or to the vault preserves configurationBytes, using replaceAmount_configuration. System instances and the fold induction come later.
+Status: target not yet established.
