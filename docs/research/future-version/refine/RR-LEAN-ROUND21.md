@@ -7051,3 +7051,13 @@ That budget is the S2+ fact (≤ 66 opened per call), and it now appears as a na
 Progress: obligations 1-7 of 13 are done.
 Next, round 72, ONE deliverable: obligation 8, adaptive candidate attachment and count.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 72 (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20. Proved:
+- the actual query-slot count ≤ Q_H+1;
+- chronological cuts;
+- prior-inventory caps.
+Open in obligation 8: attaching EVERY actual challenge candidate to its prior cut. The lane checked, as round 69 taught, that obligation 9 really consumes this attachment; it is not over-strong. No premise was added.
+Next, round 73, ONE deliverable: finish obligation 8 by attaching each challenge candidate (each oracle query whose answer could become the Q22 challenge of an accepted reuse) to the chronological cut before it, using round 57's occurrence stream and round 58's cuts.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
