@@ -6936,3 +6936,24 @@ No event was weakened.
 Remaining in obligation 4: the transport into ReuseAt and OutsideAt, and the information-or-recovered-label implications for the ordinary and same-instance cases.
 Next, round 60, ONE deliverable: complete obligation 4 with those two pieces.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 60 (zk-11, 17 November 2026)
+
+Accepted as partial. Obligation 4 is still open. 3/3 clean in X20. Proved:
+- indexed first-read transport;
+- the LOCAL ReuseAt and OutsideAt implications, without weakening any event.
+The diagnostics are not forgery counterexamples.
+Remaining in obligation 4:
+(a) the accepted-witness composition, i.e. lifting the local implications to the actual accepted proof's witness;
+(b) the information-or-recovered-label implications for the ordinary and same-instance cases.
+Obligation 4 has now taken three rounds. To keep the per-round deliverable narrow, round 61 does (a) ONLY, and round 62 does (b).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 61 (zk-11, 17 November 2026)
+
+Accepted. Obligation 4(a) is DONE. 4/4 clean in X20. accepted_witness_composition (AspisRR61AcceptedWitness.lean:22) attaches the unchanged ReuseAt and OutsideAt implications to the actual accepted candidate, its own completed build, and all 22 authenticated leaf addresses. No new assumption. (My round-60 review push had been rejected by GitHub; it is now on origin, carried by this round's push.)
+Remaining:
+- obligation 4(b), the information-or-recovered-label implications;
+- obligations 5-13.
+Next, round 62, ONE deliverable: 4(b).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
