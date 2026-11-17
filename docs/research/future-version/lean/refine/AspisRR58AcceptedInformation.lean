@@ -14,7 +14,7 @@ open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace Round57 Round50
 open AspisR1 BinMerkle32Path OraclePortStoredExperimentC4
-open OraclePortCompactDraft OraclePortBatchDraft OraclePortAllSelectedRecoveryC6
+open OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft OraclePortAllSelectedRecoveryC6
 attribute [local instance] Classical.propDecidable
 
 /-- Inspectable conclusion predicate: actual authenticated leaf, typed union
