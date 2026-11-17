@@ -4,8 +4,31 @@ import AspisVaultTransferPlans
 namespace AspisRefine.Pool.VaultConfig
 open Aeneas Aeneas.Std AspisX2 Logged28
 
+open Lean Meta Elab Tactic in
+elab "plan_good" : tactic => withMainContext do
+  for d in ← getLCtx do
+    let t := (← instantiateMVars d.type).consumeMData
+    unless t.isAppOf ``Eq do continue
+    let lhs := t.getAppArgs[1]!
+    let rhs := t.getAppArgs[2]!
+    unless rhs.isAppOf ``Aeneas.Std.Result.ok do continue
+    let returned := rhs.getAppArgs.back!
+    unless returned.isAppOf ``core.result.Result.Ok do continue
+    let table := [(``pair_forest.plan_deposit_transfer_v1, ``deposit_plan_safe),
+      (``vault.plan_legacy_withdrawal_transfer_from_identity_v1, ``withdrawal_identity_safe),
+      (``vault.withdrawal_plan_from_checked_values_v1, ``checked_transfer_safe)]
+    let some (_,thm) := table.find? (fun x => lhs.isAppOf x.1) | continue
+    let saved ← saveState
+    try
+      let proof ← mkAppM thm (lhs.getAppArgs ++ #[returned.getAppArgs.back!,mkFVar d.fvarId])
+      closeMainGoal `plan_good proof
+      return
+    catch _ => saved.restore
+  throwError "no checked transfer plan equation"
+
 macro "token_good" : tactic => `(tactic|
   first
+  | plan_good
   | (apply init_bytes_safe <;> first
       | assumption
       | exact Or.inr (by unfold processor.SPL_TOKEN_INITIALIZE_ACCOUNT3_DISCRIMINANT; rfl))
