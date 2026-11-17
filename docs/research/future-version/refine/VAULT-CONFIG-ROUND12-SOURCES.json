@@ -1,0 +1,42 @@
+{
+  "upstream_token_reference_revision": "3d53b934b90d5b5d5716553fbcbf63aa20a07c70",
+  "deployment_status": "Reference for adopted SPL semantics only; no deployed Tokenkeg image measured.",
+  "processor": {
+    "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L713",
+    "sha256": "400cdf9d6d5d18cb3cade83abda7ad4ffb3894ede5e29c189cf8fa2dfa5160a1",
+    "authorization_lines": "734-743: validates the mint freeze authority",
+    "effect_lines": "745-751: changes AccountState then packs source account"
+  },
+  "state": {
+    "url": "https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/interface/src/state.rs",
+    "sha256": "7b0b7bacf9610e0cb7b6182b70b9aa4b036a227c916d7a166e93ae666b5b8cf5"
+  },
+  "pool_revision": "25693841f3e5e57814811a6a05ccb14d4147b957",
+  "pool_source_sha256": {
+    "programs/aspis-pool/src/vault.rs": "2cd8e7472b9dbcb01f8f601decd9b85ce7350e48749635144ab8b90681fa52d0",
+    "programs/aspis-pool/src/processor.rs": "bb17d40a6f251a8726bb877b07381105f96315022aef9f181f67ea8802ef4de7"
+  },
+  "round11_notes": {
+    "processor": "FreezeAccount/ThawAccount 713-753; validate_owner 989-1023 includes multisig threshold without authority-account signer; reference only, no deployment observation.",
+    "root_scope": "RUNTIME-CUSTODY21 permits attempted nested Pool invocations. The pinned source rejects before dispatch: processor.rs:1098,1243-1264; nested_no_calls11 plus faithful signer-origin/trace and RuntimeStackHeight projections excludes signer origination.",
+    "mint_none": "Existing initialized mint: process_set_authority FreezeAccount at processor.rs:493-508 cannot re-enable None; history persistence proved in mint_none_persists11."
+  },
+  "read_date": "2026-11-17",
+  "pool_cpi_gate": {
+    "pin": "25693841f3e",
+    "source": "programs/aspis-pool/src/processor.rs",
+    "sha256": "bb17d40a6f251a8726bb877b07381105f96315022aef9f181f67ea8802ef4de7",
+    "lines": "1098 and 1243-1264",
+    "trust_rows": [
+      "RuntimeStackHeight (Pool trust map row 66)",
+      "SdkConstant (Pool trust map row 30)"
+    ]
+  },
+  "round12_semantics": {
+    "InitializeAccount3": "processor.rs:84-138: existing initialized account returns AlreadyInUse at 104-106 before packing.",
+    "TransferChecked": "processor.rs:227-340: frozen rejection 249; delegate mutation 269-294 excluded by clean source; self-transfer early return 308; checked amount writes 308-319; native lamports branch 321-331 excluded by non-native; pack 334-339.",
+    "packing": "state.rs:151-183: Account fields and unchanged optional payload handling; only amount is changed for the selected clean non-native vault.",
+    "runtime": "RUNTIME-CUSTODY21 foreign-owner/data exclusion; AccountWriteBoundary form 2 write other-key frame. Per-CPI failed effect rollback is full SPL/runtime semantics, separate from pending whole-transaction RuntimeAtomic6.",
+    "status": "Reference semantics, not a deployed image observation; decoder, refreshed physical-copy and complete occurrence linkage remain required."
+  }
+}
