@@ -42,19 +42,19 @@ theorem component_bound_terminal (p : Params SelectedTranscriptParams.Message Li
       have hfixed_sem : ∀ ctx,
           UnifiedSemanticContext.parse p pub.pubBytes a T = some ctx →
           0 < ctx.records.length → ctx.records.length < 26 →
-          ∀ as, as.length = (PrefixAnswers.missing p T ctx.records).length →
+          ∀ ans, ans.length = (PrefixAnswers.missing p T ctx.records).length →
             independentMean
               (UnifiedSampler.samp p hD ctx.records.length
-                (UnifiedSemanticLaw.mkPrefix p pub T ctx as) (.payload ctx.message)).toProgram
+                (UnifiedSemanticLaw.mkPrefix p pub T ctx ans) (.payload ctx.message)).toProgram
               (fun w => obs
-                (UnifiedSemanticLaw.mkPrefix p pub T ctx as, .payload ctx.message, w.2)) ≤ B := by
-        intro ctx hparse hlo hhi as has
+                (UnifiedSemanticLaw.mkPrefix p pub T ctx ans, .payload ctx.message, w.2)) ≤ B := by
+        intro ctx hparse hlo hhi ans has
         have hround :
-            (UnifiedSemanticLaw.mkPrefix p pub T ctx as).rounds.length = ctx.records.length := by
+            (UnifiedSemanticLaw.mkPrefix p pub T ctx ans).rounds.length = ctx.records.length := by
           simp [UnifiedSemanticLaw.mkPrefix, TranscriptView.ordinary_length,
             PrefixRecordLength.fromAnswers_length]
         exact hfixed ctx.records.length
-          (UnifiedSemanticLaw.mkPrefix p pub T ctx as) (.payload ctx.message)
+          (UnifiedSemanticLaw.mkPrefix p pub T ctx ans) (.payload ctx.message)
           (by omega) hround ((cls_sem _ hlo hhi).trans (cls_sem n hnlo hsem).symm)
           ⟨ctx.message, rfl, semantic_message pub.pubBytes a T ctx ha (hparams ▸ hparse)⟩
       have hbound := UnifiedSemanticLaw.decoded_bound p hD pub a T own₀ pend₀ g₀
@@ -71,18 +71,18 @@ theorem component_bound_terminal (p : Params SelectedTranscriptParams.Message Li
         have hfixed_reseed : ∀ ctx,
             UnifiedSemanticContext.parse p pub.pubBytes a T = some ctx →
             ctx.records.length = 26 →
-            ∀ as, as.length = (PrefixAnswers.missing p T ctx.records).length →
+            ∀ ans, ans.length = (PrefixAnswers.missing p T ctx.records).length →
               independentMean
                 (UnifiedSampler.samp p hD 26
-                  (UnifiedSemanticLaw.mkPrefix p pub T ctx as) (.payload ctx.message)).toProgram
+                  (UnifiedSemanticLaw.mkPrefix p pub T ctx ans) (.payload ctx.message)).toProgram
                 (fun w => obs
-                  (UnifiedSemanticLaw.mkPrefix p pub T ctx as, .payload ctx.message, w.2)) ≤ B := by
-          intro ctx hparse hlen as has
+                  (UnifiedSemanticLaw.mkPrefix p pub T ctx ans, .payload ctx.message, w.2)) ≤ B := by
+          intro ctx hparse hlen ans has
           have hround :
-              (UnifiedSemanticLaw.mkPrefix p pub T ctx as).rounds.length = ctx.records.length := by
+              (UnifiedSemanticLaw.mkPrefix p pub T ctx ans).rounds.length = ctx.records.length := by
             simp [UnifiedSemanticLaw.mkPrefix, TranscriptView.ordinary_length,
               PrefixRecordLength.fromAnswers_length]
-          exact hfixed 26 (UnifiedSemanticLaw.mkPrefix p pub T ctx as)
+          exact hfixed 26 (UnifiedSemanticLaw.mkPrefix p pub T ctx ans)
             (.payload ctx.message) (by decide) (by omega) rfl
             ⟨ctx.message, rfl, semantic_message pub.pubBytes a T ctx ha (hparams ▸ hparse)⟩
         have hbound := UnifiedReseedLaw.decoded_bound p hD pub a T own₀ pend₀ g₀
@@ -95,12 +95,12 @@ theorem component_bound_terminal (p : Params SelectedTranscriptParams.Message Li
           rw [UnifiedDecoder.component_query] at hcomponent
           exact UnifiedQueryLaw.decoded_bound p hD pub a T own pend g ha hcomponent obs B
             (by
-              intro ctx hparse hlen as has
+              intro ctx hparse hlen ans has
               have hround :
-                  (UnifiedSemanticLaw.mkPrefix p pub T ctx as).rounds.length = 31 := by
+                  (UnifiedSemanticLaw.mkPrefix p pub T ctx ans).rounds.length = 31 := by
                 simp [UnifiedSemanticLaw.mkPrefix, TranscriptView.ordinary_length,
                   PrefixRecordLength.fromAnswers_length, hlen]
-              exact hfixed 31 (UnifiedSemanticLaw.mkPrefix p pub T ctx as)
+              exact hfixed 31 (UnifiedSemanticLaw.mkPrefix p pub T ctx ans)
                 (.payload ctx.message) (by decide) hround rfl
                 ⟨ctx.message, rfl, semantic_message pub.pubBytes a T ctx ha (hparams ▸ hparse)⟩)
         · by_cases hrho : n = 32
@@ -112,23 +112,23 @@ theorem component_bound_terminal (p : Params SelectedTranscriptParams.Message Li
             have hfixed_rho : ∀ ctx,
                 JointContext.parse p pub.pubBytes pub.tag 27 4 a T = some ctx →
                 ctx.records.length = 31 →
-                ∀ as, as.length =
+                ∀ ans, ans.length =
                     (JointPrefixAnswers.missing p T ctx.records ctx.endpoint).length →
                   independentMean
                     (UnifiedSampler.samp p hD 32
                       (JointTranscriptView.mkPrefix pub ctx.c1 ctx.queryMessage
-                        (JointPrefixAnswers.fromAnswers p T ctx.records ctx.endpoint as))
+                        (JointPrefixAnswers.fromAnswers p T ctx.records ctx.endpoint ans))
                       (.payload ctx.nextMessage)).toProgram
                     (fun w => obs
                       (JointTranscriptView.mkPrefix pub ctx.c1 ctx.queryMessage
-                        (JointPrefixAnswers.fromAnswers p T ctx.records ctx.endpoint as),
+                        (JointPrefixAnswers.fromAnswers p T ctx.records ctx.endpoint ans),
                         .payload ctx.nextMessage, w.2)) ≤ B := by
-              intro ctx hparse hlen as has
+              intro ctx hparse hlen ans has
               have hround := JointTranscriptView.parsed_prefix_length p pub 27 4 a T
-                ctx hparse hlen as
+                ctx hparse hlen ans
               exact hfixed 32
                 (JointTranscriptView.mkPrefix pub ctx.c1 ctx.queryMessage
-                  (JointPrefixAnswers.fromAnswers p T ctx.records ctx.endpoint as))
+                  (JointPrefixAnswers.fromAnswers p T ctx.records ctx.endpoint ans))
                 (.payload ctx.nextMessage) (by decide) hround rfl
                 ⟨ctx.nextMessage, rfl, joint_message pub.pubBytes pub.tag a T ctx ha (hparams ▸ hparse)⟩
             have hbound := JointUnifiedBound.decoded_bound p hD pub 27 4 a T
@@ -146,19 +146,19 @@ theorem component_bound_terminal (p : Params SelectedTranscriptParams.Message Li
             have hfixed_opening : ∀ ctx,
                 UnifiedOpeningDecoder.parse p pub a T = some ctx →
                 27 ≤ ctx.records.length → ctx.records.length < 31 →
-                ∀ as, as.length = (PrefixAnswers.missing p T ctx.records).length →
+                ∀ ans, ans.length = (PrefixAnswers.missing p T ctx.records).length →
                   independentMean
                     (UnifiedSampler.samp p hD ctx.records.length
-                      (UnifiedSemanticLaw.mkPrefix p pub T ctx as) (.payload ctx.message)).toProgram
+                      (UnifiedSemanticLaw.mkPrefix p pub T ctx ans) (.payload ctx.message)).toProgram
                     (fun w => obs
-                      (UnifiedSemanticLaw.mkPrefix p pub T ctx as, .payload ctx.message, w.2)) ≤ B := by
-              intro ctx hparse hlo hhi as has
+                      (UnifiedSemanticLaw.mkPrefix p pub T ctx ans, .payload ctx.message, w.2)) ≤ B := by
+              intro ctx hparse hlo hhi ans has
               have hround :
-                  (UnifiedSemanticLaw.mkPrefix p pub T ctx as).rounds.length = ctx.records.length := by
+                  (UnifiedSemanticLaw.mkPrefix p pub T ctx ans).rounds.length = ctx.records.length := by
                 simp [UnifiedSemanticLaw.mkPrefix, TranscriptView.ordinary_length,
                   PrefixRecordLength.fromAnswers_length]
               exact hfixed ctx.records.length
-                (UnifiedSemanticLaw.mkPrefix p pub T ctx as) (.payload ctx.message)
+                (UnifiedSemanticLaw.mkPrefix p pub T ctx ans) (.payload ctx.message)
                 (by omega) hround
                 ((cls_open _ hlo hhi).trans (cls_open n hopening_lo hopening_hi).symm)
                 ⟨ctx.message, rfl, opening_message pub a T ctx ha (hparams ▸ hparse)⟩
@@ -211,7 +211,7 @@ theorem raw_decoded_bound_terminal (p : Params SelectedTranscriptParams.Message 
           rcases result with ⟨bs, bp, bg⟩
           rw [RawUnifiedDecoder.atCanonical_of_decode p hD pub ac T bs bp bg hc] at hd
           have hb := decoded_bound_terminal p hparams hD pub ac.val
-            (RawBoundedTrace.table SelectedTranscriptParams.L T) bs bp bg (by rw [(CanonicalRawTrace.decode_iff _ _ _).1 ha]; exact haT) hc obs B
+            (RawBoundedTrace.table SelectedTranscriptParams.L T) bs bp bg (by change TerminalAddress (toBytes ac); rw [(CanonicalRawTrace.decode_iff _ _ _).1 ha]; exact haT) hc obs B
             (fun i P m hi hr hcl hm => hfixed i P m hi hr (hcl.trans (by rw [hrow])) hm)
           cases hd
           rw [RawBackgroundCompletion.blaw_eq]
