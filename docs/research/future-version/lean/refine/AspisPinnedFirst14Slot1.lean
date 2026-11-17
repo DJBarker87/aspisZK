@@ -9,6 +9,8 @@ set_option backward.isDefEq.respectTransparency.types false
 open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
 open AspisRefine.Pinned AspisRefine.PinnedCertificates
 attribute [local irreducible] proofBytes words
+set_option linter.unusedTactic false
+set_option linter.unnecessarySeqFocus false
 theorem First14Slot1Cell28 : (word 921169893 873500101 1782090420 444112690 0 0 0 0) + (word 1381464199 858939652 1639812975 913586602 2050049177 1560322727 730557783 450446329) * (word 0 0 0 0 0 0 0 0) = (word 921169893 873500101 1782090420 444112690 0 0 0 0) := by
   exact horner_zero_cell _ _
 theorem First14Slot1Cell27 : (word 1927645836 164988249 848280261 755122961 0 0 0 0) + (word 1381464199 858939652 1639812975 913586602 2050049177 1560322727 730557783 450446329) * (word 921169893 873500101 1782090420 444112690 0 0 0 0) = (word 1309516483 1866827838 1424876699 209182937 1050256956 978995487 1722993278 683310339) := by

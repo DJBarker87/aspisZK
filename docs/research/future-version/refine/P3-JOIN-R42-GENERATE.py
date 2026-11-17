@@ -70,7 +70,7 @@ for i,q in enumerate(qs):
  for name in [f'{stem}Decode0',f'{stem}Decode1']+[f'{stem}Word{t}' for t in range(4)]:s+=f'#print axioms {name}\n'
  emit('AspisPinned'+m,s+end);mods.append('AspisPinned'+m)
  for t,vs in enumerate(lanes):
-  tag=stem+f'Slot{t}';s=f'import AspisPinned{m}\n'+('' if i==0 and t<2 else 'import AspisPinnedFirstCells\n')+head+extra;acc=zero;rs={29:zero}
+  tag=stem+f'Slot{t}';s=f'import AspisPinned{m}\n'+('' if i==0 and t<2 else 'import AspisPinnedFirstCells\n')+head+extra+('' if i==0 and t<3 else 'set_option linter.unusedTactic false\nset_option linter.unnecessarySeqFocus false\n');acc=zero;rs={29:zero}
   for j in reversed(range(29)):
    txt,acc=cell(tag+f'Cell{j}',vs[j],G,acc);s+=txt;rs[j]=acc
   s+=f'def {tag}Tail29 : List WideExact := []\n'

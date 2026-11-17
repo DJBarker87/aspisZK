@@ -13,6 +13,8 @@ import AspisPinnedFirstResiduals
 #print axioms AspisRefine.PinnedArithmetic.first_typed_fibre
 #check @AspisRefine.PinnedArithmetic.opening_read_word
 #print axioms AspisRefine.PinnedArithmetic.opening_read_word
+#check @AspisRefine.PinnedArithmetic.first_muladd_cells
+#print axioms AspisRefine.PinnedArithmetic.first_muladd_cells
 #check @AspisRefine.PinnedArithmetic.First00EncodeSlot0
 #print axioms AspisRefine.PinnedArithmetic.First00EncodeSlot0
 #check @AspisRefine.PinnedArithmetic.First00EncodeSlot1
