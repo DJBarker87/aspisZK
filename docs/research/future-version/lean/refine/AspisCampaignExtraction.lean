@@ -72,8 +72,19 @@ theorem failureProbability_le_one (D : LiteralByteProtocol.Decoder) (s : Strateg
         (fun H => campaignFailureMass_le_one D k (eval H (run D s [])).2.2)
     _ = 1 := lazyMean_const _ _ _
 
+/-- The large-work part of the adopted target needs no cryptographic bound.
+The remaining range is precisely where containment must be proved. -/
+theorem failureProbability_le_work_of_large (D : LiteralByteProtocol.Decoder)
+    (s : Strategy) (Q k : Nat) (large : 2^100 ≤ Q+k) :
+    failureProbability D s k ≤ ((Q : ℚ)+(k : ℚ))/(2:ℚ)^100 := by
+  apply (failureProbability_le_one D s k).trans
+  apply (le_div_iff₀ (by positivity : (0 : ℚ) < 2^100)).mpr
+  have h : (2:ℚ)^100 ≤ (Q : ℚ)+(k : ℚ) := by exact_mod_cast large
+  simpa only [one_mul] using h
+
 #print axioms campaignFailureMass_nonneg
 #print axioms campaignFailureMass_le_one
 #print axioms failureProbability_le_one
+#print axioms failureProbability_le_work_of_large
 end AspisCampaign
 end
