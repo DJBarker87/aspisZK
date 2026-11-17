@@ -56,6 +56,22 @@ theorem PinnedCircle1Decode : CircleRecordCodec.decode 1 (rowBytes pinnedParsed 
   change CircleRecordCodec.decode 1 sem26Logical = _
   rw [PinnedCircle1Logical,CircleRecordCodec.decode_encode]
 
+theorem PinnedGammaDecode : OpeningRecordCodec.decode .gamma (rowBytes pinnedParsed 27) =
+    some GammaSum5Low := by
+  have he : rowBytes pinnedParsed 27 = OpeningRecordCodec.encode GammaSum5Low := by
+    change framed (expand 29 (slice proofBytes 7031 464)) = _
+    rw [GammaSum5CompactRead,HonestCompactValues.compactValues_expand]
+    rfl
+  rw [he,OpeningRecordCodec.decode_encode]
+
+/-- All six vectors retain the codec's selected order, including extra and before-Z1. -/
+theorem PinnedYFromPayloads : SelectedOpeningClaims.Y PinnedCircle0 PinnedCircle1 GammaSum5Low =
+    PinnedY := by
+  funext j l
+  fin_cases j <;> fin_cases l <;> rfl
+
+#print axioms PinnedGammaDecode
+#print axioms PinnedYFromPayloads
 #print axioms PinnedCircle0Physical
 #print axioms PinnedCircle1Physical
 #print axioms PinnedCircle0Logical
