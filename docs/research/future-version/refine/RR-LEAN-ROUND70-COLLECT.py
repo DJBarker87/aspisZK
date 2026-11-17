@@ -18,10 +18,7 @@ for name,receipt in data['receipts'].items():
     out=receipt['stdout.log']
     revision=re.search(r'^source_revision=(\S+)',out,re.M)
     source=re.search(r'^([0-9a-f]{64})  (\S+\.lean)$',out,re.M)
-    if not revision or not source:
-        assert name=='rr-r70-visible-2' and int(receipt['exit'])!=0
-        attempts.append({'attempt':name,'exit':int(receipt['exit']),'command':f'FV_CAP_G=8 bash {W}/fv_slot.sh {name} 180 bash {W}/p0/rr/rr50-compile.sh AspisRR70VisibleSave','failure':'Missing revision argument: set -u stopped wrapper before Lean. No compile evidence. Corrected launcher is rr-r70-visible-3.','hold_checked':True,'receipt':receipt})
-        continue
+    assert revision and source, name
     rev=revision.group(1)
     sha,target=source.groups()
     path='docs/research/future-version/lean/refine/'+pathlib.Path(target).name
