@@ -1,0 +1,79 @@
+{
+  "file": "docs/research/future-version/lean/refine/AspisPaymentAfterstateValidation.lean",
+  "imports": [
+    "AspisPaymentFrontierCanonical",
+    "AspisPaymentFrontierImage",
+    "AspisPaymentCodecTypes"
+  ],
+  "source_sha256": "950d8b2675b17c1290d327354e0b5e72fc154a0693befd6d9560157198750b8e",
+  "bytes": 5457,
+  "module": "AspisPaymentAfterstateValidation",
+  "order": 154,
+  "attempt": "REKEY-X21-r1-154-1794940879217546262",
+  "source_revision": "4f166b29b9f6e0613c9812101e89d13f392eba43",
+  "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+  "command": [
+    "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+    "-j1",
+    "-M7000",
+    "-DElab.async=false",
+    "-R",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src",
+    "-o",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21/AspisPaymentAfterstateValidation.olean",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPaymentAfterstateValidation.lean"
+  ],
+  "axioms_command": [
+    "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+    "-j1",
+    "-M7000",
+    "-DElab.async=false",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/audit/154.lean"
+  ],
+  "scope_command": [
+    "bash",
+    "/home/dombarker/project-offloads/future-version-20261111/fv_slot.sh",
+    "REKEY-X21-r1-154-1794940879217546262",
+    "600",
+    "bash",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/module-receipts/154/run.sh"
+  ],
+  "hold_checked_absent_utc": "2026-11-17T18:41:19Z",
+  "exit": 0,
+  "receipt": {
+    "time.log": "\tCommand being timed: \"timeout 600 bash /home/dombarker/project-offloads/future-version-20261111/p0/rekey/module-receipts/154/run.sh\"\n\tUser time (seconds): 3.06\n\tSystem time (seconds): 1.41\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:04.48\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 4426412\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 1\n\tMinor (reclaiming a frame) page faults: 213218\n\tVoluntary context switches: 401\n\tInvoluntary context switches: 176\n\tSwaps: 0\n\tFile system inputs: 248\n\tFile system outputs: 464\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "scope_wall": "1794940879.243007131 1794940883.788454544\n",
+    "slot.txt": "slot 1\ncpus 0-3\ncap 8G high 6144M\n",
+    "stdout.log": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPaymentAfterstateValidation.lean:64:7: warning: Variable name `hn` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hn\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPaymentAfterstateValidation.lean:42:35: warning: This simp argument is unused:\n  Slice.length\n\nHint: Omit it from the simp argument list.\n  [apply] simp [Array.to_slice, Slice.len, hl]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'AspisRefine.Payment.Codecs.tree_digest_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.pair_capacity_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Payment.Codecs.afterstate_validation_transport' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.tree_digest_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'_private.AspisPaymentAfterstateValidation.0.Aeneas.Std.loop.match_1.eq_2' does not depend on any axioms\n'AspisRefine.Payment.Codecs.poolPoolV1PairVerifiedAfterstateV1.eq_1' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Payment.Codecs.afterstate_validation_transport' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.afterstate_validation_transport._proof_1' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete._simp_1' depends on axioms: [propext]\n'AspisRefine.Payment.Codecs.pair_capacity_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete._proof_2' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'_private.AspisPaymentAfterstateValidation.0.Aeneas.Std.loop.match_1.splitter' does not depend on any axioms\n'_private.AspisPaymentAfterstateValidation.0.Aeneas.Std.loop.match_1.eq_1' does not depend on any axioms\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete._unary' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete._proof_1' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n",
+    "cgroup_memory_peak": "388976640\n",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "argv.txt": "bash\n/home/dombarker/project-offloads/future-version-20261111/p0/rekey/module-receipts/154/run.sh\n",
+    "stderr.log": "",
+    "exit": "0\n",
+    "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+    "admission.log": "2026-11-17T18:41:19Z try=0 running_scopes=1 running_memory_max_bytes=8589934592 mem_available_bytes=57995124736 load=1 admit\n"
+  },
+  "compile_log": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPaymentAfterstateValidation.lean:64:7: warning: Variable name `hn` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hn\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPaymentAfterstateValidation.lean:42:35: warning: This simp argument is unused:\n  Slice.length\n\nHint: Omit it from the simp argument list.\n  [apply] simp [Array.to_slice, Slice.len, hl]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'AspisRefine.Payment.Codecs.tree_digest_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.pair_capacity_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Payment.Codecs.afterstate_validation_transport' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "axioms_log": "'AspisRefine.Payment.Codecs.tree_digest_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'_private.AspisPaymentAfterstateValidation.0.Aeneas.Std.loop.match_1.eq_2' does not depend on any axioms\n'AspisRefine.Payment.Codecs.poolPoolV1PairVerifiedAfterstateV1.eq_1' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Payment.Codecs.afterstate_validation_transport' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.afterstate_validation_transport._proof_1' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete._simp_1' depends on axioms: [propext]\n'AspisRefine.Payment.Codecs.pair_capacity_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete._proof_2' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'_private.AspisPaymentAfterstateValidation.0.Aeneas.Std.loop.match_1.splitter' does not depend on any axioms\n'_private.AspisPaymentAfterstateValidation.0.Aeneas.Std.loop.match_1.eq_1' does not depend on any axioms\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete._unary' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'AspisRefine.Payment.Codecs.pool_frontier_validation_complete._proof_1' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n",
+  "compile_exit": 0,
+  "status": "pass",
+  "first_error": null,
+  "object_sha256": "37013f3db127c8b5162ee61c03f962557747d5065e694941ec5960cbeac05d53",
+  "wall_elapsed": "0:04.48",
+  "peak_rss_kib": 4426412,
+  "swaps": 0,
+  "peak_swap_bytes": 0,
+  "peak_cgroup_bytes": 388976640,
+  "scope_wall_seconds": 4.54544734954834,
+  "axioms_status": "audited",
+  "accepted_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "unmapped_or_forbidden_axioms": [],
+  "explicit_unfold_sites": [],
+  "changed_or_caller_mentions": [],
+  "missing_module": null,
+  "failure_kind": null
+}
