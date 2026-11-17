@@ -586,3 +586,344 @@ The figure the other lead asked for. This is lead arithmetic, recorded here and 
 This figure assumes the generic birthday behaviour of Poseidon2 at the quoted parameters, which is exactly what the adopted assumption states.
 The lane is now PAUSED: the deliverable is complete at model level. Remaining for later rounds: the source link (the client's derive_owner_key and derive_nullifier at pin dd3a383a63f, and the verifier's nullifier check), and the composition with the STATE marker invariant. Its slot goes to redirect resistance, per the owner's priority order.
 Status: target not yet established.
+
+
+## Round 3 — published verifier nullifier equals the model nullifier
+
+17 November 2026. Resumed for the double-spend priority. Read the complete
+`/Users/dominic/ZK/AGENTS.md`, including security sections 1–8. Fetched origin
+and fast-forward merged `origin/future-version` first, to `4570c4b02e3`.
+No model, Rust, emitted Lean, Aeneas library or external contract was changed.
+This round has ONE deliverable: the verifier return-buffer nullifier link.
+The two new modules factor its small source/codec proof from the campaign
+interface. All new theorem statements are reproduced below.
+
+### Exact claim and STATE citation
+
+Cite `AspisRefine.PublishedNullifier.returned_nullifier_model` for the direct
+source-to-model result, or `returned_nullifier_accepted_replay` for the same
+result packaged with the accepted campaign replay and extraction equation.
+On the accepted **return-buffer route** of the pinned AspisX1 instruction,
+they derive the exact statement, native public, proof slice, whole-byte model
+public and decoded `R0P.Public M31Exact`. They prove all of the following:
+
+- The very accepted native verifier call uses that public and proof slice.
+- `set_return_data_v1` receives the returned 792-byte buffer, which is the
+  encoding of `statementResult` of the very checked statement.
+- Bytes `[72,104)` are exactly `digestEncoderBytes result.nullifier`, not a
+  separately supplied digest or a different statement's digest.
+- `absDigest result.nullifier = decoded.nullifier`. `absDigest` maps the eight
+  native U32/M31 limbs to the existing model field; this is representation
+  equality, not an assumption of Poseidon injectivity or a hash collision.
+- The model public parses successfully; this is a derived result of the
+  accepted statement-validation call, not a new premise. Every
+  `Stage2.InputImage` of these SAME native public/proof arguments has exactly
+  that whole-byte model statement, so its parsed public is this `decoded`.
+- For any actual successful round-1 `Nullifier.Extracted D item coin decoded w`,
+  this same field equals `R0P.nullifierHash w.sk w.salt`, by the unchanged
+  `Nullifier.extracted_relation` and the spend relation's nullifier equation.
+
+The projection proof uses both native statement variants and the corrected
+`BindPublicEmission` serializer equations. It preserves all public bytes and
+uses the model's existing parser. The accepted outer run supplies statement
+validation through `stage2_owned_checked_statement`; deterministic equality
+of the successful `validate_asq8` results identifies that checked statement
+with the statement in `returned_statement_result`. No helper carries the
+requested equality as a field or hypothesis.
+
+The companion theorem invokes the unchanged
+`AspisCampaign.SemanticCode.accepted_verifier_replay_off_global_collision`
+(`AspisCampaignAcceptedReplay.lean:47`), which in turn uses the caller/query
+cuts and `reached_verifier_model_prefix_replay`
+(`AspisCampaignReachedVerifierPrefix.lean:234`). Its replay clause retains
+exactly that accepted-run domain, four external contracts, admitted caller,
+InputImage, observed campaign membership/budget, accepted `dig H` run and
+absence of the same global collision. It changes neither the model log nor
+its completion. The nullifier equality itself holds before and independently
+of that replay clause and needs none of those collision/contract premises.
+This does not newly identify the concrete Solana hash runtime with every
+abstract oracle H: the replay clause is explicitly about accepted `dig H`
+runs on these same native public/proof arguments, as in the reused theorem.
+
+### Hypotheses and boundaries
+
+The two top return theorems have ONLY two proof premises: the actual adapter
+process returned `some bytes`, and the actual outer instruction succeeded.
+These are the brief's accepted emitted run on the result-buffer branch;
+success alone on a different route is not asserted to produce such a buffer.
+All other outer binders are values, not assumptions. Allocation, authentication,
+statement validation, serializer success, model parsing success, native
+verifier success and the source setter call are derived.
+
+The universally quantified InputImage clause uses only the brief's existing
+byte/public carrier relation, which contains no verdict or nullifier equality.
+The extraction clause uses actual successful extraction with its parsed
+public, exactly the definition used in rounds 1–2; it assumes no witness
+validity and derives the spend relation with the unchanged theorem.
+The replay clause retains the accepted replay's named preconditions without
+claiming to discharge them. The four contracts are
+`CoreArraySliceOps.sliceArrayNe`, `CoreArraySliceOps.arrayMap`,
+`CoreIteratorAny.chunksExactU8`, and
+`CoreOptionResultCombinators.unwrapOrElse`, in their existing contract files.
+No new trust row, cryptographic assumption or PlatformWord64 premise is added.
+The owner's adopted NULLIFIER-BIND-1 is unchanged and is not needed to prove
+this deterministic publication link.
+
+`statement_nullifier` is a local source-to-model projection helper: its
+premises are the actual semantic projection, successful whole-byte public
+abstraction and successful model parse. The top theorem derives all three.
+`result_nullifier_bytes` is a local source codec lemma whose sole premise is
+the actual successful emitted result encoder. The top theorem derives it.
+Neither helper is reported as an independent end-to-end security theorem.
+
+Out of scope: the Pool-side marker write (STATE and P1-ACC own it); the client
+`derive_nullifier` link; composition with the STATE invariant. Form 5 in this
+record means the exact source setter argument. Runtime return-cell visibility,
+last-writer attribution, CPI settlement and marker writes are not inferred
+from a pure Aeneas source-call equation. No wallet/key operation occurred.
+
+### Complete statements and locations
+
+`lean/refine/AspisPublishedNullifier.lean:20` — `statement_nullifier`:
+
+```lean
+theorem statement_nullifier (s : PoolV1PairForestTerminalStatementV1)
+    (pub : EmittedPublic) (mpub : ModelPublic)
+    (decoded : R0P.Public AspisV8R15.ExactTowerBase.M31Exact)
+    (hs : PoolV1PairForestTerminalStatementV1.semantic_public s = .ok pub)
+    (ha : absPublic pub = .ok (some mpub))
+    (hd : SemanticPublicWire.parsePublic mpub.pubBytes = some decoded) :
+    absDigest (statementResult s).nullifier = decoded.nullifier
+```
+
+`lean/refine/AspisPublishedNullifier.lean:76` — `result_nullifier_bytes`:
+
+```lean
+theorem result_nullifier_bytes (r : PoolV1PairForestTerminalResultV1)
+    (bytes : Array U8 792#usize)
+    (he : encode_pool_v1_pair_forest_terminal_result_v1 r = .ok (.Ok bytes)) :
+    (bytes.val.drop 72).take 32 = (Pool.digestEncoderBytes r.nullifier).val
+```
+
+`lean/refine/AspisPublishedNullifier.lean:99` — `returned_nullifier_model`:
+
+```lean
+theorem returned_nullifier_model
+    (program : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+    (bytes : Array U8 792#usize)
+    (hp : r1_pool_adapter.process program accounts data = .ok (.Ok (some bytes)))
+    (h : process_r1_cost_probe_instruction program accounts data = .ok (.Ok ())) :
+    ∃ (s : PoolV1PairForestTerminalStatementV1) (pub : EmittedPublic)
+      (proof : Slice U8) (mpub : ModelPublic)
+      (decoded : R0P.Public AspisV8R15.ExactTowerBase.M31Exact),
+      PoolV1PairForestTerminalStatementV1.semantic_public s = .ok pub ∧
+      aspis_r1_cost_probe.verifier.candidate.one_tx.verify_unobserved
+        SolanaDigest.Insts.Aspis_coreDigestDigest32 pub proof () = .ok (.Ok ()) ∧
+      encode_pool_v1_pair_forest_terminal_result_v1 (statementResult s) = .ok (.Ok bytes) ∧
+      set_return_data_v1 (Array.to_slice bytes) = .ok () ∧
+      absPublic pub = .ok (some mpub) ∧
+      SemanticPublicWire.parsePublic mpub.pubBytes = some decoded ∧
+      (bytes.val.drop 72).take 32 = (Pool.digestEncoderBytes (statementResult s).nullifier).val ∧
+      absDigest (statementResult s).nullifier = decoded.nullifier ∧
+      ∀ input, Stage2.InputImage pub proof input → input.statement = mpub
+```
+
+`lean/refine/AspisCampaignPublishedNullifier.lean:17` — `returned_nullifier_accepted_replay`:
+
+```lean
+theorem returned_nullifier_accepted_replay
+    (program : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+    (bytes : Array U8 792#usize)
+    (hp : r1_pool_adapter.process program accounts data = .ok (.Ok (some bytes)))
+    (h : process_r1_cost_probe_instruction program accounts data = .ok (.Ok ())) :
+    ∃ (statement : PoolV1PairForestTerminalStatementV1) (pub : Semantic.EmittedPublic)
+      (proof : Slice U8) (mpub : Semantic.ModelPublic)
+      (decoded : R0P.Public AspisV8R15.ExactTowerBase.M31Exact),
+      PoolV1PairForestTerminalStatementV1.semantic_public statement = .ok pub ∧
+      aspis_r1_cost_probe.verifier.candidate.one_tx.verify_unobserved
+        SolanaDigest.Insts.Aspis_coreDigestDigest32 pub proof () = .ok (.Ok ()) ∧
+      encode_pool_v1_pair_forest_terminal_result_v1 (Adapter.statementResult statement) = .ok (.Ok bytes) ∧
+      set_return_data_v1 (Array.to_slice bytes) = .ok () ∧
+      Semantic.absPublic pub = .ok (some mpub) ∧
+      SemanticPublicWire.parsePublic mpub.pubBytes = some decoded ∧
+      (bytes.val.drop 72).take 32 = (Pool.digestEncoderBytes (Adapter.statementResult statement).nullifier).val ∧
+      Semantic.absDigest (Adapter.statementResult statement).nullifier = decoded.nullifier ∧
+      (∀ input, Stage2.InputImage pub proof input →
+        input.statement = mpub ∧ SemanticPublicWire.parsePublic input.statement.pubBytes = some decoded) ∧
+      (∀ (D : LiteralByteProtocol.Decoder) (item : Submission)
+        (coin : GSConcreteByteDecoderBank.RawCoins) (w : SpendRelation.Wspend),
+        Nullifier.Extracted D item coin decoded w →
+        Semantic.absDigest (Adapter.statementResult statement).nullifier = R0P.nullifierHash w.sk w.salt) ∧
+      (∀ (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+        (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
+        (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
+        (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
+        (D : LiteralByteProtocol.Decoder) (s : Observed.Strategy) (Q k : Nat)
+        (budget : Observed.Budget D s Q k) (H : Oracle) (item : Submission),
+        item ∈ (eval H (Observed.run D s [])).2.2 →
+        Parser.PackedCallerAdmitted proof → Stage2.InputImage pub proof item.input →
+        aspis_r1_cost_probe.verifier.candidate.one_tx.verify_hooked (dig H) pub proof () .NONE = .ok (.Ok ()) →
+        ¬ BinCombinedMerkleCollision.Coll SelectedTranscriptParams.params.iv (Q+1111*k)
+          (eval H (Observed.run D s [])) →
+        aspis_r1_cost_probe.verifier.candidate.one_tx.verify_hooked
+          (dig (SemanticCode.replayOracle (SourceObservations.modelRun D item.input H).1)) pub proof () .NONE =
+        aspis_r1_cost_probe.verifier.candidate.one_tx.verify_hooked (dig H) pub proof () .NONE)
+```
+
+### X20 validation, receipts and reuse
+
+Full per-attempt argv, LEAN_PATH, exact source revision/hash, exit, wall,
+RSS, swaps, scope/admission/cap records and complete axiom output are retained
+in `NULLIFIER-ROUND3-20261117.json`. Every compile used `FV_CAP_G=8 bash
+W/fv_slot.sh <fresh-attempt> 240 env LEAN_PATH=... lean -j1 -M7000
+-DElab.async=false -R W/p0/nullifier ...`, with MemoryHigh 6 GiB,
+MemoryMax 8 GiB and MemorySwapMax 0. HOLD was absent at each launch; the
+driver checks before every compile and would wait/recheck at three minutes
+if present. Only one lane scope ran at a time. The host admission receipts
+record concurrent reservations before each scope. The lane footprint is
+38 MiB. No old `objs` overlay is on the path.
+
+The path is `W/p0/nullifier/objs-x20` followed by the exact X20 environment
+file; recorded path SHA256
+`f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2`.
+This is the fresh X20 overlay created in round 1, reusing its valid committed
+objects and adding only the missing committed dependency closure and the two
+new modules. Objects from the X20 rebuild roots were referenced, never copied.
+The four read-only pinned emission source hashes were checked on the host
+and all match the brief; exact values are in the JSON.
+
+Focused successful changed-module compiles:
+
+| Module / attempt | Source SHA256 | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---:|---:|---:|
+| AspisPublishedNullifier.lean / `NULLIFIER-r3-published-2` | `af107e5fbbb80f5e1d511af0962f7298eafd860a7679a3ca4f1943128758b00b` | 0 | 0:01.91 | 4528856 | 0 |
+| AspisCampaignPublishedNullifier.lean / `NULLIFIER-r3-campaign-1` | `df9bf7891316781433eace6d320793eafde8816d94a56a3f5c60773a66e9d207` | 0 | 0:01.86 | 4629744 | 0 |
+
+Smallest new source/codec module compiled before its new campaign consumer.
+The final axiom audit is printed in each source and in its same successful
+receipt; neither successful changed source depends on an admission or a
+non-emission axiom. `statement_nullifier` and `result_nullifier_bytes` have
+only propext, Classical.choice and Quot.sound. The two top theorems additionally
+mention the 44 pinned emission externals listed individually below with
+verified trust rows. No behaviour of an opaque external is invented here.
+
+The first focused attempt (`NULLIFIER-r3-published-1`, revision `97aeb9ae25b`)
+failed at the byte-layout helper: the simplifier left small fixed offset
+subtractions and drops. Replacement: explicit symbolic drop/take lemmas for
+the two 32-byte account arrays and digest, plus reductions of the small offset
+numerals. No recurrence, large concrete reduction, memory failure or limit
+increase was involved. Its failed source is retained in lane quarantine;
+its placeholder axiom diagnostics are not accepted evidence. Attempt 2 and
+the dependent campaign module both passed cleanly.
+
+Unchanged-source evidence: the JSON audits **702/702 reused committed
+refinement sources** by exact SHA256 against prior X20 or NULLIFIER receipts,
+with a per-file record reference. In particular the adapter's
+`AspisAdapterReturn`, `AspisAdapterDeploymentEntry`, `BindPublicEndpoint` and
+`AspisSemanticPublicProjection` retain the X20 round-6 evidence in
+`refine/rebuild-x20/round6/replay-receipts.json.gz`; round-1 NULLIFIER objects
+retain their accepted `NULLIFIER-dep-*`/`NULLIFIER-model-7` receipts.
+No reused file was changed to fit this proof.
+
+The current overlay lacked 85 committed modules in the two new imports'
+closure (including accepted replay and six result-wire dependencies). Those
+were compiled in dependency order in separate 8 GiB scopes, all exit 0, with
+per-source hashes and full receipts in the new JSON. These are focused
+missing-object builds, not a package-wide/full manifest replay. The replay
+sources themselves are unchanged. Their new receipts include
+`NULLIFIER-r3-dep-AspisCampaignReachedVerifierPrefix-1` and
+`NULLIFIER-r3-dep-AspisCampaignAcceptedReplay-1`; their original accepted
+campaign evidence remains in `CAMPAIGN-ROUND18-COMPILES.json` and earlier
+campaign records. No unchanged full regression was repeated. No Rust, SBF,
+runtime, adversarial or reproducible-build gate was run: their covered source
+and artifacts are unchanged by this deterministic Lean refinement.
+
+### Pinned external axioms in the two top theorems
+
+The following list is copied from the verified X20 round-6 external-to-trust
+map. Full source citations, row text identifiers and verification metadata
+are retained for each in the new JSON. These are declarations from the pinned
+TypesExternal/FunsExternal boundary, not axioms introduced by this lane.
+
+| Pinned external | Trust row |
+|---|---|
+| `AspisX1.set_return_data_v1` | RuntimeReturnData |
+| `solana_hash.Hash` | SdkTypeModels (HM-A) |
+| `solana_pubkey.Pubkey` | SdkTypeModels (HM-A) |
+| `solana_sha256_hasher.hashv` | RuntimeSha256Value |
+| `AspisX1.r1_pool_adapter.write_lamports` | AccountWriteBoundary |
+| `AspisX1.r1_pool_adapter.write_zero_data` | AccountWriteBoundary |
+| `AspisX1.solana_msg.sol_log` | RuntimeLog |
+| `solana_sdk_ids.bpf_loader_upgradeable.id` | SdkConstant |
+| `AspisX1.alloc.collections.TryReserveError` | AllocatorABICompilerSourceToELF + TrustedStd |
+| `AspisX1.alloc.rc.Rc` | S2TrustedSdkBorrow |
+| `AspisX1.core.cell.Ref` | S2TrustedSdkBorrow |
+| `AspisX1.core.cell.RefCell` | S2TrustedSdkBorrow |
+| `AspisX1.core.hint.black_box` | TrustedStd |
+| `AspisX1.solana_account_info.AccountInfo.try_borrow_data` | S2TrustedSdkBorrow |
+| `AspisX1.solana_account_info.AccountInfo.try_lamports` | S2TrustedSdkBorrow |
+| `AspisX1.solana_hash.Hash.to_bytes` | SdkTypeModels (HM-A) |
+| `AspisX1.solana_pubkey.Pubkey.create_program_address` | SdkAddressDerivation |
+| `AspisX1.solana_pubkey.Pubkey.create_with_seed` | SdkAddressDerivation |
+| `AspisX1.solana_pubkey.Pubkey.new_from_array` | SdkTypeModels (HM-A) |
+| `AspisX1.solana_pubkey.Pubkey.to_bytes` | SdkTypeModels (HM-A) |
+| `AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from` | AllocatorABICompilerSourceToELF + TrustedStd |
+| `AspisX1.Shared0Slice.Insts.CoreCmpPartialEqArray.eq` | CoreArraySliceOps (HM-D) |
+| `AspisX1.Slice.Insts.CoreCmpPartialEqArray.eq` | CoreArraySliceOps (HM-D) |
+| `AspisX1.Slice.Insts.CoreCmpPartialEqArray.ne` | CoreArraySliceOps (HM-D) |
+| `AspisX1.alloc.vec.Vec.into_boxed_slice` | AllocatorABICompilerSourceToELF + TrustedStd |
+| `AspisX1.alloc.vec.Vec.try_reserve_exact` | AllocatorABICompilerSourceToELF + TrustedStd |
+| `AspisX1.core.array.Array.map` | CoreArraySliceOps (HM-D) |
+| `AspisX1.core.option.OptionShared0T.copied` | CoreOptionResultCombinators (HM-C) |
+| `AspisX1.core.result.Result.unwrap_or_else` | CoreOptionResultCombinators (HM-C) |
+| `AspisX1.core.slice.Slice.first` | CoreArraySliceOps (HM-D) |
+| `AspisX1.core.slice.Slice.starts_with` | CoreArraySliceOps (HM-D) |
+| `AspisX1.core.str.Str.as_bytes` | TrustedStd |
+| `AspisX1.core.str.converts.from_utf8` | TrustedStd |
+| `AspisX1.core.str.error.Utf8Error` | TrustedStd |
+| `solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq` | SdkTypeModels (HM-A) |
+| `solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref` | SdkTypeModels (HM-A) |
+| `AspisX1.solana_clock.Clock.Insts.Solana_sysvarSysvar.get` | RuntimeClockSlotBinding |
+| `AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone` | SdkTypeModels (HM-A) |
+| `AspisX1.solana_program_error.ProgramError.Insts.CoreConvertFromPubkeyError.from` | SdkTypeModels (HM-A) |
+| `AspisX1.core.cell.Ref.Insts.CoreOpsDerefDeref.deref` | S2TrustedSdkBorrow |
+| `AspisX1.core.option.Option.Insts.CoreCmpPartialEqOption.eq` | CoreOptionResultCombinators (HM-C) |
+| `AspisX1.core.result.Result.Insts.CoreCloneClone.clone` | CoreOptionResultCombinators (HM-C) |
+| `AspisX1.core.iter.traits.iterator.Iterator.any.default` | CoreIteratorAny |
+| `AspisX1.core.ops.range.Range.Insts.CoreCloneClone.clone` | TrustedStd |
+
+### Landing and handoff
+
+Landing review at `ec9d91af9c2`: `python3
+/Users/dominic/aspis-lead-infra/review_landing.py HEAD future-version`, exit 0.
+The trial merge is conflict-free and brings exactly two new Lean sources,
+one new receipt JSON and the appended Round 3 record. No files outside the
+allowed paths, no unsound constructs, no raised limits, no attribution lines.
+2/2 committed Lean sources have their exact hashes, clean exit-0 compile
+entries and X20 evidence; no exit-0 entry on either committed source contains
+an admission. The retired bind-first counter is informational. Full review
+stdout is retained in the new JSON. This final record-only update changes
+neither compiled source nor its assumptions.
+
+Established: exact source return-buffer nullifier = parsed model public
+nullifier, with the existing extraction nullifier equation and same accepted
+campaign replay interface. Retained assumptions are the emitted success
+branch, pinned external boundary and the explicit existing premises of the
+conditional campaign replay clause. No new assumption is added to the
+nullifier equality. Remaining blocker for the overall security target is
+composition with the Pool marker/state invariant and the other owning-lane
+obligations. The next deliverable belongs to STATE/P1-ACC's marker composition;
+the client derivation link remains separate.
+
+Status: target not yet established.
+
+## Lead review of round 3 (zk-11, 17 November 2026)
+
+Accepted. 2/2 clean in X20; 702 unchanged sources were matched to their receipts.
+- returned_nullifier_model (AspisPublishedNullifier.lean:99): on the accepted return-buffer route, bytes [72,104) of the returned form-5 result encode the nullifier whose field abstraction equals the decoded model public's `nullifier`.
+- returned_nullifier_accepted_replay (AspisCampaignPublishedNullifier.lean:17) adds the accepted replay and the successful-extraction equation to nullifierHash sk salt. It keeps those results' explicit premises.
+This is the theorem the STATE lane can cite, linking the Pool's marker invariant (no two committed spends share a nullifier) to rounds 1-2 (one note, one nullifier, under the adopted Poseidon2 assumption).
+The lane is PAUSED again; its deliverables are done. The composition into a "no double spend" statement belongs to the STATE lane. The client derive_nullifier link at dd3a383a63f remains for later.
+Status: target not yet established.

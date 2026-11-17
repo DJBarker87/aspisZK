@@ -5171,3 +5171,1118 @@ Accepted. 3/3 clean in X20; 214 unchanged sources matched to their receipts.
 The scope is the instrumented MODEL run. Conformance of Run/Event to the Rust prover, and the provider and path premises, remain open on the privacy side.
 Next, round 41, ONE deliverable: the same-site verifier-ledger comparison. That completes the sharper FreshKS bound, with Q_H·capMax instead of B·capMax, for the fixed observer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 41 — same-site verifier ledger and sharper FreshKS (17 November 2026)
+
+**Disposition (a): the actual selected verifier read is proved to lie in
+one verifierCharge40 ledger. The sharper FreshKS bound is established for
+the instrumented MODEL run with Round40.own fixed to PVSim.Round23.drawn.**
+No B*capMax occurs in the new bound. This is a model probability theorem,
+not Rust source refinement, a redirect-resistance endpoint, or a release claim.
+
+Read /Users/dominic/ZK/AGENTS.md completely, the worktree rules, the round-40
+lead review, and W/p0/rr/LEAD-NOTES.md. Merged origin/future-version FIRST
+(11e8cab0e92d774f633bfca44b98c61f0bb068e0, merge 075e34e387576793a0a3006aac48ca8912fd7e1a).
+After the focused proofs, merged the intervening unrelated landing at
+dfae0d4447e3a65bc04c839ebd99278183ccb9ac. The 217 reused source hashes
+are unchanged across that merge; no unchanged compile was repeated.
+Client pin remains **dd3a383a63f81e33cd14c9b36a846dd8580a1aa7**,
+client-side prover change, owner-approved. Read ASPIS-PIN-RECORD.md; no
+older client conformance or numerical pole fact is attributed to this pin.
+No Rust, emitted Lean, Aeneas library, existing model/game or old theorem
+was edited.
+
+**Out of scope: reuse k ≤ 8; the endpoint; Rust Run/Event conformance.**
+Provider, conditional-law and path instances remain named privacy-side
+obligations, exactly as in round 40.
+
+### The comparison and composed result
+
+AspisRR41SameSite.same_site_ledger (:113) takes the very site returned by
+Round36.attached_prefix_indexed. Its membership is in the recovered charged
+PREFIX, and its origin is read at that site's index in the actual operational
+trace. It proves membership of the SAME Site in the ledger scan, starting
+at the prior log length, and that the ledger score equals one.
+
+- game_no_verifier (:60) proves the prior game has no verifier-origin reads,
+  including refused/cached simulator work and sampler queries.
+- verifier_index_after_game (:80) therefore gives the lower bound on this
+  particular selected index. It is not a length-counting identification.
+- scan_suffix (:23) removes the prior segment while retaining this site's
+  absolute index, before-table, query address, answer and completion suffix.
+- ledger_output (:101) identifies the ledger's table with applyTrace on the
+  exact prior log and its log with the forty causal rows. Its membership
+  excludes terminal-only starts because the original member was a PREFIX site.
+- The final-attached classifier implies the causal classifier at that same
+  decoder completion. No hit elsewhere is substituted and no suffix-only
+  event is charged. ledger_at / ledger_mass in AspisRR41FreshBound (:25/:48)
+  transport this public observable to Round34.rr_verifier_one_charge.
+
+AspisRR41FreshBound.fresh_split (:72) uses the original complete-log FreshKS
+and SAME extractor coins, retaining collision and bank-failure alternatives.
+It replaces only the selected verifier arm by this proved ledger score.
+Its simulator arm retains the exact all-invocation drawn-root freshness;
+Round40.observer_gap_empty applies definitionally. The sharper bound in
+AspisRR41SharpFreshKS.sharper_freshKS (:60) is:
+
+```
+Pr_lazy,coins[FreshKS (Round40.own T)]
+  <= kappa(B+1111) + Q_H*capMax + verifierCharge40 + 2^-126
+       + simulatorTerm(B+1111) + samplerTerm(c_sample,Q_P)
+simulatorTerm(Q) = kappa(Q)
+samplerTerm(c_sample,Q_P) = (c_sample*Q_P)*capMax.
+```
+
+B bounds ALL prior read occurrences; all terminal reads remain present and
+in the collision budget. B appears only in collision terms. The simulator
+term is the round-35/37 kappa-only fresh simulator charge, instantiated to
+the round-40 fixed observer, not simulator work times capMax. Two collision
+allowances are EXPLICIT: the original KS collision and the simulator-origin
+collision. This round does not identify them or assert a single shared
+collision allowance. The sampler term remains explicit and is zero under
+the existing SamplerOracleFree specialization (c_sample=0). No sampler or
+simulator term is silently discarded. No extra 975*capMax occurs.
+
+The analysis-only coupled program (:20) executes observe T and records the
+existing NEW experiment on the SAME deterministic oracle. coupled_left/right
+prove its two exact marginal score laws via the existing oracle-program law
+extensionality. No independence, private-tape resampling, new oracle law,
+or equality of just acceptance decisions is used. This lets the collision
+and bank events retain their existing library distributions while preserving
+the operational snapshot and original extractor coins. Bank failure is bounded
+pointwise after fixing the entire received-word input by failure_small.
+
+### Hypothesis audit and scope
+
+Every hypothesis of sharper_freshKS is listed here; no new ledger-comparison,
+root-inclusion, small-FreshKS, event-coverage or output-factorization premise
+is assumed. All data arguments (including n, c, schedules, decoder, runs,
+code and adversary) are universally quantified.
+
+| Hypothesis | Meaning and justification |
+| --- | --- |
+| SamplerQueryCap sample c_sample | Existing round-31 named sampler query cap; source sampler instance still owed |
+| ChronologicalProviderFixed n c code | Existing round-26/37/40 named operational provider contract; source instance remains open |
+| ConditionalTableLawFixed (PVSim.Round23.simulator runs) n code | Existing round-37/40 named joint conditional lazy-table law; unchanged, not inferred from output equality |
+| SourcePathsFixed (PVSim.Round23.simulator runs) PVSim.Round23.drawn PVSim.Round23.path | Existing round-37/40 source-path contract, fixed draw and path functions; source instance remains open |
+| budget: every prior eval log length ≤ B | Existing total prior-read budget used by rounds 34/37, used ONLY for collision budgets; includes simulator and sampler work. B is not Q_H and is not asserted source-numeric |
+| work: hashCalls ≤ Q_H AND proverCalls ≤ Q_P on every operational run | ONE runtime adversary work cap and separate observation budget, as round 28/35; no structural HashLimit or second adversary-work cap |
+| DecoderPathsFixed for every reached invocation | Existing round-37/40 path-to-final-decoder attachment, now instantiated to exactWhole reconstructed from this snapshot; no arbitrary replacement final transcript |
+
+No hypothesis is discharged for the Rust prover by this work. No hypothesis
+was added that carries the requested verifier comparison or the resulting
+probability inequality. RootSplit.FreshKS, Round40.own, the extractor coins,
+shared lazy-oracle law and final statement carriers are unchanged. The old
+Round38.own_observer_fallback remains available for arbitrary unrelated
+observers; this new theorem specializes to the fixed instrumented model.
+
+For all new theorems, FULL statements/proofs and file:line indices are in
+[RR-LEAN-ROUND41-STATEMENTS.md](RR-LEAN-ROUND41-STATEMENTS.md). The deterministic
+helpers have only their displayed event/membership antecedents: scan_suffix
+has selected membership and an index lower bound; verifier_index_after_game
+has the actual origin at that index; same_site_ledger has prefix membership,
+that origin and the same-site final hit. fresh_split has prior budget and
+the original FreshKS event as its antecedent. ledger_at/ledger_mass have
+only exact erasure identity (derived for this operational experiment).
+run_seq_origins, run_lift_origins, game_no_verifier, ledger_output and both
+coupled marginal identities have no Prop premises. The private cover_score
+is elementary indicator union arithmetic; its event implication is supplied
+by fresh_split, not assumed by the top theorem.
+
+### Full compiler check
+
+The following is the FULL successful #check @sharper_freshKS output.
+Definitions behind its named hypotheses are unchanged and hash-matched by
+the reused input/closure records. The term definitions above expand its
+entire RHS; neither term contains B*capMax.
+
+```text
+sharper_freshKS : ∀ (B Q_H Q_P n c c_sample : ℕ) (sample : ℕ → Fin n → Program Bytes State Public),
+  SamplerQueryCap sample c_sample →
+    ∀ (runs : Public → History → Law PVSim.Round23.Run)
+      (code : Fin n → Public → History → Program Bytes State (JointCall PVSim.Round23.Run)),
+      ChronologicalProviderFixed n c code →
+        ConditionalTableLawFixed (PVSim.Round23.simulator runs) n code →
+          SourcePathsFixed (PVSim.Round23.simulator runs) PVSim.Round23.drawn PVSim.Round23.path →
+            ∀ (nc pc : ℕ → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder),
+              have P :=
+                erase
+                  (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] });
+              have T :=
+                VisitTrace.experiment D dV_aspisR33
+                  (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] });
+              have whole := Round35.exactWhole D (Round34.forgeryProver P);
+              (∀ (H : Bytes → State), (eval H P).1.length ≤ B) →
+                (∀ (H : Bytes → State),
+                    (eval H (erase T)).2.1.hashCalls ≤ Q_H ∧ (eval H (erase T)).2.1.proverCalls ≤ Q_P) →
+                  (∀ (H : Bytes → State),
+                      ∀ v ∈ (run H T).2.2.2,
+                        DecoderPathsFixed H (run H T).1 v.history v.call
+                          (PVSim.Round23.path v.publicInput v.history v.call)
+                          (ParsedAttachment.finalObserver (run H T).2.1.1.forgery (whole (snapshot H T)) v.history
+                            v.after)) →
+                    lazyMean (erase T) emptyTable (HonestIdeal.coinScore (RootSplit.FreshKS (Round40.own T))) ≤
+                      BinCombinedMerkleCollision.kappa (B + 1111) + ↑Q_H * AspisPerStep.RowStarts.capMax +
+                              AspisRowStarts40.verifierCharge40 +
+                            1 / 2 ^ 126 +
+                          simulatorTerm (B + 1111) +
+                        samplerTerm c_sample Q_P
+```
+
+### X20 validation, receipts and unchanged evidence
+
+Compiled the smallest changed module, then its dependent event bridge,
+then the composed theorem, with one scope at a time. Every launch checked
+W/p0/HOLD and found CLEAR. Each command used:
+
+```
+FV_CAP_G=8 bash W/fv_slot.sh <attempt> 240 bash -c '<recorded command>'
+LEAN_PATH=W/p0/rr/objs-x20:$(cat W/p0/rebuild-x20/final/lean_path_verifier_bind.txt)
+lean -j1 -M7000 -DElab.async=false -o W/p0/rr/objs-x20/<module>.olean.new W/p0/rr/src/<module>.lean
+```
+
+| Clean final target | Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- | --- |
+| AspisRR41SameSite.lean | rr-r41-site-6 | 0 | 0:04.26 | 4422448 | 0 |
+| AspisRR41FreshBound.lean | rr-r41-mass-1 | 0 | 0:01.95 | 4414744 | 0 |
+| AspisRR41SharpFreshKS.lean | rr-r41-sharp-3 | 0 | 0:02.01 | 4439528 | 0 |
+
+Source base revision for these compiles is
+075e34e387576793a0a3006aac48ca8912fd7e1a; exact changed-source hashes and
+successful attempts are in [RR-LEAN-ROUND41-FINAL.json](RR-LEAN-ROUND41-FINAL.json).
+All ten attempts, including seven local elaboration/printing corrections,
+are retained in [RR-LEAN-ROUND41-COMPILES.json](RR-LEAN-ROUND41-COMPILES.json),
+with full commands, source hashes/revision, LEAN_PATH, exit, wall, peak RSS,
+swap, cgroup peak/events, admission reservations and printed axioms. Failed
+attempts are not counterexamples or accepted proof evidence; no memory kill
+occurred. Successful objects were renamed into the fresh X20 overlay.
+
+All 13 public new theorem audits contain exactly propext, Classical.choice,
+Quot.sound. No emitted external axiom occurs; no new axiom, trust row,
+structure/class certificate, or forbidden reduction mechanism was introduced.
+X20 path hash was rechecked as
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2.
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0; actual admission/peak
+receipts are preserved for every attempt. Lane footprint is 33,624 KiB.
+
+[RR-LEAN-ROUND41-REUSE.json](RR-LEAN-ROUND41-REUSE.json) verifies 217 unchanged
+sources against their existing receipts: 217 MATCH, zero differences. It
+cites the X20 rebuild coverage and the round-34/35/36/37 focused receipts,
+then round-38/39/40 evidence, including the exact clean round-40 attempts
+rr-r40-leaf-1, rr-r40-instrumented-1 and rr-r40-fixed-1. In particular,
+rr-r34-verifier-1 supplies the one-charge mass, rr-r36-attached-1 the exact
+selected prefix site, rr-r35-snapshot-2 the paid/sampler/simulator mass joins,
+and round 37's simulator association retains its original premises. The
+fixed observer and byte-identical Instrumented/LeafInstance sources retain
+round 40's lead-accepted provenance. No unchanged full regression, Rust/SBF
+build, privacy suite or full manifest replay was repeated or claimed.
+This is focused model validation, not a coherent release rebuild.
+
+Remaining blocker: the source/provider/law/path instances at the client pin,
+plus the separately scoped reuse and endpoint obligations. Next deliverable:
+prove the separately assigned per-instance reuse count k ≤ 8, or discharge
+those privacy-side source contracts when assigned; neither is claimed here.
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
+
+### Round 41 landing review
+
+`review_landing.py HEAD origin/future-version` at 3b26f9c32b9 against
+dfae0d4447e3a65bc04c839ebd99278183ccb9ac exited 0. All 3/3 new Lean
+sources have clean hash-matched X20 compiles; no forbidden constructs,
+raised limits, missing source hashes or exit-zero compiler recovery output.
+All 13 public theorem audits use only the three logical axioms. Failed
+elaboration attempts are preserved separately and never used as final evidence.
+Only the requested record append modifies an existing file. Full output is
+[RR-LEAN-ROUND41-LANDING.json](RR-LEAN-ROUND41-LANDING.json). Subsequent changes
+save only this review receipt and paragraph. This validates the sharper
+instrumented MODEL bound, not Rust Run/Event conformance or the RR endpoint.
+Status: target not yet established.
+
+## Lead review of round 41 (zk-11, 17 November 2026)
+
+ACCEPTED, disposition (a). 3/3 clean in X20; 217 unchanged sources matched to their receipts.
+I read sharper_freshKS (AspisRR41SharpFreshKS.lean:60). For the instrumented model run with the fixed observer PVSim.Round23.drawn:
+  FreshKS ≤ kappa(B+1111) + Q_H·capMax + verifierCharge40 + 2^-126 + simulatorTerm(B+1111) + samplerTerm(c_sample, Q_P),
+with simulatorTerm = kappa (no capMax) and samplerTerm = c_sample·Q_P·capMax under SamplerQueryCap (0 under the oracle-free alternative).
+- There is NO B·capMax. The simulator-start charge that threatened a Q_H ≥ c_P·Q_P condition is gone. B appears only inside kappa (quadratic over 2^256).
+- The verifier is charged once (round 34).
+- The budgets are B (total), Q_H and Q_P (role-counted).
+The NAMED premises are open, all on the privacy side: ChronologicalProviderFixed, ConditionalTableLawFixed, SourcePathsFixed and DecoderPathsFixed, each a Fixed premise over source definitions with guards from round 23. Rust Run/Event conformance is also open.
+Remaining for RR_honest: reuse with k ≤ 8 (one charge per commitment instance, m ≤ 264·k), then the endpoint with its full region.
+Next, round 42, ONE deliverable: per-instance provenance proving k (target k ≤ 8), with the coverage figure stated next to it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 42 — per-instance provenance, k ≤ 8 (17 November 2026)
+
+ONE deliverable: the per-instance call-count audit. **k ≤ 8 is not derivable
+from the current model.** It is not asserted as a new premise. The precise
+missing wallet/source fact is below. Status: target not yet established.
+
+### Inputs and scope
+
+Merged origin/future-version, fast-forward a8f47924505 → 3796282f065, before
+work. Read the round-41 lead review immediately above and host
+W/p0/rr/LEAD-NOTES.md, including the corrected k≤42 coverage threshold.
+Client reading is pinned to dd3a383a63f81e33cd14c9b36a846dd8580a1aa7
+(client-side prover change, owner-approved); exact source hashes are in
+RR-LEAN-ROUND42-INPUTS.json. No Rust or emitted Lean changed.
+Out of scope: the endpoint; Rust conformance; the privacy-side Fixed premises.
+No claim about those obligations is closed by this round.
+
+### What is proved, and the obstruction
+
+AspisRR42InstanceProvenance.lean:14 defines savingCalls by filtering a finite
+set of distinct call numbers for an actual Repaired.CompletionEvent.save with
+the selected CommitmentId. k is its cardinality. This counts proving CALLS
+that save, not attempts, root values, or number of saved leaves.
+
+- arbitrary_call_count:19: for every n, id, root and label, n distinct call
+  traces each containing the same single save have k=n. No hypotheses.
+- repeated_saves_immutable:25: n repetitions of that save satisfy BOTH global
+  SavedRootUnique and SavedLabelUnique. No hypotheses. Repeated calls are
+  compatible with these two laws; immutability does not prove provenance.
+- original_union_bound:45: the union of original positions over saving calls
+  has m≤264·k, CONDITIONAL on each such call contributing ≤264 positions.
+  The only Prop hypothesis is perCall, the S2+ / four-point pullback envelope
+  named in the brief. This generic finite-union result does not attach that
+  envelope to source saves. Full statements/proofs are in
+  RR-LEAN-ROUND42-STATEMENTS.md, with compiler-expanded types in COMPILES.json.
+
+The counterexample concerns what the KEY and immutability laws imply; it is
+not claimed to satisfy every privacy-side Fixed premise or to be a client
+execution. It suffices to refute inferring a call cap from those laws alone.
+The fixed observer/call-law attachment remains open, as in round 41.
+
+The round-23 CommitmentId is exactly { attempt : Nat, tree : Fin 3 }
+(AspisRR23Carriers.lean:67); it has neither an entry-call coordinate nor a
+proved global interpretation of attempt. CompletionAdmissible equates local
+observers (AspisRR23Observers.lean:95-98). Neither that equality nor
+ImmutableCompletion32 asserts disjoint instance ownership ACROSS calls.
+The game and round-41 theorems quantify over supplied code; their call counter
+is not proved to be the attempt number stored in save events. Renaming an
+attempt Nat to a global identifier would not establish that missing join.
+
+### Required wallet fact: W-INSTANCE-OWNERSHIP (open requirement)
+
+For the production publication entry, instrument every newly constructed
+C1/C2/folded tree with its generation provenance: (entry invocation, entered
+attempt, tree kind). The wallet must use the production entropy provider and
+durable E2 reservation ledger, including across restarts and P1 re-proofs;
+never resume a cached tree/mask/salt family to obtain a different opening
+schedule, or publish internal/rejected attempt openings. Prove the following
+source-to-model EVENT attachment, rather than assuming a numeric k cap:
+
+1. Every saved position has the provenance of the tree actually constructed
+   by that invocation/attempt; the round-23 attempt coordinate encodes a
+   globally unique generation, or provide an explicit injective encoding of
+   the full provenance into it. Distinct tree generations remain distinct
+   instances even if their roots coincide; do not assume root injectivity.
+2. Each entered retry rebuilds the commitment backend with newly reserved
+   nonce and fresh masks/salts; no tree/opening cache is carried to a later
+   attempt or entry call. Every re-proof gets a new generation. Fresh random
+   bytes alone are not a deterministic distinct-root theorem: any alias or
+   collision needed for root-based coverage needs its separate charged event.
+3. A refused attempt returns no published bytes/openings and creates no
+   adversary-visible saved-position contribution. Distinguish private
+   internal work from published openings. Attach this to the fixed completion
+   observer, including every guard3/guard4/error return and the outer upload
+   path. An already published proof may be rebroadcast unchanged; it adds no
+   new positions. Its original save provenance must be retained.
+
+These facts yield at most ONE distinct saving call per generation (k≤1,
+hence ≤8), without a campaign Q_P cap. Alternatively a bounded cross-call
+reuse design must prove its durable ownership/schedule policy permits at most
+eight DISTINCT saving calls per instance; ATTEMPT_CAP=8 does not prove that.
+Do not add a structure carrying k≤8 as a substitute for this event proof.
+
+HW-SPEC K1-K3 and C1-C3 concern note generation/compiler-domain retries;
+they do not identify proving-tree instances. R1 requires fresh masks/salts
+per internal attempt, R2 forbids failed-call publication, P1 requires fresh
+randomness for re-proof, and E1''/E2/E3 supply address nonce generation,
+durable no-reuse and OS entropy. P/OPEN-P allows unbounded re-proofs per spend.
+Together these are the intended wallet requirements, but no theorem here
+connects them to the model's CompletionId/save inventory. W-INSTANCE-OWNERSHIP
+makes that missing connection explicit for the wallet now being built.
+
+At client pin dd3a383a63f, prover.rs:293 reserves/builds attempt material;
+:325 constructs fresh semantics; :450-451 derives folded salts/leaves;
+:460 returns before :466 publish_compact on guard4 failure. Guard3 refusal is
+:1403-1404, mapped via semantic_error (:398 onward) to Rejected. The retry
+core (:943-962) checks the local cap, asks provider.attempt_secrets(k), returns
+on success and recurses on Rejected. This is SOURCE READING, not a Lean
+refinement. It supports the refusal shape but proves neither the provider's
+freshness for arbitrary callers nor the observer's cross-call id provenance.
+The guard4 predicate itself has no publication callback. No runtime or Rust
+suite is claimed.
+
+### Coverage next to the unproved cap
+
+Proved generic envelope: m≤264·k. Conditional coverage expression:
+
+    C(264k,22) / C(2^18,22).
+
+**k≤8 remains OPEN**; at k=8, m≤2112 and the exact expression is
+C(2112,22)/C(262144,22), whose log2 is
+−153.18039100063401801115173795829621496650974809442464… .
+If ownership establishes k≤1, m≤264 and log2 coverage is
+−220.32015143740941838153540618898297185993516435677767… .
+The expressions are exact; the displayed logarithms are rounded numerical
+evaluations, not exact terminating decimals or Lean real-number theorems.
+INPUTS.json retains exact numerator/denominator integers and the 85-digit
+calculation. k=42 gives −100.4211503346225…; k=43 gives −99.6736091578114… .
+Thus the coverage term alone fits 2^-100 only through k=42, as ruled by the
+lead. It must share the per-query budget with the other terms; this round
+makes no endpoint claim. The campaign factor T≤Q_H+1 multiplies coverage;
+normalizing by that adversary-query denominator leaves coverage itself.
+
+### Validation and reuse
+
+Smallest and only changed module compiled in X20 through fv_slot with HOLD
+checked before each launch. All new top theorems have #print axioms. Final
+rr-r42-instance-2: exit 0, wall 0:01.67, peak RSS 4,392,488 KiB, swap 0;
+source revision b2996714caa; SHA256
+e04410da9095637644662280b93f9628278d0673d881de51341b9f671309ca60.
+Axioms: arbitrary_call_count and original_union_bound use only propext,
+Classical.choice, Quot.sound; repeated_saves_immutable uses only propext.
+No emitted externals or new axioms. Full command, exact LEAN_PATH, source
+hash/revision, resource/admission receipts and expanded statements are in
+RR-LEAN-ROUND42-COMPILES.json. MemoryHigh=6 GiB, MemoryMax=8 GiB,
+MemorySwapMax=0. The first draft failed solely because an unqualified
+CompletionTrace resolved to the older carrier; the retained failed receipt
+is not accepted evidence. Qualification fixed it; no limits changed.
+Reused unchanged predecessor objects by reference on the existing X20 rr
+source-built overlay and pinned rebuild path. No object tree copied, no
+package/full-manifest replay, no old environment, and no Rust/privacy replay.
+
+Remaining blocker/next deliverable: the wallet generation-to-save event
+attachment W-INSTANCE-OWNERSHIP, then instantiate k and the coverage term.
+The endpoint and all round-41 source/Fixed obligations remain deferred.
+Status: target not yet established.
+
+Round 42 landing review: `review_landing.py` at 9d26893b1e0 against
+origin/future-version 3796282f065: 1/1 clean exit-0 and X20 compiles; no
+unsound additions, raised limits or out-of-scope paths. The retired bind-first
+check reports 0; the binding X20 check passes. See RR-LEAN-ROUND42-LANDING.json.
+
+## Lead review of round 42 (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X20.
+- Proved: the conditional envelope m ≤ 264·k.
+- Proved, as a negative result: commitment-instance keys and immutability ALONE allow arbitrarily many saving calls per instance. So k ≤ 8 does NOT follow from the model, and the record does not assert it.
+- Conditional on k ≤ 8, the coverage is C(2112,22)/C(262144,22), log2 ≈ -153.18.
+The missing fact is a WALLET requirement, W-INSTANCE-OWNERSHIP: every saved position has the provenance of a tree freshly constructed by that invocation and attempt; trees, masks and salts are never resumed; production entropy and the durable E2 reservation ledger are used, including across restarts and re-proofs. This goes to the other lead, who runs the production wallet build with HW-SPEC as its requirements (owner decision 2B). If the wallet meets it, each instance is saved by one generation, i.e. k = 1, with a coverage of about 2^-220.3.
+Next, round 43, ONE deliverable: the RR_honest ENDPOINT, with k as a PARAMETER. Compose sharper_freshKS (round 41), the root split, the Reused branch with m ≤ 264·k, and the coverage term into one absolute and one normalised bound. Give the exact admissible region in (Q_H, Q_P, c_P, k, poleCap), and instantiate it at k = 1 and k = 8 with poleCap = 1088. W-INSTANCE-OWNERSHIP and the privacy-side Fixed premises appear as named hypotheses.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 43 — endpoint prerequisite audit (17 November 2026)
+
+**The requested RR_honest endpoint is not established.** The round-41
+FreshKS bound and round-42 conditional finite-union envelope do not yet
+supply the ReusedAccept probability bound. Keeping k symbolic removes the
+need to discharge the wallet call cap; it does not discharge the remaining
+probability/event joins. No new small-event premise, numeric k cap, or
+structure carrying the desired endpoint was introduced.
+
+Merged origin/future-version first: already up to date at d8bc2c1b761.
+Read the lead review of round 42 and W/p0/rr/LEAD-NOTES.md. The client pin is
+dd3a383a63f81e33cd14c9b36a846dd8580a1aa7 (client-side prover change,
+owner-approved). RR-LEAN-ROUND43-INPUTS.json records its three prover source
+hashes, checked again against git objects, and exact numerical inputs.
+No Rust, emitted Lean, model definition or existing theorem was edited.
+
+### What the complete statements actually establish
+
+The full compiler output is printed in RR-LEAN-ROUND43-STATEMENTS.md, with
+identical output and resource receipts in RR-LEAN-ROUND43-COMPILES.json.
+AspisRR43EndpointAudit.lean:7-20 requests every check and axiom audit below.
+It is an audit module, not an endpoint declaration. There is consequently
+no full #check for a round-43 RR_honest endpoint to claim or map.
+
+| Declaration and source | Established | Missing consumption step |
+| --- | --- | --- |
+| Round41.sharper_freshKS, AspisRR41SharpFreshKS.lean:60 | Fixed instrumented FreshKS mass bounded by kappa(B+1111) + Q_H*capMax + verifierCharge40 + 2^-126 + simulatorTerm(B+1111) + samplerTerm(c_sample,Q_P) | No ReusedAccept, WHSuccess or real-world density bound |
+| RootSplit.root_split_score, AspisRRRootSplit.lean:38 | Pointwise honestTest <= FreshKS score + ReusedAccept score + WHSuccess score | Two residual masses must still be bounded |
+| RootSplit.RR_honest_round7_split, AspisRRRootSplit.lean:80 | Real-model mass <= F*(fresh mass + reused mass + WH mass + Y), under PublicHybridDensity | Its idealRunFamily is not the VisitTrace instrumented run without a law/projection join; PublicHybridDensity remains an independent premise |
+| Round42.original_union_bound, AspisRR42InstanceProvenance.lean:45 | Historical finite union has m <= 264*k conditional on perCall; k is cardinality of actual savingCalls | No accepted-event inclusion, conditional Q22 law, root-alias charge or missing-label preimage estimate |
+| Round33.coverage_campaign, AspisRR33CoverageKernel.lean:48 | Sum of abstract normalized conditional uniform subset kernels <= (Q_H+1)*coverage88 | Not ReusedAccept. Existing theorem is at m=88; replacing 88 by 264*k is counting, not an event attachment |
+| RootCoverage.aspis_reused_root_opening_bound, AspisRRRootCoverage.lean:86 | Finite uniform envelope <= C(m,22)/C(262144,22) + Q/2^256 for ONE uniform SHA-256 label and a bounded guess set | Accepted reuse inclusion, chronological uniformity and multiple-label/path union accounting remain open |
+| CostedPreimage.extracted_preimage, AspisRRCostedPreimage.lean:58 | A given extracted witness supplies a nullifier preimage, with a supplied work bound | Neither a whole-experiment reduction nor a numeric WHSuccess bound |
+
+This is not a counterexample to the intended client or to the proposed
+conditional endpoint. It identifies unproved joins. In particular,
+W-INSTANCE-OWNERSHIP concerns provenance and k, not the conditional law of
+forged opening positions or the costed nullifier-preimage reduction. It
+cannot be used as an assumption of all three conclusions.
+
+### Correction to earlier hybrid-loss reporting
+
+The full elaborated #check of RR_honest_round7_split and
+honest_public_campaign_transport puts Y = sum_j(epsilonSim_j + epsilonErase_j
++ epsilonAlias_j) INSIDE the campaign pole multiplier. The round-35 prose
+above (and its honestFallback expression) described Y outside. That
+expression is not justified by these transport theorems. Supersede that
+reporting for endpoint work: use F*(idealBound + Y), or prove a sharper
+weighted-loss formula. This is a reporting correction, not a change to the
+contract or model. A focused recompile of the exact committed RootSplit
+source confirms the elaboration and accepted axioms; there is no cached
+source/object discrepancy.
+
+### Absolute/normalised accounting and why no five-parameter region follows
+
+Write A=capMax, V=verifierCharge40, B=Q_H+c_P*Q_P for the oracle-free
+sampler cost specialization (c_P must bound the SELECTED simulator code,
+not an unrelated real-client entry). The existing fresh estimate is
+
+    E = 12*(B+1111)^2/2^256 + Q_H*A + V + 2^-126.
+
+There are TWO kappa allowances, including simulatorTerm; both must be
+retained. With a quantitative sampler, use
+B=Q_H+c_P*Q_P+c_sample*Q_P and add c_sample*Q_P*A. Turning the source
+cost into this B also needs the operational prior-log cost proof. Round 41
+itself accepts the explicit prior-log bound, rather than proving a concrete
+client c_P. No new prior-log bound was assumed here.
+
+Let R and W be the ACTUAL reused and WH masses of the same ideal run, and
+Y the actual summed hybrid losses. The existing split has the absolute
+form F*(fresh mass + R + W + Y), conditional on its stated density premise.
+After a law join allowing E to replace the fresh mass, its arithmetic test
+would be exactly
+
+    F*(E+R+W+Y) <= (Q_H+1)/2^100,
+
+or equivalently
+
+    12*(B+1111)^2 <= 2^256 *
+      ((Q_H+1)/(2^100*F) - Q_H*A - V - 2^-126 - R - W - Y).
+
+Normalization divides the entire bound by Q_H+1, including at Q_H=0;
+Q_P is free observation count and is never included in that denominator.
+The contract range also retains Q_H<=2^150. This displayed test is an
+all-term algebraic template, NOT a theorem of the requested five-parameter
+region: R,W,Y have no proved instantiation as functions of those five
+parameters in these prerequisites. No zero loss, omitted preimage term,
+Q_H>=c_P*Q_P shortcut or zero-WH substitution is licensed.
+
+If a proved reuse attachment eventually gives
+R <= (Q_H+1)*rho(k) + L, where rho(k)=C(264*k,22)/C(262144,22), then the
+NORMALISED reuse contribution is F*rho(k) + F*L/(Q_H+1). L must include
+every missing-label/alias/sampler charge required by that attachment.
+The exact region would subtract (Q_H+1)*rho(k), L, W and Y from the margin
+above. Without their estimates there is no exact region solely in
+(Q_H,Q_P,c_P,k,poleCap), nor absolute/normalised endpoint figures at k=1,8.
+Reporting the coverage component as the whole endpoint would silently
+discard precisely the terms this brief requires computing.
+
+### Pole and coverage component figures (not endpoint figures)
+
+N=2^256, q=(2^31-1)^4, c=ceil(N/q), delta(poleCap)=poleCap*c/N,
+F(poleCap,Q_P)=(1-delta(poleCap))^(-8*Q_P). The exact pole domain is
+poleCap*c<N. At poleCap=1088, delta is approximately
+5.115751424307425e-35 = 2^-113.9125371561; the exact integer multiplicity
+is 5444517880876220229045745149051146347265. The model arithmetic does not
+attach raw chi, fresh squeeze, or the source slot set. The reported emitted
+1088 cardinality evidence was at ea976ef67b6; this audit does not reattribute
+that proof to dd3a383a63f or claim a fresh emission replay.
+
+| k | m upper | Exact coverage per candidate | Coverage per adversary query before pole | After pole, conditional on the missing joins |
+| --- | --- | --- | --- | --- |
+| 1 | 264 | C(264,22)/C(262144,22) | 4.753634299697613e-67, log2=-220.3201514374 | F(1088,Q_P) times preceding figure |
+| 8 | 2112 | C(2112,22)/C(262144,22) | 7.728719778096229e-47, log2=-153.1803910006 | F(1088,Q_P) times preceding figure |
+
+The absolute coverage campaign allowance is (Q_H+1)*rho(k), before F.
+The exact fractions and 85-digit rounded evaluations are in INPUTS.json.
+These are numerical evaluations, not new Lean probability theorems. In
+particular k<=42 for coverage alone is not an endpoint admissibility test.
+
+### Hypotheses, samplers and guard mapping
+
+The following enumerates all premises of the audited FreshKS theorem and
+all additional existing obligations required by the proposed endpoint.
+Data binders (programs, decoder, adversary, observer, types, seeds, costs)
+are not assertions of conformance. No new endpoint hypotheses were added.
+The repaired round-23 guard interfaces supersede the old round-19 ones.
+
+| Premise / sampler | Guard-table role and status |
+| --- | --- |
+| ChronologicalProviderFixed n c code | Existing causal provider guard; retained for sharper_freshKS. Not a real-to-ideal density law |
+| ConditionalTableLawFixed (PVSim.Round23.simulator runs) n code | Existing shared-table law guard; retained for sharper_freshKS |
+| SourcePathsFixed simulator PVSim.Round23.drawn PVSim.Round23.path | Existing source-root/path guard; retained for sharper_freshKS |
+| DecoderPathsFixed for every reached invocation with exactWhole/finalObserver | Existing decoder path guard; retained for sharper_freshKS |
+| SamplerQueryCap sample c_sample | Existing quantitative sampler guard; retained for sharper_freshKS |
+| prior eval log length <= B | Explicit pre-verifier cost premise of sharper_freshKS; includes simulator and sampler reads |
+| work: hashCalls<=Q_H and proverCalls<=Q_P for every H | The ONE operational adversary work ledger of sharper_freshKS, same Q_H used in normalization; no added HashLimit |
+| W-INSTANCE-OWNERSHIP | Named WALLET source requirement from round 42; intended source of k, not a numeric k<=8 premise. Discharge out of scope |
+| S2PlusFixed / CompletionAdmissible / saved-root and saved-label immutability / perCall four-point envelope | Coverage/save attachment obligations; cardinality alone does not give ReusedAccept inclusion |
+| PoleSetBound poleCap and PoleSetAdmissible | Named source slot cardinality/association; model pole range is poleCap*c<N |
+| PoleAfterCommitFixed and ChronologyAdmissible | Existing chronology guard and independent source observer equalities; do not by themselves prove conditional chi freshness or density |
+| PublicHybridDensity, hdelta0, hdelta1, nonnegative losses, CallLimit, ValidSample | Actual additional premises in the full round-7 #check; the four privacy-side Fixed premises do not eliminate them. Connection to the instrumented ideal run and its budget is open |
+| HonestCompilerIdentities on Rspend+/ModelRel | Existing named compiler domain obligation; not replaced by generic ValidSample |
+| SamplerOracleFree (alternative) | Required specialization for a five-cost-parameter formula with c_sample=0; not a consequence of SamplerQueryCap at positive cap |
+| Honest note/key sampler | HW independent uniform canonical key and salt law, owner and salt may be given; valid note/compiler-domain sampling, encryption coins independent. OS entropy/rejection sampler attachment is separate. CostedPreimage defines this ideal law but does not bound WHSuccess |
+| Conditional Q22 subset sampler | Uniform without replacement given the pre-candidate history, root selection and historical opened union; count of candidates <=Q_H+1. Finite kernel theorems assume weights/normalization; attachment to accepted reuse is open, including scan exhaustion |
+| Missing-label sampler | Uniform fresh SHA-256 label conditional on pre-guess history; multiple-label/path union and root aliases need charges. Do not use 2^-256 for Poseidon2 labels |
+| Raw-chi sampler | 256-bit raw digest with reduction multiplicity c, fixed witness/lambda poles, fresh squeeze after commit. Cardinality and order are insufficient for a cached challenge |
+| KS/bank private coins and opening samplers | Existing finite independent extractor/bank coin means and field opening-answer laws; sharper_freshKS retains 2^-126. The separate query-scan allowance cannot be inserted or discarded without its event attachment |
+| Finite seed/tape and law projection | Round-7 [Fintype Tape] [Nonempty Tape], nc/pc scheduling and ValidSample; needs same-law attachment to VisitTrace. Analysis-only PVSim run is not an adversary-visible tape |
+
+The joint abort toy does not discharge S1 for the intended nontrivial real
+provider. The established abort/violator guards remain tests of the Props,
+not proof that the intended instance satisfies them. In particular no new
+wrapper grouping these open premises was used to suggest discharge.
+
+### Validation, scope and handoff
+
+Two focused X20 compiles ran sequentially; HOLD checked before each. No
+package/manifest replay, runtime suite, Rust suite or emitted-source build.
+Unchanged dependency objects were reused by reference on rr/objs-x20 plus
+the pinned rebuild path. No retired overlay or copied object tree was used.
+
+- rr-r43-audit-1, AspisRR43EndpointAudit.lean, source revision b694bbf3a49,
+  SHA256 a7bb3f63734792417e6114c6f29ff04dde7097205315aec3ba4376ab4f2b8565:
+  exit 0; wall 0:01.68; peak RSS 4,405,384 KiB; swap 0.
+- rr-r43-root-source-1, exact committed AspisRRRootSplit.lean compiled in the
+  lane as AspisRR43RootSplitSource.lean, same revision,
+  SHA256 2e814392255dfcd55c9040c4c1d3a046d155d43000975af422cb4c372e7917ff:
+  exit 0; wall 0:01.81; peak RSS 4,397,824 KiB; swap 0. Output isolated under
+  lane quarantine; no dependency object was replaced.
+
+Every audited declaration prints only propext, Classical.choice, Quot.sound.
+No new top theorem, new axiom or emitted external. Both receipts include
+exact command, source revision/hash, full LEAN_PATH, admission reservation,
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0, cgroup memory peak,
+wall time, RSS and swap. Round-42 provenance proof evidence is reused from
+RR-LEAN-ROUND42-COMPILES.json; no unchanged proof rerun was needed.
+
+Out of scope: **Rust Run/Event conformance; discharging
+W-INSTANCE-OWNERSHIP (wallet work).** These are not claimed closed.
+
+Remaining blocker and next deliverable: prove the instrumented
+ReusedAccept-to-conditional-Q22/missing-label event partition with the
+264*k historical envelope, then the same-law hybrid and costed WH joins.
+The round-43 endpoint and exact five-parameter admissible region remain
+unestablished; no unconditional per-query security figure is reported.
+Status: target not yet established.
+
+Round 43 landing review at bb49b75280e against d8bc2c1b761: 1/1 changed
+Lean files cleanly compiled in X20; no unsound additions, raised limits or
+out-of-scope paths. Retired bind-first check is informational (0); X20 is
+the binding check and passes. Exact output: RR-LEAN-ROUND43-LANDING.json.
+The review validates this prerequisite audit, not the missing endpoint.
+
+## Lead review of round 43 (zk-11, 17 November 2026)
+
+Accepted as an honest NEGATIVE endpoint round. 1/1 clean in X20. RR_honest is NOT established, and no five-parameter region or per-query figure is claimed. The audit table maps each component. THREE joins are missing:
+(1) ReusedAccept: inclusion of the accepted-reuse event in the coverage kernel, at m = 264·k with the conditional Q22 law. The round-33 kernel is at m = 88, and replacing 88 by 264·k needs the inclusion, not just the arithmetic.
+(2) The instrumented HYBRID LAW: RR_honest_round7_split's idealRunFamily is not yet the VisitTrace instrumented run (PublicHybridDensity attachment).
+(3) Quantitative WHSuccess: a whole-experiment reduction with a numeric bound. extracted_preimage gives a nullifier preimage for a given witness. For the Poseidon2 owner key and nullifier, the bound must use the owner's ADOPTED Poseidon2 assumption (NULLIFIER-BIND-1 class, 17 November), NOT 2^-256. The record warns about this correctly.
+Reporting correction, accepted: the hybrid losses Y = Σ_j(εSim_j + εErase_j + εAlias_j) sit INSIDE the pole factor, i.e. F·(idealBound + Y). Earlier prose that put Y outside is superseded. This is a reporting fix; the contract and model are unchanged.
+Next, round 44, ONE deliverable: join (1), ReusedAccept ≤ (Q_H+1)·C(264k,22)/C(2^18,22) + its alias and label terms, for the instrumented run.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 44 — generalized kernel and receipt attachment; join (1) remains open (17 November 2026)
+
+**The one requested deliverable is not completed.** No theorem in this round
+establishes `Pr[ReusedAccept] <= (Q_H+1)*C(264*k,22)/C(262144,22)` plus
+named alias and label charges for the instrumented execution. In particular,
+the generalized kernel below is not presented as the accepted-event inclusion.
+The outstanding step is a proof obligation, not a newly adopted assumption.
+
+Merged `origin/future-version` first, fast-forward from bc37cbfb855 to
+85498159faf733755af0860d0af2ccc0f3aa5b3a. Read the round-43 lead review
+immediately above and the host's rr/LEAD-NOTES.md. Client pin remains
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (client-side prover change,
+owner-approved). Rechecked all three client source hashes from
+RR-LEAN-ROUND43-INPUTS.json against that pin's git objects: prover.rs
+`a2aaa87289f28290a564df7c5449a850bcd3eb3a4f2981a16b529dcaacef3605`,
+prover_guard3.rs
+`19495133547c00b589dd28a5e91760df57b0a50ff14e4e3423287177ae475825`,
+prover_guard4.rs
+`59c22b529ff8051b428842473e3e182a2bd9fb6e7311a73cfd2851027a1d536e`.
+No Rust, emission, existing Lean theorem or model definition was changed.
+
+### Exact claims and all hypotheses
+
+All new declarations are in `lean/refine/AspisRR44CoverageKernel.lean`.
+SHA256: `e4a3861659494ddea002dc048d3637b05d32b79d16753b10d18aef049cc2f149`.
+RR-LEAN-ROUND44-STATEMENTS.md contains the complete elaborated statements
+and axiom prints from the final clean compilation. The finite kernels use
+rational weights, as round 33 does; they are not yet the lazy probability
+law of VisitTrace.
+
+| Declaration, file line | Established | Every propositional hypothesis and justification |
+| --- | --- | --- |
+| coverage_nonneg, :22 | C(264*k,22)/C(262144,22) is nonnegative for every natural k | None |
+| coverage_le, :27 | The uniform-subset coverage fraction for one union is at most coverage k | opened.card <= 264*k; the historical-envelope premise, to be obtained from round 42 after instance/union attachment |
+| conditional_coverage, :39 | The same bound averaged over arbitrary normalized pre-candidate histories | Nonnegative weights; sum of weights = 1 (finite conditional probability kernel); each selected union has cardinality <=264*k (historical envelope). History is finite. Root choice and opened union are data fixed by that history |
+| coverage_campaign, :61 | Sum of those conditional kernels <= (Q_H+1)*coverage k | candidates.card <= Q_H+1 (named candidate budget); nonnegative, normalized weights per candidate (conditional kernels); cap for each selected union (historical envelope). History is finite. No independence between histories or candidates |
+| sha256_envelope, :83 | The existing single-uniform-SHA-label envelope <= coverage k + Q/2^256 | G.card <= Q (finite guesses); opened.card <=264*k (historical envelope). G contains Fin(2^256) labels. Calls RootCoverage.aspis_reused_root_opening_bound explicitly |
+| accepted_reuse_receipt, :101 | For the SAME deterministic VisitTrace execution and fixed Round40.own observer, accepted reuse supplies a parsed committed tree root and an actual invocation whose draw observer contains that root | ReusedAccept on that exact execution, the antecedent being decomposed. No source conformance, save membership, coverage, event-inclusion or probability-bound premise. H, T and extractor coins are data |
+
+`coverage k` is defined at :17. k remains an arbitrary natural parameter;
+no k=1, k<=8 or numerical k cap is assumed. The intended source of its
+instance interpretation remains W-INSTANCE-OWNERSHIP. Round42.original_union_bound
+is unchanged and its evidence is reused; this round does NOT infer an
+instance identity merely from a received root value.
+
+These are model counting and deterministic observer lemmas, not emitted-code
+refinements or a composed security theorem. The SHA specialization is ONLY
+for one uniform SHA-256 label. It is neither a multi-path preimage estimate
+nor a bound for Poseidon2 labels. No 2^-256 term is attributed to Poseidon2.
+
+### Why the event join is still missing
+
+The actual receipt theorem follows RootSplit.ReusedAccept -> RootSplit.Reused
+-> Round37.produced_at -> membership in the actual invocation list. This
+removes a possible observer-equality assumption from that small step. It
+does not use acceptance to establish an authenticated opening or a label hit.
+
+The two carriers are still distinct: PVSim.Round23.drawData.roots is
+`receivedRoots`, collecting received values at query events (Instrumented.lean:
+receivedRoots/drawData), while Round42.savingCalls filters completion **save**
+events keyed by CommitmentId. Received derivation values must be associated
+with the correct saved commitment instance, with other coincidences assigned
+to an explicit alias event. Saved-root/label immutability alone does not
+perform that association. This is a description of the unproved step, not
+a counterexample to the intended bound or to the intended client.
+
+Next, successful merged authentication must imply either that all original
+Q22 positions lie in the corresponding historical saved/opened union, or
+that a genuinely unopened SHA leaf label is recovered/guessed, or a named
+alias/collision event occurs. The exact event partition, its chronological
+missing-label/path union accounting, and its mapping to pre-candidate Q22
+conditional subset kernels have NOT been proved here. In particular:
+
+- `coverage_campaign` still takes abstract candidates; the existing generic
+  tested/including-final count is not an implementation of their transcript
+  classifier or probability transport.
+- No final adaptively selected proof is assumed uniform. Such an assumption
+  would bypass the grinding join rather than prove it.
+- No new hypothesis carries the requested accepted-reuse inclusion, and no
+  residual event is renamed a bounded alias/label term without a proof.
+
+Thus this round supplies prerequisites only. The lead's explicitly requested
+join (1) remains the next deliverable. Its aliases and multi-label terms are
+not quantitatively instantiated by this record.
+
+### Validation and receipts
+
+All compiles target ONLY AspisRR44CoverageKernel.lean on the host, sequentially,
+with HOLD checked before every launch. Exact per-attempt commands, source
+revisions/hashes, full LEAN_PATH, exits, stdout/stderr (including failed
+attempts), wall/RSS/swap, admission reservations and cgroup limits are retained
+in RR-LEAN-ROUND44-COMPILES.json. Invocation form:
+
+    FV_CAP_G=8 bash $W/fv_slot.sh rr-r44-kernel-N 180 bash -c <recorded command>
+    lean -j1 -M7000 -DElab.async=false -o <overlay object.new> <lane source>
+
+The path is rr/objs-x20 followed by the exact contents of
+p0/rebuild-x20/final/lean_path_verifier_bind.txt (SHA256
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2).
+No retired object path, copied object tree or package-wide replay. The lane
+footprint after validation is 34,040 KiB, below 3 GB.
+
+| Attempt suffix | Exit | Wall | Peak RSS KiB | Swap | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1 | 0:00.47 | 1466924 | 0 | Missing installed Round42 dependency object |
+| 2 | 1 | 0:10.77 | 4401148 | 0 | SHA composition and receipt type elaboration errors |
+| 3 | 1 | 0:09.29 | 4412024 | 0 | Same remaining elaboration sites after an insufficient correction |
+| 4 | 1 | 0:14.55 | 4486492 | 0 | Default heartbeat limit at SHA bound composition |
+| 5 | 1 | 0:13.82 | 4492888 | 0 | Making choose opaque did not solve rational-expression unification |
+| 6 | 1 | 0:14.08 | 4493436 | 0 | Diagnostic declaration placement error and retained heartbeat diagnostic |
+| 7 | 1 | 0:14.55 | 4523028 | 0 | Rejected redundant reducibility attribute; composition still hit default limit |
+| 8 | 0 | 0:01.75 | 4421280 | 0 | Clean final module and all six axiom audits |
+
+Attempt 1's dependency failure was resolved without recompiling unchanged
+source: verified the host Round42 source matches committed SHA256
+e04410da9095637644662280b93f9628278d0673d881de51341b9f671309ca60
+and the clean rr-r42-instance-2 receipt, then renamed that existing
+`.olean.new` into place. Reuse evidence: RR-LEAN-ROUND42-COMPILES.json.
+Attempts 4-7 were proof/elaboration failures, not memory kills. The final
+proof composes inequalities through explicit monotonicity subgoals instead
+of asking elaboration to normalize the large rational expressions. No
+heartbeat, recursion, memory or other proof limit was raised.
+
+Final source revision: 6074c981952e2111a647a82a462107f4efdfc953.
+Final receipt: W/receipts/rr-r44-kernel-8/ (copied verbatim in the JSON).
+MemoryHigh=6442450944, MemoryMax=8589934592, MemorySwapMax=0.
+All six final `#print axioms` results are exactly
+`[propext, Classical.choice, Quot.sound]`; no emitted external or new trust
+row. Failed-source axiom output in earlier receipts is not clean evidence.
+No unchanged regression was repeated, no Rust/runtime suite was needed,
+and no source/emission conformance claim is made.
+
+Out of scope: **join (2), the instrumented hybrid law; join (3), quantitative
+WHSuccess; the RR_honest endpoint.** W-INSTANCE-OWNERSHIP source discharge
+also remains wallet work. None is claimed established.
+
+Handoff: the 264*k conditional coverage kernels and single-SHA-label finite
+envelope are proved, and actual accepted reuse is attached to an actual
+invocation receipt. The requested accepted-reuse-to-coverage/alias/missing-label
+partition and its conditional law attachment remain unproved. This is
+partial work on the one requested join, not completion of that deliverable.
+Status: target not yet established.
+
+Round 44 landing review: `review_landing.py c515b268d68 origin/future-version`
+against 85498159faf exited 0; 1/1 changed Lean files clean in X20,
+all hashes recorded, no unsound additions or raised limits, no exit-zero
+sorryAx. Trial merged tree f5cec7e31b9e. See RR-LEAN-ROUND44-LANDING.json.
+This validates the partial prerequisites, not the requested join (1).
+
+## Lead review of round 44 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20, with zero swap. Proved:
+- the coverage kernel generalised from 88 to 264·k;
+- its SHA-256 envelope specialisation;
+- the attachment of the actual invocation receipts.
+k stays symbolic, and no 2^-256 is used for Poseidon2 labels. Both are correct.
+Open in join (1): the partition of accepted reuse into coverage, alias and missing-label cases, and the attachment of the conditional Q22 law.
+Next, round 45, ONE deliverable: that partition, i.e. accepted reuse ⊆ coverage event ∪ alias event ∪ missing-label event, each with its named term.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 45 — exact receipt-query provenance; requested partition not established (17 November 2026)
+
+**The ONE requested deliverable is not completed.** There is no new theorem
+`ReusedAccept ⊆ Coverage ∪ Alias ∪ MissingLabel`, and no new quantitative
+accepted-reuse bound or conditional Q22-law attachment. The results below
+are partial interpreter work on the receipt-to-instance step. They do not
+replace the requested partition with a weaker target.
+
+Merged origin/future-version first, fast-forward 9c82d953193 to
+0247c94e442. Read the round-44 lead review above, /Users/dominic/ZK/AGENTS.md
+in full, and the host rr/LEAD-NOTES.md. Client pin is
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (client-side prover change,
+owner-approved). Rechecked the three client git-object hashes against that
+pin; exact paths/hashes and imported-interface hashes are in
+RR-LEAN-ROUND45-INPUTS.json. No Rust, emission, existing model definition,
+existing theorem, or trust contract was changed. No emitted-code theorem is
+claimed or used as new evidence; emitted native objects were not rebuilt.
+
+### Exact claims and all hypotheses
+
+New source: `lean/refine/AspisRR45ReceiptProvenance.lean`, SHA256
+`15aad4f897385bbd09ba7a9dc8dabbe9ad119630c0cf83cf813c30e247410441`.
+Full statements, source definitions and clean compiler-expanded statements
+are in RR-LEAN-ROUND45-STATEMENTS.md. These are deterministic MODEL
+interpreter lemmas, not source refinements or security bounds.
+
+| Theorem and source line | Exact content | Every Prop hypothesis |
+| --- | --- | --- |
+| received_query, :14 | Membership in receivedRoots yields an actual `.query` event, its full preceding event list, and equality to the value obtained from the preceding replay table with getD. It preserves cache behaviour and every intervening event. | member: membership being decomposed, not a new conformance premise |
+| accepted_reuse_query, :39 | Round44.accepted_reuse_receipt is strengthened to supply that query-origin witness inside an actual invocation of the SAME T/H execution, for the parsed committed root. | accepted: the ReusedAccept antecedent; no save-association, label, coverage, event-inclusion or probability-bound hypothesis |
+| cached_receipt_without_save, :62 | For a single-query, bottom-returning private run, a cached answer is the sole drawn root, and the fixed completion observer is exactly one read with no save. | hit: the explicit cached branch `h.table (frameAddress x frame) = some cached`; this is a diagnostic domain condition, not an assumed property of the client |
+| cached_receipt_immutable, :73 | That exact no-save trace satisfies SavedRootUnique and SavedLabelUnique. | same cached branch hit; no immutability hypothesis, both laws are proved |
+
+`queryOnly` at :57 is DATA with one query and bottom result; it stores no
+Prop. The cached diagnostic is satisfiable for any x/frame/cached by taking
+a history table containing that address/value. It does not assert a faithful
+client execution, model acceptance, or satisfaction of all privacy Fixed
+premises. In particular, it is **not a counterexample to the requested
+accepted-reuse partition**. It rejects only the unsupported intermediate
+inference that receipt membership alone implies a save in the receiving call.
+
+### Remaining mathematical join, without assuming its conclusion
+
+Instrumented.receivedRoots includes all query answers, not just the roots of
+completed trees. The new witness gives the exact event, so further work can
+separate leaf/node derivations from other frames and analyse the cached case
+at its earlier defining query. The witness supplies neither a Merkle tree
+height nor a CommitmentId: OwnFrame.node contains only left/right values.
+The completion save events are a different carrier. Both repaired
+immutability predicates can hold on a no-save trace, as proved above. Thus
+immutability is not the required derivation-to-saved-instance association.
+The diagnostic does not exclude an earlier save in another call; proving
+that historical association remains part of the join.
+
+The next proof still has to connect successful merged authentication to the
+correct historical instance: either all original Q22 positions belong to
+its saved/opened union, or an explicit alias/collision occurs, or an actual
+unopened label is recovered. The unassociated-receipt case is **not** defined
+as a residual alias event and assigned a small charge. No such bound was
+proved. No hypothesis or structure carrying this missing implication was
+introduced.
+
+Round44's generalized kernel is imported and unchanged; its successful X20
+receipt `rr-r44-kernel-8` and source hash
+`e4a3861659494ddea002dc048d3637b05d32b79d16753b10d18aef049cc2f149`
+are reused (RR-LEAN-ROUND44-COMPILES.json). The intended coverage term remains
+`(Q_H+1) * Round44.coverage k`, where
+`coverage k = C(264*k,22)/C(262144,22)`. k stays a parameter whose instance
+interpretation must come from W-INSTANCE-OWNERSHIP; no k=1 or k<=8 premise
+is added. This record does not apply the kernel to accepted-event mass.
+
+The named alias and missing-label terms still require explicit event
+identification and probability accounting. They are not instantiated by
+receipt membership. In particular, the existing single-uniform-SHA-label
+`Round44.sha256_envelope` is not a bound on all missing labels/paths of this
+run. **No 2^-256 bound is used for Poseidon2 labels.** Even for SHA-256 the
+conditional missing-label law and chronological union charge have not been
+proved here. The actual pre-candidate Q22 subset law, including candidate
+identification and adaptive-selection/grinding accounting, remains unattached;
+no uniformity assumption on the final selected proof is substituted for it.
+
+### Validation and receipts
+
+Only the smallest new module was compiled. Both launches checked HOLD and
+used fresh fv_slot attempt names with FV_CAP_G=8, sequentially. Full commands,
+source revisions/hashes, LEAN_PATH, compiler output (including the failed
+draft), slot admission/reservations, wall/RSS/swap and cgroup events are
+preserved verbatim in RR-LEAN-ROUND45-COMPILES.json.
+
+Command form:
+
+    FV_CAP_G=8 bash $W/fv_slot.sh rr-r45-receipt-N 180 bash $W/p0/rr/rr45-compile.sh
+    lean -j1 -M7000 -DElab.async=false -o <overlay object.new> <lane source>
+
+LEAN_PATH is rr/objs-x20 followed by the exact X20 environment-of-record file
+p0/rebuild-x20/final/lean_path_verifier_bind.txt (rechecked SHA256
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2).
+The existing X20 overlay is reused from committed sources; no retired object
+path or copied object tree is used. The final module object was installed
+by rename. Lane footprint: 34,344 KiB, below 3 GB.
+
+| Attempt | Exit | Wall | Peak RSS KiB | Swap | Result |
+| --- | --- | --- | --- | --- | --- |
+| rr-r45-receipt-1 | 1 | 0:02.20 | 4409276 | 0 | Reserved constructor spelling and ambiguous replay step; draft diagnostics retained |
+| rr-r45-receipt-2 | 0 | 0:02.16 | 4424660 | 0 | Final source, all four statements and axiom audits clean |
+
+Final source revision: `c0e2947c1dae706d870152a6ce65230523563de4`.
+Final receipt: W/receipts/rr-r45-receipt-2/. MemoryHigh=6442450944,
+MemoryMax=8589934592, MemorySwapMax=0; no high/max/oom event. Cgroup peak
+382447616 bytes (the time-tool RSS figure above is retained separately).
+All four final axiom sets are subsets of propext, Classical.choice,
+Quot.sound. No emitted external or additional trust row appears. Failed
+attempt output is not clean proof evidence. No heartbeat/recursion/memory
+limit was raised. No unchanged full regression, Rust/runtime/adversarial
+suite or emission rebuild ran; the changed source is interpreter reasoning
+only. Landing review is recorded separately after the source/record commit.
+
+Out of scope: **join (2), the hybrid law; join (3), WHSuccess; the endpoint.**
+W-INSTANCE-OWNERSHIP discharge remains wallet work. None is claimed closed.
+
+Handoff: exact accepted-reuse receipt-to-query provenance is proved on the
+same instrumented VisitTrace run, and the cached no-save boundary is proved
+rather than assumed away. The accepted-reuse coverage/alias/missing-label
+partition and actual-run conditional Q22-law attachment remain unproved.
+Next deliverable remains that requested partition, with authenticated
+historical-instance association and the corresponding chronological laws.
+Status: target not yet established.
+
+
+Round 45 landing review: `review_landing.py 7d938f18665 e93d8982522`
+exited 0, 1/1 changed Lean files clean in X20, all source hashes recorded,
+no unsound additions, raised limits or exit-zero sorryAx. See
+RR-LEAN-ROUND45-LANDING.json. An initial review used the moving
+origin/future-version ref; the second pins its now-current e93d8982522
+revision and captures the exact review artifact. It does not repeat a Lean
+compile or regression. Trial merged tree: `1b7017248b0d`. Subsequent changes
+are record-only. This validates the partial interpreter results, not the
+requested accepted-reuse partition. Status: target not yet established.
+
+## Lead review of round 45 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20.
+- Proved: exact accepted-reuse receipt-to-query provenance on the same VisitTrace execution.
+- Proved, as a negative result: cached receipts can contain NO save while still satisfying both immutability laws.
+So the save inventory is not forced by the run. This is the same kind of gap as round 39's observer: a parameter left free. The fix is the same as round 40's: FIX the save inventory by definition from the privacy lead's source observer, using PVSim.Round23.source (Instrumented.lean:148), whose `opened` and `commitReads` fields record the actual openings and commitment reads of the run. Use the byte-identical copy already landed; do not fork.
+Next, round 46, ONE deliverable: fix the save inventory to PVSim.Round23.source's opened and commitReads, and prove that with it the cached receipts of an accepted reuse are associated with their historical instance (the "historical instance association").
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 46 — source-observer inventory obstruction and interpreter diff (17 November 2026)
+
+**Stopped under the brief's explicit insufficient-fields branch. Historical
+instance association is not established.** Fixing the projections to
+`PVSim.Round23.source.opened` and `.commitReads` removes observer choice,
+but those fields do not determine the historical saves or their association
+to cached receipts. No replacement hypothesis carrying that conclusion is
+introduced. No alternate Instrumented interpreter is created.
+
+Merged origin/future-version first, fast-forward from abd1a1bdfba to
+`ece1c23ae9c21b4afc94f13f5727ebf5f02655f4`. Read the round-45 lead review,
+/Users/dominic/ZK/AGENTS.md completely, and host p0/rr/LEAD-NOTES.md.
+Client pin: `dd3a383a63f81e33cd14c9b36a846dd8580a1aa7` (client-side prover
+change, owner-approved). Hashes and source inspection receipts are in
+[RR-LEAN-ROUND46-INPUTS.json](RR-LEAN-ROUND46-INPUTS.json).
+The landed Instrumented.lean and the host rr/src copy both hash to
+`398ba8067e461dd786d9810e623c9a0a125b76a69f6e694bef2535d78cca83c4`.
+It remains byte-identical and unmodified.
+
+### Fixed projections and the precise information loss
+
+The only permitted observer projections for this task are the following
+expressions (specification here, not new Lean declarations):
+
+```
+openedAt x h call := (PVSim.Round23.source x h call).opened
+commitReadsAt x h call := (PVSim.Round23.source x h call).commitReads
+completionAt x h call := (PVSim.Round23.source x h call).completion
+```
+
+There is no free observer parameter in these expressions. The last one
+contains explicit save events and must not be replaced by the first two.
+Instrumented.lean:111-112 collects only `.opening l` addresses, deduplicated
+in a Finset. It drops instance, root, position, chronological occurrence and
+whether that address was already cached. Instrumented.lean:121-127,157 marks
+`.query` events by their supplied `commit` Boolean at their read offset. It
+does not check the frame's role or give an instance identity. A `.save` has
+zero reads (:39), changes only completion (:68), and contributes to neither
+field. `.opening` also does not create a `.save` (:69-77).
+
+For arbitrary x, h, leaf l, frame f and answer a, compare these private event
+lists with identical coins and result:
+
+```
+A = [query f a false true (a, [])]
+B = [save l, query f a false true (a, [])]
+```
+
+Direct inspection of the definitions gives opened(A) = opened(B) = empty,
+commitReads(A) = commitReads(B) = {0}. Their tables, oracle answers, frames
+and receivedRoots are identical: a save changes only the completion trace.
+Their save inventories differ: A has none, B has l.saved. Replacing l by
+another instance's leaf still leaves those two projections unchanged. This
+is a definition-level information-loss diagnostic, not a newly compiled
+Lean theorem. It applies even if every commitment receipt is marked true;
+filtering to commitReads cannot repair it. For commit=false, A is exactly
+the already compiled Round45.queryOnly shape, with both projections empty.
+If h.table(frameAddress x f) = some cached, the receipt is cached in either
+case. Appending the same suffix preserves this ambiguity because saves
+consume no reads and change no table entry.
+
+The FULL source observer does distinguish A and B through `.completion`
+and save-time private values. The finding concerns the proposed inference
+from opened/commitReads, not indistinguishability of the entire observer.
+Even reading `.completion` fixes the save list only; there is no interpreter
+rule connecting a `.query` receipt to one of its instances. Event.query has
+frame/answer/flags/path-origin data but no CommitmentId (:23-24), and
+OwnFrame.node has only left/right states (AspisRR23Observers.lean:37).
+History has table/log/replies, with no saved-instance provenance
+(AspisRRHybrids.lean:33-36). readOne stores only address/value (:61-65).
+A cache hit therefore cannot recover its defining save from these fields.
+SavedRootUnique and SavedLabelUnique constrain existing saves, not their
+existence; round 45's clean diagnostic already proves both on its no-save
+trace. Fixing the projections does not exclude that trace.
+
+This does NOT exhibit an accepted forgery, a faithful client execution of A,
+or a counterexample to an accepted-reuse security theorem. ReusedAccept
+(AspisRRRootSplit.lean:23-24) supplies acceptance, new statement and parsed
+root membership; the current receipt observer includes every query answer.
+Round45.accepted_reuse_query yields the exact query, not an instance.
+Proving that acceptance plus source-faithful execution excludes the
+unassociated shapes requires the missing source/provider relation. We do
+not silently restrict Run or redefine Round40.own to discard receipts.
+
+### Refusal/retry source check at the required client pin
+
+Source inspection, not emitted refinement: prover.rs:13-31 constructs C1/C2
+and retains their commitments; :449-453 constructs the folded tree/root;
+:459-460 obtains Q22 and can refuse at trace_guard or guard4, BEFORE
+publish_compact (:466). Actual opening serialization is later at :508 and
+:581 onward. Hence reached commitment work does not imply any reached
+opening/publication. The guard3 refusal is at :1402-1407. ActivePole maps to
+Rejected at :398-402 with r1p-check; retry_attempt :953-960 advances to the
+next attempt on Rejected, aborts on another error and exhausts at the cap.
+An instrumentation repair must preserve all reached effects of these
+prefixes rather than infer historical inventories from successful openings.
+This record does not assert that every refusal has the same reached trees.
+
+### Needed interpreter diff for the privacy lead (not applied here)
+
+Make the change once in the privacy-owned interpreter and carrier modules,
+then land the same bytes here. The following is an interface change request,
+not an axiom, Prop field, assumption or completed implementation:
+
+1. Retain the existing source.opened and source.commitReads projections for
+   their actual meanings. Add an independent, ordered save inventory derived
+   from the actual `.save` events / source.completion, including call occurrence,
+   attempt, tree, root, position, label, and the event/read cut. LeafInstance
+   already supplies most leaf data, but completion saves omit the address.
+   If address linkage is needed, retain it from the source leaf as DATA.
+   Do not synthesize a save from an opening, query flag or final reply.
+2. Instrument commitment derivations with their actual roles: tree instance,
+   leaf/node position and level, child references and the query occurrence
+   producing the root. Record completed root associations at the point the
+   commitment is constructed, before downstream guards, independently of
+   eventual publication. Ordinary transcript/digest queries remain receipts
+   without a commitment role. These are source observations to validate,
+   not trusted annotations whose truth is assumed by a theorem.
+3. Maintain analysis-only persistent origin data across VisitTrace calls:
+   for each memo-table definition retain its defining occurrence and its
+   commitment derivation references when present. A cached read points to
+   that earlier occurrence; an ordinary/adversary-defined address can have
+   no saved instance. Preserve this distinction rather than invent ownership.
+   Derive the map by replay and prove its invariant; do not add a history
+   field asserting historical association. Initial entries need provenance
+   from the reachable execution prefix, not an arbitrary supplied save map.
+4. Preserve the ordered inventory and origins through guard3/guard4 refusal,
+   retry and bottom. Opening occurrences must retain instance/position before
+   deduplicating addresses for the existing opened-set bound. Do not erase a
+   refused attempt's root receipts merely because opened is empty. Namespace
+   call occurrences explicitly: CommitmentId currently has only attempt/tree
+   (AspisRR23Carriers.lean:62-65); do not silently treat attempt numbers as
+   globally unique or assume k=1/k<=8.
+5. Prove source/provider attachment for these DATA observations and the
+   replay origin invariant. Then prove historical association for the exact
+   accepted-reuse receipt in Round45.accepted_reuse_query. Any unassociated
+   ordinary/adversary-defined cached value still needs an explicit semantic
+   argument; adding the metadata alone does not prove all receipts saved.
+   Keep the adversary/KS public projection independent of analysis-only data.
+
+This is the needed diff in the RECORD, as requested. It is deliberately not
+implemented as a local fork. No security target or model definition changed.
+No new theorem/hypothesis/axiom was committed; no full-statement or axiom
+audit is applicable to a new theorem in this round.
+
+### Validation, reused evidence and handoff
+
+No compile launched: the explicit stop condition was reached by source
+inspection before any Lean edit. Thus new target/command/source hash/exit/
+wall/RSS/swap/axioms entries are not applicable, not zero-valued measurements.
+Reused, without rerun: Round45.cached_receipt_without_save and
+cached_receipt_immutable, source SHA256
+15aad4f897385bbd09ba7a9dc8dabbe9ad119630c0cf83cf813c30e247410441,
+receipt W/receipts/rr-r45-receipt-2 (exit 0, wall 0:02.16, RSS 4424660 KiB,
+swap 0), full statements and axiom audits in RR-LEAN-ROUND45-STATEMENTS.md
+and RR-LEAN-ROUND45-COMPILES.json. Their hypotheses remain the explicit cache
+hit, with no new assumption added. These are interpreter diagnostics only.
+Host X20 path file rechecked at SHA256
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2;
+HOLD absent at inspection. No native/emission/dependency objects used or
+rebuilt, no package or unchanged regression replay. Landing review receipt
+is RR-LEAN-ROUND46-LANDING.json; it checks a record-only change, not a proof.
+
+Out of scope: **authenticated missing-label case; conditional Q22 attachment;
+join (2), the hybrid law; join (3), WHSuccess; the endpoint.** No bound or
+closure of any of these is claimed.
+
+Handoff: source-fixed opened/commitReads do not determine saves or cached
+historical instance association. The needed privacy-owned interpreter diff
+is recorded above; the existing source remains byte-identical. Next
+deliverable: that source/provider provenance instrumentation and replay
+invariant, then the historical instance association on the same execution.
+Status: target not yet established.
+
+Round 46 landing review: `review_landing.py 55554293859 ece1c23ae9c`
+exited 0, trial merged tree af8d20a51213. Record-only diff, 0 changed Lean
+files, no unsound additions or raised limits. Exact output is retained in
+RR-LEAN-ROUND46-LANDING.json. This is a source-inspection stop report, not
+an X20 compile or a historical-association proof. Status: target not yet established.
+
+## Lead review of round 46 and RE-PARK (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. Records only; Instrumented.lean is unchanged. The fields `opened` and `commitReads` ignore saves. The full observer's `.completion` fixes the save list, but nothing connects a `.query` receipt to its defining instance: Event.query carries no CommitmentId, and History and readOne store no saved-instance provenance. So the historical instance association needs PRIVACY-OWNED instrumentation, i.e. an ordered save/derivation/cache-origin record in the interpreter with a replay invariant. The diff is described in this round for the privacy lead.
+RR-LEAN is RE-PARKED on that dependency. The privacy lead owns the interpreter and has deferred RR work under "privacy first". State at re-park:
+- sharper FreshKS proved (round 41; no B·capMax);
+- game observer fixed and gap empty (round 40);
+- m ≤ 264·k proved (round 42), with k sourced from the wallet requirement W-INSTANCE-OWNERSHIP;
+- the 264·k coverage kernel (round 44);
+- receipt-to-query provenance (round 45).
+Still open:
+- the accepted-reuse partition, which needs the instrumentation above;
+- join (2), the hybrid law;
+- join (3), WHSuccess, under the adopted Poseidon2 assumption;
+- the endpoint.
+Resume point: when the privacy lead lands the save/cache-origin instrumentation, prove the historical instance association, then the partition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
