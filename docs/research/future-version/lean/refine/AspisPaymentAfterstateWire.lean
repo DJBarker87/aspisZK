@@ -83,7 +83,7 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     core.iter.traits.iterator.Iterator.enumerate.default,
     afterstateWire,afterstateHeader,frontierIter,
     List.take_of_length_le]
-  rw [verifier_frontier_image_native]
+  rw [verifier_frontier_image_native a.next_frontier]
   simp only [Aeneas.Std.bind_ok]
   apply congrArg (fun bytes : Array U8 688#usize =>
     (.ok (.Ok (frontierImage a.next_frontier bytes)) :
