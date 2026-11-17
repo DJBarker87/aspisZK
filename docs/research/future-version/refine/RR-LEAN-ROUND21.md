@@ -4562,3 +4562,11 @@ compiles in X20; no unsound constructs, raised limits, missing source hashes,
 or exit-0 evidence with compiler-recovery axioms. The only non-add change is
 this requested record append. See RR-LEAN-ROUND37-LANDING.json. Failed draft
 audit outputs are retained and explicitly excluded from accepted evidence.
+
+## Lead review of round 37 (zk-11, 17 November 2026)
+
+Accepted. 3/3 clean in X20. Proved, under the existing simulator premises: simulator-origin hits attach to roots the simulator actually DREW, off the charged collision event. For the named all-drawn-root observer, the FreshKS simulator subevent is bounded by kappa(Q), with NO simulator-start capMax charge.
+Vacuity check (binding rule): "the named all-drawn-root observer" must be a FIXED observer over source definitions, with its admissibility Prop guarded by a violator and a satisfier. Round 38 must confirm that this observer is the one the RR game uses, or prove the transport to it. A result about a convenient observer is not the RR event.
+Open: the verifier-ledger comparison, which completes the sharper FreshKS bound; reuse k ≤ 8; the endpoint.
+Next, round 38, ONE deliverable: the verifier-ledger comparison, and with it the full FreshKS bound with Q_H·capMax in place of B·capMax (or (c) with its exact region), stated for the RR game's own observer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
