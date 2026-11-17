@@ -11,7 +11,8 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace Round57 Round58 Round59
-open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft
+open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
+open OraclePortAllSelectedRecoveryC6
 
 /-- The exact Round62 third arm excludes every MissingAt witness carrying
 this label, including a different owning read with the same label. -/
@@ -46,10 +47,10 @@ theorem missing_requires_distinct_witness
       m.label ≠ l.label ∧
       Round56.SuppliedLabel (VisitTrace.run H T).2.1.1.forgery.stored m.label ∧
       (∀ root, m.label ∉ labels (scan H T) (scan H T).length id root) := by
-  rintro ⟨p,q,kind,k,v,id,t,candidate,instance,missing⟩
+  rintro ⟨p,q,kind,k,v,id,t,candidate,built,missing⟩
   obtain ⟨event,m,read,hi,hr,supplied,absent⟩ :=
     (missing_on_actual H T v id t (committedRoot p kind)).mp missing
-  refine ⟨p,q,kind,k,v,id,t,event,m,candidate,instance,read,hi,hr,?_,supplied,absent⟩
+  refine ⟨p,q,kind,k,v,id,t,event,m,candidate,built,read,hi,hr,?_,supplied,absent⟩
   intro same
   exact residual.2 (same ▸ supplied)
 
