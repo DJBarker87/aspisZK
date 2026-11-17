@@ -12,11 +12,11 @@ open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 
 /-- Only the private run carrier changes; every public call field is retained. -/
 def eraseCall (r : JointCall SRun) : JointCall PVSim.Round23.Run :=
-  ⟨r.reply,r.table,r.log,r.programmed,r.conflict,r.privateRun.erase⟩
+  { r.toCallRecord with privateRun := r.privateRun.erase }
 
 def replay (x : Public) (h : History) (r : SRun) : JointCall SRun :=
   let c := PVSim.Round23.replay x h r.erase
-  ⟨c.reply,c.table,c.log,c.programmed,c.conflict,r⟩
+  { c.toCallRecord with privateRun := r }
 
 theorem replay_erasure (x : Public) (h : History) (r : SRun) :
     eraseCall (replay x h r) = PVSim.Round23.replay x h r.erase := rfl
@@ -26,8 +26,8 @@ def simulator (runs : Public → History → Law SRun) : Repaired.Simulator SRun
 
 def drawn : DrawsObserver SRun := fun x h r => PVSim.Round23.drawn x h (eraseCall r)
 def source : SourceObserver SRun := fun x h r => PVSim.Round23.source x h (eraseCall r)
-def trace : CompletionObserver SRun := fun x h r => PVSim.Round23.trace x h (eraseCall r)
-def opened : OpenedObserver SRun := fun x h r => PVSim.Round23.openedObserver x h (eraseCall r)
+def trace : Repaired.CompletionObserver SRun := fun x h r => PVSim.Round23.trace x h (eraseCall r)
+def opened : Repaired.OpenedObserver SRun := fun x h r => PVSim.Round23.openedObserver x h (eraseCall r)
 
 def own (T : VisitTrace.Trace SRun (Outcome × Bool)) : AspisRR.Run → List State :=
   Round37.produced T drawn
@@ -37,7 +37,7 @@ def game {Seed : Type}
     (sample : Nat → Seed → Program Bytes State Public)
     (code : Seed → Public → History → Program Bytes State (JointCall SRun))
     (nc pc : Nat → Seed) (adv : Adversary) : VisitTrace.Trace SRun Outcome :=
-  VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩
+  VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨AspisV8PairedCommitment.emptyTable,[],[]⟩
 
 /-- Full observer equality, including all SourceCall fields, on replay. -/
 theorem observers_at (x : Public) (h : History) (r : SRun) :
@@ -65,6 +65,9 @@ theorem accepted_reuse_query
     Round37.produced T drawn (eval H (VisitTrace.erase T)) at member
   rw [Round37.produced_at] at member
   obtain ⟨v,invoked,receipt⟩ := List.mem_flatMap.mp member
+  change AspisR1.OraclePortBatchDraft.committedRoot p tree ∈
+    receivedRoots v.publicInput ⟨v.history.table,[],[],[],false⟩
+      v.call.privateRun.erase.events at receipt
   exact ⟨p,parsed,tree,bound,v,invoked,Round45.received_query _ _ _ _ receipt⟩
 
 /-- A genuine leaf receipt can reuse a prior save of the SAME instance,
@@ -82,7 +85,7 @@ theorem same_instance_reuse (x : Public) (t : Tree) (l : Leaf) (v : State) :
   refine ⟨?_,?_,?_⟩
   · exact ⟨[],[],twice t l v,[.commit t l v false false (v,[])],[],v,false,false,(v,[]),
       rfl,rfl,rfl,rfl⟩
-  · simp [report,origins,runPrefix,replayFrom,advance,empty,occurrenceLedger,
+  · simp [report,origins,runPrefix,replayFrom,Provenance.advance,empty,occurrenceLedger,
       twice,callLedger,eventLedger,SEvent.erase,eventReads,eventOrigin,SEvent.tag,
       first,frameAddress,Leaf.address]
   · right
@@ -96,6 +99,17 @@ theorem retry_same_instance (k n j e : Nat) (t : Tag) (different : k ≠ n) :
     Origin.owned k j t ≠ Origin.owned n e t :=
   retry_distinct k n j e t t different
 
+/-- Every old run still has a structured representation using ordinary events.
+Thus changing the carrier alone supplies no new source invariant. -/
+def ordinaryRun (r : PVSim.Round23.Run) : SRun :=
+  ⟨r.coins,r.events.map SEvent.ordinary,r.result⟩
+
+theorem ordinaryRun_erasure (r : PVSim.Round23.Run) :
+    (ordinaryRun r).erase = r := by
+  cases r with
+  | mk coins events result =>
+    simp [ordinaryRun,SRun.erase,List.flatMap_map,Function.comp_def,SEvent.erase]
+
 /-- Structured syntax does not associate a received word with Leaf.root.
 This diagnostic is not an accepted-forgery counterexample. -/
 theorem single_commit_boundary (x : Public) (t : Tree) (l : Leaf) (v : State) :
@@ -107,6 +121,7 @@ theorem single_commit_boundary (x : Public) (t : Tree) (l : Leaf) (v : State) :
     PVSim.Round23.trace,drawData,receivedRoots,execute,SRun.erase,SEvent.erase,
     PVSim.Round23.step,eventReads,readOne,Provenance.empty,frameAddress,Leaf.address]
 
+#print axioms ordinaryRun_erasure
 #print axioms replay_erasure
 #print axioms observers_at
 #print axioms accepted_reuse_query
