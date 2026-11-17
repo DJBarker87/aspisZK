@@ -1,0 +1,527 @@
+{
+  "all_statements_and_binders": [
+    {
+      "name": "AspisRR.Round77.actual_row_inclusion",
+      "file": "docs/research/future-version/lean/refine/AspisRR77AcceptedPrefix.lean",
+      "line": 12,
+      "full_statement": "theorem actual_row_inclusion (D : LiteralByteProtocol.Decoder) (P : Prover)\n    (H : Bytes \u2192 State) (r : Nat) (hr : r < 33) (av : Bytes \u00d7 State)\n    (mem : av \u2208 (eval H ((LiteralByteProtocol.protocol D).chain H\n      (AspisR33.Run.input P H).statement (AspisR33.Run.input P H).proof r).toProgram).1) :\n    av \u2208 (AspisR33.Run.run40 D P H).1",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives every required message-shape witness and prefix receipt from the actual accepted parser and row logs; no prefix premise is retained. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.accepted_prefix",
+      "file": "docs/research/future-version/lean/refine/AspisRR77AcceptedPrefix.lean",
+      "line": 27,
+      "full_statement": "theorem accepted_prefix (D : LiteralByteProtocol.Decoder) (P : Prover)\n    (H : Bytes \u2192 State) (accepted : (AspisR33.Run.run40 D P H).2.2 = true) :\n    \u2203 (c1 : State) (word : LiteralTranscript.C1Word) (b : Nat \u2192 SelectedTranscriptParams.Message),\n      (AspisR33.Run.input P H).proof 0 = .initial c1 word \u2227\n      (\u2200 r, 0 < r \u2192 r \u2264 31 \u2192 LiteralTranscript.erase ((AspisR33.Run.input P H).proof r) = .payload (b r)) \u2227\n      BuildRecorded H (AspisR33.Run.run40 D P H).1\n        (AspisR33.Run.input P H).statement c1 (fun r => (b r).val) 64",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives every required message-shape witness and prefix receipt from the actual accepted parser and row logs; no prefix premise is retained. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.named_weaken",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 23,
+      "full_statement": "theorem named_weaken (H : Bytes \u2192 State) (names : O \u2192 List Public)\n    (xs ys : List Public) (sub : \u2200 x \u2208 xs, x \u2208 ys) (T : Trace SRun O)\n    (good : Named H names ys T) : Named H names xs T",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.named_lift",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 36,
+      "full_statement": "theorem named_lift (H : Bytes \u2192 State) (names : R \u2192 List Public) (origin : VisitTrace.Origin)\n    (P : Program Bytes State O) (k : O \u2192 Trace SRun R) (xs : List Public)\n    (tail : Named H names xs (k (eval H P).2)) : Named H names xs (seq (lift origin P) k)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.named_retained",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 43,
+      "full_statement": "theorem named_retained (H : Bytes \u2192 State) (names : O \u2192 List Public)\n    (xs : List Public) (T : Trace SRun O) (good : Named H names xs T) :\n    \u2200 x \u2208 xs, x \u2208 names (VisitTrace.run H T).2.1",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.named_member",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 51,
+      "full_statement": "theorem named_member (H : Bytes \u2192 State) (names : O \u2192 List Public)\n    (xs : List Public) (T : Trace SRun O) (good : Named H names xs T)\n    (v : Invocation SRun) (member : v \u2208 (VisitTrace.run H T).2.2.2) :\n    v.publicInput \u2208 names (VisitTrace.run H T).2.1",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.named_game",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 64,
+      "full_statement": "theorem named_game (H : Bytes \u2192 State)\n    (sample : Nat \u2192 Seed \u2192 Program Bytes State Public)\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (nc pc : Nat \u2192 Seed) (adv : Adversary) (j : Nat)\n    (xs hs : List Public) (q : Nat) (h : History) :\n    Named H Outcome.queried xs (VisitTrace.game sample code nc pc adv j xs hs q h)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.named_experiment",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 88,
+      "full_statement": "theorem named_experiment (H : Bytes \u2192 State) (D : LiteralByteProtocol.Decoder)\n    (d : Decision) (T : Trace SRun Outcome) (xs : List Public)\n    (good : Named H Outcome.queried xs T) :\n    Named H (fun o : Outcome \u00d7 Bool => o.1.queried) xs (VisitTrace.experiment D d T)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.executed_lift",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 107,
+      "full_statement": "theorem executed_lift (H : Bytes \u2192 State)\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (origin : VisitTrace.Origin) (P : Program Bytes State O) (k : O \u2192 Trace SRun R)\n    (tail : Executed H code (k (eval H P).2)) : Executed H code (seq (lift origin P) k)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.executed_invoke",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 115,
+      "full_statement": "theorem executed_invoke (H : Bytes \u2192 State) (n c : Nat)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (provider : ChronologicalProviderFixed n c code) (t : Fin n) (x : Public) (h : History)\n    (agree : TableAgrees H h.table) (k : Reply \u2192 History \u2192 Trace SRun O)\n    (tail : \u2200 reply hh, TableAgrees H hh.table \u2192 Executed H code (k reply hh)) :\n    Executed H code (VisitTrace.invoke (code t) x h k)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.executed_game",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 129,
+      "full_statement": "theorem executed_game (H : Bytes \u2192 State) (n c : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (provider : ChronologicalProviderFixed n c code) (nc pc : Nat \u2192 Fin n)\n    (adv : Adversary) (j : Nat) (xs hs : List Public) (q : Nat) (h : History)\n    (agree : TableAgrees H h.table) :\n    Executed H code (VisitTrace.game sample code nc pc adv j xs hs q h)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.executed_experiment",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 156,
+      "full_statement": "theorem executed_experiment (H : Bytes \u2192 State)\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (D : LiteralByteProtocol.Decoder) (d : Decision) (T : Trace SRun Outcome)\n    (good : Executed H code T) : Executed H code (VisitTrace.experiment D d T)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.executed_member",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ActualCalls.lean",
+      "line": 165,
+      "full_statement": "theorem executed_member (H : Bytes \u2192 State)\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (T : Trace SRun O) (good : Executed H code T)\n    (v : Invocation SRun) (member : v \u2208 (VisitTrace.run H T).2.2.2) :\n    \u2203 seed, TableAgrees H v.history.table \u2227\n      (eval H (code seed v.publicInput v.history)).2 = v.call \u2227\n      (eval H (code seed v.publicInput v.history)).1 = v.call.log",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives queried-name retention, history-table agreement and exact evaluated-code/call-log equality for actual game invocations. Named and Executed are proved interpreter invariants, not assumptions on the experiment. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.pair_of_read",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalReads.lean",
+      "line": 13,
+      "full_statement": "theorem pair_of_read {O : Type} (H : Bytes \u2192 State) (P : Program Bytes State O)\n    (a : Bytes) (read : a \u2208 (eval H P).1.map Prod.fst) : (a,H a) \u2208 (eval H P).1",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives initialization, ordinary/row-26 and Q22-absorb receipts from the actual row sampler logs. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.row_reads",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalReads.lean",
+      "line": 20,
+      "full_statement": "theorem row_reads (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (r : Nat)\n    (nonzero : r \u2260 0) (notQuery : r \u2260 31)\n    (b : SelectedTranscriptParams.Message)\n    (shape : LiteralTranscript.erase (pf r) = .payload b) :\n    let a := RawTranscriptFrameBytes.absorb (actualState D H x pf r) r b.val\n    let tr := (eval H ((LiteralByteProtocol.protocol D).chain H x pf r).toProgram).1\n    (a,H a) \u2208 tr \u2227\n      (Fixed.advanceInput (H a),H (Fixed.advanceInput (H a))) \u2208 tr \u2227\n      (r = 26 \u2192 (RawTranscriptFrameBytes.reseed x.tag (H (Fixed.advanceInput (H a))),\n        H (RawTranscriptFrameBytes.reseed x.tag (H (Fixed.advanceInput (H a))))) \u2208 tr)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives initialization, ordinary/row-26 and Q22-absorb receipts from the actual row sampler logs. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.initial_reads",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalReads.lean",
+      "line": 51,
+      "full_statement": "theorem initial_reads (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)\n    (shape : pf 0 = .initial c1 word) (p : Nat \u2192 Bytes) :\n    \u2200 av \u2208 buildLog H x c1 p 2,\n      av \u2208 (eval H ((LiteralByteProtocol.protocol D).chain H x pf 0).toProgram).1",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives initialization, ordinary/row-26 and Q22-absorb receipts from the actual row sampler logs. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.query_absorb_read",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalReads.lean",
+      "line": 68,
+      "full_statement": "theorem query_absorb_read (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (b : SelectedTranscriptParams.Message)\n    (shape : LiteralTranscript.erase (pf 31) = .payload b) :\n    let a := RawTranscriptFrameBytes.absorb (actualState D H x pf 31) 31 b.val\n    (a,H a) \u2208 (eval H ((LiteralByteProtocol.protocol D).chain H x pf 31).toProgram).1",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives initialization, ordinary/row-26 and Q22-absorb receipts from the actual row sampler logs. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.recorded_next",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalRecorded.lean",
+      "line": 16,
+      "full_statement": "theorem recorded_next (H : Bytes \u2192 State) (log : List (Bytes \u00d7 State)) (x : Public)\n    (c1 : State) (p : Nat \u2192 Bytes) (n : Nat) (good : BuildRecorded H log x c1 p n)\n    (read : (producingInput x c1 p (n+1) (buildState H x c1 p n),\n      H (producingInput x c1 p (n+1) (buildState H x c1 p n))) \u2208 log) :\n    BuildRecorded H log x c1 p (n+1)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Aggregates those receipts through the full producing prefix; generic row-inclusion premises are discharged by actual_row_inclusion. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.semantic_input",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalRecorded.lean",
+      "line": 28,
+      "full_statement": "theorem semantic_input (x : Public) (c s : State) (p : Nat \u2192 Bytes)\n    (r : Nat) (lo : 1 \u2264 r) (hi : r \u2264 26) :\n    producingInput x c p (2*r+1) s = RawTranscriptFrameBytes.absorb s r (p r) \u2227\n    producingInput x c p (2*r+2) s = Fixed.advanceInput s",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Aggregates those receipts through the full producing prefix; generic row-inclusion premises are discharged by actual_row_inclusion. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.opening_input",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalRecorded.lean",
+      "line": 39,
+      "full_statement": "theorem opening_input (x : Public) (c s : State) (p : Nat \u2192 Bytes)\n    (r : Nat) (lo : 27 \u2264 r) (hi : r \u2264 30) :\n    producingInput x c p (2*r+2) s = RawTranscriptFrameBytes.absorb s r (p r) \u2227\n    producingInput x c p (2*r+3) s = Fixed.advanceInput s",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Aggregates those receipts through the full producing prefix; generic row-inclusion premises are discharged by actual_row_inclusion. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.recorded_two",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalRecorded.lean",
+      "line": 51,
+      "full_statement": "theorem recorded_two (H : Bytes \u2192 State) (log : List (Bytes \u00d7 State)) (x : Public)\n    (c1 : State) (p : Nat \u2192 Bytes) (n r : Nat)\n    (first : \u2200 s, producingInput x c1 p (n+1) s = RawTranscriptFrameBytes.absorb s r (p r))\n    (second : \u2200 s, producingInput x c1 p (n+2) s = Fixed.advanceInput s)\n    (good : BuildRecorded H log x c1 p n)\n    (read : let a := RawTranscriptFrameBytes.absorb (buildState H x c1 p n) r (p r)\n      (a,H a) \u2208 log \u2227 (Fixed.advanceInput (H a),H (Fixed.advanceInput (H a))) \u2208 log) :\n    BuildRecorded H log x c1 p (n+2)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Aggregates those receipts through the full producing prefix; generic row-inclusion premises are discharged by actual_row_inclusion. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.canonical_recorded_before",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalRecorded.lean",
+      "line": 68,
+      "full_statement": "theorem canonical_recorded_before (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)\n    (b : Nat \u2192 SelectedTranscriptParams.Message) (log : List (Bytes \u00d7 State))\n    (initial : pf 0 = .initial c1 word)\n    (payload : \u2200 r, 0 < r \u2192 r \u2264 31 \u2192 LiteralTranscript.erase (pf r) = .payload (b r))\n    (rows : \u2200 r, r \u2264 31 \u2192 \u2200 av \u2208\n      (eval H ((LiteralByteProtocol.protocol D).chain H x pf r).toProgram).1, av \u2208 log)\n    (r : Nat) (lo : 1 \u2264 r) (hi : r \u2264 31) :\n    BuildRecorded H log x c1 (fun r => (b r).val) (beforePhase r)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Aggregates those receipts through the full producing prefix; generic row-inclusion premises are discharged by actual_row_inclusion. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.canonical_recorded64",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalRecorded.lean",
+      "line": 114,
+      "full_statement": "theorem canonical_recorded64 (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)\n    (b : Nat \u2192 SelectedTranscriptParams.Message) (log : List (Bytes \u00d7 State))\n    (initial : pf 0 = .initial c1 word)\n    (payload : \u2200 r, 0 < r \u2192 r \u2264 31 \u2192 LiteralTranscript.erase (pf r) = .payload (b r))\n    (rows : \u2200 r, r \u2264 31 \u2192 \u2200 av \u2208\n      (eval H ((LiteralByteProtocol.protocol D).chain H x pf r).toProgram).1, av \u2208 log) :\n    BuildRecorded H log x c1 (fun r => (b r).val) 64",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Aggregates those receipts through the full producing prefix; generic row-inclusion premises are discharged by actual_row_inclusion. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.sampler_erased",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalState.lean",
+      "line": 20,
+      "full_statement": "theorem sampler_erased (i : Nat) (P : LiteralTranscript.Prefix)\n    (m : LiteralTranscript.Message) (b : SelectedTranscriptParams.Message)\n    (shape : LiteralTranscript.erase m = .payload b) :\n    LiteralByteSampler.samp i P m = LiteralByteSampler.samp i P (.payload b)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives the literal sampler state recurrence and its equality with producing phases, including the row-26 reseed. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.actual_ordinary",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalState.lean",
+      "line": 28,
+      "full_statement": "theorem actual_ordinary (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (r : Nat)\n    (hr0 : r \u2260 0) (hr26 : r \u2260 26) (hr31 : r \u2260 31)\n    (b : SelectedTranscriptParams.Message)\n    (shape : LiteralTranscript.erase (pf r) = .payload b) :\n    actualState D H x pf (r+1) = H (Fixed.advanceInput\n      (H (RawTranscriptFrameBytes.absorb (actualState D H x pf r) r b.val)))",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives the literal sampler state recurrence and its equality with producing phases, including the row-26 reseed. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.actual_statement",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalState.lean",
+      "line": 42,
+      "full_statement": "theorem actual_statement (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (r : Nat) :\n    (LiteralTranscript.erasePrefix ((LiteralByteProtocol.protocol D).transcript H x pf r)).statement = x",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives the literal sampler state recurrence and its equality with producing phases, including the row-26 reseed. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.actual_reseed",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalState.lean",
+      "line": 48,
+      "full_statement": "theorem actual_reseed (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (b : SelectedTranscriptParams.Message)\n    (shape : LiteralTranscript.erase (pf 26) = .payload b) :\n    actualState D H x pf 27 = H (RawTranscriptFrameBytes.reseed x.tag\n      (H (Fixed.advanceInput\n        (H (RawTranscriptFrameBytes.absorb (actualState D H x pf 26) 26 b.val)))))",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives the literal sampler state recurrence and its equality with producing phases, including the row-26 reseed. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.semantic_build_step",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalState.lean",
+      "line": 67,
+      "full_statement": "theorem semantic_build_step (H : Bytes \u2192 State) (x : Public) (c1 : State)\n    (p : Nat \u2192 Bytes) (r : Nat) (lo : 1 \u2264 r) (hi : r \u2264 26) :\n    buildState H x c1 p (2*r+2) = H (Fixed.advanceInput\n      (H (RawTranscriptFrameBytes.absorb (buildState H x c1 p (2*r)) r (p r))))",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives the literal sampler state recurrence and its equality with producing phases, including the row-26 reseed. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.opening_build_step",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalState.lean",
+      "line": 81,
+      "full_statement": "theorem opening_build_step (H : Bytes \u2192 State) (x : Public) (c1 : State)\n    (p : Nat \u2192 Bytes) (r : Nat) (lo : 27 \u2264 r) (hi : r \u2264 30) :\n    buildState H x c1 p (2*r+3) = H (Fixed.advanceInput\n      (H (RawTranscriptFrameBytes.absorb (buildState H x c1 p (2*r+1)) r (p r))))",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives the literal sampler state recurrence and its equality with producing phases, including the row-26 reseed. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.actual_initial",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalState.lean",
+      "line": 98,
+      "full_statement": "theorem actual_initial (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)\n    (shape : pf 0 = .initial c1 word) (p : Nat \u2192 Bytes) :\n    actualState D H x pf 1 = buildState H x c1 p 2",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives the literal sampler state recurrence and its equality with producing phases, including the row-26 reseed. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.actual_before",
+      "file": "docs/research/future-version/lean/refine/AspisRR77CanonicalState.lean",
+      "line": 109,
+      "full_statement": "theorem actual_before (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)\n    (b : Nat \u2192 SelectedTranscriptParams.Message)\n    (initial : pf 0 = .initial c1 word)\n    (payload : \u2200 r, 0 < r \u2192 r \u2264 31 \u2192 LiteralTranscript.erase (pf r) = .payload (b r))\n    (r : Nat) (lo : 1 \u2264 r) (hi : r \u2264 31) :\n    actualState D H x pf r = buildState H x c1 (fun r => (b r).val) (beforePhase r)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Derives the literal sampler state recurrence and its equality with producing phases, including the row-26 reseed. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.producing_predecessor",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainBinding.lean",
+      "line": 13,
+      "full_statement": "theorem producing_predecessor (x y : Public) (c1 c2 s t : State)\n    (p q : Nat \u2192 Bytes) (n : Nat) (hn : n \u2260 0)\n    (eq : producingInput x c1 p n s = producingInput y c2 q n t) : s = t",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Compares equally phased received-answer chains through public initialization and tag reseed, using the existing shared-log collision alternative. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.reseed_tag",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainBinding.lean",
+      "line": 31,
+      "full_statement": "theorem reseed_tag (x y : Public) (c1 c2 s t : State) (p q : Nat \u2192 Bytes)\n    (eq : producingInput x c1 p 55 s = producingInput y c2 q 55 t) : x.tag = y.tag",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Compares equally phased received-answer chains through public initialization and tag reseed, using the existing shared-log collision alternative. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.start_public",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainBinding.lean",
+      "line": 36,
+      "full_statement": "theorem start_public (x y : Public) (a b : State)\n    (eq : Fixed.semanticStartAddress x a = Fixed.semanticStartAddress y b) :\n    x.pubBytes = y.pubBytes",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Compares equally phased received-answer chains through public initialization and tag reseed, using the existing shared-log collision alternative. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.chain_binding",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainBinding.lean",
+      "line": 67,
+      "full_statement": "theorem chain_binding {O : Type} (iv : State) (Q : Nat)\n    (H : Bytes \u2192 State) (v : View Bytes State O)\n    (consistent : \u2200 q \u2208 v.1, q.2 = H q.1)\n    (budget : FS.firstReads (fun _ => none) v.1 \u2264 Q)\n    (x y : Public) (L R : List (Bytes \u00d7 State))\n    (leftMem : \u2200 a \u2208 L, a \u2208 v.1) (rightMem : \u2200 a \u2208 R, a \u2208 v.1)\n    (c1 c2 : State) (p q : Nat \u2192 Bytes) (n j k : Nat) (s t : State)\n    (hn : n \u2264 64) (leftChain : ChainAt x L c1 p n j s)\n    (rightChain : ChainAt y R c2 q n k t) (same : s = t) :\n    (x.pubBytes = y.pubBytes \u2227 (55 \u2264 n \u2192 x.tag = y.tag)) \u2228\n      BinCombinedMerkleCollision.Coll iv Q v",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Compares equally phased received-answer chains through public initialization and tag reseed, using the existing shared-log collision alternative. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.producing_ne_challenge",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 11,
+      "full_statement": "theorem producing_ne_challenge (x : Public) (c1 s t : State)\n    (payload : Nat \u2192 Bytes) (n : Nat) :\n    producingInput x c1 payload n s \u2260 Fixed.challengeInput t",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Constructs and evaluates a nonempty 73-read producing-chain Program satisfying HonestCodeWellFormed4; transports indexed edges through append. Provider/joint-law conformance and acceptance are not claimed for this guard. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.build_eval",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 56,
+      "full_statement": "theorem build_eval (H : Bytes \u2192 State) (x : Public) (c1 : State)\n    (payload : Nat \u2192 Bytes) (n : Nat) :\n    eval H (buildProgram x c1 payload n) =\n      (buildLog H x c1 payload n,buildState H x c1 payload n)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Constructs and evaluates a nonempty 73-read producing-chain Program satisfying HonestCodeWellFormed4; transports indexed edges through append. Provider/joint-law conformance and acceptance are not claimed for this guard. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.build_length",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 64,
+      "full_statement": "theorem build_length (H : Bytes \u2192 State) (x : Public) (c1 : State)\n    (payload : Nat \u2192 Bytes) (n : Nat) :\n    (buildLog H x c1 payload n).length = n+1",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Constructs and evaluates a nonempty 73-read producing-chain Program satisfying HonestCodeWellFormed4; transports indexed edges through append. Provider/joint-law conformance and acceptance are not claimed for this guard. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.chain_append",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 71,
+      "full_statement": "theorem chain_append (x : Public) (log tail : List (Bytes \u00d7 State))\n    (c1 : State) (payload : Nat \u2192 Bytes) (n j : Nat) (s : State)\n    (chain : ChainAt x log c1 payload n j s) :\n    ChainAt x (log ++ tail) c1 payload n j s",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Constructs and evaluates a nonempty 73-read producing-chain Program satisfying HonestCodeWellFormed4; transports indexed edges through append. Provider/joint-law conformance and acceptance are not claimed for this guard. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.build_chain",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 85,
+      "full_statement": "theorem build_chain (H : Bytes \u2192 State) (x : Public) (c1 : State)\n    (payload : Nat \u2192 Bytes) (n : Nat) (hn : n \u2264 88) :\n    ChainAt x (buildLog H x c1 payload n) c1 payload n n (buildState H x c1 payload n)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Constructs and evaluates a nonempty 73-read producing-chain Program satisfying HonestCodeWellFormed4; transports indexed edges through append. Provider/joint-law conformance and acceptance are not claimed for this guard. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.build_no_challenge",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 95,
+      "full_statement": "theorem build_no_challenge (H : Bytes \u2192 State) (x : Public) (c1 : State)\n    (payload : Nat \u2192 Bytes) (n : Nat) (s v : State) :\n    (Fixed.challengeInput s,v) \u2209 buildLog H x c1 payload n",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Constructs and evaluates a nonempty 73-read producing-chain Program satisfying HonestCodeWellFormed4; transports indexed edges through append. Provider/joint-law conformance and acceptance are not claimed for this guard. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.chained_satisfier",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 117,
+      "full_statement": "theorem chained_satisfier (c1 : State) (payload : Nat \u2192 Bytes) :\n    HonestCodeWellFormed4 (chainedCode c1 payload)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Constructs and evaluates a nonempty 73-read producing-chain Program satisfying HonestCodeWellFormed4; transports indexed edges through append. Provider/joint-law conformance and acceptance are not claimed for this guard. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.satisfier_nonempty",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 158,
+      "full_statement": "theorem satisfier_nonempty (H : Bytes \u2192 State) (c1 : State)\n    (payload : Nat \u2192 Bytes) (x : Public) (h : History) :\n    (eval H (chainedCode c1 payload () x h)).1.length = 73",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Constructs and evaluates a nonempty 73-read producing-chain Program satisfying HonestCodeWellFormed4; transports indexed edges through append. Provider/joint-law conformance and acceptance are not claimed for this guard. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.phase64",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChallengeBinding.lean",
+      "line": 13,
+      "full_statement": "theorem phase64 (x y : Public) (c1 c2 s t : State) (p q : Nat \u2192 Bytes)\n    (n : Nat) (hn : ChallengePhase n)\n    (eq : producingInput x c1 p 64 s = producingInput y c2 q n t) : n = 64",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Eliminates caller-assumed phase equality and compares all eight Q22 squeeze states against every permitted honest challenge phase. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.first_query_binding",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChallengeBinding.lean",
+      "line": 30,
+      "full_statement": "theorem first_query_binding {O : Type} (iv : State) (Q : Nat)\n    (H : Bytes \u2192 State) (v : View Bytes State O)\n    (consistent : \u2200 q \u2208 v.1, q.2 = H q.1)\n    (budget : FS.firstReads (fun _ => none) v.1 \u2264 Q)\n    (x y : Public) (L R : List (Bytes \u00d7 State))\n    (leftMem : \u2200 a \u2208 L, a \u2208 v.1) (rightMem : \u2200 a \u2208 R, a \u2208 v.1)\n    (c1 c2 : State) (p q : Nat \u2192 Bytes) (j k n : Nat) (s t : State)\n    (leftChain : ChainAt x L c1 p 64 j s)\n    (rightChain : ChainAt y R c2 q n k t)\n    (phase : ChallengePhase n) (same : Fixed.challengeInput s = Fixed.challengeInput t) :\n    x = y \u2228 BinCombinedMerkleCollision.Coll iv Q v",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Eliminates caller-assumed phase equality and compares all eight Q22 squeeze states against every permitted honest challenge phase. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.phase_advance",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChallengeBinding.lean",
+      "line": 86,
+      "full_statement": "theorem phase_advance (y : Public) (c2 s t : State) (q : Nat \u2192 Bytes)\n    (n : Nat) (hn : ChallengePhase n)\n    (eq : Fixed.advanceInput s = producingInput y c2 q n t) : 65 \u2264 n \u2227 n \u2264 71",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Eliminates caller-assumed phase equality and compares all eight Q22 squeeze states against every permitted honest challenge phase. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.query_advance",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChallengeBinding.lean",
+      "line": 97,
+      "full_statement": "theorem query_advance (x : Public) (c s : State) (p : Nat \u2192 Bytes)\n    (n : Nat) (lo : 65 \u2264 n) (hi : n \u2264 72) :\n    producingInput x c p n s = Fixed.advanceInput s",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Eliminates caller-assumed phase equality and compares all eight Q22 squeeze states against every permitted honest challenge phase. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.linear_predecessor",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChallengeBinding.lean",
+      "line": 104,
+      "full_statement": "theorem linear_predecessor (x : Public) (L : List (Bytes \u00d7 State))\n    (c : State) (p : Nat \u2192 Bytes) (n k : Nat) (t : State)\n    (nonzero : n \u2260 0) (notResume : n \u2260 73) (chain : ChainAt x L c p n k t) :\n    \u2203 j s, ChainAt x L c p (n-1) j s \u2227 L[k]? = some (producingInput x c p n s,t)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Eliminates caller-assumed phase equality and compares all eight Q22 squeeze states against every permitted honest challenge phase. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.query_binding",
+      "file": "docs/research/future-version/lean/refine/AspisRR77ChallengeBinding.lean",
+      "line": 116,
+      "full_statement": "theorem query_binding {O : Type} (iv : State) (Q : Nat)\n    (H : Bytes \u2192 State) (v : View Bytes State O)\n    (consistent : \u2200 q \u2208 v.1, q.2 = H q.1)\n    (budget : FS.firstReads (fun _ => none) v.1 \u2264 Q)\n    (x y : Public) (L R : List (Bytes \u00d7 State))\n    (leftMem : \u2200 a \u2208 L, a \u2208 v.1) (rightMem : \u2200 a \u2208 R, a \u2208 v.1)\n    (c1 c2 : State) (p q : Nat \u2192 Bytes) (d j k n : Nat) (s t : State)\n    (hd : d \u2264 7) (leftChain : ChainAt x L c1 p (64+d) j s)\n    (rightChain : ChainAt y R c2 q n k t)\n    (phase : ChallengePhase n) (same : Fixed.challengeInput s = Fixed.challengeInput t) :\n    x = y \u2228 BinCombinedMerkleCollision.Coll iv Q v",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Eliminates caller-assumed phase equality and compares all eight Q22 squeeze states against every permitted honest challenge phase. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.queried_or_collision",
+      "file": "docs/research/future-version/lean/refine/AspisRR77QueriedOrCollision.lean",
+      "line": 23,
+      "full_statement": "theorem queried_or_collision (H : Bytes \u2192 State) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (provider : ChronologicalProviderFixed n c code)\n    (honest : HonestCodeWellFormed4 code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8(fun _ => none),[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let r := eval H (VisitTrace.erase T)\n    (\u2200 K, FS.firstReads (fun _ => none) (eval K (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    r.2.2 = true \u2192\n    \u2200 (v : Invocation SRun), v \u2208 (VisitTrace.run H T).2.2.2 \u2192\n    \u2200 (d : Nat), d < 8 \u2192 \u2200 (i : Nat) (answer : State),\n      v.call.log[i]? = some (actualQueryInput D H r.2.1.forgery d,answer) \u2192\n      r.2.1.forgery.statement \u2208 r.2.1.queried \u2228 BinCombinedMerkleCollision.Coll iv Q r",
+      "kind": "conditional operational model theorem",
+      "establishes": "Establishes queried-or-existing-Coll on the actual accepted experiment for every actual completed honest/simulator call and every matching one of its challenge reads. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.query_advance_read",
+      "file": "docs/research/future-version/lean/refine/AspisRR77QueryReceipts.lean",
+      "line": 17,
+      "full_statement": "theorem query_advance_read (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (b : SelectedTranscriptParams.Message)\n    (shape : LiteralTranscript.erase (pf 31) = .payload b) (d : Nat) (hd : d < 8) :\n    let a := Fixed.advanceInput (queryState D H x pf b d)\n    (a,H a) \u2208 (eval H ((LiteralByteProtocol.protocol D).chain H x pf 31).toProgram).1",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives all eight actual Q22 state operands and their received-answer producing receipts in the same run. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.query_state_build",
+      "file": "docs/research/future-version/lean/refine/AspisRR77QueryReceipts.lean",
+      "line": 42,
+      "full_statement": "theorem query_state_build (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)\n    (b : Nat \u2192 SelectedTranscriptParams.Message)\n    (initial : pf 0 = .initial c1 word)\n    (payload : \u2200 r, 0 < r \u2192 r \u2264 31 \u2192 LiteralTranscript.erase (pf r) = .payload (b r))\n    (d : Nat) (hd : d \u2264 7) :\n    queryState D H x pf (b 31) d = buildState H x c1 (fun r => (b r).val) (64+d)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives all eight actual Q22 state operands and their received-answer producing receipts in the same run. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.canonical_recorded_queries",
+      "file": "docs/research/future-version/lean/refine/AspisRR77QueryReceipts.lean",
+      "line": 65,
+      "full_statement": "theorem canonical_recorded_queries (D : LiteralByteProtocol.Decoder) (H : Bytes \u2192 State)\n    (x : Public) (pf : LiteralProtocol.Proof) (c1 : State) (word : LiteralTranscript.C1Word)\n    (b : Nat \u2192 SelectedTranscriptParams.Message) (log : List (Bytes \u00d7 State))\n    (initial : pf 0 = .initial c1 word)\n    (payload : \u2200 r, 0 < r \u2192 r \u2264 31 \u2192 LiteralTranscript.erase (pf r) = .payload (b r))\n    (rows : \u2200 r, r \u2264 31 \u2192 \u2200 av \u2208\n      (eval H ((LiteralByteProtocol.protocol D).chain H x pf r).toProgram).1, av \u2208 log)\n    (d : Nat) (hd : d \u2264 7) :\n    BuildRecorded H log x c1 (fun r => (b r).val) (64+d)",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives all eight actual Q22 state operands and their received-answer producing receipts in the same run. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.accepted_query_receipts",
+      "file": "docs/research/future-version/lean/refine/AspisRR77QueryReceipts.lean",
+      "line": 94,
+      "full_statement": "theorem accepted_query_receipts (D : LiteralByteProtocol.Decoder) (P : Prover)\n    (H : Bytes \u2192 State) (accepted : (AspisR33.Run.run40 D P H).2.2 = true)\n    (d : Nat) (hd : d \u2264 7) :\n    \u2203 (c1 : State) (p : Nat \u2192 Bytes),\n      BuildRecorded H (AspisR33.Run.run40 D P H).1\n        (AspisR33.Run.input P H).statement c1 p (64+d) \u2227\n      actualQueryInput D H (AspisR33.Run.input P H) d =\n        Fixed.challengeInput (buildState H (AspisR33.Run.input P H).statement c1 p (64+d))",
+      "kind": "conditional operational model theorem",
+      "establishes": "Derives all eight actual Q22 state operands and their received-answer producing receipts in the same run. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.chain_start_before",
+      "file": "docs/research/future-version/lean/refine/AspisRR77TranscriptChained.lean",
+      "line": 72,
+      "full_statement": "theorem chain_start_before (x : Public) (log : List (Bytes \u00d7 State))\n    (c1 : State) (payload : Nat \u2192 Bytes) (n j : Nat) (s : State)\n    (chain : ChainAt x log c1 payload n j s) :\n    \u2203 k w, k \u2264 j \u2227 log[k]? = some (Fixed.semanticStartAddress x c1,w)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Defines the authorized syntactic code clause; proves its necessary row-zero consequence, the unprefixed-code exclusion, and unrestricted-byte Coll coverage. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.chained_implies_row0",
+      "file": "docs/research/future-version/lean/refine/AspisRR77TranscriptChained.lean",
+      "line": 85,
+      "full_statement": "theorem chained_implies_row0 (x : Public) (log : List (Bytes \u00d7 State))\n    (good : LogTranscriptChained x log) : Round76.Row0BeforeChallenge x log",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Defines the authorized syntactic code clause; proves its necessary row-zero consequence, the unprefixed-code exclusion, and unrestricted-byte Coll coverage. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.unprefixed_violator",
+      "file": "docs/research/future-version/lean/refine/AspisRR77TranscriptChained.lean",
+      "line": 92,
+      "full_statement": "theorem unprefixed_violator (x : Public) (s : State) :\n    \u00ac HonestCodeWellFormed4 (Round76.unprefixedCode s)",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Defines the authorized syntactic code clause; proves its necessary row-zero consequence, the unprefixed-code exclusion, and unrestricted-byte Coll coverage. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    },
+    {
+      "name": "AspisRR.Round77.transcript_collision_covered",
+      "file": "docs/research/future-version/lean/refine/AspisRR77TranscriptChained.lean",
+      "line": 102,
+      "full_statement": "theorem transcript_collision_covered {O : Type} (iv : State) (Q : Nat)\n    (H : Bytes \u2192 State) (v : View Bytes State O)\n    (consistent : \u2200 q \u2208 v.1, q.2 = H q.1)\n    (budget : FS.firstReads\n      (fun _ => none) v.1 \u2264 Q)\n    (a b : Bytes) (ha : (a,H a) \u2208 v.1) (hb : (b,H b) \u2208 v.1)\n    (different : a \u2260 b) (same : H a = H b) :\n    AspisR1.BinCombinedMerkleCollision.Coll iv Q v",
+      "kind": "model mathematics / local interpreter helper",
+      "establishes": "Defines the authorized syntactic code clause; proves its necessary row-zero consequence, the unprefixed-code exclusion, and unrestricted-byte Coll coverage. The precise conclusion is the full statement above.",
+      "does_not_establish": "No Rust/emitted-source refinement, client conformance, sampler distribution/mass law, ownership number, join or security endpoint. Generic helper premises are not new protocol assumptions; their actual instantiations are in queried_or_collision."
+    }
+  ],
+  "hypothesis_justification": "Every binder is reproduced in full. Helper shape/index/order/equality/recording premises are mathematical case antecedents, instantiated by the operational consumer; canonical message shapes and row-inclusion facts are derived from the accepted parser and chain_reads40; interpreter invariants are derived from the actual game. The only retained protocol/source preconditions of queried_or_collision are ChronologicalProviderFixed and authorized HonestCodeWellFormed4. Its universal total-first-read budget and accepted/matching-call-read antecedents are the existing collision budget and the branch the brief asks to classify. No joint-law, source-prefix, phase-equality, queried-membership, independence, entropy or injectivity hypothesis is added."
+}
