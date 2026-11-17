@@ -46,10 +46,17 @@ for i,q in enumerate(qs):
  def qm(v):return '⟨⟨'+str(v[0])+','+str(v[1])+'⟩,⟨'+str(v[2])+','+str(v[3])+'⟩⟩'
  s+=f'def {stem}C1 : MixedLeafEncoding.C1 := !['+','.join('(!['+','.join(str(v[0]) for v in vs[:26])+'],'+qm(vs[28])+')' for vs in lanes)+']\n'
  s+=f'def {stem}C2 : MixedLeafEncoding.C2 := !['+','.join('!['+qm(vs[26])+','+qm(vs[27])+']' for vs in lanes)+']\n'
+ for t in range(4):
+  literal='octets ['+','.join(map(str,b[off+120*t:off+120*(t+1)]))+']'
+  s+=f'theorem {stem}EncodeSlot{t} : MixedLeafEncoding.encodeC1Slot ({stem}C1 {t}) = {literal} := by rfl\n'
  for k in range(2):
   s+=f'theorem {stem}Selected{k} : selectedPosition pinnedQueries {k} {q} = some {i} := by rfl\n'
   s+=f'theorem {stem}Packed{k} : packed pinnedParsed pinnedQueries {k} {q} = some (slice proofBytes {off+480*k} {480 if k==0 else 128}) := by\n  exact packed_first_selected _ _ {k} {q} {i} (by omega) {stem}Selected{k}\n'
-  s+=f'theorem {stem}Decode{k} : MixedLeafDecoder.decodeC{k+1} (slice proofBytes {off+480*k} {480 if k==0 else 128}) = some {stem}C{k+1} := by\n  rw [leaf{k}_{i}Payload]\n  apply (MixedLeafDecoder.decodeC{k+1}_eq_some_iff _ _).mpr\n  rfl\n'
+  s+=f'theorem {stem}Decode{k} : MixedLeafDecoder.decodeC{k+1} (slice proofBytes {off+480*k} {480 if k==0 else 128}) = some {stem}C{k+1} := by\n  rw [leaf{k}_{i}Payload]\n  apply (MixedLeafDecoder.decodeC{k+1}_eq_some_iff _ _).mpr\n'
+  if k==0:
+   s+=f'  change MixedLeafEncoding.encodeC1Slot ({stem}C1 0) ++ (MixedLeafEncoding.encodeC1Slot ({stem}C1 1) ++ (MixedLeafEncoding.encodeC1Slot ({stem}C1 2) ++ (MixedLeafEncoding.encodeC1Slot ({stem}C1 3) ++ []))) = _\n'
+   s+=f'  rw [{stem}EncodeSlot0,{stem}EncodeSlot1,{stem}EncodeSlot2,{stem}EncodeSlot3]\n  rfl\n'
+  else:s+='  rfl\n'
  for t,vs in enumerate(lanes):
   s+=f'def {stem}Slot{t} : Fin 29 → WideExact := !['+','.join(w(v) for v in vs)+']\n'
   s+=f'theorem {stem}Word{t} : (fun l => LiteralTypedWords.word ExactBaseProjection.embed LiteralOpeningView.eK\n    (words pinnedParsed pinnedQueries).c1 (words pinnedParsed pinnedQueries).c2 l\n    (AspisR1.childIndex (⟨{q},by omega⟩ : Fin 262144) {t})) = {stem}Slot{t} := by\n'
