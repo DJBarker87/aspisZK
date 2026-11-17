@@ -12,6 +12,7 @@ for j,d in enumerate(data[:10]):
  s+='open AspisR1 OraclePortCompactDraft\nopen AspisRefine.Pinned AspisRefine.PinnedCertificates\n'
  s+=f'def {name} : SemanticCoefficientCodec.Coefficients := fun i => ⟨{stem}Coefficients i,by fin_cases i <;> rfl⟩\n'
  for k in range(28):
+  s+=f'theorem {stem}Coefficient{k:02} : {stem}Coefficients ⟨{k},by omega⟩ = {w(d["coefficients"][k])} := by rfl\n'
   s,parts=gen_read(s,f'{stem}Read{k:02}',a+16*k,16,lambda x,y:lit(b[x:y]))
   if len(parts)>1:
    s+=f'theorem {stem}Word{k:02} : slice proofBytes {a+16*k} 16 = {lit(b[a+16*k:a+16*(k+1)])} := by\n'
@@ -25,7 +26,9 @@ for j,d in enumerate(data[:10]):
  s+=f'  · rw [HonestCompactValues.compactValues_length]\n'
  s+='  · intro k hk\n    interval_cases k\n'
  for k in range(28):
-  s+=f'    · rw [slice_slice proofBytes {a} 448 {16*k} 16 (by omega),HonestCompactValues.compactValues_slice {name} ⟨{k},by omega⟩,{stem}Word{k:02}]\n      rw [compact_low_coordinates]\n      dsimp only [{name},{stem}Coefficients,Matrix.cons_val_zero,Matrix.cons_val_succ,word]\n      rw [encode_qm31_coordinates]\n      rfl\n'
+  s+=f'    · rw [slice_slice proofBytes {a} 448 {16*k} 16 (by omega),HonestCompactValues.compactValues_slice {name} ⟨{k},by omega⟩,{stem}Word{k:02},compact_low_coordinates]\n'
+  s+=f'      change {lit(b[a+16*k:a+16*(k+1)])} = ExactLeafFieldCodec.encodeQM31 ({stem}Coefficients ⟨{k},by omega⟩).re\n'
+  s+=f'      rw [{stem}Coefficient{k:02},word,encode_qm31_coordinates]\n      rfl\n'
  s+=f'theorem {stem}Physical : sem{row:02}Physical = HonestCompactValues.compactValues {name} :=\n  sem{row:02}Physical_read.symm.trans {stem}CompactRead\n'
  s+=f'''def {stem}Payload : SemanticRecordCodec.RowPayload ⟨{row},by omega⟩ :=
   ⟨.polynomial {name},by change 15 ≤ {row}; omega⟩
