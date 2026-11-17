@@ -25,7 +25,7 @@ def oracle (z : Observation) : Bytes → State := OracleProgramReplay.oracleOf z
 
 def queries (D : LiteralByteProtocol.Decoder) (z : Observation) :=
   let f := z.2.1.1.forgery
-  OraclePortStoredDecisionDraftC4.queries (AspisOneTx.take33 (LiteralTranscript.erasePrefix
+  OraclePortSelectedDraft.queries (AspisOneTx.take33 (LiteralTranscript.erasePrefix
     (AspisR33.transcriptR33 (AspisR33.pr D) f.stored (oracle z) f.statement f.proof 40)))
 
 /-- The SAME parsed proof, actual decoded challenge vector, and reused-root
@@ -89,7 +89,7 @@ def LeafRead (z : Observation) (v : Invocation SRun) (event : Nat)
 /-- A semantic cross-INSTANCE alias, including a cache hit by the later owner.
 An ordinary definer or a second read of the same instance does not suffice. -/
 def ReuseAt (z : Observation) (id : CommitmentId) (address : Bytes) : Prop :=
-  ∃ (k : Nat) v event t l, z.2.2.2[k]? = some v ∧ LeafRead z v event t l ∧
+  ∃ (k : Nat), ∃ v event t l, z.2.2.2[k]? = some v ∧ LeafRead z v event t l ∧
     l.instanceId ≠ id ∧ l.address = address ∧
     ∀ i, i < readOffset v event → ∀ av, z.1[i]? = some av → av.1 ≠ address
 
