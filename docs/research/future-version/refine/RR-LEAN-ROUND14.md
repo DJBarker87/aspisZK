@@ -1090,3 +1090,640 @@ Status: target not yet established.
 Accepted as partial progress. Proved: S6' address-scope attachment for decoder starts at exact complete-log positions, and S2 programmed-entry attachment. review_landing.py at 42774be634b: 1/1 clean. The S6' text (AspisRRTightScope.lean:13-38) has been sent verbatim to the privacy lead, so their conformance proof discharges exactly this Prop.
 Assessment. The remaining RR steps (state-producing origins, full separation, the capMax split, the mixed fresh-root bound, reuse composition, Rust transport) are now blocked mainly on privacy-side items: the concrete grammar/provider and the programmed-oracle (conditional table) law. Round 17 states those remaining privacy-side obligations as exact Lean Props (ChronologicalProvider, ConditionalTableLaw and any other the chain consumes), each in one small module, so the two sides agree on one text. It also proves everything that follows from them, conditionally.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 17 — exact provider/law Props and conditional path separation (partial)
+
+Status: target not yet established. **Task 2 is not complete.** This round
+states six exact Prop interfaces and proves deterministic common-shape path
+backtracking, its fresh-root consequence, exact provider read attachment,
+whole-record posterior transport and operational reply-law transport. It also
+proves decoder separation conditional on the additional, explicitly OPEN
+RR-side `DecoderPaths` Prop. It does not prove the actual mixed-domain capMax
+split, mixed fresh-root KS estimate, reuse composition, or the requested
+per-query RR_honest bound. Q_H >= Q_P*c remains in the existing result. None
+of the new interfaces is claimed instantiated by the concrete simulator.
+
+### Baseline, fidelity and environment
+
+Merged origin/future-version first: fast-forward c2d377e0922 to
+e10591509b8f8ee153f0190bb3b16053f8cc2cad. Read /Users/dominic/ZK/AGENTS.md
+completely and the worktree rules, plus accepted rounds 15 and 16. Only new
+Lean modules under lean/refine and this requested append/round evidence are
+changed. Rust, emitted Lean, landed model definitions and existing RR/KS
+statements are unchanged. These are model/interface results, not emitted-code
+refinements or claims connected to the pinned release's security target.
+
+OLD environment: rr overlay followed by the corrected bind objects, env, x6,
+pinned verifier emission, Aeneas and Mathlib; no privacy or Pool objects.
+RR-LEAN-ROUND17-ENV.json records the four pinned-source hash checks, exact
+bind-first path, source-matched reused lane files (53/53), and the final lane
+footprint (8852 KiB). Imported objects are reused by reference. No abstract
+field modules changed or required recompilation.
+
+### Exact privacy interfaces and an additional RR obligation
+
+Each Prop is a `def`, not an axiom, structure of security conclusions, or
+instance proof. The complete modules below are the verbatim proposed texts
+for the privacy lead; file hashes identify the exact compilation inputs.
+They require review/instantiation, not a claim that the absent simulator
+already satisfies them. In particular ChronologicalProvider requires that
+materialization is genuinely present in the exact logged ordinary code; an
+implementation with a different log needs a proved full-log transport. It
+must not silently insert or erase entries to meet this interface.
+
+* ChronologicalProvider states deterministic full-record log/table/budget
+  conformance for one finite-tape causal implementation. It identifies
+  producing reads, but by itself does not prove the provenance of an input's
+  leading state, a call law, or any frame separation.
+* ConditionalTableLaw is equality of arbitrary rational tests on the entire
+  CallRecord at each supplied prior history/table. It is not a marginal
+  uniformity claim and does not redraw saved labels after conditioning.
+* OperationalRealization requires the operational simulator to use that SAME
+  implementation with bind and reply projection, retaining its complete log.
+  The joint distribution of campaign seeds is still an instantiation duty.
+* SourcePaths attaches an annotated source site's leading state to actual
+  producing reads in chronological order, a served-public encoding, and a
+  root drawn by that call. Its optional path observer is DATA. It does not
+  assert coverage of all decFinal starts; choosing an always-none observer
+  does not solve DecoderPaths for a relevant successful decoder start.
+* DecoderPaths is an additional RR-side syntactic obligation: every relevant
+  successful decoder start must have a final-root producing path with the
+  SAME frame suffixes as the annotated source path. It is NOT assigned to
+  privacy as a new simulator-security assumption. Its concrete proof and
+  the actual final-root/relevant-site observers remain open. An empty roots
+  list or false relevant predicate cannot establish coverage of the actual
+  classifier's event. No satisfiability/coverage instance is claimed.
+* PublicHybridLaw exposes exactly the EXISTING PublicHybridDensity contract,
+  by definitional alias, including A^(8 Q_P). Naming it is organization, not
+  discharge. PoleSetBound, PoleAfterCommit, S1, the honest compiler identities
+  and erasure/alias analysis are not proved to imply it here.
+
+### What the new theorems establish
+
+All statements and binders are reproduced in the complete source below;
+RR-LEAN-ROUND17-FINAL.json gives each declaration's exact file:line.
+
+* OriginPath.root_eq_of_state_eq: for two producing paths in the SAME complete
+  consistent budgeted log, with a common suffix sequence and equal terminal
+  states, absence of the existing total-log Coll forces equal initial roots.
+  The proof backtracks symbolically through arbitrarily many frame suffixes,
+  using equal_output_origin and publicInit_root_injective. Cached/repeated
+  reads are allowed; no concrete recurrence is normalized.
+* OriginPath.fresh_path_separation: if the source root is produced and the
+  target root is not, those recorded common-shape paths have unequal terminal
+  states off Coll. Public bytes may coincide. No NewStatement premise or
+  choice of final domain before execution is introduced.
+* Obligations.provider_read_origin: ChronologicalProvider makes every record
+  entry a genuine read with the completed oracle's answer. This is a local
+  read-origin theorem, not source-state grammar coverage.
+* Obligations.conditional_posterior: ConditionalTableLaw transports an arbitrary
+  whole-record score divided by an arbitrary Boolean cut mass. Zero-mass cuts
+  use Lean's total division; probability conditioning requires positive mass.
+* Obligations.operational_reply_law: ConditionalTableLaw plus OperationalRealization
+  identifies the public reply law with the operational program at the SAME
+  incoming table. The statement is a reply projection; no equality of
+  extractor experiments is inferred from it.
+* Obligations.conditional_decoder_separation: SourcePaths and DecoderPaths,
+  complete-log inclusion/consistency, the first-read budget, absence of Coll,
+  and freshness of all supplied target roots imply decFinal = none at every
+  selected relevant call position. Complete-log inclusion and consistency are
+  ordinary execution data, support/positive mass select the contract's domain,
+  and freshness selects the fresh-root arm. The chronological decoder table is
+  finalTable h.table (call.log.take i), not an empty or reset table.
+
+The premises of these lemmas are exactly those explicit data/preconditions
+and named obligations. The proof of separation does NOT assume separation,
+a KS estimate, acceptance, NewStatement, or a capMax inequality. SourcePaths
+and DecoderPaths remain unproved; the theorem must not be advertised as their
+concrete source instance. No publicInit/final-root codec attachment is hidden
+in publicBytes/target/roots: those are parameters requiring the stated concrete
+instantiation.
+
+### Dependency table and discharge ownership
+
+| Named premise | Consumer | Discharger / state |
+| --- | --- | --- |
+| ChronologicalProvider | provider_read_origin | privacy/source implementation; OPEN |
+| ConditionalTableLaw | conditional_posterior; operational_reply_law | privacy programmed-oracle/ghost law; OPEN |
+| OperationalRealization | operational_reply_law | privacy operational/source join; OPEN |
+| SourcePaths | conditional_decoder_separation | privacy concrete frame grammar and state-producing origins; OPEN |
+| DecoderPaths | conditional_decoder_separation | RR decoder/source attachment, actual final roots and relevant-site coverage; OPEN |
+| PublicHybridLaw = PublicHybridDensity | existing honest_public_campaign_transport / RR_honest_round7_split | privacy plus compiler/erasure/alias join; OPEN |
+| S6' | existing call_address_origin / complete_log_decoder_origin | privacy conformance; retained, not discharged or used as state provenance |
+| S2Plus | existing S2Plus_combined_readback / S2Plus_installs | privacy completion conformance; retained |
+| PoleSetBound | future PublicHybridLaw derivation | privacy/algebra pole analysis; no new consumer proof |
+| PoleAfterCommit | future PublicHybridLaw derivation | privacy source-order analysis; no new consumer proof |
+| HonestCompilerIdentities | future PublicHybridLaw derivation | compiler/privacy source-to-model join; retained informal name |
+| complete first-read budget | root_eq_of_state_eq / conditional_decoder_separation | source accounting, with all materialization/rejected work; OPEN concrete instance |
+| consistency / full-log inclusion | same separation lemmas | execution realization; provider_read_origin handles local read answers only |
+| fresh target roots / produced source root | fresh_path_separation / conditional_decoder_separation | root-split branch and concrete produced-root observer |
+
+A search of the merged Lean source found HonestCompilerIdentities only in the
+comment in AspisRRRootSplit.lean:78, not as a Lean declaration. This round does
+not invent an instance or claim to consume a nonexistent definition. Its exact
+compiler identity text still needs the owning lane's declaration.
+
+### Why the conditional probability chain remains unfinished
+
+The existing weighted first-read bound uses a causal decoder and a charge
+fixed before each oracle answer. decFinal recognizes S's own transcript starts
+as well as a final fresh-root domain. Separating the starts RELEVANT to a
+post-selected final root does not set ALL S decoderFirstWeight entries to zero.
+An unrestricted replacement of that ledger by a post-run gated ledger would
+be a new probability argument, not a consequence of split_charge_le or of
+SourcePaths. This round does not make that replacement. The causal
+classifier/decoder transport preserving the final fresh-root event is still
+an RR proof task; no Prop simply asserting the desired capMax or KS bound
+has been added to conceal it.
+
+Similarly the exact source event's inclusion in the existing finite reuse
+coverage/preimage envelope is still open. S2Plus does not establish conditional
+uniformity of a saved label after publishing its root, and a marginal Q22
+sampler assertion would not close that gap. The m=88 original-index pullback,
+the Q_H+1 final-candidate allowance, the global label/preimage charge and ONE
+kappa over all Q_H+Q_P*c+1111 reads remain the required assembly. No envelope
+or security figure is claimed for the actual experiment in this round.
+
+Therefore the old root split and public transport are reused only as proved,
+with their actual masses/premises visible. Neither the mixed fresh-root KS
+bound nor reuse composition nor final per-query RR_honest is proved here.
+The original Rust KS transport, 1111, verifierCharge40 and numerical rows are
+unchanged. No Q_H >= Q_P*c removal, source-to-model refinement, or release
+security claim is made. Next deliverables: instantiate source paths and prove
+DecoderPaths for the actual final classifier, then prove the causal mixed
+weighted-hit transport and the reuse event/law inclusion before composition.
+
+### Validation and failed attempts
+
+RR-LEAN-ROUND17-RECEIPTS.json contains every launch: exact command, full
+LEAN_PATH, source revision plus source hash, exit, wall time, peak RSS, swaps,
+cgroup cap/admission and complete #check/#print axioms output. Each launch
+checked HOLD immediately before FV_CAP_G=8 fv_slot.sh. At most one RR scope
+ran at a time; all caps were MemoryHigh=6 GiB, MemoryMax=8 GiB, swap=0. No
+limits were raised, no memory failure occurred, and no package-wide, frozen
+manifest, Rust, Aeneas or unchanged regression ran.
+
+Two local proof failures are retained: RR17-path-1 missed the AspisR1 namespace
+for Coll; RR17-consequences-1 used reserved token prefix as a local name.
+They were source-corrected before dependent compiles. Their error-generated
+sorryAx diagnostic outputs are NOT clean proofs or landed source constructs.
+Every committed source has a hash-matched exit-0 compile; all SIX final new
+theorem axiom sets are exactly [propext, Classical.choice, Quot.sound], with no
+emitted external. New Prop-only modules contain definitions, no axioms.
+
+| Target | Successful attempt | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- |
+| AspisRRObligationChronologicalProvider | RR17-provider-1 | 0:03.51 | 4379344 | 0 |
+| AspisRRObligationConditionalTableLaw | RR17-law-1 | 0:02.99 | 4379348 | 0 |
+| AspisRRObligationOperationalRealization | RR17-operational-1 | 0:03.84 | 4377016 | 0 |
+| AspisRRObligationSourcePaths | RR17-source-paths-1 | 0:04.35 | 4376968 | 0 |
+| AspisRRObligationDecoderPaths | RR17-decoder-paths-1 | 0:03.90 | 4377036 | 0 |
+| AspisRRObligationPublicHybridLaw | RR17-public-law-1 | 0:03.16 | 4378292 | 0 |
+| AspisRROriginPath | RR17-path-2 | 0:03.97 | 4386264 | 0 |
+| AspisRRProviderConsequences | RR17-consequences-2 | 0:05.34 | 4383172 | 0 |
+
+### Verbatim modules, hashes and declaration locations
+
+#### AspisRRObligationChronologicalProvider.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationChronologicalProvider.lean`. SHA256 of complete UTF-8 file:
+`f89e426587c3bbb641526d23e6bd57521ef6b3b0fc3a665faaf8b960d6760d0d`.
+
+Declarations: `ChronologicalProvider` :19.
+
+```lean
+import AspisRRS2Plus
+import AspisRRLazyContext
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Obligations
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8PairedCommitment
+
+/-- Privacy must supply one causal, finite-tape call implementation whose
+ordinary reads include EVERY materialization and rejected/cached read. For
+all incoming histories and oracle completions, the returned CallRecord must
+contain exactly those reads and their reached table. Thus every recorded
+state has its producing read; no hidden oracle-dependent external tape is
+allowed. This is deterministic conformance, not the probability-law join.
+The same code must be used in ConditionalTableLaw and OperationalRealization.
+The per-call c budget includes the entire ordinary read list. -/
+def ChronologicalProvider (n c : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord) : Prop :=
+  0 < n ∧ ∀ t x h H,
+    let r := eval (complete h.table H) (code t x h)
+    r.2.log = r.1 ∧
+    r.2.table = AspisRR.LazyContext.finalTable h.table r.1 ∧
+    r.1.length ≤ c
+end AspisRR.Obligations
+end
+```
+
+#### AspisRRObligationConditionalTableLaw.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationConditionalTableLaw.lean`. SHA256 of complete UTF-8 file:
+`750de4f471fd9751e794f3f2341c9e8909cd5d662a5509655e8f22f215dc3991`.
+
+Declarations: `ConditionalTableLaw` :16.
+
+```lean
+import AspisRRObligationChronologicalProvider
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Obligations
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
+
+/-- Privacy must prove equality of the WHOLE joint call law at every supplied
+prior table, including saved labels carried by the record, bottom, conflicts,
+programming, and rejected work. Tests are arbitrary rational functions of the
+complete record; they may select a cut before any adaptive continuation.
+Previously exposed coordinates are not redrawn. n and code are the SAME
+finite-tape causal provider as in ChronologicalProvider. This obligation does
+not assert independence after conditioning, or any KS/security estimate. -/
+def ConditionalTableLaw (S : Simulator) (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord) : Prop :=
+  ∀ x h (f : CallRecord → ℚ),
+    ((S x h).map (fun ow => ow.2 * f ow.1)).sum =
+      mean (fun t : Fin n => lazyMean (code t x h) h.table (fun r => f r.2))
+end AspisRR.Obligations
+end
+```
+
+#### AspisRRObligationOperationalRealization.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationOperationalRealization.lean`. SHA256 of complete UTF-8 file:
+`d8c80e41dd11b640c3d9e50f216f53fc2d1cc367a2d10e811ebd300592385f78`.
+
+Declarations: `OperationalRealization` :13.
+
+```lean
+import AspisRRObligationConditionalTableLaw
+
+set_option autoImplicit false
+namespace AspisRR.Obligations
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+
+/-- Privacy must identify the operational simulator used by the RR hybrids
+with the reply projection of the SAME full-record code in the provider and
+conditional table law. bind retains every ordinary read in order, including
+materialization and rejected work. Equality of replies alone is insufficient.
+The campaign tape still needs its stated independent uniform call seeds. -/
+def OperationalRealization (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord)
+    (sim : Fin n → Public → History → Program Bytes State Reply) : Prop :=
+  ∀ t x h, sim t x h = bind (code t x h) (fun r => .done r.reply)
+end AspisRR.Obligations
+```
+
+#### AspisRRObligationSourcePaths.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationSourcePaths.lean`. SHA256 of complete UTF-8 file:
+`45edfe0732ff60b9bf37f586779ae46ac8471de7c4ddf50f6cfe7f657a3484ab`.
+
+Declarations: `SourcePaths` :19.
+
+```lean
+import AspisRROriginPath
+import AspisRRTightScope
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Obligations
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw
+open AspisRR.ReadScope AspisRR.OriginPath
+
+/-- Privacy must attach each annotated transcript-state source site to its
+actual publicInit/root and chronological frame-producing reads. path is DATA
+from the concrete source grammar: (root, reverse chronological suffixes).
+It must not be synthesized from the final adversarial statement. Every path
+read precedes the annotated read; labels/roots are this call's draws. This
+Prop does not claim that all decFinal starts are annotated: decoder/source
+coverage and equal-shape attachment of a final transcript remain RR proof
+obligations. publicBytes must be the actual served-public byte encoding. -/
+def SourcePaths (S : Simulator) (publicBytes : Public → Bytes)
+    (drawn : Public → History → CallRecord → Draws)
+    (path : Public → History → CallRecord → Nat → Option (State × List Bytes)) : Prop :=
+  ∀ x h ow, ow ∈ S x h → 0 < ow.2 → ∀ H,
+    (∀ av ∈ h.log ++ ow.1.log, av.2 = H av.1) →
+    ∀ i av root suffixes,
+      ow.1.log[i]? = some av → path x h ow.1 i = some (root,suffixes) →
+      root ∈ (drawn x h ow.1).roots ∧
+      Recorded H (h.log ++ ow.1.log.take i) (publicBytes x) root suffixes ∧
+      av.1.take 32 = bytes (state H (publicBytes x) root suffixes)
+end AspisRR.Obligations
+end
+```
+
+#### AspisRRObligationDecoderPaths.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationDecoderPaths.lean`. SHA256 of complete UTF-8 file:
+`3d28d9aa8eb6776be766360a2ec577cf32b838029fae2293d06efc04806d4a80`.
+
+Declarations: `DecoderPaths` :18.
+
+```lean
+import AspisRRObligationSourcePaths
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Obligations
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8PairedCommitment
+open AspisRR.OriginPath
+
+/-- RR-side decoder/source attachment, NOT a privacy security assumption.
+For each relevant selected S start, decFinal's success at the chronological
+table must attach to an actual final-root path with the same byte suffixes
+as the source site's annotation. roots must be exactly the three committed
+roots of the final parsed proof; target must be its encoded public statement.
+relevant must cover precisely the starts consumed by the final classifier.
+This Prop states producing-read syntax, not separation or a probability bound.
+It is an additional OPEN RR proof obligation; SourcePaths does not imply it. -/
+def DecoderPaths (H : Bytes → State) (log : List (Bytes × State))
+    (h : History) (call : CallRecord) (target : Bytes) (roots : List State)
+    (path : Nat → Option (State × List Bytes)) (relevant : Nat → Prop) : Prop :=
+  ∀ i av, relevant i → call.log[i]? = some av →
+    AspisRows40.FinalStarts.decFinal av.1
+      (AspisRR.LazyContext.finalTable h.table (call.log.take i)) ≠ none →
+    ∃ sourceRoot targetRoot suffixes,
+      path i = some (sourceRoot,suffixes) ∧ targetRoot ∈ roots ∧
+      Recorded H log target targetRoot suffixes ∧
+      av.1.take 32 = bytes (state H target targetRoot suffixes)
+end AspisRR.Obligations
+end
+```
+
+#### AspisRRObligationPublicHybridLaw.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRObligationPublicHybridLaw.lean`. SHA256 of complete UTF-8 file:
+`d59bfddc117420d441891faca7650e74cb01d626e9aa1ff499b2f35495e123f0`.
+
+Declarations: `PublicHybridLaw` :17.
+
+```lean
+import AspisRRHonestChain
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Obligations
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw
+open AspisR1 OraclePortStoredExperimentC4
+open AspisRR.Operational
+
+/-- Privacy's public hybrid join, with exactly the existing PublicHybridDensity
+quantifiers and pole exponent. This is an interface alias, not a discharge.
+The privacy proof must derive it from the per-history simulator comparison,
+PoleSetBound, PoleAfterCommit, honest compiler identities, and public erasure/
+alias analysis, including bottom and rejected histories. Neither those named
+premises nor ConditionalTableLaw alone imply this inequality. -/
+def PublicHybridLaw {Seed Tape : Type} [Fintype Tape] [Nonempty Tape]
+    (cap : Nat)
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (sim : Seed → Public → History → Program Bytes State Reply)
+    (nc pc : Tape → Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
+    (adv : Adversary) (δ : ℚ) (εSim εErase εAlias : Nat → ℚ) : Prop :=
+  PublicHybridDensity cap sample entry sim nc pc D d adv δ εSim εErase εAlias
+end AspisRR.Obligations
+end
+```
+
+#### AspisRROriginPath.lean
+
+File: `docs/research/future-version/lean/refine/AspisRROriginPath.lean`. SHA256 of complete UTF-8 file:
+`11f94a074ffac3d5f3ae2c0e305f978b3f891fb9c27ea254bd5ec1f47ae02661`.
+
+Declarations: `state` :14, `reads` :18, `Recorded` :26, `root_eq_of_state_eq` :33, `fresh_path_separation` :66.
+
+```lean
+import AspisRRKSDomainPrefix
+
+/-! Symbolic state-producing paths. Suffixes are in reverse chronological
+order. This records actual hash reads, rather than address membership. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.OriginPath
+open FS FS2 AspisV8PairedCommitment
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.CausalFirstHitUnionBound
+open AspisR1 AspisR1.RawTranscriptFrameBytes
+
+def state (H : Bytes → State) (pub : Bytes) (root : State) : List Bytes → State
+  | [] => H (publicInit pub root)
+  | suffix :: rest => H (bytes (state H pub root rest) ++ suffix)
+
+def reads (H : Bytes → State) (pub : Bytes) (root : State) :
+    List Bytes → List (Bytes × State)
+  | [] => [(publicInit pub root, H (publicInit pub root))]
+  | suffix :: rest => reads H pub root rest ++
+      [(bytes (state H pub root rest) ++ suffix, state H pub root (suffix :: rest))]
+
+/-- All producing reads occur in order, before the selected decoder start.
+Sublist retains duplicate/cached reads and permits intervening rejected work. -/
+def Recorded (H : Bytes → State) (log : List (Bytes × State))
+    (pub : Bytes) (root : State) (suffixes : List Bytes) : Prop :=
+  (reads H pub root suffixes).Sublist log
+
+/-- Full symbolic backtracking through any common frame-suffix sequence.
+This does not identify the sequence decoded by decFinal; that attachment is
+separate from the privacy-side production of the source path. -/
+theorem root_eq_of_state_eq {O : Type} (iv : State) (Q : Nat)
+    (H : Bytes → State) (r : View Bytes State O)
+    (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+    (budget : firstReads emptyTable r.1 ≤ Q)
+    (outside : ¬ BinCombinedMerkleCollision.Coll iv Q r)
+    (own target : Bytes) (ownRoot targetRoot : State) (suffixes : List Bytes)
+    (ho : Recorded H r.1 own ownRoot suffixes)
+    (ht : Recorded H r.1 target targetRoot suffixes)
+    (equal : state H own ownRoot suffixes = state H target targetRoot suffixes) :
+    ownRoot = targetRoot := by
+  induction suffixes with
+  | nil =>
+    have origins := AspisRR.KSDomain.equal_output_origin iv Q H r consistent budget outside
+      (publicInit own ownRoot, H (publicInit own ownRoot))
+      (publicInit target targetRoot, H (publicInit target targetRoot))
+      (ho.subset List.mem_cons_self) (ht.subset List.mem_cons_self) equal
+    exact AspisRR.KSDomain.publicInit_root_injective own target ownRoot targetRoot origins
+  | cons suffix rest ih =>
+    have origins := AspisRR.KSDomain.equal_output_origin iv Q H r consistent budget outside
+      (bytes (state H own ownRoot rest) ++ suffix, state H own ownRoot (suffix :: rest))
+      (bytes (state H target targetRoot rest) ++ suffix, state H target targetRoot (suffix :: rest))
+      (ho.subset (List.mem_append_right _ List.mem_cons_self))
+      (ht.subset (List.mem_append_right _ List.mem_cons_self)) equal
+    have states : state H own ownRoot rest = state H target targetRoot rest :=
+      AspisRR.ReadScope.bytes_injective (List.append_cancel_right origins)
+    apply ih
+    · exact (List.sublist_append_left _ _).trans ho
+    · exact (List.sublist_append_left _ _).trans ht
+    · exact states
+
+/-- A fresh root cannot share the end of a recorded common-shape source path.
+No NewStatement premise, preselected final statement, or second collision
+charge is used. The paths may be selected after the whole run. -/
+theorem fresh_path_separation {O : Type} (iv : State) (Q : Nat)
+    (H : Bytes → State) (r : View Bytes State O)
+    (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+    (budget : firstReads emptyTable r.1 ≤ Q)
+    (outside : ¬ BinCombinedMerkleCollision.Coll iv Q r)
+    (produced : List State) (own target : Bytes) (ownRoot targetRoot : State)
+    (suffixes : List Bytes) (producedRoot : ownRoot ∈ produced)
+    (fresh : targetRoot ∉ produced)
+    (ho : Recorded H r.1 own ownRoot suffixes)
+    (ht : Recorded H r.1 target targetRoot suffixes) :
+    state H own ownRoot suffixes ≠ state H target targetRoot suffixes := by
+  intro equal
+  exact fresh ((root_eq_of_state_eq iv Q H r consistent budget outside
+    own target ownRoot targetRoot suffixes ho ht equal) ▸ producedRoot)
+
+#check @root_eq_of_state_eq
+#print axioms root_eq_of_state_eq
+#check @fresh_path_separation
+#print axioms fresh_path_separation
+end AspisRR.OriginPath
+end
+```
+
+#### AspisRRProviderConsequences.lean
+
+File: `docs/research/future-version/lean/refine/AspisRRProviderConsequences.lean`. SHA256 of complete UTF-8 file:
+`03857eaf3150837d870ecafa78338461e427cbc928f5780d55cfa2a353e4693d`.
+
+Declarations: `conditional_posterior` :16, `operational_reply_law` :31, `provider_read_origin` :47, `conditional_decoder_separation` :62.
+
+```lean
+import AspisRRObligationOperationalRealization
+import AspisRRObligationDecoderPaths
+
+/-! Consequences of the exact privacy-side contracts. No final-domain hit
+localization or mixed KS estimate is hidden in a contract here. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Obligations
+open FS FS2 AspisV8PairedCommitment
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
+
+/-- Arbitrary posterior test, including zero-mass cuts using total division.
+There is no resampling or independence assertion after observing the cut. -/
+theorem conditional_posterior (S : Simulator) (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord)
+    (law : ConditionalTableLaw S n code) (x : Public) (h : History)
+    (gate : CallRecord → Bool) (score : CallRecord → ℚ) :
+    ((S x h).map (fun ow => ow.2 * (if gate ow.1 then score ow.1 else 0))).sum /
+      ((S x h).map (fun ow => ow.2 * (if gate ow.1 then (1 : ℚ) else 0))).sum =
+    (mean (fun t : Fin n => lazyMean (code t x h) h.table
+      (fun r => if gate r.2 then score r.2 else 0))) /
+    (mean (fun t : Fin n => lazyMean (code t x h) h.table
+      (fun r => if gate r.2 then (1 : ℚ) else 0))) := by
+  rw [law x h (fun r => if gate r then score r else 0),
+    law x h (fun r => if gate r then (1 : ℚ) else 0)]
+
+/-- The public operational reply has exactly the projected call law, under
+the same incoming table. The operational program retains its internal reads. -/
+theorem operational_reply_law (S : Simulator) (n : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord)
+    (sim : Fin n → Public → History → Program Bytes State Reply)
+    (law : ConditionalTableLaw S n code)
+    (realization : OperationalRealization n code sim)
+    (x : Public) (h : History) (f : Reply → ℚ) :
+    ((S x h).map (fun ow => ow.2 * f ow.1.reply)).sum =
+      mean (fun t : Fin n => lazyMean (sim t x h) h.table (fun r => f r.2)) := by
+  rw [law x h (fun r => f r.reply)]
+  apply mean_congr
+  intro t
+  rw [realization t x h, AspisRR.LazyContext.bind_law]
+  rfl
+
+/-- A producing read is present in the exact operational record, and its
+answer is the actual completed oracle's answer, including cached reads. -/
+theorem provider_read_origin (n c : Nat)
+    (code : Fin n → Public → History → Program Bytes State CallRecord)
+    (provider : ChronologicalProvider n c code)
+    (t : Fin n) (x : Public) (h : History) (H : Bytes → State)
+    (av : Bytes × State)
+    (entry : av ∈ (eval (complete h.table H) (code t x h)).2.log) :
+    av ∈ (eval (complete h.table H) (code t x h)).1 ∧
+      av.2 = complete h.table H av.1 := by
+  have logged := (provider.2 t x h H).1
+  rw [logged] at entry
+  exact ⟨entry, FS.eval_consistent _ _ av entry⟩
+
+/-- Conditional full-path separation at every relevant annotated S start.
+The source and final-path attachments are separate obligations. All source
+and target producing reads are in the SAME complete collision event. -/
+theorem conditional_decoder_separation {O : Type} (iv : State) (Q : Nat)
+    (S : Simulator) (publicBytes : Public → Bytes)
+    (drawn : Public → History → CallRecord → AspisRR.ReadScope.Draws)
+    (path : Public → History → CallRecord → Nat → Option (State × List Bytes))
+    (source : SourcePaths S publicBytes drawn path)
+    (x : Public) (h : History) (ow : CallRecord × ℚ)
+    (supported : ow ∈ S x h) (positive : 0 < ow.2)
+    (H : Bytes → State) (r : View Bytes State O)
+    (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+    (budget : firstReads emptyTable r.1 ≤ Q)
+    (outside : ¬ AspisR1.BinCombinedMerkleCollision.Coll iv Q r)
+    (complete : (h.log ++ ow.1.log).Sublist r.1)
+    (target : Bytes) (roots : List State) (relevant : Nat → Prop)
+    (decoder : DecoderPaths H r.1 h ow.1 target roots (path x h ow.1) relevant)
+    (fresh : ∀ root ∈ roots, root ∉ (drawn x h ow.1).roots)
+    (i : Nat) (av : Bytes × State) (selected : relevant i)
+    (position : ow.1.log[i]? = some av) :
+    AspisRows40.FinalStarts.decFinal av.1
+      (AspisRR.LazyContext.finalTable h.table (ow.1.log.take i)) = none := by
+  by_contra decoded
+  obtain ⟨sourceRoot, targetRoot, suffixes, annotation, targetMem, targetPath, targetState⟩ :=
+    decoder i av selected position decoded
+  obtain ⟨sourceMem, sourcePath, sourceState⟩ := source x h ow supported positive H
+    (fun q hq => consistent q (complete.subset hq)) i av sourceRoot suffixes position annotation
+  have recordedPrefix : (h.log ++ ow.1.log.take i).Sublist r.1 :=
+    ((List.Sublist.refl h.log).append (List.take_sublist i ow.1.log)).trans complete
+  have equal : AspisRR.OriginPath.state H (publicBytes x) sourceRoot suffixes =
+      AspisRR.OriginPath.state H target targetRoot suffixes :=
+    AspisRR.ReadScope.bytes_injective (sourceState.symm.trans targetState)
+  have rootsEqual := AspisRR.OriginPath.root_eq_of_state_eq iv Q H r consistent budget
+    outside (publicBytes x) target sourceRoot targetRoot suffixes
+    (sourcePath.trans recordedPrefix) targetPath equal
+  exact fresh targetRoot targetMem (rootsEqual ▸ sourceMem)
+
+#check @conditional_posterior
+#print axioms conditional_posterior
+#check @operational_reply_law
+#print axioms operational_reply_law
+#check @provider_read_origin
+#print axioms provider_read_origin
+#check @conditional_decoder_separation
+#print axioms conditional_decoder_separation
+end AspisRR.Obligations
+end
+```
+
+The PublicHybridLaw alias unfolds to the following UNCHANGED declaration in
+AspisRRHonestChain.lean:20 (imported source SHA256 c353e22847d326d3c090a68266b3435fcf517201f5c5e4c9717aaea7970b9484):
+
+```lean
+def PublicHybridDensity (cap : Nat)
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (sim : Seed → Public → History → Program Bytes State Reply)
+    (nc pc : Tape → Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
+    (adv : Adversary) (δ : ℚ) (εSim εErase εAlias : Nat → ℚ) : Prop :=
+  ∀ j < cap, ∀ f : PublicRecord → ℚ, Bounded f →
+    mean (fun t => lazyMean (H j sample entry sim (nc t) (pc t) D d adv)
+      (fun _ => none) (fun r => f (publicRecord r))) ≤
+    poleFactor δ ^ 8 *
+      (mean (fun t => lazyMean (H (j+1) sample entry sim (nc t) (pc t) D d adv)
+        (fun _ => none) (fun r => f (publicRecord r))) +
+        εSim j + εErase j + εAlias j)
+```
+
+Status: target not yet established.
