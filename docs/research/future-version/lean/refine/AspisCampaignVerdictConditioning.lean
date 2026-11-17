@@ -10,6 +10,7 @@ namespace AspisCampaign.VerdictConditioning
 open AspisV8PairedCommitment
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.AdaptiveFirstReadLaw
 open AspisV8R19.OracleResampling
+open AspisV8R19.CausalFirstHitUnionBound
 
 /-- A verifier reads one hidden bit and returns just its Boolean verdict.
 The attacker subsequently reads that same address. -/
