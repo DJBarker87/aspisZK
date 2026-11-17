@@ -19,6 +19,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRefine.Pinned
 attribute [local irreducible] words proofBytes pinnedSemanticPolynomials pinnedSemanticPoints
   pinnedSemanticClaim pinnedSemanticLastValue AspisR33.transcriptR33
+  AspisPairResidual.firstResiduals LiteralOpeningView.eK SelectedChallengeMap.rhoOf
 
 /-- Attach the proved semantic equations to the actual reader's universal
 claim and polynomial witnesses. All decoding observations come from stored bytes. -/
@@ -114,11 +115,7 @@ theorem pinned_model_accepted_run_of_recorded (D : LiteralByteProtocol.Decoder)
     subst q
     constructor
     · unfold AspisAcceptance.FirstBatch
-      trace_state
-      trace "BATCH WITNESS:"
-      have hh := hf (SelectedChallengeMap.rhoOf i.rho)
-      trace_state
-      exact hh
+      exact hf (SelectedChallengeMap.rhoOf i.rho)
     · exact hfinal
   have hl : tr.rounds.length = 40 := by
     simp only [tr,LiteralTranscript.erasePrefix,List.length_map,pinnedTranscript,
