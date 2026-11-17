@@ -46,7 +46,8 @@ theorem residual_union_mass (D : LiteralByteProtocol.Decoder) (k : Nat)
           constructor
           · rintro ⟨other, rfl, hb⟩; exact hb
           · intro hb; exact ⟨item, rfl, hb⟩
-        rw [mean_congr (fun coins => indicator_iff (hreduce coins)), mean_coordinate j]
+        rw [mean_congr (fun coins => indicator_iff (hreduce coins)),
+          mean_coordinate j (fun c => indicator (bankResidual D item c))]
         exact LiteralFreshBankAbortComposition.bankAbortMass_le _
 
 def globalBad (Q k : Nat) (v : View Bytes State (Log × List Submission)) : Prop :=
