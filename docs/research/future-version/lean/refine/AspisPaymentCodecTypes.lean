@@ -163,7 +163,8 @@ def poolPoolV1PairForestTerminalFormatErrorV1 (x : AspisX1.aspis_statement.pool_
 
 def mapDecoded {α β ε δ : Type} (f : α → β) (g : ε → δ)
     (r : Result (core.result.Result α ε)) : Result (core.result.Result β δ) := do
-  match (← r) with
+  let inner ← r
+  match inner with
   | .Ok x => pure (.Ok (f x))
   | .Err e => pure (.Err (g e))
 
@@ -174,12 +175,15 @@ def RequestCodecAgreement : Prop := ∀ b : Slice U8,
   mapDecoded poolPoolV1PairForestTerminalRequestV1 poolPoolV1PairForestTerminalFormatErrorV1
     (AspisX1.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1 b)
 
-/-- P1ACC-JOIN-CODECS-RESULT: every result field, including the complete
-frontier, with identical rejection/abort behaviour on all slices. OPEN. -/
-def ResultCodecAgreement : Prop := ∀ b : Slice U8,
-  AspisX2.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1 b =
-  mapDecoded poolPoolV1PairForestTerminalResultV1 poolPoolV1PairForestTerminalFormatErrorV1
-    (AspisX1.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1 b)
+/-- P1ACC-JOIN-CODECS-RESULT: the verifier emission has an ENCODER but
+no result decoder. The required call-path statement is therefore this
+cross-program round trip, on every successful verifier encoding. OPEN. -/
+def ResultCodecAgreement : Prop :=
+  ∀ (r : AspisX1.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalResultV1)
+    (b : Array U8 792#usize),
+    AspisX1.aspis_statement.pool_v1.pair_forest_terminal.encode_pool_v1_pair_forest_terminal_result_v1 r = .ok (.Ok b) →
+    AspisX2.aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1 (Array.to_slice b) =
+      .ok (.Ok (poolPoolV1PairForestTerminalResultV1 r))
 
 theorem withdrawal_fields
     (p : AspisX1.aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1) :
