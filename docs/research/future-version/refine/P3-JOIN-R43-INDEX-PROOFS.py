@@ -1,0 +1,20 @@
+"""Finish only bounded index conditions before reflexivity, never field arithmetic."""
+from pathlib import Path
+import re
+rec=Path(__file__).parent;out=rec.parent/'lean/refine'
+small='Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ'
+mods=['AspisPinnedProductEqs','AspisPinnedProductGroups','AspisPinnedProductPoints','AspisPinnedProductCircles','AspisPinnedProductRelation','AspisPinnedProductQuerySum']+[f'AspisPinnedProductPart{i}' for i in range(7)]+[f'AspisPinnedProductQuery{i:02}' for i in range(22)]+[f'AspisPinnedProductGroup{i:02}' for i in range(12)]
+for m in mods:
+ p=out/(m+'.lean');s=p.read_text()
+ # The only conditional table left in segment heads is the fixed group vector.
+ if re.fullmatch('AspisPinnedProductGroup\\d\\d',m):s=s.replace('simp only [ProductGroup','simp only [AspisWeightsInactive.group,ProductGroup')
+ if 'Part' in m:s=s.replace('pointFactor,pairFactor,','pointFactor,AspisR1.d18Tau,pairFactor,')
+ def finish(z):
+  args=z[1]
+  if small not in args:args+=','+small
+  return 'simp only ['+args+'] <;> rfl'
+ s=re.sub(r'simp only \[([^\n]*)\]\n\s*rfl',finish,s)
+ s=re.sub(r'simp only \[([^\n]*)\] <;> rfl',finish,s)
+ if m=='AspisPinnedProductGroups' and 'Nat.testBit' not in s:s=s.replace('maskColumn,','maskColumn,AspisWeightsInactive.masks,Nat.testBit,Nat.reduceShiftRight,Nat.reduceAnd,Nat.reduceBNe,Bool.false_eq_true,Bool.true_eq_false,')
+ if 'set_option linter.unusedSimpArgs false' not in s:s=s.replace('set_option autoImplicit false','set_option autoImplicit false\nset_option linter.unusedSimpArgs false')
+ p.write_text(s)

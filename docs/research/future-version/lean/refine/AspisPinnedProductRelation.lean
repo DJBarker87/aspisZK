@@ -7,6 +7,7 @@ import AspisPinnedProductPart5
 import AspisPinnedProductPart6
 import AspisPinnedProductChunk35
 set_option autoImplicit false
+set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -40,8 +41,7 @@ theorem ProductPartsShape (z : Fin 2 → AspisR0.ChordGeometry.Point WideExact)
     rw [h1]
     exact ProductPart6Shape
 theorem ProductRelationShape : (∑ j : Fin 7, PinnedKappa^j.val * ProductParts j) = ProductNode1318 := by
-  simp only [ProductNode1298,ProductNode1299,ProductNode1300,ProductNode1301,ProductNode1302,ProductNode1303,ProductNode1304,ProductNode1305,ProductNode1306,ProductNode1307,ProductNode1308,ProductNode1309,ProductNode1310,ProductNode1311,ProductNode1312,ProductNode1313,ProductNode1314,ProductNode1315,ProductNode1316,ProductNode1317,ProductNode1318,ProductParts,Fin.sum_univ_succ,Fin.sum_univ_zero,product_word_zero,product_word_one]
-  rfl
+  simp only [ProductNode1298,ProductNode1299,ProductNode1300,ProductNode1301,ProductNode1302,ProductNode1303,ProductNode1304,ProductNode1305,ProductNode1306,ProductNode1307,ProductNode1308,ProductNode1309,ProductNode1310,ProductNode1311,ProductNode1312,ProductNode1313,ProductNode1314,ProductNode1315,ProductNode1316,ProductNode1317,ProductNode1318,ProductParts,Fin.sum_univ_succ,Fin.sum_univ_zero,product_word_zero,product_word_one,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 theorem ProductRelationValue (z : Fin 2 → AspisR0.ChordGeometry.Point WideExact)
     (h0 : (z 0).val = (ProductNode1109,ProductNode1111))
     (h1 : (z 1).val = (ProductNode1209,ProductNode1211))
