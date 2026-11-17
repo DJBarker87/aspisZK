@@ -29,6 +29,12 @@ def source : SourceObserver SRun := fun x h r => PVSim.Round23.source x h (erase
 def trace : Repaired.CompletionObserver SRun := fun x h r => PVSim.Round23.trace x h (eraseCall r)
 def opened : Repaired.OpenedObserver SRun := fun x h r => PVSim.Round23.openedObserver x h (eraseCall r)
 
+def scope : ScopeObserver SRun := fun x h r => PVSim.Round23.scope x h (eraseCall r)
+def pole : ChronologyObserver SRun := fun x h r => PVSim.Round23.pole x h (eraseCall r)
+def commit : ChronologyObserver SRun := fun x h r => PVSim.Round23.commit x h (eraseCall r)
+def publication : PublicationObserver SRun := fun x h r => PVSim.Round23.publication x h (eraseCall r)
+def path : PathsObserver SRun := fun x h r => PVSim.Round23.path x h (eraseCall r)
+
 def own (T : VisitTrace.Trace SRun (Outcome × Bool)) : AspisRR.Run → List State :=
   Round37.produced T drawn
 
@@ -37,7 +43,7 @@ def game {Seed : Type}
     (sample : Nat → Seed → Program Bytes State Public)
     (code : Seed → Public → History → Program Bytes State (JointCall SRun))
     (nc pc : Nat → Seed) (adv : Adversary) : VisitTrace.Trace SRun Outcome :=
-  VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨AspisV8PairedCommitment.emptyTable,[],[]⟩
+  VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨fun _ => none,[],[]⟩
 
 /-- Full observer equality, including all SourceCall fields, on replay. -/
 theorem observers_at (x : Public) (h : History) (r : SRun) :
@@ -108,7 +114,7 @@ theorem ordinaryRun_erasure (r : PVSim.Round23.Run) :
     (ordinaryRun r).erase = r := by
   cases r with
   | mk coins events result =>
-    simp [ordinaryRun,SRun.erase,List.flatMap_map,Function.comp_def,SEvent.erase]
+    simp [ordinaryRun,SRun.erase,List.flatMap_map,SEvent.erase]
 
 /-- Structured syntax does not associate a received word with Leaf.root.
 This diagnostic is not an accepted-forgery counterexample. -/
