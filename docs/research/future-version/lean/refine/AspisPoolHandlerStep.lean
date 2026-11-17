@@ -13,6 +13,7 @@ CPI's post-state, before the later lane/page/marker writes. It does not prove
 that those writes preserve the payout projection or instantiate a physical
 transaction trace. -/
 theorem terminal_handler_settlement_step
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
@@ -76,7 +77,7 @@ theorem terminal_handler_settlement_step
   have hidentity' : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program master.key
       (masterDirectory preData fallback master.key).identity tokens destination pub.amount
       (some vh) = .ok (.Ok p) := by simpa only [hdir] using hidentity
-  obtain ⟨infos,seeds,v,d,hcall,hstep⟩ := identity_settlement_step eqContract okAnd preData borrow
+  obtain ⟨infos,seeds,v,d,hcall,hstep⟩ := identity_settlement_step findCreate eqContract okAnd preData borrow
     execute postData boundary visibility clone program destination
     (fun key => (masterDirectory preData fallback key).identity) (fun _ => vh)
     tokens accounts master pub.amount layout.token_start p rt1 rt2 hidentity' hsettle

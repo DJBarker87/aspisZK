@@ -89,6 +89,7 @@ noncomputable def identityWithdrawalRequest (program pool destination : solana_p
 /-- The actual identity planner computes the unchanged model plan on the
 parsed physical pre-data interpretation and a directory fixed in advance. -/
 theorem identity_plan_model
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (preData : solana_pubkey.Pubkey → Slice U8)
@@ -108,7 +109,7 @@ theorem identity_plan_model
     identity_plan_prestate eqContract preData borrowBytes program pool destination (identity pool)
       accounts amount (some (hints pool)) p h
   obtain ⟨hvk,hak,hmk⟩ :=
-    identity_plan_fixed_keys eqContract okAnd program pool destination identity hints accounts amount p h
+    identity_plan_fixed_keys findCreate eqContract okAnd program pool destination identity hints accounts amount p h
   have hn : amount.val ≠ 0 := by omega
   dsimp only [identityWithdrawalRequest,payoutPlan]
   unfold AspisPayout.plan

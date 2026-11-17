@@ -1,0 +1,86 @@
+{
+  "logical_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "external_axioms": [
+    {
+      "axiom": "AspisX2.solana_pubkey.Pubkey.create_program_address",
+      "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::create_program_address",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/FunsExternal.lean.gz",
+      "line": 367,
+      "trust_rows": [
+        {
+          "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::create_program_address",
+          "kind": "function",
+          "x7_class": "Solana runtime",
+          "trust_row": "SdkAddressDerivation",
+          "note": "",
+          "aspis_callers": "aspis_pool::registry::authenticate_verifier_selection_v2 (programs/aspis-pool/src/registry.rs:344); aspis_pool::registry::stored_bump_address_matches (programs/aspis-pool/src/registry.rs:280); aspis_pool::registry::verifier_selection_from_entry_v2 (programs/aspis-pool/src/registry.rs:432)",
+          "trust_map_program": "pool",
+          "trust_map_line": 39
+        },
+        {
+          "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::create_program_address",
+          "kind": "function",
+          "x7_class": "Solana runtime",
+          "trust_row": "SdkAddressDerivation",
+          "note": "",
+          "aspis_callers": "aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts (programs/r1-cost-probe/src/r1_pool_adapter_owned.rs:336); aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts (programs/r1-cost-probe/src/r1_pool_adapter_owned.rs:361); aspis_r1_cost_probe_pr",
+          "trust_map_program": "verifier",
+          "trust_map_line": 31
+        }
+      ]
+    },
+    {
+      "axiom": "AspisX2.solana_pubkey.Pubkey.find_program_address",
+      "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::find_program_address",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/FunsExternal.lean.gz",
+      "line": 357,
+      "trust_rows": [
+        {
+          "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::find_program_address",
+          "kind": "function",
+          "x7_class": "Solana runtime",
+          "trust_row": "SdkAddressDerivation",
+          "note": "",
+          "aspis_callers": "aspis_pool::history::pool_v1_root_page_address (programs/aspis-pool/src/history.rs:38); aspis_pool::pair_forest::pool_v1_pair_forest_checkpoint_address (programs/aspis-pool/src/pair_forest.rs:344); aspis_pool::pair_forest::pool_v1_pair_forest_lane_address (programs/aspis-pool/src/pair_forest.rs:333)",
+          "trust_map_program": "pool",
+          "trust_map_line": 38
+        }
+      ]
+    },
+    {
+      "axiom": "solana_pubkey.Pubkey",
+      "rust_path": "solana_pubkey::Pubkey",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisShared/TypesExternal.lean.gz",
+      "line": 27,
+      "trust_rows": [
+        {
+          "rust_path": "solana_pubkey::Pubkey",
+          "kind": "type",
+          "x7_class": "SDK",
+          "trust_row": "SdkTypeModels (HM-A)",
+          "note": "",
+          "aspis_callers": "",
+          "trust_map_program": "pool",
+          "trust_map_line": 73
+        },
+        {
+          "rust_path": "solana_pubkey::Pubkey",
+          "kind": "type",
+          "x7_class": "SDK",
+          "trust_row": "SdkTypeModels (HM-A)",
+          "note": "",
+          "aspis_callers": "",
+          "trust_map_program": "verifier",
+          "trust_map_line": 45
+        }
+      ]
+    }
+  ],
+  "forbidden_axioms": [],
+  "new_hypotheses": [],
+  "note": "Contract definition only; consumer interface remains blocked. Witness theorems use only logical axioms."
+}

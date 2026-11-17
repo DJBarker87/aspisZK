@@ -8,6 +8,7 @@ open aspis_statement.pool_v1.pair_forest_terminal
 /-- Public terminal wrapper, with the concrete verifier host, inherits the
 settlement-point physical step/Paid theorem. No final-write state is claimed. -/
 theorem terminal_process_physical_settlement
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
@@ -52,7 +53,7 @@ theorem terminal_process_physical_settlement
             (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (physicalWorld before)
             (physicalWorld (post p.instruction (Array.to_slice infos) seeds before))) := by
   obtain ⟨hostOut,hhost⟩ := terminal_process_call _ program accounts data slot rent runtime runtimeOut h
-  exact terminal_handler_physical_settlement eqContract keyBytes okAnd before borrow fallback
+  exact terminal_handler_physical_settlement findCreate eqContract keyBytes okAnd before borrow fallback
     execute post metas frame boundary visibility clone program accounts data slot rent runtime runtimeOut
     () hostOut hhost
 

@@ -8,6 +8,7 @@ open aspis_statement.pool_v1.pair_forest_terminal
 /-- Public deployed wrapper: the final physical World includes marker creation,
 the readonly verifier invocation, settlement and all source-ordered writes. -/
 theorem terminal_process_final_step
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
@@ -122,7 +123,7 @@ theorem terminal_process_final_step
           (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (physicalWorld before)
           (fun _ => physicalWorld final) id = some (physicalWorld final) := by
   obtain ⟨hostOut,hhost⟩ := terminal_process_call _ program accounts data slot rent runtime runtimeOut h
-  exact terminal_handler_final_step eqContract keyBytes okAnd neContract clone metas before borrow fallback
+  exact terminal_handler_final_step findCreate eqContract keyBytes okAnd neContract clone metas before borrow fallback
     sharedIdentity sharedHints createExecute createPost createBoundary createVisible unsignedPost
     createMeta allocateMeta assignMeta transferMeta unsignedFrame signedFrame createFrame
     VerifierAccepts response verifierBoundary verifierPost verifierFrame execute settlementPost boundary
