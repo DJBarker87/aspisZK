@@ -60,16 +60,20 @@ def sf(alpha,f):return quarter*sm(f[j]*alpha**((4-j)%4) for j in range(4))
 def dd(ra,rb,f):
  es=[(oneN-ra)*((oneN-rb)*oneN),ra*((oneN-rb)*oneN),(oneN-ra)*(rb*oneN),ra*(rb*oneN)]
  return sm(es[j]*f[j] for j in range(4))
+pointshapes=[]
 def pm(pt):
  tau=[3,4,2,0,1];fs=[]
  for d in range(5):
   u,v=pt[9-2*tau[d]],pt[8-2*tau[d]];fs.append([(oneN-u)*(oneN-v),u*(oneN-v),(oneN-u)*v,u*v])
- z=sf(a0,fs[0])*sf(a1,fs[1])
- for j in range(3):z=z*dd(r[2*j],r[2*j+1],fs[2+j])
+ contractions=[sf(a0,fs[0]),sf(a1,fs[1])]
+ z=contractions[0]*contractions[1]
+ for j in range(3):
+  c=dd(r[2*j],r[2*j+1],fs[2+j]);contractions.append(c);z=z*c
+ pointshapes.append(dict(points=[x.expr for x in pt],factors=[[x.expr for x in f] for f in fs],contractions=[x.expr for x in contractions],root=z.expr))
  return z
-carry=oneN;succ=[]
+carry=oneN;succ=[];carries=[oneN.expr]
 for i in reversed(range(10)):
- succ.insert(0,a[i]+carry-(a[i]*carry+a[i]*carry));carry=a[i]*carry
+ succ.insert(0,a[i]+carry-(a[i]*carry+a[i]*carry));carry=a[i]*carry;carries.append(carry.expr)
 parts += [pm(a),pm(succ),pm([oneN-a[i] if i in [6,7] else a[i] for i in range(10)])]
 def low(q):return quarter*(oneN+(a0**3)*q+(a0**2)*(q**2)+a0*(q**3))
 def term(q,b):return quarter*(a1**((4-b)%4))*(q**(4*b))
@@ -106,7 +110,7 @@ result=f*(relation+lam*query)
 expected=(305334693,87280431,850435523,867060732,28506962,1249608562,168537627,2082717052)
 print('nodes',len(nodes),'relation',relation.v,'query',query.v,'product',result.v,'expected',expected)
 assert result.v==expected
-(rec/'P3-JOIN-R43-DAG.json').write_text(json.dumps(dict(nodes=[dict(name=n.expr,op=n.op,body=n.body,value=n.v,args=[x.expr for x in n.args]) for n in nodes],parts=[x.expr for x in parts],circles=[[x.expr,y.expr] for x,y in cs],relation=relation.expr,query=query.expr,queries=[x.expr for x in qs],result=result.expr),indent=2)+'\n')
+(rec/'P3-JOIN-R43-DAG.json').write_text(json.dumps(dict(nodes=[dict(name=n.expr,op=n.op,body=n.body,value=n.v,args=[x.expr for x in n.args]) for n in nodes],points=pointshapes,carries=carries,eqs=[x.expr for x in eqs],groups=[x.expr for x in gs],columns=[x.expr for x in cols],parts=[x.expr for x in parts],circles=[[x.expr,y.expr] for x,y in cs],relation=relation.expr,query=query.expr,queries=[x.expr for x in qs],result=result.expr),indent=2)+'\n')
 # Every node has one arithmetic operation; shared predecessors are named.
 baseimports='import AspisPinnedProductCells\n'
 header=head+'set_option backward.isDefEq.respectTransparency false\nset_option backward.isDefEq.respectTransparency.types false\nopen AspisR1\n'
