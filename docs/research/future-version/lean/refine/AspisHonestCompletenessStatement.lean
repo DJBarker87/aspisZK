@@ -1,8 +1,6 @@
 import Provenance
 import AspisDigTransport
 import AspisHonestPublic
-import AspisPinnedPublicParse
-import AspisPinnedInput
 
 /-! Completeness TARGET only. The event producer, refusal annotation and byte
 output extension are named parameters, not implementations or assumptions of
@@ -96,16 +94,9 @@ outside Failure, independently of its reply. -/
 theorem off_pole_allowed {C : Type} (refusing : C → Challenge → Finset Challenge)
     (a : Attempt C) (miss : a.chi ∉ refusing a.compilation a.lambda)
     (reply : AspisRR.Reply) : ¬ Failure refusing [a] reply := by
-  simpa only [Failure, List.mem_singleton, exists_eq_left, List.cons_ne_self,
-    List.length_singleton, Nat.not_lt_zero, Nat.reduceLT, Nat.reduceEqDiff,
-    false_and, or_false] using miss
-
-/-- Recorded pinned public input satisfies the canonical tag/parse premises.
-Its private spend witness and structured coins are not in this public record. -/
-theorem pinned_public_premises : Pinned.pinnedPublic.tag = 2 ∧
-    SemanticPublicWire.parsePublic Pinned.pinnedPublic.pubBytes =
-      some Pinned.pinnedDecodedPublic :=
-  ⟨rfl, Pinned.pinned_public_parse⟩
+  simp only [Failure, List.mem_singleton, exists_eq_left, List.reduceEqDiff,
+    List.length_singleton, Nat.reduceLT, Nat.reduceEqDiff, false_and, or_false]
+  exact miss
 
 /-- The public/relation premises have an explicit inhabitant on X20. This
 is not yet an inhabitant of the missing honest-event/output premises. -/
@@ -121,7 +112,6 @@ theorem relation_inhabited :
 #print axioms pole_violator
 #print axioms cap_violator
 #print axioms off_pole_allowed
-#print axioms pinned_public_premises
 #print axioms relation_inhabited
 end AspisRefine.Complete
 end
