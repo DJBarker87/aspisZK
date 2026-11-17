@@ -23,14 +23,19 @@ def conflicting : Parsed :=
  theorem conflicting_openings :
     opening conflicting 0 = List.replicate 832 0 ∧
     opening conflicting 1 = List.replicate 672 0 ++ (1 :: List.replicate 159 0) := by
-  constructor <;>
-    simp only [opening, slice, conflicting, Nat.mul_zero, Nat.add_zero, Nat.mul_one,
-      List.drop_append, List.length_replicate, List.drop_replicate,
-      List.take_append, List.take_replicate, List.length_cons, Nat.reduceAdd,
-      Nat.reduceSub, Nat.min_self, Nat.min_eq_left (by omega : 832 ≤ 832),
-      List.replicate_zero, List.nil_append, List.append_nil, List.take_zero,
-      List.take_of_length_le (by simp only [List.length_append, List.length_replicate,
-        List.length_cons]; omega)]
+  constructor
+  · change (((List.replicate 10055 (0 : Fin 256) ++ List.replicate 832 0) ++
+        (List.replicate 672 0 ++ (1 :: List.replicate 159 0))).drop 10055).take 832 = _
+    rw [List.append_assoc, List.drop_left' (List.length_replicate ..)]
+    exact List.take_left' (List.length_replicate ..)
+  · change (((List.replicate 10055 (0 : Fin 256) ++ List.replicate 832 0) ++
+        (List.replicate 672 0 ++ (1 :: List.replicate 159 0))).drop 10887).take 832 = _
+    rw [List.drop_left' (show (List.replicate 10055 (0 : Fin 256) ++
+      List.replicate 832 0).length = 10887 by
+        simp only [List.length_append, List.length_replicate])]
+    apply List.take_of_length_le
+    simp only [List.length_append, List.length_replicate, List.length_cons]
+    omega
 
 
  theorem conflicting_payloads :
@@ -80,7 +85,7 @@ oracle for these two literal reads. This does not assume collision resistance. -
     rw [← lazyMean_const pairProgram emptyTable (1 : ℚ)]
     apply AllAddressFiatShamir.lazyMean_mono_of_eval
     intro H
-    simp only [all H, indicator_true, le_refl]
+    simp [all H, indicator]
   have upper := BinCombinedMerkleCollision.mass SelectedTranscriptParams.params.iv
     2 pairProgram pair_budget
   have strict : BinCombinedMerkleCollision.kappa 2 < 1 := by
