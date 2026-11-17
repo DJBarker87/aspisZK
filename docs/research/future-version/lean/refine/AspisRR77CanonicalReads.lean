@@ -29,37 +29,22 @@ theorem row_reads (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
       (r = 26 → (RawTranscriptFrameBytes.reseed x.tag (H (Fixed.advanceInput (H a))),
         H (RawTranscriptFrameBytes.reseed x.tag (H (Fixed.advanceInput (H a))))) ∈ tr) := by
   intro a tr
-  have statement := AspisRows40.Literal.transcript_statement (LiteralByteProtocol.protocol D) H x pf r
-  have hs : (LiteralTranscript.erasePrefix
-      ((LiteralByteProtocol.protocol D).transcript H x pf r)).statement = x := statement
-  change _ ∧ _ ∧ _
-  dsimp only [tr]
-  change _ ∧ _ ∧ (r = 26 → _)
+  have hs := actual_statement D H x pf r
+  have chain : (LiteralByteProtocol.protocol D).chain H x pf r =
+      LiteralByteSampler.samp r ((LiteralByteProtocol.protocol D).transcript H x pf r) (pf r) := rfl
   have erased := sampler_erased r ((LiteralByteProtocol.protocol D).transcript H x pf r) (pf r) b shape
-  change LiteralByteSampler.samp r _ (pf r) = _ at erased
-  change _ ∈ (eval H (LiteralByteSampler.samp r _ (pf r)).toProgram).1 ∧ _
-  rw [erased,LiteralByteSampler.eval_eq]
-  unfold LiteralTranscript.samp
-  change _ ∈ (mapView Addr.toBytes
-    (eval (fun z => H z.toBytes) (UnifiedSampler.samp SelectedTranscriptParams.params _ r
-      (LiteralTranscript.erasePrefix ((LiteralByteProtocol.protocol D).transcript H x pf r))
-      (.payload b)).toProgram)).1 ∧ _
+  simp only [tr,chain,erased,LiteralByteSampler.eval_eq,LiteralTranscript.samp,LiteralTranscript.erase]
   by_cases reseed : r = 26
   · subst r
-    rw [UnifiedSampler.row_reseed,DuplexSamplers.reseeded_eval]
-    simp only [mapView,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil]
-    simp only [OpeningReseedFrame.addr,UnifiedSampler.absorb,absorbA,advanceA,
-      Addr.toBytes_ofBytes] at *
+    simp only [UnifiedSampler.row_reseed,DuplexSamplers.reseeded_eval,mapView,
+      List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil]
     refine ⟨Or.inl rfl,Or.inr (Or.inr (Or.inl rfl)),?_⟩
     intro _
     rw [hs]
     exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
-  · rw [UnifiedSampler.row_ordinary _ _ r nonzero reseed notQuery,DuplexSamplers.plain_eval]
-    simp only [mapView,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil]
-    refine ⟨Or.inl ?_,Or.inr (Or.inr (Or.inl ?_)),?_⟩
-    · rfl
-    · rfl
-    · intro eq; exact False.elim (reseed eq)
+  · simp only [UnifiedSampler.row_ordinary _ _ r nonzero reseed notQuery,
+      DuplexSamplers.plain_eval,mapView,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil]
+    exact ⟨Or.inl rfl,Or.inr (Or.inr (Or.inl rfl)),fun eq => False.elim (reseed eq)⟩
 
 #print axioms pair_of_read
 #print axioms row_reads
