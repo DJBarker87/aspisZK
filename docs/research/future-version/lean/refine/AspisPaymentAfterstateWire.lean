@@ -73,13 +73,10 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     core.iter.traits.iterator.Iterator.enumerate.default,
     afterstateWire,afterstateHeader,frontierIter,verifier_frontier_image,
     List.take_of_length_le]
-  change (do
-    let out ← encode_pool_v1_pair_verified_afterstate_v1_loop
-      (frontierIter a.next_frontier 0#usize) (afterstateHeader a)
-    .ok (core.result.Result.Ok out : core.result.Result (Array U8 688#usize) PoolV1PairVerifierTransportErrorV1)) =
-      .ok (core.result.Result.Ok (afterstateWire a))
-  rw [verifier_frontier_image]
-  simp only [Aeneas.Std.bind_ok,afterstateWire]
+  have hh := verifier_frontier_image a.next_frontier (afterstateHeader a)
+  simp only [frontierIter,Array.to_slice,afterstateHeader] at hh
+  rw [hh]
+  simp only [Aeneas.Std.bind_ok]
 
 #print axioms afterstate_encode_validated
 #print axioms verifier_frontier_image
