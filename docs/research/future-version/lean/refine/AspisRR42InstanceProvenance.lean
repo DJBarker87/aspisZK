@@ -11,7 +11,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 attribute [local instance] Classical.propDecidable
 
 /-- Count calls, not saves, roots, or internal attempts. -/
-def savingCalls (calls : Finset Nat) (traces : Nat → CompletionTrace)
+def savingCalls (calls : Finset Nat) (traces : Nat → AspisRR.Repaired.CompletionTrace)
     (id : CommitmentId) : Finset Nat :=
   calls.filter fun c => ∃ root pos label, .save id root pos label ∈ traces c
 
@@ -42,7 +42,7 @@ theorem repeated_saves_immutable (n : Nat) (id : CommitmentId) (root label : Sta
 /-- Conditional envelope, with k computed from actual saving calls. The
 per-call bound is the named S2+ / four-point pullback precondition; this does
 not assert it of the client. No bound on k is smuggled into the statement. -/
-theorem original_union_bound (calls : Finset Nat) (traces : Nat → CompletionTrace)
+theorem original_union_bound (calls : Finset Nat) (traces : Nat → AspisRR.Repaired.CompletionTrace)
     (id : CommitmentId) (positions : Nat → Finset Nat)
     (perCall : ∀ c ∈ savingCalls calls traces id, (positions c).card ≤ 264) :
     ((savingCalls calls traces id).biUnion positions).card ≤
