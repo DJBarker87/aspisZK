@@ -64,10 +64,16 @@ theorem operational_authentication (H : Bytes → State) (iv : State) (n c Q : N
   refine ⟨ap,aroot,areads,?_⟩
   intro depthEq positionEq rootEq
   subst depth
-  cases positionEq
+  have aligned : ∃ ap' : Path (BinMultiproof.slots 18 l.position),
+      foldPath H ap' (H (leaf p kind pos)) = committedRoot p kind ∧
+      RecordedInputs H (eval H (VisitTrace.erase T)).1
+        (BinMerkle32Leaf.fullTrace H ap' (leaf p kind pos)) := by
+    rw [positionEq]
+    exact ⟨ap,aroot,areads⟩
+  obtain ⟨ap',aroot',areads'⟩ := aligned
   rcases leaf_path_authentication iv Q H (eval H (VisitTrace.erase T))
-    (FS.eval_consistent H _) (budget H) hp ap l.address (leaf p kind pos)
-    hreads areads ((hroot.trans rootEq).trans aroot.symm) with good | collision
+    (FS.eval_consistent H _) (budget H) hp ap' l.address (leaf p kind pos)
+    hreads areads' ((hroot.trans rootEq).trans aroot'.symm) with good | collision
   · exact Or.inl good.1
   · exact Or.inr collision
 
