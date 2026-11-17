@@ -6080,3 +6080,12 @@ revision and captures the exact review artifact. It does not repeat a Lean
 compile or regression. Trial merged tree: `1b7017248b0d`. Subsequent changes
 are record-only. This validates the partial interpreter results, not the
 requested accepted-reuse partition. Status: target not yet established.
+
+## Lead review of round 45 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20.
+- Proved: exact accepted-reuse receipt-to-query provenance on the same VisitTrace execution.
+- Proved, as a negative result: cached receipts can contain NO save while still satisfying both immutability laws.
+So the save inventory is not forced by the run. This is the same kind of gap as round 39's observer: a parameter left free. The fix is the same as round 40's: FIX the save inventory by definition from the privacy lead's source observer, using PVSim.Round23.source (Instrumented.lean:148), whose `opened` and `commitReads` fields record the actual openings and commitment reads of the run. Use the byte-identical copy already landed; do not fork.
+Next, round 46, ONE deliverable: fix the save inventory to PVSim.Round23.source's opened and commitReads, and prove that with it the cached receipts of an accepted reuse are associated with their historical instance (the "historical instance association").
+Status: target not yet established. Redirect resistance of observed proofs: not established.
