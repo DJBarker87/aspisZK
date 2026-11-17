@@ -18,24 +18,24 @@ def observeWrite (w : ReturnWrite) : AspisX2.InvocationReturnData :=
 def observeWrites (writes : ReturnWrites) : AspisX2.InvocationReturnData :=
   writes.foldl (fun _ w => observeWrite w) none
 
-theorem observe_last (prefix : ReturnWrites) (w : ReturnWrite) :
-    observeWrites (prefix ++ [w]) = observeWrite w := by
+theorem observe_last (priorWrites : ReturnWrites) (w : ReturnWrite) :
+    observeWrites (priorWrites ++ [w]) = observeWrite w := by
   simp [observeWrites,List.foldl_append]
 
 theorem observe_empty : observeWrites [] = none := by rfl
 
-theorem observe_last_empty (prefix : ReturnWrites) (program : solana_pubkey.Pubkey)
+theorem observe_last_empty (priorWrites : ReturnWrites) (program : solana_pubkey.Pubkey)
     (data : alloc.vec.Vec U8) (h : data.slice.val = []) :
-    observeWrites (prefix ++ [(program,data)]) = none := by
+    observeWrites (priorWrites ++ [(program,data)]) = none := by
   rw [observe_last]
   simp [observeWrite,h]
 
 /-- 792-byte outputs are nonempty and fit the 1024-byte runtime bound,
 without a platform-word-width hypothesis. -/
-theorem payment_return_shape (prefix : ReturnWrites) (program : solana_pubkey.Pubkey)
+theorem payment_return_shape (priorWrites : ReturnWrites) (program : solana_pubkey.Pubkey)
     (bytes : Array U8 792#usize) (data : alloc.vec.Vec U8)
     (hbytes : data.slice.val = bytes.val) :
-    observeWrites (prefix ++ [(program,data)]) = some (program,data) ∧
+    observeWrites (priorWrites ++ [(program,data)]) = some (program,data) ∧
     data.slice.val.length = 792 ∧ data.slice.val.length ≤ 1024 := by
   have hlen : data.slice.val.length = 792 := by rw [hbytes]; exact bytes.property
   have hn : data.slice.val.isEmpty = false := by
