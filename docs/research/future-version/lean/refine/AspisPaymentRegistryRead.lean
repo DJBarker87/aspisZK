@@ -71,7 +71,7 @@ elab "registry_take" : tactic => do
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
-  repeat' first
+  iterate 60 first
   | (solve | simp at h)
   | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
              <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
