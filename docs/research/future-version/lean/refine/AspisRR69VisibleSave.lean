@@ -71,7 +71,7 @@ theorem visible_save (v : Invocation SRun) (l : Leaf)
   obtain ⟨t,saved⟩ := Round68.erased_save _ structured m mem
   have metadata : m.instanceId = l.instanceId ∧ m.root = l.root ∧
       m.position = l.position ∧ m.label = l.label := by
-    simpa only [Leaf.saved,CompletionEvent.save.injEq] using eq
+    simpa [Leaf.saved] using eq
   exact ⟨t,m,saved,metadata.1,metadata.2.2.1,metadata.2.2.2⟩
 
 def StructuredVisits (H : Bytes → State) {O : Type} : VisitTrace.Trace SRun O → Prop
