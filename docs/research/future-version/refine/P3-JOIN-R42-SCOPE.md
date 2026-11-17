@@ -58,3 +58,11 @@ closed integer remainder equalities. The tower equality itself is obtained
 from the named generic first_muladd_remainders theorem. This does not normalize
 a concrete Horner chain: each tail uses a separately named predecessor, and
 later modules mark horner/word locally irreducible during composition.
+
+`first_residual_selected` is an unconditional symbolic definition projection.
+It is proved before substituting PinnedOpeningPayloads and the recorded words,
+so the final reader join does not unfold the large selected-data construction.
+The later pin-record update is a client-side prover change, owner-approved;
+the pin record explicitly retains the on-chain emission. This round remains
+about the brief's fixed recorded proof/input, not a completeness theorem for
+the updated client prover.
