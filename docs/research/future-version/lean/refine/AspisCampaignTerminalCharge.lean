@@ -10,6 +10,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisV8R19.CausalFirstHitUnionBound
+open AspisV8R19.R572SequentialWordMass
 open AspisPerStep.RowCharge CanonicalAddressEmbedding
 open LiteralDecoderEnrichment CanonicalCutEnrichedTranscript RawLiteralDecoderDensity
 attribute [local instance] Classical.propDecidable
@@ -105,6 +106,7 @@ theorem final_terminal_zero (n : Nat) (hlo : 33 ≤ n)
     have hs := classifier_support _ _ (restored_message _ _ _ hmsg) ch hb
     rw [prefix_round, hr] at hs
     omega
+  dsimp only [P] at hn
   simp only [restore, AspisCharge40.classifier40, hn, indicator_false, independentMean_const]
   rfl
 
