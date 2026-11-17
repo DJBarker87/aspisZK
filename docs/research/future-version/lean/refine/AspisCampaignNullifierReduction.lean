@@ -12,6 +12,8 @@ open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisV8R19.CausalFirstHitUnionBound
 attribute [local instance] Classical.propDecidable
 
+attribute [local irreducible] R0P.ownerKey R0P.noteCommitment R0P.nullifierHash
+
 abbrev Key := Fin 8 → M31Exact
 /-- Ordered 18-field input pk || value || asset || salt. The product is an
 injective encoding of those fields, with no integer-value alias information. -/
@@ -164,6 +166,13 @@ theorem noteReuse_le_success (D : LiteralByteProtocol.Decoder) (s : Strategy) (k
   intro coins
   exact indicator_mono (reuse_outputs_collision D _ coins)
 
+theorem failure_nonneg (D : LiteralByteProtocol.Decoder) (s : Strategy) (k : Nat) :
+    0 ≤ failureProbability D s k := by
+  calc
+    0 = lazyMean (run D s []) emptyTable (fun _ => (0 : ℚ)) := (lazyMean_const _ _ _).symm
+    _ ≤ failureProbability D s k := AllAddressFiatShamir.lazyMean_mono_of_eval _ _ _
+      (fun _ => campaignFailureMass_nonneg D k _)
+
 attribute [local irreducible] failureProbability noteReuseProbability
   successProbability Terminal.candidateRhs
 
@@ -171,11 +180,7 @@ attribute [local irreducible] failureProbability noteReuseProbability
 theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
     (Q k : Nat) (budget : Budget D s Q k) :
     noteReuseProbability D s k ≤ Terminal.candidateRhs Q k + successProbability D s k := by
-  have hn : 0 ≤ failureProbability D s k := by
-    calc
-      0 = lazyMean (run D s []) emptyTable (fun _ => (0 : ℚ)) := (lazyMean_const _ _ _).symm
-      _ ≤ failureProbability D s k := AllAddressFiatShamir.lazyMean_mono_of_eval _ _ _
-        (fun _ => campaignFailureMass_nonneg D k _)
+  have hn := failure_nonneg D s k
   have bound := Round7.failureProbability_bound D s Q k budget
   exact (noteReuse_le_success D s k).trans
     ((le_add_of_nonneg_left hn).trans (add_le_add bound (le_refl (successProbability D s k))))
@@ -187,6 +192,7 @@ theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
 #check @B_trace
 #check @B_output
 #check @noteReuse_le_success
+#check @failure_nonneg
 #check @reduction_bound
 #print axioms collision_candidate
 #print axioms opening_mem
@@ -195,6 +201,7 @@ theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
 #print axioms B_trace
 #print axioms B_output
 #print axioms noteReuse_le_success
+#print axioms failure_nonneg
 #print axioms reduction_bound
 end AspisCampaign.Nullifier.Reduction
 end
