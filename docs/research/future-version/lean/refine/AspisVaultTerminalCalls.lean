@@ -15,9 +15,38 @@ theorem prepared_plan_safe {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     prepare_terminal_creation_exact inst program accounts inputs rent r out layout marker plan created h
   exact terminal_plan_safe _ _ _ _ _ _ _ _ hplan
 
+open Lean Meta Elab Tactic in
+elab "prepared_good" : tactic => withMainContext do
+  for d in ← getLCtx do
+    let t := (← instantiateMVars d.type).consumeMData
+    unless t.isAppOf ``Eq do continue
+    let lhs := t.getAppArgs[1]!
+    let rhs := t.getAppArgs[2]!
+    unless lhs.isAppOf ``pair_forest.prepare_terminal_marker_v1 && rhs.isAppOf ``Aeneas.Std.Result.ok do continue
+    let saved ← saveState
+    try
+      let ret := rhs.getAppArgs.back!
+      let answer ← mkAppM ``Prod.fst #[ret]
+      let answer ← withReducible (whnf answer)
+      unless answer.isAppOf ``core.result.Result.Ok do saved.restore; continue
+      let ready := answer.getAppArgs.back!
+      let layout ← mkAppM ``Prod.fst #[ready]
+      let rest ← mkAppM ``Prod.snd #[ready]
+      let marker ← mkAppM ``Prod.fst #[rest]
+      let rest ← mkAppM ``Prod.snd #[rest]
+      let plan ← mkAppM ``Prod.fst #[rest]
+      let created ← mkAppM ``Prod.snd #[rest]
+      let out ← mkAppM ``Prod.snd #[ret]
+      let args := lhs.getAppArgs
+      let proof ← mkAppM ``prepared_plan_safe
+        (args.extract 1 args.size ++ #[out,layout,marker,plan,created,mkFVar d.fvarId])
+      closeMainGoal `prepared_good proof
+      return
+    catch _ => saved.restore
+  throwError "no successful preparation equation"
+
 macro "terminal_good" : tactic => `(tactic|
-  (repeat' first | assumption | source_chain | system_good | token_good
-    | solve_by_elim (maxDepth := 2) [prepared_plan_safe]))
+  (repeat' first | assumption | source_chain | system_good | token_good | prepared_good))
 
 /-- ASQ8's complete returned Pool-runtime log, with either returned Solana
 result. The verifier uses the separate terminal-host interface. -/
