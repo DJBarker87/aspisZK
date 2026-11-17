@@ -102,7 +102,7 @@ theorem eventAt_split (r : SRun) (j : Nat) (e : SEvent)
       | succ i =>
         obtain ⟨before,after,eq,len⟩ := ih i hit
         exact ⟨a::before,after,by simp [eq],by simp [len]⟩
-  exact split r.events j atEvent' 
+  exact split r.events j atEvent'
 
 /-- Every covered leaf gives the exact syntactic receipt needed by the
 provenance classifier; metadata equality is independent of address equality. -/
