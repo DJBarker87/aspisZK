@@ -73,6 +73,10 @@ theorem originWork_lift (origin actual : Origin) (H : Bytes → State)
       by_cases eq : actual = origin <;> simp only [eq, ite_true, ite_false] at ih ⊢ <;>
         simp [choose, eq, ih, Nat.add_comm]
 
+theorem originWork_visit (origin : Origin) (H : Bytes → State)
+    (x : Public) (h : History) (r : JointCall Tape) (P : Trace Tape O) :
+    originWork origin H (.visit x h r P) = originWork origin H P := rfl
+
 /-- This charges sampler queries against prover-call count, NOT Q_H.
 The original complete query log is unchanged. -/
 theorem sampler_work_game
@@ -91,22 +95,30 @@ theorem sampler_work_game
         using ih (H a) j xs hs (q+1) ⟨put h.table a (H a),h.log ++ [(a,H a)],h.replies⟩
   | prove x w k ih =>
       by_cases rel : LiteralProtocol.relation x w
-      · simp only [game, if_pos rel, invoke, originWork_seq, originWork_lift,
-          reduceCtorEq, ite_false, Nat.zero_add, erase_seq, erase_lift, eval_bind,
-          track_eval, erase, originWork] at *
-        have b := ih _ (j+1) _ _ q _
-        simp only [Nat.mul_add, Nat.mul_one] at b
-        omega
+      · let rh := (eval H (track (code (pc j) x h) h)).2
+        have b := ih rh.1.reply (j+1) (x::xs) hs q
+          ⟨rh.2.table,rh.2.log,rh.2.replies ++ [rh.1.reply]⟩
+        simp only [game, if_pos rel, invoke, originWork_seq, originWork_lift,
+          reduceCtorEq, ite_false, Nat.zero_add, originWork_visit, erase_seq,
+          erase_lift, eval_bind, erase] 
+        dsimp only [rh] at b
+        have inc : c*j ≤ c*(j+1) := Nat.mul_le_mul_left c (Nat.le_succ j)
+        exact (Nat.add_le_add_left inc _).trans b
       · simp only [game, if_neg rel]
         have b := ih none (j+1) (x::xs) hs q ⟨h.table,h.log,h.replies ++ [none]⟩
         have inc : c*j ≤ c*(j+1) := Nat.mul_le_mul_left c (Nat.le_succ j)
-        omega
+        exact (Nat.add_le_add_left inc _).trans b
   | prove_h i k ih =>
+      let xh := (eval H (track (sample i (nc j)) h)).2
+      let rh := (eval H (track (code (pc j) xh.1 xh.2) xh.2)).2
+      have b := ih rh.1.reply (j+1) (xh.1::xs) (xh.1::hs) q
+        ⟨rh.2.table,rh.2.log,rh.2.replies ++ [rh.1.reply]⟩
       simp only [game, invoke, originWork_seq, originWork_lift, reduceCtorEq,
-        ite_true, ite_false, Nat.zero_add, erase_seq, erase_lift, eval_bind,
-        track_eval, erase, originWork] at *
-      have b := ih _ (j+1) _ _ q _
-      have small := cap i (nc j) H
+        ite_true, ite_false, Nat.zero_add, originWork_visit, erase_seq,
+        erase_lift, eval_bind, erase]
+      dsimp only [xh, rh] at b
+      have small : (eval H (track (sample i (nc j)) h)).1.length ≤ c := by
+        simpa only [track_eval] using cap i (nc j) H
       simp only [Nat.mul_add, Nat.mul_one] at b
       omega
 
