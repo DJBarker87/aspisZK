@@ -85,7 +85,7 @@ theorem leaf_read_saved {Seed : Type}
       Round49.Saved (eval (complete h.table H) (code seed x h)).2.privateRun ownTree ownLeaf := by
   obtain ⟨kind,classified,_⟩ := good seed x h H i target.address v read
   have eq := signatures_separate kind .leaf target.address
-    (frame_signature classified.1) (frame_signature (Frame.leaf t target width))
+    (frame_signature classified.1) (frame_signature (Frame.leaf (x := x) t target width))
   subst kind
   exact classified.2
 
@@ -103,7 +103,7 @@ theorem first_leaf_own_tree {Seed : Type}
     (_first : ∀ q ∈ (eval (complete h.table H) (code seed x h)).1.take i,
       q.1 ≠ target.address) :
     let r := (eval (complete h.table H) (code seed x h)).2.privateRun
-    ∃ ownTree ownLeaf (n : Nat) (b : TreeBuild n) (done : Nat),
+    ∃ (ownTree : Tree) (ownLeaf : Leaf) (n : Nat) (b : TreeBuild n) (done : Nat),
       SourceLeaf ownTree ownLeaf ∧ target.address = ownLeaf.address ∧ v = ownLeaf.label ∧
       Round49.Saved r ownTree ownLeaf ∧ b.root = ownLeaf.root ∧
       b.valid x h r ownLeaf.instanceId ownTree ownLeaf.root 0 ∧ b.event < done ∧
@@ -148,7 +148,9 @@ theorem nonempty_satisfier : HonestRunsClassified satisfierCode := by
         have len := congrArg List.length (congrArg Prod.fst (Option.some.inj hit))
         simp [satisfierCode,eval,satisfierAddress,privateTag,Fixed.challengeInput,bytes_length] at len
       | succ i => simp [satisfierCode,eval] at hit
-  · intro seed x h H i a v hit
+  · intro seed x h H i a v
+    dsimp only
+    intro hit
     cases i with
     | zero =>
       have eq := Option.some.inj hit
