@@ -166,10 +166,10 @@ theorem terminalWrites_fold {R : Type}
     · constructor
       · unfold terminalWritePost
         rw [fold_append,page]
-        rfl
+        simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect]
       · refine ⟨_,rfl,?_⟩
         rw [page]
-        rfl
+        simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect]
 
 /-- Owner preservation is needed as well as byte-length preservation. -/
 theorem checked_write_fields
