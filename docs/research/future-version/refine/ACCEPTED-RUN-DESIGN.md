@@ -284,8 +284,8 @@ means only the particular local obligation, never model acceptance.
 | 11 | `honest_causal_program`: compose the constructed rows with actual transcript/state transitions and explicit abort branches | 350–700 lines | CLOSED locally in Round 30: `HonestCausalTranscript.forty_rows`/`program_result`, `HonestCausalSemantic.read`, `HonestCertificate.aligned` and `HonestStoredAlignment.reached` construct the actual forty-row R33 schedule, its reached semantic values, stored certificate rows and full parser/alignment result. Row 33 is the actual prefix-derived message, retaining its explicit reader-failure fallback. Typed field/word/certificate data remain parameters; their terminal reader/equation/authentication join is milestone 14. This is pointwise model construction, not universal honest-prover completeness. |
 | 12 | `successful_oracle_table_consistent`: construct one address/value table, prove equal-address answers agree, and extend it to a total H | 300–900 lines | CLOSED locally in Round 30: the R29 explicit total oracle is joined to the actual forty-row schedule. `HonestCausalOracle.reached_address` identifies the actual labelled squeeze reads (including chi and eta), `later_address` proves separation at later ordinary rows, `chronology` gives operational order, and `consistent` proves every answer is from the same H, including repeated addresses. Query realization/separation is reused from R29. Merkle roots/slots compute with that H; no independently forced hash table or collision premise is added. Full assembled-word/authentication and acceptance remain milestone 14. |
 | 13 | `constructed_blocks_good`: prove `GoodBlocks` on that H’s actual eight blocks (and remaining exceptional challenges) | 100–250 lines | CLOSED locally in Round 29: `HonestQuerySuccess.actual_good`/`actual_success`, `HonestQueryDecode.actual_result`/`decode_chosen`, and `HonestAuthenticationJoin.byte_query_decode` prove actual block realization, successful 22-query scanning and exact ordered decode for every row-31 prefix/message. Chosen semantic zeros are realized at the actual samplers. This does not construct the complete 40-row run. |
-| 14 | `honest_successful_sampling_accepts`: assemble the proven guards, parses, semantic/opening/Merkle/arithmetic identities and successful sampler into `ModelAccepts` | 250–500 lines | Open. May have an intermediate block-success implication, but instantiate it from 12–13 for the existential. No acceptance/check endpoint as an assumption. |
-| 15 | `model_accepted_run`: choose the constructed H/input and apply `Transport.experiment_acceptance` for the experiment flag | 20–50 lines | Open. Exact existential target above, with D as data and no added hypotheses. |
+| 14 | `honest_successful_sampling_accepts`: assemble the proven guards, parses, semantic/opening/Merkle/arithmetic identities and successful sampler into `ModelAccepts` | 250–500 lines | CLOSED in Round 32: `AspisRefine.HonestAcceptedRun.accepted D d` constructs slot bytes and proves `ModelAccepts D HonestCausalSchedule.H (HonestAcceptedWitnessData.input d n0 n1 n2)`. No acceptance, Checks, semantic endpoint, collision, runtime or completeness hypothesis. Actual selected fibres, restored semantic equations, row-33 success and canonical six-pair readback are joined. |
+| 15 | `model_accepted_run`: choose the constructed H/input and apply `Transport.experiment_acceptance` for the experiment flag | 20–50 lines | CLOSED in Round 32: `AspisRefine.HonestAcceptedRun.model_accepted_run D` proves the original two-conjunct existential using `HonestSpend.explicitData` and `Transport.experiment_acceptance`. Only D is a parameter. The independent pinned-proof/SHA provenance gate remains open. |
 
 These are named proof obligations, not promises that each will fit a single
 Lean declaration. Split any large row into small independent algebra/codec
@@ -885,5 +885,66 @@ round does not replace that oracle with independent value assignments.
 Validation and the one launch-overlap rule violation are recorded explicitly
 in the Round 31 section of `P3-JOIN-20261116.md`. No complete milestone is
 closed by the new sub-obligation results alone.
+
+Status: target not yet established.
+
+
+## Round 32 closure — milestones 14 and 15
+
+17 November 2026. **Milestones 14 and 15 are CLOSED for model nonemptiness.**
+Milestones 1–13 retain their previously accepted scopes. The 15-step model
+construction is complete; the separate pinned-proof/SHA gate remains open.
+This supersedes the historical open-status paragraphs above.
+
+`AspisRefine.HonestAcceptedRun.model_accepted_run` proves the exact original
+existential, with the decoder D as its sole parameter:
+
+```lean
+∃ (oracle : Bytes → State) (i : OraclePortStoredExperimentC4.Input),
+  Transport.ModelAccepts D oracle i ∧
+  (eval oracle (AspisR33.exp D (.done i : OraclePortStoredExperimentC4.Prover))).2.2 = true
+```
+
+`HonestAcceptedWitnessData` gives transparent definitions of the input,
+full packed payload families, computed roots, serialized semantic/opening
+payloads and proof messages. `HonestFinalPairs.pairs` fixes the six canonical
+pairs independently of roots, slot bytes and certificate bytes. The slot
+functions are constructed by the existing same-oracle authentication theorem.
+No input record contains an acceptance proposition or Boolean supplied as true.
+`accepted D d` proves model acceptance for every free `HonestSpend.Data`; the
+existential uses the independently valid `HonestSpend.explicitData` public
+spend. Its second conjunct is derived by `Transport.experiment_acceptance`.
+
+The remaining Round 31 arithmetic joins are discharged on the actual restored
+data. Named quadratic-field operation projection avoids concrete field
+normalization. Exact first-occurrence packed reads preserve missing leaves;
+queried C1/C2 and folded fibres agree with the original encoded words without
+assuming global word equality. These fibre observations prove both ordered
+fold matches and the first batch. Reached zero semantic challenges give the
+same functionals as the low-wide construction. The serialized semantic claim,
+ten polynomials and opened Y values prove the unchanged EquationEndpoint.
+Pairing and final sumcheck equations then hold for the fixed certificate
+rounds. The actual row-33 reader succeeds and emits the exact derived claims
+message; all six actual certificate rows decode to the fixed pairs. The
+schedule guard, full parse/alignment, source input, authentication and unchanged
+terminal decision are assembled before proving ModelAccepts.
+
+The single total H from R29–30 remains of record. R30's operational chronology,
+distinct later ordinary squeeze addresses and per-query consistency theorems
+specialize to these constructed bytes. The final oracle **answers the chosen
+theta = mu = 0 at those actual transcript addresses**, together with chi = eta
+= 0. The actual nonzero gamma image, row-26 reseed and query continuation are
+retained. Merkle computations use that same H; no forced independent digest
+table, collision exclusion, runtime premise or probability law is introduced.
+Milestone 7's digest/hash/copy, commitment occupancy, coefficient descent and
+serialization results are used on their original placed trace.
+
+All new theorem statements and local helper premises are in
+[P3-JOIN-R32-STATEMENTS.md](P3-JOIN-R32-STATEMENTS.md). The final imported audit
+prints the exact top statement and only propext, Classical.choice, Quot.sound.
+See Round 32 in [P3-JOIN-20261116.md](P3-JOIN-20261116.md) for receipts, failed
+normalization attempts and their symbolic replacements. This is existential
+model acceptance, not pinned SHA acceptance, source refinement, universal-H
+completeness or a security/probability result.
 
 Status: target not yet established.
