@@ -34,7 +34,9 @@ theorem frontier_validation_next (a : Array (Array U32 8#usize) 20#usize)
   | false => simp at h
   | true =>
     simp only [ite_true,Aeneas.Std.lift,Aeneas.Std.bind_ok] at h
-    exact ⟨hb,h⟩
+    refine ⟨hb,?_⟩
+    unfold validate_verified_afterstate_loop
+    simpa only [validate_verified_afterstate_loop.body,Aeneas.Std.lift,Aeneas.Std.bind_ok,hlen] using h
 
 #print axioms frontier_validation_next
 

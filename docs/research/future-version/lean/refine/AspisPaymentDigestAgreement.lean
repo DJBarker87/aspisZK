@@ -110,9 +110,9 @@ elab "codec_cases" : tactic => withoutRecover <| withMainContext do
 open Lean Elab Tactic Meta in
 elab "codec_simp" : tactic => withoutRecover <| withMainContext do
   let before ← getMainTarget
-  evalTactic (← `(tactic| simp_all only [field_byte_read_agreement,itree_to_std,itree_bind_ok,mapOuter_itree_bind,mapOuter_bind,bind_mapOuter,mapOuter_ok,
+  evalTactic (← `(tactic| simp only [field_byte_read_agreement,itree_to_std,itree_bind_ok,mapOuter_itree_bind,mapOuter_bind,bind_mapOuter,mapOuter_ok,
     Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,Aeneas.Std.lift,mapInner,core.result.Result.is_ok.match_1,poolPoolV1TransitionKind,id_eq,core.convert.FromSame.from,
-    poolPoolV1PaymentStatementFormatError]))
+    poolPoolV1PaymentStatementFormatError,*]))
   if (← getGoals).isEmpty then return
   if before == (← getMainTarget) then throwError "no simplification progress"
 
