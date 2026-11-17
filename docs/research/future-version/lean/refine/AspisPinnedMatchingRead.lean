@@ -27,8 +27,8 @@ theorem matching_has_view (rs : List (LiteralTranscript.Message × LiteralTransc
     ∃ view, LiteralOpeningView.read rs = some view := by
   obtain ⟨d,hd⟩ := h
   cases hv : LiteralOpeningView.read rs with
-  | none => simp only [LiteralMatchingData.read,hv,Option.bind_none] at hd; contradiction
-  | some view => exact ⟨view,hv⟩
+  | none => simp only [LiteralMatchingData.read,hv] at hd; contradiction
+  | some view => exact ⟨view,rfl⟩
 
 /-- Restoration preserves ordinary challenges, including their row order. -/
 theorem pinned_read_rows_ordinary (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
