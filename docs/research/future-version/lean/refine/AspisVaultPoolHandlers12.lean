@@ -31,8 +31,9 @@ theorem handler_custody_freeze12
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (program system token mint pda key : solana_pubkey.Pubkey)
     (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
-    (root : Execution21)
-    (initialization : Initial11 token mint pda (root.pre key))
+    (root : Execution21) (initial : account_write.AccountCopyV1)
+    (initialization : Initial11 token mint pda initial)
+    (entry : custodyConfigurationBytes (root.pre key) = custodyConfigurationBytes initial)
     (live : Live11 (root.pre key))
     (systemId : solana_sdk_ids.system_program.id = .ok system)
     (poolDistinct : program ≠ token) (systemDistinct : system ≠ token)
@@ -54,12 +55,12 @@ theorem handler_custody_freeze12
   have excluded a start stop bytes answer
       (member : Entry.WRITE a start stop bytes answer ∈ out) : a.key ≠ key :=
     Write6.every_write_ne_vault eqRow solana program system token key accounts kind out systemId source
-      root entryOwner initialization.1 poolDistinct systemDistinct a start stop bytes answer member
-  have result := fold_split12 u s v w spl foreign writeFrame builders token mint pda (root.pre key)
-    initialization root.pre key rfl live out shape excluded
+      root entryOwner ((congrArg Prod.fst entry).trans initialization.1) poolDistinct systemDistinct a start stop bytes answer member
+  have result := fold_split12 u s v w spl foreign writeFrame builders token mint pda initial
+    initialization root.pre key entry live out shape excluded
   have endpoint := congrFun (runtimeFaithfulPool6 rootSuccess out computed) key
   rw [endpoint]
-  exact result
+  exact ⟨result.1.trans entry.symm,result.2⟩
 
 /-- Separately conditional rollback, with the named pending RuntimeAtomic6.
 No failed-root physical-post=pre assertion is inferred from successful rows. -/
