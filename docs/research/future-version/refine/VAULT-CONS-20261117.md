@@ -1641,3 +1641,16 @@ body replacement. Installing the desired equality as a hypothesis would not
 prove this deliverable. No physical security contract was weakened.
 
 Status: target not yet established.
+
+## Lead review of round 12, and a CHANGE OF APPROACH (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X21. nonPoolOrigins11 has no complete-trace clause, and RuntimeFaithfulPool6 constrains endpoints only. A checked counterexample satisfies the raw completeness and Root13 [] while keeping a vault child occurrence.
+Shared obstruction (AGENTS.md section 7). Rounds 5, 7, 8, 9, 11 and 12 have all stopped at the same kind of seam: facts stated over DIFFERENT carriers (Root13 observations, endpoint folds, source logs, the raw trace) that nothing ties together. Adding a bridge per seam is not converging.
+New approach. Work on ONE carrier only: round 6's RAW COMPLETE TRACE (contracts/RUNTIME_CUSTODY21_traceComplete6). The conservation fold (rounds 6-10) already lives there. Restate the custody exclusion there too, without Root13:
+- any successful vault Burn, Transfer out, or CloseAccount in the raw trace needs, by spl-token's authority checks, the vault owner (the Pool PDA) as signer, because the delegate and close authority are None;
+- a PDA signer in the raw trace originates only from the Pool's own invoke_signed (RUNTIME-CUSTODY21's signer-origin text, stated over the raw trace);
+- that Pool frame's CPI instruction is the one the Pool SOURCE computed (the CPI faithfulness rows: RuntimeCpi / RuntimeFaithful31);
+- the Pool source issues only the planned transfers (VAULT-CONFIG rounds 8 and 12 source shape), so a debit with Pool ancestry is a W, never a Burn or Close.
+Custody constancy (delegate None, close None, owner the PDA) is needed AT each occurrence. Derive it on the raw trace from the same per-write facts as round 10, not from Root13.
+Round 13, ONE deliverable, a DESIGN round: write the exclusion theorem's statement over the raw trace only, and list EXACTLY which row-projection facts it consumes, each stated over the raw trace. For each, say whether the adopted text supports it (quote it) or it is missing. Prove whatever follows directly. For anything missing, STOP with the list. No new carrier and no bridge to Root13.
+Status: target not yet established.
