@@ -1654,3 +1654,129 @@ New approach. Work on ONE carrier only: round 6's RAW COMPLETE TRACE (contracts/
 Custody constancy (delegate None, close None, owner the PDA) is needed AT each occurrence. Derive it on the raw trace from the same per-write facts as round 10, not from Root13.
 Round 13, ONE deliverable, a DESIGN round: write the exclusion theorem's statement over the raw trace only, and list EXACTLY which row-projection facts it consumes, each stated over the raw trace. For each, say whether the adopted text supports it (quote it) or it is missing. Prove whatever follows directly. For anything missing, STOP with the list. No new carrier and no bridge to Root13.
 Status: target not yet established.
+
+
+## Round 13 — raw-trace custody-exclusion design; STOP at missing projections
+
+Status: target not yet established. This is the requested **DESIGN** deliverable, not a proved custody-exclusion theorem. Merged `origin/future-version` first (already current); inspected revision `24e333e466b08d5fb6bc0456cf3dd828330fcf9b`. Read `/Users/dominic/ZK/AGENTS.md` completely. This explicitly requested append is the sole existing-file change; the landing receipt is new. No Lean source, carrier, bridge, contract, model, emission or Rust is added or changed.
+
+### Exact intended statement, on the existing raw tree only
+
+Fix `writes : Writes6`, `exec : Exec6`, `validator observed : Execution21`, and physical keys `pool token mint pda key`. Retain exactly `AspisContracts.RUNTIME_CUSTODY21.traceComplete6 writes exec validator observed`, with the actual validator interpretation of writes, instruction execution, runtime privileges and canonical Pool PDA. Start at an existing clean legacy non-native vault image at `observed.pre key`: Token program owner, selected mint, token owner = canonical Pool PDA, no delegate, zero delegated allowance, no close authority. This is a base observation/precondition, not an assumed invariant at later occurrences. Retain the unchanged `SPL_LEGACY_EXEC21.amountEffect3 exec token` projection with this same `exec`, and its existing G1 Initialized-input domain for the selected Token calls; Frozen-input coverage is outside this design.
+
+The theorem to be established is:
+
+```text
+For every o in vaultOccurrences6 key observed,
+  if o.receipt.1.program_id = token and
+     vaultAmount1 (o.after key) != vaultAmount1 (o.before key),
+  then for every op with instructionOp3 o.receipt = some op,
+     classOf4 pool key o.receipt op != AmountClass4.unmatchedDebit.
+```
+
+In addition, explicitly exclude every committed successful raw Token `Burn/BurnChecked` whose source is `key` and every `CloseAccount` whose account is `key`, even if burn amount is zero or closing a zero-amount account. A selected distinct transfer-out must have Pool ancestry and its exact instruction must be the source-computed planned settlement. This last source attribution is stronger than round 4's ancestry-only W classification; requested-amount arithmetic remains separate. Do not assert that `classOf4` is never unmatched on *unchanged* zero/self/irrelevant instructions: the definition deliberately uses that default.
+
+Here `o` is only the existing positional projection of the raw tree, never an independent observation input. Its `receipt`, predecessor and successor are computed by `occurrences6`; duplicates and ordered ancestor ids remain intact. Runtime signer privileges, account infos and signed-call origin must be read at the corresponding `.call ix infos signers b a true body` node of **that same tree**, by its positional path. `Occurrence6` does not retain signers or infos, so neither may be invented from `Receipt1`. Failed enclosing calls suppress the entire subtree from this committed-effect statement; their tentative writes still belong to raw validation. No `Root13`, `CommittedTrace13`, transaction observation package, `Step11` list or source-log carrier is a premise of the proposed theorem.
+
+The following are **exactly five required projections**, expressed as obligations on this raw execution. They are an audit list, not newly adopted hypotheses or a structure assumed by a theorem. The intended theorem cannot yet be asserted under only the supported adopted facts.
+
+### (i) Raw Token authority validation — supported semantics, not instantiated
+
+At every successful selected Token node of the raw tree, decode the actual pre-image and actual instruction/metas. Transfer/Burn validates the matching delegate with sufficient allowance, otherwise owner. Close validates close authority when present, otherwise owner. On the named canonical, non-multisig, non-special-owner domain, validation requires that authority in this node's runtime signer privileges. This includes zero transfers/burns and zero-amount close; it is not merely a strict-decrease implication.
+
+Adopted SPL-LEGACY-EXEC21 text, quoted in [AspisVaultFreezeGap10.lean:11](../lean/refine/AspisVaultFreezeGap10.lean#L11):
+
+> its successful instructions have the SPL Token state-transition semantics.
+
+> Authority validation succeeds for its owner or its recorded delegate; for the delegate, the delegated allowance must cover the amount. For this non-multisig authority, validation requires the runtime signer privilege.
+
+The broader full-semantics sentence supports the Close selection, whose exact branch is source-checked in accepted [ROUND11-SOURCES](VAULT-CONS-ROUND11-SOURCES.json): Token reference `3d53b934b90d5b5d5716553fbcbf63aa20a07c70`, processor Transfer :272–298, Burn :620–648, Close :687–699, validate_owner :989–1024. Close's owner/close-authority branch is not literally spelled out in the strict-decrease paragraph; support is the full-semantics adoption plus these source excerpts. The System/incinerator exceptions and multisig path cannot be discarded for arbitrary accounts; the named canonical-PDA domain excludes them. Decoder, runtime privilege and measured deployed-image linkage remain instance obligations. `amountEffect3` alone does not establish this signer conclusion because its `Exec6` argument does not even take signers.
+
+### (ii) Custody at every raw occurrence — required DERIVATION MISSING
+
+Required conclusion of a raw induction: at every reached selected instruction predecessor, and each intermediate actual write predecessor while the vault survives, program owner = Token, length = 165, mint unchanged, token owner = PDA, delegate = None, delegated allowance = 0, close authority = None, non-native. No per-occurrence custody equality is admitted as a theorem hypothesis. Live state must be tracked separately; it is not the amount bytes.
+
+Supporting adopted RUNTIME-CUSTODY21 text ([FreezeGap10:27](../lean/refine/AspisVaultFreezeGap10.lean#L27)):
+
+> For every instruction and nested invocation in the transaction, account data writes are permitted only to the account's owning program and through runtime writable privileges. CPI privileges cannot be escalated.
+
+Supporting SPL text:
+
+> Token data cannot be changed directly by a different program (RUNTIME-CUSTODY21).
+
+These support the foreign-program data frame, **not** constancy of Token-owned data under Token. A raw proof must classify Token mutations: amount/state packing retains custody; Approve/Revoke/SetAuthority and Close/reinitialization must be rejected or require PDA privilege and be excluded using (iii)–(v). Freeze/Thaw does not authorize an owner/delegate replacement. Source WRITEs must use the same actual node and metadata; round-10-style owner/data atom facts must apply to each mutation, including an attempted owner reassignment. [RuntimeOwnerChange8](../lean/refine/contracts/RuntimeOwnerChange8.lean#L28) is still **named pending, not adopted**. Round 10 proves owner preservation only up to first Close using its explicit pending row; it does not prove encoded authority constancy or exclude that first Close. Its root-boundary initialization is not reused here.
+
+Thus adopted owner-only *data* wording does not by itself discharge this induction. Missing: the raw per-Token custody-mutation projection and its induction using source-identified calls; actual write/metadata linkage and the pending owner-change justification must remain visible. This is not a new trust request for “custody is constant.” It is an unproved consequence to derive, dependent on the missing (iv) linkage below. No round-13 sequence result is used as a substitute.
+
+### (iii) Raw PDA signer origin — supported text, not an immediate-caller rule
+
+For every raw call whose signer list contains `pda`, there must be an ancestor Pool invocation originating that privilege through its own `invoke_signed` with seeds deriving this canonical address under the **Pool calling program id**. Forwarding through later descendants is allowed. Origin and node identity must refer to this raw path, not a separate origin-event list.
+
+Adopted RUNTIME-CUSTODY21 text ([FreezeGap10:31](../lean/refine/AspisVaultFreezeGap10.lean#L31)):
+
+> For any canonical Pool PDA carrying signer privilege in a callee, that privilege originates at an ancestor Pool invocation's invoke_signed: the runtime derives that address from the supplied seeds and the **calling program id**. A caller cannot originate another program's PDA signature. Signer privilege can be inherited and forwarded by descendant CPIs; it need not be originated by the immediate caller of the Token instruction. Off-curve PDAs cannot acquire ordinary transaction-signature privilege.
+
+The same paragraph explicitly retains seed-family separation and authenticated canonical address/history facts. They remain required release inputs, not new discharge claims. Full raw ancestry includes the originating Pool frame even when the outer root program is foreign. `Invoke6` ignores signers: `Raw6`/tree equality alone does not prove this projection; it comes from the separately adopted signer-origin semantics applied to the actual validator tree.
+
+### (iv) Raw Pool CPI equals the source-computed instruction — MISSING exact clause
+
+Required raw statement: for each Pool frame and each child CPI actually issued by that frame, its exact instruction (program id, ordered metas, flags and data), account infos, signed/unsigned mode and seeds equal the corresponding operation computed by the pinned Pool source on that frame's actual inputs/runtime state. Include every operation in order, returned errors, wrappers and forwarding boundaries; no extra signed call may be inserted. For other callees that could forward privilege, the same execution semantics must justify their descendants. Endpoint equality or a chosen safe instruction is insufficient.
+
+Adopted RuntimeCpi wording ([poolTokenTransferChecked facade](../lean/refine/contracts/RuntimeCpi_poolTokenTransferChecked.lean)):
+
+> Contract after a successful invoke/invoke_signed: for each account passed in account_infos that is writable and not executable, lamports, owner, data length and data bytes equal the callee's post-state
+
+This supplies callee effect/read-back once the invocation is identified; it does not identify a raw child with a source call. The adopted complete-trace paragraph says:
+
+> The ordered instruction/CPI/write trace is complete and faithful to validator execution, including every writable-account effect and success/failure result.
+
+That identifies the observation with actual validator execution, not a separately supplied emitted Pool computation. `traceComplete6` is exactly `observed = validator ∧ Raw6 writes exec validator`; `Invoke6` checks successful `exec ix b = some a`, with no source computation, seeds or privilege premise. It cannot establish the requested equation by unfolding.
+
+The unchanged [RuntimeFaithful31](../lean/refine/contracts/RuntimeFaithful31.lean) definition yields `root.post = fold unsigned signed verifier writePost root.pre log` for a successful computed log. It is an **endpoint** assertion, not equality of raw child occurrences. The accepted adoption recorded by VAULT-CONFIG round 8 does not strengthen that statement. The round-12 [checked counterexample and receipts](VAULT-CONS-ROUND12-COMPILES.json) are retained evidence for precisely this distinction, not rerun. **MISSING:** adopted explicit occurrence/source-instruction identity at these raw nodes (or a proof from a stronger already adopted operational statement with its exact quotation). No new carrier, bridge, source-faithfulness axiom or assumption of safe raw children is supplied.
+
+### (v) Only source-planned transfers — source fact supported; raw instance blocked by (iv)
+
+Required raw specialization: every Token call the Pool actually issues on the selected existing-vault domain is the precise source-computed TransferChecked settlement or the permitted initialization call that cannot reinitialize the existing vault; never Burn, Close, Approve, Revoke or SetAuthority. System calls are builder-identified and distinct from Token; the verifier receives the source-computed readonly metas. Consequently no other child may originate/forward PDA authority to create a selected unplanned Token debit. Keep error propagation and nested Pool rejection, rather than assuming every Pool frame succeeded as a top-level handler.
+
+This is **source computation**, not a behavioral runtime adoption. The supporting adopted SPL phrase is “its successful instructions have the SPL Token state-transition semantics”; that alone says nothing about which calls Pool computes. Exact source-shape evidence is [VAULT-CONFIG round 8](VAULT-CONFIG-ROUND8.md) (terminal preparation, readonly verifier and planned settlement) and [round 12](VAULT-CONFIG-ROUND12.md), whose checked source result says:
+
+> Thus any Token CPI in the selected handlers has tag 12 (TransferChecked) or 18 (InitializeAccount3).
+
+`GoodEntries12` and `initialize_shape12`, `checkpoint_shape12`, `deposit_shape12` in [AspisVaultPoolSource12.lean](../lean/refine/AspisVaultPoolSource12.lean), plus terminal round-8/transfer-plan results, establish computed-log shape under their explicitly listed SDK/source preconditions. Tag shape alone does not establish exact metas, requested amount or equality to a raw node; retain the actual planner equations. The source results do not independently quantify over arbitrary validator-tree calls. The raw specialization is **not established**, because (iv) is missing. No conclusion is inferred from “Pool ancestry” alone: inherited signer privilege may traverse descendants, and each relevant source-computed boundary must be accounted for.
+
+### What follows directly, and where the argument stops
+
+A direct logical consequence of supported (i) and (iii), **at a raw node whose clean custody is independently known**, is: successful selected Transfer/Burn/Close requires PDA signer privilege; hence its raw ancestor path contains a Pool signer-origin invocation. Proof: delegate None removes Transfer/Burn's delegate branch; close authority None selects owner for Close; owner=PDA and the non-special/non-multisig domain give the runtime signer requirement. Apply the quoted origin rule to that very signer privilege. Therefore no such operation can succeed at a clean node with no Pool ancestor. This is a conditional semantic deduction, not a newly compiled theorem or a claim that clean custody holds at every node.
+
+For a changed selected transfer-out, that ancestry gives W by the existing `classOf4` definition; Burn/Close remain unmatched despite Pool ancestry. Incoming transfers/MintTo remain D/U under round 4. Zero/self/irrelevant instructions do not falsify the statement because it guards on changed observation. If (ii), (iv) and the raw specialization of (v) were proved, the remaining Burn/Close cases would be impossible and the intended changed-observation exclusion would follow by round 4's exhaustive classification. **That last implication describes the proof design, not an exclusion result.** In particular, it would be circular to assume (ii) or safe raw children to close this round.
+
+STOP list: (a) exact adopted raw Pool-CPI/source-computation identity in (iv); (b) the raw per-write/per-Token custody induction in (ii), including pending owner-change and physical metadata justification; (c) application of existing source shape to those identical raw nodes in (v), including forwarded privilege. Items (a)–(c) are not discharged by `traceComplete6`, endpoint folds, source tag shape or boundary custody. No additional carrier or bridge is proposed.
+
+### Validation, receipts and handoff
+
+Design-only inspection ran; **no compile, axiom audit or unchanged gate was rerun**, and no new Pool-dependent proof credit is claimed. Compilation target/command/source hash/exit/wall/RSS/swap and new `#print axioms`: not applicable, because no Lean declaration changed. Reused exact X21 evidence: [CONS round 4 compiles](VAULT-CONS-ROUND4-COMPILES.json), [round 6 compiles](VAULT-CONS-ROUND6-COMPILES.json), [round 10 compiles](VAULT-CONS-ROUND10-COMPILES.json), [round 12 compiles](VAULT-CONS-ROUND12-COMPILES.json), [CONFIG round 8 compiles](VAULT-CONFIG-ROUND8-COMPILES.json), [CONFIG round 12 compiles](VAULT-CONFIG-ROUND12-COMPILES.json) and their paired axiom/reuse records. These record the X21 Pool emission `4d5140e0925`, pin `25693841f3e`; this design does not attribute them to a new theorem or fresh dependency replay. A future compile must use the read-only `W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21`, then fresh `W/p0/vcons/objs-x21`, before `x21env/joint/out` via the sealed `env/x21/lean_path_*.txt`; no host job or overlay mutation was needed here. The existing accepted facade imports remain unchanged.
+
+Landing review: new [ROUND13-LANDING](VAULT-CONS-ROUND13-LANDING.txt), produced by `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`. It checks record/branch consistency, not the mathematical target.
+
+Established: an exact raw-only design statement, five audited projections, and the conditional clean-node authority-to-Pool-ancestry deduction above. No invariant or exclusion is newly established in Lean. Retained assumptions: actual clean base/canonical history, full deployed Token/runtime semantics and physical decoder/privilege/write/source identity obligations; no new hypothesis or trust row is adopted. Remaining blocker: missing raw CPI/source identity and dependent custody induction. Next deliverable: resolve the exact missing operational text/proof before attempting raw exclusion.
+
+Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend**. The exclusion is specified here, not proved. No wallet/key/deployment action occurred.
+
+Status: target not yet established.
+
+## Lead review of round 13 and ruling: RuntimeCpiExact13, named and pending (zk-11, 17 November 2026)
+
+Accepted. The design round did its job. Raw-trace-only target. Five projections audited with quotations:
+- (i) Token authority checks: SUPPORTED.
+- (ii) custody at each raw occurrence: a DERIVATION still to do.
+- (iii) PDA-signer origin: SUPPORTED (an ancestor Pool invoke_signed; forwarding allowed).
+- (iv) raw Pool CPI equals the source-computed instruction: MISSING. RuntimeFaithful31 is an endpoint assertion.
+- (v) source-planned transfers only: SUPPORTED at source level, blocked by (iv).
+The conditional deduction "clean node + Transfer/Burn/Close ⇒ Pool signer-origin ancestor" is proved on paper.
+The single missing TRUST item is (iv). It is a basic CPI semantics rule: the child invocation the runtime executes for a program's invoke or invoke_signed has exactly the program id, account metas and data the caller passed. No adopted row states it at the raw-occurrence level. RuntimeCpiAccountView (10 November) covers account views, and RuntimeFaithful31 covers endpoints.
+Ruling: define RuntimeCpiExact13 as a NAMED PENDING runtime row. Quote the Agave CPI path at the recorded runtime pin (c4b48df969a: the cpi / invoke_context translation of the instruction), with a satisfier and a violator. Send it to the owner through the other lead's batch, alongside RuntimeOwnerChange8. It may instead belong as a strengthening of the other lead's RuntimeFaithfulPool6; I am asking them.
+Round 14, ONE deliverable, conditional on RuntimeCpiExact13 (named pending):
+- (ii) the per-Token custody induction on the raw trace;
+- the application of (v) to the identical raw nodes, including forwarded privilege;
+- then the custody exclusion of round 4's unmatched-debit class.
+Status: target not yet established.
