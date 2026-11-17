@@ -64,8 +64,15 @@ theorem leaves_terminal (stored : Bytes) (p : Parsed) (hp : parseSummed stored =
     cases rev with
     | nil => exact ih _ hh
     | cons entry tail =>
-      dsimp only
-      split_ifs <;> first | exact ih _ hh | trivial
+      change TerminalReads (if index q kind pos = entry.1 then
+        if d = entry.2 then hashLeaves p q kind rest (entry::tail) else .done none
+        else hashLeaves p q kind rest ((index q kind pos,d)::entry::tail))
+      by_cases hi : index q kind pos = entry.1
+      · rw [if_pos hi]
+        by_cases hv : d = entry.2
+        · rw [if_pos hv]; exact ih _ hh
+        · rw [if_neg hv]; trivial
+      · rw [if_neg hi]; exact ih _ hh
 
 theorem level_terminal (fuel : Nat) (live : Live) (nodes : Bytes) :
     TerminalReads (runLevel fuel live nodes) := by
@@ -76,15 +83,19 @@ theorem level_terminal (fuel : Nat) (live : Live) (nodes : Bytes) :
     | nil => trivial
     | cons entry rest =>
       rcases entry with ⟨i,v⟩
-      unfold runLevel
-      dsimp only
-      split
-      · refine ⟨node_terminal _, fun d => ?_⟩
-        exact terminalReads_bind _ _ (ih _ _) (fun _ => trivial)
-      · split
+      cases rest with
+      | nil =>
+        simp only [runLevel, Bool.false_eq_true, if_false]
+        split
         · trivial
-        · refine ⟨node_terminal _, fun d => ?_⟩
-          exact terminalReads_bind _ _ (ih _ _) (fun _ => trivial)
+        · exact ⟨node_terminal _, fun d => terminalReads_bind _ _ (ih _ _) (fun _ => trivial)⟩
+      | cons entry tail =>
+        simp only [runLevel]
+        split
+        · exact ⟨node_terminal _, fun d => terminalReads_bind _ _ (ih _ _) (fun _ => trivial)⟩
+        · split
+          · trivial
+          · exact ⟨node_terminal _, fun d => terminalReads_bind _ _ (ih _ _) (fun _ => trivial)⟩
 
 theorem levels_terminal (h : Nat) (live : Live) (nodes : Bytes) :
     TerminalReads (runLevels h live nodes) := by
@@ -100,6 +111,7 @@ theorem levels_terminal (h : Nat) (live : Live) (nodes : Bytes) :
 theorem tail_terminal (n cap start : Nat) (p : Parsed) (kind : Nat) (live : Live) :
     TerminalReads (tailB n cap start p kind live) := by
   unfold tailB
+  dsimp only
   split
   · split
     · unfold verifyInPlaceB
