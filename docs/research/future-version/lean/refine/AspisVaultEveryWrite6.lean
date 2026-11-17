@@ -81,7 +81,7 @@ theorem every_write_source {R : Type}
     obtain ⟨ma,ca,cs,ms,ci,mi,pre,masterInput,checkpointInput,masterOwner,checkpointOwner,
       _,rc,rm,logEq,wc,wm⟩ := checkpoint_source_facts eqRow inst program system accounts data rent r s log systemId h
     rw [logEq] at member
-    simp only [List.mem_append,List.mem_cons,List.mem_singleton] at member
+    simp only [List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at member
     rcases member with old | checkpoint | master
     · obtain ⟨call,_,bad⟩ := List.mem_map.mp old
       cases bad
