@@ -149,18 +149,22 @@ theorem satisfier : AspisContracts.RuntimeCpi.poolTokenTransferChecked
   · intro ix infos seeds before source destination key _ _ _
     exact ⟨rfl, Or.inl rfl⟩
 
+/-- A concrete bad interpretation used only for the contract test. -/
+def changedOwner (owner : solana_pubkey.Pubkey) : InvocationPostState :=
+  fun _ _ before key => { before key with copied_owner := owner }
+
 /-- Non-vacuous-on-the-supplied-occurrence violator: a successful clean Token
 transfer cannot use a post-function changing the selected vault's program owner.
 The instruction, clean pre-state and success must be supplied, not fabricated
 from the opaque runtime. This is a contract test, not a deployment finding. -/
-theorem violator (unsigned : InvocationPostState) (signed : SignedInvocationPostState)
+theorem violator (owner : solana_pubkey.Pubkey) (signed : SignedInvocationPostState)
     (ix : solana_instruction.Instruction) (infos : Slice solana_account_info.AccountInfo)
     (before : PhysicalAccountState) (source destination key : solana_pubkey.Pubkey)
     (instruction : transferChecked4 ix source destination)
     (vault : transferVault4 before source destination key)
     (success : solana_program.program.invoke ix infos = .ok (.Ok ()))
-    (changed : (unsigned ix infos before key).copied_owner ≠ (before key).copied_owner) :
-    ¬ AspisContracts.RuntimeCpi.poolTokenTransferChecked unsigned signed := by
+    (changed : owner ≠ (before key).copied_owner) :
+    ¬ AspisContracts.RuntimeCpi.poolTokenTransferChecked (changedOwner owner) signed := by
   intro row
   exact changed (row.1 ix infos before source destination key instruction vault success).1
 
