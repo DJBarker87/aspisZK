@@ -20785,7 +20785,7 @@
   {
     "module": "AspisPinnedSemanticArithmetic",
     "file": "docs/research/future-version/lean/refine/AspisPinnedSemanticArithmetic.lean",
-    "sha256": "88980c878d9ee4e35be9115832fa114737e1ae51b516b4e6bfa2508a64033bf7",
+    "sha256": "36d81d54696d8e54f4cc061db4ba921845d697fd69c1c875323d731302a98629",
     "theorems": [
       {
         "name": "AspisRefine.PinnedArithmetic.pinned_semantic_polynomial00",
@@ -20937,14 +20937,14 @@
       {
         "name": "AspisRefine.PinnedArithmetic.pinned_semantic_coefficients_read",
         "file": "docs/research/future-version/lean/refine/AspisPinnedSemanticArithmetic.lean",
-        "line": 129,
+        "line": 131,
         "statement": "theorem pinned_semantic_coefficients_read (i : Fin 10) :\n    \u2203 c : SemanticCoefficientCodec.Coefficients,\n      SemanticRecordCodec.decode \u27e815+i.val,by omega\u27e9 (rowBytes pinnedParsed (15+i.val)) =\n        some \u27e8.polynomial c,by change 15 \u2264 15+i.val; omega\u27e9 \u2227\n      SemanticCoefficientCodec.polynomial c = pinnedSemanticPolynomials i",
         "scope": "Model/local certificate; no emitted-source refinement or ModelAccepts claim"
       },
       {
         "name": "AspisRefine.PinnedArithmetic.pinned_semantic_points_of_recorded",
         "file": "docs/research/future-version/lean/refine/AspisPinnedSemanticArithmetic.lean",
-        "line": 147,
+        "line": 149,
         "statement": "theorem pinned_semantic_points_of_recorded (D : LiteralByteProtocol.Decoder)\n    (E : LiteralByteProtocol.Extractor) (H : Bytes \u2192 State) (h : RecordedAgreement H)\n    (i : Fin 10) :\n    LiteralChallengeRead.ordinaryAt (pinnedTranscript D E H 40).rounds (15+i.val) =\n      some (pinnedSemanticPoints i)",
         "scope": "Model/local certificate; no emitted-source refinement or ModelAccepts claim"
       }

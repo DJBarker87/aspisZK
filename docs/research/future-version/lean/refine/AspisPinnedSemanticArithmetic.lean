@@ -92,7 +92,8 @@ theorem pinned_semantic_polynomial_equations :
     R3SemanticEquationCore.Equations pinnedSemanticClaim pinnedSemanticLastValue
       pinnedSemanticPoints pinnedSemanticPolynomials := by
   refine ⟨?_,?_,?_⟩
-  · rw [pinned_semantic_polynomial00,pinnedSemanticClaim]
+  · change (pinnedSemanticPolynomials ⟨0,by omega⟩).eval 0 + (pinnedSemanticPolynomials ⟨0,by omega⟩).eval 1 = pinnedSemanticClaim
+    rw [pinned_semantic_polynomial00,pinnedSemanticClaim]
     exact Semantic00Boundary
   · intro j
     fin_cases j
@@ -123,7 +124,8 @@ theorem pinned_semantic_polynomial_equations :
     · change (pinnedSemanticPolynomials ⟨9,by omega⟩).eval 0 + (pinnedSemanticPolynomials ⟨9,by omega⟩).eval 1 = (pinnedSemanticPolynomials ⟨8,by omega⟩).eval (pinnedSemanticPoints ⟨8,by omega⟩)
       rw [pinned_semantic_polynomial09,pinned_semantic_polynomial08,pinned_semantic_point08,Semantic08Polynomial]
       exact Semantic09Boundary
-  · rw [pinned_semantic_polynomial09,pinned_semantic_point09,pinnedSemanticLastValue]
+  · change (pinnedSemanticPolynomials ⟨9,by omega⟩).eval (pinnedSemanticPoints ⟨9,by omega⟩) = pinnedSemanticLastValue
+    rw [pinned_semantic_polynomial09,pinned_semantic_point09,pinnedSemanticLastValue]
     exact Semantic09Polynomial
 /-- Coefficients in these equations are the actual stored parser's reads. -/
 theorem pinned_semantic_coefficients_read (i : Fin 10) :
