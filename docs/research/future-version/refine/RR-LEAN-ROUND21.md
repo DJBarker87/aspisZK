@@ -1114,3 +1114,9 @@ outside-path edits, oversized blobs or co-author lines. Historical failed
 draft axiom output is retained and does not count as final evidence. Exact
 output: RR-LEAN-ROUND22-LANDING.json. This metadata-only addition changes no
 Lean source. Tasks 3–4 remain open. Status: target not yet established.
+
+## Lead review of round 22 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved: model-level parser/root identities, exact final-transcript classifier attachment (later completion reads retained), and the guarded S-hit → collision inclusion. review_landing.py at 81a1fb587b6: 4/4 clean. Source-path and execution joins remain named assumptions.
+Before the mixed KS mass bound, the interface must change. The privacy lead's conformance found five places where the round-19 interface cannot be met by any faithful simulator: the missing openingStart production; one public prefix versus eight attempts; the erased private run index; the unbounded prior inventory in DrawsFresh; and completion keys aliasing across commitment instances. All five repairs are taken (host note). Round 23 applies them before resuming the mixed fresh-root KS bound, the reuse composition and the RR_honest endpoint.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
