@@ -56,9 +56,9 @@ elab "registry_take" : tactic => withoutRecover do
     let hid ← getFVarId (mkIdent `h)
     let ty ← inferType (mkFVar hid)
     let some (_,lhs,_) := ty.eq? | throwError "not equality"
-    let name := lhs.getAppFn.constName?.getD Name.anonymous
-    unless name.toString.endsWith ".bind" || name == ``Bind.bind || name == ``Aeneas.Std.bind do
-      throwError "not a source bind: {name}"
+    let fnName := lhs.getAppFn.constName!
+    unless fnName.toString.endsWith ".bind" || fnName == ``Bind.bind do
+      throwError "not a source bind: {fnName}"
   let h := mkIdent `h
   let x := mkIdent `x
   let y := mkIdent `y
@@ -93,7 +93,7 @@ elab "registry_v2_finish" : tactic => withoutRecover <| withMainContext do
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
-  iterate 60 first
+  repeat' first
   | (solve | simp at h)
   | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
              <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
@@ -118,7 +118,6 @@ theorem registry_selection_read
     registryEntryRead accounts selection.verifier_program := by
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
-  registry_take
   registry_walk
 
 #print axioms registry_selection_read
