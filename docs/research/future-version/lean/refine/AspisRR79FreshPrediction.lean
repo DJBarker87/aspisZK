@@ -70,7 +70,7 @@ theorem later_first_definition (H : Bytes → State) (log : List (Bytes × State
   obtain ⟨av,mem,addr⟩ := List.mem_map.mp rootRead
   have val := consistent av mem
   have pair : av = (a,H a) := Prod.ext addr (val.trans (congrArg H addr))
-  have existsRead : ∃ t, log[t]? = some (a,H a) := by
+  have existsRead : ∃ t : Nat, log[t]? = some (a,H a) := by
     obtain ⟨t,read⟩ := List.mem_iff_getElem?.mp mem
     exact ⟨t,by simpa only [pair] using read⟩
   let t := Nat.find existsRead

@@ -25,7 +25,7 @@ root answer was already defined at index zero, also by the sampler.
 Thus nonpublication alone does not imply an unread root address. -/
 theorem unpublished_does_not_mean_unread (H : Bytes → State) (x : Public) (a : Bytes)
     (code : Unit → Public → History → Program Bytes State (JointCall SRun))
-    (forgery : Forgery) :
+    (forgery : Input) :
     let G := VisitTrace.game (predefiningSample x a) code (fun _ => ()) (fun _ => ())
       (.prove_h 0 (fun _ => .output forgery)) 0 [] [] 0 ⟨emptyTable,[],[]⟩
     ∃ f, (Round72.cuts H G [] [])[1]? = some f ∧
