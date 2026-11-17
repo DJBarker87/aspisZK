@@ -42,11 +42,11 @@ theorem queried_or_collision (H : Bytes → State) (iv : State) (n c Q : Nat)
   have initialAgree : TableAgrees H (fun _ : Bytes => (none : Option State)) := by
     intro a w hit; cases hit
   have named := named_experiment H D AspisR33.dV_aspisR33 G []
-    (named_game H sample code nc pc adv 0 [] [] 0 _)
+    (named_game H sample code nc pc adv 0 [] [] 0 ⟨(fun _ => none),[],[]⟩)
   have served := named_member H (fun o : Outcome × Bool => o.1.queried) [] T named v member
   rw [output] at served
   have executed := executed_experiment H code D AspisR33.dV_aspisR33 G
-    (executed_game H n c sample code provider nc pc adv 0 [] [] 0 _ initialAgree)
+    (executed_game H n c sample code provider nc pc adv 0 [] [] 0 ⟨(fun _ => none),[],[]⟩ initialAgree)
   obtain ⟨seed,agree,callEq,logEq⟩ := executed_member H code T executed v member
   have chained := honest.2 seed v.publicInput v.history H
   rw [complete_agrees H v.history.table agree,logEq] at chained
@@ -55,7 +55,7 @@ theorem queried_or_collision (H : Bytes → State) (iv : State) (n c Q : Nat)
   change v.call.log[i]? = some (Fixed.challengeInput s,answer) at read
   obtain ⟨c2,q,m,k,phase,earlier,rightChain⟩ := chained i s answer read
   have aligned := aligned_experiment H D AspisR33.dV_aspisR33 G []
-    (aligned_game H n c sample code provider nc pc adv 0 [] [] 0 _ initialAgree)
+    (aligned_game H n c sample code provider nc pc adv 0 [] [] 0 ⟨(fun _ => none),[],[]⟩ initialAgree)
   have split := invocation_decomposition H T [] aligned v member
   have rightMem : ∀ av ∈ v.call.log, av ∈ r.1 := by
     intro av mem
