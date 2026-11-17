@@ -1,5 +1,4 @@
 import AspisHonestCompletenessStatement
-import AspisRR32PoleCap
 
 /-! Round 2 obstruction, not the requested completeness restatement.
 The existing structured attempt projection has no Compilation/lambda/chi.
@@ -51,11 +50,12 @@ No claim about the true source provider or a retry-tail estimate is made. -/
 theorem empty_provider_exceeds_eight_pole_allowances (pub : AspisRR.Public)
     (w : AspisRR.Witness) (H : Bytes → State) (μ : AspisRR.Law Bytes)
     (normalized : AspisRR.IsLaw μ) :
-    8 * AspisRR.Round32.deltaBar 1088 <
+    8 * (1088 * (AspisRR.Fixed.reductionMultiplicity : ℚ) /
+      AspisRR.Fixed.rawChallengeCount) <
       AspisRR.probability μ (fun coins =>
         RetryFailure (eval H (emptyEvents pub w coins)).2) := by
   rw [empty_provider_failure_probability pub w H μ normalized]
-  norm_num [AspisRR.Round32.deltaBar, AspisRR.Fixed.reductionMultiplicity,
+  norm_num [AspisRR.Fixed.reductionMultiplicity,
     AspisRR.Fixed.rawChallengeCount, AspisRR.Fixed.fieldChallengeCount]
 
 #print axioms empty_run_failure
