@@ -1,3 +1,4 @@
+import AspisPinnedFirstEvaluationCertificates
 import AspisPinnedFirst16Slot0
 import AspisPinnedFirst16Slot1
 import AspisPinnedFirst16Slot2
@@ -48,14 +49,8 @@ theorem First16FoldProduct0 : (word 0 0 0 0 0 0 0 0) + (word 1723906508 0 0 0 0 
   · exact (ZMod.intCast_eq_intCast_iff' (261303304520113096) 466569145 2147483647).mpr (by norm_num)
 theorem First16FoldMinus0 : (word 1372916831 1737352584 1830550124 2069870124 300000831 261054319 1924477907 1156337405) - (word 24549740 678599375 173405714 1483642238 11869156 961318473 1962630160 466569145) = (word 1348367091 1058753209 1657144410 586227886 288131675 1447219493 2109331394 689768260) := by
   ext <;> norm_num [word,wideU,qm31R]
-  · exact (ZMod.intCast_eq_intCast_iff' (1348367091) 1348367091 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1058753209) 1058753209 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1657144410) 1657144410 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (586227886) 586227886 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (288131675) 288131675 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-700264154) 1447219493 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-38152253) 2109331394 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (689768260) 689768260 2147483647).mpr (by norm_num)
 theorem First16FoldPlus1 : (word 2005467439 1615851892 2028524737 245898525 2029268725 1723952742 17277874 462591883) + (word 1723906508 0 0 0 0 0 0 0) * (word 733141737 771013455 1900855782 77266499 686755793 1141161203 1908249458 1533576731) = (word 840312324 1960149625 631656486 601593675 494859551 1173212019 7657344 459793509) := by
   ext <;> norm_num [word,wideU,qm31R]
   · exact (ZMod.intCast_eq_intCast_iff' (1263867813706191835) 840312324 2147483647).mpr (by norm_num)
@@ -78,12 +73,7 @@ theorem First16FoldProduct1 : (word 0 0 0 0 0 0 0 0) + (word 1723906508 0 0 0 0 
   · exact (ZMod.intCast_eq_intCast_iff' (2643742907088265348) 2144685273 2147483647).mpr (by norm_num)
 theorem First16FoldMinus1 : (word 2005467439 1615851892 2028524737 245898525 2029268725 1723952742 17277874 462591883) - (word 982328532 344297733 750615396 355695150 613074473 1596742924 2137863117 2144685273) = (word 1023138907 1271554159 1277909341 2037687022 1416194252 127209818 26898404 465390257) := by
   ext <;> norm_num [word,wideU,qm31R]
-  · exact (ZMod.intCast_eq_intCast_iff' (1023138907) 1023138907 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1271554159) 1271554159 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1277909341) 1277909341 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-109796625) 2037687022 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (1416194252) 1416194252 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (127209818) 127209818 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-2120585243) 26898404 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-1682093390) 465390257 2147483647).mpr (by norm_num)
 theorem First16FoldEvaluation0 : (word 1397466571 268468312 2003955838 1406028715 311869987 1222372792 1739624420 1622906550) + (word 1660148387 0 0 0 0 0 0 0) * (word 840312324 1960149625 631656486 601593675 494859551 1173212019 7657344 459793509) = (word 1481220876 1245358638 1304716313 358542947 409182195 683454104 1081285115 1466877422) := by
@@ -108,13 +98,8 @@ theorem First16FoldEvalProduct1 : (word 0 0 0 0 0 0 0 0) + (word 1660148387 0 0 
   · exact (ZMod.intCast_eq_intCast_iff' (763325452319419983) 1991454519 2147483647).mpr (by norm_num)
 theorem First16FoldEvaluation1 : (word 1397466571 268468312 2003955838 1406028715 311869987 1222372792 1739624420 1622906550) - (word 83754305 976890326 1448244122 1099997879 97312208 1608564959 1489144342 1991454519) = (word 1313712266 1439061633 555711716 306030836 214557779 1761291480 250480078 1778935678) := by
   ext <;> norm_num [word,wideU,qm31R]
-  · exact (ZMod.intCast_eq_intCast_iff' (1313712266) 1313712266 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-708422014) 1439061633 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (555711716) 555711716 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (306030836) 306030836 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (214557779) 214557779 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-386192167) 1761291480 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (250480078) 250480078 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-368547969) 1778935678 2147483647).mpr (by norm_num)
 theorem First16FoldEvaluation2 : (word 1348367091 1058753209 1657144410 586227886 288131675 1447219493 2109331394 689768260) + (word 487335260 0 0 0 0 0 0 0) * (word 1023138907 1271554159 1277909341 2037687022 1416194252 127209818 26898404 465390257) = (word 1389732861 1697450126 1357487953 1495271298 1005294574 524783004 1987257854 277280932) := by
   ext <;> norm_num [word,wideU,qm31R]
@@ -138,22 +123,16 @@ theorem First16FoldEvalProduct3 : (word 0 0 0 0 0 0 0 0) + (word 487335260 0 0 0
   · exact (ZMod.intCast_eq_intCast_iff' (226801081896561820) 1734996319 2147483647).mpr (by norm_num)
 theorem First16FoldEvaluation3 : (word 1348367091 1058753209 1657144410 586227886 288131675 1447219493 2109331394 689768260) - (word 41365770 638696917 1847827190 909043412 717162899 1225047158 2025410107 1734996319) = (word 1307001321 420056292 1956800867 1824668121 1718452423 222172335 83921287 1102255588) := by
   ext <;> norm_num [word,wideU,qm31R]
-  · exact (ZMod.intCast_eq_intCast_iff' (1307001321) 1307001321 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (420056292) 420056292 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-190682780) 1956800867 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-322815526) 1824668121 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-429031224) 1718452423 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (222172335) 222172335 2147483647).mpr (by norm_num)
-  · exact (ZMod.intCast_eq_intCast_iff' (83921287) 83921287 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (-1045228059) 1102255588 2147483647).mpr (by norm_num)
 theorem First16FoldNegY : -(word 1660148387 0 0 0 0 0 0 0) = (word 487335260 0 0 0 0 0 0 0) := by
-  ext <;> norm_num [word]
-  exact (ZMod.intCast_eq_intCast_iff' (-1660148387) 487335260 2147483647).mpr (by norm_num)
+  exact first_neg_base 1660148387 487335260 ((ZMod.intCast_eq_intCast_iff' (-1660148387) 487335260 2147483647).mpr (by norm_num))
 theorem First16FoldEvaluation : FirstFold.fibreEvaluate ⟨252307,by omega⟩ First16FoldCoefficients = First16FoldFibre := by
-  unfold FirstFold.fibreEvaluate
-  rw [FirstGeometry16X,FirstGeometry16Y,First16FoldNegY]
   unfold First16FoldCoefficients
-  rw [radix4_evaluate_normalized,First16FoldPlus0,First16FoldPlus1]
+  rw [first_evaluate_coordinates _ _ _ _ _ _ _ _ FirstGeometry16X FirstGeometry16Y First16FoldNegY]
+  rw [First16FoldPlus0,First16FoldPlus1]
   have p0 : (word 1723906508 0 0 0 0 0 0 0) * (word 2099137257 44300181 1596767647 1496172484 1932663832 674564266 349143807 151576262) = (word 24549740 678599375 173405714 1483642238 11869156 961318473 1962630160 466569145) := by simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_add] using First16FoldProduct0
   have p1 : (word 1723906508 0 0 0 0 0 0 0) * (word 733141737 771013455 1900855782 77266499 686755793 1141161203 1908249458 1533576731) = (word 982328532 344297733 750615396 355695150 613074473 1596742924 2137863117 2144685273) := by simpa only [show (word 0 0 0 0 0 0 0 0) = (0:WideExact) from rfl,zero_add] using First16FoldProduct1
   rw [p0,p1,First16FoldMinus0,First16FoldMinus1]

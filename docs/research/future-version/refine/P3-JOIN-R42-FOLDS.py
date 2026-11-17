@@ -7,7 +7,8 @@ exec(Path('docs/research/future-version/refine/P3-JOIN-R36-ARITHMETIC.py').read_
 def subcell(name,a,b):
  raw=tuple(x-y for x,y in zip(a,b));r=reduced(raw)
  s=f'theorem {name} : {w(a)} - {w(b)} = {w(r)} := by\n  ext <;> norm_num [word,wideU,qm31R]\n'
- for z,v in zip(raw,r):s+=f"  · exact (ZMod.intCast_eq_intCast_iff' ({z}) {v} {p}).mpr (by norm_num)\n"
+ for z,v in zip(raw,r):
+  if z!=v:s+=f"  · exact (ZMod.intCast_eq_intCast_iff' ({z}) {v} {p}).mpr (by norm_num)\n"
  return s,r
 ordinary=cell
 exceptions=[]
@@ -26,7 +27,7 @@ attribute [local irreducible] proofBytes words
 '''
 for row in summary:
  i=row['i'];q=row['q'];cs=[tuple(c) for c in row['coefficients']];vs=[tuple(v) for v in row['slots']];val=tuple(row['value']);stem=f'First{i:02}Fold'
- s=''.join(f'import AspisPinnedFirst{i:02}Slot{t}\n' for t in range(4))+f'import AspisPinnedFirstGeometry{i:02}\nimport AspisPinnedSecondValue{i:02}\n'+head+extra
+ s='import AspisPinnedFirstEvaluationCertificates\n'+''.join(f'import AspisPinnedFirst{i:02}Slot{t}\n' for t in range(4))+f'import AspisPinnedFirstGeometry{i:02}\nimport AspisPinnedSecondValue{i:02}\n'+head+extra
  s+='open AspisV5FriConcreteEncoderCommutation\n'
  s+=f'def {stem}Coefficients : Fin 4 → WideExact := !['+','.join(w(v) for v in cs)+']\n'
  s+=f'def {stem}Fibre : Fin 4 → WideExact := !['+','.join(w(v) for v in vs)+']\n'
@@ -47,9 +48,9 @@ for row in summary:
   assert z==vs[j]
  # Negation of a base word is a single bounded scalar cell.
  y=row['y'];ny=(p-y)%p
- s+=f'theorem {stem}NegY : -{w(xw[0])} = {w(xw[1])} := by\n  ext <;> norm_num [word]\n  exact (ZMod.intCast_eq_intCast_iff\' ({-y}) {ny} {p}).mpr (by norm_num)\n'
+ s+=f'theorem {stem}NegY : -{w(xw[0])} = {w(xw[1])} := by\n  exact first_neg_base {y} {ny} ((ZMod.intCast_eq_intCast_iff\' ({-y}) {ny} {p}).mpr (by norm_num))\n'
  s+=f'theorem {stem}Evaluation : FirstFold.fibreEvaluate ⟨{q},by omega⟩ {stem}Coefficients = {stem}Fibre := by\n'
- s+=f'  unfold FirstFold.fibreEvaluate\n  rw [FirstGeometry{i:02}X,FirstGeometry{i:02}Y,{stem}NegY]\n  unfold {stem}Coefficients\n  rw [radix4_evaluate_normalized,{stem}Plus0,{stem}Plus1]\n'
+ s+=f'  unfold {stem}Coefficients\n  rw [first_evaluate_coordinates _ _ _ _ _ _ _ _ FirstGeometry{i:02}X FirstGeometry{i:02}Y {stem}NegY]\n  rw [{stem}Plus0,{stem}Plus1]\n'
  for j in range(2):
   s+=f'  have p{j} : {w(xw[2])} * {w(cs[j+2])} = {w(reduced(times(xw[2],cs[j+2])))} := by simpa only [show {w(zero)} = (0:WideExact) from rfl,zero_add] using {stem}Product{j}\n'
  s+=f'  rw [p0,p1,{stem}Minus0,{stem}Minus1]\n'
