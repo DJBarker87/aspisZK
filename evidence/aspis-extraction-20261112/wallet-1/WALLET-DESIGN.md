@@ -101,12 +101,14 @@ known preimage for that hash. Proposed amendment: eight independently OS-random
 seeds, distinct upload addresses derived from them, no shared tag/index; publish
 only the selected seed/address. This needs the privacy lead's explicit review
 of the changed nonce law. Random Ed25519 keypairs do not fix the upload ABI.
-3. K6 requires transfer ciphertext publication, but ASQ8 has no ciphertext field.
-Proposed client-only amendment to B1: an explicitly specified additional
-ciphertext-carrier instruction in the same terminal transaction, with recipient
-and change payloads bound to the commitments and append positions. Exact carrier
-and data-availability policy need lead selection. Do not invent a wire format
-and call it conforming.
+3. Correction after further source inspection: ASQ8 has no ciphertext field,
+but that is not a spec conflict. The existing tx_v1_ciphertext_carrier_v2.rs
+implements ASC8 through an immediately preceding SPL Noop instruction in the
+same one-transaction path. Reuse that module directly (unchanged), and have
+terminal_with_delivery encrypt/validate recipient and change openings against
+the request commitments and their pair positions before building [ASC8, ASQ8].
+The no-ciphertext-extension test only records ASQ8's exact length, not an
+impossibility of K6. No spec amendment is requested for this point.
 
 Consequently strict-conforming broadcast/upload and G-E2E cannot be completed
 under all current requirements without disposition. Build and test the unaffected
@@ -114,3 +116,62 @@ core and retain the contradictions as release blockers; no devnet/mainnet, no
 RPC URL files, no unsafe substitute upload path. G-SIZE is meaningful only once
 an executable conforming production path exists. No proof claim follows from
 source checks or unit tests.
+
+## Implementation disposition after the design commit
+
+Status: target not yet established.
+
+The direct aspis-pool-wallet-v1 dependency was attempted in WALLET1-core-03.
+It does not compile at the client pin: its always-enabled legacy modules import
+removed Pool APIs (four E0432 errors). No legacy API was restored. Instead,
+aspis-wallet/src/envelope.rs reuses the entire original body from
+`use aspis_core::field` to EOF, including its known-answer tests, byte for byte.
+`audit.py` compares it with the pinned source. Only that crate's module import
+prefix is omitted; no crypto or wire logic changes. The original crate is
+unchanged and is no longer a dependency.
+
+Implemented map uses `notes::{canonical_draw,generate_note,generate_recipient,
+seal_note}`, `spend::{PreparedSpend,charge_call,ProofArtifact}`, `ledger::DeviceLedger`
+and `terminal::terminal_instruction`. The private salt loop uses a first-order
+Commitment trait to inject a zero-sentinel result in a unit test; production
+instantiates only ProtocolCommitment. `PreparedSpend::transfer/withdrawal` call
+the exact pinned compilers; `PreparedSpend::prove` derives Public directly from
+the stored request and resulting compilation and invokes the OS publication
+entry once. The returned projection discards audit/index/unused keys. It is
+not an upload-capable production client. No generated key or funded account
+was created on chain.
+
+No default re-proof policy application exists yet: constructors require an
+explicit finite max_calls; use 1 for the proposed no-automatic-reproof default.
+The counter includes failed invocations. Callers must retain note authority
+before funding. DeviceLedger checks existing private paths, component symlinks,
+exclusive locking and inode continuity, but the pinned path-based StdFs still
+requires the E2 environment clause throughout each call. Neither a directory
+lock nor an inode check establishes anti-rollback or per-device uniqueness.
+
+The terminal builder derives master/checkpoint/lane/history/marker/vault PDAs,
+rejects aliasing and full trees, handles optional rollover and appends the
+read-only verifier checkpoint last. Trusted deployment config and authenticated
+state acquisition remain application obligations. No deposit submission,
+proof-account upload or ciphertext carrier is substituted for the conflicting
+requirements. Local validator availability alone does not resolve these conflicts.
+
+The first envelope replay (WALLET1-core-04) failed its inherited known-answer
+reference: registry/entry versions in the old expected AAD were 1, whereas the
+pinned statement's verifier_registry.rs declares both as 2. No production byte
+was changed. hpke_reference.py independently derives the RFC9180 X25519/HKDF/
+ChaCha key schedule, authenticates/decrypts the original legacy known-answer
+vector, checks its note fields, then updates those two AAD bytes from the pinned
+source constants and computes the new expected tag. envelope.rs changes only
+the two test-vector strings. audit.py checks exact production-body identity
+before #[cfg(test)]. WALLET1-core-05 passes all 27 tests with that source-derived
+reference; the failed predecessor is retained.
+
+
+Final carrier disposition: `delivery::terminal_with_delivery` wraps the unchanged
+ASC8 module by source path, constructs authenticated HPKE contexts from immutable
+request commitments and pair index, and returns [carrier, terminal]. Carrier
+ordinals are explicit for preceding resource instructions. Withdrawal change is
+slot 2i; transfer recipient/change are slots 2i and 2i+1. The standalone crate
+imports no other legacy wallet module. The two unresolved spec conflicts are
+deposit opening disclosure and raw nonce/upload-address identity.
