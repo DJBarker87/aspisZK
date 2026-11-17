@@ -24,7 +24,10 @@ theorem First11Decode0 : MixedLeafDecoder.decodeC1 (slice proofBytes 19207 480) 
   apply (MixedLeafDecoder.decodeC1_eq_some_iff _ _).mpr
   change MixedLeafEncoding.encodeC1Slot (First11C1 0) ++ (MixedLeafEncoding.encodeC1Slot (First11C1 1) ++ (MixedLeafEncoding.encodeC1Slot (First11C1 2) ++ (MixedLeafEncoding.encodeC1Slot (First11C1 3) ++ []))) = _
   rw [First11EncodeSlot0,First11EncodeSlot1,First11EncodeSlot2,First11EncodeSlot3]
-  rfl
+  apply eq_from_slices 8 64 _ _ (by simp only [List.length_append,octets_length,List.length_cons,List.length_nil]; omega) (by simp only [List.length_append,octets_length,List.length_cons,List.length_nil]; omega)
+  intro k hk
+  interval_cases k
+  all_goals simp only [slice,List.drop_append,List.take_append,take_octets,drop_octets,nil_octets,octets_length,List.length_append,List.length_cons,List.length_nil,List.drop_succ_cons,List.drop_zero,List.drop_nil,List.take_succ_cons,List.take_zero,List.take_nil,List.nil_append,List.append_nil,Nat.reduceSub,Nat.reduceAdd,Nat.reduceMul] <;> rfl
 theorem First11Selected1 : selectedPosition pinnedQueries 1 126201 = some 11 := by rfl
 theorem First11Packed1 : packed pinnedParsed pinnedQueries 1 126201 = some (slice proofBytes 19687 128) := by
   exact packed_first_selected _ _ 1 126201 11 (by omega) First11Selected1

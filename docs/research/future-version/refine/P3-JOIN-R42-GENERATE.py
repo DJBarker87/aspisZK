@@ -55,7 +55,8 @@ for i,q in enumerate(qs):
   s+=f'theorem {stem}Decode{k} : MixedLeafDecoder.decodeC{k+1} (slice proofBytes {off+480*k} {480 if k==0 else 128}) = some {stem}C{k+1} := by\n  rw [leaf{k}_{i}Payload]\n  apply (MixedLeafDecoder.decodeC{k+1}_eq_some_iff _ _).mpr\n'
   if k==0:
    s+=f'  change MixedLeafEncoding.encodeC1Slot ({stem}C1 0) ++ (MixedLeafEncoding.encodeC1Slot ({stem}C1 1) ++ (MixedLeafEncoding.encodeC1Slot ({stem}C1 2) ++ (MixedLeafEncoding.encodeC1Slot ({stem}C1 3) ++ []))) = _\n'
-   s+=f'  rw [{stem}EncodeSlot0,{stem}EncodeSlot1,{stem}EncodeSlot2,{stem}EncodeSlot3]\n  rfl\n'
+   s+=f'  rw [{stem}EncodeSlot0,{stem}EncodeSlot1,{stem}EncodeSlot2,{stem}EncodeSlot3]\n'
+   s+='  apply eq_from_slices 8 64 _ _ (by simp only [List.length_append,octets_length,List.length_cons,List.length_nil]; omega) (by simp only [List.length_append,octets_length,List.length_cons,List.length_nil]; omega)\n  intro k hk\n  interval_cases k\n  all_goals simp only [slice,List.drop_append,List.take_append,take_octets,drop_octets,nil_octets,octets_length,List.length_append,List.length_cons,List.length_nil,List.drop_succ_cons,List.drop_zero,List.drop_nil,List.take_succ_cons,List.take_zero,List.take_nil,List.nil_append,List.append_nil,Nat.reduceSub,Nat.reduceAdd,Nat.reduceMul] <;> rfl\n'
   else:s+='  rfl\n'
  for t,vs in enumerate(lanes):
   s+=f'def {stem}Slot{t} : Fin 29 → WideExact := !['+','.join(w(v) for v in vs)+']\n'
