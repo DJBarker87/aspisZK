@@ -7096,3 +7096,12 @@ Status: target not yet established. Redirect resistance of observed proofs: not 
 ## Reporting note on Q_S (zk-11, 17 November 2026, agreed with the other lead)
 
 Q_S counts the honest sampler's oracle reads, not attacker work. With Q_S > 0 the RR bound is NOT (attacker work + 1)/2^100. Every RR figure must show Q_S explicitly. A headline with Q_S = 0 is allowed only once wallet requirement HW-SPEC section 13 (S0: the honest sampler never queries the SHA-256 transcript oracle) has been checked against the wallet code (conformance item, wallet lane). Until then any RR figure carries "+ Q_S".
+
+## Lead review of round 75 (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20.
+Ruling (b) is DONE. The extended paid count ≤ Q_H + Q_S + 1 is proved, with before/after accounting and prior cuts preserved. Q_S is reported as in the note above.
+Ruling (a) is not yet proved. AspisRR75BindingAudit shows the model's simulator-origin challenge, Fixed.challengeInput s, is LOCALLY independent of the owning call's statement. That is a transport gap in the model, not a counterexample. The real chain does bind the statement: row 0 binds pubBytes and C1, row 26 keeps the previous state while reseeding with the tag, and row 31 continues the chain. The lane found no statement-erasing branch for a valid Q22.
+Next, round 76, ONE deliverable: the producing-prefix attachment. For the honest or simulated call j with statement x_j, prove that the challengeInput its code actually queries equals the chained state obtained from x_j's transcript prefix through rows 0, 26 and 31. Then derive the queried-or-Collision transport: an accepted challenge input equal to call j's implies statement = x_j ∈ queried, or the existing Collision.
+Obligation 8 is now in its fourth round. If round 76 cannot attach the prefix from existing source facts, it reports the exact missing source fact. I will then decide whether that fact belongs in HonestCodeWellFormed with a violator and a satisfier, rather than looping further.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
