@@ -20,8 +20,10 @@ theorem drive_extends (x0 : Public) (k : Nat) (s : PrefixState) (es : List Cell)
   | nil => exact ⟨[],by simp [drive]⟩
   | cons e es ih =>
     obtain ⟨more,eq⟩ := ih (k+1) (Provenance.advance (e.publicInput x0) k s e.occurrence)
-    exact ⟨occurrenceLedger (e.publicInput x0) k e.occurrence ++ more,
-      by simpa only [drive,eq,Provenance.advance,List.append_assoc]⟩
+    refine ⟨occurrenceLedger (e.publicInput x0) k e.occurrence ++ more,?_⟩
+    change (drive x0 (k+1) (Provenance.advance (e.publicInput x0) k s e.occurrence) es).ledger = _
+    rw [eq]
+    simp only [Provenance.advance,List.append_assoc]
 
 /-- A read in an embedded call has one actual FIRST definer. This theorem
 retains the whole origin, which can be ordinary or prior outside. -/
@@ -44,7 +46,7 @@ theorem embedded_first (x0 : Public) (before after : List Cell) (x : Public)
     exact read (Option.or_eq_none_iff.mp (Option.or_eq_none_iff.mp absent).1).2
   cases hit : Provenance.first s.ledger a with
   | none => exact False.elim (hn hit)
-  | some r => exact ⟨r,hit,(first_definer x0 _ a r).mp hit⟩
+  | some r => exact ⟨r,rfl,(first_definer x0 _ a r).mp hit⟩
 
 /-- The actual first-definer output for any original leaf or node event of
 an actual invocation. The prior table and log are not supplied as premises. -/
@@ -74,6 +76,7 @@ theorem operational_event_first (H : Bytes → State) (x0 : Public) (n c : Nat)
   intro T s k v atCall
   obtain ⟨m,before,after,coord,len,_,eq,embedded,_,_,_,_⟩ :=
     operational_invocation H x0 n c sample runs code provider law nc pc adv D d k v atCall
+  have same : scan H T = before ++ Cell.call v.publicInput v.history v.call :: after := eq
   refine ⟨m,coord,?_,?_⟩
   · intro j t l fallback pole commit origin event
     obtain ⟨es,fs,events,eventLen⟩ := Round50.eventAt_split v.call.privateRun j _ event
@@ -83,7 +86,7 @@ theorem operational_event_first (H : Bytes → State) (x0 : Public) (n c : Nat)
         es,fs,fallback,pole,commit,origin,rfl,by simpa using len,events,eventLen⟩
     · have nonempty := Provenance.commit_nonempty v.publicInput before.length 0 es fs t l fallback pole commit origin
       rw [← events] at nonempty
-      simpa only [s,eq] using embedded_first x0 before after v.publicInput v.history v.call l.address nonempty
+      simpa only [s,same] using embedded_first x0 before after v.publicInput v.history v.call l.address nonempty
   · intro j id t level index le re left right fallback pole commit origin event
     obtain ⟨es,fs,events,eventLen⟩ := Round50.eventAt_split v.call.privateRun j _ event
     constructor
@@ -92,7 +95,7 @@ theorem operational_event_first (H : Bytes → State) (x0 : Public) (n c : Nat)
         es,fs,le,re,fallback,pole,commit,origin,rfl,by simpa using len,events,eventLen⟩
     · have nonempty := Provenance.node_nonempty v.publicInput before.length 0 es fs id t level index le re left right fallback pole commit origin
       rw [← events] at nonempty
-      simpa only [s,eq,frameAddress] using embedded_first x0 before after v.publicInput v.history v.call (Fixed.nodeAddress left right) nonempty
+      simpa only [s,same,frameAddress] using embedded_first x0 before after v.publicInput v.history v.call (Fixed.nodeAddress left right) nonempty
 
 /-- All of Round55's owning opening receipts, simultaneously, have actual
 first definers after coordinate transport. No first origin is equated to owner. -/
