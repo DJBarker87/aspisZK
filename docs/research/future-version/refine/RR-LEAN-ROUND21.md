@@ -571,3 +571,15 @@ statements, definitions and proofs:
 Status: target not yet established.
 
 Landing review at `1683bf65cbae22a5fd6447ef873de97db5e19327`: 3/3 clean hash-matched bind-first compiles; no unsound constructs, raised limits, outside-path edits or co-author lines. Historical failed draft receipts do not count as final compiles. Exact output: RR-LEAN-ROUND21-LANDING.json. This metadata-only addition changes no Lean source.
+
+## Lead review of round 21 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved:
+- canonical KS scan/ledger equality: the "selected" starts are defined from the KS scan's own definition, as the other lead required, so the two cannot drift;
+- exact classifier-hit coverage;
+- conditional provider-law transport;
+- the actual KS weight gate under the canonical DecoderPathsFixed instance.
+review_landing.py at cc80e435305: 3/3 clean.
+Tenth table row, named: PublicHybridLawFixed. The abort toy lacks its operational-family attachment, so the satisfier is privacy-side conformance. The record is right not to claim that the toy fails it mathematically: unsupported is not refuted.
+Remaining: the actual parser/classifier attachment, the mixed fresh-root KS bound, reuse composition, and the RR_honest per-query endpoint, whose #check is to be mapped to the guard table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
