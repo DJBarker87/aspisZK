@@ -132,9 +132,9 @@ fn checkpoint(
     a.extend([rw(cp), signer(payer, true), ro(Pubkey::default())]);
     check(
         b.named(
-            "checkpoint",
+            &format!("checkpoint-{sequence}"),
             &[
-                resources(400000),
+                resources(1_400_000),
                 vec![ix(
                     d.pool,
                     a,
@@ -189,8 +189,7 @@ fn main() {
     let d = Deployment {
         pool,
         mint,
-        registry,
-        entry,
+        registry_program: registry,
         verifier,
         token_program: token,
     };
@@ -283,6 +282,16 @@ fn main() {
         ViewingSecretKeyV1::from_bytes(unhex(n["view"].as_str().unwrap()).try_into().unwrap())
             .unwrap();
     let viewing = view.public_key().unwrap();
+    if phase == "finalize" {
+        finish(
+            &mut b,
+            &d,
+            &keys,
+            &record,
+            json!({"scope":"pilot times recovered separately from exact attempt receipts"}),
+        );
+        return;
+    }
     let ledgerpath = private.join("device-ledger");
     if !ledgerpath.exists() {
         fs::DirBuilder::new()
@@ -356,7 +365,14 @@ fn main() {
     let vh: [u8; 32] = unhex("ef97ff9e3cd5ec96f515a9c4ab7507d0868af4f6c620b44ee68dc8772a7b9cd9")
         .try_into()
         .unwrap();
-    let activation = b.slot().unwrap() + 150;
+    let activation = match b.account(entry, registry) {
+        Ok(bytes) => {
+            aspis_statement::pool_v1::verifier_registry::decode_verifier_registry_entry_v2(&bytes)
+                .unwrap()
+                .activation_slot
+        }
+        Err(_) => b.slot().unwrap() + 150,
+    };
     check(
         b.named(
             "registry-init",
@@ -379,27 +395,31 @@ fn main() {
     check(
         b.named(
             "registry-schedule",
-            &[ix(
-                registry,
-                vec![
-                    rw(reg),
-                    rw(entry),
-                    signer(gov, false),
-                    signer(payer, true),
-                    ro(Pubkey::default()),
-                    ro(verifier),
-                    ro(vd),
-                ],
-                aspis_registry::encode_schedule_profile_v2(
-                    0,
-                    verifier.to_bytes(),
-                    PROFILE,
-                    RELEASE,
-                    POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
-                    activation,
-                    vh,
-                ),
-            )],
+            &[
+                resources(1_400_000),
+                vec![ix(
+                    registry,
+                    vec![
+                        rw(reg),
+                        rw(entry),
+                        signer(gov, false),
+                        signer(payer, true),
+                        ro(Pubkey::default()),
+                        ro(verifier),
+                        ro(vd),
+                    ],
+                    aspis_registry::encode_schedule_profile_v2(
+                        0,
+                        verifier.to_bytes(),
+                        PROFILE,
+                        RELEASE,
+                        POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
+                        activation,
+                        vh,
+                    ),
+                )],
+            ]
+            .concat(),
             &["payer", "governance"],
         )
         .unwrap(),
@@ -471,7 +491,7 @@ fn main() {
         )
         .unwrap(),
     );
-    let cpseed = "wallet2-local-verifier-checkpoint";
+    let cpseed = "wallet2-verifier-checkpoint";
     let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &verifier).unwrap();
     let rent = b.rent(1768).unwrap();
     check(
@@ -492,24 +512,39 @@ fn main() {
         )
         .unwrap(),
     );
-    let deposit = aspis_wallet::deposit::deposit_instruction(
-        &d,
-        [5; 32],
-        payer,
-        gov,
-        source,
-        0,
-        true,
-        Delivery {
-            opening: &opening(&notes[0]),
-            viewing_key: &viewing,
-        },
-    )
-    .unwrap();
-    check(
-        b.named("deposit", &[deposit], &["payer", "governance"])
+    let source_data = b.account(source, token).unwrap();
+    let source_amount = u64::from_le_bytes(source_data[64..72].try_into().unwrap());
+    if source_amount != 0 {
+        let deposit = aspis_wallet::deposit::deposit_instruction(
+            &d,
+            [5; 32],
+            payer,
+            gov,
+            source,
+            0,
+            true,
+            Delivery {
+                opening: &opening(&notes[0]),
+                viewing_key: &viewing,
+            },
+        )
+        .unwrap();
+        check(
+            b.named(
+                "deposit",
+                &[resources(1_400_000), vec![deposit]].concat(),
+                &["payer", "governance"],
+            )
             .unwrap(),
-    );
+        );
+    } else {
+        // Resume after the finalized deposit: validate its public opening from
+        // the retained transaction, rather than funding the same note twice.
+        let prior = b.call(json!({"op":"deposited_opening"})).unwrap();
+        assert_eq!(prior["owner"], notes[0]["owner"]);
+        assert_eq!(prior["salt"], notes[0]["salt"]);
+        assert_eq!(prior["amount"].as_u64(), Some(1000));
+    }
     let mut leaves: Vec<Vec<Digest>> = vec![vec![]; 8];
     let inputlane = pool_v1_pair_forest_deposit_lane_v1(&cm(&notes[0])).unwrap() as usize;
     leaves[inputlane].push(
@@ -703,7 +738,8 @@ fn main() {
         println!("Status: target not yet established. Real proof generated, spend {spend_index}, wallet {wallet_seconds:.3}s, direct {direct_seconds:.3}s.");
         let recipient_opening = opening(&notes[1]);
         let change_opening = opening(change);
-        if !withdrawal {
+        let prior_failed = !withdrawal && b.call(json!({"op":"failed_request","request":hex(&encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap())})).unwrap().as_bool().unwrap();
+        if !withdrawal && !prior_failed {
             b.allow_rejection = true;
             let failed = submission::submit(
                 &mut b,
@@ -719,7 +755,7 @@ fn main() {
                     opening: &change_opening,
                     viewing_key: &viewing,
                 },
-                &resources(1),
+                &submission::terminal_resources(1).unwrap(),
                 5_000_000,
             )
             .unwrap();
@@ -755,7 +791,7 @@ fn main() {
                 opening: &change_opening,
                 viewing_key: &viewing,
             },
-            &resources(1_400_000),
+            &submission::terminal_resources(1_400_000).unwrap(),
             5_000_000,
         )
         .unwrap();
@@ -776,24 +812,37 @@ fn main() {
         .unwrap();
         assert_eq!(after.tree.next_leaf_index, lane.tree.next_leaf_index + 1);
     }
-    let mut close = vec![7, cpseed.len() as u8];
-    close.extend_from_slice(cpseed.as_bytes());
-    check(
-        b.named(
-            "verifier-refund",
-            &[ix(
-                verifier,
+    finish(&mut b, &d, &keys, &record, json!(timings));
+}
+
+fn finish(b: &mut Bridge, d: &Deployment, keys: &Value, record: &Path, timings: Value) {
+    let payer = pk(&keys["payer"]);
+    let token = d.token_program;
+    let master = pool_v1_pair_forest_master_address(&d.pool, &d.mint).0;
+    let vault = pool_v1_vault_token_account_address(&d.pool, &master).0;
+    let cpseed = "wallet2-verifier-checkpoint";
+    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &d.verifier).unwrap();
+    if b.balance(verifiercp).unwrap() != 0 {
+        let mut close = vec![7, cpseed.len() as u8];
+        close.extend_from_slice(cpseed.as_bytes());
+        let instructions = [
+            submission::terminal_resources(200000).unwrap(),
+            vec![ix(
+                d.verifier,
                 vec![rw(verifiercp), signer(payer, true)],
                 close,
             )],
-            &["payer"],
-        )
-        .unwrap(),
-    );
+        ]
+        .concat();
+        check(
+            b.named("verifier-refund", &instructions, &["payer"])
+                .unwrap(),
+        );
+    }
     assert_eq!(b.balance(verifiercp).unwrap(), 0);
+    let source_data = b.account(pk(&keys["source"]), token).unwrap();
     let vault_data = b.account(vault, token).unwrap();
-    let dest_data = b.account(destination, token).unwrap();
-    let source_data = b.account(source, token).unwrap();
+    let dest_data = b.account(pk(&keys["destination"]), token).unwrap();
     let amount = |d: &[u8]| u64::from_le_bytes(d[64..72].try_into().unwrap());
     assert_eq!(
         (
@@ -803,13 +852,14 @@ fn main() {
         ),
         (0, 750, 250)
     );
-    let report = json!({"status":"target not yet established","source_tokens":0,"vault_tokens":750,"destination_tokens":250,"private_unspent_notes_total":750,"timings":timings,"payer_lamports":b.balance(payer).unwrap(),"refund_destination":payer.to_string(),"genesis_preallocated_pages":8});
+    let report = json!({"status":"target not yet established","source_tokens":0,"vault_tokens":750,"destination_tokens":250,"private_unspent_notes_total":750,"timings":timings,"payer_lamports_at_asset_check":b.balance(payer).unwrap(),"refund_destination":payer.to_string(),"genesis_preallocated_pages":8,"verifier_buffer_lamports":0});
     durable(
         &record.join("result.json"),
         serde_json::to_vec_pretty(&report).unwrap().as_slice(),
     );
     println!("{report}");
 }
+
 fn direct_nonce_keys(program: Pubkey, retain: &mut impl RetainBase) -> [[u8; 32]; 8] {
     let mut secret = [0; 32];
     getrandom::fill(&mut secret).unwrap();

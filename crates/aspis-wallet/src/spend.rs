@@ -238,16 +238,12 @@ mod tests {
     }
     #[test]
     fn r1_invalid_attempt_counts_have_no_artifact() {
-        let keys = [[9; 32]; 8];
         for (count, index) in [(0, 0), (9, 8), (2, 0), (1, 8)] {
-            assert!(project_publication(
-                request(),
-                0,
-                keys,
-                publication(count, index),
-                crate::upload::test_call()
-            )
-            .is_err());
+            let call = crate::upload::test_call();
+            let keys = call.keys;
+            assert!(
+                project_publication(request(), 0, keys, publication(count, index), call).is_err()
+            );
         }
     }
     #[test]
@@ -269,5 +265,165 @@ pub(crate) fn test_artifact(
         proof,
         upload: call.select(3).unwrap(),
         next_pair_index: 20,
+    }
+}
+
+#[cfg(test)]
+mod entry_failure_tests {
+    use super::*;
+    use aspis_core::field::M31;
+    use aspis_pool::POOL_V1_PAIR_EMPTY_ROOTS;
+    use aspis_statement::{derive_owner_key, encode_digest_canonical};
+    use solana_program::pubkey::Pubkey;
+    use std::{
+        fs,
+        io::Write,
+        os::unix::fs::{DirBuilderExt, OpenOptionsExt},
+    };
+    #[test]
+    fn r2_real_os_entry_nonce_refusal_has_no_publication() {
+        let input_note = crate::notes::generate_note(2, 77).unwrap();
+        let change_note = crate::notes::generate_note(1, 77).unwrap();
+        let salt = aspis_statement::decode_digest_canonical(input_note.opening().salt()).unwrap();
+        let leaf = PoolV1PairLeafWitnessV1::single_output(input_note.commitment()).unwrap();
+        let lane = pool_v1_pair_forest_deposit_lane_v1(&input_note.commitment()).unwrap() as usize;
+        let mut root = leaf.leaf_digest().unwrap();
+        for level in 0..20 {
+            root = pool_v1_tree_parent(&root, &POOL_V1_PAIR_EMPTY_ROOTS[level]);
+        }
+        let mut roots = [POOL_V1_PAIR_EMPTY_ROOTS[20]; 8];
+        roots[lane] = root;
+        let mut supers = [root; 3];
+        let mut directions = [false; 3];
+        let mut idx = lane;
+        let mut count = 8;
+        for level in 0..3 {
+            supers[level] = roots[idx ^ 1];
+            directions[level] = idx % 2 == 1;
+            idx >>= 1;
+            for j in 0..count / 2 {
+                roots[j] = pool_v1_tree_parent(&roots[j * 2], &roots[j * 2 + 1]);
+            }
+            count /= 2;
+        }
+        let nf = pool_v1_nullifier(input_note.nullifier_key(), &salt);
+        let public = PoolV1WithdrawalPublicV1 {
+            pool: [4; 32],
+            deployment_domain: [5; 32],
+            anchor_sequence: 0,
+            anchor_root: roots[0],
+            nullifier: nf,
+            asset_id: M31(77),
+            amount: 1,
+            destination_token_account: [8; 32],
+            change_commitment: change_note.commitment(),
+        };
+        let witness = PoolV1PairForestWithdrawalWitnessV1 {
+            input: PoolV1PairForestInputNoteWitnessV1 {
+                pair: aspis_statement::pool_v1::pair_trace::PoolV1PairInputNoteWitnessV1 {
+                    nullifier_key: *input_note.nullifier_key(),
+                    salt,
+                    value: 2,
+                    pair_leaf: leaf,
+                    selected_second: false,
+                    membership: PoolV1MembershipWitnessV1 {
+                        siblings: core::array::from_fn(|i| POOL_V1_PAIR_EMPTY_ROOTS[i]),
+                        index: 0,
+                    },
+                },
+                super_root_siblings: supers,
+                super_root_directions: directions,
+            },
+            change: PoolV1OutputNoteWitnessV1 {
+                owner_key: derive_owner_key(change_note.nullifier_key()),
+                salt: aspis_statement::decode_digest_canonical(change_note.opening().salt())
+                    .unwrap(),
+                value: 1,
+            },
+        };
+        let context = PoolV1PaymentRelationContextV1 {
+            runtime_binding: PoolV1PaymentRuntimeBindingV1 {
+                pool: [4; 32],
+                deployment_domain: [5; 32],
+                anchor_sequence: 0,
+                anchor_root: roots[0],
+                asset_id: M31(77),
+            },
+            spent_nullifiers: &[],
+        };
+        let live = PoolV1PairLiveSnapshotV1 {
+            pool: [4; 32],
+            deployment_domain: [5; 32],
+            sequence: 0,
+            next_pair_index: 0,
+            current_root: POOL_V1_PAIR_EMPTY_ROOTS[20],
+            frontier: core::array::from_fn(|i| POOL_V1_PAIR_EMPTY_ROOTS[i]),
+        };
+        let request = PoolV1PairForestTerminalRequestV1 {
+            verifier_profile: [1; 32],
+            verifier_release: [2; 32],
+            pool_program: [3; 32],
+            public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
+        };
+        let mut prepared = PreparedSpend::withdrawal(request, &witness, context, live, 1).unwrap();
+        let root = std::env::temp_dir()
+            .canonicalize()
+            .unwrap()
+            .join(format!("wallet-real-refusal-{}", std::process::id()));
+        fs::DirBuilder::new().mode(0o700).create(&root).unwrap();
+        let ledger = DeviceLedger::open(&root).unwrap();
+        struct Refusal {
+            root: std::path::PathBuf,
+            calls: usize,
+        }
+        impl RetainBase for Refusal {
+            fn retain(&mut self, base: Pubkey, secret: &[u8; 32]) -> Result<(), Error> {
+                let mut f = fs::OpenOptions::new()
+                    .create_new(true)
+                    .write(true)
+                    .mode(0o600)
+                    .open(self.root.join(format!("base-{base}")))
+                    .map_err(|_| Error::Failed)?;
+                f.write_all(secret).map_err(|_| Error::Failed)?;
+                f.sync_all().map_err(|_| Error::Failed)?;
+                Ok(())
+            }
+            fn retain_call(
+                &mut self,
+                base: Pubkey,
+                secret: &[u8; 32],
+                _: &[[u8; 32]; 8],
+                keys: &[[u8; 32]; 8],
+            ) -> Result<(), Error> {
+                self.retain(base, secret)?;
+                use aspis_prover::state_only_entropy::DurableStateOnlyMaskNonceStore;
+                let mut store =
+                    DurableStateOnlyMaskNonceStore::open(&self.root).map_err(|_| Error::Failed)?;
+                assert!(store
+                    .reserve_fallible([123; 32], keys[0])
+                    .map_err(|_| Error::Failed)?);
+                self.calls += 1;
+                Ok(())
+            }
+        }
+        let mut refusal = Refusal {
+            root: root.clone(),
+            calls: 0,
+        };
+        // This calls the actual pinned OS publication entry. The freshly drawn
+        // key's deliberately pre-existing reservation must abort it before any
+        // publication can be returned to a transport. No RPC exists in this test.
+        assert!(matches!(
+            prepared.prove(&ledger, Pubkey::new_from_array([88; 32]), &mut refusal),
+            Err(Error::Failed)
+        ));
+        assert_eq!(prepared.calls(), 1);
+        assert_eq!(refusal.calls, 1);
+        assert!(matches!(
+            prepared.prove(&ledger, Pubkey::new_from_array([88; 32]), &mut refusal),
+            Err(Error::ReproofLimit)
+        ));
+        let _ = encode_digest_canonical(&nf);
+        // Keep keys, ledger reservations and crash interpretation intact.
     }
 }

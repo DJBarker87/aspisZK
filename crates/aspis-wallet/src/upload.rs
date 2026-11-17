@@ -272,6 +272,29 @@ mod tests {
         assert_eq!(counts, [4; 64]);
     }
     #[test]
+    fn e1_rng_error_each_draw_aborts_without_fallback() {
+        struct OnceFail {
+            calls: usize,
+            fail_at: usize,
+        }
+        impl Random for OnceFail {
+            fn fill(&mut self, bytes: &mut [u8]) -> Result<(), Error> {
+                let index = self.calls;
+                self.calls += 1;
+                if index == self.fail_at {
+                    return Err(Error::Failed);
+                }
+                bytes.fill(index as u8);
+                Ok(())
+            }
+        }
+        for fail_at in 0..9 {
+            let mut rng = OnceFail { calls: 0, fail_at };
+            assert!(CallKeys::draw(&mut rng, Pubkey::new_from_array([88; 32])).is_err());
+            assert_eq!(rng.calls, fail_at + 1);
+        }
+    }
+    #[test]
     fn e1_double_prime_collision_and_rng_failure_abort() {
         for (fail, repeat) in [(true, false), (false, true)] {
             assert!(CallKeys::draw(

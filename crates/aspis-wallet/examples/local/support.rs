@@ -132,6 +132,11 @@ impl Rpc for Bridge {
             .as_u64()
             .ok_or(Error::Failed)
     }
+    fn recent_slot(&mut self) -> Result<u64, Error> {
+        self.rpc("getSlot", json!([{"commitment":"finalized"}]))?
+            .as_u64()
+            .ok_or(Error::Failed)
+    }
     fn wait_until_slot(&mut self, slot: u64) -> Result<(), Error> {
         self.call(json!({"op":"wait","slot":slot}))?;
         Ok(())

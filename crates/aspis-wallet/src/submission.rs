@@ -29,6 +29,9 @@ pub enum Finalized {
 pub trait Rpc {
     fn rent(&mut self, bytes: usize) -> Result<u64, Error>;
     fn slot(&mut self) -> Result<u64, Error>;
+    /// An actual ancestor in SlotHashes, e.g. the finalized slot, not the
+    /// current bank's own slot (which is not yet in its ancestor list).
+    fn recent_slot(&mut self) -> Result<u64, Error>;
     fn wait_until_slot(&mut self, slot: u64) -> Result<(), Error>;
     /// Persist public recovery instructions before any account can be funded.
     fn retain_plan(&mut self, instructions: &[Instruction]) -> Result<(), Error>;
@@ -112,6 +115,12 @@ pub fn submit(
         return Err(Error::InvalidBinding);
     }
     validate_resources(resources)?;
+    if !resources
+        .iter()
+        .any(|ix| ix.data == [vec![1], 262144u32.to_le_bytes().to_vec()].concat())
+    {
+        return Err(Error::InvalidBinding);
+    }
     // Finish all pure validation before even asking for funding.
     let pair = terminal_with_delivery(
         &artifact,
@@ -126,7 +135,7 @@ pub fn submit(
     terminal.extend(pair);
     #[allow(deprecated)]
     use solana_program::address_lookup_table::instruction as alt;
-    let slot = rpc.slot()?;
+    let slot = rpc.recent_slot()?;
     let (create_table, table_key) = alt::create_lookup_table(signer.base(), retained_payer, slot);
     let mut addresses = Vec::new();
     for ix in &terminal {
@@ -228,6 +237,27 @@ fn require_success(results: Vec<Finalized>, count: usize) -> Result<(), Error> {
     Ok(())
 }
 
+/// The pinned verifier's allocator is fixed at 256 KiB. Request that frame
+/// explicitly; the runtime default is 32 KiB. Resource ordinals remain bound
+/// by terminal_with_delivery. A low unit limit is allowed for rejection tests.
+pub fn terminal_resources(compute_units: u32) -> Result<Vec<Instruction>, Error> {
+    let program_id = solana_program::pubkey!("ComputeBudget111111111111111111111111111111");
+    let instructions = vec![
+        Instruction {
+            program_id,
+            accounts: vec![],
+            data: [vec![1], 262144u32.to_le_bytes().to_vec()].concat(),
+        },
+        Instruction {
+            program_id,
+            accounts: vec![],
+            data: [vec![2], compute_units.to_le_bytes().to_vec()].concat(),
+        },
+    ];
+    validate_resources(&instructions)?;
+    Ok(instructions)
+}
+
 /// Only canonical compute-unit/heap resource instructions may precede ASC8.
 /// Arbitrary instructions would enlarge the observable honest-wallet transcript.
 pub fn validate_resources(resources: &[Instruction]) -> Result<(), Error> {
@@ -281,6 +311,9 @@ mod tests {
         fn slot(&mut self) -> Result<u64, Error> {
             Ok(100)
         }
+        fn recent_slot(&mut self) -> Result<u64, Error> {
+            Ok(68)
+        }
         fn wait_until_slot(&mut self, _: u64) -> Result<(), Error> {
             Ok(())
         }
@@ -296,6 +329,12 @@ mod tests {
             s: &SelectedUpload,
             ixs: &[Instruction],
         ) -> Result<Finalized, Error> {
+            if !ixs.is_empty() {
+                assert_eq!(
+                    u64::from_le_bytes(ixs[1].data[4..12].try_into().unwrap()),
+                    68
+                );
+            }
             self.approvals += 1;
             self.base = s.base();
             self.base_balance = 1_000_000;
@@ -374,8 +413,7 @@ mod tests {
         let d = Deployment {
             pool: Pubkey::new_from_array([1; 32]),
             mint: Pubkey::new_from_array([2; 32]),
-            registry: Pubkey::new_from_array([3; 32]),
-            entry: Pubkey::new_from_array([4; 32]),
+            registry_program: Pubkey::new_from_array([3; 32]),
             verifier: Pubkey::new_from_array([5; 32]),
             token_program: Pubkey::new_from_array([6; 32]),
         };
@@ -444,7 +482,7 @@ mod tests {
                 opening: n,
                 viewing_key: k,
             },
-            &[],
+            &terminal_resources(1_400_000).unwrap(),
             1_000_000,
         )
     }
@@ -487,6 +525,33 @@ mod tests {
         assert_eq!(run(&mut m, a, &d, &n, &k), Err(Error::Failed));
         assert_eq!(m.proof_balance, 10000);
         assert_ne!(m.base_balance, 0);
+    }
+    #[test]
+    fn b1_pinned_heap_frame_is_required_before_funding() {
+        let resources = terminal_resources(1_400_000).unwrap();
+        assert_eq!(
+            resources[0].data,
+            [vec![1], 262144u32.to_le_bytes().to_vec()].concat()
+        );
+        assert!(include_str!("../../../programs/r1-cost-probe/src/lib.rs").contains("len:256*1024"));
+        let (a, d, n, k, mut m) = fixture();
+        let result = submit(
+            &mut m,
+            a,
+            &d,
+            Pubkey::new_from_array([14; 32]),
+            Pubkey::new_from_array([15; 32]),
+            None,
+            Delivery {
+                opening: &n,
+                viewing_key: &k,
+            },
+            &resources[1..],
+            1_000_000,
+        );
+        assert_eq!(result, Err(Error::InvalidBinding));
+        assert_eq!(m.approvals, 0);
+        assert!(m.trace.is_empty());
     }
     #[test]
     fn b1_only_resource_instructions_precede_delivery() {

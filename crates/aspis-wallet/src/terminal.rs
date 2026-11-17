@@ -12,8 +12,8 @@ use solana_program::{
 pub struct Deployment {
     pub pool: Pubkey,
     pub mint: Pubkey,
-    pub registry: Pubkey,
-    pub entry: Pubkey,
+    /// Trusted registry program id; account PDAs are derived from the request.
+    pub registry_program: Pubkey,
     pub verifier: Pubkey,
     pub token_program: Pubkey,
 }
@@ -93,12 +93,21 @@ fn build_terminal(
         )
         .0));
     }
+    let registry_account =
+        aspis_registry::pool_v1_verifier_registry_v2_address(&d.registry_program, &master).0;
+    let verifier_entry = aspis_registry::pool_v1_verifier_entry_v2_address(
+        &d.registry_program,
+        &master,
+        &request.verifier_profile,
+        &request.verifier_release,
+    )
+    .0;
     accounts.extend([
         rw(marker),
         AccountMeta::new(payer, true),
         ro(Pubkey::default()),
-        ro(d.registry),
-        ro(d.entry),
+        ro(registry_account),
+        ro(verifier_entry),
         ro(d.verifier),
         ro(Pubkey::new_from_array(used_key)),
     ]);
@@ -135,8 +144,7 @@ mod tests {
         let d = Deployment {
             pool: Pubkey::new_from_array([1; 32]),
             mint: Pubkey::new_from_array([2; 32]),
-            registry: Pubkey::new_from_array([3; 32]),
-            entry: Pubkey::new_from_array([4; 32]),
+            registry_program: Pubkey::new_from_array([3; 32]),
             verifier: Pubkey::new_from_array([5; 32]),
             token_program: Pubkey::new_from_array([6; 32]),
         };
@@ -216,6 +224,35 @@ mod tests {
                 );
             }
         }
+    }
+    #[test]
+    fn b1_registry_roles_are_canonical_account_pdas() {
+        let (d, r) = fixture(false);
+        let ix = build_terminal(
+            &r,
+            0,
+            [15; 32],
+            &d,
+            Pubkey::new_from_array([16; 32]),
+            Pubkey::new_from_array([17; 32]),
+        )
+        .unwrap();
+        let master = ix.accounts[0].pubkey;
+        assert_eq!(
+            ix.accounts[7].pubkey,
+            aspis_registry::pool_v1_verifier_registry_v2_address(&d.registry_program, &master).0
+        );
+        assert_eq!(
+            ix.accounts[8].pubkey,
+            aspis_registry::pool_v1_verifier_entry_v2_address(
+                &d.registry_program,
+                &master,
+                &r.verifier_profile,
+                &r.verifier_release
+            )
+            .0
+        );
+        assert_ne!(ix.accounts[7].pubkey, d.registry_program);
     }
     #[test]
     fn p2_changed_pool_fails_binding() {

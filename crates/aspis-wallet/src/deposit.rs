@@ -118,8 +118,7 @@ mod tests {
         let d = Deployment {
             pool: Pubkey::new_from_array([1; 32]),
             mint: Pubkey::new_from_array([2; 32]),
-            registry: Pubkey::new_from_array([3; 32]),
-            entry: Pubkey::new_from_array([4; 32]),
+            registry_program: Pubkey::new_from_array([3; 32]),
             verifier: Pubkey::new_from_array([5; 32]),
             token_program: Pubkey::new_from_array([6; 32]),
         };

@@ -16,6 +16,7 @@ url = os.environ['ASPIS_LOCAL_RPC']
 u = urllib.parse.urlsplit(url)
 assert u.scheme == 'http' and not u.username and not u.password and u.path in ('','/')
 assert u.hostname == 'localhost' or ipaddress.ip_address(u.hostname).is_loopback
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 private, records = map(pathlib.Path, sys.argv[1:3])
 private.mkdir(mode=0o700, parents=True, exist_ok=True)
 assert private.stat().st_mode & 0o077 == 0
@@ -29,7 +30,7 @@ def durable(path, data, secret=False):
 
 def rpc(method, params):
     request=urllib.request.Request(url,json.dumps(dict(jsonrpc='2.0',id=1,method=method,params=params)).encode(),{'Content-Type':'application/json'})
-    with urllib.request.urlopen(request,timeout=30) as r: out=json.load(r)
+    with opener.open(request,timeout=30) as r: out=json.load(r)
     if 'error' in out: raise RuntimeError('RPC rejected request')
     return out['result']
 
@@ -101,6 +102,32 @@ def dispatch(v):
         assert v['method'] in ('getAccountInfo','getMinimumBalanceForRentExemption','getLatestBlockhash','getBalance','getSlot','getFeeForMessage','requestAirdrop','getSignatureStatuses')
         return rpc(v['method'],v['params'])
     if op=='keys': return {n:str(key(n).pubkey()) for n in ['payer','governance','mint','source','destination']}
+    if op=='failed_request':
+        for path in records.glob('*.finalized.json'):
+            final=json.loads(path.read_text())['transaction']
+            if final['meta']['err'] is None:continue
+            raw=path.with_name(path.name.replace('.finalized.json','.json'))
+            if not raw.exists():continue
+            previous=json.loads(raw.read_text())
+            tx=VersionedTransaction.from_bytes(bytes.fromhex(previous['wire_hex']))
+            if any(bytes(i.data).startswith(b'ASQ8') and bytes(i.data)[:320].hex()==v['request'] for i in tx.message.instructions):return True
+        return False
+    if op=='deposited_opening':
+        found=[]
+        for path in records.glob('*.finalized.json'):
+            raw=path.with_name(path.name.replace('.finalized.json','.json'))
+            if not raw.exists():continue
+            previous=json.loads(raw.read_text())
+            if previous.get('label')!='deposit':continue
+            final=json.loads(path.read_text())['transaction']
+            assert final['meta']['err'] is None
+            tx=VersionedTransaction.from_bytes(bytes.fromhex(previous['wire_hex']))
+            for i in tx.message.instructions:
+                data=bytes(i.data)
+                if data.startswith(b'AS8D'):
+                    found.append(dict(owner=data[8:40].hex(),salt=data[48:80].hex(),amount=int.from_bytes(data[40:44],'little')))
+        assert len(found)==1
+        return found[0]
     if op=='retain':
         data=bytes.fromhex(v['secret']); k=Keypair.from_seed(data)
         assert str(k.pubkey())==v['public']
