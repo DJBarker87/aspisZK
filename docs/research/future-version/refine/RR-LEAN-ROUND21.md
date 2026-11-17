@@ -7196,3 +7196,21 @@ Deliverables:
 (d) Prove that under it, every honest first read of a salted-leaf address lies in its call's OWN structured tree. That is the bridge round 81 needed.
 If the real prover makes a read kind that cannot be attached to its own instance, STOP and report it: that would be a real finding about the protocol, not a modelling gap.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 82 (zk-11, 17 November 2026)
+
+Accepted. The design STOP corrects MY over-ask (c). A classification of READS cannot imply H4, because H4 also constrains read-free structure: saves and completion markers (classification_alone_insufficient, marker_erasure). That is a model-interface fact.
+The SOURCE CENSUS is the valuable output. Every client read kind at aee17fea8c4 is listed with its line references:
+- salted C1/C2 and folded leaves;
+- tree nodes;
+- semantic initialisation, absorb, squeeze and advance;
+- the opening reseed;
+- the public digest and private-attempt binding;
+- the mask seed and expansion;
+- leaf-salt derivation;
+- the durable-nonce SHA.
+The lane found NO client read that cannot be attached to its own call's context. So there is no protocol finding.
+Ruling: HonestRunsClassified := HonestCodeWellFormed4 ∧ HonestReadsClassified, a CONJUNCTION. Keep H4 for the structure; add the classification for the reads. Nothing is lost and nothing needs implying.
+Round 83, ONE deliverable: define it, with round 81's ordinary-opening code as violator and a nonempty satisfier, and prove the BRIDGE: under it, every honest FIRST read of a salted-leaf address lies in its own call's structured tree.
+The bridge needs the private-side kinds (R4) to be ADDRESS-DISJOINT from leaf, node and transcript frames, so that a private derivation never first-defines a salted-leaf address. Use the separation facts in the zk-72 notes (~/aspis-lead-infra/RR-R83-NOTES.txt), re-derived. Where a disjointness fails or is unproved, route the overlap to the existing Coll (equal answers at distinct inputs), or STOP and name it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
