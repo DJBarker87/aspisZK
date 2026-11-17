@@ -4570,3 +4570,200 @@ Vacuity check (binding rule): "the named all-drawn-root observer" must be a FIXE
 Open: the verifier-ledger comparison, which completes the sharper FreshKS bound; reuse k ≤ 8; the endpoint.
 Next, round 38, ONE deliverable: the verifier-ledger comparison, and with it the full FreshKS bound with Q_H·capMax in place of B·capMax (or (c) with its exact region), stated for the RR game's own observer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 38 — verifier-ledger comparison disposition (17 November 2026)
+
+**Disposition: (c). The requested sharper FreshKS bound for the RR game's
+own observer is NOT established.** The verifier-ledger comparison is not
+proved in this round. No counterexample to the concrete pinned protocol or
+to its desired inequality is claimed. The binding observer check prevents
+promoting the round-37 subevent estimate to the RR event: its independently
+specified source observer and source instrumentation have not been supplied
+by the current definitions. The exact event-transport residual is now proved,
+rather than suppressed or assigned to a small error term.
+
+Merged origin/future-version FIRST, fast-forward 5d489a7ddff ->
+26032c983a308836a56436b1478cf95c6cdb81a4. Read the complete
+/Users/dominic/ZK/AGENTS.md, the round-37 lead review including its vacuity
+check, and W/p0/rr/LEAD-NOTES.md. Client pin remains
+**dd3a383a63f81e33cd14c9b36a846dd8580a1aa7**, client-side prover change,
+owner-approved. This round does not attach source conformance, costs or pole
+figures from an older client to that pin. **Out of scope: reuse k <= 8; the
+RR_honest endpoint; zk-72's parked items.** No Rust, emitted Lean, model,
+existing theorem, Aeneas library, or game definition was changed.
+
+### Own-observer audit and the exact transport obligation
+
+The audit is of statements, not the word "produced":
+
+- AspisRRGame.lean:54 `game` returns Outcome (forgery, queried/honest
+  statements and counters). It has no fixed produced-root observer.
+- AspisRRRootSplit.lean:16/20 `Reused`/`FreshKS` take
+  `produced : Run -> List State` as DATA. Its public composition theorem
+  `RR_honest_round7_split` also quantifies over that function (:91).
+  There is no source-selected instance in these definitions to equate with
+  round 37. This is an unfilled interface, not evidence that the game's
+  intended observer is empty, published-only, or all-drawn.
+- AspisRR37ProducedRoots.lean:49 `produced T drawn` fixes an ANALYSIS observer
+  only after T and drawn are chosen. Its `produced_at` and `fresh_roots_iff`
+  correctly recover all actual invocation draws for those choices, including
+  rejected calls. They do not identify T/drawn with an independently fixed
+  instrumenter of the client at dd3a383a63f.
+- AspisRR23Observers.lean:77 `SourceObserver` and :89 `DrawsAdmissible`
+  provide a source-observer PARAMETER and equality to its draws. No new
+  admissibility Prop is introduced here to hide that parameter. In particular,
+  giving an equality to an arbitrary source observer plus a toy satisfier
+  would not discharge the lead's source-fixed observer/violator/satisfier
+  requirement. **Round-37's binding vacuity check remains undischarged.**
+
+The new `visit_observer_values` theorem makes the limitation of erasure
+precise: for the same ordinary `.done out` program, the bare trace's produced
+list is [], while inserting `.visit x h call` gives exactly
+`(drawn x h call).roots`. The ordinary program is definitionally unchanged.
+If that root list is nonempty, the observers differ. This is an analysis-trace
+example, NOT a claim that a faithful source instrumenter inserts fake calls.
+It proves why `same : erase T = experiment ...` alone cannot select the
+observer or supply its source admissibility guards. Round 37's replay theorem
+for a FIXED T remains valid and unchanged.
+
+Let analysis = Round37.produced T drawn and let own denote the observer
+originally selected for the RR event. The exact residual is
+
+```
+ObserverGap analysis own r := Reused analysis r /\ not Reused own r.
+FreshKS own r coins
+  iff (FreshKS analysis r coins /\ not Reused own r)
+       or (KSFailure r coins /\ ObserverGap analysis own r).
+```
+
+`fresh_observer_mass` proves, on the SAME program, complete shared-table log
+and extractor coins,
+
+```
+Pr[FreshKS own] <= Pr[FreshKS analysis]
+                  + Pr[KSFailure and ObserverGap analysis own].
+```
+
+No smallness is asserted for the second term. The sufficient root-inclusion
+transport has the direction `analysis r subset own r`, proved by
+`fresh_transport_of_root_inclusion`. Merely proving a published-only observer
+is INCLUDED IN all drawn roots has the opposite direction and cannot justify
+the desired upper bound. Equality, this sufficient inclusion, or a proved
+charge for the displayed exact residual would settle this part of the join.
+None is silently added as a premise of a claimed source/security bound.
+
+### Verifier ledger: precise comparison still missing
+
+The unchanged round-36 `attached_prefix_indexed` retains a site s in the
+recovered prefix, its original index, before-table, address, answer and hit;
+the completion suffix is extended without changing those fields. Its verifier
+arm is a lookup in `(run H T).origins` at that SAME index. The quantitative
+consumer `Round34.rr_verifier_one_charge` instead bounds
+`rrVerifierScore D P`, reconstructed by `rowCampaign` with the actual table
+before the forty rows and the row log. It does not bound arbitrary
+`FinalOriginHit .verifier` on the full log.
+
+The remaining comparison must instantiate the operational trace (whose prior
+game has no verifier starts), place this very site in its forty-row suffix,
+identify its table/address/answer with the rowCampaign site, retain its
+already completed classifier hit, and dominate by rrVerifierScore. A source
+observer transport is ALSO required before round-37's simulator bound can
+be used for the original own event. This round supplies neither the first
+site comparison nor the missing fixed source instance; it does not claim that
+the comparison is mathematically false. No (a) removal of B*capMax and no
+(b) tighter per-read charge is claimed. No full-log verifier event is
+substituted for a prefix event, and no new 975*capMax charge is introduced.
+
+### Route (c): original observer and exact region retained
+
+`Round38.own_observer_fallback` restates the established bound for EVERY
+original observer own, with no observer identification required:
+
+```
+Pr[FreshKS own] <= kappa(B+1111) + B*capMax + verifierCharge40 + 2^-126,
+B = Q_H + c_P*Q_P + c_sample*Q_P.
+```
+
+The statement uses the original RR experiment, its whole log and original
+extractor coins. The total prior-issued-query budget is retained. It is not
+replaced by Q_H. For costed game instances the exact unchanged entry/sample
+and runtime preconditions are those of Round35.costed_fresh_fallback
+(AspisRR35FallbackRegion.lean:26): EntryQueryCap entry c_P,
+SamplerQueryCap sample c_sample, and the one runtime budget on hashCalls and
+proverCalls. These remain conditional source-cost obligations at the client
+pin; no numerical c_P is asserted.
+
+Write A=capMax, V=verifierCharge40. By the unchanged, compiled
+Round35.fresh_region_iff (:49), this expression meets the per-adversary-query
+metric EXACTLY on
+
+```
+6*(B+1111)^2 <= 2^256 *
+  ((Q_H+1)/2^100 - B*A - V - 2^-126).
+```
+
+The complementary strict inequality is the exact failing region of this
+BOUND EXPRESSION, including a negative margin. It is not a lower bound on
+actual failure probability. For SamplerOracleFree set c_sample=0; the exact
+(Q_H,Q_P,c_P) specialization is Round35.oracle_free_region (:69). Q_P stays
+outside the denominator Q_H+1; the contract's Q_H<=2^150 restriction is not
+changed. This retains both the low-work overhead and the high-work collision
+loss, not just a heuristic Q_H>=c_P*Q_P condition. Recompute after c_P is
+source-proved. Simulator/hybrid, sampler, reuse and WH obligations are not
+set to zero. The unchanged uncomposed all-term envelope and its exact region
+remain Round35.honest_region_iff (:91); this round claims no endpoint or
+new pin-specific numerical pole bound.
+
+### New theorem audit, hypotheses and validation
+
+All new declarations are in
+`lean/refine/AspisRR38ObserverComparison.lean`, source sha256
+`a59968fbef85431b3766fd1468fa97e366d59d884b0a350549a0e30b65f658f4`.
+[RR-LEAN-ROUND38-STATEMENTS.md](RR-LEAN-ROUND38-STATEMENTS.md) contains the
+FULL source statements and proofs; COMPILES contains expanded checks and
+all five `#print axioms` outputs.
+
+| Theorem:line | Exact scope and hypotheses |
+| --- | --- |
+| fresh_observer_split:25 | Event identity for arbitrary observers, run and coins; no Prop premise |
+| fresh_transport_of_root_inclusion:35 | Logical event implication; included is the explicitly stated root-list inclusion, fresh is its event antecedent. Neither is asserted of the source or used as an added hypothesis of the fallback |
+| fresh_observer_mass:46 | Same-experiment mass comparison with an explicit residual; no Prop premise |
+| visit_observer_values:72 | Exact analysis-observer values on bare/visited traces and equal erasure; no Prop premise, no source-instrumentation claim |
+| own_observer_fallback:88 | Reuses Round34.freshKS_total_bound; budget is the previously named total prior-log bound. No acceptance, source-observer or desired sharp-bound premise |
+
+All five axiom sets are exactly propext, Classical.choice, Quot.sound. No
+emitted external axiom occurs. No new structure/class carries a conclusion;
+ObserverGap is an event definition, not a conformance assumption. The new
+work is mathematical/model transport, not emitted source refinement or a
+composed security theorem.
+
+Focused X20 compile only: `rr-r38-observer-1`, exit 0, wall 0:01.78, peak RSS
+4,417,312 KiB, swaps 0, source revision
+5656eb33513ddb1fe53c89b1e7a9bfb6961b0564. Command:
+`lean -j1 -M7000 -DElab.async=false -o W/p0/rr/objs-x20/AspisRR38ObserverComparison.olean.new W/p0/rr/src/AspisRR38ObserverComparison.lean`.
+It ran through `FV_CAP_G=8 bash W/fv_slot.sh rr-r38-observer-1 180 ...` after
+a CLEAR HOLD check. Admission found zero running scopes/reserved bytes;
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0. Full command, LEAN_PATH,
+source hash/revision, wall/RSS/swap, cgroup limits/events and axiom/check
+output are in [RR-LEAN-ROUND38-COMPILES.json](RR-LEAN-ROUND38-COMPILES.json).
+The successful object was renamed into the existing fresh X20 overlay;
+no retired overlay or copied object tree was used. Lane footprint: 32 MiB.
+
+Environment is W/p0/rr/objs-x20 followed by the X20 path of record, sha256
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2.
+[RR-LEAN-ROUND38-REUSE.json](RR-LEAN-ROUND38-REUSE.json) checks ALL 212
+round-37 closure source hashes against the merged tree: 212 MATCH, zero
+changes. It cites the unchanged X20 coverage and round-34/35/36/37 focused
+receipts by exact successful attempt. In particular reuse is of
+Round34.freshKS_total_bound, Round34.rr_verifier_one_charge,
+Round35.costed_fresh_fallback/fresh_region_iff/oracle_free_region and
+Round37's source-path/root association results, with their original scopes.
+No unchanged full regression, Rust/SBF build or privacy suite was repeated.
+No full-manifest replay is claimed. Landing review follows below.
+
+Remaining blocker: SAME-site operational verifier-ledger comparison plus a
+source-fixed own-root observer/guarded instrumentation or a proved charge
+for the exact ObserverGap residual. Next deliverable: discharge those
+comparison obligations before replacing B*capMax by Q_H*capMax. Reuse k<=8,
+the endpoint and zk-72's parked items remain outside this round.
+Status: target not yet established.
