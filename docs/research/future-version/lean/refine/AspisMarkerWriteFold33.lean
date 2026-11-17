@@ -8,7 +8,7 @@ open AspisRefine.Pool.Logged28 AspisRefine.Pool.Combined30 AspisRefine.Pool.Fait
 open AspisRefine.State.MarkerSize32
 
 /-- Erasure of actual successful WRITE records into their ordered physical
-interpretation. The initial prefix is retained, rather than reset. -/
+interpretation. The initial priorLog is retained, rather than reset. -/
 theorem rootWrites_fold {R : Type}
     (u : InvocationPostState) (s : SignedInvocationPostState) (v : InvocationPostState)
     (w : WriteDataPostState) (before : PhysicalAccountState)
@@ -131,10 +131,10 @@ theorem terminalWrites_fold {R : Type}
         (Array.to_slice image) = .ok (.Ok ()) ∧
       fold u s v w before out = terminalWritePost w la pa ma le verified image pw
         (fold u s v w before initial) ∧
-      ∃ prefix, out = prefix ++ [.WRITE ma 0#usize
+      ∃ priorLog, out = priorLog ++ [.WRITE ma 0#usize
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
         (Array.to_slice image) (.Ok ())] ∧
-        fold u s v w before prefix = rootPagePost w pa pw
+        fold u s v w before priorLog = rootPagePost w pa pw
           (w la 0#usize le (Array.to_slice verified.next_lane_image) (fold u s v w before initial)) := by
   unfold terminalWrites write emit at h
   simp only [pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value,bind_ok] at h

@@ -43,12 +43,12 @@ theorem full_fold_marker
     (runtime after : processor.SolanaPoolCpiRuntimeV1)
     (out : List (Entry processor.SolanaPoolCpiRuntimeV1))
     (h : run solana program accounts data slot rent runtime [] = .ok ((.Ok (),after),out)) :
-    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo) (markerImage : Array U8 208#usize) prefix,
+    ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo) (markerImage : Array U8 208#usize) priorLog,
       Slice.index_usize accounts layout.marker_index = .ok account ∧
-      out = prefix ++ [.WRITE account 0#usize
+      out = priorLog ++ [.WRITE account 0#usize
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
         (Array.to_slice markerImage) (.Ok ())] ∧
-      (fold unsigned signed verifier writePost before prefix account.key).copied_data.deref.val.length = 208 ∧
+      (fold unsigned signed verifier writePost before priorLog account.key).copied_data.deref.val.length = 208 ∧
       (fold unsigned signed verifier writePost before out account.key).copied_data.deref.val.length = 208 ∧
       ( (before account.key).copied_owner = account.owner →
         (fold unsigned signed verifier writePost before out account.key).copied_owner = program) := by
@@ -188,18 +188,18 @@ theorem root_marker_size
       unsigned signed verifier writePost root)
     (success : root.RootSuccess) :
     ∃ (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo)
-      (markerImage : Array U8 208#usize) prefix,
+      (markerImage : Array U8 208#usize) priorLog,
       Slice.index_usize accounts layout.marker_index = .ok account ∧
-      out = prefix ++ [.WRITE account 0#usize
+      out = priorLog ++ [.WRITE account 0#usize
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES
         (Array.to_slice markerImage) (.Ok ())] ∧
-      (fold unsigned signed verifier writePost root.pre prefix account.key).copied_data.deref.val.length = 208 ∧
+      (fold unsigned signed verifier writePost root.pre priorLog account.key).copied_data.deref.val.length = 208 ∧
       (root.post account.key).copied_data.deref.val.length = 208 ∧
       (root.post account.key).copied_data.deref.val.length ≠ 209 ∧
       ((root.pre account.key).copied_owner = account.owner →
         (root.post account.key).copied_owner = program ∧
         (root.post account.key).copied_data.deref.val.length = 208) := by
-  obtain ⟨layout,account,image,prefix,hi,hl,hpre,hlen,howner⟩ := full_fold_marker eqRow clone metas
+  obtain ⟨layout,account,image,priorLog,hi,hl,hpre,hlen,howner⟩ := full_fold_marker eqRow clone metas
     createExecute createBoundary unsigned signed createVisible createMeta allocateMeta assignMeta transferMeta
     unsignedFrame signedFrame createFrame (verifierInvocation VerifierAccepts response) verifier
     verifierBoundary verifierFrame execute boundary frame writePost writeBoundary root.pre borrow
@@ -209,7 +209,7 @@ theorem root_marker_size
   have postLen : (root.post account.key).copied_data.deref.val.length = 208 := by
     rw [endpoint]
     exact hlen
-  refine ⟨layout,account,image,prefix,hi,hl,hpre,postLen,?_,?_⟩
+  refine ⟨layout,account,image,priorLog,hi,hl,hpre,postLen,?_,?_⟩
   · omega
   · intro entryOwner
     refine ⟨?_,postLen⟩
