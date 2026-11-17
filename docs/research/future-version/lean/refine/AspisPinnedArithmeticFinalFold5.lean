@@ -29,6 +29,7 @@ theorem FinalFold5PointValue : AspisR1.LiteralOpeningView.eK Final05Point = (wor
 theorem FinalFold5Index00 : FinalFold4Values ⟨0,by omega⟩ + AspisR1.LiteralOpeningView.eK Final05Point * (FinalFold4Values ⟨1,by omega⟩ - FinalFold4Values ⟨0,by omega⟩) = FinalFold5Values ⟨0,by omega⟩ := by
   rw [FinalFold5Input00,FinalFold5Input01,FinalFold5Output00,FinalFold5PointValue]
   exact fold_cell _ _ _ _ _ FinalFold5Delta00 FinalFold5Cell00
+attribute [local irreducible] FinalFold4Values FinalFold5Values
 theorem FinalFold5Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final05Point)
     (finiteValues FinalFold4Values) = finiteValues FinalFold5Values := by
   refine finite_fold (K := WideExact) (n := 1) (AspisR1.LiteralOpeningView.eK Final05Point) FinalFold4Values FinalFold5Values ?_

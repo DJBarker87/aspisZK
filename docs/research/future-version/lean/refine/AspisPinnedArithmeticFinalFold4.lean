@@ -50,6 +50,7 @@ theorem FinalFold4Index00 : FinalFold3Values ⟨0,by omega⟩ + AspisR1.LiteralO
 theorem FinalFold4Index01 : FinalFold3Values ⟨2,by omega⟩ + AspisR1.LiteralOpeningView.eK Final04Point * (FinalFold3Values ⟨3,by omega⟩ - FinalFold3Values ⟨2,by omega⟩) = FinalFold4Values ⟨1,by omega⟩ := by
   rw [FinalFold4Input02,FinalFold4Input03,FinalFold4Output01,FinalFold4PointValue]
   exact fold_cell _ _ _ _ _ FinalFold4Delta01 FinalFold4Cell01
+attribute [local irreducible] FinalFold3Values FinalFold4Values
 theorem FinalFold4Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final04Point)
     (finiteValues FinalFold3Values) = finiteValues FinalFold4Values := by
   refine finite_fold (K := WideExact) (n := 2) (AspisR1.LiteralOpeningView.eK Final04Point) FinalFold3Values FinalFold4Values ?_

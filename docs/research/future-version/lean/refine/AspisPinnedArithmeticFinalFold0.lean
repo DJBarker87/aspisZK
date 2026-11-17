@@ -700,6 +700,7 @@ theorem FinalFold0Index30 : FinalMessageValues ⟨60,by omega⟩ + AspisR1.Liter
 theorem FinalFold0Index31 : FinalMessageValues ⟨62,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨63,by omega⟩ - FinalMessageValues ⟨62,by omega⟩) = FinalFold0Values ⟨31,by omega⟩ := by
   rw [FinalFold0Input62,FinalFold0Input63,FinalFold0Output31,FinalFold0PointValue]
   exact fold_cell _ _ _ _ _ FinalFold0Delta31 FinalFold0Cell31
+attribute [local irreducible] FinalMessageValues FinalFold0Values
 theorem FinalFold0Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final00Point)
     (finiteValues FinalMessageValues) = finiteValues FinalFold0Values := by
   refine finite_fold (K := WideExact) (n := 32) (AspisR1.LiteralOpeningView.eK Final00Point) FinalMessageValues FinalFold0Values ?_

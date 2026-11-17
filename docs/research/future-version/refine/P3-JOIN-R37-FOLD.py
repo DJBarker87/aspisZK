@@ -27,6 +27,7 @@ for i,d in enumerate(data['rounds']):
   s+=f'theorem {stem}Index{j:02} : {old} ⟨{2*j},by omega⟩ + AspisR1.LiteralOpeningView.eK Final{i:02}Point * ({old} ⟨{2*j+1},by omega⟩ - {old} ⟨{2*j},by omega⟩) = {stem}Values ⟨{j},by omega⟩ := by\n'
   s+=f'  rw [{stem}Input{2*j:02},{stem}Input{2*j+1:02},{stem}Output{j:02},{stem}PointValue]\n'
   s+=f'  exact fold_cell _ _ _ _ _ {stem}Delta{j:02} {stem}Cell{j:02}\n'
+ s+=f'attribute [local irreducible] {old} {stem}Values\n'
  s+=f'theorem {stem}Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final{i:02}Point)\n    (finiteValues {old}) = finiteValues {stem}Values := by\n  refine finite_fold (K := WideExact) (n := {len(us)}) (AspisR1.LiteralOpeningView.eK Final{i:02}Point) {old} {stem}Values ?_\n  intro j\n  fin_cases j\n'
  for j in range(len(us)):s+=f'  · exact {stem}Index{j:02}\n'
  s+=f'#print axioms {stem}Stage\n';m='AspisPinnedArithmetic'+stem;emit(m,s+end);mods.append(m);vs=us

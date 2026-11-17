@@ -183,6 +183,7 @@ theorem FinalFold2Index06 : FinalFold1Values ⟨12,by omega⟩ + AspisR1.Literal
 theorem FinalFold2Index07 : FinalFold1Values ⟨14,by omega⟩ + AspisR1.LiteralOpeningView.eK Final02Point * (FinalFold1Values ⟨15,by omega⟩ - FinalFold1Values ⟨14,by omega⟩) = FinalFold2Values ⟨7,by omega⟩ := by
   rw [FinalFold2Input14,FinalFold2Input15,FinalFold2Output07,FinalFold2PointValue]
   exact fold_cell _ _ _ _ _ FinalFold2Delta07 FinalFold2Cell07
+attribute [local irreducible] FinalFold1Values FinalFold2Values
 theorem FinalFold2Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final02Point)
     (finiteValues FinalFold1Values) = finiteValues FinalFold2Values := by
   refine finite_fold (K := WideExact) (n := 8) (AspisR1.LiteralOpeningView.eK Final02Point) FinalFold1Values FinalFold2Values ?_

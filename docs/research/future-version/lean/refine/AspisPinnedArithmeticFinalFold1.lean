@@ -358,6 +358,7 @@ theorem FinalFold1Index14 : FinalFold0Values ⟨28,by omega⟩ + AspisR1.Literal
 theorem FinalFold1Index15 : FinalFold0Values ⟨30,by omega⟩ + AspisR1.LiteralOpeningView.eK Final01Point * (FinalFold0Values ⟨31,by omega⟩ - FinalFold0Values ⟨30,by omega⟩) = FinalFold1Values ⟨15,by omega⟩ := by
   rw [FinalFold1Input30,FinalFold1Input31,FinalFold1Output15,FinalFold1PointValue]
   exact fold_cell _ _ _ _ _ FinalFold1Delta15 FinalFold1Cell15
+attribute [local irreducible] FinalFold0Values FinalFold1Values
 theorem FinalFold1Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final01Point)
     (finiteValues FinalFold0Values) = finiteValues FinalFold1Values := by
   refine finite_fold (K := WideExact) (n := 16) (AspisR1.LiteralOpeningView.eK Final01Point) FinalFold0Values FinalFold1Values ?_

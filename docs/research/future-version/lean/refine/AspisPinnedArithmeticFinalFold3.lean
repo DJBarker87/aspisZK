@@ -99,6 +99,7 @@ theorem FinalFold3Index02 : FinalFold2Values ⟨4,by omega⟩ + AspisR1.LiteralO
 theorem FinalFold3Index03 : FinalFold2Values ⟨6,by omega⟩ + AspisR1.LiteralOpeningView.eK Final03Point * (FinalFold2Values ⟨7,by omega⟩ - FinalFold2Values ⟨6,by omega⟩) = FinalFold3Values ⟨3,by omega⟩ := by
   rw [FinalFold3Input06,FinalFold3Input07,FinalFold3Output03,FinalFold3PointValue]
   exact fold_cell _ _ _ _ _ FinalFold3Delta03 FinalFold3Cell03
+attribute [local irreducible] FinalFold2Values FinalFold3Values
 theorem FinalFold3Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final03Point)
     (finiteValues FinalFold2Values) = finiteValues FinalFold3Values := by
   refine finite_fold (K := WideExact) (n := 4) (AspisR1.LiteralOpeningView.eK Final03Point) FinalFold2Values FinalFold3Values ?_
