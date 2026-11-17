@@ -10,7 +10,9 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
 open OraclePortStoredExperimentC4
 open AspisFuture.StageD
+open AspisV8R19.CausalFirstHitUnionBound
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] runContext19 observed
 
 /-- No Pool bad event has been justified. Missing deterministic source,
 runtime or deployment proofs are hypotheses, never small probability terms. -/
@@ -94,7 +96,7 @@ theorem payout_without_extraction_bound19
     (runtimeDigest : ∀ H, pays H x amount destination →
       AspisContracts.RuntimeSha256Value.digest H)
     (inputImage : ∀ H o, pays H x amount destination →
-      observed (Join.dig H) (runContext19 dc lc (run H) fallback) = .ok (.Ok o) →
+      observed (AspisRefine.dig H) (runContext19 dc lc (run H) fallback) = .ok (.Ok o) →
       InputImage o.2.1 o.2.2.1 (eval H P).2) :
     mean (fun H : {q // q ∈ LengthDomain.domain (LengthDomain.lengthLimit P)} → State =>
       mean (fun coins : GSConcreteByteDecoderBank.RawCoins =>
