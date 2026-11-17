@@ -189,9 +189,21 @@ theorem physical_domain8
     · intro equal
       exact False.elim (ne (equal.symm.trans same))
 
+set_option pp.fullNames true
+set_option pp.piBinderNames true
+#check @push_length8
+#print axioms push_length8
+#check @extend_length8
+#print axioms extend_length8
+#check @data_shape8
+#print axioms data_shape8
+#check @terminal_domain8
 #print axioms terminal_domain8
+#check @physical_domain8
 #print axioms physical_domain8
+#check @checked_instruction8
 #print axioms checked_instruction8
+#check @identity_domain8
 #print axioms identity_domain8
 end AspisRefine.Pool.VaultConfig.Prefix8
 end

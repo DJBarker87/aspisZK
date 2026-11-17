@@ -134,11 +134,19 @@ theorem settlement_config8
     · rw [frame _ _ _ _ _ _ _ _ executeOk key addressed]
       exact projected
 
+set_option pp.fullNames true
+set_option pp.piBinderNames true
+#check @take_write8
 #print axioms take_write8
+#check @rootWrites_prefix8
 #print axioms rootWrites_prefix8
+#check @terminalWrites_prefix8
 #print axioms terminalWrites_prefix8
+#check @noWrite_prefix8
 #print axioms noWrite_prefix8
+#check @checked_prefix8
 #print axioms checked_prefix8
+#check @settlement_config8
 #print axioms settlement_config8
 end AspisRefine.Pool.VaultConfig.Prefix8
 end

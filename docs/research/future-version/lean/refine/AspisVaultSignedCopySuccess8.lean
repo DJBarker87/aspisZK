@@ -15,5 +15,7 @@ def _root_.AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.signedCopySuccess : Prop
     account_write.invoke_signed_copy_two_v1 ix infos seeds first second = .ok (.Ok copies) →
     solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()))
 
+set_option pp.fullNames true
+set_option pp.piBinderNames true
 #print axioms AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.signedCopySuccess
 end AspisX2

@@ -126,12 +126,21 @@ theorem marker_system8
     exact seed_system8 u s v w row copySuccess system key systemId before payer account master
       systemAccount seed _ program seeds r after copy recorded trace notSystem
 
+set_option pp.fullNames true
+set_option pp.piBinderNames true
+#check @raw_signed8
 #print axioms raw_signed8
+#check @raw_unsigned8
 #print axioms raw_unsigned8
+#check @raw_copy_one8
 #print axioms raw_copy_one8
+#check @raw_copy_two8
 #print axioms raw_copy_two8
+#check @system_log8
 #print axioms system_log8
+#check @seed_system8
 #print axioms seed_system8
+#check @marker_system8
 #print axioms marker_system8
 end AspisRefine.Pool.VaultConfig.Prefix8
 end
