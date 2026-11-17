@@ -84,5 +84,98 @@ theorem seed_log_frame
     · exact signedCall _ _ a hal
 
 #print axioms seed_log_frame
+/-- Both source branches establish length 208. The owner equation in the
+existing-account branch remains an entry-metadata observation, made explicit
+here rather than equating AccountInfo with an arbitrary physical state. -/
+theorem marker_log_fields
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
+    (execute : SignedCopyOneSemantics)
+    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne execute)
+    (unsigned : InvocationPostState) (signed : SignedInvocationPostState)
+    (verifier : InvocationPostState) (writePost : WriteDataPostState)
+    (visible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState execute signed)
+    (before : PhysicalAccountState)
+    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes
+      (fun key => (before key).copied_data.deref))
+    (runtime after : processor.SolanaPoolCpiRuntimeV1)
+    (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
+    (program : solana_pubkey.Pubkey)
+    (master account payer system : solana_account_info.AccountInfo)
+    (seeds : Slice (Slice U8)) (planned ready : nullifier.PlannedPairForestNullifierMarkerV1)
+    (rent : solana_rent.Rent) (created : Option Usize)
+    (h : processor.create_pair_forest_nullifier_marker_if_needed_v1 (logged solana)
+      (runtime,[]) program master seeds account payer system planned rent =
+      .ok (.Ok (ready,created),(after,calls))) :
+    let state := fold unsigned signed verifier writePost before (calls.map Entry.pool)
+    (state account.key).copied_data.deref.val.length = 208 ∧
+    (∀ n, created = some n → n.val = 208) ∧
+    (created = none → state = before ∧ account.owner = program) ∧
+    (created ≠ none → (state account.key).copied_owner = program) := by
+  dsimp only
+  cases hc : created with
+  | none =>
+    rw [hc] at h
+    obtain ⟨_,hn | ⟨seed,copy,hcall,hcreated,rest⟩⟩ :=
+      marker_creation_result (logged solana) (runtime,[]) (after,calls) program master
+        account payer system seeds planned ready rent none h
+    · have hl := congrArg Prod.snd hn.2
+      dsimp only at hl
+      rw [hl]
+      have classifier := no_creation_recheck (logged solana) (runtime,[]) (after,calls)
+        program master account payer system seeds planned ready rent h
+      obtain ⟨owner,length⟩ := populated_account eqRow before borrow program account classifier
+      exact ⟨length,by simp,fun _ => ⟨rfl,owner⟩,by simp⟩
+    · cases hcreated
+  | some n =>
+    rw [hc] at h
+    obtain ⟨owner,length,hn⟩ := created_marker_log_fields eqRow clone execute boundary
+      unsigned signed verifier writePost visible before runtime after calls program master
+      account payer system seeds planned ready rent n h
+    exact ⟨length,fun m hm => (Option.some.inj hm) ▸ hn,by simp,fun _ => owner⟩
+
+/-- The entire preparation log frames every key other than payer and marker. -/
+theorem marker_log_frame
+    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
+    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)
+    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)
+    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)
+    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)
+    (execute : SignedCopyOneSemantics)
+    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne execute)
+    (post : SignedInvocationPostState) (unsignedPost : InvocationPostState)
+    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)
+    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame post)
+    (copyFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame execute post)
+    (verifier : InvocationPostState) (writePost : WriteDataPostState)
+    (before : PhysicalAccountState)
+    (runtime after : processor.SolanaPoolCpiRuntimeV1)
+    (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
+    (program : solana_pubkey.Pubkey)
+    (master account payer system : solana_account_info.AccountInfo)
+    (seeds : Slice (Slice U8)) (planned ready : nullifier.PlannedPairForestNullifierMarkerV1)
+    (rent : solana_rent.Rent) (created : Option Usize)
+    (h : processor.create_pair_forest_nullifier_marker_if_needed_v1 (logged solana)
+      (runtime,[]) program master seeds account payer system planned rent =
+      .ok (.Ok (ready,created),(after,calls))) :
+    ∀ key, key ≠ payer.key → key ≠ account.key →
+      fold unsignedPost post verifier writePost before (calls.map Entry.pool) key = before key := by
+  obtain ⟨_,hn | ⟨seed,copy,hcall,rest⟩⟩ :=
+    marker_creation_result (logged solana) (runtime,[]) (after,calls) program master
+      account payer system seeds planned ready rent created h
+  · have hl := congrArg Prod.snd hn.2
+    dsimp only at hl
+    rw [hl]
+    exact fun _ _ _ => rfl
+  · obtain ⟨recorded,he,trace⟩ := seed_creation_log solana clone payer account master system seed
+      _ program seeds rent (runtime,[]) (after,calls) copy hcall
+    simp only [List.nil_append] at he
+    rw [he]
+    exact seed_log_frame createMeta allocateMeta assignMeta transferMeta execute boundary post unsignedPost
+      unsignedFrame signedFrame copyFrame verifier writePost before payer account master system seed
+      _ program seeds runtime after copy recorded trace
+
+#print axioms marker_log_fields
+#print axioms marker_log_frame
 end AspisRefine.State.MarkerFold33
 end
