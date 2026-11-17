@@ -94,7 +94,7 @@ the operational consumer must obtain both from its actual shared run. -/
 theorem transcript_collision_covered {O : Type} (iv : State) (Q : Nat)
     (H : Bytes → State) (v : View Bytes State O)
     (consistent : ∀ q ∈ v.1, q.2 = H q.1)
-    (budget : AspisV8R19.AdaptiveFirstReadLaw.firstReads
+    (budget : FS.firstReads
       AspisV8R19.OracleResampling.emptyTable v.1 ≤ Q)
     (a b : Bytes) (ha : (a,H a) ∈ v.1) (hb : (b,H b) ∈ v.1)
     (different : a ≠ b) (same : H a = H b) :
