@@ -140,6 +140,7 @@ The deployable verifier embeds Pool 4hxEyoU8… and registry 9pWwAcBg…, the co
     reused by hard-link reference.
   - Re-key passes: the soundness lead does Stream A (P1-ACC, VAULT-CONFIG and other importers of the 18 changed-path
     functions); the one-transaction lead does STATE.
+  - Statement change in the re-key (lead's narrow exception, 17 November): 12 declarations in 11 files, from AspisPoolFixedIds onward, gain exactly one premise, (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate). That is the contract of the adopted SdkAddressDerivation row, the find/create relation of the pinned solana-pubkey 2.4.0: search 255 down to 1, exhaustion aborts the handler. R3A's canonical bump derivation forces it. Signature diff and satisfier: refine/REKEY-X21-20261117-round5b/. Two other repaired files (AspisPaymentCommonAgreement, AspisPaymentPublicAgreement) are proof-only, with statements byte-identical.
   - The verifier and Pool emissions can now be imported into one Lean environment.
 - Compilers (compiler trust class):
   - The emission's MIR comes from Charon's rustc: toolchain nightly-2026-09-17, `rustc 1.100.0-nightly (923c95cdf 2026-09-16)` (RUSTUP_TOOLCHAIN in the run's MANIFEST.json; version read on the host).
