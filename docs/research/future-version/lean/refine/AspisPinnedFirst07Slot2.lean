@@ -294,7 +294,7 @@ theorem First07Slot2Cell0 : (word 549511806 0 0 0 0 0 0 0) + (word 1381464199 85
     (by rfl)
     (by rfl)
     (by rfl)
-attribute [local irreducible] horner word PinnedGamma
+attribute [local irreducible] horner word
 def First07Slot2Tail29 : List WideExact := []
 theorem First07Slot2Horner29 : horner PinnedGamma First07Slot2Tail29 = (word 0 0 0 0 0 0 0 0) := by rw [First07Slot2Tail29,horner,word]; rfl
 def First07Slot2Tail28 : List WideExact := (word 1892089872 397226743 1972519222 769009899 0 0 0 0) :: First07Slot2Tail29
@@ -414,7 +414,7 @@ theorem First07Slot2Horner0 : horner PinnedGamma First07Slot2Tail0 = (word 12202
   rw [First07Slot2Tail0]
   exact horner_step _ _ _ _ _ First07Slot2Horner1 First07Slot2Cell0
 theorem First07Slot2Spine : List.ofFn First07Slot2 = First07Slot2Tail0 := by rfl
-attribute [local irreducible] PinnedGamma word
+attribute [local irreducible] PinnedGamma
 theorem First07Slot2Actual : TwoFoldExtraction.batchedWord
     (LiteralTypedWords.word ExactBaseProjection.embed LiteralOpeningView.eK
       (words pinnedParsed pinnedQueries).c1 (words pinnedParsed pinnedQueries).c2) PinnedGamma
