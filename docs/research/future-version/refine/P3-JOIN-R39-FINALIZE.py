@@ -21,7 +21,7 @@ for r in rows:
  r['source_revision_resolved']=cache[key];r['source_revision']=cache[key]
  resolutions.append(dict(attempt=r['attempt'],sha256=r['sha256'],supplied_revision=original,matching_committed_source=cache[key]))
 emit('P3-JOIN-R39-COMPILES.json',rows)
-emit('P3-JOIN-R39-SOURCE-REVISIONS.json',dict(note='One early caller revision argument was malformed; short revision arguments are also expanded here. They are preserved as source_revision_argument; source_revision and source_revision_resolved identify the earliest committed exact source bytes. Source hashes, commands and receipt contents are unchanged. This is a source identity, not a claim of a Git checkout on the host.',entries=resolutions))
+emit('P3-JOIN-R39-SOURCE-REVISIONS.json',dict(note='Some early caller revision arguments were malformed or identified the preceding commit; short revision arguments are also expanded here. The initial generic preflight preceded its first source commit; its final compile uses committed source. They are preserved as source_revision_argument; source_revision and source_revision_resolved identify the earliest committed exact source bytes. Source hashes, commands and receipt contents are unchanged. This is a source identity, not a claim of a Git checkout on the host.',entries=resolutions))
 def metrics(r):
  t=r['receipt_files']['time.log']
  def val(s):return re.search(r'^\s*'+re.escape(s)+r':\s*(.*)$',t,re.M)[1]
