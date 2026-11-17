@@ -38,13 +38,24 @@ elab "codec_split" : tactic => withoutRecover <| withMainContext do
     throwError "unmatched source action"
   evalTactic (← `(tactic| split))
 
+open Lean Elab Tactic Meta in
+elab "codec_cases" : tactic => withoutRecover <| withMainContext do
+  for d in (← getLCtx).getFVarIds.reverse do
+    let ty ← inferType (mkFVar d)
+    if ty.isAppOf ``core.result.Result || ty.isAppOf ``core.ops.control_flow.ControlFlow then
+      let stx ← Term.exprToSyntax (mkFVar d)
+      evalTactic (← `(tactic| cases $stx:term))
+      return
+  throwError "no inner result to split"
+
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
   repeat' ((try simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,
     Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,mapInner,id_eq]) <;> first
     | codec_bind
     | codec_pure
-    | codec_split))
+    | codec_split
+    | codec_cases))
 
 /-- Both canonical digest readers preserve every outer effect. Their sole
 inner rejection is NonCanonicalDigest. No canonicality premise is assumed. -/
