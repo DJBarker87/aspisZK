@@ -1,5 +1,6 @@
 """Symbolic pinned certificates. --check regenerates without writing.
-No SHA implementation or verifier executes in this generator.
+No oracle-request SHA-256 computation or verifier replay runs here.
+SHA-256 is used only for artifact identity checks.
 """
 import json,hashlib,subprocess,base64,sys
 from pathlib import Path
