@@ -1367,3 +1367,187 @@ Supersession, stated plainly: the round-19 (and round-22) interface is SUPERSEDE
 Owed (host note, added while the round ran): a LEMMA that nothing the adversary or the KS extractor reads depends on the instrumented private run beyond the public CallRecord projection.
 Next (round 24): that lemma, then the mixed fresh-root KS mass bound, reuse composition and the RR_honest endpoint over the repaired Props.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 24 — private-run non-leak and first-hit mass components (partial)
+
+Task 1 is proved at the model/interpreter interface. Task 2 is NOT complete:
+there is no new theorem bounding `(KSFail ∧ fresh roots)`, no new reuse
+composition, and no final RR_honest per-adversary-query theorem. The results
+below must not be reported as that endpoint or as removing its overhead
+condition. Status: target not yet established.
+
+Merged `origin/future-version` first: merge commit
+`0b9735f55ff` (parent future-version `0711f9f56de`). Read the round-23 lead
+review, the complete parent AGENTS.md, and host `p0/rr/LEAD-NOTES.md`.
+The round-19 interface remains SUPERSEDED on the five privacy-lead points;
+only round-23 repaired path/execution Props are used in the new consumers.
+No landed Lean source, model, emitted source or Rust source was edited.
+OLD Lean 4.36.0-rc2 and corrected bind-first objects remain the environment
+of record. The pin record's later client pin does not change these model
+claims or the unchanged on-chain emission hashes; no client refinement is
+claimed here.
+
+### Exact claims established and limits
+
+- `AspisRR.Repaired.NonLeak.publicProjection`,
+  `AspisRR24NonLeak.lean:18`, is exactly `JointCall.toCallRecord`.
+  Here “public projection” means erasing the analysis-only privateRun, not
+  publishing the internal table/log over the wire. `adversary_factors:30`
+  and `extractor_factors:34` prove both functions factor through it;
+  `same_projection:39` gives equality on every projection fibre. The
+  adversary receives `reply`; KS uses the ordinary combined log and final
+  forgery/acceptance, with arbitrary prior/suffix reads retained.
+- `operational_continuation:50` applies the REPAIRED
+  OperationalRealizationFixed to an arbitrary adaptive continuation at
+  PROGRAM equality, preserving query order and every rejected/cached read.
+  `operational_extractor_input:63` identifies the call segment of KS's
+  input with the SAME code's trace using ChronologicalProviderFixed.
+  `operational_KS_continuation:76` proves equality of the ACTUAL
+  `extractorView (eval H (experiment D d ...))` after the adaptive
+  continuation and verifier, with the code returning projected records.
+  Thus the factorisation is connected to the operational consumer, not
+  just a pair of newly invented view definitions. This is non-access to the
+  private-run coordinate; it does not assert that record distributions are
+  independent of private randomness.
+- `AspisRR.MarkedMass.paid_hit_mass`, `AspisRR24MarkedMass.lean:137`,
+  proves a generic first-hit bound with causal Boolean origin marks on
+  query constructors. Its charge budget is fixed BEFORE each answer.
+  `hit_partition:200` and `scan_partition:214` give an EXACT partition of
+  `hitsChain3` / canonical KS scan siteHit into paid and complementary
+  starts. There is no alternative RR decoder/selector. Later completion
+  queries remain in bfollow's actual suffix. `count_budget:230` and
+  `paid_hit_count_mass:248` give mass <= n*epsilon from an explicit
+  structural count of paid queries, covering every adaptive branch.
+  This is a generic mathematical lemma. No theorem here establishes that
+  the actual H interpreter admits this marking with n=Q_H, nor that every
+  unpaid start on the restricted final event is a simulator visit.
+- `AspisRR.Repaired.SimulatorHitMass.fresh_simulator_hit_mass`,
+  `AspisRR24SimulatorHitMass.lean:48`, bounds the existential event of a
+  final-transcript classifier hit in a recorded simulator invocation,
+  with roots fresh for that invocation, by ONE `kappa Q` for the COMPLETE
+  program log. Call and site may be chosen after execution; no factor for
+  number of calls is charged. This uses REPAIRED SourcePathsFixed and
+  DecoderPathsFixed on the actual parsed-final observer, not canonicalFinal
+  on all potential starts. It lifts round-23's inclusion through the real
+  lazyMean of an arbitrary Program, without conditioning the scan budget
+  on the future freshness event. Observation/Visit contain DATA only;
+  their support, chronological-log and decoder domains are explicit below.
+  This bounds an S-hit SUBEVENT, not extraction failure. In particular it
+  does not assert the observation data is already the operational H output.
+
+Every new public theorem's FULL source statement (with file:line), complete
+final #check output and #print axioms output is in
+`RR-LEAN-ROUND24-STATEMENTS.md`. That packet includes all quantifiers,
+carriers, definitions and proofs, rather than shortened endpoint notation.
+All final axiom sets are subsets of propext, Classical.choice, Quot.sound;
+no emitted external or target-specific word-width fact occurs.
+
+### Every new Prop binder / guard-table mapping
+
+| Theorem and binder | Guard row / exact role | Status |
+|---|---|---|
+| adversary_factors, extractor_factors, erase_flip, hit_partition, scan_partition | No Prop hypotheses; mathematical carrier typeclasses only. | Proved model identities. |
+| same_projection: same | Equality of the stated public projections; fibre domain, not simulator conformance. | Explicit domain. |
+| operational_continuation, operational_KS_continuation: realization | REPAIRED OperationalRealizationFixed row (extra_read_fails_operational_fixed / abort_operational). | Conditional theorem; source instance OPEN. |
+| operational_extractor_input: provider | REPAIRED ChronologicalProviderFixed row (missing_read_fails_provider_fixed / abort_provider). | Conditional theorem; source instance OPEN. |
+| paid_hit_mass, paid_hit_count_mass: nonneg | Nonnegative generic per-start charge; ordinary arithmetic precondition. | Explicit mathematical domain. |
+| same: hbad | Existing KS blaw bad-chain density contract, for the SAME dec/address/pre-answer table. | Generic existing library contract, not a fresh-KS bound. |
+| paid_hit_mass: budget | New generic Budget recursion on the DATA query tree; paid query consumes epsilon before its answer. | Explicit mathematical count domain; NOT a new simulator conformance Prop. |
+| count_budget: nonneg, bound; paid_hit_count_mass: bound | Generic CountBound on every branch of the DATA query tree. No root/failure predicate occurs in it. | Not established at Q_H for actual RR. |
+| fresh_simulator_hit_mass: source | REPAIRED SourcePathsFixed row (wrong_source_root_fails / abort_fresh_causal_paths). | Source instance OPEN. |
+| same: budget | Existing KS full chronological log firstReads bound Q, INCLUDING S, sampler and verifier work. | Execution-budget domain. |
+| same: support | Positive joint support domain already required by REPAIRED SourcePathsFixed; actual membership transport must come from JointLaw/ConditionalTableLawFixed on the SAME code. | Explicit assembly condition; not yet derived for an H visit list. |
+| same: complete | Existing chronological full-log assembly condition used by SelectedCap / round-23 separation; each history+call is a sublist of the SAME full trace. | Explicit assembly condition; actual H join OPEN. |
+| same: decoder | REPAIRED DecoderPathsFixed row, evaluated on finalObserver(input, whole, history, after) for each visit in the SAME output. | Source instance/actual visit attachment OPEN. |
+
+Fresh roots and selected siteHit are conjuncts of the EVENT being bounded,
+not extra unconditional simulator assumptions. Observation's `after` and
+`whole` are DATA; no structure or class carries a coverage or probability
+conclusion. JointLaw is NOT silently replaced with the old record law.
+The other round-23 guarded Props (DrawsFresh/HistoryInvariant, DrawsCausal,
+S2+, S6PrimeFixed, S4Fixed, PoleSetBoundFixed, PoleAfterCommitFixed and the
+observer admissibilities) are unchanged and are NOT claimed discharged by
+these results. S1Fixed, S3Fixed, S5, HonestCompilerIdentities, the KS library
+contracts and PublicHybridLawFixed retain their previous open source status.
+No new endpoint with these rows replaced by a mixed-mass premise is offered.
+
+### Remaining mixed event / reuse / RR_honest obligations
+
+The precise missing model join is now to construct the causal query-origin
+marking of the actual repaired operational H interpreter, prove its projection
+and visit-log identities, connect each final classifier hit to the paid branch
+or a repaired S visit, and connect KS failure on fresh roots to that restricted
+classifier hit with the existing library contracts/constants. Generic marks
+and an arbitrary Observation are NOT an instantiation of that join. In
+particular honest-sampler queries are retained by publicOnly (see
+AspisRRWitnessFree.lean:27–29, 50–54): they cannot simply be called adversary
+queries or silently omitted from the unpaid branch.
+
+After that join: combine the paid-start bound and ONE full-log collision
+charge, then compose the reuse arm with the costed coverage/preimage argument,
+then the public hybrid/WH chain. Retain exactly ONE conservative coverage
+count **m=88 original indices**, an upper bound on the pulled-back opened set.
+The at-most-66 leaf points do not replace 88; exactly 88 distinct points is
+not asserted. No new numerical or reuse-mass claim is made here.
+
+There is therefore NO final RR_honest endpoint #check to map to the guard
+rows. The full checks in the packet are the actual established component
+checks. A theorem assuming the desired fresh KS/reuse mass estimates as new
+hypotheses would violate the requested hypothesis list, so none is added.
+The previous total-budget expression still has B=Q_H+Q_P*(c_P+c_S).
+No removal of Q_H >= Q_P*c is certified: its scan coefficient after
+normalisation remains (B+1)/(Q_H+1) times the base coefficient. The contract
+uses the NORMALISED form epsilon/(Q_H+1); Q_P remains a separate observation
+budget and is not adversary work. No new absolute/normalised security table
+is issued without the missing bound.
+
+### Validation and resource record
+
+All attempts, including failed drafts, are retained in
+`RR-LEAN-ROUND24-COMPILES.json`: exact command, target, merged source revision,
+source hash, OLD bind-first LEAN_PATH, exit, wall, RSS, swap, cgroup limits,
+peak/events, admission reservation and complete checks/axioms. Each retry
+followed a source change. Draft elaboration failures/heartbeat timeouts were
+restructured into local proof steps with explicit terms; no limit was raised.
+Historical failed output is not final axioms evidence. No memory kill occurred.
+
+HOLD was checked before EVERY compile; FV_CAP_G=8 fv_slot, 180-second timeout,
+lean -j1 -M7000 -DElab.async=false, MemoryHigh=6 GiB, MemoryMax=8 GiB,
+MemorySwapMax=0. Scope-wall intervals have no overlap (one lane scope at a time).
+Environment check matched the four pinned on-chain emission hashes; 91 local
+RR overlay sources matched host bytes, with final new hashes refreshed after
+the final compiles. Existing corrected objects were reused by reference.
+Host lane footprint at collection was 19,641,766 bytes, far below 3 GB.
+No package-wide replay, unchanged manifest replay, Rust/SBF, runtime,
+adversarial or privacy suite was run. These three new model modules have
+focused hash-matched compiles, not a coherent formal release replay.
+
+| Final target | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| AspisRR24NonLeak | RR24-nonleak-2 | 0 | 0:03.19 | 4367280 | 0 |
+| AspisRR24MarkedMass | RR24-marked-10 | 0 | 0:06.05 | 4397736 | 0 |
+| AspisRR24SimulatorHitMass | RR24-simmass-2 | 0 | 0:02.92 | 4378304 | 0 |
+
+Exact final sources are indexed by `RR-LEAN-ROUND24-FINAL.json`; environment
+and source inventory by `RR-LEAN-ROUND24-ENV.json`. Landing review is recorded
+below after committing these source bytes.
+
+Status: target not yet established.
+
+Round-24 source landing: `8656ef312dc`. Required `review_landing.py HEAD
+origin/future-version` exited 0: 3/3 final Lean sources have clean hash-matched
+exit-0 bind-first compiles; no outside-path edits, unsound constructs, raised
+limits, co-author lines or oversized blobs. Historical failed drafts remain
+in receipts; no clean exit-0 entry contains sorryAx. Full review output is
+`RR-LEAN-ROUND24-LANDING.json`. This metadata-only addition changes no Lean
+source and does not complete the mixed fresh-root KS or RR_honest endpoint.
+
+## Lead review of round 24 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved:
+- the private-run non-leak lemma (the adversary's view and the KS extractor's input depend only on the public CallRecord projection);
+- a causal marked-start mass bound;
+- the repaired fresh simulator-hit collision bound.
+review_landing.py at 63386c4ee1e: 3/3 clean. No removal of Q_H ≥ Q_P·c is claimed, correctly.
+Open: the operational query-origin/KS failure join, reuse composition, and the final absolute/normalised RR_honest bound with its #check mapped to the guard table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
