@@ -12,6 +12,7 @@ open AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.OracleResampling AspisV8R19.CausalFirstHitUnionBound
 open AspisV8R19.AdaptiveFirstReadLaw
+open AspisV8R19.MemoizedProgramLaw
 attribute [local instance] Classical.propDecidable
 
 /-- A fresh, successfully decoded start at a literal binary parent address.
@@ -31,7 +32,7 @@ theorem round5_mem : TermStart FirstRead.query.toBytes FirstRead.rawTable :=
 /-- The length restriction applies before any assumptions about acceptance. -/
 theorem absorb_payload_length (a : Addr SelectedTranscriptParams.L)
     (children : BinMerkle32Path.Children) (hs : a.toBytes = BinMerkle32Path.nodeInput children)
-    (s : State) (label : Byte) (data : Bytes)
+    (s : State) (label : AspisV8R19.DuplexFrames.Byte) (data : Bytes)
     (hp : parseAbsorb a = some (s,label,data)) : data.length = 31 := by
   unfold parseAbsorb at hp
   split at hp
