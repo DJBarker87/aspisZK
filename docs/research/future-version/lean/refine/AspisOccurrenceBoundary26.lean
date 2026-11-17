@@ -127,8 +127,9 @@ private theorem paths_add (parent : List Nat) (k m n : Nat) :
     paths parent k (m+n) = paths parent k m ++ paths parent (k+m) n := by
   induction m generalizing k with
   | zero => simp [paths]
-  | succ m ih => simpa [paths, Nat.succ_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
-      congrArg (List.cons (parent ++ [k])) (ih (k+1))
+  | succ m ih =>
+    simpa [paths, Nat.succ_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+      (congrArg (List.cons (parent ++ [k])) (ih (k+1)))
 
 theorem step_cursor26 (read : Reads) (step : Step)
     (RuntimeCpiOccurrence25 : AspisContracts.RuntimeCpi.occurrence25 read step)
@@ -177,6 +178,7 @@ theorem operational_paths26 (read : Reads) (step : Step)
   | stop k s op out h _ =>
     simpa [attempts, invocationCountList] using step_paths26 read step RuntimeCpiOccurrence25 parent k op s out h
   | next k s op out ops outs ec after h _ rest ih =>
+    simp only [attempts] at ih
     simp only [attempts, List.flatMap_cons, List.map_append]
     rw [step_paths26 read step RuntimeCpiOccurrence25 parent k op s out h, ih,
       step_cursor26 read step RuntimeCpiOccurrence25 parent k op s out h]
