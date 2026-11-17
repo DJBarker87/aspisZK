@@ -54,7 +54,7 @@ open Lean Elab Tactic Meta in
 elab "registry_take" : tactic => withoutRecover do
   withMainContext do
     let hid ← getFVarId (mkIdent `h)
-    let ty ← inferType (mkFVar hid)
+    let ty ← whnf (← inferType (mkFVar hid))
     let some (_,lhs,_) := ty.eq? | throwError "not equality"
     let fnName := lhs.getAppFn.constName!
     unless fnName.toString.endsWith ".bind" || fnName == ``Bind.bind do
@@ -82,7 +82,7 @@ elab "registry_take" : tactic => withoutRecover do
 open Lean Elab Tactic Meta in
 elab "registry_v2_finish" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
-  let ty ← inferType (mkFVar hid)
+  let ty ← whnf (← inferType (mkFVar hid))
   let some (_,lhs,_) := ty.eq? | throwError "not an equality"
   unless lhs.isAppOf ``registry.verifier_selection_from_entry_v2 do
     throwError "not the v2 entry helper"
@@ -94,7 +94,7 @@ elab "registry_v2_finish" : tactic => withoutRecover <| withMainContext do
 open Lean Elab Tactic Meta in
 elab "registry_if" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
-  let ty ← inferType (mkFVar hid)
+  let ty ← whnf (← inferType (mkFVar hid))
   let some (_,lhs,_) := ty.eq? | throwError "not equality"
   unless lhs.isAppOf ``ite do throwError "not root if"
   let cs ← PrettyPrinter.delab lhs.getAppArgs[1]!
@@ -107,7 +107,7 @@ elab "registry_if" : tactic => withoutRecover <| withMainContext do
 open Lean Elab Tactic Meta in
 elab "registry_unfold_v2" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
-  let ty ← inferType (mkFVar hid)
+  let ty ← whnf (← inferType (mkFVar hid))
   let some (_,lhs,_) := ty.eq? | throwError "not equality"
   unless lhs.isAppOf ``registry.authenticate_verifier_selection_v2 do throwError "not v2"
   let h := mkIdent `h
@@ -143,7 +143,6 @@ theorem registry_selection_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
   registry_walk
-  all_goals registry_if
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
