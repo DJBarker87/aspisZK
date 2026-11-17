@@ -59,9 +59,9 @@ theorem interpret_alignment (H : Bytes → State) (x0 : Public) (n c : Nat)
   obtain ⟨m,coord,leaves,nodes⟩ := operational_event_first H x0 n c sample runs code provider law nc pc adv D d k v atCall
   obtain ⟨m',before,after,coord',eq,len,count,embedded,events⟩ := invocation_embedding H T k v atCall
   have same : m' = m := Option.some.inj (coord'.symm.trans coord)
-  subst m'
+  have beforeLength : before.length = m := len.trans same
   have atCell : es[m]? = some (.call v.publicInput v.history v.call) := by
-    simp only [es,eq,← len]; simp
+    simp only [es,eq,← beforeLength]; simp
   refine ⟨m,coord,?_⟩
   intro cut prior
   constructor
