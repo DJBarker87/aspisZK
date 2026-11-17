@@ -76,7 +76,7 @@ macro "registry_walk" : tactic => `(tactic|
              <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
   | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inr ⟨_,?_,?_⟩⟩
              <;> first | assumption | exact registry_v2_entry_id _ _ _ _ _ _ _ _ h)
-  | (simp only [core.result.Result.Insts.CoreOpsTry.branch,
+  | (try simp only [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.result.Result.map_err,core.result.Result.ok,bind_ok,Aeneas.Std.lift,Aeneas.Std.uncurry] at h
      first
