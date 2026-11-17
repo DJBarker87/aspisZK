@@ -30,7 +30,7 @@ theorem component_bound_terminal (p : Params SelectedTranscriptParams.Message Li
     rw [UnifiedDecoder.component_initial] at hcomponent
     have hn := terminal_init_none a ha pub.pubBytes
     subst p
-    unfold DecoderStateList.lift UnifiedInitialDecoder.decode at hcomponent
+    unfold DecoderStateList.lift UnifiedInitialDecoder.decode InitialDecoder.decode at hcomponent
     rw [hn] at hcomponent
     simp at hcomponent
   · by_cases hsem : n < 26
@@ -93,7 +93,7 @@ theorem component_bound_terminal (p : Params SelectedTranscriptParams.Message Li
       · by_cases h31 : n = 31
         · subst n
           rw [UnifiedDecoder.component_query] at hcomponent
-          exact UnifiedQueryLaw.decoded_bound p hD pub a T own pend g ha hcomponent obs B
+          exact UnifiedQueryLaw.decoded_bound p hD pub a T own pend g hcomponent obs B
             (by
               intro ctx hparse hlen ans has
               have hround :
