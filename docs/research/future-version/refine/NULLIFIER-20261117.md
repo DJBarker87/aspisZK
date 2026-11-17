@@ -233,3 +233,13 @@ a defensible bound on NULLIFIER-BIND-1 for the actual note and owner-key hash
 inputs, followed separately by source/Pool composition with STATE.
 
 Status: target not yet established.
+
+## Lead review of round 1 (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X20; standard axioms. Proved:
+- noteReuse_campaign_bound: Pr[NoteReuse] ≤ the round-7 campaign extraction bound + commitmentBindingFailureProbability, in the same shared-oracle campaign with the same coins and no new adversary or budget;
+- reuse_collision: two extracted spends of one note with different nullifiers exhibit a note-commitment collision or an owner-key collision. Same secret and salt give the same nullifier.
+Correctly, the random-oracle kappa is NOT reused to bound collisions of the concrete Poseidon hashes. Those are deterministic algebraic functions, outside the SHA-256 oracle model.
+What NULLIFIER-BIND-1 is: double-spend prevention rests on COLLISION RESISTANCE of the concrete Poseidon sponge (the owner-key and note-commitment instances). That is a standard CRYPTOGRAPHIC ASSUMPTION, as in Zcash and other note systems. It is not provable in Lean, and it is not a trust row about software. It is a new assumption in the security contract, so it goes to the owner with its concrete parameters and claimed security level.
+Next, round 2, ONE deliverable: restate the bound as an explicit REDUCTION. Build, from any campaign strategy s, a collision-finding procedure B(s) whose output is a Poseidon collision whenever NoteReuse holds with extraction success. Prove Pr[NoteReuse] ≤ campaign bound + Pr[B(s) outputs a collision], and state B's cost exactly (the campaign's cost plus the extractor's).
+Status: target not yet established.
