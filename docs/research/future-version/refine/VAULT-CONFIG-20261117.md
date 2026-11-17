@@ -273,3 +273,15 @@ for a committed successful terminal root, under the ADOPTED RuntimeFaithful31 an
 I checked the new contract file. contracts/RuntimeCpi_S2TrustedSdkBorrow_signedCopySuccess (defined in AspisVaultSignedCopySuccess8) is the invoke-success PROJECTION of the existing Pool trust-map form 4 (RuntimeCpi + S2TrustedSdkBorrow, the account_write.rs signed-copy wrappers): a successful copy implies a successful invoke_signed. That is within the adopted account-write boundary class (owner decision of 12 November), not new trust.
 Next, round 9, ONE deliverable: the same invariant for the OTHER handlers (AS8I, AS8C, AS8D) under the other lead's RuntimeFaithfulPool6, then the composition over any committed transaction.
 Status: target not yet established.
+
+## Lead review of round 9 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X21.
+- Proved: successful processor-log classification.
+- Interface countermodel: the Pool endpoint rows alone do not constrain ARBITRARY NON-POOL roots. A transaction may contain instructions of other programs, for example a direct Token instruction on the vault.
+The AS8I, AS8C and AS8D equalities and the transaction invariant are not yet proved.
+Direction: non-Pool roots are exactly what the ADOPTED custody rows cover.
+- SPL-LEGACY-EXEC21: a Token instruction that changes the vault's authority, delegate or close configuration needs the vault OWNER's (or delegate's) signature, and round 1 proves the owner is the vault-authority PDA with no delegate.
+- RUNTIME-CUSTODY21: a PDA signature comes only from its own program via invoke_signed, so a non-Pool root cannot supply it. Other programs cannot write the vault's token data either (RUNTIME-CUSTODY21, "token data cannot be changed directly by a different program").
+Next, round 10, ONE deliverable: prove, from these two ADOPTED rows plus round 1's initial configuration, that NO non-Pool root changes the vault's configuration. That closes the countermodel's gap. The other Pool handlers come after.
+Status: target not yet established.
