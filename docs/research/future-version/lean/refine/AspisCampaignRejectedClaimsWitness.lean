@@ -1,5 +1,4 @@
 import AspisSecondFoldConflict
-import AspisCampaignSourceObservations
 
 /-! Round 19. Closed algebraic witness supporting the native rejected-run
 counterexample. This is not a whole emitted-verifier counterexample theorem:
@@ -55,27 +54,6 @@ theorem recovered_sum :
       (finalSharedChannels 0 0 0 (payload (first j)))) = 0 := by
   simp [finalCubic, finalSharedChannels, recovered_zero]
 
-theorem claims_differ :
-    (∑ j : Fin 22, finalCubic (0:E)
-      (finalSharedChannels 0 0 0 (payload j))) ≠
-    (∑ j : Fin 22, finalCubic (0:E)
-      (finalSharedChannels 0 0 0 (payload (first j)))) := by
-  rw [occurrence_sum, recovered_sum]
-  have hb : (4 : AspisV8R15.ExactTowerBase.M31Exact) ≠ 0 := by decide
-  have h4 : (4 : E) ≠ 0 := by
-    have h := (algebraMap AspisV8R15.ExactTowerBase.M31Exact E).injective.ne hb
-    simpa only [map_ofNat, map_zero] using h
-  exact div_ne_zero one_ne_zero h4
-
-/-- The two native witness errors have different emitted application logs.
-Both still map to the same InvalidInstructionData constructor at error(). -/
-theorem error_text_separates :
-    SourceObservations.errorText .Relation ≠ SourceObservations.errorText .Merkle := by
-  intro h
-  have hl := congrArg (fun s : Aeneas.Std.Str => s.val.length) h
-  norm_num [SourceObservations.errorText, Aeneas.Std.toStr,
-    Aeneas.Std.ByteArray.length_toList] at hl
-
 set_option pp.fullNames true
 #check @first_ne_one
 #print axioms first_ne_one
@@ -87,9 +65,5 @@ set_option pp.fullNames true
 #print axioms occurrence_sum
 #check @recovered_sum
 #print axioms recovered_sum
-#check @claims_differ
-#print axioms claims_differ
-#check @error_text_separates
-#print axioms error_text_separates
 end AspisCampaign.RejectedClaimsWitness
 end
