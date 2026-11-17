@@ -54,37 +54,27 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
   have hi : (core.num.U64.to_le_bytes a.next_pair_index).val.length = 8 := by
     have := (core.num.U64.to_le_bytes a.next_pair_index).property; scalar_tac
   have hf : a.next_frontier.val.length = 20 := by have := a.next_frontier.property; scalar_tac
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-pre-wire" "checked\n"
   generalize hWire : afterstateWire = wireFn
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-wire" "checked\n"
   unfold encode_pool_v1_pair_verified_afterstate_v1
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-unfold" "checked\n"
   generalize hLoop : AspisX1.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1_loop = loopFn
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-loop" "checked\n"
   have hImageSeed : frontierImage = frontierImage := rfl
   generalize hImage : frontierImage = imageFn at hImageSeed
   clear hImageSeed
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-image" "checked\n"
   have hWireImage : wireFn a = imageFn a.next_frontier (afterstateHeader a) := by
     exact ((congrArg (fun f => f a) hWire.symm).trans
       (show afterstateWire a = frontierImage a.next_frontier (afterstateHeader a) from by
         unfold afterstateWire
         rfl)).trans
           (congrArg (fun f => f a.next_frontier (afterstateHeader a)) hImage)
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-wire-image" "checked\n"
   have hLoopImage (nodes : Array (Array U32 8#usize) 20#usize) (bytes : Array U8 688#usize) :
       loopFn ⟨⟨Array.to_slice nodes,0⟩,0#usize⟩ bytes = .ok (imageFn nodes bytes) := by
     exact ((congrArg
       (fun f => f ⟨⟨Array.to_slice nodes,0⟩,0#usize⟩ bytes) hLoop.symm).trans
         (verifier_frontier_image_native nodes bytes)).trans
           (congrArg (fun f => (.ok (f nodes bytes) : Result (Array U8 688#usize))) hImage)
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-loop-image" "checked\n"
   rw [hWireImage]
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-wire-rewrite" "checked\n"
   rw [hv]
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-validation" "checked\n"
   simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-branch" "checked\n"
   simp [Aeneas.Std.bind_ok,Aeneas.Std.uncurry,Aeneas.Std.lift,
     verifier_digest_image,
     core.array.Array.index_mut,core.ops.index.IndexMutSlice,
@@ -101,8 +91,6 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     core.slice.Slice.iter,core.iter.traits.iterator.Iterator.enumerate.trait_default,
     core.iter.traits.iterator.Iterator.enumerate.default,
     List.take_of_length_le]
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-prefix" "checked\n"
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-prefix-target" (← Lean.Meta.ppExpr (← Lean.Elab.Tactic.getMainTarget)).pretty
   simp only [Array.to_slice] at hLoopImage
   have hCall := hLoopImage a.next_frontier (afterstateHeader a)
   have hBind := congrArg
@@ -112,7 +100,7 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
           PoolV1PairVerifierTransportErrorV1)))) hCall
   simp only [Aeneas.Std.bind_ok] at hBind
   unfold afterstateHeader at hBind ⊢
-  simpa only [List.cons_append,List.nil_append,List.append_assoc] using hBind
+  simpa only [List.cons_append,List.nil_append,List.append_assoc,List.replicate] using hBind
 
 #print axioms afterstate_encode_validated
 #print axioms afterstate_encode_wire
