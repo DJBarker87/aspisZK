@@ -1,3 +1,4 @@
+import AspisPinnedSecondClosedSum
 import AspisPinnedSecondEncoder07
 import AspisPinnedSecondEncoder15
 import AspisPinnedSecondEncoder21
@@ -15,33 +16,56 @@ open AspisRefine.Pinned
 open scoped BigOperators
 attribute [local irreducible] words proofBytes PinnedOpeningPayloads FinalMessageValues
   PinnedSecondValues word SelectedOpeningData.data ConcreteProjection.secondEncoder
+  secondClosedSum AspisFuture.StageD.rhs2Of
 
 theorem pinned_second_encoder_values (j : Fin 22) :
     ConcreteProjection.secondEncoder FinalMessageValues (parentIndex (pinnedQueries j)) =
       PinnedSecondValues j := by
   fin_cases j
-  · exact SecondEncoder00Actual
-  · exact SecondEncoder01Actual
-  · exact SecondEncoder02Actual
-  · exact SecondEncoder03Actual
-  · exact SecondEncoder04Actual
-  · exact SecondEncoder05Actual
-  · exact SecondEncoder06Actual
-  · exact SecondEncoder07Actual
-  · exact SecondEncoder08Actual
-  · exact SecondEncoder09Actual
-  · exact SecondEncoder10Actual
-  · exact SecondEncoder11Actual
-  · exact SecondEncoder12Actual
-  · exact SecondEncoder13Actual
-  · exact SecondEncoder14Actual
-  · exact SecondEncoder15Actual
-  · exact SecondEncoder16Actual
-  · exact SecondEncoder17Actual
-  · exact SecondEncoder18Actual
-  · exact SecondEncoder19Actual
-  · exact SecondEncoder20Actual
-  · exact SecondEncoder21Actual
+  · rw [SecondAggregateInput00]
+    exact SecondEncoder00Actual
+  · rw [SecondAggregateInput01]
+    exact SecondEncoder01Actual
+  · rw [SecondAggregateInput02]
+    exact SecondEncoder02Actual
+  · rw [SecondAggregateInput03]
+    exact SecondEncoder03Actual
+  · rw [SecondAggregateInput04]
+    exact SecondEncoder04Actual
+  · rw [SecondAggregateInput05]
+    exact SecondEncoder05Actual
+  · rw [SecondAggregateInput06]
+    exact SecondEncoder06Actual
+  · rw [SecondAggregateInput07]
+    exact SecondEncoder07Actual
+  · rw [SecondAggregateInput08]
+    exact SecondEncoder08Actual
+  · rw [SecondAggregateInput09]
+    exact SecondEncoder09Actual
+  · rw [SecondAggregateInput10]
+    exact SecondEncoder10Actual
+  · rw [SecondAggregateInput11]
+    exact SecondEncoder11Actual
+  · rw [SecondAggregateInput12]
+    exact SecondEncoder12Actual
+  · rw [SecondAggregateInput13]
+    exact SecondEncoder13Actual
+  · rw [SecondAggregateInput14]
+    exact SecondEncoder14Actual
+  · rw [SecondAggregateInput15]
+    exact SecondEncoder15Actual
+  · rw [SecondAggregateInput16]
+    exact SecondEncoder16Actual
+  · rw [SecondAggregateInput17]
+    exact SecondEncoder17Actual
+  · rw [SecondAggregateInput18]
+    exact SecondEncoder18Actual
+  · rw [SecondAggregateInput19]
+    exact SecondEncoder19Actual
+  · rw [SecondAggregateInput20]
+    exact SecondEncoder20Actual
+  · rw [SecondAggregateInput21]
+    exact SecondEncoder21Actual
 
 theorem pinned_payload_second_residuals (view : LiteralOpeningView.View) :
     QueryResidualBridge.residuals
@@ -91,14 +115,10 @@ theorem pinned_payload_second_batch (view : LiteralOpeningView.View)
 theorem pinned_payload_second_closed_sum (view : LiteralOpeningView.View) :
     let d := SelectedOpeningData.data PinnedOpeningPayloads view.word (words pinnedParsed pinnedQueries).final
       view.functionals view.baseFunctional PinnedGamma PinnedKappa Opening0Point Opening1Point
-    ∑ j : Fin 64, d.f j * LiteralOpeningView.eK
-      (∑ k : Fin 22, PinnedRho^k.val * QueryResidualBridge.basis (K := AspisV8R15.ExactTowerBase.QM31Exact) pinnedQueries k j) = FinalRhs2 := by
+    secondClosedSum LiteralOpeningView.eK d pinnedQueries PinnedRho = FinalRhs2 := by
   dsimp only
-  have hb := pinned_payload_second_batch view PinnedRho
-  rw [QueryResidualBridge.residuals_eq LiteralOpeningView.eK _ _,
-    ResidualBatch.weighted_residual_identity] at hb
-  have he := (sub_eq_zero.mp hb).symm
-  exact he.trans (selected_second_rhs2 view)
+  exact (second_closed_sum_of_zero LiteralOpeningView.eK _ pinnedQueries PinnedRho
+    (pinned_payload_second_residuals view)).trans (selected_second_rhs2 view)
 
 /-- Both forms of the second check on the same actual source-input witness. -/
 theorem pinned_input_second_closed_sum_of_recorded (D : LiteralByteProtocol.Decoder)
@@ -108,22 +128,16 @@ theorem pinned_input_second_closed_sum_of_recorded (D : LiteralByteProtocol.Deco
       queries (AspisOneTx.take33 tr) = some pinnedQueries ∧
       input pinnedParsed pinnedQueries (AspisOneTx.take33 tr) = some i ∧
       QueryResidualBridge.residuals i.data pinnedQueries = (fun _ => 0) ∧
-      (∑ j : Fin 64, i.data.f j * LiteralOpeningView.eK
-        (∑ k : Fin 22, (SelectedChallengeMap.rhoOf i.rho)^k.val *
-          QueryResidualBridge.basis (K := AspisV8R15.ExactTowerBase.QM31Exact) pinnedQueries k j)) = FinalRhs2 := by
+      secondClosedSum LiteralOpeningView.eK i.data pinnedQueries
+        (SelectedChallengeMap.rhoOf i.rho) = FinalRhs2 := by
   dsimp only
   obtain ⟨i,hq,hi,hzero⟩ := pinned_input_second_residuals_of_recorded D E H hrecord
   obtain ⟨j,_,hj,hrhs⟩ := pinned_input_rhs2_of_recorded D E H hrecord
   have same : j = i := Option.some.inj (hj.symm.trans hi)
   subst j
   refine ⟨i,hq,hi,hzero,?_⟩
-  have hb : (∑ k : Fin 22, (LiteralOpeningView.eK (SelectedChallengeMap.rhoOf i.rho))^k.val *
-      QueryResidualBridge.residuals i.data pinnedQueries k) = 0 := by
-    rw [hzero]
-    simp only [mul_zero,Finset.sum_const_zero]
-  rw [QueryResidualBridge.residuals_eq LiteralOpeningView.eK _ _,
-    ResidualBatch.weighted_residual_identity] at hb
-  exact (sub_eq_zero.mp hb).symm.trans hrhs
+  exact (second_closed_sum_of_zero LiteralOpeningView.eK i.data pinnedQueries
+    (SelectedChallengeMap.rhoOf i.rho) hzero).trans hrhs
 
 #print axioms pinned_input_second_closed_sum_of_recorded
 
