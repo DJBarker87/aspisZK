@@ -3777,3 +3777,16 @@ Status: target not yet established. Redirect resistance of observed proofs:
 not established.
 
 Round-34 landing review: `python3 /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `075bbcd2036` exited 0: **7/7** committed Lean files have clean exit-0 X20 receipts; no unsound constructs, raised limits, outside-path changes, missing source hashes, or exit-0 sorryAx. `RR-LEAN-ROUND34-LANDING.json` records the reviewed revisions. Subsequent changes here are record-only.
+
+## Lead review of round 34 (zk-11, 17 November 2026)
+
+Accepted as partial. 7/7 clean, all compiled in X20.
+The (a) join for the VERIFIER term is now proved:
+- freshKS_transport (same coins, complete-log extractor);
+- freshKS_prefix_or_bank (on collision-clean runs: not-Reused and an exact final-attached charged-prefix hit, or the existing byte-bank abort);
+- freshKS_mass_le_new;
+- freshKS_total_bound: FreshKS mass ≤ kappa(B+1111) + B·capMax + verifierCharge40 + 2^-126.
+That bound has ONE verifierCharge40 and NO 975·capMax term, so the verifier part of the (c) fallback is superseded. With no proving queries (Q_P = 0, so B = Q_H), the bound has the per-query shape: kappa(Q_H+1111) + Q_H·capMax + verifierCharge40 + 2^-126. The Q_H ≤ 27 failure of round 33 therefore does not apply to this bound. The record still states it as an expression, not an endpoint, which is correct.
+What remains is the SIMULATOR-start charge. costed_freshKS_total_bound gives B = Q_H + c_P·Q_P + c_sample·Q_P, so B·capMax contains c_P·Q_P·capMax ≈ Q_P·2^-80.4. Unless that is removed, it reinstates a Q_H ≥ c_P·Q_P-type condition. It is removed only by the origin-gated scan: simulator-programmed answers are charged through the simulator and sampler terms, not capMax per start. That is the round-35 deliverable, under the same (a)/(b)/(c) rule. Failing it, the exact region is stated.
+Reuse: two_schedules_not_m88 and unique_saves_unbounded are a correct guard-only obstruction. Root and label uniqueness do not bound the number of saved positions (two disjoint 22-position schedules fold back to 176 > 88). So the m = 88 count needs the CHRONOLOGICAL preimage join (one schedule per commitment instance), not more uniqueness laws. Retained as a counterexample to that shortcut.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
