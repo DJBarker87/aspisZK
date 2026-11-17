@@ -1,0 +1,95 @@
+# Owner decisions, 17 November 2026
+
+Status: target not yet established. Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
+
+The owner answered four questions directly in the lead's session. Verbatim: "1 a 2 b 3yes 4 do whatever zcash, starnet
+etc do, ie what are the commonly defined standards". The questions were put in plain terms just before. A fifth
+question, about worker capacity after the Codex usage limit, lapsed when the owner reported "codex is back".
+
+Also recorded: a direction the owner gave the privacy lead (zk-72) on 17 November, which zk-72 relayed: "privacy
+proof first, redirect resistance later". Following it, the soundness lead (zk-11) parked RR-LEAN after round 35
+(future-version 96dc298f25f), with a recorded resume point.
+
+## 1. Pool signing with a caller-supplied bump: option A
+
+The Pool signs one path with an authority bump supplied by the caller, where it should derive or check the canonical
+bump itself (pair_forest.rs 2696-2704 at the pin). Every recorded source leaves this path unreachable. The devnet
+program has one deployment ever, and its bytes equal the recorded Pool ELF. Its upgrade authority is still held
+(lead-pin-checks/pool-deploy-history-20261116, future-version 8340ed6fa3e).
+
+Decision: option A.
+- The path is hardened at the next on-chain change, so the Pool derives or checks the canonical bump itself. No
+  on-chain change is made for this alone.
+- Before mainnet, either the Pool program is made non-upgradeable, or the upgrade-key holder is named as a trust row.
+  Mainnet is not approved, and this decision does not approve it.
+- Until the change, PoolUpgradeAuthority stays a trust row. PoolHistoryCanonical is discharged for devnet to date.
+
+## 2. Redirect resistance: option B, build the production wallet now
+
+No production wallet exists at the pin. HW-SPEC.md specifies an honest wallet.
+
+Decision: option B. The production wallet is built now.
+- HW-SPEC.md becomes the wallet's requirements. When redirect resistance is resumed, it is proved against the
+  production wallet's code, not against the specification alone.
+- The wallet is client code on aspis-next. The on-chain programs do not change. It lands through a client-only pin
+  move under ASPIS-PIN-RULES.
+- The one-transaction lead runs the build as a lead lane. The privacy lead reviews key and note generation, nonce
+  keys, the nonce ledger and the entropy provider (HW-SPEC K1-K8, E1', E2 and E3).
+- This fits the direction "privacy proof first, redirect resistance later". The wallet build goes ahead now, while
+  redirect-resistance proof work (RR-LEAN and the simulator) stays parked. Every soundness report still states
+  "redirect resistance of observed proofs: not established".
+
+## 3. The privacy lead's proof branches may be pushed
+
+Decision: yes. zk-72 may push its privacy proof branches, including slice-2 (e70b8c78a209), to the public origin. The
+public-repository rules are unchanged. HW-SPEC section 9 cites slice-2 only from the pushed commit, once it has been
+replayed there.
+
+## 4. Campaign accounting (D4): the commonly used definition of bits of security
+
+The owner directed: use the commonly defined standard, as Zcash, Starknet and similar systems do.
+
+**What the standard is.** StarkWare's published STARK security analysis states two forms. The strict form bounds the
+soundness error e(t) for every running time t up to 2^λ. The form it adopts, which is also the common one, is "for
+any t, it holds that t/e(t) ≥ 2^λ", with "time t ... measured as the number of hash invocations" (Starknet, "Safe and
+Sound: a deep dive into STARK security", 2023). The Ethereum Foundation's zkEVM security target, "Shipping an L1
+zkEVM #2: The Security Foundations" (18 December 2025), counts only provable security toward its bit targets. Bounds
+that rest on unproven conjectures do not count. Its milestones are 100-bit provable security by May 2026 and 128-bit by
+the end of 2026.
+
+The lead found no published definition from Zcash. Zcash's proof-system security is stated through its underlying
+assumptions, again per proof. Starknet's prover parameters add proof-of-work grinding bits on top of the
+cryptographic bits.
+
+None of these sources states a bound for a campaign of many separately submitted proofs. Every one is a per-proof
+definition.
+
+**What the contract adopts.** Bits of security are measured as t/ε(t) ≥ 2^100 for every attacker running time t.
+- t counts the attacker's hash (random-oracle) invocations plus one step for each proof it submits, so t ≥ 1.
+- Only provable bounds count. No conjectured proximity or decoding bounds are used.
+- No proof-of-work or grinding credit is used. This is stricter than Starknet's stated parameters and matches the
+  Ethereum Foundation's "provable" requirement. AGENTS.md section 1 already forbids grinding credits.
+- The target stays 100 bits.
+
+**How this applies.**
+- Per proof, the standard is met by the proved per-query figure: rhs_per_query in AspisNumeric.lean gives rhs Q ≤
+  (Q+1)/2^100 for Q ≤ 2^150, where Q is the attacker's hash queries and the +1 is the submitted proof. This holds
+  under the Rust-level theorem's remaining named parameters (ASPIS-PIN-RECORD), and it is not yet an end-to-end
+  release claim.
+- For campaigns, the same unit applies. A campaign of k submissions with Q_tot hash queries in total has t = Q_tot +
+  k. The 100-bit claim for campaigns is a success probability of at most (Q_tot + k)/2^100.
+- That is not a new, expensive "attempt" unit (AGENTS.md section 2). It is the smallest unit the standard allows: one
+  step per submission.
+- The per-submission margin is proved. A submission with no hash queries costs at most rhs 0 < 0.151·2^-100, about
+  2^-102.7 (rhs_zero_lt), and each attacker query costs at most capMax ≤ 2^-105 (capMax_le).
+
+**Still owed.** The campaign theorem itself is owed: k separate verifications sharing one oracle, with success
+probability at most (Q_tot + k)/2^100. The per-proof theorem and the per-verification charge are proved. Composing
+them over a campaign is not.
+
+## Sources
+
+- https://www.starknet.io/blog/safe-and-sound-a-deep-dive-into-stark-security/
+- https://blog.ethereum.org/2025/12/18/zkevm-security-foundations
+- https://l2beat.com/zk-catalog/stwo (S-two parameters: 96 bits of cryptographic security plus 30 bits of
+  proof-of-work grinding)
