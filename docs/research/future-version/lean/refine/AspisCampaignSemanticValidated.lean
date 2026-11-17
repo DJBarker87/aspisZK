@@ -60,11 +60,13 @@ theorem semanticValidated_source (D : aspis_core.digest.Digest32 Unit)
     (semanticValidated self record).run D =
       aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated D self record := by
   unfold semanticValidated aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated
-  simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult, DigCode.run, run_ite, SemanticTranscript.sample_block_source]
+  simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult, DigCode.run, run_ite, SemanticTranscript.sample_block_source, bind_tc_eq]
+  apply congrArg (Aeneas.Std.bind _)
+  funext row
   repeat' first
     | rfl
-    | (apply congrArg (Aeneas.Std.bind _); funext x; simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult, DigCode.run, run_ite, SemanticTranscript.sample_block_source])
-    | (split <;> simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult, DigCode.run, run_ite, SemanticTranscript.sample_block_source])
+    | (apply congrArg (Aeneas.Std.bind _); funext x; simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult, DigCode.run, run_ite, SemanticTranscript.sample_block_source, bind_tc_eq])
+    | (split <;> simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult, DigCode.run, run_ite, SemanticTranscript.sample_block_source, bind_tc_eq])
 
 #print axioms run_ite
 #print axioms run_controlFlow
