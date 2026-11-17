@@ -5,6 +5,7 @@ import AspisPoolWriteRanges
 
 /-! Round 6. Source checks and exact WRITE suffixes. These are source-helper
 results; a source length is not identified with a physical prefix by naming it. -/
+set_option linter.unusedSimpArgs false
 noncomputable section
 namespace AspisRefine.Pool.VaultConfig.Write6
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Pool Logged28 Combined30
@@ -16,6 +17,7 @@ theorem program_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (h : history.require_program_account account program writable = .ok (.Ok ())) :
     account.owner = program := by
   classical
+  unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   by_contra different
   simp only [history.require_program_account, core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
@@ -29,6 +31,7 @@ theorem checked_copy_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (h : pair_forest.require_program_owned_zeroed_copy_v1 account copy program size rent = .ok (.Ok ())) :
     copy.copied_owner = program := by
   classical
+  unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   by_contra different
   simp only [pair_forest.require_program_owned_zeroed_copy_v1,
     history.require_program_account_owner_v1, core.cmp.impls.PartialEqShared.ne,
@@ -46,6 +49,7 @@ theorem zeroed_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (h : pair_forest.require_program_owned_zeroed account program size rent = .ok (.Ok ())) :
     account.owner = program := by
   classical
+  unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   by_contra different
   simp only [pair_forest.require_program_owned_zeroed, history.require_program_account,
     core.cmp.impls.PartialEqShared.ne, core.cmp.PartialEq.ne.trait_default,
@@ -65,6 +69,7 @@ theorem fresh_input_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (h : processor.plan_fresh_program_pda account program expected size = .ok (.Ok preparation)) :
     account.owner = program ∨ account.owner = system := by
   classical
+  unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   by_cases hp : account.owner = program
   · exact Or.inl hp
   by_cases hs : account.owner = system
@@ -116,9 +121,9 @@ theorem checkpoint_suffix {R : Type}
   trace_steps h
   all_goals
     casesm* Unit
-    simp_all only [Aeneas.Std.lift, Result.ok.injEq]
-    have he := Result.ok_injective h
-    cases he
+    simp only [Result.ok.injEq] at h
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj h
+    simp_all only [Result.ok.injEq]
     refine ⟨_,by assumption,by assumption,by assumption,by assumption,by assumption,?_⟩
     simp only [List.append_assoc]
 
