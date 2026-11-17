@@ -101,8 +101,20 @@ def dispatch(v):
     if op=='rpc':
         assert v['method'] in ('getAccountInfo','getMinimumBalanceForRentExemption','getLatestBlockhash','getBalance','getSlot','getFeeForMessage','requestAirdrop','getSignatureStatuses')
         return rpc(v['method'],v['params'])
+    if op=='pre_upload_resume':
+        for path in records.glob('*.finalized.json'):
+            raw=path.with_name(path.name.replace('.finalized.json','.json'))
+            if not raw.exists():continue
+            tx=VersionedTransaction.from_bytes(bytes.fromhex(json.loads(raw.read_text())['wire_hex']))
+            assert not any(bytes(i.data).startswith(b'ASQ8') for i in tx.message.instructions),'terminal already submitted; reconcile manually'
+        for path in records.glob('recovery-*.json'):
+            plan=json.loads(path.read_text())[0]
+            for account in plan['accounts'][:2]:
+                assert rpc('getBalance',[account[0],dict(commitment='finalized')])['value']==0,'funded proof/base; reconcile manually'
+        return True
     if op=='approve_session':
-        durable(records/('session-approval-'+str(v['number'])+'.json'),json.dumps(dict(status='target not yet established',request=v['request'],allowance=v['allowance'],calls=v['calls'],approval='local harness user approval')).encode())
+        number=max([int(p.stem.split('-')[-1]) for p in records.glob('session-approval-*.json')]+[0])+1
+        durable(records/('session-approval-'+str(number)+'.json'),json.dumps(dict(status='target not yet established',request=v['request'],allowance=v['allowance'],calls=v['calls'],approval='local harness user approval')).encode())
         return True
     if op=='keys': return {n:str(key(n).pubkey()) for n in ['payer','governance','mint','source','destination']}
     if op=='failed_request':

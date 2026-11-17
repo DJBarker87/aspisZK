@@ -303,221 +303,239 @@ fn main() {
     }
     let ledger =
         ledger::DeviceLedger::open_anchored(&ledgerpath, &private.join("device-anchor")).unwrap();
-    b.rpc(
-        "requestAirdrop",
-        json!([payer.to_string(), 20_000_000_000u64]),
-    )
-    .unwrap();
-    let at = b.slot().unwrap() + 35;
-    b.wait_until_slot(at).unwrap();
-    // Local SPL setup, independent retained governance authority avoids ABI aliasing.
-    for (name, address, size) in [
-        ("mint", mint, 82usize),
-        ("source", source, 165),
-        ("destination", destination, 165),
-    ] {
-        let rent = b.rent(size).unwrap();
-        let create = solana_program::system_instruction::create_account(
-            &payer,
-            &address,
-            rent,
-            size as u64,
-            &token,
-        );
-        let data = if name == "mint" {
-            [vec![20, 6], payer.to_bytes().to_vec(), vec![0]].concat()
-        } else {
-            [vec![18], gov.to_bytes().to_vec()].concat()
-        };
+    let cpseed = "wallet2-verifier-checkpoint";
+    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &verifier).unwrap();
+    if phase == "resume_before_upload" {
+        assert!(b
+            .call(json!({"op":"pre_upload_resume"}))
+            .unwrap()
+            .as_bool()
+            .unwrap());
+    } else {
+        assert_eq!(phase, "run");
+        b.rpc(
+            "requestAirdrop",
+            json!([payer.to_string(), 20_000_000_000u64]),
+        )
+        .unwrap();
+        let at = b.slot().unwrap() + 35;
+        b.wait_until_slot(at).unwrap();
+        // Local SPL setup, independent retained governance authority avoids ABI aliasing.
+        for (name, address, size) in [
+            ("mint", mint, 82usize),
+            ("source", source, 165),
+            ("destination", destination, 165),
+        ] {
+            let rent = b.rent(size).unwrap();
+            let create = solana_program::system_instruction::create_account(
+                &payer,
+                &address,
+                rent,
+                size as u64,
+                &token,
+            );
+            let data = if name == "mint" {
+                [vec![20, 6], payer.to_bytes().to_vec(), vec![0]].concat()
+            } else {
+                [vec![18], gov.to_bytes().to_vec()].concat()
+            };
+            check(
+                b.named(
+                    &format!("create-{name}"),
+                    &[create, ix(token, vec![rw(address), ro(mint)], data)]
+                        .iter()
+                        .cloned()
+                        .map(|mut i| {
+                            if name == "mint" && i.program_id == token {
+                                i.accounts = vec![rw(mint)];
+                            }
+                            i
+                        })
+                        .collect::<Vec<_>>(),
+                    &["payer", name],
+                )
+                .unwrap(),
+            );
+        }
         check(
             b.named(
-                &format!("create-{name}"),
-                &[create, ix(token, vec![rw(address), ro(mint)], data)]
-                    .iter()
-                    .cloned()
-                    .map(|mut i| {
-                        if name == "mint" && i.program_id == token {
-                            i.accounts = vec![rw(mint)];
-                        }
-                        i
-                    })
-                    .collect::<Vec<_>>(),
-                &["payer", name],
+                "mint-supply",
+                &[ix(
+                    token,
+                    vec![rw(mint), rw(source), signer(payer, false)],
+                    [vec![7], 2000u64.to_le_bytes().to_vec()].concat(),
+                )],
+                &["payer"],
             )
             .unwrap(),
         );
-    }
-    check(
-        b.named(
-            "mint-supply",
-            &[ix(
-                token,
-                vec![rw(mint), rw(source), signer(payer, false)],
-                [vec![7], 2000u64.to_le_bytes().to_vec()].concat(),
-            )],
-            &["payer"],
-        )
-        .unwrap(),
-    );
-    let loader = p("BPFLoaderUpgradeab1e11111111111111111111111");
-    let rd = Pubkey::find_program_address(&[registry.as_ref()], &loader).0;
-    let vd = Pubkey::find_program_address(&[verifier.as_ref()], &loader).0;
-    let rh: [u8; 32] = unhex("7ad46f0d4b102a7c9699149d23bf6e065b6151feeaca95977d0a3146167d01ab")
-        .try_into()
-        .unwrap();
-    let vh: [u8; 32] = unhex("ef97ff9e3cd5ec96f515a9c4ab7507d0868af4f6c620b44ee68dc8772a7b9cd9")
-        .try_into()
-        .unwrap();
-    let activation = match b.account(entry, registry) {
-        Ok(bytes) => {
-            aspis_statement::pool_v1::verifier_registry::decode_verifier_registry_entry_v2(&bytes)
+        let loader = p("BPFLoaderUpgradeab1e11111111111111111111111");
+        let rd = Pubkey::find_program_address(&[registry.as_ref()], &loader).0;
+        let vd = Pubkey::find_program_address(&[verifier.as_ref()], &loader).0;
+        let rh: [u8; 32] =
+            unhex("7ad46f0d4b102a7c9699149d23bf6e065b6151feeaca95977d0a3146167d01ab")
+                .try_into()
+                .unwrap();
+        let vh: [u8; 32] =
+            unhex("ef97ff9e3cd5ec96f515a9c4ab7507d0868af4f6c620b44ee68dc8772a7b9cd9")
+                .try_into()
+                .unwrap();
+        let activation = match b.account(entry, registry) {
+            Ok(bytes) => {
+                aspis_statement::pool_v1::verifier_registry::decode_verifier_registry_entry_v2(
+                    &bytes,
+                )
                 .unwrap()
                 .activation_slot
-        }
-        Err(_) => b.slot().unwrap() + 150,
-    };
-    check(
-        b.named(
-            "registry-init",
-            &[ix(
-                registry,
-                vec![
-                    rw(reg),
-                    signer(gov, false),
-                    signer(payer, true),
-                    ro(Pubkey::default()),
-                    ro(registry),
-                    ro(rd),
-                ],
-                aspis_registry::encode_initialize_registry_v2(master.to_bytes(), [7; 32], 20, rh),
-            )],
-            &["payer", "governance"],
-        )
-        .unwrap(),
-    );
-    check(
-        b.named(
-            "registry-schedule",
-            &[
-                resources(1_400_000),
-                vec![ix(
+            }
+            Err(_) => b.slot().unwrap() + 150,
+        };
+        check(
+            b.named(
+                "registry-init",
+                &[ix(
                     registry,
                     vec![
                         rw(reg),
-                        rw(entry),
                         signer(gov, false),
                         signer(payer, true),
                         ro(Pubkey::default()),
-                        ro(verifier),
-                        ro(vd),
+                        ro(registry),
+                        ro(rd),
                     ],
-                    aspis_registry::encode_schedule_profile_v2(
-                        0,
-                        verifier.to_bytes(),
-                        PROFILE,
-                        RELEASE,
-                        POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
-                        activation,
-                        vh,
+                    aspis_registry::encode_initialize_registry_v2(
+                        master.to_bytes(),
+                        [7; 32],
+                        20,
+                        rh,
                     ),
-                )],
-            ]
-            .concat(),
-            &["payer", "governance"],
-        )
-        .unwrap(),
-    );
-    b.wait_until_slot(activation + 1).unwrap();
-    for (label, op, revision, mut a) in [
-        (
-            "registry-activate",
-            aspis_registry::RegistryMutationOpcodeV1::Activate,
-            1,
-            vec![rw(reg), rw(entry)],
-        ),
-        (
-            "registry-freeze",
-            aspis_registry::RegistryMutationOpcodeV1::Freeze,
-            2,
-            vec![rw(reg)],
-        ),
-    ] {
-        a.push(signer(gov, false));
-        check(
-            b.named(
-                label,
-                &[ix(
-                    registry,
-                    a,
-                    aspis_registry::encode_simple_mutation_v2(op, revision).unwrap(),
                 )],
                 &["payer", "governance"],
             )
             .unwrap(),
         );
+        check(
+            b.named(
+                "registry-schedule",
+                &[
+                    resources(1_400_000),
+                    vec![ix(
+                        registry,
+                        vec![
+                            rw(reg),
+                            rw(entry),
+                            signer(gov, false),
+                            signer(payer, true),
+                            ro(Pubkey::default()),
+                            ro(verifier),
+                            ro(vd),
+                        ],
+                        aspis_registry::encode_schedule_profile_v2(
+                            0,
+                            verifier.to_bytes(),
+                            PROFILE,
+                            RELEASE,
+                            POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
+                            activation,
+                            vh,
+                        ),
+                    )],
+                ]
+                .concat(),
+                &["payer", "governance"],
+            )
+            .unwrap(),
+        );
+        b.wait_until_slot(activation + 1).unwrap();
+        for (label, op, revision, mut a) in [
+            (
+                "registry-activate",
+                aspis_registry::RegistryMutationOpcodeV1::Activate,
+                1,
+                vec![rw(reg), rw(entry)],
+            ),
+            (
+                "registry-freeze",
+                aspis_registry::RegistryMutationOpcodeV1::Freeze,
+                2,
+                vec![rw(reg)],
+            ),
+        ] {
+            a.push(signer(gov, false));
+            check(
+                b.named(
+                    label,
+                    &[ix(
+                        registry,
+                        a,
+                        aspis_registry::encode_simple_mutation_v2(op, revision).unwrap(),
+                    )],
+                    &["payer", "governance"],
+                )
+                .unwrap(),
+            );
+        }
+        let initialization = PoolInitializationV1 {
+            asset_mint: mint.to_bytes(),
+            token_program: token.to_bytes(),
+            asset_id: M31(77),
+            deployment_domain: [5; 32],
+            verifier_policy: VerifierPolicyV1 {
+                flags: POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY
+                    | POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT,
+                registry_program: registry.to_bytes(),
+                registry_authority: [0; 32],
+                policy_binding: [7; 32],
+            },
+        };
+        let mut a = vec![rw(master)];
+        a.extend(lanes.iter().copied().map(rw));
+        a.extend([
+            ro(mint),
+            rw(vault),
+            ro(token),
+            signer(payer, true),
+            ro(Pubkey::default()),
+        ]);
+        check(
+            b.named(
+                "pool-init",
+                &[
+                    resources(400000),
+                    vec![ix(
+                        pool,
+                        a,
+                        encode_pair_forest_initialize_instruction_v1(&initialization).unwrap(),
+                    )],
+                ]
+                .concat(),
+                &["payer"],
+            )
+            .unwrap(),
+        );
+        let rent = b.rent(1768).unwrap();
+        check(
+            b.named(
+                "verifier-buffer",
+                &[
+                    solana_program::system_instruction::create_account_with_seed(
+                        &payer,
+                        &verifiercp,
+                        &payer,
+                        cpseed,
+                        rent,
+                        1768,
+                        &verifier,
+                    ),
+                ],
+                &["payer"],
+            )
+            .unwrap(),
+        );
     }
-    let initialization = PoolInitializationV1 {
-        asset_mint: mint.to_bytes(),
-        token_program: token.to_bytes(),
-        asset_id: M31(77),
-        deployment_domain: [5; 32],
-        verifier_policy: VerifierPolicyV1 {
-            flags: POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY
-                | POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT,
-            registry_program: registry.to_bytes(),
-            registry_authority: [0; 32],
-            policy_binding: [7; 32],
-        },
-    };
-    let mut a = vec![rw(master)];
-    a.extend(lanes.iter().copied().map(rw));
-    a.extend([
-        ro(mint),
-        rw(vault),
-        ro(token),
-        signer(payer, true),
-        ro(Pubkey::default()),
-    ]);
-    check(
-        b.named(
-            "pool-init",
-            &[
-                resources(400000),
-                vec![ix(
-                    pool,
-                    a,
-                    encode_pair_forest_initialize_instruction_v1(&initialization).unwrap(),
-                )],
-            ]
-            .concat(),
-            &["payer"],
-        )
-        .unwrap(),
-    );
-    let cpseed = "wallet2-verifier-checkpoint";
-    let verifiercp = Pubkey::create_with_seed(&payer, cpseed, &verifier).unwrap();
-    let rent = b.rent(1768).unwrap();
-    check(
-        b.named(
-            "verifier-buffer",
-            &[
-                solana_program::system_instruction::create_account_with_seed(
-                    &payer,
-                    &verifiercp,
-                    &payer,
-                    cpseed,
-                    rent,
-                    1768,
-                    &verifier,
-                ),
-            ],
-            &["payer"],
-        )
-        .unwrap(),
-    );
     let source_data = b.account(source, token).unwrap();
     let source_amount = u64::from_le_bytes(source_data[64..72].try_into().unwrap());
-    if source_amount != 0 {
+    if source_amount != 0 && phase == "run" {
         let deposit = aspis_wallet::deposit::deposit_instruction(
             &d,
             [5; 32],
@@ -566,6 +584,30 @@ fn main() {
         let change = &notes[if withdrawal { 3 } else { 2 }];
         let nf = pool_v1_nullifier(&digest(&inputnote["key"]), &digest(&inputnote["salt"]));
         let outlane = pool_v1_pair_forest_output_lane_v1(&nf).unwrap() as usize;
+        if phase == "resume_before_upload" {
+            let prefix = format!("keeper-{spend_index}-");
+            let mut retained: Vec<Value> = fs::read_dir(&private)
+                .unwrap()
+                .filter_map(|e| {
+                    let e = e.unwrap();
+                    if !e.file_name().to_string_lossy().starts_with(&prefix) {
+                        return None;
+                    }
+                    Some(serde_json::from_slice(&fs::read(e.path()).unwrap()).unwrap())
+                })
+                .collect();
+            retained.sort_by_key(|n| n["index"].as_u64().unwrap());
+            for n in retained {
+                let lane = n["lane"].as_u64().unwrap() as usize;
+                assert_eq!(leaves[lane].len() as u64, n["index"].as_u64().unwrap());
+                leaves[lane].push(
+                    PoolV1PairLeafWitnessV1::single_output(cm(&n))
+                        .unwrap()
+                        .leaf_digest()
+                        .unwrap(),
+                );
+            }
+        }
         // Public missing-page failure is observed before proving or funding.
         let before_lane = decode_pool_v1_pair_forest_lane_state_v1(
             &b.account(lanes[outlane], pool).unwrap(),
@@ -790,7 +832,7 @@ fn main() {
         // Direct baseline: same public/witness compilation, fresh OS nonce seeds,
         // separate fresh reservations in the SAME per-device ledger, no broadcast.
         let mut session =
-            session::PaymentSession::approve(&mut b, prepared, payer, 100_000_000, 2).unwrap();
+            session::PaymentSession::approve(&mut b, prepared, payer, 2_000_000_000, 2).unwrap();
         let started = Instant::now();
         let mut artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
         let wallet_seconds = started.elapsed().as_secs_f64();

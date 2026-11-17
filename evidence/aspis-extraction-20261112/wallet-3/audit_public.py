@@ -51,7 +51,10 @@ assert len(terminals)==3
 assert terminals[0][1]==terminals[1][1] and terminals[0][2] is not None and terminals[1][2] is None
 assert terminals[2][2] is None
 approvals=len(list(public.glob('session-approval-*.json')))
-assert approvals==2
+assert approvals==3
+approval_records=[json.loads(p.read_text()) for p in public.glob('session-approval-*.json')]
+assert sum(v['allowance']==100_000_000 for v in approval_records)==1
+assert sum(v['allowance']==2_000_000_000 for v in approval_records)==2
 fundings=sum(record['label'].startswith('session-funding-') for _,record,_ in transactions)
 assert fundings==3
 report=dict(status='target not yet established',transactions=sum(final is not None for _,_,final in transactions),local_unsigned_or_unsent_records=sum(final is None for _,_,final in transactions),patterns_checked=patterns,

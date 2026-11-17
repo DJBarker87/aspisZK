@@ -719,15 +719,53 @@ mod tests {
     }
     #[test]
     fn keeper_missing_page_stops_before_funding_and_upload() {
-        let (a, d, n, k, mut m) = fixture();
-        m.public_accounts.pop();
-        let before = m.trace.len();
-        assert_eq!(
-            run(&mut m, a, &d, &n, &k),
-            Err(Error::OutputLaneUnprovisioned)
-        );
-        assert_eq!(m.trace.len(), before);
-        assert_eq!(m.approvals, 0);
+        for transfer in [false, true] {
+            let (a, d, n, k, mut m) = fixture();
+            let mut request = *a.request();
+            if transfer {
+                if let PoolV1PairForestTerminalPaymentV1::Withdrawal(p) = request.public {
+                    request.public = PoolV1PairForestTerminalPaymentV1::PrivateTransfer(
+                        PoolV1PrivateTransferPublicV1 {
+                            pool: p.pool,
+                            deployment_domain: p.deployment_domain,
+                            anchor_sequence: p.anchor_sequence,
+                            anchor_root: p.anchor_root,
+                            nullifier: p.nullifier,
+                            asset_id: p.asset_id,
+                            recipient_commitment: p.change_commitment,
+                            change_commitment: p.change_commitment,
+                        },
+                    );
+                }
+            }
+            let a = crate::spend::test_artifact(request, m.proof.clone());
+            m.public_accounts.pop();
+            let before = m.trace.len();
+            let result = submit(
+                &mut m,
+                a,
+                &d,
+                Pubkey::new_from_array([14; 32]),
+                Pubkey::new_from_array([15; 32]),
+                if transfer {
+                    Some(Delivery {
+                        opening: &n,
+                        viewing_key: &k,
+                    })
+                } else {
+                    None
+                },
+                Delivery {
+                    opening: &n,
+                    viewing_key: &k,
+                },
+                &terminal_resources(1_400_000).unwrap(),
+                1_000_000,
+            );
+            assert_eq!(result, Err(Error::OutputLaneUnprovisioned));
+            assert_eq!(m.trace.len(), before);
+            assert_eq!(m.approvals, 0);
+        }
     }
     #[test]
     fn b1_submission_one_approval_upload_readback_terminal_close_refund() {
