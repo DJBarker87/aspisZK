@@ -129,6 +129,17 @@ The deployable verifier embeds Pool 4hxEyoU8… and registry 9pWwAcBg…, the co
   - Record: `CUTOVER-X20.md` and `refine/REBUILD-X20.md`.
   - The unbound path for the three R-BIND record modules is `env/x20/lean_path_unbound.txt` (sha256 3b092fc9…), with hard links in place of symlinks; it was landed at the merge after e5c6d4de07d (rebuild round 11). With it, every landed module apart from the four tooling exclusions has a committed path, free of symlinks, that it compiles on.
   - The previous environment (p0/lead/lean_path_*_bind.txt) is retired and kept.
+- **X21 cutover (17 November 2026, evening; pin 25693841f3e, future-version 82eec21031a).**
+  - Pool-dependent modules: the environment of record is `env/x21/lean_path_{joint,pool_bind,verifier_bind}.txt`
+    (sha256 f622813c…) and `env/x21/lean_path_unbound.txt` (4e3c808f…), sealed by env/x21/SHA256SUMS. Program objects
+    are at W/x21env/joint/out, against W/x20/aeneas-objs. All REBUILD-X20 roots are excluded, so a Pool-dependent landed
+    module resolves only after it is re-compiled in X21 (guard test in evidence/aspis-extraction-20261112/x21-env/).
+  - Every landed module that reaches AspisX2 counts for the new pin only once it has a clean X21 compile. Until then it
+    stands for the pre-R3A Pool emission. The landing checker reports X21 compiles from now on.
+  - Verifier-only modules keep their X20 compiles. The verifier emission is byte-identical, and its program objects are
+    reused by hard-link reference.
+  - Re-key passes: the soundness lead does Stream A (P1-ACC, VAULT-CONFIG and other importers of the 18 changed-path
+    functions); the one-transaction lead does STATE.
   - The verifier and Pool emissions can now be imported into one Lean environment.
 - Compilers (compiler trust class):
   - The emission's MIR comes from Charon's rustc: toolchain nightly-2026-09-17, `rustc 1.100.0-nightly (923c95cdf 2026-09-16)` (RUSTUP_TOOLCHAIN in the run's MANIFEST.json; version read on the host).
