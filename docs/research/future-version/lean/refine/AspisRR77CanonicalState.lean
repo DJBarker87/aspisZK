@@ -51,7 +51,7 @@ theorem actual_reseed (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     RawCutLiteralStateSuccessor.reseed_payload_state H _ b]
   have statement : (LiteralTranscript.erasePrefix
       ((LiteralByteProtocol.protocol D).transcript H x pf 26)).statement = x := by
-    exact FS2.transcript_statement _ H x pf 26
+    exact AspisRows40.Literal.transcript_statement _ H x pf 26
   rw [statement]
   simp only [OpeningReseedFrame.addr,UnifiedSampler.absorb,absorbA,advanceA,Addr.toBytes_ofBytes]
   rfl
