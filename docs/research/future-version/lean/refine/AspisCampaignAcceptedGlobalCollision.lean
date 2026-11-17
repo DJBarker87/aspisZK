@@ -50,9 +50,9 @@ theorem context_merkle_reads_model
   simp only [FS2.Duplex.Read,List.map_append,List.mem_append]
   apply Or.inr
   rw [input_image_transcript D pub proof input mpub parsed stored statementFinal same H 40,stored]
-  simpa only [AspisR33.dV_aspisR33,if_pos (And.intro guard
-    (Messages.transcript_length D X mpub _ parsed H 40)),reached,ctx.2.2.2.1,
-    eval_bind,eval,List.append_nil] using read
+  unfold AspisR33.dV_aspisR33
+  rw [if_pos ⟨guard,Messages.transcript_length D X mpub _ parsed H 40⟩,reached,ctx.2.2.2.1]
+  simpa only [FS2.Duplex.Read,eval_bind,eval,List.append_nil] using read
 
 /-- Source-derived duplicate collision is an equal-output/distinct-input
 pair in the GLOBAL log charged by the existing kappa, at Q+1111*k. -/
