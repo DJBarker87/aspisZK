@@ -1125,7 +1125,8 @@ library roots; no retired lane overlay appears.
 [ROUND10-REUSE](VAULT-CONS-ROUND10-REUSE.json) freshly hashes all **1,380**
 accepted round-7 host fingerprints: **all match**, including the complete
 round-13 dependency objects, unchanged G1/raw trace modules, sealed program
-roots and raw emissions. Six new source/flat-object fingerprints are added.
+roots and raw emissions. Six new source/flat-object fingerprints are added. The measured lane footprint
+is 3,745,225 bytes (below 3 GB).
 Pool emission remains **4d5140e0925**, pin **25693841f3e**. Raw Pool Funs/Types
 hashes remain `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc`
 and `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`.
