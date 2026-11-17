@@ -46,7 +46,7 @@ theorem accepted_paths (D : LiteralByteProtocol.Decoder)
   obtain ⟨_,_,p,q,_,parsed,query,merkle,_,_⟩ :=
     AspisR33.accepted_detailsSR33 _ _ _ H (AspisR33.Run.accepted40 D F H accept40)
   have stored : (AspisR33.Run.input F H).stored = (eval H P).2.forgery.stored := by
-    simp only [F,forgeryProgram,eval_bind,eval]
+    simp only [AspisR33.Run.input,F,forgeryProgram,eval_bind,eval]
   refine ⟨p,q,?_,?_⟩
   · rw [← stored]
     exact (parsedS _ _ p parsed).1
