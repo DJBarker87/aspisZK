@@ -88,7 +88,7 @@ theorem pinned_public_parse : SemanticPublicWire.parsePublic publicBytes = some 
 end AspisRefine.Pinned
 '''
 atoms=re.findall(r'def (publicEncodingAtom[0-9]+) :',s)
-s=s.replace('with_unfolding_all simpa only [publicEncoding,List.append_assoc]', 'rw [publicAsset_bytes,hi]\n  simpa only [publicEncoding,'+','.join(atoms)+',List.append_assoc]')
+s=s.replace('with_unfolding_all simpa only [publicEncoding,List.append_assoc] using publicEncoding_eq', 'rw [publicAsset_bytes,hi,← publicEncoding_eq]\n  simp only [publicEncoding,'+','.join(atoms)+',List.append_assoc]\n  repeat first | rfl | apply congrArg₂ List.append')
 p=out/'AspisPinnedPublicParse.lean'
 if check:assert p.read_text()==s
 else:p.write_text(s)
