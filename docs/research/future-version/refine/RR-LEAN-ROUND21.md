@@ -583,3 +583,527 @@ review_landing.py at cc80e435305: 3/3 clean.
 Tenth table row, named: PublicHybridLawFixed. The abort toy lacks its operational-family attachment, so the satisfier is privacy-side conformance. The record is right not to claim that the toy fails it mathematically: unsupported is not refuted.
 Remaining: the actual parser/classifier attachment, the mixed fresh-root KS bound, reuse composition, and the RR_honest per-query endpoint, whose #check is to be mapped to the guard table.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 22 — parsed final-transcript attachment (partial)
+
+Merged `origin/future-version` first: already up to date at
+`d516f7227a2` on `aspis/rr-lean-20261116`. Read the complete parent AGENTS.md,
+the round-21 lead review and host `p0/rr/LEAD-NOTES.md`. OLD environment
+retained, Lean 4.36.0-rc2, rr overlay then corrected bind then env/x6 and the
+pinned verifier. The four emission hashes passed `check_env.sh`. Forty local
+RR dependency-closure source hashes match the reused host sources
+(ROUND22-ENV.json). New Lean modules only; no existing Lean, guard, model,
+Rust, emission, Aeneas or library file changed.
+
+This is a partial result. Tasks 3 and 4 are NOT established. There is no new
+RR_honest endpoint or normalized security claim. The following attachment
+facts are MODEL / generic interpreter theorems, not emitted-code refinements
+or a complete RR experiment transport.
+
+### Exact established claims
+
+1. `FinalTranscriptClassifier.attach_hit` retains the actual final transcript
+   in a classifier: the decoded prefix must equal the exact preceding rounds,
+   and the decoded message AND challenge must be the next pair in that SAME
+   transcript. `hit_reaches_attached_scan` proves that a hit on that transcript
+   reaches a site of the KS library's own scan, with this full attachment
+   retained. This strengthens the old unfiltered hit conclusion, without
+   assuming coverage of a separately supplied selector.
+2. `ParsedClassifierAttachment.parsedRoots` reads `parseSummed stored` and
+   takes exactly committed-root slots 0, 1 and 2. Parse failure gives `[]`;
+   `accepted_parser` proves that the OLD terminal model decision's acceptance
+   supplies a successful parse, stored-wire equality, semantic-prefix alignment
+   and six certificate-record alignments. It does not assert source acceptance
+   or acceptance of an arbitrary separately supplied transcript.
+3. `selected_iff` gives BOTH directions of the exact final selection. Its sites
+   are drawn from `scan decFinal 0 h.table (call.log ++ after)`, filtered by
+   `site.index < call.log.length` and by the library's own `bfollow` completion
+   on the final transcript. There is no free selector, root list or target-byte
+   observer: target bytes and roots come from the supplied final `Input`.
+   `attached_site_selected` transfers an attached classifier hit to this
+   selection at the SAME site, index and pre-answer table.
+4. `final_hit_selected` instantiates the generic attachment with the actual
+   OLD 40-row charged-run protocol, classifier `bad decodePairS`, and its exact
+   transcript. It retains the existing `Decodes40` library contract. The
+   protocol's read and chains contracts are discharged by `charged_reads` and
+   `chains_read`. Its conclusion retains `OnTranscript` inside the site's
+   classifier; it is not merely an existential hit somewhere in the log.
+5. `reused_iff` / `fresh_iff` identify the existing root-split event with these
+   SAME parsed roots, including mixed-root proofs. They do not bound reuse.
+6. `final_simulator_hit_collision` sends a final-attached hit whose start lies
+   in the S call to `Coll iv Q r`, using `SourcePathsFixed` and the existing
+   guarded `DecoderPathsFixed` on this EXPLICIT final observer. All source/log
+   and freshness premises remain visible. This is a deterministic event
+   inclusion, not the mixed fresh-root KS probability estimate.
+
+### Suffix and domain audit
+
+The final selection must retain later reads. A decoder starting in an S call
+may finish through the adversary/verifier suffix after that call. A draft
+selection using only `call.log` was replaced BEFORE landing with
+`call.log ++ after`. Selection keeps only starts inside the call, while
+`bfollow` sees the full remaining suffix. The separation proof establishes
+that the indexed call read and pre-answer table agree with those at the
+extended scan's site. It never treats the S call suffix as the complete log.
+This correction was not a source counterexample; no false target theorem was
+claimed or weakened.
+
+Before: round 21's `canonicalFinal` replaces a free parsed observer's selection
+by ALL fresh successful decode starts. After: the new `finalObserver` obtains
+target/roots from `Input`/`parseSummed` and filters canonical starts by their
+completion on the exact final transcript. These are DIFFERENT selected domains.
+An old `DecoderPathsFixed` instance on an arbitrary observer is NOT transported
+silently, nor is a new instance inferred from `DecoderAdmissible parsed parsed`.
+The precise new guarded instance appears in `final_simulator_hit_collision`.
+It remains a source/conformance obligation, as the fixed Prop always was.
+In particular the full S canonical scan is NOT asserted empty: S can decode its
+own different transcript even when the final forgery has fresh roots.
+
+`after`, `input` and `whole` are DATA and may be selected after the complete
+run. The specialization `final_hit_selected` fixes `whole` to the actual OLD
+charged transcript. No theorem yet identifies every serving-call cut in the
+operational H interpreter with that charged-run representation. The universal
+protocol lemma does not prove that missing execution join.
+
+### Every new Prop binder against the authoritative guard table
+
+| Theorem, binder | Guard row / existing domain justification | Status |
+|---|---|---|
+| attach_hit: split, hit | List decomposition and classifier-hit theorem domain; no simulator premise. | Discharged from final transcript in hit_reaches_attached_scan. |
+| hit_reaches_attached_scan: reads, chains, decodes | Existing KS library contracts from StartChargeHit.hit_implies_chain, unchanged; no arbitrary hit-coverage callback. | reads/chains discharged in final_hit_selected; Decodes40 retained. |
+| same: hit | Exact final classifier-hit event whose attachment is proved. | Event restriction, not a security assumption. |
+| accepted_parser: accept | Acceptance of dV_aspis on the SAME stored bytes, transcript, last message and H. | Model domain; source acceptance join not claimed. |
+| mem_parsedRoots, selected_iff, reused_iff, fresh_iff | No Prop hypotheses. | Proved model identities. |
+| attached_site_selected: member, within, hit | Canonical library scan membership, location in call, and exact final classifier-hit event. | Theorem domain; selected_iff proves selector coverage. |
+| final_hit_selected: decodes | Existing named KS Decodes40 contract, on the SAME charged run and H. | Retained, not claimed from simulator scope. |
+| same: hit | Actual OLD charged-run final-transcript classifier-hit event. | Event restriction. |
+| final_simulator_hit_collision: source | SourcePathsFixed, guarded by wrong_source_root_fails in the round-19 table. | Retained; concrete client instance open. |
+| same: decoder | DecoderPathsFixed on finalObserver input whole h after, guarded by missing_decoder_path_fails and erased_selection_not_admissible. | Retained on explicit new domain; actual source instance open. |
+| same: supported, positive | Positive-support domain of SourcePathsFixed, unchanged from rounds 20–21. | Retained domain. |
+| same: consistent | Existing full-log oracle consistency contract. | Ordinary Program logs have FS.eval_consistent; no programmed-log law inferred. |
+| same: budget | Existing full-log firstReads bound, INCLUDING S and verifier work. | Retained; Q is not adversary-only. |
+| same: complete | Existing chronological assembly contract (h.log ++ call.log).Sublist r.1. | Retained; concrete serving-call join open. |
+| same: fresh | All parsed final roots absent from this call's drawn roots. | Requested fresh-root event; fresh_iff relates to root split when produced is the complete union. |
+| same: member, within, hit | Exact extended canonical site, location inside the S call, and its final-attached hit. | Event domain, no additional simulator Prop. |
+
+All other binders are DATA or mathematical typeclasses. No new simulator Prop,
+trust axiom, conclusion-carrying structure or unguarded probability premise
+was introduced. S6PrimeFixed, DrawsFresh, DrawsCausal, the conditional provider
+law and the public hybrid law have NOT been discharged or replaced here;
+the accepted earlier separation/capMax work is reused, not re-proved under a
+smaller premise list. The new separation consumes the same stronger guarded
+path rows as round 20. The round-19 guard table and its current-status entries
+remain authoritative. No new concrete privacy/client conformance is claimed.
+
+### Tasks 3–4 and the next theorem
+
+The missing theorem is a causal first-hit mass bound for the final-attached
+classifier in the SAME complete mixed H interpreter, restricted to fresh
+parsed roots. The deterministic inclusion for S-origin starts is now stated
+with the explicit parser/classifier observer and full completion suffix, but
+it does not make its future-dependent selection a causal per-node charge.
+The old `WeightedReadsBound` theorem charges all potential starts; passing a
+fresh-root-restricted ledger to it would be invalid. No such substitution or
+new premise bounding mixed KSFail was added.
+
+Still needed: the full serving-call/charged-run event transport; a causal
+origin-sensitive first-hit mass argument; the extractor failure/constants
+join; composition with the existing reuse envelope; then the RR_honest
+absolute and normalized endpoint with its complete guard-table #check audit.
+Thus the per-query claim without Q_H >= Q_P*c is NOT certified by this round.
+The old total-budget result is unchanged, with B = Q_H + Q_P*(c_P+c_S).
+
+Retain exactly m=88 ORIGINAL indices for future reuse assembly: it
+upper-bounds the pulled-back opened set. The S2+ at-most-66 leaf points do not
+replace the folded pullback's at-most-88 original indices. No tightened count,
+exactly-88 distinctness claim, reuse composition or numerical row was added.
+
+### Validation and failed approaches
+
+Every compile used a fresh attempt, checked HOLD before launch, ran alone via
+FV_CAP_G=8 fv_slot.sh, and used `lean -j1 -M7000 -DElab.async=false` with the
+OLD corrected bind-first LEAN_PATH. Exact commands, revision, source hashes,
+exit, wall, peak RSS, swaps, cgroup admission/limits/events and complete
+#print axioms/#check output are in ROUND22-COMPILES.json. Final source hashes
+and successful attempts are in ROUND22-FINAL.json. Only propext,
+Classical.choice and Quot.sound appear in final theorem axiom sets; no emitted
+external is used by these model facts.
+
+Two parser drafts were interrupted by this lane (exit 130), at 66.84 s and
+44.45 s, while isolating elaboration. Subsequent diagnostics isolated the slow
+step to definitional reduction of GenericNoHit.hitFrom / AspisAcceptance.bad
+on the concrete 40-row transcript. The replacement uses symbolic theorem
+applications with those definitions locally irreducible; the final hit bridge
+compiles in seconds without raising any limit. Failed namespace, simplifier,
+row-count conversion and duplicate-declaration diagnostics are preserved.
+No memory kill or swap occurred. No failed object was promoted to the cache.
+The final dependent hit and separation modules were recompiled after the
+parser source changed; no unchanged full regression was repeated.
+
+Reused compiled predecessors by reference after source-hash matching; no cold
+dependency build, package-wide replay, frozen-manifest replay, Rust/SBF/runtime
+or adversarial suite ran. These are focused model compiles, not a coherent
+release-artifact rebuild.
+
+| Final target | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| AspisRRFinalTranscriptClassifier | RR22-classifier-3 | 0 | 0:04.90 | 4391416 | 0 |
+| AspisRRParsedClassifierAttachment | RR22-parser-6 | 0 | 0:03.33 | 4395884 | 0 |
+| AspisRRFinalHitAttachment | RR22-hit-4 | 0 | 0:05.04 | 4390136 | 0 |
+| AspisRRParsedClassifierSeparation | RR22-separation-2 | 0 | 0:03.83 | 4392600 | 0 |
+
+### Full new statements and source lines
+
+The following source listings give every declaration, complete hypothesis
+list and proof. Limits and guard-row meanings are audited above.
+
+#### AspisRRFinalTranscriptClassifier.lean
+
+SHA256 `ad06e45366fe7f89ad7a0620a11a29081f95589bd0c91e625e9da2a9ece0ba21`.
+
+```lean
+  1 import AspisRRKSSelectedScan
+  2 import StartChargeHit
+  3
+  4 /-! Keep the actual final transcript in the classifier, rather than replacing
+  5 its first hit by a hit on any successfully decoded transcript in the log.
+  6 These are pointwise model facts, valid for arbitrary logs and oracle laws. -/
+  7 set_option autoImplicit false
+  8 noncomputable section
+  9 namespace AspisRR.FinalTranscriptClassifier
+ 10 open FS FS2 R0C.V3 AspisV8PairedCommitment
+ 11 open AspisV8R19.MemoizedProgramLaw
+ 12 open AspisR1
+ 13
+ 14 variable {X M C I A Y : Type}
+ 15
+ 16 /-- Exact prefix, message AND challenge of the final transcript. -/
+ 17 def OnTranscript (x : X) (whole : List (M × C))
+ 18     (p : Prefix X M C) (m : M) (c : C) : Prop :=
+ 19   ∃ pre rest, whole = pre ++ (m,c)::rest ∧ p = ⟨x,pre⟩
+ 20
+ 21 def attached (bad : Prefix X M C → M → C → Prop)
+ 22     (x : X) (whole : List (M × C))
+ 23     (p : Prefix X M C) (m : M) (_t : Table I A) (c : C) : Prop :=
+ 24   bad p m c ∧ OnTranscript x whole p m c
+ 25
+ 26 theorem attach_hit (bad : Prefix X M C → M → C → Prop)
+ 27     (x : X) (whole prev rs : List (M × C))
+ 28     (split : whole = prev ++ rs)
+ 29     (hit : GenericNoHit.hitFrom bad x prev rs) :
+ 30     GenericNoHit.hitFrom (fun p m c => bad p m c ∧ OnTranscript x whole p m c)
+ 31       x prev rs := by
+ 32   induction rs generalizing prev with
+ 33   | nil => exact hit
+ 34   | cons mc rest ih =>
+ 35     rcases mc with ⟨m,c⟩
+ 36     rcases hit with head | tail
+ 37     · exact Or.inl ⟨head,prev,rest,split,rfl⟩
+ 38     · apply Or.inr
+ 39       apply ih (prev ++ [(m,c)]) _ tail
+ 40       simpa only [List.append_assoc, List.singleton_append] using split
+ 41
+ 42 /-- The exact final-transcript hit reaches a site of the KS library's own
+ 43 scan. The decoded completion at that SAME site is the final prefix, message
+ 44 and challenge. No independently supplied final selector is used. -/
+ 45 theorem hit_reaches_attached_scan [DecidableEq I] [Inhabited A] [Fintype A]
+ 46     {W Pf : Type} (pr : FS2.Protocol X M C W Pf I A)
+ 47     (bad : Prefix X M C → M → C → Prop) (dec : Dec X M C I A Y)
+ 48     (H : I → A) (v : View I A ((X × Pf) × Bool))
+ 49     (reads : ∀ n a, n < pr.r → firstCell (pr.chain H v.2.1.1 v.2.1.2 n) = some a →
+ 50       a ∈ v.1.map Prod.fst)
+ 51     (chains : FS2.ChainsRead pr)
+ 52     (decodes : ∀ n a, n < pr.r → firstCell (pr.chain H v.2.1.1 v.2.1.2 n) = some a →
+ 53       ∃ own pend g, dec a (tableBefore emptyTable v.1 a) = some (own,pend,g) ∧
+ 54         bfollow g (traceFrom v.1 a) own pend (tableBefore emptyTable v.1 a) =
+ 55           some (pr.transcript H v.2.1.1 v.2.1.2 n, pr.msg v.2.1.2 n,
+ 56             pr.chal H v.2.1.1 v.2.1.2 n))
+ 57     (hit : GenericNoHit.hitFrom bad v.2.1.1 []
+ 58       (pr.transcript H v.2.1.1 v.2.1.2 pr.r).rounds) :
+ 59     ∃ s ∈ KSSelectedScan.scan dec 0 emptyTable v.1,
+ 60       KSSelectedScan.siteHit dec
+ 61         (attached bad v.2.1.1 (pr.transcript H v.2.1.1 v.2.1.2 pr.r).rounds) s := by
+ 62   apply (KSSelectedScan.hit_iff _ _ 0 _ _).mp
+ 63   exact StartChargeHit.hit_implies_chain pr
+ 64     (fun p m c => bad p m c ∧ OnTranscript v.2.1.1
+ 65       (pr.transcript H v.2.1.1 v.2.1.2 pr.r).rounds p m c)
+ 66     dec H v reads chains decodes
+ 67     (attach_hit bad _ _ [] _ (List.nil_append _).symm hit)
+ 68
+ 69 #check @attach_hit
+ 70 #print axioms attach_hit
+ 71 #check @hit_reaches_attached_scan
+ 72 #print axioms hit_reaches_attached_scan
+ 73 end AspisRR.FinalTranscriptClassifier
+ 74 end
+```
+
+#### AspisRRParsedClassifierAttachment.lean
+
+SHA256 `8d03d65ecb70d11ed582afdfafa06128547b1b4026fa0d772977f433cd8dc6de`.
+
+```lean
+  1 import AspisRRFinalTranscriptClassifier
+  2 import AspisRRRootSplit
+  3
+  4 /-! OLD model parser/classifier attachment. The input is the final forgery,
+  5 not an S reply. Roots are read from parseSummed and selection is a filter of
+  6 the library scan by its own bfollow completion on the exact final transcript.
+  7 This supplies no source-path instance or mixed programmed-oracle law. -/
+  8 set_option autoImplicit false
+  9 noncomputable section
+ 10 namespace AspisRR.ParsedClassifierAttachment
+ 11 open FS FS2 R0C.V3 AspisV8PairedCommitment
+ 12 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+ 13 open AspisV8R19.MemoizedProgramLaw
+ 14 open AspisR1 OraclePortStoredExperimentC4
+ 15 open AspisRR.Fixed AspisRR.KSSelectedScan AspisRR.FinalTranscriptClassifier
+ 16 attribute [local instance] Classical.propDecidable
+ 17 attribute [local irreducible] AspisOneTx.parseSummed OraclePortBatchDraft.committedRoot
+ 18
+ 19 def parsedRoots (stored : Bytes) : List State :=
+ 20   match AspisOneTx.parseSummed stored with
+ 21   | none => []
+ 22   | some p => (List.range 3).map (OraclePortBatchDraft.committedRoot p)
+ 23
+ 24 theorem mem_parsedRoots (stored : Bytes) (root : State) :
+ 25     root ∈ parsedRoots stored ↔ ∃ p, AspisOneTx.parseSummed stored = some p ∧
+ 26       ∃ k < 3, OraclePortBatchDraft.committedRoot p k = root := by
+ 27   unfold parsedRoots
+ 28   cases hp : AspisOneTx.parseSummed stored with
+ 29   | none =>
+ 30     constructor
+ 31     · intro member
+ 32       exact False.elim (List.not_mem_nil member)
+ 33     · rintro ⟨p,parsed,_⟩
+ 34       cases parsed
+ 35   | some p =>
+ 36     constructor
+ 37     · intro member
+ 38       obtain ⟨k,bound,equal⟩ := List.mem_map.mp member
+ 39       exact ⟨p,rfl,k,List.mem_range.mp bound,equal⟩
+ 40     · rintro ⟨p',parsed,k,bound,equal⟩
+ 41       have same : p = p' := Option.some.inj parsed
+ 42       subst p'
+ 43       exact List.mem_map.mpr ⟨k,List.mem_range.mpr bound,equal⟩
+ 44
+ 45
+ 46 /-- Successful model decision pins the parser and all three roots, including
+ 47 alignment of the semantic prefix and the six certificate records. -/
+ 48 theorem accepted_parser (stored : Bytes) (tr : RawCutTranscriptRun.ErasedPrefix)
+ 49     (m : RawCutTranscriptRun.ErasedMessage) (H : Bytes → State)
+ 50     (accept : (eval H (AspisOneTx.dV_aspis stored tr m)).2 = true) :
+ 51     ∃ p, AspisOneTx.parseSummed stored = some p ∧ p.wire = stored ∧
+ 52       AspisR1.OraclePortCompactDraft.Aligned p (AspisOneTx.take33 tr) ∧
+ 53       AspisOneTx.AlignedCert p tr ∧
+ 54       parsedRoots stored = (List.range 3).map (OraclePortBatchDraft.committedRoot p) := by
+ 55   obtain ⟨_,_,p,q,i,reached,_,_,_,_⟩ := AspisOneTx.accepted_detailsS stored tr m H accept
+ 56   obtain ⟨parsed,wire,alignment,cert⟩ := AspisOneTx.parsedS stored tr p reached
+ 57   exact ⟨p,parsed,wire,alignment,cert,by simp only [parsedRoots,parsed]⟩
+ 58
+ 59
+ 60 def transcriptSite (x : Public) (whole : List (LiteralTranscript.Message × LiteralTranscript.Challenge))
+ 61     (s : Site Bytes State) : Prop :=
+ 62   siteHit AspisRows40.FinalStarts.decFinal (fun p m _t c => OnTranscript x whole p m c) s
+ 63
+ 64 /-- No parallel address/decode selection: filter the canonical KS sites by
+ 65 their actual decoder completion, retaining the canonical chronological index. -/
+ 66 def finalObserver (input : Input)
+ 67     (whole : List (LiteralTranscript.Message × LiteralTranscript.Challenge))
+ 68     (h : History) (after : List (Bytes × State)) : FinalObserver := fun call =>
+ 69   ⟨input.statement.pubBytes, parsedRoots input.stored,
+ 70     (((scan AspisRows40.FinalStarts.decFinal 0 h.table (call.log ++ after)).filter
+ 71       (fun s => s.index < call.log.length ∧ transcriptSite input.statement whole s)).map Site.index).toFinset⟩
+ 72
+ 73 theorem selected_iff (input : Input)
+ 74     (whole : List (LiteralTranscript.Message × LiteralTranscript.Challenge))
+ 75     (h : History) (after : List (Bytes × State)) (call : CallRecord) (i : Nat) :
+ 76     i ∈ (finalObserver input whole h after call).selected ↔
+ 77       ∃ s ∈ scan AspisRows40.FinalStarts.decFinal 0 h.table (call.log ++ after),
+ 78         s.index < call.log.length ∧ transcriptSite input.statement whole s ∧ s.index = i := by
+ 79   simp only [finalObserver, List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq]
+ 80   constructor
+ 81   · rintro ⟨s,⟨member,within,site⟩,index⟩
+ 82     exact ⟨s,member,within,site,index⟩
+ 83   · rintro ⟨s,member,within,site,index⟩
+ 84     exact ⟨s,⟨member,within,site⟩,index⟩
+ 85
+ 86
+ 87 theorem attached_site_selected (input : Input)
+ 88     (whole : List (LiteralTranscript.Message × LiteralTranscript.Challenge))
+ 89     (h : History) (after : List (Bytes × State)) (call : CallRecord) (s : Site Bytes State)
+ 90     (member : s ∈ scan AspisRows40.FinalStarts.decFinal 0 h.table (call.log ++ after))
+ 91     (within : s.index < call.log.length)
+ 92     (hit : siteHit AspisRows40.FinalStarts.decFinal
+ 93       (attached (AspisAcceptance.bad AspisOneTx.decodePairS) input.statement whole) s) :
+ 94     s.index ∈ (finalObserver input whole h after call).selected := by
+ 95   apply (selected_iff input whole h after call s.index).mpr
+ 96   rcases hit with ⟨own,pend,g,p,m,c,decoded,follow,_,onFinal⟩
+ 97   exact ⟨s,member,within,⟨own,pend,g,p,m,c,decoded,follow,onFinal⟩,rfl⟩
+ 98
+ 99
+100 /-- Exact parser-level root split; no 66/88 coverage conversion occurs here. -/
+101 theorem reused_iff (produced : Run → List State) (r : Run) :
+102     RootSplit.Reused produced r ↔
+103       ∃ root ∈ parsedRoots r.2.1.forgery.stored, root ∈ produced r := by
+104   constructor
+105   · rintro ⟨p,parsed,k,bound,member⟩
+106     exact ⟨_,(mem_parsedRoots _ _).mpr ⟨p,parsed,k,bound,rfl⟩,member⟩
+107   · rintro ⟨root,parsed,member⟩
+108     obtain ⟨p,hp,k,bound,equal⟩ := (mem_parsedRoots _ _).mp parsed
+109     exact ⟨p,hp,k,bound,equal.symm ▸ member⟩
+110
+111
+112 /-- The fresh-root event is exactly the negation of the existing reused-root
+113 branch, using the same parser and the same three stored roots. -/
+114 theorem fresh_iff (produced : Run → List State) (r : Run) :
+115     ¬ RootSplit.Reused produced r ↔
+116       ∀ root ∈ parsedRoots r.2.1.forgery.stored, root ∉ produced r := by
+117   constructor
+118   · intro fresh root member reused
+119     exact fresh ((reused_iff produced r).mpr ⟨root,member,reused⟩)
+120   · intro fresh reused
+121     obtain ⟨root,member,reused⟩ := (reused_iff produced r).mp reused
+122     exact fresh root member reused
+123
+124 #check @fresh_iff
+125 #print axioms fresh_iff
+126
+127 #check @accepted_parser
+128 #print axioms accepted_parser
+129 #check @selected_iff
+130 #print axioms selected_iff
+131 #check @attached_site_selected
+132 #print axioms attached_site_selected
+133 #check @reused_iff
+134 #print axioms reused_iff
+135
+136 #print axioms mem_parsedRoots
+137 end AspisRR.ParsedClassifierAttachment
+138 end
+```
+
+#### AspisRRFinalHitAttachment.lean
+
+SHA256 `88324f0ff3c55fe6bbd5ca11283ba7ab036c9aa2ab86e162d5f47a2ccdc9b801`.
+
+```lean
+  1 import AspisRRParsedClassifierAttachment
+  2 import AspisRec40CleanRun
+  3 set_option autoImplicit false
+  4 noncomputable section
+  5 namespace AspisRR.ParsedClassifierAttachment
+  6 open FS FS2 R0C.V3 AspisV8PairedCommitment
+  7 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+  8 open AspisV8R19.MemoizedProgramLaw
+  9 open AspisR1 OraclePortStoredExperimentC4
+ 10 open AspisRR.KSSelectedScan AspisRR.FinalTranscriptClassifier
+ 11 attribute [local irreducible] AspisRows40.Protocol.protocol AspisRec40.ChargePrefix.charged
+ 12   GenericNoHit.hitFrom AspisAcceptance.bad
+ 13 /-- Specialization to the actual OLD charged-run final transcript. The
+ 14 existing Decodes40 library contract is retained, not replaced by coverage. -/
+ 15 theorem final_hit_selected (D : LiteralByteProtocol.Decoder) (P : Prover)
+ 16     (H : Bytes → State)
+ 17     (decodes : AspisRec40.CleanRun.Decodes40 D H
+ 18       (eval H (AspisRec40.ChargePrefix.charged D P)))
+ 19     (hit : GenericNoHit.hitFrom (AspisAcceptance.bad AspisOneTx.decodePairS)
+ 20       (eval H (AspisRec40.ChargePrefix.charged D P)).2.1.1 []
+ 21       ((AspisRows40.Protocol.protocol D).transcript H
+ 22         (eval H (AspisRec40.ChargePrefix.charged D P)).2.1.1
+ 23         (eval H (AspisRec40.ChargePrefix.charged D P)).2.1.2 40).rounds) :
+ 24     ∃ s ∈ scan AspisRows40.FinalStarts.decFinal 0 emptyTable
+ 25         (eval H (AspisRec40.ChargePrefix.charged D P)).1,
+ 26       siteHit AspisRows40.FinalStarts.decFinal
+ 27         (attached (AspisAcceptance.bad AspisOneTx.decodePairS)
+ 28           (eval H (AspisRec40.ChargePrefix.charged D P)).2.1.1
+ 29           ((AspisRows40.Protocol.protocol D).transcript H
+ 30             (eval H (AspisRec40.ChargePrefix.charged D P)).2.1.1
+ 31             (eval H (AspisRec40.ChargePrefix.charged D P)).2.1.2 40).rounds) s := by
+ 32   have connected := hit_reaches_attached_scan (AspisRows40.Protocol.protocol D)
+ 33     (AspisAcceptance.bad AspisOneTx.decodePairS) AspisRows40.FinalStarts.decFinal H
+ 34     (eval H (AspisRec40.ChargePrefix.charged D P))
+ 35     (fun n a hn hf => AspisRec40.CleanRun.charged_reads D P H n a (by simpa only [AspisRows40.Protocol.protocol_r] using hn) hf)
+ 36     (AspisRec40.CleanRun.chains_read D)
+ 37     (fun n a hn hf => decodes n a (by simpa only [AspisRows40.Protocol.protocol_r] using hn) hf)
+ 38     (by simpa only [AspisRows40.Protocol.protocol_r] using hit)
+ 39   simpa only [AspisRows40.Protocol.protocol_r] using connected
+ 40
+ 41 #check @final_hit_selected
+ 42 #print axioms final_hit_selected
+ 43 end AspisRR.ParsedClassifierAttachment
+ 44 end
+```
+
+#### AspisRRParsedClassifierSeparation.lean
+
+SHA256 `7af344c76efa7be841d8b4188f26db7ebceea59564a7cad8baeddabb93f8069c`.
+
+```lean
+  1 import AspisRRParsedClassifierAttachment
+  2 import AspisRRKSCanonicalCap
+  3
+  4 /-! Separation for completions on the actual parsed final transcript.
+  5 The full canonical scan is deliberately not asserted empty: S may have
+  6 successfully decoded starts for its own, different transcript. -/
+  7 set_option autoImplicit false
+  8 noncomputable section
+  9 namespace AspisRR.ParsedClassifierAttachment
+ 10 open FS FS2 R0C.V3 AspisV8PairedCommitment
+ 11 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+ 12 open AspisV8R19.MemoizedProgramLaw
+ 13 open AspisR1 AspisRR.Fixed AspisRR.KSSelectedScan AspisRR.FinalTranscriptClassifier
+ 14 attribute [local instance] Classical.propDecidable
+ 15
+ 16 /-- Uses the existing guarded DecoderPathsFixed on the explicit parsed final
+ 17 observer. Its selection has been connected to the classifier above; the path
+ 18 provenance instance remains a conformance obligation, not a new callback. -/
+ 19 theorem final_simulator_hit_collision {O : Type} (iv : State) (Q : Nat)
+ 20     (S : Simulator) (drawn : DrawsObserver) (path : PathsObserver)
+ 21     (source : SourcePathsFixed S drawn path)
+ 22     (x : Public) (h : History) (ow : CallRecord × ℚ)
+ 23     (supported : ow ∈ S x h) (positive : 0 < ow.2)
+ 24     (H : Bytes → State) (r : View Bytes State O)
+ 25     (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+ 26     (budget : firstReads emptyTable r.1 ≤ Q)
+ 27     (complete : (h.log ++ ow.1.log).Sublist r.1)
+ 28     (after : List (Bytes × State))
+ 29     (input : OraclePortStoredExperimentC4.Input)
+ 30     (whole : List (LiteralTranscript.Message × LiteralTranscript.Challenge))
+ 31     (decoder : DecoderPathsFixed H r.1 h ow.1 (path x h ow.1)
+ 32       (finalObserver input whole h after))
+ 33     (fresh : ∀ root ∈ parsedRoots input.stored, root ∉ (drawn x h ow.1).roots)
+ 34     (s : Site Bytes State)
+ 35     (member : s ∈ scan AspisRows40.FinalStarts.decFinal 0 h.table (ow.1.log ++ after))
+ 36     (within : s.index < ow.1.log.length)
+ 37     (hit : siteHit AspisRows40.FinalStarts.decFinal
+ 38       (attached (AspisAcceptance.bad AspisOneTx.decodePairS) input.statement whole) s) :
+ 39     BinCombinedMerkleCollision.Coll iv Q r := by
+ 40   by_contra outside
+ 41   obtain ⟨pre,eq,idx,tab,freshAddress,decoded⟩ := scan_spec _ _ _ _ s member
+ 42   have idx' : s.index = pre.length := by simpa only [Nat.zero_add] using idx
+ 43   have combinedPosition : (ow.1.log ++ after)[s.index]? = some (s.address,s.answer) := by
+ 44     rw [eq,idx']
+ 45     simp
+ 46   have position : ow.1.log[s.index]? = some (s.address,s.answer) := by
+ 47     simpa only [List.getElem?_append, if_pos within] using combinedPosition
+ 48   have chosen := attached_site_selected input whole h after ow.1 s member within hit
+ 49   have absent := SelectedCap.no_selected_decode iv Q S drawn path source x h ow
+ 50     supported positive H r consistent budget outside complete (finalObserver input whole h after)
+ 51     decoder fresh s.index (s.address,s.answer) chosen position
+ 52   have combinedBefore : AspisRR.LazyContext.finalTable h.table
+ 53       ((ow.1.log ++ after).take s.index) = s.before := by
+ 54     rw [eq,idx',List.take_left,KSCanonicalCap.finalTable_eq_applyTrace,← tab]
+ 55   have before : AspisRR.LazyContext.finalTable h.table (ow.1.log.take s.index) = s.before := by
+ 56     simpa only [List.take_append, Nat.sub_eq_zero_of_le (Nat.le_of_lt within),
+ 57       List.take_zero, List.append_nil] using combinedBefore
+ 58   rw [before] at absent
+ 59   exact decoded absent
+ 60
+ 61 #check @final_simulator_hit_collision
+ 62 #print axioms final_simulator_hit_collision
+ 63 end AspisRR.ParsedClassifierAttachment
+ 64 end
+```
+
+Status: target not yet established.
