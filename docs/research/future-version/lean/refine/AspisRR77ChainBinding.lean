@@ -30,7 +30,7 @@ theorem producing_predecessor (x y : Public) (c1 c2 s t : State)
 
 theorem reseed_tag (x y : Public) (c1 c2 s t : State) (p q : Nat → Bytes)
     (eq : producingInput x c1 p 55 s = producingInput y c2 q 55 t) : x.tag = y.tag := by
-  have e := congrArg (fun a : Bytes => a[26]?) eq
+  have e := congrArg (fun a : Bytes => a[29]?) eq
   simpa [producingInput,RawTranscriptFrameBytes.reseed,RawTranscriptFrameBytes.openingDomain] using e
 
 theorem start_public (x y : Public) (a b : State)
@@ -54,7 +54,11 @@ theorem start_public (x y : Public) (a b : State)
     RawTranscriptFrameBytes.lengthBytes x.pubBytes.length) ++ (x.pubBytes ++ bytes a)).drop 43).take _ =
     (((RawTranscriptFrameBytes.semanticDomain ++ [0] ++
     RawTranscriptFrameBytes.lengthBytes y.pubBytes.length) ++ (y.pubBytes ++ bytes b)).drop 43).take _ at e
-  rw [← preLength x,List.drop_left,← preLength y,List.drop_left] at e
+  have dropPre (z : Public) (tail : Bytes) :
+      ((RawTranscriptFrameBytes.semanticDomain ++ [0] ++
+        RawTranscriptFrameBytes.lengthBytes z.pubBytes.length) ++ tail).drop 43 = tail := by
+    rw [← preLength z,List.drop_left]
+  rw [dropPre x,dropPre y] at e
   simpa [List.take_append,sameLen] using e
 
 /-- Comparing equally phased producing chains uses the actual containing
@@ -76,8 +80,8 @@ theorem chain_binding {O : Type} (iv : State) (Q : Nat)
   left
   have inject (a b : Bytes) (u w : State)
       (ha : (a,u) ∈ L) (hb : (b,w) ∈ R) (eq : u = w) : a = b := by
-    have va := consistent (a,u) (leftMem _ ha)
-    have vb := consistent (b,w) (rightMem _ hb)
+    have va : u = H a := consistent (a,u) (leftMem _ ha)
+    have vb : w = H b := consistent (b,w) (rightMem _ hb)
     have ea : (a,H a) ∈ v.1 := by simpa [va] using leftMem _ ha
     have eb : (b,H b) ∈ v.1 := by simpa [vb] using rightMem _ hb
     exact (Round50.recorded_equal_or_collision iv Q H v consistent budget
