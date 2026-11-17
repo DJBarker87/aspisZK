@@ -118,7 +118,7 @@ def ownershipGap7 (tokenIx foreignIx : solana_instruction.Instruction)
       (.atom (ownerImage7 foreign before) after))
 
 /-- Even the complete raw-tree relation plus the owner-only DATA-write rule
-and the full quantified G1 contract admit the synthetic tree. The omitted
+and the full quantified G1 contract permit the synthetic tree. The omitted
 full SPL owner-transition semantics, not new trust, must exclude it. -/
 theorem ownership_gap_valid7 (token foreign : solana_pubkey.Pubkey)
     (tokenIx foreignIx : solana_instruction.Instruction)

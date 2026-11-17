@@ -125,7 +125,7 @@ Status: target not yet established. Local results and an interface countermodel;
  118       (.atom (ownerImage7 foreign before) after))
  119 
  120 /-- Even the complete raw-tree relation plus the owner-only DATA-write rule
- 121 and the full quantified G1 contract admit the synthetic tree. The omitted
+ 121 and the full quantified G1 contract permit the synthetic tree. The omitted
  122 full SPL owner-transition semantics, not new trust, must exclude it. -/
  123 theorem ownership_gap_valid7 (token foreign : solana_pubkey.Pubkey)
  124     (tokenIx foreignIx : solana_instruction.Instruction)
@@ -308,7 +308,7 @@ Status: target not yet established. Local results and an interface countermodel;
 
 ```text
 /home/dombarker/project-offloads/future-version-20261111/state-rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/vault/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/vcons/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
-efb0bf332b6cbb52478fc0f2c408714b7fa2bf7b7c01cd34613c1f1fd3c8761e  /home/dombarker/project-offloads/future-version-20261111/p0/vcons/AspisVaultWriteReduction7.lean
+2bdf4fdbfd1a143172724594343809e6ae3e1465194e164014f93d5b0d2ce64f  /home/dombarker/project-offloads/future-version-20261111/p0/vcons/AspisVaultWriteReduction7.lean
 /home/dombarker/project-offloads/future-version-20261111/p0/vcons/AspisVaultWriteReduction7.lean:186:48: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
 
 Hint: Replace the deprecated name:
