@@ -20,4 +20,5 @@ for m in mods:
  if ('Part' in m or m=='AspisPinnedProductCircles') and 'irreducible] AspisR1.RoundPairing.quarter' not in s:s=s.replace('noncomputable section','attribute [local irreducible] AspisR1.RoundPairing.quarter Inv.inv\nnoncomputable section')
  if (m.startswith('AspisPinnedProductPart') and m!='AspisPinnedProductPart0') or m=='AspisPinnedProductCircles':s=s.replace('product_word_one,','product_word_one,pow_zero,pow_one,zero_add,add_zero,one_mul,mul_one,') if 'pow_zero,pow_one,zero_add' not in s else s
  if ((m.startswith('AspisPinnedProductPart') and m!='AspisPinnedProductPart0') or m in ['AspisPinnedProductCircles','AspisPinnedProductRelation','AspisPinnedProductQuerySum']) and 'irreducible] HAdd.hAdd' not in s:s=s.replace('noncomputable section','attribute [local irreducible] HAdd.hAdd HSub.hSub HMul.hMul HPow.hPow HDiv.hDiv Neg.neg\nnoncomputable section')
+ if 'irreducible] HAdd.hAdd' in s and 'Fin.val_ofNat' not in s:s=s.replace('Fin.val_succ,','Fin.val_succ,Fin.val_ofNat,')
  p.write_text(s)

@@ -20,13 +20,13 @@ theorem ProductCircle0Coordinates :
     (R0P.SemSource.circleSampleParameter0 ProductParameter0.re).val = (ProductNode1109,ProductNode1111) := by
   rw [R0P.SemSource.circleSampleParameter0,product_circle_coordinates _ _ ProductParameter0Outside]
   rw [product_map_circle,ProductParameter0Embedded]
-  simp only [ProductNode1103,ProductNode1104,ProductNode1105,ProductNode1106,ProductNode1107,ProductNode1108,ProductNode1109,ProductNode1110,ProductNode1111,div_eq_mul_inv,product_word_zero,product_word_one,pow_zero,pow_one,zero_add,add_zero,one_mul,mul_one,product_word_two,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
+  simp only [ProductNode1103,ProductNode1104,ProductNode1105,ProductNode1106,ProductNode1107,ProductNode1108,ProductNode1109,ProductNode1110,ProductNode1111,div_eq_mul_inv,product_word_zero,product_word_one,pow_zero,pow_one,zero_add,add_zero,one_mul,mul_one,product_word_two,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,Fin.val_ofNat,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductCircle0Coordinates
 theorem ProductCircle1Coordinates :
     (R0P.SemSource.circleSampleParameter1 ProductParameter1.re).val = (ProductNode1209,ProductNode1211) := by
   rw [R0P.SemSource.circleSampleParameter1,product_circle_coordinates _ _ ProductParameter1Outside]
   rw [product_map_circle,ProductParameter1Embedded]
-  simp only [ProductNode1203,ProductNode1204,ProductNode1205,ProductNode1206,ProductNode1207,ProductNode1208,ProductNode1209,ProductNode1210,ProductNode1211,div_eq_mul_inv,product_word_zero,product_word_one,pow_zero,pow_one,zero_add,add_zero,one_mul,mul_one,product_word_two,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
+  simp only [ProductNode1203,ProductNode1204,ProductNode1205,ProductNode1206,ProductNode1207,ProductNode1208,ProductNode1209,ProductNode1210,ProductNode1211,div_eq_mul_inv,product_word_zero,product_word_one,pow_zero,pow_one,zero_add,add_zero,one_mul,mul_one,product_word_two,Nat.reduceAdd,Nat.reduceSub,Nat.reduceMul,Nat.reducePow,Nat.reduceDiv,Nat.reduceMod,Nat.reduceEqDiff,Nat.reduceLT,Fin.reduceEq,Fin.isValue,Fin.val_zero,Fin.val_succ,Fin.val_ofNat,ite_true,ite_false,Matrix.cons_val_zero,Matrix.cons_val_succ] <;> rfl
 #print axioms ProductCircle1Coordinates
 theorem pinned_product_circles_of_recorded
     (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
