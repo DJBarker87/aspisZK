@@ -37,7 +37,7 @@ theorem init_bytes_noTransfer16 (program : solana_pubkey.Pubkey)
     (ht : tag = 18#u8) :
     NoTransferIx16 {program_id := program, accounts := metas, data := out} := by
   obtain ⟨rest,hr⟩ := extend_head first out tag [] bytes (initial_push _ _ _ hp) he
-  exact Or.inr (by simp [hr,ht])
+  exact Or.inr (by change out.val.head? = some (18#u8); rw [hr,ht]; rfl)
 
 macro "nt_init_good16" : tactic => `(tactic|
   (apply init_bytes_noTransfer16 <;> first | assumption |
