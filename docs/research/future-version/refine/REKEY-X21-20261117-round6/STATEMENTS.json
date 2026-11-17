@@ -1,0 +1,790 @@
+{
+  "scope": "Existing source declaration headers, including named hypotheses; no Lean source or declaration changed in Round 6. Section context is retained in the committed source. Re-key compilation does not discharge any premise.",
+  "modules": [
+    {
+      "module": "AspisPoolPlanWorld",
+      "source_sha256": "043755892b0535c4cbd6c3362f9a1e44147971dab534f193a9205bd0f207971c",
+      "declarations": [
+        {
+          "name": "identity_plan_prestate",
+          "file": "docs/research/future-version/lean/refine/AspisPoolPlanWorld.lean",
+          "line": 10,
+          "statement": "theorem identity_plan_prestate\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (preData : solana_pubkey.Pubkey \u2192 Slice U8)\n    (borrowBytes : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes preData)\n    (program pool destination : solana_pubkey.Pubkey)\n    (identity : aspis_statement.pool_v1.format.PoolIdentityV1)\n    (accounts : Slice solana_account_info.AccountInfo) (amount : U32)\n    (hints : Option vault.VaultBumpHintsV1) (p : vault.LegacyWithdrawalTransferPlanV1)\n    (h : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program pool identity\n      accounts destination amount hints = .ok (.Ok p)) :\n    p.destination = destination \u2227 p.amount.val = amount.val \u2227 0 < p.amount.val \u2227\n    \u2203 v d,\n      worldOfData preData p.vault = some (tokenView v) \u2227\n      worldOfData preData p.destination = some (tokenView d) \u2227\n      v.mint = p.mint \u2227 d.mint = p.mint \u2227 v.authority = p.authority \u2227\n      p.amount.val \u2264 v.amount.val \u2227\n      p.vault_after.val = v.amount.val - p.amount.val \u2227\n      p.destination_after.val = d.amount.val + p.amount.val "
+        },
+        {
+          "name": "identityWithdrawalRequest",
+          "file": "docs/research/future-version/lean/refine/AspisPoolPlanWorld.lean",
+          "line": 83,
+          "statement": "noncomputable def identityWithdrawalRequest (program pool destination : solana_pubkey.Pubkey)\n    (identity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (hints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1) (amount : U32) :\n    AspisPayout.Request solana_pubkey.Pubkey "
+        },
+        {
+          "name": "identity_plan_model",
+          "file": "docs/research/future-version/lean/refine/AspisPoolPlanWorld.lean",
+          "line": 91,
+          "statement": "theorem identity_plan_model\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (preData : solana_pubkey.Pubkey \u2192 Slice U8)\n    (borrowBytes : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes preData)\n    (program pool destination : solana_pubkey.Pubkey)\n    (identity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (hints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (accounts : Slice solana_account_info.AccountInfo) (amount : U32)\n    (p : vault.LegacyWithdrawalTransferPlanV1)\n    (h : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program pool (identity pool)\n      accounts destination amount (some (hints pool)) = .ok (.Ok p)) :\n    AspisPayout.plan (fixedPoolIds program identity hints)\n      (identityWithdrawalRequest program pool destination identity hints amount)\n      (payoutPlan p).keys (worldOfData preData) = some (payoutPlan p) "
+        }
+      ]
+    },
+    {
+      "module": "AspisPoolDirectoryScope",
+      "source_sha256": "6e6f62c2e8f2da1e9db3a3eea43302a1fd73ff025659b20df0ecb795ab9f67a8",
+      "declarations": [
+        {
+          "name": "DirectoryPolicyAt",
+          "file": "docs/research/future-version/lean/refine/AspisPoolDirectoryScope.lean",
+          "line": 11,
+          "statement": "def DirectoryPolicyAt\n    (sharedIdentity localIdentity : solana_pubkey.Pubkey \u2192\n      aspis_statement.pool_v1.format.PoolIdentityV1)\n    (sharedHints localHints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (pool : solana_pubkey.Pubkey) : Prop "
+        },
+        {
+          "name": "fixed_ids_at",
+          "file": "docs/research/future-version/lean/refine/AspisPoolDirectoryScope.lean",
+          "line": 20,
+          "statement": "theorem fixed_ids_at\n    (program pool : solana_pubkey.Pubkey)\n    (identity identity' : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (hints hints' : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (policy : DirectoryPolicyAt identity identity' hints hints' pool) :\n    (fixedPoolIds program identity hints).vaultOf pool =\n      (fixedPoolIds program identity' hints').vaultOf pool \u2227\n    (fixedPoolIds program identity hints).authorityOf pool =\n      (fixedPoolIds program identity' hints').authorityOf pool \u2227\n    (fixedPoolIds program identity hints).mintOf pool =\n      (fixedPoolIds program identity' hints').mintOf pool \u2227\n    (fixedPoolIds program identity hints).deploymentOf pool =\n      (fixedPoolIds program identity' hints').deploymentOf pool "
+        },
+        {
+          "name": "identity_plan_shared_model",
+          "file": "docs/research/future-version/lean/refine/AspisPoolDirectoryScope.lean",
+          "line": 39,
+          "statement": "theorem identity_plan_shared_model\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (preData : solana_pubkey.Pubkey \u2192 Slice U8)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes preData)\n    (program pool destination : solana_pubkey.Pubkey)\n    (identity localIdentity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (hints localHints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (policy : DirectoryPolicyAt identity localIdentity hints localHints pool)\n    (accounts : Slice solana_account_info.AccountInfo) (amount : U32)\n    (p : vault.LegacyWithdrawalTransferPlanV1)\n    (h : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program pool (localIdentity pool)\n      accounts destination amount (some (localHints pool)) = .ok (.Ok p)) :\n    AspisPayout.plan (fixedPoolIds program identity hints)\n      (identityWithdrawalRequest program pool destination identity hints amount)\n      (payoutPlan p).keys (worldOfData preData) = some (payoutPlan p) "
+        }
+      ]
+    },
+    {
+      "module": "AspisP1AccRound10PoolAudit",
+      "source_sha256": "07b7c54bdac13deb257d44babe243d87a2685544c8da73750d9f2030c5f64529",
+      "declarations": []
+    },
+    {
+      "module": "AspisPaymentReleaseRows19",
+      "source_sha256": "26d04e4b9fead9be7a455af7c2f827f134515212d71775a2f1530021ec42a028",
+      "declarations": [
+        {
+          "name": "CanonicalVault19",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentReleaseRows19.lean",
+          "line": 10,
+          "statement": "def CanonicalVault19 (program pool vault authority : solana_pubkey.Pubkey) : Prop "
+        },
+        {
+          "name": "PoolHistoryCreation19",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentReleaseRows19.lean",
+          "line": 18,
+          "statement": "def PoolHistoryCreation19\n    (program : solana_pubkey.Pubkey) (deployed : String \u2192 Prop)\n    (creates : String \u2192 solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 Prop) : Prop "
+        },
+        {
+          "name": "PoolHistoryAuthority19",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentReleaseRows19.lean",
+          "line": 26,
+          "statement": "def PoolHistoryAuthority19 (deployed : String \u2192 Prop)\n    (changes : String \u2192 solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 Prop) : Prop "
+        },
+        {
+          "name": "PoolHistoryPrestate19",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentReleaseRows19.lean",
+          "line": 32,
+          "statement": "def PoolHistoryPrestate19 (program : solana_pubkey.Pubkey)\n    (preexists : solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 Prop) : Prop "
+        },
+        {
+          "name": "PoolUpgradeAuthority19",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentReleaseRows19.lean",
+          "line": 38,
+          "statement": "def PoolUpgradeAuthority19\n    (authorityAt : solana_pubkey.Pubkey \u2192 U64 \u2192 Option solana_pubkey.Pubkey)\n    (trusted : solana_pubkey.Pubkey \u2192 Bool) (program : solana_pubkey.Pubkey) : Prop "
+        },
+        {
+          "name": "PoolImageAt19",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentReleaseRows19.lean",
+          "line": 45,
+          "statement": "def PoolImageAt19 (imageHash : solana_pubkey.Pubkey \u2192 U64 \u2192 String)\n    (program : solana_pubkey.Pubkey) (slot : U64) : Prop "
+        }
+      ]
+    },
+    {
+      "module": "AspisPoolStepWorld",
+      "source_sha256": "23c61bfbb6cbff83606202ae60e4e38ef29f2cac493ce8257be14459b2f559a2",
+      "declarations": [
+        {
+          "name": "identity_settlement_step",
+          "file": "docs/research/future-version/lean/refine/AspisPoolStepWorld.lean",
+          "line": 16,
+          "statement": "theorem identity_settlement_step\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (preData : solana_pubkey.Pubkey \u2192 Slice U8)\n    (borrowBytes : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes preData)\n    (executeAndCopy : SignedCopyTwoSemantics) (postData : InvocationPostData)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo executeAndCopy)\n    (visibility : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData executeAndCopy postData)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (program destination : solana_pubkey.Pubkey)\n    (identity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (hints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (planningAccounts accounts : Slice solana_account_info.AccountInfo)\n    (master : solana_account_info.AccountInfo) (amount : U32) (start : Usize)\n    (p : vault.LegacyWithdrawalTransferPlanV1)\n    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)\n    (hp : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program master.key (identity master.key)\n      planningAccounts destination amount (some (hints master.key)) = .ok (.Ok p))\n    (hs : pair_forest.settle_terminal_withdrawal_v1\n      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n      runtime accounts master start (some p) = .ok (.Ok (),runtimeOut)) :\n    \u2203 (infos : Array solana_account_info.AccountInfo 5#usize)\n      (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1),\n      executeAndCopy p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) \u2227\n      AspisPayout.step (fixedPoolIds program identity hints)\n        (identityWithdrawalRequest program master.key destination identity hints amount)\n        (payoutPlan p).keys (worldOfData preData)\n        (fun _ => worldOfData (postData p.instruction (Array.to_slice infos) seeds)) id =\n        some (worldOfData (postData p.instruction (Array.to_slice infos) seeds)) "
+        }
+      ]
+    },
+    {
+      "module": "AspisP1AccRound8PoolAudit",
+      "source_sha256": "7fcc930590d4e373def0b794ea97b5ac046ccc427762502cf0169bfa5f07da7d",
+      "declarations": []
+    },
+    {
+      "module": "AspisPoolLoadedDirectory",
+      "source_sha256": "9f6d88d25653503e5eee07d2b40c12fafdffd30419b0bcc811b56ee5c2dd65e9",
+      "declarations": [
+        {
+          "name": "terminal_load_calls",
+          "file": "docs/research/future-version/lean/refine/AspisPoolLoadedDirectory.lean",
+          "line": 9,
+          "statement": "theorem terminal_load_calls\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (inputs : pair_forest.TerminalInputsV1)\n    (h : pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs)) :\n    \u2203 master checkpoint lane requestBytes,\n      Slice.index_usize accounts 0#usize = .ok master \u2227\n      Slice.index_usize accounts 1#usize = .ok checkpoint \u2227\n      Slice.index_usize accounts 2#usize = .ok lane \u2227\n      pair_forest.decode_terminal_master_box_v1 program master = .ok (.Ok inputs.master) \u2227\n      pair_forest.decode_terminal_request_box_v1 requestBytes = .ok (.Ok inputs.request) \u2227\n      pair_forest.validate_pair_forest_request_accounts_v1 program master checkpoint lane\n        inputs.master inputs.checkpoint inputs.lane inputs.request = .ok (.Ok ()) "
+        },
+        {
+          "name": "masterDirectory",
+          "file": "docs/research/future-version/lean/refine/AspisPoolLoadedDirectory.lean",
+          "line": 33,
+          "statement": "noncomputable def masterDirectory (data : solana_pubkey.Pubkey \u2192 Slice U8)\n    (fallback : PoolV1PairForestMasterV1) (key : solana_pubkey.Pubkey) :\n    PoolV1PairForestMasterV1 "
+        },
+        {
+          "name": "masterDirectory_parsed",
+          "file": "docs/research/future-version/lean/refine/AspisPoolLoadedDirectory.lean",
+          "line": 40,
+          "statement": "theorem masterDirectory_parsed (data : solana_pubkey.Pubkey \u2192 Slice U8)\n    (fallback m : PoolV1PairForestMasterV1) (key : solana_pubkey.Pubkey)\n    (h : decode_pool_v1_pair_forest_master_v1 (data key) = .ok (.Ok m)) :\n    masterDirectory data fallback key = m "
+        },
+        {
+          "name": "terminal_master_data",
+          "file": "docs/research/future-version/lean/refine/AspisPoolLoadedDirectory.lean",
+          "line": 52,
+          "statement": "theorem terminal_master_data\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (preData : solana_pubkey.Pubkey \u2192 Slice U8)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes preData)\n    (program : solana_pubkey.Pubkey) (account : solana_account_info.AccountInfo)\n    (m : PoolV1PairForestMasterV1)\n    (h : pair_forest.decode_terminal_master_box_v1 program account = .ok (.Ok m)) :\n    decode_pool_v1_pair_forest_master_v1 (preData account.key) = .ok (.Ok m) \u2227\n    account.owner = program \u2227\n    pair_forest.master_address_matches program m account.key = .ok true "
+        }
+      ]
+    },
+    {
+      "module": "AspisPoolPhysicalSettlement",
+      "source_sha256": "edd3427a5bea8703e3ade71a1f31ca0739d9034816ad9391c5aca190ed974146",
+      "declarations": [
+        {
+          "name": "physicalPostData",
+          "file": "docs/research/future-version/lean/refine/AspisPoolPhysicalSettlement.lean",
+          "line": 9,
+          "statement": "def physicalPostData (post : SignedInvocationPostState) (before : PhysicalAccountState) :\n    InvocationPostData "
+        },
+        {
+          "name": "identity_settlement_physical_paid",
+          "file": "docs/research/future-version/lean/refine/AspisPoolPhysicalSettlement.lean",
+          "line": 17,
+          "statement": "theorem identity_settlement_physical_paid\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (before : PhysicalAccountState)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes\n      (fun key => (before key).copied_data.deref))\n    (execute : SignedCopyTwoSemantics) (post : SignedInvocationPostState)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (visibility : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData execute\n      (physicalPostData post before))\n    (frame : AspisContracts.RuntimeCpi.poolFrame execute post)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (program destination : solana_pubkey.Pubkey)\n    (identity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (hints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (planningAccounts accounts : Slice solana_account_info.AccountInfo)\n    (master : solana_account_info.AccountInfo) (amount : U32) (start : Usize)\n    (p : vault.LegacyWithdrawalTransferPlanV1)\n    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)\n    (hp : vault.plan_legacy_withdrawal_transfer_from_identity_v1 program master.key (identity master.key)\n      planningAccounts destination amount (some (hints master.key)) = .ok (.Ok p))\n    (hs : pair_forest.settle_terminal_withdrawal_v1\n      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n      runtime accounts master start (some p) = .ok (.Ok (),runtimeOut)) :\n    \u2203 (infos : Array solana_account_info.AccountInfo 5#usize)\n      (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1),\n      execute p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) \u2227\n      AspisPayout.step (fixedPoolIds program identity hints)\n        (identityWithdrawalRequest program master.key destination identity hints amount)\n        (payoutPlan p).keys (physicalWorld before)\n        (fun _ => physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) id =\n        some (physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) \u2227\n      AspisPayout.RowB (payoutPlan p).keys\n        (fun _ => physicalWorld (post p.instruction (Array.to_slice infos) seeds before))\n        (physicalWorld before) \u2227\n      AspisPayout.Paid (fixedPoolIds program identity hints)\n        (identityWithdrawalRequest program master.key destination identity hints amount)\n        (payoutPlan p).keys (physicalWorld before)\n        (physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) "
+        }
+      ]
+    },
+    {
+      "module": "AspisPoolCopiedDeltaPhysical",
+      "source_sha256": "6916891f57bd6edc2cf748e63725a42d99c5005dfbf511c42fe20058cedf3bf5",
+      "declarations": [
+        {
+          "name": "copied_delta_physical",
+          "file": "docs/research/future-version/lean/refine/AspisPoolCopiedDeltaPhysical.lean",
+          "line": 9,
+          "statement": "theorem copied_delta_physical\n    (executeAndCopy : SignedCopyTwoSemantics) (postData : InvocationPostData)\n    (visibility : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData executeAndCopy postData)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (tokens : Slice solana_account_info.AccountInfo)\n    (infos : Array solana_account_info.AccountInfo 5#usize) (back)\n    (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1)\n    (p : vault.LegacyWithdrawalTransferPlanV1)\n    (hi : vault.exact_withdrawal_transfer_account_infos_v1 tokens = .ok (.Ok infos,back))\n    (hcall : executeAndCopy p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)))\n    (hdelta : vault.validate_exact_withdrawal_delta_v1 tokens p v.copied_data.deref d.copied_data.deref = .ok (.Ok ())) :\n    AspisPayout.DeltaOk (payoutPlan p) (worldOfData (postData p.instruction (Array.to_slice infos) seeds)) "
+        }
+      ]
+    },
+    {
+      "module": "AspisMarkerPrepareFold33",
+      "source_sha256": "083daf0c6c0d37c1832403ebe573e90cd001bbfb7664c4a91e1daf7e19b575b5",
+      "declarations": [
+        {
+          "name": "seed_log_frame",
+          "file": "docs/research/future-version/lean/refine/AspisMarkerPrepareFold33.lean",
+          "line": 15,
+          "statement": "theorem seed_log_frame\n    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)\n    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)\n    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)\n    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)\n    (execute : SignedCopyOneSemantics)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne execute)\n    (post : SignedInvocationPostState) (unsignedPost : InvocationPostState)\n    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)\n    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame post)\n    (copyFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame execute post)\n    (verifier : InvocationPostState) (writePost : WriteDataPostState)\n    (before : PhysicalAccountState)\n    (payer account base system : solana_account_info.AccountInfo)\n    (seed : Str) (size : Usize) (owner : solana_pubkey.Pubkey) (seeds : Slice (Slice U8))\n    (runtime after : processor.SolanaPoolCpiRuntimeV1) (copy : account_write.AccountCopyV1)\n    (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))\n    (trace : LoggedSeedCalls solana payer account base system seed size owner seeds runtime copy after calls) :\n    \u2200 key, key \u2260 payer.key \u2192 key \u2260 account.key \u2192\n      fold unsignedPost post verifier writePost before (calls.map Entry.pool) key = before key "
+        },
+        {
+          "name": "marker_log_fields",
+          "file": "docs/research/future-version/lean/refine/AspisMarkerPrepareFold33.lean",
+          "line": 92,
+          "statement": "theorem marker_log_fields\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (execute : SignedCopyOneSemantics)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne execute)\n    (unsigned : InvocationPostState) (signed : SignedInvocationPostState)\n    (verifier : InvocationPostState) (writePost : WriteDataPostState)\n    (visible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState execute signed)\n    (before : PhysicalAccountState)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes\n      (fun key => (before key).copied_data.deref))\n    (runtime after : processor.SolanaPoolCpiRuntimeV1)\n    (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))\n    (program : solana_pubkey.Pubkey)\n    (master account payer system : solana_account_info.AccountInfo)\n    (seeds : Slice (Slice U8)) (planned ready : nullifier.PlannedPairForestNullifierMarkerV1)\n    (rent : solana_rent.Rent) (created : Option Usize)\n    (h : processor.create_pair_forest_nullifier_marker_if_needed_v1 (logged solana)\n      (runtime,[]) program master seeds account payer system planned rent =\n      .ok (.Ok (ready,created),(after,calls))) :\n    let state "
+        },
+        {
+          "name": "marker_log_frame",
+          "file": "docs/research/future-version/lean/refine/AspisMarkerPrepareFold33.lean",
+          "line": 140,
+          "statement": "theorem marker_log_frame\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)\n    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)\n    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)\n    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)\n    (execute : SignedCopyOneSemantics)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne execute)\n    (post : SignedInvocationPostState) (unsignedPost : InvocationPostState)\n    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)\n    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame post)\n    (copyFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame execute post)\n    (verifier : InvocationPostState) (writePost : WriteDataPostState)\n    (before : PhysicalAccountState)\n    (runtime after : processor.SolanaPoolCpiRuntimeV1)\n    (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))\n    (program : solana_pubkey.Pubkey)\n    (master account payer system : solana_account_info.AccountInfo)\n    (seeds : Slice (Slice U8)) (planned ready : nullifier.PlannedPairForestNullifierMarkerV1)\n    (rent : solana_rent.Rent) (created : Option Usize)\n    (h : processor.create_pair_forest_nullifier_marker_if_needed_v1 (logged solana)\n      (runtime,[]) program master seeds account payer system planned rent =\n      .ok (.Ok (ready,created),(after,calls))) :\n    \u2200 key, key \u2260 payer.key \u2192 key \u2260 account.key \u2192\n      fold unsignedPost post verifier writePost before (calls.map Entry.pool) key = before key "
+        },
+        {
+          "name": "settlement_prefix_frame",
+          "file": "docs/research/future-version/lean/refine/AspisMarkerPrepareFold33.lean",
+          "line": 184,
+          "statement": "theorem settlement_prefix_frame\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (execute : SignedCopyTwoSemantics)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (u : InvocationPostState) (s : SignedInvocationPostState) (v : InvocationPostState)\n    (w : WriteDataPostState) (frame : AspisContracts.RuntimeCpi.poolFrame execute s)\n    (before : PhysicalAccountState)\n    (r after : processor.SolanaPoolCpiRuntimeV1)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (inputs : pair_forest.TerminalInputsV1)\n    (plannerMaster settlementMaster : solana_account_info.AccountInfo)\n    (start : Usize) (plan : Option vault.LegacyWithdrawalTransferPlanV1)\n    (unique : processor.require_unique_accounts accounts = .ok (.Ok ()))\n    (planned : pair_forest.plan_terminal_withdrawal_v1 program accounts plannerMaster inputs.master\n      inputs.request start inputs.hints = .ok (.Ok plan))\n    (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))\n    (h : pair_forest.settle_terminal_withdrawal_v1 (logged solana) (r,[]) accounts settlementMaster start plan =\n      .ok (.Ok (),(after,calls))) :\n    \u2200 i account, i.val < start.val \u2192 Slice.index_usize accounts i = .ok account \u2192\n      fold u s v w before (calls.map Entry.pool) account.key = before account.key "
+        }
+      ]
+    },
+    {
+      "module": "AspisMarkerFullFold33",
+      "source_sha256": "abf5d3f5b844fd6e5b19e8c426793c6a7562ee060d681ae03782694e75363de9",
+      "declarations": [
+        {
+          "name": "full_fold_marker",
+          "file": "docs/research/future-version/lean/refine/AspisMarkerFullFold33.lean",
+          "line": 15,
+          "statement": "theorem full_fold_marker\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (createExecute : SignedCopyOneSemantics)\n    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)\n    (unsigned : InvocationPostState) (signed : SignedInvocationPostState)\n    (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute signed)\n    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)\n    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)\n    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)\n    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)\n    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsigned)\n    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame signed)\n    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute signed)\n    (invoke : InvocationSemantics) (verifier : InvocationPostState)\n    (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData invoke)\n    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame invoke verifier)\n    (execute : SignedCopyTwoSemantics)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (frame : AspisContracts.RuntimeCpi.poolFrame execute signed)\n    (writePost : WriteDataPostState)\n    (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)\n    (before : PhysicalAccountState)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes\n      (fun key => (before key).copied_data.deref))\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)\n    (runtime after : processor.SolanaPoolCpiRuntimeV1)\n    (out : List (Entry processor.SolanaPoolCpiRuntimeV1))\n    (h : run solana program accounts data slot rent runtime [] = .ok ((.Ok (),after),out)) :\n    \u2203 (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo) (markerImage : Array U8 208#usize) (priorLog : List (Entry processor.SolanaPoolCpiRuntimeV1)),\n      Slice.index_usize accounts layout.marker_index = .ok account \u2227\n      out = priorLog ++ [.WRITE account 0#usize\n        aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES\n        (Array.to_slice markerImage) (.Ok ())] \u2227\n      (fold unsigned signed verifier writePost before priorLog account.key).copied_data.deref.val.length = 208 \u2227\n      (fold unsigned signed verifier writePost before out account.key).copied_data.deref.val.length = 208 \u2227\n      ( (before account.key).copied_owner = account.owner \u2192\n        (fold unsigned signed verifier writePost before out account.key).copied_owner = program) "
+        },
+        {
+          "name": "root_marker_size",
+          "file": "docs/research/future-version/lean/refine/AspisMarkerFullFold33.lean",
+          "line": 153,
+          "statement": "theorem root_marker_size\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (createExecute : SignedCopyOneSemantics)\n    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)\n    (unsigned : InvocationPostState) (signed : SignedInvocationPostState)\n    (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute signed)\n    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)\n    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)\n    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)\n    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)\n    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsigned)\n    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame signed)\n    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute signed)\n    (VerifierAccepts : VerifierAcceptance) (response : InvocationSemantics)\n    (verifier : InvocationPostState)\n    (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData\n      (verifierInvocation VerifierAccepts response))\n    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame\n      (verifierInvocation VerifierAccepts response) verifier)\n    (execute : SignedCopyTwoSemantics)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (frame : AspisContracts.RuntimeCpi.poolFrame execute signed)\n    (writePost : WriteDataPostState)\n    (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)\n    (root : Execution21)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes\n      (fun key => (root.pre key).copied_data.deref))\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)\n    (runtime after : processor.SolanaPoolCpiRuntimeV1)\n    (out : List (Entry processor.SolanaPoolCpiRuntimeV1))\n    (h : run solana program accounts data slot rent runtime [] = .ok ((.Ok (),after),out))\n    (faithful : AspisContracts.RuntimeFaithful31 solana program accounts data slot rent runtime\n      unsigned signed verifier writePost root)\n    (success : root.RootSuccess) :\n    \u2203 (layout : pair_forest.PairForestSpendLayoutV1) (account : solana_account_info.AccountInfo)\n      (markerImage : Array U8 208#usize) (priorLog : List (Entry processor.SolanaPoolCpiRuntimeV1)),\n      Slice.index_usize accounts layout.marker_index = .ok account \u2227\n      out = priorLog ++ [.WRITE account 0#usize\n        aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES\n        (Array.to_slice markerImage) (.Ok ())] \u2227\n      (fold unsigned signed verifier writePost root.pre priorLog account.key).copied_data.deref.val.length = 208 \u2227\n      (root.post account.key).copied_data.deref.val.length = 208 \u2227\n      (root.post account.key).copied_data.deref.val.length \u2260 209 \u2227\n      ((root.pre account.key).copied_owner = account.owner \u2192\n        (root.post account.key).copied_owner = program \u2227\n        (root.post account.key).copied_data.deref.val.length = 208) "
+        }
+      ]
+    },
+    {
+      "module": "AspisPoolTerminalRequestTransport",
+      "source_sha256": "1401ca822cacccb45f7d0fa012fcddb5fd808cf9f1c0c85d55eacd05d0b23bc8",
+      "declarations": [
+        {
+          "name": "pool_byte_array_eq_of_ne_false",
+          "file": "docs/research/future-version/lean/refine/AspisPoolTerminalRequestTransport.lean",
+          "line": 11,
+          "statement": "theorem pool_byte_array_eq_of_ne_false {n : Usize} (a b : Array U8 n)\n    (h : core.array.equality.PartialEqArray.ne core.cmp.PartialEqU8 a b = .ok false) : a = b "
+        },
+        {
+          "name": "withdrawal_request_master",
+          "file": "docs/research/future-version/lean/refine/AspisPoolTerminalRequestTransport.lean",
+          "line": 30,
+          "statement": "theorem withdrawal_request_master\n    (program : solana_pubkey.Pubkey) (ma ca la : solana_account_info.AccountInfo)\n    (master : PoolV1PairForestMasterV1) (checkpoint : PoolV1PairForestCheckpointV1)\n    (lane : PoolV1PairForestLaneStateV1) (request : PoolV1PairForestTerminalRequestV1)\n    (pub : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)\n    (ht : request.public = .Withdrawal pub)\n    (h : pair_forest.validate_pair_forest_request_accounts_v1 program ma ca la master checkpoint\n      lane request = .ok (.Ok ())) :\n    solana_pubkey.Pubkey.to_bytes ma.key = .ok pub.pool \u2227\n    master.identity.pool = pub.pool \u2227 pub.deployment_domain = master.identity.deployment_domain "
+        },
+        {
+          "name": "terminalWithdrawalRequest",
+          "file": "docs/research/future-version/lean/refine/AspisPoolTerminalRequestTransport.lean",
+          "line": 68,
+          "statement": "noncomputable def terminalWithdrawalRequest (fallback : solana_pubkey.Pubkey)\n    (pub : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1) :\n    AspisPayout.Request solana_pubkey.Pubkey "
+        },
+        {
+          "name": "loaded_request_transport",
+          "file": "docs/research/future-version/lean/refine/AspisPoolTerminalRequestTransport.lean",
+          "line": 78,
+          "statement": "theorem loaded_request_transport\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)\n    (preData : solana_pubkey.Pubkey \u2192 Slice U8)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes preData)\n    (fallback : PoolV1PairForestMasterV1)\n    (program destination : solana_pubkey.Pubkey) (ma ca la : solana_account_info.AccountInfo)\n    (master : PoolV1PairForestMasterV1) (checkpoint : PoolV1PairForestCheckpointV1)\n    (lane : PoolV1PairForestLaneStateV1) (request : PoolV1PairForestTerminalRequestV1)\n    (pub : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)\n    (hints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (ht : request.public = .Withdrawal pub)\n    (hm : pair_forest.decode_terminal_master_box_v1 program ma = .ok (.Ok master))\n    (hv : pair_forest.validate_pair_forest_request_accounts_v1 program ma ca la master checkpoint\n      lane request = .ok (.Ok ()))\n    (hd : solana_pubkey.Pubkey.new_from_array pub.destination_token_account = .ok destination) :\n    terminalWithdrawalRequest ma.key pub = identityWithdrawalRequest program ma.key destination\n      (fun key => (masterDirectory preData fallback key).identity) hints pub.amount "
+        }
+      ]
+    },
+    {
+      "module": "AspisPaymentRegistryRead",
+      "source_sha256": "1544c17d2efd2f0600ab360003e80c2593e4647a68b1a76f80c76f281d772fcd",
+      "declarations": [
+        {
+          "name": "registryEntryRead",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryRead.lean",
+          "line": 10,
+          "statement": "def registryEntryRead (accounts : Slice solana_account_info.AccountInfo)\n    (id : Array U8 32#usize) : Prop "
+        },
+        {
+          "name": "registry_v2_entry_id",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryRead.lean",
+          "line": 33,
+          "statement": "theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)\n    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)\n    (selection : registry.VerifierSelectionV1)\n    (entry : aspis_statement.pool_v1.verifier_registry.VerifierRegistryEntryV2)\n    (generation : U64) (loader : solana_pubkey.Pubkey) (slot : U64)\n    (auth : registry.AuthenticatedVerifierSelectionV1)\n    (h : registry.verifier_selection_from_entry_v2 pool policy selection entry generation loader slot = .ok (.Ok auth)) :\n    entry.verifier_program = selection.verifier_program "
+        },
+        {
+          "name": "registry_v2_immutable_field",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryRead.lean",
+          "line": 55,
+          "statement": "theorem registry_v2_immutable_field (pool : solana_pubkey.Pubkey)\n    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)\n    (selection : registry.VerifierSelectionV1)\n    (entry : aspis_statement.pool_v1.verifier_registry.VerifierRegistryEntryV2)\n    (generation : U64) (loader : solana_pubkey.Pubkey) (slot : U64)\n    (auth : registry.AuthenticatedVerifierSelectionV1)\n    (h : registry.verifier_selection_from_entry_v2 pool policy selection entry generation loader slot = .ok (.Ok auth)) :\n    entry.expected_upgrade_authority = Array.repeat 32#usize 0#u8 "
+        },
+        {
+          "name": "registryWhnf",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryRead.lean",
+          "line": 168,
+          "statement": "private def registryWhnf (e : Expr) : MetaM Expr "
+        },
+        {
+          "name": "registry_v2_read",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryRead.lean",
+          "line": 264,
+          "statement": "theorem registry_v2_read\n    (okContract : AspisContracts.CoreOptionResultCombinators.poolResultOk)\n    (pool : solana_pubkey.Pubkey)\n    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)\n    (accounts : Slice solana_account_info.AccountInfo)\n    (selection : registry.VerifierSelectionV1) (slot : U64)\n    (auth : registry.AuthenticatedVerifierSelectionV1)\n    (h : registry.authenticate_verifier_selection_v2 pool policy accounts selection slot = .ok (.Ok auth)) :\n    registryEntryRead accounts selection.verifier_program "
+        },
+        {
+          "name": "registry_selection_read",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryRead.lean",
+          "line": 280,
+          "statement": "theorem registry_selection_read\n    (okContract : AspisContracts.CoreOptionResultCombinators.poolResultOk)\n    (pool : solana_pubkey.Pubkey)\n    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)\n    (accounts : Slice solana_account_info.AccountInfo)\n    (selection : registry.VerifierSelectionV1) (slot : U64)\n    (auth : registry.AuthenticatedVerifierSelectionV1)\n    (h : registry.authenticate_verifier_selection_v1 pool policy accounts selection slot = .ok (.Ok auth)) :\n    registryEntryRead accounts selection.verifier_program "
+        }
+      ]
+    },
+    {
+      "module": "AspisPaymentRegistryJoin",
+      "source_sha256": "9f3a02f1ae030355b6ce0620811500664abc9304910ad81f0c6c1e34ad5f0502",
+      "declarations": [
+        {
+          "name": "planned_registry_id",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryJoin.lean",
+          "line": 12,
+          "statement": "theorem planned_registry_id\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okContract : AspisContracts.CoreOptionResultCombinators.poolResultOk)\n    (pool_program : solana_pubkey.Pubkey)\n    (master checkpoint lane : solana_account_info.AccountInfo)\n    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)\n    (registry_accounts : Slice solana_account_info.AccountInfo)\n    (verifier_program proof : solana_account_info.AccountInfo)\n    (verifier_checkpoint : Slice solana_account_info.AccountInfo)\n    (request : PoolV1PairForestTerminalRequestV1) (current_slot : U64)\n    (bytes : alloc.vec.Vec U8) (plan : pair_forest_dispatch.PlannedPairForestDispatchV1)\n    (h : pair_forest_dispatch.plan_pair_forest_terminal_dispatch_with_bytes_v1\n      pool_program master checkpoint lane policy registry_accounts verifier_program proof\n      verifier_checkpoint request current_slot bytes = .ok (.Ok plan)) :\n    \u2203 id, solana_pubkey.Pubkey.to_bytes plan.selected_verifier = .ok id \u2227\n      solana_pubkey.Pubkey.to_bytes verifier_program.key = .ok id \u2227\n      registryEntryRead registry_accounts id "
+        },
+        {
+          "name": "registryIdAt",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryJoin.lean",
+          "line": 82,
+          "statement": "def registryIdAt (a : solana_account_info.AccountInfo) (id : Array U8 32#usize) : Prop "
+        },
+        {
+          "name": "payment_call_registry_id",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentRegistryJoin.lean",
+          "line": 94,
+          "statement": "theorem payment_call_registry_id {R : Type}\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okContract : AspisContracts.CoreOptionResultCombinators.poolResultOk)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (inst : pair_forest_dispatch.PairForestVerifierRuntimeV1 R)\n    (pool_program : solana_pubkey.Pubkey)\n    (master checkpoint lane : solana_account_info.AccountInfo)\n    (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)\n    (registry_accounts : Slice solana_account_info.AccountInfo)\n    (verifier_program proof : solana_account_info.AccountInfo)\n    (verifier_checkpoint : Slice solana_account_info.AccountInfo)\n    (request : PoolV1PairForestTerminalRequestV1) (current_slot : U64)\n    (bytes : alloc.vec.Vec U8) (plan : pair_forest_dispatch.PlannedPairForestDispatchV1)\n    (runtime runtimeOut : R) (authenticated : pair_forest_dispatch.AuthenticatedPairForestResultV1)\n    (hplan : pair_forest_dispatch.plan_pair_forest_terminal_dispatch_with_bytes_v1\n      pool_program master checkpoint lane policy registry_accounts verifier_program proof\n      verifier_checkpoint request current_slot bytes = .ok (.Ok plan))\n    (hcall : pair_forest_dispatch.invoke_pair_forest_terminal_with_runtime_v1 inst plan proof\n      master checkpoint lane registry_accounts verifier_program verifier_checkpoint runtime =\n        .ok (.Ok authenticated,runtimeOut)) :\n    \u2203 r0 r1 vc id returnedProgram returnedData nextRuntime,\n      Slice.index_usize registry_accounts 0#usize = .ok r0 \u2227\n      Slice.index_usize registry_accounts 1#usize = .ok r1 \u2227\n      Slice.index_usize verifier_checkpoint 0#usize = .ok vc \u2227\n      solana_pubkey.Pubkey.to_bytes plan.selected_verifier = .ok id \u2227\n      solana_pubkey.Pubkey.to_bytes verifier_program.key = .ok id \u2227\n      registryIdAt r1 id \u2227\n      inst.invoke_for_return_data_v1 runtime\n        {program_id "
+        }
+      ]
+    },
+    {
+      "module": "AspisPaymentRound18Audit",
+      "source_sha256": "5a7a21a65e0ba15ea609d38ee2db7c5c944ff417656ff7d954dc590c645983d6",
+      "declarations": []
+    },
+    {
+      "module": "AspisPoolHandlerPhysicalSettlement",
+      "source_sha256": "16b2b34a5306cbeb5c374e5404fc3decc9e57c27c09dd7eb6bbc505a47522a38",
+      "declarations": [
+        {
+          "name": "terminal_handler_physical_settlement",
+          "file": "docs/research/future-version/lean/refine/AspisPoolHandlerPhysicalSettlement.lean",
+          "line": 15,
+          "statement": "theorem terminal_handler_physical_settlement\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (before : PhysicalAccountState)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes (fun key => (before key).copied_data.deref))\n    (fallback : PoolV1PairForestMasterV1)\n    (execute : SignedCopyTwoSemantics) (post : SignedInvocationPostState)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (frame : AspisContracts.RuntimeCpi.poolFrame execute post)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (visibility : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData execute (physicalPostData post before))\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)\n    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)\n    (host hostOut : pair_forest.SolanaPairForestTerminalHostV1)\n    (h : pair_forest.process_pair_forest_terminal_with_host_v1\n      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n      pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1\n      program accounts data slot rent runtime host = .ok (.Ok (),runtimeOut,hostOut)) :\n    \u2203 inputs master,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2227\n      Slice.index_usize accounts 0#usize = .ok master \u2227\n      (masterDirectory (fun key => (before key).copied_data.deref) fallback master.key).identity = inputs.master.identity \u2227\n      (\u2200 pub, inputs.request.public = .Withdrawal pub \u2192\n        \u2203 (p : vault.LegacyWithdrawalTransferPlanV1) (vh : vault.VaultBumpHintsV1)\n          (infos : Array solana_account_info.AccountInfo 5#usize)\n          (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1),\n          pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2227\n          execute p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) \u2227\n          AspisPayout.step\n            (fixedPoolIds program (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)\n              (fun _ => vh))\n            (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (physicalWorld before)\n            (fun _ => physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) id =\n            some (physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) \u2227\n          AspisPayout.RowB (payoutPlan p).keys\n            (fun _ => physicalWorld (post p.instruction (Array.to_slice infos) seeds before))\n            (physicalWorld before) \u2227\n          AspisPayout.Paid\n            (fixedPoolIds program\n              (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)\n              (fun _ => vh))\n            (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (physicalWorld before)\n            (physicalWorld (post p.instruction (Array.to_slice infos) seeds before))) "
+        }
+      ]
+    },
+    {
+      "module": "AspisPoolHandlerStep",
+      "source_sha256": "feb3661514a0c1dd4c102aa2377d8034e5a4190784164bf1ce589dc02e688b3e",
+      "declarations": [
+        {
+          "name": "terminal_handler_settlement_step",
+          "file": "docs/research/future-version/lean/refine/AspisPoolHandlerStep.lean",
+          "line": 15,
+          "statement": "theorem terminal_handler_settlement_step\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (preData : solana_pubkey.Pubkey \u2192 Slice U8)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes preData)\n    (fallback : PoolV1PairForestMasterV1)\n    (execute : SignedCopyTwoSemantics) (postData : InvocationPostData)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (visibility : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData execute postData)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)\n    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)\n    (host hostOut : pair_forest.SolanaPairForestTerminalHostV1)\n    (h : pair_forest.process_pair_forest_terminal_with_host_v1\n      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n      pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1\n      program accounts data slot rent runtime host = .ok (.Ok (),runtimeOut,hostOut)) :\n    \u2203 inputs master,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2227\n      Slice.index_usize accounts 0#usize = .ok master \u2227\n      (masterDirectory preData fallback master.key).identity = inputs.master.identity \u2227\n      (\u2200 pub, inputs.request.public = .Withdrawal pub \u2192\n        \u2203 (p : vault.LegacyWithdrawalTransferPlanV1) (vh : vault.VaultBumpHintsV1)\n          (infos : Array solana_account_info.AccountInfo 5#usize)\n          (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1),\n          pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2227\n          execute p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) \u2227\n          AspisPayout.step\n            (fixedPoolIds program (fun key => (masterDirectory preData fallback key).identity)\n              (fun _ => vh))\n            (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (worldOfData preData)\n            (fun _ => worldOfData (postData p.instruction (Array.to_slice infos) seeds)) id =\n            some (worldOfData (postData p.instruction (Array.to_slice infos) seeds))) "
+        }
+      ]
+    },
+    {
+      "module": "AspisPoolPublicPhysicalSettlement",
+      "source_sha256": "f89a1497dc1e55afd1ac5942f2a2d947afbd63d233ded72402d2afd0a63140ee",
+      "declarations": [
+        {
+          "name": "terminal_process_physical_settlement",
+          "file": "docs/research/future-version/lean/refine/AspisPoolPublicPhysicalSettlement.lean",
+          "line": 10,
+          "statement": "theorem terminal_process_physical_settlement\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (before : PhysicalAccountState)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes (fun key => (before key).copied_data.deref))\n    (fallback : PoolV1PairForestMasterV1)\n    (execute : SignedCopyTwoSemantics) (post : SignedInvocationPostState)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (frame : AspisContracts.RuntimeCpi.poolFrame execute post)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (visibility : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData execute (physicalPostData post before))\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)\n    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)\n    (h : pair_forest.process_pair_forest_terminal_v1\n      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n      program accounts data slot rent runtime = .ok (.Ok (),runtimeOut)) :\n    \u2203 inputs master,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2227\n      Slice.index_usize accounts 0#usize = .ok master \u2227\n      (masterDirectory (fun key => (before key).copied_data.deref) fallback master.key).identity = inputs.master.identity \u2227\n      (\u2200 pub, inputs.request.public = .Withdrawal pub \u2192\n        \u2203 (p : vault.LegacyWithdrawalTransferPlanV1) (vh : vault.VaultBumpHintsV1)\n          (infos : Array solana_account_info.AccountInfo 5#usize)\n          (seeds : Slice (Slice (Slice U8))) (v d : account_write.AccountCopyV1),\n          pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2227\n          execute p.instruction (Array.to_slice infos) seeds 0#usize 2#usize = .ok (.Ok (v,d)) \u2227\n          AspisPayout.step\n            (fixedPoolIds program (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)\n              (fun _ => vh))\n            (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (physicalWorld before)\n            (fun _ => physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) id =\n            some (physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) \u2227\n          AspisPayout.RowB (payoutPlan p).keys\n            (fun _ => physicalWorld (post p.instruction (Array.to_slice infos) seeds before))\n            (physicalWorld before) \u2227\n          AspisPayout.Paid\n            (fixedPoolIds program\n              (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)\n              (fun _ => vh))\n            (terminalWithdrawalRequest master.key pub) (payoutPlan p).keys (physicalWorld before)\n            (physicalWorld (post p.instruction (Array.to_slice infos) seeds before))) "
+        }
+      ]
+    },
+    {
+      "module": "AspisP1AccRound9PoolAudit",
+      "source_sha256": "f935c10d0d81434142384dfd9227912a0c3feb1bc33779c218f3b2f38abfe0ad",
+      "declarations": []
+    },
+    {
+      "module": "AspisPoolWholeHandlerStep",
+      "source_sha256": "84a2060baaf9a133f01e081fb5dd59cd0a58841b5ac66b8d37377c8cda47d62d",
+      "declarations": [
+        {
+          "name": "terminal_handler_final_step",
+          "file": "docs/research/future-version/lean/refine/AspisPoolWholeHandlerStep.lean",
+          "line": 21,
+          "statement": "theorem terminal_handler_final_step\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (before : PhysicalAccountState)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes\n      (fun key => (before key).copied_data.deref))\n    (fallback : PoolV1PairForestMasterV1)\n    (sharedIdentity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (sharedHints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (createExecute : SignedCopyOneSemantics) (createPost : SignedInvocationPostState)\n    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)\n    (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute createPost)\n    (unsignedPost : solana_instruction.Instruction \u2192 Slice solana_account_info.AccountInfo \u2192\n      PhysicalAccountState \u2192 PhysicalAccountState)\n    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)\n    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)\n    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)\n    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)\n    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)\n    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame createPost)\n    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute createPost)\n    (VerifierAccepts : VerifierAcceptance) (response : InvocationSemantics)\n    (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData\n      (verifierInvocation VerifierAccepts response))\n    (verifierPost : InvocationPostState)\n    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame\n      (verifierInvocation VerifierAccepts response) verifierPost)\n    (execute : SignedCopyTwoSemantics) (settlementPost : SignedInvocationPostState)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (visibility : \u2200 state, AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData execute\n      (physicalPostData settlementPost state))\n    (frame : AspisContracts.RuntimeCpi.poolFrame execute settlementPost)\n    (writePost : WriteDataPostState)\n    (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)\n    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)\n    (hostOut : pair_forest.SolanaPairForestTerminalHostV1)\n    (directoryPolicy : \u2200 inputs master vh,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2192\n      Slice.index_usize accounts 0#usize = .ok master \u2192\n      pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2192\n      DirectoryPolicyAt sharedIdentity\n        (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)\n        sharedHints (fun _ => vh) master.key)\n    (h : pair_forest.process_pair_forest_terminal_with_host_v1\n      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n      pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1\n      program accounts data slot rent runtime () = .ok (.Ok (),runtimeOut,hostOut)) :\n    \u2203 inputs master,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2227\n      Slice.index_usize accounts 0#usize = .ok master \u2227\n      \u2200 pub, inputs.request.public = .Withdrawal pub \u2192\n      \u2203 p vh layout ready created rt1 rt2 verified image markerAccount payer system markerSeeds planned\n        afterMarker b selected vm vi sent returned common statement,\n      \u2203 (infos : Array solana_account_info.AccountInfo 5#usize), \u2203 seeds v d la pa pw le settleTokens back poolBytes,\n        pair_forest.prepare_terminal_marker_v1\n          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n          program accounts inputs rent runtime = .ok (.Ok (layout,ready,some p,created),rt1) \u2227\n        pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2227\n        processor.create_pair_forest_nullifier_marker_if_needed_v1\n          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n          runtime program master markerSeeds markerAccount payer system planned rent =\n            .ok (.Ok (ready,created),rt1) \u2227\n        markerSeeds = terminalMarkerSeeds inputs \u2227\n        Slice.index_usize accounts layout.payer_index = .ok payer \u2227\n        Slice.index_usize accounts layout.system_program_index = .ok system \u2227\n        MarkerStage createExecute createPost unsignedPost program master markerAccount payer system\n          markerSeeds created before afterMarker \u2227\n        payoutEncode inputs.request (requestPayout inputs.request) = some b \u2227\n        payoutDecode b = some (requestPayout inputs.request) \u2227 sent.slice.val = b.val \u2227\n        VerifierAccepts {program_id "
+        }
+      ]
+    },
+    {
+      "module": "AspisPoolWholeProcessStep",
+      "source_sha256": "4fecec4025870fd646c6ddf6f5ff14d0ff15e92ba9cdd78c8cf2c643a551300c",
+      "declarations": [
+        {
+          "name": "terminal_process_final_step",
+          "file": "docs/research/future-version/lean/refine/AspisPoolWholeProcessStep.lean",
+          "line": 10,
+          "statement": "theorem terminal_process_final_step\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (before : PhysicalAccountState)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes\n      (fun key => (before key).copied_data.deref))\n    (fallback : PoolV1PairForestMasterV1)\n    (sharedIdentity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (sharedHints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (createExecute : SignedCopyOneSemantics) (createPost : SignedInvocationPostState)\n    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)\n    (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute createPost)\n    (unsignedPost : solana_instruction.Instruction \u2192 Slice solana_account_info.AccountInfo \u2192\n      PhysicalAccountState \u2192 PhysicalAccountState)\n    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)\n    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)\n    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)\n    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)\n    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)\n    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame createPost)\n    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute createPost)\n    (VerifierAccepts : VerifierAcceptance) (response : InvocationSemantics)\n    (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData\n      (verifierInvocation VerifierAccepts response))\n    (verifierPost : InvocationPostState)\n    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame\n      (verifierInvocation VerifierAccepts response) verifierPost)\n    (execute : SignedCopyTwoSemantics) (settlementPost : SignedInvocationPostState)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (visibility : \u2200 state, AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData execute\n      (physicalPostData settlementPost state))\n    (frame : AspisContracts.RuntimeCpi.poolFrame execute settlementPost)\n    (writePost : WriteDataPostState)\n    (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)\n    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)\n    (directoryPolicy : \u2200 inputs master vh,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2192\n      Slice.index_usize accounts 0#usize = .ok master \u2192\n      pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2192\n      DirectoryPolicyAt sharedIdentity\n        (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)\n        sharedHints (fun _ => vh) master.key)\n    (h : pair_forest.process_pair_forest_terminal_v1\n      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n      program accounts data slot rent runtime = .ok (.Ok (),runtimeOut)) :\n    \u2203 inputs master,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2227\n      Slice.index_usize accounts 0#usize = .ok master \u2227\n      \u2200 pub, inputs.request.public = .Withdrawal pub \u2192\n      \u2203 p vh layout ready created rt1 rt2 verified image markerAccount payer system markerSeeds planned\n        afterMarker b selected vm vi sent returned common statement,\n      \u2203 (infos : Array solana_account_info.AccountInfo 5#usize), \u2203 seeds v d la pa pw le settleTokens back poolBytes,\n        pair_forest.prepare_terminal_marker_v1\n          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n          program accounts inputs rent runtime = .ok (.Ok (layout,ready,some p,created),rt1) \u2227\n        pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2227\n        processor.create_pair_forest_nullifier_marker_if_needed_v1\n          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n          runtime program master markerSeeds markerAccount payer system planned rent =\n            .ok (.Ok (ready,created),rt1) \u2227\n        markerSeeds = terminalMarkerSeeds inputs \u2227\n        Slice.index_usize accounts layout.payer_index = .ok payer \u2227\n        Slice.index_usize accounts layout.system_program_index = .ok system \u2227\n        MarkerStage createExecute createPost unsignedPost program master markerAccount payer system\n          markerSeeds created before afterMarker \u2227\n        payoutEncode inputs.request (requestPayout inputs.request) = some b \u2227\n        payoutDecode b = some (requestPayout inputs.request) \u2227 sent.slice.val = b.val \u2227\n        VerifierAccepts {program_id "
+        }
+      ]
+    },
+    {
+      "module": "AspisP1AccRound12PoolAudit",
+      "source_sha256": "3edaccf550ee5d0bb8f42ff83df4a27f2376ea31bc1708a741a7b9a5dafff41f",
+      "declarations": []
+    },
+    {
+      "module": "AspisPaymentProcess",
+      "source_sha256": "c85b608b7c9281485bc14615bc927399a2ab207cd00c68b65c3148656eac7d3e",
+      "declarations": [
+        {
+          "name": "payment_process_final_step",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentProcess.lean",
+          "line": 15,
+          "statement": "theorem payment_process_final_step\n    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (before : PhysicalAccountState)\n    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes\n      (fun key => (before key).copied_data.deref))\n    (fallback : PoolV1PairForestMasterV1)\n    (sharedIdentity : solana_pubkey.Pubkey \u2192 aspis_statement.pool_v1.format.PoolIdentityV1)\n    (sharedHints : solana_pubkey.Pubkey \u2192 vault.VaultBumpHintsV1)\n    (createExecute : SignedCopyOneSemantics) (createPost : SignedInvocationPostState)\n    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)\n    (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute createPost)\n    (unsignedPost : solana_instruction.Instruction \u2192 Slice solana_account_info.AccountInfo \u2192\n      PhysicalAccountState \u2192 PhysicalAccountState)\n    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)\n    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)\n    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)\n    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)\n    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)\n    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame createPost)\n    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute createPost)\n    (dc : DataCells) (lc : LamportCells) (response : InvocationSemantics)\n    (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData\n      (verifierInvocation (ConcreteVerifierAccepts dc lc) response))\n    (verifierPost : InvocationPostState)\n    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame\n      (verifierInvocation (ConcreteVerifierAccepts dc lc) response) verifierPost)\n    (execute : SignedCopyTwoSemantics) (settlementPost : SignedInvocationPostState)\n    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)\n    (visibility : \u2200 state, AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData execute\n      (physicalPostData settlementPost state))\n    (frame : AspisContracts.RuntimeCpi.poolFrame execute settlementPost)\n    (writePost : WriteDataPostState)\n    (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)\n    (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)\n    (directoryPolicy : \u2200 inputs master vh,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2192\n      Slice.index_usize accounts 0#usize = .ok master \u2192\n      pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2192\n      DirectoryPolicyAt sharedIdentity\n        (fun key => (masterDirectory (fun key => (before key).copied_data.deref) fallback key).identity)\n        sharedHints (fun _ => vh) master.key)\n    (h : pair_forest.process_pair_forest_terminal_v1\n      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n      program accounts data slot rent runtime = .ok (.Ok (),runtimeOut)) :\n    \u2203 inputs master,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2227\n      Slice.index_usize accounts 0#usize = .ok master \u2227\n      \u2200 pub, inputs.request.public = .Withdrawal pub \u2192\n      \u2203 p vh layout ready created rt1 rt2 verified image markerAccount payer system markerSeeds planned\n        afterMarker b selected vm vi sent returned common statement,\n      \u2203 (infos : Array solana_account_info.AccountInfo 5#usize), \u2203 seeds v d la pa pw le settleTokens back poolBytes,\n        pair_forest.prepare_terminal_marker_v1\n          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n          program accounts inputs rent runtime = .ok (.Ok (layout,ready,some p,created),rt1) \u2227\n        pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2227\n        processor.create_pair_forest_nullifier_marker_if_needed_v1\n          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n          runtime program master markerSeeds markerAccount payer system planned rent =\n            .ok (.Ok (ready,created),rt1) \u2227\n        markerSeeds = terminalMarkerSeeds inputs \u2227\n        Slice.index_usize accounts layout.payer_index = .ok payer \u2227\n        Slice.index_usize accounts layout.system_program_index = .ok system \u2227\n        MarkerStage createExecute createPost unsignedPost program master markerAccount payer system\n          markerSeeds created before afterMarker \u2227\n        payoutEncode inputs.request (requestPayout inputs.request) = some b \u2227\n        payoutDecode b = some (requestPayout inputs.request) \u2227 sent.slice.val = b.val \u2227\n        (ConcreteVerifierAccepts dc lc) {program_id "
+        }
+      ]
+    },
+    {
+      "module": "AspisPaymentPhysicalBound19",
+      "source_sha256": "64c0cc1e096c685faf90e875110261f6652862b614a858467c2d8b465270cb17",
+      "declarations": [
+        {
+          "name": "physical_payout_without_extraction_bound19",
+          "file": "docs/research/future-version/lean/refine/AspisPaymentPhysicalBound19.lean",
+          "line": 27,
+          "statement": "theorem physical_payout_without_extraction_bound19\n    (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)\n    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)\n    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)\n    (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)\n    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)\n    (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)\n    (ContractClone : AspisContracts.TrustedStd.rangeClone)\n    (P : Prover) (Q : Nat)\n    (hq : \u2200 H : Bytes \u2192 State, (eval H P).1.length \u2264 Q)\n    (g : Bytes \u2192 State)\n    (committed : (Bytes \u2192 State) \u2192 Bool)\n    (statementAt : (Bytes \u2192 State) \u2192 LiteralTranscript.Public)\n    (vault : (Bytes \u2192 State) \u2192 solana_pubkey.Pubkey)\n    (before after : (Bytes \u2192 State) \u2192 AspisX2.PhysicalAccountState)\n    (x : LiteralTranscript.Public) (amount : Nat) (destination : Adapter.Address)\n    (run : (Bytes \u2192 State) \u2192 PaymentRun19) (fallback : EntryContext)\n    (dc : DataCells) (lc : LamportCells) (response : AspisX2.InvocationSemantics)\n    (boundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData\n      (AspisRefine.Pool.verifierInvocation (ConcreteVerifierAccepts dc lc) response))\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)\n    (enter : Targets.ValidatorEntry)\n    (entryReconstruction : Targets.EntryReconstruction dc lc enter)\n    (entryBorrowDomain : Targets.EntryBorrowDomain dc lc)\n    (execute : Targets.ValidatorExecution)\n    (pinnedExecution : \u2200 H, Targets.PinnedExecution\n      (runContext19 dc lc (run H) fallback).program_id execute)\n    (writes : InvocationWrites)\n    (form6 : AspisContracts.RuntimeCpi_RuntimeReturnData.paymentWrites writes)\n    (setWrites : solana_pubkey.Pubkey \u2192 Slice U8 \u2192 Result ReturnWrites)\n    (form5 : AspisContracts.RuntimeReturnData.paymentSetWrite setWrites)\n    (setterSuffix : \u2200 H, Targets.SetterSuffix dc lc\n      (runContext19 dc lc (run H) fallback).program_id writes setWrites)\n    (imageHash : solana_pubkey.Pubkey \u2192 U64 \u2192 String)\n    (idImage : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192 Targets.VerifierImageAt imageHash\n      (runContext19 dc lc (run H) fallback).program_id (run H).slot)\n    (computeUnits : (Bytes \u2192 State) \u2192 Nat) (computeBudget : Nat)\n    (cu : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192 computeUnits H \u2264 computeBudget)\n    (cellBytes : AspisX1.alloc.rc.Rc (AspisX1.core.cell.RefCell (Slice U8)) \u2192 Slice U8)\n    (refBytes : AspisX1.core.cell.Ref (Slice U8) \u2192 Slice U8)\n    (s2Borrow : AspisContracts.S2TrustedSdkBorrow.tryBorrowData\n      AspisContracts.S2TrustedSdkBorrow.S2Entry.domain cellBytes refBytes)\n    (s2Deref : AspisContracts.S2TrustedSdkBorrow.refDeref refBytes)\n    (poolBorrow : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192\n      AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes\n        (fun key => (before H key).copied_data.deref))\n    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)\n    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)\n    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)\n    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)\n    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)\n    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)\n    (createExecute : AspisX2.SignedCopyOneSemantics)\n    (createPost : AspisX2.SignedInvocationPostState)\n    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)\n    (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute createPost)\n    (unsignedPost : AspisX2.solana_instruction.Instruction \u2192 Slice AspisX2.solana_account_info.AccountInfo \u2192\n      AspisX2.PhysicalAccountState \u2192 AspisX2.PhysicalAccountState)\n    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)\n    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame createPost)\n    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute createPost)\n    (verifierPost : AspisX2.InvocationPostState)\n    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame\n      (AspisRefine.Pool.verifierInvocation (ConcreteVerifierAccepts dc lc) response) verifierPost)\n    (settleExecute : AspisX2.SignedCopyTwoSemantics)\n    (settlementPost : AspisX2.SignedInvocationPostState)\n    (settleBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo settleExecute)\n    (settleVisible : \u2200 state, AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData settleExecute\n      (AspisRefine.Pool.physicalPostData settlementPost state))\n    (settleFrame : AspisContracts.RuntimeCpi.poolFrame settleExecute settlementPost)\n    (writePost : AspisX2.WriteDataPostState)\n    (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)\n    (poolExecute : (Bytes \u2192 State) \u2192 Result\n      (core.result.Result Unit AspisX2.solana_program_error.ProgramError \u00d7 AspisX2.processor.SolanaPoolCpiRuntimeV1))\n    (poolPinnedExecution : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192\n      poolExecute H = AspisX2.pair_forest.process_pair_forest_terminal_v1\n        AspisX2.processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1\n        (run H).program (run H).accounts (run H).data (run H).slot (run H).rent (run H).before)\n    (filteredBoundaryAt : \u2200 H, Targets.FilteredBoundaryAt dc lc\n      (runContext19 dc lc (run H) fallback).program_id response)\n    (sharedIdentity : solana_pubkey.Pubkey \u2192 AspisX2.aspis_statement.pool_v1.format.PoolIdentityV1)\n    (sharedHints : solana_pubkey.Pubkey \u2192 AspisX2.vault.VaultBumpHintsV1)\n    (masterFallback : AspisX2.aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)\n    (directoryPolicy : \u2200 H inputs master vh,\n      AspisX2.pair_forest.load_terminal_inputs_v1 (run H).program (run H).accounts (run H).data =\n        .ok (.Ok inputs) \u2192\n      Slice.index_usize (run H).accounts 0#usize = .ok master \u2192\n      AspisX2.pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh \u2192\n      AspisRefine.Pool.DirectoryPolicyAt sharedIdentity\n        (fun key => (AspisRefine.Pool.masterDirectory\n          (fun key => (before H key).copied_data.deref) masterFallback key).identity)\n        sharedHints (fun _ => vh) master.key)\n    (deployed : String \u2192 Prop)\n    (creates changes : String \u2192 solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 Prop)\n    (preexists : solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 solana_pubkey.Pubkey \u2192 Prop)\n    (poolHistoryCreation : \u2200 H, Targets.PoolHistoryCreation19 (run H).program deployed creates)\n    (poolHistoryAuthority : Targets.PoolHistoryAuthority19 deployed changes)\n    (poolHistoryPrestate : \u2200 H, Targets.PoolHistoryPrestate19 (run H).program preexists)\n    (authorityAt : solana_pubkey.Pubkey \u2192 U64 \u2192 Option solana_pubkey.Pubkey)\n    (trustedPoolAuthority : solana_pubkey.Pubkey \u2192 Bool)\n    (poolUpgradeAuthority : \u2200 H, Targets.PoolUpgradeAuthority19 authorityAt trustedPoolAuthority (run H).program)\n    (poolImageAt : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192\n      Targets.PoolImageAt19 imageHash (run H).program (run H).slot)\n    (payoutEntry : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192 HandlerSuccess19 (run H))\n    (payoutFields : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192 \u2203 inputs pub,\n      AspisX2.pair_forest.load_terminal_inputs_v1\n        (run H).program (run H).accounts (run H).data = .ok (.Ok inputs) \u2227\n      inputs.request.public = .Withdrawal pub \u2227\n      pub.amount.val = amount \u2227 pub.destination_token_account = destination)\n    (statementImage : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192 (eval H P).2.statement = x)\n    (runtimeDigest : \u2200 H, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192\n      AspisContracts.RuntimeSha256Value.digest H)\n    (inputImage : \u2200 H o, (physicalPayout19 committed statementAt vault before after) H x amount destination \u2192\n      observed (AspisRefine.dig H) (runContext19 dc lc (run H) fallback) = .ok (.Ok o) \u2192\n      InputImage o.2.1 o.2.2.1 (eval H P).2) :\n    mean (fun H : {q // q \u2208 LengthDomain.domain (LengthDomain.lengthLimit P)} \u2192 State =>\n      mean (fun coins : GSConcreteByteDecoderBank.RawCoins =>\n        indicator (payWithoutExtraction19 (physicalPayout19 committed statementAt vault before after) D P\n          (Extension.extendWith (LengthDomain.domain (LengthDomain.lengthLimit P)) H g)\n          x amount destination coins))) \u2264\n      BinCombinedMerkleCollision.kappa (Q+1111) +\n        ((Q:\u211a)*AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +\n          1/(2:\u211a)^126 + 1/(2:\u211a)^454 + poolJoinLoss19 "
+        }
+      ]
+    },
+    {
+      "module": "AspisPaymentRound19Audit",
+      "source_sha256": "18dcd0f178f4b77063ec3aa9d03fa6187c403e5e071cf3d42fbd0413e6f0c32c",
+      "declarations": []
+    },
+    {
+      "module": "AspisPaymentRound20Audit",
+      "source_sha256": "c56b6a7a4c3e388dc10bb4710cc363c4f5e3b8171947747f311e3f4575587b31",
+      "declarations": []
+    },
+    {
+      "module": "AspisVaultTransaction2",
+      "source_sha256": "6aabe0a2d5543778ee02b0192becf0d44d624673575aec83f224f0ea3e61b461",
+      "declarations": [
+        {
+          "name": "failed_transaction_configuration",
+          "file": "docs/research/future-version/lean/refine/AspisVaultTransaction2.lean",
+          "line": 14,
+          "statement": "theorem failed_transaction_configuration\n    (transaction : Transaction21)\n    (runtimeAtomic6 : AspisContracts.RuntimeAtomic6 transaction)\n    (failed : transaction.committed = false)\n    (read : PhysicalAccountState \u2192 Image) (tokenProgram pda : solana_pubkey.Pubkey)\n    (base : Configured tokenProgram pda (read transaction.before)) :\n    Configured tokenProgram pda (read transaction.after) "
+        },
+        {
+          "name": "committed_before_unconstrained",
+          "file": "docs/research/future-version/lean/refine/AspisVaultTransaction2.lean",
+          "line": 31,
+          "statement": "theorem committed_before_unconstrained\n    (transaction : Transaction21) (committed : transaction.committed = true)\n    (before : PhysicalAccountState) :\n    \u2203 altered : Transaction21,\n      altered.before = before \u2227\n      altered.instructions = transaction.instructions \u2227\n      altered.entry = transaction.entry \u2227\n      altered.tentative = transaction.tentative \u2227\n      altered.after = transaction.after \u2227\n      altered.committed = true \u2227\n      AspisContracts.RuntimeAtomic6 altered \u2227\n      (Thread21 altered.instructions altered.entry altered.tentative \u2194\n        Thread21 transaction.instructions transaction.entry transaction.tentative) "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteFacts6",
+      "source_sha256": "a26d407fb55e6a3c2dd1ab0f23e146ebc6e7c8873f38689d5e3f01c8216d4685",
+      "declarations": [
+        {
+          "name": "program_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteFacts6.lean",
+          "line": 14,
+          "statement": "theorem program_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (account : solana_account_info.AccountInfo) (program : solana_pubkey.Pubkey)\n    (writable : Bool)\n    (h : history.require_program_account account program writable = .ok (.Ok ())) :\n    account.owner = program "
+        },
+        {
+          "name": "checked_copy_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteFacts6.lean",
+          "line": 27,
+          "statement": "theorem checked_copy_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (account : solana_account_info.AccountInfo) (copy : account_write.AccountCopyV1)\n    (program : solana_pubkey.Pubkey) (size : Usize) (rent : solana_rent.Rent)\n    (h : pair_forest.require_program_owned_zeroed_copy_v1 account copy program size rent = .ok (.Ok ())) :\n    copy.copied_owner = program "
+        },
+        {
+          "name": "zeroed_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteFacts6.lean",
+          "line": 44,
+          "statement": "theorem zeroed_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (account : solana_account_info.AccountInfo) (program : solana_pubkey.Pubkey)\n    (size : Usize) (rent : solana_rent.Rent)\n    (h : pair_forest.require_program_owned_zeroed account program size rent = .ok (.Ok ())) :\n    account.owner = program "
+        },
+        {
+          "name": "fresh_input_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteFacts6.lean",
+          "line": 62,
+          "statement": "theorem fresh_input_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (account : solana_account_info.AccountInfo) (program expected system : solana_pubkey.Pubkey)\n    (size : Usize) (preparation : processor.FreshPdaPreparationV1)\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (h : processor.plan_fresh_program_pda account program expected size = .ok (.Ok preparation)) :\n    account.owner = program \u2228 account.owner = system "
+        },
+        {
+          "name": "range_facts",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteFacts6.lean",
+          "line": 82,
+          "statement": "theorem range_facts (len start stop : Usize) (bytes : Slice U8)\n    (h : pair_forest.write_range_fits_v1 len start stop (Slice.len bytes) = .ok true) :\n    start.val \u2264 stop.val \u2227 stop.val - start.val = bytes.val.length \u2227 stop.val \u2264 len.val "
+        },
+        {
+          "name": "checkpoint_suffix",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteFacts6.lean",
+          "line": 90,
+          "statement": "theorem checkpoint_suffix {R : Type}\n    (checkpoint master : solana_account_info.AccountInfo) (size : Usize)\n    (ci : Array U8 192#usize) (mi : Array U8 384#usize)\n    (initial out : List (Entry R))\n    (h : checkpointWrites checkpoint master size ci mi initial = .ok (.Ok (),out)) :\n    \u2203 masterSize,\n      pair_forest.account_data_len_v1 master = .ok (.Ok masterSize) \u2227\n      pair_forest.write_range_fits_v1 size 0#usize\n        aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES\n        (Slice.len (Array.to_slice ci)) = .ok true \u2227\n      pair_forest.write_range_fits_v1 masterSize 0#usize\n        aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES\n        (Slice.len (Array.to_slice mi)) = .ok true \u2227\n      account_write.write_account_data_v1 checkpoint 0#usize\n        aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES\n        (Array.to_slice ci) = .ok (.Ok ()) \u2227\n      account_write.write_account_data_v1 master 0#usize\n        aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES\n        (Array.to_slice mi) = .ok (.Ok ()) \u2227\n      out = initial ++ [\n        .WRITE checkpoint 0#usize\n          aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES\n          (Array.to_slice ci) (.Ok ()),\n        .WRITE master 0#usize\n          aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES\n          (Array.to_slice mi) (.Ok ())] "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteIndex6",
+      "source_sha256": "e0f67eb9e41984ca63c4739226b77c03ffe5068f02052bc312a357c2cf90fcdb",
+      "declarations": [
+        {
+          "name": "small_add",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteIndex6.lean",
+          "line": 7,
+          "statement": "theorem small_add (x y : Usize) (h : x.val + y.val \u2264 65535) :\n    (Usize.wrapping_add x y).val = x.val + y.val "
+        },
+        {
+          "name": "ordered_sub",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteIndex6.lean",
+          "line": 14,
+          "statement": "theorem ordered_sub (x y : Usize) (h : y.val \u2264 x.val) :\n    (Usize.wrapping_sub x y).val = x.val - y.val "
+        },
+        {
+          "name": "initialize_index",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteIndex6.lean",
+          "line": 27,
+          "statement": "theorem initialize_index (slot : Usize) (bound : slot.val < 9) :\n    pair_forest.initialize_created_account_index_v1 slot = .ok slot "
+        },
+        {
+          "name": "initialize_lane_index",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteIndex6.lean",
+          "line": 44,
+          "statement": "theorem initialize_lane_index (lane slot : Usize) (bound : lane.val < 8)\n    (next : slot.val = lane.val + 1) :\n    Usize.wrapping_add pair_forest.FOREST_FIRST_LANE_ACCOUNT_INDEX lane = slot "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteLogRanges6",
+      "source_sha256": "6f5993f770b203fcc9c8d9b681ee5f62b85f546feaa008e905ee5fb9561b8215",
+      "declarations": [
+        {
+          "name": "Checked",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLogRanges6.lean",
+          "line": 12,
+          "statement": "def Checked (len start stop : Usize) (bytes : Slice U8) : Prop "
+        },
+        {
+          "name": "page_log_ranges",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLogRanges6.lean",
+          "line": 16,
+          "statement": "theorem page_log_ranges {R : Type}\n    (page : solana_account_info.AccountInfo) (pw : pair_forest.RootPageWriteV1)\n    (len : Usize) (initial out : List (Entry R))\n    (fit : pair_forest.root_page_write_fits_v1 pw len = .ok true)\n    (h : rootWrites page pw initial = .ok (.Ok (),out)) :\n    \u2200 a start stop bytes answer, .WRITE a start stop bytes answer \u2208 out \u2192\n      .WRITE a start stop bytes answer \u2208 initial \u2228\n        (a = page \u2227 Checked len start stop bytes \u2227 answer = .Ok () \u2227\n          account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) "
+        },
+        {
+          "name": "deposit_log_ranges",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLogRanges6.lean",
+          "line": 47,
+          "statement": "theorem deposit_log_ranges {R : Type}\n    (accounts : Slice solana_account_info.AccountInfo) (writable : Usize)\n    (created : Option Usize) (mode : pair_forest.PairForestDepositPageModeV1)\n    (inputs : pair_forest.DepositInputsV1) (initial out : List (Entry R))\n    (h : depositWrites accounts writable created mode inputs initial = .ok (.Ok (),out)) :\n    \u2203 la pi pw pe pa ll pl,\n      Slice.index_usize accounts pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX = .ok la \u2227\n      pair_forest.deposit_page_write_v1 mode writable la.key inputs = .ok (pi,pw,pe) \u2227\n      Slice.index_usize accounts pi = .ok pa \u2227\n      pair_forest.account_data_len_v1 la = .ok (.Ok ll) \u2227\n      pair_forest.created_or_account_data_len_v1 created pa = .ok (.Ok pl) \u2227\n      \u2200 a start stop bytes answer, .WRITE a start stop bytes answer \u2208 out \u2192\n        .WRITE a start stop bytes answer \u2208 initial \u2228\n          (((a = la \u2227 Checked ll start stop bytes) \u2228 (a = pa \u2227 Checked pl start stop bytes)) \u2227\n            answer = .Ok () \u2227\n            account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) "
+        },
+        {
+          "name": "terminal_log_ranges",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLogRanges6.lean",
+          "line": 84,
+          "statement": "theorem terminal_log_ranges {R : Type}\n    (accounts : Slice solana_account_info.AccountInfo)\n    (layout : pair_forest.PairForestSpendLayoutV1)\n    (lane : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)\n    (verified : pair_forest.TerminalVerifiedV1) (image : Array U8 208#usize)\n    (created : Option Usize) (initial out : List (Entry R))\n    (h : terminalWrites accounts layout lane verified image created initial = .ok (.Ok (),out)) :\n    \u2203 la pi pw pe pa ma ll pl ml,\n      Slice.index_usize accounts 2#usize = .ok la \u2227\n      pair_forest.terminal_page_write_v1 layout.page la.key lane.tree.root\n        verified.authenticated.value.verified_afterstate = .ok (pi,pw,pe) \u2227\n      Slice.index_usize accounts pi = .ok pa \u2227\n      Slice.index_usize accounts layout.marker_index = .ok ma \u2227\n      pair_forest.account_data_len_v1 la = .ok (.Ok ll) \u2227\n      pair_forest.account_data_len_v1 pa = .ok (.Ok pl) \u2227\n      pair_forest.created_or_account_data_len_v1 created ma = .ok (.Ok ml) \u2227\n      \u2200 a start stop bytes answer, .WRITE a start stop bytes answer \u2208 out \u2192\n        .WRITE a start stop bytes answer \u2208 initial \u2228\n          (((a = la \u2227 Checked ll start stop bytes) \u2228 (a = pa \u2227 Checked pl start stop bytes) \u2228\n            (a = ma \u2227 Checked ml start stop bytes)) \u2227 answer = .Ok () \u2227\n            account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) "
+        },
+        {
+          "name": "initialize_log_ranges",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLogRanges6.lean",
+          "line": 175,
+          "statement": "theorem initialize_log_ranges {R : Type}\n    (accounts : Slice solana_account_info.AccountInfo)\n    (created : pair_forest.InitializeCreatedV1) (master : Array U8 384#usize)\n    (lanes : Slice (Array U8 768#usize)) (initial out : List (Entry R))\n    (h : initializeWrites accounts created master lanes initial = .ok (.Ok (),out)) :\n    \u2203 writes, out = initial ++ writes \u2227\n      \u2200 a start stop bytes answer, .WRITE a start stop bytes answer \u2208 writes \u2192\n        \u2203 slot index len,\n          slot.val < 9 \u2227\n          pair_forest.initialize_created_account_index_v1 slot = .ok index \u2227\n          Slice.index_usize accounts index = .ok a \u2227\n          pair_forest.initialize_data_len_v1 accounts created slot = .ok (.Ok len) \u2227\n          Checked len start stop bytes \u2227 answer = .Ok () \u2227\n          account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ()) "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteOwnership6",
+      "source_sha256": "a980569ae1005e3b18fbad7382103267617449f860da9e720aecaf781b08290d",
+      "declarations": [
+        {
+          "name": "decoded_master_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteOwnership6.lean",
+          "line": 9,
+          "statement": "theorem decoded_master_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program : solana_pubkey.Pubkey) (a : solana_account_info.AccountInfo)\n    (writable : Bool) (master : PoolV1PairForestMasterV1)\n    (h : pair_forest.decode_master_account program a writable = .ok (.Ok master)) :\n    a.owner = program "
+        },
+        {
+          "name": "decoded_lane_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteOwnership6.lean",
+          "line": 23,
+          "statement": "theorem decoded_lane_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program master : solana_pubkey.Pubkey) (id : U8)\n    (a : solana_account_info.AccountInfo) (writable : Bool)\n    (lane : PoolV1PairForestLaneStateV1)\n    (h : pair_forest.decode_lane_account program master id a writable = .ok (.Ok lane)) :\n    a.owner = program "
+        },
+        {
+          "name": "invariant_lane_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteOwnership6.lean",
+          "line": 38,
+          "statement": "theorem invariant_lane_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program master : solana_pubkey.Pubkey) (id : U8)\n    (a : solana_account_info.AccountInfo) (writable : Bool)\n    (lane : PoolV1PairForestLaneStateV1)\n    (h : pair_forest.decode_lane_account_from_program_invariant_v1 program master id a writable = .ok (.Ok lane)) :\n    a.owner = program "
+        },
+        {
+          "name": "marker_input_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteOwnership6.lean",
+          "line": 53,
+          "statement": "theorem marker_input_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program system : solana_pubkey.Pubkey) (a : solana_account_info.AccountInfo)\n    (prep : nullifier.NullifierMarkerPreparationV1)\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (h : nullifier.classify_nullifier_marker_account_v1 program a = .ok (.Ok prep)) :\n    a.owner = program \u2228 a.owner = system "
+        },
+        {
+          "name": "admitted_input_ne_vault",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteOwnership6.lean",
+          "line": 74,
+          "statement": "theorem admitted_input_ne_vault\n    (accounts : Slice solana_account_info.AccountInfo)\n    (root : AspisRefine.Payment.Execution21)\n    (entryOwner : Primitive3.EntryOwner accounts root)\n    (i : Usize) (a : solana_account_info.AccountInfo)\n    (input : Slice.index_usize accounts i = .ok a)\n    (program system token vault : solana_pubkey.Pubkey)\n    (vaultOwner : (root.pre vault).copied_owner = token)\n    (poolDistinct : program \u2260 token) (systemDistinct : system \u2260 token)\n    (owner : a.owner = program \u2228 a.owner = system) : a.key \u2260 vault "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteCheckpoint6",
+      "source_sha256": "77821cec571c0b7a006b6f539574c45722e66a97ecf8ae62060c7c09973756f5",
+      "declarations": [
+        {
+          "name": "checkpoint_planned_master_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteCheckpoint6.lean",
+          "line": 11,
+          "statement": "theorem checkpoint_planned_master_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program : solana_pubkey.Pubkey) (ma ca : solana_account_info.AccountInfo)\n    (lanes : Slice solana_account_info.AccountInfo)\n    (plan : pair_forest.PlannedPairForestCheckpointAccountsV1)\n    (h : pair_forest.plan_pair_forest_checkpoint_accounts_v1 program ma lanes ca = .ok (.Ok plan)) :\n    ma.owner = program "
+        },
+        {
+          "name": "checkpoint_source_facts",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteCheckpoint6.lean",
+          "line": 29,
+          "statement": "theorem checkpoint_source_facts {R : Type}\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (inst : processor.PoolCpiRuntimeV1 R) (program system : solana_pubkey.Pubkey)\n    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)\n    (rent : solana_rent.Rent) (r s : R) (out : List (Entry R))\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (h : checkpointTrace inst program accounts data rent r [] = .ok ((.Ok (),s),out)) :\n    \u2203 (ma ca : solana_account_info.AccountInfo) (cs ms : Usize)\n      (ci : Array U8 192#usize) (mi : Array U8 384#usize) (pre : List (CallRecord R)),\n      Slice.index_usize accounts pair_forest.FOREST_MASTER_ACCOUNT_INDEX = .ok ma \u2227\n      Slice.index_usize accounts pair_forest.FOREST_MINT_OR_CHECKPOINT_ACCOUNT_INDEX = .ok ca \u2227\n      ma.owner = program \u2227 (ca.owner = program \u2228 ca.owner = system) \u2227\n      pair_forest.account_data_len_v1 ma = .ok (.Ok ms) \u2227\n      Checked cs 0#usize POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES (Array.to_slice ci) \u2227\n      Checked ms 0#usize POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES (Array.to_slice mi) \u2227\n      out = pre.map Entry.pool ++ [\n        .WRITE ca 0#usize POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES (Array.to_slice ci) (.Ok ()),\n        .WRITE ma 0#usize POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES (Array.to_slice mi) (.Ok ())] \u2227\n      account_write.write_account_data_v1 ca 0#usize POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES\n        (Array.to_slice ci) = .ok (.Ok ()) \u2227\n      account_write.write_account_data_v1 ma 0#usize POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES\n        (Array.to_slice mi) = .ok (.Ok ()) "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteInit6",
+      "source_sha256": "40fe1fbd1cad8dd9c97439f27f9a82d81e69ec47ef2253d848823f8a647eb771",
+      "declarations": [
+        {
+          "name": "initialize_lane_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteInit6.lean",
+          "line": 8,
+          "statement": "theorem initialize_lane_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program master system : solana_pubkey.Pubkey) (a : solana_account_info.AccountInfo)\n    (id : U8) (prep : processor.FreshPdaPreparationV1) (bump : U8)\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (h : pair_forest.plan_initialize_lane_v1 program master a id = .ok (.Ok (prep,bump))) :\n    a.owner = program \u2228 a.owner = system "
+        },
+        {
+          "name": "initialize_plan_owners",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteInit6.lean",
+          "line": 52,
+          "statement": "theorem initialize_plan_owners (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program system : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (plan : pair_forest.InitializePlanV1)\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (h : pair_forest.plan_initialize_accounts_v1 program accounts = .ok (.Ok plan)) :\n    \u2200 slot : Usize, slot.val < 9 \u2192 \u2200 a,\n      Slice.index_usize accounts slot = .ok a \u2192 a.owner = program \u2228 a.owner = system "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteInitializeHandler6",
+      "source_sha256": "1a1c20be94e9fb8e5864103945f86265b64db7c39095d6443fa1062039227410",
+      "declarations": [
+        {
+          "name": "initialize_source_facts",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteInitializeHandler6.lean",
+          "line": 26,
+          "statement": "theorem initialize_source_facts {R : Type}\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (inst : processor.PoolCpiRuntimeV1 R) (program system : solana_pubkey.Pubkey)\n    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)\n    (rent : solana_rent.Rent) (r s : R) (out : List (Entry R))\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (h : initializeTrace inst program accounts data rent r [] = .ok ((.Ok (),s),out)) :\n    \u2203 (created : pair_forest.InitializeCreatedV1) (master : Array U8 384#usize)\n      (lanes : Slice (Array U8 768#usize)) (pre : List (CallRecord R)) (writes : List (Entry R)),\n      pair_forest.require_initialize_accounts_zeroed_v1 program accounts created rent = .ok (.Ok ()) \u2227\n      initializeWrites accounts created master lanes (pre.map Entry.pool) = .ok (.Ok (),out) \u2227\n      out = pre.map Entry.pool ++ writes \u2227\n      \u2200 a start stop bytes answer, .WRITE a start stop bytes answer \u2208 writes \u2192\n        \u2203 slot index len,\n          slot.val < 9 \u2227\n          pair_forest.initialize_created_account_index_v1 slot = .ok index \u2227\n          Slice.index_usize accounts index = .ok a \u2227\n          (a.owner = program \u2228 a.owner = system) \u2227\n          pair_forest.initialize_data_len_v1 accounts created slot = .ok (.Ok len) \u2227\n          Checked len start stop bytes \u2227 answer = .Ok () \u2227\n          account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ()) "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWritePages6",
+      "source_sha256": "d1396dc9a4af94a97064aef88db2e8ef9f0570e886a7a55ee916128a07120f26",
+      "declarations": [
+        {
+          "name": "validated_page_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWritePages6.lean",
+          "line": 11,
+          "statement": "theorem validated_page_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program : solana_pubkey.Pubkey) (laneAccount page : solana_account_info.AccountInfo)\n    (lane : PoolV1PairForestLaneStateV1) (writable : Bool) (hint : Option U8)\n    (header : history.RootPageHeaderV1)\n    (h : pair_forest.validate_lane_current_page program laneAccount page lane writable hint = .ok (.Ok header)) :\n    page.owner = program "
+        },
+        {
+          "name": "zeroed_page_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWritePages6.lean",
+          "line": 27,
+          "statement": "theorem zeroed_page_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program : solana_pubkey.Pubkey) (page : solana_account_info.AccountInfo)\n    (h : pair_forest.account_is_zeroed_program_page page program = .ok (.Ok true)) :\n    page.owner = program "
+        },
+        {
+          "name": "selected_deposit_page",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWritePages6.lean",
+          "line": 37,
+          "statement": "def selected_deposit_page (mode : pair_forest.PairForestDepositPageModeV1) : Usize "
+        },
+        {
+          "name": "deposit_page_input_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWritePages6.lean",
+          "line": 44,
+          "statement": "theorem deposit_page_input_owner\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program system : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (la current : solana_account_info.AccountInfo) (lane : PoolV1PairForestLaneStateV1)\n    (sequence : U64) (mode : pair_forest.PairForestDepositPageModeV1) (tokenStart count : Usize)\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (currentInput : Slice.index_usize accounts pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok current)\n    (h : pair_forest.select_deposit_page_mode_v1 program accounts la current lane sequence = .ok (.Ok (mode,tokenStart,count))) :\n    \u2203 page, Slice.index_usize accounts (selected_deposit_page mode) = .ok page \u2227\n      (page.owner = program \u2228 page.owner = system) "
+        },
+        {
+          "name": "prepared_deposit_page_index",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWritePages6.lean",
+          "line": 69,
+          "statement": "theorem prepared_deposit_page_index {R : Type}\n    (inst : processor.PoolCpiRuntimeV1 R) (program : solana_pubkey.Pubkey)\n    (accounts : Slice solana_account_info.AccountInfo) (la current : solana_account_info.AccountInfo)\n    (mode : pair_forest.PairForestDepositPageModeV1) (rent : solana_rent.Rent)\n    (r s : R) (index : Usize) (created : Option Usize)\n    (h : pair_forest.prepare_deposit_writable_page_v1 inst program accounts la current mode rent r =\n      .ok (.Ok (index,created),s)) : index = selected_deposit_page mode "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteLoads6",
+      "source_sha256": "38f6ff0d6eeffb7f1ab5caba71a34b118d0e997dee19569bf7e90ae833edc7ca",
+      "declarations": [
+        {
+          "name": "deposit_lane_box_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLoads6.lean",
+          "line": 8,
+          "statement": "theorem deposit_lane_box_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program master : solana_pubkey.Pubkey) (id : U8)\n    (a : solana_account_info.AccountInfo) (lane : PoolV1PairForestLaneStateV1)\n    (h : pair_forest.decode_deposit_lane_box_v1 program master id a = .ok (.Ok lane)) :\n    a.owner = program "
+        },
+        {
+          "name": "terminal_lane_box_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLoads6.lean",
+          "line": 17,
+          "statement": "theorem terminal_lane_box_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program master : solana_pubkey.Pubkey) (id : U8)\n    (a : solana_account_info.AccountInfo) (lane : PoolV1PairForestLaneStateV1)\n    (h : pair_forest.decode_terminal_lane_box_v1 program master id a = .ok (.Ok lane)) :\n    a.owner = program "
+        },
+        {
+          "name": "deposit_loaded_lane_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLoads6.lean",
+          "line": 26,
+          "statement": "theorem deposit_loaded_lane_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (inputs : pair_forest.DepositInputsV1)\n    (h : pair_forest.load_deposit_inputs_v1 program accounts data = .ok (.Ok inputs)) :\n    \u2203 a, Slice.index_usize accounts pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX = .ok a \u2227\n      a.owner = program "
+        },
+        {
+          "name": "terminal_loaded_lane_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLoads6.lean",
+          "line": 38,
+          "statement": "theorem terminal_loaded_lane_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (inputs : pair_forest.TerminalInputsV1)\n    (h : pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs)) :\n    \u2203 a, Slice.index_usize accounts 2#usize = .ok a \u2227 a.owner = program "
+        },
+        {
+          "name": "continue_result",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLoads6.lean",
+          "line": 49,
+          "statement": "theorem continue_result {A E : Type} (r : core.result.Result A E) (a : A)\n    (h : core.result.Result.Insts.CoreOpsTry.branch r = .ok (.Continue a)) : r = .Ok a "
+        },
+        {
+          "name": "selected_terminal_page",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLoads6.lean",
+          "line": 72,
+          "statement": "def selected_terminal_page (layout : pair_forest.PairForestSpendLayoutV1) : Usize "
+        },
+        {
+          "name": "terminal_page_input_owner",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLoads6.lean",
+          "line": 79,
+          "statement": "theorem terminal_page_input_owner\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (lane : PoolV1PairForestLaneStateV1) (withdrawal : Bool)\n    (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)\n    (layout : pair_forest.PairForestSpendLayoutV1)\n    (h : pair_forest.plan_pair_forest_spend_layout_v1 program accounts lane withdrawal hints = .ok (.Ok layout)) :\n    \u2203 page, Slice.index_usize accounts (selected_terminal_page layout) = .ok page \u2227 page.owner = program "
+        },
+        {
+          "name": "terminal_page_selected_index",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteLoads6.lean",
+          "line": 101,
+          "statement": "theorem terminal_page_selected_index\n    (layout : pair_forest.PairForestSpendLayoutV1) (key : solana_pubkey.Pubkey)\n    (root : Array aspis_core.field.M31 8#usize)\n    (afterstate : aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifiedAfterstateV1)\n    (index : Usize) (write : pair_forest.RootPageWriteV1) (error : error.PoolV1ProgramError)\n    (h : pair_forest.terminal_page_write_v1 layout.page key root afterstate = .ok (index,write,error)) :\n    index = selected_terminal_page layout "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteDeposit6",
+      "source_sha256": "bc8964b991a348991004d8964766d9921388855a63a4f2086cc4a4384785f2f1",
+      "declarations": [
+        {
+          "name": "deposit_page_write_index",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteDeposit6.lean",
+          "line": 10,
+          "statement": "theorem deposit_page_write_index (mode : pair_forest.PairForestDepositPageModeV1)\n    (writable : Usize) (key : solana_pubkey.Pubkey) (inputs : pair_forest.DepositInputsV1)\n    (index : Usize) (write : pair_forest.RootPageWriteV1) (error : error.PoolV1ProgramError)\n    (h : pair_forest.deposit_page_write_v1 mode writable key inputs = .ok (index,write,error)) :\n    index = writable "
+        },
+        {
+          "name": "deposit_source_facts",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteDeposit6.lean",
+          "line": 50,
+          "statement": "theorem deposit_source_facts {R : Type}\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (inst : processor.PoolCpiRuntimeV1 R) (program system : solana_pubkey.Pubkey)\n    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)\n    (rent : solana_rent.Rent) (r s : R) (out : List (Entry R))\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (h : depositTrace inst program accounts data rent r [] = .ok ((.Ok (),s),out)) :\n    \u2203 (la pa : solana_account_info.AccountInfo) (pi ll pl : Usize) (created : Option Usize),\n      Slice.index_usize accounts pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX = .ok la \u2227\n      Slice.index_usize accounts pi = .ok pa \u2227 (pi.val = 2 \u2228 pi.val = 3) \u2227\n      la.owner = program \u2227 (pa.owner = program \u2228 pa.owner = system) \u2227\n      pair_forest.account_data_len_v1 la = .ok (.Ok ll) \u2227\n      pair_forest.created_or_account_data_len_v1 created pa = .ok (.Ok pl) \u2227\n      \u2200 a start stop bytes answer, .WRITE a start stop bytes answer \u2208 out \u2192\n        (((a = la \u2227 Checked ll start stop bytes) \u2228 (a = pa \u2227 Checked pl start stop bytes)) \u2227\n          answer = .Ok () \u2227 account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultWriteTerminal6",
+      "source_sha256": "9ba7088f9dd0b49cd522603db90403a2fa43220aeb7e17350d378ed32224001e",
+      "declarations": [
+        {
+          "name": "terminal_source_stages",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteTerminal6.lean",
+          "line": 13,
+          "statement": "theorem terminal_source_stages {R : Type} (inst : processor.PoolCpiRuntimeV1 R)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)\n    (data : Slice U8) (slot : U64) (rent : solana_rent.Rent) (r s : R)\n    (hostOut : Unit) (out : List (Entry R))\n    (h : terminalTrace inst program accounts data slot rent r () [] = .ok ((.Ok (),s,hostOut),out)) :\n    \u2203 inputs layout marker plan created r1 verified host1 master image l1 l2 l3,\n      pair_forest.load_terminal_inputs_v1 program accounts data = .ok (.Ok inputs) \u2227\n      prepareTrace inst program accounts inputs rent r [] = .ok ((.Ok (layout,marker,plan,created),r1),l1) \u2227\n      verifyTrace program accounts inputs layout slot () l1 = .ok ((.Ok verified,host1),l2) \u2227\n      settleTrace inst r1 accounts master layout.token_start plan l2 = .ok ((.Ok (),s),l3) \u2227\n      terminalWrites accounts layout inputs.lane verified image created l3 = .ok (.Ok (),out) "
+        },
+        {
+          "name": "terminal_source_facts",
+          "file": "docs/research/future-version/lean/refine/AspisVaultWriteTerminal6.lean",
+          "line": 36,
+          "statement": "theorem terminal_source_facts {R : Type}\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (inst : processor.PoolCpiRuntimeV1 R) (program system : solana_pubkey.Pubkey)\n    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8) (slot : U64)\n    (rent : solana_rent.Rent) (r s : R) (out : List (Entry R))\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (h : run inst program accounts data slot rent r [] = .ok ((.Ok (),s),out)) :\n    \u2203 (la pa ma : solana_account_info.AccountInfo) (pi markerIndex ll pl ml : Usize) (created : Option Usize),\n      Slice.index_usize accounts 2#usize = .ok la \u2227\n      Slice.index_usize accounts pi = .ok pa \u2227\n      Slice.index_usize accounts markerIndex = .ok ma \u2227\n      (pi.val = 3 \u2228 pi.val = 4) \u2227 (markerIndex.val = 4 \u2228 markerIndex.val = 5) \u2227\n      la.owner = program \u2227 pa.owner = program \u2227 (ma.owner = program \u2228 ma.owner = system) \u2227\n      pair_forest.account_data_len_v1 la = .ok (.Ok ll) \u2227\n      pair_forest.account_data_len_v1 pa = .ok (.Ok pl) \u2227\n      pair_forest.created_or_account_data_len_v1 created ma = .ok (.Ok ml) \u2227\n      \u2200 a start stop bytes answer, .WRITE a start stop bytes answer \u2208 out \u2192\n        (((a = la \u2227 Checked ll start stop bytes) \u2228 (a = pa \u2227 Checked pl start stop bytes) \u2228\n          (a = ma \u2227 Checked ml start stop bytes)) \u2227 answer = .Ok () \u2227\n          account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) "
+        }
+      ]
+    },
+    {
+      "module": "AspisVaultEveryWrite6",
+      "source_sha256": "faf15879c1451c6ab54a5a532c77bcca6812a4ab87bc4928e923b94cd6b11931",
+      "declarations": [
+        {
+          "name": "RoleIndex",
+          "file": "docs/research/future-version/lean/refine/AspisVaultEveryWrite6.lean",
+          "line": 19,
+          "statement": "def RoleIndex : HandlerKind \u2192 DataRole \u2192 Usize \u2192 Prop\n  | .initialize, .master, i => i.val = 0\n  | .initialize, .lane, i => 1 \u2264 i.val \u2227 i.val \u2264 8\n  | .checkpoint, .master, i => i.val = 0\n  | .checkpoint, .checkpoint, i => i.val = 9\n  | .deposit, .lane, i => i.val = 1\n  | .deposit, .page, i => i.val = 2 \u2228 i.val = 3\n  | .terminal, .lane, i => i.val = 2\n  | .terminal, .page, i => i.val = 3 \u2228 i.val = 4\n  | .terminal, .marker, i => i.val = 4 \u2228 i.val = 5\n  | _, _, _ => False\n\n/-- The adopted fold domain is a successful root. Each constructor stores\nonly an equation of a computed source log, never a WRITE property. -/\ninductive SourceLog {R : Type} (inst : processor.PoolCpiRuntimeV1 R)\n    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo) :\n    HandlerKind \u2192 List (Entry R) \u2192 Prop where\n  | initialize (data : Slice U8) (rent : solana_rent.Rent) (r s : R) (log : List (Entry R))\n      (h : initializeTrace inst program accounts data rent r [] = .ok ((.Ok (),s),log)) :\n      SourceLog inst program accounts .initialize log\n  | checkpoint (data : Slice U8) (rent : solana_rent.Rent) (r s : R) (log : List (Entry R))\n      (h : checkpointTrace inst program accounts data rent r [] = .ok ((.Ok (),s),log)) :\n      SourceLog inst program accounts .checkpoint log\n  | deposit (data : Slice U8) (rent : solana_rent.Rent) (r s : R) (log : List (Entry R))\n      (h : depositTrace inst program accounts data rent r [] = .ok ((.Ok (),s),log)) :\n      SourceLog inst program accounts .deposit log\n  | terminal (data : Slice U8) (slot : U64) (rent : solana_rent.Rent) (r s : R) (log : List (Entry R))\n      (h : run inst program accounts data slot rent r [] = .ok ((.Ok (),s),log)) :\n      SourceLog inst program accounts .terminal log\n\n/-- Source facts for EVERY WRITE constructor in each successful computed\nhandler log. Bounds use the source-observed/created length; exact length\nprovenance is retained by the four handler-specific theorems. -/\ntheorem every_write_source {R : Type}\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (inst : processor.PoolCpiRuntimeV1 R) (program system : solana_pubkey.Pubkey)\n    (accounts : Slice solana_account_info.AccountInfo) (kind : HandlerKind) (log : List (Entry R))\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (source : SourceLog inst program accounts kind log)\n    (a : solana_account_info.AccountInfo) (start stop : Usize) (bytes : Slice U8)\n    (answer : core.result.Result Unit solana_program_error.ProgramError)\n    (member : .WRITE a start stop bytes answer \u2208 log) :\n    \u2203 (index len : Usize) (role : DataRole),\n      RoleIndex kind role index \u2227 Slice.index_usize accounts index = .ok a \u2227\n      (a.owner = program \u2228 a.owner = system) \u2227 Checked len start stop bytes \u2227\n      answer = .Ok () \u2227 account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ()) "
+        },
+        {
+          "name": "every_write_source",
+          "file": "docs/research/future-version/lean/refine/AspisVaultEveryWrite6.lean",
+          "line": 52,
+          "statement": "theorem every_write_source {R : Type}\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (inst : processor.PoolCpiRuntimeV1 R) (program system : solana_pubkey.Pubkey)\n    (accounts : Slice solana_account_info.AccountInfo) (kind : HandlerKind) (log : List (Entry R))\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (source : SourceLog inst program accounts kind log)\n    (a : solana_account_info.AccountInfo) (start stop : Usize) (bytes : Slice U8)\n    (answer : core.result.Result Unit solana_program_error.ProgramError)\n    (member : .WRITE a start stop bytes answer \u2208 log) :\n    \u2203 (index len : Usize) (role : DataRole),\n      RoleIndex kind role index \u2227 Slice.index_usize accounts index = .ok a \u2227\n      (a.owner = program \u2228 a.owner = system) \u2227 Checked len start stop bytes \u2227\n      answer = .Ok () \u2227 account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ()) "
+        },
+        {
+          "name": "every_write_ne_vault",
+          "file": "docs/research/future-version/lean/refine/AspisVaultEveryWrite6.lean",
+          "line": 115,
+          "statement": "theorem every_write_ne_vault {R : Type}\n    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (inst : processor.PoolCpiRuntimeV1 R) (program system token vault : solana_pubkey.Pubkey)\n    (accounts : Slice solana_account_info.AccountInfo) (kind : HandlerKind) (log : List (Entry R))\n    (systemId : solana_sdk_ids.system_program.id = .ok system)\n    (source : SourceLog inst program accounts kind log)\n    (root : AspisRefine.Payment.Execution21) (entryOwner : Primitive3.EntryOwner accounts root)\n    (vaultOwner : (root.pre vault).copied_owner = token)\n    (poolDistinct : program \u2260 token) (systemDistinct : system \u2260 token)\n    (a : solana_account_info.AccountInfo) (start stop : Usize) (bytes : Slice U8)\n    (answer : core.result.Result Unit solana_program_error.ProgramError)\n    (member : .WRITE a start stop bytes answer \u2208 log) : a.key \u2260 vault "
+        }
+      ]
+    }
+  ]
+}
