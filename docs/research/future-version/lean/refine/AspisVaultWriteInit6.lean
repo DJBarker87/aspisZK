@@ -13,7 +13,7 @@ theorem initialize_lane_owner (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq
     a.owner = program ∨ a.owner = system := by
   unfold pair_forest.plan_initialize_lane_v1 at h
   simp only [core.result.Result.Insts.CoreOpsTry.branch] at h
-  accepted_steps h
+  trace_steps h
   all_goals exact fresh_input_owner eqRow a program _ system _ _ systemId (by assumption)
 
 open Lean Meta Elab Tactic in
@@ -58,7 +58,7 @@ theorem initialize_plan_owners (eqRow : AspisContracts.SdkTypeModels.poolPubkeyE
       Slice.index_usize accounts slot = .ok a → a.owner = program ∨ a.owner = system := by
   unfold pair_forest.plan_initialize_accounts_v1 at h
   simp only [core.result.Result.Insts.CoreOpsTry.branch] at h
-  accepted_steps h
+  trace_steps h
   all_goals
     try casesm* _ × _
     simp only [Aeneas.Std.lift,Result.ok.injEq] at *
