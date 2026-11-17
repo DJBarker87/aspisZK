@@ -27,13 +27,13 @@ theorem verifier_erasure (D : LiteralByteProtocol.Decoder) (stored : Bytes)
       bind (AspisR33.rowsR33 (AspisR33.pr D) stored pf k i Q)
         (fun R => d (LiteralTranscript.erasePrefix R) (LiteralTranscript.erase (pf 40))) := by
     induction k generalizing i P Q with
-    | zero => simp only [AspisR33.rowsR33, bind, hp, same]
+    | zero => simp only [AspisR33.rowsR33, AspisV8R19.OracleProgramOps.bind, hp, same]
     | succ k ih =>
       have hm : LiteralTranscript.erase ((AspisR33.pr D).msg stored pf' i P) =
           LiteralTranscript.erase ((AspisR33.pr D).msg stored pf i Q) := by
         by_cases hi : i = 33
         · simp only [AspisR33.pr, AspisR33.protocolR33, hi, if_true]
-          rw [AspisR33.derived33, AspisR33.read33_erasure stored P Q hp]
+          simp only [AspisR33.derived33, AspisR33.read33_erasure stored P Q hp]
         · simpa only [AspisR33.pr, AspisR33.protocolR33, if_neg hi] using same i
       have hs : LiteralByteSampler.samp i P ((AspisR33.pr D).msg stored pf' i P) =
           LiteralByteSampler.samp i Q ((AspisR33.pr D).msg stored pf i Q) := by
@@ -108,6 +108,7 @@ theorem snapshot_eval (D : LiteralByteProtocol.Decoder) (s : Strategy)
   intro a ha
   rw [snapshot_trace D s H item mem, List.map_append, List.map_append,
     List.mem_append, List.mem_append] at ha
+  rw [List.map_append]
   rcases ha with (ha | ha) | ha
   · exact List.mem_append_left _ ha
   · exact List.mem_append_right _ ha
