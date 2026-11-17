@@ -81,15 +81,15 @@ theorem pair_valid (x : Public) (t : Tree) (l m : Leaf) (root : State)
     have head := congrArg List.head? eq
     simp [Fixed.nodeAddress,Leaf.address,Fixed.saltedLeafAddress,
       BinMerkle32Leaf.leafInput] at head
-  refine ⟨by decide,by decide,?_,?_,?_⟩
+  refine ⟨by change 0 < 2; omega,by change 1 < 2; omega,?_,?_,?_⟩
   · refine ⟨root,false,false,(root,[]),rfl,?_⟩
     simp [receivedAt,pairRun,SEvent.erase,PVSim.Round23.step,readOne,eventReads,
       Provenance.empty,Repaired.frameAddress,Repaired.completeEntry,
-      leftNode,rightNode]
+      TreeBuild.root,Leaf.address] at leftNode rightNode ⊢
   · exact ⟨rfl,leftRoot,leftPosition,l.label,false,false,(l.label,[]),rfl,rfl⟩
   · refine ⟨sameId,rightRoot,rightPosition,m.label,false,false,(m.label,[]),rfl,?_⟩
     simp [receivedAt,pairRun,SEvent.erase,PVSim.Round23.step,readOne,eventReads,
-      Provenance.empty,Repaired.frameAddress,Repaired.completeEntry,different]
+      Provenance.empty,Repaired.frameAddress,Repaired.completeEntry,Leaf.address] at different ⊢
 
 /-- The fixed drawn observer treats the first LEAF answer as a root. This
 holds at every leaf width, including every Round84 source-shaped leaf. -/
@@ -120,7 +120,8 @@ theorem pair_fails_roots_body (x : Public) (t : Tree) (l m : Leaf) (root : State
       | succ done => cases done with
         | zero =>
           have eq : root = l.label := by
-            simpa [pairRun,SRun.eventAt] using (congrArg
+            simpa only [pairRun,SRun.eventAt,List.getElem?_cons_succ,
+              List.getElem?_cons_zero,Option.map_some,Option.some.injEq] using (congrArg
               (fun e => e.map (fun e => match e with
                 | .treeBuilt _ _ _ _ r => r
                 | _ => root)) hit)
