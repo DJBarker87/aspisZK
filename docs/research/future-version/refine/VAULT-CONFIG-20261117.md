@@ -285,3 +285,17 @@ Direction: non-Pool roots are exactly what the ADOPTED custody rows cover.
 - RUNTIME-CUSTODY21: a PDA signature comes only from its own program via invoke_signed, so a non-Pool root cannot supply it. Other programs cannot write the vault's token data either (RUNTIME-CUSTODY21, "token data cannot be changed directly by a different program").
 Next, round 10, ONE deliverable: prove, from these two ADOPTED rows plus round 1's initial configuration, that NO non-Pool root changes the vault's configuration. That closes the countermodel's gap. The other Pool handlers come after.
 Status: target not yet established.
+
+## Lead review of round 10: a real FINDING (zk-11, 17 November 2026)
+
+Accepted. The requested claim is FALSE as stated, and the counterexample is compiled on X21 (AspisVaultFreezeGap10). A direct Token FreezeAccount instruction, signed by the MINT's freeze authority (not the vault owner), changes byte 108 (the account state, Initialized to Frozen). configurationBytes includes that byte. Round 1's configuration allows the mint to have a freeze authority, and both adopted rows allow the transition.
+What it means, and what it does not:
+- This is NOT theft and NOT a soundness break. Freezing moves no funds and changes neither the vault's authority nor its delegate.
+- It IS an AVAILABILITY finding. For any pool whose mint has a freeze authority, that authority (for example the issuer of a regulated stablecoin) can freeze the canonical vault. Every withdrawal and transfer from that vault then fails until it is thawed, so all deposits of that mint are locked. The Pool cannot prevent this; it is a property of the token.
+- It belongs in the security contract under AVAILABILITY, kept distinct from soundness and custody (AGENTS.md section 1), and in the deployment check: record each pool mint's freeze authority, and treat a non-None authority as a named availability trust in that party.
+Revision (lead ruling, recorded under AGENTS.md section 2 as an explicit split, not a quiet narrowing):
+(i) the CONFIGURATION invariant covers the owner program, mint, authority, delegate, delegated_amount, close_authority and is_native, i.e. the custody-relevant fields, and EXCLUDES the state byte;
+(ii) a separate FREEZE statement: the vault's state byte changes only by a Token FreezeAccount/ThawAccount signed by the mint's freeze authority, or never, if the mint's freeze authority is None.
+Both are stated; nothing is dropped.
+Next, round 11, ONE deliverable: (i) and (ii) for non-Pool roots, from the adopted rows, plus the deployment-check line for the mint's freeze authority.
+Status: target not yet established.
