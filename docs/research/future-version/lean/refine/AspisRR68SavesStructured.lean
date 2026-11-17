@@ -290,6 +290,55 @@ theorem safe_second (iv a : State) (first second : Bytes) :
   · intro j eq
     exact absent.2.2.2 (Finset.mem_image.mpr ⟨j,Finset.mem_univ _,by simp [eq]⟩)
 
+/-- Concrete local obstruction with no collision-freedom assumption. Both
+outputs are chosen outside the finite bad targets. All saves are structured,
+all three retained per-call wellformedness clauses hold, and the label is
+visible in the same instance, but the exact Available goal is false.
+This is not a full accepted reused-root execution or an obligation-5 refutation. -/
+theorem structured_counterexample (o : Outcome) (x : Public) (iv : State) (base : Leaf) :
+    ∃ (l : Leaf) (payload : Bytes) (w : State),
+      let v := diagnostic x l payload w
+      let z := Round56.testObservation o v.call.log
+        (List.replicate v.call.log.length .simulator) [v]
+      Round49.WellFormedCommit x Provenance.empty.history v.call.privateRun ∧
+      WellFormedTree x Provenance.empty.history v.call.privateRun ∧
+      (∀ value ∈ (Round47.drawn x Provenance.empty.history v.call).roots,
+        Round54.BuiltRoot v.call.privateRun value) ∧
+      RunSavesStructured v.call.privateRun ∧
+      Round56.LeafRead z v 0 .C1 l ∧
+      Round59.KnownLabel z.2.2.2 l.instanceId l.label ∧
+      ¬ Round67.DuplicateHonestLeaf z ∧ ¬ Round56.Collision iv 2 z ∧
+      ¬ Round56.Available z.2.2.2 1 l.instanceId l.root l.position l.address l.label := by
+  let payload := base.payload ++ [0]
+  have diff : ({ base with payload := payload } : Leaf).address ≠ base.address := by
+    intro eq
+    have len := congrArg List.length eq
+    simp [Leaf.address,Fixed.saltedLeafAddress,payload] at len
+  obtain ⟨a,ha,pa⟩ := Round52.safe_answer iv base.address
+  obtain ⟨b,hb,ne,pb,pc⟩ := safe_second iv a base.address
+    ({ base with payload := payload } : Leaf).address
+  let l := { base with label := a, root := a, position := 0 }
+  let v := diagnostic x l payload b
+  let z := Round56.testObservation o v.call.log
+    (List.replicate v.call.log.length .simulator) [v]
+  have different : ({ l with payload := payload } : Leaf).address ≠ l.address := diff
+  obtain ⟨structured,save,visible,noDup,noAvailable⟩ :=
+    diagnostic_not_available o x l payload b different
+  obtain ⟨wf,tree,roots⟩ := diagnostic_wellformed x l payload b rfl rfl
+  have log := diagnostic_log x l payload b different
+  refine ⟨l,payload,b,wf,tree,roots,structured,?_,?_,noDup,?_,noAvailable⟩
+  · refine ⟨l.label,false,false,(l.label,[]),rfl,rfl,?_⟩
+    change v.call.log[0]? = some (l.address,l.label)
+    rw [log]; rfl
+  · exact ⟨0,v,{ l with payload := payload },by simp [z,Round56.testObservation],
+      by simp [z,Round56.testObservation],visible,rfl,rfl⟩
+  · change ¬ FS.hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 2)
+      FS.emptyTable v.call.log
+    rw [log]
+    exact clean_log iv a b l.address ({ l with payload := payload } : Leaf).address
+      different ha hb ne pa pb pc
+
+#print axioms structured_counterexample
 #print axioms diagnostic_wellformed
 #print axioms clean_log
 #print axioms safe_second
