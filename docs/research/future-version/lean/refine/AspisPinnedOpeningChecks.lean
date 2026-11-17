@@ -5,11 +5,16 @@ import AspisPinnedDerivedRow
 /-! Opening boundaries and the first derived operand on the actual source input.
 These do not assert the semantic terminal or either residual check. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
 open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisRefine.Pinned
+attribute [local irreducible] PinnedCircle0 PinnedCircle1 GammaSum5Low PinnedC0 PinnedY
+  Opening0Coefficients Opening1Coefficients FinalMessageValues PinnedGamma PinnedKappa
+  Opening0Point Opening1Point words
 
 /-- Both scalar boundary checks depend only on the decoded payloads and
 reached challenges; no relation between words or functionals is required. -/
@@ -17,12 +22,8 @@ theorem pinned_payload_boundaries (view : LiteralOpeningView.View) :
     AspisOneTx.Boundaries (SelectedOpeningData.data PinnedOpeningPayloads view.word
       (words pinnedParsed pinnedQueries).final view.functionals view.baseFunctional
       PinnedGamma PinnedKappa Opening0Point Opening1Point) := by
-  change TwoRoundComparison.boundary (OpeningPolynomialView.polynomial Opening1Coefficients) =
-      RoundPairing.quarter * (OpeningPolynomialView.polynomial Opening0Coefficients).eval Opening0Point ∧
-    TwoRoundComparison.boundary (OpeningPolynomialView.polynomial Opening0Coefficients) =
-      RoundPairing.quarter * JointFunctionalBinding.claimedValue
-        (SelectedOpeningClaims.Y PinnedCircle0 PinnedCircle1 GammaSum5Low)
-        PinnedC0 PinnedGamma PinnedKappa
+  dsimp only [AspisOneTx.Boundaries,SelectedOpeningData.data,PinnedOpeningPayloads,
+    OpeningPolynomialView.firstPolynomial,OpeningPolynomialView.secondPolynomial]
   rw [PinnedYFromPayloads]
   exact ⟨OpeningBoundaryJoin,FirstOpeningBoundaryJoin⟩
 
