@@ -52,7 +52,8 @@ theorem no_pool_fold_owner {R : Type}
   induction log generalizing before with
   | nil => rfl
   | cons entry rest ih =>
-    have h := List.all_cons.mp shape
+    have h : noPool entry = true ∧ rest.all noPool = true := by
+      simpa only [List.all_cons,Bool.and_eq_true] using shape
     cases entry with
     | pool call => simp [noPool] at h
     | verifier call =>
