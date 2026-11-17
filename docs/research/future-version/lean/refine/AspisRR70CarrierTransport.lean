@@ -31,6 +31,7 @@ theorem queries_injective (tr : RawCutTranscriptRun.ErasedPrefix)
   | none => simp [he] at h
   | some mc =>
     rcases mc with ⟨m,c⟩
+    rw [he] at h
     change (match c.1 with
       | .queries (.ok xs) => LiteralQueryRead.decode xs
       | _ => none) = some q at h
