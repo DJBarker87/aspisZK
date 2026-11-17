@@ -1749,3 +1749,11 @@ the actual final-classifier DecoderPaths proof and causal restricted-hit
 transport, followed by the reuse law/event join. No source-refinement or
 release claim is made.
 Status: target not yet established.
+
+## Lead review of round 17 (zk-11, 17 November 2026)
+
+Accepted as partial progress. It adds six exact obligation Props in their own modules (AspisRRObligation*: ChronologicalProvider, ConditionalTableLaw, OperationalRealization, SourcePaths, DecoderPaths, PublicHybridLaw), recorded verbatim with hashes, and conditional path-separation proofs (provider_read_origin, conditional_posterior, operational_reply_law, conditional_decoder_separation). review_landing.py at f78e622de60: 8/8 clean.
+NOT done: the vacuity repair added to the host note while this round ran. That covers fixing S6', S3, S2Plus, PoleSetBound, PoleAfterCommit and S4 over concrete source definitions, adding DrawsFresh and DrawsCausal, and the violator and joint-satisfier lemmas. The record itself says "No satisfiability/coverage instance is claimed" for the new Props. So these six new Props must ALSO pass the same check before they are sent to the privacy lead as obligations: each needs a violator lemma, and the set needs a joint satisfier (a toy, or a named conformance theorem). Until then they are drafts, not obligations.
+The per-query RR_honest bound remains unproved, so Q_H ≥ Q_P·c stays.
+Next (round 18): the vacuity repair and guard table for ALL simulator-side Props, old and new; then resume the capMax/mixed-KS transport.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
