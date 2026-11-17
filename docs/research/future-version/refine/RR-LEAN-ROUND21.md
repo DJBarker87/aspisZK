@@ -7130,3 +7130,17 @@ Retained premises are the existing interfaces: H4, ChronologicalProviderFixed, a
 That is ruling (a) of round 74, DONE. Obligation 8 still needs principles (1) and (3) from round 73: the pre-answer selector against previously published honest roots, and Available' at the selected instance's prior cut.
 Next, round 78, ONE deliverable: exactly (1) + (3), using round 73's first-definition cut, round 75's paid family (Q_H + Q_S + 1) and round 77's exclusion, to CLOSE obligation 8.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 78 and analysis of the unmatched root (zk-11, 17 November 2026)
+
+Accepted as a correct STOP. Records only. The audit is right on two points: Outside is the salted-LEAF event, and Coll needs two distinct inputs with equal answers; neither applies to an unmatched root as such.
+Lead analysis of what an "unmatched root" actually is. The accepted proof is a REUSE, so its committed root R IS an honest root: it is among the produced roots, and its first definition is an honest Merkle-root query at some time t_R. "Unmatched" therefore means only that the paid challenge query, made at f < t_R, had an input containing R BEFORE R's first definition.
+- Adversary queries happen only between game steps, never inside an invoke.
+- Sampler queries for call j happen before invoke j.
+So a query input containing R before t_R contains a value equal to an oracle answer that was not yet defined. That is a PREDICTION of a fresh uniform answer, of mass ≤ (number of reads) × (number of honest roots) / 2^256 by lazy sampling.
+Round 79, ONE deliverable, the unmatched-root route:
+(a) Formalise the reduction above: unmatched ⇒ some read's input contains, at the root position of the transcript frame, a value equal to an oracle answer first defined strictly later.
+(b) CHECK whether the existing Coll event (BinRawByteCollisionTargets.event, hitsBad of AllAddressCollision.bad iv pred Q) already charges "a fresh answer equals a value present in an earlier input". Quote the full definition of AllAddressCollision.bad and its pred. That is a standard bad event in lazy-sampling collision proofs and may already be in pred. If it is covered, prove the route into Coll.
+(c) If it is NOT covered, do NOT add an event. Write the exact candidate event definition and its mass bound, and STOP. Adding it would change the security events, which is my ruling to make (with before/after), reported to the owner.
+Prior-cut coverage (principle 3) is round 80. Note for that round: Round72.later_inventory shows terminal and prior inventories can differ, because the same instance can be revealed further after f when k > 1. The coverage law may need to bound later reveals rather than assume prior-cut equality. That is a design question for round 80, not now.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
