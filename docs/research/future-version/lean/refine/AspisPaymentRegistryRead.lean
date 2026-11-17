@@ -100,6 +100,17 @@ elab "registry_if" : tactic => withoutRecover <| withMainContext do
   let cs ← PrettyPrinter.delab lhs.getAppArgs[1]!
   let h := mkIdent `h
   let hc := mkIdent `hc
+  let cond := lhs.getAppArgs[1]!.consumeMData
+  if let some (_,l,r) := cond.eq? then
+    if (l.isConstOf ``Bool.true || l.isConstOf ``Bool.false) &&
+        (r.isConstOf ``Bool.true || r.isConstOf ``Bool.false) then
+      if l == r then
+        evalTactic (← `(tactic| have $hc:ident : $cs:term := by decide))
+        evalTactic (← `(tactic| rw [if_pos $hc:ident] at $h:ident))
+      else
+        evalTactic (← `(tactic| have $hc:ident : ¬ $cs:term := by decide))
+        evalTactic (← `(tactic| rw [if_neg $hc:ident] at $h:ident))
+      return
   evalTactic (← `(tactic| first
     | (have $hc:ident : $cs:term := by assumption; rw [if_pos $hc:ident] at $h:ident)
     | (have $hc:ident : ¬ $cs:term := by assumption; rw [if_neg $hc:ident] at $h:ident)
@@ -184,7 +195,7 @@ elab "registry_finish_v1" : tactic => withoutRecover <| withMainContext do
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
-  iterate 80 first
+  repeat' first
   | registry_finish_v1
   | registry_v2_finish
   | registry_contra
@@ -192,8 +203,7 @@ macro "registry_walk" : tactic => `(tactic|
   | registry_result_ok
   | registry_reduce
   | registry_take
-  | registry_unfold_v2
-  | skip)
+  | registry_unfold_v2)
 
 
 /-- V2 provenance, proved separately to keep the branch proof focused. -/
@@ -209,7 +219,6 @@ theorem registry_v2_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v2 at h
   registry_walk
-  all_goals trace_state
 
 #print axioms registry_v2_read
 
