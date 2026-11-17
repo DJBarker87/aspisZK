@@ -48,6 +48,17 @@ elab "prepared_good" : tactic => withMainContext do
 macro "terminal_good" : tactic => `(tactic|
   (repeat' first | assumption | source_chain | system_good | token_good | prepared_good))
 
+macro "terminal_trace_steps" h:ident : tactic => `(tactic|
+  repeat' first
+  | (fail_if_no_progress simp only [bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.uncurry,bind_ok] at $h:ident)
+  | source_head $h
+  | (guard_source_ok $h; solve | (have he := Result.ok_injective $h; cases he))
+  | source_try $h
+  | (guard_source_bind $h; obtain ⟨x,hx,$h⟩ := bind_ok_inv _ _ _ $h)
+  | source_if $h
+  | source_match $h
+  | contradiction)
+
 /-- ASQ8's complete returned Pool-runtime log, with either returned Solana
 result. The verifier uses the separate terminal-host interface. -/
 theorem safe_pair_forest_process_pair_forest_terminal_v1 {R : Type}
@@ -61,7 +72,7 @@ theorem safe_pair_forest_process_pair_forest_terminal_v1 {R : Type}
   unfold pair_forest.process_pair_forest_terminal_v1
     pair_forest.process_pair_forest_terminal_with_host_v1 at h
   simp only [bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.uncurry,bind_ok] at h
-  accepted_steps h
+  terminal_trace_steps h
   all_goals
     have he := Result.ok_injective h
     cases he
