@@ -46,6 +46,8 @@ expected={t['name'] for r in json.loads((rec/'P3-JOIN-R37-STATEMENTS.json').read
 assert {a['name'] for a in axioms}==expected,(len(axioms),len(expected))
 assert all(set(a['axioms'])<={'propext','Classical.choice','Quot.sound'} for a in axioms)
 emit('P3-JOIN-R37-AXIOMS.json',dict(attempt=audit['attempt'],source_sha256=audit['sha256'],scope='Every new Round 37 theorem, including generic and generated helper cells; full elaborated #check and #print axioms text is retained in the audit compile receipt.',entries=axioms))
+input_names=['P3-JOIN-R36-ARITHMETIC.py','P3-JOIN-R35-GENERATE.py','P3-JOIN-R34-DATA.json','P3-JOIN-R36-ARITHMETIC-DATA.json','P3-JOIN-R35-F1B.digests']
+emit('P3-JOIN-R37-INPUTS.json',dict(inputs=[dict(file=str(rec/n),sha256=hashlib.sha256((rec/n).read_bytes()).hexdigest()) for n in input_names],fixture_revision='ea976ef67b607cd4895de3663cc24d4e05965f87',fixture_path='evidence/aspis-freeze-20261112/devnet/receipts/ASPIS_spend/transfer-settle-recording.json',scope='Unchanged accepted inputs; no SHA-256 oracle theorem or new F1B execution.'))
 checks=[]
 for suffix in ['GENERATE','BOUNDARIES','READS','CLAIMED','CLAIM-READS','FOLD','DIGITS','INDEX']:
  p=rec/('P3-JOIN-R37-'+suffix+'.py');cmd=['python3',str(p),'--check'];r=subprocess.run(cmd,capture_output=True,text=True)
@@ -55,7 +57,7 @@ forbidden=re.findall(r'\bsorry\b|\badmit\b|^\s*(?:private |noncomputable )?axiom
 limits=re.findall(r'set_option\s+(?:maxHeartbeats|maxRecDepth|synthInstance\.maxHeartbeats)',source_text)
 assert not forbidden and not limits
 literal_sizes=[len(x.split(',')) if x else 0 for x in re.findall(r'octets \[([0-9,]*)\]',source_text)]
-emit('P3-JOIN-R37-PREFLIGHT.json',dict(generator_checks=checks,forbidden_constructs=forbidden,raised_limits=limits,max_octet_literal_bytes=max(literal_sizes,default=0),proof_shapes=['Named one-operation tower cells; Horner and sumcheck joins reuse opaque predecessors.','Exceptional zero tails use horner_zero_cell and zero_word; inverse-four isolates the M31 coordinate congruence.','Finite fold support and zero tails are discharged by finite_fold.','Stored byte reads use existing segment certificates and at-most-64-byte atoms.','Wide challenge rank identities use 32 bytes and eight positional digits; gamma uses the nonzero-rank modulus and +1.'],scope='Focused model certificates only. Full semantic terminal/fold/final acceptance gates remain open.'))
+emit('P3-JOIN-R37-PREFLIGHT.json',dict(generator_checks=checks,forbidden_constructs=forbidden,raised_limits=limits,max_octet_literal_bytes=max(literal_sizes,default=0),proof_shapes=['Named one-operation tower cells; Horner and sumcheck joins reuse opaque predecessors.','Exceptional zero tails use horner_zero_cell and zero_word; inverse-four isolates the M31 coordinate congruence.','Finite fold support and zero tails are discharged by finite_fold.','Stored byte reads use existing segment certificates and at-most-64-byte atoms.','Wide challenge rank identities use 32 bytes and eight positional digits; gamma uses the nonzero-rank modulus and +1.'],scope='Focused model certificates only. Semantic terminal, residual checks, final right-hand side and actual terminal assembly remain open.'))
 print(len(rows),'attempts;',len(final),'hash-matching final modules;',len(axioms),'complete clean axiom audits')
 print('Max wall',max(allmetrics,key=lambda r:r['wall_seconds']))
 print('Max RSS',max(allmetrics,key=lambda r:r['peak_RSS_KiB']))

@@ -38,6 +38,7 @@ import AspisPinnedFinalRead03
 import AspisPinnedFinalRead04
 import AspisPinnedFinalRead05
 import AspisPinnedFinalRecurrence
+import AspisPinnedFiniteIndexCertificates
 import AspisPinnedFoldCertificates
 import AspisPinnedOpeningBoundaryArithmetic
 import AspisPinnedOpeningBoundaryCertificates
@@ -249,6 +250,274 @@ import AspisPinnedZeroWord
 #print axioms AspisRefine.PinnedArithmetic.FinalFold0Delta31
 #check @AspisRefine.PinnedArithmetic.FinalFold0Cell31
 #print axioms AspisRefine.PinnedArithmetic.FinalFold0Cell31
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input00
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input01
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input02
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input03
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input04
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input05
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input06
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input07
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input08
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input08
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input09
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input09
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input10
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input10
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input11
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input11
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input12
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input12
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input13
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input13
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input14
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input14
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input15
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input15
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input16
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input16
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input17
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input17
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input18
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input18
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input19
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input19
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input20
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input20
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input21
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input21
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input22
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input22
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input23
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input23
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input24
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input24
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input25
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input25
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input26
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input26
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input27
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input27
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input28
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input28
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input29
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input29
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input30
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input30
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input31
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input31
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input32
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input32
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input33
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input33
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input34
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input34
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input35
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input35
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input36
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input36
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input37
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input37
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input38
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input38
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input39
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input39
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input40
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input40
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input41
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input41
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input42
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input42
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input43
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input43
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input44
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input44
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input45
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input45
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input46
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input46
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input47
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input47
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input48
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input48
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input49
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input49
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input50
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input50
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input51
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input51
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input52
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input52
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input53
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input53
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input54
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input54
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input55
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input55
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input56
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input56
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input57
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input57
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input58
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input58
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input59
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input59
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input60
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input60
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input61
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input61
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input62
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input62
+#check @AspisRefine.PinnedArithmetic.FinalFold0Input63
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Input63
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output00
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output01
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output02
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output03
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output04
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output05
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output06
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output07
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output08
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output08
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output09
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output09
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output10
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output10
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output11
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output11
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output12
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output12
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output13
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output13
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output14
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output14
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output15
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output15
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output16
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output16
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output17
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output17
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output18
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output18
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output19
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output19
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output20
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output20
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output21
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output21
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output22
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output22
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output23
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output23
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output24
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output24
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output25
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output25
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output26
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output26
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output27
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output27
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output28
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output28
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output29
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output29
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output30
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output30
+#check @AspisRefine.PinnedArithmetic.FinalFold0Output31
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Output31
+#check @AspisRefine.PinnedArithmetic.FinalFold0PointValue
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0PointValue
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index00
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index01
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index02
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index03
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index04
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index05
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index06
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index07
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index08
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index08
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index09
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index09
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index10
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index10
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index11
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index11
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index12
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index12
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index13
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index13
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index14
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index14
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index15
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index15
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index16
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index16
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index17
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index17
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index18
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index18
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index19
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index19
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index20
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index20
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index21
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index21
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index22
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index22
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index23
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index23
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index24
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index24
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index25
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index25
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index26
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index26
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index27
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index27
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index28
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index28
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index29
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index29
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index30
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index30
+#check @AspisRefine.PinnedArithmetic.FinalFold0Index31
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Index31
+#check @AspisRefine.PinnedArithmetic.FinalFold0Group0
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Group0
+#check @AspisRefine.PinnedArithmetic.FinalFold0Group1
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Group1
+#check @AspisRefine.PinnedArithmetic.FinalFold0Group2
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Group2
+#check @AspisRefine.PinnedArithmetic.FinalFold0Group3
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0Group3
+#check @AspisRefine.PinnedArithmetic.FinalFold0All
+#print axioms AspisRefine.PinnedArithmetic.FinalFold0All
 #check @AspisRefine.PinnedArithmetic.FinalFold0Stage
 #print axioms AspisRefine.PinnedArithmetic.FinalFold0Stage
 #check @AspisRefine.PinnedArithmetic.FinalFold1Delta00
@@ -315,6 +584,142 @@ import AspisPinnedZeroWord
 #print axioms AspisRefine.PinnedArithmetic.FinalFold1Delta15
 #check @AspisRefine.PinnedArithmetic.FinalFold1Cell15
 #print axioms AspisRefine.PinnedArithmetic.FinalFold1Cell15
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input00
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input01
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input02
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input03
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input04
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input05
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input06
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input07
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input08
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input08
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input09
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input09
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input10
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input10
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input11
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input11
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input12
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input12
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input13
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input13
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input14
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input14
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input15
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input15
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input16
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input16
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input17
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input17
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input18
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input18
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input19
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input19
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input20
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input20
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input21
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input21
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input22
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input22
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input23
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input23
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input24
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input24
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input25
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input25
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input26
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input26
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input27
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input27
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input28
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input28
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input29
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input29
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input30
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input30
+#check @AspisRefine.PinnedArithmetic.FinalFold1Input31
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Input31
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output00
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output01
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output02
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output03
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output04
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output05
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output06
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output07
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output08
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output08
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output09
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output09
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output10
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output10
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output11
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output11
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output12
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output12
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output13
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output13
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output14
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output14
+#check @AspisRefine.PinnedArithmetic.FinalFold1Output15
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Output15
+#check @AspisRefine.PinnedArithmetic.FinalFold1PointValue
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1PointValue
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index00
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index01
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index02
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index03
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index04
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index05
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index06
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index07
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index08
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index08
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index09
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index09
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index10
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index10
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index11
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index11
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index12
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index12
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index13
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index13
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index14
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index14
+#check @AspisRefine.PinnedArithmetic.FinalFold1Index15
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Index15
+#check @AspisRefine.PinnedArithmetic.FinalFold1Group0
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Group0
+#check @AspisRefine.PinnedArithmetic.FinalFold1Group1
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1Group1
+#check @AspisRefine.PinnedArithmetic.FinalFold1All
+#print axioms AspisRefine.PinnedArithmetic.FinalFold1All
 #check @AspisRefine.PinnedArithmetic.FinalFold1Stage
 #print axioms AspisRefine.PinnedArithmetic.FinalFold1Stage
 #check @AspisRefine.PinnedArithmetic.FinalFold2Delta00
@@ -349,6 +754,74 @@ import AspisPinnedZeroWord
 #print axioms AspisRefine.PinnedArithmetic.FinalFold2Delta07
 #check @AspisRefine.PinnedArithmetic.FinalFold2Cell07
 #print axioms AspisRefine.PinnedArithmetic.FinalFold2Cell07
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input00
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input01
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input02
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input03
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input04
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input05
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input06
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input07
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input08
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input08
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input09
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input09
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input10
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input10
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input11
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input11
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input12
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input12
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input13
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input13
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input14
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input14
+#check @AspisRefine.PinnedArithmetic.FinalFold2Input15
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Input15
+#check @AspisRefine.PinnedArithmetic.FinalFold2Output00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Output00
+#check @AspisRefine.PinnedArithmetic.FinalFold2Output01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Output01
+#check @AspisRefine.PinnedArithmetic.FinalFold2Output02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Output02
+#check @AspisRefine.PinnedArithmetic.FinalFold2Output03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Output03
+#check @AspisRefine.PinnedArithmetic.FinalFold2Output04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Output04
+#check @AspisRefine.PinnedArithmetic.FinalFold2Output05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Output05
+#check @AspisRefine.PinnedArithmetic.FinalFold2Output06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Output06
+#check @AspisRefine.PinnedArithmetic.FinalFold2Output07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Output07
+#check @AspisRefine.PinnedArithmetic.FinalFold2PointValue
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2PointValue
+#check @AspisRefine.PinnedArithmetic.FinalFold2Index00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Index00
+#check @AspisRefine.PinnedArithmetic.FinalFold2Index01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Index01
+#check @AspisRefine.PinnedArithmetic.FinalFold2Index02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Index02
+#check @AspisRefine.PinnedArithmetic.FinalFold2Index03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Index03
+#check @AspisRefine.PinnedArithmetic.FinalFold2Index04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Index04
+#check @AspisRefine.PinnedArithmetic.FinalFold2Index05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Index05
+#check @AspisRefine.PinnedArithmetic.FinalFold2Index06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Index06
+#check @AspisRefine.PinnedArithmetic.FinalFold2Index07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2Index07
+#check @AspisRefine.PinnedArithmetic.FinalFold2All
+#print axioms AspisRefine.PinnedArithmetic.FinalFold2All
 #check @AspisRefine.PinnedArithmetic.FinalFold2Stage
 #print axioms AspisRefine.PinnedArithmetic.FinalFold2Stage
 #check @AspisRefine.PinnedArithmetic.FinalFold3Delta00
@@ -367,6 +840,42 @@ import AspisPinnedZeroWord
 #print axioms AspisRefine.PinnedArithmetic.FinalFold3Delta03
 #check @AspisRefine.PinnedArithmetic.FinalFold3Cell03
 #print axioms AspisRefine.PinnedArithmetic.FinalFold3Cell03
+#check @AspisRefine.PinnedArithmetic.FinalFold3Input00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Input00
+#check @AspisRefine.PinnedArithmetic.FinalFold3Input01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Input01
+#check @AspisRefine.PinnedArithmetic.FinalFold3Input02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Input02
+#check @AspisRefine.PinnedArithmetic.FinalFold3Input03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Input03
+#check @AspisRefine.PinnedArithmetic.FinalFold3Input04
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Input04
+#check @AspisRefine.PinnedArithmetic.FinalFold3Input05
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Input05
+#check @AspisRefine.PinnedArithmetic.FinalFold3Input06
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Input06
+#check @AspisRefine.PinnedArithmetic.FinalFold3Input07
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Input07
+#check @AspisRefine.PinnedArithmetic.FinalFold3Output00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Output00
+#check @AspisRefine.PinnedArithmetic.FinalFold3Output01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Output01
+#check @AspisRefine.PinnedArithmetic.FinalFold3Output02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Output02
+#check @AspisRefine.PinnedArithmetic.FinalFold3Output03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Output03
+#check @AspisRefine.PinnedArithmetic.FinalFold3PointValue
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3PointValue
+#check @AspisRefine.PinnedArithmetic.FinalFold3Index00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Index00
+#check @AspisRefine.PinnedArithmetic.FinalFold3Index01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Index01
+#check @AspisRefine.PinnedArithmetic.FinalFold3Index02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Index02
+#check @AspisRefine.PinnedArithmetic.FinalFold3Index03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3Index03
+#check @AspisRefine.PinnedArithmetic.FinalFold3All
+#print axioms AspisRefine.PinnedArithmetic.FinalFold3All
 #check @AspisRefine.PinnedArithmetic.FinalFold3Stage
 #print axioms AspisRefine.PinnedArithmetic.FinalFold3Stage
 #check @AspisRefine.PinnedArithmetic.FinalFold4Delta00
@@ -377,12 +886,44 @@ import AspisPinnedZeroWord
 #print axioms AspisRefine.PinnedArithmetic.FinalFold4Delta01
 #check @AspisRefine.PinnedArithmetic.FinalFold4Cell01
 #print axioms AspisRefine.PinnedArithmetic.FinalFold4Cell01
+#check @AspisRefine.PinnedArithmetic.FinalFold4Input00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4Input00
+#check @AspisRefine.PinnedArithmetic.FinalFold4Input01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4Input01
+#check @AspisRefine.PinnedArithmetic.FinalFold4Input02
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4Input02
+#check @AspisRefine.PinnedArithmetic.FinalFold4Input03
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4Input03
+#check @AspisRefine.PinnedArithmetic.FinalFold4Output00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4Output00
+#check @AspisRefine.PinnedArithmetic.FinalFold4Output01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4Output01
+#check @AspisRefine.PinnedArithmetic.FinalFold4PointValue
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4PointValue
+#check @AspisRefine.PinnedArithmetic.FinalFold4Index00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4Index00
+#check @AspisRefine.PinnedArithmetic.FinalFold4Index01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4Index01
+#check @AspisRefine.PinnedArithmetic.FinalFold4All
+#print axioms AspisRefine.PinnedArithmetic.FinalFold4All
 #check @AspisRefine.PinnedArithmetic.FinalFold4Stage
 #print axioms AspisRefine.PinnedArithmetic.FinalFold4Stage
 #check @AspisRefine.PinnedArithmetic.FinalFold5Delta00
 #print axioms AspisRefine.PinnedArithmetic.FinalFold5Delta00
 #check @AspisRefine.PinnedArithmetic.FinalFold5Cell00
 #print axioms AspisRefine.PinnedArithmetic.FinalFold5Cell00
+#check @AspisRefine.PinnedArithmetic.FinalFold5Input00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold5Input00
+#check @AspisRefine.PinnedArithmetic.FinalFold5Input01
+#print axioms AspisRefine.PinnedArithmetic.FinalFold5Input01
+#check @AspisRefine.PinnedArithmetic.FinalFold5Output00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold5Output00
+#check @AspisRefine.PinnedArithmetic.FinalFold5PointValue
+#print axioms AspisRefine.PinnedArithmetic.FinalFold5PointValue
+#check @AspisRefine.PinnedArithmetic.FinalFold5Index00
+#print axioms AspisRefine.PinnedArithmetic.FinalFold5Index00
+#check @AspisRefine.PinnedArithmetic.FinalFold5All
+#print axioms AspisRefine.PinnedArithmetic.FinalFold5All
 #check @AspisRefine.PinnedArithmetic.FinalFold5Stage
 #print axioms AspisRefine.PinnedArithmetic.FinalFold5Stage
 #check @AspisRefine.PinnedArithmetic.GammaSum0Cell28
@@ -1153,6 +1694,10 @@ import AspisPinnedZeroWord
 #print axioms AspisRefine.PinnedArithmetic.KappaSumHorner
 #check @AspisRefine.PinnedArithmetic.compact_values_append
 #print axioms AspisRefine.PinnedArithmetic.compact_values_append
+#check @AspisRefine.PinnedArithmetic.gamma_framed
+#print axioms AspisRefine.PinnedArithmetic.gamma_framed
+#check @AspisRefine.PinnedArithmetic.circle_y_append
+#print axioms AspisRefine.PinnedArithmetic.circle_y_append
 #check @AspisRefine.PinnedArithmetic.PinnedCircle0Physical
 #print axioms AspisRefine.PinnedArithmetic.PinnedCircle0Physical
 #check @AspisRefine.PinnedArithmetic.PinnedCircle1Physical
@@ -2307,6 +2852,10 @@ import AspisPinnedZeroWord
 #print axioms AspisRefine.PinnedArithmetic.next_claim_cells
 #check @AspisRefine.PinnedArithmetic.final_claim_cons
 #print axioms AspisRefine.PinnedArithmetic.final_claim_cons
+#check @AspisRefine.PinnedArithmetic.all_fin32_chunks
+#print axioms AspisRefine.PinnedArithmetic.all_fin32_chunks
+#check @AspisRefine.PinnedArithmetic.all_fin16_chunks
+#print axioms AspisRefine.PinnedArithmetic.all_fin16_chunks
 #check @AspisRefine.PinnedArithmetic.finite_fold
 #print axioms AspisRefine.PinnedArithmetic.finite_fold
 #check @AspisRefine.PinnedArithmetic.fold_cell
