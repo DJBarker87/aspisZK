@@ -1,5 +1,6 @@
 import AspisVaultTerminalConfig8
 import AspisVaultCustodyBytes11
+import AspisVaultHandlerCalls
 
 noncomputable section
 namespace AspisRefine.Pool.VaultConfig.Handlers12
@@ -33,7 +34,9 @@ macro "finish_write_shape12" h:ident : tactic => `(tactic|
      try casesm* Unit
      simp_all only [Aeneas.Std.lift,Result.ok.injEq]
      subst_vars
-     simp_all [good_append12,GoodEntries12]))
+     first
+     | exact good
+     | (apply (good_append12 _ _).mpr; exact ⟨good,by simp [GoodEntries12]⟩)))
 
 theorem root_shape12 {R : Type} (a : solana_account_info.AccountInfo)
     (pw : pair_forest.RootPageWriteV1) (initial out : List (Entry R))
@@ -68,14 +71,9 @@ theorem deposit_writes_shape12 {R : Type} (accounts : Slice solana_account_info.
   all_goals
     try casesm* _ × _
     trace_steps h
-    have he := Result.ok_injective h
-    try casesm* _ × _
-    cases he
-    try casesm* Unit
-    simp_all only [Aeneas.Std.lift,Result.ok.injEq]
-    subst_vars
-    apply root_shape12 _ _ _ _ (by assumption)
-    simpa [good_append12,GoodEntries12] using good
+    apply root_shape12 _ _ _ _ h
+    apply (good_append12 _ _).mpr
+    exact ⟨good,by simp [GoodEntries12]⟩
 
 /-- The three requested handlers, using their actual computed logs. AS8I here
 acts on an already initialized selected vault; this is not its creation claim. -/
