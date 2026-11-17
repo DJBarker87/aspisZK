@@ -134,10 +134,11 @@ theorem address_bound_insufficient (x : Public) (h : History) (l : Leaf) :
       ext a
       simp [Round47.opened,Round47.eraseCall,PVSim.Round23.openedObserver,
         Round47.replay,PVSim.Round23.replay,PVSim.Round23.opened,repeatedOpenings,
-        SRun.erase,List.flatMap_map,SEvent.erase,Leaf.address]
+        SRun.erase,List.flatMap_map,SEvent.erase,Leaf.address,
+        show ∃ i : Nat, i < 67 from ⟨0,by omega⟩,eq_comm]
     rw [eq]
     simp
-  · simp [OpeningBudget,openings,repeatedOpenings,SRun.erase,List.flatMap_map,SEvent.erase]
+  · simp [OpeningBudget,openings,repeatedOpenings,SRun.erase,List.flatMap_map,SEvent.erase,← List.map_eq_flatMap]
 
 #print axioms budget_lift
 #print axioms budget_seq
