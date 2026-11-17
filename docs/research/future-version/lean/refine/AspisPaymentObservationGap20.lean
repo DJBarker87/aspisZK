@@ -31,7 +31,7 @@ def emptyInstruction20 (r : PaymentRun19) : PaymentRun19 :=
     pair_forest.split_pair_forest_terminal_bump_hints_v1,
     pair_forest.POOL_V1_PAIR_FOREST_TERMINAL_BUMP_HINT_BYTES, hlen, hsub,
     Aeneas.Std.lift, bind_ok, core.convert.IntoFrom.into,
-    core.convert.FromSame, core.result.Result.Insts.CoreOpsTry.branch,
+    core.convert.FromSame.from, core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
 
  theorem empty_instruction_execution20 (r : PaymentRun19) :
