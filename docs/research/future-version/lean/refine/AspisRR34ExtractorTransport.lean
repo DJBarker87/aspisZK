@@ -62,11 +62,15 @@ theorem original_projected_words (D : LiteralByteProtocol.Decoder)
       exact (R16CanonReduction.erase_proof (eval H P).2.proof n).symm
   have vcan : RawCutWordsFromRunExecutableBin.ValidPrefix can := by
     intro n hn
-    exact valid n (by omega)
+    simpa only [can, view, HitMass.original_eval, AspisR33.Run.input] using valid n (by omega)
   have vout : RawCutWordsFromRunExecutableBin.ValidPrefix out := by
     intro n hn
     rw [FinalDecoding.exp_output]
-    exact CanonicalCutEnrichedTranscript.valid_enrichMessage _ _ _ (valid n (by omega))
+    change LiteralTranscript.valid n (CanonicalCutEnrichedTranscript.enrichMessage _ _)
+    have hv := valid n (by omega)
+    change LiteralTranscript.valid n ((eval H (canon P)).2.proof n) at hv
+    cases hm : (eval H (canon P)).2.proof n <;>
+      simpa only [CanonicalCutEnrichedTranscript.enrichMessage, LiteralTranscript.valid, hm] using hv
   rw [wraw, RawCutWordsFromRunExecutableBin.wordsFromRun_eq_buildWords D can vcan,
     RawCutWordsFromRunExecutableBin.wordsFromRun_eq_buildWords D out vout]
   exact (CleanFacts.words_recorded D P H).symm
@@ -81,7 +85,7 @@ theorem original_projected_extract (D : LiteralByteProtocol.Decoder)
         (view (eval H (HitMass.original D dV_aspisR33 P))) c =
       RawRecordedPublicSpendExtractorBin.extract (eval H (AspisR33.exp D P)) c := by
   apply extract_of_words_eq
-  · rw [FinalDecoding.exp_output, HitMass.original_eval]
+  · rw [FinalDecoding.exp_output, HitMass.original_eval, canon_eval]
     rfl
   · exact original_projected_words D P H accepted
 
