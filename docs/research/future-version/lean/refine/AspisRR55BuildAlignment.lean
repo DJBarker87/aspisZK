@@ -7,6 +7,7 @@ noncomputable section
 namespace AspisRR.Round55
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw
+open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 BinMerkle32Path
 open Round50 Round51
@@ -30,8 +31,8 @@ inductive BuildRoute : {n : Nat} → TreeBuild n → List (Fin 2) → Bytes → 
 
 /-- Split a checked path at its root-side node, retaining the exact inputs. -/
 theorem path_unsnoc {ss : List (Fin 2)} {s : Fin 2} (p : Path (ss++[s])) :
-    ∃ prefix : Path ss, ∃ siblings : Children,
-      p = appendPath prefix (.cons siblings .nil) := by
+    ∃ stem : Path ss, ∃ siblings : Children,
+      p = appendPath stem (.cons siblings .nil) := by
   induction ss with
   | nil =>
     cases p with
@@ -41,8 +42,8 @@ theorem path_unsnoc {ss : List (Fin 2)} {s : Fin 2} (p : Path (ss++[s])) :
   | cons t ts ih =>
     cases p with
     | cons siblings tail =>
-      obtain ⟨prefix,last,eq⟩ := ih tail
-      exact ⟨.cons siblings prefix,last,by rw [eq]; rfl⟩
+      obtain ⟨stem,last,eq⟩ := ih tail
+      exact ⟨.cons siblings stem,last,by rw [eq]; rfl⟩
 
 /-- Every nonempty slot list has a root-side last slot. -/
 theorem slots_cases (ss : List (Fin 2)) :
@@ -94,13 +95,13 @@ theorem build_alignment {O : Type} (iv : State) (Q : Nat)
       have addressEq := inject _ _ (recorded _ List.mem_cons_self) leafRead (same.trans label)
       simpa only [inputTrace,addressEq] using BuildRoute.leaf j l
     · subst ss
-      obtain ⟨prefix,siblings,eq⟩ := path_unsnoc p
+      obtain ⟨stem,siblings,eq⟩ := path_unsnoc p
       subst p
       have reads := recorded
       simp only [BinMerkle32Leaf.fullTrace,trace_append,inputTrace,List.append_nil] at reads
-      have topRead : (nodeInput (fillChild s siblings (foldPath H prefix
+      have topRead : (nodeInput (fillChild s siblings (foldPath H stem
           (H (BinMerkle32Leaf.leafInput tag packed salt)))),
-          H (nodeInput (fillChild s siblings (foldPath H prefix
+          H (nodeInput (fillChild s siblings (foldPath H stem
           (H (BinMerkle32Leaf.leafInput tag packed salt)))))) ∈ view.1 :=
         reads _ (List.mem_cons_of_mem _ (List.mem_append_right _ (by simp)))
       have topEq := inject _ _ topRead leafRead (by
@@ -123,41 +124,41 @@ theorem build_alignment {O : Type} (iv : State) (Q : Nat)
       have heads := congrArg List.head? addressEq
       norm_num [BinMerkle32Leaf.leafInput,Fixed.nodeAddress] at heads
     · subst ss
-      obtain ⟨prefix,siblings,eq⟩ := path_unsnoc p
+      obtain ⟨stem,siblings,eq⟩ := path_unsnoc p
       subst p
       have reads := recorded
       simp only [BinMerkle32Leaf.fullTrace,trace_append,inputTrace,List.append_nil] at reads
-      have topRead : (nodeInput (fillChild s siblings (foldPath H prefix
+      have topRead : (nodeInput (fillChild s siblings (foldPath H stem
           (H (BinMerkle32Leaf.leafInput tag packed salt)))),
-          H (nodeInput (fillChild s siblings (foldPath H prefix
+          H (nodeInput (fillChild s siblings (foldPath H stem
           (H (BinMerkle32Leaf.leafInput tag packed salt)))))) ∈ view.1 :=
         reads _ (List.mem_cons_of_mem _ (List.mem_append_right _ (by simp)))
       have topEq := inject _ _ topRead nodeRead (by
         simpa only [fold_append,foldPath] using same.trans valueEq)
       have childEq := congrFun (nodeInput_injective (topEq.trans (node_address a.root b.root).symm)) s
-      have prefixReads : RecordedInputs H view.1 (BinMerkle32Leaf.fullTrace H prefix
+      have stemReads : RecordedInputs H view.1 (BinMerkle32Leaf.fullTrace H stem
           (BinMerkle32Leaf.leafInput tag packed salt)) := by
         intro q hq
         rcases List.mem_cons.mp hq with eq | mem
         · subst q; exact recorded _ List.mem_cons_self
         · exact reads _ (List.mem_cons_of_mem _ (List.mem_append_left _ mem))
-      have traceEq : inputTrace H (appendPath prefix (.cons (slot := s) siblings .nil))
+      have traceEq : inputTrace H (appendPath stem (.cons (slot := s) siblings .nil))
           (H (BinMerkle32Leaf.leafInput tag packed salt)) =
-          inputTrace H prefix (H (BinMerkle32Leaf.leafInput tag packed salt)) ++
+          inputTrace H stem (H (BinMerkle32Leaf.leafInput tag packed salt)) ++
             [Fixed.nodeAddress a.root b.root] := by
         simp only [trace_append,inputTrace,topEq]
       have split : s = 0 ∨ s = 1 := by fin_cases s <;> simp
       rcases split with eq | eq
       · subst s
-        have childRoot : foldPath H prefix (H (BinMerkle32Leaf.leafInput tag packed salt)) = a.root := by
+        have childRoot : foldPath H stem (H (BinMerkle32Leaf.leafInput tag packed salt)) = a.root := by
           simpa [fillChild] using childEq
         rw [traceEq]
-        exact BuildRoute.left (ia (2*i) valid.2.2.2.1 prefix prefixReads childRoot)
+        exact BuildRoute.left (ia (2*i) valid.2.2.2.1 stem stemReads childRoot)
       · subst s
-        have childRoot : foldPath H prefix (H (BinMerkle32Leaf.leafInput tag packed salt)) = b.root := by
+        have childRoot : foldPath H stem (H (BinMerkle32Leaf.leafInput tag packed salt)) = b.root := by
           simpa [fillChild] using childEq
         rw [traceEq]
-        exact BuildRoute.right (ib (2*i+1) valid.2.2.2.2 prefix prefixReads childRoot)
+        exact BuildRoute.right (ib (2*i+1) valid.2.2.2.2 stem stemReads childRoot)
 
 #print axioms path_unsnoc
 #print axioms slots_cases
