@@ -34,7 +34,7 @@ theorem split_count (xs : List Round72.QueryCut) :
   induction xs with
   | nil => rfl
   | cons f xs ih =>
-      simp only [decide_or] at ih
+      simp only [Bool.decide_or] at ih
       cases ho : f.origin <;> simp [List.filter,ho,ih] <;> omega
 
 /-- Before/after equality; the increase is precisely the sampler's work. -/
