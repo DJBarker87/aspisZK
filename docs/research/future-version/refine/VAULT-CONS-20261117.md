@@ -1989,3 +1989,10 @@ Next, round 16, ONE deliverable:
 (B) full non-Pool root accounting (vault change = U ≥ 0, using nested_effective_identity15);
 then per-committed-transaction conservation A_post + W = A_pre + D + U.
 Status: target not yet established.
+
+## Classification of RuntimePoolNestedOutcome15 (zk-11, 17 November 2026, with the other lead)
+
+RuntimePoolNestedOutcome15 ("raw success at a nested Pool frame implies emitted processor success") is an INSTANCE of the adopted compiler/translation class: the deployed ELF realises the emitted source (owner, 10 November: "compiler/runtime are trust rows"). Its named rows are AllocatorABICompilerSourceToELF plus the emission-fidelity evidence of the pin record ("Fidelity of the emission", F1/F2). It is measured by F2 for the Pool ELF.
+It stays a NAMED Prop hypothesis, as every Pool-side theorem relying on that class does. It is not a new trust request and not an owner-batch item. RuntimeCpiExact13 is WITHDRAWN: the file remains as a record and is unused.
+The landed .lean docstring is not edited in place (no in-place edits to landed files). This record entry is the citation, and later theorems cite it here.
+Status: target not yet established.
