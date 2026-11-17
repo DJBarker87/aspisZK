@@ -4,6 +4,8 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 open AspisCircleGroupOrder
 theorem CirclePower124 : (g^(124:Nat)).val = (264684109,401121384) := by
   exact circle_power_even 62 440589667 369146577 264684109 401121384 CirclePower62 (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (57850059356353960) 264684109 2147483647).mpr (by norm_num)) (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (325284334869239718) 401121384 2147483647).mpr (by norm_num))
@@ -137,20 +139,17 @@ theorem CirclePower523735040 : (g^(523735040:Nat)).val = (411529672,642148254) :
   exact circle_power_even 261867520 1496021610 997774487 411529672 642148254 CirclePower261867520 (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (1242526730678878931) 411529672 2147483647).mpr (by norm_num)) (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (2985384388917328140) 642148254 2147483647).mpr (by norm_num))
 theorem SecondGeometry11X0 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨126200,by omega⟩ = (1496021610 : ZMod AspisCircleGroupOrder.P) := by
   unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X
-  change (g^(261867520:Int)).val.1 = _
-  rw [zpow_natCast]
+  change (g^(261867520:Nat)).val.1 = _
   exact congrArg Prod.fst CirclePower261867520
 #print axioms SecondGeometry11X0
 theorem SecondGeometry11X1 : AspisV7ExactOneFoldDomains.storedFirstLineX18 ⟨126202,by omega⟩ = (997774487 : ZMod AspisCircleGroupOrder.P) := by
   unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X
-  change (g^(798738432:Int)).val.1 = _
-  rw [zpow_natCast]
+  change (g^(798738432:Nat)).val.1 = _
   exact congrArg Prod.fst CirclePower798738432
 #print axioms SecondGeometry11X1
 theorem SecondGeometry11X2 : AspisV5FriReleasedLineGeometry.storedLine17X ⟨63100,by omega⟩ = (411529672 : ZMod AspisCircleGroupOrder.P) := by
   unfold AspisV5FriReleasedLineGeometry.storedLine17X AspisV5FriReleasedLineGeometry.storedLine17Point AspisV5FriExactLineDomains.line17Point AspisCircleGroupOrder.X
-  change (g^(523735040:Int)).val.1 = _
-  rw [zpow_natCast]
+  change (g^(523735040:Nat)).val.1 = _
   exact congrArg Prod.fst CirclePower523735040
 #print axioms SecondGeometry11X2
 end AspisRefine.PinnedArithmetic

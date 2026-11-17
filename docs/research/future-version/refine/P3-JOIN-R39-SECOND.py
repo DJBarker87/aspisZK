@@ -16,7 +16,7 @@ def scalar(raw,z):return f"(by norm_num; exact (ZMod.intCast_eq_intCast_iff' ({r
 mods=[];known={0,1};prev='AspisPinnedSecondFoldCertificates'
 for i,q in enumerate(qs):
  ns=[2048+8192*rev(q//4*4,18),2048+8192*rev(q//4*4+2,18),4096+16384*rev(q//4*2,17)]
- s=f'import {prev}\nimport AspisPinnedQueryDecode\n'+head+'open AspisCircleGroupOrder\n'
+ s=f'import {prev}\nimport AspisPinnedQueryDecode\n'+head+'set_option backward.isDefEq.respectTransparency false\nset_option backward.isDefEq.respectTransparency.types false\nopen AspisCircleGroupOrder\n'
  if i==0:
   s+='theorem CirclePower0 : (g^(0:Nat)).val = (1,0) := by rfl\ntheorem CirclePower1 : (g^(1:Nat)).val = (2,1268011823) := by rw [pow_one]; rfl\n'
  def certify(n):
@@ -34,7 +34,7 @@ for i,q in enumerate(qs):
   s+=f'theorem SecondGeometry{i:02}X{j} : {fn} ⟨{ix},by omega⟩ = ({cpow(n)[0]} : ZMod AspisCircleGroupOrder.P) := by\n'
   if j<2:s+='  unfold AspisV7ExactOneFoldDomains.storedFirstLineX18 AspisV7ExactOneFoldDomains.line18X AspisV7ExactOneFoldDomains.line18Point AspisCircleGroupOrder.X\n'
   else:s+='  unfold AspisV5FriReleasedLineGeometry.storedLine17X AspisV5FriReleasedLineGeometry.storedLine17Point AspisV5FriExactLineDomains.line17Point AspisCircleGroupOrder.X\n'
-  s+=f'  change (g^({n}:Int)).val.1 = _\n  rw [zpow_natCast]\n  exact congrArg Prod.fst CirclePower{n}\n#print axioms SecondGeometry{i:02}X{j}\n'
+  s+=f'  change (g^({n}:Nat)).val.1 = _\n  exact congrArg Prod.fst CirclePower{n}\n#print axioms SecondGeometry{i:02}X{j}\n'
  m=f'AspisPinnedSecondGeometry{i:02}';emit(m,s+end);mods.append(m);prev=m
 f=rec/'P3-JOIN-R39-GEOMETRY-MODULES.json';t=json.dumps(mods,indent=2)+'\n'
 if check:assert f.read_text()==t
