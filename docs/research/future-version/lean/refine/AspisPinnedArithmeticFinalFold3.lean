@@ -74,14 +74,39 @@ theorem FinalFold3Cell03 : (word 637060436 2145229444 1338427681 850602402 50455
   · exact (ZMod.intCast_eq_intCast_iff' (676286980532966959) 195618057 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (1730724515901971802) 913254120 2147483647).mpr (by norm_num)
 def FinalFold3Values : Fin 4 → WideExact := ![(word 1396627609 1925526297 1330415630 457830393 1294613849 1185872603 384672707 1450558343),(word 616318583 1850552076 1826326373 1485636641 1236377259 1834914958 1528642095 1193833577),(word 739713916 867229283 863756847 317729439 1780274403 439019097 1231206097 136516671),(word 1339064553 221846801 238479896 2135887905 288212156 1908903542 195618057 913254120)]
+theorem FinalFold3Input00 : FinalFold2Values ⟨0,by omega⟩ = (word 1519952517 1553546142 758904355 191826774 331398509 2102911492 1334653998 2065303541) := by rfl
+theorem FinalFold3Input01 : FinalFold2Values ⟨1,by omega⟩ = (word 173949653 1304065894 1172631303 446681497 909029906 2073876591 2082312058 1870943882) := by rfl
+theorem FinalFold3Input02 : FinalFold2Values ⟨2,by omega⟩ = (word 1178318814 2075041741 1208322000 303621785 1052483963 920545454 659395973 2017491719) := by rfl
+theorem FinalFold3Input03 : FinalFold2Values ⟨3,by omega⟩ = (word 1031456383 1798927614 1299732388 1980812640 633046406 139326177 112991484 1141896374) := by rfl
+theorem FinalFold3Input04 : FinalFold2Values ⟨4,by omega⟩ = (word 2100553494 1599483910 1744417236 2094075868 250055779 1865047915 2057624058 1338071004) := by rfl
+theorem FinalFold3Input05 : FinalFold2Values ⟨5,by omega⟩ = (word 547461574 463453180 1075879500 384469527 162766985 1732957414 851337888 39175383) := by rfl
+theorem FinalFold3Input06 : FinalFold2Values ⟨6,by omega⟩ = (word 637060436 2145229444 1338427681 850602402 504553894 1566152711 918291902 665794097) := by rfl
+theorem FinalFold3Input07 : FinalFold2Values ⟨7,by omega⟩ = (word 572399264 198329483 1752956294 837906445 1051895203 2056057242 1934121239 849799728) := by rfl
+theorem FinalFold3Output00 : FinalFold3Values ⟨0,by omega⟩ = (word 1396627609 1925526297 1330415630 457830393 1294613849 1185872603 384672707 1450558343) := by rfl
+theorem FinalFold3Output01 : FinalFold3Values ⟨1,by omega⟩ = (word 616318583 1850552076 1826326373 1485636641 1236377259 1834914958 1528642095 1193833577) := by rfl
+theorem FinalFold3Output02 : FinalFold3Values ⟨2,by omega⟩ = (word 739713916 867229283 863756847 317729439 1780274403 439019097 1231206097 136516671) := by rfl
+theorem FinalFold3Output03 : FinalFold3Values ⟨3,by omega⟩ = (word 1339064553 221846801 238479896 2135887905 288212156 1908903542 195618057 913254120) := by rfl
+theorem FinalFold3PointValue : AspisR1.LiteralOpeningView.eK Final03Point = (word 762970557 188417461 1205110411 1477221960 0 0 0 0) := by rfl
+theorem FinalFold3Index00 : FinalFold2Values ⟨0,by omega⟩ + AspisR1.LiteralOpeningView.eK Final03Point * (FinalFold2Values ⟨1,by omega⟩ - FinalFold2Values ⟨0,by omega⟩) = FinalFold3Values ⟨0,by omega⟩ := by
+  rw [FinalFold3Input00,FinalFold3Input01,FinalFold3Output00,FinalFold3PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold3Delta00 FinalFold3Cell00
+theorem FinalFold3Index01 : FinalFold2Values ⟨2,by omega⟩ + AspisR1.LiteralOpeningView.eK Final03Point * (FinalFold2Values ⟨3,by omega⟩ - FinalFold2Values ⟨2,by omega⟩) = FinalFold3Values ⟨1,by omega⟩ := by
+  rw [FinalFold3Input02,FinalFold3Input03,FinalFold3Output01,FinalFold3PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold3Delta01 FinalFold3Cell01
+theorem FinalFold3Index02 : FinalFold2Values ⟨4,by omega⟩ + AspisR1.LiteralOpeningView.eK Final03Point * (FinalFold2Values ⟨5,by omega⟩ - FinalFold2Values ⟨4,by omega⟩) = FinalFold3Values ⟨2,by omega⟩ := by
+  rw [FinalFold3Input04,FinalFold3Input05,FinalFold3Output02,FinalFold3PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold3Delta02 FinalFold3Cell02
+theorem FinalFold3Index03 : FinalFold2Values ⟨6,by omega⟩ + AspisR1.LiteralOpeningView.eK Final03Point * (FinalFold2Values ⟨7,by omega⟩ - FinalFold2Values ⟨6,by omega⟩) = FinalFold3Values ⟨3,by omega⟩ := by
+  rw [FinalFold3Input06,FinalFold3Input07,FinalFold3Output03,FinalFold3PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold3Delta03 FinalFold3Cell03
 theorem FinalFold3Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final03Point)
     (finiteValues FinalFold2Values) = finiteValues FinalFold3Values := by
   refine finite_fold (K := WideExact) (n := 4) (AspisR1.LiteralOpeningView.eK Final03Point) FinalFold2Values FinalFold3Values ?_
   intro j
   fin_cases j
-  · exact fold_cell _ _ _ _ _ FinalFold3Delta00 FinalFold3Cell00
-  · exact fold_cell _ _ _ _ _ FinalFold3Delta01 FinalFold3Cell01
-  · exact fold_cell _ _ _ _ _ FinalFold3Delta02 FinalFold3Cell02
-  · exact fold_cell _ _ _ _ _ FinalFold3Delta03 FinalFold3Cell03
+  · exact FinalFold3Index00
+  · exact FinalFold3Index01
+  · exact FinalFold3Index02
+  · exact FinalFold3Index03
 #print axioms FinalFold3Stage
 end AspisRefine.PinnedArithmetic

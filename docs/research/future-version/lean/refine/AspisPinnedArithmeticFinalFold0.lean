@@ -507,42 +507,235 @@ theorem FinalFold0Cell31 : (word 854945702 941065007 1023041188 1402387984 10601
   · exact (ZMod.intCast_eq_intCast_iff' (858063660485607991) 1975216875 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (8916868463976906211) 1337468708 2147483647).mpr (by norm_num)
 def FinalFold0Values : Fin 32 → WideExact := ![(word 1952359269 1107203633 1242173402 1490817573 259956506 123496737 355507818 288835709),(word 1437236755 155754887 791428435 963225179 1243791660 94924816 1961093219 1040881351),(word 2018467438 1304197025 1666014225 479174643 240485612 501352505 1087404561 397260832),(word 1770976235 378694698 2120899073 379687644 574418663 912935001 1143426241 1872387619),(word 689404650 332219870 1980263184 1977085915 409885064 348524094 104552499 159099220),(word 2118838634 717631173 676671029 909385487 2014710440 1077198722 1585982526 2100695272),(word 1017744827 127269501 235883364 1078295193 1543534671 124469855 1709281830 250183096),(word 1365928691 1282616358 285013848 1321474498 1682783152 1943617800 811993959 721050796),(word 1100907799 1067806558 634022076 425883728 1090838938 1754670687 442571120 1363846572),(word 1993746588 1701054222 171308110 951205774 508010565 993434137 2002260416 174961900),(word 752202768 794424958 431703019 256996365 421002583 475829676 1812366252 630401159),(word 1081426583 1252646560 1106777282 50513775 1024280286 1696405895 333911197 410851296),(word 2015709321 1599920398 1160596839 485362255 1750436987 2031014363 856499971 540514914),(word 75806612 307885295 915955076 1212490023 688947783 932681672 670912502 1968284126),(word 1191981737 707131489 1207764942 12679620 2029803349 847924388 1295822208 1897636198),(word 437187542 973780929 98525394 561997656 310167573 536436467 246200244 900527463),(word 1705055243 1976143299 1248237589 1972262687 37282296 1830329905 1082763721 2081856707),(word 767127712 1141288811 604444616 296969254 1638116526 1105310457 59001051 1985365361),(word 423780812 1604578768 582467164 681704826 54524704 1121149727 1194122231 301889259),(word 40337711 2008652373 609415260 73190634 2037014738 344523164 1091008420 771849047),(word 251998045 1238272815 495900144 74635607 2093554115 1487902965 1257850676 1405912052),(word 1054937476 1677667268 488965987 741743098 1455348751 1244417761 174846122 1092897193),(word 1376572854 204420354 847479367 1786794172 1664059779 1631959834 365620494 1035333624),(word 677647124 1042581223 1291962625 2142217234 7597678 2035177470 1400787261 2107122482),(word 2143361353 956653686 2134313926 1281458819 297470329 1999935137 1458413666 1270616938),(word 729372611 1278077614 174617810 913905884 1982790564 2095384551 1814937297 1513044013),(word 1492284014 408554142 698408584 1328121875 1530249862 264156495 1995829470 633265251),(word 629621261 1070304023 588487751 970252317 603191398 983913974 2014715314 181627465),(word 1475345805 1047031024 424867325 676915275 417578011 1849833251 230415250 509796536),(word 801751145 910885262 58563718 1285364741 21296391 966479420 1532252897 810794293),(word 743731315 934613634 505532584 919816360 454744380 1315847783 1960978851 1155664599),(word 1932212294 211436193 514429843 2071909234 326868481 745641961 1975216875 1337468708)]
+theorem FinalFold0Input00 : FinalMessageValues ⟨0,by omega⟩ = (word 1213667367 813612957 1407149891 1066313972 1402109752 1212378485 230946242 1892204200) := by rfl
+theorem FinalFold0Input01 : FinalMessageValues ⟨1,by omega⟩ = (word 2002895451 953660078 557004559 920382345 1892417994 1292801089 1711431510 1448758410) := by rfl
+theorem FinalFold0Input02 : FinalMessageValues ⟨2,by omega⟩ = (word 1880912690 660280061 1186833777 297197628 922682951 1337023565 545965685 366803473) := by rfl
+theorem FinalFold0Input03 : FinalMessageValues ⟨3,by omega⟩ = (word 1362666293 911857269 1552563394 149296628 952313246 2120128743 646266367 770823197) := by rfl
+theorem FinalFold0Input04 : FinalMessageValues ⟨4,by omega⟩ = (word 826798254 1904578664 1291927052 1994897758 289426841 727445281 869799204 1927009626) := by rfl
+theorem FinalFold0Input05 : FinalMessageValues ⟨5,by omega⟩ = (word 701766016 1786921711 929497062 45896138 1452004862 952601227 536486153 158584055) := by rfl
+theorem FinalFold0Input06 : FinalMessageValues ⟨6,by omega⟩ = (word 1734560868 546381972 1639882131 1252371562 893595628 1094481224 76206554 443509071) := by rfl
+theorem FinalFold0Input07 : FinalMessageValues ⟨7,by omega⟩ = (word 569767527 1427717573 1504072235 766459532 1136083084 527494939 376967863 1273957856) := by rfl
+theorem FinalFold0Input08 : FinalMessageValues ⟨8,by omega⟩ = (word 40985726 2077261552 815186184 1221210842 1266598038 1679999064 600855812 1700107522) := by rfl
+theorem FinalFold0Input09 : FinalMessageValues ⟨9,by omega⟩ = (word 1738068416 1038636041 1981653355 1620136026 1954754734 1932749779 1253966448 1154563041) := by rfl
+theorem FinalFold0Input10 : FinalMessageValues ⟨10,by omega⟩ = (word 81466254 1563301421 217830750 1781109876 1736384049 144298571 839653157 1077327547) := by rfl
+theorem FinalFold0Input11 : FinalMessageValues ⟨11,by omega⟩ = (word 1706684148 921988922 1154085551 662839737 1908473997 360723301 765506805 1449232563) := by rfl
+theorem FinalFold0Input12 : FinalMessageValues ⟨12,by omega⟩ = (word 791729310 1099013888 1545474896 546014370 1055382302 600854957 2017071000 1058194325) := by rfl
+theorem FinalFold0Input13 : FinalMessageValues ⟨13,by omega⟩ = (word 2040755468 716815140 1477303637 773613905 1592352310 281416948 631311106 1835926509) := by rfl
+theorem FinalFold0Input14 : FinalMessageValues ⟨14,by omega⟩ = (word 957752921 125264841 891846573 610486465 2109076135 49218582 372688874 8561597) := by rfl
+theorem FinalFold0Input15 : FinalMessageValues ⟨15,by omega⟩ = (word 1739234899 1697759587 959978287 1273913376 1086921205 2138272825 1925879882 1533915518) := by rfl
+theorem FinalFold0Input16 : FinalMessageValues ⟨16,by omega⟩ = (word 751593879 808070751 1584866399 35810466 1361495387 1063123509 215986458 1841095909) := by rfl
+theorem FinalFold0Input17 : FinalMessageValues ⟨17,by omega⟩ = (word 1240286347 673037698 1145852876 1041509897 748559103 1277064078 817980808 343424958) := by rfl
+theorem FinalFold0Input18 : FinalMessageValues ⟨18,by omega⟩ = (word 1211672466 2007098220 1990770429 1774169198 175930457 1287461035 641631008 1061682432) := by rfl
+theorem FinalFold0Input19 : FinalMessageValues ⟨19,by omega⟩ = (word 756028143 1888813554 1972575303 2070576874 666077865 1433541773 1072857355 967758545) := by rfl
+theorem FinalFold0Input20 : FinalMessageValues ⟨20,by omega⟩ = (word 1427230089 1648723266 2446663 1517011596 2000549500 628428508 932028528 208088860) := by rfl
+theorem FinalFold0Input21 : FinalMessageValues ⟨21,by omega⟩ = (word 1365805159 507202732 734531367 1262848629 1131543424 67322234 1552721576 1738479331) := by rfl
+theorem FinalFold0Input22 : FinalMessageValues ⟨22,by omega⟩ = (word 1400394723 422684986 1748176610 103254916 107062810 1179612014 1103261431 804441243) := by rfl
+theorem FinalFold0Input23 : FinalMessageValues ⟨23,by omega⟩ = (word 1353093512 731853579 67160740 1619860889 236269217 1263539210 832904608 769335086) := by rfl
+theorem FinalFold0Input24 : FinalMessageValues ⟨24,by omega⟩ = (word 2032020984 1186504707 368739285 347985122 1258351098 1129109443 119468654 1066674864) := by rfl
+theorem FinalFold0Input25 : FinalMessageValues ⟨25,by omega⟩ = (word 919343220 499620580 1936402594 675935549 1080748348 573538804 1303715547 1571772747) := by rfl
+theorem FinalFold0Input26 : FinalMessageValues ⟨26,by omega⟩ = (word 1077550674 1865434086 1617690904 189370635 1377716938 1338708756 227398819 1443889058) := by rfl
+theorem FinalFold0Input27 : FinalMessageValues ⟨27,by omega⟩ = (word 1339962493 1073833835 520806336 1910940601 598849932 1244099351 2020040453 2037057138) := by rfl
+theorem FinalFold0Input28 : FinalMessageValues ⟨28,by omega⟩ = (word 770888467 789102194 1194338439 133011904 1639320894 179525265 1889270345 1780791738) := by rfl
+theorem FinalFold0Input29 : FinalMessageValues ⟨29,by omega⟩ = (word 1958184019 1834450816 1665574902 1894693592 1896311131 662530775 324417899 1624795963) := by rfl
+theorem FinalFold0Input30 : FinalMessageValues ⟨30,by omega⟩ = (word 1004505928 1022597149 1565631316 1432639353 1457205385 158525068 1613242693 976766208) := by rfl
+theorem FinalFold0Input31 : FinalMessageValues ⟨31,by omega⟩ = (word 1773492390 1851153202 1624910221 909678176 2081799927 1049870639 1464528567 94345376) := by rfl
+theorem FinalFold0Input32 : FinalMessageValues ⟨32,by omega⟩ = (word 965491571 1577915901 90082722 1860944331 981936563 583530391 400888017 390354927) := by rfl
+theorem FinalFold0Input33 : FinalMessageValues ⟨33,by omega⟩ = (word 1472111981 135957766 700456534 1921974776 1274128909 1677442717 949319292 707987642) := by rfl
+theorem FinalFold0Input34 : FinalMessageValues ⟨34,by omega⟩ = (word 695333426 1459316988 1376598833 2061015321 1079705427 1111491005 1442601209 1057885874) := by rfl
+theorem FinalFold0Input35 : FinalMessageValues ⟨35,by omega⟩ = (word 773225407 536336896 1832688748 694768904 178865529 179821784 1259195074 2106577592) := by rfl
+theorem FinalFold0Input36 : FinalMessageValues ⟨36,by omega⟩ = (word 97059888 1029978200 684868367 976842103 2067396965 1332387641 1084141282 1404862811) := by rfl
+theorem FinalFold0Input37 : FinalMessageValues ⟨37,by omega⟩ = (word 1699573066 1829985965 1037842756 1048156995 495356252 1641777978 2106411162 827264285) := by rfl
+theorem FinalFold0Input38 : FinalMessageValues ⟨38,by omega⟩ = (word 654256867 1416688936 190582695 1719892130 2022121743 182689139 1423723770 1484067363) := by rfl
+theorem FinalFold0Input39 : FinalMessageValues ⟨39,by omega⟩ = (word 588560971 1983147768 828165522 132028568 1093531756 2016444521 874627610 1900437752) := by rfl
+theorem FinalFold0Input40 : FinalMessageValues ⟨40,by omega⟩ = (word 304505542 569595373 1126667917 1742760777 2052679802 970299213 2121408984 1852620772) := by rfl
+theorem FinalFold0Input41 : FinalMessageValues ⟨41,by omega⟩ = (word 3437992 831071894 2089413953 1804944823 557041174 557859801 1525194956 653704742) := by rfl
+theorem FinalFold0Input42 : FinalMessageValues ⟨42,by omega⟩ = (word 1327547215 1198723222 1626757231 1539824390 917129150 1477045477 1691691957 647484010) := by rfl
+theorem FinalFold0Input43 : FinalMessageValues ⟨43,by omega⟩ = (word 181495091 1917637105 1800899294 432504816 181186600 268396836 1557560603 1348734091) := by rfl
+theorem FinalFold0Input44 : FinalMessageValues ⟨44,by omega⟩ = (word 878102572 1824698862 588449883 976673936 1935660151 432607327 1589278674 1719400223) := by rfl
+theorem FinalFold0Input45 : FinalMessageValues ⟨45,by omega⟩ = (word 1897859934 1013484353 991383237 885856602 900455215 488174219 1228912004 1510512964) := by rfl
+theorem FinalFold0Input46 : FinalMessageValues ⟨46,by omega⟩ = (word 1592261697 61738824 1565083106 77946543 938268265 953093326 1649156379 497586824) := by rfl
+theorem FinalFold0Input47 : FinalMessageValues ⟨47,by omega⟩ = (word 1640131817 189315871 550290793 1859592344 626169717 439822314 1890981756 859698715) := by rfl
+theorem FinalFold0Input48 : FinalMessageValues ⟨48,by omega⟩ = (word 1302875526 934732730 698845500 1146617063 597313715 1779758593 1722077052 1102277409) := by rfl
+theorem FinalFold0Input49 : FinalMessageValues ⟨49,by omega⟩ = (word 586924800 1377695922 325141626 1964622932 1501305823 1360114342 938685863 1726292752) := by rfl
+theorem FinalFold0Input50 : FinalMessageValues ⟨50,by omega⟩ = (word 1729631629 1975984695 467054622 1860482885 712707596 907524256 642022818 1288910147) := by rfl
+theorem FinalFold0Input51 : FinalMessageValues ⟨51,by omega⟩ = (word 1233431217 770320347 296381319 130711738 1626102696 179322177 1006726690 1818054735) := by rfl
+theorem FinalFold0Input52 : FinalMessageValues ⟨52,by omega⟩ = (word 1258828241 1939959230 1850357758 1336006516 73321534 1793716322 799233515 500617635) := by rfl
+theorem FinalFold0Input53 : FinalMessageValues ⟨53,by omega⟩ = (word 1580943388 847150595 933493053 1665921149 192178774 494935171 1063671361 2136126097) := by rfl
+theorem FinalFold0Input54 : FinalMessageValues ⟨54,by omega⟩ = (word 2026615258 1349724939 646327374 191484995 1347318141 1997866085 2125028805 1540710641) := by rfl
+theorem FinalFold0Input55 : FinalMessageValues ⟨55,by omega⟩ = (word 903084279 1434180133 2016368744 570529293 939267574 739215321 923820497 911424067) := by rfl
+theorem FinalFold0Input56 : FinalMessageValues ⟨56,by omega⟩ = (word 750890526 2056811945 1172644005 256225607 1486534926 1124832238 110081123 294948549) := by rfl
+theorem FinalFold0Input57 : FinalMessageValues ⟨57,by omega⟩ = (word 1872533969 1705733611 332232435 260704632 1979911412 1286223411 2039816679 1787653285) := by rfl
+theorem FinalFold0Input58 : FinalMessageValues ⟨58,by omega⟩ = (word 922278865 1324991809 1249854805 904317839 2113865559 1300060568 100017089 2028993762) := by rfl
+theorem FinalFold0Input59 : FinalMessageValues ⟨59,by omega⟩ = (word 1392561343 462937713 362938346 1686835687 79801046 1812202781 437866733 131412183) := by rfl
+theorem FinalFold0Input60 : FinalMessageValues ⟨60,by omega⟩ = (word 1048225283 566912653 422006833 857647012 404532783 1625677519 1380713545 1934286288) := by rfl
+theorem FinalFold0Input61 : FinalMessageValues ⟨61,by omega⟩ = (word 379945446 565465623 1186479859 1113874840 2047470627 1185494922 238835888 1128623140) := by rfl
+theorem FinalFold0Input62 : FinalMessageValues ⟨62,by omega⟩ = (word 854945702 941065007 1023041188 1402387984 1060180522 960615987 1540585618 1851075825) := by rfl
+theorem FinalFold0Input63 : FinalMessageValues ⟨63,by omega⟩ = (word 32228253 2052381846 1573135816 1915509097 317914350 219372887 1175271043 1147703641) := by rfl
+theorem FinalFold0Output00 : FinalFold0Values ⟨0,by omega⟩ = (word 1952359269 1107203633 1242173402 1490817573 259956506 123496737 355507818 288835709) := by rfl
+theorem FinalFold0Output01 : FinalFold0Values ⟨1,by omega⟩ = (word 1437236755 155754887 791428435 963225179 1243791660 94924816 1961093219 1040881351) := by rfl
+theorem FinalFold0Output02 : FinalFold0Values ⟨2,by omega⟩ = (word 2018467438 1304197025 1666014225 479174643 240485612 501352505 1087404561 397260832) := by rfl
+theorem FinalFold0Output03 : FinalFold0Values ⟨3,by omega⟩ = (word 1770976235 378694698 2120899073 379687644 574418663 912935001 1143426241 1872387619) := by rfl
+theorem FinalFold0Output04 : FinalFold0Values ⟨4,by omega⟩ = (word 689404650 332219870 1980263184 1977085915 409885064 348524094 104552499 159099220) := by rfl
+theorem FinalFold0Output05 : FinalFold0Values ⟨5,by omega⟩ = (word 2118838634 717631173 676671029 909385487 2014710440 1077198722 1585982526 2100695272) := by rfl
+theorem FinalFold0Output06 : FinalFold0Values ⟨6,by omega⟩ = (word 1017744827 127269501 235883364 1078295193 1543534671 124469855 1709281830 250183096) := by rfl
+theorem FinalFold0Output07 : FinalFold0Values ⟨7,by omega⟩ = (word 1365928691 1282616358 285013848 1321474498 1682783152 1943617800 811993959 721050796) := by rfl
+theorem FinalFold0Output08 : FinalFold0Values ⟨8,by omega⟩ = (word 1100907799 1067806558 634022076 425883728 1090838938 1754670687 442571120 1363846572) := by rfl
+theorem FinalFold0Output09 : FinalFold0Values ⟨9,by omega⟩ = (word 1993746588 1701054222 171308110 951205774 508010565 993434137 2002260416 174961900) := by rfl
+theorem FinalFold0Output10 : FinalFold0Values ⟨10,by omega⟩ = (word 752202768 794424958 431703019 256996365 421002583 475829676 1812366252 630401159) := by rfl
+theorem FinalFold0Output11 : FinalFold0Values ⟨11,by omega⟩ = (word 1081426583 1252646560 1106777282 50513775 1024280286 1696405895 333911197 410851296) := by rfl
+theorem FinalFold0Output12 : FinalFold0Values ⟨12,by omega⟩ = (word 2015709321 1599920398 1160596839 485362255 1750436987 2031014363 856499971 540514914) := by rfl
+theorem FinalFold0Output13 : FinalFold0Values ⟨13,by omega⟩ = (word 75806612 307885295 915955076 1212490023 688947783 932681672 670912502 1968284126) := by rfl
+theorem FinalFold0Output14 : FinalFold0Values ⟨14,by omega⟩ = (word 1191981737 707131489 1207764942 12679620 2029803349 847924388 1295822208 1897636198) := by rfl
+theorem FinalFold0Output15 : FinalFold0Values ⟨15,by omega⟩ = (word 437187542 973780929 98525394 561997656 310167573 536436467 246200244 900527463) := by rfl
+theorem FinalFold0Output16 : FinalFold0Values ⟨16,by omega⟩ = (word 1705055243 1976143299 1248237589 1972262687 37282296 1830329905 1082763721 2081856707) := by rfl
+theorem FinalFold0Output17 : FinalFold0Values ⟨17,by omega⟩ = (word 767127712 1141288811 604444616 296969254 1638116526 1105310457 59001051 1985365361) := by rfl
+theorem FinalFold0Output18 : FinalFold0Values ⟨18,by omega⟩ = (word 423780812 1604578768 582467164 681704826 54524704 1121149727 1194122231 301889259) := by rfl
+theorem FinalFold0Output19 : FinalFold0Values ⟨19,by omega⟩ = (word 40337711 2008652373 609415260 73190634 2037014738 344523164 1091008420 771849047) := by rfl
+theorem FinalFold0Output20 : FinalFold0Values ⟨20,by omega⟩ = (word 251998045 1238272815 495900144 74635607 2093554115 1487902965 1257850676 1405912052) := by rfl
+theorem FinalFold0Output21 : FinalFold0Values ⟨21,by omega⟩ = (word 1054937476 1677667268 488965987 741743098 1455348751 1244417761 174846122 1092897193) := by rfl
+theorem FinalFold0Output22 : FinalFold0Values ⟨22,by omega⟩ = (word 1376572854 204420354 847479367 1786794172 1664059779 1631959834 365620494 1035333624) := by rfl
+theorem FinalFold0Output23 : FinalFold0Values ⟨23,by omega⟩ = (word 677647124 1042581223 1291962625 2142217234 7597678 2035177470 1400787261 2107122482) := by rfl
+theorem FinalFold0Output24 : FinalFold0Values ⟨24,by omega⟩ = (word 2143361353 956653686 2134313926 1281458819 297470329 1999935137 1458413666 1270616938) := by rfl
+theorem FinalFold0Output25 : FinalFold0Values ⟨25,by omega⟩ = (word 729372611 1278077614 174617810 913905884 1982790564 2095384551 1814937297 1513044013) := by rfl
+theorem FinalFold0Output26 : FinalFold0Values ⟨26,by omega⟩ = (word 1492284014 408554142 698408584 1328121875 1530249862 264156495 1995829470 633265251) := by rfl
+theorem FinalFold0Output27 : FinalFold0Values ⟨27,by omega⟩ = (word 629621261 1070304023 588487751 970252317 603191398 983913974 2014715314 181627465) := by rfl
+theorem FinalFold0Output28 : FinalFold0Values ⟨28,by omega⟩ = (word 1475345805 1047031024 424867325 676915275 417578011 1849833251 230415250 509796536) := by rfl
+theorem FinalFold0Output29 : FinalFold0Values ⟨29,by omega⟩ = (word 801751145 910885262 58563718 1285364741 21296391 966479420 1532252897 810794293) := by rfl
+theorem FinalFold0Output30 : FinalFold0Values ⟨30,by omega⟩ = (word 743731315 934613634 505532584 919816360 454744380 1315847783 1960978851 1155664599) := by rfl
+theorem FinalFold0Output31 : FinalFold0Values ⟨31,by omega⟩ = (word 1932212294 211436193 514429843 2071909234 326868481 745641961 1975216875 1337468708) := by rfl
+theorem FinalFold0PointValue : AspisR1.LiteralOpeningView.eK Final00Point = (word 1862694253 1997168222 1099435429 798145656 0 0 0 0) := by rfl
+theorem FinalFold0Index00 : FinalMessageValues ⟨0,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨1,by omega⟩ - FinalMessageValues ⟨0,by omega⟩) = FinalFold0Values ⟨0,by omega⟩ := by
+  rw [FinalFold0Input00,FinalFold0Input01,FinalFold0Output00,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta00 FinalFold0Cell00
+theorem FinalFold0Index01 : FinalMessageValues ⟨2,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨3,by omega⟩ - FinalMessageValues ⟨2,by omega⟩) = FinalFold0Values ⟨1,by omega⟩ := by
+  rw [FinalFold0Input02,FinalFold0Input03,FinalFold0Output01,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta01 FinalFold0Cell01
+theorem FinalFold0Index02 : FinalMessageValues ⟨4,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨5,by omega⟩ - FinalMessageValues ⟨4,by omega⟩) = FinalFold0Values ⟨2,by omega⟩ := by
+  rw [FinalFold0Input04,FinalFold0Input05,FinalFold0Output02,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta02 FinalFold0Cell02
+theorem FinalFold0Index03 : FinalMessageValues ⟨6,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨7,by omega⟩ - FinalMessageValues ⟨6,by omega⟩) = FinalFold0Values ⟨3,by omega⟩ := by
+  rw [FinalFold0Input06,FinalFold0Input07,FinalFold0Output03,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta03 FinalFold0Cell03
+theorem FinalFold0Index04 : FinalMessageValues ⟨8,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨9,by omega⟩ - FinalMessageValues ⟨8,by omega⟩) = FinalFold0Values ⟨4,by omega⟩ := by
+  rw [FinalFold0Input08,FinalFold0Input09,FinalFold0Output04,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta04 FinalFold0Cell04
+theorem FinalFold0Index05 : FinalMessageValues ⟨10,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨11,by omega⟩ - FinalMessageValues ⟨10,by omega⟩) = FinalFold0Values ⟨5,by omega⟩ := by
+  rw [FinalFold0Input10,FinalFold0Input11,FinalFold0Output05,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta05 FinalFold0Cell05
+theorem FinalFold0Index06 : FinalMessageValues ⟨12,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨13,by omega⟩ - FinalMessageValues ⟨12,by omega⟩) = FinalFold0Values ⟨6,by omega⟩ := by
+  rw [FinalFold0Input12,FinalFold0Input13,FinalFold0Output06,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta06 FinalFold0Cell06
+theorem FinalFold0Index07 : FinalMessageValues ⟨14,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨15,by omega⟩ - FinalMessageValues ⟨14,by omega⟩) = FinalFold0Values ⟨7,by omega⟩ := by
+  rw [FinalFold0Input14,FinalFold0Input15,FinalFold0Output07,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta07 FinalFold0Cell07
+theorem FinalFold0Index08 : FinalMessageValues ⟨16,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨17,by omega⟩ - FinalMessageValues ⟨16,by omega⟩) = FinalFold0Values ⟨8,by omega⟩ := by
+  rw [FinalFold0Input16,FinalFold0Input17,FinalFold0Output08,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta08 FinalFold0Cell08
+theorem FinalFold0Index09 : FinalMessageValues ⟨18,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨19,by omega⟩ - FinalMessageValues ⟨18,by omega⟩) = FinalFold0Values ⟨9,by omega⟩ := by
+  rw [FinalFold0Input18,FinalFold0Input19,FinalFold0Output09,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta09 FinalFold0Cell09
+theorem FinalFold0Index10 : FinalMessageValues ⟨20,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨21,by omega⟩ - FinalMessageValues ⟨20,by omega⟩) = FinalFold0Values ⟨10,by omega⟩ := by
+  rw [FinalFold0Input20,FinalFold0Input21,FinalFold0Output10,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta10 FinalFold0Cell10
+theorem FinalFold0Index11 : FinalMessageValues ⟨22,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨23,by omega⟩ - FinalMessageValues ⟨22,by omega⟩) = FinalFold0Values ⟨11,by omega⟩ := by
+  rw [FinalFold0Input22,FinalFold0Input23,FinalFold0Output11,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta11 FinalFold0Cell11
+theorem FinalFold0Index12 : FinalMessageValues ⟨24,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨25,by omega⟩ - FinalMessageValues ⟨24,by omega⟩) = FinalFold0Values ⟨12,by omega⟩ := by
+  rw [FinalFold0Input24,FinalFold0Input25,FinalFold0Output12,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta12 FinalFold0Cell12
+theorem FinalFold0Index13 : FinalMessageValues ⟨26,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨27,by omega⟩ - FinalMessageValues ⟨26,by omega⟩) = FinalFold0Values ⟨13,by omega⟩ := by
+  rw [FinalFold0Input26,FinalFold0Input27,FinalFold0Output13,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta13 FinalFold0Cell13
+theorem FinalFold0Index14 : FinalMessageValues ⟨28,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨29,by omega⟩ - FinalMessageValues ⟨28,by omega⟩) = FinalFold0Values ⟨14,by omega⟩ := by
+  rw [FinalFold0Input28,FinalFold0Input29,FinalFold0Output14,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta14 FinalFold0Cell14
+theorem FinalFold0Index15 : FinalMessageValues ⟨30,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨31,by omega⟩ - FinalMessageValues ⟨30,by omega⟩) = FinalFold0Values ⟨15,by omega⟩ := by
+  rw [FinalFold0Input30,FinalFold0Input31,FinalFold0Output15,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta15 FinalFold0Cell15
+theorem FinalFold0Index16 : FinalMessageValues ⟨32,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨33,by omega⟩ - FinalMessageValues ⟨32,by omega⟩) = FinalFold0Values ⟨16,by omega⟩ := by
+  rw [FinalFold0Input32,FinalFold0Input33,FinalFold0Output16,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta16 FinalFold0Cell16
+theorem FinalFold0Index17 : FinalMessageValues ⟨34,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨35,by omega⟩ - FinalMessageValues ⟨34,by omega⟩) = FinalFold0Values ⟨17,by omega⟩ := by
+  rw [FinalFold0Input34,FinalFold0Input35,FinalFold0Output17,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta17 FinalFold0Cell17
+theorem FinalFold0Index18 : FinalMessageValues ⟨36,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨37,by omega⟩ - FinalMessageValues ⟨36,by omega⟩) = FinalFold0Values ⟨18,by omega⟩ := by
+  rw [FinalFold0Input36,FinalFold0Input37,FinalFold0Output18,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta18 FinalFold0Cell18
+theorem FinalFold0Index19 : FinalMessageValues ⟨38,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨39,by omega⟩ - FinalMessageValues ⟨38,by omega⟩) = FinalFold0Values ⟨19,by omega⟩ := by
+  rw [FinalFold0Input38,FinalFold0Input39,FinalFold0Output19,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta19 FinalFold0Cell19
+theorem FinalFold0Index20 : FinalMessageValues ⟨40,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨41,by omega⟩ - FinalMessageValues ⟨40,by omega⟩) = FinalFold0Values ⟨20,by omega⟩ := by
+  rw [FinalFold0Input40,FinalFold0Input41,FinalFold0Output20,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta20 FinalFold0Cell20
+theorem FinalFold0Index21 : FinalMessageValues ⟨42,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨43,by omega⟩ - FinalMessageValues ⟨42,by omega⟩) = FinalFold0Values ⟨21,by omega⟩ := by
+  rw [FinalFold0Input42,FinalFold0Input43,FinalFold0Output21,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta21 FinalFold0Cell21
+theorem FinalFold0Index22 : FinalMessageValues ⟨44,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨45,by omega⟩ - FinalMessageValues ⟨44,by omega⟩) = FinalFold0Values ⟨22,by omega⟩ := by
+  rw [FinalFold0Input44,FinalFold0Input45,FinalFold0Output22,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta22 FinalFold0Cell22
+theorem FinalFold0Index23 : FinalMessageValues ⟨46,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨47,by omega⟩ - FinalMessageValues ⟨46,by omega⟩) = FinalFold0Values ⟨23,by omega⟩ := by
+  rw [FinalFold0Input46,FinalFold0Input47,FinalFold0Output23,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta23 FinalFold0Cell23
+theorem FinalFold0Index24 : FinalMessageValues ⟨48,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨49,by omega⟩ - FinalMessageValues ⟨48,by omega⟩) = FinalFold0Values ⟨24,by omega⟩ := by
+  rw [FinalFold0Input48,FinalFold0Input49,FinalFold0Output24,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta24 FinalFold0Cell24
+theorem FinalFold0Index25 : FinalMessageValues ⟨50,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨51,by omega⟩ - FinalMessageValues ⟨50,by omega⟩) = FinalFold0Values ⟨25,by omega⟩ := by
+  rw [FinalFold0Input50,FinalFold0Input51,FinalFold0Output25,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta25 FinalFold0Cell25
+theorem FinalFold0Index26 : FinalMessageValues ⟨52,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨53,by omega⟩ - FinalMessageValues ⟨52,by omega⟩) = FinalFold0Values ⟨26,by omega⟩ := by
+  rw [FinalFold0Input52,FinalFold0Input53,FinalFold0Output26,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta26 FinalFold0Cell26
+theorem FinalFold0Index27 : FinalMessageValues ⟨54,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨55,by omega⟩ - FinalMessageValues ⟨54,by omega⟩) = FinalFold0Values ⟨27,by omega⟩ := by
+  rw [FinalFold0Input54,FinalFold0Input55,FinalFold0Output27,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta27 FinalFold0Cell27
+theorem FinalFold0Index28 : FinalMessageValues ⟨56,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨57,by omega⟩ - FinalMessageValues ⟨56,by omega⟩) = FinalFold0Values ⟨28,by omega⟩ := by
+  rw [FinalFold0Input56,FinalFold0Input57,FinalFold0Output28,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta28 FinalFold0Cell28
+theorem FinalFold0Index29 : FinalMessageValues ⟨58,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨59,by omega⟩ - FinalMessageValues ⟨58,by omega⟩) = FinalFold0Values ⟨29,by omega⟩ := by
+  rw [FinalFold0Input58,FinalFold0Input59,FinalFold0Output29,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta29 FinalFold0Cell29
+theorem FinalFold0Index30 : FinalMessageValues ⟨60,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨61,by omega⟩ - FinalMessageValues ⟨60,by omega⟩) = FinalFold0Values ⟨30,by omega⟩ := by
+  rw [FinalFold0Input60,FinalFold0Input61,FinalFold0Output30,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta30 FinalFold0Cell30
+theorem FinalFold0Index31 : FinalMessageValues ⟨62,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨63,by omega⟩ - FinalMessageValues ⟨62,by omega⟩) = FinalFold0Values ⟨31,by omega⟩ := by
+  rw [FinalFold0Input62,FinalFold0Input63,FinalFold0Output31,FinalFold0PointValue]
+  exact fold_cell _ _ _ _ _ FinalFold0Delta31 FinalFold0Cell31
 theorem FinalFold0Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final00Point)
     (finiteValues FinalMessageValues) = finiteValues FinalFold0Values := by
   refine finite_fold (K := WideExact) (n := 32) (AspisR1.LiteralOpeningView.eK Final00Point) FinalMessageValues FinalFold0Values ?_
   intro j
   fin_cases j
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta00 FinalFold0Cell00
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta01 FinalFold0Cell01
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta02 FinalFold0Cell02
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta03 FinalFold0Cell03
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta04 FinalFold0Cell04
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta05 FinalFold0Cell05
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta06 FinalFold0Cell06
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta07 FinalFold0Cell07
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta08 FinalFold0Cell08
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta09 FinalFold0Cell09
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta10 FinalFold0Cell10
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta11 FinalFold0Cell11
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta12 FinalFold0Cell12
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta13 FinalFold0Cell13
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta14 FinalFold0Cell14
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta15 FinalFold0Cell15
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta16 FinalFold0Cell16
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta17 FinalFold0Cell17
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta18 FinalFold0Cell18
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta19 FinalFold0Cell19
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta20 FinalFold0Cell20
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta21 FinalFold0Cell21
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta22 FinalFold0Cell22
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta23 FinalFold0Cell23
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta24 FinalFold0Cell24
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta25 FinalFold0Cell25
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta26 FinalFold0Cell26
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta27 FinalFold0Cell27
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta28 FinalFold0Cell28
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta29 FinalFold0Cell29
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta30 FinalFold0Cell30
-  · exact fold_cell _ _ _ _ _ FinalFold0Delta31 FinalFold0Cell31
+  · exact FinalFold0Index00
+  · exact FinalFold0Index01
+  · exact FinalFold0Index02
+  · exact FinalFold0Index03
+  · exact FinalFold0Index04
+  · exact FinalFold0Index05
+  · exact FinalFold0Index06
+  · exact FinalFold0Index07
+  · exact FinalFold0Index08
+  · exact FinalFold0Index09
+  · exact FinalFold0Index10
+  · exact FinalFold0Index11
+  · exact FinalFold0Index12
+  · exact FinalFold0Index13
+  · exact FinalFold0Index14
+  · exact FinalFold0Index15
+  · exact FinalFold0Index16
+  · exact FinalFold0Index17
+  · exact FinalFold0Index18
+  · exact FinalFold0Index19
+  · exact FinalFold0Index20
+  · exact FinalFold0Index21
+  · exact FinalFold0Index22
+  · exact FinalFold0Index23
+  · exact FinalFold0Index24
+  · exact FinalFold0Index25
+  · exact FinalFold0Index26
+  · exact FinalFold0Index27
+  · exact FinalFold0Index28
+  · exact FinalFold0Index29
+  · exact FinalFold0Index30
+  · exact FinalFold0Index31
 #print axioms FinalFold0Stage
 end AspisRefine.PinnedArithmetic
