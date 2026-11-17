@@ -83,7 +83,6 @@ theorem final_scalar_model_replay
       simp only [LiteralTranscript.erase,hs,if_neg (by omega : j+1 ≠ 26),
         if_neg (by omega : j+1 ≠ 31),Operations.plain,eval,List.map_cons,List.map_nil]
       simp only [FinalRows.causalState,FinalRows.framed,frame,hr]
-      rfl
   have he := replay_of_row_keys D input H _ n hi keys
   have hv := congrArg Prod.snd he
   simpa only [DigCode.eval_value,Transcript.scalar_k_source] using hv
