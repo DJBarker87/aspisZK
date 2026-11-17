@@ -132,6 +132,57 @@ theorem sampler_snapshot_free {Seed : Type}
   exact sampler_free_final_absent sample free code nc pc adv D d
     (fun _ => whole (snapshot H T)) H
 
+/-- One runtime hq; simulator-origin starts cost one kappa(Q), and sampler
+starts use their separate query cap. The full-log verifier residual is kept
+exact: replacing it by the row-prefix score needs a start-location join. -/
+theorem snapshot_origin_bound (iv : State) (Q Q_H n c c_sample Q_P : Nat)
+    (sample : Nat → Fin n → Program Bytes State Public)
+    (sampleCap : SamplerQueryCap sample c_sample)
+    (S : AspisRR.Repaired.Simulator Tape)
+    (code : Fin n → Public → History → Program Bytes State (JointCall Tape))
+    (provider : ChronologicalProviderFixed n c code) (law : ConditionalTableLawFixed S n code)
+    (drawn : DrawsObserver Tape) (path : PathsObserver Tape) (source : SourcePathsFixed S drawn path)
+    (nc pc : Nat → Fin n) (adv : Adversary)
+    (D : LiteralByteProtocol.Decoder) (d : Decision) (whole : SnapshotWhole Tape) :
+    let T := VisitTrace.experiment D d (VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
+    (∀ H : Bytes → State, (eval H (erase T)).2.1.hashCalls ≤ Q_H) →
+    (∀ H : Bytes → State, (eval H (erase T)).2.1.proverCalls ≤ Q_P) →
+    (∀ H : Bytes → State, firstReads emptyTable (eval H (erase T)).1 ≤ Q) →
+    (∀ H : Bytes → State, ∀ v ∈ (run H T).2.2.2,
+      DecoderPathsFixed H (run H T).1 v.history v.call
+        (path v.publicInput v.history v.call)
+        (ParsedAttachment.finalObserver (run H T).2.1.1.forgery
+          (whole (snapshot H T)) v.history v.after)) →
+    lazyMean (observe T) emptyTable (fun r => indicator
+      (FreshFinalHit drawn (fun _ => whole r.2) r.2)) ≤
+      (Q_H:ℚ)*AspisPerStep.RowStarts.capMax +
+        (((c_sample*Q_P : Nat):ℚ)*AspisPerStep.RowStarts.capMax +
+          (BinCombinedMerkleCollision.kappa Q +
+            lazyMean (observe T) emptyTable (fun r => indicator
+              (FinalOriginHit .verifier (fun _ => whole r.2) r.2)))) := by
+  intro T hq calls budget decoder
+  have split : lazyMean (observe T) emptyTable (fun r => indicator
+      (FreshFinalHit drawn (fun _ => whole r.2) r.2)) ≤
+      lazyMean (observe T) emptyTable (fun r => indicator (PaidHit r.2)) +
+        (lazyMean (observe T) emptyTable (fun r => indicator
+          (FinalOriginHit .sampler (fun _ => whole r.2) r.2)) +
+          (lazyMean (observe T) emptyTable (fun r => indicator
+            (FreshSimulatorStart drawn (fun _ => whole r.2) r.2)) +
+            lazyMean (observe T) emptyTable (fun r => indicator
+              (FinalOriginHit .verifier (fun _ => whole r.2) r.2)))) := by
+    rw [← lazyMean_add, ← lazyMean_add, ← lazyMean_add]
+    apply AllAddressFiatShamir.lazyMean_mono_of_eval
+    intro H
+    rw [eval_observe]
+    exact final_residual_score drawn (fun _ => whole (snapshot H T)) H T
+  exact split.trans (add_le_add
+    (operational_paid_mass_semantic sample code nc pc adv Q_H D d hq)
+    (add_le_add (sampler_snapshot_mass sample c_sample Q_P sampleCap code nc pc adv D d whole calls)
+      (add_le_add (simulator_snapshot_mass iv Q n c sample S code provider law drawn path source
+        nc pc adv D d whole budget decoder) (le_refl _))))
+
+#print axioms snapshot_origin_bound
+#check @snapshot_origin_bound
 #print axioms simulator_snapshot_mass
 #print axioms sampler_snapshot_mass
 #print axioms sampler_snapshot_free
