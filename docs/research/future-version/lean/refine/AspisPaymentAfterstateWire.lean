@@ -103,8 +103,11 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     List.take_of_length_le]
   run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-abs-1794913180480575000-post-prefix" "checked\n"
   run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-prefix-target" (← Lean.Meta.ppExpr (← Lean.Elab.Tactic.getMainTarget)).pretty
-  rewrite [hLoopImage a.next_frontier]
-  run_tac do IO.FS.writeFile "/home/dombarker/project-offloads/future-version-20261111/p0/acc/aswire-loop-rewritten" "checked"
+  refine Eq.trans (congrArg
+    (fun q : Result (Array U8 688#usize) => q >>= fun bytes =>
+      (.ok (.Ok bytes) : Result (core.result.Result (Array U8 688#usize)
+        PoolV1PairVerifierTransportErrorV1)))
+    (hLoopImage a.next_frontier _)) ?_
   simp only [Aeneas.Std.bind_ok]
   apply congrArg (fun bytes : Array U8 688#usize =>
     (.ok (.Ok (imageFn a.next_frontier bytes)) :
