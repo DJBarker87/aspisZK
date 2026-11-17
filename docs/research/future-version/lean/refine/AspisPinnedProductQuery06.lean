@@ -1,5 +1,6 @@
 import AspisPinnedProductChunk23
 import AspisPinnedProductShape
+import AspisPinnedFinalCoordinates
 import AspisPinnedSecondGeometry06
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -19,7 +20,7 @@ theorem ProductQuery06Shape :
       (AspisRefine.finalQueryFactors (algebraMap M31Exact WideExact
         (2*(AspisRefine.modelGeometry (pinnedQueries ⟨6,by omega⟩) ⟨4,by omega⟩)^2-1)))).prod = ProductNode1731 := by
   rw [ProductQuery06Geometry,product_map_node]
-  rw [show algebraMap M31Exact WideExact (277653751:M31Exact) = (word 277653751 0 0 0 0 0 0 0) from rfl]
+  rw [show algebraMap M31Exact WideExact (277653751:M31Exact) = (word 277653751 0 0 0 0 0 0 0) from embedded_scalar_word 277653751]
   simp only [ProductNode1673,ProductNode1674,ProductNode1675,ProductNode1676,ProductNode1677,ProductNode1678,ProductNode1679,ProductNode1680,ProductNode1681,ProductNode1682,ProductNode1683,ProductNode1684,ProductNode1685,ProductNode1686,ProductNode1687,ProductNode1688,ProductNode1689,ProductNode1690,ProductNode1691,ProductNode1692,ProductNode1693,ProductNode1694,ProductNode1695,ProductNode1696,ProductNode1697,ProductNode1698,ProductNode1699,ProductNode1700,ProductNode1701,ProductNode1702,ProductNode1703,ProductNode1704,ProductNode1705,ProductNode1706,ProductNode1707,ProductNode1708,ProductNode1709,ProductNode1710,ProductNode1711,ProductNode1712,ProductNode1713,ProductNode1714,ProductNode1715,ProductNode1716,ProductNode1717,ProductNode1718,ProductNode1719,ProductNode1720,ProductNode1726,ProductNode1727,ProductNode1728,ProductNode1729,ProductNode1730,ProductNode1731,ProductRoundList,AspisRefine.finalQueryFactors,AspisCircleTensorBinding.doubledFactor,List.zipWith_cons_cons,List.zipWith_nil_left,List.prod_cons,List.prod_nil,product_word_zero,product_word_one,product_word_two]
   rfl
 #print axioms ProductQuery06Geometry

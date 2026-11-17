@@ -44,6 +44,7 @@ theorem pinned_input_final_product_of_recorded (D : LiteralByteProtocol.Decoder)
   have hf : i.data.f = FinalMessageValues := by
     rw [same,SelectedOpeningData.data_f]
     change PinnedOpeningPayloads.row31 = FinalMessageValues
+    unfold PinnedOpeningPayloads
     rfl
   have hp := product_selected_parameters PinnedOpeningPayloads view.word
     (words pinnedParsed pinnedQueries).final view.functionals view.baseFunctional
