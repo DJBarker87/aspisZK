@@ -9,6 +9,7 @@ namespace AspisRR.Round68
 open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling AspisV8R19.UniformStateFirstHit
 open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace Round50
@@ -168,22 +169,26 @@ theorem diagnostic_wellformed (x : Public) (l : Leaf) (payload : Bytes) (w : Sta
     have atEvent : r.eventAt before.length = some (.commit t q v p c o) := by
       simp [SRun.eventAt,split]
     obtain ⟨zero,_,_⟩ := (lookup before.length t q).mp ⟨v,p,c,o,atEvent⟩
-    have beforeEq : before = [] := List.length_eq_zero.mp zero
+    have beforeEq : before = [] := by simpa using zero
     subst before
     have same : t = .C1 ∧ q = l ∧ v = l.label := by
       have head := congrArg List.head? split
-      simpa [r,diagnosticRun] using head.symm
+      have eq : t = .C1 ∧ q = l ∧ v = l.label ∧ p = false ∧ c = false ∧ o = (l.label,[]) := by
+        simpa [r,diagnosticRun] using head.symm
+      exact ⟨eq.1,eq.2.1,eq.2.2.1⟩
     obtain ⟨rfl,rfl,rfl⟩ := same
     rfl
   · intro t q saved
     obtain ⟨v,p,c,o,mem⟩ := saved
     obtain ⟨j,hit⟩ := List.mem_iff_getElem?.mp mem
-    obtain ⟨_,rfl,rfl⟩ := (lookup j t q).mp ⟨v,p,c,o,hit⟩
+    obtain ⟨_,ht,hq⟩ := (lookup j t q).mp ⟨v,p,c,o,hit⟩
+    subst t; subst q
     refine ⟨0,.leaf 0 l,1,root,valid,by change 0 < 1; omega,rfl,?_⟩
     intro j q
     constructor
     · rintro ⟨v,p,c,o,hit,_⟩
-      obtain ⟨rfl,_,rfl⟩ := (lookup j .C1 q).mp ⟨v,p,c,o,hit⟩
+      obtain ⟨hj,_,hq⟩ := (lookup j .C1 q).mp ⟨v,p,c,o,hit⟩
+      subst j; subst q
       simp [TreeBuild.leaves]
     · intro mem
       have eq : j = 0 ∧ q = l := by simpa [TreeBuild.leaves] using mem
@@ -227,7 +232,7 @@ theorem clean_log (iv a b : State) (first second : Bytes)
     (pc : ∀ j : Fin 5, BinRawByteCollisionTargets.pred j second ≠ some b) :
     ¬ FS.hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 2)
       FS.emptyTable [(first,a),(second,b),(second,b)] := by
-  simp only [FS.hitsBad,FS.emptyTable,FS.put,different,if_false,if_true,
+  simp only [FS.hitsBad,FS.emptyTable,put,different,ite_false,ite_true,
     Option.some_ne_none,not_false_eq_true,true_and,false_and,or_false]
   rintro (bad | bad)
   · obtain ⟨_,eq | old | parsed⟩ := bad
