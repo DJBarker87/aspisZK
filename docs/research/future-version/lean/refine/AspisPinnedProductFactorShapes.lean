@@ -7,8 +7,7 @@ open AspisR1 AspisWideTower AspisWeightsFactors AspisFuture.StageD
 theorem ProductAlphaAt (j : Fin 10) :
     SelectedOpeningFunctionals.alpha ProductSemantic j =
       TerminalChallenges ⟨15+j.val,by have := j.isLt; omega⟩ := by
-  have hj : 15+j.val < 25 := by have := j.isLt; omega
-  simp [SelectedOpeningFunctionals.alpha,ProductSemantic,List.getD,hj]
+  fin_cases j <;> rfl
 
 theorem product_scalar_shape {E : Type} [Field E] (a : E) (f : Fin 4 → E) :
     scalarFactor a f = AspisR1.RoundPairing.quarter *
