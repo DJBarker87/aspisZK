@@ -28,7 +28,7 @@ theorem indexed_location (x0 : Public) (es : List Cell) (i : Nat) (r : Read)
   obtain ⟨before,e,after,offset,eq,idx,atEvent⟩ := located
   cases e with
   | outside source a v =>
-    have narrow : offset = 0 ∧ r = ⟨a,v,.outside before.length⟩ := by
+    have narrow : offset = 0 ∧ ⟨a,v,.outside before.length⟩ = r := by
       simpa [Cell.publicInput,Cell.occurrence,occurrenceLedger,List.getElem?_cons] using atEvent
     obtain ⟨off,same⟩ := narrow
     subst r; subst offset
@@ -38,17 +38,17 @@ theorem indexed_location (x0 : Public) (es : List Cell) (i : Nat) (r : Read)
       c.privateRun.events offset r (by simpa [Cell.publicInput,Cell.occurrence,occurrenceLedger] using atEvent)
     have origin : r.origin = eventOrigin before.length pre.length e := by
       obtain ⟨av,_,same⟩ := List.mem_map.mp (List.mem_of_getElem? read)
-      exact congrArg Read.origin same.symm
+      simpa using congrArg Read.origin same.symm
     exact Or.inr ⟨before,after,x,h,c,pre,e,post,j,eq,events,by omega,by simpa using read,origin⟩
 
 theorem cell_invocation {O : Type} (H : Bytes → State) (T : Trace SRun O)
     (before after : List Cell) (x : Public) (h : History) (c : JointCall SRun)
     (split : scan H T = before ++ .call x h c :: after) :
-    ∃ k v, (VisitTrace.run H T).2.2.2[k]? = some v ∧
+    ∃ (k : Nat) (v : Invocation SRun), (VisitTrace.run H T).2.2.2[k]? = some v ∧
       v.publicInput = x ∧ v.history = h ∧ v.call = c := by
   have mem : (x,h,c) ∈ calls (scan H T) := by
     rw [split]
-    simp [calls,List.filterMap_append]
+    simp [Round57.calls,List.filterMap_append]
   rw [calls_scan] at mem
   obtain ⟨v,mem,eq⟩ := List.mem_map.mp mem
   obtain ⟨k,hit⟩ := List.mem_iff_getElem?.mp mem
@@ -67,7 +67,8 @@ theorem prefix_width (H : Bytes → State) (x0 : Public) (es before after : List
   have tags : (sourceTags before).length = (raw before).length := by
     induction before with
     | nil => rfl
-    | cons e es ih => cases e <;> simp_all [sourceTags,raw]
+    | cons e es ih =>
+      cases e <;> simp only [sourceTags,raw,List.flatMap_cons,List.length_append,List.length_singleton,List.length_replicate] at * <;> omega
   exact ⟨by simpa [projected.2,Provenance.empty] using len,tags⟩
 
 section Actual
@@ -86,7 +87,7 @@ cache hits; its label is checked by the existing honest-code row. -/
 theorem actual_leaf_read :
     let T := VisitTrace.experiment D AspisR33.dV_aspisR33
       (VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
-    ∀ k v, (VisitTrace.run H T).2.2.2[k]? = some v →
+    ∀ (k : Nat) (v : Invocation SRun), (VisitTrace.run H T).2.2.2[k]? = some v →
     ∀ j t l fallback pole commit origin,
       v.call.privateRun.eventAt j = some (.commit t l fallback pole commit origin) →
       Round56.LeafRead (VisitTrace.run H T) v j t l := by
@@ -100,8 +101,8 @@ theorem actual_leaf_read :
   have label : receivedAt v.publicInput v.history v.call.privateRun j l.address fallback = l.label := by
     simpa [receivedAt,events,← len] using (wf pre post t l fallback pole commit origin events).symm
   obtain ⟨m,coord,reads⟩ := operational_leaf_coordinate H x0 n c sample runs code provider law nc pc adv D AspisR33.dV_aspisR33 k v hit
-  have included := Round50.commit_received_logged v.publicInput v.history v.call.privateRun j t l fallback pole commit origin event
-  have actual := (Round51.operational_shared_log H n c sample runs code provider law nc pc adv D AspisR33.dV_aspisR33 v (List.mem_of_getElem? hit)).subset included
+  have included := Round50.commit_logged v.publicInput v.history v.call.privateRun j t l fallback pole commit origin event
+  have actual := (Round50.operational_shared_log H n c sample runs code provider law nc pc adv D AspisR33.dV_aspisR33 v (List.mem_of_getElem? hit)).subset included
   have value := FS.eval_consistent H (VisitTrace.erase T) _ actual
   rw [label] at value
   exact ⟨fallback,pole,commit,origin,event,label,by simpa only [value] using (reads j t l fallback pole commit origin event).2⟩
@@ -112,9 +113,9 @@ theorem owned_first_coordinate :
     let T := VisitTrace.experiment D AspisR33.dV_aspisR33
       (VisitTrace.game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
     let es := scan H T
-    ∀ i r m j key, (drive x0 0 Provenance.empty es).ledger[i]? = some r →
+    ∀ (i : Nat) (r : Read) (m j : Nat) (key : Tag), (drive x0 0 Provenance.empty es).ledger[i]? = some r →
       r.origin = .owned m j key →
-      ∃ k v t l, (VisitTrace.run H T).2.2.2[k]? = some v ∧
+      ∃ (k : Nat) (v : Invocation SRun) t l, (VisitTrace.run H T).2.2.2[k]? = some v ∧
         Round56.LeafRead (VisitTrace.run H T) v j t l ∧
         l.instanceId = key.instanceId ∧ l.address = r.address ∧ Round56.readOffset v j = i := by
   intro T es i r m j key hit owner
@@ -131,7 +132,7 @@ theorem owned_first_coordinate :
     have ids : m = before.length ∧ j = pre.length ∧ key = ⟨l.instanceId,t,l.position⟩ := by
       simpa [eventOrigin] using origin
     obtain ⟨rfl,rfl,rfl⟩ := ids
-    have narrow : offset = 0 ∧ r = ⟨l.address,fallback,.owned before.length pre.length ⟨l.instanceId,t,l.position⟩⟩ := by
+    have narrow : offset = 0 ∧ ⟨l.address,fallback,.owned before.length pre.length ⟨l.instanceId,t,l.position⟩⟩ = r := by
       simpa [eventLedger,SEvent.erase,eventReads,eventOrigin,frameAddress,Leaf.address,List.getElem?_cons] using read
     obtain ⟨off,rEq⟩ := narrow
     subst offset
@@ -145,7 +146,7 @@ theorem owned_first_coordinate :
     have prior := (invocation_prefix H x0 es before after x h call linear consistent eq).2.1
     have widths := congrArg List.length (call_addresses x before.length 0 pre)
     have lengths := congrArg List.length (drive_addresses x0 0 Provenance.empty before rfl)
-    refine ⟨k,v,t,l,atCall,actual_leaf_read H x0 n c sample runs code honest provider law nc pc adv D k v atCall _ _ _ _ _ _ _ event,rfl,congrArg Read.address rEq.symm,?_⟩
+    refine ⟨k,v,t,l,atCall,actual_leaf_read H x0 n c sample runs code honest provider law nc pc adv D k v atCall _ _ _ _ _ _ _ event,rfl,congrArg Read.address rEq,?_⟩
     simp only [List.length_map] at widths lengths
     simpa [Round56.readOffset,vh,vc,events,widths,← lengths,prior,allReads] using idx.symm
 end Actual
