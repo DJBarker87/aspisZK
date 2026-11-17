@@ -28,6 +28,7 @@ theorem decoded_configured (owner pda : solana_pubkey.Pubkey) (token : vault.Leg
     (ha : token.authority = pda) (hc : Clean token) : Configured owner pda (imageOf owner token) := by
   rcases hc with ⟨hd,hamount,hclose,hnative⟩
   refine ⟨rfl,ha,hd,?_,hclose,hnative,rfl⟩
+  change token.delegated_amount.val = 0
   rw [hamount]
   rfl
 
