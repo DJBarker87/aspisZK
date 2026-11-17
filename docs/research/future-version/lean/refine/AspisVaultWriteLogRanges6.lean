@@ -63,9 +63,7 @@ theorem deposit_log_ranges {R : Type}
   unfold depositWrites write emit at h
   trace_steps h
   all_goals
-    have he := Result.ok_injective h
     try casesm* _ × _
-    cases he
     try casesm* Unit
     simp only [Aeneas.Std.lift,Result.ok.injEq] at *
     subst_vars
