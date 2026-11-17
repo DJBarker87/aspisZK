@@ -64,6 +64,7 @@ theorem leaves_terminal (stored : Bytes) (p : Parsed) (hp : parseSummed stored =
   | cons pos rest ih =>
     refine ⟨leaf_terminal stored p hp kind pos (hps pos (by simp)), ?_⟩
     intro d
+    attribute [local irreducible] hashLeaves
     have hh : ∀ x ∈ rest, x < 22 := fun x hx => hps x (List.mem_cons_of_mem pos hx)
     cases rev with
     | nil => exact ih [(index q kind pos,d)] hh
