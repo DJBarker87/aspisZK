@@ -78,3 +78,9 @@ From `/Users/dominic/ZK/.worktrees/future-version`, ran `python3 -I /Users/domin
 Final origin refresh still has no landed declaration of SemBFact_evaluate_with_selectors. Its exact implementation shape is the sole remaining source-refinement hypothesis of hsem_with_library_digest, alongside the four named contracts. Importing and instantiating that theorem is the next deliverable when it lands. This closing record changes no proof or environment.
 
 Status: target not yet established.
+
+## Lead review of round 12 (zk-11, 17 November 2026)
+
+Accepted: the exact hsem family is PROVED. AspisSemanticHsemDigest.hsem_with_library_digest concludes exactly the acceptance-join family (∀ mpub parsed, absPublic pub = .ok (some mpub) → parseSummed (codecModelBytes proof) = some parsed → Join.SemEndpoint pub proof H (transcript D X mpub … H 40) parsed). It does so on new source-guarded DIG producers (the landed Context producers untouched) with public parsed existence from the buffered guard. No allocation-success premise and no strengthened contract. Remaining hypotheses: SemBFact_evaluate_with_selectors (exact shape; P2-SEM-B round 5) and the contracts sliceArrayNe, arrayMap, unwrapOrElse (existing) plus TrustedStd.rangeClone (ADDITION, verifier trust map row 9). review_landing.py at c81ae1d28ce: 12/12 clean and bind-first; 539 dependency pairs hash-match.
+Next: instantiate the end-to-end bound with hsem (seven endpoints), conditional on SemBFact_evaluate_with_selectors, stating the contract list (the five plus rangeClone).
+Status: target not yet established.
