@@ -275,7 +275,7 @@ theorem completed_single_wellformed (x : Public) (t : Tree) (l : Leaf)
     (root : l.label = l.root) (pos : l.position = 0) :
     WellFormedTree x Provenance.empty.history (completedSingle t l) := by
   have valid := completed_single_valid x t l root pos
-  have only : ∀ j q, (∃ v p c o, (completedSingle t l).eventAt j =
+  have commitLookup : ∀ j q, (∃ v p c o, (completedSingle t l).eventAt j =
       some (.commit t q v p c o)) ↔ j = 0 ∧ q = l := by
     intro j q
     cases j with
@@ -294,7 +294,7 @@ theorem completed_single_wellformed (x : Public) (t : Tree) (l : Leaf)
     intro j q
     constructor
     · rintro ⟨v,p,c,o,hit,_⟩
-      obtain ⟨ej,eq⟩ := (only j q).mp ⟨v,p,c,o,hit⟩
+      obtain ⟨ej,eq⟩ := (commitLookup j q).mp ⟨v,p,c,o,hit⟩
       simp [TreeBuild.leaves,ej,eq]
     · intro mem
       have eq : j = 0 ∧ q = l := by simpa [TreeBuild.leaves] using mem
