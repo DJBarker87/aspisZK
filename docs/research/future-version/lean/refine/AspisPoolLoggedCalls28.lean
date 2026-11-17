@@ -78,7 +78,8 @@ theorem settlement_log {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (p : vault.LegacyWithdrawalTransferPlanV1)
     (h : pair_forest.settle_terminal_withdrawal_v1 (logged inst) (r,log) accounts master start (some p) =
       .ok (.Ok (),(s,out))) :
-    ∃ (infos : Array solana_account_info.AccountInfo 5#usize) poolBytes v d,
+    ∃ (infos : Array solana_account_info.AccountInfo 5#usize) (poolBytes : Slice U8)
+      (v d : account_write.AccountCopyV1),
       inst.invoke_signed_copy_two_v1 r p.instruction (Array.to_slice infos)
         (terminalSettlementSeeds poolBytes p) 0#usize 2#usize = .ok (.Ok (v,d),s) ∧
       out = log ++ [.invoke_signed_copy_two_v1 r s p.instruction (Array.to_slice infos)
