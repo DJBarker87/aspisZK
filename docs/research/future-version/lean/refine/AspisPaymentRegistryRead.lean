@@ -66,7 +66,8 @@ elab "registry_take" : tactic => withoutRecover do
   let hn := mkIdent `hnext
   evalTactic (← `(tactic| obtain ⟨$x:ident,$hx:ident,$hn:ident⟩ := bind_ok_inv _ _ _ $h:ident))
   evalTactic (← `(tactic| clear $h:ident))
-  evalTactic (← `(tactic| rename $hn:ident => $h:ident))
+  evalTactic (← `(tactic| have $h:ident := $hn:ident))
+  evalTactic (← `(tactic| clear $hn:ident))
   withMainContext do
     let xid ← getFVarId x
     let ty ← inferType (mkFVar xid)
