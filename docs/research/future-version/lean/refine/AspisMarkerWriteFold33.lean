@@ -1,0 +1,129 @@
+import AspisMarkerCpiFold33
+import AspisPoolTerminalWritePhysical
+
+noncomputable section
+namespace AspisRefine.State.MarkerFold33
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Pool AspisRefine.Payment
+open AspisRefine.Pool.Logged28 AspisRefine.Pool.Combined30 AspisRefine.Pool.Faithful31
+open AspisRefine.State.MarkerSize32
+
+/-- Erasure of actual successful WRITE records into their ordered physical
+interpretation. The initial prefix is retained, rather than reset. -/
+theorem rootWrites_fold {R : Type}
+    (u : InvocationPostState) (s : SignedInvocationPostState) (v : InvocationPostState)
+    (w : WriteDataPostState) (before : PhysicalAccountState)
+    (page : solana_account_info.AccountInfo) (pw : pair_forest.RootPageWriteV1)
+    (initial out : List (Entry R))
+    (h : rootWrites page pw initial = .ok (.Ok (),out)) :
+    fold u s v w before out = rootPagePost w page pw (fold u s v w before initial) := by
+  cases pw <;> unfold rootWrites write emit at h
+  all_goals simp only [root_prefix_sizes.1,root_prefix_sizes.2] at h
+  all_goals trace_steps h
+  all_goals
+    have he := Result.ok_injective h
+    cases he
+    simp only [fold_append,fold,List.foldl_cons,List.foldl_nil,effect,rootPagePost]
+
+/-- Includes the lane WRITE, both possible page WRITEs, and final marker
+WRITE, with the exact supplied primitive interpretation at every entry. -/
+theorem terminalWrites_fold {R : Type}
+    (u : InvocationPostState) (s : SignedInvocationPostState) (v : InvocationPostState)
+    (w : WriteDataPostState) (before : PhysicalAccountState)
+    (accounts : Slice solana_account_info.AccountInfo)
+    (layout : pair_forest.PairForestSpendLayoutV1)
+    (lane : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)
+    (verified : pair_forest.TerminalVerifiedV1) (image : Array U8 208#usize)
+    (created : Option Usize) (initial out : List (Entry R))
+    (h : terminalWrites accounts layout lane verified image created initial = .ok (.Ok (),out)) :
+    ∃ la pa ma pw le,
+      Slice.index_usize accounts 2#usize = .ok la ∧
+      Slice.index_usize accounts layout.marker_index = .ok ma ∧
+      fold u s v w before out = terminalWritePost w la pa ma le verified image pw
+        (fold u s v w before initial) := by
+  unfold terminalWrites write emit at h
+  trace_steps h
+  all_goals
+    have he := Result.ok_injective h
+    try casesm* _ × _
+    cases he
+    have page := rootWrites_fold u s v w before _ _ _ _ (by assumption)
+    refine ⟨_,_,_,_,_,by assumption,by assumption,?_⟩
+    rw [fold_append]
+    change w _ _ _ _ (fold u s v w before _) = _
+    rw [page]
+    rfl
+
+/-- Owner preservation is needed as well as byte-length preservation. -/
+theorem checked_write_fields
+    (post : WriteDataPostState)
+    (row : AspisContracts.AccountWriteBoundary.poolWriteData post)
+    (account : solana_account_info.AccountInfo) (start stop : Usize) (bytes : Slice U8)
+    (before : PhysicalAccountState) (len : Usize)
+    (hlen : len.val = (before account.key).copied_data.deref.val.length)
+    (fit : pair_forest.write_range_fits_v1 len start stop (Slice.len bytes) = .ok true)
+    (success : account_write.write_account_data_v1 account start stop bytes = .ok (.Ok ())) :
+    ∀ key, (post account start stop bytes before key).copied_owner = (before key).copied_owner ∧
+      (post account start stop bytes before key).copied_data.deref.val.length =
+        (before key).copied_data.deref.val.length := by
+  obtain ⟨hs,hz,he⟩ := write_range_checked len start stop (Slice.len bytes) fit
+  exact write_fields post row account start stop bytes before hs (by simpa using hz)
+    (by simpa only [hlen] using he) success
+
+theorem root_page_fields
+    (post : WriteDataPostState)
+    (boundary : AspisContracts.AccountWriteBoundary.poolWriteData post)
+    (account : solana_account_info.AccountInfo) (write : pair_forest.RootPageWriteV1)
+    (before : PhysicalAccountState) (len : Usize)
+    (hlen : len.val = (before account.key).copied_data.deref.val.length)
+    (fit : pair_forest.root_page_write_fits_v1 write len = .ok true)
+    (h : pair_forest.write_root_page_v1 account write = .ok (.Ok ())) :
+    ∀ key, (rootPagePost post account write before key).copied_owner = (before key).copied_owner ∧
+      (rootPagePost post account write before key).copied_data.deref.val.length =
+        (before key).copied_data.deref.val.length := by
+  cases write with
+  | TwoRootPrefix bytes =>
+    simp only [pair_forest.root_page_write_fits_v1,root_prefix_sizes.2,
+      Aeneas.Std.lift,bind_ok] at fit
+    simp only [pair_forest.write_root_page_v1,root_prefix_sizes.2,
+      Aeneas.Std.lift,bind_ok] at h
+    have fields := checked_write_fields post boundary account 0#usize 128#usize
+      (Array.to_slice bytes) before len hlen fit h
+    exact fields
+  | OneRootPrefix bytes =>
+    simp only [pair_forest.root_page_write_fits_v1,root_prefix_sizes.1,
+      Aeneas.Std.lift,bind_ok] at fit
+    simp only [pair_forest.write_root_page_v1,root_prefix_sizes.1,
+      Aeneas.Std.lift,bind_ok] at h
+    have fields := checked_write_fields post boundary account 0#usize 96#usize
+      (Array.to_slice bytes) before len hlen fit h
+    exact fields
+  | AppendOne a =>
+    simp only [pair_forest.root_page_write_fits_v1,Aeneas.Std.lift,bind_ok] at fit
+    obtain ⟨b,hfit1,fit⟩ := bind_ok_inv _ _ _ fit
+    cases b with
+    | false => simp at fit
+    | true =>
+      simp only [ite_true] at fit
+      simp only [pair_forest.write_root_page_v1,Aeneas.Std.lift,bind_ok] at h
+      obtain ⟨r,hfirst,h⟩ := bind_ok_inv _ _ _ h
+      cases r with
+      | Err e => simp at h
+      | Ok u =>
+        cases u
+        have first := checked_write_fields post boundary account a.root_start a.root_end
+          (Array.to_slice a.root_bytes) before len hlen hfit1 hfirst
+        have hlen2 : len.val =
+            (post account a.root_start a.root_end (Array.to_slice a.root_bytes) before account.key).copied_data.deref.val.length :=
+          hlen.trans (first account.key).2.symm
+        have second := checked_write_fields post boundary account a.filled_start a.filled_end
+          (Array.to_slice a.filled_bytes) _ len hlen2 fit h
+        intro key
+        exact ⟨(second key).1.trans (first key).1,(second key).2.trans (first key).2⟩
+
+
+#print axioms rootWrites_fold
+#print axioms terminalWrites_fold
+#print axioms checked_write_fields
+#print axioms root_page_fields
+end AspisRefine.State.MarkerFold33
+end
