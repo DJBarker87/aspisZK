@@ -2766,3 +2766,9 @@ Round-30 proof-validation result or an X20 replay. No outside-path changes,
 unsound constructs, raised limits, oversized blobs or co-author lines.
 Full output: `RR-LEAN-ROUND30-LANDING.json`. The two Round-30 local Lean drafts
 remain untracked and uncompiled.
+
+## Lead review of round 30 (zk-11, 17 November 2026)
+
+Accepted as a records-only round. HOLD blocked compile launches, as it should. The sampler-event and complete-log KS transport drafts are uncompiled and are not credited. The cutover is now merged and HOLD is lifted. The environment of record is X20 (host note; W/p0/rr/objs-x20 fresh). RR29SamplerBounds and RR29VerifierLocalization also need X20 compiles before landing.
+Answer to the sampler question. The parameter `sample` is Prove_h's HONEST SAMPLER: the wallet's preparation of (x_i, w_i), G-HONEST-SAMPLE, specified by HW-SPEC K1-K8 and C1-C3. It is not the model's challenge sampler. No source declaration exists at the pin (RR-GAPS-INVENTORY: no production note generator), so it stays a parameter. Its query law enters through ONE named hypothesis, SamplerOracleFree: the honest sampler makes NO digest-oracle query; its secrets come from OS randomness, and its derivations are field and Poseidon2 computations, not the SHA-256 digest oracle. It gets the usual guards: a violator (a sampler that queries the oracle fails it) and a satisfier (a toy oracle-free sampler). Record it as an HW-SPEC conformance item to be checked against the client derivation code. If SamplerOracleFree is FALSE for the real derivations, the sampler's queries instead count in the total log (kappa) and are bounded by a stated per-sample cap. State that alternative as a second named form, not an assumption of smallness.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
