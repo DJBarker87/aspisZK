@@ -1,5 +1,4 @@
-import AspisDigSamplingSource
-import AspisDigSemantic
+import AspisCampaignSemanticValidated
 
 /-! Exact all-outcome source reification. Pure source operations remain literal
 Result computations; digest sites reuse the pinned transcript reification. -/
@@ -56,8 +55,19 @@ theorem circleValidated_source (D : aspis_core.digest.Digest32 Unit)
     (self : SemanticTranscript.T) (record : aspis_r1_cost_probe.r1_wire.ValidatedRecord) :
     (circleValidated self record).run D =
       aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated D self record := by
-  simp only [circleValidated, Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
-    DigCode.run, SemanticTranscript.sample_block_source, aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated]
+  simp only [circleValidated, aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated,
+    aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.row,
+    aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.framed,
+    Bind.bind, DigCode.run_bind, DigCode.run_ofResult, bind_ok, bind_tc_eq, uncurry]
+  split <;> simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
+    SemanticTranscript.sample_block_source, bind_ok, DigCode.run]
+  all_goals first | rfl | {
+    apply congrArg (Aeneas.Std.bind _)
+    funext p
+    rcases p with ⟨r,t⟩
+    cases r <;> simp only [core.result.Result.Insts.CoreOpsTry.branch,
+      Bind.bind, DigCode.run_bind, DigCode.run_ofResult, bind_ok, bind_tc_eq,
+      DigCode.run, uncurry] }
 
 #check @circleValidated_source
 #print axioms circleValidated_source
