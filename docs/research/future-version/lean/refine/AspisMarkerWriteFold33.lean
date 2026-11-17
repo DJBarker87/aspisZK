@@ -24,6 +24,7 @@ theorem rootWrites_fold {R : Type}
     cases he
     simp_all only [Aeneas.Std.lift,Result.ok.injEq]
     simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect,rootPagePost]
+    simp_all only []
 
 /-- Includes the lane WRITE, both possible page WRITEs, and final marker
 WRITE, with the exact supplied primitive interpretation at every entry. -/
@@ -52,7 +53,7 @@ theorem terminalWrites_fold {R : Type}
     simp_all only [Aeneas.Std.lift,Result.ok.injEq]
     match goal with
     | hp : rootWrites ?pa ?pw ?prefix = .ok (.Ok _,?middle),
-      hma : Slice.index_usize accounts layout.marker_index = .ok ?ma |- _ =>
+      hma : Slice.index_usize accounts layout.marker_index = .ok ?ma ⊢ _ =>
       have page := rootWrites_fold u s v w before pa pw prefix middle hp
       refine ⟨la,pa,ma,pw,?_,hla,hma,?_⟩
       rotate_left
