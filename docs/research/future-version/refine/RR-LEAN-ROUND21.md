@@ -7160,3 +7160,15 @@ Round 80, ONE deliverable:
 (b) the descent theorem: an earlier non-honest first definition of an honest root address implies widened Outside OR Coll, by induction over the honest tree. Use RootsBuilt for the tree shape and the honest salted-leaf structure.
 If the descent needs a fact about the prover coins' independence from the sampler that is not in the existing premises, STOP and name it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 80 and routing of the honest-child branch (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20.
+(a) is DONE. OutsideAt2 has origin adversary-or-sampler, with the old definition unchanged, inclusions proved and a strict-widening guard. The obligation-11 read count is now Q_H + Q_S.
+(b) leaf_before_root proves tree chronology off Coll. The missing step is origin, not order: a child's FIRST reader can be an honest or simulator call (origin_does_not_descend).
+Lead analysis of that branch. The non-honest party defined the root address of call j's tree before call j ran, using a child whose first reader was an honest or simulator read. All reads of call j happen inside invoke j, so that child's first read belongs to an EARLIER call c'.
+Case 1: c' belongs to the SAME instance as call j (k > 1). Then the instance's root R was already produced and published by c', so R IS published before f. That contradicts "unmatched", and the selector matches it.
+Case 2: c' belongs to a DIFFERENT instance. Then call j's honest tree contains a node or leaf whose first definition is another instance's honest read. That is exactly the existing cross-instance event: ReuseAt (Round56:97, a different-instance honest LEAF first definition), or DuplicateHonestLeaf (Round67) when two structured honest saves share the leaf address. For an internal node, descend to a leaf by the same chronology, or Coll.
+Round 81 ONE deliverable: prove these two cases. Case 1 gives "published before f". Case 2 gives ReuseAt OR DuplicateHonestLeaf OR Coll. Together with round 79 (fresh prediction gives Coll) and round 80's widened Outside, that closes the unmatched-root route.
+If the case split needs a fact that every read inside invoke j is attributed to call j (call-local first reads), cite it from VisitTrace (invoke/track). If it is not proved, STOP and state it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
