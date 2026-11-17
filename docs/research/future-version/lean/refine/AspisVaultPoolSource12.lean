@@ -147,7 +147,7 @@ theorem deposit_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     simp only [Prod.mk.injEq] at *
     subst_vars
     apply deposit_writes_shape12 _ _ _ _ _ _ _ (by assumption)
-    simp only [List.nil_append]
+    try simp only [List.nil_append]
     exact (good_append12 _ _).mpr ⟨good_pool12 _ pre pg,good_pool12 _ post sg⟩
 
 #print axioms root_shape12
