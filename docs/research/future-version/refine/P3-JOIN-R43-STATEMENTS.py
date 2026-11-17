@@ -11,6 +11,7 @@ for mod in mods:
  for m in re.finditer(r'^[ \t]*theorem\s+(\w+)',src,re.M):
   end=src.index(':=',m.end());statement=src[m.start():end].strip();name=m.group(1);line=src[:m.start()].count('\n')+1
   classification='local mathematical helper; all concrete premises are discharged by consumers'
+  if name.endswith('_of_recorded'):classification='recorded-input model-reader helper; RecordedAgreement H is retained as the brief-authorized experiment condition'
   if 'Chunk' in mod:classification='unconditional bounded arithmetic/model certificate; one operation or one named predecessor'
   if name=='pinned_input_final_product_of_recorded':classification='recorded-input model-reader certificate under RecordedAgreement H alone'
   elif name=='pinned_product_circles_of_recorded':classification='recorded-input reader projection under RecordedAgreement H; its local successful-view-read premise is discharged in the final product theorem'

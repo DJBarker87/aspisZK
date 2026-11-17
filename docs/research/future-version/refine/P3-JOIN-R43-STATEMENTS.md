@@ -75,6 +75,17 @@ theorem product_one_right {E : Type} [Monoid E] (a : E) : a*1=a
 theorem product_one_left {E : Type} [Monoid E] (a : E) : 1*a=a
 ```
 
+## `product_ordinary26_of_recorded`
+
+[AspisPinnedProductChallenge26.lean:11](../lean/refine/AspisPinnedProductChallenge26.lean#L11) — recorded-input model-reader helper; RecordedAgreement H is retained as the brief-authorized experiment condition. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_ordinary26_of_recorded (D : LiteralByteProtocol.Decoder)
+    (E : LiteralByteProtocol.Extractor) (H : Bytes → State) (h : RecordedAgreement H) :
+    LiteralChallengeRead.ordinaryAt (pinnedTranscript D E H 40).rounds 26 =
+      some (SelectedChallengeMap.sigma 26 reply0080)
+```
+
 ## `ProductNode0000Value`
 
 [AspisPinnedProductChunk00.lean:10](../lean/refine/AspisPinnedProductChunk00.lean#L10) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
@@ -20475,9 +20486,17 @@ theorem ProductNode2548Value : ProductNode2548 = (word 1932208169 0 0 0 0 0 0 0)
 theorem ProductNode2549Value : ProductNode2549 = (word 1102213448 0 0 0 0 0 0 0)
 ```
 
-## `ProductNode2550Value`
+## `ProductRhoWord`
 
 [AspisPinnedProductChunk34.lean:10](../lean/refine/AspisPinnedProductChunk34.lean#L10) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem ProductRhoWord : LiteralOpeningView.eK PinnedRho = (word 1891420045 413190407 1093543573 967485479 0 0 0 0)
+```
+
+## `ProductNode2550Value`
+
+[AspisPinnedProductChunk34.lean:13](../lean/refine/AspisPinnedProductChunk34.lean#L13) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2550Value : ProductNode2550 = (word 56943249 0 0 0 0 0 0 0)
@@ -20485,7 +20504,7 @@ theorem ProductNode2550Value : ProductNode2550 = (word 56943249 0 0 0 0 0 0 0)
 
 ## `ProductNode2551Value`
 
-[AspisPinnedProductChunk34.lean:25](../lean/refine/AspisPinnedProductChunk34.lean#L25) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:28](../lean/refine/AspisPinnedProductChunk34.lean#L28) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2551Value : ProductNode2551 = (word 56943248 0 0 0 0 0 0 0)
@@ -20493,7 +20512,7 @@ theorem ProductNode2551Value : ProductNode2551 = (word 56943248 0 0 0 0 0 0 0)
 
 ## `ProductNode2552Value`
 
-[AspisPinnedProductChunk34.lean:40](../lean/refine/AspisPinnedProductChunk34.lean#L40) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:43](../lean/refine/AspisPinnedProductChunk34.lean#L43) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2552Value : ProductNode2552 = (word 966615818 239663831 182667074 1444771685 0 0 0 0)
@@ -20501,7 +20520,7 @@ theorem ProductNode2552Value : ProductNode2552 = (word 966615818 239663831 18266
 
 ## `ProductNode2553Value`
 
-[AspisPinnedProductChunk34.lean:47](../lean/refine/AspisPinnedProductChunk34.lean#L47) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:50](../lean/refine/AspisPinnedProductChunk34.lean#L50) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2553Value : ProductNode2553 = (word 1142098991 1853321621 1263200329 640218243 0 0 0 0)
@@ -20509,7 +20528,7 @@ theorem ProductNode2553Value : ProductNode2553 = (word 1142098991 1853321621 126
 
 ## `ProductNode2554Value`
 
-[AspisPinnedProductChunk34.lean:62](../lean/refine/AspisPinnedProductChunk34.lean#L62) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:65](../lean/refine/AspisPinnedProductChunk34.lean#L65) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2554Value : ProductNode2554 = (word 1342694719 419721912 228818975 1444170583 0 0 0 0)
@@ -20517,7 +20536,7 @@ theorem ProductNode2554Value : ProductNode2554 = (word 1342694719 419721912 2288
 
 ## `ProductNode2555Value`
 
-[AspisPinnedProductChunk34.lean:77](../lean/refine/AspisPinnedProductChunk34.lean#L77) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:80](../lean/refine/AspisPinnedProductChunk34.lean#L80) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2555Value : ProductNode2555 = (word 1605940510 546503917 2045984327 1007693498 0 0 0 0)
@@ -20525,7 +20544,7 @@ theorem ProductNode2555Value : ProductNode2555 = (word 1605940510 546503917 2045
 
 ## `ProductNode2556Value`
 
-[AspisPinnedProductChunk34.lean:92](../lean/refine/AspisPinnedProductChunk34.lean#L92) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:95](../lean/refine/AspisPinnedProductChunk34.lean#L95) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2556Value : ProductNode2556 = (word 342925153 1826930168 1561700367 1633437416 0 0 0 0)
@@ -20533,7 +20552,7 @@ theorem ProductNode2556Value : ProductNode2556 = (word 342925153 1826930168 1561
 
 ## `ProductNode2557Value`
 
-[AspisPinnedProductChunk34.lean:107](../lean/refine/AspisPinnedProductChunk34.lean#L107) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:110](../lean/refine/AspisPinnedProductChunk34.lean#L110) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2557Value : ProductNode2557 = (word 286811150 324037325 2041434489 1422657174 0 0 0 0)
@@ -20541,7 +20560,7 @@ theorem ProductNode2557Value : ProductNode2557 = (word 286811150 324037325 20414
 
 ## `ProductNode2558Value`
 
-[AspisPinnedProductChunk34.lean:122](../lean/refine/AspisPinnedProductChunk34.lean#L122) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:125](../lean/refine/AspisPinnedProductChunk34.lean#L125) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2558Value : ProductNode2558 = (word 1 0 0 0 0 0 0 0)
@@ -20549,7 +20568,7 @@ theorem ProductNode2558Value : ProductNode2558 = (word 1 0 0 0 0 0 0 0)
 
 ## `ProductNode2559Value`
 
-[AspisPinnedProductChunk34.lean:128](../lean/refine/AspisPinnedProductChunk34.lean#L128) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:131](../lean/refine/AspisPinnedProductChunk34.lean#L131) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2559Value : ProductNode2559 = (word 968222885 0 0 0 0 0 0 0)
@@ -20557,7 +20576,7 @@ theorem ProductNode2559Value : ProductNode2559 = (word 968222885 0 0 0 0 0 0 0)
 
 ## `ProductNode2560Value`
 
-[AspisPinnedProductChunk34.lean:146](../lean/refine/AspisPinnedProductChunk34.lean#L146) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:149](../lean/refine/AspisPinnedProductChunk34.lean#L149) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2560Value : ProductNode2560 = (word 1623359505 0 0 0 0 0 0 0)
@@ -20565,7 +20584,7 @@ theorem ProductNode2560Value : ProductNode2560 = (word 1623359505 0 0 0 0 0 0 0)
 
 ## `ProductNode2561Value`
 
-[AspisPinnedProductChunk34.lean:164](../lean/refine/AspisPinnedProductChunk34.lean#L164) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:167](../lean/refine/AspisPinnedProductChunk34.lean#L167) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2561Value : ProductNode2561 = (word 1099235363 0 0 0 0 0 0 0)
@@ -20573,7 +20592,7 @@ theorem ProductNode2561Value : ProductNode2561 = (word 1099235363 0 0 0 0 0 0 0)
 
 ## `ProductNode2562Value`
 
-[AspisPinnedProductChunk34.lean:179](../lean/refine/AspisPinnedProductChunk34.lean#L179) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:182](../lean/refine/AspisPinnedProductChunk34.lean#L182) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2562Value : ProductNode2562 = (word 1099235362 0 0 0 0 0 0 0)
@@ -20581,7 +20600,7 @@ theorem ProductNode2562Value : ProductNode2562 = (word 1099235362 0 0 0 0 0 0 0)
 
 ## `ProductNode2563Value`
 
-[AspisPinnedProductChunk34.lean:194](../lean/refine/AspisPinnedProductChunk34.lean#L194) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:197](../lean/refine/AspisPinnedProductChunk34.lean#L197) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2563Value : ProductNode2563 = (word 1099235361 0 0 0 0 0 0 0)
@@ -20589,7 +20608,7 @@ theorem ProductNode2563Value : ProductNode2563 = (word 1099235361 0 0 0 0 0 0 0)
 
 ## `ProductNode2564Value`
 
-[AspisPinnedProductChunk34.lean:209](../lean/refine/AspisPinnedProductChunk34.lean#L209) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:212](../lean/refine/AspisPinnedProductChunk34.lean#L212) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2564Value : ProductNode2564 = (word 927647617 2048597742 265154722 480001457 0 0 0 0)
@@ -20597,7 +20616,7 @@ theorem ProductNode2564Value : ProductNode2564 = (word 927647617 2048597742 2651
 
 ## `ProductNode2565Value`
 
-[AspisPinnedProductChunk34.lean:225](../lean/refine/AspisPinnedProductChunk34.lean#L225) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:228](../lean/refine/AspisPinnedProductChunk34.lean#L228) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2565Value : ProductNode2565 = (word 927647618 2048597742 265154722 480001457 0 0 0 0)
@@ -20605,7 +20624,7 @@ theorem ProductNode2565Value : ProductNode2565 = (word 927647618 2048597742 2651
 
 ## `ProductNode2566Value`
 
-[AspisPinnedProductChunk34.lean:240](../lean/refine/AspisPinnedProductChunk34.lean#L240) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:243](../lean/refine/AspisPinnedProductChunk34.lean#L243) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2566Value : ProductNode2566 = (word 1 0 0 0 0 0 0 0)
@@ -20613,7 +20632,7 @@ theorem ProductNode2566Value : ProductNode2566 = (word 1 0 0 0 0 0 0 0)
 
 ## `ProductNode2567Value`
 
-[AspisPinnedProductChunk34.lean:247](../lean/refine/AspisPinnedProductChunk34.lean#L247) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:250](../lean/refine/AspisPinnedProductChunk34.lean#L250) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2567Value : ProductNode2567 = (word 1099235362 0 0 0 0 0 0 0)
@@ -20621,7 +20640,7 @@ theorem ProductNode2567Value : ProductNode2567 = (word 1099235362 0 0 0 0 0 0 0)
 
 ## `ProductNode2568Value`
 
-[AspisPinnedProductChunk34.lean:266](../lean/refine/AspisPinnedProductChunk34.lean#L266) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:269](../lean/refine/AspisPinnedProductChunk34.lean#L269) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2568Value : ProductNode2568 = (word 148742873 0 0 0 0 0 0 0)
@@ -20629,7 +20648,7 @@ theorem ProductNode2568Value : ProductNode2568 = (word 148742873 0 0 0 0 0 0 0)
 
 ## `ProductNode2569Value`
 
-[AspisPinnedProductChunk34.lean:285](../lean/refine/AspisPinnedProductChunk34.lean#L285) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:288](../lean/refine/AspisPinnedProductChunk34.lean#L288) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2569Value : ProductNode2569 = (word 297485746 0 0 0 0 0 0 0)
@@ -20637,7 +20656,7 @@ theorem ProductNode2569Value : ProductNode2569 = (word 297485746 0 0 0 0 0 0 0)
 
 ## `ProductNode2570Value`
 
-[AspisPinnedProductChunk34.lean:300](../lean/refine/AspisPinnedProductChunk34.lean#L300) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:303](../lean/refine/AspisPinnedProductChunk34.lean#L303) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2570Value : ProductNode2570 = (word 297485745 0 0 0 0 0 0 0)
@@ -20645,7 +20664,7 @@ theorem ProductNode2570Value : ProductNode2570 = (word 297485745 0 0 0 0 0 0 0)
 
 ## `ProductNode2571Value`
 
-[AspisPinnedProductChunk34.lean:315](../lean/refine/AspisPinnedProductChunk34.lean#L315) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:318](../lean/refine/AspisPinnedProductChunk34.lean#L318) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2571Value : ProductNode2571 = (word 297485744 0 0 0 0 0 0 0)
@@ -20653,7 +20672,7 @@ theorem ProductNode2571Value : ProductNode2571 = (word 297485744 0 0 0 0 0 0 0)
 
 ## `ProductNode2572Value`
 
-[AspisPinnedProductChunk34.lean:330](../lean/refine/AspisPinnedProductChunk34.lean#L330) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:333](../lean/refine/AspisPinnedProductChunk34.lean#L333) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2572Value : ProductNode2572 = (word 1617418664 1652197321 332441930 1716444895 0 0 0 0)
@@ -20661,7 +20680,7 @@ theorem ProductNode2572Value : ProductNode2572 = (word 1617418664 1652197321 332
 
 ## `ProductNode2573Value`
 
-[AspisPinnedProductChunk34.lean:346](../lean/refine/AspisPinnedProductChunk34.lean#L346) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:349](../lean/refine/AspisPinnedProductChunk34.lean#L349) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2573Value : ProductNode2573 = (word 1617418665 1652197321 332441930 1716444895 0 0 0 0)
@@ -20669,7 +20688,7 @@ theorem ProductNode2573Value : ProductNode2573 = (word 1617418665 1652197321 332
 
 ## `ProductNode2574Value`
 
-[AspisPinnedProductChunk34.lean:361](../lean/refine/AspisPinnedProductChunk34.lean#L361) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:364](../lean/refine/AspisPinnedProductChunk34.lean#L364) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2574Value : ProductNode2574 = (word 1 0 0 0 0 0 0 0)
@@ -20677,7 +20696,7 @@ theorem ProductNode2574Value : ProductNode2574 = (word 1 0 0 0 0 0 0 0)
 
 ## `ProductNode2575Value`
 
-[AspisPinnedProductChunk34.lean:368](../lean/refine/AspisPinnedProductChunk34.lean#L368) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:371](../lean/refine/AspisPinnedProductChunk34.lean#L371) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2575Value : ProductNode2575 = (word 297485745 0 0 0 0 0 0 0)
@@ -20685,7 +20704,7 @@ theorem ProductNode2575Value : ProductNode2575 = (word 297485745 0 0 0 0 0 0 0)
 
 ## `ProductNode2576Value`
 
-[AspisPinnedProductChunk34.lean:387](../lean/refine/AspisPinnedProductChunk34.lean#L387) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:390](../lean/refine/AspisPinnedProductChunk34.lean#L390) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2576Value : ProductNode2576 = (word 1745073377 0 0 0 0 0 0 0)
@@ -20693,7 +20712,7 @@ theorem ProductNode2576Value : ProductNode2576 = (word 1745073377 0 0 0 0 0 0 0)
 
 ## `ProductNode2577Value`
 
-[AspisPinnedProductChunk34.lean:406](../lean/refine/AspisPinnedProductChunk34.lean#L406) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:409](../lean/refine/AspisPinnedProductChunk34.lean#L409) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2577Value : ProductNode2577 = (word 1342663107 0 0 0 0 0 0 0)
@@ -20701,7 +20720,7 @@ theorem ProductNode2577Value : ProductNode2577 = (word 1342663107 0 0 0 0 0 0 0)
 
 ## `ProductNode2578Value`
 
-[AspisPinnedProductChunk34.lean:421](../lean/refine/AspisPinnedProductChunk34.lean#L421) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:424](../lean/refine/AspisPinnedProductChunk34.lean#L424) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2578Value : ProductNode2578 = (word 1342663106 0 0 0 0 0 0 0)
@@ -20709,7 +20728,7 @@ theorem ProductNode2578Value : ProductNode2578 = (word 1342663106 0 0 0 0 0 0 0)
 
 ## `ProductNode2579Value`
 
-[AspisPinnedProductChunk34.lean:436](../lean/refine/AspisPinnedProductChunk34.lean#L436) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:439](../lean/refine/AspisPinnedProductChunk34.lean#L439) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2579Value : ProductNode2579 = (word 1342663105 0 0 0 0 0 0 0)
@@ -20717,7 +20736,7 @@ theorem ProductNode2579Value : ProductNode2579 = (word 1342663105 0 0 0 0 0 0 0)
 
 ## `ProductNode2580Value`
 
-[AspisPinnedProductChunk34.lean:451](../lean/refine/AspisPinnedProductChunk34.lean#L451) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:454](../lean/refine/AspisPinnedProductChunk34.lean#L454) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2580Value : ProductNode2580 = (word 432406227 1759592654 897435494 235398777 0 0 0 0)
@@ -20725,7 +20744,7 @@ theorem ProductNode2580Value : ProductNode2580 = (word 432406227 1759592654 8974
 
 ## `ProductNode2581Value`
 
-[AspisPinnedProductChunk34.lean:467](../lean/refine/AspisPinnedProductChunk34.lean#L467) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:470](../lean/refine/AspisPinnedProductChunk34.lean#L470) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2581Value : ProductNode2581 = (word 432406228 1759592654 897435494 235398777 0 0 0 0)
@@ -20733,7 +20752,7 @@ theorem ProductNode2581Value : ProductNode2581 = (word 432406228 1759592654 8974
 
 ## `ProductNode2582Value`
 
-[AspisPinnedProductChunk34.lean:482](../lean/refine/AspisPinnedProductChunk34.lean#L482) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:485](../lean/refine/AspisPinnedProductChunk34.lean#L485) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2582Value : ProductNode2582 = (word 1 0 0 0 0 0 0 0)
@@ -20741,7 +20760,7 @@ theorem ProductNode2582Value : ProductNode2582 = (word 1 0 0 0 0 0 0 0)
 
 ## `ProductNode2583Value`
 
-[AspisPinnedProductChunk34.lean:489](../lean/refine/AspisPinnedProductChunk34.lean#L489) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:492](../lean/refine/AspisPinnedProductChunk34.lean#L492) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2583Value : ProductNode2583 = (word 1342663106 0 0 0 0 0 0 0)
@@ -20749,7 +20768,7 @@ theorem ProductNode2583Value : ProductNode2583 = (word 1342663106 0 0 0 0 0 0 0)
 
 ## `ProductNode2584Value`
 
-[AspisPinnedProductChunk34.lean:508](../lean/refine/AspisPinnedProductChunk34.lean#L508) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:511](../lean/refine/AspisPinnedProductChunk34.lean#L511) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2584Value : ProductNode2584 = (word 1716911012 0 0 0 0 0 0 0)
@@ -20757,7 +20776,7 @@ theorem ProductNode2584Value : ProductNode2584 = (word 1716911012 0 0 0 0 0 0 0)
 
 ## `ProductNode2585Value`
 
-[AspisPinnedProductChunk34.lean:527](../lean/refine/AspisPinnedProductChunk34.lean#L527) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:530](../lean/refine/AspisPinnedProductChunk34.lean#L530) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2585Value : ProductNode2585 = (word 1286338377 0 0 0 0 0 0 0)
@@ -20765,7 +20784,7 @@ theorem ProductNode2585Value : ProductNode2585 = (word 1286338377 0 0 0 0 0 0 0)
 
 ## `ProductNode2586Value`
 
-[AspisPinnedProductChunk34.lean:542](../lean/refine/AspisPinnedProductChunk34.lean#L542) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:545](../lean/refine/AspisPinnedProductChunk34.lean#L545) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2586Value : ProductNode2586 = (word 1286338376 0 0 0 0 0 0 0)
@@ -20773,7 +20792,7 @@ theorem ProductNode2586Value : ProductNode2586 = (word 1286338376 0 0 0 0 0 0 0)
 
 ## `ProductNode2587Value`
 
-[AspisPinnedProductChunk34.lean:557](../lean/refine/AspisPinnedProductChunk34.lean#L557) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:560](../lean/refine/AspisPinnedProductChunk34.lean#L560) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2587Value : ProductNode2587 = (word 1286338375 0 0 0 0 0 0 0)
@@ -20781,7 +20800,7 @@ theorem ProductNode2587Value : ProductNode2587 = (word 1286338375 0 0 0 0 0 0 0)
 
 ## `ProductNode2588Value`
 
-[AspisPinnedProductChunk34.lean:572](../lean/refine/AspisPinnedProductChunk34.lean#L572) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:575](../lean/refine/AspisPinnedProductChunk34.lean#L575) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2588Value : ProductNode2588 = (word 889217100 578902562 1201741343 1728915175 0 0 0 0)
@@ -20789,7 +20808,7 @@ theorem ProductNode2588Value : ProductNode2588 = (word 889217100 578902562 12017
 
 ## `ProductNode2589Value`
 
-[AspisPinnedProductChunk34.lean:588](../lean/refine/AspisPinnedProductChunk34.lean#L588) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:591](../lean/refine/AspisPinnedProductChunk34.lean#L591) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2589Value : ProductNode2589 = (word 889217101 578902562 1201741343 1728915175 0 0 0 0)
@@ -20797,7 +20816,7 @@ theorem ProductNode2589Value : ProductNode2589 = (word 889217101 578902562 12017
 
 ## `ProductNode2590Value`
 
-[AspisPinnedProductChunk34.lean:603](../lean/refine/AspisPinnedProductChunk34.lean#L603) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:606](../lean/refine/AspisPinnedProductChunk34.lean#L606) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2590Value : ProductNode2590 = (word 1 0 0 0 0 0 0 0)
@@ -20805,7 +20824,7 @@ theorem ProductNode2590Value : ProductNode2590 = (word 1 0 0 0 0 0 0 0)
 
 ## `ProductNode2591Value`
 
-[AspisPinnedProductChunk34.lean:610](../lean/refine/AspisPinnedProductChunk34.lean#L610) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:613](../lean/refine/AspisPinnedProductChunk34.lean#L613) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2591Value : ProductNode2591 = (word 1286338376 0 0 0 0 0 0 0)
@@ -20813,7 +20832,7 @@ theorem ProductNode2591Value : ProductNode2591 = (word 1286338376 0 0 0 0 0 0 0)
 
 ## `ProductNode2592Value`
 
-[AspisPinnedProductChunk34.lean:629](../lean/refine/AspisPinnedProductChunk34.lean#L629) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:632](../lean/refine/AspisPinnedProductChunk34.lean#L632) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2592Value : ProductNode2592 = (word 922296558 0 0 0 0 0 0 0)
@@ -20821,7 +20840,7 @@ theorem ProductNode2592Value : ProductNode2592 = (word 922296558 0 0 0 0 0 0 0)
 
 ## `ProductNode2593Value`
 
-[AspisPinnedProductChunk34.lean:648](../lean/refine/AspisPinnedProductChunk34.lean#L648) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:651](../lean/refine/AspisPinnedProductChunk34.lean#L651) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2593Value : ProductNode2593 = (word 1844593116 0 0 0 0 0 0 0)
@@ -20829,7 +20848,7 @@ theorem ProductNode2593Value : ProductNode2593 = (word 1844593116 0 0 0 0 0 0 0)
 
 ## `ProductNode2594Value`
 
-[AspisPinnedProductChunk34.lean:663](../lean/refine/AspisPinnedProductChunk34.lean#L663) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:666](../lean/refine/AspisPinnedProductChunk34.lean#L666) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2594Value : ProductNode2594 = (word 1844593115 0 0 0 0 0 0 0)
@@ -20837,7 +20856,7 @@ theorem ProductNode2594Value : ProductNode2594 = (word 1844593115 0 0 0 0 0 0 0)
 
 ## `ProductNode2595Value`
 
-[AspisPinnedProductChunk34.lean:678](../lean/refine/AspisPinnedProductChunk34.lean#L678) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:681](../lean/refine/AspisPinnedProductChunk34.lean#L681) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2595Value : ProductNode2595 = (word 1844593114 0 0 0 0 0 0 0)
@@ -20845,7 +20864,7 @@ theorem ProductNode2595Value : ProductNode2595 = (word 1844593114 0 0 0 0 0 0 0)
 
 ## `ProductNode2596Value`
 
-[AspisPinnedProductChunk34.lean:693](../lean/refine/AspisPinnedProductChunk34.lean#L693) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:696](../lean/refine/AspisPinnedProductChunk34.lean#L696) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2596Value : ProductNode2596 = (word 741188492 345195406 2037406200 1922051981 0 0 0 0)
@@ -20853,7 +20872,7 @@ theorem ProductNode2596Value : ProductNode2596 = (word 741188492 345195406 20374
 
 ## `ProductNode2597Value`
 
-[AspisPinnedProductChunk34.lean:709](../lean/refine/AspisPinnedProductChunk34.lean#L709) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:712](../lean/refine/AspisPinnedProductChunk34.lean#L712) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2597Value : ProductNode2597 = (word 741188493 345195406 2037406200 1922051981 0 0 0 0)
@@ -20861,7 +20880,7 @@ theorem ProductNode2597Value : ProductNode2597 = (word 741188493 345195406 20374
 
 ## `ProductNode2598Value`
 
-[AspisPinnedProductChunk34.lean:724](../lean/refine/AspisPinnedProductChunk34.lean#L724) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:727](../lean/refine/AspisPinnedProductChunk34.lean#L727) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2598Value : ProductNode2598 = (word 1 0 0 0 0 0 0 0)
@@ -20869,7 +20888,7 @@ theorem ProductNode2598Value : ProductNode2598 = (word 1 0 0 0 0 0 0 0)
 
 ## `ProductNode2599Value`
 
-[AspisPinnedProductChunk34.lean:731](../lean/refine/AspisPinnedProductChunk34.lean#L731) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:734](../lean/refine/AspisPinnedProductChunk34.lean#L734) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2599Value : ProductNode2599 = (word 1844593115 0 0 0 0 0 0 0)
@@ -20877,7 +20896,7 @@ theorem ProductNode2599Value : ProductNode2599 = (word 1844593115 0 0 0 0 0 0 0)
 
 ## `ProductNode2600Value`
 
-[AspisPinnedProductChunk34.lean:750](../lean/refine/AspisPinnedProductChunk34.lean#L750) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:753](../lean/refine/AspisPinnedProductChunk34.lean#L753) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2600Value : ProductNode2600 = (word 1869435907 0 0 0 0 0 0 0)
@@ -20885,7 +20904,7 @@ theorem ProductNode2600Value : ProductNode2600 = (word 1869435907 0 0 0 0 0 0 0)
 
 ## `ProductNode2601Value`
 
-[AspisPinnedProductChunk34.lean:769](../lean/refine/AspisPinnedProductChunk34.lean#L769) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:772](../lean/refine/AspisPinnedProductChunk34.lean#L772) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2601Value : ProductNode2601 = (word 1591388167 0 0 0 0 0 0 0)
@@ -20893,7 +20912,7 @@ theorem ProductNode2601Value : ProductNode2601 = (word 1591388167 0 0 0 0 0 0 0)
 
 ## `ProductNode2602Value`
 
-[AspisPinnedProductChunk34.lean:784](../lean/refine/AspisPinnedProductChunk34.lean#L784) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:787](../lean/refine/AspisPinnedProductChunk34.lean#L787) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2602Value : ProductNode2602 = (word 1591388166 0 0 0 0 0 0 0)
@@ -20901,7 +20920,7 @@ theorem ProductNode2602Value : ProductNode2602 = (word 1591388166 0 0 0 0 0 0 0)
 
 ## `ProductNode2603Value`
 
-[AspisPinnedProductChunk34.lean:799](../lean/refine/AspisPinnedProductChunk34.lean#L799) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:802](../lean/refine/AspisPinnedProductChunk34.lean#L802) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2603Value : ProductNode2603 = (word 1591388165 0 0 0 0 0 0 0)
@@ -20909,7 +20928,7 @@ theorem ProductNode2603Value : ProductNode2603 = (word 1591388165 0 0 0 0 0 0 0)
 
 ## `ProductNode2604Value`
 
-[AspisPinnedProductChunk34.lean:814](../lean/refine/AspisPinnedProductChunk34.lean#L814) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:817](../lean/refine/AspisPinnedProductChunk34.lean#L817) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2604Value : ProductNode2604 = (word 1207355670 1214772065 853017086 1307528034 0 0 0 0)
@@ -20917,7 +20936,7 @@ theorem ProductNode2604Value : ProductNode2604 = (word 1207355670 1214772065 853
 
 ## `ProductNode2605Value`
 
-[AspisPinnedProductChunk34.lean:830](../lean/refine/AspisPinnedProductChunk34.lean#L830) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:833](../lean/refine/AspisPinnedProductChunk34.lean#L833) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2605Value : ProductNode2605 = (word 1207355671 1214772065 853017086 1307528034 0 0 0 0)
@@ -20925,7 +20944,7 @@ theorem ProductNode2605Value : ProductNode2605 = (word 1207355671 1214772065 853
 
 ## `ProductNode2606Value`
 
-[AspisPinnedProductChunk34.lean:845](../lean/refine/AspisPinnedProductChunk34.lean#L845) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:848](../lean/refine/AspisPinnedProductChunk34.lean#L848) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2606Value : ProductNode2606 = (word 1 0 0 0 0 0 0 0)
@@ -20933,7 +20952,7 @@ theorem ProductNode2606Value : ProductNode2606 = (word 1 0 0 0 0 0 0 0)
 
 ## `ProductNode2607Value`
 
-[AspisPinnedProductChunk34.lean:852](../lean/refine/AspisPinnedProductChunk34.lean#L852) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:855](../lean/refine/AspisPinnedProductChunk34.lean#L855) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2607Value : ProductNode2607 = (word 1591388166 0 0 0 0 0 0 0)
@@ -20941,7 +20960,7 @@ theorem ProductNode2607Value : ProductNode2607 = (word 1591388166 0 0 0 0 0 0 0)
 
 ## `ProductNode2608Value`
 
-[AspisPinnedProductChunk34.lean:871](../lean/refine/AspisPinnedProductChunk34.lean#L871) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:874](../lean/refine/AspisPinnedProductChunk34.lean#L874) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2608Value : ProductNode2608 = (word 1187675250 0 0 0 0 0 0 0)
@@ -20949,7 +20968,7 @@ theorem ProductNode2608Value : ProductNode2608 = (word 1187675250 0 0 0 0 0 0 0)
 
 ## `ProductNode2609Value`
 
-[AspisPinnedProductChunk34.lean:890](../lean/refine/AspisPinnedProductChunk34.lean#L890) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:893](../lean/refine/AspisPinnedProductChunk34.lean#L893) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2609Value : ProductNode2609 = (word 227866853 0 0 0 0 0 0 0)
@@ -20957,7 +20976,7 @@ theorem ProductNode2609Value : ProductNode2609 = (word 227866853 0 0 0 0 0 0 0)
 
 ## `ProductNode2610Value`
 
-[AspisPinnedProductChunk34.lean:905](../lean/refine/AspisPinnedProductChunk34.lean#L905) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:908](../lean/refine/AspisPinnedProductChunk34.lean#L908) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2610Value : ProductNode2610 = (word 227866852 0 0 0 0 0 0 0)
@@ -20965,7 +20984,7 @@ theorem ProductNode2610Value : ProductNode2610 = (word 227866852 0 0 0 0 0 0 0)
 
 ## `ProductNode2611Value`
 
-[AspisPinnedProductChunk34.lean:920](../lean/refine/AspisPinnedProductChunk34.lean#L920) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:923](../lean/refine/AspisPinnedProductChunk34.lean#L923) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2611Value : ProductNode2611 = (word 1207355671 1214772065 853017086 1307528034 0 0 0 0)
@@ -20973,7 +20992,7 @@ theorem ProductNode2611Value : ProductNode2611 = (word 1207355671 1214772065 853
 
 ## `ProductNode2612Value`
 
-[AspisPinnedProductChunk34.lean:927](../lean/refine/AspisPinnedProductChunk34.lean#L927) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:930](../lean/refine/AspisPinnedProductChunk34.lean#L930) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2612Value : ProductNode2612 = (word 674111994 1836522241 338752069 736883130 0 0 0 0)
@@ -20981,7 +21000,7 @@ theorem ProductNode2612Value : ProductNode2612 = (word 674111994 1836522241 3387
 
 ## `ProductNode2613Value`
 
-[AspisPinnedProductChunk34.lean:942](../lean/refine/AspisPinnedProductChunk34.lean#L942) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:945](../lean/refine/AspisPinnedProductChunk34.lean#L945) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2613Value : ProductNode2613 = (word 1282291665 1245929042 1705671995 769679780 0 0 0 0)
@@ -20989,7 +21008,7 @@ theorem ProductNode2613Value : ProductNode2613 = (word 1282291665 1245929042 170
 
 ## `ProductNode2614Value`
 
-[AspisPinnedProductChunk34.lean:957](../lean/refine/AspisPinnedProductChunk34.lean#L957) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:960](../lean/refine/AspisPinnedProductChunk34.lean#L960) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2614Value : ProductNode2614 = (word 1968294944 158996901 66154182 1499230382 0 0 0 0)
@@ -20997,7 +21016,7 @@ theorem ProductNode2614Value : ProductNode2614 = (word 1968294944 158996901 6615
 
 ## `ProductNode2615Value`
 
-[AspisPinnedProductChunk34.lean:972](../lean/refine/AspisPinnedProductChunk34.lean#L972) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:975](../lean/refine/AspisPinnedProductChunk34.lean#L975) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2615Value : ProductNode2615 = (word 1044008864 223219869 358262411 365144678 0 0 0 0)
@@ -21005,7 +21024,7 @@ theorem ProductNode2615Value : ProductNode2615 = (word 1044008864 223219869 3582
 
 ## `ProductNode2616Value`
 
-[AspisPinnedProductChunk34.lean:987](../lean/refine/AspisPinnedProductChunk34.lean#L987) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:990](../lean/refine/AspisPinnedProductChunk34.lean#L990) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2616Value : ProductNode2616 = (word 992606637 1451993596 558347080 1418841533 0 0 0 0)
@@ -21013,7 +21032,7 @@ theorem ProductNode2616Value : ProductNode2616 = (word 992606637 1451993596 5583
 
 ## `ProductNode2617Value`
 
-[AspisPinnedProductChunk34.lean:1002](../lean/refine/AspisPinnedProductChunk34.lean#L1002) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:1005](../lean/refine/AspisPinnedProductChunk34.lean#L1005) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2617Value : ProductNode2617 = (word 1 0 0 0 0 0 0 0)
@@ -21021,7 +21040,7 @@ theorem ProductNode2617Value : ProductNode2617 = (word 1 0 0 0 0 0 0 0)
 
 ## `ProductNode2618Value`
 
-[AspisPinnedProductChunk34.lean:1009](../lean/refine/AspisPinnedProductChunk34.lean#L1009) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:1012](../lean/refine/AspisPinnedProductChunk34.lean#L1012) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2618Value : ProductNode2618 = (word 1449623135 1466361356 280825075 47424324 0 0 0 0)
@@ -21029,7 +21048,7 @@ theorem ProductNode2618Value : ProductNode2618 = (word 1449623135 1466361356 280
 
 ## `ProductNode2619Value`
 
-[AspisPinnedProductChunk34.lean:1016](../lean/refine/AspisPinnedProductChunk34.lean#L1016) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:1019](../lean/refine/AspisPinnedProductChunk34.lean#L1019) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2619Value : ProductNode2619 = (word 1891420045 413190407 1093543573 967485479 0 0 0 0)
@@ -21037,7 +21056,7 @@ theorem ProductNode2619Value : ProductNode2619 = (word 1891420045 413190407 1093
 
 ## `ProductNode2620Value`
 
-[AspisPinnedProductChunk34.lean:1035](../lean/refine/AspisPinnedProductChunk34.lean#L1035) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:1038](../lean/refine/AspisPinnedProductChunk34.lean#L1038) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2620Value : ProductNode2620 = (word 1878325891 1489400243 763033618 692795947 0 0 0 0)
@@ -21045,7 +21064,7 @@ theorem ProductNode2620Value : ProductNode2620 = (word 1878325891 1489400243 763
 
 ## `ProductNode2621Value`
 
-[AspisPinnedProductChunk34.lean:1050](../lean/refine/AspisPinnedProductChunk34.lean#L1050) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:1053](../lean/refine/AspisPinnedProductChunk34.lean#L1053) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2621Value : ProductNode2621 = (word 1642823879 508049185 1344789884 582467857 0 0 0 0)
@@ -21053,7 +21072,7 @@ theorem ProductNode2621Value : ProductNode2621 = (word 1642823879 508049185 1344
 
 ## `ProductNode2622Value`
 
-[AspisPinnedProductChunk34.lean:1069](../lean/refine/AspisPinnedProductChunk34.lean#L1069) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:1072](../lean/refine/AspisPinnedProductChunk34.lean#L1072) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2622Value : ProductNode2622 = (word 711840449 1194646494 358326146 394908076 0 0 0 0)
@@ -21061,7 +21080,7 @@ theorem ProductNode2622Value : ProductNode2622 = (word 711840449 1194646494 3583
 
 ## `ProductNode2623Value`
 
-[AspisPinnedProductChunk34.lean:1084](../lean/refine/AspisPinnedProductChunk34.lean#L1084) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:1087](../lean/refine/AspisPinnedProductChunk34.lean#L1087) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2623Value : ProductNode2623 = (word 1147155043 1061912003 435197652 259675215 0 0 0 0)
@@ -21069,7 +21088,7 @@ theorem ProductNode2623Value : ProductNode2623 = (word 1147155043 1061912003 435
 
 ## `ProductNode2624Value`
 
-[AspisPinnedProductChunk34.lean:1103](../lean/refine/AspisPinnedProductChunk34.lean#L1103) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductChunk34.lean:1106](../lean/refine/AspisPinnedProductChunk34.lean#L1106) — unconditional bounded arithmetic/model certificate; one operation or one named predecessor. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductNode2624Value : ProductNode2624 = (word 1692965531 518673364 100768999 181265486 0 0 0 0)
@@ -21565,7 +21584,7 @@ theorem ProductNode2685Value : ProductNode2685 = (word 305334693 87280431 850435
 
 ## `ProductCircle0Coordinates`
 
-[AspisPinnedProductCircles.lean:16](../lean/refine/AspisPinnedProductCircles.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductCircles.lean:21](../lean/refine/AspisPinnedProductCircles.lean#L21) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCircle0Coordinates :
@@ -21574,7 +21593,7 @@ theorem ProductCircle0Coordinates :
 
 ## `ProductCircle1Coordinates`
 
-[AspisPinnedProductCircles.lean:23](../lean/refine/AspisPinnedProductCircles.lean#L23) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductCircles.lean:27](../lean/refine/AspisPinnedProductCircles.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCircle1Coordinates :
@@ -21583,7 +21602,7 @@ theorem ProductCircle1Coordinates :
 
 ## `pinned_product_circles_of_recorded`
 
-[AspisPinnedProductCircles.lean:30](../lean/refine/AspisPinnedProductCircles.lean#L30) — recorded-input reader projection under RecordedAgreement H; its local successful-view-read premise is discharged in the final product theorem. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductCircles.lean:33](../lean/refine/AspisPinnedProductCircles.lean#L33) — recorded-input reader projection under RecordedAgreement H; its local successful-view-read premise is discharged in the final product theorem. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem pinned_product_circles_of_recorded
@@ -21595,9 +21614,17 @@ theorem pinned_product_circles_of_recorded
     (view.circlePoints 1).val = (ProductNode1209,ProductNode1211)
 ```
 
+## `ProductOperatorContractionPreflight`
+
+[AspisPinnedProductContractionPreflight.lean:18](../lean/refine/AspisPinnedProductContractionPreflight.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem ProductOperatorContractionPreflight : scalarFactor Opening0Point (ProductOperatorFactor) = ProductNode0875
+```
+
 ## `ProductEq00Shape`
 
-[AspisPinnedProductEqs.lean:13](../lean/refine/AspisPinnedProductEqs.lean#L13) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:14](../lean/refine/AspisPinnedProductEqs.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq00Shape : eqw (RingHom.id WideExact) ProductRoundList 0 = ProductNode0011
@@ -21613,7 +21640,7 @@ theorem ProductEq01Shape : eqw (RingHom.id WideExact) ProductRoundList 1 = Produ
 
 ## `ProductEq02Shape`
 
-[AspisPinnedProductEqs.lean:21](../lean/refine/AspisPinnedProductEqs.lean#L21) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:20](../lean/refine/AspisPinnedProductEqs.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq02Shape : eqw (RingHom.id WideExact) ProductRoundList 2 = ProductNode0014
@@ -21621,7 +21648,7 @@ theorem ProductEq02Shape : eqw (RingHom.id WideExact) ProductRoundList 2 = Produ
 
 ## `ProductEq03Shape`
 
-[AspisPinnedProductEqs.lean:25](../lean/refine/AspisPinnedProductEqs.lean#L25) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:23](../lean/refine/AspisPinnedProductEqs.lean#L23) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq03Shape : eqw (RingHom.id WideExact) ProductRoundList 3 = ProductNode0015
@@ -21629,7 +21656,7 @@ theorem ProductEq03Shape : eqw (RingHom.id WideExact) ProductRoundList 3 = Produ
 
 ## `ProductEq04Shape`
 
-[AspisPinnedProductEqs.lean:29](../lean/refine/AspisPinnedProductEqs.lean#L29) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:26](../lean/refine/AspisPinnedProductEqs.lean#L26) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq04Shape : eqw (RingHom.id WideExact) ProductRoundList 4 = ProductNode0018
@@ -21637,7 +21664,7 @@ theorem ProductEq04Shape : eqw (RingHom.id WideExact) ProductRoundList 4 = Produ
 
 ## `ProductEq05Shape`
 
-[AspisPinnedProductEqs.lean:33](../lean/refine/AspisPinnedProductEqs.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:29](../lean/refine/AspisPinnedProductEqs.lean#L29) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq05Shape : eqw (RingHom.id WideExact) ProductRoundList 5 = ProductNode0019
@@ -21645,7 +21672,7 @@ theorem ProductEq05Shape : eqw (RingHom.id WideExact) ProductRoundList 5 = Produ
 
 ## `ProductEq06Shape`
 
-[AspisPinnedProductEqs.lean:37](../lean/refine/AspisPinnedProductEqs.lean#L37) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:32](../lean/refine/AspisPinnedProductEqs.lean#L32) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq06Shape : eqw (RingHom.id WideExact) ProductRoundList 6 = ProductNode0021
@@ -21653,7 +21680,7 @@ theorem ProductEq06Shape : eqw (RingHom.id WideExact) ProductRoundList 6 = Produ
 
 ## `ProductEq07Shape`
 
-[AspisPinnedProductEqs.lean:41](../lean/refine/AspisPinnedProductEqs.lean#L41) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:35](../lean/refine/AspisPinnedProductEqs.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq07Shape : eqw (RingHom.id WideExact) ProductRoundList 7 = ProductNode0022
@@ -21661,7 +21688,7 @@ theorem ProductEq07Shape : eqw (RingHom.id WideExact) ProductRoundList 7 = Produ
 
 ## `ProductEq08Shape`
 
-[AspisPinnedProductEqs.lean:45](../lean/refine/AspisPinnedProductEqs.lean#L45) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:38](../lean/refine/AspisPinnedProductEqs.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq08Shape : eqw (RingHom.id WideExact) ProductRoundList 8 = ProductNode0026
@@ -21669,7 +21696,7 @@ theorem ProductEq08Shape : eqw (RingHom.id WideExact) ProductRoundList 8 = Produ
 
 ## `ProductEq09Shape`
 
-[AspisPinnedProductEqs.lean:49](../lean/refine/AspisPinnedProductEqs.lean#L49) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:41](../lean/refine/AspisPinnedProductEqs.lean#L41) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq09Shape : eqw (RingHom.id WideExact) ProductRoundList 9 = ProductNode0027
@@ -21677,7 +21704,7 @@ theorem ProductEq09Shape : eqw (RingHom.id WideExact) ProductRoundList 9 = Produ
 
 ## `ProductEq10Shape`
 
-[AspisPinnedProductEqs.lean:53](../lean/refine/AspisPinnedProductEqs.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:44](../lean/refine/AspisPinnedProductEqs.lean#L44) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq10Shape : eqw (RingHom.id WideExact) ProductRoundList 10 = ProductNode0029
@@ -21685,7 +21712,7 @@ theorem ProductEq10Shape : eqw (RingHom.id WideExact) ProductRoundList 10 = Prod
 
 ## `ProductEq11Shape`
 
-[AspisPinnedProductEqs.lean:57](../lean/refine/AspisPinnedProductEqs.lean#L57) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:47](../lean/refine/AspisPinnedProductEqs.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq11Shape : eqw (RingHom.id WideExact) ProductRoundList 11 = ProductNode0030
@@ -21693,7 +21720,7 @@ theorem ProductEq11Shape : eqw (RingHom.id WideExact) ProductRoundList 11 = Prod
 
 ## `ProductEq12Shape`
 
-[AspisPinnedProductEqs.lean:61](../lean/refine/AspisPinnedProductEqs.lean#L61) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:50](../lean/refine/AspisPinnedProductEqs.lean#L50) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq12Shape : eqw (RingHom.id WideExact) ProductRoundList 12 = ProductNode0033
@@ -21701,7 +21728,7 @@ theorem ProductEq12Shape : eqw (RingHom.id WideExact) ProductRoundList 12 = Prod
 
 ## `ProductEq13Shape`
 
-[AspisPinnedProductEqs.lean:65](../lean/refine/AspisPinnedProductEqs.lean#L65) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:53](../lean/refine/AspisPinnedProductEqs.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq13Shape : eqw (RingHom.id WideExact) ProductRoundList 13 = ProductNode0034
@@ -21709,7 +21736,7 @@ theorem ProductEq13Shape : eqw (RingHom.id WideExact) ProductRoundList 13 = Prod
 
 ## `ProductEq14Shape`
 
-[AspisPinnedProductEqs.lean:69](../lean/refine/AspisPinnedProductEqs.lean#L69) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:56](../lean/refine/AspisPinnedProductEqs.lean#L56) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq14Shape : eqw (RingHom.id WideExact) ProductRoundList 14 = ProductNode0036
@@ -21717,7 +21744,7 @@ theorem ProductEq14Shape : eqw (RingHom.id WideExact) ProductRoundList 14 = Prod
 
 ## `ProductEq15Shape`
 
-[AspisPinnedProductEqs.lean:73](../lean/refine/AspisPinnedProductEqs.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:59](../lean/refine/AspisPinnedProductEqs.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq15Shape : eqw (RingHom.id WideExact) ProductRoundList 15 = ProductNode0037
@@ -21725,7 +21752,7 @@ theorem ProductEq15Shape : eqw (RingHom.id WideExact) ProductRoundList 15 = Prod
 
 ## `ProductEq16Shape`
 
-[AspisPinnedProductEqs.lean:77](../lean/refine/AspisPinnedProductEqs.lean#L77) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:62](../lean/refine/AspisPinnedProductEqs.lean#L62) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq16Shape : eqw (RingHom.id WideExact) ProductRoundList 16 = ProductNode0042
@@ -21733,7 +21760,7 @@ theorem ProductEq16Shape : eqw (RingHom.id WideExact) ProductRoundList 16 = Prod
 
 ## `ProductEq17Shape`
 
-[AspisPinnedProductEqs.lean:81](../lean/refine/AspisPinnedProductEqs.lean#L81) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:65](../lean/refine/AspisPinnedProductEqs.lean#L65) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq17Shape : eqw (RingHom.id WideExact) ProductRoundList 17 = ProductNode0043
@@ -21741,7 +21768,7 @@ theorem ProductEq17Shape : eqw (RingHom.id WideExact) ProductRoundList 17 = Prod
 
 ## `ProductEq18Shape`
 
-[AspisPinnedProductEqs.lean:85](../lean/refine/AspisPinnedProductEqs.lean#L85) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:68](../lean/refine/AspisPinnedProductEqs.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq18Shape : eqw (RingHom.id WideExact) ProductRoundList 18 = ProductNode0045
@@ -21749,7 +21776,7 @@ theorem ProductEq18Shape : eqw (RingHom.id WideExact) ProductRoundList 18 = Prod
 
 ## `ProductEq19Shape`
 
-[AspisPinnedProductEqs.lean:89](../lean/refine/AspisPinnedProductEqs.lean#L89) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:71](../lean/refine/AspisPinnedProductEqs.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq19Shape : eqw (RingHom.id WideExact) ProductRoundList 19 = ProductNode0046
@@ -21757,7 +21784,7 @@ theorem ProductEq19Shape : eqw (RingHom.id WideExact) ProductRoundList 19 = Prod
 
 ## `ProductEq20Shape`
 
-[AspisPinnedProductEqs.lean:93](../lean/refine/AspisPinnedProductEqs.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:74](../lean/refine/AspisPinnedProductEqs.lean#L74) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq20Shape : eqw (RingHom.id WideExact) ProductRoundList 20 = ProductNode0049
@@ -21765,7 +21792,7 @@ theorem ProductEq20Shape : eqw (RingHom.id WideExact) ProductRoundList 20 = Prod
 
 ## `ProductEq21Shape`
 
-[AspisPinnedProductEqs.lean:97](../lean/refine/AspisPinnedProductEqs.lean#L97) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:77](../lean/refine/AspisPinnedProductEqs.lean#L77) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq21Shape : eqw (RingHom.id WideExact) ProductRoundList 21 = ProductNode0050
@@ -21773,7 +21800,7 @@ theorem ProductEq21Shape : eqw (RingHom.id WideExact) ProductRoundList 21 = Prod
 
 ## `ProductEq22Shape`
 
-[AspisPinnedProductEqs.lean:101](../lean/refine/AspisPinnedProductEqs.lean#L101) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:80](../lean/refine/AspisPinnedProductEqs.lean#L80) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq22Shape : eqw (RingHom.id WideExact) ProductRoundList 22 = ProductNode0052
@@ -21781,7 +21808,7 @@ theorem ProductEq22Shape : eqw (RingHom.id WideExact) ProductRoundList 22 = Prod
 
 ## `ProductEq23Shape`
 
-[AspisPinnedProductEqs.lean:105](../lean/refine/AspisPinnedProductEqs.lean#L105) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:83](../lean/refine/AspisPinnedProductEqs.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq23Shape : eqw (RingHom.id WideExact) ProductRoundList 23 = ProductNode0053
@@ -21789,7 +21816,7 @@ theorem ProductEq23Shape : eqw (RingHom.id WideExact) ProductRoundList 23 = Prod
 
 ## `ProductEq24Shape`
 
-[AspisPinnedProductEqs.lean:109](../lean/refine/AspisPinnedProductEqs.lean#L109) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:86](../lean/refine/AspisPinnedProductEqs.lean#L86) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq24Shape : eqw (RingHom.id WideExact) ProductRoundList 24 = ProductNode0057
@@ -21797,7 +21824,7 @@ theorem ProductEq24Shape : eqw (RingHom.id WideExact) ProductRoundList 24 = Prod
 
 ## `ProductEq25Shape`
 
-[AspisPinnedProductEqs.lean:113](../lean/refine/AspisPinnedProductEqs.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:89](../lean/refine/AspisPinnedProductEqs.lean#L89) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq25Shape : eqw (RingHom.id WideExact) ProductRoundList 25 = ProductNode0058
@@ -21805,7 +21832,7 @@ theorem ProductEq25Shape : eqw (RingHom.id WideExact) ProductRoundList 25 = Prod
 
 ## `ProductEq26Shape`
 
-[AspisPinnedProductEqs.lean:117](../lean/refine/AspisPinnedProductEqs.lean#L117) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:92](../lean/refine/AspisPinnedProductEqs.lean#L92) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq26Shape : eqw (RingHom.id WideExact) ProductRoundList 26 = ProductNode0060
@@ -21813,7 +21840,7 @@ theorem ProductEq26Shape : eqw (RingHom.id WideExact) ProductRoundList 26 = Prod
 
 ## `ProductEq27Shape`
 
-[AspisPinnedProductEqs.lean:121](../lean/refine/AspisPinnedProductEqs.lean#L121) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:95](../lean/refine/AspisPinnedProductEqs.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq27Shape : eqw (RingHom.id WideExact) ProductRoundList 27 = ProductNode0061
@@ -21821,7 +21848,7 @@ theorem ProductEq27Shape : eqw (RingHom.id WideExact) ProductRoundList 27 = Prod
 
 ## `ProductEq28Shape`
 
-[AspisPinnedProductEqs.lean:125](../lean/refine/AspisPinnedProductEqs.lean#L125) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:98](../lean/refine/AspisPinnedProductEqs.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq28Shape : eqw (RingHom.id WideExact) ProductRoundList 28 = ProductNode0064
@@ -21829,7 +21856,7 @@ theorem ProductEq28Shape : eqw (RingHom.id WideExact) ProductRoundList 28 = Prod
 
 ## `ProductEq29Shape`
 
-[AspisPinnedProductEqs.lean:129](../lean/refine/AspisPinnedProductEqs.lean#L129) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:101](../lean/refine/AspisPinnedProductEqs.lean#L101) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq29Shape : eqw (RingHom.id WideExact) ProductRoundList 29 = ProductNode0065
@@ -21837,7 +21864,7 @@ theorem ProductEq29Shape : eqw (RingHom.id WideExact) ProductRoundList 29 = Prod
 
 ## `ProductEq30Shape`
 
-[AspisPinnedProductEqs.lean:133](../lean/refine/AspisPinnedProductEqs.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:104](../lean/refine/AspisPinnedProductEqs.lean#L104) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq30Shape : eqw (RingHom.id WideExact) ProductRoundList 30 = ProductNode0067
@@ -21845,7 +21872,7 @@ theorem ProductEq30Shape : eqw (RingHom.id WideExact) ProductRoundList 30 = Prod
 
 ## `ProductEq31Shape`
 
-[AspisPinnedProductEqs.lean:137](../lean/refine/AspisPinnedProductEqs.lean#L137) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:107](../lean/refine/AspisPinnedProductEqs.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq31Shape : eqw (RingHom.id WideExact) ProductRoundList 31 = ProductNode0068
@@ -21853,7 +21880,7 @@ theorem ProductEq31Shape : eqw (RingHom.id WideExact) ProductRoundList 31 = Prod
 
 ## `ProductEq32Shape`
 
-[AspisPinnedProductEqs.lean:141](../lean/refine/AspisPinnedProductEqs.lean#L141) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:110](../lean/refine/AspisPinnedProductEqs.lean#L110) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq32Shape : eqw (RingHom.id WideExact) ProductRoundList 32 = ProductNode0074
@@ -21861,7 +21888,7 @@ theorem ProductEq32Shape : eqw (RingHom.id WideExact) ProductRoundList 32 = Prod
 
 ## `ProductEq33Shape`
 
-[AspisPinnedProductEqs.lean:145](../lean/refine/AspisPinnedProductEqs.lean#L145) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:113](../lean/refine/AspisPinnedProductEqs.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq33Shape : eqw (RingHom.id WideExact) ProductRoundList 33 = ProductNode0075
@@ -21869,7 +21896,7 @@ theorem ProductEq33Shape : eqw (RingHom.id WideExact) ProductRoundList 33 = Prod
 
 ## `ProductEq34Shape`
 
-[AspisPinnedProductEqs.lean:149](../lean/refine/AspisPinnedProductEqs.lean#L149) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:116](../lean/refine/AspisPinnedProductEqs.lean#L116) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq34Shape : eqw (RingHom.id WideExact) ProductRoundList 34 = ProductNode0077
@@ -21877,7 +21904,7 @@ theorem ProductEq34Shape : eqw (RingHom.id WideExact) ProductRoundList 34 = Prod
 
 ## `ProductEq35Shape`
 
-[AspisPinnedProductEqs.lean:153](../lean/refine/AspisPinnedProductEqs.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:119](../lean/refine/AspisPinnedProductEqs.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq35Shape : eqw (RingHom.id WideExact) ProductRoundList 35 = ProductNode0078
@@ -21885,7 +21912,7 @@ theorem ProductEq35Shape : eqw (RingHom.id WideExact) ProductRoundList 35 = Prod
 
 ## `ProductEq36Shape`
 
-[AspisPinnedProductEqs.lean:157](../lean/refine/AspisPinnedProductEqs.lean#L157) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:122](../lean/refine/AspisPinnedProductEqs.lean#L122) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq36Shape : eqw (RingHom.id WideExact) ProductRoundList 36 = ProductNode0081
@@ -21893,7 +21920,7 @@ theorem ProductEq36Shape : eqw (RingHom.id WideExact) ProductRoundList 36 = Prod
 
 ## `ProductEq37Shape`
 
-[AspisPinnedProductEqs.lean:161](../lean/refine/AspisPinnedProductEqs.lean#L161) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:125](../lean/refine/AspisPinnedProductEqs.lean#L125) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq37Shape : eqw (RingHom.id WideExact) ProductRoundList 37 = ProductNode0082
@@ -21901,7 +21928,7 @@ theorem ProductEq37Shape : eqw (RingHom.id WideExact) ProductRoundList 37 = Prod
 
 ## `ProductEq38Shape`
 
-[AspisPinnedProductEqs.lean:165](../lean/refine/AspisPinnedProductEqs.lean#L165) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:128](../lean/refine/AspisPinnedProductEqs.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq38Shape : eqw (RingHom.id WideExact) ProductRoundList 38 = ProductNode0084
@@ -21909,7 +21936,7 @@ theorem ProductEq38Shape : eqw (RingHom.id WideExact) ProductRoundList 38 = Prod
 
 ## `ProductEq39Shape`
 
-[AspisPinnedProductEqs.lean:169](../lean/refine/AspisPinnedProductEqs.lean#L169) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:131](../lean/refine/AspisPinnedProductEqs.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq39Shape : eqw (RingHom.id WideExact) ProductRoundList 39 = ProductNode0085
@@ -21917,7 +21944,7 @@ theorem ProductEq39Shape : eqw (RingHom.id WideExact) ProductRoundList 39 = Prod
 
 ## `ProductEq40Shape`
 
-[AspisPinnedProductEqs.lean:173](../lean/refine/AspisPinnedProductEqs.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:134](../lean/refine/AspisPinnedProductEqs.lean#L134) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq40Shape : eqw (RingHom.id WideExact) ProductRoundList 40 = ProductNode0089
@@ -21925,7 +21952,7 @@ theorem ProductEq40Shape : eqw (RingHom.id WideExact) ProductRoundList 40 = Prod
 
 ## `ProductEq41Shape`
 
-[AspisPinnedProductEqs.lean:177](../lean/refine/AspisPinnedProductEqs.lean#L177) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:137](../lean/refine/AspisPinnedProductEqs.lean#L137) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq41Shape : eqw (RingHom.id WideExact) ProductRoundList 41 = ProductNode0090
@@ -21933,7 +21960,7 @@ theorem ProductEq41Shape : eqw (RingHom.id WideExact) ProductRoundList 41 = Prod
 
 ## `ProductEq42Shape`
 
-[AspisPinnedProductEqs.lean:181](../lean/refine/AspisPinnedProductEqs.lean#L181) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:140](../lean/refine/AspisPinnedProductEqs.lean#L140) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq42Shape : eqw (RingHom.id WideExact) ProductRoundList 42 = ProductNode0092
@@ -21941,7 +21968,7 @@ theorem ProductEq42Shape : eqw (RingHom.id WideExact) ProductRoundList 42 = Prod
 
 ## `ProductEq43Shape`
 
-[AspisPinnedProductEqs.lean:185](../lean/refine/AspisPinnedProductEqs.lean#L185) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:143](../lean/refine/AspisPinnedProductEqs.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq43Shape : eqw (RingHom.id WideExact) ProductRoundList 43 = ProductNode0093
@@ -21949,7 +21976,7 @@ theorem ProductEq43Shape : eqw (RingHom.id WideExact) ProductRoundList 43 = Prod
 
 ## `ProductEq44Shape`
 
-[AspisPinnedProductEqs.lean:189](../lean/refine/AspisPinnedProductEqs.lean#L189) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:146](../lean/refine/AspisPinnedProductEqs.lean#L146) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq44Shape : eqw (RingHom.id WideExact) ProductRoundList 44 = ProductNode0096
@@ -21957,7 +21984,7 @@ theorem ProductEq44Shape : eqw (RingHom.id WideExact) ProductRoundList 44 = Prod
 
 ## `ProductEq45Shape`
 
-[AspisPinnedProductEqs.lean:193](../lean/refine/AspisPinnedProductEqs.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:149](../lean/refine/AspisPinnedProductEqs.lean#L149) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq45Shape : eqw (RingHom.id WideExact) ProductRoundList 45 = ProductNode0097
@@ -21965,7 +21992,7 @@ theorem ProductEq45Shape : eqw (RingHom.id WideExact) ProductRoundList 45 = Prod
 
 ## `ProductEq46Shape`
 
-[AspisPinnedProductEqs.lean:197](../lean/refine/AspisPinnedProductEqs.lean#L197) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:152](../lean/refine/AspisPinnedProductEqs.lean#L152) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq46Shape : eqw (RingHom.id WideExact) ProductRoundList 46 = ProductNode0099
@@ -21973,7 +22000,7 @@ theorem ProductEq46Shape : eqw (RingHom.id WideExact) ProductRoundList 46 = Prod
 
 ## `ProductEq47Shape`
 
-[AspisPinnedProductEqs.lean:201](../lean/refine/AspisPinnedProductEqs.lean#L201) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:155](../lean/refine/AspisPinnedProductEqs.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq47Shape : eqw (RingHom.id WideExact) ProductRoundList 47 = ProductNode0100
@@ -21981,7 +22008,7 @@ theorem ProductEq47Shape : eqw (RingHom.id WideExact) ProductRoundList 47 = Prod
 
 ## `ProductEq48Shape`
 
-[AspisPinnedProductEqs.lean:205](../lean/refine/AspisPinnedProductEqs.lean#L205) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:158](../lean/refine/AspisPinnedProductEqs.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq48Shape : eqw (RingHom.id WideExact) ProductRoundList 48 = ProductNode0105
@@ -21989,7 +22016,7 @@ theorem ProductEq48Shape : eqw (RingHom.id WideExact) ProductRoundList 48 = Prod
 
 ## `ProductEq49Shape`
 
-[AspisPinnedProductEqs.lean:209](../lean/refine/AspisPinnedProductEqs.lean#L209) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:161](../lean/refine/AspisPinnedProductEqs.lean#L161) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq49Shape : eqw (RingHom.id WideExact) ProductRoundList 49 = ProductNode0106
@@ -21997,7 +22024,7 @@ theorem ProductEq49Shape : eqw (RingHom.id WideExact) ProductRoundList 49 = Prod
 
 ## `ProductEq50Shape`
 
-[AspisPinnedProductEqs.lean:213](../lean/refine/AspisPinnedProductEqs.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:164](../lean/refine/AspisPinnedProductEqs.lean#L164) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq50Shape : eqw (RingHom.id WideExact) ProductRoundList 50 = ProductNode0108
@@ -22005,7 +22032,7 @@ theorem ProductEq50Shape : eqw (RingHom.id WideExact) ProductRoundList 50 = Prod
 
 ## `ProductEq51Shape`
 
-[AspisPinnedProductEqs.lean:217](../lean/refine/AspisPinnedProductEqs.lean#L217) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:167](../lean/refine/AspisPinnedProductEqs.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq51Shape : eqw (RingHom.id WideExact) ProductRoundList 51 = ProductNode0109
@@ -22013,7 +22040,7 @@ theorem ProductEq51Shape : eqw (RingHom.id WideExact) ProductRoundList 51 = Prod
 
 ## `ProductEq52Shape`
 
-[AspisPinnedProductEqs.lean:221](../lean/refine/AspisPinnedProductEqs.lean#L221) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:170](../lean/refine/AspisPinnedProductEqs.lean#L170) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq52Shape : eqw (RingHom.id WideExact) ProductRoundList 52 = ProductNode0112
@@ -22021,7 +22048,7 @@ theorem ProductEq52Shape : eqw (RingHom.id WideExact) ProductRoundList 52 = Prod
 
 ## `ProductEq53Shape`
 
-[AspisPinnedProductEqs.lean:225](../lean/refine/AspisPinnedProductEqs.lean#L225) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:173](../lean/refine/AspisPinnedProductEqs.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq53Shape : eqw (RingHom.id WideExact) ProductRoundList 53 = ProductNode0113
@@ -22029,7 +22056,7 @@ theorem ProductEq53Shape : eqw (RingHom.id WideExact) ProductRoundList 53 = Prod
 
 ## `ProductEq54Shape`
 
-[AspisPinnedProductEqs.lean:229](../lean/refine/AspisPinnedProductEqs.lean#L229) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:176](../lean/refine/AspisPinnedProductEqs.lean#L176) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq54Shape : eqw (RingHom.id WideExact) ProductRoundList 54 = ProductNode0115
@@ -22037,7 +22064,7 @@ theorem ProductEq54Shape : eqw (RingHom.id WideExact) ProductRoundList 54 = Prod
 
 ## `ProductEq55Shape`
 
-[AspisPinnedProductEqs.lean:233](../lean/refine/AspisPinnedProductEqs.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:179](../lean/refine/AspisPinnedProductEqs.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq55Shape : eqw (RingHom.id WideExact) ProductRoundList 55 = ProductNode0116
@@ -22045,7 +22072,7 @@ theorem ProductEq55Shape : eqw (RingHom.id WideExact) ProductRoundList 55 = Prod
 
 ## `ProductEq56Shape`
 
-[AspisPinnedProductEqs.lean:237](../lean/refine/AspisPinnedProductEqs.lean#L237) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:182](../lean/refine/AspisPinnedProductEqs.lean#L182) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq56Shape : eqw (RingHom.id WideExact) ProductRoundList 56 = ProductNode0120
@@ -22053,7 +22080,7 @@ theorem ProductEq56Shape : eqw (RingHom.id WideExact) ProductRoundList 56 = Prod
 
 ## `ProductEq57Shape`
 
-[AspisPinnedProductEqs.lean:241](../lean/refine/AspisPinnedProductEqs.lean#L241) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:185](../lean/refine/AspisPinnedProductEqs.lean#L185) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq57Shape : eqw (RingHom.id WideExact) ProductRoundList 57 = ProductNode0121
@@ -22061,7 +22088,7 @@ theorem ProductEq57Shape : eqw (RingHom.id WideExact) ProductRoundList 57 = Prod
 
 ## `ProductEq58Shape`
 
-[AspisPinnedProductEqs.lean:245](../lean/refine/AspisPinnedProductEqs.lean#L245) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:188](../lean/refine/AspisPinnedProductEqs.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq58Shape : eqw (RingHom.id WideExact) ProductRoundList 58 = ProductNode0123
@@ -22069,7 +22096,7 @@ theorem ProductEq58Shape : eqw (RingHom.id WideExact) ProductRoundList 58 = Prod
 
 ## `ProductEq59Shape`
 
-[AspisPinnedProductEqs.lean:249](../lean/refine/AspisPinnedProductEqs.lean#L249) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:191](../lean/refine/AspisPinnedProductEqs.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq59Shape : eqw (RingHom.id WideExact) ProductRoundList 59 = ProductNode0124
@@ -22077,7 +22104,7 @@ theorem ProductEq59Shape : eqw (RingHom.id WideExact) ProductRoundList 59 = Prod
 
 ## `ProductEq60Shape`
 
-[AspisPinnedProductEqs.lean:253](../lean/refine/AspisPinnedProductEqs.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:194](../lean/refine/AspisPinnedProductEqs.lean#L194) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq60Shape : eqw (RingHom.id WideExact) ProductRoundList 60 = ProductNode0127
@@ -22085,7 +22112,7 @@ theorem ProductEq60Shape : eqw (RingHom.id WideExact) ProductRoundList 60 = Prod
 
 ## `ProductEq61Shape`
 
-[AspisPinnedProductEqs.lean:257](../lean/refine/AspisPinnedProductEqs.lean#L257) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:197](../lean/refine/AspisPinnedProductEqs.lean#L197) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq61Shape : eqw (RingHom.id WideExact) ProductRoundList 61 = ProductNode0128
@@ -22093,7 +22120,7 @@ theorem ProductEq61Shape : eqw (RingHom.id WideExact) ProductRoundList 61 = Prod
 
 ## `ProductEq62Shape`
 
-[AspisPinnedProductEqs.lean:261](../lean/refine/AspisPinnedProductEqs.lean#L261) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:200](../lean/refine/AspisPinnedProductEqs.lean#L200) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq62Shape : eqw (RingHom.id WideExact) ProductRoundList 62 = ProductNode0130
@@ -22101,7 +22128,7 @@ theorem ProductEq62Shape : eqw (RingHom.id WideExact) ProductRoundList 62 = Prod
 
 ## `ProductEq63Shape`
 
-[AspisPinnedProductEqs.lean:265](../lean/refine/AspisPinnedProductEqs.lean#L265) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:203](../lean/refine/AspisPinnedProductEqs.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEq63Shape : eqw (RingHom.id WideExact) ProductRoundList 63 = ProductNode0131
@@ -22109,7 +22136,7 @@ theorem ProductEq63Shape : eqw (RingHom.id WideExact) ProductRoundList 63 = Prod
 
 ## `ProductEqsShape`
 
-[AspisPinnedProductEqs.lean:270](../lean/refine/AspisPinnedProductEqs.lean#L270) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductEqs.lean:207](../lean/refine/AspisPinnedProductEqs.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductEqsShape : (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val) = ProductEqs
@@ -22146,9 +22173,409 @@ theorem product_digit_shape {E : Type} [Field E] (a b : E) (f : Fin 4 → E) :
         ((1-a)*(b*1)*f 2+(a*(b*1)*f 3+0))))
 ```
 
+## `product_fin2_val00`
+
+[AspisPinnedProductFiniteValues.lean:4](../lean/refine/AspisPinnedProductFiniteValues.lean#L4) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin2_val00 : (0 : Fin 2).val = 0
+```
+
+## `product_fin2_val01`
+
+[AspisPinnedProductFiniteValues.lean:6](../lean/refine/AspisPinnedProductFiniteValues.lean#L6) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin2_val01 : (1 : Fin 2).val = 1
+```
+
+## `product_fin4_val00`
+
+[AspisPinnedProductFiniteValues.lean:8](../lean/refine/AspisPinnedProductFiniteValues.lean#L8) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin4_val00 : (0 : Fin 4).val = 0
+```
+
+## `product_fin4_val01`
+
+[AspisPinnedProductFiniteValues.lean:10](../lean/refine/AspisPinnedProductFiniteValues.lean#L10) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin4_val01 : (1 : Fin 4).val = 1
+```
+
+## `product_fin4_val02`
+
+[AspisPinnedProductFiniteValues.lean:12](../lean/refine/AspisPinnedProductFiniteValues.lean#L12) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin4_val02 : (2 : Fin 4).val = 2
+```
+
+## `product_fin4_val03`
+
+[AspisPinnedProductFiniteValues.lean:14](../lean/refine/AspisPinnedProductFiniteValues.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin4_val03 : (3 : Fin 4).val = 3
+```
+
+## `product_fin5_val00`
+
+[AspisPinnedProductFiniteValues.lean:16](../lean/refine/AspisPinnedProductFiniteValues.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin5_val00 : (0 : Fin 5).val = 0
+```
+
+## `product_fin5_val01`
+
+[AspisPinnedProductFiniteValues.lean:18](../lean/refine/AspisPinnedProductFiniteValues.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin5_val01 : (1 : Fin 5).val = 1
+```
+
+## `product_fin5_val02`
+
+[AspisPinnedProductFiniteValues.lean:20](../lean/refine/AspisPinnedProductFiniteValues.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin5_val02 : (2 : Fin 5).val = 2
+```
+
+## `product_fin5_val03`
+
+[AspisPinnedProductFiniteValues.lean:22](../lean/refine/AspisPinnedProductFiniteValues.lean#L22) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin5_val03 : (3 : Fin 5).val = 3
+```
+
+## `product_fin5_val04`
+
+[AspisPinnedProductFiniteValues.lean:24](../lean/refine/AspisPinnedProductFiniteValues.lean#L24) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin5_val04 : (4 : Fin 5).val = 4
+```
+
+## `product_fin7_val00`
+
+[AspisPinnedProductFiniteValues.lean:26](../lean/refine/AspisPinnedProductFiniteValues.lean#L26) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin7_val00 : (0 : Fin 7).val = 0
+```
+
+## `product_fin7_val01`
+
+[AspisPinnedProductFiniteValues.lean:28](../lean/refine/AspisPinnedProductFiniteValues.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin7_val01 : (1 : Fin 7).val = 1
+```
+
+## `product_fin7_val02`
+
+[AspisPinnedProductFiniteValues.lean:30](../lean/refine/AspisPinnedProductFiniteValues.lean#L30) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin7_val02 : (2 : Fin 7).val = 2
+```
+
+## `product_fin7_val03`
+
+[AspisPinnedProductFiniteValues.lean:32](../lean/refine/AspisPinnedProductFiniteValues.lean#L32) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin7_val03 : (3 : Fin 7).val = 3
+```
+
+## `product_fin7_val04`
+
+[AspisPinnedProductFiniteValues.lean:34](../lean/refine/AspisPinnedProductFiniteValues.lean#L34) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin7_val04 : (4 : Fin 7).val = 4
+```
+
+## `product_fin7_val05`
+
+[AspisPinnedProductFiniteValues.lean:36](../lean/refine/AspisPinnedProductFiniteValues.lean#L36) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin7_val05 : (5 : Fin 7).val = 5
+```
+
+## `product_fin7_val06`
+
+[AspisPinnedProductFiniteValues.lean:38](../lean/refine/AspisPinnedProductFiniteValues.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin7_val06 : (6 : Fin 7).val = 6
+```
+
+## `product_fin10_val00`
+
+[AspisPinnedProductFiniteValues.lean:40](../lean/refine/AspisPinnedProductFiniteValues.lean#L40) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val00 : (0 : Fin 10).val = 0
+```
+
+## `product_fin10_val01`
+
+[AspisPinnedProductFiniteValues.lean:42](../lean/refine/AspisPinnedProductFiniteValues.lean#L42) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val01 : (1 : Fin 10).val = 1
+```
+
+## `product_fin10_val02`
+
+[AspisPinnedProductFiniteValues.lean:44](../lean/refine/AspisPinnedProductFiniteValues.lean#L44) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val02 : (2 : Fin 10).val = 2
+```
+
+## `product_fin10_val03`
+
+[AspisPinnedProductFiniteValues.lean:46](../lean/refine/AspisPinnedProductFiniteValues.lean#L46) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val03 : (3 : Fin 10).val = 3
+```
+
+## `product_fin10_val04`
+
+[AspisPinnedProductFiniteValues.lean:48](../lean/refine/AspisPinnedProductFiniteValues.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val04 : (4 : Fin 10).val = 4
+```
+
+## `product_fin10_val05`
+
+[AspisPinnedProductFiniteValues.lean:50](../lean/refine/AspisPinnedProductFiniteValues.lean#L50) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val05 : (5 : Fin 10).val = 5
+```
+
+## `product_fin10_val06`
+
+[AspisPinnedProductFiniteValues.lean:52](../lean/refine/AspisPinnedProductFiniteValues.lean#L52) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val06 : (6 : Fin 10).val = 6
+```
+
+## `product_fin10_val07`
+
+[AspisPinnedProductFiniteValues.lean:54](../lean/refine/AspisPinnedProductFiniteValues.lean#L54) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val07 : (7 : Fin 10).val = 7
+```
+
+## `product_fin10_val08`
+
+[AspisPinnedProductFiniteValues.lean:56](../lean/refine/AspisPinnedProductFiniteValues.lean#L56) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val08 : (8 : Fin 10).val = 8
+```
+
+## `product_fin10_val09`
+
+[AspisPinnedProductFiniteValues.lean:58](../lean/refine/AspisPinnedProductFiniteValues.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin10_val09 : (9 : Fin 10).val = 9
+```
+
+## `product_fin22_val00`
+
+[AspisPinnedProductFiniteValues.lean:60](../lean/refine/AspisPinnedProductFiniteValues.lean#L60) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val00 : (0 : Fin 22).val = 0
+```
+
+## `product_fin22_val01`
+
+[AspisPinnedProductFiniteValues.lean:62](../lean/refine/AspisPinnedProductFiniteValues.lean#L62) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val01 : (1 : Fin 22).val = 1
+```
+
+## `product_fin22_val02`
+
+[AspisPinnedProductFiniteValues.lean:64](../lean/refine/AspisPinnedProductFiniteValues.lean#L64) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val02 : (2 : Fin 22).val = 2
+```
+
+## `product_fin22_val03`
+
+[AspisPinnedProductFiniteValues.lean:66](../lean/refine/AspisPinnedProductFiniteValues.lean#L66) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val03 : (3 : Fin 22).val = 3
+```
+
+## `product_fin22_val04`
+
+[AspisPinnedProductFiniteValues.lean:68](../lean/refine/AspisPinnedProductFiniteValues.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val04 : (4 : Fin 22).val = 4
+```
+
+## `product_fin22_val05`
+
+[AspisPinnedProductFiniteValues.lean:70](../lean/refine/AspisPinnedProductFiniteValues.lean#L70) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val05 : (5 : Fin 22).val = 5
+```
+
+## `product_fin22_val06`
+
+[AspisPinnedProductFiniteValues.lean:72](../lean/refine/AspisPinnedProductFiniteValues.lean#L72) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val06 : (6 : Fin 22).val = 6
+```
+
+## `product_fin22_val07`
+
+[AspisPinnedProductFiniteValues.lean:74](../lean/refine/AspisPinnedProductFiniteValues.lean#L74) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val07 : (7 : Fin 22).val = 7
+```
+
+## `product_fin22_val08`
+
+[AspisPinnedProductFiniteValues.lean:76](../lean/refine/AspisPinnedProductFiniteValues.lean#L76) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val08 : (8 : Fin 22).val = 8
+```
+
+## `product_fin22_val09`
+
+[AspisPinnedProductFiniteValues.lean:78](../lean/refine/AspisPinnedProductFiniteValues.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val09 : (9 : Fin 22).val = 9
+```
+
+## `product_fin22_val10`
+
+[AspisPinnedProductFiniteValues.lean:80](../lean/refine/AspisPinnedProductFiniteValues.lean#L80) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val10 : (10 : Fin 22).val = 10
+```
+
+## `product_fin22_val11`
+
+[AspisPinnedProductFiniteValues.lean:82](../lean/refine/AspisPinnedProductFiniteValues.lean#L82) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val11 : (11 : Fin 22).val = 11
+```
+
+## `product_fin22_val12`
+
+[AspisPinnedProductFiniteValues.lean:84](../lean/refine/AspisPinnedProductFiniteValues.lean#L84) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val12 : (12 : Fin 22).val = 12
+```
+
+## `product_fin22_val13`
+
+[AspisPinnedProductFiniteValues.lean:86](../lean/refine/AspisPinnedProductFiniteValues.lean#L86) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val13 : (13 : Fin 22).val = 13
+```
+
+## `product_fin22_val14`
+
+[AspisPinnedProductFiniteValues.lean:88](../lean/refine/AspisPinnedProductFiniteValues.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val14 : (14 : Fin 22).val = 14
+```
+
+## `product_fin22_val15`
+
+[AspisPinnedProductFiniteValues.lean:90](../lean/refine/AspisPinnedProductFiniteValues.lean#L90) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val15 : (15 : Fin 22).val = 15
+```
+
+## `product_fin22_val16`
+
+[AspisPinnedProductFiniteValues.lean:92](../lean/refine/AspisPinnedProductFiniteValues.lean#L92) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val16 : (16 : Fin 22).val = 16
+```
+
+## `product_fin22_val17`
+
+[AspisPinnedProductFiniteValues.lean:94](../lean/refine/AspisPinnedProductFiniteValues.lean#L94) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val17 : (17 : Fin 22).val = 17
+```
+
+## `product_fin22_val18`
+
+[AspisPinnedProductFiniteValues.lean:96](../lean/refine/AspisPinnedProductFiniteValues.lean#L96) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val18 : (18 : Fin 22).val = 18
+```
+
+## `product_fin22_val19`
+
+[AspisPinnedProductFiniteValues.lean:98](../lean/refine/AspisPinnedProductFiniteValues.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val19 : (19 : Fin 22).val = 19
+```
+
+## `product_fin22_val20`
+
+[AspisPinnedProductFiniteValues.lean:100](../lean/refine/AspisPinnedProductFiniteValues.lean#L100) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val20 : (20 : Fin 22).val = 20
+```
+
+## `product_fin22_val21`
+
+[AspisPinnedProductFiniteValues.lean:102](../lean/refine/AspisPinnedProductFiniteValues.lean#L102) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_fin22_val21 : (21 : Fin 22).val = 21
+```
+
 ## `ProductGroup00Tail64`
 
-[AspisPinnedProductGroup00.lean:15](../lean/refine/AspisPinnedProductGroup00.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:16](../lean/refine/AspisPinnedProductGroup00.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail64 : product_segment ProductGroup00Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -22156,7 +22583,7 @@ theorem ProductGroup00Tail64 : product_segment ProductGroup00Vector 64 0 (by ome
 
 ## `ProductGroup00Tail63`
 
-[AspisPinnedProductGroup00.lean:18](../lean/refine/AspisPinnedProductGroup00.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:19](../lean/refine/AspisPinnedProductGroup00.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail63 : product_segment ProductGroup00Vector 63 1 (by omega) = ProductNode0132
@@ -22172,7 +22599,7 @@ theorem ProductGroup00Tail62 : product_segment ProductGroup00Vector 62 2 (by ome
 
 ## `ProductGroup00Tail61`
 
-[AspisPinnedProductGroup00.lean:28](../lean/refine/AspisPinnedProductGroup00.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:27](../lean/refine/AspisPinnedProductGroup00.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail61 : product_segment ProductGroup00Vector 61 3 (by omega) = ProductNode0134
@@ -22180,7 +22607,7 @@ theorem ProductGroup00Tail61 : product_segment ProductGroup00Vector 61 3 (by ome
 
 ## `ProductGroup00Tail60`
 
-[AspisPinnedProductGroup00.lean:33](../lean/refine/AspisPinnedProductGroup00.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:31](../lean/refine/AspisPinnedProductGroup00.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail60 : product_segment ProductGroup00Vector 60 4 (by omega) = ProductNode0135
@@ -22188,7 +22615,7 @@ theorem ProductGroup00Tail60 : product_segment ProductGroup00Vector 60 4 (by ome
 
 ## `ProductGroup00Tail59`
 
-[AspisPinnedProductGroup00.lean:38](../lean/refine/AspisPinnedProductGroup00.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:35](../lean/refine/AspisPinnedProductGroup00.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail59 : product_segment ProductGroup00Vector 59 5 (by omega) = ProductNode0136
@@ -22196,7 +22623,7 @@ theorem ProductGroup00Tail59 : product_segment ProductGroup00Vector 59 5 (by ome
 
 ## `ProductGroup00Tail58`
 
-[AspisPinnedProductGroup00.lean:43](../lean/refine/AspisPinnedProductGroup00.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:39](../lean/refine/AspisPinnedProductGroup00.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail58 : product_segment ProductGroup00Vector 58 6 (by omega) = ProductNode0137
@@ -22204,7 +22631,7 @@ theorem ProductGroup00Tail58 : product_segment ProductGroup00Vector 58 6 (by ome
 
 ## `ProductGroup00Tail57`
 
-[AspisPinnedProductGroup00.lean:48](../lean/refine/AspisPinnedProductGroup00.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:43](../lean/refine/AspisPinnedProductGroup00.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail57 : product_segment ProductGroup00Vector 57 7 (by omega) = ProductNode0138
@@ -22212,7 +22639,7 @@ theorem ProductGroup00Tail57 : product_segment ProductGroup00Vector 57 7 (by ome
 
 ## `ProductGroup00Tail56`
 
-[AspisPinnedProductGroup00.lean:53](../lean/refine/AspisPinnedProductGroup00.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:47](../lean/refine/AspisPinnedProductGroup00.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail56 : product_segment ProductGroup00Vector 56 8 (by omega) = ProductNode0139
@@ -22220,7 +22647,7 @@ theorem ProductGroup00Tail56 : product_segment ProductGroup00Vector 56 8 (by ome
 
 ## `ProductGroup00Tail55`
 
-[AspisPinnedProductGroup00.lean:58](../lean/refine/AspisPinnedProductGroup00.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:51](../lean/refine/AspisPinnedProductGroup00.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail55 : product_segment ProductGroup00Vector 55 9 (by omega) = ProductNode0140
@@ -22228,7 +22655,7 @@ theorem ProductGroup00Tail55 : product_segment ProductGroup00Vector 55 9 (by ome
 
 ## `ProductGroup00Tail54`
 
-[AspisPinnedProductGroup00.lean:63](../lean/refine/AspisPinnedProductGroup00.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:55](../lean/refine/AspisPinnedProductGroup00.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail54 : product_segment ProductGroup00Vector 54 10 (by omega) = ProductNode0141
@@ -22236,7 +22663,7 @@ theorem ProductGroup00Tail54 : product_segment ProductGroup00Vector 54 10 (by om
 
 ## `ProductGroup00Tail53`
 
-[AspisPinnedProductGroup00.lean:68](../lean/refine/AspisPinnedProductGroup00.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:59](../lean/refine/AspisPinnedProductGroup00.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail53 : product_segment ProductGroup00Vector 53 11 (by omega) = ProductNode0142
@@ -22244,7 +22671,7 @@ theorem ProductGroup00Tail53 : product_segment ProductGroup00Vector 53 11 (by om
 
 ## `ProductGroup00Tail52`
 
-[AspisPinnedProductGroup00.lean:73](../lean/refine/AspisPinnedProductGroup00.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:63](../lean/refine/AspisPinnedProductGroup00.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail52 : product_segment ProductGroup00Vector 52 12 (by omega) = ProductNode0143
@@ -22252,7 +22679,7 @@ theorem ProductGroup00Tail52 : product_segment ProductGroup00Vector 52 12 (by om
 
 ## `ProductGroup00Tail51`
 
-[AspisPinnedProductGroup00.lean:78](../lean/refine/AspisPinnedProductGroup00.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:67](../lean/refine/AspisPinnedProductGroup00.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail51 : product_segment ProductGroup00Vector 51 13 (by omega) = ProductNode0144
@@ -22260,7 +22687,7 @@ theorem ProductGroup00Tail51 : product_segment ProductGroup00Vector 51 13 (by om
 
 ## `ProductGroup00Tail50`
 
-[AspisPinnedProductGroup00.lean:83](../lean/refine/AspisPinnedProductGroup00.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:71](../lean/refine/AspisPinnedProductGroup00.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail50 : product_segment ProductGroup00Vector 50 14 (by omega) = ProductNode0145
@@ -22268,7 +22695,7 @@ theorem ProductGroup00Tail50 : product_segment ProductGroup00Vector 50 14 (by om
 
 ## `ProductGroup00Tail49`
 
-[AspisPinnedProductGroup00.lean:88](../lean/refine/AspisPinnedProductGroup00.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:75](../lean/refine/AspisPinnedProductGroup00.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail49 : product_segment ProductGroup00Vector 49 15 (by omega) = ProductNode0146
@@ -22276,7 +22703,7 @@ theorem ProductGroup00Tail49 : product_segment ProductGroup00Vector 49 15 (by om
 
 ## `ProductGroup00Tail48`
 
-[AspisPinnedProductGroup00.lean:93](../lean/refine/AspisPinnedProductGroup00.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:79](../lean/refine/AspisPinnedProductGroup00.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail48 : product_segment ProductGroup00Vector 48 16 (by omega) = ProductNode0147
@@ -22284,7 +22711,7 @@ theorem ProductGroup00Tail48 : product_segment ProductGroup00Vector 48 16 (by om
 
 ## `ProductGroup00Tail47`
 
-[AspisPinnedProductGroup00.lean:98](../lean/refine/AspisPinnedProductGroup00.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:83](../lean/refine/AspisPinnedProductGroup00.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail47 : product_segment ProductGroup00Vector 47 17 (by omega) = ProductNode0148
@@ -22292,7 +22719,7 @@ theorem ProductGroup00Tail47 : product_segment ProductGroup00Vector 47 17 (by om
 
 ## `ProductGroup00Tail46`
 
-[AspisPinnedProductGroup00.lean:103](../lean/refine/AspisPinnedProductGroup00.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:87](../lean/refine/AspisPinnedProductGroup00.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail46 : product_segment ProductGroup00Vector 46 18 (by omega) = ProductNode0149
@@ -22300,7 +22727,7 @@ theorem ProductGroup00Tail46 : product_segment ProductGroup00Vector 46 18 (by om
 
 ## `ProductGroup00Tail45`
 
-[AspisPinnedProductGroup00.lean:108](../lean/refine/AspisPinnedProductGroup00.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:91](../lean/refine/AspisPinnedProductGroup00.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail45 : product_segment ProductGroup00Vector 45 19 (by omega) = ProductNode0150
@@ -22308,7 +22735,7 @@ theorem ProductGroup00Tail45 : product_segment ProductGroup00Vector 45 19 (by om
 
 ## `ProductGroup00Tail44`
 
-[AspisPinnedProductGroup00.lean:113](../lean/refine/AspisPinnedProductGroup00.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:95](../lean/refine/AspisPinnedProductGroup00.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail44 : product_segment ProductGroup00Vector 44 20 (by omega) = ProductNode0151
@@ -22316,7 +22743,7 @@ theorem ProductGroup00Tail44 : product_segment ProductGroup00Vector 44 20 (by om
 
 ## `ProductGroup00Tail43`
 
-[AspisPinnedProductGroup00.lean:118](../lean/refine/AspisPinnedProductGroup00.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:99](../lean/refine/AspisPinnedProductGroup00.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail43 : product_segment ProductGroup00Vector 43 21 (by omega) = ProductNode0152
@@ -22324,7 +22751,7 @@ theorem ProductGroup00Tail43 : product_segment ProductGroup00Vector 43 21 (by om
 
 ## `ProductGroup00Tail42`
 
-[AspisPinnedProductGroup00.lean:123](../lean/refine/AspisPinnedProductGroup00.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:103](../lean/refine/AspisPinnedProductGroup00.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail42 : product_segment ProductGroup00Vector 42 22 (by omega) = ProductNode0153
@@ -22332,7 +22759,7 @@ theorem ProductGroup00Tail42 : product_segment ProductGroup00Vector 42 22 (by om
 
 ## `ProductGroup00Tail41`
 
-[AspisPinnedProductGroup00.lean:128](../lean/refine/AspisPinnedProductGroup00.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:107](../lean/refine/AspisPinnedProductGroup00.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail41 : product_segment ProductGroup00Vector 41 23 (by omega) = ProductNode0154
@@ -22340,7 +22767,7 @@ theorem ProductGroup00Tail41 : product_segment ProductGroup00Vector 41 23 (by om
 
 ## `ProductGroup00Tail40`
 
-[AspisPinnedProductGroup00.lean:133](../lean/refine/AspisPinnedProductGroup00.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:111](../lean/refine/AspisPinnedProductGroup00.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail40 : product_segment ProductGroup00Vector 40 24 (by omega) = ProductNode0155
@@ -22348,7 +22775,7 @@ theorem ProductGroup00Tail40 : product_segment ProductGroup00Vector 40 24 (by om
 
 ## `ProductGroup00Tail39`
 
-[AspisPinnedProductGroup00.lean:138](../lean/refine/AspisPinnedProductGroup00.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:115](../lean/refine/AspisPinnedProductGroup00.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail39 : product_segment ProductGroup00Vector 39 25 (by omega) = ProductNode0156
@@ -22356,7 +22783,7 @@ theorem ProductGroup00Tail39 : product_segment ProductGroup00Vector 39 25 (by om
 
 ## `ProductGroup00Tail38`
 
-[AspisPinnedProductGroup00.lean:143](../lean/refine/AspisPinnedProductGroup00.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:119](../lean/refine/AspisPinnedProductGroup00.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail38 : product_segment ProductGroup00Vector 38 26 (by omega) = ProductNode0157
@@ -22364,7 +22791,7 @@ theorem ProductGroup00Tail38 : product_segment ProductGroup00Vector 38 26 (by om
 
 ## `ProductGroup00Tail37`
 
-[AspisPinnedProductGroup00.lean:148](../lean/refine/AspisPinnedProductGroup00.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:123](../lean/refine/AspisPinnedProductGroup00.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail37 : product_segment ProductGroup00Vector 37 27 (by omega) = ProductNode0158
@@ -22372,7 +22799,7 @@ theorem ProductGroup00Tail37 : product_segment ProductGroup00Vector 37 27 (by om
 
 ## `ProductGroup00Tail36`
 
-[AspisPinnedProductGroup00.lean:153](../lean/refine/AspisPinnedProductGroup00.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:127](../lean/refine/AspisPinnedProductGroup00.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail36 : product_segment ProductGroup00Vector 36 28 (by omega) = ProductNode0159
@@ -22380,7 +22807,7 @@ theorem ProductGroup00Tail36 : product_segment ProductGroup00Vector 36 28 (by om
 
 ## `ProductGroup00Tail35`
 
-[AspisPinnedProductGroup00.lean:158](../lean/refine/AspisPinnedProductGroup00.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:131](../lean/refine/AspisPinnedProductGroup00.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail35 : product_segment ProductGroup00Vector 35 29 (by omega) = ProductNode0160
@@ -22388,7 +22815,7 @@ theorem ProductGroup00Tail35 : product_segment ProductGroup00Vector 35 29 (by om
 
 ## `ProductGroup00Tail34`
 
-[AspisPinnedProductGroup00.lean:163](../lean/refine/AspisPinnedProductGroup00.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:135](../lean/refine/AspisPinnedProductGroup00.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail34 : product_segment ProductGroup00Vector 34 30 (by omega) = ProductNode0161
@@ -22396,7 +22823,7 @@ theorem ProductGroup00Tail34 : product_segment ProductGroup00Vector 34 30 (by om
 
 ## `ProductGroup00Tail33`
 
-[AspisPinnedProductGroup00.lean:168](../lean/refine/AspisPinnedProductGroup00.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:139](../lean/refine/AspisPinnedProductGroup00.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail33 : product_segment ProductGroup00Vector 33 31 (by omega) = ProductNode0162
@@ -22404,7 +22831,7 @@ theorem ProductGroup00Tail33 : product_segment ProductGroup00Vector 33 31 (by om
 
 ## `ProductGroup00Tail32`
 
-[AspisPinnedProductGroup00.lean:173](../lean/refine/AspisPinnedProductGroup00.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:143](../lean/refine/AspisPinnedProductGroup00.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail32 : product_segment ProductGroup00Vector 32 32 (by omega) = ProductNode0163
@@ -22412,7 +22839,7 @@ theorem ProductGroup00Tail32 : product_segment ProductGroup00Vector 32 32 (by om
 
 ## `ProductGroup00Tail31`
 
-[AspisPinnedProductGroup00.lean:178](../lean/refine/AspisPinnedProductGroup00.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:147](../lean/refine/AspisPinnedProductGroup00.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail31 : product_segment ProductGroup00Vector 31 33 (by omega) = ProductNode0164
@@ -22420,7 +22847,7 @@ theorem ProductGroup00Tail31 : product_segment ProductGroup00Vector 31 33 (by om
 
 ## `ProductGroup00Tail30`
 
-[AspisPinnedProductGroup00.lean:183](../lean/refine/AspisPinnedProductGroup00.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:151](../lean/refine/AspisPinnedProductGroup00.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail30 : product_segment ProductGroup00Vector 30 34 (by omega) = ProductNode0165
@@ -22428,7 +22855,7 @@ theorem ProductGroup00Tail30 : product_segment ProductGroup00Vector 30 34 (by om
 
 ## `ProductGroup00Tail29`
 
-[AspisPinnedProductGroup00.lean:188](../lean/refine/AspisPinnedProductGroup00.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:155](../lean/refine/AspisPinnedProductGroup00.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail29 : product_segment ProductGroup00Vector 29 35 (by omega) = ProductNode0166
@@ -22436,7 +22863,7 @@ theorem ProductGroup00Tail29 : product_segment ProductGroup00Vector 29 35 (by om
 
 ## `ProductGroup00Tail28`
 
-[AspisPinnedProductGroup00.lean:193](../lean/refine/AspisPinnedProductGroup00.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:159](../lean/refine/AspisPinnedProductGroup00.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail28 : product_segment ProductGroup00Vector 28 36 (by omega) = ProductNode0167
@@ -22444,7 +22871,7 @@ theorem ProductGroup00Tail28 : product_segment ProductGroup00Vector 28 36 (by om
 
 ## `ProductGroup00Tail27`
 
-[AspisPinnedProductGroup00.lean:198](../lean/refine/AspisPinnedProductGroup00.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:163](../lean/refine/AspisPinnedProductGroup00.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail27 : product_segment ProductGroup00Vector 27 37 (by omega) = ProductNode0168
@@ -22452,7 +22879,7 @@ theorem ProductGroup00Tail27 : product_segment ProductGroup00Vector 27 37 (by om
 
 ## `ProductGroup00Tail26`
 
-[AspisPinnedProductGroup00.lean:203](../lean/refine/AspisPinnedProductGroup00.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:167](../lean/refine/AspisPinnedProductGroup00.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail26 : product_segment ProductGroup00Vector 26 38 (by omega) = ProductNode0169
@@ -22460,7 +22887,7 @@ theorem ProductGroup00Tail26 : product_segment ProductGroup00Vector 26 38 (by om
 
 ## `ProductGroup00Tail25`
 
-[AspisPinnedProductGroup00.lean:208](../lean/refine/AspisPinnedProductGroup00.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:171](../lean/refine/AspisPinnedProductGroup00.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail25 : product_segment ProductGroup00Vector 25 39 (by omega) = ProductNode0170
@@ -22468,7 +22895,7 @@ theorem ProductGroup00Tail25 : product_segment ProductGroup00Vector 25 39 (by om
 
 ## `ProductGroup00Tail24`
 
-[AspisPinnedProductGroup00.lean:213](../lean/refine/AspisPinnedProductGroup00.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:175](../lean/refine/AspisPinnedProductGroup00.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail24 : product_segment ProductGroup00Vector 24 40 (by omega) = ProductNode0171
@@ -22476,7 +22903,7 @@ theorem ProductGroup00Tail24 : product_segment ProductGroup00Vector 24 40 (by om
 
 ## `ProductGroup00Tail23`
 
-[AspisPinnedProductGroup00.lean:218](../lean/refine/AspisPinnedProductGroup00.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:179](../lean/refine/AspisPinnedProductGroup00.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail23 : product_segment ProductGroup00Vector 23 41 (by omega) = ProductNode0172
@@ -22484,7 +22911,7 @@ theorem ProductGroup00Tail23 : product_segment ProductGroup00Vector 23 41 (by om
 
 ## `ProductGroup00Tail22`
 
-[AspisPinnedProductGroup00.lean:223](../lean/refine/AspisPinnedProductGroup00.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:183](../lean/refine/AspisPinnedProductGroup00.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail22 : product_segment ProductGroup00Vector 22 42 (by omega) = ProductNode0173
@@ -22492,7 +22919,7 @@ theorem ProductGroup00Tail22 : product_segment ProductGroup00Vector 22 42 (by om
 
 ## `ProductGroup00Tail21`
 
-[AspisPinnedProductGroup00.lean:228](../lean/refine/AspisPinnedProductGroup00.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:187](../lean/refine/AspisPinnedProductGroup00.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail21 : product_segment ProductGroup00Vector 21 43 (by omega) = ProductNode0174
@@ -22500,7 +22927,7 @@ theorem ProductGroup00Tail21 : product_segment ProductGroup00Vector 21 43 (by om
 
 ## `ProductGroup00Tail20`
 
-[AspisPinnedProductGroup00.lean:233](../lean/refine/AspisPinnedProductGroup00.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:191](../lean/refine/AspisPinnedProductGroup00.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail20 : product_segment ProductGroup00Vector 20 44 (by omega) = ProductNode0175
@@ -22508,7 +22935,7 @@ theorem ProductGroup00Tail20 : product_segment ProductGroup00Vector 20 44 (by om
 
 ## `ProductGroup00Tail19`
 
-[AspisPinnedProductGroup00.lean:238](../lean/refine/AspisPinnedProductGroup00.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:195](../lean/refine/AspisPinnedProductGroup00.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail19 : product_segment ProductGroup00Vector 19 45 (by omega) = ProductNode0176
@@ -22516,7 +22943,7 @@ theorem ProductGroup00Tail19 : product_segment ProductGroup00Vector 19 45 (by om
 
 ## `ProductGroup00Tail18`
 
-[AspisPinnedProductGroup00.lean:243](../lean/refine/AspisPinnedProductGroup00.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:199](../lean/refine/AspisPinnedProductGroup00.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail18 : product_segment ProductGroup00Vector 18 46 (by omega) = ProductNode0177
@@ -22524,7 +22951,7 @@ theorem ProductGroup00Tail18 : product_segment ProductGroup00Vector 18 46 (by om
 
 ## `ProductGroup00Tail17`
 
-[AspisPinnedProductGroup00.lean:248](../lean/refine/AspisPinnedProductGroup00.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:203](../lean/refine/AspisPinnedProductGroup00.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail17 : product_segment ProductGroup00Vector 17 47 (by omega) = ProductNode0178
@@ -22532,7 +22959,7 @@ theorem ProductGroup00Tail17 : product_segment ProductGroup00Vector 17 47 (by om
 
 ## `ProductGroup00Tail16`
 
-[AspisPinnedProductGroup00.lean:253](../lean/refine/AspisPinnedProductGroup00.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:207](../lean/refine/AspisPinnedProductGroup00.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail16 : product_segment ProductGroup00Vector 16 48 (by omega) = ProductNode0179
@@ -22540,7 +22967,7 @@ theorem ProductGroup00Tail16 : product_segment ProductGroup00Vector 16 48 (by om
 
 ## `ProductGroup00Tail15`
 
-[AspisPinnedProductGroup00.lean:258](../lean/refine/AspisPinnedProductGroup00.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:211](../lean/refine/AspisPinnedProductGroup00.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail15 : product_segment ProductGroup00Vector 15 49 (by omega) = ProductNode0180
@@ -22548,7 +22975,7 @@ theorem ProductGroup00Tail15 : product_segment ProductGroup00Vector 15 49 (by om
 
 ## `ProductGroup00Tail14`
 
-[AspisPinnedProductGroup00.lean:263](../lean/refine/AspisPinnedProductGroup00.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:215](../lean/refine/AspisPinnedProductGroup00.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail14 : product_segment ProductGroup00Vector 14 50 (by omega) = ProductNode0181
@@ -22556,7 +22983,7 @@ theorem ProductGroup00Tail14 : product_segment ProductGroup00Vector 14 50 (by om
 
 ## `ProductGroup00Tail13`
 
-[AspisPinnedProductGroup00.lean:268](../lean/refine/AspisPinnedProductGroup00.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:219](../lean/refine/AspisPinnedProductGroup00.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail13 : product_segment ProductGroup00Vector 13 51 (by omega) = ProductNode0182
@@ -22564,7 +22991,7 @@ theorem ProductGroup00Tail13 : product_segment ProductGroup00Vector 13 51 (by om
 
 ## `ProductGroup00Tail12`
 
-[AspisPinnedProductGroup00.lean:273](../lean/refine/AspisPinnedProductGroup00.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:223](../lean/refine/AspisPinnedProductGroup00.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail12 : product_segment ProductGroup00Vector 12 52 (by omega) = ProductNode0183
@@ -22572,7 +22999,7 @@ theorem ProductGroup00Tail12 : product_segment ProductGroup00Vector 12 52 (by om
 
 ## `ProductGroup00Tail11`
 
-[AspisPinnedProductGroup00.lean:278](../lean/refine/AspisPinnedProductGroup00.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:227](../lean/refine/AspisPinnedProductGroup00.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail11 : product_segment ProductGroup00Vector 11 53 (by omega) = ProductNode0184
@@ -22580,7 +23007,7 @@ theorem ProductGroup00Tail11 : product_segment ProductGroup00Vector 11 53 (by om
 
 ## `ProductGroup00Tail10`
 
-[AspisPinnedProductGroup00.lean:283](../lean/refine/AspisPinnedProductGroup00.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:231](../lean/refine/AspisPinnedProductGroup00.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail10 : product_segment ProductGroup00Vector 10 54 (by omega) = ProductNode0185
@@ -22588,7 +23015,7 @@ theorem ProductGroup00Tail10 : product_segment ProductGroup00Vector 10 54 (by om
 
 ## `ProductGroup00Tail09`
 
-[AspisPinnedProductGroup00.lean:288](../lean/refine/AspisPinnedProductGroup00.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:235](../lean/refine/AspisPinnedProductGroup00.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail09 : product_segment ProductGroup00Vector 9 55 (by omega) = ProductNode0186
@@ -22596,7 +23023,7 @@ theorem ProductGroup00Tail09 : product_segment ProductGroup00Vector 9 55 (by ome
 
 ## `ProductGroup00Tail08`
 
-[AspisPinnedProductGroup00.lean:293](../lean/refine/AspisPinnedProductGroup00.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:239](../lean/refine/AspisPinnedProductGroup00.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail08 : product_segment ProductGroup00Vector 8 56 (by omega) = ProductNode0187
@@ -22604,7 +23031,7 @@ theorem ProductGroup00Tail08 : product_segment ProductGroup00Vector 8 56 (by ome
 
 ## `ProductGroup00Tail07`
 
-[AspisPinnedProductGroup00.lean:298](../lean/refine/AspisPinnedProductGroup00.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:243](../lean/refine/AspisPinnedProductGroup00.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail07 : product_segment ProductGroup00Vector 7 57 (by omega) = ProductNode0188
@@ -22612,7 +23039,7 @@ theorem ProductGroup00Tail07 : product_segment ProductGroup00Vector 7 57 (by ome
 
 ## `ProductGroup00Tail06`
 
-[AspisPinnedProductGroup00.lean:303](../lean/refine/AspisPinnedProductGroup00.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:247](../lean/refine/AspisPinnedProductGroup00.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail06 : product_segment ProductGroup00Vector 6 58 (by omega) = ProductNode0189
@@ -22620,7 +23047,7 @@ theorem ProductGroup00Tail06 : product_segment ProductGroup00Vector 6 58 (by ome
 
 ## `ProductGroup00Tail05`
 
-[AspisPinnedProductGroup00.lean:308](../lean/refine/AspisPinnedProductGroup00.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:251](../lean/refine/AspisPinnedProductGroup00.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail05 : product_segment ProductGroup00Vector 5 59 (by omega) = ProductNode0190
@@ -22628,7 +23055,7 @@ theorem ProductGroup00Tail05 : product_segment ProductGroup00Vector 5 59 (by ome
 
 ## `ProductGroup00Tail04`
 
-[AspisPinnedProductGroup00.lean:313](../lean/refine/AspisPinnedProductGroup00.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:255](../lean/refine/AspisPinnedProductGroup00.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail04 : product_segment ProductGroup00Vector 4 60 (by omega) = ProductNode0191
@@ -22636,7 +23063,7 @@ theorem ProductGroup00Tail04 : product_segment ProductGroup00Vector 4 60 (by ome
 
 ## `ProductGroup00Tail03`
 
-[AspisPinnedProductGroup00.lean:318](../lean/refine/AspisPinnedProductGroup00.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:259](../lean/refine/AspisPinnedProductGroup00.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail03 : product_segment ProductGroup00Vector 3 61 (by omega) = ProductNode0192
@@ -22644,7 +23071,7 @@ theorem ProductGroup00Tail03 : product_segment ProductGroup00Vector 3 61 (by ome
 
 ## `ProductGroup00Tail02`
 
-[AspisPinnedProductGroup00.lean:323](../lean/refine/AspisPinnedProductGroup00.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:263](../lean/refine/AspisPinnedProductGroup00.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail02 : product_segment ProductGroup00Vector 2 62 (by omega) = ProductNode0193
@@ -22652,7 +23079,7 @@ theorem ProductGroup00Tail02 : product_segment ProductGroup00Vector 2 62 (by ome
 
 ## `ProductGroup00Tail01`
 
-[AspisPinnedProductGroup00.lean:328](../lean/refine/AspisPinnedProductGroup00.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:267](../lean/refine/AspisPinnedProductGroup00.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail01 : product_segment ProductGroup00Vector 1 63 (by omega) = ProductNode0194
@@ -22660,7 +23087,7 @@ theorem ProductGroup00Tail01 : product_segment ProductGroup00Vector 1 63 (by ome
 
 ## `ProductGroup00Tail00`
 
-[AspisPinnedProductGroup00.lean:333](../lean/refine/AspisPinnedProductGroup00.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup00.lean:271](../lean/refine/AspisPinnedProductGroup00.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup00Tail00 : product_segment ProductGroup00Vector 0 64 (by omega) = ProductNode0195
@@ -22668,7 +23095,7 @@ theorem ProductGroup00Tail00 : product_segment ProductGroup00Vector 0 64 (by ome
 
 ## `ProductGroup01Tail64`
 
-[AspisPinnedProductGroup01.lean:15](../lean/refine/AspisPinnedProductGroup01.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:16](../lean/refine/AspisPinnedProductGroup01.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail64 : product_segment ProductGroup01Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -22676,7 +23103,7 @@ theorem ProductGroup01Tail64 : product_segment ProductGroup01Vector 64 0 (by ome
 
 ## `ProductGroup01Tail63`
 
-[AspisPinnedProductGroup01.lean:18](../lean/refine/AspisPinnedProductGroup01.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:19](../lean/refine/AspisPinnedProductGroup01.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail63 : product_segment ProductGroup01Vector 63 1 (by omega) = ProductNode0132
@@ -22692,7 +23119,7 @@ theorem ProductGroup01Tail62 : product_segment ProductGroup01Vector 62 2 (by ome
 
 ## `ProductGroup01Tail61`
 
-[AspisPinnedProductGroup01.lean:28](../lean/refine/AspisPinnedProductGroup01.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:27](../lean/refine/AspisPinnedProductGroup01.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail61 : product_segment ProductGroup01Vector 61 3 (by omega) = ProductNode0134
@@ -22700,7 +23127,7 @@ theorem ProductGroup01Tail61 : product_segment ProductGroup01Vector 61 3 (by ome
 
 ## `ProductGroup01Tail60`
 
-[AspisPinnedProductGroup01.lean:33](../lean/refine/AspisPinnedProductGroup01.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:31](../lean/refine/AspisPinnedProductGroup01.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail60 : product_segment ProductGroup01Vector 60 4 (by omega) = ProductNode0135
@@ -22708,7 +23135,7 @@ theorem ProductGroup01Tail60 : product_segment ProductGroup01Vector 60 4 (by ome
 
 ## `ProductGroup01Tail59`
 
-[AspisPinnedProductGroup01.lean:38](../lean/refine/AspisPinnedProductGroup01.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:35](../lean/refine/AspisPinnedProductGroup01.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail59 : product_segment ProductGroup01Vector 59 5 (by omega) = ProductNode0136
@@ -22716,7 +23143,7 @@ theorem ProductGroup01Tail59 : product_segment ProductGroup01Vector 59 5 (by ome
 
 ## `ProductGroup01Tail58`
 
-[AspisPinnedProductGroup01.lean:43](../lean/refine/AspisPinnedProductGroup01.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:39](../lean/refine/AspisPinnedProductGroup01.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail58 : product_segment ProductGroup01Vector 58 6 (by omega) = ProductNode0137
@@ -22724,7 +23151,7 @@ theorem ProductGroup01Tail58 : product_segment ProductGroup01Vector 58 6 (by ome
 
 ## `ProductGroup01Tail57`
 
-[AspisPinnedProductGroup01.lean:48](../lean/refine/AspisPinnedProductGroup01.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:43](../lean/refine/AspisPinnedProductGroup01.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail57 : product_segment ProductGroup01Vector 57 7 (by omega) = ProductNode0138
@@ -22732,7 +23159,7 @@ theorem ProductGroup01Tail57 : product_segment ProductGroup01Vector 57 7 (by ome
 
 ## `ProductGroup01Tail56`
 
-[AspisPinnedProductGroup01.lean:53](../lean/refine/AspisPinnedProductGroup01.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:47](../lean/refine/AspisPinnedProductGroup01.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail56 : product_segment ProductGroup01Vector 56 8 (by omega) = ProductNode0139
@@ -22740,7 +23167,7 @@ theorem ProductGroup01Tail56 : product_segment ProductGroup01Vector 56 8 (by ome
 
 ## `ProductGroup01Tail55`
 
-[AspisPinnedProductGroup01.lean:58](../lean/refine/AspisPinnedProductGroup01.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:51](../lean/refine/AspisPinnedProductGroup01.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail55 : product_segment ProductGroup01Vector 55 9 (by omega) = ProductNode0140
@@ -22748,7 +23175,7 @@ theorem ProductGroup01Tail55 : product_segment ProductGroup01Vector 55 9 (by ome
 
 ## `ProductGroup01Tail54`
 
-[AspisPinnedProductGroup01.lean:63](../lean/refine/AspisPinnedProductGroup01.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:55](../lean/refine/AspisPinnedProductGroup01.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail54 : product_segment ProductGroup01Vector 54 10 (by omega) = ProductNode0141
@@ -22756,7 +23183,7 @@ theorem ProductGroup01Tail54 : product_segment ProductGroup01Vector 54 10 (by om
 
 ## `ProductGroup01Tail53`
 
-[AspisPinnedProductGroup01.lean:68](../lean/refine/AspisPinnedProductGroup01.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:59](../lean/refine/AspisPinnedProductGroup01.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail53 : product_segment ProductGroup01Vector 53 11 (by omega) = ProductNode0142
@@ -22764,7 +23191,7 @@ theorem ProductGroup01Tail53 : product_segment ProductGroup01Vector 53 11 (by om
 
 ## `ProductGroup01Tail52`
 
-[AspisPinnedProductGroup01.lean:73](../lean/refine/AspisPinnedProductGroup01.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:63](../lean/refine/AspisPinnedProductGroup01.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail52 : product_segment ProductGroup01Vector 52 12 (by omega) = ProductNode0143
@@ -22772,7 +23199,7 @@ theorem ProductGroup01Tail52 : product_segment ProductGroup01Vector 52 12 (by om
 
 ## `ProductGroup01Tail51`
 
-[AspisPinnedProductGroup01.lean:78](../lean/refine/AspisPinnedProductGroup01.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:67](../lean/refine/AspisPinnedProductGroup01.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail51 : product_segment ProductGroup01Vector 51 13 (by omega) = ProductNode0144
@@ -22780,7 +23207,7 @@ theorem ProductGroup01Tail51 : product_segment ProductGroup01Vector 51 13 (by om
 
 ## `ProductGroup01Tail50`
 
-[AspisPinnedProductGroup01.lean:83](../lean/refine/AspisPinnedProductGroup01.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:71](../lean/refine/AspisPinnedProductGroup01.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail50 : product_segment ProductGroup01Vector 50 14 (by omega) = ProductNode0145
@@ -22788,7 +23215,7 @@ theorem ProductGroup01Tail50 : product_segment ProductGroup01Vector 50 14 (by om
 
 ## `ProductGroup01Tail49`
 
-[AspisPinnedProductGroup01.lean:88](../lean/refine/AspisPinnedProductGroup01.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:75](../lean/refine/AspisPinnedProductGroup01.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail49 : product_segment ProductGroup01Vector 49 15 (by omega) = ProductNode0146
@@ -22796,7 +23223,7 @@ theorem ProductGroup01Tail49 : product_segment ProductGroup01Vector 49 15 (by om
 
 ## `ProductGroup01Tail48`
 
-[AspisPinnedProductGroup01.lean:93](../lean/refine/AspisPinnedProductGroup01.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:79](../lean/refine/AspisPinnedProductGroup01.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail48 : product_segment ProductGroup01Vector 48 16 (by omega) = ProductNode0147
@@ -22804,7 +23231,7 @@ theorem ProductGroup01Tail48 : product_segment ProductGroup01Vector 48 16 (by om
 
 ## `ProductGroup01Tail47`
 
-[AspisPinnedProductGroup01.lean:98](../lean/refine/AspisPinnedProductGroup01.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:83](../lean/refine/AspisPinnedProductGroup01.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail47 : product_segment ProductGroup01Vector 47 17 (by omega) = ProductNode0148
@@ -22812,7 +23239,7 @@ theorem ProductGroup01Tail47 : product_segment ProductGroup01Vector 47 17 (by om
 
 ## `ProductGroup01Tail46`
 
-[AspisPinnedProductGroup01.lean:103](../lean/refine/AspisPinnedProductGroup01.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:87](../lean/refine/AspisPinnedProductGroup01.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail46 : product_segment ProductGroup01Vector 46 18 (by omega) = ProductNode0149
@@ -22820,7 +23247,7 @@ theorem ProductGroup01Tail46 : product_segment ProductGroup01Vector 46 18 (by om
 
 ## `ProductGroup01Tail45`
 
-[AspisPinnedProductGroup01.lean:108](../lean/refine/AspisPinnedProductGroup01.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:91](../lean/refine/AspisPinnedProductGroup01.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail45 : product_segment ProductGroup01Vector 45 19 (by omega) = ProductNode0150
@@ -22828,7 +23255,7 @@ theorem ProductGroup01Tail45 : product_segment ProductGroup01Vector 45 19 (by om
 
 ## `ProductGroup01Tail44`
 
-[AspisPinnedProductGroup01.lean:113](../lean/refine/AspisPinnedProductGroup01.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:95](../lean/refine/AspisPinnedProductGroup01.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail44 : product_segment ProductGroup01Vector 44 20 (by omega) = ProductNode0151
@@ -22836,7 +23263,7 @@ theorem ProductGroup01Tail44 : product_segment ProductGroup01Vector 44 20 (by om
 
 ## `ProductGroup01Tail43`
 
-[AspisPinnedProductGroup01.lean:118](../lean/refine/AspisPinnedProductGroup01.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:99](../lean/refine/AspisPinnedProductGroup01.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail43 : product_segment ProductGroup01Vector 43 21 (by omega) = ProductNode0152
@@ -22844,7 +23271,7 @@ theorem ProductGroup01Tail43 : product_segment ProductGroup01Vector 43 21 (by om
 
 ## `ProductGroup01Tail42`
 
-[AspisPinnedProductGroup01.lean:123](../lean/refine/AspisPinnedProductGroup01.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:103](../lean/refine/AspisPinnedProductGroup01.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail42 : product_segment ProductGroup01Vector 42 22 (by omega) = ProductNode0153
@@ -22852,7 +23279,7 @@ theorem ProductGroup01Tail42 : product_segment ProductGroup01Vector 42 22 (by om
 
 ## `ProductGroup01Tail41`
 
-[AspisPinnedProductGroup01.lean:128](../lean/refine/AspisPinnedProductGroup01.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:107](../lean/refine/AspisPinnedProductGroup01.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail41 : product_segment ProductGroup01Vector 41 23 (by omega) = ProductNode0154
@@ -22860,7 +23287,7 @@ theorem ProductGroup01Tail41 : product_segment ProductGroup01Vector 41 23 (by om
 
 ## `ProductGroup01Tail40`
 
-[AspisPinnedProductGroup01.lean:133](../lean/refine/AspisPinnedProductGroup01.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:111](../lean/refine/AspisPinnedProductGroup01.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail40 : product_segment ProductGroup01Vector 40 24 (by omega) = ProductNode0155
@@ -22868,7 +23295,7 @@ theorem ProductGroup01Tail40 : product_segment ProductGroup01Vector 40 24 (by om
 
 ## `ProductGroup01Tail39`
 
-[AspisPinnedProductGroup01.lean:138](../lean/refine/AspisPinnedProductGroup01.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:115](../lean/refine/AspisPinnedProductGroup01.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail39 : product_segment ProductGroup01Vector 39 25 (by omega) = ProductNode0156
@@ -22876,7 +23303,7 @@ theorem ProductGroup01Tail39 : product_segment ProductGroup01Vector 39 25 (by om
 
 ## `ProductGroup01Tail38`
 
-[AspisPinnedProductGroup01.lean:143](../lean/refine/AspisPinnedProductGroup01.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:119](../lean/refine/AspisPinnedProductGroup01.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail38 : product_segment ProductGroup01Vector 38 26 (by omega) = ProductNode0157
@@ -22884,7 +23311,7 @@ theorem ProductGroup01Tail38 : product_segment ProductGroup01Vector 38 26 (by om
 
 ## `ProductGroup01Tail37`
 
-[AspisPinnedProductGroup01.lean:148](../lean/refine/AspisPinnedProductGroup01.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:123](../lean/refine/AspisPinnedProductGroup01.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail37 : product_segment ProductGroup01Vector 37 27 (by omega) = ProductNode0158
@@ -22892,7 +23319,7 @@ theorem ProductGroup01Tail37 : product_segment ProductGroup01Vector 37 27 (by om
 
 ## `ProductGroup01Tail36`
 
-[AspisPinnedProductGroup01.lean:153](../lean/refine/AspisPinnedProductGroup01.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:127](../lean/refine/AspisPinnedProductGroup01.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail36 : product_segment ProductGroup01Vector 36 28 (by omega) = ProductNode0159
@@ -22900,7 +23327,7 @@ theorem ProductGroup01Tail36 : product_segment ProductGroup01Vector 36 28 (by om
 
 ## `ProductGroup01Tail35`
 
-[AspisPinnedProductGroup01.lean:158](../lean/refine/AspisPinnedProductGroup01.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:131](../lean/refine/AspisPinnedProductGroup01.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail35 : product_segment ProductGroup01Vector 35 29 (by omega) = ProductNode0160
@@ -22908,7 +23335,7 @@ theorem ProductGroup01Tail35 : product_segment ProductGroup01Vector 35 29 (by om
 
 ## `ProductGroup01Tail34`
 
-[AspisPinnedProductGroup01.lean:163](../lean/refine/AspisPinnedProductGroup01.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:135](../lean/refine/AspisPinnedProductGroup01.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail34 : product_segment ProductGroup01Vector 34 30 (by omega) = ProductNode0161
@@ -22916,7 +23343,7 @@ theorem ProductGroup01Tail34 : product_segment ProductGroup01Vector 34 30 (by om
 
 ## `ProductGroup01Tail33`
 
-[AspisPinnedProductGroup01.lean:168](../lean/refine/AspisPinnedProductGroup01.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:139](../lean/refine/AspisPinnedProductGroup01.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail33 : product_segment ProductGroup01Vector 33 31 (by omega) = ProductNode0162
@@ -22924,7 +23351,7 @@ theorem ProductGroup01Tail33 : product_segment ProductGroup01Vector 33 31 (by om
 
 ## `ProductGroup01Tail32`
 
-[AspisPinnedProductGroup01.lean:173](../lean/refine/AspisPinnedProductGroup01.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:143](../lean/refine/AspisPinnedProductGroup01.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail32 : product_segment ProductGroup01Vector 32 32 (by omega) = ProductNode0163
@@ -22932,7 +23359,7 @@ theorem ProductGroup01Tail32 : product_segment ProductGroup01Vector 32 32 (by om
 
 ## `ProductGroup01Tail31`
 
-[AspisPinnedProductGroup01.lean:178](../lean/refine/AspisPinnedProductGroup01.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:147](../lean/refine/AspisPinnedProductGroup01.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail31 : product_segment ProductGroup01Vector 31 33 (by omega) = ProductNode0164
@@ -22940,7 +23367,7 @@ theorem ProductGroup01Tail31 : product_segment ProductGroup01Vector 31 33 (by om
 
 ## `ProductGroup01Tail30`
 
-[AspisPinnedProductGroup01.lean:183](../lean/refine/AspisPinnedProductGroup01.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:151](../lean/refine/AspisPinnedProductGroup01.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail30 : product_segment ProductGroup01Vector 30 34 (by omega) = ProductNode0165
@@ -22948,7 +23375,7 @@ theorem ProductGroup01Tail30 : product_segment ProductGroup01Vector 30 34 (by om
 
 ## `ProductGroup01Tail29`
 
-[AspisPinnedProductGroup01.lean:188](../lean/refine/AspisPinnedProductGroup01.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:155](../lean/refine/AspisPinnedProductGroup01.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail29 : product_segment ProductGroup01Vector 29 35 (by omega) = ProductNode0166
@@ -22956,7 +23383,7 @@ theorem ProductGroup01Tail29 : product_segment ProductGroup01Vector 29 35 (by om
 
 ## `ProductGroup01Tail28`
 
-[AspisPinnedProductGroup01.lean:193](../lean/refine/AspisPinnedProductGroup01.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:159](../lean/refine/AspisPinnedProductGroup01.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail28 : product_segment ProductGroup01Vector 28 36 (by omega) = ProductNode0167
@@ -22964,7 +23391,7 @@ theorem ProductGroup01Tail28 : product_segment ProductGroup01Vector 28 36 (by om
 
 ## `ProductGroup01Tail27`
 
-[AspisPinnedProductGroup01.lean:198](../lean/refine/AspisPinnedProductGroup01.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:163](../lean/refine/AspisPinnedProductGroup01.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail27 : product_segment ProductGroup01Vector 27 37 (by omega) = ProductNode0168
@@ -22972,7 +23399,7 @@ theorem ProductGroup01Tail27 : product_segment ProductGroup01Vector 27 37 (by om
 
 ## `ProductGroup01Tail26`
 
-[AspisPinnedProductGroup01.lean:203](../lean/refine/AspisPinnedProductGroup01.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:167](../lean/refine/AspisPinnedProductGroup01.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail26 : product_segment ProductGroup01Vector 26 38 (by omega) = ProductNode0169
@@ -22980,7 +23407,7 @@ theorem ProductGroup01Tail26 : product_segment ProductGroup01Vector 26 38 (by om
 
 ## `ProductGroup01Tail25`
 
-[AspisPinnedProductGroup01.lean:208](../lean/refine/AspisPinnedProductGroup01.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:171](../lean/refine/AspisPinnedProductGroup01.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail25 : product_segment ProductGroup01Vector 25 39 (by omega) = ProductNode0170
@@ -22988,7 +23415,7 @@ theorem ProductGroup01Tail25 : product_segment ProductGroup01Vector 25 39 (by om
 
 ## `ProductGroup01Tail24`
 
-[AspisPinnedProductGroup01.lean:213](../lean/refine/AspisPinnedProductGroup01.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:175](../lean/refine/AspisPinnedProductGroup01.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail24 : product_segment ProductGroup01Vector 24 40 (by omega) = ProductNode0171
@@ -22996,7 +23423,7 @@ theorem ProductGroup01Tail24 : product_segment ProductGroup01Vector 24 40 (by om
 
 ## `ProductGroup01Tail23`
 
-[AspisPinnedProductGroup01.lean:218](../lean/refine/AspisPinnedProductGroup01.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:179](../lean/refine/AspisPinnedProductGroup01.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail23 : product_segment ProductGroup01Vector 23 41 (by omega) = ProductNode0172
@@ -23004,7 +23431,7 @@ theorem ProductGroup01Tail23 : product_segment ProductGroup01Vector 23 41 (by om
 
 ## `ProductGroup01Tail22`
 
-[AspisPinnedProductGroup01.lean:223](../lean/refine/AspisPinnedProductGroup01.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:183](../lean/refine/AspisPinnedProductGroup01.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail22 : product_segment ProductGroup01Vector 22 42 (by omega) = ProductNode0173
@@ -23012,7 +23439,7 @@ theorem ProductGroup01Tail22 : product_segment ProductGroup01Vector 22 42 (by om
 
 ## `ProductGroup01Tail21`
 
-[AspisPinnedProductGroup01.lean:228](../lean/refine/AspisPinnedProductGroup01.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:187](../lean/refine/AspisPinnedProductGroup01.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail21 : product_segment ProductGroup01Vector 21 43 (by omega) = ProductNode0174
@@ -23020,7 +23447,7 @@ theorem ProductGroup01Tail21 : product_segment ProductGroup01Vector 21 43 (by om
 
 ## `ProductGroup01Tail20`
 
-[AspisPinnedProductGroup01.lean:233](../lean/refine/AspisPinnedProductGroup01.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:191](../lean/refine/AspisPinnedProductGroup01.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail20 : product_segment ProductGroup01Vector 20 44 (by omega) = ProductNode0175
@@ -23028,7 +23455,7 @@ theorem ProductGroup01Tail20 : product_segment ProductGroup01Vector 20 44 (by om
 
 ## `ProductGroup01Tail19`
 
-[AspisPinnedProductGroup01.lean:238](../lean/refine/AspisPinnedProductGroup01.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:195](../lean/refine/AspisPinnedProductGroup01.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail19 : product_segment ProductGroup01Vector 19 45 (by omega) = ProductNode0176
@@ -23036,7 +23463,7 @@ theorem ProductGroup01Tail19 : product_segment ProductGroup01Vector 19 45 (by om
 
 ## `ProductGroup01Tail18`
 
-[AspisPinnedProductGroup01.lean:243](../lean/refine/AspisPinnedProductGroup01.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:199](../lean/refine/AspisPinnedProductGroup01.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail18 : product_segment ProductGroup01Vector 18 46 (by omega) = ProductNode0177
@@ -23044,7 +23471,7 @@ theorem ProductGroup01Tail18 : product_segment ProductGroup01Vector 18 46 (by om
 
 ## `ProductGroup01Tail17`
 
-[AspisPinnedProductGroup01.lean:248](../lean/refine/AspisPinnedProductGroup01.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:203](../lean/refine/AspisPinnedProductGroup01.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail17 : product_segment ProductGroup01Vector 17 47 (by omega) = ProductNode0178
@@ -23052,7 +23479,7 @@ theorem ProductGroup01Tail17 : product_segment ProductGroup01Vector 17 47 (by om
 
 ## `ProductGroup01Tail16`
 
-[AspisPinnedProductGroup01.lean:253](../lean/refine/AspisPinnedProductGroup01.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:207](../lean/refine/AspisPinnedProductGroup01.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail16 : product_segment ProductGroup01Vector 16 48 (by omega) = ProductNode0179
@@ -23060,7 +23487,7 @@ theorem ProductGroup01Tail16 : product_segment ProductGroup01Vector 16 48 (by om
 
 ## `ProductGroup01Tail15`
 
-[AspisPinnedProductGroup01.lean:258](../lean/refine/AspisPinnedProductGroup01.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:211](../lean/refine/AspisPinnedProductGroup01.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail15 : product_segment ProductGroup01Vector 15 49 (by omega) = ProductNode0180
@@ -23068,7 +23495,7 @@ theorem ProductGroup01Tail15 : product_segment ProductGroup01Vector 15 49 (by om
 
 ## `ProductGroup01Tail14`
 
-[AspisPinnedProductGroup01.lean:263](../lean/refine/AspisPinnedProductGroup01.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:215](../lean/refine/AspisPinnedProductGroup01.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail14 : product_segment ProductGroup01Vector 14 50 (by omega) = ProductNode0181
@@ -23076,7 +23503,7 @@ theorem ProductGroup01Tail14 : product_segment ProductGroup01Vector 14 50 (by om
 
 ## `ProductGroup01Tail13`
 
-[AspisPinnedProductGroup01.lean:268](../lean/refine/AspisPinnedProductGroup01.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:219](../lean/refine/AspisPinnedProductGroup01.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail13 : product_segment ProductGroup01Vector 13 51 (by omega) = ProductNode0182
@@ -23084,7 +23511,7 @@ theorem ProductGroup01Tail13 : product_segment ProductGroup01Vector 13 51 (by om
 
 ## `ProductGroup01Tail12`
 
-[AspisPinnedProductGroup01.lean:273](../lean/refine/AspisPinnedProductGroup01.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:223](../lean/refine/AspisPinnedProductGroup01.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail12 : product_segment ProductGroup01Vector 12 52 (by omega) = ProductNode0183
@@ -23092,7 +23519,7 @@ theorem ProductGroup01Tail12 : product_segment ProductGroup01Vector 12 52 (by om
 
 ## `ProductGroup01Tail11`
 
-[AspisPinnedProductGroup01.lean:278](../lean/refine/AspisPinnedProductGroup01.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:227](../lean/refine/AspisPinnedProductGroup01.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail11 : product_segment ProductGroup01Vector 11 53 (by omega) = ProductNode0184
@@ -23100,7 +23527,7 @@ theorem ProductGroup01Tail11 : product_segment ProductGroup01Vector 11 53 (by om
 
 ## `ProductGroup01Tail10`
 
-[AspisPinnedProductGroup01.lean:283](../lean/refine/AspisPinnedProductGroup01.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:231](../lean/refine/AspisPinnedProductGroup01.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail10 : product_segment ProductGroup01Vector 10 54 (by omega) = ProductNode0185
@@ -23108,7 +23535,7 @@ theorem ProductGroup01Tail10 : product_segment ProductGroup01Vector 10 54 (by om
 
 ## `ProductGroup01Tail09`
 
-[AspisPinnedProductGroup01.lean:288](../lean/refine/AspisPinnedProductGroup01.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:235](../lean/refine/AspisPinnedProductGroup01.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail09 : product_segment ProductGroup01Vector 9 55 (by omega) = ProductNode0186
@@ -23116,7 +23543,7 @@ theorem ProductGroup01Tail09 : product_segment ProductGroup01Vector 9 55 (by ome
 
 ## `ProductGroup01Tail08`
 
-[AspisPinnedProductGroup01.lean:293](../lean/refine/AspisPinnedProductGroup01.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:239](../lean/refine/AspisPinnedProductGroup01.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail08 : product_segment ProductGroup01Vector 8 56 (by omega) = ProductNode0187
@@ -23124,7 +23551,7 @@ theorem ProductGroup01Tail08 : product_segment ProductGroup01Vector 8 56 (by ome
 
 ## `ProductGroup01Tail07`
 
-[AspisPinnedProductGroup01.lean:298](../lean/refine/AspisPinnedProductGroup01.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:243](../lean/refine/AspisPinnedProductGroup01.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail07 : product_segment ProductGroup01Vector 7 57 (by omega) = ProductNode0188
@@ -23132,7 +23559,7 @@ theorem ProductGroup01Tail07 : product_segment ProductGroup01Vector 7 57 (by ome
 
 ## `ProductGroup01Tail06`
 
-[AspisPinnedProductGroup01.lean:303](../lean/refine/AspisPinnedProductGroup01.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:247](../lean/refine/AspisPinnedProductGroup01.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail06 : product_segment ProductGroup01Vector 6 58 (by omega) = ProductNode0189
@@ -23140,7 +23567,7 @@ theorem ProductGroup01Tail06 : product_segment ProductGroup01Vector 6 58 (by ome
 
 ## `ProductGroup01Tail05`
 
-[AspisPinnedProductGroup01.lean:308](../lean/refine/AspisPinnedProductGroup01.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:251](../lean/refine/AspisPinnedProductGroup01.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail05 : product_segment ProductGroup01Vector 5 59 (by omega) = ProductNode0190
@@ -23148,7 +23575,7 @@ theorem ProductGroup01Tail05 : product_segment ProductGroup01Vector 5 59 (by ome
 
 ## `ProductGroup01Tail04`
 
-[AspisPinnedProductGroup01.lean:313](../lean/refine/AspisPinnedProductGroup01.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:255](../lean/refine/AspisPinnedProductGroup01.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail04 : product_segment ProductGroup01Vector 4 60 (by omega) = ProductNode0191
@@ -23156,7 +23583,7 @@ theorem ProductGroup01Tail04 : product_segment ProductGroup01Vector 4 60 (by ome
 
 ## `ProductGroup01Tail03`
 
-[AspisPinnedProductGroup01.lean:318](../lean/refine/AspisPinnedProductGroup01.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:259](../lean/refine/AspisPinnedProductGroup01.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail03 : product_segment ProductGroup01Vector 3 61 (by omega) = ProductNode0192
@@ -23164,7 +23591,7 @@ theorem ProductGroup01Tail03 : product_segment ProductGroup01Vector 3 61 (by ome
 
 ## `ProductGroup01Tail02`
 
-[AspisPinnedProductGroup01.lean:323](../lean/refine/AspisPinnedProductGroup01.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:263](../lean/refine/AspisPinnedProductGroup01.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail02 : product_segment ProductGroup01Vector 2 62 (by omega) = ProductNode0193
@@ -23172,7 +23599,7 @@ theorem ProductGroup01Tail02 : product_segment ProductGroup01Vector 2 62 (by ome
 
 ## `ProductGroup01Tail01`
 
-[AspisPinnedProductGroup01.lean:328](../lean/refine/AspisPinnedProductGroup01.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:267](../lean/refine/AspisPinnedProductGroup01.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail01 : product_segment ProductGroup01Vector 1 63 (by omega) = ProductNode0196
@@ -23180,7 +23607,7 @@ theorem ProductGroup01Tail01 : product_segment ProductGroup01Vector 1 63 (by ome
 
 ## `ProductGroup01Tail00`
 
-[AspisPinnedProductGroup01.lean:333](../lean/refine/AspisPinnedProductGroup01.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup01.lean:271](../lean/refine/AspisPinnedProductGroup01.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup01Tail00 : product_segment ProductGroup01Vector 0 64 (by omega) = ProductNode0197
@@ -23188,7 +23615,7 @@ theorem ProductGroup01Tail00 : product_segment ProductGroup01Vector 0 64 (by ome
 
 ## `ProductGroup02Tail64`
 
-[AspisPinnedProductGroup02.lean:15](../lean/refine/AspisPinnedProductGroup02.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:16](../lean/refine/AspisPinnedProductGroup02.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail64 : product_segment ProductGroup02Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -23196,7 +23623,7 @@ theorem ProductGroup02Tail64 : product_segment ProductGroup02Vector 64 0 (by ome
 
 ## `ProductGroup02Tail63`
 
-[AspisPinnedProductGroup02.lean:18](../lean/refine/AspisPinnedProductGroup02.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:19](../lean/refine/AspisPinnedProductGroup02.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail63 : product_segment ProductGroup02Vector 63 1 (by omega) = ProductNode0132
@@ -23212,7 +23639,7 @@ theorem ProductGroup02Tail62 : product_segment ProductGroup02Vector 62 2 (by ome
 
 ## `ProductGroup02Tail61`
 
-[AspisPinnedProductGroup02.lean:28](../lean/refine/AspisPinnedProductGroup02.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:27](../lean/refine/AspisPinnedProductGroup02.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail61 : product_segment ProductGroup02Vector 61 3 (by omega) = ProductNode0134
@@ -23220,7 +23647,7 @@ theorem ProductGroup02Tail61 : product_segment ProductGroup02Vector 61 3 (by ome
 
 ## `ProductGroup02Tail60`
 
-[AspisPinnedProductGroup02.lean:33](../lean/refine/AspisPinnedProductGroup02.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:31](../lean/refine/AspisPinnedProductGroup02.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail60 : product_segment ProductGroup02Vector 60 4 (by omega) = ProductNode0135
@@ -23228,7 +23655,7 @@ theorem ProductGroup02Tail60 : product_segment ProductGroup02Vector 60 4 (by ome
 
 ## `ProductGroup02Tail59`
 
-[AspisPinnedProductGroup02.lean:38](../lean/refine/AspisPinnedProductGroup02.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:35](../lean/refine/AspisPinnedProductGroup02.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail59 : product_segment ProductGroup02Vector 59 5 (by omega) = ProductNode0136
@@ -23236,7 +23663,7 @@ theorem ProductGroup02Tail59 : product_segment ProductGroup02Vector 59 5 (by ome
 
 ## `ProductGroup02Tail58`
 
-[AspisPinnedProductGroup02.lean:43](../lean/refine/AspisPinnedProductGroup02.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:39](../lean/refine/AspisPinnedProductGroup02.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail58 : product_segment ProductGroup02Vector 58 6 (by omega) = ProductNode0137
@@ -23244,7 +23671,7 @@ theorem ProductGroup02Tail58 : product_segment ProductGroup02Vector 58 6 (by ome
 
 ## `ProductGroup02Tail57`
 
-[AspisPinnedProductGroup02.lean:48](../lean/refine/AspisPinnedProductGroup02.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:43](../lean/refine/AspisPinnedProductGroup02.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail57 : product_segment ProductGroup02Vector 57 7 (by omega) = ProductNode0138
@@ -23252,7 +23679,7 @@ theorem ProductGroup02Tail57 : product_segment ProductGroup02Vector 57 7 (by ome
 
 ## `ProductGroup02Tail56`
 
-[AspisPinnedProductGroup02.lean:53](../lean/refine/AspisPinnedProductGroup02.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:47](../lean/refine/AspisPinnedProductGroup02.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail56 : product_segment ProductGroup02Vector 56 8 (by omega) = ProductNode0139
@@ -23260,7 +23687,7 @@ theorem ProductGroup02Tail56 : product_segment ProductGroup02Vector 56 8 (by ome
 
 ## `ProductGroup02Tail55`
 
-[AspisPinnedProductGroup02.lean:58](../lean/refine/AspisPinnedProductGroup02.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:51](../lean/refine/AspisPinnedProductGroup02.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail55 : product_segment ProductGroup02Vector 55 9 (by omega) = ProductNode0140
@@ -23268,7 +23695,7 @@ theorem ProductGroup02Tail55 : product_segment ProductGroup02Vector 55 9 (by ome
 
 ## `ProductGroup02Tail54`
 
-[AspisPinnedProductGroup02.lean:63](../lean/refine/AspisPinnedProductGroup02.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:55](../lean/refine/AspisPinnedProductGroup02.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail54 : product_segment ProductGroup02Vector 54 10 (by omega) = ProductNode0141
@@ -23276,7 +23703,7 @@ theorem ProductGroup02Tail54 : product_segment ProductGroup02Vector 54 10 (by om
 
 ## `ProductGroup02Tail53`
 
-[AspisPinnedProductGroup02.lean:68](../lean/refine/AspisPinnedProductGroup02.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:59](../lean/refine/AspisPinnedProductGroup02.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail53 : product_segment ProductGroup02Vector 53 11 (by omega) = ProductNode0142
@@ -23284,7 +23711,7 @@ theorem ProductGroup02Tail53 : product_segment ProductGroup02Vector 53 11 (by om
 
 ## `ProductGroup02Tail52`
 
-[AspisPinnedProductGroup02.lean:73](../lean/refine/AspisPinnedProductGroup02.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:63](../lean/refine/AspisPinnedProductGroup02.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail52 : product_segment ProductGroup02Vector 52 12 (by omega) = ProductNode0143
@@ -23292,7 +23719,7 @@ theorem ProductGroup02Tail52 : product_segment ProductGroup02Vector 52 12 (by om
 
 ## `ProductGroup02Tail51`
 
-[AspisPinnedProductGroup02.lean:78](../lean/refine/AspisPinnedProductGroup02.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:67](../lean/refine/AspisPinnedProductGroup02.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail51 : product_segment ProductGroup02Vector 51 13 (by omega) = ProductNode0144
@@ -23300,7 +23727,7 @@ theorem ProductGroup02Tail51 : product_segment ProductGroup02Vector 51 13 (by om
 
 ## `ProductGroup02Tail50`
 
-[AspisPinnedProductGroup02.lean:83](../lean/refine/AspisPinnedProductGroup02.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:71](../lean/refine/AspisPinnedProductGroup02.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail50 : product_segment ProductGroup02Vector 50 14 (by omega) = ProductNode0198
@@ -23308,7 +23735,7 @@ theorem ProductGroup02Tail50 : product_segment ProductGroup02Vector 50 14 (by om
 
 ## `ProductGroup02Tail49`
 
-[AspisPinnedProductGroup02.lean:88](../lean/refine/AspisPinnedProductGroup02.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:75](../lean/refine/AspisPinnedProductGroup02.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail49 : product_segment ProductGroup02Vector 49 15 (by omega) = ProductNode0199
@@ -23316,7 +23743,7 @@ theorem ProductGroup02Tail49 : product_segment ProductGroup02Vector 49 15 (by om
 
 ## `ProductGroup02Tail48`
 
-[AspisPinnedProductGroup02.lean:93](../lean/refine/AspisPinnedProductGroup02.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:79](../lean/refine/AspisPinnedProductGroup02.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail48 : product_segment ProductGroup02Vector 48 16 (by omega) = ProductNode0200
@@ -23324,7 +23751,7 @@ theorem ProductGroup02Tail48 : product_segment ProductGroup02Vector 48 16 (by om
 
 ## `ProductGroup02Tail47`
 
-[AspisPinnedProductGroup02.lean:98](../lean/refine/AspisPinnedProductGroup02.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:83](../lean/refine/AspisPinnedProductGroup02.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail47 : product_segment ProductGroup02Vector 47 17 (by omega) = ProductNode0201
@@ -23332,7 +23759,7 @@ theorem ProductGroup02Tail47 : product_segment ProductGroup02Vector 47 17 (by om
 
 ## `ProductGroup02Tail46`
 
-[AspisPinnedProductGroup02.lean:103](../lean/refine/AspisPinnedProductGroup02.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:87](../lean/refine/AspisPinnedProductGroup02.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail46 : product_segment ProductGroup02Vector 46 18 (by omega) = ProductNode0202
@@ -23340,7 +23767,7 @@ theorem ProductGroup02Tail46 : product_segment ProductGroup02Vector 46 18 (by om
 
 ## `ProductGroup02Tail45`
 
-[AspisPinnedProductGroup02.lean:108](../lean/refine/AspisPinnedProductGroup02.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:91](../lean/refine/AspisPinnedProductGroup02.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail45 : product_segment ProductGroup02Vector 45 19 (by omega) = ProductNode0203
@@ -23348,7 +23775,7 @@ theorem ProductGroup02Tail45 : product_segment ProductGroup02Vector 45 19 (by om
 
 ## `ProductGroup02Tail44`
 
-[AspisPinnedProductGroup02.lean:113](../lean/refine/AspisPinnedProductGroup02.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:95](../lean/refine/AspisPinnedProductGroup02.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail44 : product_segment ProductGroup02Vector 44 20 (by omega) = ProductNode0204
@@ -23356,7 +23783,7 @@ theorem ProductGroup02Tail44 : product_segment ProductGroup02Vector 44 20 (by om
 
 ## `ProductGroup02Tail43`
 
-[AspisPinnedProductGroup02.lean:118](../lean/refine/AspisPinnedProductGroup02.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:99](../lean/refine/AspisPinnedProductGroup02.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail43 : product_segment ProductGroup02Vector 43 21 (by omega) = ProductNode0205
@@ -23364,7 +23791,7 @@ theorem ProductGroup02Tail43 : product_segment ProductGroup02Vector 43 21 (by om
 
 ## `ProductGroup02Tail42`
 
-[AspisPinnedProductGroup02.lean:123](../lean/refine/AspisPinnedProductGroup02.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:103](../lean/refine/AspisPinnedProductGroup02.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail42 : product_segment ProductGroup02Vector 42 22 (by omega) = ProductNode0206
@@ -23372,7 +23799,7 @@ theorem ProductGroup02Tail42 : product_segment ProductGroup02Vector 42 22 (by om
 
 ## `ProductGroup02Tail41`
 
-[AspisPinnedProductGroup02.lean:128](../lean/refine/AspisPinnedProductGroup02.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:107](../lean/refine/AspisPinnedProductGroup02.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail41 : product_segment ProductGroup02Vector 41 23 (by omega) = ProductNode0207
@@ -23380,7 +23807,7 @@ theorem ProductGroup02Tail41 : product_segment ProductGroup02Vector 41 23 (by om
 
 ## `ProductGroup02Tail40`
 
-[AspisPinnedProductGroup02.lean:133](../lean/refine/AspisPinnedProductGroup02.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:111](../lean/refine/AspisPinnedProductGroup02.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail40 : product_segment ProductGroup02Vector 40 24 (by omega) = ProductNode0208
@@ -23388,7 +23815,7 @@ theorem ProductGroup02Tail40 : product_segment ProductGroup02Vector 40 24 (by om
 
 ## `ProductGroup02Tail39`
 
-[AspisPinnedProductGroup02.lean:138](../lean/refine/AspisPinnedProductGroup02.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:115](../lean/refine/AspisPinnedProductGroup02.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail39 : product_segment ProductGroup02Vector 39 25 (by omega) = ProductNode0209
@@ -23396,7 +23823,7 @@ theorem ProductGroup02Tail39 : product_segment ProductGroup02Vector 39 25 (by om
 
 ## `ProductGroup02Tail38`
 
-[AspisPinnedProductGroup02.lean:143](../lean/refine/AspisPinnedProductGroup02.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:119](../lean/refine/AspisPinnedProductGroup02.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail38 : product_segment ProductGroup02Vector 38 26 (by omega) = ProductNode0210
@@ -23404,7 +23831,7 @@ theorem ProductGroup02Tail38 : product_segment ProductGroup02Vector 38 26 (by om
 
 ## `ProductGroup02Tail37`
 
-[AspisPinnedProductGroup02.lean:148](../lean/refine/AspisPinnedProductGroup02.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:123](../lean/refine/AspisPinnedProductGroup02.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail37 : product_segment ProductGroup02Vector 37 27 (by omega) = ProductNode0211
@@ -23412,7 +23839,7 @@ theorem ProductGroup02Tail37 : product_segment ProductGroup02Vector 37 27 (by om
 
 ## `ProductGroup02Tail36`
 
-[AspisPinnedProductGroup02.lean:153](../lean/refine/AspisPinnedProductGroup02.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:127](../lean/refine/AspisPinnedProductGroup02.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail36 : product_segment ProductGroup02Vector 36 28 (by omega) = ProductNode0212
@@ -23420,7 +23847,7 @@ theorem ProductGroup02Tail36 : product_segment ProductGroup02Vector 36 28 (by om
 
 ## `ProductGroup02Tail35`
 
-[AspisPinnedProductGroup02.lean:158](../lean/refine/AspisPinnedProductGroup02.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:131](../lean/refine/AspisPinnedProductGroup02.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail35 : product_segment ProductGroup02Vector 35 29 (by omega) = ProductNode0213
@@ -23428,7 +23855,7 @@ theorem ProductGroup02Tail35 : product_segment ProductGroup02Vector 35 29 (by om
 
 ## `ProductGroup02Tail34`
 
-[AspisPinnedProductGroup02.lean:163](../lean/refine/AspisPinnedProductGroup02.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:135](../lean/refine/AspisPinnedProductGroup02.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail34 : product_segment ProductGroup02Vector 34 30 (by omega) = ProductNode0214
@@ -23436,7 +23863,7 @@ theorem ProductGroup02Tail34 : product_segment ProductGroup02Vector 34 30 (by om
 
 ## `ProductGroup02Tail33`
 
-[AspisPinnedProductGroup02.lean:168](../lean/refine/AspisPinnedProductGroup02.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:139](../lean/refine/AspisPinnedProductGroup02.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail33 : product_segment ProductGroup02Vector 33 31 (by omega) = ProductNode0215
@@ -23444,7 +23871,7 @@ theorem ProductGroup02Tail33 : product_segment ProductGroup02Vector 33 31 (by om
 
 ## `ProductGroup02Tail32`
 
-[AspisPinnedProductGroup02.lean:173](../lean/refine/AspisPinnedProductGroup02.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:143](../lean/refine/AspisPinnedProductGroup02.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail32 : product_segment ProductGroup02Vector 32 32 (by omega) = ProductNode0216
@@ -23452,7 +23879,7 @@ theorem ProductGroup02Tail32 : product_segment ProductGroup02Vector 32 32 (by om
 
 ## `ProductGroup02Tail31`
 
-[AspisPinnedProductGroup02.lean:178](../lean/refine/AspisPinnedProductGroup02.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:147](../lean/refine/AspisPinnedProductGroup02.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail31 : product_segment ProductGroup02Vector 31 33 (by omega) = ProductNode0217
@@ -23460,7 +23887,7 @@ theorem ProductGroup02Tail31 : product_segment ProductGroup02Vector 31 33 (by om
 
 ## `ProductGroup02Tail30`
 
-[AspisPinnedProductGroup02.lean:183](../lean/refine/AspisPinnedProductGroup02.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:151](../lean/refine/AspisPinnedProductGroup02.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail30 : product_segment ProductGroup02Vector 30 34 (by omega) = ProductNode0218
@@ -23468,7 +23895,7 @@ theorem ProductGroup02Tail30 : product_segment ProductGroup02Vector 30 34 (by om
 
 ## `ProductGroup02Tail29`
 
-[AspisPinnedProductGroup02.lean:188](../lean/refine/AspisPinnedProductGroup02.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:155](../lean/refine/AspisPinnedProductGroup02.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail29 : product_segment ProductGroup02Vector 29 35 (by omega) = ProductNode0219
@@ -23476,7 +23903,7 @@ theorem ProductGroup02Tail29 : product_segment ProductGroup02Vector 29 35 (by om
 
 ## `ProductGroup02Tail28`
 
-[AspisPinnedProductGroup02.lean:193](../lean/refine/AspisPinnedProductGroup02.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:159](../lean/refine/AspisPinnedProductGroup02.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail28 : product_segment ProductGroup02Vector 28 36 (by omega) = ProductNode0220
@@ -23484,7 +23911,7 @@ theorem ProductGroup02Tail28 : product_segment ProductGroup02Vector 28 36 (by om
 
 ## `ProductGroup02Tail27`
 
-[AspisPinnedProductGroup02.lean:198](../lean/refine/AspisPinnedProductGroup02.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:163](../lean/refine/AspisPinnedProductGroup02.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail27 : product_segment ProductGroup02Vector 27 37 (by omega) = ProductNode0221
@@ -23492,7 +23919,7 @@ theorem ProductGroup02Tail27 : product_segment ProductGroup02Vector 27 37 (by om
 
 ## `ProductGroup02Tail26`
 
-[AspisPinnedProductGroup02.lean:203](../lean/refine/AspisPinnedProductGroup02.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:167](../lean/refine/AspisPinnedProductGroup02.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail26 : product_segment ProductGroup02Vector 26 38 (by omega) = ProductNode0222
@@ -23500,7 +23927,7 @@ theorem ProductGroup02Tail26 : product_segment ProductGroup02Vector 26 38 (by om
 
 ## `ProductGroup02Tail25`
 
-[AspisPinnedProductGroup02.lean:208](../lean/refine/AspisPinnedProductGroup02.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:171](../lean/refine/AspisPinnedProductGroup02.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail25 : product_segment ProductGroup02Vector 25 39 (by omega) = ProductNode0223
@@ -23508,7 +23935,7 @@ theorem ProductGroup02Tail25 : product_segment ProductGroup02Vector 25 39 (by om
 
 ## `ProductGroup02Tail24`
 
-[AspisPinnedProductGroup02.lean:213](../lean/refine/AspisPinnedProductGroup02.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:175](../lean/refine/AspisPinnedProductGroup02.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail24 : product_segment ProductGroup02Vector 24 40 (by omega) = ProductNode0224
@@ -23516,7 +23943,7 @@ theorem ProductGroup02Tail24 : product_segment ProductGroup02Vector 24 40 (by om
 
 ## `ProductGroup02Tail23`
 
-[AspisPinnedProductGroup02.lean:218](../lean/refine/AspisPinnedProductGroup02.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:179](../lean/refine/AspisPinnedProductGroup02.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail23 : product_segment ProductGroup02Vector 23 41 (by omega) = ProductNode0225
@@ -23524,7 +23951,7 @@ theorem ProductGroup02Tail23 : product_segment ProductGroup02Vector 23 41 (by om
 
 ## `ProductGroup02Tail22`
 
-[AspisPinnedProductGroup02.lean:223](../lean/refine/AspisPinnedProductGroup02.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:183](../lean/refine/AspisPinnedProductGroup02.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail22 : product_segment ProductGroup02Vector 22 42 (by omega) = ProductNode0226
@@ -23532,7 +23959,7 @@ theorem ProductGroup02Tail22 : product_segment ProductGroup02Vector 22 42 (by om
 
 ## `ProductGroup02Tail21`
 
-[AspisPinnedProductGroup02.lean:228](../lean/refine/AspisPinnedProductGroup02.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:187](../lean/refine/AspisPinnedProductGroup02.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail21 : product_segment ProductGroup02Vector 21 43 (by omega) = ProductNode0227
@@ -23540,7 +23967,7 @@ theorem ProductGroup02Tail21 : product_segment ProductGroup02Vector 21 43 (by om
 
 ## `ProductGroup02Tail20`
 
-[AspisPinnedProductGroup02.lean:233](../lean/refine/AspisPinnedProductGroup02.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:191](../lean/refine/AspisPinnedProductGroup02.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail20 : product_segment ProductGroup02Vector 20 44 (by omega) = ProductNode0228
@@ -23548,7 +23975,7 @@ theorem ProductGroup02Tail20 : product_segment ProductGroup02Vector 20 44 (by om
 
 ## `ProductGroup02Tail19`
 
-[AspisPinnedProductGroup02.lean:238](../lean/refine/AspisPinnedProductGroup02.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:195](../lean/refine/AspisPinnedProductGroup02.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail19 : product_segment ProductGroup02Vector 19 45 (by omega) = ProductNode0229
@@ -23556,7 +23983,7 @@ theorem ProductGroup02Tail19 : product_segment ProductGroup02Vector 19 45 (by om
 
 ## `ProductGroup02Tail18`
 
-[AspisPinnedProductGroup02.lean:243](../lean/refine/AspisPinnedProductGroup02.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:199](../lean/refine/AspisPinnedProductGroup02.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail18 : product_segment ProductGroup02Vector 18 46 (by omega) = ProductNode0230
@@ -23564,7 +23991,7 @@ theorem ProductGroup02Tail18 : product_segment ProductGroup02Vector 18 46 (by om
 
 ## `ProductGroup02Tail17`
 
-[AspisPinnedProductGroup02.lean:248](../lean/refine/AspisPinnedProductGroup02.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:203](../lean/refine/AspisPinnedProductGroup02.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail17 : product_segment ProductGroup02Vector 17 47 (by omega) = ProductNode0231
@@ -23572,7 +23999,7 @@ theorem ProductGroup02Tail17 : product_segment ProductGroup02Vector 17 47 (by om
 
 ## `ProductGroup02Tail16`
 
-[AspisPinnedProductGroup02.lean:253](../lean/refine/AspisPinnedProductGroup02.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:207](../lean/refine/AspisPinnedProductGroup02.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail16 : product_segment ProductGroup02Vector 16 48 (by omega) = ProductNode0232
@@ -23580,7 +24007,7 @@ theorem ProductGroup02Tail16 : product_segment ProductGroup02Vector 16 48 (by om
 
 ## `ProductGroup02Tail15`
 
-[AspisPinnedProductGroup02.lean:258](../lean/refine/AspisPinnedProductGroup02.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:211](../lean/refine/AspisPinnedProductGroup02.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail15 : product_segment ProductGroup02Vector 15 49 (by omega) = ProductNode0233
@@ -23588,7 +24015,7 @@ theorem ProductGroup02Tail15 : product_segment ProductGroup02Vector 15 49 (by om
 
 ## `ProductGroup02Tail14`
 
-[AspisPinnedProductGroup02.lean:263](../lean/refine/AspisPinnedProductGroup02.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:215](../lean/refine/AspisPinnedProductGroup02.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail14 : product_segment ProductGroup02Vector 14 50 (by omega) = ProductNode0234
@@ -23596,7 +24023,7 @@ theorem ProductGroup02Tail14 : product_segment ProductGroup02Vector 14 50 (by om
 
 ## `ProductGroup02Tail13`
 
-[AspisPinnedProductGroup02.lean:268](../lean/refine/AspisPinnedProductGroup02.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:219](../lean/refine/AspisPinnedProductGroup02.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail13 : product_segment ProductGroup02Vector 13 51 (by omega) = ProductNode0235
@@ -23604,7 +24031,7 @@ theorem ProductGroup02Tail13 : product_segment ProductGroup02Vector 13 51 (by om
 
 ## `ProductGroup02Tail12`
 
-[AspisPinnedProductGroup02.lean:273](../lean/refine/AspisPinnedProductGroup02.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:223](../lean/refine/AspisPinnedProductGroup02.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail12 : product_segment ProductGroup02Vector 12 52 (by omega) = ProductNode0236
@@ -23612,7 +24039,7 @@ theorem ProductGroup02Tail12 : product_segment ProductGroup02Vector 12 52 (by om
 
 ## `ProductGroup02Tail11`
 
-[AspisPinnedProductGroup02.lean:278](../lean/refine/AspisPinnedProductGroup02.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:227](../lean/refine/AspisPinnedProductGroup02.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail11 : product_segment ProductGroup02Vector 11 53 (by omega) = ProductNode0237
@@ -23620,7 +24047,7 @@ theorem ProductGroup02Tail11 : product_segment ProductGroup02Vector 11 53 (by om
 
 ## `ProductGroup02Tail10`
 
-[AspisPinnedProductGroup02.lean:283](../lean/refine/AspisPinnedProductGroup02.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:231](../lean/refine/AspisPinnedProductGroup02.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail10 : product_segment ProductGroup02Vector 10 54 (by omega) = ProductNode0238
@@ -23628,7 +24055,7 @@ theorem ProductGroup02Tail10 : product_segment ProductGroup02Vector 10 54 (by om
 
 ## `ProductGroup02Tail09`
 
-[AspisPinnedProductGroup02.lean:288](../lean/refine/AspisPinnedProductGroup02.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:235](../lean/refine/AspisPinnedProductGroup02.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail09 : product_segment ProductGroup02Vector 9 55 (by omega) = ProductNode0239
@@ -23636,7 +24063,7 @@ theorem ProductGroup02Tail09 : product_segment ProductGroup02Vector 9 55 (by ome
 
 ## `ProductGroup02Tail08`
 
-[AspisPinnedProductGroup02.lean:293](../lean/refine/AspisPinnedProductGroup02.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:239](../lean/refine/AspisPinnedProductGroup02.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail08 : product_segment ProductGroup02Vector 8 56 (by omega) = ProductNode0240
@@ -23644,7 +24071,7 @@ theorem ProductGroup02Tail08 : product_segment ProductGroup02Vector 8 56 (by ome
 
 ## `ProductGroup02Tail07`
 
-[AspisPinnedProductGroup02.lean:298](../lean/refine/AspisPinnedProductGroup02.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:243](../lean/refine/AspisPinnedProductGroup02.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail07 : product_segment ProductGroup02Vector 7 57 (by omega) = ProductNode0241
@@ -23652,7 +24079,7 @@ theorem ProductGroup02Tail07 : product_segment ProductGroup02Vector 7 57 (by ome
 
 ## `ProductGroup02Tail06`
 
-[AspisPinnedProductGroup02.lean:303](../lean/refine/AspisPinnedProductGroup02.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:247](../lean/refine/AspisPinnedProductGroup02.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail06 : product_segment ProductGroup02Vector 6 58 (by omega) = ProductNode0242
@@ -23660,7 +24087,7 @@ theorem ProductGroup02Tail06 : product_segment ProductGroup02Vector 6 58 (by ome
 
 ## `ProductGroup02Tail05`
 
-[AspisPinnedProductGroup02.lean:308](../lean/refine/AspisPinnedProductGroup02.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:251](../lean/refine/AspisPinnedProductGroup02.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail05 : product_segment ProductGroup02Vector 5 59 (by omega) = ProductNode0243
@@ -23668,7 +24095,7 @@ theorem ProductGroup02Tail05 : product_segment ProductGroup02Vector 5 59 (by ome
 
 ## `ProductGroup02Tail04`
 
-[AspisPinnedProductGroup02.lean:313](../lean/refine/AspisPinnedProductGroup02.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:255](../lean/refine/AspisPinnedProductGroup02.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail04 : product_segment ProductGroup02Vector 4 60 (by omega) = ProductNode0244
@@ -23676,7 +24103,7 @@ theorem ProductGroup02Tail04 : product_segment ProductGroup02Vector 4 60 (by ome
 
 ## `ProductGroup02Tail03`
 
-[AspisPinnedProductGroup02.lean:318](../lean/refine/AspisPinnedProductGroup02.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:259](../lean/refine/AspisPinnedProductGroup02.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail03 : product_segment ProductGroup02Vector 3 61 (by omega) = ProductNode0245
@@ -23684,7 +24111,7 @@ theorem ProductGroup02Tail03 : product_segment ProductGroup02Vector 3 61 (by ome
 
 ## `ProductGroup02Tail02`
 
-[AspisPinnedProductGroup02.lean:323](../lean/refine/AspisPinnedProductGroup02.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:263](../lean/refine/AspisPinnedProductGroup02.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail02 : product_segment ProductGroup02Vector 2 62 (by omega) = ProductNode0246
@@ -23692,7 +24119,7 @@ theorem ProductGroup02Tail02 : product_segment ProductGroup02Vector 2 62 (by ome
 
 ## `ProductGroup02Tail01`
 
-[AspisPinnedProductGroup02.lean:328](../lean/refine/AspisPinnedProductGroup02.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:267](../lean/refine/AspisPinnedProductGroup02.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail01 : product_segment ProductGroup02Vector 1 63 (by omega) = ProductNode0247
@@ -23700,7 +24127,7 @@ theorem ProductGroup02Tail01 : product_segment ProductGroup02Vector 1 63 (by ome
 
 ## `ProductGroup02Tail00`
 
-[AspisPinnedProductGroup02.lean:333](../lean/refine/AspisPinnedProductGroup02.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup02.lean:271](../lean/refine/AspisPinnedProductGroup02.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup02Tail00 : product_segment ProductGroup02Vector 0 64 (by omega) = ProductNode0248
@@ -23708,7 +24135,7 @@ theorem ProductGroup02Tail00 : product_segment ProductGroup02Vector 0 64 (by ome
 
 ## `ProductGroup03Tail64`
 
-[AspisPinnedProductGroup03.lean:15](../lean/refine/AspisPinnedProductGroup03.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:16](../lean/refine/AspisPinnedProductGroup03.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail64 : product_segment ProductGroup03Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -23716,7 +24143,7 @@ theorem ProductGroup03Tail64 : product_segment ProductGroup03Vector 64 0 (by ome
 
 ## `ProductGroup03Tail63`
 
-[AspisPinnedProductGroup03.lean:18](../lean/refine/AspisPinnedProductGroup03.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:19](../lean/refine/AspisPinnedProductGroup03.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail63 : product_segment ProductGroup03Vector 63 1 (by omega) = ProductNode0132
@@ -23732,7 +24159,7 @@ theorem ProductGroup03Tail62 : product_segment ProductGroup03Vector 62 2 (by ome
 
 ## `ProductGroup03Tail61`
 
-[AspisPinnedProductGroup03.lean:28](../lean/refine/AspisPinnedProductGroup03.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:27](../lean/refine/AspisPinnedProductGroup03.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail61 : product_segment ProductGroup03Vector 61 3 (by omega) = ProductNode0134
@@ -23740,7 +24167,7 @@ theorem ProductGroup03Tail61 : product_segment ProductGroup03Vector 61 3 (by ome
 
 ## `ProductGroup03Tail60`
 
-[AspisPinnedProductGroup03.lean:33](../lean/refine/AspisPinnedProductGroup03.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:31](../lean/refine/AspisPinnedProductGroup03.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail60 : product_segment ProductGroup03Vector 60 4 (by omega) = ProductNode0135
@@ -23748,7 +24175,7 @@ theorem ProductGroup03Tail60 : product_segment ProductGroup03Vector 60 4 (by ome
 
 ## `ProductGroup03Tail59`
 
-[AspisPinnedProductGroup03.lean:38](../lean/refine/AspisPinnedProductGroup03.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:35](../lean/refine/AspisPinnedProductGroup03.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail59 : product_segment ProductGroup03Vector 59 5 (by omega) = ProductNode0136
@@ -23756,7 +24183,7 @@ theorem ProductGroup03Tail59 : product_segment ProductGroup03Vector 59 5 (by ome
 
 ## `ProductGroup03Tail58`
 
-[AspisPinnedProductGroup03.lean:43](../lean/refine/AspisPinnedProductGroup03.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:39](../lean/refine/AspisPinnedProductGroup03.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail58 : product_segment ProductGroup03Vector 58 6 (by omega) = ProductNode0137
@@ -23764,7 +24191,7 @@ theorem ProductGroup03Tail58 : product_segment ProductGroup03Vector 58 6 (by ome
 
 ## `ProductGroup03Tail57`
 
-[AspisPinnedProductGroup03.lean:48](../lean/refine/AspisPinnedProductGroup03.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:43](../lean/refine/AspisPinnedProductGroup03.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail57 : product_segment ProductGroup03Vector 57 7 (by omega) = ProductNode0138
@@ -23772,7 +24199,7 @@ theorem ProductGroup03Tail57 : product_segment ProductGroup03Vector 57 7 (by ome
 
 ## `ProductGroup03Tail56`
 
-[AspisPinnedProductGroup03.lean:53](../lean/refine/AspisPinnedProductGroup03.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:47](../lean/refine/AspisPinnedProductGroup03.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail56 : product_segment ProductGroup03Vector 56 8 (by omega) = ProductNode0139
@@ -23780,7 +24207,7 @@ theorem ProductGroup03Tail56 : product_segment ProductGroup03Vector 56 8 (by ome
 
 ## `ProductGroup03Tail55`
 
-[AspisPinnedProductGroup03.lean:58](../lean/refine/AspisPinnedProductGroup03.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:51](../lean/refine/AspisPinnedProductGroup03.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail55 : product_segment ProductGroup03Vector 55 9 (by omega) = ProductNode0140
@@ -23788,7 +24215,7 @@ theorem ProductGroup03Tail55 : product_segment ProductGroup03Vector 55 9 (by ome
 
 ## `ProductGroup03Tail54`
 
-[AspisPinnedProductGroup03.lean:63](../lean/refine/AspisPinnedProductGroup03.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:55](../lean/refine/AspisPinnedProductGroup03.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail54 : product_segment ProductGroup03Vector 54 10 (by omega) = ProductNode0141
@@ -23796,7 +24223,7 @@ theorem ProductGroup03Tail54 : product_segment ProductGroup03Vector 54 10 (by om
 
 ## `ProductGroup03Tail53`
 
-[AspisPinnedProductGroup03.lean:68](../lean/refine/AspisPinnedProductGroup03.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:59](../lean/refine/AspisPinnedProductGroup03.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail53 : product_segment ProductGroup03Vector 53 11 (by omega) = ProductNode0142
@@ -23804,7 +24231,7 @@ theorem ProductGroup03Tail53 : product_segment ProductGroup03Vector 53 11 (by om
 
 ## `ProductGroup03Tail52`
 
-[AspisPinnedProductGroup03.lean:73](../lean/refine/AspisPinnedProductGroup03.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:63](../lean/refine/AspisPinnedProductGroup03.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail52 : product_segment ProductGroup03Vector 52 12 (by omega) = ProductNode0143
@@ -23812,7 +24239,7 @@ theorem ProductGroup03Tail52 : product_segment ProductGroup03Vector 52 12 (by om
 
 ## `ProductGroup03Tail51`
 
-[AspisPinnedProductGroup03.lean:78](../lean/refine/AspisPinnedProductGroup03.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:67](../lean/refine/AspisPinnedProductGroup03.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail51 : product_segment ProductGroup03Vector 51 13 (by omega) = ProductNode0144
@@ -23820,7 +24247,7 @@ theorem ProductGroup03Tail51 : product_segment ProductGroup03Vector 51 13 (by om
 
 ## `ProductGroup03Tail50`
 
-[AspisPinnedProductGroup03.lean:83](../lean/refine/AspisPinnedProductGroup03.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:71](../lean/refine/AspisPinnedProductGroup03.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail50 : product_segment ProductGroup03Vector 50 14 (by omega) = ProductNode0145
@@ -23828,7 +24255,7 @@ theorem ProductGroup03Tail50 : product_segment ProductGroup03Vector 50 14 (by om
 
 ## `ProductGroup03Tail49`
 
-[AspisPinnedProductGroup03.lean:88](../lean/refine/AspisPinnedProductGroup03.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:75](../lean/refine/AspisPinnedProductGroup03.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail49 : product_segment ProductGroup03Vector 49 15 (by omega) = ProductNode0146
@@ -23836,7 +24263,7 @@ theorem ProductGroup03Tail49 : product_segment ProductGroup03Vector 49 15 (by om
 
 ## `ProductGroup03Tail48`
 
-[AspisPinnedProductGroup03.lean:93](../lean/refine/AspisPinnedProductGroup03.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:79](../lean/refine/AspisPinnedProductGroup03.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail48 : product_segment ProductGroup03Vector 48 16 (by omega) = ProductNode0147
@@ -23844,7 +24271,7 @@ theorem ProductGroup03Tail48 : product_segment ProductGroup03Vector 48 16 (by om
 
 ## `ProductGroup03Tail47`
 
-[AspisPinnedProductGroup03.lean:98](../lean/refine/AspisPinnedProductGroup03.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:83](../lean/refine/AspisPinnedProductGroup03.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail47 : product_segment ProductGroup03Vector 47 17 (by omega) = ProductNode0148
@@ -23852,7 +24279,7 @@ theorem ProductGroup03Tail47 : product_segment ProductGroup03Vector 47 17 (by om
 
 ## `ProductGroup03Tail46`
 
-[AspisPinnedProductGroup03.lean:103](../lean/refine/AspisPinnedProductGroup03.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:87](../lean/refine/AspisPinnedProductGroup03.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail46 : product_segment ProductGroup03Vector 46 18 (by omega) = ProductNode0149
@@ -23860,7 +24287,7 @@ theorem ProductGroup03Tail46 : product_segment ProductGroup03Vector 46 18 (by om
 
 ## `ProductGroup03Tail45`
 
-[AspisPinnedProductGroup03.lean:108](../lean/refine/AspisPinnedProductGroup03.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:91](../lean/refine/AspisPinnedProductGroup03.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail45 : product_segment ProductGroup03Vector 45 19 (by omega) = ProductNode0150
@@ -23868,7 +24295,7 @@ theorem ProductGroup03Tail45 : product_segment ProductGroup03Vector 45 19 (by om
 
 ## `ProductGroup03Tail44`
 
-[AspisPinnedProductGroup03.lean:113](../lean/refine/AspisPinnedProductGroup03.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:95](../lean/refine/AspisPinnedProductGroup03.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail44 : product_segment ProductGroup03Vector 44 20 (by omega) = ProductNode0151
@@ -23876,7 +24303,7 @@ theorem ProductGroup03Tail44 : product_segment ProductGroup03Vector 44 20 (by om
 
 ## `ProductGroup03Tail43`
 
-[AspisPinnedProductGroup03.lean:118](../lean/refine/AspisPinnedProductGroup03.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:99](../lean/refine/AspisPinnedProductGroup03.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail43 : product_segment ProductGroup03Vector 43 21 (by omega) = ProductNode0152
@@ -23884,7 +24311,7 @@ theorem ProductGroup03Tail43 : product_segment ProductGroup03Vector 43 21 (by om
 
 ## `ProductGroup03Tail42`
 
-[AspisPinnedProductGroup03.lean:123](../lean/refine/AspisPinnedProductGroup03.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:103](../lean/refine/AspisPinnedProductGroup03.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail42 : product_segment ProductGroup03Vector 42 22 (by omega) = ProductNode0153
@@ -23892,7 +24319,7 @@ theorem ProductGroup03Tail42 : product_segment ProductGroup03Vector 42 22 (by om
 
 ## `ProductGroup03Tail41`
 
-[AspisPinnedProductGroup03.lean:128](../lean/refine/AspisPinnedProductGroup03.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:107](../lean/refine/AspisPinnedProductGroup03.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail41 : product_segment ProductGroup03Vector 41 23 (by omega) = ProductNode0154
@@ -23900,7 +24327,7 @@ theorem ProductGroup03Tail41 : product_segment ProductGroup03Vector 41 23 (by om
 
 ## `ProductGroup03Tail40`
 
-[AspisPinnedProductGroup03.lean:133](../lean/refine/AspisPinnedProductGroup03.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:111](../lean/refine/AspisPinnedProductGroup03.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail40 : product_segment ProductGroup03Vector 40 24 (by omega) = ProductNode0155
@@ -23908,7 +24335,7 @@ theorem ProductGroup03Tail40 : product_segment ProductGroup03Vector 40 24 (by om
 
 ## `ProductGroup03Tail39`
 
-[AspisPinnedProductGroup03.lean:138](../lean/refine/AspisPinnedProductGroup03.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:115](../lean/refine/AspisPinnedProductGroup03.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail39 : product_segment ProductGroup03Vector 39 25 (by omega) = ProductNode0156
@@ -23916,7 +24343,7 @@ theorem ProductGroup03Tail39 : product_segment ProductGroup03Vector 39 25 (by om
 
 ## `ProductGroup03Tail38`
 
-[AspisPinnedProductGroup03.lean:143](../lean/refine/AspisPinnedProductGroup03.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:119](../lean/refine/AspisPinnedProductGroup03.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail38 : product_segment ProductGroup03Vector 38 26 (by omega) = ProductNode0157
@@ -23924,7 +24351,7 @@ theorem ProductGroup03Tail38 : product_segment ProductGroup03Vector 38 26 (by om
 
 ## `ProductGroup03Tail37`
 
-[AspisPinnedProductGroup03.lean:148](../lean/refine/AspisPinnedProductGroup03.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:123](../lean/refine/AspisPinnedProductGroup03.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail37 : product_segment ProductGroup03Vector 37 27 (by omega) = ProductNode0158
@@ -23932,7 +24359,7 @@ theorem ProductGroup03Tail37 : product_segment ProductGroup03Vector 37 27 (by om
 
 ## `ProductGroup03Tail36`
 
-[AspisPinnedProductGroup03.lean:153](../lean/refine/AspisPinnedProductGroup03.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:127](../lean/refine/AspisPinnedProductGroup03.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail36 : product_segment ProductGroup03Vector 36 28 (by omega) = ProductNode0159
@@ -23940,7 +24367,7 @@ theorem ProductGroup03Tail36 : product_segment ProductGroup03Vector 36 28 (by om
 
 ## `ProductGroup03Tail35`
 
-[AspisPinnedProductGroup03.lean:158](../lean/refine/AspisPinnedProductGroup03.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:131](../lean/refine/AspisPinnedProductGroup03.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail35 : product_segment ProductGroup03Vector 35 29 (by omega) = ProductNode0160
@@ -23948,7 +24375,7 @@ theorem ProductGroup03Tail35 : product_segment ProductGroup03Vector 35 29 (by om
 
 ## `ProductGroup03Tail34`
 
-[AspisPinnedProductGroup03.lean:163](../lean/refine/AspisPinnedProductGroup03.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:135](../lean/refine/AspisPinnedProductGroup03.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail34 : product_segment ProductGroup03Vector 34 30 (by omega) = ProductNode0161
@@ -23956,7 +24383,7 @@ theorem ProductGroup03Tail34 : product_segment ProductGroup03Vector 34 30 (by om
 
 ## `ProductGroup03Tail33`
 
-[AspisPinnedProductGroup03.lean:168](../lean/refine/AspisPinnedProductGroup03.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:139](../lean/refine/AspisPinnedProductGroup03.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail33 : product_segment ProductGroup03Vector 33 31 (by omega) = ProductNode0162
@@ -23964,7 +24391,7 @@ theorem ProductGroup03Tail33 : product_segment ProductGroup03Vector 33 31 (by om
 
 ## `ProductGroup03Tail32`
 
-[AspisPinnedProductGroup03.lean:173](../lean/refine/AspisPinnedProductGroup03.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:143](../lean/refine/AspisPinnedProductGroup03.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail32 : product_segment ProductGroup03Vector 32 32 (by omega) = ProductNode0163
@@ -23972,7 +24399,7 @@ theorem ProductGroup03Tail32 : product_segment ProductGroup03Vector 32 32 (by om
 
 ## `ProductGroup03Tail31`
 
-[AspisPinnedProductGroup03.lean:178](../lean/refine/AspisPinnedProductGroup03.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:147](../lean/refine/AspisPinnedProductGroup03.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail31 : product_segment ProductGroup03Vector 31 33 (by omega) = ProductNode0164
@@ -23980,7 +24407,7 @@ theorem ProductGroup03Tail31 : product_segment ProductGroup03Vector 31 33 (by om
 
 ## `ProductGroup03Tail30`
 
-[AspisPinnedProductGroup03.lean:183](../lean/refine/AspisPinnedProductGroup03.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:151](../lean/refine/AspisPinnedProductGroup03.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail30 : product_segment ProductGroup03Vector 30 34 (by omega) = ProductNode0165
@@ -23988,7 +24415,7 @@ theorem ProductGroup03Tail30 : product_segment ProductGroup03Vector 30 34 (by om
 
 ## `ProductGroup03Tail29`
 
-[AspisPinnedProductGroup03.lean:188](../lean/refine/AspisPinnedProductGroup03.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:155](../lean/refine/AspisPinnedProductGroup03.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail29 : product_segment ProductGroup03Vector 29 35 (by omega) = ProductNode0166
@@ -23996,7 +24423,7 @@ theorem ProductGroup03Tail29 : product_segment ProductGroup03Vector 29 35 (by om
 
 ## `ProductGroup03Tail28`
 
-[AspisPinnedProductGroup03.lean:193](../lean/refine/AspisPinnedProductGroup03.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:159](../lean/refine/AspisPinnedProductGroup03.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail28 : product_segment ProductGroup03Vector 28 36 (by omega) = ProductNode0167
@@ -24004,7 +24431,7 @@ theorem ProductGroup03Tail28 : product_segment ProductGroup03Vector 28 36 (by om
 
 ## `ProductGroup03Tail27`
 
-[AspisPinnedProductGroup03.lean:198](../lean/refine/AspisPinnedProductGroup03.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:163](../lean/refine/AspisPinnedProductGroup03.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail27 : product_segment ProductGroup03Vector 27 37 (by omega) = ProductNode0168
@@ -24012,7 +24439,7 @@ theorem ProductGroup03Tail27 : product_segment ProductGroup03Vector 27 37 (by om
 
 ## `ProductGroup03Tail26`
 
-[AspisPinnedProductGroup03.lean:203](../lean/refine/AspisPinnedProductGroup03.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:167](../lean/refine/AspisPinnedProductGroup03.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail26 : product_segment ProductGroup03Vector 26 38 (by omega) = ProductNode0169
@@ -24020,7 +24447,7 @@ theorem ProductGroup03Tail26 : product_segment ProductGroup03Vector 26 38 (by om
 
 ## `ProductGroup03Tail25`
 
-[AspisPinnedProductGroup03.lean:208](../lean/refine/AspisPinnedProductGroup03.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:171](../lean/refine/AspisPinnedProductGroup03.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail25 : product_segment ProductGroup03Vector 25 39 (by omega) = ProductNode0170
@@ -24028,7 +24455,7 @@ theorem ProductGroup03Tail25 : product_segment ProductGroup03Vector 25 39 (by om
 
 ## `ProductGroup03Tail24`
 
-[AspisPinnedProductGroup03.lean:213](../lean/refine/AspisPinnedProductGroup03.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:175](../lean/refine/AspisPinnedProductGroup03.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail24 : product_segment ProductGroup03Vector 24 40 (by omega) = ProductNode0171
@@ -24036,7 +24463,7 @@ theorem ProductGroup03Tail24 : product_segment ProductGroup03Vector 24 40 (by om
 
 ## `ProductGroup03Tail23`
 
-[AspisPinnedProductGroup03.lean:218](../lean/refine/AspisPinnedProductGroup03.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:179](../lean/refine/AspisPinnedProductGroup03.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail23 : product_segment ProductGroup03Vector 23 41 (by omega) = ProductNode0172
@@ -24044,7 +24471,7 @@ theorem ProductGroup03Tail23 : product_segment ProductGroup03Vector 23 41 (by om
 
 ## `ProductGroup03Tail22`
 
-[AspisPinnedProductGroup03.lean:223](../lean/refine/AspisPinnedProductGroup03.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:183](../lean/refine/AspisPinnedProductGroup03.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail22 : product_segment ProductGroup03Vector 22 42 (by omega) = ProductNode0173
@@ -24052,7 +24479,7 @@ theorem ProductGroup03Tail22 : product_segment ProductGroup03Vector 22 42 (by om
 
 ## `ProductGroup03Tail21`
 
-[AspisPinnedProductGroup03.lean:228](../lean/refine/AspisPinnedProductGroup03.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:187](../lean/refine/AspisPinnedProductGroup03.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail21 : product_segment ProductGroup03Vector 21 43 (by omega) = ProductNode0174
@@ -24060,7 +24487,7 @@ theorem ProductGroup03Tail21 : product_segment ProductGroup03Vector 21 43 (by om
 
 ## `ProductGroup03Tail20`
 
-[AspisPinnedProductGroup03.lean:233](../lean/refine/AspisPinnedProductGroup03.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:191](../lean/refine/AspisPinnedProductGroup03.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail20 : product_segment ProductGroup03Vector 20 44 (by omega) = ProductNode0175
@@ -24068,7 +24495,7 @@ theorem ProductGroup03Tail20 : product_segment ProductGroup03Vector 20 44 (by om
 
 ## `ProductGroup03Tail19`
 
-[AspisPinnedProductGroup03.lean:238](../lean/refine/AspisPinnedProductGroup03.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:195](../lean/refine/AspisPinnedProductGroup03.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail19 : product_segment ProductGroup03Vector 19 45 (by omega) = ProductNode0176
@@ -24076,7 +24503,7 @@ theorem ProductGroup03Tail19 : product_segment ProductGroup03Vector 19 45 (by om
 
 ## `ProductGroup03Tail18`
 
-[AspisPinnedProductGroup03.lean:243](../lean/refine/AspisPinnedProductGroup03.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:199](../lean/refine/AspisPinnedProductGroup03.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail18 : product_segment ProductGroup03Vector 18 46 (by omega) = ProductNode0177
@@ -24084,7 +24511,7 @@ theorem ProductGroup03Tail18 : product_segment ProductGroup03Vector 18 46 (by om
 
 ## `ProductGroup03Tail17`
 
-[AspisPinnedProductGroup03.lean:248](../lean/refine/AspisPinnedProductGroup03.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:203](../lean/refine/AspisPinnedProductGroup03.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail17 : product_segment ProductGroup03Vector 17 47 (by omega) = ProductNode0178
@@ -24092,7 +24519,7 @@ theorem ProductGroup03Tail17 : product_segment ProductGroup03Vector 17 47 (by om
 
 ## `ProductGroup03Tail16`
 
-[AspisPinnedProductGroup03.lean:253](../lean/refine/AspisPinnedProductGroup03.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:207](../lean/refine/AspisPinnedProductGroup03.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail16 : product_segment ProductGroup03Vector 16 48 (by omega) = ProductNode0179
@@ -24100,7 +24527,7 @@ theorem ProductGroup03Tail16 : product_segment ProductGroup03Vector 16 48 (by om
 
 ## `ProductGroup03Tail15`
 
-[AspisPinnedProductGroup03.lean:258](../lean/refine/AspisPinnedProductGroup03.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:211](../lean/refine/AspisPinnedProductGroup03.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail15 : product_segment ProductGroup03Vector 15 49 (by omega) = ProductNode0180
@@ -24108,7 +24535,7 @@ theorem ProductGroup03Tail15 : product_segment ProductGroup03Vector 15 49 (by om
 
 ## `ProductGroup03Tail14`
 
-[AspisPinnedProductGroup03.lean:263](../lean/refine/AspisPinnedProductGroup03.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:215](../lean/refine/AspisPinnedProductGroup03.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail14 : product_segment ProductGroup03Vector 14 50 (by omega) = ProductNode0181
@@ -24116,7 +24543,7 @@ theorem ProductGroup03Tail14 : product_segment ProductGroup03Vector 14 50 (by om
 
 ## `ProductGroup03Tail13`
 
-[AspisPinnedProductGroup03.lean:268](../lean/refine/AspisPinnedProductGroup03.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:219](../lean/refine/AspisPinnedProductGroup03.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail13 : product_segment ProductGroup03Vector 13 51 (by omega) = ProductNode0182
@@ -24124,7 +24551,7 @@ theorem ProductGroup03Tail13 : product_segment ProductGroup03Vector 13 51 (by om
 
 ## `ProductGroup03Tail12`
 
-[AspisPinnedProductGroup03.lean:273](../lean/refine/AspisPinnedProductGroup03.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:223](../lean/refine/AspisPinnedProductGroup03.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail12 : product_segment ProductGroup03Vector 12 52 (by omega) = ProductNode0183
@@ -24132,7 +24559,7 @@ theorem ProductGroup03Tail12 : product_segment ProductGroup03Vector 12 52 (by om
 
 ## `ProductGroup03Tail11`
 
-[AspisPinnedProductGroup03.lean:278](../lean/refine/AspisPinnedProductGroup03.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:227](../lean/refine/AspisPinnedProductGroup03.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail11 : product_segment ProductGroup03Vector 11 53 (by omega) = ProductNode0184
@@ -24140,7 +24567,7 @@ theorem ProductGroup03Tail11 : product_segment ProductGroup03Vector 11 53 (by om
 
 ## `ProductGroup03Tail10`
 
-[AspisPinnedProductGroup03.lean:283](../lean/refine/AspisPinnedProductGroup03.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:231](../lean/refine/AspisPinnedProductGroup03.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail10 : product_segment ProductGroup03Vector 10 54 (by omega) = ProductNode0185
@@ -24148,7 +24575,7 @@ theorem ProductGroup03Tail10 : product_segment ProductGroup03Vector 10 54 (by om
 
 ## `ProductGroup03Tail09`
 
-[AspisPinnedProductGroup03.lean:288](../lean/refine/AspisPinnedProductGroup03.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:235](../lean/refine/AspisPinnedProductGroup03.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail09 : product_segment ProductGroup03Vector 9 55 (by omega) = ProductNode0186
@@ -24156,7 +24583,7 @@ theorem ProductGroup03Tail09 : product_segment ProductGroup03Vector 9 55 (by ome
 
 ## `ProductGroup03Tail08`
 
-[AspisPinnedProductGroup03.lean:293](../lean/refine/AspisPinnedProductGroup03.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:239](../lean/refine/AspisPinnedProductGroup03.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail08 : product_segment ProductGroup03Vector 8 56 (by omega) = ProductNode0187
@@ -24164,7 +24591,7 @@ theorem ProductGroup03Tail08 : product_segment ProductGroup03Vector 8 56 (by ome
 
 ## `ProductGroup03Tail07`
 
-[AspisPinnedProductGroup03.lean:298](../lean/refine/AspisPinnedProductGroup03.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:243](../lean/refine/AspisPinnedProductGroup03.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail07 : product_segment ProductGroup03Vector 7 57 (by omega) = ProductNode0188
@@ -24172,7 +24599,7 @@ theorem ProductGroup03Tail07 : product_segment ProductGroup03Vector 7 57 (by ome
 
 ## `ProductGroup03Tail06`
 
-[AspisPinnedProductGroup03.lean:303](../lean/refine/AspisPinnedProductGroup03.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:247](../lean/refine/AspisPinnedProductGroup03.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail06 : product_segment ProductGroup03Vector 6 58 (by omega) = ProductNode0189
@@ -24180,7 +24607,7 @@ theorem ProductGroup03Tail06 : product_segment ProductGroup03Vector 6 58 (by ome
 
 ## `ProductGroup03Tail05`
 
-[AspisPinnedProductGroup03.lean:308](../lean/refine/AspisPinnedProductGroup03.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:251](../lean/refine/AspisPinnedProductGroup03.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail05 : product_segment ProductGroup03Vector 5 59 (by omega) = ProductNode0190
@@ -24188,7 +24615,7 @@ theorem ProductGroup03Tail05 : product_segment ProductGroup03Vector 5 59 (by ome
 
 ## `ProductGroup03Tail04`
 
-[AspisPinnedProductGroup03.lean:313](../lean/refine/AspisPinnedProductGroup03.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:255](../lean/refine/AspisPinnedProductGroup03.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail04 : product_segment ProductGroup03Vector 4 60 (by omega) = ProductNode0191
@@ -24196,7 +24623,7 @@ theorem ProductGroup03Tail04 : product_segment ProductGroup03Vector 4 60 (by ome
 
 ## `ProductGroup03Tail03`
 
-[AspisPinnedProductGroup03.lean:318](../lean/refine/AspisPinnedProductGroup03.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:259](../lean/refine/AspisPinnedProductGroup03.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail03 : product_segment ProductGroup03Vector 3 61 (by omega) = ProductNode0249
@@ -24204,7 +24631,7 @@ theorem ProductGroup03Tail03 : product_segment ProductGroup03Vector 3 61 (by ome
 
 ## `ProductGroup03Tail02`
 
-[AspisPinnedProductGroup03.lean:323](../lean/refine/AspisPinnedProductGroup03.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:263](../lean/refine/AspisPinnedProductGroup03.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail02 : product_segment ProductGroup03Vector 2 62 (by omega) = ProductNode0250
@@ -24212,7 +24639,7 @@ theorem ProductGroup03Tail02 : product_segment ProductGroup03Vector 2 62 (by ome
 
 ## `ProductGroup03Tail01`
 
-[AspisPinnedProductGroup03.lean:328](../lean/refine/AspisPinnedProductGroup03.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:267](../lean/refine/AspisPinnedProductGroup03.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail01 : product_segment ProductGroup03Vector 1 63 (by omega) = ProductNode0251
@@ -24220,7 +24647,7 @@ theorem ProductGroup03Tail01 : product_segment ProductGroup03Vector 1 63 (by ome
 
 ## `ProductGroup03Tail00`
 
-[AspisPinnedProductGroup03.lean:333](../lean/refine/AspisPinnedProductGroup03.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup03.lean:271](../lean/refine/AspisPinnedProductGroup03.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup03Tail00 : product_segment ProductGroup03Vector 0 64 (by omega) = ProductNode0252
@@ -24228,7 +24655,7 @@ theorem ProductGroup03Tail00 : product_segment ProductGroup03Vector 0 64 (by ome
 
 ## `ProductGroup04Tail64`
 
-[AspisPinnedProductGroup04.lean:15](../lean/refine/AspisPinnedProductGroup04.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:16](../lean/refine/AspisPinnedProductGroup04.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail64 : product_segment ProductGroup04Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -24236,7 +24663,7 @@ theorem ProductGroup04Tail64 : product_segment ProductGroup04Vector 64 0 (by ome
 
 ## `ProductGroup04Tail63`
 
-[AspisPinnedProductGroup04.lean:18](../lean/refine/AspisPinnedProductGroup04.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:19](../lean/refine/AspisPinnedProductGroup04.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail63 : product_segment ProductGroup04Vector 63 1 (by omega) = ProductNode0132
@@ -24252,7 +24679,7 @@ theorem ProductGroup04Tail62 : product_segment ProductGroup04Vector 62 2 (by ome
 
 ## `ProductGroup04Tail61`
 
-[AspisPinnedProductGroup04.lean:28](../lean/refine/AspisPinnedProductGroup04.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:27](../lean/refine/AspisPinnedProductGroup04.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail61 : product_segment ProductGroup04Vector 61 3 (by omega) = ProductNode0134
@@ -24260,7 +24687,7 @@ theorem ProductGroup04Tail61 : product_segment ProductGroup04Vector 61 3 (by ome
 
 ## `ProductGroup04Tail60`
 
-[AspisPinnedProductGroup04.lean:33](../lean/refine/AspisPinnedProductGroup04.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:31](../lean/refine/AspisPinnedProductGroup04.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail60 : product_segment ProductGroup04Vector 60 4 (by omega) = ProductNode0135
@@ -24268,7 +24695,7 @@ theorem ProductGroup04Tail60 : product_segment ProductGroup04Vector 60 4 (by ome
 
 ## `ProductGroup04Tail59`
 
-[AspisPinnedProductGroup04.lean:38](../lean/refine/AspisPinnedProductGroup04.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:35](../lean/refine/AspisPinnedProductGroup04.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail59 : product_segment ProductGroup04Vector 59 5 (by omega) = ProductNode0136
@@ -24276,7 +24703,7 @@ theorem ProductGroup04Tail59 : product_segment ProductGroup04Vector 59 5 (by ome
 
 ## `ProductGroup04Tail58`
 
-[AspisPinnedProductGroup04.lean:43](../lean/refine/AspisPinnedProductGroup04.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:39](../lean/refine/AspisPinnedProductGroup04.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail58 : product_segment ProductGroup04Vector 58 6 (by omega) = ProductNode0137
@@ -24284,7 +24711,7 @@ theorem ProductGroup04Tail58 : product_segment ProductGroup04Vector 58 6 (by ome
 
 ## `ProductGroup04Tail57`
 
-[AspisPinnedProductGroup04.lean:48](../lean/refine/AspisPinnedProductGroup04.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:43](../lean/refine/AspisPinnedProductGroup04.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail57 : product_segment ProductGroup04Vector 57 7 (by omega) = ProductNode0138
@@ -24292,7 +24719,7 @@ theorem ProductGroup04Tail57 : product_segment ProductGroup04Vector 57 7 (by ome
 
 ## `ProductGroup04Tail56`
 
-[AspisPinnedProductGroup04.lean:53](../lean/refine/AspisPinnedProductGroup04.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:47](../lean/refine/AspisPinnedProductGroup04.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail56 : product_segment ProductGroup04Vector 56 8 (by omega) = ProductNode0253
@@ -24300,7 +24727,7 @@ theorem ProductGroup04Tail56 : product_segment ProductGroup04Vector 56 8 (by ome
 
 ## `ProductGroup04Tail55`
 
-[AspisPinnedProductGroup04.lean:58](../lean/refine/AspisPinnedProductGroup04.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:51](../lean/refine/AspisPinnedProductGroup04.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail55 : product_segment ProductGroup04Vector 55 9 (by omega) = ProductNode0254
@@ -24308,7 +24735,7 @@ theorem ProductGroup04Tail55 : product_segment ProductGroup04Vector 55 9 (by ome
 
 ## `ProductGroup04Tail54`
 
-[AspisPinnedProductGroup04.lean:63](../lean/refine/AspisPinnedProductGroup04.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:55](../lean/refine/AspisPinnedProductGroup04.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail54 : product_segment ProductGroup04Vector 54 10 (by omega) = ProductNode0255
@@ -24316,7 +24743,7 @@ theorem ProductGroup04Tail54 : product_segment ProductGroup04Vector 54 10 (by om
 
 ## `ProductGroup04Tail53`
 
-[AspisPinnedProductGroup04.lean:68](../lean/refine/AspisPinnedProductGroup04.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:59](../lean/refine/AspisPinnedProductGroup04.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail53 : product_segment ProductGroup04Vector 53 11 (by omega) = ProductNode0256
@@ -24324,7 +24751,7 @@ theorem ProductGroup04Tail53 : product_segment ProductGroup04Vector 53 11 (by om
 
 ## `ProductGroup04Tail52`
 
-[AspisPinnedProductGroup04.lean:73](../lean/refine/AspisPinnedProductGroup04.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:63](../lean/refine/AspisPinnedProductGroup04.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail52 : product_segment ProductGroup04Vector 52 12 (by omega) = ProductNode0257
@@ -24332,7 +24759,7 @@ theorem ProductGroup04Tail52 : product_segment ProductGroup04Vector 52 12 (by om
 
 ## `ProductGroup04Tail51`
 
-[AspisPinnedProductGroup04.lean:78](../lean/refine/AspisPinnedProductGroup04.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:67](../lean/refine/AspisPinnedProductGroup04.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail51 : product_segment ProductGroup04Vector 51 13 (by omega) = ProductNode0258
@@ -24340,7 +24767,7 @@ theorem ProductGroup04Tail51 : product_segment ProductGroup04Vector 51 13 (by om
 
 ## `ProductGroup04Tail50`
 
-[AspisPinnedProductGroup04.lean:83](../lean/refine/AspisPinnedProductGroup04.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:71](../lean/refine/AspisPinnedProductGroup04.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail50 : product_segment ProductGroup04Vector 50 14 (by omega) = ProductNode0259
@@ -24348,7 +24775,7 @@ theorem ProductGroup04Tail50 : product_segment ProductGroup04Vector 50 14 (by om
 
 ## `ProductGroup04Tail49`
 
-[AspisPinnedProductGroup04.lean:88](../lean/refine/AspisPinnedProductGroup04.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:75](../lean/refine/AspisPinnedProductGroup04.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail49 : product_segment ProductGroup04Vector 49 15 (by omega) = ProductNode0260
@@ -24356,7 +24783,7 @@ theorem ProductGroup04Tail49 : product_segment ProductGroup04Vector 49 15 (by om
 
 ## `ProductGroup04Tail48`
 
-[AspisPinnedProductGroup04.lean:93](../lean/refine/AspisPinnedProductGroup04.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:79](../lean/refine/AspisPinnedProductGroup04.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail48 : product_segment ProductGroup04Vector 48 16 (by omega) = ProductNode0261
@@ -24364,7 +24791,7 @@ theorem ProductGroup04Tail48 : product_segment ProductGroup04Vector 48 16 (by om
 
 ## `ProductGroup04Tail47`
 
-[AspisPinnedProductGroup04.lean:98](../lean/refine/AspisPinnedProductGroup04.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:83](../lean/refine/AspisPinnedProductGroup04.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail47 : product_segment ProductGroup04Vector 47 17 (by omega) = ProductNode0262
@@ -24372,7 +24799,7 @@ theorem ProductGroup04Tail47 : product_segment ProductGroup04Vector 47 17 (by om
 
 ## `ProductGroup04Tail46`
 
-[AspisPinnedProductGroup04.lean:103](../lean/refine/AspisPinnedProductGroup04.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:87](../lean/refine/AspisPinnedProductGroup04.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail46 : product_segment ProductGroup04Vector 46 18 (by omega) = ProductNode0263
@@ -24380,7 +24807,7 @@ theorem ProductGroup04Tail46 : product_segment ProductGroup04Vector 46 18 (by om
 
 ## `ProductGroup04Tail45`
 
-[AspisPinnedProductGroup04.lean:108](../lean/refine/AspisPinnedProductGroup04.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:91](../lean/refine/AspisPinnedProductGroup04.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail45 : product_segment ProductGroup04Vector 45 19 (by omega) = ProductNode0264
@@ -24388,7 +24815,7 @@ theorem ProductGroup04Tail45 : product_segment ProductGroup04Vector 45 19 (by om
 
 ## `ProductGroup04Tail44`
 
-[AspisPinnedProductGroup04.lean:113](../lean/refine/AspisPinnedProductGroup04.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:95](../lean/refine/AspisPinnedProductGroup04.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail44 : product_segment ProductGroup04Vector 44 20 (by omega) = ProductNode0265
@@ -24396,7 +24823,7 @@ theorem ProductGroup04Tail44 : product_segment ProductGroup04Vector 44 20 (by om
 
 ## `ProductGroup04Tail43`
 
-[AspisPinnedProductGroup04.lean:118](../lean/refine/AspisPinnedProductGroup04.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:99](../lean/refine/AspisPinnedProductGroup04.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail43 : product_segment ProductGroup04Vector 43 21 (by omega) = ProductNode0266
@@ -24404,7 +24831,7 @@ theorem ProductGroup04Tail43 : product_segment ProductGroup04Vector 43 21 (by om
 
 ## `ProductGroup04Tail42`
 
-[AspisPinnedProductGroup04.lean:123](../lean/refine/AspisPinnedProductGroup04.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:103](../lean/refine/AspisPinnedProductGroup04.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail42 : product_segment ProductGroup04Vector 42 22 (by omega) = ProductNode0267
@@ -24412,7 +24839,7 @@ theorem ProductGroup04Tail42 : product_segment ProductGroup04Vector 42 22 (by om
 
 ## `ProductGroup04Tail41`
 
-[AspisPinnedProductGroup04.lean:128](../lean/refine/AspisPinnedProductGroup04.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:107](../lean/refine/AspisPinnedProductGroup04.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail41 : product_segment ProductGroup04Vector 41 23 (by omega) = ProductNode0268
@@ -24420,7 +24847,7 @@ theorem ProductGroup04Tail41 : product_segment ProductGroup04Vector 41 23 (by om
 
 ## `ProductGroup04Tail40`
 
-[AspisPinnedProductGroup04.lean:133](../lean/refine/AspisPinnedProductGroup04.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:111](../lean/refine/AspisPinnedProductGroup04.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail40 : product_segment ProductGroup04Vector 40 24 (by omega) = ProductNode0269
@@ -24428,7 +24855,7 @@ theorem ProductGroup04Tail40 : product_segment ProductGroup04Vector 40 24 (by om
 
 ## `ProductGroup04Tail39`
 
-[AspisPinnedProductGroup04.lean:138](../lean/refine/AspisPinnedProductGroup04.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:115](../lean/refine/AspisPinnedProductGroup04.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail39 : product_segment ProductGroup04Vector 39 25 (by omega) = ProductNode0270
@@ -24436,7 +24863,7 @@ theorem ProductGroup04Tail39 : product_segment ProductGroup04Vector 39 25 (by om
 
 ## `ProductGroup04Tail38`
 
-[AspisPinnedProductGroup04.lean:143](../lean/refine/AspisPinnedProductGroup04.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:119](../lean/refine/AspisPinnedProductGroup04.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail38 : product_segment ProductGroup04Vector 38 26 (by omega) = ProductNode0271
@@ -24444,7 +24871,7 @@ theorem ProductGroup04Tail38 : product_segment ProductGroup04Vector 38 26 (by om
 
 ## `ProductGroup04Tail37`
 
-[AspisPinnedProductGroup04.lean:148](../lean/refine/AspisPinnedProductGroup04.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:123](../lean/refine/AspisPinnedProductGroup04.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail37 : product_segment ProductGroup04Vector 37 27 (by omega) = ProductNode0272
@@ -24452,7 +24879,7 @@ theorem ProductGroup04Tail37 : product_segment ProductGroup04Vector 37 27 (by om
 
 ## `ProductGroup04Tail36`
 
-[AspisPinnedProductGroup04.lean:153](../lean/refine/AspisPinnedProductGroup04.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:127](../lean/refine/AspisPinnedProductGroup04.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail36 : product_segment ProductGroup04Vector 36 28 (by omega) = ProductNode0273
@@ -24460,7 +24887,7 @@ theorem ProductGroup04Tail36 : product_segment ProductGroup04Vector 36 28 (by om
 
 ## `ProductGroup04Tail35`
 
-[AspisPinnedProductGroup04.lean:158](../lean/refine/AspisPinnedProductGroup04.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:131](../lean/refine/AspisPinnedProductGroup04.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail35 : product_segment ProductGroup04Vector 35 29 (by omega) = ProductNode0274
@@ -24468,7 +24895,7 @@ theorem ProductGroup04Tail35 : product_segment ProductGroup04Vector 35 29 (by om
 
 ## `ProductGroup04Tail34`
 
-[AspisPinnedProductGroup04.lean:163](../lean/refine/AspisPinnedProductGroup04.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:135](../lean/refine/AspisPinnedProductGroup04.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail34 : product_segment ProductGroup04Vector 34 30 (by omega) = ProductNode0275
@@ -24476,7 +24903,7 @@ theorem ProductGroup04Tail34 : product_segment ProductGroup04Vector 34 30 (by om
 
 ## `ProductGroup04Tail33`
 
-[AspisPinnedProductGroup04.lean:168](../lean/refine/AspisPinnedProductGroup04.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:139](../lean/refine/AspisPinnedProductGroup04.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail33 : product_segment ProductGroup04Vector 33 31 (by omega) = ProductNode0276
@@ -24484,7 +24911,7 @@ theorem ProductGroup04Tail33 : product_segment ProductGroup04Vector 33 31 (by om
 
 ## `ProductGroup04Tail32`
 
-[AspisPinnedProductGroup04.lean:173](../lean/refine/AspisPinnedProductGroup04.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:143](../lean/refine/AspisPinnedProductGroup04.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail32 : product_segment ProductGroup04Vector 32 32 (by omega) = ProductNode0277
@@ -24492,7 +24919,7 @@ theorem ProductGroup04Tail32 : product_segment ProductGroup04Vector 32 32 (by om
 
 ## `ProductGroup04Tail31`
 
-[AspisPinnedProductGroup04.lean:178](../lean/refine/AspisPinnedProductGroup04.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:147](../lean/refine/AspisPinnedProductGroup04.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail31 : product_segment ProductGroup04Vector 31 33 (by omega) = ProductNode0278
@@ -24500,7 +24927,7 @@ theorem ProductGroup04Tail31 : product_segment ProductGroup04Vector 31 33 (by om
 
 ## `ProductGroup04Tail30`
 
-[AspisPinnedProductGroup04.lean:183](../lean/refine/AspisPinnedProductGroup04.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:151](../lean/refine/AspisPinnedProductGroup04.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail30 : product_segment ProductGroup04Vector 30 34 (by omega) = ProductNode0279
@@ -24508,7 +24935,7 @@ theorem ProductGroup04Tail30 : product_segment ProductGroup04Vector 30 34 (by om
 
 ## `ProductGroup04Tail29`
 
-[AspisPinnedProductGroup04.lean:188](../lean/refine/AspisPinnedProductGroup04.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:155](../lean/refine/AspisPinnedProductGroup04.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail29 : product_segment ProductGroup04Vector 29 35 (by omega) = ProductNode0280
@@ -24516,7 +24943,7 @@ theorem ProductGroup04Tail29 : product_segment ProductGroup04Vector 29 35 (by om
 
 ## `ProductGroup04Tail28`
 
-[AspisPinnedProductGroup04.lean:193](../lean/refine/AspisPinnedProductGroup04.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:159](../lean/refine/AspisPinnedProductGroup04.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail28 : product_segment ProductGroup04Vector 28 36 (by omega) = ProductNode0281
@@ -24524,7 +24951,7 @@ theorem ProductGroup04Tail28 : product_segment ProductGroup04Vector 28 36 (by om
 
 ## `ProductGroup04Tail27`
 
-[AspisPinnedProductGroup04.lean:198](../lean/refine/AspisPinnedProductGroup04.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:163](../lean/refine/AspisPinnedProductGroup04.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail27 : product_segment ProductGroup04Vector 27 37 (by omega) = ProductNode0282
@@ -24532,7 +24959,7 @@ theorem ProductGroup04Tail27 : product_segment ProductGroup04Vector 27 37 (by om
 
 ## `ProductGroup04Tail26`
 
-[AspisPinnedProductGroup04.lean:203](../lean/refine/AspisPinnedProductGroup04.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:167](../lean/refine/AspisPinnedProductGroup04.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail26 : product_segment ProductGroup04Vector 26 38 (by omega) = ProductNode0283
@@ -24540,7 +24967,7 @@ theorem ProductGroup04Tail26 : product_segment ProductGroup04Vector 26 38 (by om
 
 ## `ProductGroup04Tail25`
 
-[AspisPinnedProductGroup04.lean:208](../lean/refine/AspisPinnedProductGroup04.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:171](../lean/refine/AspisPinnedProductGroup04.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail25 : product_segment ProductGroup04Vector 25 39 (by omega) = ProductNode0284
@@ -24548,7 +24975,7 @@ theorem ProductGroup04Tail25 : product_segment ProductGroup04Vector 25 39 (by om
 
 ## `ProductGroup04Tail24`
 
-[AspisPinnedProductGroup04.lean:213](../lean/refine/AspisPinnedProductGroup04.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:175](../lean/refine/AspisPinnedProductGroup04.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail24 : product_segment ProductGroup04Vector 24 40 (by omega) = ProductNode0285
@@ -24556,7 +24983,7 @@ theorem ProductGroup04Tail24 : product_segment ProductGroup04Vector 24 40 (by om
 
 ## `ProductGroup04Tail23`
 
-[AspisPinnedProductGroup04.lean:218](../lean/refine/AspisPinnedProductGroup04.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:179](../lean/refine/AspisPinnedProductGroup04.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail23 : product_segment ProductGroup04Vector 23 41 (by omega) = ProductNode0286
@@ -24564,7 +24991,7 @@ theorem ProductGroup04Tail23 : product_segment ProductGroup04Vector 23 41 (by om
 
 ## `ProductGroup04Tail22`
 
-[AspisPinnedProductGroup04.lean:223](../lean/refine/AspisPinnedProductGroup04.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:183](../lean/refine/AspisPinnedProductGroup04.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail22 : product_segment ProductGroup04Vector 22 42 (by omega) = ProductNode0287
@@ -24572,7 +24999,7 @@ theorem ProductGroup04Tail22 : product_segment ProductGroup04Vector 22 42 (by om
 
 ## `ProductGroup04Tail21`
 
-[AspisPinnedProductGroup04.lean:228](../lean/refine/AspisPinnedProductGroup04.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:187](../lean/refine/AspisPinnedProductGroup04.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail21 : product_segment ProductGroup04Vector 21 43 (by omega) = ProductNode0288
@@ -24580,7 +25007,7 @@ theorem ProductGroup04Tail21 : product_segment ProductGroup04Vector 21 43 (by om
 
 ## `ProductGroup04Tail20`
 
-[AspisPinnedProductGroup04.lean:233](../lean/refine/AspisPinnedProductGroup04.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:191](../lean/refine/AspisPinnedProductGroup04.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail20 : product_segment ProductGroup04Vector 20 44 (by omega) = ProductNode0289
@@ -24588,7 +25015,7 @@ theorem ProductGroup04Tail20 : product_segment ProductGroup04Vector 20 44 (by om
 
 ## `ProductGroup04Tail19`
 
-[AspisPinnedProductGroup04.lean:238](../lean/refine/AspisPinnedProductGroup04.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:195](../lean/refine/AspisPinnedProductGroup04.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail19 : product_segment ProductGroup04Vector 19 45 (by omega) = ProductNode0290
@@ -24596,7 +25023,7 @@ theorem ProductGroup04Tail19 : product_segment ProductGroup04Vector 19 45 (by om
 
 ## `ProductGroup04Tail18`
 
-[AspisPinnedProductGroup04.lean:243](../lean/refine/AspisPinnedProductGroup04.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:199](../lean/refine/AspisPinnedProductGroup04.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail18 : product_segment ProductGroup04Vector 18 46 (by omega) = ProductNode0291
@@ -24604,7 +25031,7 @@ theorem ProductGroup04Tail18 : product_segment ProductGroup04Vector 18 46 (by om
 
 ## `ProductGroup04Tail17`
 
-[AspisPinnedProductGroup04.lean:248](../lean/refine/AspisPinnedProductGroup04.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:203](../lean/refine/AspisPinnedProductGroup04.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail17 : product_segment ProductGroup04Vector 17 47 (by omega) = ProductNode0292
@@ -24612,7 +25039,7 @@ theorem ProductGroup04Tail17 : product_segment ProductGroup04Vector 17 47 (by om
 
 ## `ProductGroup04Tail16`
 
-[AspisPinnedProductGroup04.lean:253](../lean/refine/AspisPinnedProductGroup04.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:207](../lean/refine/AspisPinnedProductGroup04.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail16 : product_segment ProductGroup04Vector 16 48 (by omega) = ProductNode0293
@@ -24620,7 +25047,7 @@ theorem ProductGroup04Tail16 : product_segment ProductGroup04Vector 16 48 (by om
 
 ## `ProductGroup04Tail15`
 
-[AspisPinnedProductGroup04.lean:258](../lean/refine/AspisPinnedProductGroup04.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:211](../lean/refine/AspisPinnedProductGroup04.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail15 : product_segment ProductGroup04Vector 15 49 (by omega) = ProductNode0294
@@ -24628,7 +25055,7 @@ theorem ProductGroup04Tail15 : product_segment ProductGroup04Vector 15 49 (by om
 
 ## `ProductGroup04Tail14`
 
-[AspisPinnedProductGroup04.lean:263](../lean/refine/AspisPinnedProductGroup04.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:215](../lean/refine/AspisPinnedProductGroup04.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail14 : product_segment ProductGroup04Vector 14 50 (by omega) = ProductNode0295
@@ -24636,7 +25063,7 @@ theorem ProductGroup04Tail14 : product_segment ProductGroup04Vector 14 50 (by om
 
 ## `ProductGroup04Tail13`
 
-[AspisPinnedProductGroup04.lean:268](../lean/refine/AspisPinnedProductGroup04.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:219](../lean/refine/AspisPinnedProductGroup04.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail13 : product_segment ProductGroup04Vector 13 51 (by omega) = ProductNode0296
@@ -24644,7 +25071,7 @@ theorem ProductGroup04Tail13 : product_segment ProductGroup04Vector 13 51 (by om
 
 ## `ProductGroup04Tail12`
 
-[AspisPinnedProductGroup04.lean:273](../lean/refine/AspisPinnedProductGroup04.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:223](../lean/refine/AspisPinnedProductGroup04.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail12 : product_segment ProductGroup04Vector 12 52 (by omega) = ProductNode0297
@@ -24652,7 +25079,7 @@ theorem ProductGroup04Tail12 : product_segment ProductGroup04Vector 12 52 (by om
 
 ## `ProductGroup04Tail11`
 
-[AspisPinnedProductGroup04.lean:278](../lean/refine/AspisPinnedProductGroup04.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:227](../lean/refine/AspisPinnedProductGroup04.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail11 : product_segment ProductGroup04Vector 11 53 (by omega) = ProductNode0298
@@ -24660,7 +25087,7 @@ theorem ProductGroup04Tail11 : product_segment ProductGroup04Vector 11 53 (by om
 
 ## `ProductGroup04Tail10`
 
-[AspisPinnedProductGroup04.lean:283](../lean/refine/AspisPinnedProductGroup04.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:231](../lean/refine/AspisPinnedProductGroup04.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail10 : product_segment ProductGroup04Vector 10 54 (by omega) = ProductNode0299
@@ -24668,7 +25095,7 @@ theorem ProductGroup04Tail10 : product_segment ProductGroup04Vector 10 54 (by om
 
 ## `ProductGroup04Tail09`
 
-[AspisPinnedProductGroup04.lean:288](../lean/refine/AspisPinnedProductGroup04.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:235](../lean/refine/AspisPinnedProductGroup04.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail09 : product_segment ProductGroup04Vector 9 55 (by omega) = ProductNode0300
@@ -24676,7 +25103,7 @@ theorem ProductGroup04Tail09 : product_segment ProductGroup04Vector 9 55 (by ome
 
 ## `ProductGroup04Tail08`
 
-[AspisPinnedProductGroup04.lean:293](../lean/refine/AspisPinnedProductGroup04.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:239](../lean/refine/AspisPinnedProductGroup04.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail08 : product_segment ProductGroup04Vector 8 56 (by omega) = ProductNode0301
@@ -24684,7 +25111,7 @@ theorem ProductGroup04Tail08 : product_segment ProductGroup04Vector 8 56 (by ome
 
 ## `ProductGroup04Tail07`
 
-[AspisPinnedProductGroup04.lean:298](../lean/refine/AspisPinnedProductGroup04.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:243](../lean/refine/AspisPinnedProductGroup04.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail07 : product_segment ProductGroup04Vector 7 57 (by omega) = ProductNode0302
@@ -24692,7 +25119,7 @@ theorem ProductGroup04Tail07 : product_segment ProductGroup04Vector 7 57 (by ome
 
 ## `ProductGroup04Tail06`
 
-[AspisPinnedProductGroup04.lean:303](../lean/refine/AspisPinnedProductGroup04.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:247](../lean/refine/AspisPinnedProductGroup04.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail06 : product_segment ProductGroup04Vector 6 58 (by omega) = ProductNode0303
@@ -24700,7 +25127,7 @@ theorem ProductGroup04Tail06 : product_segment ProductGroup04Vector 6 58 (by ome
 
 ## `ProductGroup04Tail05`
 
-[AspisPinnedProductGroup04.lean:308](../lean/refine/AspisPinnedProductGroup04.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:251](../lean/refine/AspisPinnedProductGroup04.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail05 : product_segment ProductGroup04Vector 5 59 (by omega) = ProductNode0304
@@ -24708,7 +25135,7 @@ theorem ProductGroup04Tail05 : product_segment ProductGroup04Vector 5 59 (by ome
 
 ## `ProductGroup04Tail04`
 
-[AspisPinnedProductGroup04.lean:313](../lean/refine/AspisPinnedProductGroup04.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:255](../lean/refine/AspisPinnedProductGroup04.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail04 : product_segment ProductGroup04Vector 4 60 (by omega) = ProductNode0305
@@ -24716,7 +25143,7 @@ theorem ProductGroup04Tail04 : product_segment ProductGroup04Vector 4 60 (by ome
 
 ## `ProductGroup04Tail03`
 
-[AspisPinnedProductGroup04.lean:318](../lean/refine/AspisPinnedProductGroup04.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:259](../lean/refine/AspisPinnedProductGroup04.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail03 : product_segment ProductGroup04Vector 3 61 (by omega) = ProductNode0306
@@ -24724,7 +25151,7 @@ theorem ProductGroup04Tail03 : product_segment ProductGroup04Vector 3 61 (by ome
 
 ## `ProductGroup04Tail02`
 
-[AspisPinnedProductGroup04.lean:323](../lean/refine/AspisPinnedProductGroup04.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:263](../lean/refine/AspisPinnedProductGroup04.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail02 : product_segment ProductGroup04Vector 2 62 (by omega) = ProductNode0307
@@ -24732,7 +25159,7 @@ theorem ProductGroup04Tail02 : product_segment ProductGroup04Vector 2 62 (by ome
 
 ## `ProductGroup04Tail01`
 
-[AspisPinnedProductGroup04.lean:328](../lean/refine/AspisPinnedProductGroup04.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:267](../lean/refine/AspisPinnedProductGroup04.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail01 : product_segment ProductGroup04Vector 1 63 (by omega) = ProductNode0308
@@ -24740,7 +25167,7 @@ theorem ProductGroup04Tail01 : product_segment ProductGroup04Vector 1 63 (by ome
 
 ## `ProductGroup04Tail00`
 
-[AspisPinnedProductGroup04.lean:333](../lean/refine/AspisPinnedProductGroup04.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup04.lean:271](../lean/refine/AspisPinnedProductGroup04.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup04Tail00 : product_segment ProductGroup04Vector 0 64 (by omega) = ProductNode0309
@@ -24748,7 +25175,7 @@ theorem ProductGroup04Tail00 : product_segment ProductGroup04Vector 0 64 (by ome
 
 ## `ProductGroup05Tail64`
 
-[AspisPinnedProductGroup05.lean:15](../lean/refine/AspisPinnedProductGroup05.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:16](../lean/refine/AspisPinnedProductGroup05.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail64 : product_segment ProductGroup05Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -24756,7 +25183,7 @@ theorem ProductGroup05Tail64 : product_segment ProductGroup05Vector 64 0 (by ome
 
 ## `ProductGroup05Tail63`
 
-[AspisPinnedProductGroup05.lean:18](../lean/refine/AspisPinnedProductGroup05.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:19](../lean/refine/AspisPinnedProductGroup05.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail63 : product_segment ProductGroup05Vector 63 1 (by omega) = ProductNode0132
@@ -24772,7 +25199,7 @@ theorem ProductGroup05Tail62 : product_segment ProductGroup05Vector 62 2 (by ome
 
 ## `ProductGroup05Tail61`
 
-[AspisPinnedProductGroup05.lean:28](../lean/refine/AspisPinnedProductGroup05.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:27](../lean/refine/AspisPinnedProductGroup05.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail61 : product_segment ProductGroup05Vector 61 3 (by omega) = ProductNode0134
@@ -24780,7 +25207,7 @@ theorem ProductGroup05Tail61 : product_segment ProductGroup05Vector 61 3 (by ome
 
 ## `ProductGroup05Tail60`
 
-[AspisPinnedProductGroup05.lean:33](../lean/refine/AspisPinnedProductGroup05.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:31](../lean/refine/AspisPinnedProductGroup05.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail60 : product_segment ProductGroup05Vector 60 4 (by omega) = ProductNode0135
@@ -24788,7 +25215,7 @@ theorem ProductGroup05Tail60 : product_segment ProductGroup05Vector 60 4 (by ome
 
 ## `ProductGroup05Tail59`
 
-[AspisPinnedProductGroup05.lean:38](../lean/refine/AspisPinnedProductGroup05.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:35](../lean/refine/AspisPinnedProductGroup05.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail59 : product_segment ProductGroup05Vector 59 5 (by omega) = ProductNode0136
@@ -24796,7 +25223,7 @@ theorem ProductGroup05Tail59 : product_segment ProductGroup05Vector 59 5 (by ome
 
 ## `ProductGroup05Tail58`
 
-[AspisPinnedProductGroup05.lean:43](../lean/refine/AspisPinnedProductGroup05.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:39](../lean/refine/AspisPinnedProductGroup05.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail58 : product_segment ProductGroup05Vector 58 6 (by omega) = ProductNode0310
@@ -24804,7 +25231,7 @@ theorem ProductGroup05Tail58 : product_segment ProductGroup05Vector 58 6 (by ome
 
 ## `ProductGroup05Tail57`
 
-[AspisPinnedProductGroup05.lean:48](../lean/refine/AspisPinnedProductGroup05.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:43](../lean/refine/AspisPinnedProductGroup05.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail57 : product_segment ProductGroup05Vector 57 7 (by omega) = ProductNode0311
@@ -24812,7 +25239,7 @@ theorem ProductGroup05Tail57 : product_segment ProductGroup05Vector 57 7 (by ome
 
 ## `ProductGroup05Tail56`
 
-[AspisPinnedProductGroup05.lean:53](../lean/refine/AspisPinnedProductGroup05.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:47](../lean/refine/AspisPinnedProductGroup05.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail56 : product_segment ProductGroup05Vector 56 8 (by omega) = ProductNode0312
@@ -24820,7 +25247,7 @@ theorem ProductGroup05Tail56 : product_segment ProductGroup05Vector 56 8 (by ome
 
 ## `ProductGroup05Tail55`
 
-[AspisPinnedProductGroup05.lean:58](../lean/refine/AspisPinnedProductGroup05.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:51](../lean/refine/AspisPinnedProductGroup05.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail55 : product_segment ProductGroup05Vector 55 9 (by omega) = ProductNode0313
@@ -24828,7 +25255,7 @@ theorem ProductGroup05Tail55 : product_segment ProductGroup05Vector 55 9 (by ome
 
 ## `ProductGroup05Tail54`
 
-[AspisPinnedProductGroup05.lean:63](../lean/refine/AspisPinnedProductGroup05.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:55](../lean/refine/AspisPinnedProductGroup05.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail54 : product_segment ProductGroup05Vector 54 10 (by omega) = ProductNode0314
@@ -24836,7 +25263,7 @@ theorem ProductGroup05Tail54 : product_segment ProductGroup05Vector 54 10 (by om
 
 ## `ProductGroup05Tail53`
 
-[AspisPinnedProductGroup05.lean:68](../lean/refine/AspisPinnedProductGroup05.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:59](../lean/refine/AspisPinnedProductGroup05.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail53 : product_segment ProductGroup05Vector 53 11 (by omega) = ProductNode0315
@@ -24844,7 +25271,7 @@ theorem ProductGroup05Tail53 : product_segment ProductGroup05Vector 53 11 (by om
 
 ## `ProductGroup05Tail52`
 
-[AspisPinnedProductGroup05.lean:73](../lean/refine/AspisPinnedProductGroup05.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:63](../lean/refine/AspisPinnedProductGroup05.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail52 : product_segment ProductGroup05Vector 52 12 (by omega) = ProductNode0316
@@ -24852,7 +25279,7 @@ theorem ProductGroup05Tail52 : product_segment ProductGroup05Vector 52 12 (by om
 
 ## `ProductGroup05Tail51`
 
-[AspisPinnedProductGroup05.lean:78](../lean/refine/AspisPinnedProductGroup05.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:67](../lean/refine/AspisPinnedProductGroup05.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail51 : product_segment ProductGroup05Vector 51 13 (by omega) = ProductNode0317
@@ -24860,7 +25287,7 @@ theorem ProductGroup05Tail51 : product_segment ProductGroup05Vector 51 13 (by om
 
 ## `ProductGroup05Tail50`
 
-[AspisPinnedProductGroup05.lean:83](../lean/refine/AspisPinnedProductGroup05.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:71](../lean/refine/AspisPinnedProductGroup05.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail50 : product_segment ProductGroup05Vector 50 14 (by omega) = ProductNode0318
@@ -24868,7 +25295,7 @@ theorem ProductGroup05Tail50 : product_segment ProductGroup05Vector 50 14 (by om
 
 ## `ProductGroup05Tail49`
 
-[AspisPinnedProductGroup05.lean:88](../lean/refine/AspisPinnedProductGroup05.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:75](../lean/refine/AspisPinnedProductGroup05.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail49 : product_segment ProductGroup05Vector 49 15 (by omega) = ProductNode0319
@@ -24876,7 +25303,7 @@ theorem ProductGroup05Tail49 : product_segment ProductGroup05Vector 49 15 (by om
 
 ## `ProductGroup05Tail48`
 
-[AspisPinnedProductGroup05.lean:93](../lean/refine/AspisPinnedProductGroup05.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:79](../lean/refine/AspisPinnedProductGroup05.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail48 : product_segment ProductGroup05Vector 48 16 (by omega) = ProductNode0320
@@ -24884,7 +25311,7 @@ theorem ProductGroup05Tail48 : product_segment ProductGroup05Vector 48 16 (by om
 
 ## `ProductGroup05Tail47`
 
-[AspisPinnedProductGroup05.lean:98](../lean/refine/AspisPinnedProductGroup05.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:83](../lean/refine/AspisPinnedProductGroup05.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail47 : product_segment ProductGroup05Vector 47 17 (by omega) = ProductNode0321
@@ -24892,7 +25319,7 @@ theorem ProductGroup05Tail47 : product_segment ProductGroup05Vector 47 17 (by om
 
 ## `ProductGroup05Tail46`
 
-[AspisPinnedProductGroup05.lean:103](../lean/refine/AspisPinnedProductGroup05.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:87](../lean/refine/AspisPinnedProductGroup05.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail46 : product_segment ProductGroup05Vector 46 18 (by omega) = ProductNode0322
@@ -24900,7 +25327,7 @@ theorem ProductGroup05Tail46 : product_segment ProductGroup05Vector 46 18 (by om
 
 ## `ProductGroup05Tail45`
 
-[AspisPinnedProductGroup05.lean:108](../lean/refine/AspisPinnedProductGroup05.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:91](../lean/refine/AspisPinnedProductGroup05.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail45 : product_segment ProductGroup05Vector 45 19 (by omega) = ProductNode0323
@@ -24908,7 +25335,7 @@ theorem ProductGroup05Tail45 : product_segment ProductGroup05Vector 45 19 (by om
 
 ## `ProductGroup05Tail44`
 
-[AspisPinnedProductGroup05.lean:113](../lean/refine/AspisPinnedProductGroup05.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:95](../lean/refine/AspisPinnedProductGroup05.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail44 : product_segment ProductGroup05Vector 44 20 (by omega) = ProductNode0324
@@ -24916,7 +25343,7 @@ theorem ProductGroup05Tail44 : product_segment ProductGroup05Vector 44 20 (by om
 
 ## `ProductGroup05Tail43`
 
-[AspisPinnedProductGroup05.lean:118](../lean/refine/AspisPinnedProductGroup05.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:99](../lean/refine/AspisPinnedProductGroup05.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail43 : product_segment ProductGroup05Vector 43 21 (by omega) = ProductNode0325
@@ -24924,7 +25351,7 @@ theorem ProductGroup05Tail43 : product_segment ProductGroup05Vector 43 21 (by om
 
 ## `ProductGroup05Tail42`
 
-[AspisPinnedProductGroup05.lean:123](../lean/refine/AspisPinnedProductGroup05.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:103](../lean/refine/AspisPinnedProductGroup05.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail42 : product_segment ProductGroup05Vector 42 22 (by omega) = ProductNode0326
@@ -24932,7 +25359,7 @@ theorem ProductGroup05Tail42 : product_segment ProductGroup05Vector 42 22 (by om
 
 ## `ProductGroup05Tail41`
 
-[AspisPinnedProductGroup05.lean:128](../lean/refine/AspisPinnedProductGroup05.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:107](../lean/refine/AspisPinnedProductGroup05.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail41 : product_segment ProductGroup05Vector 41 23 (by omega) = ProductNode0327
@@ -24940,7 +25367,7 @@ theorem ProductGroup05Tail41 : product_segment ProductGroup05Vector 41 23 (by om
 
 ## `ProductGroup05Tail40`
 
-[AspisPinnedProductGroup05.lean:133](../lean/refine/AspisPinnedProductGroup05.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:111](../lean/refine/AspisPinnedProductGroup05.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail40 : product_segment ProductGroup05Vector 40 24 (by omega) = ProductNode0328
@@ -24948,7 +25375,7 @@ theorem ProductGroup05Tail40 : product_segment ProductGroup05Vector 40 24 (by om
 
 ## `ProductGroup05Tail39`
 
-[AspisPinnedProductGroup05.lean:138](../lean/refine/AspisPinnedProductGroup05.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:115](../lean/refine/AspisPinnedProductGroup05.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail39 : product_segment ProductGroup05Vector 39 25 (by omega) = ProductNode0329
@@ -24956,7 +25383,7 @@ theorem ProductGroup05Tail39 : product_segment ProductGroup05Vector 39 25 (by om
 
 ## `ProductGroup05Tail38`
 
-[AspisPinnedProductGroup05.lean:143](../lean/refine/AspisPinnedProductGroup05.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:119](../lean/refine/AspisPinnedProductGroup05.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail38 : product_segment ProductGroup05Vector 38 26 (by omega) = ProductNode0330
@@ -24964,7 +25391,7 @@ theorem ProductGroup05Tail38 : product_segment ProductGroup05Vector 38 26 (by om
 
 ## `ProductGroup05Tail37`
 
-[AspisPinnedProductGroup05.lean:148](../lean/refine/AspisPinnedProductGroup05.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:123](../lean/refine/AspisPinnedProductGroup05.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail37 : product_segment ProductGroup05Vector 37 27 (by omega) = ProductNode0331
@@ -24972,7 +25399,7 @@ theorem ProductGroup05Tail37 : product_segment ProductGroup05Vector 37 27 (by om
 
 ## `ProductGroup05Tail36`
 
-[AspisPinnedProductGroup05.lean:153](../lean/refine/AspisPinnedProductGroup05.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:127](../lean/refine/AspisPinnedProductGroup05.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail36 : product_segment ProductGroup05Vector 36 28 (by omega) = ProductNode0332
@@ -24980,7 +25407,7 @@ theorem ProductGroup05Tail36 : product_segment ProductGroup05Vector 36 28 (by om
 
 ## `ProductGroup05Tail35`
 
-[AspisPinnedProductGroup05.lean:158](../lean/refine/AspisPinnedProductGroup05.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:131](../lean/refine/AspisPinnedProductGroup05.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail35 : product_segment ProductGroup05Vector 35 29 (by omega) = ProductNode0333
@@ -24988,7 +25415,7 @@ theorem ProductGroup05Tail35 : product_segment ProductGroup05Vector 35 29 (by om
 
 ## `ProductGroup05Tail34`
 
-[AspisPinnedProductGroup05.lean:163](../lean/refine/AspisPinnedProductGroup05.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:135](../lean/refine/AspisPinnedProductGroup05.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail34 : product_segment ProductGroup05Vector 34 30 (by omega) = ProductNode0334
@@ -24996,7 +25423,7 @@ theorem ProductGroup05Tail34 : product_segment ProductGroup05Vector 34 30 (by om
 
 ## `ProductGroup05Tail33`
 
-[AspisPinnedProductGroup05.lean:168](../lean/refine/AspisPinnedProductGroup05.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:139](../lean/refine/AspisPinnedProductGroup05.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail33 : product_segment ProductGroup05Vector 33 31 (by omega) = ProductNode0335
@@ -25004,7 +25431,7 @@ theorem ProductGroup05Tail33 : product_segment ProductGroup05Vector 33 31 (by om
 
 ## `ProductGroup05Tail32`
 
-[AspisPinnedProductGroup05.lean:173](../lean/refine/AspisPinnedProductGroup05.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:143](../lean/refine/AspisPinnedProductGroup05.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail32 : product_segment ProductGroup05Vector 32 32 (by omega) = ProductNode0336
@@ -25012,7 +25439,7 @@ theorem ProductGroup05Tail32 : product_segment ProductGroup05Vector 32 32 (by om
 
 ## `ProductGroup05Tail31`
 
-[AspisPinnedProductGroup05.lean:178](../lean/refine/AspisPinnedProductGroup05.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:147](../lean/refine/AspisPinnedProductGroup05.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail31 : product_segment ProductGroup05Vector 31 33 (by omega) = ProductNode0337
@@ -25020,7 +25447,7 @@ theorem ProductGroup05Tail31 : product_segment ProductGroup05Vector 31 33 (by om
 
 ## `ProductGroup05Tail30`
 
-[AspisPinnedProductGroup05.lean:183](../lean/refine/AspisPinnedProductGroup05.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:151](../lean/refine/AspisPinnedProductGroup05.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail30 : product_segment ProductGroup05Vector 30 34 (by omega) = ProductNode0338
@@ -25028,7 +25455,7 @@ theorem ProductGroup05Tail30 : product_segment ProductGroup05Vector 30 34 (by om
 
 ## `ProductGroup05Tail29`
 
-[AspisPinnedProductGroup05.lean:188](../lean/refine/AspisPinnedProductGroup05.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:155](../lean/refine/AspisPinnedProductGroup05.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail29 : product_segment ProductGroup05Vector 29 35 (by omega) = ProductNode0339
@@ -25036,7 +25463,7 @@ theorem ProductGroup05Tail29 : product_segment ProductGroup05Vector 29 35 (by om
 
 ## `ProductGroup05Tail28`
 
-[AspisPinnedProductGroup05.lean:193](../lean/refine/AspisPinnedProductGroup05.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:159](../lean/refine/AspisPinnedProductGroup05.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail28 : product_segment ProductGroup05Vector 28 36 (by omega) = ProductNode0340
@@ -25044,7 +25471,7 @@ theorem ProductGroup05Tail28 : product_segment ProductGroup05Vector 28 36 (by om
 
 ## `ProductGroup05Tail27`
 
-[AspisPinnedProductGroup05.lean:198](../lean/refine/AspisPinnedProductGroup05.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:163](../lean/refine/AspisPinnedProductGroup05.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail27 : product_segment ProductGroup05Vector 27 37 (by omega) = ProductNode0341
@@ -25052,7 +25479,7 @@ theorem ProductGroup05Tail27 : product_segment ProductGroup05Vector 27 37 (by om
 
 ## `ProductGroup05Tail26`
 
-[AspisPinnedProductGroup05.lean:203](../lean/refine/AspisPinnedProductGroup05.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:167](../lean/refine/AspisPinnedProductGroup05.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail26 : product_segment ProductGroup05Vector 26 38 (by omega) = ProductNode0342
@@ -25060,7 +25487,7 @@ theorem ProductGroup05Tail26 : product_segment ProductGroup05Vector 26 38 (by om
 
 ## `ProductGroup05Tail25`
 
-[AspisPinnedProductGroup05.lean:208](../lean/refine/AspisPinnedProductGroup05.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:171](../lean/refine/AspisPinnedProductGroup05.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail25 : product_segment ProductGroup05Vector 25 39 (by omega) = ProductNode0343
@@ -25068,7 +25495,7 @@ theorem ProductGroup05Tail25 : product_segment ProductGroup05Vector 25 39 (by om
 
 ## `ProductGroup05Tail24`
 
-[AspisPinnedProductGroup05.lean:213](../lean/refine/AspisPinnedProductGroup05.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:175](../lean/refine/AspisPinnedProductGroup05.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail24 : product_segment ProductGroup05Vector 24 40 (by omega) = ProductNode0344
@@ -25076,7 +25503,7 @@ theorem ProductGroup05Tail24 : product_segment ProductGroup05Vector 24 40 (by om
 
 ## `ProductGroup05Tail23`
 
-[AspisPinnedProductGroup05.lean:218](../lean/refine/AspisPinnedProductGroup05.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:179](../lean/refine/AspisPinnedProductGroup05.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail23 : product_segment ProductGroup05Vector 23 41 (by omega) = ProductNode0345
@@ -25084,7 +25511,7 @@ theorem ProductGroup05Tail23 : product_segment ProductGroup05Vector 23 41 (by om
 
 ## `ProductGroup05Tail22`
 
-[AspisPinnedProductGroup05.lean:223](../lean/refine/AspisPinnedProductGroup05.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:183](../lean/refine/AspisPinnedProductGroup05.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail22 : product_segment ProductGroup05Vector 22 42 (by omega) = ProductNode0346
@@ -25092,7 +25519,7 @@ theorem ProductGroup05Tail22 : product_segment ProductGroup05Vector 22 42 (by om
 
 ## `ProductGroup05Tail21`
 
-[AspisPinnedProductGroup05.lean:228](../lean/refine/AspisPinnedProductGroup05.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:187](../lean/refine/AspisPinnedProductGroup05.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail21 : product_segment ProductGroup05Vector 21 43 (by omega) = ProductNode0347
@@ -25100,7 +25527,7 @@ theorem ProductGroup05Tail21 : product_segment ProductGroup05Vector 21 43 (by om
 
 ## `ProductGroup05Tail20`
 
-[AspisPinnedProductGroup05.lean:233](../lean/refine/AspisPinnedProductGroup05.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:191](../lean/refine/AspisPinnedProductGroup05.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail20 : product_segment ProductGroup05Vector 20 44 (by omega) = ProductNode0348
@@ -25108,7 +25535,7 @@ theorem ProductGroup05Tail20 : product_segment ProductGroup05Vector 20 44 (by om
 
 ## `ProductGroup05Tail19`
 
-[AspisPinnedProductGroup05.lean:238](../lean/refine/AspisPinnedProductGroup05.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:195](../lean/refine/AspisPinnedProductGroup05.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail19 : product_segment ProductGroup05Vector 19 45 (by omega) = ProductNode0349
@@ -25116,7 +25543,7 @@ theorem ProductGroup05Tail19 : product_segment ProductGroup05Vector 19 45 (by om
 
 ## `ProductGroup05Tail18`
 
-[AspisPinnedProductGroup05.lean:243](../lean/refine/AspisPinnedProductGroup05.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:199](../lean/refine/AspisPinnedProductGroup05.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail18 : product_segment ProductGroup05Vector 18 46 (by omega) = ProductNode0350
@@ -25124,7 +25551,7 @@ theorem ProductGroup05Tail18 : product_segment ProductGroup05Vector 18 46 (by om
 
 ## `ProductGroup05Tail17`
 
-[AspisPinnedProductGroup05.lean:248](../lean/refine/AspisPinnedProductGroup05.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:203](../lean/refine/AspisPinnedProductGroup05.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail17 : product_segment ProductGroup05Vector 17 47 (by omega) = ProductNode0351
@@ -25132,7 +25559,7 @@ theorem ProductGroup05Tail17 : product_segment ProductGroup05Vector 17 47 (by om
 
 ## `ProductGroup05Tail16`
 
-[AspisPinnedProductGroup05.lean:253](../lean/refine/AspisPinnedProductGroup05.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:207](../lean/refine/AspisPinnedProductGroup05.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail16 : product_segment ProductGroup05Vector 16 48 (by omega) = ProductNode0352
@@ -25140,7 +25567,7 @@ theorem ProductGroup05Tail16 : product_segment ProductGroup05Vector 16 48 (by om
 
 ## `ProductGroup05Tail15`
 
-[AspisPinnedProductGroup05.lean:258](../lean/refine/AspisPinnedProductGroup05.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:211](../lean/refine/AspisPinnedProductGroup05.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail15 : product_segment ProductGroup05Vector 15 49 (by omega) = ProductNode0353
@@ -25148,7 +25575,7 @@ theorem ProductGroup05Tail15 : product_segment ProductGroup05Vector 15 49 (by om
 
 ## `ProductGroup05Tail14`
 
-[AspisPinnedProductGroup05.lean:263](../lean/refine/AspisPinnedProductGroup05.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:215](../lean/refine/AspisPinnedProductGroup05.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail14 : product_segment ProductGroup05Vector 14 50 (by omega) = ProductNode0354
@@ -25156,7 +25583,7 @@ theorem ProductGroup05Tail14 : product_segment ProductGroup05Vector 14 50 (by om
 
 ## `ProductGroup05Tail13`
 
-[AspisPinnedProductGroup05.lean:268](../lean/refine/AspisPinnedProductGroup05.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:219](../lean/refine/AspisPinnedProductGroup05.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail13 : product_segment ProductGroup05Vector 13 51 (by omega) = ProductNode0355
@@ -25164,7 +25591,7 @@ theorem ProductGroup05Tail13 : product_segment ProductGroup05Vector 13 51 (by om
 
 ## `ProductGroup05Tail12`
 
-[AspisPinnedProductGroup05.lean:273](../lean/refine/AspisPinnedProductGroup05.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:223](../lean/refine/AspisPinnedProductGroup05.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail12 : product_segment ProductGroup05Vector 12 52 (by omega) = ProductNode0356
@@ -25172,7 +25599,7 @@ theorem ProductGroup05Tail12 : product_segment ProductGroup05Vector 12 52 (by om
 
 ## `ProductGroup05Tail11`
 
-[AspisPinnedProductGroup05.lean:278](../lean/refine/AspisPinnedProductGroup05.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:227](../lean/refine/AspisPinnedProductGroup05.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail11 : product_segment ProductGroup05Vector 11 53 (by omega) = ProductNode0357
@@ -25180,7 +25607,7 @@ theorem ProductGroup05Tail11 : product_segment ProductGroup05Vector 11 53 (by om
 
 ## `ProductGroup05Tail10`
 
-[AspisPinnedProductGroup05.lean:283](../lean/refine/AspisPinnedProductGroup05.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:231](../lean/refine/AspisPinnedProductGroup05.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail10 : product_segment ProductGroup05Vector 10 54 (by omega) = ProductNode0358
@@ -25188,7 +25615,7 @@ theorem ProductGroup05Tail10 : product_segment ProductGroup05Vector 10 54 (by om
 
 ## `ProductGroup05Tail09`
 
-[AspisPinnedProductGroup05.lean:288](../lean/refine/AspisPinnedProductGroup05.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:235](../lean/refine/AspisPinnedProductGroup05.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail09 : product_segment ProductGroup05Vector 9 55 (by omega) = ProductNode0359
@@ -25196,7 +25623,7 @@ theorem ProductGroup05Tail09 : product_segment ProductGroup05Vector 9 55 (by ome
 
 ## `ProductGroup05Tail08`
 
-[AspisPinnedProductGroup05.lean:293](../lean/refine/AspisPinnedProductGroup05.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:239](../lean/refine/AspisPinnedProductGroup05.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail08 : product_segment ProductGroup05Vector 8 56 (by omega) = ProductNode0360
@@ -25204,7 +25631,7 @@ theorem ProductGroup05Tail08 : product_segment ProductGroup05Vector 8 56 (by ome
 
 ## `ProductGroup05Tail07`
 
-[AspisPinnedProductGroup05.lean:298](../lean/refine/AspisPinnedProductGroup05.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:243](../lean/refine/AspisPinnedProductGroup05.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail07 : product_segment ProductGroup05Vector 7 57 (by omega) = ProductNode0361
@@ -25212,7 +25639,7 @@ theorem ProductGroup05Tail07 : product_segment ProductGroup05Vector 7 57 (by ome
 
 ## `ProductGroup05Tail06`
 
-[AspisPinnedProductGroup05.lean:303](../lean/refine/AspisPinnedProductGroup05.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:247](../lean/refine/AspisPinnedProductGroup05.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail06 : product_segment ProductGroup05Vector 6 58 (by omega) = ProductNode0362
@@ -25220,7 +25647,7 @@ theorem ProductGroup05Tail06 : product_segment ProductGroup05Vector 6 58 (by ome
 
 ## `ProductGroup05Tail05`
 
-[AspisPinnedProductGroup05.lean:308](../lean/refine/AspisPinnedProductGroup05.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:251](../lean/refine/AspisPinnedProductGroup05.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail05 : product_segment ProductGroup05Vector 5 59 (by omega) = ProductNode0363
@@ -25228,7 +25655,7 @@ theorem ProductGroup05Tail05 : product_segment ProductGroup05Vector 5 59 (by ome
 
 ## `ProductGroup05Tail04`
 
-[AspisPinnedProductGroup05.lean:313](../lean/refine/AspisPinnedProductGroup05.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:255](../lean/refine/AspisPinnedProductGroup05.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail04 : product_segment ProductGroup05Vector 4 60 (by omega) = ProductNode0364
@@ -25236,7 +25663,7 @@ theorem ProductGroup05Tail04 : product_segment ProductGroup05Vector 4 60 (by ome
 
 ## `ProductGroup05Tail03`
 
-[AspisPinnedProductGroup05.lean:318](../lean/refine/AspisPinnedProductGroup05.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:259](../lean/refine/AspisPinnedProductGroup05.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail03 : product_segment ProductGroup05Vector 3 61 (by omega) = ProductNode0365
@@ -25244,7 +25671,7 @@ theorem ProductGroup05Tail03 : product_segment ProductGroup05Vector 3 61 (by ome
 
 ## `ProductGroup05Tail02`
 
-[AspisPinnedProductGroup05.lean:323](../lean/refine/AspisPinnedProductGroup05.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:263](../lean/refine/AspisPinnedProductGroup05.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail02 : product_segment ProductGroup05Vector 2 62 (by omega) = ProductNode0366
@@ -25252,7 +25679,7 @@ theorem ProductGroup05Tail02 : product_segment ProductGroup05Vector 2 62 (by ome
 
 ## `ProductGroup05Tail01`
 
-[AspisPinnedProductGroup05.lean:328](../lean/refine/AspisPinnedProductGroup05.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:267](../lean/refine/AspisPinnedProductGroup05.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail01 : product_segment ProductGroup05Vector 1 63 (by omega) = ProductNode0367
@@ -25260,7 +25687,7 @@ theorem ProductGroup05Tail01 : product_segment ProductGroup05Vector 1 63 (by ome
 
 ## `ProductGroup05Tail00`
 
-[AspisPinnedProductGroup05.lean:333](../lean/refine/AspisPinnedProductGroup05.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup05.lean:271](../lean/refine/AspisPinnedProductGroup05.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup05Tail00 : product_segment ProductGroup05Vector 0 64 (by omega) = ProductNode0368
@@ -25268,7 +25695,7 @@ theorem ProductGroup05Tail00 : product_segment ProductGroup05Vector 0 64 (by ome
 
 ## `ProductGroup06Tail64`
 
-[AspisPinnedProductGroup06.lean:15](../lean/refine/AspisPinnedProductGroup06.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:16](../lean/refine/AspisPinnedProductGroup06.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail64 : product_segment ProductGroup06Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -25276,7 +25703,7 @@ theorem ProductGroup06Tail64 : product_segment ProductGroup06Vector 64 0 (by ome
 
 ## `ProductGroup06Tail63`
 
-[AspisPinnedProductGroup06.lean:18](../lean/refine/AspisPinnedProductGroup06.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:19](../lean/refine/AspisPinnedProductGroup06.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail63 : product_segment ProductGroup06Vector 63 1 (by omega) = ProductNode0132
@@ -25292,7 +25719,7 @@ theorem ProductGroup06Tail62 : product_segment ProductGroup06Vector 62 2 (by ome
 
 ## `ProductGroup06Tail61`
 
-[AspisPinnedProductGroup06.lean:28](../lean/refine/AspisPinnedProductGroup06.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:27](../lean/refine/AspisPinnedProductGroup06.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail61 : product_segment ProductGroup06Vector 61 3 (by omega) = ProductNode0134
@@ -25300,7 +25727,7 @@ theorem ProductGroup06Tail61 : product_segment ProductGroup06Vector 61 3 (by ome
 
 ## `ProductGroup06Tail60`
 
-[AspisPinnedProductGroup06.lean:33](../lean/refine/AspisPinnedProductGroup06.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:31](../lean/refine/AspisPinnedProductGroup06.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail60 : product_segment ProductGroup06Vector 60 4 (by omega) = ProductNode0135
@@ -25308,7 +25735,7 @@ theorem ProductGroup06Tail60 : product_segment ProductGroup06Vector 60 4 (by ome
 
 ## `ProductGroup06Tail59`
 
-[AspisPinnedProductGroup06.lean:38](../lean/refine/AspisPinnedProductGroup06.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:35](../lean/refine/AspisPinnedProductGroup06.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail59 : product_segment ProductGroup06Vector 59 5 (by omega) = ProductNode0369
@@ -25316,7 +25743,7 @@ theorem ProductGroup06Tail59 : product_segment ProductGroup06Vector 59 5 (by ome
 
 ## `ProductGroup06Tail58`
 
-[AspisPinnedProductGroup06.lean:43](../lean/refine/AspisPinnedProductGroup06.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:39](../lean/refine/AspisPinnedProductGroup06.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail58 : product_segment ProductGroup06Vector 58 6 (by omega) = ProductNode0370
@@ -25324,7 +25751,7 @@ theorem ProductGroup06Tail58 : product_segment ProductGroup06Vector 58 6 (by ome
 
 ## `ProductGroup06Tail57`
 
-[AspisPinnedProductGroup06.lean:48](../lean/refine/AspisPinnedProductGroup06.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:43](../lean/refine/AspisPinnedProductGroup06.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail57 : product_segment ProductGroup06Vector 57 7 (by omega) = ProductNode0371
@@ -25332,7 +25759,7 @@ theorem ProductGroup06Tail57 : product_segment ProductGroup06Vector 57 7 (by ome
 
 ## `ProductGroup06Tail56`
 
-[AspisPinnedProductGroup06.lean:53](../lean/refine/AspisPinnedProductGroup06.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:47](../lean/refine/AspisPinnedProductGroup06.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail56 : product_segment ProductGroup06Vector 56 8 (by omega) = ProductNode0372
@@ -25340,7 +25767,7 @@ theorem ProductGroup06Tail56 : product_segment ProductGroup06Vector 56 8 (by ome
 
 ## `ProductGroup06Tail55`
 
-[AspisPinnedProductGroup06.lean:58](../lean/refine/AspisPinnedProductGroup06.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:51](../lean/refine/AspisPinnedProductGroup06.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail55 : product_segment ProductGroup06Vector 55 9 (by omega) = ProductNode0373
@@ -25348,7 +25775,7 @@ theorem ProductGroup06Tail55 : product_segment ProductGroup06Vector 55 9 (by ome
 
 ## `ProductGroup06Tail54`
 
-[AspisPinnedProductGroup06.lean:63](../lean/refine/AspisPinnedProductGroup06.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:55](../lean/refine/AspisPinnedProductGroup06.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail54 : product_segment ProductGroup06Vector 54 10 (by omega) = ProductNode0374
@@ -25356,7 +25783,7 @@ theorem ProductGroup06Tail54 : product_segment ProductGroup06Vector 54 10 (by om
 
 ## `ProductGroup06Tail53`
 
-[AspisPinnedProductGroup06.lean:68](../lean/refine/AspisPinnedProductGroup06.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:59](../lean/refine/AspisPinnedProductGroup06.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail53 : product_segment ProductGroup06Vector 53 11 (by omega) = ProductNode0375
@@ -25364,7 +25791,7 @@ theorem ProductGroup06Tail53 : product_segment ProductGroup06Vector 53 11 (by om
 
 ## `ProductGroup06Tail52`
 
-[AspisPinnedProductGroup06.lean:73](../lean/refine/AspisPinnedProductGroup06.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:63](../lean/refine/AspisPinnedProductGroup06.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail52 : product_segment ProductGroup06Vector 52 12 (by omega) = ProductNode0376
@@ -25372,7 +25799,7 @@ theorem ProductGroup06Tail52 : product_segment ProductGroup06Vector 52 12 (by om
 
 ## `ProductGroup06Tail51`
 
-[AspisPinnedProductGroup06.lean:78](../lean/refine/AspisPinnedProductGroup06.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:67](../lean/refine/AspisPinnedProductGroup06.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail51 : product_segment ProductGroup06Vector 51 13 (by omega) = ProductNode0377
@@ -25380,7 +25807,7 @@ theorem ProductGroup06Tail51 : product_segment ProductGroup06Vector 51 13 (by om
 
 ## `ProductGroup06Tail50`
 
-[AspisPinnedProductGroup06.lean:83](../lean/refine/AspisPinnedProductGroup06.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:71](../lean/refine/AspisPinnedProductGroup06.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail50 : product_segment ProductGroup06Vector 50 14 (by omega) = ProductNode0378
@@ -25388,7 +25815,7 @@ theorem ProductGroup06Tail50 : product_segment ProductGroup06Vector 50 14 (by om
 
 ## `ProductGroup06Tail49`
 
-[AspisPinnedProductGroup06.lean:88](../lean/refine/AspisPinnedProductGroup06.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:75](../lean/refine/AspisPinnedProductGroup06.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail49 : product_segment ProductGroup06Vector 49 15 (by omega) = ProductNode0379
@@ -25396,7 +25823,7 @@ theorem ProductGroup06Tail49 : product_segment ProductGroup06Vector 49 15 (by om
 
 ## `ProductGroup06Tail48`
 
-[AspisPinnedProductGroup06.lean:93](../lean/refine/AspisPinnedProductGroup06.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:79](../lean/refine/AspisPinnedProductGroup06.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail48 : product_segment ProductGroup06Vector 48 16 (by omega) = ProductNode0380
@@ -25404,7 +25831,7 @@ theorem ProductGroup06Tail48 : product_segment ProductGroup06Vector 48 16 (by om
 
 ## `ProductGroup06Tail47`
 
-[AspisPinnedProductGroup06.lean:98](../lean/refine/AspisPinnedProductGroup06.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:83](../lean/refine/AspisPinnedProductGroup06.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail47 : product_segment ProductGroup06Vector 47 17 (by omega) = ProductNode0381
@@ -25412,7 +25839,7 @@ theorem ProductGroup06Tail47 : product_segment ProductGroup06Vector 47 17 (by om
 
 ## `ProductGroup06Tail46`
 
-[AspisPinnedProductGroup06.lean:103](../lean/refine/AspisPinnedProductGroup06.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:87](../lean/refine/AspisPinnedProductGroup06.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail46 : product_segment ProductGroup06Vector 46 18 (by omega) = ProductNode0382
@@ -25420,7 +25847,7 @@ theorem ProductGroup06Tail46 : product_segment ProductGroup06Vector 46 18 (by om
 
 ## `ProductGroup06Tail45`
 
-[AspisPinnedProductGroup06.lean:108](../lean/refine/AspisPinnedProductGroup06.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:91](../lean/refine/AspisPinnedProductGroup06.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail45 : product_segment ProductGroup06Vector 45 19 (by omega) = ProductNode0383
@@ -25428,7 +25855,7 @@ theorem ProductGroup06Tail45 : product_segment ProductGroup06Vector 45 19 (by om
 
 ## `ProductGroup06Tail44`
 
-[AspisPinnedProductGroup06.lean:113](../lean/refine/AspisPinnedProductGroup06.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:95](../lean/refine/AspisPinnedProductGroup06.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail44 : product_segment ProductGroup06Vector 44 20 (by omega) = ProductNode0384
@@ -25436,7 +25863,7 @@ theorem ProductGroup06Tail44 : product_segment ProductGroup06Vector 44 20 (by om
 
 ## `ProductGroup06Tail43`
 
-[AspisPinnedProductGroup06.lean:118](../lean/refine/AspisPinnedProductGroup06.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:99](../lean/refine/AspisPinnedProductGroup06.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail43 : product_segment ProductGroup06Vector 43 21 (by omega) = ProductNode0385
@@ -25444,7 +25871,7 @@ theorem ProductGroup06Tail43 : product_segment ProductGroup06Vector 43 21 (by om
 
 ## `ProductGroup06Tail42`
 
-[AspisPinnedProductGroup06.lean:123](../lean/refine/AspisPinnedProductGroup06.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:103](../lean/refine/AspisPinnedProductGroup06.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail42 : product_segment ProductGroup06Vector 42 22 (by omega) = ProductNode0386
@@ -25452,7 +25879,7 @@ theorem ProductGroup06Tail42 : product_segment ProductGroup06Vector 42 22 (by om
 
 ## `ProductGroup06Tail41`
 
-[AspisPinnedProductGroup06.lean:128](../lean/refine/AspisPinnedProductGroup06.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:107](../lean/refine/AspisPinnedProductGroup06.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail41 : product_segment ProductGroup06Vector 41 23 (by omega) = ProductNode0387
@@ -25460,7 +25887,7 @@ theorem ProductGroup06Tail41 : product_segment ProductGroup06Vector 41 23 (by om
 
 ## `ProductGroup06Tail40`
 
-[AspisPinnedProductGroup06.lean:133](../lean/refine/AspisPinnedProductGroup06.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:111](../lean/refine/AspisPinnedProductGroup06.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail40 : product_segment ProductGroup06Vector 40 24 (by omega) = ProductNode0388
@@ -25468,7 +25895,7 @@ theorem ProductGroup06Tail40 : product_segment ProductGroup06Vector 40 24 (by om
 
 ## `ProductGroup06Tail39`
 
-[AspisPinnedProductGroup06.lean:138](../lean/refine/AspisPinnedProductGroup06.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:115](../lean/refine/AspisPinnedProductGroup06.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail39 : product_segment ProductGroup06Vector 39 25 (by omega) = ProductNode0389
@@ -25476,7 +25903,7 @@ theorem ProductGroup06Tail39 : product_segment ProductGroup06Vector 39 25 (by om
 
 ## `ProductGroup06Tail38`
 
-[AspisPinnedProductGroup06.lean:143](../lean/refine/AspisPinnedProductGroup06.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:119](../lean/refine/AspisPinnedProductGroup06.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail38 : product_segment ProductGroup06Vector 38 26 (by omega) = ProductNode0390
@@ -25484,7 +25911,7 @@ theorem ProductGroup06Tail38 : product_segment ProductGroup06Vector 38 26 (by om
 
 ## `ProductGroup06Tail37`
 
-[AspisPinnedProductGroup06.lean:148](../lean/refine/AspisPinnedProductGroup06.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:123](../lean/refine/AspisPinnedProductGroup06.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail37 : product_segment ProductGroup06Vector 37 27 (by omega) = ProductNode0391
@@ -25492,7 +25919,7 @@ theorem ProductGroup06Tail37 : product_segment ProductGroup06Vector 37 27 (by om
 
 ## `ProductGroup06Tail36`
 
-[AspisPinnedProductGroup06.lean:153](../lean/refine/AspisPinnedProductGroup06.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:127](../lean/refine/AspisPinnedProductGroup06.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail36 : product_segment ProductGroup06Vector 36 28 (by omega) = ProductNode0392
@@ -25500,7 +25927,7 @@ theorem ProductGroup06Tail36 : product_segment ProductGroup06Vector 36 28 (by om
 
 ## `ProductGroup06Tail35`
 
-[AspisPinnedProductGroup06.lean:158](../lean/refine/AspisPinnedProductGroup06.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:131](../lean/refine/AspisPinnedProductGroup06.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail35 : product_segment ProductGroup06Vector 35 29 (by omega) = ProductNode0393
@@ -25508,7 +25935,7 @@ theorem ProductGroup06Tail35 : product_segment ProductGroup06Vector 35 29 (by om
 
 ## `ProductGroup06Tail34`
 
-[AspisPinnedProductGroup06.lean:163](../lean/refine/AspisPinnedProductGroup06.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:135](../lean/refine/AspisPinnedProductGroup06.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail34 : product_segment ProductGroup06Vector 34 30 (by omega) = ProductNode0394
@@ -25516,7 +25943,7 @@ theorem ProductGroup06Tail34 : product_segment ProductGroup06Vector 34 30 (by om
 
 ## `ProductGroup06Tail33`
 
-[AspisPinnedProductGroup06.lean:168](../lean/refine/AspisPinnedProductGroup06.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:139](../lean/refine/AspisPinnedProductGroup06.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail33 : product_segment ProductGroup06Vector 33 31 (by omega) = ProductNode0395
@@ -25524,7 +25951,7 @@ theorem ProductGroup06Tail33 : product_segment ProductGroup06Vector 33 31 (by om
 
 ## `ProductGroup06Tail32`
 
-[AspisPinnedProductGroup06.lean:173](../lean/refine/AspisPinnedProductGroup06.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:143](../lean/refine/AspisPinnedProductGroup06.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail32 : product_segment ProductGroup06Vector 32 32 (by omega) = ProductNode0396
@@ -25532,7 +25959,7 @@ theorem ProductGroup06Tail32 : product_segment ProductGroup06Vector 32 32 (by om
 
 ## `ProductGroup06Tail31`
 
-[AspisPinnedProductGroup06.lean:178](../lean/refine/AspisPinnedProductGroup06.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:147](../lean/refine/AspisPinnedProductGroup06.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail31 : product_segment ProductGroup06Vector 31 33 (by omega) = ProductNode0397
@@ -25540,7 +25967,7 @@ theorem ProductGroup06Tail31 : product_segment ProductGroup06Vector 31 33 (by om
 
 ## `ProductGroup06Tail30`
 
-[AspisPinnedProductGroup06.lean:183](../lean/refine/AspisPinnedProductGroup06.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:151](../lean/refine/AspisPinnedProductGroup06.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail30 : product_segment ProductGroup06Vector 30 34 (by omega) = ProductNode0398
@@ -25548,7 +25975,7 @@ theorem ProductGroup06Tail30 : product_segment ProductGroup06Vector 30 34 (by om
 
 ## `ProductGroup06Tail29`
 
-[AspisPinnedProductGroup06.lean:188](../lean/refine/AspisPinnedProductGroup06.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:155](../lean/refine/AspisPinnedProductGroup06.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail29 : product_segment ProductGroup06Vector 29 35 (by omega) = ProductNode0399
@@ -25556,7 +25983,7 @@ theorem ProductGroup06Tail29 : product_segment ProductGroup06Vector 29 35 (by om
 
 ## `ProductGroup06Tail28`
 
-[AspisPinnedProductGroup06.lean:193](../lean/refine/AspisPinnedProductGroup06.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:159](../lean/refine/AspisPinnedProductGroup06.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail28 : product_segment ProductGroup06Vector 28 36 (by omega) = ProductNode0400
@@ -25564,7 +25991,7 @@ theorem ProductGroup06Tail28 : product_segment ProductGroup06Vector 28 36 (by om
 
 ## `ProductGroup06Tail27`
 
-[AspisPinnedProductGroup06.lean:198](../lean/refine/AspisPinnedProductGroup06.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:163](../lean/refine/AspisPinnedProductGroup06.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail27 : product_segment ProductGroup06Vector 27 37 (by omega) = ProductNode0401
@@ -25572,7 +25999,7 @@ theorem ProductGroup06Tail27 : product_segment ProductGroup06Vector 27 37 (by om
 
 ## `ProductGroup06Tail26`
 
-[AspisPinnedProductGroup06.lean:203](../lean/refine/AspisPinnedProductGroup06.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:167](../lean/refine/AspisPinnedProductGroup06.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail26 : product_segment ProductGroup06Vector 26 38 (by omega) = ProductNode0402
@@ -25580,7 +26007,7 @@ theorem ProductGroup06Tail26 : product_segment ProductGroup06Vector 26 38 (by om
 
 ## `ProductGroup06Tail25`
 
-[AspisPinnedProductGroup06.lean:208](../lean/refine/AspisPinnedProductGroup06.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:171](../lean/refine/AspisPinnedProductGroup06.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail25 : product_segment ProductGroup06Vector 25 39 (by omega) = ProductNode0403
@@ -25588,7 +26015,7 @@ theorem ProductGroup06Tail25 : product_segment ProductGroup06Vector 25 39 (by om
 
 ## `ProductGroup06Tail24`
 
-[AspisPinnedProductGroup06.lean:213](../lean/refine/AspisPinnedProductGroup06.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:175](../lean/refine/AspisPinnedProductGroup06.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail24 : product_segment ProductGroup06Vector 24 40 (by omega) = ProductNode0404
@@ -25596,7 +26023,7 @@ theorem ProductGroup06Tail24 : product_segment ProductGroup06Vector 24 40 (by om
 
 ## `ProductGroup06Tail23`
 
-[AspisPinnedProductGroup06.lean:218](../lean/refine/AspisPinnedProductGroup06.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:179](../lean/refine/AspisPinnedProductGroup06.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail23 : product_segment ProductGroup06Vector 23 41 (by omega) = ProductNode0405
@@ -25604,7 +26031,7 @@ theorem ProductGroup06Tail23 : product_segment ProductGroup06Vector 23 41 (by om
 
 ## `ProductGroup06Tail22`
 
-[AspisPinnedProductGroup06.lean:223](../lean/refine/AspisPinnedProductGroup06.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:183](../lean/refine/AspisPinnedProductGroup06.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail22 : product_segment ProductGroup06Vector 22 42 (by omega) = ProductNode0406
@@ -25612,7 +26039,7 @@ theorem ProductGroup06Tail22 : product_segment ProductGroup06Vector 22 42 (by om
 
 ## `ProductGroup06Tail21`
 
-[AspisPinnedProductGroup06.lean:228](../lean/refine/AspisPinnedProductGroup06.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:187](../lean/refine/AspisPinnedProductGroup06.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail21 : product_segment ProductGroup06Vector 21 43 (by omega) = ProductNode0407
@@ -25620,7 +26047,7 @@ theorem ProductGroup06Tail21 : product_segment ProductGroup06Vector 21 43 (by om
 
 ## `ProductGroup06Tail20`
 
-[AspisPinnedProductGroup06.lean:233](../lean/refine/AspisPinnedProductGroup06.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:191](../lean/refine/AspisPinnedProductGroup06.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail20 : product_segment ProductGroup06Vector 20 44 (by omega) = ProductNode0408
@@ -25628,7 +26055,7 @@ theorem ProductGroup06Tail20 : product_segment ProductGroup06Vector 20 44 (by om
 
 ## `ProductGroup06Tail19`
 
-[AspisPinnedProductGroup06.lean:238](../lean/refine/AspisPinnedProductGroup06.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:195](../lean/refine/AspisPinnedProductGroup06.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail19 : product_segment ProductGroup06Vector 19 45 (by omega) = ProductNode0409
@@ -25636,7 +26063,7 @@ theorem ProductGroup06Tail19 : product_segment ProductGroup06Vector 19 45 (by om
 
 ## `ProductGroup06Tail18`
 
-[AspisPinnedProductGroup06.lean:243](../lean/refine/AspisPinnedProductGroup06.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:199](../lean/refine/AspisPinnedProductGroup06.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail18 : product_segment ProductGroup06Vector 18 46 (by omega) = ProductNode0410
@@ -25644,7 +26071,7 @@ theorem ProductGroup06Tail18 : product_segment ProductGroup06Vector 18 46 (by om
 
 ## `ProductGroup06Tail17`
 
-[AspisPinnedProductGroup06.lean:248](../lean/refine/AspisPinnedProductGroup06.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:203](../lean/refine/AspisPinnedProductGroup06.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail17 : product_segment ProductGroup06Vector 17 47 (by omega) = ProductNode0411
@@ -25652,7 +26079,7 @@ theorem ProductGroup06Tail17 : product_segment ProductGroup06Vector 17 47 (by om
 
 ## `ProductGroup06Tail16`
 
-[AspisPinnedProductGroup06.lean:253](../lean/refine/AspisPinnedProductGroup06.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:207](../lean/refine/AspisPinnedProductGroup06.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail16 : product_segment ProductGroup06Vector 16 48 (by omega) = ProductNode0412
@@ -25660,7 +26087,7 @@ theorem ProductGroup06Tail16 : product_segment ProductGroup06Vector 16 48 (by om
 
 ## `ProductGroup06Tail15`
 
-[AspisPinnedProductGroup06.lean:258](../lean/refine/AspisPinnedProductGroup06.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:211](../lean/refine/AspisPinnedProductGroup06.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail15 : product_segment ProductGroup06Vector 15 49 (by omega) = ProductNode0413
@@ -25668,7 +26095,7 @@ theorem ProductGroup06Tail15 : product_segment ProductGroup06Vector 15 49 (by om
 
 ## `ProductGroup06Tail14`
 
-[AspisPinnedProductGroup06.lean:263](../lean/refine/AspisPinnedProductGroup06.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:215](../lean/refine/AspisPinnedProductGroup06.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail14 : product_segment ProductGroup06Vector 14 50 (by omega) = ProductNode0414
@@ -25676,7 +26103,7 @@ theorem ProductGroup06Tail14 : product_segment ProductGroup06Vector 14 50 (by om
 
 ## `ProductGroup06Tail13`
 
-[AspisPinnedProductGroup06.lean:268](../lean/refine/AspisPinnedProductGroup06.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:219](../lean/refine/AspisPinnedProductGroup06.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail13 : product_segment ProductGroup06Vector 13 51 (by omega) = ProductNode0415
@@ -25684,7 +26111,7 @@ theorem ProductGroup06Tail13 : product_segment ProductGroup06Vector 13 51 (by om
 
 ## `ProductGroup06Tail12`
 
-[AspisPinnedProductGroup06.lean:273](../lean/refine/AspisPinnedProductGroup06.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:223](../lean/refine/AspisPinnedProductGroup06.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail12 : product_segment ProductGroup06Vector 12 52 (by omega) = ProductNode0416
@@ -25692,7 +26119,7 @@ theorem ProductGroup06Tail12 : product_segment ProductGroup06Vector 12 52 (by om
 
 ## `ProductGroup06Tail11`
 
-[AspisPinnedProductGroup06.lean:278](../lean/refine/AspisPinnedProductGroup06.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:227](../lean/refine/AspisPinnedProductGroup06.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail11 : product_segment ProductGroup06Vector 11 53 (by omega) = ProductNode0417
@@ -25700,7 +26127,7 @@ theorem ProductGroup06Tail11 : product_segment ProductGroup06Vector 11 53 (by om
 
 ## `ProductGroup06Tail10`
 
-[AspisPinnedProductGroup06.lean:283](../lean/refine/AspisPinnedProductGroup06.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:231](../lean/refine/AspisPinnedProductGroup06.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail10 : product_segment ProductGroup06Vector 10 54 (by omega) = ProductNode0418
@@ -25708,7 +26135,7 @@ theorem ProductGroup06Tail10 : product_segment ProductGroup06Vector 10 54 (by om
 
 ## `ProductGroup06Tail09`
 
-[AspisPinnedProductGroup06.lean:288](../lean/refine/AspisPinnedProductGroup06.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:235](../lean/refine/AspisPinnedProductGroup06.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail09 : product_segment ProductGroup06Vector 9 55 (by omega) = ProductNode0419
@@ -25716,7 +26143,7 @@ theorem ProductGroup06Tail09 : product_segment ProductGroup06Vector 9 55 (by ome
 
 ## `ProductGroup06Tail08`
 
-[AspisPinnedProductGroup06.lean:293](../lean/refine/AspisPinnedProductGroup06.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:239](../lean/refine/AspisPinnedProductGroup06.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail08 : product_segment ProductGroup06Vector 8 56 (by omega) = ProductNode0420
@@ -25724,7 +26151,7 @@ theorem ProductGroup06Tail08 : product_segment ProductGroup06Vector 8 56 (by ome
 
 ## `ProductGroup06Tail07`
 
-[AspisPinnedProductGroup06.lean:298](../lean/refine/AspisPinnedProductGroup06.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:243](../lean/refine/AspisPinnedProductGroup06.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail07 : product_segment ProductGroup06Vector 7 57 (by omega) = ProductNode0421
@@ -25732,7 +26159,7 @@ theorem ProductGroup06Tail07 : product_segment ProductGroup06Vector 7 57 (by ome
 
 ## `ProductGroup06Tail06`
 
-[AspisPinnedProductGroup06.lean:303](../lean/refine/AspisPinnedProductGroup06.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:247](../lean/refine/AspisPinnedProductGroup06.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail06 : product_segment ProductGroup06Vector 6 58 (by omega) = ProductNode0422
@@ -25740,7 +26167,7 @@ theorem ProductGroup06Tail06 : product_segment ProductGroup06Vector 6 58 (by ome
 
 ## `ProductGroup06Tail05`
 
-[AspisPinnedProductGroup06.lean:308](../lean/refine/AspisPinnedProductGroup06.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:251](../lean/refine/AspisPinnedProductGroup06.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail05 : product_segment ProductGroup06Vector 5 59 (by omega) = ProductNode0423
@@ -25748,7 +26175,7 @@ theorem ProductGroup06Tail05 : product_segment ProductGroup06Vector 5 59 (by ome
 
 ## `ProductGroup06Tail04`
 
-[AspisPinnedProductGroup06.lean:313](../lean/refine/AspisPinnedProductGroup06.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:255](../lean/refine/AspisPinnedProductGroup06.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail04 : product_segment ProductGroup06Vector 4 60 (by omega) = ProductNode0424
@@ -25756,7 +26183,7 @@ theorem ProductGroup06Tail04 : product_segment ProductGroup06Vector 4 60 (by ome
 
 ## `ProductGroup06Tail03`
 
-[AspisPinnedProductGroup06.lean:318](../lean/refine/AspisPinnedProductGroup06.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:259](../lean/refine/AspisPinnedProductGroup06.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail03 : product_segment ProductGroup06Vector 3 61 (by omega) = ProductNode0425
@@ -25764,7 +26191,7 @@ theorem ProductGroup06Tail03 : product_segment ProductGroup06Vector 3 61 (by ome
 
 ## `ProductGroup06Tail02`
 
-[AspisPinnedProductGroup06.lean:323](../lean/refine/AspisPinnedProductGroup06.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:263](../lean/refine/AspisPinnedProductGroup06.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail02 : product_segment ProductGroup06Vector 2 62 (by omega) = ProductNode0426
@@ -25772,7 +26199,7 @@ theorem ProductGroup06Tail02 : product_segment ProductGroup06Vector 2 62 (by ome
 
 ## `ProductGroup06Tail01`
 
-[AspisPinnedProductGroup06.lean:328](../lean/refine/AspisPinnedProductGroup06.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:267](../lean/refine/AspisPinnedProductGroup06.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail01 : product_segment ProductGroup06Vector 1 63 (by omega) = ProductNode0427
@@ -25780,7 +26207,7 @@ theorem ProductGroup06Tail01 : product_segment ProductGroup06Vector 1 63 (by ome
 
 ## `ProductGroup06Tail00`
 
-[AspisPinnedProductGroup06.lean:333](../lean/refine/AspisPinnedProductGroup06.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup06.lean:271](../lean/refine/AspisPinnedProductGroup06.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup06Tail00 : product_segment ProductGroup06Vector 0 64 (by omega) = ProductNode0428
@@ -25788,7 +26215,7 @@ theorem ProductGroup06Tail00 : product_segment ProductGroup06Vector 0 64 (by ome
 
 ## `ProductGroup07Tail64`
 
-[AspisPinnedProductGroup07.lean:15](../lean/refine/AspisPinnedProductGroup07.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:16](../lean/refine/AspisPinnedProductGroup07.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail64 : product_segment ProductGroup07Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -25796,7 +26223,7 @@ theorem ProductGroup07Tail64 : product_segment ProductGroup07Vector 64 0 (by ome
 
 ## `ProductGroup07Tail63`
 
-[AspisPinnedProductGroup07.lean:18](../lean/refine/AspisPinnedProductGroup07.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:19](../lean/refine/AspisPinnedProductGroup07.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail63 : product_segment ProductGroup07Vector 63 1 (by omega) = ProductNode0429
@@ -25812,7 +26239,7 @@ theorem ProductGroup07Tail62 : product_segment ProductGroup07Vector 62 2 (by ome
 
 ## `ProductGroup07Tail61`
 
-[AspisPinnedProductGroup07.lean:28](../lean/refine/AspisPinnedProductGroup07.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:27](../lean/refine/AspisPinnedProductGroup07.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail61 : product_segment ProductGroup07Vector 61 3 (by omega) = ProductNode0431
@@ -25820,7 +26247,7 @@ theorem ProductGroup07Tail61 : product_segment ProductGroup07Vector 61 3 (by ome
 
 ## `ProductGroup07Tail60`
 
-[AspisPinnedProductGroup07.lean:33](../lean/refine/AspisPinnedProductGroup07.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:31](../lean/refine/AspisPinnedProductGroup07.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail60 : product_segment ProductGroup07Vector 60 4 (by omega) = ProductNode0432
@@ -25828,7 +26255,7 @@ theorem ProductGroup07Tail60 : product_segment ProductGroup07Vector 60 4 (by ome
 
 ## `ProductGroup07Tail59`
 
-[AspisPinnedProductGroup07.lean:38](../lean/refine/AspisPinnedProductGroup07.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:35](../lean/refine/AspisPinnedProductGroup07.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail59 : product_segment ProductGroup07Vector 59 5 (by omega) = ProductNode0433
@@ -25836,7 +26263,7 @@ theorem ProductGroup07Tail59 : product_segment ProductGroup07Vector 59 5 (by ome
 
 ## `ProductGroup07Tail58`
 
-[AspisPinnedProductGroup07.lean:43](../lean/refine/AspisPinnedProductGroup07.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:39](../lean/refine/AspisPinnedProductGroup07.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail58 : product_segment ProductGroup07Vector 58 6 (by omega) = ProductNode0434
@@ -25844,7 +26271,7 @@ theorem ProductGroup07Tail58 : product_segment ProductGroup07Vector 58 6 (by ome
 
 ## `ProductGroup07Tail57`
 
-[AspisPinnedProductGroup07.lean:48](../lean/refine/AspisPinnedProductGroup07.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:43](../lean/refine/AspisPinnedProductGroup07.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail57 : product_segment ProductGroup07Vector 57 7 (by omega) = ProductNode0435
@@ -25852,7 +26279,7 @@ theorem ProductGroup07Tail57 : product_segment ProductGroup07Vector 57 7 (by ome
 
 ## `ProductGroup07Tail56`
 
-[AspisPinnedProductGroup07.lean:53](../lean/refine/AspisPinnedProductGroup07.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:47](../lean/refine/AspisPinnedProductGroup07.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail56 : product_segment ProductGroup07Vector 56 8 (by omega) = ProductNode0436
@@ -25860,7 +26287,7 @@ theorem ProductGroup07Tail56 : product_segment ProductGroup07Vector 56 8 (by ome
 
 ## `ProductGroup07Tail55`
 
-[AspisPinnedProductGroup07.lean:58](../lean/refine/AspisPinnedProductGroup07.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:51](../lean/refine/AspisPinnedProductGroup07.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail55 : product_segment ProductGroup07Vector 55 9 (by omega) = ProductNode0437
@@ -25868,7 +26295,7 @@ theorem ProductGroup07Tail55 : product_segment ProductGroup07Vector 55 9 (by ome
 
 ## `ProductGroup07Tail54`
 
-[AspisPinnedProductGroup07.lean:63](../lean/refine/AspisPinnedProductGroup07.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:55](../lean/refine/AspisPinnedProductGroup07.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail54 : product_segment ProductGroup07Vector 54 10 (by omega) = ProductNode0438
@@ -25876,7 +26303,7 @@ theorem ProductGroup07Tail54 : product_segment ProductGroup07Vector 54 10 (by om
 
 ## `ProductGroup07Tail53`
 
-[AspisPinnedProductGroup07.lean:68](../lean/refine/AspisPinnedProductGroup07.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:59](../lean/refine/AspisPinnedProductGroup07.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail53 : product_segment ProductGroup07Vector 53 11 (by omega) = ProductNode0439
@@ -25884,7 +26311,7 @@ theorem ProductGroup07Tail53 : product_segment ProductGroup07Vector 53 11 (by om
 
 ## `ProductGroup07Tail52`
 
-[AspisPinnedProductGroup07.lean:73](../lean/refine/AspisPinnedProductGroup07.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:63](../lean/refine/AspisPinnedProductGroup07.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail52 : product_segment ProductGroup07Vector 52 12 (by omega) = ProductNode0440
@@ -25892,7 +26319,7 @@ theorem ProductGroup07Tail52 : product_segment ProductGroup07Vector 52 12 (by om
 
 ## `ProductGroup07Tail51`
 
-[AspisPinnedProductGroup07.lean:78](../lean/refine/AspisPinnedProductGroup07.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:67](../lean/refine/AspisPinnedProductGroup07.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail51 : product_segment ProductGroup07Vector 51 13 (by omega) = ProductNode0441
@@ -25900,7 +26327,7 @@ theorem ProductGroup07Tail51 : product_segment ProductGroup07Vector 51 13 (by om
 
 ## `ProductGroup07Tail50`
 
-[AspisPinnedProductGroup07.lean:83](../lean/refine/AspisPinnedProductGroup07.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:71](../lean/refine/AspisPinnedProductGroup07.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail50 : product_segment ProductGroup07Vector 50 14 (by omega) = ProductNode0442
@@ -25908,7 +26335,7 @@ theorem ProductGroup07Tail50 : product_segment ProductGroup07Vector 50 14 (by om
 
 ## `ProductGroup07Tail49`
 
-[AspisPinnedProductGroup07.lean:88](../lean/refine/AspisPinnedProductGroup07.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:75](../lean/refine/AspisPinnedProductGroup07.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail49 : product_segment ProductGroup07Vector 49 15 (by omega) = ProductNode0443
@@ -25916,7 +26343,7 @@ theorem ProductGroup07Tail49 : product_segment ProductGroup07Vector 49 15 (by om
 
 ## `ProductGroup07Tail48`
 
-[AspisPinnedProductGroup07.lean:93](../lean/refine/AspisPinnedProductGroup07.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:79](../lean/refine/AspisPinnedProductGroup07.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail48 : product_segment ProductGroup07Vector 48 16 (by omega) = ProductNode0444
@@ -25924,7 +26351,7 @@ theorem ProductGroup07Tail48 : product_segment ProductGroup07Vector 48 16 (by om
 
 ## `ProductGroup07Tail47`
 
-[AspisPinnedProductGroup07.lean:98](../lean/refine/AspisPinnedProductGroup07.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:83](../lean/refine/AspisPinnedProductGroup07.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail47 : product_segment ProductGroup07Vector 47 17 (by omega) = ProductNode0445
@@ -25932,7 +26359,7 @@ theorem ProductGroup07Tail47 : product_segment ProductGroup07Vector 47 17 (by om
 
 ## `ProductGroup07Tail46`
 
-[AspisPinnedProductGroup07.lean:103](../lean/refine/AspisPinnedProductGroup07.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:87](../lean/refine/AspisPinnedProductGroup07.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail46 : product_segment ProductGroup07Vector 46 18 (by omega) = ProductNode0446
@@ -25940,7 +26367,7 @@ theorem ProductGroup07Tail46 : product_segment ProductGroup07Vector 46 18 (by om
 
 ## `ProductGroup07Tail45`
 
-[AspisPinnedProductGroup07.lean:108](../lean/refine/AspisPinnedProductGroup07.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:91](../lean/refine/AspisPinnedProductGroup07.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail45 : product_segment ProductGroup07Vector 45 19 (by omega) = ProductNode0447
@@ -25948,7 +26375,7 @@ theorem ProductGroup07Tail45 : product_segment ProductGroup07Vector 45 19 (by om
 
 ## `ProductGroup07Tail44`
 
-[AspisPinnedProductGroup07.lean:113](../lean/refine/AspisPinnedProductGroup07.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:95](../lean/refine/AspisPinnedProductGroup07.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail44 : product_segment ProductGroup07Vector 44 20 (by omega) = ProductNode0448
@@ -25956,7 +26383,7 @@ theorem ProductGroup07Tail44 : product_segment ProductGroup07Vector 44 20 (by om
 
 ## `ProductGroup07Tail43`
 
-[AspisPinnedProductGroup07.lean:118](../lean/refine/AspisPinnedProductGroup07.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:99](../lean/refine/AspisPinnedProductGroup07.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail43 : product_segment ProductGroup07Vector 43 21 (by omega) = ProductNode0449
@@ -25964,7 +26391,7 @@ theorem ProductGroup07Tail43 : product_segment ProductGroup07Vector 43 21 (by om
 
 ## `ProductGroup07Tail42`
 
-[AspisPinnedProductGroup07.lean:123](../lean/refine/AspisPinnedProductGroup07.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:103](../lean/refine/AspisPinnedProductGroup07.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail42 : product_segment ProductGroup07Vector 42 22 (by omega) = ProductNode0450
@@ -25972,7 +26399,7 @@ theorem ProductGroup07Tail42 : product_segment ProductGroup07Vector 42 22 (by om
 
 ## `ProductGroup07Tail41`
 
-[AspisPinnedProductGroup07.lean:128](../lean/refine/AspisPinnedProductGroup07.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:107](../lean/refine/AspisPinnedProductGroup07.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail41 : product_segment ProductGroup07Vector 41 23 (by omega) = ProductNode0451
@@ -25980,7 +26407,7 @@ theorem ProductGroup07Tail41 : product_segment ProductGroup07Vector 41 23 (by om
 
 ## `ProductGroup07Tail40`
 
-[AspisPinnedProductGroup07.lean:133](../lean/refine/AspisPinnedProductGroup07.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:111](../lean/refine/AspisPinnedProductGroup07.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail40 : product_segment ProductGroup07Vector 40 24 (by omega) = ProductNode0452
@@ -25988,7 +26415,7 @@ theorem ProductGroup07Tail40 : product_segment ProductGroup07Vector 40 24 (by om
 
 ## `ProductGroup07Tail39`
 
-[AspisPinnedProductGroup07.lean:138](../lean/refine/AspisPinnedProductGroup07.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:115](../lean/refine/AspisPinnedProductGroup07.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail39 : product_segment ProductGroup07Vector 39 25 (by omega) = ProductNode0453
@@ -25996,7 +26423,7 @@ theorem ProductGroup07Tail39 : product_segment ProductGroup07Vector 39 25 (by om
 
 ## `ProductGroup07Tail38`
 
-[AspisPinnedProductGroup07.lean:143](../lean/refine/AspisPinnedProductGroup07.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:119](../lean/refine/AspisPinnedProductGroup07.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail38 : product_segment ProductGroup07Vector 38 26 (by omega) = ProductNode0454
@@ -26004,7 +26431,7 @@ theorem ProductGroup07Tail38 : product_segment ProductGroup07Vector 38 26 (by om
 
 ## `ProductGroup07Tail37`
 
-[AspisPinnedProductGroup07.lean:148](../lean/refine/AspisPinnedProductGroup07.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:123](../lean/refine/AspisPinnedProductGroup07.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail37 : product_segment ProductGroup07Vector 37 27 (by omega) = ProductNode0455
@@ -26012,7 +26439,7 @@ theorem ProductGroup07Tail37 : product_segment ProductGroup07Vector 37 27 (by om
 
 ## `ProductGroup07Tail36`
 
-[AspisPinnedProductGroup07.lean:153](../lean/refine/AspisPinnedProductGroup07.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:127](../lean/refine/AspisPinnedProductGroup07.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail36 : product_segment ProductGroup07Vector 36 28 (by omega) = ProductNode0456
@@ -26020,7 +26447,7 @@ theorem ProductGroup07Tail36 : product_segment ProductGroup07Vector 36 28 (by om
 
 ## `ProductGroup07Tail35`
 
-[AspisPinnedProductGroup07.lean:158](../lean/refine/AspisPinnedProductGroup07.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:131](../lean/refine/AspisPinnedProductGroup07.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail35 : product_segment ProductGroup07Vector 35 29 (by omega) = ProductNode0457
@@ -26028,7 +26455,7 @@ theorem ProductGroup07Tail35 : product_segment ProductGroup07Vector 35 29 (by om
 
 ## `ProductGroup07Tail34`
 
-[AspisPinnedProductGroup07.lean:163](../lean/refine/AspisPinnedProductGroup07.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:135](../lean/refine/AspisPinnedProductGroup07.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail34 : product_segment ProductGroup07Vector 34 30 (by omega) = ProductNode0458
@@ -26036,7 +26463,7 @@ theorem ProductGroup07Tail34 : product_segment ProductGroup07Vector 34 30 (by om
 
 ## `ProductGroup07Tail33`
 
-[AspisPinnedProductGroup07.lean:168](../lean/refine/AspisPinnedProductGroup07.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:139](../lean/refine/AspisPinnedProductGroup07.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail33 : product_segment ProductGroup07Vector 33 31 (by omega) = ProductNode0459
@@ -26044,7 +26471,7 @@ theorem ProductGroup07Tail33 : product_segment ProductGroup07Vector 33 31 (by om
 
 ## `ProductGroup07Tail32`
 
-[AspisPinnedProductGroup07.lean:173](../lean/refine/AspisPinnedProductGroup07.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:143](../lean/refine/AspisPinnedProductGroup07.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail32 : product_segment ProductGroup07Vector 32 32 (by omega) = ProductNode0460
@@ -26052,7 +26479,7 @@ theorem ProductGroup07Tail32 : product_segment ProductGroup07Vector 32 32 (by om
 
 ## `ProductGroup07Tail31`
 
-[AspisPinnedProductGroup07.lean:178](../lean/refine/AspisPinnedProductGroup07.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:147](../lean/refine/AspisPinnedProductGroup07.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail31 : product_segment ProductGroup07Vector 31 33 (by omega) = ProductNode0461
@@ -26060,7 +26487,7 @@ theorem ProductGroup07Tail31 : product_segment ProductGroup07Vector 31 33 (by om
 
 ## `ProductGroup07Tail30`
 
-[AspisPinnedProductGroup07.lean:183](../lean/refine/AspisPinnedProductGroup07.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:151](../lean/refine/AspisPinnedProductGroup07.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail30 : product_segment ProductGroup07Vector 30 34 (by omega) = ProductNode0462
@@ -26068,7 +26495,7 @@ theorem ProductGroup07Tail30 : product_segment ProductGroup07Vector 30 34 (by om
 
 ## `ProductGroup07Tail29`
 
-[AspisPinnedProductGroup07.lean:188](../lean/refine/AspisPinnedProductGroup07.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:155](../lean/refine/AspisPinnedProductGroup07.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail29 : product_segment ProductGroup07Vector 29 35 (by omega) = ProductNode0463
@@ -26076,7 +26503,7 @@ theorem ProductGroup07Tail29 : product_segment ProductGroup07Vector 29 35 (by om
 
 ## `ProductGroup07Tail28`
 
-[AspisPinnedProductGroup07.lean:193](../lean/refine/AspisPinnedProductGroup07.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:159](../lean/refine/AspisPinnedProductGroup07.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail28 : product_segment ProductGroup07Vector 28 36 (by omega) = ProductNode0464
@@ -26084,7 +26511,7 @@ theorem ProductGroup07Tail28 : product_segment ProductGroup07Vector 28 36 (by om
 
 ## `ProductGroup07Tail27`
 
-[AspisPinnedProductGroup07.lean:198](../lean/refine/AspisPinnedProductGroup07.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:163](../lean/refine/AspisPinnedProductGroup07.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail27 : product_segment ProductGroup07Vector 27 37 (by omega) = ProductNode0465
@@ -26092,7 +26519,7 @@ theorem ProductGroup07Tail27 : product_segment ProductGroup07Vector 27 37 (by om
 
 ## `ProductGroup07Tail26`
 
-[AspisPinnedProductGroup07.lean:203](../lean/refine/AspisPinnedProductGroup07.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:167](../lean/refine/AspisPinnedProductGroup07.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail26 : product_segment ProductGroup07Vector 26 38 (by omega) = ProductNode0466
@@ -26100,7 +26527,7 @@ theorem ProductGroup07Tail26 : product_segment ProductGroup07Vector 26 38 (by om
 
 ## `ProductGroup07Tail25`
 
-[AspisPinnedProductGroup07.lean:208](../lean/refine/AspisPinnedProductGroup07.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:171](../lean/refine/AspisPinnedProductGroup07.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail25 : product_segment ProductGroup07Vector 25 39 (by omega) = ProductNode0467
@@ -26108,7 +26535,7 @@ theorem ProductGroup07Tail25 : product_segment ProductGroup07Vector 25 39 (by om
 
 ## `ProductGroup07Tail24`
 
-[AspisPinnedProductGroup07.lean:213](../lean/refine/AspisPinnedProductGroup07.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:175](../lean/refine/AspisPinnedProductGroup07.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail24 : product_segment ProductGroup07Vector 24 40 (by omega) = ProductNode0468
@@ -26116,7 +26543,7 @@ theorem ProductGroup07Tail24 : product_segment ProductGroup07Vector 24 40 (by om
 
 ## `ProductGroup07Tail23`
 
-[AspisPinnedProductGroup07.lean:218](../lean/refine/AspisPinnedProductGroup07.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:179](../lean/refine/AspisPinnedProductGroup07.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail23 : product_segment ProductGroup07Vector 23 41 (by omega) = ProductNode0469
@@ -26124,7 +26551,7 @@ theorem ProductGroup07Tail23 : product_segment ProductGroup07Vector 23 41 (by om
 
 ## `ProductGroup07Tail22`
 
-[AspisPinnedProductGroup07.lean:223](../lean/refine/AspisPinnedProductGroup07.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:183](../lean/refine/AspisPinnedProductGroup07.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail22 : product_segment ProductGroup07Vector 22 42 (by omega) = ProductNode0470
@@ -26132,7 +26559,7 @@ theorem ProductGroup07Tail22 : product_segment ProductGroup07Vector 22 42 (by om
 
 ## `ProductGroup07Tail21`
 
-[AspisPinnedProductGroup07.lean:228](../lean/refine/AspisPinnedProductGroup07.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:187](../lean/refine/AspisPinnedProductGroup07.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail21 : product_segment ProductGroup07Vector 21 43 (by omega) = ProductNode0471
@@ -26140,7 +26567,7 @@ theorem ProductGroup07Tail21 : product_segment ProductGroup07Vector 21 43 (by om
 
 ## `ProductGroup07Tail20`
 
-[AspisPinnedProductGroup07.lean:233](../lean/refine/AspisPinnedProductGroup07.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:191](../lean/refine/AspisPinnedProductGroup07.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail20 : product_segment ProductGroup07Vector 20 44 (by omega) = ProductNode0472
@@ -26148,7 +26575,7 @@ theorem ProductGroup07Tail20 : product_segment ProductGroup07Vector 20 44 (by om
 
 ## `ProductGroup07Tail19`
 
-[AspisPinnedProductGroup07.lean:238](../lean/refine/AspisPinnedProductGroup07.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:195](../lean/refine/AspisPinnedProductGroup07.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail19 : product_segment ProductGroup07Vector 19 45 (by omega) = ProductNode0473
@@ -26156,7 +26583,7 @@ theorem ProductGroup07Tail19 : product_segment ProductGroup07Vector 19 45 (by om
 
 ## `ProductGroup07Tail18`
 
-[AspisPinnedProductGroup07.lean:243](../lean/refine/AspisPinnedProductGroup07.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:199](../lean/refine/AspisPinnedProductGroup07.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail18 : product_segment ProductGroup07Vector 18 46 (by omega) = ProductNode0474
@@ -26164,7 +26591,7 @@ theorem ProductGroup07Tail18 : product_segment ProductGroup07Vector 18 46 (by om
 
 ## `ProductGroup07Tail17`
 
-[AspisPinnedProductGroup07.lean:248](../lean/refine/AspisPinnedProductGroup07.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:203](../lean/refine/AspisPinnedProductGroup07.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail17 : product_segment ProductGroup07Vector 17 47 (by omega) = ProductNode0475
@@ -26172,7 +26599,7 @@ theorem ProductGroup07Tail17 : product_segment ProductGroup07Vector 17 47 (by om
 
 ## `ProductGroup07Tail16`
 
-[AspisPinnedProductGroup07.lean:253](../lean/refine/AspisPinnedProductGroup07.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:207](../lean/refine/AspisPinnedProductGroup07.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail16 : product_segment ProductGroup07Vector 16 48 (by omega) = ProductNode0476
@@ -26180,7 +26607,7 @@ theorem ProductGroup07Tail16 : product_segment ProductGroup07Vector 16 48 (by om
 
 ## `ProductGroup07Tail15`
 
-[AspisPinnedProductGroup07.lean:258](../lean/refine/AspisPinnedProductGroup07.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:211](../lean/refine/AspisPinnedProductGroup07.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail15 : product_segment ProductGroup07Vector 15 49 (by omega) = ProductNode0477
@@ -26188,7 +26615,7 @@ theorem ProductGroup07Tail15 : product_segment ProductGroup07Vector 15 49 (by om
 
 ## `ProductGroup07Tail14`
 
-[AspisPinnedProductGroup07.lean:263](../lean/refine/AspisPinnedProductGroup07.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:215](../lean/refine/AspisPinnedProductGroup07.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail14 : product_segment ProductGroup07Vector 14 50 (by omega) = ProductNode0478
@@ -26196,7 +26623,7 @@ theorem ProductGroup07Tail14 : product_segment ProductGroup07Vector 14 50 (by om
 
 ## `ProductGroup07Tail13`
 
-[AspisPinnedProductGroup07.lean:268](../lean/refine/AspisPinnedProductGroup07.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:219](../lean/refine/AspisPinnedProductGroup07.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail13 : product_segment ProductGroup07Vector 13 51 (by omega) = ProductNode0479
@@ -26204,7 +26631,7 @@ theorem ProductGroup07Tail13 : product_segment ProductGroup07Vector 13 51 (by om
 
 ## `ProductGroup07Tail12`
 
-[AspisPinnedProductGroup07.lean:273](../lean/refine/AspisPinnedProductGroup07.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:223](../lean/refine/AspisPinnedProductGroup07.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail12 : product_segment ProductGroup07Vector 12 52 (by omega) = ProductNode0480
@@ -26212,7 +26639,7 @@ theorem ProductGroup07Tail12 : product_segment ProductGroup07Vector 12 52 (by om
 
 ## `ProductGroup07Tail11`
 
-[AspisPinnedProductGroup07.lean:278](../lean/refine/AspisPinnedProductGroup07.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:227](../lean/refine/AspisPinnedProductGroup07.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail11 : product_segment ProductGroup07Vector 11 53 (by omega) = ProductNode0481
@@ -26220,7 +26647,7 @@ theorem ProductGroup07Tail11 : product_segment ProductGroup07Vector 11 53 (by om
 
 ## `ProductGroup07Tail10`
 
-[AspisPinnedProductGroup07.lean:283](../lean/refine/AspisPinnedProductGroup07.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:231](../lean/refine/AspisPinnedProductGroup07.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail10 : product_segment ProductGroup07Vector 10 54 (by omega) = ProductNode0482
@@ -26228,7 +26655,7 @@ theorem ProductGroup07Tail10 : product_segment ProductGroup07Vector 10 54 (by om
 
 ## `ProductGroup07Tail09`
 
-[AspisPinnedProductGroup07.lean:288](../lean/refine/AspisPinnedProductGroup07.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:235](../lean/refine/AspisPinnedProductGroup07.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail09 : product_segment ProductGroup07Vector 9 55 (by omega) = ProductNode0483
@@ -26236,7 +26663,7 @@ theorem ProductGroup07Tail09 : product_segment ProductGroup07Vector 9 55 (by ome
 
 ## `ProductGroup07Tail08`
 
-[AspisPinnedProductGroup07.lean:293](../lean/refine/AspisPinnedProductGroup07.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:239](../lean/refine/AspisPinnedProductGroup07.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail08 : product_segment ProductGroup07Vector 8 56 (by omega) = ProductNode0484
@@ -26244,7 +26671,7 @@ theorem ProductGroup07Tail08 : product_segment ProductGroup07Vector 8 56 (by ome
 
 ## `ProductGroup07Tail07`
 
-[AspisPinnedProductGroup07.lean:298](../lean/refine/AspisPinnedProductGroup07.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:243](../lean/refine/AspisPinnedProductGroup07.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail07 : product_segment ProductGroup07Vector 7 57 (by omega) = ProductNode0485
@@ -26252,7 +26679,7 @@ theorem ProductGroup07Tail07 : product_segment ProductGroup07Vector 7 57 (by ome
 
 ## `ProductGroup07Tail06`
 
-[AspisPinnedProductGroup07.lean:303](../lean/refine/AspisPinnedProductGroup07.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:247](../lean/refine/AspisPinnedProductGroup07.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail06 : product_segment ProductGroup07Vector 6 58 (by omega) = ProductNode0486
@@ -26260,7 +26687,7 @@ theorem ProductGroup07Tail06 : product_segment ProductGroup07Vector 6 58 (by ome
 
 ## `ProductGroup07Tail05`
 
-[AspisPinnedProductGroup07.lean:308](../lean/refine/AspisPinnedProductGroup07.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:251](../lean/refine/AspisPinnedProductGroup07.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail05 : product_segment ProductGroup07Vector 5 59 (by omega) = ProductNode0487
@@ -26268,7 +26695,7 @@ theorem ProductGroup07Tail05 : product_segment ProductGroup07Vector 5 59 (by ome
 
 ## `ProductGroup07Tail04`
 
-[AspisPinnedProductGroup07.lean:313](../lean/refine/AspisPinnedProductGroup07.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:255](../lean/refine/AspisPinnedProductGroup07.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail04 : product_segment ProductGroup07Vector 4 60 (by omega) = ProductNode0488
@@ -26276,7 +26703,7 @@ theorem ProductGroup07Tail04 : product_segment ProductGroup07Vector 4 60 (by ome
 
 ## `ProductGroup07Tail03`
 
-[AspisPinnedProductGroup07.lean:318](../lean/refine/AspisPinnedProductGroup07.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:259](../lean/refine/AspisPinnedProductGroup07.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail03 : product_segment ProductGroup07Vector 3 61 (by omega) = ProductNode0489
@@ -26284,7 +26711,7 @@ theorem ProductGroup07Tail03 : product_segment ProductGroup07Vector 3 61 (by ome
 
 ## `ProductGroup07Tail02`
 
-[AspisPinnedProductGroup07.lean:323](../lean/refine/AspisPinnedProductGroup07.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:263](../lean/refine/AspisPinnedProductGroup07.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail02 : product_segment ProductGroup07Vector 2 62 (by omega) = ProductNode0490
@@ -26292,7 +26719,7 @@ theorem ProductGroup07Tail02 : product_segment ProductGroup07Vector 2 62 (by ome
 
 ## `ProductGroup07Tail01`
 
-[AspisPinnedProductGroup07.lean:328](../lean/refine/AspisPinnedProductGroup07.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:267](../lean/refine/AspisPinnedProductGroup07.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail01 : product_segment ProductGroup07Vector 1 63 (by omega) = ProductNode0491
@@ -26300,7 +26727,7 @@ theorem ProductGroup07Tail01 : product_segment ProductGroup07Vector 1 63 (by ome
 
 ## `ProductGroup07Tail00`
 
-[AspisPinnedProductGroup07.lean:333](../lean/refine/AspisPinnedProductGroup07.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup07.lean:271](../lean/refine/AspisPinnedProductGroup07.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup07Tail00 : product_segment ProductGroup07Vector 0 64 (by omega) = ProductNode0492
@@ -26308,7 +26735,7 @@ theorem ProductGroup07Tail00 : product_segment ProductGroup07Vector 0 64 (by ome
 
 ## `ProductGroup08Tail64`
 
-[AspisPinnedProductGroup08.lean:15](../lean/refine/AspisPinnedProductGroup08.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:16](../lean/refine/AspisPinnedProductGroup08.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail64 : product_segment ProductGroup08Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -26316,7 +26743,7 @@ theorem ProductGroup08Tail64 : product_segment ProductGroup08Vector 64 0 (by ome
 
 ## `ProductGroup08Tail63`
 
-[AspisPinnedProductGroup08.lean:18](../lean/refine/AspisPinnedProductGroup08.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:19](../lean/refine/AspisPinnedProductGroup08.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail63 : product_segment ProductGroup08Vector 63 1 (by omega) = ProductNode0132
@@ -26332,7 +26759,7 @@ theorem ProductGroup08Tail62 : product_segment ProductGroup08Vector 62 2 (by ome
 
 ## `ProductGroup08Tail61`
 
-[AspisPinnedProductGroup08.lean:28](../lean/refine/AspisPinnedProductGroup08.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:27](../lean/refine/AspisPinnedProductGroup08.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail61 : product_segment ProductGroup08Vector 61 3 (by omega) = ProductNode0134
@@ -26340,7 +26767,7 @@ theorem ProductGroup08Tail61 : product_segment ProductGroup08Vector 61 3 (by ome
 
 ## `ProductGroup08Tail60`
 
-[AspisPinnedProductGroup08.lean:33](../lean/refine/AspisPinnedProductGroup08.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:31](../lean/refine/AspisPinnedProductGroup08.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail60 : product_segment ProductGroup08Vector 60 4 (by omega) = ProductNode0135
@@ -26348,7 +26775,7 @@ theorem ProductGroup08Tail60 : product_segment ProductGroup08Vector 60 4 (by ome
 
 ## `ProductGroup08Tail59`
 
-[AspisPinnedProductGroup08.lean:38](../lean/refine/AspisPinnedProductGroup08.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:35](../lean/refine/AspisPinnedProductGroup08.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail59 : product_segment ProductGroup08Vector 59 5 (by omega) = ProductNode0136
@@ -26356,7 +26783,7 @@ theorem ProductGroup08Tail59 : product_segment ProductGroup08Vector 59 5 (by ome
 
 ## `ProductGroup08Tail58`
 
-[AspisPinnedProductGroup08.lean:43](../lean/refine/AspisPinnedProductGroup08.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:39](../lean/refine/AspisPinnedProductGroup08.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail58 : product_segment ProductGroup08Vector 58 6 (by omega) = ProductNode0137
@@ -26364,7 +26791,7 @@ theorem ProductGroup08Tail58 : product_segment ProductGroup08Vector 58 6 (by ome
 
 ## `ProductGroup08Tail57`
 
-[AspisPinnedProductGroup08.lean:48](../lean/refine/AspisPinnedProductGroup08.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:43](../lean/refine/AspisPinnedProductGroup08.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail57 : product_segment ProductGroup08Vector 57 7 (by omega) = ProductNode0138
@@ -26372,7 +26799,7 @@ theorem ProductGroup08Tail57 : product_segment ProductGroup08Vector 57 7 (by ome
 
 ## `ProductGroup08Tail56`
 
-[AspisPinnedProductGroup08.lean:53](../lean/refine/AspisPinnedProductGroup08.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:47](../lean/refine/AspisPinnedProductGroup08.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail56 : product_segment ProductGroup08Vector 56 8 (by omega) = ProductNode0139
@@ -26380,7 +26807,7 @@ theorem ProductGroup08Tail56 : product_segment ProductGroup08Vector 56 8 (by ome
 
 ## `ProductGroup08Tail55`
 
-[AspisPinnedProductGroup08.lean:58](../lean/refine/AspisPinnedProductGroup08.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:51](../lean/refine/AspisPinnedProductGroup08.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail55 : product_segment ProductGroup08Vector 55 9 (by omega) = ProductNode0140
@@ -26388,7 +26815,7 @@ theorem ProductGroup08Tail55 : product_segment ProductGroup08Vector 55 9 (by ome
 
 ## `ProductGroup08Tail54`
 
-[AspisPinnedProductGroup08.lean:63](../lean/refine/AspisPinnedProductGroup08.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:55](../lean/refine/AspisPinnedProductGroup08.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail54 : product_segment ProductGroup08Vector 54 10 (by omega) = ProductNode0141
@@ -26396,7 +26823,7 @@ theorem ProductGroup08Tail54 : product_segment ProductGroup08Vector 54 10 (by om
 
 ## `ProductGroup08Tail53`
 
-[AspisPinnedProductGroup08.lean:68](../lean/refine/AspisPinnedProductGroup08.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:59](../lean/refine/AspisPinnedProductGroup08.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail53 : product_segment ProductGroup08Vector 53 11 (by omega) = ProductNode0142
@@ -26404,7 +26831,7 @@ theorem ProductGroup08Tail53 : product_segment ProductGroup08Vector 53 11 (by om
 
 ## `ProductGroup08Tail52`
 
-[AspisPinnedProductGroup08.lean:73](../lean/refine/AspisPinnedProductGroup08.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:63](../lean/refine/AspisPinnedProductGroup08.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail52 : product_segment ProductGroup08Vector 52 12 (by omega) = ProductNode0143
@@ -26412,7 +26839,7 @@ theorem ProductGroup08Tail52 : product_segment ProductGroup08Vector 52 12 (by om
 
 ## `ProductGroup08Tail51`
 
-[AspisPinnedProductGroup08.lean:78](../lean/refine/AspisPinnedProductGroup08.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:67](../lean/refine/AspisPinnedProductGroup08.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail51 : product_segment ProductGroup08Vector 51 13 (by omega) = ProductNode0144
@@ -26420,7 +26847,7 @@ theorem ProductGroup08Tail51 : product_segment ProductGroup08Vector 51 13 (by om
 
 ## `ProductGroup08Tail50`
 
-[AspisPinnedProductGroup08.lean:83](../lean/refine/AspisPinnedProductGroup08.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:71](../lean/refine/AspisPinnedProductGroup08.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail50 : product_segment ProductGroup08Vector 50 14 (by omega) = ProductNode0145
@@ -26428,7 +26855,7 @@ theorem ProductGroup08Tail50 : product_segment ProductGroup08Vector 50 14 (by om
 
 ## `ProductGroup08Tail49`
 
-[AspisPinnedProductGroup08.lean:88](../lean/refine/AspisPinnedProductGroup08.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:75](../lean/refine/AspisPinnedProductGroup08.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail49 : product_segment ProductGroup08Vector 49 15 (by omega) = ProductNode0146
@@ -26436,7 +26863,7 @@ theorem ProductGroup08Tail49 : product_segment ProductGroup08Vector 49 15 (by om
 
 ## `ProductGroup08Tail48`
 
-[AspisPinnedProductGroup08.lean:93](../lean/refine/AspisPinnedProductGroup08.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:79](../lean/refine/AspisPinnedProductGroup08.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail48 : product_segment ProductGroup08Vector 48 16 (by omega) = ProductNode0147
@@ -26444,7 +26871,7 @@ theorem ProductGroup08Tail48 : product_segment ProductGroup08Vector 48 16 (by om
 
 ## `ProductGroup08Tail47`
 
-[AspisPinnedProductGroup08.lean:98](../lean/refine/AspisPinnedProductGroup08.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:83](../lean/refine/AspisPinnedProductGroup08.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail47 : product_segment ProductGroup08Vector 47 17 (by omega) = ProductNode0493
@@ -26452,7 +26879,7 @@ theorem ProductGroup08Tail47 : product_segment ProductGroup08Vector 47 17 (by om
 
 ## `ProductGroup08Tail46`
 
-[AspisPinnedProductGroup08.lean:103](../lean/refine/AspisPinnedProductGroup08.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:87](../lean/refine/AspisPinnedProductGroup08.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail46 : product_segment ProductGroup08Vector 46 18 (by omega) = ProductNode0494
@@ -26460,7 +26887,7 @@ theorem ProductGroup08Tail46 : product_segment ProductGroup08Vector 46 18 (by om
 
 ## `ProductGroup08Tail45`
 
-[AspisPinnedProductGroup08.lean:108](../lean/refine/AspisPinnedProductGroup08.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:91](../lean/refine/AspisPinnedProductGroup08.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail45 : product_segment ProductGroup08Vector 45 19 (by omega) = ProductNode0495
@@ -26468,7 +26895,7 @@ theorem ProductGroup08Tail45 : product_segment ProductGroup08Vector 45 19 (by om
 
 ## `ProductGroup08Tail44`
 
-[AspisPinnedProductGroup08.lean:113](../lean/refine/AspisPinnedProductGroup08.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:95](../lean/refine/AspisPinnedProductGroup08.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail44 : product_segment ProductGroup08Vector 44 20 (by omega) = ProductNode0496
@@ -26476,7 +26903,7 @@ theorem ProductGroup08Tail44 : product_segment ProductGroup08Vector 44 20 (by om
 
 ## `ProductGroup08Tail43`
 
-[AspisPinnedProductGroup08.lean:118](../lean/refine/AspisPinnedProductGroup08.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:99](../lean/refine/AspisPinnedProductGroup08.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail43 : product_segment ProductGroup08Vector 43 21 (by omega) = ProductNode0497
@@ -26484,7 +26911,7 @@ theorem ProductGroup08Tail43 : product_segment ProductGroup08Vector 43 21 (by om
 
 ## `ProductGroup08Tail42`
 
-[AspisPinnedProductGroup08.lean:123](../lean/refine/AspisPinnedProductGroup08.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:103](../lean/refine/AspisPinnedProductGroup08.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail42 : product_segment ProductGroup08Vector 42 22 (by omega) = ProductNode0498
@@ -26492,7 +26919,7 @@ theorem ProductGroup08Tail42 : product_segment ProductGroup08Vector 42 22 (by om
 
 ## `ProductGroup08Tail41`
 
-[AspisPinnedProductGroup08.lean:128](../lean/refine/AspisPinnedProductGroup08.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:107](../lean/refine/AspisPinnedProductGroup08.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail41 : product_segment ProductGroup08Vector 41 23 (by omega) = ProductNode0499
@@ -26500,7 +26927,7 @@ theorem ProductGroup08Tail41 : product_segment ProductGroup08Vector 41 23 (by om
 
 ## `ProductGroup08Tail40`
 
-[AspisPinnedProductGroup08.lean:133](../lean/refine/AspisPinnedProductGroup08.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:111](../lean/refine/AspisPinnedProductGroup08.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail40 : product_segment ProductGroup08Vector 40 24 (by omega) = ProductNode0500
@@ -26508,7 +26935,7 @@ theorem ProductGroup08Tail40 : product_segment ProductGroup08Vector 40 24 (by om
 
 ## `ProductGroup08Tail39`
 
-[AspisPinnedProductGroup08.lean:138](../lean/refine/AspisPinnedProductGroup08.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:115](../lean/refine/AspisPinnedProductGroup08.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail39 : product_segment ProductGroup08Vector 39 25 (by omega) = ProductNode0501
@@ -26516,7 +26943,7 @@ theorem ProductGroup08Tail39 : product_segment ProductGroup08Vector 39 25 (by om
 
 ## `ProductGroup08Tail38`
 
-[AspisPinnedProductGroup08.lean:143](../lean/refine/AspisPinnedProductGroup08.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:119](../lean/refine/AspisPinnedProductGroup08.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail38 : product_segment ProductGroup08Vector 38 26 (by omega) = ProductNode0502
@@ -26524,7 +26951,7 @@ theorem ProductGroup08Tail38 : product_segment ProductGroup08Vector 38 26 (by om
 
 ## `ProductGroup08Tail37`
 
-[AspisPinnedProductGroup08.lean:148](../lean/refine/AspisPinnedProductGroup08.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:123](../lean/refine/AspisPinnedProductGroup08.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail37 : product_segment ProductGroup08Vector 37 27 (by omega) = ProductNode0503
@@ -26532,7 +26959,7 @@ theorem ProductGroup08Tail37 : product_segment ProductGroup08Vector 37 27 (by om
 
 ## `ProductGroup08Tail36`
 
-[AspisPinnedProductGroup08.lean:153](../lean/refine/AspisPinnedProductGroup08.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:127](../lean/refine/AspisPinnedProductGroup08.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail36 : product_segment ProductGroup08Vector 36 28 (by omega) = ProductNode0504
@@ -26540,7 +26967,7 @@ theorem ProductGroup08Tail36 : product_segment ProductGroup08Vector 36 28 (by om
 
 ## `ProductGroup08Tail35`
 
-[AspisPinnedProductGroup08.lean:158](../lean/refine/AspisPinnedProductGroup08.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:131](../lean/refine/AspisPinnedProductGroup08.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail35 : product_segment ProductGroup08Vector 35 29 (by omega) = ProductNode0505
@@ -26548,7 +26975,7 @@ theorem ProductGroup08Tail35 : product_segment ProductGroup08Vector 35 29 (by om
 
 ## `ProductGroup08Tail34`
 
-[AspisPinnedProductGroup08.lean:163](../lean/refine/AspisPinnedProductGroup08.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:135](../lean/refine/AspisPinnedProductGroup08.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail34 : product_segment ProductGroup08Vector 34 30 (by omega) = ProductNode0506
@@ -26556,7 +26983,7 @@ theorem ProductGroup08Tail34 : product_segment ProductGroup08Vector 34 30 (by om
 
 ## `ProductGroup08Tail33`
 
-[AspisPinnedProductGroup08.lean:168](../lean/refine/AspisPinnedProductGroup08.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:139](../lean/refine/AspisPinnedProductGroup08.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail33 : product_segment ProductGroup08Vector 33 31 (by omega) = ProductNode0507
@@ -26564,7 +26991,7 @@ theorem ProductGroup08Tail33 : product_segment ProductGroup08Vector 33 31 (by om
 
 ## `ProductGroup08Tail32`
 
-[AspisPinnedProductGroup08.lean:173](../lean/refine/AspisPinnedProductGroup08.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:143](../lean/refine/AspisPinnedProductGroup08.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail32 : product_segment ProductGroup08Vector 32 32 (by omega) = ProductNode0508
@@ -26572,7 +26999,7 @@ theorem ProductGroup08Tail32 : product_segment ProductGroup08Vector 32 32 (by om
 
 ## `ProductGroup08Tail31`
 
-[AspisPinnedProductGroup08.lean:178](../lean/refine/AspisPinnedProductGroup08.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:147](../lean/refine/AspisPinnedProductGroup08.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail31 : product_segment ProductGroup08Vector 31 33 (by omega) = ProductNode0509
@@ -26580,7 +27007,7 @@ theorem ProductGroup08Tail31 : product_segment ProductGroup08Vector 31 33 (by om
 
 ## `ProductGroup08Tail30`
 
-[AspisPinnedProductGroup08.lean:183](../lean/refine/AspisPinnedProductGroup08.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:151](../lean/refine/AspisPinnedProductGroup08.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail30 : product_segment ProductGroup08Vector 30 34 (by omega) = ProductNode0510
@@ -26588,7 +27015,7 @@ theorem ProductGroup08Tail30 : product_segment ProductGroup08Vector 30 34 (by om
 
 ## `ProductGroup08Tail29`
 
-[AspisPinnedProductGroup08.lean:188](../lean/refine/AspisPinnedProductGroup08.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:155](../lean/refine/AspisPinnedProductGroup08.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail29 : product_segment ProductGroup08Vector 29 35 (by omega) = ProductNode0511
@@ -26596,7 +27023,7 @@ theorem ProductGroup08Tail29 : product_segment ProductGroup08Vector 29 35 (by om
 
 ## `ProductGroup08Tail28`
 
-[AspisPinnedProductGroup08.lean:193](../lean/refine/AspisPinnedProductGroup08.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:159](../lean/refine/AspisPinnedProductGroup08.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail28 : product_segment ProductGroup08Vector 28 36 (by omega) = ProductNode0512
@@ -26604,7 +27031,7 @@ theorem ProductGroup08Tail28 : product_segment ProductGroup08Vector 28 36 (by om
 
 ## `ProductGroup08Tail27`
 
-[AspisPinnedProductGroup08.lean:198](../lean/refine/AspisPinnedProductGroup08.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:163](../lean/refine/AspisPinnedProductGroup08.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail27 : product_segment ProductGroup08Vector 27 37 (by omega) = ProductNode0513
@@ -26612,7 +27039,7 @@ theorem ProductGroup08Tail27 : product_segment ProductGroup08Vector 27 37 (by om
 
 ## `ProductGroup08Tail26`
 
-[AspisPinnedProductGroup08.lean:203](../lean/refine/AspisPinnedProductGroup08.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:167](../lean/refine/AspisPinnedProductGroup08.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail26 : product_segment ProductGroup08Vector 26 38 (by omega) = ProductNode0514
@@ -26620,7 +27047,7 @@ theorem ProductGroup08Tail26 : product_segment ProductGroup08Vector 26 38 (by om
 
 ## `ProductGroup08Tail25`
 
-[AspisPinnedProductGroup08.lean:208](../lean/refine/AspisPinnedProductGroup08.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:171](../lean/refine/AspisPinnedProductGroup08.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail25 : product_segment ProductGroup08Vector 25 39 (by omega) = ProductNode0515
@@ -26628,7 +27055,7 @@ theorem ProductGroup08Tail25 : product_segment ProductGroup08Vector 25 39 (by om
 
 ## `ProductGroup08Tail24`
 
-[AspisPinnedProductGroup08.lean:213](../lean/refine/AspisPinnedProductGroup08.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:175](../lean/refine/AspisPinnedProductGroup08.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail24 : product_segment ProductGroup08Vector 24 40 (by omega) = ProductNode0516
@@ -26636,7 +27063,7 @@ theorem ProductGroup08Tail24 : product_segment ProductGroup08Vector 24 40 (by om
 
 ## `ProductGroup08Tail23`
 
-[AspisPinnedProductGroup08.lean:218](../lean/refine/AspisPinnedProductGroup08.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:179](../lean/refine/AspisPinnedProductGroup08.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail23 : product_segment ProductGroup08Vector 23 41 (by omega) = ProductNode0517
@@ -26644,7 +27071,7 @@ theorem ProductGroup08Tail23 : product_segment ProductGroup08Vector 23 41 (by om
 
 ## `ProductGroup08Tail22`
 
-[AspisPinnedProductGroup08.lean:223](../lean/refine/AspisPinnedProductGroup08.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:183](../lean/refine/AspisPinnedProductGroup08.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail22 : product_segment ProductGroup08Vector 22 42 (by omega) = ProductNode0518
@@ -26652,7 +27079,7 @@ theorem ProductGroup08Tail22 : product_segment ProductGroup08Vector 22 42 (by om
 
 ## `ProductGroup08Tail21`
 
-[AspisPinnedProductGroup08.lean:228](../lean/refine/AspisPinnedProductGroup08.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:187](../lean/refine/AspisPinnedProductGroup08.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail21 : product_segment ProductGroup08Vector 21 43 (by omega) = ProductNode0519
@@ -26660,7 +27087,7 @@ theorem ProductGroup08Tail21 : product_segment ProductGroup08Vector 21 43 (by om
 
 ## `ProductGroup08Tail20`
 
-[AspisPinnedProductGroup08.lean:233](../lean/refine/AspisPinnedProductGroup08.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:191](../lean/refine/AspisPinnedProductGroup08.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail20 : product_segment ProductGroup08Vector 20 44 (by omega) = ProductNode0520
@@ -26668,7 +27095,7 @@ theorem ProductGroup08Tail20 : product_segment ProductGroup08Vector 20 44 (by om
 
 ## `ProductGroup08Tail19`
 
-[AspisPinnedProductGroup08.lean:238](../lean/refine/AspisPinnedProductGroup08.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:195](../lean/refine/AspisPinnedProductGroup08.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail19 : product_segment ProductGroup08Vector 19 45 (by omega) = ProductNode0521
@@ -26676,7 +27103,7 @@ theorem ProductGroup08Tail19 : product_segment ProductGroup08Vector 19 45 (by om
 
 ## `ProductGroup08Tail18`
 
-[AspisPinnedProductGroup08.lean:243](../lean/refine/AspisPinnedProductGroup08.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:199](../lean/refine/AspisPinnedProductGroup08.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail18 : product_segment ProductGroup08Vector 18 46 (by omega) = ProductNode0522
@@ -26684,7 +27111,7 @@ theorem ProductGroup08Tail18 : product_segment ProductGroup08Vector 18 46 (by om
 
 ## `ProductGroup08Tail17`
 
-[AspisPinnedProductGroup08.lean:248](../lean/refine/AspisPinnedProductGroup08.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:203](../lean/refine/AspisPinnedProductGroup08.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail17 : product_segment ProductGroup08Vector 17 47 (by omega) = ProductNode0523
@@ -26692,7 +27119,7 @@ theorem ProductGroup08Tail17 : product_segment ProductGroup08Vector 17 47 (by om
 
 ## `ProductGroup08Tail16`
 
-[AspisPinnedProductGroup08.lean:253](../lean/refine/AspisPinnedProductGroup08.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:207](../lean/refine/AspisPinnedProductGroup08.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail16 : product_segment ProductGroup08Vector 16 48 (by omega) = ProductNode0524
@@ -26700,7 +27127,7 @@ theorem ProductGroup08Tail16 : product_segment ProductGroup08Vector 16 48 (by om
 
 ## `ProductGroup08Tail15`
 
-[AspisPinnedProductGroup08.lean:258](../lean/refine/AspisPinnedProductGroup08.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:211](../lean/refine/AspisPinnedProductGroup08.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail15 : product_segment ProductGroup08Vector 15 49 (by omega) = ProductNode0525
@@ -26708,7 +27135,7 @@ theorem ProductGroup08Tail15 : product_segment ProductGroup08Vector 15 49 (by om
 
 ## `ProductGroup08Tail14`
 
-[AspisPinnedProductGroup08.lean:263](../lean/refine/AspisPinnedProductGroup08.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:215](../lean/refine/AspisPinnedProductGroup08.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail14 : product_segment ProductGroup08Vector 14 50 (by omega) = ProductNode0526
@@ -26716,7 +27143,7 @@ theorem ProductGroup08Tail14 : product_segment ProductGroup08Vector 14 50 (by om
 
 ## `ProductGroup08Tail13`
 
-[AspisPinnedProductGroup08.lean:268](../lean/refine/AspisPinnedProductGroup08.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:219](../lean/refine/AspisPinnedProductGroup08.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail13 : product_segment ProductGroup08Vector 13 51 (by omega) = ProductNode0527
@@ -26724,7 +27151,7 @@ theorem ProductGroup08Tail13 : product_segment ProductGroup08Vector 13 51 (by om
 
 ## `ProductGroup08Tail12`
 
-[AspisPinnedProductGroup08.lean:273](../lean/refine/AspisPinnedProductGroup08.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:223](../lean/refine/AspisPinnedProductGroup08.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail12 : product_segment ProductGroup08Vector 12 52 (by omega) = ProductNode0528
@@ -26732,7 +27159,7 @@ theorem ProductGroup08Tail12 : product_segment ProductGroup08Vector 12 52 (by om
 
 ## `ProductGroup08Tail11`
 
-[AspisPinnedProductGroup08.lean:278](../lean/refine/AspisPinnedProductGroup08.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:227](../lean/refine/AspisPinnedProductGroup08.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail11 : product_segment ProductGroup08Vector 11 53 (by omega) = ProductNode0529
@@ -26740,7 +27167,7 @@ theorem ProductGroup08Tail11 : product_segment ProductGroup08Vector 11 53 (by om
 
 ## `ProductGroup08Tail10`
 
-[AspisPinnedProductGroup08.lean:283](../lean/refine/AspisPinnedProductGroup08.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:231](../lean/refine/AspisPinnedProductGroup08.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail10 : product_segment ProductGroup08Vector 10 54 (by omega) = ProductNode0530
@@ -26748,7 +27175,7 @@ theorem ProductGroup08Tail10 : product_segment ProductGroup08Vector 10 54 (by om
 
 ## `ProductGroup08Tail09`
 
-[AspisPinnedProductGroup08.lean:288](../lean/refine/AspisPinnedProductGroup08.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:235](../lean/refine/AspisPinnedProductGroup08.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail09 : product_segment ProductGroup08Vector 9 55 (by omega) = ProductNode0531
@@ -26756,7 +27183,7 @@ theorem ProductGroup08Tail09 : product_segment ProductGroup08Vector 9 55 (by ome
 
 ## `ProductGroup08Tail08`
 
-[AspisPinnedProductGroup08.lean:293](../lean/refine/AspisPinnedProductGroup08.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:239](../lean/refine/AspisPinnedProductGroup08.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail08 : product_segment ProductGroup08Vector 8 56 (by omega) = ProductNode0532
@@ -26764,7 +27191,7 @@ theorem ProductGroup08Tail08 : product_segment ProductGroup08Vector 8 56 (by ome
 
 ## `ProductGroup08Tail07`
 
-[AspisPinnedProductGroup08.lean:298](../lean/refine/AspisPinnedProductGroup08.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:243](../lean/refine/AspisPinnedProductGroup08.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail07 : product_segment ProductGroup08Vector 7 57 (by omega) = ProductNode0533
@@ -26772,7 +27199,7 @@ theorem ProductGroup08Tail07 : product_segment ProductGroup08Vector 7 57 (by ome
 
 ## `ProductGroup08Tail06`
 
-[AspisPinnedProductGroup08.lean:303](../lean/refine/AspisPinnedProductGroup08.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:247](../lean/refine/AspisPinnedProductGroup08.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail06 : product_segment ProductGroup08Vector 6 58 (by omega) = ProductNode0534
@@ -26780,7 +27207,7 @@ theorem ProductGroup08Tail06 : product_segment ProductGroup08Vector 6 58 (by ome
 
 ## `ProductGroup08Tail05`
 
-[AspisPinnedProductGroup08.lean:308](../lean/refine/AspisPinnedProductGroup08.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:251](../lean/refine/AspisPinnedProductGroup08.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail05 : product_segment ProductGroup08Vector 5 59 (by omega) = ProductNode0535
@@ -26788,7 +27215,7 @@ theorem ProductGroup08Tail05 : product_segment ProductGroup08Vector 5 59 (by ome
 
 ## `ProductGroup08Tail04`
 
-[AspisPinnedProductGroup08.lean:313](../lean/refine/AspisPinnedProductGroup08.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:255](../lean/refine/AspisPinnedProductGroup08.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail04 : product_segment ProductGroup08Vector 4 60 (by omega) = ProductNode0536
@@ -26796,7 +27223,7 @@ theorem ProductGroup08Tail04 : product_segment ProductGroup08Vector 4 60 (by ome
 
 ## `ProductGroup08Tail03`
 
-[AspisPinnedProductGroup08.lean:318](../lean/refine/AspisPinnedProductGroup08.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:259](../lean/refine/AspisPinnedProductGroup08.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail03 : product_segment ProductGroup08Vector 3 61 (by omega) = ProductNode0537
@@ -26804,7 +27231,7 @@ theorem ProductGroup08Tail03 : product_segment ProductGroup08Vector 3 61 (by ome
 
 ## `ProductGroup08Tail02`
 
-[AspisPinnedProductGroup08.lean:323](../lean/refine/AspisPinnedProductGroup08.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:263](../lean/refine/AspisPinnedProductGroup08.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail02 : product_segment ProductGroup08Vector 2 62 (by omega) = ProductNode0538
@@ -26812,7 +27239,7 @@ theorem ProductGroup08Tail02 : product_segment ProductGroup08Vector 2 62 (by ome
 
 ## `ProductGroup08Tail01`
 
-[AspisPinnedProductGroup08.lean:328](../lean/refine/AspisPinnedProductGroup08.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:267](../lean/refine/AspisPinnedProductGroup08.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail01 : product_segment ProductGroup08Vector 1 63 (by omega) = ProductNode0539
@@ -26820,7 +27247,7 @@ theorem ProductGroup08Tail01 : product_segment ProductGroup08Vector 1 63 (by ome
 
 ## `ProductGroup08Tail00`
 
-[AspisPinnedProductGroup08.lean:333](../lean/refine/AspisPinnedProductGroup08.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup08.lean:271](../lean/refine/AspisPinnedProductGroup08.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup08Tail00 : product_segment ProductGroup08Vector 0 64 (by omega) = ProductNode0540
@@ -26828,7 +27255,7 @@ theorem ProductGroup08Tail00 : product_segment ProductGroup08Vector 0 64 (by ome
 
 ## `ProductGroup09Tail64`
 
-[AspisPinnedProductGroup09.lean:15](../lean/refine/AspisPinnedProductGroup09.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:16](../lean/refine/AspisPinnedProductGroup09.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail64 : product_segment ProductGroup09Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -26836,7 +27263,7 @@ theorem ProductGroup09Tail64 : product_segment ProductGroup09Vector 64 0 (by ome
 
 ## `ProductGroup09Tail63`
 
-[AspisPinnedProductGroup09.lean:18](../lean/refine/AspisPinnedProductGroup09.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:19](../lean/refine/AspisPinnedProductGroup09.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail63 : product_segment ProductGroup09Vector 63 1 (by omega) = ProductNode0132
@@ -26852,7 +27279,7 @@ theorem ProductGroup09Tail62 : product_segment ProductGroup09Vector 62 2 (by ome
 
 ## `ProductGroup09Tail61`
 
-[AspisPinnedProductGroup09.lean:28](../lean/refine/AspisPinnedProductGroup09.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:27](../lean/refine/AspisPinnedProductGroup09.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail61 : product_segment ProductGroup09Vector 61 3 (by omega) = ProductNode0134
@@ -26860,7 +27287,7 @@ theorem ProductGroup09Tail61 : product_segment ProductGroup09Vector 61 3 (by ome
 
 ## `ProductGroup09Tail60`
 
-[AspisPinnedProductGroup09.lean:33](../lean/refine/AspisPinnedProductGroup09.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:31](../lean/refine/AspisPinnedProductGroup09.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail60 : product_segment ProductGroup09Vector 60 4 (by omega) = ProductNode0135
@@ -26868,7 +27295,7 @@ theorem ProductGroup09Tail60 : product_segment ProductGroup09Vector 60 4 (by ome
 
 ## `ProductGroup09Tail59`
 
-[AspisPinnedProductGroup09.lean:38](../lean/refine/AspisPinnedProductGroup09.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:35](../lean/refine/AspisPinnedProductGroup09.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail59 : product_segment ProductGroup09Vector 59 5 (by omega) = ProductNode0136
@@ -26876,7 +27303,7 @@ theorem ProductGroup09Tail59 : product_segment ProductGroup09Vector 59 5 (by ome
 
 ## `ProductGroup09Tail58`
 
-[AspisPinnedProductGroup09.lean:43](../lean/refine/AspisPinnedProductGroup09.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:39](../lean/refine/AspisPinnedProductGroup09.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail58 : product_segment ProductGroup09Vector 58 6 (by omega) = ProductNode0137
@@ -26884,7 +27311,7 @@ theorem ProductGroup09Tail58 : product_segment ProductGroup09Vector 58 6 (by ome
 
 ## `ProductGroup09Tail57`
 
-[AspisPinnedProductGroup09.lean:48](../lean/refine/AspisPinnedProductGroup09.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:43](../lean/refine/AspisPinnedProductGroup09.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail57 : product_segment ProductGroup09Vector 57 7 (by omega) = ProductNode0138
@@ -26892,7 +27319,7 @@ theorem ProductGroup09Tail57 : product_segment ProductGroup09Vector 57 7 (by ome
 
 ## `ProductGroup09Tail56`
 
-[AspisPinnedProductGroup09.lean:53](../lean/refine/AspisPinnedProductGroup09.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:47](../lean/refine/AspisPinnedProductGroup09.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail56 : product_segment ProductGroup09Vector 56 8 (by omega) = ProductNode0139
@@ -26900,7 +27327,7 @@ theorem ProductGroup09Tail56 : product_segment ProductGroup09Vector 56 8 (by ome
 
 ## `ProductGroup09Tail55`
 
-[AspisPinnedProductGroup09.lean:58](../lean/refine/AspisPinnedProductGroup09.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:51](../lean/refine/AspisPinnedProductGroup09.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail55 : product_segment ProductGroup09Vector 55 9 (by omega) = ProductNode0140
@@ -26908,7 +27335,7 @@ theorem ProductGroup09Tail55 : product_segment ProductGroup09Vector 55 9 (by ome
 
 ## `ProductGroup09Tail54`
 
-[AspisPinnedProductGroup09.lean:63](../lean/refine/AspisPinnedProductGroup09.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:55](../lean/refine/AspisPinnedProductGroup09.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail54 : product_segment ProductGroup09Vector 54 10 (by omega) = ProductNode0141
@@ -26916,7 +27343,7 @@ theorem ProductGroup09Tail54 : product_segment ProductGroup09Vector 54 10 (by om
 
 ## `ProductGroup09Tail53`
 
-[AspisPinnedProductGroup09.lean:68](../lean/refine/AspisPinnedProductGroup09.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:59](../lean/refine/AspisPinnedProductGroup09.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail53 : product_segment ProductGroup09Vector 53 11 (by omega) = ProductNode0142
@@ -26924,7 +27351,7 @@ theorem ProductGroup09Tail53 : product_segment ProductGroup09Vector 53 11 (by om
 
 ## `ProductGroup09Tail52`
 
-[AspisPinnedProductGroup09.lean:73](../lean/refine/AspisPinnedProductGroup09.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:63](../lean/refine/AspisPinnedProductGroup09.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail52 : product_segment ProductGroup09Vector 52 12 (by omega) = ProductNode0143
@@ -26932,7 +27359,7 @@ theorem ProductGroup09Tail52 : product_segment ProductGroup09Vector 52 12 (by om
 
 ## `ProductGroup09Tail51`
 
-[AspisPinnedProductGroup09.lean:78](../lean/refine/AspisPinnedProductGroup09.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:67](../lean/refine/AspisPinnedProductGroup09.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail51 : product_segment ProductGroup09Vector 51 13 (by omega) = ProductNode0144
@@ -26940,7 +27367,7 @@ theorem ProductGroup09Tail51 : product_segment ProductGroup09Vector 51 13 (by om
 
 ## `ProductGroup09Tail50`
 
-[AspisPinnedProductGroup09.lean:83](../lean/refine/AspisPinnedProductGroup09.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:71](../lean/refine/AspisPinnedProductGroup09.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail50 : product_segment ProductGroup09Vector 50 14 (by omega) = ProductNode0145
@@ -26948,7 +27375,7 @@ theorem ProductGroup09Tail50 : product_segment ProductGroup09Vector 50 14 (by om
 
 ## `ProductGroup09Tail49`
 
-[AspisPinnedProductGroup09.lean:88](../lean/refine/AspisPinnedProductGroup09.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:75](../lean/refine/AspisPinnedProductGroup09.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail49 : product_segment ProductGroup09Vector 49 15 (by omega) = ProductNode0146
@@ -26956,7 +27383,7 @@ theorem ProductGroup09Tail49 : product_segment ProductGroup09Vector 49 15 (by om
 
 ## `ProductGroup09Tail48`
 
-[AspisPinnedProductGroup09.lean:93](../lean/refine/AspisPinnedProductGroup09.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:79](../lean/refine/AspisPinnedProductGroup09.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail48 : product_segment ProductGroup09Vector 48 16 (by omega) = ProductNode0147
@@ -26964,7 +27391,7 @@ theorem ProductGroup09Tail48 : product_segment ProductGroup09Vector 48 16 (by om
 
 ## `ProductGroup09Tail47`
 
-[AspisPinnedProductGroup09.lean:98](../lean/refine/AspisPinnedProductGroup09.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:83](../lean/refine/AspisPinnedProductGroup09.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail47 : product_segment ProductGroup09Vector 47 17 (by omega) = ProductNode0148
@@ -26972,7 +27399,7 @@ theorem ProductGroup09Tail47 : product_segment ProductGroup09Vector 47 17 (by om
 
 ## `ProductGroup09Tail46`
 
-[AspisPinnedProductGroup09.lean:103](../lean/refine/AspisPinnedProductGroup09.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:87](../lean/refine/AspisPinnedProductGroup09.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail46 : product_segment ProductGroup09Vector 46 18 (by omega) = ProductNode0149
@@ -26980,7 +27407,7 @@ theorem ProductGroup09Tail46 : product_segment ProductGroup09Vector 46 18 (by om
 
 ## `ProductGroup09Tail45`
 
-[AspisPinnedProductGroup09.lean:108](../lean/refine/AspisPinnedProductGroup09.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:91](../lean/refine/AspisPinnedProductGroup09.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail45 : product_segment ProductGroup09Vector 45 19 (by omega) = ProductNode0541
@@ -26988,7 +27415,7 @@ theorem ProductGroup09Tail45 : product_segment ProductGroup09Vector 45 19 (by om
 
 ## `ProductGroup09Tail44`
 
-[AspisPinnedProductGroup09.lean:113](../lean/refine/AspisPinnedProductGroup09.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:95](../lean/refine/AspisPinnedProductGroup09.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail44 : product_segment ProductGroup09Vector 44 20 (by omega) = ProductNode0542
@@ -26996,7 +27423,7 @@ theorem ProductGroup09Tail44 : product_segment ProductGroup09Vector 44 20 (by om
 
 ## `ProductGroup09Tail43`
 
-[AspisPinnedProductGroup09.lean:118](../lean/refine/AspisPinnedProductGroup09.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:99](../lean/refine/AspisPinnedProductGroup09.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail43 : product_segment ProductGroup09Vector 43 21 (by omega) = ProductNode0543
@@ -27004,7 +27431,7 @@ theorem ProductGroup09Tail43 : product_segment ProductGroup09Vector 43 21 (by om
 
 ## `ProductGroup09Tail42`
 
-[AspisPinnedProductGroup09.lean:123](../lean/refine/AspisPinnedProductGroup09.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:103](../lean/refine/AspisPinnedProductGroup09.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail42 : product_segment ProductGroup09Vector 42 22 (by omega) = ProductNode0544
@@ -27012,7 +27439,7 @@ theorem ProductGroup09Tail42 : product_segment ProductGroup09Vector 42 22 (by om
 
 ## `ProductGroup09Tail41`
 
-[AspisPinnedProductGroup09.lean:128](../lean/refine/AspisPinnedProductGroup09.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:107](../lean/refine/AspisPinnedProductGroup09.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail41 : product_segment ProductGroup09Vector 41 23 (by omega) = ProductNode0545
@@ -27020,7 +27447,7 @@ theorem ProductGroup09Tail41 : product_segment ProductGroup09Vector 41 23 (by om
 
 ## `ProductGroup09Tail40`
 
-[AspisPinnedProductGroup09.lean:133](../lean/refine/AspisPinnedProductGroup09.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:111](../lean/refine/AspisPinnedProductGroup09.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail40 : product_segment ProductGroup09Vector 40 24 (by omega) = ProductNode0546
@@ -27028,7 +27455,7 @@ theorem ProductGroup09Tail40 : product_segment ProductGroup09Vector 40 24 (by om
 
 ## `ProductGroup09Tail39`
 
-[AspisPinnedProductGroup09.lean:138](../lean/refine/AspisPinnedProductGroup09.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:115](../lean/refine/AspisPinnedProductGroup09.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail39 : product_segment ProductGroup09Vector 39 25 (by omega) = ProductNode0547
@@ -27036,7 +27463,7 @@ theorem ProductGroup09Tail39 : product_segment ProductGroup09Vector 39 25 (by om
 
 ## `ProductGroup09Tail38`
 
-[AspisPinnedProductGroup09.lean:143](../lean/refine/AspisPinnedProductGroup09.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:119](../lean/refine/AspisPinnedProductGroup09.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail38 : product_segment ProductGroup09Vector 38 26 (by omega) = ProductNode0548
@@ -27044,7 +27471,7 @@ theorem ProductGroup09Tail38 : product_segment ProductGroup09Vector 38 26 (by om
 
 ## `ProductGroup09Tail37`
 
-[AspisPinnedProductGroup09.lean:148](../lean/refine/AspisPinnedProductGroup09.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:123](../lean/refine/AspisPinnedProductGroup09.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail37 : product_segment ProductGroup09Vector 37 27 (by omega) = ProductNode0549
@@ -27052,7 +27479,7 @@ theorem ProductGroup09Tail37 : product_segment ProductGroup09Vector 37 27 (by om
 
 ## `ProductGroup09Tail36`
 
-[AspisPinnedProductGroup09.lean:153](../lean/refine/AspisPinnedProductGroup09.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:127](../lean/refine/AspisPinnedProductGroup09.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail36 : product_segment ProductGroup09Vector 36 28 (by omega) = ProductNode0550
@@ -27060,7 +27487,7 @@ theorem ProductGroup09Tail36 : product_segment ProductGroup09Vector 36 28 (by om
 
 ## `ProductGroup09Tail35`
 
-[AspisPinnedProductGroup09.lean:158](../lean/refine/AspisPinnedProductGroup09.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:131](../lean/refine/AspisPinnedProductGroup09.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail35 : product_segment ProductGroup09Vector 35 29 (by omega) = ProductNode0551
@@ -27068,7 +27495,7 @@ theorem ProductGroup09Tail35 : product_segment ProductGroup09Vector 35 29 (by om
 
 ## `ProductGroup09Tail34`
 
-[AspisPinnedProductGroup09.lean:163](../lean/refine/AspisPinnedProductGroup09.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:135](../lean/refine/AspisPinnedProductGroup09.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail34 : product_segment ProductGroup09Vector 34 30 (by omega) = ProductNode0552
@@ -27076,7 +27503,7 @@ theorem ProductGroup09Tail34 : product_segment ProductGroup09Vector 34 30 (by om
 
 ## `ProductGroup09Tail33`
 
-[AspisPinnedProductGroup09.lean:168](../lean/refine/AspisPinnedProductGroup09.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:139](../lean/refine/AspisPinnedProductGroup09.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail33 : product_segment ProductGroup09Vector 33 31 (by omega) = ProductNode0553
@@ -27084,7 +27511,7 @@ theorem ProductGroup09Tail33 : product_segment ProductGroup09Vector 33 31 (by om
 
 ## `ProductGroup09Tail32`
 
-[AspisPinnedProductGroup09.lean:173](../lean/refine/AspisPinnedProductGroup09.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:143](../lean/refine/AspisPinnedProductGroup09.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail32 : product_segment ProductGroup09Vector 32 32 (by omega) = ProductNode0554
@@ -27092,7 +27519,7 @@ theorem ProductGroup09Tail32 : product_segment ProductGroup09Vector 32 32 (by om
 
 ## `ProductGroup09Tail31`
 
-[AspisPinnedProductGroup09.lean:178](../lean/refine/AspisPinnedProductGroup09.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:147](../lean/refine/AspisPinnedProductGroup09.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail31 : product_segment ProductGroup09Vector 31 33 (by omega) = ProductNode0555
@@ -27100,7 +27527,7 @@ theorem ProductGroup09Tail31 : product_segment ProductGroup09Vector 31 33 (by om
 
 ## `ProductGroup09Tail30`
 
-[AspisPinnedProductGroup09.lean:183](../lean/refine/AspisPinnedProductGroup09.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:151](../lean/refine/AspisPinnedProductGroup09.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail30 : product_segment ProductGroup09Vector 30 34 (by omega) = ProductNode0556
@@ -27108,7 +27535,7 @@ theorem ProductGroup09Tail30 : product_segment ProductGroup09Vector 30 34 (by om
 
 ## `ProductGroup09Tail29`
 
-[AspisPinnedProductGroup09.lean:188](../lean/refine/AspisPinnedProductGroup09.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:155](../lean/refine/AspisPinnedProductGroup09.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail29 : product_segment ProductGroup09Vector 29 35 (by omega) = ProductNode0557
@@ -27116,7 +27543,7 @@ theorem ProductGroup09Tail29 : product_segment ProductGroup09Vector 29 35 (by om
 
 ## `ProductGroup09Tail28`
 
-[AspisPinnedProductGroup09.lean:193](../lean/refine/AspisPinnedProductGroup09.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:159](../lean/refine/AspisPinnedProductGroup09.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail28 : product_segment ProductGroup09Vector 28 36 (by omega) = ProductNode0558
@@ -27124,7 +27551,7 @@ theorem ProductGroup09Tail28 : product_segment ProductGroup09Vector 28 36 (by om
 
 ## `ProductGroup09Tail27`
 
-[AspisPinnedProductGroup09.lean:198](../lean/refine/AspisPinnedProductGroup09.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:163](../lean/refine/AspisPinnedProductGroup09.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail27 : product_segment ProductGroup09Vector 27 37 (by omega) = ProductNode0559
@@ -27132,7 +27559,7 @@ theorem ProductGroup09Tail27 : product_segment ProductGroup09Vector 27 37 (by om
 
 ## `ProductGroup09Tail26`
 
-[AspisPinnedProductGroup09.lean:203](../lean/refine/AspisPinnedProductGroup09.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:167](../lean/refine/AspisPinnedProductGroup09.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail26 : product_segment ProductGroup09Vector 26 38 (by omega) = ProductNode0560
@@ -27140,7 +27567,7 @@ theorem ProductGroup09Tail26 : product_segment ProductGroup09Vector 26 38 (by om
 
 ## `ProductGroup09Tail25`
 
-[AspisPinnedProductGroup09.lean:208](../lean/refine/AspisPinnedProductGroup09.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:171](../lean/refine/AspisPinnedProductGroup09.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail25 : product_segment ProductGroup09Vector 25 39 (by omega) = ProductNode0561
@@ -27148,7 +27575,7 @@ theorem ProductGroup09Tail25 : product_segment ProductGroup09Vector 25 39 (by om
 
 ## `ProductGroup09Tail24`
 
-[AspisPinnedProductGroup09.lean:213](../lean/refine/AspisPinnedProductGroup09.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:175](../lean/refine/AspisPinnedProductGroup09.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail24 : product_segment ProductGroup09Vector 24 40 (by omega) = ProductNode0562
@@ -27156,7 +27583,7 @@ theorem ProductGroup09Tail24 : product_segment ProductGroup09Vector 24 40 (by om
 
 ## `ProductGroup09Tail23`
 
-[AspisPinnedProductGroup09.lean:218](../lean/refine/AspisPinnedProductGroup09.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:179](../lean/refine/AspisPinnedProductGroup09.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail23 : product_segment ProductGroup09Vector 23 41 (by omega) = ProductNode0563
@@ -27164,7 +27591,7 @@ theorem ProductGroup09Tail23 : product_segment ProductGroup09Vector 23 41 (by om
 
 ## `ProductGroup09Tail22`
 
-[AspisPinnedProductGroup09.lean:223](../lean/refine/AspisPinnedProductGroup09.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:183](../lean/refine/AspisPinnedProductGroup09.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail22 : product_segment ProductGroup09Vector 22 42 (by omega) = ProductNode0564
@@ -27172,7 +27599,7 @@ theorem ProductGroup09Tail22 : product_segment ProductGroup09Vector 22 42 (by om
 
 ## `ProductGroup09Tail21`
 
-[AspisPinnedProductGroup09.lean:228](../lean/refine/AspisPinnedProductGroup09.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:187](../lean/refine/AspisPinnedProductGroup09.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail21 : product_segment ProductGroup09Vector 21 43 (by omega) = ProductNode0565
@@ -27180,7 +27607,7 @@ theorem ProductGroup09Tail21 : product_segment ProductGroup09Vector 21 43 (by om
 
 ## `ProductGroup09Tail20`
 
-[AspisPinnedProductGroup09.lean:233](../lean/refine/AspisPinnedProductGroup09.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:191](../lean/refine/AspisPinnedProductGroup09.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail20 : product_segment ProductGroup09Vector 20 44 (by omega) = ProductNode0566
@@ -27188,7 +27615,7 @@ theorem ProductGroup09Tail20 : product_segment ProductGroup09Vector 20 44 (by om
 
 ## `ProductGroup09Tail19`
 
-[AspisPinnedProductGroup09.lean:238](../lean/refine/AspisPinnedProductGroup09.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:195](../lean/refine/AspisPinnedProductGroup09.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail19 : product_segment ProductGroup09Vector 19 45 (by omega) = ProductNode0567
@@ -27196,7 +27623,7 @@ theorem ProductGroup09Tail19 : product_segment ProductGroup09Vector 19 45 (by om
 
 ## `ProductGroup09Tail18`
 
-[AspisPinnedProductGroup09.lean:243](../lean/refine/AspisPinnedProductGroup09.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:199](../lean/refine/AspisPinnedProductGroup09.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail18 : product_segment ProductGroup09Vector 18 46 (by omega) = ProductNode0568
@@ -27204,7 +27631,7 @@ theorem ProductGroup09Tail18 : product_segment ProductGroup09Vector 18 46 (by om
 
 ## `ProductGroup09Tail17`
 
-[AspisPinnedProductGroup09.lean:248](../lean/refine/AspisPinnedProductGroup09.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:203](../lean/refine/AspisPinnedProductGroup09.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail17 : product_segment ProductGroup09Vector 17 47 (by omega) = ProductNode0569
@@ -27212,7 +27639,7 @@ theorem ProductGroup09Tail17 : product_segment ProductGroup09Vector 17 47 (by om
 
 ## `ProductGroup09Tail16`
 
-[AspisPinnedProductGroup09.lean:253](../lean/refine/AspisPinnedProductGroup09.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:207](../lean/refine/AspisPinnedProductGroup09.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail16 : product_segment ProductGroup09Vector 16 48 (by omega) = ProductNode0570
@@ -27220,7 +27647,7 @@ theorem ProductGroup09Tail16 : product_segment ProductGroup09Vector 16 48 (by om
 
 ## `ProductGroup09Tail15`
 
-[AspisPinnedProductGroup09.lean:258](../lean/refine/AspisPinnedProductGroup09.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:211](../lean/refine/AspisPinnedProductGroup09.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail15 : product_segment ProductGroup09Vector 15 49 (by omega) = ProductNode0571
@@ -27228,7 +27655,7 @@ theorem ProductGroup09Tail15 : product_segment ProductGroup09Vector 15 49 (by om
 
 ## `ProductGroup09Tail14`
 
-[AspisPinnedProductGroup09.lean:263](../lean/refine/AspisPinnedProductGroup09.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:215](../lean/refine/AspisPinnedProductGroup09.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail14 : product_segment ProductGroup09Vector 14 50 (by omega) = ProductNode0572
@@ -27236,7 +27663,7 @@ theorem ProductGroup09Tail14 : product_segment ProductGroup09Vector 14 50 (by om
 
 ## `ProductGroup09Tail13`
 
-[AspisPinnedProductGroup09.lean:268](../lean/refine/AspisPinnedProductGroup09.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:219](../lean/refine/AspisPinnedProductGroup09.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail13 : product_segment ProductGroup09Vector 13 51 (by omega) = ProductNode0573
@@ -27244,7 +27671,7 @@ theorem ProductGroup09Tail13 : product_segment ProductGroup09Vector 13 51 (by om
 
 ## `ProductGroup09Tail12`
 
-[AspisPinnedProductGroup09.lean:273](../lean/refine/AspisPinnedProductGroup09.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:223](../lean/refine/AspisPinnedProductGroup09.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail12 : product_segment ProductGroup09Vector 12 52 (by omega) = ProductNode0574
@@ -27252,7 +27679,7 @@ theorem ProductGroup09Tail12 : product_segment ProductGroup09Vector 12 52 (by om
 
 ## `ProductGroup09Tail11`
 
-[AspisPinnedProductGroup09.lean:278](../lean/refine/AspisPinnedProductGroup09.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:227](../lean/refine/AspisPinnedProductGroup09.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail11 : product_segment ProductGroup09Vector 11 53 (by omega) = ProductNode0575
@@ -27260,7 +27687,7 @@ theorem ProductGroup09Tail11 : product_segment ProductGroup09Vector 11 53 (by om
 
 ## `ProductGroup09Tail10`
 
-[AspisPinnedProductGroup09.lean:283](../lean/refine/AspisPinnedProductGroup09.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:231](../lean/refine/AspisPinnedProductGroup09.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail10 : product_segment ProductGroup09Vector 10 54 (by omega) = ProductNode0576
@@ -27268,7 +27695,7 @@ theorem ProductGroup09Tail10 : product_segment ProductGroup09Vector 10 54 (by om
 
 ## `ProductGroup09Tail09`
 
-[AspisPinnedProductGroup09.lean:288](../lean/refine/AspisPinnedProductGroup09.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:235](../lean/refine/AspisPinnedProductGroup09.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail09 : product_segment ProductGroup09Vector 9 55 (by omega) = ProductNode0577
@@ -27276,7 +27703,7 @@ theorem ProductGroup09Tail09 : product_segment ProductGroup09Vector 9 55 (by ome
 
 ## `ProductGroup09Tail08`
 
-[AspisPinnedProductGroup09.lean:293](../lean/refine/AspisPinnedProductGroup09.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:239](../lean/refine/AspisPinnedProductGroup09.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail08 : product_segment ProductGroup09Vector 8 56 (by omega) = ProductNode0578
@@ -27284,7 +27711,7 @@ theorem ProductGroup09Tail08 : product_segment ProductGroup09Vector 8 56 (by ome
 
 ## `ProductGroup09Tail07`
 
-[AspisPinnedProductGroup09.lean:298](../lean/refine/AspisPinnedProductGroup09.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:243](../lean/refine/AspisPinnedProductGroup09.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail07 : product_segment ProductGroup09Vector 7 57 (by omega) = ProductNode0579
@@ -27292,7 +27719,7 @@ theorem ProductGroup09Tail07 : product_segment ProductGroup09Vector 7 57 (by ome
 
 ## `ProductGroup09Tail06`
 
-[AspisPinnedProductGroup09.lean:303](../lean/refine/AspisPinnedProductGroup09.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:247](../lean/refine/AspisPinnedProductGroup09.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail06 : product_segment ProductGroup09Vector 6 58 (by omega) = ProductNode0580
@@ -27300,7 +27727,7 @@ theorem ProductGroup09Tail06 : product_segment ProductGroup09Vector 6 58 (by ome
 
 ## `ProductGroup09Tail05`
 
-[AspisPinnedProductGroup09.lean:308](../lean/refine/AspisPinnedProductGroup09.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:251](../lean/refine/AspisPinnedProductGroup09.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail05 : product_segment ProductGroup09Vector 5 59 (by omega) = ProductNode0581
@@ -27308,7 +27735,7 @@ theorem ProductGroup09Tail05 : product_segment ProductGroup09Vector 5 59 (by ome
 
 ## `ProductGroup09Tail04`
 
-[AspisPinnedProductGroup09.lean:313](../lean/refine/AspisPinnedProductGroup09.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:255](../lean/refine/AspisPinnedProductGroup09.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail04 : product_segment ProductGroup09Vector 4 60 (by omega) = ProductNode0582
@@ -27316,7 +27743,7 @@ theorem ProductGroup09Tail04 : product_segment ProductGroup09Vector 4 60 (by ome
 
 ## `ProductGroup09Tail03`
 
-[AspisPinnedProductGroup09.lean:318](../lean/refine/AspisPinnedProductGroup09.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:259](../lean/refine/AspisPinnedProductGroup09.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail03 : product_segment ProductGroup09Vector 3 61 (by omega) = ProductNode0583
@@ -27324,7 +27751,7 @@ theorem ProductGroup09Tail03 : product_segment ProductGroup09Vector 3 61 (by ome
 
 ## `ProductGroup09Tail02`
 
-[AspisPinnedProductGroup09.lean:323](../lean/refine/AspisPinnedProductGroup09.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:263](../lean/refine/AspisPinnedProductGroup09.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail02 : product_segment ProductGroup09Vector 2 62 (by omega) = ProductNode0584
@@ -27332,7 +27759,7 @@ theorem ProductGroup09Tail02 : product_segment ProductGroup09Vector 2 62 (by ome
 
 ## `ProductGroup09Tail01`
 
-[AspisPinnedProductGroup09.lean:328](../lean/refine/AspisPinnedProductGroup09.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:267](../lean/refine/AspisPinnedProductGroup09.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail01 : product_segment ProductGroup09Vector 1 63 (by omega) = ProductNode0585
@@ -27340,7 +27767,7 @@ theorem ProductGroup09Tail01 : product_segment ProductGroup09Vector 1 63 (by ome
 
 ## `ProductGroup09Tail00`
 
-[AspisPinnedProductGroup09.lean:333](../lean/refine/AspisPinnedProductGroup09.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup09.lean:271](../lean/refine/AspisPinnedProductGroup09.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup09Tail00 : product_segment ProductGroup09Vector 0 64 (by omega) = ProductNode0586
@@ -27348,7 +27775,7 @@ theorem ProductGroup09Tail00 : product_segment ProductGroup09Vector 0 64 (by ome
 
 ## `ProductGroup10Tail64`
 
-[AspisPinnedProductGroup10.lean:15](../lean/refine/AspisPinnedProductGroup10.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:16](../lean/refine/AspisPinnedProductGroup10.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail64 : product_segment ProductGroup10Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -27356,7 +27783,7 @@ theorem ProductGroup10Tail64 : product_segment ProductGroup10Vector 64 0 (by ome
 
 ## `ProductGroup10Tail63`
 
-[AspisPinnedProductGroup10.lean:18](../lean/refine/AspisPinnedProductGroup10.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:19](../lean/refine/AspisPinnedProductGroup10.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail63 : product_segment ProductGroup10Vector 63 1 (by omega) = ProductNode0132
@@ -27372,7 +27799,7 @@ theorem ProductGroup10Tail62 : product_segment ProductGroup10Vector 62 2 (by ome
 
 ## `ProductGroup10Tail61`
 
-[AspisPinnedProductGroup10.lean:28](../lean/refine/AspisPinnedProductGroup10.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:27](../lean/refine/AspisPinnedProductGroup10.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail61 : product_segment ProductGroup10Vector 61 3 (by omega) = ProductNode0134
@@ -27380,7 +27807,7 @@ theorem ProductGroup10Tail61 : product_segment ProductGroup10Vector 61 3 (by ome
 
 ## `ProductGroup10Tail60`
 
-[AspisPinnedProductGroup10.lean:33](../lean/refine/AspisPinnedProductGroup10.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:31](../lean/refine/AspisPinnedProductGroup10.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail60 : product_segment ProductGroup10Vector 60 4 (by omega) = ProductNode0135
@@ -27388,7 +27815,7 @@ theorem ProductGroup10Tail60 : product_segment ProductGroup10Vector 60 4 (by ome
 
 ## `ProductGroup10Tail59`
 
-[AspisPinnedProductGroup10.lean:38](../lean/refine/AspisPinnedProductGroup10.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:35](../lean/refine/AspisPinnedProductGroup10.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail59 : product_segment ProductGroup10Vector 59 5 (by omega) = ProductNode0136
@@ -27396,7 +27823,7 @@ theorem ProductGroup10Tail59 : product_segment ProductGroup10Vector 59 5 (by ome
 
 ## `ProductGroup10Tail58`
 
-[AspisPinnedProductGroup10.lean:43](../lean/refine/AspisPinnedProductGroup10.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:39](../lean/refine/AspisPinnedProductGroup10.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail58 : product_segment ProductGroup10Vector 58 6 (by omega) = ProductNode0137
@@ -27404,7 +27831,7 @@ theorem ProductGroup10Tail58 : product_segment ProductGroup10Vector 58 6 (by ome
 
 ## `ProductGroup10Tail57`
 
-[AspisPinnedProductGroup10.lean:48](../lean/refine/AspisPinnedProductGroup10.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:43](../lean/refine/AspisPinnedProductGroup10.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail57 : product_segment ProductGroup10Vector 57 7 (by omega) = ProductNode0138
@@ -27412,7 +27839,7 @@ theorem ProductGroup10Tail57 : product_segment ProductGroup10Vector 57 7 (by ome
 
 ## `ProductGroup10Tail56`
 
-[AspisPinnedProductGroup10.lean:53](../lean/refine/AspisPinnedProductGroup10.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:47](../lean/refine/AspisPinnedProductGroup10.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail56 : product_segment ProductGroup10Vector 56 8 (by omega) = ProductNode0139
@@ -27420,7 +27847,7 @@ theorem ProductGroup10Tail56 : product_segment ProductGroup10Vector 56 8 (by ome
 
 ## `ProductGroup10Tail55`
 
-[AspisPinnedProductGroup10.lean:58](../lean/refine/AspisPinnedProductGroup10.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:51](../lean/refine/AspisPinnedProductGroup10.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail55 : product_segment ProductGroup10Vector 55 9 (by omega) = ProductNode0140
@@ -27428,7 +27855,7 @@ theorem ProductGroup10Tail55 : product_segment ProductGroup10Vector 55 9 (by ome
 
 ## `ProductGroup10Tail54`
 
-[AspisPinnedProductGroup10.lean:63](../lean/refine/AspisPinnedProductGroup10.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:55](../lean/refine/AspisPinnedProductGroup10.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail54 : product_segment ProductGroup10Vector 54 10 (by omega) = ProductNode0141
@@ -27436,7 +27863,7 @@ theorem ProductGroup10Tail54 : product_segment ProductGroup10Vector 54 10 (by om
 
 ## `ProductGroup10Tail53`
 
-[AspisPinnedProductGroup10.lean:68](../lean/refine/AspisPinnedProductGroup10.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:59](../lean/refine/AspisPinnedProductGroup10.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail53 : product_segment ProductGroup10Vector 53 11 (by omega) = ProductNode0142
@@ -27444,7 +27871,7 @@ theorem ProductGroup10Tail53 : product_segment ProductGroup10Vector 53 11 (by om
 
 ## `ProductGroup10Tail52`
 
-[AspisPinnedProductGroup10.lean:73](../lean/refine/AspisPinnedProductGroup10.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:63](../lean/refine/AspisPinnedProductGroup10.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail52 : product_segment ProductGroup10Vector 52 12 (by omega) = ProductNode0143
@@ -27452,7 +27879,7 @@ theorem ProductGroup10Tail52 : product_segment ProductGroup10Vector 52 12 (by om
 
 ## `ProductGroup10Tail51`
 
-[AspisPinnedProductGroup10.lean:78](../lean/refine/AspisPinnedProductGroup10.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:67](../lean/refine/AspisPinnedProductGroup10.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail51 : product_segment ProductGroup10Vector 51 13 (by omega) = ProductNode0587
@@ -27460,7 +27887,7 @@ theorem ProductGroup10Tail51 : product_segment ProductGroup10Vector 51 13 (by om
 
 ## `ProductGroup10Tail50`
 
-[AspisPinnedProductGroup10.lean:83](../lean/refine/AspisPinnedProductGroup10.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:71](../lean/refine/AspisPinnedProductGroup10.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail50 : product_segment ProductGroup10Vector 50 14 (by omega) = ProductNode0588
@@ -27468,7 +27895,7 @@ theorem ProductGroup10Tail50 : product_segment ProductGroup10Vector 50 14 (by om
 
 ## `ProductGroup10Tail49`
 
-[AspisPinnedProductGroup10.lean:88](../lean/refine/AspisPinnedProductGroup10.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:75](../lean/refine/AspisPinnedProductGroup10.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail49 : product_segment ProductGroup10Vector 49 15 (by omega) = ProductNode0589
@@ -27476,7 +27903,7 @@ theorem ProductGroup10Tail49 : product_segment ProductGroup10Vector 49 15 (by om
 
 ## `ProductGroup10Tail48`
 
-[AspisPinnedProductGroup10.lean:93](../lean/refine/AspisPinnedProductGroup10.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:79](../lean/refine/AspisPinnedProductGroup10.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail48 : product_segment ProductGroup10Vector 48 16 (by omega) = ProductNode0590
@@ -27484,7 +27911,7 @@ theorem ProductGroup10Tail48 : product_segment ProductGroup10Vector 48 16 (by om
 
 ## `ProductGroup10Tail47`
 
-[AspisPinnedProductGroup10.lean:98](../lean/refine/AspisPinnedProductGroup10.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:83](../lean/refine/AspisPinnedProductGroup10.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail47 : product_segment ProductGroup10Vector 47 17 (by omega) = ProductNode0591
@@ -27492,7 +27919,7 @@ theorem ProductGroup10Tail47 : product_segment ProductGroup10Vector 47 17 (by om
 
 ## `ProductGroup10Tail46`
 
-[AspisPinnedProductGroup10.lean:103](../lean/refine/AspisPinnedProductGroup10.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:87](../lean/refine/AspisPinnedProductGroup10.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail46 : product_segment ProductGroup10Vector 46 18 (by omega) = ProductNode0592
@@ -27500,7 +27927,7 @@ theorem ProductGroup10Tail46 : product_segment ProductGroup10Vector 46 18 (by om
 
 ## `ProductGroup10Tail45`
 
-[AspisPinnedProductGroup10.lean:108](../lean/refine/AspisPinnedProductGroup10.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:91](../lean/refine/AspisPinnedProductGroup10.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail45 : product_segment ProductGroup10Vector 45 19 (by omega) = ProductNode0593
@@ -27508,7 +27935,7 @@ theorem ProductGroup10Tail45 : product_segment ProductGroup10Vector 45 19 (by om
 
 ## `ProductGroup10Tail44`
 
-[AspisPinnedProductGroup10.lean:113](../lean/refine/AspisPinnedProductGroup10.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:95](../lean/refine/AspisPinnedProductGroup10.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail44 : product_segment ProductGroup10Vector 44 20 (by omega) = ProductNode0594
@@ -27516,7 +27943,7 @@ theorem ProductGroup10Tail44 : product_segment ProductGroup10Vector 44 20 (by om
 
 ## `ProductGroup10Tail43`
 
-[AspisPinnedProductGroup10.lean:118](../lean/refine/AspisPinnedProductGroup10.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:99](../lean/refine/AspisPinnedProductGroup10.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail43 : product_segment ProductGroup10Vector 43 21 (by omega) = ProductNode0595
@@ -27524,7 +27951,7 @@ theorem ProductGroup10Tail43 : product_segment ProductGroup10Vector 43 21 (by om
 
 ## `ProductGroup10Tail42`
 
-[AspisPinnedProductGroup10.lean:123](../lean/refine/AspisPinnedProductGroup10.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:103](../lean/refine/AspisPinnedProductGroup10.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail42 : product_segment ProductGroup10Vector 42 22 (by omega) = ProductNode0596
@@ -27532,7 +27959,7 @@ theorem ProductGroup10Tail42 : product_segment ProductGroup10Vector 42 22 (by om
 
 ## `ProductGroup10Tail41`
 
-[AspisPinnedProductGroup10.lean:128](../lean/refine/AspisPinnedProductGroup10.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:107](../lean/refine/AspisPinnedProductGroup10.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail41 : product_segment ProductGroup10Vector 41 23 (by omega) = ProductNode0597
@@ -27540,7 +27967,7 @@ theorem ProductGroup10Tail41 : product_segment ProductGroup10Vector 41 23 (by om
 
 ## `ProductGroup10Tail40`
 
-[AspisPinnedProductGroup10.lean:133](../lean/refine/AspisPinnedProductGroup10.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:111](../lean/refine/AspisPinnedProductGroup10.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail40 : product_segment ProductGroup10Vector 40 24 (by omega) = ProductNode0598
@@ -27548,7 +27975,7 @@ theorem ProductGroup10Tail40 : product_segment ProductGroup10Vector 40 24 (by om
 
 ## `ProductGroup10Tail39`
 
-[AspisPinnedProductGroup10.lean:138](../lean/refine/AspisPinnedProductGroup10.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:115](../lean/refine/AspisPinnedProductGroup10.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail39 : product_segment ProductGroup10Vector 39 25 (by omega) = ProductNode0599
@@ -27556,7 +27983,7 @@ theorem ProductGroup10Tail39 : product_segment ProductGroup10Vector 39 25 (by om
 
 ## `ProductGroup10Tail38`
 
-[AspisPinnedProductGroup10.lean:143](../lean/refine/AspisPinnedProductGroup10.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:119](../lean/refine/AspisPinnedProductGroup10.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail38 : product_segment ProductGroup10Vector 38 26 (by omega) = ProductNode0600
@@ -27564,7 +27991,7 @@ theorem ProductGroup10Tail38 : product_segment ProductGroup10Vector 38 26 (by om
 
 ## `ProductGroup10Tail37`
 
-[AspisPinnedProductGroup10.lean:148](../lean/refine/AspisPinnedProductGroup10.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:123](../lean/refine/AspisPinnedProductGroup10.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail37 : product_segment ProductGroup10Vector 37 27 (by omega) = ProductNode0601
@@ -27572,7 +27999,7 @@ theorem ProductGroup10Tail37 : product_segment ProductGroup10Vector 37 27 (by om
 
 ## `ProductGroup10Tail36`
 
-[AspisPinnedProductGroup10.lean:153](../lean/refine/AspisPinnedProductGroup10.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:127](../lean/refine/AspisPinnedProductGroup10.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail36 : product_segment ProductGroup10Vector 36 28 (by omega) = ProductNode0602
@@ -27580,7 +28007,7 @@ theorem ProductGroup10Tail36 : product_segment ProductGroup10Vector 36 28 (by om
 
 ## `ProductGroup10Tail35`
 
-[AspisPinnedProductGroup10.lean:158](../lean/refine/AspisPinnedProductGroup10.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:131](../lean/refine/AspisPinnedProductGroup10.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail35 : product_segment ProductGroup10Vector 35 29 (by omega) = ProductNode0603
@@ -27588,7 +28015,7 @@ theorem ProductGroup10Tail35 : product_segment ProductGroup10Vector 35 29 (by om
 
 ## `ProductGroup10Tail34`
 
-[AspisPinnedProductGroup10.lean:163](../lean/refine/AspisPinnedProductGroup10.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:135](../lean/refine/AspisPinnedProductGroup10.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail34 : product_segment ProductGroup10Vector 34 30 (by omega) = ProductNode0604
@@ -27596,7 +28023,7 @@ theorem ProductGroup10Tail34 : product_segment ProductGroup10Vector 34 30 (by om
 
 ## `ProductGroup10Tail33`
 
-[AspisPinnedProductGroup10.lean:168](../lean/refine/AspisPinnedProductGroup10.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:139](../lean/refine/AspisPinnedProductGroup10.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail33 : product_segment ProductGroup10Vector 33 31 (by omega) = ProductNode0605
@@ -27604,7 +28031,7 @@ theorem ProductGroup10Tail33 : product_segment ProductGroup10Vector 33 31 (by om
 
 ## `ProductGroup10Tail32`
 
-[AspisPinnedProductGroup10.lean:173](../lean/refine/AspisPinnedProductGroup10.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:143](../lean/refine/AspisPinnedProductGroup10.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail32 : product_segment ProductGroup10Vector 32 32 (by omega) = ProductNode0606
@@ -27612,7 +28039,7 @@ theorem ProductGroup10Tail32 : product_segment ProductGroup10Vector 32 32 (by om
 
 ## `ProductGroup10Tail31`
 
-[AspisPinnedProductGroup10.lean:178](../lean/refine/AspisPinnedProductGroup10.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:147](../lean/refine/AspisPinnedProductGroup10.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail31 : product_segment ProductGroup10Vector 31 33 (by omega) = ProductNode0607
@@ -27620,7 +28047,7 @@ theorem ProductGroup10Tail31 : product_segment ProductGroup10Vector 31 33 (by om
 
 ## `ProductGroup10Tail30`
 
-[AspisPinnedProductGroup10.lean:183](../lean/refine/AspisPinnedProductGroup10.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:151](../lean/refine/AspisPinnedProductGroup10.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail30 : product_segment ProductGroup10Vector 30 34 (by omega) = ProductNode0608
@@ -27628,7 +28055,7 @@ theorem ProductGroup10Tail30 : product_segment ProductGroup10Vector 30 34 (by om
 
 ## `ProductGroup10Tail29`
 
-[AspisPinnedProductGroup10.lean:188](../lean/refine/AspisPinnedProductGroup10.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:155](../lean/refine/AspisPinnedProductGroup10.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail29 : product_segment ProductGroup10Vector 29 35 (by omega) = ProductNode0609
@@ -27636,7 +28063,7 @@ theorem ProductGroup10Tail29 : product_segment ProductGroup10Vector 29 35 (by om
 
 ## `ProductGroup10Tail28`
 
-[AspisPinnedProductGroup10.lean:193](../lean/refine/AspisPinnedProductGroup10.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:159](../lean/refine/AspisPinnedProductGroup10.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail28 : product_segment ProductGroup10Vector 28 36 (by omega) = ProductNode0610
@@ -27644,7 +28071,7 @@ theorem ProductGroup10Tail28 : product_segment ProductGroup10Vector 28 36 (by om
 
 ## `ProductGroup10Tail27`
 
-[AspisPinnedProductGroup10.lean:198](../lean/refine/AspisPinnedProductGroup10.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:163](../lean/refine/AspisPinnedProductGroup10.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail27 : product_segment ProductGroup10Vector 27 37 (by omega) = ProductNode0611
@@ -27652,7 +28079,7 @@ theorem ProductGroup10Tail27 : product_segment ProductGroup10Vector 27 37 (by om
 
 ## `ProductGroup10Tail26`
 
-[AspisPinnedProductGroup10.lean:203](../lean/refine/AspisPinnedProductGroup10.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:167](../lean/refine/AspisPinnedProductGroup10.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail26 : product_segment ProductGroup10Vector 26 38 (by omega) = ProductNode0612
@@ -27660,7 +28087,7 @@ theorem ProductGroup10Tail26 : product_segment ProductGroup10Vector 26 38 (by om
 
 ## `ProductGroup10Tail25`
 
-[AspisPinnedProductGroup10.lean:208](../lean/refine/AspisPinnedProductGroup10.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:171](../lean/refine/AspisPinnedProductGroup10.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail25 : product_segment ProductGroup10Vector 25 39 (by omega) = ProductNode0613
@@ -27668,7 +28095,7 @@ theorem ProductGroup10Tail25 : product_segment ProductGroup10Vector 25 39 (by om
 
 ## `ProductGroup10Tail24`
 
-[AspisPinnedProductGroup10.lean:213](../lean/refine/AspisPinnedProductGroup10.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:175](../lean/refine/AspisPinnedProductGroup10.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail24 : product_segment ProductGroup10Vector 24 40 (by omega) = ProductNode0614
@@ -27676,7 +28103,7 @@ theorem ProductGroup10Tail24 : product_segment ProductGroup10Vector 24 40 (by om
 
 ## `ProductGroup10Tail23`
 
-[AspisPinnedProductGroup10.lean:218](../lean/refine/AspisPinnedProductGroup10.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:179](../lean/refine/AspisPinnedProductGroup10.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail23 : product_segment ProductGroup10Vector 23 41 (by omega) = ProductNode0615
@@ -27684,7 +28111,7 @@ theorem ProductGroup10Tail23 : product_segment ProductGroup10Vector 23 41 (by om
 
 ## `ProductGroup10Tail22`
 
-[AspisPinnedProductGroup10.lean:223](../lean/refine/AspisPinnedProductGroup10.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:183](../lean/refine/AspisPinnedProductGroup10.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail22 : product_segment ProductGroup10Vector 22 42 (by omega) = ProductNode0616
@@ -27692,7 +28119,7 @@ theorem ProductGroup10Tail22 : product_segment ProductGroup10Vector 22 42 (by om
 
 ## `ProductGroup10Tail21`
 
-[AspisPinnedProductGroup10.lean:228](../lean/refine/AspisPinnedProductGroup10.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:187](../lean/refine/AspisPinnedProductGroup10.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail21 : product_segment ProductGroup10Vector 21 43 (by omega) = ProductNode0617
@@ -27700,7 +28127,7 @@ theorem ProductGroup10Tail21 : product_segment ProductGroup10Vector 21 43 (by om
 
 ## `ProductGroup10Tail20`
 
-[AspisPinnedProductGroup10.lean:233](../lean/refine/AspisPinnedProductGroup10.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:191](../lean/refine/AspisPinnedProductGroup10.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail20 : product_segment ProductGroup10Vector 20 44 (by omega) = ProductNode0618
@@ -27708,7 +28135,7 @@ theorem ProductGroup10Tail20 : product_segment ProductGroup10Vector 20 44 (by om
 
 ## `ProductGroup10Tail19`
 
-[AspisPinnedProductGroup10.lean:238](../lean/refine/AspisPinnedProductGroup10.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:195](../lean/refine/AspisPinnedProductGroup10.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail19 : product_segment ProductGroup10Vector 19 45 (by omega) = ProductNode0619
@@ -27716,7 +28143,7 @@ theorem ProductGroup10Tail19 : product_segment ProductGroup10Vector 19 45 (by om
 
 ## `ProductGroup10Tail18`
 
-[AspisPinnedProductGroup10.lean:243](../lean/refine/AspisPinnedProductGroup10.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:199](../lean/refine/AspisPinnedProductGroup10.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail18 : product_segment ProductGroup10Vector 18 46 (by omega) = ProductNode0620
@@ -27724,7 +28151,7 @@ theorem ProductGroup10Tail18 : product_segment ProductGroup10Vector 18 46 (by om
 
 ## `ProductGroup10Tail17`
 
-[AspisPinnedProductGroup10.lean:248](../lean/refine/AspisPinnedProductGroup10.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:203](../lean/refine/AspisPinnedProductGroup10.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail17 : product_segment ProductGroup10Vector 17 47 (by omega) = ProductNode0621
@@ -27732,7 +28159,7 @@ theorem ProductGroup10Tail17 : product_segment ProductGroup10Vector 17 47 (by om
 
 ## `ProductGroup10Tail16`
 
-[AspisPinnedProductGroup10.lean:253](../lean/refine/AspisPinnedProductGroup10.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:207](../lean/refine/AspisPinnedProductGroup10.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail16 : product_segment ProductGroup10Vector 16 48 (by omega) = ProductNode0622
@@ -27740,7 +28167,7 @@ theorem ProductGroup10Tail16 : product_segment ProductGroup10Vector 16 48 (by om
 
 ## `ProductGroup10Tail15`
 
-[AspisPinnedProductGroup10.lean:258](../lean/refine/AspisPinnedProductGroup10.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:211](../lean/refine/AspisPinnedProductGroup10.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail15 : product_segment ProductGroup10Vector 15 49 (by omega) = ProductNode0623
@@ -27748,7 +28175,7 @@ theorem ProductGroup10Tail15 : product_segment ProductGroup10Vector 15 49 (by om
 
 ## `ProductGroup10Tail14`
 
-[AspisPinnedProductGroup10.lean:263](../lean/refine/AspisPinnedProductGroup10.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:215](../lean/refine/AspisPinnedProductGroup10.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail14 : product_segment ProductGroup10Vector 14 50 (by omega) = ProductNode0624
@@ -27756,7 +28183,7 @@ theorem ProductGroup10Tail14 : product_segment ProductGroup10Vector 14 50 (by om
 
 ## `ProductGroup10Tail13`
 
-[AspisPinnedProductGroup10.lean:268](../lean/refine/AspisPinnedProductGroup10.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:219](../lean/refine/AspisPinnedProductGroup10.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail13 : product_segment ProductGroup10Vector 13 51 (by omega) = ProductNode0625
@@ -27764,7 +28191,7 @@ theorem ProductGroup10Tail13 : product_segment ProductGroup10Vector 13 51 (by om
 
 ## `ProductGroup10Tail12`
 
-[AspisPinnedProductGroup10.lean:273](../lean/refine/AspisPinnedProductGroup10.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:223](../lean/refine/AspisPinnedProductGroup10.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail12 : product_segment ProductGroup10Vector 12 52 (by omega) = ProductNode0626
@@ -27772,7 +28199,7 @@ theorem ProductGroup10Tail12 : product_segment ProductGroup10Vector 12 52 (by om
 
 ## `ProductGroup10Tail11`
 
-[AspisPinnedProductGroup10.lean:278](../lean/refine/AspisPinnedProductGroup10.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:227](../lean/refine/AspisPinnedProductGroup10.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail11 : product_segment ProductGroup10Vector 11 53 (by omega) = ProductNode0627
@@ -27780,7 +28207,7 @@ theorem ProductGroup10Tail11 : product_segment ProductGroup10Vector 11 53 (by om
 
 ## `ProductGroup10Tail10`
 
-[AspisPinnedProductGroup10.lean:283](../lean/refine/AspisPinnedProductGroup10.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:231](../lean/refine/AspisPinnedProductGroup10.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail10 : product_segment ProductGroup10Vector 10 54 (by omega) = ProductNode0628
@@ -27788,7 +28215,7 @@ theorem ProductGroup10Tail10 : product_segment ProductGroup10Vector 10 54 (by om
 
 ## `ProductGroup10Tail09`
 
-[AspisPinnedProductGroup10.lean:288](../lean/refine/AspisPinnedProductGroup10.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:235](../lean/refine/AspisPinnedProductGroup10.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail09 : product_segment ProductGroup10Vector 9 55 (by omega) = ProductNode0629
@@ -27796,7 +28223,7 @@ theorem ProductGroup10Tail09 : product_segment ProductGroup10Vector 9 55 (by ome
 
 ## `ProductGroup10Tail08`
 
-[AspisPinnedProductGroup10.lean:293](../lean/refine/AspisPinnedProductGroup10.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:239](../lean/refine/AspisPinnedProductGroup10.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail08 : product_segment ProductGroup10Vector 8 56 (by omega) = ProductNode0630
@@ -27804,7 +28231,7 @@ theorem ProductGroup10Tail08 : product_segment ProductGroup10Vector 8 56 (by ome
 
 ## `ProductGroup10Tail07`
 
-[AspisPinnedProductGroup10.lean:298](../lean/refine/AspisPinnedProductGroup10.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:243](../lean/refine/AspisPinnedProductGroup10.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail07 : product_segment ProductGroup10Vector 7 57 (by omega) = ProductNode0631
@@ -27812,7 +28239,7 @@ theorem ProductGroup10Tail07 : product_segment ProductGroup10Vector 7 57 (by ome
 
 ## `ProductGroup10Tail06`
 
-[AspisPinnedProductGroup10.lean:303](../lean/refine/AspisPinnedProductGroup10.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:247](../lean/refine/AspisPinnedProductGroup10.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail06 : product_segment ProductGroup10Vector 6 58 (by omega) = ProductNode0632
@@ -27820,7 +28247,7 @@ theorem ProductGroup10Tail06 : product_segment ProductGroup10Vector 6 58 (by ome
 
 ## `ProductGroup10Tail05`
 
-[AspisPinnedProductGroup10.lean:308](../lean/refine/AspisPinnedProductGroup10.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:251](../lean/refine/AspisPinnedProductGroup10.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail05 : product_segment ProductGroup10Vector 5 59 (by omega) = ProductNode0633
@@ -27828,7 +28255,7 @@ theorem ProductGroup10Tail05 : product_segment ProductGroup10Vector 5 59 (by ome
 
 ## `ProductGroup10Tail04`
 
-[AspisPinnedProductGroup10.lean:313](../lean/refine/AspisPinnedProductGroup10.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:255](../lean/refine/AspisPinnedProductGroup10.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail04 : product_segment ProductGroup10Vector 4 60 (by omega) = ProductNode0634
@@ -27836,7 +28263,7 @@ theorem ProductGroup10Tail04 : product_segment ProductGroup10Vector 4 60 (by ome
 
 ## `ProductGroup10Tail03`
 
-[AspisPinnedProductGroup10.lean:318](../lean/refine/AspisPinnedProductGroup10.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:259](../lean/refine/AspisPinnedProductGroup10.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail03 : product_segment ProductGroup10Vector 3 61 (by omega) = ProductNode0635
@@ -27844,7 +28271,7 @@ theorem ProductGroup10Tail03 : product_segment ProductGroup10Vector 3 61 (by ome
 
 ## `ProductGroup10Tail02`
 
-[AspisPinnedProductGroup10.lean:323](../lean/refine/AspisPinnedProductGroup10.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:263](../lean/refine/AspisPinnedProductGroup10.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail02 : product_segment ProductGroup10Vector 2 62 (by omega) = ProductNode0636
@@ -27852,7 +28279,7 @@ theorem ProductGroup10Tail02 : product_segment ProductGroup10Vector 2 62 (by ome
 
 ## `ProductGroup10Tail01`
 
-[AspisPinnedProductGroup10.lean:328](../lean/refine/AspisPinnedProductGroup10.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:267](../lean/refine/AspisPinnedProductGroup10.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail01 : product_segment ProductGroup10Vector 1 63 (by omega) = ProductNode0637
@@ -27860,7 +28287,7 @@ theorem ProductGroup10Tail01 : product_segment ProductGroup10Vector 1 63 (by ome
 
 ## `ProductGroup10Tail00`
 
-[AspisPinnedProductGroup10.lean:333](../lean/refine/AspisPinnedProductGroup10.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup10.lean:271](../lean/refine/AspisPinnedProductGroup10.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup10Tail00 : product_segment ProductGroup10Vector 0 64 (by omega) = ProductNode0638
@@ -27868,7 +28295,7 @@ theorem ProductGroup10Tail00 : product_segment ProductGroup10Vector 0 64 (by ome
 
 ## `ProductGroup11Tail64`
 
-[AspisPinnedProductGroup11.lean:15](../lean/refine/AspisPinnedProductGroup11.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:16](../lean/refine/AspisPinnedProductGroup11.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail64 : product_segment ProductGroup11Vector 64 0 (by omega) = (word 0 0 0 0 0 0 0 0)
@@ -27876,7 +28303,7 @@ theorem ProductGroup11Tail64 : product_segment ProductGroup11Vector 64 0 (by ome
 
 ## `ProductGroup11Tail63`
 
-[AspisPinnedProductGroup11.lean:18](../lean/refine/AspisPinnedProductGroup11.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:19](../lean/refine/AspisPinnedProductGroup11.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail63 : product_segment ProductGroup11Vector 63 1 (by omega) = ProductNode0132
@@ -27892,7 +28319,7 @@ theorem ProductGroup11Tail62 : product_segment ProductGroup11Vector 62 2 (by ome
 
 ## `ProductGroup11Tail61`
 
-[AspisPinnedProductGroup11.lean:28](../lean/refine/AspisPinnedProductGroup11.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:27](../lean/refine/AspisPinnedProductGroup11.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail61 : product_segment ProductGroup11Vector 61 3 (by omega) = ProductNode0134
@@ -27900,7 +28327,7 @@ theorem ProductGroup11Tail61 : product_segment ProductGroup11Vector 61 3 (by ome
 
 ## `ProductGroup11Tail60`
 
-[AspisPinnedProductGroup11.lean:33](../lean/refine/AspisPinnedProductGroup11.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:31](../lean/refine/AspisPinnedProductGroup11.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail60 : product_segment ProductGroup11Vector 60 4 (by omega) = ProductNode0135
@@ -27908,7 +28335,7 @@ theorem ProductGroup11Tail60 : product_segment ProductGroup11Vector 60 4 (by ome
 
 ## `ProductGroup11Tail59`
 
-[AspisPinnedProductGroup11.lean:38](../lean/refine/AspisPinnedProductGroup11.lean#L38) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:35](../lean/refine/AspisPinnedProductGroup11.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail59 : product_segment ProductGroup11Vector 59 5 (by omega) = ProductNode0136
@@ -27916,7 +28343,7 @@ theorem ProductGroup11Tail59 : product_segment ProductGroup11Vector 59 5 (by ome
 
 ## `ProductGroup11Tail58`
 
-[AspisPinnedProductGroup11.lean:43](../lean/refine/AspisPinnedProductGroup11.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:39](../lean/refine/AspisPinnedProductGroup11.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail58 : product_segment ProductGroup11Vector 58 6 (by omega) = ProductNode0137
@@ -27924,7 +28351,7 @@ theorem ProductGroup11Tail58 : product_segment ProductGroup11Vector 58 6 (by ome
 
 ## `ProductGroup11Tail57`
 
-[AspisPinnedProductGroup11.lean:48](../lean/refine/AspisPinnedProductGroup11.lean#L48) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:43](../lean/refine/AspisPinnedProductGroup11.lean#L43) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail57 : product_segment ProductGroup11Vector 57 7 (by omega) = ProductNode0138
@@ -27932,7 +28359,7 @@ theorem ProductGroup11Tail57 : product_segment ProductGroup11Vector 57 7 (by ome
 
 ## `ProductGroup11Tail56`
 
-[AspisPinnedProductGroup11.lean:53](../lean/refine/AspisPinnedProductGroup11.lean#L53) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:47](../lean/refine/AspisPinnedProductGroup11.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail56 : product_segment ProductGroup11Vector 56 8 (by omega) = ProductNode0139
@@ -27940,7 +28367,7 @@ theorem ProductGroup11Tail56 : product_segment ProductGroup11Vector 56 8 (by ome
 
 ## `ProductGroup11Tail55`
 
-[AspisPinnedProductGroup11.lean:58](../lean/refine/AspisPinnedProductGroup11.lean#L58) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:51](../lean/refine/AspisPinnedProductGroup11.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail55 : product_segment ProductGroup11Vector 55 9 (by omega) = ProductNode0140
@@ -27948,7 +28375,7 @@ theorem ProductGroup11Tail55 : product_segment ProductGroup11Vector 55 9 (by ome
 
 ## `ProductGroup11Tail54`
 
-[AspisPinnedProductGroup11.lean:63](../lean/refine/AspisPinnedProductGroup11.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:55](../lean/refine/AspisPinnedProductGroup11.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail54 : product_segment ProductGroup11Vector 54 10 (by omega) = ProductNode0141
@@ -27956,7 +28383,7 @@ theorem ProductGroup11Tail54 : product_segment ProductGroup11Vector 54 10 (by om
 
 ## `ProductGroup11Tail53`
 
-[AspisPinnedProductGroup11.lean:68](../lean/refine/AspisPinnedProductGroup11.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:59](../lean/refine/AspisPinnedProductGroup11.lean#L59) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail53 : product_segment ProductGroup11Vector 53 11 (by omega) = ProductNode0142
@@ -27964,7 +28391,7 @@ theorem ProductGroup11Tail53 : product_segment ProductGroup11Vector 53 11 (by om
 
 ## `ProductGroup11Tail52`
 
-[AspisPinnedProductGroup11.lean:73](../lean/refine/AspisPinnedProductGroup11.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:63](../lean/refine/AspisPinnedProductGroup11.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail52 : product_segment ProductGroup11Vector 52 12 (by omega) = ProductNode0143
@@ -27972,7 +28399,7 @@ theorem ProductGroup11Tail52 : product_segment ProductGroup11Vector 52 12 (by om
 
 ## `ProductGroup11Tail51`
 
-[AspisPinnedProductGroup11.lean:78](../lean/refine/AspisPinnedProductGroup11.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:67](../lean/refine/AspisPinnedProductGroup11.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail51 : product_segment ProductGroup11Vector 51 13 (by omega) = ProductNode0144
@@ -27980,7 +28407,7 @@ theorem ProductGroup11Tail51 : product_segment ProductGroup11Vector 51 13 (by om
 
 ## `ProductGroup11Tail50`
 
-[AspisPinnedProductGroup11.lean:83](../lean/refine/AspisPinnedProductGroup11.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:71](../lean/refine/AspisPinnedProductGroup11.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail50 : product_segment ProductGroup11Vector 50 14 (by omega) = ProductNode0145
@@ -27988,7 +28415,7 @@ theorem ProductGroup11Tail50 : product_segment ProductGroup11Vector 50 14 (by om
 
 ## `ProductGroup11Tail49`
 
-[AspisPinnedProductGroup11.lean:88](../lean/refine/AspisPinnedProductGroup11.lean#L88) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:75](../lean/refine/AspisPinnedProductGroup11.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail49 : product_segment ProductGroup11Vector 49 15 (by omega) = ProductNode0146
@@ -27996,7 +28423,7 @@ theorem ProductGroup11Tail49 : product_segment ProductGroup11Vector 49 15 (by om
 
 ## `ProductGroup11Tail48`
 
-[AspisPinnedProductGroup11.lean:93](../lean/refine/AspisPinnedProductGroup11.lean#L93) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:79](../lean/refine/AspisPinnedProductGroup11.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail48 : product_segment ProductGroup11Vector 48 16 (by omega) = ProductNode0639
@@ -28004,7 +28431,7 @@ theorem ProductGroup11Tail48 : product_segment ProductGroup11Vector 48 16 (by om
 
 ## `ProductGroup11Tail47`
 
-[AspisPinnedProductGroup11.lean:98](../lean/refine/AspisPinnedProductGroup11.lean#L98) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:83](../lean/refine/AspisPinnedProductGroup11.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail47 : product_segment ProductGroup11Vector 47 17 (by omega) = ProductNode0640
@@ -28012,7 +28439,7 @@ theorem ProductGroup11Tail47 : product_segment ProductGroup11Vector 47 17 (by om
 
 ## `ProductGroup11Tail46`
 
-[AspisPinnedProductGroup11.lean:103](../lean/refine/AspisPinnedProductGroup11.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:87](../lean/refine/AspisPinnedProductGroup11.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail46 : product_segment ProductGroup11Vector 46 18 (by omega) = ProductNode0641
@@ -28020,7 +28447,7 @@ theorem ProductGroup11Tail46 : product_segment ProductGroup11Vector 46 18 (by om
 
 ## `ProductGroup11Tail45`
 
-[AspisPinnedProductGroup11.lean:108](../lean/refine/AspisPinnedProductGroup11.lean#L108) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:91](../lean/refine/AspisPinnedProductGroup11.lean#L91) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail45 : product_segment ProductGroup11Vector 45 19 (by omega) = ProductNode0642
@@ -28028,7 +28455,7 @@ theorem ProductGroup11Tail45 : product_segment ProductGroup11Vector 45 19 (by om
 
 ## `ProductGroup11Tail44`
 
-[AspisPinnedProductGroup11.lean:113](../lean/refine/AspisPinnedProductGroup11.lean#L113) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:95](../lean/refine/AspisPinnedProductGroup11.lean#L95) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail44 : product_segment ProductGroup11Vector 44 20 (by omega) = ProductNode0643
@@ -28036,7 +28463,7 @@ theorem ProductGroup11Tail44 : product_segment ProductGroup11Vector 44 20 (by om
 
 ## `ProductGroup11Tail43`
 
-[AspisPinnedProductGroup11.lean:118](../lean/refine/AspisPinnedProductGroup11.lean#L118) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:99](../lean/refine/AspisPinnedProductGroup11.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail43 : product_segment ProductGroup11Vector 43 21 (by omega) = ProductNode0644
@@ -28044,7 +28471,7 @@ theorem ProductGroup11Tail43 : product_segment ProductGroup11Vector 43 21 (by om
 
 ## `ProductGroup11Tail42`
 
-[AspisPinnedProductGroup11.lean:123](../lean/refine/AspisPinnedProductGroup11.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:103](../lean/refine/AspisPinnedProductGroup11.lean#L103) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail42 : product_segment ProductGroup11Vector 42 22 (by omega) = ProductNode0645
@@ -28052,7 +28479,7 @@ theorem ProductGroup11Tail42 : product_segment ProductGroup11Vector 42 22 (by om
 
 ## `ProductGroup11Tail41`
 
-[AspisPinnedProductGroup11.lean:128](../lean/refine/AspisPinnedProductGroup11.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:107](../lean/refine/AspisPinnedProductGroup11.lean#L107) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail41 : product_segment ProductGroup11Vector 41 23 (by omega) = ProductNode0646
@@ -28060,7 +28487,7 @@ theorem ProductGroup11Tail41 : product_segment ProductGroup11Vector 41 23 (by om
 
 ## `ProductGroup11Tail40`
 
-[AspisPinnedProductGroup11.lean:133](../lean/refine/AspisPinnedProductGroup11.lean#L133) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:111](../lean/refine/AspisPinnedProductGroup11.lean#L111) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail40 : product_segment ProductGroup11Vector 40 24 (by omega) = ProductNode0647
@@ -28068,7 +28495,7 @@ theorem ProductGroup11Tail40 : product_segment ProductGroup11Vector 40 24 (by om
 
 ## `ProductGroup11Tail39`
 
-[AspisPinnedProductGroup11.lean:138](../lean/refine/AspisPinnedProductGroup11.lean#L138) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:115](../lean/refine/AspisPinnedProductGroup11.lean#L115) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail39 : product_segment ProductGroup11Vector 39 25 (by omega) = ProductNode0648
@@ -28076,7 +28503,7 @@ theorem ProductGroup11Tail39 : product_segment ProductGroup11Vector 39 25 (by om
 
 ## `ProductGroup11Tail38`
 
-[AspisPinnedProductGroup11.lean:143](../lean/refine/AspisPinnedProductGroup11.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:119](../lean/refine/AspisPinnedProductGroup11.lean#L119) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail38 : product_segment ProductGroup11Vector 38 26 (by omega) = ProductNode0649
@@ -28084,7 +28511,7 @@ theorem ProductGroup11Tail38 : product_segment ProductGroup11Vector 38 26 (by om
 
 ## `ProductGroup11Tail37`
 
-[AspisPinnedProductGroup11.lean:148](../lean/refine/AspisPinnedProductGroup11.lean#L148) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:123](../lean/refine/AspisPinnedProductGroup11.lean#L123) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail37 : product_segment ProductGroup11Vector 37 27 (by omega) = ProductNode0650
@@ -28092,7 +28519,7 @@ theorem ProductGroup11Tail37 : product_segment ProductGroup11Vector 37 27 (by om
 
 ## `ProductGroup11Tail36`
 
-[AspisPinnedProductGroup11.lean:153](../lean/refine/AspisPinnedProductGroup11.lean#L153) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:127](../lean/refine/AspisPinnedProductGroup11.lean#L127) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail36 : product_segment ProductGroup11Vector 36 28 (by omega) = ProductNode0651
@@ -28100,7 +28527,7 @@ theorem ProductGroup11Tail36 : product_segment ProductGroup11Vector 36 28 (by om
 
 ## `ProductGroup11Tail35`
 
-[AspisPinnedProductGroup11.lean:158](../lean/refine/AspisPinnedProductGroup11.lean#L158) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:131](../lean/refine/AspisPinnedProductGroup11.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail35 : product_segment ProductGroup11Vector 35 29 (by omega) = ProductNode0652
@@ -28108,7 +28535,7 @@ theorem ProductGroup11Tail35 : product_segment ProductGroup11Vector 35 29 (by om
 
 ## `ProductGroup11Tail34`
 
-[AspisPinnedProductGroup11.lean:163](../lean/refine/AspisPinnedProductGroup11.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:135](../lean/refine/AspisPinnedProductGroup11.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail34 : product_segment ProductGroup11Vector 34 30 (by omega) = ProductNode0653
@@ -28116,7 +28543,7 @@ theorem ProductGroup11Tail34 : product_segment ProductGroup11Vector 34 30 (by om
 
 ## `ProductGroup11Tail33`
 
-[AspisPinnedProductGroup11.lean:168](../lean/refine/AspisPinnedProductGroup11.lean#L168) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:139](../lean/refine/AspisPinnedProductGroup11.lean#L139) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail33 : product_segment ProductGroup11Vector 33 31 (by omega) = ProductNode0654
@@ -28124,7 +28551,7 @@ theorem ProductGroup11Tail33 : product_segment ProductGroup11Vector 33 31 (by om
 
 ## `ProductGroup11Tail32`
 
-[AspisPinnedProductGroup11.lean:173](../lean/refine/AspisPinnedProductGroup11.lean#L173) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:143](../lean/refine/AspisPinnedProductGroup11.lean#L143) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail32 : product_segment ProductGroup11Vector 32 32 (by omega) = ProductNode0655
@@ -28132,7 +28559,7 @@ theorem ProductGroup11Tail32 : product_segment ProductGroup11Vector 32 32 (by om
 
 ## `ProductGroup11Tail31`
 
-[AspisPinnedProductGroup11.lean:178](../lean/refine/AspisPinnedProductGroup11.lean#L178) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:147](../lean/refine/AspisPinnedProductGroup11.lean#L147) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail31 : product_segment ProductGroup11Vector 31 33 (by omega) = ProductNode0656
@@ -28140,7 +28567,7 @@ theorem ProductGroup11Tail31 : product_segment ProductGroup11Vector 31 33 (by om
 
 ## `ProductGroup11Tail30`
 
-[AspisPinnedProductGroup11.lean:183](../lean/refine/AspisPinnedProductGroup11.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:151](../lean/refine/AspisPinnedProductGroup11.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail30 : product_segment ProductGroup11Vector 30 34 (by omega) = ProductNode0657
@@ -28148,7 +28575,7 @@ theorem ProductGroup11Tail30 : product_segment ProductGroup11Vector 30 34 (by om
 
 ## `ProductGroup11Tail29`
 
-[AspisPinnedProductGroup11.lean:188](../lean/refine/AspisPinnedProductGroup11.lean#L188) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:155](../lean/refine/AspisPinnedProductGroup11.lean#L155) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail29 : product_segment ProductGroup11Vector 29 35 (by omega) = ProductNode0658
@@ -28156,7 +28583,7 @@ theorem ProductGroup11Tail29 : product_segment ProductGroup11Vector 29 35 (by om
 
 ## `ProductGroup11Tail28`
 
-[AspisPinnedProductGroup11.lean:193](../lean/refine/AspisPinnedProductGroup11.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:159](../lean/refine/AspisPinnedProductGroup11.lean#L159) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail28 : product_segment ProductGroup11Vector 28 36 (by omega) = ProductNode0659
@@ -28164,7 +28591,7 @@ theorem ProductGroup11Tail28 : product_segment ProductGroup11Vector 28 36 (by om
 
 ## `ProductGroup11Tail27`
 
-[AspisPinnedProductGroup11.lean:198](../lean/refine/AspisPinnedProductGroup11.lean#L198) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:163](../lean/refine/AspisPinnedProductGroup11.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail27 : product_segment ProductGroup11Vector 27 37 (by omega) = ProductNode0660
@@ -28172,7 +28599,7 @@ theorem ProductGroup11Tail27 : product_segment ProductGroup11Vector 27 37 (by om
 
 ## `ProductGroup11Tail26`
 
-[AspisPinnedProductGroup11.lean:203](../lean/refine/AspisPinnedProductGroup11.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:167](../lean/refine/AspisPinnedProductGroup11.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail26 : product_segment ProductGroup11Vector 26 38 (by omega) = ProductNode0661
@@ -28180,7 +28607,7 @@ theorem ProductGroup11Tail26 : product_segment ProductGroup11Vector 26 38 (by om
 
 ## `ProductGroup11Tail25`
 
-[AspisPinnedProductGroup11.lean:208](../lean/refine/AspisPinnedProductGroup11.lean#L208) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:171](../lean/refine/AspisPinnedProductGroup11.lean#L171) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail25 : product_segment ProductGroup11Vector 25 39 (by omega) = ProductNode0662
@@ -28188,7 +28615,7 @@ theorem ProductGroup11Tail25 : product_segment ProductGroup11Vector 25 39 (by om
 
 ## `ProductGroup11Tail24`
 
-[AspisPinnedProductGroup11.lean:213](../lean/refine/AspisPinnedProductGroup11.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:175](../lean/refine/AspisPinnedProductGroup11.lean#L175) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail24 : product_segment ProductGroup11Vector 24 40 (by omega) = ProductNode0663
@@ -28196,7 +28623,7 @@ theorem ProductGroup11Tail24 : product_segment ProductGroup11Vector 24 40 (by om
 
 ## `ProductGroup11Tail23`
 
-[AspisPinnedProductGroup11.lean:218](../lean/refine/AspisPinnedProductGroup11.lean#L218) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:179](../lean/refine/AspisPinnedProductGroup11.lean#L179) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail23 : product_segment ProductGroup11Vector 23 41 (by omega) = ProductNode0664
@@ -28204,7 +28631,7 @@ theorem ProductGroup11Tail23 : product_segment ProductGroup11Vector 23 41 (by om
 
 ## `ProductGroup11Tail22`
 
-[AspisPinnedProductGroup11.lean:223](../lean/refine/AspisPinnedProductGroup11.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:183](../lean/refine/AspisPinnedProductGroup11.lean#L183) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail22 : product_segment ProductGroup11Vector 22 42 (by omega) = ProductNode0665
@@ -28212,7 +28639,7 @@ theorem ProductGroup11Tail22 : product_segment ProductGroup11Vector 22 42 (by om
 
 ## `ProductGroup11Tail21`
 
-[AspisPinnedProductGroup11.lean:228](../lean/refine/AspisPinnedProductGroup11.lean#L228) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:187](../lean/refine/AspisPinnedProductGroup11.lean#L187) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail21 : product_segment ProductGroup11Vector 21 43 (by omega) = ProductNode0666
@@ -28220,7 +28647,7 @@ theorem ProductGroup11Tail21 : product_segment ProductGroup11Vector 21 43 (by om
 
 ## `ProductGroup11Tail20`
 
-[AspisPinnedProductGroup11.lean:233](../lean/refine/AspisPinnedProductGroup11.lean#L233) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:191](../lean/refine/AspisPinnedProductGroup11.lean#L191) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail20 : product_segment ProductGroup11Vector 20 44 (by omega) = ProductNode0667
@@ -28228,7 +28655,7 @@ theorem ProductGroup11Tail20 : product_segment ProductGroup11Vector 20 44 (by om
 
 ## `ProductGroup11Tail19`
 
-[AspisPinnedProductGroup11.lean:238](../lean/refine/AspisPinnedProductGroup11.lean#L238) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:195](../lean/refine/AspisPinnedProductGroup11.lean#L195) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail19 : product_segment ProductGroup11Vector 19 45 (by omega) = ProductNode0668
@@ -28236,7 +28663,7 @@ theorem ProductGroup11Tail19 : product_segment ProductGroup11Vector 19 45 (by om
 
 ## `ProductGroup11Tail18`
 
-[AspisPinnedProductGroup11.lean:243](../lean/refine/AspisPinnedProductGroup11.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:199](../lean/refine/AspisPinnedProductGroup11.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail18 : product_segment ProductGroup11Vector 18 46 (by omega) = ProductNode0669
@@ -28244,7 +28671,7 @@ theorem ProductGroup11Tail18 : product_segment ProductGroup11Vector 18 46 (by om
 
 ## `ProductGroup11Tail17`
 
-[AspisPinnedProductGroup11.lean:248](../lean/refine/AspisPinnedProductGroup11.lean#L248) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:203](../lean/refine/AspisPinnedProductGroup11.lean#L203) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail17 : product_segment ProductGroup11Vector 17 47 (by omega) = ProductNode0670
@@ -28252,7 +28679,7 @@ theorem ProductGroup11Tail17 : product_segment ProductGroup11Vector 17 47 (by om
 
 ## `ProductGroup11Tail16`
 
-[AspisPinnedProductGroup11.lean:253](../lean/refine/AspisPinnedProductGroup11.lean#L253) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:207](../lean/refine/AspisPinnedProductGroup11.lean#L207) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail16 : product_segment ProductGroup11Vector 16 48 (by omega) = ProductNode0671
@@ -28260,7 +28687,7 @@ theorem ProductGroup11Tail16 : product_segment ProductGroup11Vector 16 48 (by om
 
 ## `ProductGroup11Tail15`
 
-[AspisPinnedProductGroup11.lean:258](../lean/refine/AspisPinnedProductGroup11.lean#L258) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:211](../lean/refine/AspisPinnedProductGroup11.lean#L211) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail15 : product_segment ProductGroup11Vector 15 49 (by omega) = ProductNode0672
@@ -28268,7 +28695,7 @@ theorem ProductGroup11Tail15 : product_segment ProductGroup11Vector 15 49 (by om
 
 ## `ProductGroup11Tail14`
 
-[AspisPinnedProductGroup11.lean:263](../lean/refine/AspisPinnedProductGroup11.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:215](../lean/refine/AspisPinnedProductGroup11.lean#L215) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail14 : product_segment ProductGroup11Vector 14 50 (by omega) = ProductNode0673
@@ -28276,7 +28703,7 @@ theorem ProductGroup11Tail14 : product_segment ProductGroup11Vector 14 50 (by om
 
 ## `ProductGroup11Tail13`
 
-[AspisPinnedProductGroup11.lean:268](../lean/refine/AspisPinnedProductGroup11.lean#L268) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:219](../lean/refine/AspisPinnedProductGroup11.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail13 : product_segment ProductGroup11Vector 13 51 (by omega) = ProductNode0674
@@ -28284,7 +28711,7 @@ theorem ProductGroup11Tail13 : product_segment ProductGroup11Vector 13 51 (by om
 
 ## `ProductGroup11Tail12`
 
-[AspisPinnedProductGroup11.lean:273](../lean/refine/AspisPinnedProductGroup11.lean#L273) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:223](../lean/refine/AspisPinnedProductGroup11.lean#L223) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail12 : product_segment ProductGroup11Vector 12 52 (by omega) = ProductNode0675
@@ -28292,7 +28719,7 @@ theorem ProductGroup11Tail12 : product_segment ProductGroup11Vector 12 52 (by om
 
 ## `ProductGroup11Tail11`
 
-[AspisPinnedProductGroup11.lean:278](../lean/refine/AspisPinnedProductGroup11.lean#L278) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:227](../lean/refine/AspisPinnedProductGroup11.lean#L227) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail11 : product_segment ProductGroup11Vector 11 53 (by omega) = ProductNode0676
@@ -28300,7 +28727,7 @@ theorem ProductGroup11Tail11 : product_segment ProductGroup11Vector 11 53 (by om
 
 ## `ProductGroup11Tail10`
 
-[AspisPinnedProductGroup11.lean:283](../lean/refine/AspisPinnedProductGroup11.lean#L283) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:231](../lean/refine/AspisPinnedProductGroup11.lean#L231) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail10 : product_segment ProductGroup11Vector 10 54 (by omega) = ProductNode0677
@@ -28308,7 +28735,7 @@ theorem ProductGroup11Tail10 : product_segment ProductGroup11Vector 10 54 (by om
 
 ## `ProductGroup11Tail09`
 
-[AspisPinnedProductGroup11.lean:288](../lean/refine/AspisPinnedProductGroup11.lean#L288) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:235](../lean/refine/AspisPinnedProductGroup11.lean#L235) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail09 : product_segment ProductGroup11Vector 9 55 (by omega) = ProductNode0678
@@ -28316,7 +28743,7 @@ theorem ProductGroup11Tail09 : product_segment ProductGroup11Vector 9 55 (by ome
 
 ## `ProductGroup11Tail08`
 
-[AspisPinnedProductGroup11.lean:293](../lean/refine/AspisPinnedProductGroup11.lean#L293) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:239](../lean/refine/AspisPinnedProductGroup11.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail08 : product_segment ProductGroup11Vector 8 56 (by omega) = ProductNode0679
@@ -28324,7 +28751,7 @@ theorem ProductGroup11Tail08 : product_segment ProductGroup11Vector 8 56 (by ome
 
 ## `ProductGroup11Tail07`
 
-[AspisPinnedProductGroup11.lean:298](../lean/refine/AspisPinnedProductGroup11.lean#L298) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:243](../lean/refine/AspisPinnedProductGroup11.lean#L243) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail07 : product_segment ProductGroup11Vector 7 57 (by omega) = ProductNode0680
@@ -28332,7 +28759,7 @@ theorem ProductGroup11Tail07 : product_segment ProductGroup11Vector 7 57 (by ome
 
 ## `ProductGroup11Tail06`
 
-[AspisPinnedProductGroup11.lean:303](../lean/refine/AspisPinnedProductGroup11.lean#L303) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:247](../lean/refine/AspisPinnedProductGroup11.lean#L247) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail06 : product_segment ProductGroup11Vector 6 58 (by omega) = ProductNode0681
@@ -28340,7 +28767,7 @@ theorem ProductGroup11Tail06 : product_segment ProductGroup11Vector 6 58 (by ome
 
 ## `ProductGroup11Tail05`
 
-[AspisPinnedProductGroup11.lean:308](../lean/refine/AspisPinnedProductGroup11.lean#L308) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:251](../lean/refine/AspisPinnedProductGroup11.lean#L251) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail05 : product_segment ProductGroup11Vector 5 59 (by omega) = ProductNode0682
@@ -28348,7 +28775,7 @@ theorem ProductGroup11Tail05 : product_segment ProductGroup11Vector 5 59 (by ome
 
 ## `ProductGroup11Tail04`
 
-[AspisPinnedProductGroup11.lean:313](../lean/refine/AspisPinnedProductGroup11.lean#L313) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:255](../lean/refine/AspisPinnedProductGroup11.lean#L255) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail04 : product_segment ProductGroup11Vector 4 60 (by omega) = ProductNode0683
@@ -28356,7 +28783,7 @@ theorem ProductGroup11Tail04 : product_segment ProductGroup11Vector 4 60 (by ome
 
 ## `ProductGroup11Tail03`
 
-[AspisPinnedProductGroup11.lean:318](../lean/refine/AspisPinnedProductGroup11.lean#L318) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:259](../lean/refine/AspisPinnedProductGroup11.lean#L259) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail03 : product_segment ProductGroup11Vector 3 61 (by omega) = ProductNode0684
@@ -28364,7 +28791,7 @@ theorem ProductGroup11Tail03 : product_segment ProductGroup11Vector 3 61 (by ome
 
 ## `ProductGroup11Tail02`
 
-[AspisPinnedProductGroup11.lean:323](../lean/refine/AspisPinnedProductGroup11.lean#L323) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:263](../lean/refine/AspisPinnedProductGroup11.lean#L263) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail02 : product_segment ProductGroup11Vector 2 62 (by omega) = ProductNode0685
@@ -28372,7 +28799,7 @@ theorem ProductGroup11Tail02 : product_segment ProductGroup11Vector 2 62 (by ome
 
 ## `ProductGroup11Tail01`
 
-[AspisPinnedProductGroup11.lean:328](../lean/refine/AspisPinnedProductGroup11.lean#L328) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:267](../lean/refine/AspisPinnedProductGroup11.lean#L267) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail01 : product_segment ProductGroup11Vector 1 63 (by omega) = ProductNode0686
@@ -28380,7 +28807,7 @@ theorem ProductGroup11Tail01 : product_segment ProductGroup11Vector 1 63 (by ome
 
 ## `ProductGroup11Tail00`
 
-[AspisPinnedProductGroup11.lean:333](../lean/refine/AspisPinnedProductGroup11.lean#L333) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroup11.lean:271](../lean/refine/AspisPinnedProductGroup11.lean#L271) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroup11Tail00 : product_segment ProductGroup11Vector 0 64 (by omega) = ProductNode0687
@@ -28388,7 +28815,7 @@ theorem ProductGroup11Tail00 : product_segment ProductGroup11Vector 0 64 (by ome
 
 ## `ProductGroupsShape`
 
-[AspisPinnedProductGroups.lean:25](../lean/refine/AspisPinnedProductGroups.lean#L25) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroups.lean:26](../lean/refine/AspisPinnedProductGroups.lean#L26) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductGroupsShape : groupSum (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val) = ProductGroups
@@ -28396,10 +28823,18 @@ theorem ProductGroupsShape : groupSum (fun j : Fin 64 => eqw (RingHom.id WideExa
 
 ## `ProductColumnsShape`
 
-[AspisPinnedProductGroups.lean:55](../lean/refine/AspisPinnedProductGroups.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductGroups.lean:56](../lean/refine/AspisPinnedProductGroups.lean#L56) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductColumnsShape : (fun s => maskColumn (groupSum (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val)) s) = ProductColumns
+```
+
+## `ProductEq00OperatorPreflight`
+
+[AspisPinnedProductOperatorPreflight.lean:13](../lean/refine/AspisPinnedProductOperatorPreflight.lean#L13) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem ProductEq00OperatorPreflight : eqw (RingHom.id WideExact) ProductRoundList 0 = ProductNode0011
 ```
 
 ## `ProductParameter0Rank`
@@ -28466,9 +28901,49 @@ theorem ProductParameter1Outside : ProductParameter1.re.im ≠ 0
 theorem ProductParameter1Embedded : LiteralOpeningView.eK ProductParameter1.re = ProductParameter1
 ```
 
+## `ProductInactiveRow0Shape`
+
+[AspisPinnedProductPart0.lean:15](../lean/refine/AspisPinnedProductPart0.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem ProductInactiveRow0Shape : (∑ a : Fin 4, Opening0Point^((4-a.val)%4) * ProductColumns ⟨0+a.val,by have
+```
+
+## `ProductInactiveRow1Shape`
+
+[AspisPinnedProductPart0.lean:18](../lean/refine/AspisPinnedProductPart0.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem ProductInactiveRow1Shape : (∑ a : Fin 4, Opening0Point^((4-a.val)%4) * ProductColumns ⟨4+a.val,by have
+```
+
+## `ProductInactiveRow2Shape`
+
+[AspisPinnedProductPart0.lean:21](../lean/refine/AspisPinnedProductPart0.lean#L21) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem ProductInactiveRow2Shape : (∑ a : Fin 4, Opening0Point^((4-a.val)%4) * ProductColumns ⟨8+a.val,by have
+```
+
+## `ProductInactiveRow3Shape`
+
+[AspisPinnedProductPart0.lean:24](../lean/refine/AspisPinnedProductPart0.lean#L24) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem ProductInactiveRow3Shape : (∑ a : Fin 4, Opening0Point^((4-a.val)%4) * ProductColumns ⟨12+a.val,by have
+```
+
+## `ProductInactiveRowsShape`
+
+[AspisPinnedProductPart0.lean:28](../lean/refine/AspisPinnedProductPart0.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem ProductInactiveRowsShape : (fun b : Fin 4 => ∑ a : Fin 4, Opening0Point^((4-a.val)%4) * ProductColumns ⟨4*b.val+a.val,by have
+```
+
 ## `ProductPart0Shape`
 
-[AspisPinnedProductPart0.lean:13](../lean/refine/AspisPinnedProductPart0.lean#L13) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart0.lean:35](../lean/refine/AspisPinnedProductPart0.lean#L35) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPart0Shape : groupedInactiveTensor Opening0Point Opening1Point (fun j => eqw (RingHom.id WideExact) ProductRoundList j.val) = ProductNode0796
@@ -28476,7 +28951,7 @@ theorem ProductPart0Shape : groupedInactiveTensor Opening0Point Opening1Point (f
 
 ## `ProductPoint0Factor0Shape`
 
-[AspisPinnedProductPart1.lean:15](../lean/refine/AspisPinnedProductPart1.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:18](../lean/refine/AspisPinnedProductPart1.lean#L18) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Factor0Shape : pointFactor ProductPoint0Vector 0 = ProductPoint0Factor0
@@ -28484,7 +28959,7 @@ theorem ProductPoint0Factor0Shape : pointFactor ProductPoint0Vector 0 = ProductP
 
 ## `ProductPoint0Factor1Shape`
 
-[AspisPinnedProductPart1.lean:28](../lean/refine/AspisPinnedProductPart1.lean#L28) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:27](../lean/refine/AspisPinnedProductPart1.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Factor1Shape : pointFactor ProductPoint0Vector 1 = ProductPoint0Factor1
@@ -28492,7 +28967,7 @@ theorem ProductPoint0Factor1Shape : pointFactor ProductPoint0Vector 1 = ProductP
 
 ## `ProductPoint0Factor2Shape`
 
-[AspisPinnedProductPart1.lean:41](../lean/refine/AspisPinnedProductPart1.lean#L41) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:36](../lean/refine/AspisPinnedProductPart1.lean#L36) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Factor2Shape : pointFactor ProductPoint0Vector 2 = ProductPoint0Factor2
@@ -28500,7 +28975,7 @@ theorem ProductPoint0Factor2Shape : pointFactor ProductPoint0Vector 2 = ProductP
 
 ## `ProductPoint0Factor3Shape`
 
-[AspisPinnedProductPart1.lean:54](../lean/refine/AspisPinnedProductPart1.lean#L54) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:45](../lean/refine/AspisPinnedProductPart1.lean#L45) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Factor3Shape : pointFactor ProductPoint0Vector 3 = ProductPoint0Factor3
@@ -28508,7 +28983,7 @@ theorem ProductPoint0Factor3Shape : pointFactor ProductPoint0Vector 3 = ProductP
 
 ## `ProductPoint0Factor4Shape`
 
-[AspisPinnedProductPart1.lean:67](../lean/refine/AspisPinnedProductPart1.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:54](../lean/refine/AspisPinnedProductPart1.lean#L54) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Factor4Shape : pointFactor ProductPoint0Vector 4 = ProductPoint0Factor4
@@ -28516,7 +28991,7 @@ theorem ProductPoint0Factor4Shape : pointFactor ProductPoint0Vector 4 = ProductP
 
 ## `ProductPoint0Contraction0Shape`
 
-[AspisPinnedProductPart1.lean:79](../lean/refine/AspisPinnedProductPart1.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:63](../lean/refine/AspisPinnedProductPart1.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Contraction0Shape : scalarFactor Opening0Point (ProductPoint0Factor0) = ProductNode0875
@@ -28524,7 +28999,7 @@ theorem ProductPoint0Contraction0Shape : scalarFactor Opening0Point (ProductPoin
 
 ## `ProductPoint0Contraction1Shape`
 
-[AspisPinnedProductPart1.lean:84](../lean/refine/AspisPinnedProductPart1.lean#L84) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:67](../lean/refine/AspisPinnedProductPart1.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Contraction1Shape : scalarFactor Opening1Point (ProductPoint0Factor1) = ProductNode0884
@@ -28532,7 +29007,7 @@ theorem ProductPoint0Contraction1Shape : scalarFactor Opening1Point (ProductPoin
 
 ## `ProductPoint0Contraction2Shape`
 
-[AspisPinnedProductPart1.lean:89](../lean/refine/AspisPinnedProductPart1.lean#L89) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:71](../lean/refine/AspisPinnedProductPart1.lean#L71) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Contraction2Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point) (ProductPoint0Factor2) = ProductNode0899
@@ -28540,7 +29015,7 @@ theorem ProductPoint0Contraction2Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPoint0Contraction3Shape`
 
-[AspisPinnedProductPart1.lean:94](../lean/refine/AspisPinnedProductPart1.lean#L94) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:75](../lean/refine/AspisPinnedProductPart1.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Contraction3Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final02Point) (LiteralOpeningView.eK Final03Point) (ProductPoint0Factor3) = ProductNode0914
@@ -28548,7 +29023,7 @@ theorem ProductPoint0Contraction3Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPoint0Contraction4Shape`
 
-[AspisPinnedProductPart1.lean:99](../lean/refine/AspisPinnedProductPart1.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:79](../lean/refine/AspisPinnedProductPart1.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Contraction4Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final04Point) (LiteralOpeningView.eK Final05Point) (ProductPoint0Factor4) = ProductNode0923
@@ -28556,7 +29031,7 @@ theorem ProductPoint0Contraction4Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPart1Shape`
 
-[AspisPinnedProductPart1.lean:104](../lean/refine/AspisPinnedProductPart1.lean#L104) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart1.lean:83](../lean/refine/AspisPinnedProductPart1.lean#L83) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPart1Shape : pointMle (RingHom.id WideExact) Opening0Point Opening1Point (SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0) (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point) (LiteralOpeningView.eK Final02Point) (LiteralOpeningView.eK Final03Point) (LiteralOpeningView.eK Final04Point) (LiteralOpeningView.eK Final05Point) = ProductNode0924
@@ -28564,7 +29039,7 @@ theorem ProductPart1Shape : pointMle (RingHom.id WideExact) Opening0Point Openin
 
 ## `ProductPoint1Factor0Shape`
 
-[AspisPinnedProductPart2.lean:15](../lean/refine/AspisPinnedProductPart2.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:19](../lean/refine/AspisPinnedProductPart2.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Factor0Shape : pointFactor ProductPoint1Vector 0 = ProductPoint1Factor0
@@ -28580,7 +29055,7 @@ theorem ProductPoint1Factor1Shape : pointFactor ProductPoint1Vector 1 = ProductP
 
 ## `ProductPoint1Factor2Shape`
 
-[AspisPinnedProductPart2.lean:41](../lean/refine/AspisPinnedProductPart2.lean#L41) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:37](../lean/refine/AspisPinnedProductPart2.lean#L37) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Factor2Shape : pointFactor ProductPoint1Vector 2 = ProductPoint1Factor2
@@ -28588,7 +29063,7 @@ theorem ProductPoint1Factor2Shape : pointFactor ProductPoint1Vector 2 = ProductP
 
 ## `ProductPoint1Factor3Shape`
 
-[AspisPinnedProductPart2.lean:54](../lean/refine/AspisPinnedProductPart2.lean#L54) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:46](../lean/refine/AspisPinnedProductPart2.lean#L46) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Factor3Shape : pointFactor ProductPoint1Vector 3 = ProductPoint1Factor3
@@ -28596,7 +29071,7 @@ theorem ProductPoint1Factor3Shape : pointFactor ProductPoint1Vector 3 = ProductP
 
 ## `ProductPoint1Factor4Shape`
 
-[AspisPinnedProductPart2.lean:67](../lean/refine/AspisPinnedProductPart2.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:55](../lean/refine/AspisPinnedProductPart2.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Factor4Shape : pointFactor ProductPoint1Vector 4 = ProductPoint1Factor4
@@ -28604,7 +29079,7 @@ theorem ProductPoint1Factor4Shape : pointFactor ProductPoint1Vector 4 = ProductP
 
 ## `ProductPoint1Contraction0Shape`
 
-[AspisPinnedProductPart2.lean:79](../lean/refine/AspisPinnedProductPart2.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:64](../lean/refine/AspisPinnedProductPart2.lean#L64) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Contraction0Shape : scalarFactor Opening0Point (ProductPoint1Factor0) = ProductNode0963
@@ -28612,7 +29087,7 @@ theorem ProductPoint1Contraction0Shape : scalarFactor Opening0Point (ProductPoin
 
 ## `ProductPoint1Contraction1Shape`
 
-[AspisPinnedProductPart2.lean:84](../lean/refine/AspisPinnedProductPart2.lean#L84) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:68](../lean/refine/AspisPinnedProductPart2.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Contraction1Shape : scalarFactor Opening1Point (ProductPoint1Factor1) = ProductNode0972
@@ -28620,7 +29095,7 @@ theorem ProductPoint1Contraction1Shape : scalarFactor Opening1Point (ProductPoin
 
 ## `ProductPoint1Contraction2Shape`
 
-[AspisPinnedProductPart2.lean:89](../lean/refine/AspisPinnedProductPart2.lean#L89) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:72](../lean/refine/AspisPinnedProductPart2.lean#L72) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Contraction2Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point) (ProductPoint1Factor2) = ProductNode0981
@@ -28628,7 +29103,7 @@ theorem ProductPoint1Contraction2Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPoint1Contraction3Shape`
 
-[AspisPinnedProductPart2.lean:94](../lean/refine/AspisPinnedProductPart2.lean#L94) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:76](../lean/refine/AspisPinnedProductPart2.lean#L76) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Contraction3Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final02Point) (LiteralOpeningView.eK Final03Point) (ProductPoint1Factor3) = ProductNode0990
@@ -28636,7 +29111,7 @@ theorem ProductPoint1Contraction3Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPoint1Contraction4Shape`
 
-[AspisPinnedProductPart2.lean:99](../lean/refine/AspisPinnedProductPart2.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:80](../lean/refine/AspisPinnedProductPart2.lean#L80) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Contraction4Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final04Point) (LiteralOpeningView.eK Final05Point) (ProductPoint1Factor4) = ProductNode0999
@@ -28644,7 +29119,7 @@ theorem ProductPoint1Contraction4Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPart2Shape`
 
-[AspisPinnedProductPart2.lean:104](../lean/refine/AspisPinnedProductPart2.lean#L104) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart2.lean:84](../lean/refine/AspisPinnedProductPart2.lean#L84) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPart2Shape : pointMle (RingHom.id WideExact) Opening0Point Opening1Point (SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1) (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point) (LiteralOpeningView.eK Final02Point) (LiteralOpeningView.eK Final03Point) (LiteralOpeningView.eK Final04Point) (LiteralOpeningView.eK Final05Point) = ProductNode1000
@@ -28652,7 +29127,7 @@ theorem ProductPart2Shape : pointMle (RingHom.id WideExact) Opening0Point Openin
 
 ## `ProductPoint2Factor0Shape`
 
-[AspisPinnedProductPart3.lean:15](../lean/refine/AspisPinnedProductPart3.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:19](../lean/refine/AspisPinnedProductPart3.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Factor0Shape : pointFactor ProductPoint2Vector 0 = ProductPoint2Factor0
@@ -28668,7 +29143,7 @@ theorem ProductPoint2Factor1Shape : pointFactor ProductPoint2Vector 1 = ProductP
 
 ## `ProductPoint2Factor2Shape`
 
-[AspisPinnedProductPart3.lean:41](../lean/refine/AspisPinnedProductPart3.lean#L41) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:37](../lean/refine/AspisPinnedProductPart3.lean#L37) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Factor2Shape : pointFactor ProductPoint2Vector 2 = ProductPoint2Factor2
@@ -28676,7 +29151,7 @@ theorem ProductPoint2Factor2Shape : pointFactor ProductPoint2Vector 2 = ProductP
 
 ## `ProductPoint2Factor3Shape`
 
-[AspisPinnedProductPart3.lean:54](../lean/refine/AspisPinnedProductPart3.lean#L54) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:46](../lean/refine/AspisPinnedProductPart3.lean#L46) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Factor3Shape : pointFactor ProductPoint2Vector 3 = ProductPoint2Factor3
@@ -28684,7 +29159,7 @@ theorem ProductPoint2Factor3Shape : pointFactor ProductPoint2Vector 3 = ProductP
 
 ## `ProductPoint2Factor4Shape`
 
-[AspisPinnedProductPart3.lean:67](../lean/refine/AspisPinnedProductPart3.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:55](../lean/refine/AspisPinnedProductPart3.lean#L55) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Factor4Shape : pointFactor ProductPoint2Vector 4 = ProductPoint2Factor4
@@ -28692,7 +29167,7 @@ theorem ProductPoint2Factor4Shape : pointFactor ProductPoint2Vector 4 = ProductP
 
 ## `ProductPoint2Contraction0Shape`
 
-[AspisPinnedProductPart3.lean:79](../lean/refine/AspisPinnedProductPart3.lean#L79) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:64](../lean/refine/AspisPinnedProductPart3.lean#L64) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Contraction0Shape : scalarFactor Opening0Point (ProductPoint2Factor0) = ProductNode0875
@@ -28700,7 +29175,7 @@ theorem ProductPoint2Contraction0Shape : scalarFactor Opening0Point (ProductPoin
 
 ## `ProductPoint2Contraction1Shape`
 
-[AspisPinnedProductPart3.lean:84](../lean/refine/AspisPinnedProductPart3.lean#L84) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:68](../lean/refine/AspisPinnedProductPart3.lean#L68) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Contraction1Shape : scalarFactor Opening1Point (ProductPoint2Factor1) = ProductNode0884
@@ -28708,7 +29183,7 @@ theorem ProductPoint2Contraction1Shape : scalarFactor Opening1Point (ProductPoin
 
 ## `ProductPoint2Contraction2Shape`
 
-[AspisPinnedProductPart3.lean:89](../lean/refine/AspisPinnedProductPart3.lean#L89) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:72](../lean/refine/AspisPinnedProductPart3.lean#L72) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Contraction2Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point) (ProductPoint2Factor2) = ProductNode0899
@@ -28716,7 +29191,7 @@ theorem ProductPoint2Contraction2Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPoint2Contraction3Shape`
 
-[AspisPinnedProductPart3.lean:94](../lean/refine/AspisPinnedProductPart3.lean#L94) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:76](../lean/refine/AspisPinnedProductPart3.lean#L76) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Contraction3Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final02Point) (LiteralOpeningView.eK Final03Point) (ProductPoint2Factor3) = ProductNode0914
@@ -28724,7 +29199,7 @@ theorem ProductPoint2Contraction3Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPoint2Contraction4Shape`
 
-[AspisPinnedProductPart3.lean:99](../lean/refine/AspisPinnedProductPart3.lean#L99) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:80](../lean/refine/AspisPinnedProductPart3.lean#L80) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Contraction4Shape : digitDot (RingHom.id WideExact) (LiteralOpeningView.eK Final04Point) (LiteralOpeningView.eK Final05Point) (ProductPoint2Factor4) = ProductNode1013
@@ -28732,7 +29207,7 @@ theorem ProductPoint2Contraction4Shape : digitDot (RingHom.id WideExact) (Litera
 
 ## `ProductPart3Shape`
 
-[AspisPinnedProductPart3.lean:104](../lean/refine/AspisPinnedProductPart3.lean#L104) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart3.lean:84](../lean/refine/AspisPinnedProductPart3.lean#L84) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPart3Shape : pointMle (RingHom.id WideExact) Opening0Point Opening1Point (SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2) (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point) (LiteralOpeningView.eK Final02Point) (LiteralOpeningView.eK Final03Point) (LiteralOpeningView.eK Final04Point) (LiteralOpeningView.eK Final05Point) = ProductNode1014
@@ -28740,7 +29215,7 @@ theorem ProductPart3Shape : pointMle (RingHom.id WideExact) Opening0Point Openin
 
 ## `ProductPart4Shape`
 
-[AspisPinnedProductPart4.lean:13](../lean/refine/AspisPinnedProductPart4.lean#L13) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart4.lean:17](../lean/refine/AspisPinnedProductPart4.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPart4Shape : factoredAt ProductRoundList (SelectedOpeningFunctionals.alpha ProductSemantic) Opening0Point Opening1Point = ProductNode1102
@@ -28748,7 +29223,7 @@ theorem ProductPart4Shape : factoredAt ProductRoundList (SelectedOpeningFunction
 
 ## `ProductPart5Shape`
 
-[AspisPinnedProductPart5.lean:13](../lean/refine/AspisPinnedProductPart5.lean#L13) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart5.lean:17](../lean/refine/AspisPinnedProductPart5.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPart5Shape : circleMle (RingHom.id WideExact) Opening0Point Opening1Point ProductNode1109 ProductNode1111 (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point) (LiteralOpeningView.eK Final02Point) (LiteralOpeningView.eK Final03Point) (LiteralOpeningView.eK Final04Point) (LiteralOpeningView.eK Final05Point) = ProductNode1202
@@ -28756,7 +29231,7 @@ theorem ProductPart5Shape : circleMle (RingHom.id WideExact) Opening0Point Openi
 
 ## `ProductPart6Shape`
 
-[AspisPinnedProductPart6.lean:13](../lean/refine/AspisPinnedProductPart6.lean#L13) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPart6.lean:17](../lean/refine/AspisPinnedProductPart6.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPart6Shape : circleMle (RingHom.id WideExact) Opening0Point Opening1Point ProductNode1209 ProductNode1211 (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point) (LiteralOpeningView.eK Final02Point) (LiteralOpeningView.eK Final03Point) (LiteralOpeningView.eK Final04Point) (LiteralOpeningView.eK Final05Point) = ProductNode1297
@@ -28764,7 +29239,7 @@ theorem ProductPart6Shape : circleMle (RingHom.id WideExact) Opening0Point Openi
 
 ## `ProductCarry00Shape`
 
-[AspisPinnedProductPoints.lean:13](../lean/refine/AspisPinnedProductPoints.lean#L13) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:14](../lean/refine/AspisPinnedProductPoints.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry00Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 0 = (word 1 0 0 0 0 0 0 0)
@@ -28772,7 +29247,7 @@ theorem ProductCarry00Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductCarry01Shape`
 
-[AspisPinnedProductPoints.lean:15](../lean/refine/AspisPinnedProductPoints.lean#L15) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:16](../lean/refine/AspisPinnedProductPoints.lean#L16) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry01Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 1 = ProductNode0798
@@ -28788,7 +29263,7 @@ theorem ProductCarry02Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductCarry03Shape`
 
-[AspisPinnedProductPoints.lean:27](../lean/refine/AspisPinnedProductPoints.lean#L27) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:26](../lean/refine/AspisPinnedProductPoints.lean#L26) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry03Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 3 = ProductNode0806
@@ -28796,7 +29271,7 @@ theorem ProductCarry03Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductCarry04Shape`
 
-[AspisPinnedProductPoints.lean:33](../lean/refine/AspisPinnedProductPoints.lean#L33) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:31](../lean/refine/AspisPinnedProductPoints.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry04Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 4 = ProductNode0810
@@ -28804,7 +29279,7 @@ theorem ProductCarry04Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductCarry05Shape`
 
-[AspisPinnedProductPoints.lean:39](../lean/refine/AspisPinnedProductPoints.lean#L39) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:36](../lean/refine/AspisPinnedProductPoints.lean#L36) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry05Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 5 = ProductNode0814
@@ -28812,7 +29287,7 @@ theorem ProductCarry05Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductCarry06Shape`
 
-[AspisPinnedProductPoints.lean:45](../lean/refine/AspisPinnedProductPoints.lean#L45) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:41](../lean/refine/AspisPinnedProductPoints.lean#L41) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry06Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 6 = ProductNode0818
@@ -28820,7 +29295,7 @@ theorem ProductCarry06Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductCarry07Shape`
 
-[AspisPinnedProductPoints.lean:51](../lean/refine/AspisPinnedProductPoints.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:46](../lean/refine/AspisPinnedProductPoints.lean#L46) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry07Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 7 = ProductNode0822
@@ -28828,7 +29303,7 @@ theorem ProductCarry07Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductCarry08Shape`
 
-[AspisPinnedProductPoints.lean:57](../lean/refine/AspisPinnedProductPoints.lean#L57) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:51](../lean/refine/AspisPinnedProductPoints.lean#L51) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry08Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 8 = ProductNode0826
@@ -28836,7 +29311,7 @@ theorem ProductCarry08Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductCarry09Shape`
 
-[AspisPinnedProductPoints.lean:63](../lean/refine/AspisPinnedProductPoints.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:56](../lean/refine/AspisPinnedProductPoints.lean#L56) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductCarry09Shape : R0P.SemSource.succCarry (SelectedOpeningFunctionals.alpha ProductSemantic) 9 = ProductNode0830
@@ -28844,7 +29319,7 @@ theorem ProductCarry09Shape : R0P.SemSource.succCarry (SelectedOpeningFunctional
 
 ## `ProductPoint0Coordinate00`
 
-[AspisPinnedProductPoints.lean:69](../lean/refine/AspisPinnedProductPoints.lean#L69) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:61](../lean/refine/AspisPinnedProductPoints.lean#L61) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate00 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨0,by omega⟩ = (TerminalChallenges ⟨15,by omega⟩)
@@ -28852,7 +29327,7 @@ theorem ProductPoint0Coordinate00 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Coordinate01`
 
-[AspisPinnedProductPoints.lean:72](../lean/refine/AspisPinnedProductPoints.lean#L72) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:65](../lean/refine/AspisPinnedProductPoints.lean#L65) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate01 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨1,by omega⟩ = (TerminalChallenges ⟨16,by omega⟩)
@@ -28860,7 +29335,7 @@ theorem ProductPoint0Coordinate01 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Coordinate02`
 
-[AspisPinnedProductPoints.lean:75](../lean/refine/AspisPinnedProductPoints.lean#L75) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:69](../lean/refine/AspisPinnedProductPoints.lean#L69) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate02 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨2,by omega⟩ = (TerminalChallenges ⟨17,by omega⟩)
@@ -28868,7 +29343,7 @@ theorem ProductPoint0Coordinate02 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Coordinate03`
 
-[AspisPinnedProductPoints.lean:78](../lean/refine/AspisPinnedProductPoints.lean#L78) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:73](../lean/refine/AspisPinnedProductPoints.lean#L73) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate03 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨3,by omega⟩ = (TerminalChallenges ⟨18,by omega⟩)
@@ -28876,7 +29351,7 @@ theorem ProductPoint0Coordinate03 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Coordinate04`
 
-[AspisPinnedProductPoints.lean:81](../lean/refine/AspisPinnedProductPoints.lean#L81) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:77](../lean/refine/AspisPinnedProductPoints.lean#L77) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate04 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨4,by omega⟩ = (TerminalChallenges ⟨19,by omega⟩)
@@ -28884,7 +29359,7 @@ theorem ProductPoint0Coordinate04 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Coordinate05`
 
-[AspisPinnedProductPoints.lean:84](../lean/refine/AspisPinnedProductPoints.lean#L84) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:81](../lean/refine/AspisPinnedProductPoints.lean#L81) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate05 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨5,by omega⟩ = (TerminalChallenges ⟨20,by omega⟩)
@@ -28892,7 +29367,7 @@ theorem ProductPoint0Coordinate05 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Coordinate06`
 
-[AspisPinnedProductPoints.lean:87](../lean/refine/AspisPinnedProductPoints.lean#L87) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:85](../lean/refine/AspisPinnedProductPoints.lean#L85) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate06 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨6,by omega⟩ = (TerminalChallenges ⟨21,by omega⟩)
@@ -28900,7 +29375,7 @@ theorem ProductPoint0Coordinate06 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Coordinate07`
 
-[AspisPinnedProductPoints.lean:90](../lean/refine/AspisPinnedProductPoints.lean#L90) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:89](../lean/refine/AspisPinnedProductPoints.lean#L89) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate07 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨7,by omega⟩ = (TerminalChallenges ⟨22,by omega⟩)
@@ -28916,7 +29391,7 @@ theorem ProductPoint0Coordinate08 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Coordinate09`
 
-[AspisPinnedProductPoints.lean:96](../lean/refine/AspisPinnedProductPoints.lean#L96) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:97](../lean/refine/AspisPinnedProductPoints.lean#L97) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Coordinate09 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 ⟨9,by omega⟩ = (TerminalChallenges ⟨24,by omega⟩)
@@ -28924,7 +29399,7 @@ theorem ProductPoint0Coordinate09 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint0Shape`
 
-[AspisPinnedProductPoints.lean:100](../lean/refine/AspisPinnedProductPoints.lean#L100) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:102](../lean/refine/AspisPinnedProductPoints.lean#L102) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint0Shape : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 0 = ProductPoint0Vector
@@ -28932,7 +29407,7 @@ theorem ProductPoint0Shape : SemanticTransport.points (SelectedOpeningFunctional
 
 ## `ProductPoint1Coordinate00`
 
-[AspisPinnedProductPoints.lean:114](../lean/refine/AspisPinnedProductPoints.lean#L114) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:116](../lean/refine/AspisPinnedProductPoints.lean#L116) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate00 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨0,by omega⟩ = (ProductNode0836)
@@ -28948,7 +29423,7 @@ theorem ProductPoint1Coordinate01 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Coordinate02`
 
-[AspisPinnedProductPoints.lean:128](../lean/refine/AspisPinnedProductPoints.lean#L128) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:126](../lean/refine/AspisPinnedProductPoints.lean#L126) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate02 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨2,by omega⟩ = (ProductNode0828)
@@ -28956,7 +29431,7 @@ theorem ProductPoint1Coordinate02 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Coordinate03`
 
-[AspisPinnedProductPoints.lean:135](../lean/refine/AspisPinnedProductPoints.lean#L135) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:131](../lean/refine/AspisPinnedProductPoints.lean#L131) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate03 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨3,by omega⟩ = (ProductNode0824)
@@ -28964,7 +29439,7 @@ theorem ProductPoint1Coordinate03 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Coordinate04`
 
-[AspisPinnedProductPoints.lean:142](../lean/refine/AspisPinnedProductPoints.lean#L142) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:136](../lean/refine/AspisPinnedProductPoints.lean#L136) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate04 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨4,by omega⟩ = (ProductNode0820)
@@ -28972,7 +29447,7 @@ theorem ProductPoint1Coordinate04 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Coordinate05`
 
-[AspisPinnedProductPoints.lean:149](../lean/refine/AspisPinnedProductPoints.lean#L149) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:141](../lean/refine/AspisPinnedProductPoints.lean#L141) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate05 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨5,by omega⟩ = (ProductNode0816)
@@ -28980,7 +29455,7 @@ theorem ProductPoint1Coordinate05 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Coordinate06`
 
-[AspisPinnedProductPoints.lean:156](../lean/refine/AspisPinnedProductPoints.lean#L156) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:146](../lean/refine/AspisPinnedProductPoints.lean#L146) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate06 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨6,by omega⟩ = (ProductNode0812)
@@ -28988,7 +29463,7 @@ theorem ProductPoint1Coordinate06 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Coordinate07`
 
-[AspisPinnedProductPoints.lean:163](../lean/refine/AspisPinnedProductPoints.lean#L163) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:151](../lean/refine/AspisPinnedProductPoints.lean#L151) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate07 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨7,by omega⟩ = (ProductNode0808)
@@ -28996,7 +29471,7 @@ theorem ProductPoint1Coordinate07 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Coordinate08`
 
-[AspisPinnedProductPoints.lean:170](../lean/refine/AspisPinnedProductPoints.lean#L170) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:156](../lean/refine/AspisPinnedProductPoints.lean#L156) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate08 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨8,by omega⟩ = (ProductNode0804)
@@ -29004,7 +29479,7 @@ theorem ProductPoint1Coordinate08 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Coordinate09`
 
-[AspisPinnedProductPoints.lean:177](../lean/refine/AspisPinnedProductPoints.lean#L177) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:161](../lean/refine/AspisPinnedProductPoints.lean#L161) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Coordinate09 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 ⟨9,by omega⟩ = (ProductNode0800)
@@ -29012,7 +29487,7 @@ theorem ProductPoint1Coordinate09 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint1Shape`
 
-[AspisPinnedProductPoints.lean:185](../lean/refine/AspisPinnedProductPoints.lean#L185) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:167](../lean/refine/AspisPinnedProductPoints.lean#L167) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint1Shape : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 1 = ProductPoint1Vector
@@ -29020,7 +29495,7 @@ theorem ProductPoint1Shape : SemanticTransport.points (SelectedOpeningFunctional
 
 ## `ProductPoint2Coordinate00`
 
-[AspisPinnedProductPoints.lean:199](../lean/refine/AspisPinnedProductPoints.lean#L199) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:181](../lean/refine/AspisPinnedProductPoints.lean#L181) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate00 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨0,by omega⟩ = (TerminalChallenges ⟨15,by omega⟩)
@@ -29028,7 +29503,7 @@ theorem ProductPoint2Coordinate00 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate01`
 
-[AspisPinnedProductPoints.lean:204](../lean/refine/AspisPinnedProductPoints.lean#L204) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:185](../lean/refine/AspisPinnedProductPoints.lean#L185) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate01 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨1,by omega⟩ = (TerminalChallenges ⟨16,by omega⟩)
@@ -29036,7 +29511,7 @@ theorem ProductPoint2Coordinate01 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate02`
 
-[AspisPinnedProductPoints.lean:209](../lean/refine/AspisPinnedProductPoints.lean#L209) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:189](../lean/refine/AspisPinnedProductPoints.lean#L189) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate02 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨2,by omega⟩ = (TerminalChallenges ⟨17,by omega⟩)
@@ -29044,7 +29519,7 @@ theorem ProductPoint2Coordinate02 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate03`
 
-[AspisPinnedProductPoints.lean:214](../lean/refine/AspisPinnedProductPoints.lean#L214) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:193](../lean/refine/AspisPinnedProductPoints.lean#L193) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate03 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨3,by omega⟩ = (TerminalChallenges ⟨18,by omega⟩)
@@ -29052,7 +29527,7 @@ theorem ProductPoint2Coordinate03 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate04`
 
-[AspisPinnedProductPoints.lean:219](../lean/refine/AspisPinnedProductPoints.lean#L219) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:197](../lean/refine/AspisPinnedProductPoints.lean#L197) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate04 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨4,by omega⟩ = (TerminalChallenges ⟨19,by omega⟩)
@@ -29060,7 +29535,7 @@ theorem ProductPoint2Coordinate04 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate05`
 
-[AspisPinnedProductPoints.lean:224](../lean/refine/AspisPinnedProductPoints.lean#L224) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:201](../lean/refine/AspisPinnedProductPoints.lean#L201) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate05 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨5,by omega⟩ = (TerminalChallenges ⟨20,by omega⟩)
@@ -29068,7 +29543,7 @@ theorem ProductPoint2Coordinate05 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate06`
 
-[AspisPinnedProductPoints.lean:229](../lean/refine/AspisPinnedProductPoints.lean#L229) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:205](../lean/refine/AspisPinnedProductPoints.lean#L205) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate06 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨6,by omega⟩ = (ProductNode0862)
@@ -29076,7 +29551,7 @@ theorem ProductPoint2Coordinate06 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate07`
 
-[AspisPinnedProductPoints.lean:234](../lean/refine/AspisPinnedProductPoints.lean#L234) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:209](../lean/refine/AspisPinnedProductPoints.lean#L209) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate07 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨7,by omega⟩ = (ProductNode0861)
@@ -29084,7 +29559,7 @@ theorem ProductPoint2Coordinate07 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate08`
 
-[AspisPinnedProductPoints.lean:239](../lean/refine/AspisPinnedProductPoints.lean#L239) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:213](../lean/refine/AspisPinnedProductPoints.lean#L213) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate08 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨8,by omega⟩ = (TerminalChallenges ⟨23,by omega⟩)
@@ -29092,7 +29567,7 @@ theorem ProductPoint2Coordinate08 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Coordinate09`
 
-[AspisPinnedProductPoints.lean:244](../lean/refine/AspisPinnedProductPoints.lean#L244) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:217](../lean/refine/AspisPinnedProductPoints.lean#L217) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Coordinate09 : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 ⟨9,by omega⟩ = (TerminalChallenges ⟨24,by omega⟩)
@@ -29100,7 +29575,7 @@ theorem ProductPoint2Coordinate09 : SemanticTransport.points (SelectedOpeningFun
 
 ## `ProductPoint2Shape`
 
-[AspisPinnedProductPoints.lean:250](../lean/refine/AspisPinnedProductPoints.lean#L250) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductPoints.lean:222](../lean/refine/AspisPinnedProductPoints.lean#L222) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPoint2Shape : SemanticTransport.points (SelectedOpeningFunctionals.alpha ProductSemantic) 2 = ProductPoint2Vector
@@ -29108,7 +29583,7 @@ theorem ProductPoint2Shape : SemanticTransport.points (SelectedOpeningFunctional
 
 ## `ProductQuery00Geometry`
 
-[AspisPinnedProductQuery00.lean:14](../lean/refine/AspisPinnedProductQuery00.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery00.lean:17](../lean/refine/AspisPinnedProductQuery00.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery00Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨0,by omega⟩) ⟨4,by omega⟩ = (1330212365:M31Exact)
@@ -29116,7 +29591,7 @@ theorem ProductQuery00Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨0,b
 
 ## `ProductQuery00Shape`
 
-[AspisPinnedProductQuery00.lean:17](../lean/refine/AspisPinnedProductQuery00.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery00.lean:20](../lean/refine/AspisPinnedProductQuery00.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery00Shape :
@@ -29127,7 +29602,7 @@ theorem ProductQuery00Shape :
 
 ## `ProductQuery01Geometry`
 
-[AspisPinnedProductQuery01.lean:14](../lean/refine/AspisPinnedProductQuery01.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery01.lean:17](../lean/refine/AspisPinnedProductQuery01.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery01Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨1,by omega⟩) ⟨4,by omega⟩ = (1715299288:M31Exact)
@@ -29135,7 +29610,7 @@ theorem ProductQuery01Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨1,b
 
 ## `ProductQuery01Shape`
 
-[AspisPinnedProductQuery01.lean:17](../lean/refine/AspisPinnedProductQuery01.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery01.lean:20](../lean/refine/AspisPinnedProductQuery01.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery01Shape :
@@ -29146,7 +29621,7 @@ theorem ProductQuery01Shape :
 
 ## `ProductQuery02Geometry`
 
-[AspisPinnedProductQuery02.lean:14](../lean/refine/AspisPinnedProductQuery02.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery02.lean:17](../lean/refine/AspisPinnedProductQuery02.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery02Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨2,by omega⟩) ⟨4,by omega⟩ = (1816126438:M31Exact)
@@ -29154,7 +29629,7 @@ theorem ProductQuery02Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨2,b
 
 ## `ProductQuery02Shape`
 
-[AspisPinnedProductQuery02.lean:17](../lean/refine/AspisPinnedProductQuery02.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery02.lean:20](../lean/refine/AspisPinnedProductQuery02.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery02Shape :
@@ -29165,7 +29640,7 @@ theorem ProductQuery02Shape :
 
 ## `ProductQuery03Geometry`
 
-[AspisPinnedProductQuery03.lean:14](../lean/refine/AspisPinnedProductQuery03.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery03.lean:17](../lean/refine/AspisPinnedProductQuery03.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery03Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨3,by omega⟩) ⟨4,by omega⟩ = (922062500:M31Exact)
@@ -29173,7 +29648,7 @@ theorem ProductQuery03Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨3,b
 
 ## `ProductQuery03Shape`
 
-[AspisPinnedProductQuery03.lean:17](../lean/refine/AspisPinnedProductQuery03.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery03.lean:20](../lean/refine/AspisPinnedProductQuery03.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery03Shape :
@@ -29184,7 +29659,7 @@ theorem ProductQuery03Shape :
 
 ## `ProductQuery04Geometry`
 
-[AspisPinnedProductQuery04.lean:14](../lean/refine/AspisPinnedProductQuery04.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery04.lean:17](../lean/refine/AspisPinnedProductQuery04.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery04Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨4,by omega⟩) ⟨4,by omega⟩ = (1721215010:M31Exact)
@@ -29192,7 +29667,7 @@ theorem ProductQuery04Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨4,b
 
 ## `ProductQuery04Shape`
 
-[AspisPinnedProductQuery04.lean:17](../lean/refine/AspisPinnedProductQuery04.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery04.lean:20](../lean/refine/AspisPinnedProductQuery04.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery04Shape :
@@ -29203,7 +29678,7 @@ theorem ProductQuery04Shape :
 
 ## `ProductQuery05Geometry`
 
-[AspisPinnedProductQuery05.lean:14](../lean/refine/AspisPinnedProductQuery05.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery05.lean:17](../lean/refine/AspisPinnedProductQuery05.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery05Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨5,by omega⟩) ⟨4,by omega⟩ = (1084303324:M31Exact)
@@ -29211,7 +29686,7 @@ theorem ProductQuery05Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨5,b
 
 ## `ProductQuery05Shape`
 
-[AspisPinnedProductQuery05.lean:17](../lean/refine/AspisPinnedProductQuery05.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery05.lean:20](../lean/refine/AspisPinnedProductQuery05.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery05Shape :
@@ -29222,7 +29697,7 @@ theorem ProductQuery05Shape :
 
 ## `ProductQuery06Geometry`
 
-[AspisPinnedProductQuery06.lean:14](../lean/refine/AspisPinnedProductQuery06.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery06.lean:17](../lean/refine/AspisPinnedProductQuery06.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery06Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨6,by omega⟩) ⟨4,by omega⟩ = (277653751:M31Exact)
@@ -29230,7 +29705,7 @@ theorem ProductQuery06Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨6,b
 
 ## `ProductQuery06Shape`
 
-[AspisPinnedProductQuery06.lean:17](../lean/refine/AspisPinnedProductQuery06.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery06.lean:20](../lean/refine/AspisPinnedProductQuery06.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery06Shape :
@@ -29241,7 +29716,7 @@ theorem ProductQuery06Shape :
 
 ## `ProductQuery07Geometry`
 
-[AspisPinnedProductQuery07.lean:14](../lean/refine/AspisPinnedProductQuery07.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery07.lean:17](../lean/refine/AspisPinnedProductQuery07.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery07Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨7,by omega⟩) ⟨4,by omega⟩ = (1116619393:M31Exact)
@@ -29249,7 +29724,7 @@ theorem ProductQuery07Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨7,b
 
 ## `ProductQuery07Shape`
 
-[AspisPinnedProductQuery07.lean:17](../lean/refine/AspisPinnedProductQuery07.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery07.lean:20](../lean/refine/AspisPinnedProductQuery07.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery07Shape :
@@ -29260,7 +29735,7 @@ theorem ProductQuery07Shape :
 
 ## `ProductQuery08Geometry`
 
-[AspisPinnedProductQuery08.lean:14](../lean/refine/AspisPinnedProductQuery08.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery08.lean:17](../lean/refine/AspisPinnedProductQuery08.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery08Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨8,by omega⟩) ⟨4,by omega⟩ = (1296707027:M31Exact)
@@ -29268,7 +29743,7 @@ theorem ProductQuery08Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨8,b
 
 ## `ProductQuery08Shape`
 
-[AspisPinnedProductQuery08.lean:17](../lean/refine/AspisPinnedProductQuery08.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery08.lean:20](../lean/refine/AspisPinnedProductQuery08.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery08Shape :
@@ -29279,7 +29754,7 @@ theorem ProductQuery08Shape :
 
 ## `ProductQuery09Geometry`
 
-[AspisPinnedProductQuery09.lean:14](../lean/refine/AspisPinnedProductQuery09.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery09.lean:17](../lean/refine/AspisPinnedProductQuery09.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery09Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨9,by omega⟩) ⟨4,by omega⟩ = (2105298037:M31Exact)
@@ -29287,7 +29762,7 @@ theorem ProductQuery09Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨9,b
 
 ## `ProductQuery09Shape`
 
-[AspisPinnedProductQuery09.lean:17](../lean/refine/AspisPinnedProductQuery09.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery09.lean:20](../lean/refine/AspisPinnedProductQuery09.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery09Shape :
@@ -29298,7 +29773,7 @@ theorem ProductQuery09Shape :
 
 ## `ProductQuery10Geometry`
 
-[AspisPinnedProductQuery10.lean:14](../lean/refine/AspisPinnedProductQuery10.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery10.lean:17](../lean/refine/AspisPinnedProductQuery10.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery10Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨10,by omega⟩) ⟨4,by omega⟩ = (343411812:M31Exact)
@@ -29306,7 +29781,7 @@ theorem ProductQuery10Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨10,
 
 ## `ProductQuery10Shape`
 
-[AspisPinnedProductQuery10.lean:17](../lean/refine/AspisPinnedProductQuery10.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery10.lean:20](../lean/refine/AspisPinnedProductQuery10.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery10Shape :
@@ -29317,7 +29792,7 @@ theorem ProductQuery10Shape :
 
 ## `ProductQuery11Geometry`
 
-[AspisPinnedProductQuery11.lean:14](../lean/refine/AspisPinnedProductQuery11.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery11.lean:17](../lean/refine/AspisPinnedProductQuery11.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery11Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨11,by omega⟩) ⟨4,by omega⟩ = (411529672:M31Exact)
@@ -29325,7 +29800,7 @@ theorem ProductQuery11Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨11,
 
 ## `ProductQuery11Shape`
 
-[AspisPinnedProductQuery11.lean:17](../lean/refine/AspisPinnedProductQuery11.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery11.lean:20](../lean/refine/AspisPinnedProductQuery11.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery11Shape :
@@ -29336,7 +29811,7 @@ theorem ProductQuery11Shape :
 
 ## `ProductQuery12Geometry`
 
-[AspisPinnedProductQuery12.lean:14](../lean/refine/AspisPinnedProductQuery12.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery12.lean:17](../lean/refine/AspisPinnedProductQuery12.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery12Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨12,by omega⟩) ⟨4,by omega⟩ = (1704229874:M31Exact)
@@ -29344,7 +29819,7 @@ theorem ProductQuery12Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨12,
 
 ## `ProductQuery12Shape`
 
-[AspisPinnedProductQuery12.lean:17](../lean/refine/AspisPinnedProductQuery12.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery12.lean:20](../lean/refine/AspisPinnedProductQuery12.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery12Shape :
@@ -29355,7 +29830,7 @@ theorem ProductQuery12Shape :
 
 ## `ProductQuery13Geometry`
 
-[AspisPinnedProductQuery13.lean:14](../lean/refine/AspisPinnedProductQuery13.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery13.lean:17](../lean/refine/AspisPinnedProductQuery13.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery13Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨13,by omega⟩) ⟨4,by omega⟩ = (1811256795:M31Exact)
@@ -29363,7 +29838,7 @@ theorem ProductQuery13Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨13,
 
 ## `ProductQuery13Shape`
 
-[AspisPinnedProductQuery13.lean:17](../lean/refine/AspisPinnedProductQuery13.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery13.lean:20](../lean/refine/AspisPinnedProductQuery13.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery13Shape :
@@ -29374,7 +29849,7 @@ theorem ProductQuery13Shape :
 
 ## `ProductQuery14Geometry`
 
-[AspisPinnedProductQuery14.lean:14](../lean/refine/AspisPinnedProductQuery14.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery14.lean:17](../lean/refine/AspisPinnedProductQuery14.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery14Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨14,by omega⟩) ⟨4,by omega⟩ = (1880838894:M31Exact)
@@ -29382,7 +29857,7 @@ theorem ProductQuery14Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨14,
 
 ## `ProductQuery14Shape`
 
-[AspisPinnedProductQuery14.lean:17](../lean/refine/AspisPinnedProductQuery14.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery14.lean:20](../lean/refine/AspisPinnedProductQuery14.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery14Shape :
@@ -29393,7 +29868,7 @@ theorem ProductQuery14Shape :
 
 ## `ProductQuery15Geometry`
 
-[AspisPinnedProductQuery15.lean:14](../lean/refine/AspisPinnedProductQuery15.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery15.lean:17](../lean/refine/AspisPinnedProductQuery15.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery15Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨15,by omega⟩) ⟨4,by omega⟩ = (367815756:M31Exact)
@@ -29401,7 +29876,7 @@ theorem ProductQuery15Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨15,
 
 ## `ProductQuery15Shape`
 
-[AspisPinnedProductQuery15.lean:17](../lean/refine/AspisPinnedProductQuery15.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery15.lean:20](../lean/refine/AspisPinnedProductQuery15.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery15Shape :
@@ -29412,7 +29887,7 @@ theorem ProductQuery15Shape :
 
 ## `ProductQuery16Geometry`
 
-[AspisPinnedProductQuery16.lean:14](../lean/refine/AspisPinnedProductQuery16.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery16.lean:17](../lean/refine/AspisPinnedProductQuery16.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery16Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨16,by omega⟩) ⟨4,by omega⟩ = (770270429:M31Exact)
@@ -29420,7 +29895,7 @@ theorem ProductQuery16Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨16,
 
 ## `ProductQuery16Shape`
 
-[AspisPinnedProductQuery16.lean:17](../lean/refine/AspisPinnedProductQuery16.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery16.lean:20](../lean/refine/AspisPinnedProductQuery16.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery16Shape :
@@ -29431,7 +29906,7 @@ theorem ProductQuery16Shape :
 
 ## `ProductQuery17Geometry`
 
-[AspisPinnedProductQuery17.lean:14](../lean/refine/AspisPinnedProductQuery17.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery17.lean:17](../lean/refine/AspisPinnedProductQuery17.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery17Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨17,by omega⟩) ⟨4,by omega⟩ = (234342612:M31Exact)
@@ -29439,7 +29914,7 @@ theorem ProductQuery17Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨17,
 
 ## `ProductQuery17Shape`
 
-[AspisPinnedProductQuery17.lean:17](../lean/refine/AspisPinnedProductQuery17.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery17.lean:20](../lean/refine/AspisPinnedProductQuery17.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery17Shape :
@@ -29450,7 +29925,7 @@ theorem ProductQuery17Shape :
 
 ## `ProductQuery18Geometry`
 
-[AspisPinnedProductQuery18.lean:14](../lean/refine/AspisPinnedProductQuery18.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery18.lean:17](../lean/refine/AspisPinnedProductQuery18.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery18Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨18,by omega⟩) ⟨4,by omega⟩ = (1101401237:M31Exact)
@@ -29458,7 +29933,7 @@ theorem ProductQuery18Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨18,
 
 ## `ProductQuery18Shape`
 
-[AspisPinnedProductQuery18.lean:17](../lean/refine/AspisPinnedProductQuery18.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery18.lean:20](../lean/refine/AspisPinnedProductQuery18.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery18Shape :
@@ -29469,7 +29944,7 @@ theorem ProductQuery18Shape :
 
 ## `ProductQuery19Geometry`
 
-[AspisPinnedProductQuery19.lean:14](../lean/refine/AspisPinnedProductQuery19.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery19.lean:17](../lean/refine/AspisPinnedProductQuery19.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery19Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨19,by omega⟩) ⟨4,by omega⟩ = (408230653:M31Exact)
@@ -29477,7 +29952,7 @@ theorem ProductQuery19Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨19,
 
 ## `ProductQuery19Shape`
 
-[AspisPinnedProductQuery19.lean:17](../lean/refine/AspisPinnedProductQuery19.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery19.lean:20](../lean/refine/AspisPinnedProductQuery19.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery19Shape :
@@ -29488,7 +29963,7 @@ theorem ProductQuery19Shape :
 
 ## `ProductQuery20Geometry`
 
-[AspisPinnedProductQuery20.lean:14](../lean/refine/AspisPinnedProductQuery20.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery20.lean:17](../lean/refine/AspisPinnedProductQuery20.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery20Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨20,by omega⟩) ⟨4,by omega⟩ = (875224046:M31Exact)
@@ -29496,7 +29971,7 @@ theorem ProductQuery20Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨20,
 
 ## `ProductQuery20Shape`
 
-[AspisPinnedProductQuery20.lean:17](../lean/refine/AspisPinnedProductQuery20.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery20.lean:20](../lean/refine/AspisPinnedProductQuery20.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery20Shape :
@@ -29507,7 +29982,7 @@ theorem ProductQuery20Shape :
 
 ## `ProductQuery21Geometry`
 
-[AspisPinnedProductQuery21.lean:14](../lean/refine/AspisPinnedProductQuery21.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery21.lean:17](../lean/refine/AspisPinnedProductQuery21.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery21Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨21,by omega⟩) ⟨4,by omega⟩ = (968222885:M31Exact)
@@ -29515,7 +29990,7 @@ theorem ProductQuery21Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨21,
 
 ## `ProductQuery21Shape`
 
-[AspisPinnedProductQuery21.lean:17](../lean/refine/AspisPinnedProductQuery21.lean#L17) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuery21.lean:20](../lean/refine/AspisPinnedProductQuery21.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuery21Shape :
@@ -29526,7 +30001,7 @@ theorem ProductQuery21Shape :
 
 ## `ProductQueryVector`
 
-[AspisPinnedProductQuerySum.lean:34](../lean/refine/AspisPinnedProductQuerySum.lean#L34) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuerySum.lean:37](../lean/refine/AspisPinnedProductQuerySum.lean#L37) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQueryVector :
@@ -29538,7 +30013,7 @@ theorem ProductQueryVector :
 
 ## `ProductQuerySumShape`
 
-[AspisPinnedProductQuerySum.lean:63](../lean/refine/AspisPinnedProductQuerySum.lean#L63) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuerySum.lean:66](../lean/refine/AspisPinnedProductQuerySum.lean#L66) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuerySumShape : (∑ j : Fin 22, (LiteralOpeningView.eK PinnedRho)^j.val *
@@ -29547,7 +30022,7 @@ theorem ProductQuerySumShape : (∑ j : Fin 22, (LiteralOpeningView.eK PinnedRho
 
 ## `ProductQuerySumValue`
 
-[AspisPinnedProductQuerySum.lean:67](../lean/refine/AspisPinnedProductQuerySum.lean#L67) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQuerySum.lean:69](../lean/refine/AspisPinnedProductQuerySum.lean#L69) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQuerySumValue : (∑ j : Fin 22, (LiteralOpeningView.eK PinnedRho)^j.val * (List.zipWith (fun r t => 1+r*(t-1)) ProductRoundList (AspisRefine.finalQueryFactors (algebraMap M31Exact WideExact (2*(AspisRefine.modelGeometry (pinnedQueries j) ⟨4,by omega⟩)^2-1)))).prod) =
@@ -29577,7 +30052,7 @@ theorem product_base_embedding (x : M31Exact) :
 
 ## `ProductQueryWeightValue`
 
-[AspisPinnedProductQueryWeight.lean:31](../lean/refine/AspisPinnedProductQueryWeight.lean#L31) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductQueryWeight.lean:32](../lean/refine/AspisPinnedProductQueryWeight.lean#L32) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductQueryWeightValue :
@@ -29603,7 +30078,7 @@ theorem product_read_circles (rs : List (LiteralTranscript.Message × LiteralTra
 
 ## `ProductPartsShape`
 
-[AspisPinnedProductRelation.lean:20](../lean/refine/AspisPinnedProductRelation.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductRelation.lean:23](../lean/refine/AspisPinnedProductRelation.lean#L23) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductPartsShape (z : Fin 2 → AspisR0.ChordGeometry.Point WideExact)
@@ -29614,7 +30089,7 @@ theorem ProductPartsShape (z : Fin 2 → AspisR0.ChordGeometry.Point WideExact)
 
 ## `ProductRelationShape`
 
-[AspisPinnedProductRelation.lean:42](../lean/refine/AspisPinnedProductRelation.lean#L42) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductRelation.lean:45](../lean/refine/AspisPinnedProductRelation.lean#L45) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductRelationShape : (∑ j : Fin 7, PinnedKappa^j.val * ProductParts j) = ProductNode1318
@@ -29622,7 +30097,7 @@ theorem ProductRelationShape : (∑ j : Fin 7, PinnedKappa^j.val * ProductParts 
 
 ## `ProductRelationValue`
 
-[AspisPinnedProductRelation.lean:45](../lean/refine/AspisPinnedProductRelation.lean#L45) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductRelation.lean:47](../lean/refine/AspisPinnedProductRelation.lean#L47) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductRelationValue (z : Fin 2 → AspisR0.ChordGeometry.Point WideExact)
@@ -29633,7 +30108,7 @@ theorem ProductRelationValue (z : Fin 2 → AspisR0.ChordGeometry.Point WideExac
 
 ## `ProductArithmetic`
 
-[AspisPinnedProductRelation.lean:52](../lean/refine/AspisPinnedProductRelation.lean#L52) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedProductRelation.lean:54](../lean/refine/AspisPinnedProductRelation.lean#L54) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem ProductArithmetic : Final05Result = FinalMessageExtension *
@@ -29667,6 +30142,22 @@ theorem product_segment_step {E : Type} [Field E] (v : Fin 64 → E)
 
 ```lean
 theorem product_word_zero : word 0 0 0 0 0 0 0 0 = (0:WideExact)
+```
+
+## `product_word_one`
+
+[AspisPinnedProductShape.lean:13](../lean/refine/AspisPinnedProductShape.lean#L13) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_word_one : word 1 0 0 0 0 0 0 0 = (1:WideExact)
+```
+
+## `product_word_two`
+
+[AspisPinnedProductShape.lean:14](../lean/refine/AspisPinnedProductShape.lean#L14) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+
+```lean
+theorem product_word_two : word 2 0 0 0 0 0 0 0 = (2:WideExact)
 ```
 
 ## `product_round_list`
@@ -29757,7 +30248,7 @@ theorem product_map_node {K E : Type} [Field K] [Field E] (e : K →+* E) (x : K
 
 ## `product_selected_parameters`
 
-[AspisPinnedFinalProduct.lean:19](../lean/refine/AspisPinnedFinalProduct.lean#L19) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedFinalProduct.lean:20](../lean/refine/AspisPinnedFinalProduct.lean#L20) — local mathematical helper; all concrete premises are discharged by consumers. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem product_selected_parameters (payloads : SelectedOpeningData.Payloads)
@@ -29772,7 +30263,7 @@ theorem product_selected_parameters (payloads : SelectedOpeningData.Payloads)
 
 ## `pinned_input_final_product_of_recorded`
 
-[AspisPinnedFinalProduct.lean:31](../lean/refine/AspisPinnedFinalProduct.lean#L31) — recorded-input model-reader certificate under RecordedAgreement H alone. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
+[AspisPinnedFinalProduct.lean:32](../lean/refine/AspisPinnedFinalProduct.lean#L32) — recorded-input model-reader certificate under RecordedAgreement H alone. Establishes exactly the equality/statement below; does not establish emitted acceptance, F1B, FinalPartR33 or ModelAccepts assembly.
 
 ```lean
 theorem pinned_input_final_product_of_recorded (D : LiteralByteProtocol.Decoder)
