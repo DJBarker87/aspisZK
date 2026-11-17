@@ -35,13 +35,14 @@ theorem empty_provider_failure_probability (pub : AspisRR.Public)
     (normalized : AspisRR.IsLaw μ) :
     AspisRR.probability μ (fun coins =>
       RetryFailure (eval H (emptyEvents pub w coins)).2) = 1 := by
+  classical
   unfold AspisRR.probability
   have same : μ.map (fun ow =>
       if RetryFailure (eval H (emptyEvents pub w ow.1)).2 then ow.2 else 0) =
       μ.map Prod.snd := by
     apply List.map_congr_left
     intro ow _
-    exact if_pos (empty_run_failure ow.1)
+    exact ite_eq_left (empty_run_failure ow.1)
   rw [same]
   exact normalized.2
 
