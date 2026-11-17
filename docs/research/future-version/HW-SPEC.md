@@ -215,3 +215,12 @@ is checked against the wallet source (lane WALLET), and the source-to-model even
   entry installs a silent process panic hook before any prove call and keeps it in place for the whole call. Nothing a
   panic produces during proving is written to stdout, stderr, logs or crash reports, or leaves the device. This is
   the privacy lead's LEAK-RESULT.md, rows P:788 and V. It is a conformance item for the wallet lane.
+
+## 13. Sampler kept off the transcript oracle (added 17 November 2026, from RR-LEAN round 74)
+
+- S0. The honest sampler (K1-K3, C1-C3: note secrets, salts, keys, nonce seeds) never evaluates the SHA-256
+  transcript-domain oracle that the verifier's Fiat-Shamir transcript uses. It uses only the OS CSPRNG and the
+  protocol's own derivations (Poseidon2 owner key, commitment and nullifier, which are a different hash). Then the
+  redirect-resistance bound's sampler term is Q_S = 0. Otherwise every sampler query of that oracle is charged as
+  adversary-paid work (Q_H + Q_S + 1). This is a conformance item for the wallet lane, to be checked against the wallet
+  and prover-entry source.

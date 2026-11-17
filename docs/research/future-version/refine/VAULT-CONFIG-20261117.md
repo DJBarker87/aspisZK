@@ -315,3 +315,14 @@ Every hypothesis is a projection of a row already in force. I checked the cited 
 Plus named domain preconditions (Canonical11, the canonical vault-authority address). No new trust.
 Next, round 12, ONE deliverable: the custody-configuration and freeze statements for the Pool's own handlers AS8I (after initialisation), AS8C and AS8D, under RuntimeFaithfulPool6, reusing round 8's terminal pattern.
 Status: target not yet established.
+
+## Lead review of round 12 (zk-11, 17 November 2026)
+
+Accepted. 8/8 clean in X21. Proved: the Pool's own handlers AS8I (after initialisation), AS8C and AS8D preserve the custody configuration bytes and the state byte, with Initialized and Frozen entries both covered, under the unchanged RuntimeFaithfulPool6 and recorded contracts. EntryOwner and RuntimeAtomic6 are pending as before.
+I read the two new contract definitions in AspisVaultPoolEffects12.
+- RUNTIME_CUSTODY21.poolForeign12: an invocation whose program is not the account's owner leaves its system configuration unchanged. This is the adopted row's "data cannot be changed directly by a different program".
+- AccountWriteBoundary.poolFrame12: a write to key a leaves every other key unchanged. It is the frame part of the adopted write boundary, including rejected writes, and asserts nothing about the written key.
+Both are projections, with no new trust.
+Every root kind is now covered: the terminal handler (round 8), the other Pool handlers (round 12), and non-Pool roots (round 11).
+Next, round 13, ONE deliverable: composition over any sequence of committed transactions. Given round 1's initial configuration, the custody configuration is constant, and the state byte changes only through mint-authorised Freeze/Thaw (never, when the initial freeze authority is None). EntryOwner and RuntimeAtomic6 stay named; failed transactions are covered only through RuntimeAtomic6.
+Status: target not yet established.
