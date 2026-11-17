@@ -127,10 +127,40 @@ theorem pair_fails_roots_body (x : Public) (t : Tree) (l m : Leaf) (root : State
           exact different eq.2.2.2.2.symm
         | succ done => simp [pairRun,SRun.eventAt] at hit
 
+/-- No free shape or inequality premise is needed for the diagnostic domain.
+Both leaves have the exact C1 width and tag. Depth one is a local model test,
+not an accepted height-18 execution or a counterexample to the final theorem. -/
+theorem source_pair_exists (x : Public) (base : Leaf) :
+    ∃ l m root, SourceLeaf .C1 l ∧ SourceLeaf .C1 m ∧
+      (pairBuild l m root).valid x Provenance.empty.history (pairRun .C1 l m root)
+        l.instanceId .C1 root 0 ∧
+      ¬ (∀ value ∈ (Round47.drawn x Provenance.empty.history
+        (Round47.replay x Provenance.empty.history (pairRun .C1 l m root))).roots,
+        Round54.BuiltRoot (pairRun .C1 l m root) value) := by
+  let root : State := fun _ => 3
+  let l : Leaf := { base with root := root, position := 0,
+    tag := treeTag .C1, payload := 0 :: List.replicate 479 0, label := fun _ => 1 }
+  let m : Leaf := { base with root := root, position := 1,
+    tag := treeTag .C1, payload := 1 :: List.replicate 479 1, label := fun _ => 2 }
+  have different : m.address ≠ l.address := by
+    intro eq
+    have octet := congrArg (fun a : Bytes => a[2]?) eq
+    simp [l,m,Leaf.address,Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput] at octet
+  have outputDifferent : l.label ≠ root := by
+    intro eq
+    have byte := congrFun eq 0
+    change (1 : Fin 256) = 3 at byte
+    exact (by decide : (1 : Fin 256) ≠ 3) byte
+  refine ⟨l,m,root,?_,?_,?_,pair_fails_roots_body x .C1 l m root outputDifferent⟩
+  · exact ⟨rfl,by simp [l,valueWidth]⟩
+  · exact ⟨rfl,by simp [m,valueWidth]⟩
+  · exact pair_valid x .C1 l m root rfl rfl rfl rfl rfl different
+
 #print axioms public_binding_length
 #print axioms public_binding_not_absorb
 #print axioms pair_valid
 #print axioms leaf_answer_drawn
 #print axioms pair_fails_roots_body
+#print axioms source_pair_exists
 end AspisRR.Round85
 end
