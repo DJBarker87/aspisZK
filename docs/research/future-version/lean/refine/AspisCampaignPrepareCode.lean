@@ -14,10 +14,12 @@ local instance : Monad DigCode where
   bind := DigCode.bind
 private def dummy : aspis_core.digest.Digest32 Unit := dig (fun _ => 0)
 
+abbrev SourcePublic := aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public
+
 abbrev PrepareOut := core.result.Result verifier.Prepared verifier.Error ×
   Array aspis_core.field.wide_exact.WideExact 29#usize
 
-def afterPrefixCode (pub : Semantic.EmittedPublic) (hash : Unit) (p : r1_wire.Prefix) :
+def afterPrefixCode (pub : SourcePublic) (hash : Unit) (p : r1_wire.Prefix) :
     DigCode (core.result.Result (r1_semantic.Verified Unit) r1_wire.Error) := do
   let r1 ← publicTranscript pub hash p.c1_root
   let cf1 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r1)
@@ -35,7 +37,7 @@ def afterPrefixCode (pub : Semantic.EmittedPublic) (hash : Unit) (p : r1_wire.Pr
         (r1_semantic.Verified Unit) (core.convert.FromSame r1_wire.Error) residual)
 
 theorem afterPrefixCode_source (D : aspis_core.digest.Digest32 Unit)
-    (pub : Semantic.EmittedPublic) (hash : Unit) (p : r1_wire.Prefix) :
+    (pub : SourcePublic) (hash : Unit) (p : r1_wire.Prefix) :
     (afterPrefixCode pub hash p).run D = semanticAfterPrefix D pub hash p := by
   unfold afterPrefixCode semanticAfterPrefix
   simp only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult, DigCode.run,
@@ -46,7 +48,7 @@ theorem afterPrefixCode_source (D : aspis_core.digest.Digest32 Unit)
     | (split <;> simp_all only [Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
         DigCode.run, uncurry, publicTranscript_source, beginSemantic_source, semanticFinish_source])
 
-def prepareAfterPrefixCode (pub : Semantic.EmittedPublic) (hash : Unit)
+def prepareAfterPrefixCode (pub : SourcePublic) (hash : Unit)
     (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize)
     (source : verifier.View × r1_wire.Prefix) : DigCode PrepareOut := do
@@ -65,7 +67,7 @@ def prepareAfterPrefixCode (pub : Semantic.EmittedPublic) (hash : Unit)
     .done (r7,g)
 
 theorem prepareAfterPrefixCode_source (D : aspis_core.digest.Digest32 Unit)
-    (pub : Semantic.EmittedPublic) (hash : Unit) (hook : verifier.candidate.one_tx.Hook)
+    (pub : SourcePublic) (hash : Unit) (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize)
     (source : verifier.View × r1_wire.Prefix) :
     (prepareAfterPrefixCode pub hash hook g source).run D =
@@ -83,7 +85,7 @@ theorem prepareAfterPrefixCode_source (D : aspis_core.digest.Digest32 Unit)
 whole-verifier success is assumed. The parser refinement is reused verbatim. -/
 theorem prepare_packed_model_code
     (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (D : aspis_core.digest.Digest32 Unit) (pub : Semantic.EmittedPublic)
+    (D : aspis_core.digest.Digest32 Unit) (pub : SourcePublic)
     (proof : Slice U8) (hash : Unit) (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize)
     (scratch : alloc.vec.Vec U8) (parsed : AspisR1.OraclePortCompactDraft.Parsed)
@@ -100,7 +102,7 @@ theorem prepare_packed_model_code
 /-- The whole reached semantic/Prepared suffix is a function of its own
 complete source digest log. Model-log coverage remains a separate obligation. -/
 theorem prepare_after_prefix_source_replay
-    (pub : Semantic.EmittedPublic) (hook : verifier.candidate.one_tx.Hook)
+    (pub : SourcePublic) (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize)
     (source : verifier.View × r1_wire.Prefix) (H : Oracle) :
     preparePackedAfterPrefix (dig H) pub () hook g source =
