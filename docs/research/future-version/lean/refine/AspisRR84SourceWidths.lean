@@ -94,7 +94,7 @@ def Signature (k : Kind) (a : Bytes) : Prop :=
   match k with
   | .leaf => octet a 0 = 16 ∧ a.length % 32 = 2
   | .node => octet a 0 = 18 ∧ a.length = 65
-  | .initial => octet a 0 = 85 ∧ octet a 13 = 82 ∧ octet a 32 = 65 ∧ 75 ≤ a.length
+  | .initial => octet a 0 = 85 ∧ octet a 13 = 82 ∧ octet a 32 = 84 ∧ 75 ≤ a.length
   | .reseed => octet a 0 = 85 ∧ a.length = 62
   | .semantic => octet a 32 = 0 ∧ a.length % 32 = 7
   | .opening => octet a 32 = 0 ∧ a.length % 32 = 6
@@ -143,7 +143,7 @@ theorem frame_signature {x : Public} {k : Kind} {a : Bytes}
   | advance s => simp [Signature,octet,Fixed.advanceInput,bytes_length,List.drop_append]
   | tagged tag tail width =>
     fin_cases tag <;> simp_all [Signature,octet,privateTag,privateTotal]
-  | publicDigest pub => exact pub
+  | publicDigest pub => exact ⟨pub.2,pub.1⟩
   | binding variant digest nonce pub =>
     have len := pub.1
     simp [Signature,octet,Fixed.precommitAddress,Fixed.contextBytes,bytes_length]
@@ -162,11 +162,9 @@ theorem frames_separate {x : Public} {k j : Kind} {a b : Bytes}
   exact different (signatures_separate k j a (frame_signature ha) (frame_signature hb))
 
 /-- Round83's five-byte diagnostic is outside ALL production leaf widths. -/
-theorem round83_inapplicable (t : Tree) :
-    ¬ SourceLeaf t { instanceId := 0, root := Round83.absorbedState,
-      position := 0, tag := 0, payload := [0,0,0,0,0],
-      salt := Round83.overlappingSalt, label := Round83.absorbedState } := by
-  cases t <;> simp [SourceLeaf,valueWidth]
+theorem round83_inapplicable (t : Tree) (l : Leaf) (five : l.payload.length = 5) :
+    ¬ SourceLeaf t l := by
+  cases t <;> simp_all [SourceLeaf,valueWidth]
 
 #print axioms semantic_multiple
 #print axioms opening_multiple
