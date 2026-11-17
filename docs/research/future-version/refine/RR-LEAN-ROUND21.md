@@ -5559,3 +5559,8 @@ Remaining blocker/next deliverable: the wallet generation-to-save event
 attachment W-INSTANCE-OWNERSHIP, then instantiate k and the coverage term.
 The endpoint and all round-41 source/Fixed obligations remain deferred.
 Status: target not yet established.
+
+Round 42 landing review: `review_landing.py` at 9d26893b1e0 against
+origin/future-version 3796282f065: 1/1 clean exit-0 and X20 compiles; no
+unsound additions, raised limits or out-of-scope paths. The retired bind-first
+check reports 0; the binding X20 check passes. See RR-LEAN-ROUND42-LANDING.json.
