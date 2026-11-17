@@ -2169,3 +2169,12 @@ manifest replay, Rust/SBF/runtime/adversarial/privacy suite ran. This is
 focused model evidence, not a coherent release replay. Landing review follows.
 
 Status: target not yet established.
+
+Round-27 source landing: `95ce607ca27`. Required
+`review_landing.py HEAD origin/future-version` exited 0: **4/4** committed Lean
+files have clean, hash-matched exit-0 compiles with corrected bind objects
+first. No outside-path edits, unsound constructs, raised limits, oversized
+blobs, co-author lines or exit-0 sorryAx entries. Historical failed draft
+output is retained. Full output: `RR-LEAN-ROUND27-LANDING.json`.
+This metadata-only addition changes no Lean source and does not establish the
+remaining sampler/verifier, KS, reuse or RR_honest joins.
