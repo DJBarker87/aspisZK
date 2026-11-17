@@ -73,6 +73,8 @@ theorem pinned_summed_header : AspisOneTx.acceptsSummed proofBytes = true := by
       change slice proofBytes 0 16 = segment000
       exact segmentRead000
     have he := congrArg (fun bs : Bytes => bs[8]?) h
+    have hc : segment000[8]? = some 2 := by rfl
+    rw [hc] at he
     simpa only [List.getElem?_take,show (8:Nat) < 16 by omega,ite_true] using he
   · change slice proofBytes 9 7 = List.replicate 7 0
     rw [← slice_slice proofBytes 0 16 9 7 (by omega),segmentRead000]
