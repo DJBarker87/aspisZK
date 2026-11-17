@@ -1,6 +1,8 @@
 import AspisMarkerCpiFold33
 import AspisPoolSeedCreationFrame
 import AspisPoolHandlerExactCalls
+import AspisPoolWriteKeyDisjoint
+import AspisPoolCopiedDeltaPhysical
 
 noncomputable section
 namespace AspisRefine.State.MarkerFold33
@@ -177,5 +179,52 @@ theorem marker_log_frame
 
 #print axioms marker_log_fields
 #print axioms marker_log_frame
+/-- Source planning and uniqueness put every prefix account outside the
+settlement writable set. Both absent and present plans are covered. -/
+theorem settlement_prefix_frame
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (execute : SignedCopyTwoSemantics)
+    (boundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo execute)
+    (u : InvocationPostState) (s : SignedInvocationPostState) (v : InvocationPostState)
+    (w : WriteDataPostState) (frame : AspisContracts.RuntimeCpi.poolFrame execute s)
+    (before : PhysicalAccountState)
+    (r after : processor.SolanaPoolCpiRuntimeV1)
+    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
+    (inputs : pair_forest.TerminalInputsV1)
+    (plannerMaster settlementMaster : solana_account_info.AccountInfo)
+    (start : Usize) (plan : Option vault.LegacyWithdrawalTransferPlanV1)
+    (unique : processor.require_unique_accounts accounts = .ok (.Ok ()))
+    (planned : pair_forest.plan_terminal_withdrawal_v1 program accounts plannerMaster inputs.master
+      inputs.request start inputs.hints = .ok (.Ok plan))
+    (calls : List (CallRecord processor.SolanaPoolCpiRuntimeV1))
+    (h : pair_forest.settle_terminal_withdrawal_v1 (logged solana) (r,[]) accounts settlementMaster start plan =
+      .ok (.Ok (),(after,calls))) :
+    ∀ i account, i.val < start.val → Slice.index_usize accounts i = .ok account →
+      fold u s v w before (calls.map Entry.pool) account.key = before account.key := by
+  cases plan with
+  | none =>
+    rw [settlement_none] at h
+    have he := congrArg (fun x => x.2.2) (Result.ok_injective h)
+    dsimp only at he
+    rw [← he]
+    exact fun _ _ _ _ => rfl
+  | some p =>
+    obtain ⟨_,pub,tokens,destination,vh,ht,hr,hd,hvh,identity⟩ :=
+      terminal_plan_calls program accounts plannerMaster inputs.master inputs.request start inputs.hints p planned
+    have writable := identity_plan_writable eqRow metas program plannerMaster.key destination
+      inputs.master.identity tokens pub.amount (some vh) p identity
+    obtain ⟨_,settleTokens,infos,back,poolBytes,a,b,settleRange,hInfos,hpoolBytes,hSourceCpi,delta⟩ :=
+      settle_withdrawal_calls_exact (logged solana) (r,[]) (after,calls) accounts settlementMaster start p h
+    obtain ⟨va,da,hva,hda,hvk,hdk⟩ := delta_account_keys eqRow settleTokens p _ _ delta
+    have prefixKeys := layout_prefix_token_disjoint eqRow accounts settleTokens start
+      (Usize.wrapping_add start 5#usize) va da unique settleRange hva hda
+    rw [hvk,hdk] at prefixKeys
+    intro i account hi ha
+    obtain ⟨hv,hd⟩ := prefixKeys i account hi ha
+    exact settlement_fold_frame execute boundary u s v w frame before r after accounts
+      settlementMaster start p writable calls h account.key hv hd
+
+#print axioms settlement_prefix_frame
 end AspisRefine.State.MarkerFold33
 end
