@@ -69,10 +69,6 @@ theorem common_read_agreement (a : Array U8 216#usize) :
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_common a =
       mapDecoded poolCommon poolPoolV1PaymentStatementFormatError
         (AspisX1.aspis_statement.pool_v1.payment_relation.decode_common a) := by
-  have unwrap_agreement {T : Type} (inst : core.marker.Copy T)
-      (value : core.result.Result T core.array.TryFromSliceError) :
-      AspisX2.aspis_statement.atomic_statement.unwrap_fixed_slice inst value =
-        AspisX1.aspis_statement.atomic_statement.unwrap_fixed_slice inst value := by rfl
   rw [mapDecoded_outer]
   simp only [AspisX1.aspis_statement.pool_v1.payment_relation.decode_common,
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_common,
@@ -117,7 +113,6 @@ theorem common_read_agreement (a : Array U8 216#usize) :
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_common.closure_1.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorPoolV1PaymentStatementFormatError.call_once,
     AspisX1.aspis_statement.pool_v1.payment_relation.decode_common.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorPoolV1PaymentStatementFormatError.call_once,
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_common.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorPoolV1PaymentStatementFormatError.call_once,
-    unwrap_agreement,
     digest_read_agreement,
     digest_canonical_agreement,
     mapDecoded_outer,
