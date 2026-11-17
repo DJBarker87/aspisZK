@@ -65,15 +65,15 @@ theorem seed_log_frame
     rw [he] at hr
     exact hr
   cases trace with
-  | create rt rt' copy amount i hi hc =>
+  | create rt rt' amount i hi hc =>
     exact seed_trace_frame createMeta allocateMeta assignMeta transferMeta execute post unsignedPost
       unsignedFrame signedFrame copyFrame before payer account base system seed size owner seeds
       [] i (.create amount i hi) (by simp) copy (copyCall _ _ i hc)
-  | allocate rt middle rt' copy a i ha hi hal hc =>
+  | allocate rt middle rt' a i ha hi hal hc =>
     exact seed_trace_frame createMeta allocateMeta assignMeta transferMeta execute post unsignedPost
       unsignedFrame signedFrame copyFrame before payer account base system seed size owner seeds
       [.signed a] i (.allocate a i ha hi) (by simpa using signedCall _ _ a hal) copy (copyCall _ _ i hc)
-  | fundAllocate rt funded allocated rt' copy deficit t a i ht ha hi hf hal hc =>
+  | fundAllocate rt funded allocated rt' deficit t a i ht ha hi hf hal hc =>
     apply seed_trace_frame createMeta allocateMeta assignMeta transferMeta execute post unsignedPost
       unsignedFrame signedFrame copyFrame before payer account base system seed size owner seeds
       [.unsigned t,.signed a] i (.fundAllocate deficit t a i ht ha hi) ?_ copy (copyCall _ _ i hc)

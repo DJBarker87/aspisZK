@@ -42,18 +42,18 @@ theorem terminalWrites_fold {R : Type}
       Slice.index_usize accounts layout.marker_index = .ok ma ∧
       fold u s v w before out = terminalWritePost w la pa ma le verified image pw
         (fold u s v w before initial) := by
-  unfold terminalWrites at h
-  obtain ⟨la,hla,h⟩ := bind_ok_inv _ _ _ h
-  unfold write emit at h
+  unfold terminalWrites write emit at h
   trace_steps h
   all_goals
     have he := Result.ok_injective h
     try casesm* _ × _
     cases he
+    try casesm* Unit
     simp_all only [Aeneas.Std.lift,Result.ok.injEq]
     have page := rootWrites_fold u s v w before _ _ _ _ (by assumption)
-    refine ⟨la,?_,?_,?_,?_,hla,?_,?_⟩
-    rotate_left 4
+    refine ⟨?_,?_,?_,?_,?_,?_,?_,?_⟩
+    rotate_left 5
+    · assumption
     · assumption
     · unfold terminalWritePost
       rw [fold_append,page]
