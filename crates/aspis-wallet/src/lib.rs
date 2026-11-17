@@ -1,6 +1,6 @@
 //! Status: target not yet established.
-//! Pre-release wallet core. There is deliberately no RPC or submission API:
-//! HW-SPEC conflicts with the pinned deposit/upload/ciphertext interfaces.
+//! Pre-release wallet submission core. HW-SPEC section 10 governs deposits
+//! and seed-derived uploads; release gates remain explicit.
 //! See WALLET-DESIGN.md. Retain all generated notes securely before funding;
 //! at-rest storage, compromised devices and device side channels are out of scope.
 #![forbid(unsafe_code)]
@@ -12,10 +12,13 @@ pub use envelope::*;
 #[path = "../../aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs"]
 pub mod ciphertext_carrier;
 pub mod delivery;
+pub mod deposit;
 pub mod ledger;
 pub mod notes;
 pub mod spend;
+pub mod submission;
 pub mod terminal;
+pub mod upload;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
@@ -41,7 +44,7 @@ impl Random for OsRandom {
     }
 }
 
-/// Explicit release blocker rather than a silently nonconforming upload path.
+/// Release remains blocked until every required path gate has complete evidence.
 pub fn broadcast_supported() -> Result<(), Error> {
     Err(Error::UnsupportedPinnedBroadcast)
 }

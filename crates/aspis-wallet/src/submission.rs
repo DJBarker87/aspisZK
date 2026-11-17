@@ -1,0 +1,515 @@
+//! Status: target not yet established. Effect boundaries for one-approval payment.
+use crate::{
+    delivery::{terminal_with_delivery, Delivery},
+    spend::ProofArtifact,
+    terminal::Deployment,
+    upload::SelectedUpload,
+    Error,
+};
+use solana_program::{
+    hash::Hash,
+    instruction::Instruction,
+    message::{v0, AddressLookupTableAccount, Message, VersionedMessage},
+    pubkey::Pubkey,
+};
+
+/// Finalized execution only. RPC timeout/unknown outcome is Err and retains all
+/// authority; callers reconcile it before any retry or cleanup.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Finalized {
+    Success,
+    Rejected,
+}
+
+/// A transport signs only the supplied instructions, with one explicit user
+/// approval for funding and ephemeral base signatures for the remaining path.
+/// execute_batch may submit writes concurrently, but returns only after every
+/// transaction is finalized. Implementations must retain public signed bytes
+/// and inspect all of them for unused-key disclosure in conformance tests.
+pub trait Rpc {
+    fn rent(&mut self, bytes: usize) -> Result<u64, Error>;
+    fn slot(&mut self) -> Result<u64, Error>;
+    fn wait_until_slot(&mut self, slot: u64) -> Result<(), Error>;
+    /// Persist public recovery instructions before any account can be funded.
+    fn retain_plan(&mut self, instructions: &[Instruction]) -> Result<(), Error>;
+    /// One approval covers funding and creation/extension of the used-only table.
+    fn approve_funding(
+        &mut self,
+        payer: Pubkey,
+        signer: &SelectedUpload,
+        instructions: &[Instruction],
+    ) -> Result<Finalized, Error>;
+    fn execute_batch(
+        &mut self,
+        batches: &[Vec<Instruction>],
+        signer: &SelectedUpload,
+        lookup: Option<&AddressLookupTableAccount>,
+    ) -> Result<Vec<Finalized>, Error>;
+    fn read_owned(&mut self, address: Pubkey, owner: Pubkey) -> Result<Vec<u8>, Error>;
+    fn balance(&mut self, address: Pubkey) -> Result<u64, Error>;
+    fn fee(&mut self, instructions: &[Instruction], payer: Pubkey) -> Result<u64, Error>;
+}
+
+/// Exactly serialized Solana transaction, with the base as sole signer. A v0
+/// table may contain only previously public identities and the used address.
+pub fn signed_transaction(
+    instructions: &[Instruction],
+    signer: &SelectedUpload,
+    blockhash: [u8; 32],
+    lookup: Option<&AddressLookupTableAccount>,
+) -> Result<Vec<u8>, Error> {
+    let message = if let Some(table) = lookup {
+        VersionedMessage::V0(
+            v0::Message::try_compile(
+                &signer.base(),
+                instructions,
+                core::slice::from_ref(table),
+                Hash::new_from_array(blockhash),
+            )
+            .map_err(|_| Error::InvalidBinding)?,
+        )
+    } else {
+        VersionedMessage::Legacy(Message::new_with_blockhash(
+            instructions,
+            Some(&signer.base()),
+            &Hash::new_from_array(blockhash),
+        ))
+    };
+    if message.header().num_required_signatures != 1
+        || message.static_account_keys()[0] != signer.base()
+    {
+        return Err(Error::InvalidBinding);
+    }
+    let bytes = message.serialize();
+    let mut wire = vec![1];
+    wire.extend_from_slice(&signer.sign(&bytes));
+    wire.extend_from_slice(&bytes);
+    if wire.len() > 1232 {
+        return Err(Error::InvalidBinding);
+    }
+    Ok(wire)
+}
+
+/// Upload after successful proving. There is no API accepting a failed prover
+/// result, an arbitrary key list, or modified request fields. The base is funded
+/// by one approval; the caller's explicit reserve bounds additional fees/rent.
+/// A finalized rejected terminal requires a fresh PreparedSpend::prove call.
+/// This function consumes the artifact, preventing accidental cached re-submit.
+#[allow(clippy::too_many_arguments)]
+pub fn submit(
+    rpc: &mut impl Rpc,
+    artifact: ProofArtifact,
+    deployment: &Deployment,
+    retained_payer: Pubkey,
+    verifier_checkpoint: Pubkey,
+    recipient: Option<Delivery<'_>>,
+    change: Delivery<'_>,
+    resources: &[Instruction],
+    reserve_lamports: u64,
+) -> Result<Finalized, Error> {
+    let signer = artifact.upload();
+    if retained_payer == signer.base() {
+        return Err(Error::InvalidBinding);
+    }
+    validate_resources(resources)?;
+    // Finish all pure validation before even asking for funding.
+    let pair = terminal_with_delivery(
+        &artifact,
+        deployment,
+        signer.base(),
+        verifier_checkpoint,
+        recipient,
+        change,
+        u16::try_from(resources.len()).map_err(|_| Error::InvalidBinding)?,
+    )?;
+    let mut terminal = resources.to_vec();
+    terminal.extend(pair);
+    #[allow(deprecated)]
+    use solana_program::address_lookup_table::instruction as alt;
+    let slot = rpc.slot()?;
+    let (create_table, table_key) = alt::create_lookup_table(signer.base(), retained_payer, slot);
+    let mut addresses = Vec::new();
+    for ix in &terminal {
+        for account in &ix.accounts {
+            if !account.is_signer && !addresses.contains(&account.pubkey) {
+                addresses.push(account.pubkey);
+            }
+        }
+    }
+    let lookup = AddressLookupTableAccount {
+        key: table_key,
+        addresses,
+    };
+    signed_transaction(&terminal, signer, [1; 32], Some(&lookup))?;
+    let writes = signer.writes(artifact.proof())?;
+    let rent = rpc.rent(artifact.proof().len())?;
+    let funding = rent
+        .checked_add(reserve_lamports)
+        .ok_or(Error::InvalidValue)?;
+    let create = signer.create(signer.base(), rent, artifact.proof().len())?;
+    #[allow(deprecated)]
+    let fund =
+        solana_program::system_instruction::transfer(&retained_payer, &signer.base(), funding);
+    let extend = alt::extend_lookup_table(
+        table_key,
+        signer.base(),
+        Some(retained_payer),
+        lookup.addresses.clone(),
+    );
+    rpc.retain_plan(core::slice::from_ref(&create))?;
+    if rpc.approve_funding(retained_payer, signer, &[fund, create_table, extend])?
+        != Finalized::Success
+    {
+        return Err(Error::Failed);
+    }
+    // A newly extended address cannot be loaded in the extension's own slot.
+    let activated = rpc.slot()?.checked_add(1).ok_or(Error::Failed)?;
+    rpc.wait_until_slot(activated)?;
+    require_success(rpc.execute_batch(&[vec![create]], signer, None)?, 1)?;
+    let batches: Vec<_> = writes.into_iter().map(|ix| vec![ix]).collect();
+    require_success(rpc.execute_batch(&batches, signer, None)?, batches.len())?;
+    if rpc.read_owned(signer.address(), signer.program())? != artifact.proof() {
+        return Err(Error::Failed);
+    }
+    let result = rpc.execute_batch(&[terminal], signer, Some(&lookup))?;
+    if result.len() != 1 {
+        return Err(Error::Failed);
+    }
+    // Known finalized result: selected proof can be safely closed in either case.
+    // On any ambiguous transport error above, retain the base and funded account.
+    require_success(rpc.execute_batch(&[vec![signer.close()]], signer, None)?, 1)?;
+    if rpc.balance(signer.address())? != 0 {
+        return Err(Error::Failed);
+    }
+    require_success(
+        rpc.execute_batch(
+            &[vec![alt::deactivate_lookup_table(table_key, signer.base())]],
+            signer,
+            None,
+        )?,
+        1,
+    )?;
+    let deactivated = rpc.slot()?;
+    rpc.wait_until_slot(deactivated.checked_add(514).ok_or(Error::Failed)?)?;
+    require_success(
+        rpc.execute_batch(
+            &[vec![alt::close_lookup_table(
+                table_key,
+                signer.base(),
+                retained_payer,
+            )]],
+            signer,
+            None,
+        )?,
+        1,
+    )?;
+    if rpc.balance(table_key)? != 0 {
+        return Err(Error::Failed);
+    }
+    let balance = rpc.balance(signer.base())?;
+    #[allow(deprecated)]
+    let provisional =
+        solana_program::system_instruction::transfer(&signer.base(), &retained_payer, balance);
+    let fee = rpc.fee(core::slice::from_ref(&provisional), signer.base())?;
+    let refund = balance.checked_sub(fee).ok_or(Error::Failed)?;
+    #[allow(deprecated)]
+    let transfer =
+        solana_program::system_instruction::transfer(&signer.base(), &retained_payer, refund);
+    require_success(rpc.execute_batch(&[vec![transfer]], signer, None)?, 1)?;
+    if rpc.balance(signer.base())? != 0 {
+        return Err(Error::Failed);
+    }
+    Ok(result[0])
+}
+fn require_success(results: Vec<Finalized>, count: usize) -> Result<(), Error> {
+    if results.len() != count || results.iter().any(|x| *x != Finalized::Success) {
+        return Err(Error::Failed);
+    }
+    Ok(())
+}
+
+/// Only canonical compute-unit/heap resource instructions may precede ASC8.
+/// Arbitrary instructions would enlarge the observable honest-wallet transcript.
+pub fn validate_resources(resources: &[Instruction]) -> Result<(), Error> {
+    let budget = solana_program::pubkey!("ComputeBudget111111111111111111111111111111");
+    let mut seen = [false; 3];
+    for ix in resources {
+        if ix.program_id != budget || !ix.accounts.is_empty() || ix.data.len() != 5 {
+            return Err(Error::InvalidBinding);
+        }
+        let tag = usize::from(ix.data[0]);
+        if tag != 1 && tag != 2 {
+            return Err(Error::InvalidBinding);
+        }
+        if seen[tag] {
+            return Err(Error::InvalidBinding);
+        }
+        seen[tag] = true;
+        let value = u32::from_le_bytes(
+            ix.data[1..5]
+                .try_into()
+                .map_err(|_| Error::InvalidBinding)?,
+        );
+        if (tag == 1 && (!(32768..=262144).contains(&value) || value % 1024 != 0))
+            || (tag == 2 && !(1..=1_400_000).contains(&value))
+        {
+            return Err(Error::InvalidBinding);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{envelope::ViewingSecretKeyV1, notes::generate_note};
+    use aspis_core::field::M31;
+    use aspis_statement::pool_v1::*;
+    struct Mock {
+        trace: Vec<Vec<u8>>,
+        proof: Vec<u8>,
+        proof_address: Pubkey,
+        base: Pubkey,
+        proof_balance: u64,
+        base_balance: u64,
+        terminal: Finalized,
+        corrupt: bool,
+        uncertain: bool,
+        approvals: usize,
+    }
+    impl Rpc for Mock {
+        fn slot(&mut self) -> Result<u64, Error> {
+            Ok(100)
+        }
+        fn wait_until_slot(&mut self, _: u64) -> Result<(), Error> {
+            Ok(())
+        }
+        fn retain_plan(&mut self, _: &[Instruction]) -> Result<(), Error> {
+            Ok(())
+        }
+        fn rent(&mut self, _: usize) -> Result<u64, Error> {
+            Ok(10000)
+        }
+        fn approve_funding(
+            &mut self,
+            _: Pubkey,
+            s: &SelectedUpload,
+            ixs: &[Instruction],
+        ) -> Result<Finalized, Error> {
+            self.approvals += 1;
+            self.base = s.base();
+            self.base_balance = 1_000_000;
+            // The real approval has two signatures; retain its entire serialized
+            // message for unused-key inspection without inventing a payer secret.
+            self.trace.push(
+                Message::new_with_blockhash(
+                    ixs,
+                    Some(
+                        &ixs.first()
+                            .map(|i| i.accounts[0].pubkey)
+                            .unwrap_or(s.base()),
+                    ),
+                    &Hash::new_from_array([1; 32]),
+                )
+                .serialize(),
+            );
+            Ok(Finalized::Success)
+        }
+        fn execute_batch(
+            &mut self,
+            batches: &[Vec<Instruction>],
+            s: &SelectedUpload,
+            lookup: Option<&AddressLookupTableAccount>,
+        ) -> Result<Vec<Finalized>, Error> {
+            let mut results = Vec::new();
+            for batch in batches {
+                self.trace
+                    .push(signed_transaction(batch, s, [1; 32], lookup)?);
+                let mut result = Finalized::Success;
+                for ix in batch {
+                    if ix.program_id == s.program() && ix.data[0] == 2 {
+                        self.proof_balance = 0;
+                    } else if ix.data.starts_with(b"ASQ8") {
+                        if self.uncertain {
+                            return Err(Error::Failed);
+                        }
+                        result = self.terminal;
+                    } else if ix.program_id == Pubkey::default()
+                        && ix.data.starts_with(&2u32.to_le_bytes())
+                    {
+                        self.base_balance = 0;
+                    }
+                }
+                results.push(result);
+            }
+            Ok(results)
+        }
+        fn read_owned(&mut self, _: Pubkey, _: Pubkey) -> Result<Vec<u8>, Error> {
+            if self.corrupt {
+                Ok(vec![0])
+            } else {
+                Ok(self.proof.clone())
+            }
+        }
+        fn balance(&mut self, a: Pubkey) -> Result<u64, Error> {
+            Ok(if a == self.proof_address {
+                self.proof_balance
+            } else if a == self.base {
+                self.base_balance
+            } else {
+                0
+            })
+        }
+        fn fee(&mut self, _: &[Instruction], _: Pubkey) -> Result<u64, Error> {
+            Ok(5000)
+        }
+    }
+    fn fixture() -> (
+        ProofArtifact,
+        Deployment,
+        crate::NoteOpeningV1,
+        crate::ViewingPublicKeyV1,
+        Mock,
+    ) {
+        let d = Deployment {
+            pool: Pubkey::new_from_array([1; 32]),
+            mint: Pubkey::new_from_array([2; 32]),
+            registry: Pubkey::new_from_array([3; 32]),
+            entry: Pubkey::new_from_array([4; 32]),
+            verifier: Pubkey::new_from_array([5; 32]),
+            token_program: Pubkey::new_from_array([6; 32]),
+        };
+        let note = generate_note(100, 77).unwrap();
+        let request = PoolV1PairForestTerminalRequestV1 {
+            verifier_profile: [10; 32],
+            verifier_release: [11; 32],
+            pool_program: d.pool.to_bytes(),
+            public: PoolV1PairForestTerminalPaymentV1::Withdrawal(PoolV1WithdrawalPublicV1 {
+                pool: aspis_pool::pool_v1_pair_forest_master_address(&d.pool, &d.mint)
+                    .0
+                    .to_bytes(),
+                deployment_domain: [7; 32],
+                anchor_sequence: 1,
+                anchor_root: [M31(8); 8],
+                nullifier: [M31(9); 8],
+                asset_id: M31(77),
+                amount: 100,
+                destination_token_account: [12; 32],
+                change_commitment: note.commitment(),
+            }),
+        };
+        let proof = vec![42; 1701];
+        let artifact = crate::spend::test_artifact(request, proof.clone());
+        let mock = Mock {
+            trace: Vec::new(),
+            proof,
+            proof_address: artifact.upload().address(),
+            base: artifact.upload().base(),
+            proof_balance: 10000,
+            base_balance: 0,
+            terminal: Finalized::Success,
+            corrupt: false,
+            uncertain: false,
+            approvals: 0,
+        };
+        let pk = ViewingSecretKeyV1::from_bytes([13; 32])
+            .unwrap()
+            .public_key()
+            .unwrap();
+        (
+            artifact,
+            d,
+            NoteOpeningV1::new(*note.opening().owner_key(), 100, 77, *note.opening().salt())
+                .unwrap(),
+            pk,
+            mock,
+        )
+    }
+    use crate::NoteOpeningV1;
+    fn run(
+        mock: &mut Mock,
+        artifact: ProofArtifact,
+        d: &Deployment,
+        n: &NoteOpeningV1,
+        k: &crate::ViewingPublicKeyV1,
+    ) -> Result<Finalized, Error> {
+        submit(
+            mock,
+            artifact,
+            d,
+            Pubkey::new_from_array([14; 32]),
+            Pubkey::new_from_array([15; 32]),
+            None,
+            Delivery {
+                opening: n,
+                viewing_key: k,
+            },
+            &[],
+            1_000_000,
+        )
+    }
+    #[test]
+    fn b1_submission_one_approval_upload_readback_terminal_close_refund() {
+        let (a, d, n, k, mut m) = fixture();
+        assert_eq!(run(&mut m, a, &d, &n, &k), Ok(Finalized::Success));
+        assert_eq!(m.approvals, 1);
+        assert_eq!(m.proof_balance, 0);
+        assert_eq!(m.base_balance, 0);
+        assert!(m.trace.iter().any(|b| b.windows(4).any(|w| w == b"ASC8")));
+        assert!(m.trace.iter().any(|b| b.windows(4).any(|w| w == b"ASQ8")));
+        // The fixture's synthetic proof is split into three parallelizable writes.
+        assert_eq!(m.trace.len(), 10);
+    }
+    #[test]
+    fn r2_bad_binding_is_empty_public_transcript() {
+        let (a, mut d, n, k, mut m) = fixture();
+        d.pool = Pubkey::new_from_array([99; 32]);
+        assert_eq!(run(&mut m, a, &d, &n, &k), Err(Error::InvalidBinding));
+        assert!(m.trace.is_empty());
+        assert_eq!(m.approvals, 0);
+    }
+    #[test]
+    fn b1_corrupt_readback_never_submits_terminal_and_retains_authority() {
+        let (a, d, n, k, mut m) = fixture();
+        m.corrupt = true;
+        assert_eq!(run(&mut m, a, &d, &n, &k), Err(Error::Failed));
+        assert!(!m.trace.iter().any(|b| b.windows(4).any(|w| w == b"ASQ8")));
+        assert_eq!(m.proof_balance, 10000);
+    }
+    #[test]
+    fn p1_finalized_rejection_refunds_but_unknown_outcome_retains() {
+        let (a, d, n, k, mut m) = fixture();
+        m.terminal = Finalized::Rejected;
+        assert_eq!(run(&mut m, a, &d, &n, &k), Ok(Finalized::Rejected));
+        assert_eq!(m.proof_balance, 0);
+        let (a, d, n, k, mut m) = fixture();
+        m.uncertain = true;
+        assert_eq!(run(&mut m, a, &d, &n, &k), Err(Error::Failed));
+        assert_eq!(m.proof_balance, 10000);
+        assert_ne!(m.base_balance, 0);
+    }
+    #[test]
+    fn b1_only_resource_instructions_precede_delivery() {
+        let b = solana_program::pubkey!("ComputeBudget111111111111111111111111111111");
+        let good = Instruction {
+            program_id: b,
+            accounts: vec![],
+            data: [vec![2], 1_400_000u32.to_le_bytes().to_vec()].concat(),
+        };
+        assert_eq!(validate_resources(core::slice::from_ref(&good)), Ok(()));
+        assert!(validate_resources(&[good.clone(), good.clone()]).is_err());
+        let mut bad = good.clone();
+        bad.program_id = Pubkey::new_unique();
+        assert!(validate_resources(&[bad]).is_err());
+        let mut bad = good.clone();
+        bad.data[0] = 3;
+        assert!(validate_resources(&[bad]).is_err());
+        let mut bad = good;
+        bad.accounts
+            .push(solana_program::instruction::AccountMeta::new(
+                Pubkey::new_unique(),
+                false,
+            ));
+        assert!(validate_resources(&[bad]).is_err());
+    }
+}

@@ -230,6 +230,16 @@ mod tests {
         );
     }
     #[test]
+    fn k3_no_lane_conditioning_on_first_draws() {
+        for start in [1, 17, 1025, 2049] {
+            let mut rng = Draws { next: start, calls: 0, fail: false };
+            let note = generate_with(&mut rng, 100, 77).unwrap();
+            assert_eq!(note.nullifier_key[0], M31(start));
+            assert_eq!(rng.calls, 16, "unconditioned fixture must use its first salt");
+            assert_eq!(aspis_statement::decode_digest_canonical(note.opening.salt()).unwrap()[0], M31(start + 8));
+        }
+    }
+    #[test]
     fn k2_full_31_bit_law_rejection() {
         assert_eq!(canonical_draw(P.to_le_bytes()), None);
         assert_eq!(canonical_draw((P - 1).to_le_bytes()), Some(M31(P - 1)));

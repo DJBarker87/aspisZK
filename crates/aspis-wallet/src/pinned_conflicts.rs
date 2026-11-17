@@ -1,5 +1,4 @@
-//! Status: target not yet established. Counterexamples to simultaneous spec
-//! compliance, retained as regression tests; these are not conformance passes.
+//! Status: target not yet established. Pinned ABI conformance regressions.
 use aspis_core::field::M31;
 use aspis_pool::{
     decode_pair_forest_deposit_instruction_v1, encode_pair_forest_deposit_instruction_v1,
@@ -8,7 +7,7 @@ use aspis_pool::{
 use aspis_statement::{encode_digest_canonical, pool_v1::*};
 
 #[test]
-fn pinned_deposit_publishes_opening_despite_k5() {
+fn k5_prime_pinned_deposit_publishes_opening() {
     let owner_key = [M31(123); 8];
     let salt = [M31(456); 8];
     let request = DepositRequestV1 {
@@ -26,7 +25,7 @@ fn pinned_deposit_publishes_opening_despite_k5() {
 }
 
 #[test]
-fn pinned_upload_requires_seed_address_despite_raw_e1_prime() {
+fn e1_double_prime_pinned_upload_requires_seed_address() {
     let source = include_str!("../../../programs/aspis-upload/src/lib.rs");
     assert!(source.contains("Pubkey::create_with_seed(base.key, seed, program_id)"));
     assert!(source.contains("if target.key != &expected"));

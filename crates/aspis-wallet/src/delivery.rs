@@ -18,7 +18,7 @@ pub struct Delivery<'a> {
 
 /// Exact ordered pair [ASC8, ASQ8]. `ordinal` is the number of instructions
 /// preceding this pair (for example compute-budget instructions). No stage-1
-/// transaction is constructed. Submission remains blocked by the upload ABI.
+/// transaction is constructed. Upload/submission is handled by submission.rs.
 #[allow(clippy::too_many_arguments)]
 pub fn terminal_with_delivery(
     artifact: &ProofArtifact,

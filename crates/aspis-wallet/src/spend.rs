@@ -2,7 +2,8 @@
 use crate::{
     ledger::DeviceLedger,
     notes::{accepted_commitment, positive_value},
-    Error, OsRandom, Random,
+    upload::{CallKeys, RetainBase, SelectedUpload},
+    Error,
 };
 use aspis_r1_cost_probe::RealR1_client;
 use aspis_statement::pool_v1::*;
@@ -86,11 +87,17 @@ impl PreparedSpend {
     /// One explicit fresh Prove_h invocation, including after a chain failure.
     /// Failures consume budget too. No mutable public-field access and no RPC.
     /// The returned artifact cannot be rebound to another request.
-    pub fn prove(&mut self, ledger: &DeviceLedger) -> Result<ProofArtifact, Error> {
+    pub fn prove(
+        &mut self,
+        ledger: &DeviceLedger,
+        upload_program: solana_program::pubkey::Pubkey,
+        retain: &mut impl RetainBase,
+    ) -> Result<ProofArtifact, Error> {
         charge_call(&mut self.remaining_calls)?;
         self.calls += 1;
         let path = ledger.checked_path()?;
-        let keys = fresh_nonce_keys(&mut OsRandom)?;
+        let call = CallKeys::fresh(upload_program, retain)?;
+        let keys = call.keys;
         // Public is constructed directly from this compilation, never supplied
         // independently by a caller (the pinned entry's binding obligation).
         use aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public;
@@ -110,6 +117,7 @@ impl PreparedSpend {
             self.compiled.public_statement.live_snapshot.next_pair_index,
             keys,
             result,
+            call,
         )
     }
 }
@@ -121,30 +129,19 @@ pub fn charge_call(remaining: &mut u32) -> Result<(), Error> {
     *remaining -= 1;
     Ok(())
 }
-fn fresh_nonce_keys(rng: &mut impl Random) -> Result<[[u8; 32]; 8], Error> {
-    let mut keys = [[0; 32]; 8];
-    for key in &mut keys {
-        rng.fill(key)?;
-    }
-    // Collision is an abort, never a key-dependent resampling loop. Cross-call
-    // reservations are checked by the pinned durable ledger before proving.
-    for i in 0..8 {
-        if keys[i] == [0; 32] || keys[..i].contains(&keys[i]) {
-            return Err(Error::Failed);
-        }
-    }
-    Ok(keys)
-}
 
 pub struct ProofArtifact {
     request: PoolV1PairForestTerminalRequestV1,
     proof: Vec<u8>,
-    used_key: [u8; 32],
+    upload: SelectedUpload,
     next_pair_index: u64,
 }
 impl ProofArtifact {
     pub fn request(&self) -> &PoolV1PairForestTerminalRequestV1 {
         &self.request
+    }
+    pub fn upload(&self) -> &SelectedUpload {
+        &self.upload
     }
     pub fn proof(&self) -> &[u8] {
         &self.proof
@@ -153,7 +150,7 @@ impl ProofArtifact {
         self.next_pair_index
     }
     pub fn used_key(&self) -> [u8; 32] {
-        self.used_key
+        self.upload.address().to_bytes()
     }
 }
 fn project_publication(
@@ -161,6 +158,7 @@ fn project_publication(
     next_pair_index: u64,
     keys: [[u8; 32]; 8],
     result: RealR1_client::Publication,
+    call: CallKeys,
 ) -> Result<ProofArtifact, Error> {
     if result.attempts == 0
         || result.attempts > 8
@@ -173,30 +171,19 @@ fn project_publication(
         request,
         next_pair_index,
         proof: result.proof,
-        used_key: keys[result.selected_account_index],
+        upload: {
+            let selected = call.select(result.selected_account_index)?;
+            if selected.address().to_bytes() != keys[result.selected_account_index] {
+                return Err(Error::InvalidPublication);
+            }
+            selected
+        },
     })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    struct Keys {
-        n: u8,
-        repeat: bool,
-        fail: bool,
-    }
-    impl Random for Keys {
-        fn fill(&mut self, out: &mut [u8]) -> Result<(), Error> {
-            if self.fail {
-                return Err(Error::Failed);
-            }
-            out.fill(self.n);
-            if !self.repeat {
-                self.n += 1;
-            }
-            Ok(())
-        }
-    }
     fn request() -> PoolV1PairForestTerminalRequestV1 {
         use aspis_core::field::M31;
         PoolV1PairForestTerminalRequestV1 {
@@ -233,11 +220,17 @@ mod tests {
     }
     #[test]
     fn b3_unused_keys_order_and_audit_not_projected() {
-        let keys = core::array::from_fn(|i| [i as u8 + 10; 32]);
         for attempts in [1, 2, 8] {
-            let artifact =
-                project_publication(request(), 20, keys, publication(attempts, attempts - 1))
-                    .unwrap();
+            let call = crate::upload::test_call();
+            let keys = call.keys;
+            let artifact = project_publication(
+                request(),
+                20,
+                keys,
+                publication(attempts, attempts - 1),
+                call,
+            )
+            .unwrap();
             assert_eq!(artifact.used_key(), keys[attempts - 1]);
             assert_eq!(artifact.proof(), &[42; 8]);
             assert_eq!(*artifact.request(), request());
@@ -247,43 +240,34 @@ mod tests {
     fn r1_invalid_attempt_counts_have_no_artifact() {
         let keys = [[9; 32]; 8];
         for (count, index) in [(0, 0), (9, 8), (2, 0), (1, 8)] {
-            assert!(project_publication(request(), 0, keys, publication(count, index)).is_err());
+            assert!(project_publication(
+                request(),
+                0,
+                keys,
+                publication(count, index),
+                crate::upload::test_call()
+            )
+            .is_err());
         }
-    }
-    #[test]
-    fn e1_e1_prime_independent_keys() {
-        let keys = fresh_nonce_keys(&mut Keys {
-            n: 1,
-            repeat: false,
-            fail: false,
-        })
-        .unwrap();
-        for i in 0..8 {
-            assert_eq!(keys[i], [i as u8 + 1; 32]);
-        }
-    }
-    #[test]
-    fn e1_reuse_aborts_without_retry() {
-        assert!(fresh_nonce_keys(&mut Keys {
-            n: 1,
-            repeat: true,
-            fail: false
-        })
-        .is_err());
-    }
-    #[test]
-    fn r2_rng_failure_has_no_artifact() {
-        assert!(fresh_nonce_keys(&mut Keys {
-            n: 1,
-            repeat: false,
-            fail: true
-        })
-        .is_err());
     }
     #[test]
     fn p1_explicit_finite_budget() {
         let mut calls = 1;
         assert_eq!(charge_call(&mut calls), Ok(()));
         assert_eq!(charge_call(&mut calls), Err(Error::ReproofLimit));
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn test_artifact(
+    request: PoolV1PairForestTerminalRequestV1,
+    proof: Vec<u8>,
+) -> ProofArtifact {
+    let call = crate::upload::test_call();
+    ProofArtifact {
+        request,
+        proof,
+        upload: call.select(3).unwrap(),
+        next_pair_index: 20,
     }
 }
