@@ -68,3 +68,13 @@ The first rho attempt lacked an OraclePortSelectedDraft open; adding it fixed na
 The latest merged future-version has not landed SemBFact_evaluate_with_selectors. The exact hsem is proved conditional on its exact shape, and the public digest is already instantiated. The next concrete deliverable is to import and instantiate the SEM-B copy theorem once it lands, yielding hsem with only the four named library contracts. No Context/allocation-success surrogate was added while waiting. Complete security and release-artifact closure remain outside this result.
 
 Status: target not yet established.
+
+## Closing landing review
+
+Proof/source commit: `94882d03ab6`. All FINAL.json hashes identify the identical Lean files in that commit; per-attempt launch-parent revisions remain recorded without rewriting history. Maximum accepted final-source peak RSS is 4,531,748 KiB. The focused final audit is the sole final import/axioms audit; no unchanged compile was repeated after recording this review.
+
+From `/Users/dominic/ZK/.worktrees/future-version`, ran `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py 94882d03ab6`: exit 0. Trial merged tree `748ccd99e147`. All twenty changes are additions inside the two permitted directories. All twelve Lean files have recorded hashes, clean exit-0 compiles and bind-first evidence; all “without” lists are empty. No unsound construct, raised limit, co-author line or trial merge conflict. Largest blob 442,985 bytes. The review histogram includes retained failed-attempt diagnostics; FINAL/AXIOMS select only clean accepted evidence, and no exit-zero entry on a committed source shows sorryAx.
+
+Final origin refresh still has no landed declaration of SemBFact_evaluate_with_selectors. Its exact implementation shape is the sole remaining source-refinement hypothesis of hsem_with_library_digest, alongside the four named contracts. Importing and instantiating that theorem is the next deliverable when it lands. This closing record changes no proof or environment.
+
+Status: target not yet established.
