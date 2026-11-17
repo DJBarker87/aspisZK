@@ -108,6 +108,13 @@ theorem afterstate_encode_transport
     AspisX1.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1.match_1,
     AspisX2.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1.match_1]
   repeat' (first | codec_reduce | codec_simp | codec_transport | codec_bind | codec_pure | codec_cases | codec_split | codec_pair)
+  run_tac do
+    let t ← Lean.Elab.Tactic.getMainTarget
+    if let some (_,l,r) := t.eq? then
+      Lean.logInfo m!"HEADS {l.getAppFn.constName?} {r.getAppFn.constName?}"
+      if let some last := r.getAppArgs.back? then
+        Lean.logInfo m!"ARGHEAD {last.getAppFn.constName?}"
+
 
 open AspisX1 aspis_statement.pool_v1.pair_forest_terminal in
 /-- The result validator derives its nonzero bindings and exact canonical output lane. -/
