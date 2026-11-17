@@ -1,4 +1,5 @@
 import AspisPaymentResultValidation
+import AspisPoolRequestDecode
 import contracts.CoreArraySliceOps_poolSliceArrayNe
 
 set_option autoImplicit false
@@ -60,7 +61,7 @@ theorem result_decode_wire
       hmaster,hlane,hnull,hast,
       POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC,POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
       aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
-      transition_kind,h32,RESULT_MASTER_OFFSET,RESULT_SELECTED_LANE_OFFSET,
+      transition_transfer,transition_withdrawal,h32,RESULT_MASTER_OFFSET,RESULT_SELECTED_LANE_OFFSET,
       RESULT_NULLIFIER_OFFSET,RESULT_AFTERSTATE_OFFSET]
 
 /-- Every successful verifier encoding decodes to the total field translation in the Pool. -/
