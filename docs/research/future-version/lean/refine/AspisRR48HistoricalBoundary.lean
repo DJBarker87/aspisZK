@@ -34,7 +34,7 @@ theorem unchecked_historical_receipt (x : Public) (t : Tree) (l : Leaf) (v : Sta
       SEvent.erase,PVSim.Round23.step,eventReads,readOne,frameAddress,Leaf.address]
   have tableeq : (runPrefix x (singleton t l v)).history.table l.address = some v := by
     simp [singleton,runPrefix,replayFrom,Provenance.advance,empty,execute,SRun.erase,
-      SEvent.erase,PVSim.Round23.step,eventReads,readOne,completeEntry,frameAddress,Leaf.address]
+      SEvent.erase,PVSim.Round23.step,eventReads,readOne,Repaired.completeEntry,frameAddress,Leaf.address]
   refine ⟨?_,logeq,tableeq,?_,?_,?_⟩
   · exact ⟨[],[],⟨[],[.commit t l v false false (v,[])],none⟩,[],[],v,
       false,false,(v,[]),rfl,rfl,rfl,rfl⟩
