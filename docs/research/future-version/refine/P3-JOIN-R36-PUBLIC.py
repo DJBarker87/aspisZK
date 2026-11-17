@@ -82,6 +82,8 @@ theorem pinned_public_parse : SemanticPublicWire.parsePublic publicBytes = some 
 #print axioms pinned_public_parse
 end AspisRefine.Pinned
 '''
+atoms=re.findall(r'def (publicEncodingAtom[0-9]+) :',s)
+s=s.replace('with_unfolding_all simpa only [publicEncoding,List.append_assoc]', 'simpa only [publicEncoding,'+','.join(atoms)+',List.append_assoc]')
 p=out/'AspisPinnedPublicParse.lean'
 if check:assert p.read_text()==s
 else:p.write_text(s)
