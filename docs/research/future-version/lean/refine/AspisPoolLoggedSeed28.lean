@@ -71,7 +71,7 @@ theorem seed_trace_log {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     obtain ⟨ha,hl⟩ := appendCall_inv r m l lm _ _ _ ac
     obtain ⟨hs,ho⟩ := appendCall_inv m s lm o _ _ _ sc
     refine ⟨_,?_,.allocate r m s copy allocate assign ab sb ha hs⟩
-    simp only [ho,hl,List.append_assoc,List.singleton_append,List.nil_append]
+    simp only [ho,hl,List.append_assoc,List.cons_append,List.nil_append]
   | fundAllocate funded allocated _ _ deficit transfer allocate assign tb ab sb tc ac sc =>
     rcases initial with ⟨r,l⟩
     rcases funded with ⟨f,lf⟩
@@ -82,7 +82,7 @@ theorem seed_trace_log {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     obtain ⟨ha,hla⟩ := appendCall_inv f a lf la _ _ _ ac
     obtain ⟨hs,ho⟩ := appendCall_inv a s la o _ _ _ sc
     refine ⟨_,?_,.fundAllocate r f a s copy deficit transfer allocate assign tb ab sb ht ha hs⟩
-    simp only [ho,hla,hlf,List.append_assoc,List.singleton_append,List.nil_append]
+    simp only [ho,hla,hlf,List.append_assoc,List.cons_append,List.nil_append]
 
 /-- The clone contract is exactly the existing row used by seed_creation_calls;
 logging/simulation itself needs no such contract. -/
