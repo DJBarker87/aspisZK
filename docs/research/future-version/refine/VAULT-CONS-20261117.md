@@ -1876,3 +1876,12 @@ Ruling, a HYBRID route that minimises new trust:
 This needs no general raw-occurrence form of RuntimeFaithful31, only the narrow nested case.
 Round 15, ONE deliverable: (A) and (B), giving the custody exclusion and conservation per root, then composed over a committed transaction. Pending, named: RuntimeOwnerChange8, RuntimeCpiExact13 (if still needed; say whether (A)/(B) avoid it), RuntimePoolNestedNoCpi14, EntryOwner, RuntimeAtomic6.
 Status: target not yet established.
+
+## Amendment to the round-14 ruling, part (B) (zk-11, 17 November 2026, after the other lead's review)
+
+The first round-15 run was stopped before writing anything, so nothing was committed. Part (B) is amended. "A nested Pool invocation makes no CPI" is a fact about OUR code, so it must be PROVED, not assumed. Route:
+- the emitted nested gate (nested_no_calls11), with the stack height delivered by the ADOPTED RuntimeStackHeight (Pool trust-map row 66) and SdkConstant (row 30), gives an EMPTY computed log at a non-top stack height;
+- the ADOPTED RuntimeFaithful31 endpoint form at that nested Pool invocation then gives post = fold(empty, pre) = pre, so the Pool subtree changes nothing net;
+- by the PDA-signer origin (iii), any PDA-authorised effect lies INSIDE such a Pool subtree, including forwarded descendants. So no PDA-authorised net vault debit occurs under a non-Pool root.
+A trust row is a FALLBACK only, and only naming the exact uncovered path. That applies if the gate does not cover every path, if the stack height is not delivered by an adopted row, or if RuntimeFaithful31 does not apply to nested invocations.
+Status: target not yet established.
