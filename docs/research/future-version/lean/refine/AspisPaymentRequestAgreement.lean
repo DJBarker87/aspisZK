@@ -59,6 +59,7 @@ theorem request_read_agreement
     AspisX1.P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1.call_once,
     AspisX2.P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1.call_once]
   codec_walk
+  all_goals (rw [mapOuter_bind]; codec_walk)
 
 #print axioms request_read_agreement
 end AspisRefine.Payment.Codecs
