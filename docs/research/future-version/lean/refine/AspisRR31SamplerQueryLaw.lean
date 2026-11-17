@@ -53,6 +53,21 @@ theorem sampler_public_free (sample : Nat → Seed → Program Bytes State (Publ
     SamplerOracleFree (fun i s => publicOnly (sample i s)) := by
   intro i s H; rw [sampler_public_log]; exact free i s H
 
+theorem sampler_public_cap (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (c : Nat) (cap : SamplerQueryCap sample c) :
+    SamplerQueryCap (fun i s => publicOnly (sample i s)) c := by
+  intro i s H
+  rw [sampler_public_log]
+  exact cap i s H
+
+theorem sampler_zero_cap_violates (a : Bytes) (o : O) :
+    ¬ SamplerQueryCap (fun (_ : Nat) (_ : Unit) => .ask a (fun _ => .done o)) 0 := by
+  intro cap
+  exact sampler_query_violates a o ((sampler_free_iff_cap_zero _).mpr cap)
+
+#print axioms sampler_public_cap
+#print axioms sampler_zero_cap_violates
+
 def originWork (origin : Origin) (H : Bytes → State) (P : Trace Tape O) : Nat :=
   AspisRR.MarkedMass.work H (mark (choose origin) P)
 

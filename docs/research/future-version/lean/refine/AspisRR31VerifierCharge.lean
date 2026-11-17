@@ -104,7 +104,7 @@ theorem verifier_campaign_mass (D : LiteralByteProtocol.Decoder)
       (fun vh => AspisRR.VerifierPrefix.score (finalTable emptyTable (eval H P).1,vh.2.log))
     dsimp only [finalTable] at law ⊢
     rw [law]
-    simpa only [AspisRR.VerifierPrefix.score, List.nil_append] using
+    simpa only [AspisRR.VerifierPrefix.score, List.nil_append, finalTable] using
       verifier_full_mass D (eval H P).2 (finalTable emptyTable (eval H P).1)
   simpa only [lazyMean_const] using bound
 
