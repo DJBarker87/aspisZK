@@ -8,7 +8,7 @@ namespace AspisRR.Round37
 open FS FS2 R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
-open AspisV8R19.CausalFirstHitUnionBound
+open AspisV8R19.CausalFirstHitUnionBound AspisV8R19.OracleResampling
 open AspisRR.Repaired AspisRR.VisitTrace AspisRR.KSSelectedScan
 open AspisRR.FinalTranscriptClassifier
 open AspisR1 OraclePortStoredExperimentC4
@@ -125,10 +125,13 @@ theorem freshKS_simulator_mass (iv : State) (Q n c : Nat)
   intro H
   rw [eval_observe]
   unfold HonestIdeal.coinScore
-  rw [← HonestIdeal.mean_const (indicator
+  rw [← mean_const (indicator
     (FreshSimulatorStart drawn (fun _ => whole (snapshot H T)) (snapshot H T)))]
-  apply HonestIdeal.mean_mono
+  apply mean_mono
   intro coins
+  change indicator (RootSplit.FreshKS (produced T drawn)
+    ((snapshot H T).log,(snapshot H T).output) coins ∧
+      FinalOriginHit .simulator (fun _ => whole (snapshot H T)) (snapshot H T)) ≤ _
   apply indicator_mono
   rintro ⟨fresh,hit⟩
   refine ⟨?_,hit⟩
