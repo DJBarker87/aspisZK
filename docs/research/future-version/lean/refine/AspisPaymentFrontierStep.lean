@@ -19,7 +19,7 @@ theorem frontier_indices (i : Usize) (h : i.val < 20) :
     (Usize.wrapping_add 48#usize (Usize.wrapping_mul 32#usize i)).val = 48+32*i.val ∧
     (Usize.wrapping_add (Usize.wrapping_add 48#usize (Usize.wrapping_mul 32#usize i)) 32#usize).val = 80+32*i.val ∧
     (Usize.wrapping_add i 1#usize).val = i.val+1 := by
-  have hs : 688 < UScalar.size .Usize := by simpa only [Usize.size,UScalar.size] using (688#usize).hSize
+  have hs : 688 < UScalar.size .Usize := by simpa only [Usize.size,UScalar.size,UScalar.ofNatCore_val_eq] using (688#usize).hSize
   have hm : (Usize.wrapping_mul 32#usize i).val = 32*i.val := by
     rw [Usize.wrapping_mul_val_eq]
     simp only [UScalar.ofNatCore_val_eq]
