@@ -37,7 +37,9 @@ theorem indexed_cut (H : Bytes → State) (T : Trace SRun O)
       obtain ⟨len,ans,read,source⟩ := ih (H a) _ calls i tail
       exact ⟨by simpa [List.length_append,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using len,
         ans,read,source⟩
-  | visit x h c next ih => exact ih log (calls ++ [⟨x,h,c,(VisitTrace.run H next).1⟩]) i atCut
+  | visit x h c next ih =>
+    change (Round72.cuts H next log (calls ++ [⟨x,h,c,(VisitTrace.run H next).1⟩]))[i]? = some f at atCut
+    exact ih log (calls ++ [⟨x,h,c,(VisitTrace.run H next).1⟩]) i atCut
 
 /-- Every log index has its own strict pre-answer cut, for ALL origins. -/
 theorem read_attachment (H : Bytes → State) (T : Trace SRun O)
@@ -58,7 +60,7 @@ theorem read_attachment (H : Bytes → State) (T : Trace SRun O)
     have info := indexed_cut H T [] [] i f eq
     have member := List.mem_of_getElem? eq
     have pref := Round72.cut_prefix H T [] [] f member
-    exact ⟨f,eq,congrArg Prod.fst pair,congrArg Prod.snd pair,
+    exact ⟨f,rfl,congrArg Prod.fst pair,congrArg Prod.snd pair,
       by simpa using info.1,info.2.2.2,
       by simpa [pair] using pref.1,by simpa using pref.2⟩
 
