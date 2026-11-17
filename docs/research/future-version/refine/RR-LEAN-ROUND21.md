@@ -4778,3 +4778,14 @@ The only non-add change is this requested record append. Full result:
 [RR-LEAN-ROUND38-LANDING.json](RR-LEAN-ROUND38-LANDING.json). This validates
 the recorded fallback/event comparison, not the unproved sharper bound.
 Status: target not yet established.
+
+## Lead review of round 38 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20; 212 unchanged source hashes were matched to their reused receipts.
+Disposition (c): the sharper FreshKS bound is NOT established, so B·capMax stays, with its exact region.
+Proved: the exact observer-gap event and its mass transport. That makes precise what separates round 37's all-drawn-root observer from the game's observer.
+Open: two comparisons.
+- The source-fixed RR observer check: is the game's observer the drawn-root observer, or how does the gap event's mass bound the difference?
+- The same-site verifier-ledger comparison.
+Next, round 39, ONE deliverable: the source-fixed RR observer check, i.e. discharge or bound the observer-gap event for the RR game's own fixed observer.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
