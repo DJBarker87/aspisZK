@@ -100,9 +100,9 @@ elab "registry_if" : tactic => withoutRecover <| withMainContext do
   let cs ← PrettyPrinter.delab lhs.getAppArgs[1]!
   let h := mkIdent `h
   let hc := mkIdent `hc
-  evalTactic (← `(tactic| by_cases $hc:ident : $cs:term))
-  evalTactic (← `(tactic| · rw [if_pos $hc:ident] at $h:ident))
-  evalTactic (← `(tactic| · rw [if_neg $hc:ident] at $h:ident))
+  evalTactic (← `(tactic| by_cases $hc:ident : $cs:term <;> first
+    | rw [if_pos $hc:ident] at $h:ident
+    | rw [if_neg $hc:ident] at $h:ident))
 
 open Lean Elab Tactic Meta in
 elab "registry_unfold_v2" : tactic => withoutRecover <| withMainContext do
@@ -143,7 +143,6 @@ theorem registry_selection_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
   registry_walk
-  all_goals registry_if
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
