@@ -27,6 +27,24 @@ pub enum Finalized {
 /// transaction is finalized. Implementations must retain public signed bytes
 /// and inspect all of them for unused-key disclosure in conformance tests.
 pub trait Rpc {
+    /// One approval for an immutable payment and its whole finite session.
+    fn approve_payment(
+        &mut self,
+        _request: &[u8],
+        _allowance: u64,
+        _calls: u32,
+    ) -> Result<(), Error> {
+        Err(Error::Failed)
+    }
+    /// Uses the previously approved delegation; must never prompt again.
+    fn fund_authorized(
+        &mut self,
+        _payer: Pubkey,
+        _signer: &SelectedUpload,
+        _instructions: &[Instruction],
+    ) -> Result<Finalized, Error> {
+        Err(Error::Failed)
+    }
     fn rent(&mut self, bytes: usize) -> Result<u64, Error>;
     fn slot(&mut self) -> Result<u64, Error>;
     /// An actual ancestor in SlotHashes, e.g. the finalized slot, not the
@@ -110,6 +128,62 @@ pub fn submit(
     resources: &[Instruction],
     reserve_lamports: u64,
 ) -> Result<Finalized, Error> {
+    submit_inner(
+        rpc,
+        artifact,
+        deployment,
+        retained_payer,
+        verifier_checkpoint,
+        recipient,
+        change,
+        resources,
+        reserve_lamports,
+        None,
+    )
+}
+
+/// Submission from a previously approved, bounded session.
+#[allow(clippy::too_many_arguments)]
+pub fn submit_session(
+    session: &mut crate::session::PaymentSession,
+    rpc: &mut impl Rpc,
+    artifact: ProofArtifact,
+    deployment: &Deployment,
+    retained_payer: Pubkey,
+    verifier_checkpoint: Pubkey,
+    recipient: Option<Delivery<'_>>,
+    change: Delivery<'_>,
+    resources: &[Instruction],
+    reserve_lamports: u64,
+) -> Result<Finalized, Error> {
+    session.budget.consume_artifact(&artifact, retained_payer)?;
+    submit_inner(
+        rpc,
+        artifact,
+        deployment,
+        retained_payer,
+        verifier_checkpoint,
+        recipient,
+        change,
+        resources,
+        reserve_lamports,
+        Some(&mut session.budget),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn submit_inner(
+    rpc: &mut impl Rpc,
+    artifact: ProofArtifact,
+    deployment: &Deployment,
+    retained_payer: Pubkey,
+    verifier_checkpoint: Pubkey,
+    recipient: Option<Delivery<'_>>,
+    change: Delivery<'_>,
+    resources: &[Instruction],
+    reserve_lamports: u64,
+    session: Option<&mut crate::session::SessionBudget>,
+) -> Result<Finalized, Error> {
     let signer = artifact.upload();
     if retained_payer == signer.base() {
         return Err(Error::InvalidBinding);
@@ -166,9 +240,30 @@ pub fn submit(
         lookup.addresses.clone(),
     );
     rpc.retain_plan(core::slice::from_ref(&create))?;
-    if rpc.approve_funding(retained_payer, signer, &[fund, create_table, extend])?
-        != Finalized::Success
-    {
+    // Authenticate public lane/page state before any upload or funding.
+    crate::keeper::check_output_lane(
+        rpc,
+        deployment,
+        artifact.request(),
+        artifact.next_pair_index(),
+    )?;
+    let funding_instructions = [fund, create_table, extend];
+    let approved = if let Some(session) = session {
+        // Count gross outlay, never credit an expected future refund. The table
+        // has a 56-byte metadata prefix and 32 bytes per address at this pin.
+        let table_rent = rpc.rent(56 + 32 * lookup.addresses.len())?;
+        let fee = rpc.fee(&funding_instructions, retained_payer)?;
+        session.debit(
+            funding
+                .checked_add(table_rent)
+                .and_then(|v| v.checked_add(fee))
+                .ok_or(Error::SessionAllowance)?,
+        )?;
+        rpc.fund_authorized(retained_payer, signer, &funding_instructions)?
+    } else {
+        rpc.approve_funding(retained_payer, signer, &funding_instructions)?
+    };
+    if approved != Finalized::Success {
         return Err(Error::Failed);
     }
     // A newly extended address cannot be loaded in the extension's own slot.
@@ -298,6 +393,7 @@ mod tests {
     struct Mock {
         trace: Vec<Vec<u8>>,
         proof: Vec<u8>,
+        public_accounts: Vec<(Pubkey, Vec<u8>)>,
         proof_address: Pubkey,
         base: Pubkey,
         proof_balance: u64,
@@ -308,6 +404,21 @@ mod tests {
         approvals: usize,
     }
     impl Rpc for Mock {
+        fn approve_payment(&mut self, _: &[u8], _: u64, _: u32) -> Result<(), Error> {
+            self.approvals += 1;
+            Ok(())
+        }
+        fn fund_authorized(
+            &mut self,
+            payer: Pubkey,
+            signer: &SelectedUpload,
+            instructions: &[Instruction],
+        ) -> Result<Finalized, Error> {
+            let approvals = self.approvals;
+            let result = self.approve_funding(payer, signer, instructions);
+            self.approvals = approvals;
+            result
+        }
         fn slot(&mut self) -> Result<u64, Error> {
             Ok(100)
         }
@@ -383,7 +494,10 @@ mod tests {
             }
             Ok(results)
         }
-        fn read_owned(&mut self, _: Pubkey, _: Pubkey) -> Result<Vec<u8>, Error> {
+        fn read_owned(&mut self, address: Pubkey, _: Pubkey) -> Result<Vec<u8>, Error> {
+            if let Some((_, bytes)) = self.public_accounts.iter().find(|(key, _)| *key == address) {
+                return Ok(bytes.clone());
+            }
             if self.corrupt {
                 Ok(vec![0])
             } else {
@@ -438,7 +552,46 @@ mod tests {
         };
         let proof = vec![42; 1701];
         let artifact = crate::spend::test_artifact(request, proof.clone());
+        let id = pool_v1_pair_forest_output_lane_v1(request.public.nullifier()).unwrap();
+        let master = aspis_pool::pool_v1_pair_forest_master_address(&d.pool, &d.mint).0;
+        let (lane_address, bump) =
+            aspis_pool::pool_v1_pair_forest_lane_address(&d.pool, &master, id).unwrap();
+        let root = aspis_pool::POOL_V1_PAIR_EMPTY_ROOTS[20];
+        let lane = PoolV1PairForestLaneStateV1 {
+            bump,
+            master: master.to_bytes(),
+            lane_id: id,
+            tree: IncrementalMerkleTreeV1 {
+                next_leaf_index: 20,
+                root,
+                frontier: core::array::from_fn(|i| aspis_pool::POOL_V1_PAIR_EMPTY_ROOTS[i]),
+            },
+        };
+        let mut page = vec![0; POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES];
+        root_history::initialize_root_history_page_bytes_v1(
+            &mut page,
+            lane_address.to_bytes(),
+            0,
+            &vec![root; 21],
+        )
+        .unwrap();
+        let public_accounts = vec![
+            (
+                lane_address,
+                encode_pool_v1_pair_forest_lane_state_v1(
+                    &lane,
+                    &aspis_pool::POOL_V1_PAIR_EMPTY_ROOTS,
+                )
+                .unwrap()
+                .to_vec(),
+            ),
+            (
+                aspis_pool::pool_v1_root_page_address(&d.pool, &lane_address, 0).0,
+                page,
+            ),
+        ];
         let mock = Mock {
+            public_accounts,
             trace: Vec::new(),
             proof,
             proof_address: artifact.upload().address(),
@@ -485,6 +638,96 @@ mod tests {
             &terminal_resources(1_400_000).unwrap(),
             1_000_000,
         )
+    }
+    #[test]
+    fn session_one_approval_reproof_binding_budget_and_allowance() {
+        let (a, d, n, k, mut m) = fixture();
+        let request = *a.request();
+        let payer = Pubkey::new_from_array([14; 32]);
+        let mut session =
+            crate::session::SessionBudget::approve(&mut m, request, payer, 3_000_000, 2).unwrap();
+        for rejected in [true, false] {
+            session.begin_call().unwrap();
+            let a = crate::spend::test_artifact(request, m.proof.clone());
+            session.record_test_artifact(&a);
+            assert_eq!(
+                session.consume_artifact(&a, Pubkey::new_unique()),
+                Err(Error::InvalidBinding)
+            );
+            let mut changed = request;
+            if let PoolV1PairForestTerminalPaymentV1::Withdrawal(ref mut p) = changed.public {
+                p.amount += 1;
+            }
+            let wrong = crate::spend::test_artifact(changed, m.proof.clone());
+            assert_eq!(
+                session.consume_artifact(&wrong, payer),
+                Err(Error::InvalidBinding)
+            );
+            session.consume_artifact(&a, payer).unwrap();
+            assert_eq!(
+                session.consume_artifact(&a, payer),
+                Err(Error::InvalidBinding)
+            );
+            m.terminal = if rejected {
+                Finalized::Rejected
+            } else {
+                Finalized::Success
+            };
+            let result = submit_inner(
+                &mut m,
+                a,
+                &d,
+                payer,
+                Pubkey::new_from_array([15; 32]),
+                None,
+                Delivery {
+                    opening: &n,
+                    viewing_key: &k,
+                },
+                &terminal_resources(1_400_000).unwrap(),
+                1_000_000,
+                Some(&mut session),
+            );
+            assert_eq!(result, Ok(m.terminal));
+        }
+        assert_eq!(session.begin_call(), Err(Error::ReproofLimit));
+        assert_eq!(m.approvals, 1);
+        // Exhausted allowance fails before funding even though a proof exists.
+        let a = crate::spend::test_artifact(request, m.proof.clone());
+        let mut tiny =
+            crate::session::SessionBudget::approve(&mut m, request, payer, 1, 1).unwrap();
+        let before = m.trace.len();
+        assert_eq!(
+            submit_inner(
+                &mut m,
+                a,
+                &d,
+                payer,
+                Pubkey::new_from_array([15; 32]),
+                None,
+                Delivery {
+                    opening: &n,
+                    viewing_key: &k
+                },
+                &terminal_resources(1_400_000).unwrap(),
+                1_000_000,
+                Some(&mut tiny)
+            ),
+            Err(Error::SessionAllowance)
+        );
+        assert_eq!(m.trace.len(), before);
+    }
+    #[test]
+    fn keeper_missing_page_stops_before_funding_and_upload() {
+        let (a, d, n, k, mut m) = fixture();
+        m.public_accounts.pop();
+        let before = m.trace.len();
+        assert_eq!(
+            run(&mut m, a, &d, &n, &k),
+            Err(Error::OutputLaneUnprovisioned)
+        );
+        assert_eq!(m.trace.len(), before);
+        assert_eq!(m.approvals, 0);
     }
     #[test]
     fn b1_submission_one_approval_upload_readback_terminal_close_refund() {

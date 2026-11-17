@@ -13,8 +13,10 @@ pub use envelope::*;
 pub mod ciphertext_carrier;
 pub mod delivery;
 pub mod deposit;
+pub mod keeper;
 pub mod ledger;
 pub mod notes;
+pub mod session;
 pub mod spend;
 pub mod submission;
 pub mod terminal;
@@ -29,6 +31,8 @@ pub enum Error {
     InvalidBinding,
     InvalidPublication,
     ReproofLimit,
+    SessionAllowance,
+    OutputLaneUnprovisioned,
     UnsupportedPinnedBroadcast,
 }
 

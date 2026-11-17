@@ -318,3 +318,65 @@ impl RetainBase for TestRetain {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod overhead_measurement {
+    use super::*;
+    use std::{
+        fs,
+        io::Write,
+        os::unix::fs::{DirBuilderExt, OpenOptionsExt},
+        time::Instant,
+    };
+    struct Retain(std::path::PathBuf);
+    impl RetainBase for Retain {
+        fn retain(&mut self, base: Pubkey, secret: &[u8; 32]) -> Result<(), Error> {
+            let mut f = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(self.0.join(base.to_string()))
+                .map_err(|_| Error::Failed)?;
+            f.write_all(secret).map_err(|_| Error::Failed)?;
+            f.sync_all().map_err(|_| Error::Failed)?;
+            fs::File::open(&self.0)
+                .and_then(|f| f.sync_all())
+                .map_err(|_| Error::Failed)
+        }
+    }
+    /// Run only as the G-SIZE diagnostic after individual pairs fail. No prover,
+    /// no RPC, no funding. Retention uses a Rust file/fsync adapter, not Python.
+    #[test]
+    #[ignore]
+    fn wallet_only_overhead_without_prover() {
+        use aspis_prover::state_only_entropy::DurableStateOnlyMaskNonceStore;
+        let root = std::env::temp_dir()
+            .canonicalize()
+            .unwrap()
+            .join(format!("wallet3-overhead-{}", std::process::id()));
+        fs::DirBuilder::new().mode(0o700).create(&root).unwrap();
+        let ledgerpath = root.join("ledger");
+        fs::DirBuilder::new()
+            .mode(0o700)
+            .create(&ledgerpath)
+            .unwrap();
+        let ledger = crate::ledger::DeviceLedger::open(&ledgerpath).unwrap();
+        let mut retain = Retain(root.clone());
+        for reservations in [1, 8] {
+            for round in 0..10 {
+                let start = Instant::now();
+                ledger.verify().unwrap();
+                let keys_at = Instant::now();
+                let call = CallKeys::fresh(Pubkey::new_from_array([55; 32]), &mut retain).unwrap();
+                let keys_seconds = keys_at.elapsed().as_secs_f64();
+                let sync_at = Instant::now();
+                let mut store = DurableStateOnlyMaskNonceStore::open(&ledgerpath).unwrap();
+                for key in &call.keys[..reservations] {
+                    assert!(store.reserve_fallible([1; 32], *key).unwrap());
+                }
+                ledger.verify().unwrap();
+                println!("status=target not yet established reservations={reservations} round={round} key_generation_and_retention_seconds={keys_seconds:.9} ledger_seconds={:.9} total_seconds={:.9}",sync_at.elapsed().as_secs_f64(),start.elapsed().as_secs_f64());
+            }
+        }
+    }
+}

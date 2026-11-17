@@ -34,6 +34,7 @@ pub fn ji(i: &Instruction) -> Value {
 }
 pub struct Bridge {
     pub allow_rejection: bool,
+    session_number: u32,
     _child: Child,
     input: ChildStdin,
     output: BufReader<ChildStdout>,
@@ -48,6 +49,7 @@ impl Bridge {
             .unwrap();
         Self {
             allow_rejection: false,
+            session_number: 0,
             input: child.stdin.take().unwrap(),
             output: BufReader::new(child.stdout.take().unwrap()),
             _child: child,
@@ -122,6 +124,25 @@ impl RetainBase for Bridge {
     }
 }
 impl Rpc for Bridge {
+    fn approve_payment(&mut self, request: &[u8], allowance: u64, calls: u32) -> Result<(), Error> {
+        self.session_number += 1;
+        self.call(json!({"op":"approve_session","number":self.session_number,"request":hex(request),"allowance":allowance,"calls":calls}))?;
+        Ok(())
+    }
+    fn fund_authorized(
+        &mut self,
+        _payer: Pubkey,
+        signer: &SelectedUpload,
+        instructions: &[Instruction],
+    ) -> Result<Finalized, Error> {
+        let base = format!("base-{}", signer.base());
+        self.named(
+            &format!("session-funding-{}", signer.base()),
+            instructions,
+            &["payer", &base],
+        )
+    }
+
     fn rent(&mut self, bytes: usize) -> Result<u64, Error> {
         self.rpc("getMinimumBalanceForRentExemption", json!([bytes]))?
             .as_u64()

@@ -1,0 +1,24 @@
+# WALLET-3
+
+Status: target not yet established.
+
+Continues WALLET-2 at 60e225c892914872e420e31456c801a370b2cc1e on
+aspis/wallet-20261117. Client-only changes; no pin move, on-chain deployment,
+prover/statement change, Lean work or remote-chain transaction is authorized.
+
+Implementation: public-page keeper and preflight, bounded payment sessions,
+append-only record inventory with an optional independently retained rollback
+anchor, and subprocess-kill tests at all eight pinned ledger filesystem steps.
+Results and remaining gates will be recorded after the admitted host jobs.
+All keys, notes and ledgers are retained under W/wallet-3. Nothing is cleanup.
+
+A new conflict requires lead disposition: the smallest positive keeper deposit
+is one asset unit; the pinned compiler requires strictly positive withdrawal
+and change, so it cannot withdraw that note. The keeper never deletes that
+note's authority. An amendment permitting a full-value withdrawal (with proper
+pin gates), or a separately approved recoverable keeper funding policy, is
+needed. A value-two deposit recovers only one unit and still leaves one locked;
+it does not solve full recovery. No silent amount or compiler change is made.
+
+`broadcast_supported()` remains false pending all gates and the recovery issue.
+No source refinement or redirect-resistance result is claimed.

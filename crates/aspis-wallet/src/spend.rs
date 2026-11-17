@@ -80,6 +80,9 @@ impl PreparedSpend {
     pub fn request(&self) -> &PoolV1PairForestTerminalRequestV1 {
         &self.request
     }
+    pub fn next_pair_index(&self) -> u64 {
+        self.compiled.public_statement.live_snapshot.next_pair_index
+    }
     pub fn calls(&self) -> u32 {
         self.calls
     }
@@ -109,9 +112,10 @@ impl PreparedSpend {
                 Public::Withdrawal(p, &self.compiled.public_statement)
             }
         };
-        let result = RealR1_client::prove_for_publication_os(public, &self.compiled, path, keys)
-            .map_err(|_| Error::Failed)?;
+        let result = RealR1_client::prove_for_publication_os(public, &self.compiled, path, keys);
+        // Record even failed calls. A durable anchor precedes publication.
         ledger.checked_path()?;
+        let result = result.map_err(|_| Error::Failed)?;
         project_publication(
             self.request,
             self.compiled.public_statement.live_snapshot.next_pair_index,

@@ -1,7 +1,6 @@
 //! Status: target not yet established. Local validator + real OS prover example.
 //! Not a fixture sampler: all four notes are independent wallet OS draws, with
-//! no lane filtering. The local genesis preallocates zeroed history pages because
-//! the pinned terminal cannot allocate an unused output lane's page.
+//! no lane filtering. An operator keeper provisions history pages with public deposits.
 #![allow(deprecated)]
 #[path = "local/support.rs"]
 mod support;
@@ -14,7 +13,6 @@ use aspis_wallet::{
     delivery::Delivery,
     submission::{Finalized, Rpc},
     terminal::Deployment,
-    upload::RetainBase,
     *,
 };
 use serde_json::{json, Value};
@@ -148,6 +146,17 @@ fn checkpoint(
     );
     cp
 }
+struct RetainedKeeper<'a> {
+    private: &'a Path,
+    spend: usize,
+}
+impl keeper::RetainKeeper for RetainedKeeper<'_> {
+    fn retain_note(&mut self, note: &notes::Note, lane: u8, index: u64) -> Result<(), Error> {
+        let name = format!("keeper-{}-{index}.json", self.spend);
+        durable(&self.private.join(name),serde_json::to_vec(&json!({"key":hex(&encode_digest_canonical(note.nullifier_key())),"owner":hex(note.opening().owner_key()),"salt":hex(note.opening().salt()),"value":1,"lane":lane,"index":index,"recovery":"retain: compiler requires positive withdrawal and change"})).unwrap().as_slice());
+        Ok(())
+    }
+}
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     let phase = &args[1];
@@ -195,6 +204,7 @@ fn main() {
     };
     let vault = pool_v1_vault_token_account_address(&pool, &master).0;
     if phase == "prepare" {
+        ledger::DeviceLedger::provision_anchor(&private.join("device-anchor")).unwrap();
         let notes:Vec<_>=[1000,600,400,350].into_iter().map(|v| {
             let n=notes::generate_note(v,77).unwrap();
             json!({"key":hex(&encode_digest_canonical(n.nullifier_key())),"owner":hex(n.opening().owner_key()),"salt":hex(n.opening().salt()),"value":v})
@@ -210,14 +220,6 @@ fn main() {
         let genesis = root.join("genesis");
         fs::create_dir(&genesis).unwrap();
         use base64::{engine::general_purpose::STANDARD, Engine};
-        for lane in &lanes {
-            let page = pool_v1_root_page_address(&pool, lane, 0).0;
-            let dump = json!({"pubkey":page.to_string(),"account":{"lamports":solana_program::rent::Rent::default().minimum_balance(POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES),"data":[STANDARD.encode(vec![0;POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES]),"base64"],"owner":pool.to_string(),"executable":false,"rentEpoch":0,"space":POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES}});
-            durable(
-                &genesis.join(format!("{page}.json")),
-                serde_json::to_vec(&dump).unwrap().as_slice(),
-            );
-        }
         // Agave 2.3.0's CLI maps "none" to Some(default pubkey), so preload
         // genuine immutable loader-v3 metadata around the exact pinned ELF bytes.
         let artifacts = PathBuf::from(std::env::var("ASPIS_LOCAL_ARTIFACTS").unwrap());
@@ -270,9 +272,9 @@ fn main() {
                 );
             }
         }
-        durable(&record.join("setup-identities.json"),serde_json::to_vec(&json!({"status":"target not yet established","keys":keys,"master":master.to_string(),"lanes":lanes.iter().map(ToString::to_string).collect::<Vec<_>>(),"genesis_pages":8})).unwrap().as_slice());
+        durable(&record.join("setup-identities.json"),serde_json::to_vec(&json!({"status":"target not yet established","keys":keys,"master":master.to_string(),"lanes":lanes.iter().map(ToString::to_string).collect::<Vec<_>>(),"genesis_pages":0})).unwrap().as_slice());
         println!(
-            "Status: target not yet established. Prepared retained notes and eight genesis pages."
+            "Status: target not yet established. Prepared retained notes; no genesis history pages."
         );
         return;
     }
@@ -299,7 +301,8 @@ fn main() {
             .create(&ledgerpath)
             .unwrap();
     }
-    let ledger = ledger::DeviceLedger::open(&ledgerpath).unwrap();
+    let ledger =
+        ledger::DeviceLedger::open_anchored(&ledgerpath, &private.join("device-anchor")).unwrap();
     b.rpc(
         "requestAirdrop",
         json!([payer.to_string(), 20_000_000_000u64]),
@@ -350,7 +353,7 @@ fn main() {
             &[ix(
                 token,
                 vec![rw(mint), rw(source), signer(payer, false)],
-                [vec![7], 1000u64.to_le_bytes().to_vec()].concat(),
+                [vec![7], 2000u64.to_le_bytes().to_vec()].concat(),
             )],
             &["payer"],
         )
@@ -561,11 +564,106 @@ fn main() {
         let withdrawal = spend_index == 1;
         let inputnote = &notes[spend_index];
         let change = &notes[if withdrawal { 3 } else { 2 }];
+        let nf = pool_v1_nullifier(&digest(&inputnote["key"]), &digest(&inputnote["salt"]));
+        let outlane = pool_v1_pair_forest_output_lane_v1(&nf).unwrap() as usize;
+        // Public missing-page failure is observed before proving or funding.
+        let before_lane = decode_pool_v1_pair_forest_lane_state_v1(
+            &b.account(lanes[outlane], pool).unwrap(),
+            &POOL_V1_PAIR_EMPTY_ROOTS,
+        )
+        .unwrap();
+        let page_key = pool_v1_root_page_address(
+            &pool,
+            &lanes[outlane],
+            root_history_location(before_lane.tree.next_leaf_index).page_number,
+        )
+        .0;
+        if before_lane.tree.next_leaf_index == 0 {
+            assert!(b.account(page_key, pool).is_err());
+            assert_eq!(
+                keeper::check_page(lanes[outlane], 0, &before_lane.tree.root, &[]),
+                Err(Error::OutputLaneUnprovisioned)
+            );
+        }
+        // First output lane is filled through its last slot, then a public
+        // keeper deposit rolls it to page 1. No genesis history allocation.
+        let target_index = if spend_index == 0 {
+            256
+        } else if before_lane.tree.next_leaf_index == 0
+            || before_lane.tree.next_leaf_index % 256 == 255
+        {
+            before_lane.tree.next_leaf_index + 1
+        } else {
+            before_lane.tree.next_leaf_index
+        };
+        for index in before_lane.tree.next_leaf_index..target_index {
+            let name = format!("keeper-{spend_index}-{index}");
+            let mut retention = RetainedKeeper {
+                private: &private,
+                spend: spend_index,
+            };
+            let (deposit, commitment) = if index == 0 || index % 256 >= 254 {
+                let plan = keeper::provision_step(
+                    &mut b,
+                    &d,
+                    [5; 32],
+                    77,
+                    outlane as u8,
+                    payer,
+                    gov,
+                    source,
+                    &viewing,
+                    &mut retention,
+                )
+                .unwrap()
+                .unwrap();
+                (plan.instruction, plan.commitment)
+            } else {
+                // Fill the rollover fixture with the same public AS8D path.
+                let note = keeper::operator_note_for_lane(outlane as u8, 77, 1024).unwrap();
+                keeper::RetainKeeper::retain_note(&mut retention, &note, outlane as u8, index)
+                    .unwrap();
+                (
+                    aspis_wallet::deposit::deposit_instruction(
+                        &d,
+                        [5; 32],
+                        payer,
+                        gov,
+                        source,
+                        index,
+                        false,
+                        Delivery {
+                            opening: note.opening(),
+                            viewing_key: &viewing,
+                        },
+                    )
+                    .unwrap(),
+                    note.commitment(),
+                )
+            };
+            check(
+                b.named(
+                    &name,
+                    &[resources(1_400_000), vec![deposit]].concat(),
+                    &["payer", "governance"],
+                )
+                .unwrap(),
+            );
+            leaves[outlane].push(
+                PoolV1PairLeafWitnessV1::single_output(commitment)
+                    .unwrap()
+                    .leaf_digest()
+                    .unwrap(),
+            );
+            if index == 255 {
+                println!(
+                    "Status: target not yet established. Keeper rolled lane {outlane} to page 1."
+                );
+            }
+        }
         let cp = checkpoint(&mut b, &d, master, &lanes, payer, spend_index as u64);
         let checkpoint =
             decode_pool_v1_pair_forest_checkpoint_v1(&b.account(cp, pool).unwrap()).unwrap();
-        let nf = pool_v1_nullifier(&digest(&inputnote["key"]), &digest(&inputnote["salt"]));
-        let outlane = pool_v1_pair_forest_output_lane_v1(&nf).unwrap() as usize;
         let lane = decode_pool_v1_pair_forest_lane_state_v1(
             &b.account(lanes[outlane], pool).unwrap(),
             &POOL_V1_PAIR_EMPTY_ROOTS,
@@ -683,7 +781,7 @@ fn main() {
             input,
             change: output(change),
         };
-        let mut prepared = if withdrawal {
+        let prepared = if withdrawal {
             spend::PreparedSpend::withdrawal(request, &withdrawal_witness, context, live, 2)
         } else {
             spend::PreparedSpend::transfer(request, &transfer_witness, context, live, 2)
@@ -691,57 +789,20 @@ fn main() {
         .unwrap();
         // Direct baseline: same public/witness compilation, fresh OS nonce seeds,
         // separate fresh reservations in the SAME per-device ledger, no broadcast.
-        let compiled = match payment {
-            PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => {
-                compile_pool_v1_pair_forest_private_transfer_merged_c1_v1(
-                    &p,
-                    &transfer_witness,
-                    context,
-                    live,
-                )
-            }
-            PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => {
-                compile_pool_v1_pair_forest_withdrawal_merged_c1_v1(
-                    &p,
-                    &withdrawal_witness,
-                    context,
-                    live,
-                )
-            }
-        }
-        .unwrap();
-        let keys = direct_nonce_keys(p(UPLOAD), &mut b);
-        use aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public;
-        let public = match &payment {
-            PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => {
-                Public::Transfer(p, &compiled.public_statement)
-            }
-            PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => {
-                Public::Withdrawal(p, &compiled.public_statement)
-            }
-        };
+        let mut session =
+            session::PaymentSession::approve(&mut b, prepared, payer, 100_000_000, 2).unwrap();
         let started = Instant::now();
-        let baseline = aspis_r1_cost_probe::RealR1_client::prove_for_publication_os(
-            public,
-            &compiled,
-            ledgerpath.clone(),
-            keys,
-        )
-        .map_err(|_| Error::Failed)
-        .unwrap();
-        let direct_seconds = started.elapsed().as_secs_f64();
-        drop(baseline);
-        let started = Instant::now();
-        let mut artifact = prepared.prove(&ledger, p(UPLOAD), &mut b).unwrap();
+        let mut artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
         let wallet_seconds = started.elapsed().as_secs_f64();
-        timings.push(json!({"kind":if withdrawal{"withdrawal"}else{"transfer"},"direct_seconds":direct_seconds,"wallet_seconds":wallet_seconds,"ratio":wallet_seconds/direct_seconds,"same_semantic_inputs":true,"fresh_distinct_nonces":true}));
-        println!("Status: target not yet established. Real proof generated, spend {spend_index}, wallet {wallet_seconds:.3}s, direct {direct_seconds:.3}s.");
+        timings.push(json!({"kind":if withdrawal{"withdrawal"}else{"transfer"},"wallet_seconds":wallet_seconds,"same_semantic_inputs":true,"fresh_distinct_nonces":true}));
+        println!("Status: target not yet established. Real proof generated, spend {spend_index}, wallet {wallet_seconds:.3}s.");
         let recipient_opening = opening(&notes[1]);
         let change_opening = opening(change);
         let prior_failed = !withdrawal && b.call(json!({"op":"failed_request","request":hex(&encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap())})).unwrap().as_bool().unwrap();
         if !withdrawal && !prior_failed {
             b.allow_rejection = true;
-            let failed = submission::submit(
+            let failed = submission::submit_session(
+                &mut session,
                 &mut b,
                 artifact,
                 &d,
@@ -762,18 +823,19 @@ fn main() {
             assert_eq!(failed, Finalized::Rejected);
             b.allow_rejection = false;
             let data = b.account(vault, token).unwrap();
-            assert_eq!(u64::from_le_bytes(data[64..72].try_into().unwrap()), 1000);
+            assert!(u64::from_le_bytes(data[64..72].try_into().unwrap()) >= 1000);
             let reproved = Instant::now();
-            artifact = prepared.prove(&ledger, p(UPLOAD), &mut b).unwrap();
-            timings.push(json!({"kind":"transfer-reproof","wallet_seconds":reproved.elapsed().as_secs_f64(),"calls":prepared.calls(),"same_request":*artifact.request()==request}));
-            assert_eq!(prepared.calls(), 2);
+            artifact = session.prove(&mut b, &d, &ledger, p(UPLOAD)).unwrap();
+            timings.push(json!({"kind":"transfer-reproof","wallet_seconds":reproved.elapsed().as_secs_f64(),"calls":session.calls(),"same_request":*artifact.request()==request}));
+            assert_eq!(session.calls(), 2);
             assert!(matches!(
-                prepared.prove(&ledger, p(UPLOAD), &mut b),
+                session.prove(&mut b, &d, &ledger, p(UPLOAD)),
                 Err(Error::ReproofLimit)
             ));
             durable(&record.join("budget-failure.json"),serde_json::to_vec(&json!({"status":"target not yet established","result":"failure","new_public_transactions":[],"scope":"exhausted explicit re-proof budget; not a planted prover-internal error"})).unwrap().as_slice());
         }
-        let result = submission::submit(
+        let result = submission::submit_session(
+            &mut session,
             &mut b,
             artifact,
             &d,
@@ -844,42 +906,15 @@ fn finish(b: &mut Bridge, d: &Deployment, keys: &Value, record: &Path, timings: 
     let vault_data = b.account(vault, token).unwrap();
     let dest_data = b.account(pk(&keys["destination"]), token).unwrap();
     let amount = |d: &[u8]| u64::from_le_bytes(d[64..72].try_into().unwrap());
+    assert_eq!(amount(&dest_data), 250);
     assert_eq!(
-        (
-            amount(&source_data),
-            amount(&vault_data),
-            amount(&dest_data)
-        ),
-        (0, 750, 250)
+        amount(&source_data) + amount(&vault_data) + amount(&dest_data),
+        2000
     );
-    let report = json!({"status":"target not yet established","source_tokens":0,"vault_tokens":750,"destination_tokens":250,"private_unspent_notes_total":750,"timings":timings,"payer_lamports_at_asset_check":b.balance(payer).unwrap(),"refund_destination":payer.to_string(),"genesis_preallocated_pages":8,"verifier_buffer_lamports":0});
+    let report = json!({"status":"target not yet established","source_tokens":amount(&source_data),"vault_tokens":amount(&vault_data),"destination_tokens":250,"user_unspent_notes_total":750,"keeper_tokens_retained":amount(&vault_data)-750,"timings":timings,"payer_lamports_at_asset_check":b.balance(payer).unwrap(),"refund_destination":payer.to_string(),"genesis_preallocated_pages":0,"verifier_buffer_lamports":0});
     durable(
         &record.join("result.json"),
         serde_json::to_vec_pretty(&report).unwrap().as_slice(),
     );
     println!("{report}");
-}
-
-fn direct_nonce_keys(program: Pubkey, retain: &mut impl RetainBase) -> [[u8; 32]; 8] {
-    let mut secret = [0; 32];
-    getrandom::fill(&mut secret).unwrap();
-    let base = Pubkey::new_from_array(
-        ed25519_dalek::SigningKey::from_bytes(&secret)
-            .verifying_key()
-            .to_bytes(),
-    );
-    let alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    let mut keys = [[0; 32]; 8];
-    let mut seeds = [[0; 32]; 8];
-    for i in 0..8 {
-        let mut draw = [0; 32];
-        getrandom::fill(&mut draw).unwrap();
-        seeds[i] = draw.map(|v| alphabet[(v & 63) as usize]);
-        keys[i] =
-            Pubkey::create_with_seed(&base, core::str::from_utf8(&seeds[i]).unwrap(), &program)
-                .unwrap()
-                .to_bytes();
-    }
-    retain.retain_call(base, &secret, &seeds, &keys).unwrap();
-    keys
 }

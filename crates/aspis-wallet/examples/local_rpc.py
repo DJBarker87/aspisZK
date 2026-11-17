@@ -101,6 +101,9 @@ def dispatch(v):
     if op=='rpc':
         assert v['method'] in ('getAccountInfo','getMinimumBalanceForRentExemption','getLatestBlockhash','getBalance','getSlot','getFeeForMessage','requestAirdrop','getSignatureStatuses')
         return rpc(v['method'],v['params'])
+    if op=='approve_session':
+        durable(records/('session-approval-'+str(v['number'])+'.json'),json.dumps(dict(status='target not yet established',request=v['request'],allowance=v['allowance'],calls=v['calls'],approval='local harness user approval')).encode())
+        return True
     if op=='keys': return {n:str(key(n).pubkey()) for n in ['payer','governance','mint','source','destination']}
     if op=='failed_request':
         for path in records.glob('*.finalized.json'):

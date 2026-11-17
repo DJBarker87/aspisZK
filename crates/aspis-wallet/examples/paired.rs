@@ -5,7 +5,7 @@
 mod support;
 use aspis_core::field::M31;
 use aspis_pool::*;
-use aspis_statement::{decode_digest_canonical, encode_digest_canonical, pool_v1::*, poseidon2::Digest};
+use aspis_statement::{decode_digest_canonical, pool_v1::*, poseidon2::Digest};
 use aspis_wallet::{
     ledger::DeviceLedger, spend::PreparedSpend, terminal::Deployment, upload::RetainBase,
 };
@@ -106,6 +106,82 @@ fn wallet_attempts(private: &Path, base: Pubkey) -> usize {
         })
         .count()
 }
+// Hold the three other fv_slot locks across each complete pair. This prevents
+// another ordinary lane from being admitted between the condition check/calls.
+fn admit_pair(public: &Path, kind: &str, round: usize) -> Vec<std::fs::File> {
+    use fs2::FileExt;
+    let w = std::env::var("ASPIS_SLOT_ROOT").unwrap();
+    let own = std::env::var("FV_CPUS")
+        .unwrap()
+        .split('-')
+        .next()
+        .unwrap()
+        .parse::<usize>()
+        .unwrap()
+        / 4
+        + 1;
+    let log = public.join(format!("conditions-{kind}-{round}.jsonl"));
+    loop {
+        let mut locks = Vec::new();
+        let mut free = true;
+        for slot in 1..=4 {
+            if slot == own {
+                continue;
+            }
+            let f = fs::OpenOptions::new()
+                .write(true)
+                .open(format!("{w}/lean.lock.{slot}"))
+                .unwrap();
+            if f.try_lock_exclusive().is_err() {
+                free = false;
+                break;
+            }
+            locks.push(f);
+        }
+        let result = std::process::Command::new("python3")
+            .arg(std::env::var("ASPIS_PAIR_CONDITIONS").unwrap())
+            .output()
+            .unwrap();
+        let mut v: Value = serde_json::from_slice(&result.stdout).unwrap();
+        v["other_slot_locks_held"] = json!(free);
+        let mut file = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log)
+            .unwrap();
+        writeln!(file, "{v}").unwrap();
+        file.sync_all().unwrap();
+        if free && result.status.success() {
+            return locks;
+        }
+        drop(locks);
+        std::thread::sleep(std::time::Duration::from_secs(20));
+    }
+}
+fn keeper_leaves(private: &Path, spend: usize, leaves: &mut [Vec<Digest>]) {
+    let prefix = format!("keeper-{spend}-");
+    let mut notes: Vec<Value> = fs::read_dir(private)
+        .unwrap()
+        .filter_map(|e| {
+            let e = e.unwrap();
+            if !e.file_name().to_string_lossy().starts_with(&prefix) {
+                return None;
+            }
+            Some(serde_json::from_slice(&fs::read(e.path()).unwrap()).unwrap())
+        })
+        .collect();
+    notes.sort_by_key(|n| n["index"].as_u64().unwrap());
+    for n in notes {
+        let lane = n["lane"].as_u64().unwrap() as usize;
+        assert_eq!(leaves[lane].len() as u64, n["index"].as_u64().unwrap());
+        leaves[lane].push(
+            PoolV1PairLeafWitnessV1::single_output(cm(&n))
+                .unwrap()
+                .leaf_digest()
+                .unwrap(),
+        );
+    }
+}
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     let root = Path::new(&args[1]);
@@ -131,7 +207,7 @@ fn main() {
         serde_json::from_slice(&fs::read(private.join("notes.json")).unwrap()).unwrap();
     let notes = raw["notes"].as_array().unwrap();
     let ledgerpath = private.join("device-ledger");
-    let ledger = DeviceLedger::open(&ledgerpath).unwrap();
+    let ledger = DeviceLedger::open_anchored(&ledgerpath, &private.join("device-anchor")).unwrap();
     let hz = String::from_utf8(
         std::process::Command::new("getconf")
             .arg("CLK_TCK")
@@ -165,6 +241,7 @@ fn main() {
         let deposit_lane = pool_v1_pair_forest_deposit_lane_v1(&cm(&notes[0])).unwrap() as usize;
         let deposit_leaf = PoolV1PairLeafWitnessV1::single_output(cm(&notes[0])).unwrap();
         leaves[deposit_lane].push(deposit_leaf.leaf_digest().unwrap());
+        keeper_leaves(&private, 0, &mut leaves);
         let mut input_lane = deposit_lane;
         let mut input_index = 0;
         let mut pair = deposit_leaf;
@@ -174,6 +251,9 @@ fn main() {
             input_index = leaves[input_lane].len();
             pair = PoolV1PairLeafWitnessV1::two_outputs(cm(&notes[1]), cm(&notes[2])).unwrap();
             leaves[input_lane].push(pair.leaf_digest().unwrap());
+        }
+        if withdrawal {
+            keeper_leaves(&private, 1, &mut leaves);
         }
         let mut roots = Vec::new();
         let mut siblings = [POOL_V1_PAIR_EMPTY_ROOTS[0]; 20];
@@ -310,6 +390,11 @@ fn main() {
             encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap(),
         ));
         for round in 0..5 {
+            let _pair_locks = admit_pair(
+                &public,
+                if withdrawal { "withdrawal" } else { "transfer" },
+                round,
+            );
             let mut direct = None;
             let mut wallet = None;
             for is_wallet in if round % 2 == 0 {
