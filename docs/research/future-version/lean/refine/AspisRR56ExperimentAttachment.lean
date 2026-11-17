@@ -29,7 +29,7 @@ theorem accepted_candidate (D : LiteralByteProtocol.Decoder)
     have unchanged : (eval J (VisitTrace.erase T)).2.1 = (eval J (VisitTrace.erase G)).2 := by
       simp only [T,VisitTrace.erase_experiment,AspisRR.experiment,eval_bind,eval]
     rw [← unchanged,replay]
-    exact projected.symm
+    exact projected
   let F := Round51.forgeryProgram (VisitTrace.erase G)
   have input : AspisR33.Run.input F J = z.2.1.1.forgery := by
     simp only [AspisR33.Run.input,F,Round51.forgeryProgram,eval_bind,eval]
