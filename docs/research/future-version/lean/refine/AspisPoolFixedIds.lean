@@ -2,6 +2,7 @@ import AspisPoolWithdrawalAuthority
 import AspisPoolWithdrawalIdentity
 import AspisPayoutModel
 import contracts.CoreOptionResultCombinators_poolIsOkAnd
+import contracts.SdkAddressDerivation_poolFindCreate
 
 namespace AspisRefine.Pool
 open Aeneas Aeneas.Std AspisX2
@@ -90,6 +91,7 @@ theorem vault_check_stored_address
 /-- The hinted authority check computes the same stored-bump address as the
 fixed directory; it does not merely accept an arbitrary authority key. -/
 theorem authority_check_stored_address
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (program pool key owner authority : solana_pubkey.Pubkey)
@@ -99,17 +101,26 @@ theorem authority_check_stored_address
     storedAddress program pool vault.POOL_V1_VAULT_AUTHORITY_SEED hints.vault_authority =
       .ok (.Ok key) := by
   unfold vault.withdrawal_vault_authority_v1 at h
-  obtain ⟨s,hs,h⟩ := bind_ok_inv _ _ _ h
-  simp only [Aeneas.Std.lift,bind_ok] at h
+  obtain ⟨pair,hfind,h⟩ := bind_ok_inv _ _ _ h
+  obtain ⟨expected, canonicalBump⟩ := pair
+  unfold vault.pool_v1_vault_authority_address at hfind
+  obtain ⟨s,hs,hfind⟩ := bind_ok_inv _ _ _ hfind
+  simp only [Aeneas.Std.lift,bind_ok] at hfind
+  have hc := findCreate.1 ((vault.POOL_V1_VAULT_AUTHORITY_SEED,s),program)
+    expected canonicalBump hfind
   accepted_steps h
   all_goals
     simp only [storedAddress,hs,bind_ok]
-    exact stored_match_address eqContract okAnd _ program key (by assumption)
+    have he : key = expected := key_eq_of_ne_false eqContract _ _ (by assumption)
+    have hb : hints.vault_authority = canonicalBump := by
+      first | assumption | omega
+    simpa only [he,hb] using hc
 
 /-- Source planning authenticates its keys against a directory fixed before
 this call. The directory is explicit data, not a selected-plan-dependent map.
 This theorem does not authenticate the directory against a loaded master. -/
 theorem identity_plan_fixed_keys
+    (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (program pool destination : solana_pubkey.Pubkey)

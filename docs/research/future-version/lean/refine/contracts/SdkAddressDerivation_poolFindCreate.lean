@@ -17,35 +17,56 @@ Some((address, bump_seed[0])); InvalidSeeds continues; other errors break;
 exhaustion returns None. Lines 845-859 use sol_try_find_program_address on
 SBF, returning Some on SUCCESS and None otherwise.
 
-This is only the successful find/create consistency projection for the two
-seeds used by Pool authority derivation. It does not assert existence of a
-successful bump, canonical maximality, SHA-256 fidelity, or syscall refinement.
+The contract specifies the descending search exactly, including its failure
+on exhaustion; the successful consistency projection is included explicitly.
+It does not prove SHA-256 fidelity or the syscall implementation.
 The adopted row is instantiated as a hypothesis, never as an axiom. -/
 namespace AspisContracts.SdkAddressDerivation
 open Aeneas Aeneas.Std
 
-/-- Carrier-independent consistency, allowing explicit interpretations. -/
-def findCreateRelation {S K B E : Type}
-    (find : S → Result (K × B))
-    (create : S → B → Result (core.result.Result K E)) : Prop :=
-  ∀ s k b, find s = .ok (k,b) → create s b = .ok (.Ok k)
+/-- Search at n, n-1, ..., 1. Zero is the failure base case and is
+never passed to create. Only InvalidSeeds (retry=true) continues searching;
+other SDK errors and exhaustion abort the handler. -/
+def search {S K E : Type} (create : S → U8 → Result (core.result.Result K E))
+    (retry : E → Bool) (s : S) : (n : Nat) → n ≤ 255 → Result (K × U8)
+  | 0, _ => Result.fail .panic
+  | n+1, hn => do
+    let bump := U8.ofNat (n+1) hn
+    let r ← create s bump
+    match r with
+    | .Ok k => .ok (k,bump)
+    | .Err e => if retry e then search create retry s n (by omega)
+                else Result.fail .panic
 
-/-- A returning satisfier, rather than a vacuous always-failing finder. -/
+/-- Exact descending search plus its successful find/create projection. -/
+def findCreateRelation {S K E : Type}
+    (find : S → Result (K × U8))
+    (create : S → U8 → Result (core.result.Result K E))
+    (retry : E → Bool) : Prop :=
+  (∀ s k b, find s = .ok (k,b) → create s b = .ok (.Ok k)) ∧
+  (∀ s, find s = search create retry s 255 (by decide))
+
+/-- A returning satisfier: the first attempted bump, 255, succeeds. -/
 theorem unit_satisfier : findCreateRelation
-    (fun (_ : Unit) => Result.ok ((), 0#u8))
+    (fun (_ : Unit) => Result.ok ((), 255#u8))
     (fun (_ : Unit) (_ : U8) => Result.ok
-      (core.result.Result.Ok () : core.result.Result Unit Unit)) := by
-  intro s k b h
-  cases k
-  rfl
+      (core.result.Result.Ok () : core.result.Result Unit Unit))
+    (fun _ => true) := by
+  constructor
+  · intro s k b h
+    cases k
+    rfl
+  · intro s
+    simp only [search, bind_ok]
 
-/-- Round-2 Unit interpretation: find returns, create returns Err. -/
+/-- Find-success/create-Err cannot satisfy the contract. -/
 theorem unit_violator : ¬ findCreateRelation
-    (fun (_ : Unit) => Result.ok ((), 0#u8))
+    (fun (_ : Unit) => Result.ok ((), 255#u8))
     (fun (_ : Unit) (_ : U8) => Result.ok
-      (core.result.Result.Err () : core.result.Result Unit Unit)) := by
+      (core.result.Result.Err () : core.result.Result Unit Unit))
+    (fun _ => true) := by
   intro h
-  have bad := h () () (0#u8) rfl
+  have bad := h.1 () () (255#u8) rfl
   have impossible := Result.ok_injective bad
   cases impossible
 
@@ -56,7 +77,7 @@ end AspisContracts.SdkAddressDerivation
 namespace AspisX2
 open Aeneas Aeneas.Std
 
-/-- Successful canonical derivation recreates the same address with its bump.
+/-- Exact canonical search recreates the same address with its successful bump.
 The pair of seeds and program are independent inputs, not a selected plan. -/
 def _root_.AspisContracts.SdkAddressDerivation.poolFindCreate : Prop :=
   AspisContracts.SdkAddressDerivation.findCreateRelation
@@ -66,6 +87,9 @@ def _root_.AspisContracts.SdkAddressDerivation.poolFindCreate : Prop :=
     (fun input bump => solana_pubkey.Pubkey.create_program_address
       (Array.to_slice (Array.make 3#usize
         [input.1.1, input.1.2, Array.to_slice (Array.make 1#usize [bump])])) input.2)
+    (fun e => match e with
+      | solana_pubkey.PubkeyError.InvalidSeeds => true
+      | _ => false)
 
 #print axioms AspisContracts.SdkAddressDerivation.poolFindCreate
 end AspisX2
