@@ -64,6 +64,15 @@ The deployable verifier embeds Pool 4hxEyoU8… and registry 9pWwAcBg…, the co
 ## Emission
 
 - Tools: Charon 454586e9, Aeneas 0d21a9ec7bbbb110110cacc14464a47fd71c8705, unpatched. Native Lean 4.36.0-rc2 with the Aeneas library and Mathlib 9d581dfff2e41de989072ea63abf3daf69311520.
+- **Environment of record (from 17 November 2026, cutover future-version e5c6d4de07d).**
+  - Lean library: the Aeneas Lean library with the owner-approved one-line change to Discriminant instance names (option A; built at W/x20/aeneas-objs). The emitted Lean is unchanged.
+  - Program objects: the jointly packaged verifier and Pool (W/x20/joint/out), with every landed proof module rebuilt from committed sources in the REBUILD-X20 committed-tree replay.
+  - Path files: `env/x20/lean_path_{verifier_bind,pool_bind,joint}.txt` (sha256 f28195e4…). No root holds a symlink.
+  - Gate: approved at ac47293cd0f, with the round-8 delta at 36f009c6289. In the round-10 check, the first-resolving object of all 1,485 non-exception modules matches its committed source hash, and there are no shadowed copies.
+  - Record: `CUTOVER-X20.md` and `refine/REBUILD-X20.md`.
+  - The unbound path for the three R-BIND record modules is pending: its round-5 root uses symlinks, and a follow-up is recorded.
+  - The previous environment (p0/lead/lean_path_*_bind.txt) is retired and kept.
+  - The verifier and Pool emissions can now be imported into one Lean environment.
 - Compilers (compiler trust class):
   - The emission's MIR comes from Charon's rustc: toolchain nightly-2026-09-17, `rustc 1.100.0-nightly (923c95cdf 2026-09-16)` (RUSTUP_TOOLCHAIN in the run's MANIFEST.json; version read on the host).
   - The deployed ELFs come from cargo-build-sbf 3.1.13, platform-tools v1.52, `rustc 1.89.0` (toolchain 1.89.0-sbpf-solana-v1.52; the build's tool_version.txt). The client is built with rustc 1.94.1.
@@ -283,7 +292,7 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - The emitted-external axiom set is unchanged.
       - No assumption about Aspis's own code remains in this theorem.
       - It does not by itself establish the 100-bit target. Still owed:
-        - the committed-tree replay (REBUILD-X20, including a gate that compiles this family with no linked overlay objects);
+        - the committed-tree replay: DONE (REBUILD-X20 gate approved; cutover e5c6d4de07d; this family compiles there with no linked overlay objects and with axioms equal to their records);
         - campaign accounting (D4, with the owner);
         - the model accepted-run witness (P1-PARSE milestones 10-15);
         - the payment join with the Pool;
