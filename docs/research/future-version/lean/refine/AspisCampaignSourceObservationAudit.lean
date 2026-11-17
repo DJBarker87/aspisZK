@@ -1,6 +1,7 @@
 import AspisCampaignSourceObservations
 import AspisStage2TransportOCALib
 import AspisX2.Funs
+import AspisCampaignObservedBound
 
 /-! Round 9 full statements. Joint X20 imports; no observation replay premise
 is supplied to any campaign/security theorem. -/
@@ -31,3 +32,6 @@ set_option pp.universes true
 #print AspisCampaign.SourceObservations.VerifierResultFactorisation
 #check @AspisCampaign.SourceObservations.EntryResultFactorisation
 #print AspisCampaign.SourceObservations.EntryResultFactorisation
+
+#check @AspisCampaign.Observed.campaign
+#print axioms AspisCampaign.Observed.campaign
