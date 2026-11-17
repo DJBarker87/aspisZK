@@ -19,7 +19,7 @@ theorem deposit_page_write_index (mode : pair_forest.PairForestDepositPageModeV1
     exact hi.symm
 
 open Lean Meta Elab Tactic in
-elab "name_deposit_stage6" : tactic => withMainContext do
+elab "name_deposit_stage6" wiName:ident crName:ident moName:ident inpName:ident iniName:ident finName:ident : tactic => withMainContext do
   for decl in ← getLCtx do
     let ty := (← instantiateMVars decl.type).consumeMData
     unless ty.isAppOfArity ``Eq 3 do continue
@@ -34,12 +34,12 @@ elab "name_deposit_stage6" : tactic => withMainContext do
     let ret := ty.getAppArgs[2]!.getAppArgs.back!
     let fin ← Term.exprToSyntax (← mkAppM ``Prod.snd #[ret])
     evalTactic (← `(tactic|
-      let writtenIndex := $wi
-      let createdLength := $cr
-      let selectedMode := $mo
-      let loadedInputs := $inp
-      let initialWrites := $ini
-      let finalWrites := $fin))
+      (let $wiName := $wi
+       let $crName := $cr
+       let $moName := $mo
+       let $inpName := $inp
+       let $iniName := $ini
+       let $finName := $fin)))
     return
   throwError "no actual deposit WRITE stage"
 
@@ -62,17 +62,16 @@ theorem deposit_source_facts {R : Type}
         (((a = la ∧ Checked ll start stop bytes) ∨ (a = pa ∧ Checked pl start stop bytes)) ∧
           answer = .Ok () ∧ account_write.write_account_data_v1 a start stop bytes = .ok (.Ok ())) := by
   unfold depositTrace at h
-  trace_steps h
+  repeat' (trace_steps h; casesm _ × _)
+  all_goals trace_steps h
   all_goals
-    try casesm* _ × _
-    trace_steps h
     have he := Result.ok_injective h
     try casesm* _ × _
     cases he
     try casesm* Unit
     simp only [Aeneas.Std.lift,Result.ok.injEq] at *
     subst_vars
-    name_deposit_stage6
+    name_deposit_stage6 writtenIndex createdLength selectedMode loadedInputs initialWrites finalWrites
     obtain ⟨la,pi,pw,pe,pa,ll,pl,hla,hpage,hpa,hll,hpl,facts⟩ :=
       deposit_log_ranges accounts writtenIndex createdLength selectedMode loadedInputs initialWrites finalWrites (by assumption)
     obtain ⟨laneInput,laneIndex,laneOwner⟩ := deposit_loaded_lane_owner eqRow program accounts data loadedInputs (by assumption)
@@ -87,9 +86,10 @@ theorem deposit_source_facts {R : Type}
       _ _ writtenIndex createdLength prepareSource
     have selected : pi = selected_deposit_page selectedMode :=
       (deposit_page_write_index selectedMode writtenIndex la.key loadedInputs pi pw pe hpage).trans preparedIndex
-    have pageEq : pageInput = pa := Result.ok_injective ((selected ▸ pageIndex).symm.trans hpa)
+    have pageIndex' : Slice.index_usize accounts pi = .ok pageInput := by rw [selected]; exact pageIndex
+    have pageEq : pageInput = pa := Result.ok_injective (pageIndex'.symm.trans hpa)
     cases pageEq
-    have prefix : initialWrites = (pre ++ post).map Entry.pool := by
+    have logPrefixEq : initialWrites = (pre ++ post).map Entry.pool := by
       rw [postEq,preEq]
       simp only [List.nil_append,List.map_append]
     refine ⟨la,pa,pi,ll,pl,createdLength,hla,hpa,?_,laneOwner,pageOwner,hll,hpl,?_⟩
@@ -97,7 +97,7 @@ theorem deposit_source_facts {R : Type}
       cases selectedMode <;> simp [selected_deposit_page,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
     · intro a start stop bytes answer member
       rcases facts a start stop bytes answer member with old | good
-      · rw [prefix] at old
+      · rw [logPrefixEq] at old
         obtain ⟨call,_,bad⟩ := List.mem_map.mp old
         cases bad
       · exact good
