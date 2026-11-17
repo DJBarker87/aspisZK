@@ -19,16 +19,17 @@ theorem old_allows_root_label_change (tape : Tape) (id : CommitmentId)
   subst ow
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro pre post id' root pos a value eq
+    dsimp only at eq
     have hm : CompletionEvent.install id' root pos a value ∈
         [CompletionEvent.save id r i v, CompletionEvent.save id s j w] := by
       rw [eq]
       simp
     simp at hm
   · intro id' root pos value value' first second
-    simp only [List.mem_cons, List.mem_singleton] at first second
-    rcases first with first | first <;> rcases second with second | second <;>
-      cases first <;> cases second
-    all_goals first | rfl | exact (different rfl).elim
+    dsimp only at first second
+    simp only [List.mem_cons, List.mem_singleton, CompletionEvent.save.injEq] at first second
+    rcases first with first | first <;> rcases second with second | second <;> aesop
+
   · simp [installed]
   · intro av hm
     simp [AspisRR.Repaired.abortRecord, AspisRR.Fixed.abortRecord] at hm
