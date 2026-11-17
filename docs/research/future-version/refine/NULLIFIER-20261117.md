@@ -223,7 +223,7 @@ AspisCampaign.Nullifier.noteReuse_campaign_bound : ∀ (D : AspisR1.LiteralByteP
 'AspisCampaign.Nullifier.noteReuse_campaign_bound' depends on axioms: [propext, Classical.choice.{u}, Quot.sound.{u}]
 ```
 
-Landing review is recorded below after committing these receipts.
+Landing review at `fb1e5e1c505`: `python3 /Users/dominic/aspis-lead-infra/review_landing.py HEAD future-version`, exit 0. Trial merge adds exactly three lane files; no conflicts, out-of-scope changes, unsound constructs, raised limits or attribution lines. The one new Lean source has matching hash, a clean exit-0 entry, and X20 environment evidence. No exit-0 entry for the committed source contains an admission. The historical failed model-6 attempt printed a generated `sorryAx` dependency after its elaboration error; that failed attempt is retained and is not validation. The retired bind-first diagnostic is zero; X20 is the applicable check. Full review stdout is in the JSON. Final lane footprint: 5.8 MiB (well below 3 GB).
 
 ## Scope and handoff
 
