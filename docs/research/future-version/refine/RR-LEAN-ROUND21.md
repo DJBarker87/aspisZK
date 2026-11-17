@@ -6924,3 +6924,15 @@ The well-formedness, provider/joint-law and budget premises remain.
 Remaining: obligations 4-13 of 13.
 Next, round 59, ONE deliverable: obligation 4, the semantic interpretation of the first-definer cases.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 59 (zk-11, 17 November 2026)
+
+Accepted as partial. Obligation 4 is NOT yet closed. 5/5 clean in X20. Proved:
+- the actual first-definer location and classification for all accepted leaf and path receipts;
+- leaf/node input separation;
+- same-instance occurrence handling;
+- the exact missing-label interpretation across historical roots.
+No event was weakened.
+Remaining in obligation 4: the transport into ReuseAt and OutsideAt, and the information-or-recovered-label implications for the ordinary and same-instance cases.
+Next, round 60, ONE deliverable: complete obligation 4 with those two pieces.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
