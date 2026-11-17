@@ -5171,3 +5171,244 @@ Accepted. 3/3 clean in X20; 214 unchanged sources matched to their receipts.
 The scope is the instrumented MODEL run. Conformance of Run/Event to the Rust prover, and the provider and path premises, remain open on the privacy side.
 Next, round 41, ONE deliverable: the same-site verifier-ledger comparison. That completes the sharper FreshKS bound, with Q_H·capMax instead of B·capMax, for the fixed observer.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 41 — same-site verifier ledger and sharper FreshKS (17 November 2026)
+
+**Disposition (a): the actual selected verifier read is proved to lie in
+one verifierCharge40 ledger. The sharper FreshKS bound is established for
+the instrumented MODEL run with Round40.own fixed to PVSim.Round23.drawn.**
+No B*capMax occurs in the new bound. This is a model probability theorem,
+not Rust source refinement, a redirect-resistance endpoint, or a release claim.
+
+Read /Users/dominic/ZK/AGENTS.md completely, the worktree rules, the round-40
+lead review, and W/p0/rr/LEAD-NOTES.md. Merged origin/future-version FIRST
+(11e8cab0e92d774f633bfca44b98c61f0bb068e0, merge 075e34e387576793a0a3006aac48ca8912fd7e1a).
+After the focused proofs, merged the intervening unrelated landing at
+dfae0d4447e3a65bc04c839ebd99278183ccb9ac. The 217 reused source hashes
+are unchanged across that merge; no unchanged compile was repeated.
+Client pin remains **dd3a383a63f81e33cd14c9b36a846dd8580a1aa7**,
+client-side prover change, owner-approved. Read ASPIS-PIN-RECORD.md; no
+older client conformance or numerical pole fact is attributed to this pin.
+No Rust, emitted Lean, Aeneas library, existing model/game or old theorem
+was edited.
+
+**Out of scope: reuse k ≤ 8; the endpoint; Rust Run/Event conformance.**
+Provider, conditional-law and path instances remain named privacy-side
+obligations, exactly as in round 40.
+
+### The comparison and composed result
+
+AspisRR41SameSite.same_site_ledger (:113) takes the very site returned by
+Round36.attached_prefix_indexed. Its membership is in the recovered charged
+PREFIX, and its origin is read at that site's index in the actual operational
+trace. It proves membership of the SAME Site in the ledger scan, starting
+at the prior log length, and that the ledger score equals one.
+
+- game_no_verifier (:60) proves the prior game has no verifier-origin reads,
+  including refused/cached simulator work and sampler queries.
+- verifier_index_after_game (:80) therefore gives the lower bound on this
+  particular selected index. It is not a length-counting identification.
+- scan_suffix (:23) removes the prior segment while retaining this site's
+  absolute index, before-table, query address, answer and completion suffix.
+- ledger_output (:101) identifies the ledger's table with applyTrace on the
+  exact prior log and its log with the forty causal rows. Its membership
+  excludes terminal-only starts because the original member was a PREFIX site.
+- The final-attached classifier implies the causal classifier at that same
+  decoder completion. No hit elsewhere is substituted and no suffix-only
+  event is charged. ledger_at / ledger_mass in AspisRR41FreshBound (:25/:48)
+  transport this public observable to Round34.rr_verifier_one_charge.
+
+AspisRR41FreshBound.fresh_split (:72) uses the original complete-log FreshKS
+and SAME extractor coins, retaining collision and bank-failure alternatives.
+It replaces only the selected verifier arm by this proved ledger score.
+Its simulator arm retains the exact all-invocation drawn-root freshness;
+Round40.observer_gap_empty applies definitionally. The sharper bound in
+AspisRR41SharpFreshKS.sharper_freshKS (:60) is:
+
+```
+Pr_lazy,coins[FreshKS (Round40.own T)]
+  <= kappa(B+1111) + Q_H*capMax + verifierCharge40 + 2^-126
+       + simulatorTerm(B+1111) + samplerTerm(c_sample,Q_P)
+simulatorTerm(Q) = kappa(Q)
+samplerTerm(c_sample,Q_P) = (c_sample*Q_P)*capMax.
+```
+
+B bounds ALL prior read occurrences; all terminal reads remain present and
+in the collision budget. B appears only in collision terms. The simulator
+term is the round-35/37 kappa-only fresh simulator charge, instantiated to
+the round-40 fixed observer, not simulator work times capMax. Two collision
+allowances are EXPLICIT: the original KS collision and the simulator-origin
+collision. This round does not identify them or assert a single shared
+collision allowance. The sampler term remains explicit and is zero under
+the existing SamplerOracleFree specialization (c_sample=0). No sampler or
+simulator term is silently discarded. No extra 975*capMax occurs.
+
+The analysis-only coupled program (:20) executes observe T and records the
+existing NEW experiment on the SAME deterministic oracle. coupled_left/right
+prove its two exact marginal score laws via the existing oracle-program law
+extensionality. No independence, private-tape resampling, new oracle law,
+or equality of just acceptance decisions is used. This lets the collision
+and bank events retain their existing library distributions while preserving
+the operational snapshot and original extractor coins. Bank failure is bounded
+pointwise after fixing the entire received-word input by failure_small.
+
+### Hypothesis audit and scope
+
+Every hypothesis of sharper_freshKS is listed here; no new ledger-comparison,
+root-inclusion, small-FreshKS, event-coverage or output-factorization premise
+is assumed. All data arguments (including n, c, schedules, decoder, runs,
+code and adversary) are universally quantified.
+
+| Hypothesis | Meaning and justification |
+| --- | --- |
+| SamplerQueryCap sample c_sample | Existing round-31 named sampler query cap; source sampler instance still owed |
+| ChronologicalProviderFixed n c code | Existing round-26/37/40 named operational provider contract; source instance remains open |
+| ConditionalTableLawFixed (PVSim.Round23.simulator runs) n code | Existing round-37/40 named joint conditional lazy-table law; unchanged, not inferred from output equality |
+| SourcePathsFixed (PVSim.Round23.simulator runs) PVSim.Round23.drawn PVSim.Round23.path | Existing round-37/40 source-path contract, fixed draw and path functions; source instance remains open |
+| budget: every prior eval log length ≤ B | Existing total prior-read budget used by rounds 34/37, used ONLY for collision budgets; includes simulator and sampler work. B is not Q_H and is not asserted source-numeric |
+| work: hashCalls ≤ Q_H AND proverCalls ≤ Q_P on every operational run | ONE runtime adversary work cap and separate observation budget, as round 28/35; no structural HashLimit or second adversary-work cap |
+| DecoderPathsFixed for every reached invocation | Existing round-37/40 path-to-final-decoder attachment, now instantiated to exactWhole reconstructed from this snapshot; no arbitrary replacement final transcript |
+
+No hypothesis is discharged for the Rust prover by this work. No hypothesis
+was added that carries the requested verifier comparison or the resulting
+probability inequality. RootSplit.FreshKS, Round40.own, the extractor coins,
+shared lazy-oracle law and final statement carriers are unchanged. The old
+Round38.own_observer_fallback remains available for arbitrary unrelated
+observers; this new theorem specializes to the fixed instrumented model.
+
+For all new theorems, FULL statements/proofs and file:line indices are in
+[RR-LEAN-ROUND41-STATEMENTS.md](RR-LEAN-ROUND41-STATEMENTS.md). The deterministic
+helpers have only their displayed event/membership antecedents: scan_suffix
+has selected membership and an index lower bound; verifier_index_after_game
+has the actual origin at that index; same_site_ledger has prefix membership,
+that origin and the same-site final hit. fresh_split has prior budget and
+the original FreshKS event as its antecedent. ledger_at/ledger_mass have
+only exact erasure identity (derived for this operational experiment).
+run_seq_origins, run_lift_origins, game_no_verifier, ledger_output and both
+coupled marginal identities have no Prop premises. The private cover_score
+is elementary indicator union arithmetic; its event implication is supplied
+by fresh_split, not assumed by the top theorem.
+
+### Full compiler check
+
+The following is the FULL successful #check @sharper_freshKS output.
+Definitions behind its named hypotheses are unchanged and hash-matched by
+the reused input/closure records. The term definitions above expand its
+entire RHS; neither term contains B*capMax.
+
+```text
+sharper_freshKS : ∀ (B Q_H Q_P n c c_sample : ℕ) (sample : ℕ → Fin n → Program Bytes State Public),
+  SamplerQueryCap sample c_sample →
+    ∀ (runs : Public → History → Law PVSim.Round23.Run)
+      (code : Fin n → Public → History → Program Bytes State (JointCall PVSim.Round23.Run)),
+      ChronologicalProviderFixed n c code →
+        ConditionalTableLawFixed (PVSim.Round23.simulator runs) n code →
+          SourcePathsFixed (PVSim.Round23.simulator runs) PVSim.Round23.drawn PVSim.Round23.path →
+            ∀ (nc pc : ℕ → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder),
+              have P :=
+                erase
+                  (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] });
+              have T :=
+                VisitTrace.experiment D dV_aspisR33
+                  (VisitTrace.game sample code nc pc adv 0 [] [] 0 { table := emptyTable, log := [], replies := [] });
+              have whole := Round35.exactWhole D (Round34.forgeryProver P);
+              (∀ (H : Bytes → State), (eval H P).1.length ≤ B) →
+                (∀ (H : Bytes → State),
+                    (eval H (erase T)).2.1.hashCalls ≤ Q_H ∧ (eval H (erase T)).2.1.proverCalls ≤ Q_P) →
+                  (∀ (H : Bytes → State),
+                      ∀ v ∈ (run H T).2.2.2,
+                        DecoderPathsFixed H (run H T).1 v.history v.call
+                          (PVSim.Round23.path v.publicInput v.history v.call)
+                          (ParsedAttachment.finalObserver (run H T).2.1.1.forgery (whole (snapshot H T)) v.history
+                            v.after)) →
+                    lazyMean (erase T) emptyTable (HonestIdeal.coinScore (RootSplit.FreshKS (Round40.own T))) ≤
+                      BinCombinedMerkleCollision.kappa (B + 1111) + ↑Q_H * AspisPerStep.RowStarts.capMax +
+                              AspisRowStarts40.verifierCharge40 +
+                            1 / 2 ^ 126 +
+                          simulatorTerm (B + 1111) +
+                        samplerTerm c_sample Q_P
+```
+
+### X20 validation, receipts and unchanged evidence
+
+Compiled the smallest changed module, then its dependent event bridge,
+then the composed theorem, with one scope at a time. Every launch checked
+W/p0/HOLD and found CLEAR. Each command used:
+
+```
+FV_CAP_G=8 bash W/fv_slot.sh <attempt> 240 bash -c '<recorded command>'
+LEAN_PATH=W/p0/rr/objs-x20:$(cat W/p0/rebuild-x20/final/lean_path_verifier_bind.txt)
+lean -j1 -M7000 -DElab.async=false -o W/p0/rr/objs-x20/<module>.olean.new W/p0/rr/src/<module>.lean
+```
+
+| Clean final target | Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- | --- |
+| AspisRR41SameSite.lean | rr-r41-site-6 | 0 | 0:04.26 | 4422448 | 0 |
+| AspisRR41FreshBound.lean | rr-r41-mass-1 | 0 | 0:01.95 | 4414744 | 0 |
+| AspisRR41SharpFreshKS.lean | rr-r41-sharp-3 | 0 | 0:02.01 | 4439528 | 0 |
+
+Source base revision for these compiles is
+075e34e387576793a0a3006aac48ca8912fd7e1a; exact changed-source hashes and
+successful attempts are in [RR-LEAN-ROUND41-FINAL.json](RR-LEAN-ROUND41-FINAL.json).
+All ten attempts, including seven local elaboration/printing corrections,
+are retained in [RR-LEAN-ROUND41-COMPILES.json](RR-LEAN-ROUND41-COMPILES.json),
+with full commands, source hashes/revision, LEAN_PATH, exit, wall, peak RSS,
+swap, cgroup peak/events, admission reservations and printed axioms. Failed
+attempts are not counterexamples or accepted proof evidence; no memory kill
+occurred. Successful objects were renamed into the fresh X20 overlay.
+
+All 13 public new theorem audits contain exactly propext, Classical.choice,
+Quot.sound. No emitted external axiom occurs; no new axiom, trust row,
+structure/class certificate, or forbidden reduction mechanism was introduced.
+X20 path hash was rechecked as
+f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2.
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0; actual admission/peak
+receipts are preserved for every attempt. Lane footprint is 33,624 KiB.
+
+[RR-LEAN-ROUND41-REUSE.json](RR-LEAN-ROUND41-REUSE.json) verifies 217 unchanged
+sources against their existing receipts: 217 MATCH, zero differences. It
+cites the X20 rebuild coverage and the round-34/35/36/37 focused receipts,
+then round-38/39/40 evidence, including the exact clean round-40 attempts
+rr-r40-leaf-1, rr-r40-instrumented-1 and rr-r40-fixed-1. In particular,
+rr-r34-verifier-1 supplies the one-charge mass, rr-r36-attached-1 the exact
+selected prefix site, rr-r35-snapshot-2 the paid/sampler/simulator mass joins,
+and round 37's simulator association retains its original premises. The
+fixed observer and byte-identical Instrumented/LeafInstance sources retain
+round 40's lead-accepted provenance. No unchanged full regression, Rust/SBF
+build, privacy suite or full manifest replay was repeated or claimed.
+This is focused model validation, not a coherent release rebuild.
+
+Remaining blocker: the source/provider/law/path instances at the client pin,
+plus the separately scoped reuse and endpoint obligations. Next deliverable:
+prove the separately assigned per-instance reuse count k ≤ 8, or discharge
+those privacy-side source contracts when assigned; neither is claimed here.
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
+
+### Round 41 landing review
+
+`review_landing.py HEAD origin/future-version` at 3b26f9c32b9 against
+dfae0d4447e3a65bc04c839ebd99278183ccb9ac exited 0. All 3/3 new Lean
+sources have clean hash-matched X20 compiles; no forbidden constructs,
+raised limits, missing source hashes or exit-zero compiler recovery output.
+All 13 public theorem audits use only the three logical axioms. Failed
+elaboration attempts are preserved separately and never used as final evidence.
+Only the requested record append modifies an existing file. Full output is
+[RR-LEAN-ROUND41-LANDING.json](RR-LEAN-ROUND41-LANDING.json). Subsequent changes
+save only this review receipt and paragraph. This validates the sharper
+instrumented MODEL bound, not Rust Run/Event conformance or the RR endpoint.
+Status: target not yet established.
+
+## Lead review of round 41 (zk-11, 17 November 2026)
+
+ACCEPTED, disposition (a). 3/3 clean in X20; 217 unchanged sources matched to their receipts.
+I read sharper_freshKS (AspisRR41SharpFreshKS.lean:60). For the instrumented model run with the fixed observer PVSim.Round23.drawn:
+  FreshKS ≤ kappa(B+1111) + Q_H·capMax + verifierCharge40 + 2^-126 + simulatorTerm(B+1111) + samplerTerm(c_sample, Q_P),
+with simulatorTerm = kappa (no capMax) and samplerTerm = c_sample·Q_P·capMax under SamplerQueryCap (0 under the oracle-free alternative).
+- There is NO B·capMax. The simulator-start charge that threatened a Q_H ≥ c_P·Q_P condition is gone. B appears only inside kappa (quadratic over 2^256).
+- The verifier is charged once (round 34).
+- The budgets are B (total), Q_H and Q_P (role-counted).
+The NAMED premises are open, all on the privacy side: ChronologicalProviderFixed, ConditionalTableLawFixed, SourcePathsFixed and DecoderPathsFixed, each a Fixed premise over source definitions with guards from round 23. Rust Run/Event conformance is also open.
+Remaining for RR_honest: reuse with k ≤ 8 (one charge per commitment instance, m ≤ 264·k), then the endpoint with its full region.
+Next, round 42, ONE deliverable: per-instance provenance proving k (target k ≤ 8), with the coverage figure stated next to it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
