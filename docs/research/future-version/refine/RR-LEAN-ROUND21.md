@@ -1713,3 +1713,11 @@ or manifest replay, Rust/SBF, runtime, adversarial or privacy suite ran.
 This is focused model evidence, not a coherent release replay.
 
 Status: target not yet established.
+
+Round-25 source landing: `afb59dfc200`. Required
+`review_landing.py HEAD origin/future-version` exited 0: 2/2 committed Lean
+files have clean, hash-matched exit-0 compiles with corrected bind objects
+first. No outside-path edits, unsound constructs, raised limits, co-author
+lines, oversized blobs or exit-0 sorryAx entries. Full output is retained in
+`RR-LEAN-ROUND25-LANDING.json`. The only modified existing file is this
+requested round record. The landing metadata changes no Lean source.
