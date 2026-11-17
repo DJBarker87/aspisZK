@@ -40,7 +40,8 @@ theorem semantic_view_none (P : LiteralTranscript.Prefix) (m : LiteralTranscript
     intro c1 hc
     split
     · rfl
-    · simp only [semantic_parseMessage_none _ _ m h, Option.bind_none]
+    · rw [semantic_parseMessage_none _ _ m h]
+      rfl
   · rfl
 
 theorem readAt_current_none {A : Type} (P : LiteralTranscript.Prefix)
