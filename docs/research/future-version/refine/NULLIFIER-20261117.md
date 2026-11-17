@@ -570,3 +570,19 @@ Next deliverable belongs to that owner assumption/estimate and composition;
 this round does not assert them.
 
 Status: target not yet established.
+
+## Lead review of round 2 (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X20; standard axioms. The explicit reduction (AspisCampaignNullifierReduction.lean:247) proves:
+  Pr[NoteReuse] ≤ round-7 campaign bound + Pr[B(s) outputs a valid Poseidon collision].
+It gives exact distinct inputs, encodings and domains, and campaign-plus-extractor resource accounting (|A| ≤ k extraction calls).
+Owner decision (17 November, direct): NULLIFIER-BIND-1, Poseidon2 collision resistance at the quoted level, is ADOPTED as a named cryptographic assumption.
+The figure the other lead asked for. This is lead arithmetic, recorded here and NOT a Lean theorem.
+- B(s) evaluates Poseidon2 only on the at most k extracted witnesses: a constant number of sponge permutations each (the owner key and the note commitment), plus whatever the attacker computed offline.
+- An attacker with total running time t ≤ 2^100 can evaluate at most about t Poseidon2 permutations in all.
+- At the generic collision level for a 248-bit output (about T²/2^248 for T evaluations; claimed security about 2^124), the collision term is at most about t²/2^248.
+- In the adopted metric, that term alone gives t/ε ≥ 2^248/t ≥ 2^148 for every t ≤ 2^100. So it does not bind the 100-bit target; the campaign term dominates.
+- If the owner claims a lower collision level L bits, then t/ε ≥ 2^(2L)/t, which still meets 100 bits for t ≤ 2^100 whenever L ≥ 100.
+This figure assumes the generic birthday behaviour of Poseidon2 at the quoted parameters, which is exactly what the adopted assumption states.
+The lane is now PAUSED: the deliverable is complete at model level. Remaining for later rounds: the source link (the client's derive_owner_key and derive_nullifier at pin dd3a383a63f, and the verifier's nullifier check), and the composition with the STATE marker invariant. Its slot goes to redirect resistance, per the owner's priority order.
+Status: target not yet established.
