@@ -112,6 +112,85 @@ theorem identity_domain8
       · exact ⟨_,_,_,_,by assumption,by assumption,
           parsed_token_branch9 _ _ _ (by assumption) (by assumption),false8 _ (by assumption),by simp⟩
 
+theorem terminal_domain8
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
+    (masterAccount : solana_account_info.AccountInfo)
+    (master : aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
+    (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
+    (start : Usize) (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1)
+    (p : vault.LegacyWithdrawalTransferPlanV1)
+    (h : pair_forest.plan_terminal_withdrawal_v1 program accounts masterAccount master request start hints = .ok (.Ok (some p))) :
+    ∃ source dest,
+      ReadDomain8 source true ∧ ReadDomain8 dest false ∧ source.key ≠ dest.key ∧
+      transferChecked4 p.instruction source.key dest.key ∧
+      (∀ key, instructionWritable p.instruction key ↔ key = source.key ∨ key = dest.key) := by
+  cases hp : request.public with
+  | PrivateTransfer payment =>
+    simp only [pair_forest.plan_terminal_withdrawal_v1,hp] at h
+    simp at h
+  | Withdrawal payment =>
+    simp only [pair_forest.plan_terminal_withdrawal_v1,hp,Aeneas.Std.lift,bind_ok] at h
+    obtain ⟨tokens,hr,h⟩ := bind_ok_inv _ _ _ h
+    pool_take
+    pool_try
+    pool_take
+    pool_take
+    obtain ⟨res,hplan,h⟩ := bind_ok_inv _ _ _ h
+    cases res with
+    | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+    | Ok planned =>
+      have he : planned = p := by
+        simpa [core.result.Result.Insts.CoreOpsTry.branch] using h
+      subst planned
+      obtain ⟨v,d,hv,hd,ne,rv,rd,built⟩ := identity_domain8 eqRow metas _ _ _ _ _ _ _ _ hplan
+      obtain ⟨v',d',hv',hd',_,_,writable⟩ := withdrawal_plan_tokens9 eqRow metas _ _ _ _ _ _ _ _ hplan
+      have sameV := Result.ok_injective (hv.symm.trans hv')
+      have sameD := Result.ok_injective (hd.symm.trans hd')
+      subst v'; subst d'
+      exact ⟨v,d,rv,rd,ne,built,writable⟩
+
+/-- The only physical data used at settlement is the actual advanced prefix
+state. The planner's borrow is connected to entry, then transported through
+full data/owner preservation by System and the verifier. -/
+theorem physical_domain8
+    (entry before : PhysicalAccountState)
+    (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes
+      (fun key => (entry key).copied_data.deref))
+    (key token : solana_pubkey.Pubkey)
+    (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
+    (owner : (entry key).copied_owner = token)
+    (config : systemConfig5 (before key) = systemConfig5 (entry key))
+    (source dest : solana_account_info.AccountInfo)
+    (rs : ReadDomain8 source true) (rd : ReadDomain8 dest false)
+    (ne : source.key ≠ dest.key) (alias : key = source.key ∨ key = dest.key) :
+    transferVault4 before source.key dest.key key := by
+  refine ⟨alias,?_⟩
+  have own : (before key).copied_owner = token := (congrArg Prod.fst config).trans owner
+  have data := congrArg Prod.snd config
+  rcases alias with same | same
+  · obtain ⟨g,release,bytes,t,hb,hd,hp,native,clean⟩ := rs
+    have image := borrow source g release bytes hb hd
+    rw [← same] at image
+    have current : (before key).copied_data.deref = bytes := by
+      rw [data,image]
+    refine ⟨t,token,tokenId,own,?_,?_,native,fun _ => clean rfl⟩
+    · rw [current]; exact hp
+    · rw [current,token_parse_length bytes t hp]; omega
+  · obtain ⟨g,release,bytes,t,hb,hd,hp,native,_⟩ := rd
+    have image := borrow dest g release bytes hb hd
+    rw [← same] at image
+    have current : (before key).copied_data.deref = bytes := by rw [data,image]
+    refine ⟨t,token,tokenId,own,?_,?_,native,?_⟩
+    · rw [current]; exact hp
+    · rw [current,token_parse_length bytes t hp]; omega
+    · intro equal
+      exact False.elim (ne (equal.symm.trans same))
+
+#print axioms terminal_domain8
+#print axioms physical_domain8
 #print axioms checked_instruction8
 #print axioms identity_domain8
 end AspisRefine.Pool.VaultConfig.Prefix8
