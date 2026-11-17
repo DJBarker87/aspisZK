@@ -6482,3 +6482,131 @@ Accepted as partial. 2/2 clean in X20. Provenance.lean is byte-identical to the 
 Open: AUTHENTICATING the reused parsed tree against the historical leaf receipts, before the Owned/Reuse/Outside/missing-label split can apply.
 Direction for round 48, ONE deliverable: use the same technique the CAMPAIGN lane used in round 18 (AspisCampaignAcceptedGlobalCollision, AspisCampaignAcceptedMerkle). On an ACCEPTED run, the verifier checked each opened leaf's Merkle path up to the reused root. So each opened leaf EITHER equals the historical leaf receipt at that position (and then receipt_classification applies) OR the two paths disagree somewhere below a common, equal-hash node: a collision in the shared log, charged by kappa. Reuse the campaign theorems; do not re-prove them.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 48 — historical authentication boundary (17 November 2026)
+
+**Requested deliverable not established.** Merged origin/future-version first,
+fast-forward from ca06cff3240 to 35f571aaf05. Read the round 47 lead review above.
+Client pin remains dd3a383a63f81e33cd14c9b36a846dd8580a1aa7. No model, Rust,
+emission or Aeneas library was changed. The diagnostic below is not offered as
+an accepted-reuse authentication theorem or as a substitute partition.
+
+### Why the proposed composition does not yet type-check mathematically
+
+Inspected the complete landed statements, rather than relying on names:
+
+- `AspisCampaign.SemanticCode.accepted_merkle_context`,
+  AspisCampaignAcceptedMerkle.lean:20, derives successful `verifyMergedAll`
+  for the parsed source context from source acceptance, InputImage, and the
+  named sliceArrayNe/arrayMap/chunksExactU8 contracts. It establishes the
+  **accepted candidate's** path checks. It says nothing about the tree that
+  a simulator previously built or about a Provenance receipt.
+- `accepted_shared_parent_collision`, same file:59, handles two candidate
+  openings with the same q/4 parent but different 128-byte parent payloads.
+  Its conclusion is `Collision.LeafDupColl H parsed q`. It is not a theorem
+  comparing a candidate path to an arbitrary saved historical leaf.
+- `accepted_collision_global`, AspisCampaignAcceptedGlobalCollision.lean:59,
+  transports that particular collision to `BinCombinedMerkleCollision.Coll`
+  in `Observed.run D s []`, with `Observed.Budget D s Q k` and charge
+  `Q+1111*k`. It does not transport an arbitrary historical-path collision
+  into the RR VisitTrace log. Its k is the campaign submission budget,
+  not Round42's count of saving calls for one commitment instance.
+
+Those results are retained unchanged; their proofs were not duplicated.
+Their source hashes are in RR-LEAN-ROUND48-INPUTS.json. No theorem application
+or source acceptance premise is claimed in the new diagnostic.
+
+The historical side is missing independently of accepted-path success.
+`Receipt.at` (Provenance.lean:366) asserts indexed `.commit` syntax membership.
+`SEvent.erase` (:46) emits a leaf query and a save. Neither checks that
+`Leaf.label` is its query's returned digest, or that `Leaf.root` is obtained
+by hashing this leaf through ordinary internal-node queries. Internal-node
+queries have no build/level/child association. `Leaf` contains no historical
+Merkle siblings/path. The prefix ledger tracks address/answer/first origin;
+its ownership tag contains instance, tree, and position, not root or label.
+Consequently successful checking of a candidate path to an equal root does
+not by itself provide the *other* path required for the common-node collision
+argument. The missing historical equation is a proof obligation, not a
+cryptographic assumption. No conclusion-shaped contract was added.
+
+### Checked diagnostic and exact scope
+
+New file: lean/refine/AspisRR48HistoricalBoundary.lean, namespace
+`AspisRR.Round48`. Complete source/statements are reproduced in
+[RR-LEAN-ROUND48-STATEMENTS.md](RR-LEAN-ROUND48-STATEMENTS.md).
+
+| Theorem / source line | Exact scope and hypotheses |
+| --- | --- |
+| `unchecked_historical_receipt`, :21 | For arbitrary x, tree, leaf and answer v, under the sole Prop premise `leaf.label ≠ v`, constructs the legal singleton prefix with receipt (call 0, event 0), proves its memoized leaf answer is v and differs from the saved label, proves its first origin is precisely that receipt's owner, and proves its entire history log contains only one address. The premise selects a diagnostic mismatch; it is not assumed of a real source run. |
+| `historical_annotations_unchecked`, :54 | For arbitrary x, tree, leaf, answer, replacement root and replacement label, the entire provenance ledger of the singleton prefix is unchanged by those replacements. No Prop premise. |
+
+Both are authored-model interpreter diagnostics, not source helpers,
+refinements, accepted-forgery counterexamples, or security theorems. The first
+refutes the auxiliary implication “Receipt.at supplies the historical leaf
+hash equation,” even when the prefix contains no distinct-input collision.
+The second shows that recording a root in a leaf is not proving a root build.
+Neither refutes the pinned client's Merkle authentication, nor constructs a
+full `ReusedAccept` counterexample. Whole accepted-reuse inclusion remains
+open; no false claim about the pinned implementation is inferred from this
+larger interpreter domain.
+
+`receipt_classification` is unchanged and valid for such receipts; indeed the
+diagnostic already reports the owned definer. That fact does not authenticate
+a parsed leaf. We therefore did **not** assert
+`ReusedAccept ⊆ Owned ∪ Reuse ∪ Outside ∪ missing-label ∪ collision`, rename
+an absent historical path “missing-label”, or assign the gap to kappa.
+Same-instance receipt Reuse still cannot automatically be charged as alias.
+
+Named quantitative obligations remain exactly as round 47:
+`epsilonCoverage = (Q_H+1) * Round44.coverage k`,
+`epsilonAlias`, `epsilonOutside`, `epsilonMissingLabelSHA`, and the shared-log
+collision term `kappa`. No event inclusion or probability bound for these
+terms was proved in round 48. The conditional Q22 law, historical union
+bound attachment, chronological outside/missing-label laws, and the log
+transport needed to charge a historical collision remain obligations.
+
+### Validation and receipts
+
+[RR-LEAN-ROUND48-COMPILES.json](RR-LEAN-ROUND48-COMPILES.json) retains both
+attempts with exact commands, target, revision/source hash, full LEAN_PATH,
+wall/RSS/swap, cgroup admission/limits/events and complete axiom output.
+
+| Attempt / target AspisRR48HistoricalBoundary | Exit | Wall | Peak RSS KiB | Swap |
+| --- | --- | --- | --- | --- |
+| rr-r48-boundary-1 | 1 | 0:02.24 | 4408764 | 0 |
+| rr-r48-boundary-2 | 0 | 0:03.48 | 4419124 | 0 |
+
+The failed draft used an unqualified `completeEntry` that resolved to the
+wrong definition in simplification; it left one elementary table-update
+goal. It was corrected to `Repaired.completeEntry`. The raw failed receipt
+is retained, and only attempt 2 certifies the final committed hash
+15eeaec187137597f0e7fc71c29c8723c578bea278d6b414653edaf5f38d61e3.
+Final source revision: 78fd94f017d50f4649f62773718d1978fe08110e.
+Both final `#print axioms` outputs are
+`[propext, Classical.choice, Quot.sound]`; no emitted external is used.
+
+Every launch checked HOLD and used `FV_CAP_G=8 bash W/fv_slot.sh` with
+MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0, and
+`lean -j1 -M7000 -DElab.async=false`. Only the smallest changed module was
+compiled, against the existing fresh X20 lane overlay followed by the exact
+X20 path of record, SHA256 f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2.
+The retired overlay was excluded; no object tree was copied. All four
+pinned emission hashes were rechecked and match the brief. Source pins and
+hashes are in [RR-LEAN-ROUND48-INPUTS.json](RR-LEAN-ROUND48-INPUTS.json).
+Round 47 Provenance/structured-run validation was reused by reference;
+unchanged campaign modules were inspected without recompilation. No broad
+manifest, Rust, runtime, adversarial or source-conformance suite was run.
+
+Out of scope: **join (2), the instrumented hybrid law; join (3), WHSuccess;
+the endpoint; Rust structured-erasure conformance.**
+
+Remaining blocker and next deliverable: prove, from actual historical tree
+construction in a fixed provider, each saved leaf's query-result equation,
+its path's node equations up to the recorded root, and membership of those
+reads in the same RR shared log. This is a historical construction obligation
+in addition to Rust structured-erasure conformance. Then apply accepted
+Merkle success, compare the two paths, transport the collision to the RR
+kappa event, and apply receipt_classification on authenticated leaves. It
+cannot be assumed as a field or silently discharged by syntax membership.
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
