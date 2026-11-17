@@ -4,7 +4,7 @@ import AspisCampaignExecution
 and sampler. This does not assign a consumer to an oracle read. -/
 set_option autoImplicit false
 namespace AspisCampaign
-open FS FS2 R0C.V3
+open FS FS2 R0C.V3 AspisV8PairedCommitment
 open AspisV8R19.MemoizedProgramLaw
 variable {I A X M C Y : Type} [DecidableEq I] [Inhabited A]
 
