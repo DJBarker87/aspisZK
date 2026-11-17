@@ -243,3 +243,37 @@ source guard when Context's input reader is unavailable. No model definition
 or trust contract has been strengthened to bypass either obligation.
 
 Status: target not yet established.
+
+## Closing validation and landing review
+
+Proof/source commit: `1923debe514`. Every ROUND11-FINAL.json source hash maps
+to the identical Lean file in this commit; earlier launch-parent revisions in
+COMPILES.json are preserved rather than rewritten. The 38 new modules have
+clean final-source focused compiles. The final focused manifest/check audit is
+P2-SEM-r11-round11audit-2: exit 0, wall 0:05.87, peak RSS 4,505,180 KiB, swap 0.
+The maximum accepted focused peak is 4,716,184 KiB (beginvalues-7). Every job
+used FV_CAP_G=8 / MemorySwapMax=0 and the recorded bind-first verifier path.
+Only propext, Classical.choice, Quot.sound and the explicitly mapped pinned
+emission externals occur in accepted axiom output. The external declaration
+registry hashes and each external's trust row are in ROUND11-AXIOMS.json.
+The 506 imported local source/object pairs in ROUND11-DEPENDENCIES.json all
+hash-match; their already-checked objects are reused by reference.
+
+From `/Users/dominic/ZK/.worktrees/future-version`, read-only review command:
+`python3 -I /Users/dominic/aspis-lead-infra/review_landing.py 1923debe514`.
+Exit 0. Trial merged tree `703b21499257`; additions only, none outside the
+permitted directories. All 48 Lean files brought by the complete lane landing
+(including the ten prior round-10 files) have recorded hashes and clean exit-0
+compiles, all bind-first. Every "without" list is empty. No exit-zero entry on
+a committed source shows sorryAx; no unsound constructs, raised limits,
+co-author lines or merge conflict. Largest blob 2,370,445 bytes. The review's
+aggregate axiom histogram includes retained failed-attempt diagnostics; those
+are not final evidence. The separate accepted AXIOMS/FINAL manifests select
+only clean final-source attempts.
+
+This record-only closing commit changes no Lean source or environment, so no
+unchanged compile or regression is repeated. Exact hsem remains open for the
+source-guarded DIG/public interfaces described above. The checked Context
+EquationEndpoint and complete Context composition are ready for lead review.
+
+Status: target not yet established.
