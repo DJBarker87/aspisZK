@@ -1,4 +1,5 @@
 import AspisPinnedProductChunk33
+import AspisPinnedRho
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
@@ -6,6 +7,8 @@ open AspisWideTower AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 open AspisR1
+theorem ProductRhoWord : LiteralOpeningView.eK PinnedRho = (word 1891420045 413190407 1093543573 967485479 0 0 0 0) := by rfl
+#print axioms ProductRhoWord
 def ProductNode2550 : WideExact := (word 2 0 0 0 0 0 0 0) * ProductNode2549
 theorem ProductNode2550Value : ProductNode2550 = (word 56943249 0 0 0 0 0 0 0) := by
   unfold ProductNode2550
@@ -1017,7 +1020,7 @@ theorem ProductNode2619Value : ProductNode2619 = (word 1891420045 413190407 1093
   unfold ProductNode2619
   have hp := ProductNode2617Value
   change (LiteralOpeningView.eK PinnedRho) ^ 0 = (word 1 0 0 0 0 0 0 0) at hp
-  change (word 1891420045 413190407 1093543573 967485479 0 0 0 0) ^ 0 = (word 1 0 0 0 0 0 0 0) at hp
+  rw [ProductRhoWord] at hp
   rw [show (LiteralOpeningView.eK PinnedRho) = (word 1891420045 413190407 1093543573 967485479 0 0 0 0) from rfl]
   exact product_power (word 1891420045 413190407 1093543573 967485479 0 0 0 0) (word 1 0 0 0 0 0 0 0) (word 1891420045 413190407 1093543573 967485479 0 0 0 0) 0 hp (by
     exact by
@@ -1051,7 +1054,7 @@ theorem ProductNode2621Value : ProductNode2621 = (word 1642823879 508049185 1344
   unfold ProductNode2621
   have hp := ProductNode2619Value
   change (LiteralOpeningView.eK PinnedRho) ^ 1 = (word 1891420045 413190407 1093543573 967485479 0 0 0 0) at hp
-  change (word 1891420045 413190407 1093543573 967485479 0 0 0 0) ^ 1 = (word 1891420045 413190407 1093543573 967485479 0 0 0 0) at hp
+  rw [ProductRhoWord] at hp
   rw [show (LiteralOpeningView.eK PinnedRho) = (word 1891420045 413190407 1093543573 967485479 0 0 0 0) from rfl]
   exact product_power (word 1891420045 413190407 1093543573 967485479 0 0 0 0) (word 1891420045 413190407 1093543573 967485479 0 0 0 0) (word 1642823879 508049185 1344789884 582467857 0 0 0 0) 1 hp (by
     exact by
@@ -1085,7 +1088,7 @@ theorem ProductNode2623Value : ProductNode2623 = (word 1147155043 1061912003 435
   unfold ProductNode2623
   have hp := ProductNode2621Value
   change (LiteralOpeningView.eK PinnedRho) ^ 2 = (word 1642823879 508049185 1344789884 582467857 0 0 0 0) at hp
-  change (word 1891420045 413190407 1093543573 967485479 0 0 0 0) ^ 2 = (word 1642823879 508049185 1344789884 582467857 0 0 0 0) at hp
+  rw [ProductRhoWord] at hp
   rw [show (LiteralOpeningView.eK PinnedRho) = (word 1891420045 413190407 1093543573 967485479 0 0 0 0) from rfl]
   exact product_power (word 1891420045 413190407 1093543573 967485479 0 0 0 0) (word 1642823879 508049185 1344789884 582467857 0 0 0 0) (word 1147155043 1061912003 435197652 259675215 0 0 0 0) 2 hp (by
     exact by

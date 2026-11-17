@@ -2,7 +2,8 @@ import AspisPinnedProductRelation
 import AspisPinnedProductQueryWeight
 import AspisPinnedProductCircles
 /-! Final product for the pinned recorded source-input reader. This is a
-recorded-input model certificate, not FinalPartR33 or emitted acceptance. -/
+recorded-input model certificate. FinalPartR33 and ModelAccepts assembly are
+out of scope. F1B remains MEASURED, not proved. -/
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

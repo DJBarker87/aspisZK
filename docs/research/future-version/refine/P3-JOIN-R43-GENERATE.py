@@ -125,8 +125,9 @@ def bounded(op,a,b,v):
  if op=='sub':return 'product_sub '+w(a)+' '+w(b)+' '+w(v)+' ('+bounded('add',v,b,a).rstrip()+')\n'
 for start in range(0,len(nodes),chunk):
  index=start//chunk;mod=f'AspisPinnedProductChunk{index:02}';mods.append(mod)
- s=(baseimports if index==0 else f'import {mods[-2]}\n')+header
+ s=(baseimports if index==0 else f'import {mods[-2]}\n')+('import AspisPinnedRho\n' if index==34 else '')+header
  if index==0:s+=''.join(params)
+ if index==34:s+='theorem ProductRhoWord : LiteralOpeningView.eK PinnedRho = '+w(rho.v)+' := by rfl\n#print axioms ProductRhoWord\n'
  for n in nodes[start:start+chunk]:
   # Ensure every non-atomic operand is parenthesized.
   body=n.body
@@ -138,6 +139,7 @@ for start in range(0,len(nodes),chunk):
    prev=n.args[1];base=n.args[0]
    s+=f'  have hp := {prev.expr}Value\n  change ({base.expr}) ^ {n.n-1} = {w(prev.v)} at hp\n'
    if base.expr.startswith('ProductNode'):s+=f'  rw [{base.expr}Value] at hp\n'
+   elif base.expr=='LiteralOpeningView.eK PinnedRho':s+='  rw [ProductRhoWord] at hp\n'
    else:s+=f'  change {w(base.v)} ^ {n.n-1} = {w(prev.v)} at hp\n'
   hs=[]
   for arg in (n.args[:1] if n.op=='pow' else n.args):
