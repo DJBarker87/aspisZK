@@ -23,6 +23,7 @@ private theorem false8 (b : Bool) (h : ¬ b = true) : b = false := by
 theorem push_length8 (v out : alloc.vec.Vec U8) (x : U8)
     (h : alloc.vec.Vec.push v x = .ok out) : out.val.length = v.val.length + 1 := by
   unfold alloc.vec.Vec.push at h
+  dsimp only at h
   split at h
   · have he := Result.ok_injective h
     cases he
@@ -64,7 +65,8 @@ theorem checked_instruction8
     transferChecked4 p.instruction source destination := by
   unfold vault.withdrawal_plan_from_checked_values_v1 at h
   simp only [metas.1,metas.2,Aeneas.Std.lift,bind_ok] at h
-  accepted_steps h
+  split at h <;> accepted_steps h
+  all_goals try (split at h <;> accepted_steps h)
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective h)
     cases he
@@ -103,7 +105,7 @@ theorem identity_domain8
       · refine ⟨_,_,_,_,by assumption,by assumption,
           parsed_token_branch9 _ _ _ (by assumption) (by assumption),false8 _ (by assumption),?_⟩
         intro _
-        exact ⟨false8 _ (by assumption),by simpa only [bne_iff_ne,not_not] using (by assumption : ¬ (_ != 0#u64) = true),
+        exact ⟨false8 _ (by assumption),by apply UScalar.eq_of_val_eq; simpa using (by assumption : _ = 0),
           false8 _ (by assumption),false8 _ (by assumption)⟩
       · exact ⟨_,_,_,_,by assumption,by assumption,
           parsed_token_branch9 _ _ _ (by assumption) (by assumption),false8 _ (by assumption),by simp⟩
