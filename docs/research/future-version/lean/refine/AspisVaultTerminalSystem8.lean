@@ -17,20 +17,20 @@ macro "raw_success8" h:ident : tactic => `(tactic|
    exact ha))
 
 theorem raw_signed8 (r s : processor.SolanaPoolCpiRuntimeV1) (ix infos seeds)
-    (h : solana.invoke_signed r ix infos seeds = .ok (.Ok (),s)) :
+    (h : processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed r ix infos seeds = .ok (.Ok (),s)) :
     solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()) := by
   unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed at h
   raw_success8 h
 
 theorem raw_unsigned8 (r s : processor.SolanaPoolCpiRuntimeV1) (ix infos)
-    (h : solana.invoke r ix infos = .ok (.Ok (),s)) :
+    (h : processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke r ix infos = .ok (.Ok (),s)) :
     solana_program.program.invoke ix infos = .ok (.Ok ()) := by
   unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke at h
   raw_success8 h
 
 theorem raw_copy_one8 (row : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.signedCopySuccess)
     (r s : processor.SolanaPoolCpiRuntimeV1) (ix infos seeds index copy)
-    (h : solana.invoke_signed_copy_v1 r ix infos seeds index = .ok (.Ok copy,s)) :
+    (h : processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_v1 r ix infos seeds index = .ok (.Ok copy,s)) :
     solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()) := by
   apply row.1 ix infos seeds index copy
   unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_v1 at h
@@ -38,7 +38,7 @@ theorem raw_copy_one8 (row : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.signed
 
 theorem raw_copy_two8 (row : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.signedCopySuccess)
     (r s : processor.SolanaPoolCpiRuntimeV1) (ix infos seeds first second copies)
-    (h : solana.invoke_signed_copy_two_v1 r ix infos seeds first second = .ok (.Ok copies,s)) :
+    (h : processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1 r ix infos seeds first second = .ok (.Ok copies,s)) :
     solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()) := by
   apply row.2 ix infos seeds first second copies
   unfold processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1 at h
@@ -80,17 +80,17 @@ theorem seed_system8 (u : InvocationPostState) (s : SignedInvocationPostState)
     systemConfig5 (fold u s v w before (calls.map Entry.pool) key) = systemConfig5 (before key) := by
   apply system_log8 u s v w row system key systemId before calls _ notSystem
   cases trace with
-  | create r out copy amount ix builder call =>
+  | create r out amount ix builder call =>
     intro c hc
     obtain rfl := List.mem_singleton.mp hc
     exact ⟨_,_,_,_,.createSeed _ _ _ _ _ _ _ builder,raw_copy_one8 copySuccess _ _ _ _ _ _ _ call⟩
-  | allocate r middle out copy al ass ab sb ac sc =>
+  | allocate r middle out al ass ab sb ac sc =>
     intro c hc
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
     rcases hc with rfl | rfl
     · exact ⟨_,_,_,_,.allocateSeed _ _ _ _ _ ab,raw_signed8 _ _ _ _ _ ac⟩
     · exact ⟨_,_,_,_,.assignSeed _ _ _ _ sb,raw_copy_one8 copySuccess _ _ _ _ _ _ _ sc⟩
-  | fundAllocate r funded allocated out copy amount tr al ass tb ab sb tc ac sc =>
+  | fundAllocate r funded allocated out amount tr al ass tb ab sb tc ac sc =>
     intro c hc
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
     rcases hc with rfl | rfl | rfl
