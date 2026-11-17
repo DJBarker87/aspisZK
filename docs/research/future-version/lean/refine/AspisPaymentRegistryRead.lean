@@ -113,22 +113,50 @@ elab "registry_unfold_v2" : tactic => withoutRecover <| withMainContext do
   let h := mkIdent `h
   evalTactic (← `(tactic| unfold registry.authenticate_verifier_selection_v2 at $h:ident))
 
+open Lean Elab Tactic Meta in
+elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
+  let hid ← getFVarId (mkIdent `h)
+  let ty ← whnf (← inferType (mkFVar hid))
+  let some (_,lhs,rhs) := ty.eq? | throwError "not equality"
+  let mut next := lhs
+  if let .letE _ _ v body _ := lhs then
+    next := body.instantiate1 v
+  else if lhs.getAppFn.constName!.toString.endsWith ".bind" then
+    let args := lhs.getAppArgs
+    let action := args[args.size-2]!
+    let value ← whnf action
+    unless value.isAppOf ``Result.ok do throwError "next action is not pure"
+    next := (args[args.size-1]!).beta #[value.getAppArgs.back!]
+  else
+    next ← withReducible <| whnf lhs
+  if next == lhs then throwError "no head reduction"
+  let goal ← (← getMainGoal).replaceLocalDeclDefEq hid (← mkEq next rhs)
+  replaceMainGoal [goal]
+
+open Lean Elab Tactic Meta in
+elab "registry_contra" : tactic => withoutRecover <| withMainContext do
+  let hid ← getFVarId (mkIdent `h)
+  let ty ← whnf (← inferType (mkFVar hid))
+  let some (_,lhs,_) := ty.eq? | throwError "not equality"
+  unless lhs.isAppOf ``Result.ok do throwError "not pure"
+  let h := mkIdent `h
+  evalTactic (← `(tactic| solve | simp at $h:ident))
+
 -- Finite control-flow traversal, leaving all codecs/SDK calls opaque.
 set_option hygiene false in
 macro "registry_walk" : tactic => `(tactic|
   repeat' first
-  | (solve | simp at h)
+  | (solve | contradiction)
   | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
              <;> first | assumption | exact pool_byte_array_eq_of_ne_false _ _ (by assumption))
   | registry_v2_finish
-  | (try simp only [core.result.Result.Insts.CoreOpsTry.branch,
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
-      core.result.Result.map_err,okContract,bind_ok,Aeneas.Std.lift,Aeneas.Std.uncurry] at h
-     first
-     | registry_take
-     | registry_if
-     | registry_unfold_v2
-     | (split at h)))
+  | registry_contra
+  | registry_reduce
+  | registry_take
+  | registry_if
+  | registry_unfold_v2
+  | (split at h))
+
 
 /-- Both registry policies force selection equality at the entry read. -/
 theorem registry_selection_read
