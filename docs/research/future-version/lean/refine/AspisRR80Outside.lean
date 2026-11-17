@@ -57,7 +57,7 @@ theorem sampler_strict_widening (o : Outcome) (x : Public) (l : Leaf) :
   constructor
   · refine ⟨0,l,0,l.label,?_,rfl,rfl,?_,rfl,Or.inr rfl,?_⟩
     · refine ⟨l.label,false,false,(l.label,[]),rfl,?_,rfl⟩
-      simp [Round50.receivedAt,planted,hidden,Round47.replay]
+      simp [Round50.receivedAt,planted,Round56.hidden,Round47.replay]
     · simp [readOffset,planted]
     · intro j lt; omega
   · rintro ⟨event,m,i,answer,read,instanceEq,addressEq,earlier,atRead,origin,first⟩
