@@ -1,7 +1,7 @@
 import AspisPinnedMatchingRead
 import AspisPinnedOpeningBoundaryArithmetic
 import AspisPinnedDerivedRow
-import AspisHonestTowerOperations
+import AspisPinnedTowerEval
 
 /-! Opening boundaries and the first derived operand on the actual source input.
 These do not assert the semantic terminal or either residual check. -/
@@ -31,10 +31,11 @@ theorem pinned_payload_boundaries (view : LiteralOpeningView.View) :
     OpeningPolynomialView.firstPolynomial,OpeningPolynomialView.secondPolynomial]
   rw [PinnedYFromPayloads]
   constructor
-  · exact OpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul RoundPairing.quarter
+  · rw [wide_polynomial_eval]
+    exact OpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul RoundPairing.quarter
       ((OpeningPolynomialView.polynomial Opening0Coefficients).eval Opening0Point)).symm
   · exact FirstOpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul RoundPairing.quarter
-      ((OpeningPolynomialView.polynomial Opening0Coefficients).eval Opening0Point)).symm
+      (JointFunctionalBinding.claimedValue PinnedY PinnedC0 PinnedGamma PinnedKappa)).symm
 
 end ScalarBoundaries
 
@@ -60,7 +61,7 @@ theorem pinned_input_opening_checks_of_recorded (D : LiteralByteProtocol.Decoder
   refine ⟨i,hq,hi,?_,?_,?_⟩
   · rw [same]
     exact pinned_payload_boundaries view
-  · rw [same]
+  · rw [same,wide_polynomial_eval]
     exact FinalClaimSFromOpening
   · rw [same]
     rfl
