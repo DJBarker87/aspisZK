@@ -4,8 +4,8 @@ set_option autoImplicit false
 namespace AspisRefine.Payment.Codecs
 open Aeneas Aeneas.Std
 
-/-- Whole-domain comparison, including the exactly-320-byte branch. -/
 set_option maxHeartbeats 1000000 in
+/-- Whole-domain comparison, including the exactly-320-byte branch. -/
 theorem request_read_agreement
     (hn1 : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (hn2 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
@@ -60,7 +60,6 @@ theorem request_read_agreement
     AspisX1.P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1.call_once,
     AspisX2.P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1.call_once]
   codec_walk
-  all_goals (rw [mapOuter_bind]; codec_walk)
 
 #print axioms request_read_agreement
 end AspisRefine.Payment.Codecs

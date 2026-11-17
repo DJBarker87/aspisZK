@@ -59,7 +59,7 @@ elab "codec_simp" : tactic => withoutRecover <| withMainContext do
 
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
-  repeat' (first | codec_simp | codec_bind | codec_pure | codec_split | codec_cases))
+  repeat' (first | codec_simp | (rw [mapOuter_bind]) | codec_bind | codec_pure | codec_split | codec_cases))
 
 /-- Both canonical digest readers preserve every outer effect. Their sole
 inner rejection is NonCanonicalDigest. No canonicality premise is assumed. -/
