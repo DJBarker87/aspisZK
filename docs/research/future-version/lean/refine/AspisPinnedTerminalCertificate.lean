@@ -24,14 +24,14 @@ initialize facts : SimplePersistentEnvExtension (Expr × Name) (Std.HashMap Expr
         for (k,n) in es do s := s.insert k n
       return s }
 
-elab "terminal_cell " n:ident " key " key:str : command => do
-  let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo n
-  modifyEnv fun env => cells.addEntry env (key.getString,name)
+elab "terminal_cell " n:ident " cell_key " k:str : command => do
+  let declName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo n
+  modifyEnv fun env => cells.addEntry env (k.getString,declName)
 elab "terminal_fact " n:ident : command => do
-  let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo n
-  let ci ← liftCoreM <| getConstInfo name
+  let declName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo n
+  let ci ← liftCoreM <| getConstInfo declName
   let some (_,lhs,_) := ci.type.eq? | throwError "expected equality theorem"
-  modifyEnv fun env => facts.addEntry env (lhs,name)
+  modifyEnv fun env => facts.addEntry env (lhs,declName)
 
 /-- Reduce only the structural context. Arithmetic and literal words are
 kept opaque by the caller's local reducibility attributes. -/
@@ -96,8 +96,8 @@ private def proofAt (lhs rhs p : Expr) : MetaM Expr := do
 abbrev Cache := Std.HashMap Expr (Expr × Expr)
 private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
   if let some r := (← get)[e]? then return r
-  if let some name := (facts.getState (← getEnv)).get? e then
-    let p := mkConst name
+  if let some declName := (facts.getState (← getEnv)).get? e then
+    let p := mkConst declName
     let some (_,_,rhs) := (← inferType p).eq? | throwError "invalid terminal fact"
     modify fun s => s.insert e (rhs,p)
     return (rhs,p)
@@ -122,9 +122,9 @@ private partial def certify (e : Expr) : StateT Cache MetaM (Expr × Expr) := do
       let mut cellKey := op
       for w in vals do cellKey := cellKey ++ ";" ++ (← digitsKey w)
       if op == "pow" then cellKey := cellKey ++ ";" ++ toString args[1]!.natLit!
-      let some name := (cells.getState (← getEnv)).get? cellKey
+      let some declName := (cells.getState (← getEnv)).get? cellKey
         | throwError "missing named terminal cell {cellKey}"
-      let cell := mkConst name
+      let cell := mkConst declName
       let some (_,_,rhs) := (← inferType cell).eq? | throwError "invalid cell theorem"
       let joined ← if op == "pow" then do
           let ty ← inferType args[0]!
