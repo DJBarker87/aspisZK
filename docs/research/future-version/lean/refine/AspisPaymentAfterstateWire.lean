@@ -75,12 +75,12 @@ theorem afterstate_encode_wire (a : PoolV1PairVerifiedAfterstateV1)
     afterstateWire,afterstateHeader,frontierIter,verifier_frontier_image,
     List.take_of_length_le]
   have hh := verifier_frontier_image a.next_frontier (afterstateHeader a)
-  simp only [frontierIter,Array.to_slice,afterstateHeader] at hh
+  simp only [frontierIter,Array.to_slice,afterstateHeader,UScalar.ofNatCore_val_eq] at hh
   let finish (v : Result (Array U8 688#usize)) :
       Result (core.result.Result (Array U8 688#usize) PoolV1PairVerifierTransportErrorV1) :=
     Aeneas.Std.bind v (fun out => .ok (.Ok out))
   have hc := congrArg finish hh
-  simpa only [finish,itree_to_std,Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_ok] using hc
+  simpa only [finish,itree_to_std,Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_ok,UScalar.ofNatCore_val_eq] using hc
 
 #print axioms afterstate_encode_validated
 #print axioms verifier_frontier_image
