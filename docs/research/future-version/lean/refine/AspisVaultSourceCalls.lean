@@ -92,13 +92,16 @@ elab "source_chain" : tactic => withMainContext do
   let target ← instantiateMVars (← goal.getType)
   unless target.isAppOf ``GoodLog do throwError "not a log goal"
   let state := target.getAppArgs.back!
+  let mut diagnostic := ""
   for d in (← getLCtx).decls.toList.reverse do
     let some d := d | continue
     let t ← instantiateMVars d.type
     unless t.isAppOf ``Eq do continue
+    diagnostic := diagnostic ++ " EQ"
     let lhs := t.getAppArgs[1]!
     let rhs := t.getAppArgs[2]!
     unless rhs.isAppOf ``Aeneas.Std.Result.ok do continue
+    diagnostic := diagnostic ++ " OK"
     let ret := rhs.getAppArgs.back!
     let mut args := lhs.getAppArgs
     let mut fn := lhs.getAppFn
@@ -115,6 +118,7 @@ elab "source_chain" : tactic => withMainContext do
       let rt := (← inferType inst).getAppArgs.back!
       args := #[rt,inst] ++ args
     let some f := fn.constName? | continue
+    diagnostic := diagnostic ++ " " ++ f.toString
     let table : List (Name × Name) := [
       (``processor.PoolCpiRuntimeV1.invoke, ``invoke_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed, ``invoke_signed_good),
@@ -143,10 +147,10 @@ elab "source_chain" : tactic => withMainContext do
     catch err =>
       logInfo m!"source_chain failed at {f}: {err.toMessageData}"
       saved.restore
-  throwError "no source call returning this runtime"
+  throwError "no source call returning this runtime: {diagnostic}"
 
 macro "chain_good" : tactic => `(tactic|
-  (repeat' first | assumption | source_chain | system_good))
+  (first | assumption | source_chain | system_good))
 
 theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (runtime : R × List (CallRecord R)) (payer : solana_account_info.AccountInfo) (payer_owner : solana_pubkey.Pubkey) (account : solana_account_info.AccountInfo) (system_program_account : solana_account_info.AccountInfo) (exact_bytes : Std.Usize) (owner : solana_pubkey.Pubkey) (signer_seeds : Slice (Slice Std.U8)) (answer : core.result.Result Unit solana_program_error.ProgramError)
