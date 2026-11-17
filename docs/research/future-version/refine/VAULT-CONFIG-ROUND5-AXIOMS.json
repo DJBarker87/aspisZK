@@ -1,0 +1,190 @@
+{
+  "attempt": "VAULT-CONFIG-r5-system-01",
+  "source_sha256": "257094915bd514b08cd31f382285e5a58853645118d15e1266487e0fc3ee8d7c",
+  "theorems": [
+    {
+      "name": "AspisRefine.Pool.VaultConfig.System5.occurrence_fields",
+      "axioms": [
+        "propext",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell",
+        "AspisX2.solana_program.program.invoke",
+        "AspisX2.solana_program.program.invoke_signed",
+        "AspisX2.solana_sdk_ids.system_program.id",
+        "AspisX2.solana_system_interface.instruction.allocate",
+        "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+        "AspisX2.solana_system_interface.instruction.assign",
+        "AspisX2.solana_system_interface.instruction.assign_with_seed",
+        "AspisX2.solana_system_interface.instruction.create_account",
+        "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+        "AspisX2.solana_system_interface.instruction.transfer"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.System5.fields_vault",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.System5.occurrence_vault",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell",
+        "AspisX2.solana_program.program.invoke",
+        "AspisX2.solana_program.program.invoke_signed",
+        "AspisX2.solana_sdk_ids.system_program.id",
+        "AspisX2.solana_system_interface.instruction.allocate",
+        "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+        "AspisX2.solana_system_interface.instruction.assign",
+        "AspisX2.solana_system_interface.instruction.assign_with_seed",
+        "AspisX2.solana_system_interface.instruction.create_account",
+        "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+        "AspisX2.solana_system_interface.instruction.transfer"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.System5.satisfier",
+      "axioms": [
+        "propext",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell",
+        "AspisX2.solana_program.program.invoke",
+        "AspisX2.solana_program.program.invoke_signed",
+        "AspisX2.solana_sdk_ids.system_program.id",
+        "AspisX2.solana_system_interface.instruction.allocate",
+        "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+        "AspisX2.solana_system_interface.instruction.assign",
+        "AspisX2.solana_system_interface.instruction.assign_with_seed",
+        "AspisX2.solana_system_interface.instruction.create_account",
+        "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+        "AspisX2.solana_system_interface.instruction.transfer"
+      ]
+    },
+    {
+      "name": "AspisRefine.Pool.VaultConfig.System5.violator",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound",
+        "solana_pubkey.Pubkey",
+        "AspisX2.alloc.rc.Rc",
+        "AspisX2.core.cell.RefCell",
+        "AspisX2.solana_program.program.invoke",
+        "AspisX2.solana_program.program.invoke_signed",
+        "AspisX2.solana_sdk_ids.system_program.id",
+        "AspisX2.solana_system_interface.instruction.allocate",
+        "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+        "AspisX2.solana_system_interface.instruction.assign",
+        "AspisX2.solana_system_interface.instruction.assign_with_seed",
+        "AspisX2.solana_system_interface.instruction.create_account",
+        "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+        "AspisX2.solana_system_interface.instruction.transfer"
+      ]
+    }
+  ],
+  "external_trust_rows": [
+    {
+      "external": "AspisX2.alloc.rc.Rc",
+      "row": "S2TrustedSdkBorrow",
+      "trust_map_lines": [
+        "alloc::rc::Rc\ttype\tstd\tS2TrustedSdkBorrow\t\t"
+      ]
+    },
+    {
+      "external": "AspisX2.core.cell.RefCell",
+      "row": "S2TrustedSdkBorrow",
+      "trust_map_lines": [
+        "core::cell::RefCell\ttype\tstd\tS2TrustedSdkBorrow\t\t"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_program.program.invoke",
+      "row": "RuntimeCpi",
+      "trust_map_lines": [
+        "solana_program::program::invoke\tfunction\tSolana runtime\tRuntimeCpi\tcallee semantics + refreshed post-state\taspis_pool::processor::{impl}::invoke (programs/aspis-pool/src/processor.rs:171)"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_program.program.invoke_signed",
+      "row": "RuntimeCpi",
+      "trust_map_lines": [
+        "solana_program::program::invoke_signed\tfunction\tSolana runtime\tRuntimeCpi\tcallee semantics + refreshed post-state\taspis_pool::processor::{impl}::invoke_signed (programs/aspis-pool/src/processor.rs:180)"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_sdk_ids.system_program.id",
+      "row": "SdkConstant",
+      "trust_map_lines": [
+        "solana_sdk_ids::system_program::id\tfunction\tSDK\tSdkConstant\tby value, checked by hash\taspis_pool::nullifier::classify_nullifier_marker_account_v1 (programs/aspis-pool/src/nullifier.rs:253); aspis_pool::nullifier::recheck_pair_forest_nullifier_marker_copy_v1 (programs/aspis-pool/src/nullifier.rs:348); aspis_pool::pair_forest::select_deposit_page_mode_v1 (programs/aspis-pool/src/pair_f"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_system_interface.instruction.allocate",
+      "row": "SdkInstructionBuilders",
+      "trust_map_lines": [
+        "solana_system_interface::instruction::allocate\tfunction\tSDK\tSdkInstructionBuilders\t\taspis_pool::processor::create_or_allocate_pda_copy_owner_and_account_v1 (programs/aspis-pool/src/processor.rs:776); aspis_pool::processor::create_or_allocate_pda_copy_v1 (programs/aspis-pool/src/processor.rs:710); aspis_pool::processor::create_or_allocate_pda_v1 (programs/aspis-pool/src/processor.rs"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+      "row": "SdkInstructionBuilders",
+      "trust_map_lines": [
+        "solana_system_interface::instruction::allocate_with_seed\tfunction\tSDK\tSdkInstructionBuilders\t\taspis_pool::processor::create_or_allocate_with_seed_copy_with_rent_v1 (programs/aspis-pool/src/processor.rs:849)"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_system_interface.instruction.assign",
+      "row": "SdkInstructionBuilders",
+      "trust_map_lines": [
+        "solana_system_interface::instruction::assign\tfunction\tSDK\tSdkInstructionBuilders\t\taspis_pool::processor::create_or_allocate_pda_copy_owner_and_account_v1 (programs/aspis-pool/src/processor.rs:781); aspis_pool::processor::create_or_allocate_pda_copy_v1 (programs/aspis-pool/src/processor.rs:715); aspis_pool::processor::create_or_allocate_pda_v1 (programs/aspis-pool/src/processor.rs"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_system_interface.instruction.assign_with_seed",
+      "row": "SdkInstructionBuilders",
+      "trust_map_lines": [
+        "solana_system_interface::instruction::assign_with_seed\tfunction\tSDK\tSdkInstructionBuilders\t\taspis_pool::processor::create_or_allocate_with_seed_copy_with_rent_v1 (programs/aspis-pool/src/processor.rs:860)"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_system_interface.instruction.create_account",
+      "row": "SdkInstructionBuilders",
+      "trust_map_lines": [
+        "solana_system_interface::instruction::create_account\tfunction\tSDK\tSdkInstructionBuilders\t\taspis_pool::processor::create_or_allocate_pda_copy_owner_and_account_v1 (programs/aspis-pool/src/processor.rs:755); aspis_pool::processor::create_or_allocate_pda_copy_v1 (programs/aspis-pool/src/processor.rs:690); aspis_pool::processor::create_or_allocate_pda_v1 (programs/aspis-pool/src/processor.rs"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+      "row": "SdkInstructionBuilders",
+      "trust_map_lines": [
+        "solana_system_interface::instruction::create_account_with_seed\tfunction\tSDK\tSdkInstructionBuilders\t\taspis_pool::processor::create_or_allocate_with_seed_copy_with_rent_v1 (programs/aspis-pool/src/processor.rs:827)"
+      ]
+    },
+    {
+      "external": "AspisX2.solana_system_interface.instruction.transfer",
+      "row": "SdkInstructionBuilders",
+      "trust_map_lines": [
+        "solana_system_interface::instruction::transfer\tfunction\tSDK\tSdkInstructionBuilders\t\taspis_pool::processor::create_or_allocate_pda_copy_owner_and_account_v1 (programs/aspis-pool/src/processor.rs:771); aspis_pool::processor::create_or_allocate_pda_copy_v1 (programs/aspis-pool/src/processor.rs:705); aspis_pool::processor::create_or_allocate_pda_v1 (programs/aspis-pool/src/processor.rs"
+      ]
+    },
+    {
+      "external": "solana_pubkey.Pubkey",
+      "row": "SdkTypeModels (HM-A)",
+      "trust_map_lines": [
+        "solana_pubkey::Pubkey\ttype\tSDK\tSdkTypeModels (HM-A)\t\t"
+      ]
+    }
+  ]
+}
