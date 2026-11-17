@@ -57,7 +57,7 @@ theorem terminal_plan_safe (program : solana_pubkey.Pubkey)
     cases he
     intro p hp
     cases hp
-    exact withdrawal_identity_safe _ _ _ _ _ _ _ _ (by assumption)
+    all_goals exact withdrawal_identity_safe _ _ _ _ _ _ _ _ (by assumption)
 
 #check @deposit_identity_safe
 #print axioms deposit_identity_safe
