@@ -101,9 +101,42 @@ def settlementPayout22
   · rw [hvb, ← ha]; exact hv
   · rw [hdb, ← ha]; exact hdes
 
+
+/-- Decoded fields for the indexed event itself; no payoutFields premise. -/
+theorem settlement_event_payout_fields22
+    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+    (atom : PhysicalAccountState → PhysicalAccountState → Prop)
+    (invoke : solana_instruction.Instruction → Slice solana_account_info.AccountInfo →
+      List solana_pubkey.Pubkey → PhysicalAccountState → PhysicalAccountState →
+      Bool → Execution21 → Prop)
+    (rollback : PhysicalAccountState → PhysicalAccountState → PhysicalAccountState →
+      PhysicalAccountState → Prop)
+    (run : (AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State) → PaymentRun19)
+    (tx : (AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State) → Transaction21)
+    (statementAt : (AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State) → AspisR1.LiteralTranscript.Public)
+    (vaultAt : (AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State) → solana_pubkey.Pubkey)
+    (rootIndex cpiIndex : Nat)
+    (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+    (x : AspisR1.LiteralTranscript.Public) (amount : Nat) (destination : Adapter.Address)
+    (hp : settlementPayout22 atom invoke rollback run tx statementAt vaultAt
+      rootIndex cpiIndex H x amount destination) :
+    ∃ inputs pub,
+      pair_forest.load_terminal_inputs_v1 (run H).program (run H).accounts (run H).data = .ok (.Ok inputs) ∧
+      inputs.request.public = .Withdrawal pub ∧
+      pub.amount.val = amount ∧ pub.destination_token_account = destination := by
+  obtain ⟨_,_,_,ix,accounts,signers,b,a,body,p,infos,seeds,cpiSigners,cb,ca,child,
+    hroot,hsource,hchild,hattributed,hvault,ha,hd⟩ := hp
+  obtain ⟨inputs,pub,vs,ds,hl,ht,hamount,hdestination,_⟩ :=
+    settlement_payout_fields22 eqContract keyBytes (run H) p infos seeds
+      hattributed amount destination ha hd
+  exact ⟨inputs,pub,hl,ht,hamount,hdestination⟩
+
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #check @settlement_payout_fields22
 #print axioms settlement_payout_fields22
+#check @settlement_event_payout_fields22
+#print axioms settlement_event_payout_fields22
 end AspisRefine.Payment
 end

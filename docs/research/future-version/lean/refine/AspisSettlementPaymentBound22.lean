@@ -83,14 +83,8 @@ theorem settlement_payout_without_extraction_bound22
     entryBorrowDomain execute pinnedExecution writes form6 setWrites form5 setterSuffix
     imageHash idImage computeUnits computeBudget cu
     (fun H hp => committed_source_success21 atom invoke rollback (run H) (tx H) hp.1 hp.2.1)
-    (by
-      intro H hp
-      obtain ⟨_,_,_,ix,accounts,signers,b,a,body,p,infos,seeds,cpiSigners,cb,ca,child,
-        hroot,hsource,hchild,hattributed,hvault,ha,hd⟩ := hp
-      obtain ⟨inputs,pub,vs,ds,hl,ht,hamount,hdestination,_⟩ :=
-        settlement_payout_fields22 eqContract keyBytes (run H) p infos seeds
-          hattributed amount destination ha hd
-      exact ⟨inputs,pub,hl,ht,hamount,hdestination⟩)
+    (fun H hp => settlement_event_payout_fields22 eqContract keyBytes atom invoke rollback
+      run tx statementAt vault rootIndex cpiIndex H x amount destination hp)
     statementImage runtimeDigest inputImage
 
 set_option pp.deepTerms true
