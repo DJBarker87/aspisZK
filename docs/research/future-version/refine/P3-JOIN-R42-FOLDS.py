@@ -16,7 +16,9 @@ def cell(name,c,x,a):
  if a==zero:
   exceptions.append(name)
   return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(c)} := by\n  exact horner_zero_cell _ _\n',c
- return ordinary(name,c,x,a)
+ if name.startswith('First00Fold'):return ordinary(name,c,x,a)
+ raw=plus(c,times(x,a));v=reduced(raw);args=' '.join(map(str,c+x+a+v))
+ return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_remainders {args}\n'+8*'    (by norm_num)\n',v
 def add(a,b):return reduced(plus(a,b))
 summary=json.loads((rec/'P3-JOIN-R42-DATA.json').read_text());mods=[]
 extra='''set_option backward.isDefEq.respectTransparency false
@@ -27,7 +29,7 @@ attribute [local irreducible] proofBytes words
 '''
 for row in summary:
  i=row['i'];q=row['q'];cs=[tuple(c) for c in row['coefficients']];vs=[tuple(v) for v in row['slots']];val=tuple(row['value']);stem=f'First{i:02}Fold'
- s='import AspisPinnedFirstEvaluationCertificates\n'+''.join(f'import AspisPinnedFirst{i:02}Slot{t}\n' for t in range(4))+f'import AspisPinnedFirstGeometry{i:02}\nimport AspisPinnedSecondValue{i:02}\n'+head+extra
+ s='import AspisPinnedFirstEvaluationCertificates\n'+('import AspisPinnedFirstIntegerCells\n' if i>0 else '')+''.join(f'import AspisPinnedFirst{i:02}Slot{t}\n' for t in range(4))+f'import AspisPinnedFirstGeometry{i:02}\nimport AspisPinnedSecondValue{i:02}\n'+head+extra
  s+='open AspisV5FriConcreteEncoderCommutation\n'
  s+=f'def {stem}Coefficients : Fin 4 → WideExact := !['+','.join(w(v) for v in cs)+']\n'
  s+=f'def {stem}Fibre : Fin 4 → WideExact := !['+','.join(w(v) for v in vs)+']\n'

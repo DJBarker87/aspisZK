@@ -29,6 +29,8 @@ def cell(name,c,x,a):
  if name.startswith(('First00Slot0','First00Slot1')):return ordinary_cell(name,c,x,a)
  raw=plus(c,times(x,a));v=reduced(raw)
  args=' '.join(map(str,c+x+a+v))
+ if not name.startswith(('First00Slot','First01Slot')):
+  return f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_remainders {args}\n'+8*'    (by norm_num)\n',v
  txt=f'theorem {name} : {w(c)} + {w(x)} * {w(a)} = {w(v)} := by\n  exact first_muladd_cells {args}\n'
  for r,z in zip(raw,v):txt+=f"    (by norm_num <;> exact (ZMod.intCast_eq_intCast_iff' ({r}) {z} {p}).mpr (by norm_num))\n"
  return txt,v
@@ -70,7 +72,7 @@ for i,q in enumerate(qs):
  for name in [f'{stem}Decode0',f'{stem}Decode1']+[f'{stem}Word{t}' for t in range(4)]:s+=f'#print axioms {name}\n'
  emit('AspisPinned'+m,s+end);mods.append('AspisPinned'+m)
  for t,vs in enumerate(lanes):
-  tag=stem+f'Slot{t}';s=f'import AspisPinned{m}\n'+('' if i==0 and t<2 else 'import AspisPinnedFirstCells\n')+head+extra+('' if i==0 and t<3 else 'set_option linter.unusedTactic false\nset_option linter.unnecessarySeqFocus false\n');acc=zero;rs={29:zero}
+  tag=stem+f'Slot{t}';s=f'import AspisPinned{m}\n'+('' if i==0 and t<2 else 'import AspisPinnedFirstCells\n')+('import AspisPinnedFirstIntegerCells\n' if i>=2 else '')+head+extra+('' if i==0 and t<3 else 'set_option linter.unusedTactic false\nset_option linter.unnecessarySeqFocus false\n');acc=zero;rs={29:zero}
   for j in reversed(range(29)):
    txt,acc=cell(tag+f'Cell{j}',vs[j],G,acc);s+=txt;rs[j]=acc
   s+=f'def {tag}Tail29 : List WideExact := []\n'

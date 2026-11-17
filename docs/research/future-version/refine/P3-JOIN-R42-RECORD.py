@@ -11,7 +11,7 @@ def revision(file,sha,started):
  if file not in hist:
   hist[file]=[]
   for line in git('log','--format=%H %ct','HEAD','--',str(file)).decode().splitlines():
-   h,t=line.split();b=git('show',h+':'+str(file));hist[file].append((h,int(t),hashlib.sha256(b).hexdigest()))
+   h,t=line.split();b=git('show',h+':'+str(file.relative_to(rec.parents[3])));hist[file].append((h,int(t),hashlib.sha256(b).hexdigest()))
  return next((h for h,t,s in hist[file] if s==sha and t<=started),None)
 def elapsed(v):return sum(float(n)*60**i for i,n in enumerate(reversed(v.strip().split(':'))))
 resources=[];metrics=[]
@@ -31,7 +31,7 @@ final=[];pending=[];axioms={}
 for name,file in sorted(byname.items()):
  sha=hashlib.sha256(file.read_bytes()).hexdigest();rs=[r for r in raw if Path(r['target']).stem==name and r['sha256']==sha and r['exit']==0 and 'sorryAx' not in json.dumps(r)]
  if not rs:pending.append(name);continue
- r=rs[-1];final.append(dict(module=name,file=str(file),sha256=sha,source_revision=r['source_revision'],successful_attempt=r['attempt'],exit=0,LEAN_PATH=r['LEAN_PATH']))
+ r=rs[-1];final.append(dict(module=name,file=str(file.relative_to(rec.parents[3])),sha256=sha,source_revision=r['source_revision'],successful_attempt=r['attempt'],exit=0,LEAN_PATH=r['LEAN_PATH']))
  output=r['receipt_files'].get('stdout.log','')
  for m in re.finditer(r"'([^']+)' depends on axioms: \[([^\]]*)\]",output):axioms[m[1]]=[x.strip() for x in m[2].split(',') if x.strip()]
  for m in re.finditer(r"'([^']+)' does not depend on any axioms",output):axioms[m[1]]=[]
