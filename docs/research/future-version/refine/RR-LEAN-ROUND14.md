@@ -3406,3 +3406,22 @@ end
 ```
 
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+### Round 19 landing check
+
+`review_landing.py HEAD origin/future-version` at 5bac391d661 exited 0:
+4/4 committed Lean sources have clean exit-0 compile evidence and all four
+used bind objects first. No unsound constructs, raised limits, coauthor lines,
+missing hashes, files outside the allowed paths, or final sorryAx dependencies.
+The seven sorryAx sets printed in its historical-attempt summary are the failed
+elaborations retained in COMPILES.json, not final proof dependencies.
+Exact output is in RR-LEAN-ROUND19-LANDING.json.
+
+| Final target | Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---|---|---|---|---|
+| AspisRRObligationObservers | RR19-observers-1 | 0 | 4.42 s | 4396196 | 0 |
+| AspisRRObligationRemainingFixed | RR19-remaining-3 | 0 | 4.08 s | 4397352 | 0 |
+| AspisRRObligationObserverGuards | RR19-observer-guards-1 | 0 | 4.21 s | 4383056 | 0 |
+| AspisRRObligationHybridFixed | RR19-hybrid-2 | 0 | 4.77 s | 4384412 | 0 |
+
+Status: target not yet established.
