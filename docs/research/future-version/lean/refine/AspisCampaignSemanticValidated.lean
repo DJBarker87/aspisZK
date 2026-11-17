@@ -11,6 +11,24 @@ local instance : Monad DigCode where
   pure := .done
   bind := DigCode.bind
 
+/-- The interpreter distributes over source branches without executing them. -/
+theorem run_ite {α : Type} (D : aspis_core.digest.Digest32 Unit)
+    (p : Prop) [Decidable p] (x y : DigCode α) :
+    DigCode.run D (if p then x else y) =
+      if p then DigCode.run D x else DigCode.run D y := by split <;> rfl
+
+theorem run_controlFlow {α β γ : Type} (D : aspis_core.digest.Digest32 Unit)
+    (c : core.ops.control_flow.ControlFlow α β)
+    (f : β → DigCode γ) (g : α → DigCode γ) :
+    DigCode.run D (match c with | .Continue x => f x | .Break e => g e) =
+      match c with | .Continue x => DigCode.run D (f x) | .Break e => DigCode.run D (g e) := by
+  cases c <;> rfl
+
+theorem run_pair {α β γ : Type} (D : aspis_core.digest.Digest32 Unit)
+    (p : α × β) (f : α → β → DigCode γ) :
+    DigCode.run D (match p with | (a,b) => f a b) =
+      match p with | (a,b) => DigCode.run D (f a b) := by cases p; rfl
+
 def semanticValidated
   (self : aspis_r1_cost_probe.r1_wire.SemanticTranscript Unit)
   (record : aspis_r1_cost_probe.r1_wire.ValidatedRecord) :
@@ -42,8 +60,11 @@ theorem semanticValidated_source (D : aspis_core.digest.Digest32 Unit)
     (semanticValidated self record).run D =
       aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated D self record := by
   simp only [semanticValidated, Bind.bind, DigCode.run_bind, DigCode.run_ofResult,
-    DigCode.run, SemanticTranscript.sample_block_source, aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated]
+    DigCode.run, run_ite, run_controlFlow, run_pair, SemanticTranscript.sample_block_source, aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated]
 
+#print axioms run_ite
+#print axioms run_controlFlow
+#print axioms run_pair
 #check @semanticValidated_source
 #print axioms semanticValidated_source
 end AspisCampaign.SemanticCode
