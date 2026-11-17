@@ -15,7 +15,9 @@ theorem ProductParameter0Sample : R0P.SemSource.qm31Sample reply0077 = ProductPa
 theorem ProductParameter0Outside : ProductParameter0.re.im ≠ 0 := by
   intro h
   have hr := congrArg QuadraticAlgebra.re h
-  norm_num [ProductParameter0,word,AspisCircleGroupOrder.P,AspisV8R15.ExactTowerBase.P] at hr
+  change (1927659398 : ZMod AspisCircleGroupOrder.P) = 0 at hr
+  have hd := (ZMod.natCast_eq_zero_iff 1927659398 AspisCircleGroupOrder.P).mp hr
+  norm_num [AspisCircleGroupOrder.P] at hd
 theorem ProductParameter0Embedded : LiteralOpeningView.eK ProductParameter0.re = ProductParameter0 := by rfl
 #print axioms ProductParameter0Embedded
 #print axioms ProductParameter0Rank
@@ -31,7 +33,9 @@ theorem ProductParameter1Sample : R0P.SemSource.qm31Sample reply0080 = ProductPa
 theorem ProductParameter1Outside : ProductParameter1.re.im ≠ 0 := by
   intro h
   have hr := congrArg QuadraticAlgebra.re h
-  norm_num [ProductParameter1,word,AspisCircleGroupOrder.P,AspisV8R15.ExactTowerBase.P] at hr
+  change (1896576299 : ZMod AspisCircleGroupOrder.P) = 0 at hr
+  have hd := (ZMod.natCast_eq_zero_iff 1896576299 AspisCircleGroupOrder.P).mp hr
+  norm_num [AspisCircleGroupOrder.P] at hd
 theorem ProductParameter1Embedded : LiteralOpeningView.eK ProductParameter1.re = ProductParameter1 := by rfl
 #print axioms ProductParameter1Embedded
 #print axioms ProductParameter1Rank

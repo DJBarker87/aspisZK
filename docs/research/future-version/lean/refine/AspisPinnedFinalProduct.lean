@@ -14,6 +14,7 @@ open AspisV8R19.SourceDuplexStep AspisV8R19.DuplexFrames
 open AspisRefine.Pinned AspisWeightsModel
 attribute [local irreducible] words proofBytes PinnedOpeningPayloads FinalMessageValues
   PinnedKappa Opening0Point Opening1Point PinnedRho word
+  foldAll finalClaim AspisAcceptance.relW qweight
 
 theorem product_selected_parameters (payloads : SelectedOpeningData.Payloads)
     (W : Fin 29 → MatchingSupport.InitialWord WideExact)
@@ -47,9 +48,9 @@ theorem pinned_input_final_product_of_recorded (D : LiteralByteProtocol.Decoder)
   have hp := product_selected_parameters PinnedOpeningPayloads view.word
     (words pinnedParsed pinnedQueries).final view.functionals view.baseFunctional
     PinnedGamma PinnedKappa Opening0Point Opening1Point
-  have hk : i.data.kappa = PinnedKappa := (congrArg (fun d => d.kappa) same).trans hp.1
-  have ha0 : i.data.alpha0 = Opening0Point := (congrArg (fun d => d.alpha0) same).trans hp.2.1
-  have ha1 : i.data.alpha1 = Opening1Point := (congrArg (fun d => d.alpha1) same).trans hp.2.2
+  have hk : i.data.kappa = PinnedKappa := (congrArg (fun d : MatchingSupport.Data WideExact => d.kappa) same).trans hp.1
+  have ha0 : i.data.alpha0 = Opening0Point := (congrArg (fun d : MatchingSupport.Data WideExact => d.alpha0) same).trans hp.2.1
+  have ha1 : i.data.alpha1 = Opening1Point := (congrArg (fun d : MatchingSupport.Data WideExact => d.alpha1) same).trans hp.2.2
   obtain ⟨v,hv',hw⟩ := AspisWeightsModel.literal_read_relW_eq_optimized LiteralOpeningView.eK
     (pinnedReadRows D E H) i.data hm Final00Point Final01Point Final02Point Final03Point
     Final04Point Final05Point
@@ -58,9 +59,8 @@ theorem pinned_input_final_product_of_recorded (D : LiteralByteProtocol.Decoder)
   rw [hk,ha0,ha1] at hw
   have hcs (j : Fin 10) : (view.semantic.map Prod.snd).getD (15+j.val) 0 =
       ProductSemantic.getD (15+j.val) 0 := by
-    change (view.semantic.map Prod.snd).getD (15+j.val) 0 =
-      TerminalChallenges ⟨15+j.val,by have := j.isLt; omega⟩
-    exact terminal_common_challenges_of_recorded D E H hrecord view hv ⟨15+j.val,by have := j.isLt; omega⟩
+    exact (terminal_common_challenges_of_recorded D E H hrecord view hv
+      ⟨15+j.val,by have := j.isLt; omega⟩).trans (ProductAlphaAt j).symm
   have hc := product_parts_context (E := WideExact) (view.semantic.map Prod.snd)
     ProductSemantic view.circlePoints hcs PinnedKappa Opening0Point Opening1Point
     (LiteralOpeningView.eK Final00Point) (LiteralOpeningView.eK Final01Point)

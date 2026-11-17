@@ -9,7 +9,10 @@ path=str(lane/'objs-x20')+':'+(w/'p0/rebuild-x20/final/lean_path_verifier_bind.t
 if (w/'p0/HOLD').exists(): print('HOLD: no compile launched'); raise SystemExit(75)
 s=src/(n+'.lean'); tmp=lane/'objs-x20'/(n+'.olean.'+attempt)
 revisions=lane/'r43-source-revisions.json'
-if revisions.exists(): revision=json.loads(revisions.read_text()).get(hashlib.sha256(s.read_bytes()).hexdigest(),revision)
+assert revisions.exists(), 'Missing committed-source revision manifest'
+known=json.loads(revisions.read_text()); source_hash=hashlib.sha256(s.read_bytes()).hexdigest()
+assert source_hash in known, 'Source hash absent from committed-source manifest'
+revision=known[source_hash]
 cmd=['env','LEAN_PATH='+path,'/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean','-j1','-M7000','-DElab.async=false','-o',str(tmp),str(s)]
 assert not (w/'p0/HOLD').exists(), 'HOLD appeared before launch'
 r=subprocess.run(['bash',str(w/'fv_slot.sh'),attempt,'180']+cmd,env=dict(os.environ,FV_CAP_G='8'),capture_output=True,text=True)

@@ -6,10 +6,6 @@ def sm(xs):
  for x in reversed(xs):z=f'({x} + {z})'
  return z
 s='import AspisPinnedProductChunk10\nimport AspisPinnedProductShape\n'+head
-# Generic finite table shapes: no concrete tower term is present.
-for g in range(12):
- expr=sm([f'e ⟨{j},by omega⟩' if groups[j]==g else '0' for j in range(64)])
- s+=f'theorem product_group_shape{g:02} {{E : Type}} [Field E] (e : Fin 64 → E) :\n    groupSum e ⟨{g},by omega⟩ = {expr} := by\n  simp only [groupSum,Fin.sum_univ_succ,Fin.sum_univ_zero]\n  rfl\n#print axioms product_group_shape{g:02}\n'
 for i,root in enumerate(dag['eqs']):
  s+=f'theorem ProductEq{i:02}Shape : eqw (RingHom.id WideExact) ProductRoundList {i} = {root} := by\n'
  s+='  simp only ['+','.join(ancestors(root))+',eqw,ProductRoundList,RingHom.id_apply,product_word_zero,product_word_one]\n  rfl\n'
@@ -17,18 +13,32 @@ for i,root in enumerate(dag['eqs']):
 s+='def ProductEqs : Fin 64 → WideExact := !['+','.join(dag['eqs'])+']\n'
 s+='theorem ProductEqsShape : (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val) = ProductEqs := by\n  funext j\n  fin_cases j\n'
 for i in range(64):s+=f'  · exact ProductEq{i:02}Shape\n'
+(out/'AspisPinnedProductEqs.lean').write_text(s+'#print axioms ProductEqsShape\nend AspisRefine.PinnedArithmetic\n')
+for g,root in enumerate(dag['groups']):
+ tails=[root]
+ for k in range(64):tails.append(nodes[tails[-1]]['args'][1])
+ v=f'ProductGroup{g:02}Vector'
+ t='import AspisPinnedProductEqs\nimport AspisPinnedProductSegments\n'+head
+ t+='attribute [local irreducible] '+' '.join(dag['eqs'])+'\n'
+ t+=f'def {v} (j : Fin 64) : WideExact := if group j = ⟨{g},by omega⟩ then ProductEqs j else 0\n'
+ t+=f'theorem ProductGroup{g:02}Tail64 : product_segment {v} 64 0 (by omega) = (word 0 0 0 0 0 0 0 0) := by\n  rw [product_segment_empty,product_word_zero]\n#print axioms ProductGroup{g:02}Tail64\n'
+ for k in reversed(range(64)):
+  t+=f'theorem ProductGroup{g:02}Tail{k:02} : product_segment {v} {k} {64-k} (by omega) = {tails[k]} := by\n'
+  t+=f'  rw [product_segment_step _ {k} {63-k} (by omega),ProductGroup{g:02}Tail{k+1:02}]\n'
+  t+=f'  simp only [{v},ProductEqs,{tails[k]},product_word_zero]\n  rfl\n#print axioms ProductGroup{g:02}Tail{k:02}\n'
+ (out/f'AspisPinnedProductGroup{g:02}.lean').write_text(t+'end AspisRefine.PinnedArithmetic\n')
+s=''.join(f'import AspisPinnedProductGroup{g:02}\n' for g in range(12))+head
 s+='attribute [local irreducible] '+ ' '.join(dag['eqs'])+'\n'
 s+='def ProductGroups : Fin 12 → WideExact := !['+','.join(dag['groups'])+']\n'
 s+='theorem ProductGroupsShape : groupSum (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val) = ProductGroups := by\n  rw [ProductEqsShape]\n  funext g\n  fin_cases g\n'
 for g,root in enumerate(dag['groups']):
- s+=f'  · rw [product_group_shape{g:02}]\n'
- s+='    simp only ['+','.join(ancestors(root,dag['eqs']))+',ProductEqs,ProductGroups,product_word_zero]\n    rfl\n'
+ s+=f'  · change product_segment ProductGroup{g:02}Vector 0 64 (by omega) = {root}\n    exact ProductGroup{g:02}Tail00\n'
 s+='def ProductColumns : Fin 16 → WideExact := !['+','.join(dag['columns'])+']\n'
 s+='attribute [local irreducible] '+' '.join(dag['groups'])+'\n'
 s+='theorem ProductColumnsShape : (fun s => maskColumn (groupSum (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val)) s) = ProductColumns := by\n  rw [ProductGroupsShape]\n  funext t\n  fin_cases t\n'
 for t,root in enumerate(dag['columns']):
  s+='  · simp only ['+','.join(ancestors(root,dag['groups']))+',maskColumn,ProductGroups,ProductColumns,Fin.sum_univ_succ,Fin.sum_univ_zero,product_word_zero]\n    rfl\n'
-for n in ['ProductEqsShape','ProductGroupsShape','ProductColumnsShape']:s+=f'#print axioms {n}\n'
+for n in ['ProductGroupsShape','ProductColumnsShape']:s+=f'#print axioms {n}\n'
 (out/'AspisPinnedProductGroups.lean').write_text(s+'end AspisRefine.PinnedArithmetic\n')
 # Replace only the failed large inactive consumer. Arithmetic sources remain identical.
 p=out/'AspisPinnedProductPart0.lean'
