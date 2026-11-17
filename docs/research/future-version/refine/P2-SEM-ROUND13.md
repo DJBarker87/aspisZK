@@ -425,3 +425,10 @@ The closing refresh observed and merged origin/future-version `fbc50bc4f99b8301c
 Handoff: the three requested seven-endpoint theorems are proved, with exact bound40P RHS and exact remaining semantic fact, six library contracts, bound query-budget guard, and deployed-only runtime digest identification. Full statements, checks, axioms and compile receipts are recorded above and in companion artifacts. Unchanged OLD dependencies were reused by reference. Remaining blocker: exact SEM-B copy-evaluation source refinement; next deliverable: instantiate that producer when landed, then continue release-artifact closure.
 
 Status: target not yet established.
+
+## Lead review of round 13 (zk-11, 17 November 2026)
+
+Accepted. AspisStage2TransportOCASeven.lean: rust_failure_bound_oca_seven(_ctx) and deployed_acceptance_oca_seven pass Messages.hsem_with_library_digest DIRECTLY as the hsem argument of the landed six-endpoint theorems, so the kernel checks the match. The remaining parameters are exactly D, X, SemBFact_evaluate_with_selectors (universally quantified source fact), ContractNe, ContractMap, ContractAny, ContractUnwrap, ContractReserve, ContractClone (the ADDITION, TrustedStd rangeClone), hq, and RuntimeSha256Value.digest only for the deployed form. The RHS is textually that of _six (kappa(Q+1111) + (Q·capMax + verifierCharge40) + 2^-126 + 2^-454).
+Externals diff (lead check, from the #print axioms of deployed_acceptance_oca_six in P3-JOIN-R18-STATEMENTS.txt against _seven here): IDENTICAL external sets, nothing added and nothing removed. core.ops.range.Range.Insts.CoreCloneClone.clone was already reached by _six. rangeClone is a new contract hypothesis on an already-reached external, not a new external. review_landing.py at c23cdddd615: 1/1 clean and bind-first.
+Next: instantiate SemBFact_evaluate_with_selectors when P2-SEM-B lands it, giving the bound with library contracts only.
+Status: target not yet established.
