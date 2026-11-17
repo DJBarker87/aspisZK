@@ -3,6 +3,8 @@ import AspisPaymentPublicAgreement
 set_option autoImplicit false
 namespace AspisRefine.Payment.Codecs
 open Aeneas Aeneas.Std
+unseal Aeneas.Std.Result
+attribute [local implicit_reducible] Aeneas.Std.Result
 
 /-- The tag decoder preserves both transition constructors and rejection. -/
 theorem transition_read_agreement (tag : U8) :
