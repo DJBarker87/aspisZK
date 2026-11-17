@@ -89,7 +89,7 @@ theorem new_initialization_checked {R : Type} (inst : processor.PoolCpiRuntimeV1
     cases he
     first
     | exact ⟨_,by assumption⟩
-    | (simp only [bind_ok] at *
+    | (simp only [bind_tc_eq,bind_ok] at *
        have bad : ∃ e, (core.result.Result.Err e : core.result.Result Unit solana_program_error.ProgramError) = .Ok () :=
          ⟨_,Result.ok_injective (by assumption)⟩
        obtain ⟨e,bad⟩ := bad
