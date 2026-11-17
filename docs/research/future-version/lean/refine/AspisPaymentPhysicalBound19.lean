@@ -1,5 +1,6 @@
 import AspisPaymentFailureBound19
 import AspisPaymentPhysicalEvent19
+import AspisPaymentReleaseRows19
 
 set_option autoImplicit false
 noncomputable section
@@ -61,6 +62,31 @@ theorem physical_payout_without_extraction_bound19
       (runContext19 dc lc (run H) fallback).program_id (run H).slot)
     (computeUnits : (Bytes → State) → Nat) (computeBudget : Nat)
     (cu : ∀ H, (physicalPayout19 committed statementAt vault before after) H x amount destination → computeUnits H ≤ computeBudget)
+    (filteredBoundaryAt : ∀ H, Targets.FilteredBoundaryAt dc lc
+      (runContext19 dc lc (run H) fallback).program_id response)
+    (sharedIdentity : solana_pubkey.Pubkey → AspisX2.aspis_statement.pool_v1.format.PoolIdentityV1)
+    (sharedHints : solana_pubkey.Pubkey → AspisX2.vault.VaultBumpHintsV1)
+    (masterFallback : AspisX2.aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1)
+    (directoryPolicy : ∀ H inputs master vh,
+      AspisX2.pair_forest.load_terminal_inputs_v1 (run H).program (run H).accounts (run H).data =
+        .ok (.Ok inputs) →
+      Slice.index_usize (run H).accounts 0#usize = .ok master →
+      AspisX2.pair_forest.PoolV1PairForestTerminalBumpHintsV1.vault inputs.hints = .ok vh →
+      AspisRefine.Pool.DirectoryPolicyAt sharedIdentity
+        (fun key => (AspisRefine.Pool.masterDirectory
+          (fun key => (before H key).copied_data.deref) masterFallback key).identity)
+        sharedHints (fun _ => vh) master.key)
+    (deployed : String → Prop)
+    (creates changes : String → solana_pubkey.Pubkey → solana_pubkey.Pubkey → solana_pubkey.Pubkey → Prop)
+    (preexists : solana_pubkey.Pubkey → solana_pubkey.Pubkey → solana_pubkey.Pubkey → Prop)
+    (poolHistoryCreation : ∀ H, Targets.PoolHistoryCreation19 (run H).program deployed creates)
+    (poolHistoryAuthority : Targets.PoolHistoryAuthority19 deployed changes)
+    (poolHistoryPrestate : ∀ H, Targets.PoolHistoryPrestate19 (run H).program preexists)
+    (authorityAt : solana_pubkey.Pubkey → U64 → Option solana_pubkey.Pubkey)
+    (trustedPoolAuthority : solana_pubkey.Pubkey → Bool)
+    (poolUpgradeAuthority : ∀ H, Targets.PoolUpgradeAuthority19 authorityAt trustedPoolAuthority (run H).program)
+    (poolImageAt : ∀ H, (physicalPayout19 committed statementAt vault before after) H x amount destination →
+      Targets.PoolImageAt19 imageHash (run H).program (run H).slot)
     (payoutEntry : ∀ H, (physicalPayout19 committed statementAt vault before after) H x amount destination → HandlerSuccess19 (run H))
     (payoutFields : ∀ H, (physicalPayout19 committed statementAt vault before after) H x amount destination → ∃ inputs pub,
       AspisX2.pair_forest.load_terminal_inputs_v1
