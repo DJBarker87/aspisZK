@@ -18,7 +18,7 @@ elab "codec_pair" : tactic => withoutRecover <| withMainContext do
 open Lean Elab Tactic Meta in
 elab "codec_reduce" : tactic => withoutRecover <| withMainContext do
   let before ← getMainTarget
-  evalTactic (← `(tactic| dsimp only))
+  evalTactic (← `(tactic| dsimp only [Aeneas.Std.uncurry]))
   if (← getGoals).isEmpty then return
   if before == (← getMainTarget) then throwError "no local reduction"
 
@@ -104,17 +104,8 @@ theorem afterstate_encode_transport
     AspisX1.aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_STORAGE_FORMAT_VERSION,
     AspisX2.aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_STORAGE_FORMAT_VERSION,
     AspisX1.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
-    AspisX2.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
-    AspisX1.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1.match_1,
-    AspisX2.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1.match_1]
+    AspisX2.aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION]
   repeat' (first | codec_reduce | codec_simp | codec_transport | codec_bind | codec_pure | codec_cases | codec_split | codec_pair)
-  run_tac do
-    let t ← Lean.Elab.Tactic.getMainTarget
-    if let some (_,l,r) := t.eq? then
-      Lean.logInfo m!"HEADS {l.getAppFn.constName?} {r.getAppFn.constName?}"
-      if let some last := r.getAppArgs.back? then
-        Lean.logInfo m!"ARGHEAD {last.getAppFn.constName?}"
-
 
 open AspisX1 aspis_statement.pool_v1.pair_forest_terminal in
 /-- The result validator derives its nonzero bindings and exact canonical output lane. -/
