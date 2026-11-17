@@ -1,15 +1,20 @@
 # RR-LEAN Round 14 — failure-event monotonicity and overlap diagnostic (partial)
 
-Status: target not yet established. Disposition 1 is proved. Disposition 2's
+Status: target not yet established. Event inclusion and the corrected root split
+are proved; neither event estimate is. Disposition 2's
 mixed A/S KS failure bound is NOT proved; disposition 3 remains a transport
 plan. Q_H >= Q_P*c is retained. Existing rust_failure_bound_oca(_six), numerical
 rows, Rust, emitted Lean, model definitions and all landed files are untouched.
-Only two new AspisRRKSDomain* modules and new round records are added.
+Only three new AspisRRKSDomain* modules and new round records are added.
 
 ## Baseline and environment
 
-Merged origin/future-version first, producing 2616d0bd931750ec3ae4ff9290d77c8e26bde846
-(target 98850399960bff4e7ed99c147ff861b0f06be2ee). All focused builds used the
+Merged origin/future-version first (merge aa852a3ca78; target
+98850399960bff4e7ed99c147ff861b0f06be2ee). At evidence capture HEAD was
+2616d0bd931750ec3ae4ff9290d77c8e26bde846, the lead correction commit.
+That commit is inherited lead work, including its edit to RR-LEAN-ROUND13.md;
+this lane did not author or modify that landed record. Its correction was
+noticed during landing review and incorporated below. All focused builds used the
 OLD verifier environment: rr overlay, corrected bind objects, env, x6,
 cand-ad4956469732 verifier emission, Aeneas and Mathlib. No privacy object path.
 check_env.sh passed all four pinned source hashes before compilation; the
@@ -20,11 +25,11 @@ refinement is claimed, and no field-abstraction change was needed.
 
 Every launch checked HOLD immediately before starting fv_slot.sh. Each used
 FV_CAP_G=8, MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0, and
-lean -j1 -M7000 -DElab.async=false. Admission checks and all six disjoint scope
+lean -j1 -M7000 -DElab.async=false. Admission checks and all nine disjoint scope
 intervals are retained. At most one RR scope ran at a time. No cap was raised,
 no OOM occurred, and no package-wide/manifest/Rust/Aeneas replay ran.
 
-## Disposition 1: exact failure event, then monotonicity
+## Disposition 1: valid monotonicity and the superseding root correction
 
 AspisRRKSDomainEvent.lean:20 rr_failure_sub_ks drops only NewStatement from
 WinRR. It retains the same extractorView, complete log, acceptance Boolean,
@@ -45,6 +50,41 @@ Its sole hypothesis is exactly the original budget
 not an assumed fact. The RHS is domainRHS Q 0, exactly the original RHS by
 round-13 domainRHS_empty. No premise asserts acceptance, localization,
 simulator security or the desired probability bound.
+
+### Superseding correction and corrected event theorem
+
+The correction at the end of RR-LEAN-ROUND13.md says plain KSFail is not small
+in the programmed S world; unchanged replay must go to the S-root reuse arm.
+The original brief's requested plain-KS variant is therefore superseded.
+The valid monotonicity above is retained as an event fact and S-empty sanity;
+it does NOT justify applying a uniform KS bound to a programmed oracle world.
+
+AspisRRKSDomainRootEvent.lean uses the EXISTING round-7 definitions FreshKS,
+Reused and ReusedAccept. No replacement event type or security hypothesis.
+:23 rr_failure_root_split proves WinRR implies FreshKS produced or
+ReusedAccept produced. :31 rr_failure_root_coin_mass and :47
+rr_failure_root_mass integrate the split over private coins and the same lazy
+log. These are unconditional for every produced-root observer and P. They
+bound neither RHS arm; actual produced-root provenance remains open.
+
+:57 replayRun is a syntactic run retaining arbitrary supplied log and reply;
+its queried list contains reply.statement. :61 replay_not_new proves unchanged
+replay fails NewStatement, for every log/reply/acceptance Boolean. :67
+replay_root_reused proves that if reply parses as p, and the produced observer
+contains p's root 0, then replay is in Reused. :76 replay_not_freshKS excludes
+it from FreshKS independently of extractor behavior. The sole nontrivial
+antecedent on these last two lemmas is the explicit successful parse, needed
+to identify the three stored roots, not a claimed acceptance/security fact.
+The observer is explicit singleton root DATA; its equality to an actual S
+call's produced roots must still be instantiated. The other replay/score
+lemmas have no hypotheses.
+
+Limit: these replay lemmas prove the event routing and freshness exclusion.
+They do NOT construct an S-accepted response, prove an extractor failure on a
+concrete programmed log, or prove Pr[plain KSFail] approximately 1. Thus the
+lead's full replay-failure construction remains open; it has not been encoded
+as an acceptance/extractor-failure hypothesis. The corrected fresh-root mixed
+bound, not plain KSFail in the programmed world, is now the next target.
 
 ## Disposition 2: the event distinction that blocks the proposed direct step
 
@@ -100,18 +140,20 @@ restricted accepted-run mixed theorem remains open, not declared false.
 
 ## Disposition 3: exact Rust transport plan, pending the mixed theorem
 
-The next model result must bound the SAME failureMass (or its union with the
-existing global collision event), with the per-query split derived from S's
-actual grammar. Target RHS remains
+Under the lead correction, the next model result must bound failureMass
+RESTRICTED to no S-produced commitment root (or that event union the existing
+global collision event), with the per-query split derived from S's actual
+grammar. A separate reuse envelope handles every proof with any S-produced
+root; plain failureMass in a programmed distribution is not the target. Target RHS remains
 
     kappa(Q_H + Q_S + 1111) + Q_H*capMax + verifierCharge40
       + 2^(-126) + 2^(-454).
 
 Combine the S localization collision subevent with global Coll by containment,
 not a second kappa summand. Keep 1111 and verifierCharge40 unchanged. Only then
-specialize Q_S=Q_P*c with ALL simulator work budgeted. Monotonicity above
-derives the NewStatement conjunct AFTER the KS theorem, without changing the
-KS event.
+specialize Q_S=Q_P*c with ALL simulator work budgeted. Use rr_failure_root_mass to route RR to the fresh-root KS arm plus reuse.
+Monotonicity can subsequently add NewStatement to the fresh-root arm; it
+cannot remove the root restriction from the mixed bound.
 
 For Rust, follow AspisCollisionFailureBound.union_at and
 failure_union_collision_bound40P_model, then the finite-domain
@@ -121,6 +163,8 @@ alone is not an adaptive experiment transport. New AspisRRKSDomain* files must
 reuse AspisStage2TransportOCA.rust_refines_offCollision_oca and the identical
 families PublicEndpoint, SemEndpoint, FirstFoldEndpointOCA,
 SecondFoldEndpointOCA, WeightsEndpoint, FinalSumcheckEndpoint, MerkleEndpoint.
+The new Rust observable must ALSO preserve the fresh-root restriction and
+prove its transport; it cannot be renamed as original rustFailureMass.
 Preserve arbitrary oracle-dependent `ctx : (Bytes -> State) -> EntryContext`,
 the LengthDomain.lengthLimit P finite oracle mean and the same query-scan term.
 
@@ -149,6 +193,8 @@ Overlap attempt 1 had one unclosed definitional equality and an incorrect
 namespace on firstReads_le_length. Replacement: close the small equality
 explicitly and use AspisR1.VerifierCallBudget. Successful overlap attempt 2 was
 followed by source addition of overlap_outside_collision, justifying attempt 3.
+Root attempts 1 and 2 used the wrong namespace for the Parsed carrier;
+attempt 3 uses OraclePortCompactDraft.Parsed and passes.
 Failed-source sorryAx prints are failure evidence only; no committed Lean
 source contains an admission and no final printed axiom set contains sorryAx.
 
@@ -160,8 +206,11 @@ source contains an admission and no final printed axiom set contains sorryAx.
 | AspisRRKSDomainEvent | RR14-event-3 | 0 | 0:04.29 | 4390968 | 0 |
 | AspisRRKSDomainOverlap | RR14-overlap-2 | 0 | 0:04.45 | 4389024 | 0 |
 | AspisRRKSDomainOverlap | RR14-overlap-3 | 0 | 0:04.49 | 4385532 | 0 |
+| AspisRRKSDomainRootEvent | RR14-root-1 | 1 | 0:03.17 | 4391076 | 0 |
+| AspisRRKSDomainRootEvent | RR14-root-2 | 1 | 0:03.98 | 4387616 | 0 |
+| AspisRRKSDomainRootEvent | RR14-root-3 | 0 | 0:06.73 | 4401476 | 0 |
 
-All ten final top theorems have #print axioms. The two elementary trace/budget
+All sixteen final top theorems have #print axioms. The two elementary trace/budget
 lemmas use [propext, Quot.sound]; the rest use only
 [propext, Classical.choice, Quot.sound]. No emitted external axiom is reached
 by these model theorems. No external trust-row contract is added or used.
@@ -382,16 +431,120 @@ end AspisRR.KSDomain
 end
 ```
 
+## AspisRRKSDomainRootEvent.lean — complete source
+
+```lean
+import AspisRRKSDomainEvent
+import AspisRRRootSplit
+
+/-! Corrected event interface: the fresh-root KS arm and the S-root reuse arm.
+The produced-root observer remains data requiring source provenance. Replay
+exclusion below is an event lemma, not an extractor-failure construction. -/
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency true
+set_option backward.isDefEq.respectTransparency.types true
+noncomputable section
+namespace AspisRR.KSDomain
+open FS FS2 AspisV8PairedCommitment
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling AspisV8R19.CausalFirstHitUnionBound
+open AspisR1 OraclePortStoredExperimentC4
+open AspisRR.RootSplit
+attribute [local instance] Classical.propDecidable
+attribute [local irreducible] RawRecordedPublicSpendExtractorBin.extract
+
+/-- Corrected RR split. Fresh roots restrict the KS arm; any reused root
+moves the run into the separate reuse arm. Neither arm is assumed small. -/
+theorem rr_failure_root_split (produced : Run → List State)
+    (r : Run) (coins : HonestIdeal.Coins) (win : WinRR r coins) :
+    FreshKS produced r coins ∨ ReusedAccept produced r coins := by
+  by_cases reused : Reused produced r
+  · exact Or.inr ⟨win.1, win.2.1, reused⟩
+  · exact Or.inl ⟨⟨win.1, win.2.2⟩, reused⟩
+
+/-- Integration of the corrected split over the SAME private coins. -/
+theorem rr_failure_root_coin_mass (produced : Run → List State) (r : Run) :
+    mean (fun coins : HonestIdeal.Coins => indicator (WinRR r coins)) ≤
+      HonestIdeal.coinScore (FreshKS produced) r +
+        HonestIdeal.coinScore (ReusedAccept produced) r := by
+  unfold HonestIdeal.coinScore HonestIdeal.indicator
+  rw [← HonestIdeal.mean_add]
+  apply mean_mono
+  intro coins
+  have split := rr_failure_root_split produced r coins
+  by_cases win : WinRR r coins <;>
+    by_cases fresh : FreshKS produced r coins <;>
+    by_cases reused : ReusedAccept produced r coins <;>
+    simp_all [indicator]
+
+/-- The actual ideal masses to bound after the correction. No uniform-oracle
+KS bound for a programmed distribution is presumed by this split. -/
+theorem rr_failure_root_mass (produced : Run → List State)
+    (P : Program Bytes State (Outcome × Bool)) :
+    weakMass P ≤
+      lazyMean P emptyTable (HonestIdeal.coinScore (FreshKS produced)) +
+        lazyMean P emptyTable (HonestIdeal.coinScore (ReusedAccept produced)) := by
+  unfold weakMass
+  exact HonestIdeal.lazy_le_add P emptyTable _ _ _ (rr_failure_root_coin_mass produced)
+
+/-- A syntactic replay of an observed response, keeping the entire supplied
+log. No claim about acceptance, sampling law or extraction is encoded here. -/
+def replayRun (log : List (Bytes × State)) (reply : Input) (accepted : Bool) : Run :=
+  (log, (⟨reply, [reply.statement], [], 0, 1⟩, accepted))
+
+/-- Unchanged replay of a queried statement never satisfies RR freshness. -/
+theorem replay_not_new (log : List (Bytes × State)) (reply : Input) (accepted : Bool) :
+    ¬ NewStatement (replayRun log reply accepted) := by
+  simp [NewStatement, replayRun]
+
+/-- Exact root-replay check on the parsed domain. The observer contains a
+root of the SAME parsed proof; identifying this data with S is still open. -/
+theorem replay_root_reused (log : List (Bytes × State)) (reply : Input)
+    (accepted : Bool) (p : OraclePortCompactDraft.Parsed)
+    (parsed : AspisOneTx.parseSummed reply.stored = some p) :
+    Reused (fun _ => [OraclePortBatchDraft.committedRoot p 0])
+      (replayRun log reply accepted) := by
+  refine ⟨p, parsed, 0, by omega, ?_⟩
+  exact List.mem_singleton.mpr rfl
+
+/-- Replay belongs to no fresh-root KS arm regardless of extractor behavior. -/
+theorem replay_not_freshKS (log : List (Bytes × State)) (reply : Input)
+    (accepted : Bool) (p : OraclePortCompactDraft.Parsed)
+    (parsed : AspisOneTx.parseSummed reply.stored = some p) (coins : HonestIdeal.Coins) :
+    ¬ FreshKS (fun _ => [OraclePortBatchDraft.committedRoot p 0])
+      (replayRun log reply accepted) coins := by
+  intro fresh
+  exact fresh.2 (replay_root_reused log reply accepted p parsed)
+
+#check @rr_failure_root_split
+#print axioms rr_failure_root_split
+#check @rr_failure_root_coin_mass
+#print axioms rr_failure_root_coin_mass
+#check @rr_failure_root_mass
+#print axioms rr_failure_root_mass
+#check @replay_not_new
+#print axioms replay_not_new
+#check @replay_root_reused
+#print axioms replay_root_reused
+#check @replay_not_freshKS
+#print axioms replay_not_freshKS
+end AspisRR.KSDomain
+end
+```
+
 ## Handoff
 
 Established: exact RR-to-KS failure-event inclusion through both probability
 averages; original-carrier fresh-conjunct monotonicity and S-empty sanity;
-unrestricted input-overlap diagnostic, including mass one and a budgeted
-consistent run outside Coll. No extra security premises were introduced.
+corrected root split integrated over both averages, syntactic replay root
+routing/freshness exclusion, and unrestricted input-overlap diagnostic,
+including mass one and a budgeted consistent run outside Coll. No extra security premises were introduced.
 Validated focused changed modules with OLD bind-first objects and audited
 every new theorem's axioms; reused unchanged dependencies and round-13 proof
 evidence. No full replay was run. The mixed bound, its Rust transport and the
 100-bit RR row without Q_H >= Q_P*c are not established. Next deliverable:
-source-derived S grammar/separation for relevant final decoder starts,
-followed by the per-query split and same-event mixed failure bound.
+source-derived S grammar/separation for relevant final decoder starts in
+the fresh-root arm, followed by the per-query split and root-restricted mixed
+failure bound. Concrete programmed replay extraction failure remains open.
 Status: target not yet established.
