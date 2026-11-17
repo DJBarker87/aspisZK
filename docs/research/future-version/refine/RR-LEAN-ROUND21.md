@@ -6852,3 +6852,14 @@ Accepted as NEGATIVE. 1/1 clean in X20. AspisRR52FirstDefiner.lean:87 shows that
 Diagnosis: a first definer and the owning build event can differ, because a cache hit returns the SAME answer for the SAME input address. When an earlier ordinary prover query defined the address, the later buildNode or treeBuilt reading that address is a cache hit with the same value. That is benign, but it means the association must not run through "first definer".
 Direction for round 53, ONE deliverable: re-key the association from FIRST DEFINER to OWNING READ. A reused root (or node) is Owned or Reuse when some owned buildNode or treeBuilt event of instance i READS that address, at the expected height and position, whether as a cache hit or as a fresh query. The instance is the one whose build reads it, and the value equality holds because a cache returns one value per address. It is Outside only when the adversary's query defined the address AND no owned build of the reused instance reads it, i.e. the adversary planted a value before the honest build. Ordinary prover definers then fold into Owned or Reuse through the owning read. Then the five-arm partition.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 53 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved (AspisRR53OwningRead.lean):
+- owning-read cache equality;
+- consumption of an outside-planted value;
+- recovery of the root read from a completion marker.
+Open: the five-arm partition. Round 52's witness has a root in drawn.roots with NO owning read and NO completion marker, and cache equality cannot supply one. This is not a forgery counterexample.
+Diagnosis: the witness is WellFormed but publishes or draws a root that no build produced. WellFormedTree constrains the trees that ARE built; it does not say that every root the honest call puts into drawn.roots COMES FROM a build. That is a missing clause in the honest-prover premise, not a proof gap. In the real prover every published commitment root is the root of a tree it built.
+Next, round 54, ONE deliverable: add RootsBuilt to HonestCodeWellFormed. Every root that an honest call places in drawn.roots (received or published) is the root of a treeBuilt event of that call, at the right instance and tree kind. Give a violator (round 52's witness) and a satisfier, and record the source attachment in the same structured-stream item. Then derive owning-read coverage for every reused root from RootsBuilt, and instantiate the five-arm partition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
