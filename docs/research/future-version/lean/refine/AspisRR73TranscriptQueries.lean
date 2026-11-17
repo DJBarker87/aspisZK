@@ -52,6 +52,36 @@ theorem transcript_query_attachment (D : LiteralByteProtocol.Decoder)
   obtain ⟨f,atCut,fa,fv,len,origin,log,calls⟩ := read_attachment H T i a (H a) atRead
   exact ⟨i,f,atCut,fa,fv,len,origin,log,calls⟩
 
+/-- A cached verifier read is attached to the FIRST actual definition of
+its address, including a possible honest/sampler definition. The answer has
+not appeared at this address in the preceding log. This does not make a
+post-query selected instance measurable at this cut. -/
+theorem first_transcript_query (D : LiteralByteProtocol.Decoder)
+    (H : Bytes → State) (G : Trace SRun Outcome) (a : Bytes)
+    (query : a ∈ (eval H (queryChain D H G).toProgram).1.map Prod.fst) :
+    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G
+    ∃ (i : Nat) (f : Round72.QueryCut),
+      (Round72.cuts H T [] [])[i]? = some f ∧
+      f.address = a ∧ f.answer = H a ∧ f.beforeLog.length = i ∧
+      (∀ j, j < i → ∀ v, (VisitTrace.run H T).1[j]? ≠ some (a,v)) ∧
+      (∃ suffix, (VisitTrace.run H T).1 = f.beforeLog ++ (a,H a) :: suffix) ∧
+      (∃ suffix, (VisitTrace.run H T).2.2.2 = f.beforeCalls ++ suffix) := by
+  intro T
+  obtain ⟨j,f,atCut,fa,fv,_⟩ := transcript_query_attachment D H G a query
+  have initialRead := (indexed_cut H T [] [] j f atCut).2.2.1
+  have existsRead : ∃ i, (VisitTrace.run H T).1[i]? = some (a,H a) := by
+    exact ⟨j,by simpa [fa,fv] using initialRead⟩
+  obtain ⟨g,atG,ga,gv,len,_,log,calls⟩ :=
+    read_attachment H T (Nat.find existsRead) a (H a) (Nat.find_spec existsRead)
+  refine ⟨Nat.find existsRead,g,atG,ga,gv,len,?_,log,calls⟩
+  intro k earlier v read
+  have mem := List.mem_of_getElem? read
+  have value : v = H a := by
+    have proj := congrArg Prod.fst (VisitTrace.run_projection H T)
+    exact FS.eval_consistent H _ (a,v) (by rw [← proj]; exact mem)
+  exact Nat.find_min existsRead earlier (by simpa [value] using read)
+
 #print axioms transcript_query_attachment
+#print axioms first_transcript_query
 end AspisRR.Round73
 end
