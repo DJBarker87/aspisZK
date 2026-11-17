@@ -22,7 +22,7 @@ theorem liftVerdict_eval (D : LiteralByteProtocol.Decoder) (s : AspisCampaign.St
     eval H (run D (liftVerdict s) pre) = eval H (AspisCampaign.run D s pre) := by
   induction s generalizing pre with
   | done => rfl
-  | ask a next ih => simpa only [liftVerdict, run, AspisCampaign.run, eval] using ih (H a) _
+  | ask a next ih => simp only [liftVerdict, run, AspisCampaign.run, eval, ih]
   | submit input next ih =>
       simp only [liftVerdict, run, AspisCampaign.run, eval_bind,
         OracleProgramRecording.eval_record, eval, ih]
