@@ -56,7 +56,7 @@ elab "registry_take" : tactic => withoutRecover do
     let hid ← getFVarId (mkIdent `h)
     let ty ← whnf (← inferType (mkFVar hid))
     let some (_,lhs,_) := ty.eq? | throwError "not equality: {ty}"
-    let fnName := lhs.getAppFn.constName!
+    let fnName := (lhs.getAppFn.constName?.getD Name.anonymous)
     unless fnName.toString.endsWith ".bind" || fnName == ``Bind.bind do
       throwError "not a source bind: {fnName}"
   let h := mkIdent `h
@@ -124,14 +124,14 @@ elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
   let mut next := lhs
   if let .letE _ _ v body _ := lhs then
     next := body.instantiate1 v
-  else if lhs.getAppFn.constName!.toString.endsWith ".bind" then
+  else if (lhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" then
     let args := lhs.getAppArgs
     let action := args[args.size-2]!
-    let value ← whnf action
+    let value ← withTransparency .all <| whnf action
     unless value.isAppOf ``Result.ok do throwError "next action is not pure"
     next := (args[args.size-1]!).beta #[value.getAppArgs.back!]
   else
-    next ← withReducible <| whnf lhs
+    next ← withTransparency .all <| whnf lhs
   if next == lhs then throwError "no head reduction"
   let goal ← (← getMainGoal).replaceLocalDeclDefEq hid (← mkEq next rhs)
   replaceMainGoal [goal]
@@ -150,7 +150,7 @@ elab "registry_result_ok" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
   let ty ← whnf (← inferType (mkFVar hid))
   let some (_,lhs,_) := ty.eq? | throwError "not equality"
-  unless lhs.getAppFn.constName!.toString.endsWith ".bind" do throwError "not bind"
+  unless (lhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" do throwError "not bind"
   let args := lhs.getAppArgs
   unless args[args.size-2]!.isAppOf ``core.result.Result.ok do throwError "not Result ok"
   let h := mkIdent `h
