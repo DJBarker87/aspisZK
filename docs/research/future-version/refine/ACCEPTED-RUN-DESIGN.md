@@ -278,9 +278,9 @@ means only the particular local obligation, never model acceptance.
 | 5 | `honest_compact_rows_read`: construct the corrected compact stored semantic bytes, expand/read to the same messages | 200–400 lines | Closed in Round 21 for the semantic section: `AspisHonestCompactReadback.honest_compact_rows_read`. All 27 stored semantic rows (6983 bytes), per-row lengths/canonicality, unchanged compact expansion, strict prefix decoding and the same 25-message readback. Full stored-proof/input construction remains outside this milestone. |
 | 6 | `honest_public_spend`: explicit witness, statement and corrected public encoding, with public round trip and actual spend relation | 200–450 lines | Closed in Round 22: `AspisRefine.HonestPublic.honest_public_spend`, `explicit_public_spend`. Positive withdrawal 2 = 1 + 1, actual `Rspend`, corrected 1524-byte public round trip and `LiteralProtocol.relation`. D is not used on this relation/codec path; no decoder hypothesis. |
 | 7 | `honest_semantic_identities`: construct trace/masks/polynomials satisfying each semantic boundary, sum and transition equation | 700–1600 lines | Closed for the local construction in Round 26: `HonestSemanticIdentities.honest_semantic_identities` joins all M31 production families, direct full 136-link registry balance, actual H1 sums, exact typed C1/C2 encoding of the embedded coefficients, and every Wide flat semantic sumcheck check on the decoded constructed polynomials. R25 coefficient descent/6983-byte compact readback are reused on those cells. Selected chi = theta = mu = eta = 0 remain actual-address oracle obligations. No full stored proof, authentication, transcript or acceptance is concluded. |
-| 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | In progress, Round 26: typed C1/C2 words and exact encoder binding compile; `HonestOpeningReader` constructs literal rows 25–30 and proves all four strict staged readers, retaining all 116 first-circle values and the supplied V word. Honest functional values, actual V, both ordered fold/batch joins remain open. No whole milestone 8 closure. |
-| 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Open. Establish equations from polynomials and folds, never assume `Checks` or final acceptance. |
-| 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | Open. Proof by tree recursion; no concrete universe enumeration. |
+| 8 | `honest_opening_rows_read`: construct circle/opening records and typed words; forward staged readers | 250–500 lines | Closed for the local construction in Round 27: `HonestOpeningConstruction` binds the placed coefficients and word, proves all six selected functional values (including honest point/extra claims), exact semantic alpha-slice alignment, actual V and both ordered encoder-fold matching equations at every index, and constructs rows 25–30 with strict staged readback. Root authentication, complete stored-proof assembly and actual transcript/oracle realization remain later gates. |
+| 9 | `honest_fold_sumcheck`: first/second OCA folds, weights and six final sumcheck rounds for the constructed values | 800–1800 lines | Closed for the local algebra in Round 27: `HonestOpeningConstruction.honest_final_checks` proves the actual `FirstBatch`, exactly six constructed `(challenge,c0,c2)` rounds and `AspisAcceptance.FinalCheck` with the actual relation/query claims, for any ordered 22-query vector. Both ordered folds, degree-six coefficient payloads and boundaries are constructed, with no check or acceptance premise. Certificate bytes, R33 row-33/34–39 shape/readback and the causal program remain in milestones 10–11/14. |
+| 10 | `honest_sparse_merkle`: construct full committed words and sparse authenticated openings/frontiers, ordered siblings and padding | 450–900 lines | In progress in Round 27: `HonestMerkleTree` constructs a symbolic binary tree from leaf data, its ordered paths and exact root/program equations, including depth 18, for an arbitrary hash function. Merged `hashLeaves`/`runLevels 18`, actual packed leaves, sparse frontier counts and 296/296/254-slot padding remain open; milestone 10 is not closed. |
 | 11 | `honest_causal_program`: compose the constructed rows with actual transcript/state transitions and explicit abort branches | 350–700 lines | Open. All challenge-dependent messages must use preceding challenges only. Rows 33–39 require their exact R33 schedule. |
 | 12 | `successful_oracle_table_consistent`: construct one address/value table, prove equal-address answers agree, and extend it to a total H | 300–900 lines | Open, high integration risk. Include absorb/squeeze/advance/Merkle address coincidences and all exceptional challenge conditions. No noncollision hypothesis. |
 | 13 | `constructed_blocks_good`: prove `GoodBlocks` on that H's actual eight blocks (and remaining exceptional challenges) | 100–250 lines | Open. Use named symbolic scanner facts; choosing 22 indices independently is insufficient. |
@@ -534,5 +534,85 @@ There is no assumed oracle table, collision exclusion or runtime fact.
 remain unchanged and unproved. OLD bind-first environment of record only;
 X20 failed and is not claimed. See the Round 26 record and exact statement,
 compile, final-axioms and source/object identity files.
+
+Status: target not yet established.
+
+
+## Round 27 closure — milestones 8 and 9; authentication foundation
+
+Milestone 7 remains closed as accepted in the Round 26 lead review. The OLD
+library/emission environment remains of record; the failed X20 gate supplies
+no replacement environment. This round merged `origin/future-version` first
+and used the corrected bind objects before env/x6 throughout.
+
+**Milestone 8 is closed for the local mathematical opening construction.**
+`HonestOpeningConstruction.honest_claims`, `honest_point_claims` and
+`honest_extra_claims` construct all six selected vectors from the placed trace's
+embedded coefficient tuple. `word_read` identifies its entire encoded word
+with the existing typed C1/C2 words. `selected_claims` and
+`HonestOpeningAlpha.functionals_actual` bind the functional alpha slice to the
+existing constructed semantic challenge vector. The low prefix used to build
+weights is an auxiliary representation: its earlier zero entries prescribe
+no oracle values and impose no restriction on lambda or zc.
+`honest_fold_joins` proves both ordered matching equations at every index;
+`honest_opening_rows_read` constructs the actual six typed opening records and
+reads all four stages, attaching the constructed V word at row 30. The row-30
+root remains data to be authenticated in milestone 10.
+
+**Milestone 9 is closed for the local fold/sumcheck algebra.**
+`HonestOpeningFolds.coefficient_checks` derives both coefficient boundaries
+and the final pairing of the actual degree-six polynomials.
+`HonestSecondFold.fold_encoded` and `HonestOpeningMatches` prove the ordered
+first/second encoder joins directly, without bad-set, candidate-membership or
+matching-support hypotheses. `HonestFinalSumcheck` constructs `(c0,c2)` messages
+and proves the verifier's derived-c1 recurrence for an arbitrary challenge
+list by length induction. Its six-round specialization and the actual query
+claim are joined in `HonestOpeningConstruction.honest_final_checks`:
+`FirstBatch`, round-list length six, and the unchanged model `FinalCheck` all
+hold for the placed data and any ordered 22-query vector. Queries may repeat
+in this algebra theorem; actual sampler success/distinctness is still open.
+The main construction theorems have data parameters only. Generic conversion
+helpers expose local algebraic hypotheses that are discharged at their concrete
+uses; none becomes a premise of `model_accepted_run`.
+
+Milestone 10 remains open. `HonestMerkleTree.depth18_program` proves forward
+root authentication of an ordered binary path through a symbolically constructed
+full depth-18 tree, for an arbitrary hash function. It uses the existing binary
+`0x12` node model. It proves no merged sparse multiproof, packed-leaf/index
+binding, frontier size, slot padding, full stored parser/readback or relation to
+the chosen transcript oracle. Next prove the forward `hashLeaves` and
+`runLevels 18` construction consumed by `AspisOneTx.verifyMerged`, with its
+296/296/254 capacities and zero padding; then compose the exact R33 certificate
+rows and causal program. `FinalPartR33` is a later consumer of the field equations,
+not a conclusion already established here.
+
+### Chosen-value table after Round 27
+
+| Transcript row | Value/range in the construction | Outstanding oracle obligation |
+|---|---|---|
+| 0; 3–12 | lambda and zc remain arbitrary Wide data | Realize the eventual selected values at their actual addresses; no new low-range restriction. |
+| 1 | **chi = 0** | Actual row-1 address/value realization. |
+| 2 | **theta = 0** | Actual row-2 address/value realization. |
+| 13 | **mu = 0** | Actual row-13 address/value realization. |
+| 14 | **eta = 0** for the retained serialization option | Actual row-14 address/value realization. |
+| 15–24 | Existing LowWide semantic alpha data | Realize the chosen alpha values; the functional slice now agrees symbolically. |
+| 25–26 | Arbitrary ordinary data, passed through the existing total circle maps | Realize the chosen answers; no new fixed circle answer or noncollision premise. |
+| 27–30 | Arbitrary gamma, kappa, alpha0, alpha1 in the local opening algebra | Realize them in causal order. No nonzero/bad-set assumption is used for these honest equations. |
+| 31 | Actual eight sampler blocks, still unconstructed | Establish `GoodBlocks` and the successful 22-query decode. |
+| 32–33; 34–39 | Arbitrary QM31 rho, final combining challenge and six final-round challenges | Bind the constructed field messages to the actual R33 schedule, bytes and oracle answers. |
+
+The final oracle **must answer the chosen theta = mu = 0 at those actual
+transcript addresses**, together with chi = eta = 0 at their actual addresses.
+It must also agree at repeated absorb/squeeze/advance/Merkle addresses. Any
+needed address distinctions and all repeated-address agreements must be proved,
+not assumed. No consistent oracle, successful sampler, stored input, acceptance,
+probability law, pinned SHA/proof provenance or source refinement is concluded.
+Milestones 10–15 and the separate pinned-proof/SHA gate remain open. The exact
+`model_accepted_run (D : Decoder)` target and both acceptance conjuncts above
+are unchanged, with no added acceptance, Checks, semantic-endpoint,
+collision-free or runtime hypothesis.
+
+See [P3-JOIN-20261116.md](P3-JOIN-20261116.md), Round 27, and its exact statement,
+compile, final-axioms and source/object identity records for validation limits.
 
 Status: target not yet established.
