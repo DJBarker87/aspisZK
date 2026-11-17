@@ -36,7 +36,7 @@ theorem error_exact (e : aspis_r1_cost_probe.verifier.Error) :
       Result.ok solana_program_error.ProgramError.InvalidInstructionData) := by
   unfold error
   rw [error_log_exact]
-  simp only [bind_ok]
+  simp only [bind_tc_eq, bind_ok]
 
 /-- Rejected inner verification never reaches emit_result in this suffix.
 The remaining effect is precisely the emitted error/log boundary. -/
@@ -58,7 +58,7 @@ theorem finish_rejected (inst : aspis_core.digest.Digest32 Unit)
   simp only [core.result.Result.Insts.CoreOpsTry.branch, bind_ok,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame.from]
-  simp only [bind_ok]
+  simp only [bind_tc_eq, bind_ok]
 
 /-- Whole outer route guard, before account inspection. -/
 theorem instruction_not_admitted (program : solana_pubkey.Pubkey)
@@ -81,7 +81,7 @@ theorem instruction_adapter_rejected (program : solana_pubkey.Pubkey)
   simp only [bind_ok, ite_true, hp, core.result.Result.Insts.CoreOpsTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.FromSame.from]
-  simp only [bind_ok]
+  simp only [bind_tc_eq, bind_ok]
 
 /-- Fixed submission's complete MODEL run, with the round-8 carrier. -/
 def modelRun (D : AspisR1.LiteralByteProtocol.Decoder)
