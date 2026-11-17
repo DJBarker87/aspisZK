@@ -50,7 +50,7 @@ theorem product_circle_coordinates
   change (algebraMap QM31Exact WideExact (AspisV8R15.CircleChord.px t),
     algebraMap QM31Exact WideExact (AspisV8R15.CircleChord.py t)) = _
   rw [show (algebraMap QM31Exact WideExact) = LiteralOpeningView.eK from rfl]
-  exact product_map_circle LiteralOpeningView.eK t
+  exact product_map_circle (K := QM31Exact) (E := WideExact) LiteralOpeningView.eK t
 
 #print axioms product_map_circle
 #print axioms product_circle_coordinates
