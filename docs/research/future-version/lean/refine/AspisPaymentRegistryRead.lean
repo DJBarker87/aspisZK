@@ -120,7 +120,9 @@ theorem registry_selection_read
   unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at okContract
   unfold registry.authenticate_verifier_selection_v1 at h
   registry_take
-  all_goals registry_walk
+  all_goals
+    registry_walk
+    split at h
 
 #print axioms registry_selection_read
 #print axioms registry_v2_entry_id
