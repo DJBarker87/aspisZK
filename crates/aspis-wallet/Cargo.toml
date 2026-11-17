@@ -1,0 +1,26 @@
+[workspace]
+
+[package]
+name = "aspis-wallet"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Aspis wallet core; target not yet established"
+
+[dependencies]
+aspis-core = { path = "../aspis-core", features = ["r0"] }
+aspis-statement = { path = "../aspis-statement", features = ["r0", "pool-v1-kernel"] }
+aspis-prover = { path = "../aspis-prover", features = ["r0"] }
+aspis-r1-cost-probe = { path = "../aspis-r1-cost-probe", features = ["r1p-check"] }
+subtle = { version = "=2.6.1", default-features = false }
+zeroize = { version = "=1.8.1", features = ["derive"] }
+aspis-pool = { path = "../../programs/aspis-pool", default-features = false, features = ["no-entrypoint", "pair-forest-account-evidence"] }
+getrandom = "=0.3.4"
+hpke = { version = "=0.14.0", default-features = false, features = ["alloc", "chacha", "x25519"] }
+solana-program = "=2.3.0"
+fs2 = "=0.4.3"
+sha2 = { version = "=0.11.0", default-features = false }
+
+[profile.release]
+opt-level = 3
