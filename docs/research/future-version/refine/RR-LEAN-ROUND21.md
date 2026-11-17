@@ -4312,3 +4312,17 @@ worked on.
 
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+Round-36 pin context: current client pin is
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7`, per ASPIS-PIN-RECORD.md,
+a client-side prover change, owner-approved; on-chain emission is unchanged.
+This pass cites no client Rust source line and establishes no transport of
+an older client conformance/pole result to that pin. Costs stay symbolic;
+zk-72's parked associations remain open.
+
+Round-36 landing review at `39052c3882c` against `origin/future-version`
+`b5c8e082e86` exited 0: **2/2** committed Lean files have matching clean X20
+receipts; no unsound constructs, raised limits, outside-path changes,
+missing hashes, or exit-0 recovery axioms. RR-LEAN-ROUND36-LANDING.json
+retains the exact reviewed revisions and stdout. Subsequent edits are
+record-only; no unchanged compilation or review is repeated.
