@@ -2,7 +2,6 @@ import contracts.RuntimeCpi_children28
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
-set_option pp.width 140
 
 #check @AspisRefine.Pool.Logged28.projects_refl
 #print axioms AspisRefine.Pool.Logged28.projects_refl
