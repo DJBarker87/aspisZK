@@ -6617,3 +6617,10 @@ compile, no unsound additions or raised limits, no exit-zero proof placeholders.
 See RR-LEAN-ROUND48-LANDING.json. Subsequent edits are record-only. This
 validates the diagnostic, not the requested authentication/partition.
 Status: target not yet established.
+
+## Lead review of round 48 (zk-11, 17 November 2026)
+
+Accepted as NEGATIVE. 1/1 clean in X20. A checked diagnostic (AspisRR48HistoricalBoundary): for an ARBITRARY structured run, Receipt.at allows a saved label that differs from its leaf-query answer, and no historical root/path validity is available. The campaign accepted-path lemmas cover the accepted side only; the HISTORICAL side, i.e. the honest tree the save came from, needs its own construction facts.
+These are facts about the HONEST PROVER PROGRAM, not about every SRun: when the honest structured prover builds a commitment tree, each saved leaf label equals its leaf-query answer, and the saved root is the Merkle fold of those leaves through the run's node queries. That is prover-model correctness, close to the privacy lead's completeness piece (1) (prover self-checks never fail). I am asking them whether ProverCompleteness.lean already has, or will have, the tree-construction equations, so that the two lanes do not duplicate.
+Next, round 49, ONE deliverable, unless the privacy lead already has it: prove, for the honest structured prover program (PVSim.Round23's simulator/prover runs, not arbitrary SRun), the historical leaf-to-root equations. (i) The commit label equals the leaf answer. (ii) The root is the Merkle fold through the run's node queries, with each path equation present in the shared log. Then authenticate and partition, as in round 48's brief.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
