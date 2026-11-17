@@ -1,4 +1,4 @@
-import contracts.RuntimeOwnerChange8
+import RuntimeOwnerChange8
 
 /-! Projection of the ADOPTED SPL-LEGACY-EXEC21 successful instruction semantics,
 not a formal verification of the external processor. Reference:

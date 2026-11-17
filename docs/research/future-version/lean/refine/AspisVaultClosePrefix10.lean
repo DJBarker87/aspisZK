@@ -1,4 +1,4 @@
-import contracts.SPL_LEGACY_EXEC21_ownerChange8
+import SPL_LEGACY_EXEC21_ownerChange8
 
 /-! Round 10: committed-effect prefix before the first vault CloseAccount.
 Failed invocation subtrees contribute neither writes nor receipts. Pending
