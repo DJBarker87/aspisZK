@@ -104,8 +104,7 @@ def semanticFinish
                                 «prefix» 2#u8)
                             let cf11 ← .ofResult (core.result.Result.Insts.CoreOpsTry.branch r10)
                             match cf11 with
-                            | core.ops.control_flow.ControlFlow.Continue val7
-                              =>
+                            | core.ops.control_flow.ControlFlow.Continue val7 =>
                               let r11 ← .ofResult (core.array.TryFromArrayCopySlice.try_from
                                   32#usize core.marker.CopyU8 val7)
                               let a3 ← .ofResult (core.result.Result.unwrap
@@ -125,8 +124,7 @@ def semanticFinish
                                   z := (Array.make 2#usize [ val4, val6 ]),
                                   transcript := transcript3
                                 })
-                            | core.ops.control_flow.ControlFlow.Break residual
-                              =>
+                            | core.ops.control_flow.ControlFlow.Break residual =>
                               .ofResult (core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
                                 (aspis_r1_cost_probe.r1_semantic.Verified Unit)
                                 (core.convert.FromSame
