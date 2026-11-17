@@ -49,12 +49,20 @@ elab "codec_bind" : tactic => withoutRecover <| withMainContext do
 open Lean Elab Tactic Meta in
 elab "codec_transport" : tactic => withoutRecover <| withMainContext do
   let type ← whnf (← getMainTarget)
-  let some (_,_,rhs) := type.eq? | throwError "not equality"
+  let some (_,lhs,rhs) := type.eq? | throwError "not equality"
   unless rhs.isAppOf ``mapOuter do throwError "not outer transport"
-  let action := rhs.getAppArgs.back!
-  unless (action.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" do
-    throwError "transport argument is not a visible bind"
-  evalTactic (← `(tactic| conv_rhs => rw [mapOuter_bind]))
+  let outer := rhs.getAppArgs
+  let action := outer.back!
+  let args := action.getAppArgs
+  unless (action.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" &&
+      args.size ≥ 2 do throwError "transport argument is not a visible bind"
+  let proof ← mkAppM ``mapOuter_bind #[outer[outer.size-2]!,args[args.size-2]!,args.back!]
+  let some (_,_,next) := (← inferType proof).eq? | throwError "not transport equality"
+  let goal ← mkFreshExprSyntheticOpaqueMVar (← mkEq lhs next)
+  let tail ← mkAppM ``Eq.symm #[proof]
+  let joined ← mkAppM ``Eq.trans #[goal,tail]
+  (← getMainGoal).assign joined
+  replaceMainGoal [goal.mvarId!]
 
 open Lean Elab Tactic Meta in
 elab "codec_pure" : tactic => withoutRecover <| withMainContext do
