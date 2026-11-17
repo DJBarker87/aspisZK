@@ -13,6 +13,20 @@ theorem field_byte_read_agreement (a : Array U8 4#usize) :
 
 #print axioms field_byte_read_agreement
 
+/-- Normalization for ITree binds exposed by control-flow case splitting. -/
+theorem itree_bind_ok {α β : Type} (x : α) (k : α → Result β) :
+    Aeneas.Data.Coinductive.ITree.bind (.ok x : Result α) k = k x :=
+  Aeneas.Std.bind_ok x k
+
+theorem mapOuter_itree_bind {α β γ : Type} (f : β → γ) (r : Result α)
+    (k : α → Result β) :
+    mapOuter f (Aeneas.Data.Coinductive.ITree.bind r k) =
+      Aeneas.Data.Coinductive.ITree.bind r (fun x => mapOuter f (k x)) :=
+  mapOuter_bind f r k
+
+#print axioms itree_bind_ok
+#print axioms mapOuter_itree_bind
+
 open Lean Elab Tactic Meta in
 elab "codec_bind" : tactic => withoutRecover <| withMainContext do
   let type ← whnf (← getMainTarget)
@@ -49,7 +63,7 @@ elab "codec_cases" : tactic => withoutRecover <| withMainContext do
 open Lean Elab Tactic Meta in
 elab "codec_simp" : tactic => withoutRecover <| withMainContext do
   let before ← getMainTarget
-  evalTactic (← `(tactic| simp_all only [field_byte_read_agreement,mapOuter_bind,bind_mapOuter,mapOuter_ok,
+  evalTactic (← `(tactic| simp_all only [field_byte_read_agreement,itree_bind_ok,mapOuter_itree_bind,mapOuter_bind,bind_mapOuter,mapOuter_ok,
     Aeneas.Std.bind_tc_eq,Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,Aeneas.Std.lift,mapInner,id_eq,core.convert.FromSame.from,
     poolPoolV1PaymentStatementFormatError]))
   if (← getGoals).isEmpty then return
