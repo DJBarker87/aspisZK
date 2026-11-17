@@ -19,9 +19,9 @@ def emptyInstruction20 (r : PaymentRun19) : PaymentRun19 :=
   have hlen : Slice.len (emptyInstruction20 r).data = 0#usize := by
     apply UScalar.val_eq_imp
     simp [emptyInstruction20, Slice.len]
-  have hsub : (0#usize).checked_sub 4#usize = none := by
+  have hsub : Usize.checked_sub 0#usize 4#usize = none := by
     have hs := Usize.checked_sub_bv_spec 0#usize 4#usize
-    cases h : (0#usize).checked_sub 4#usize with
+    cases h : Usize.checked_sub 0#usize 4#usize with
     | none => rfl
     | some z =>
       rw [h] at hs
