@@ -4079,3 +4079,260 @@ State at parking:
 - RR_honest: NOT reached; no endpoint is claimed.
 Resume point: the prefix-index-preserving origin join, then per-instance provenance for k ≤ 8, then the endpoint.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 36 — prefix-index-preserving origin join (17 November 2026)
+
+Owner UNPARKED this lane for this one deliverable, behind STATE and payment
+work for budget. This supersedes the round-35 parking instruction for this
+pass only. Read the parking record above and host `W/p0/rr/LEAD-NOTES.md`.
+Merged `origin/future-version` first: fast-forward from `8e0d5da86d3` to
+`b5c8e082e86`. Current client pin is
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7`, per ASPIS-PIN-RECORD.md;
+client-side prover change, owner-approved. On-chain emission is unchanged.
+No client source-line claim, new client cost, or transfer of an old client
+pole proof to this pin is made here.
+
+**Disposition: (c).** The deterministic prefix/index transport is proved;
+the FreshKS probability composition is NOT proved. Keep `B*capMax`, where
+`B=Q_H+c_P*Q_P+c_sample*Q_P`. Neither (a) removal of simulator-start mass in
+the original FreshKS bound nor (b) a tighter per-read bound is claimed.
+The exact fallback region is restated below. Reuse `k<=8`, the endpoint,
+and zk-72's parked items are OUT OF SCOPE.
+
+### Exact claims and statement audit
+
+New sources are AspisRR36PrefixOrigins.lean and AspisRR36AttachedOrigins.lean.
+RR-LEAN-ROUND36-STATEMENTS.md contains their FULL statements and proofs;
+COMPILES contains elaborated #checks for both top join theorems and the
+empty-observer diagnostic. No model, Rust, emission, Aeneas library or
+previous Lean source is modified.
+
+| Theorem (under lean/refine/) | Establishes | Does not establish |
+| --- | --- | --- |
+| AspisRR36PrefixOrigins.lean:24 `scan_extend` | Every canonical KS site in `pre` maps to `extendSite s after` in `pre++after` | Any probability law |
+| :45 `siteHit_extend` | The SAME decoded classifier arguments and completed bfollow persist after suffix extension | Security of that classifier |
+| :55 `site_logged` | A site whose actual index has a specified origin yields that origin's LoggedHit | Causal source origin assignment from erasure alone |
+| :85 `prefix_site_origin` | The SAME original site, its unchanged index strictly inside pre, extended site membership, completed hit and actual origin lookup are retained together | Comparison of verifier-origin subevent to rrVerifierScore |
+| :114 `empty_produced_fresh_iff` | `FreshKS (fun _ => []) r coins` iff `KSFailure r coins` | A counterexample to the intended concrete simulator bound |
+| AspisRR36AttachedOrigins.lean:19 `attached_prefix_indexed` | The recovered Round34 prefix hit has a canonical site s, `s.index<pre.length`, a suffix making the complete RR log, and a four-way origin split at THAT index with the exact Round35 public-log classifier | Concrete erasure/source instance, root-observer association, or the composed FreshKS estimate |
+
+`extendSite` (PrefixOrigins:20) changes ONLY `rest` to `rest++after`.
+The original site's index, before-table, address and answer are definitionally
+unchanged. `siteHit_extend` uses `bfollow_append_of_some`; it does not
+recompute a decoder start on a different table. `prefix_site_origin` returns
+both the original index bound and the full-log hit. The application theorem
+keeps the original site OUTSIDE the four-way disjunction. Thus the verifier
+arm is still witnessed at that same recovered-prefix site; it is not silently
+replaced in the theorem statement by an unrestricted full-log existential.
+
+The classifier is `FinalClassifier (fun _ => Round35.exactWhole D
+(forgeryProver P) (snapshot H T)) (snapshot H T).output`, with the original
+statement and exact enriched row transcript. `classifier_at` supplies its
+identity with Round34's attached classifier. `row_prefix_original` supplies
+the actual prefix decomposition. These transports are pointwise and make no
+uniformity assumption about a programmed answer.
+
+Every new hypothesis/binder is accounted for:
+
+| Premise/binder | Justification and scope |
+| --- | --- |
+| X,M,C,Y, dec,bad, n,t, pre,after,log,origins,s | Universally quantified mathematical data, not conformance or security facts |
+| scan membership | Domain of the site-transport implication, using the KS library's own scan; no parallel notion of selected starts |
+| siteHit | Antecedent transported by the deterministic lemma, not a premise of a probability bound |
+| `origins[s.index-n]?=some origin` in site_logged | Exact lookup at the tested start; the prefix join derives it from aligned lengths |
+| `origins.length=(pre++after).length` in prefix_site_origin | Log alignment only; the application derives it from run.origins_length and the actual prefix equality |
+| D,P,T,H | Decoder, original RR program, instrumented trace and fixed oracle data |
+| `same : erase T = AspisRR.experiment D dV_aspisR33 P` | Existing round-35 conditional trace domain, not a new source conformance assertion. A concrete operational instance is still required for composition |
+| `hit : Round34.AttachedPrefixAt D (forgeryProver P) H` | Event-domain antecedent. Round34.freshKS_prefix_or_bank supplies this on its clean hit arm, retaining collision and bank alternatives |
+| r,coins in empty_produced_fresh_iff | Arbitrary original Run and the SAME extractor coins; no assumptions |
+
+No budget, root freshness, simulator contract, target inequality or verifier
+score estimate is a hypothesis of any new theorem. No new Prop packages the
+desired bound. All six new theorems have #print axioms; accepted sets are
+subsets of `propext, Classical.choice, Quot.sound`. No external axiom is used.
+
+### Why the simulator charge is retained
+
+The deterministic location problem has a proved transport, but that is not
+the whole probability join. The existing consumers have different domains:
+
+1. `Round35.simulator_snapshot_mass` (AspisRR35SnapshotOrigins.lean:25) bounds
+   FreshSimulatorStart. Its freshness is relative to EVERY actual recorded
+   invocation and `drawn v.publicInput v.history v.call`. Original FreshKS
+   instead excludes membership in `produced : Run -> List State`. No theorem
+   associates these two root observers for the concrete source instance.
+   The new empty-observer equivalence proves that arbitrary produced data
+   cannot by itself discharge this obligation: with an empty observer the
+   freshness conjunct excludes nothing. This is a diagnostic about the
+   interface, not a claimed false concrete obligation or a construction of
+   an accepted failing proof. The intended source association remains open.
+2. The new index witness still needs to be carried through the operational
+   trace boundary to the SAME rowCampaign verifier ledger entry, then used
+   in a pointwise comparison with `rrVerifierScore`. Erasure equality alone
+   forgets origins; it cannot justify that assignment. Round34's existing
+   rr_verifier_one_charge bounds that score, not arbitrary full-log
+   FinalOriginHit .verifier. This pass does not substitute the latter for
+   the former or assert the unproved mass comparison.
+
+Paid-origin mass remains `Q_H*capMax` with ONE runtime hq
+(AspisRR35OriginJoin.lean:66). Simulator-origin mass is bounded by kappa(Q)
+under the EXISTING ChronologicalProviderFixed, ConditionalTableLawFixed,
+SourcePathsFixed, actual-visit DecoderPathsFixed and total first-read budget;
+none is discharged by the new transport. These are the round-23/28 repaired
+premises, with their round-35 log-adaptive observer extension. Source instances
+remain obligations, as in the prior guard table.
+
+Sampler alternatives must stay distinct. `sampler_snapshot_free` (:124)
+excludes sampler-origin starts under SamplerOracleFree. Under the quantitative
+SamplerQueryCap alternative, `sampler_snapshot_mass` (:71) contributes
+`c_sample*Q_P*capMax` using the separate proverCalls budget. It does NOT put
+sampler answers into the simulator term or prove that all non-adversary
+starts have zero capMax charge. Hence even a successful future simulator
+join yields only `Q_H*capMax` as the sole start charge when the oracle-free
+alternative is instantiated; the general query-cap alternative retains its
+separate sampler term. No new sampler estimate is assumed.
+
+The CAMPAIGN reference was read: AspisCampaignRound7Bound and the terminal
+weighted ledger charge each read class at its own cap. It is a useful pattern,
+but does not identify RR's private-call root observer or its verifier ledger
+entries. No campaign theorem is promoted to the missing RR instance.
+
+### Route (c): exact (Q_H,Q_P,c_P) region
+
+Let `A=capMax`, `V=verifierCharge40`, and
+`B=Q_H+c_P*Q_P+c_sample*Q_P`. The retained absolute bound is
+
+```
+FreshKS mass <= E
+E = 6*(B+1111)^2/2^256 + B*A + V + 2^-126.
+```
+
+This is exactly Round35.costed_fresh_fallback
+(AspisRR35FallbackRegion.lean:26), reused unchanged. Its assumptions are the
+selected EntryQueryCap entry c_P, SamplerQueryCap sample c_sample, and the
+ONE paired runtime budget `(hashCalls<=Q_H, proverCalls<=Q_P)` on the same
+original game. Other binders (sample,entry,nc,pc,adv,D,produced and costs) are
+universally quantified data. No ideal simulator c_P is numerically proved.
+The uniform lazy model statement does not supply the missing concrete
+programmed-world source instance. There is exactly ONE V and no 975*A term.
+
+For all natural Q_H,Q_P,c_P,c_sample the exact arithmetic test is
+
+```
+E <= (Q_H+1)/2^100
+iff
+6*(B+1111)^2 <= 2^256 *
+  ((Q_H+1)/2^100 - B*A - V - 2^-126).
+```
+
+For SamplerOracleFree take c_sample=0. The requested exact THREE-parameter
+region (including the low-budget floor and the high-work collision loss) is
+
+```
+Q_H,Q_P,c_P in Nat, Q_H <= 2^150, and
+6*(Q_H+c_P*Q_P+1111)^2 <= 2^256 *
+ ((Q_H+1)/2^100 - (Q_H+c_P*Q_P)*A - V - 2^-126).
+```
+
+The equivalence itself needs no Q_H range; Q_H<=2^150 is retained from the
+soundness contract when using it as the per-adversary-query security region.
+The quantitative sampler version is the four-parameter inequality above.
+There is no additional implicit range on Q_P: its permitted values are
+exactly those satisfying the displayed test, for fixed source-proved costs.
+The contract tests the NORMALISED bound `E/(Q_H+1)<=2^-100`; the absolute
+bound is E. Q_P counts free observations and never enters the denominator.
+These equivalences are the unchanged `fresh_region_iff` (:49) and
+`oracle_free_region` (:69), not a rough `Q_H>=c_P*Q_P` rule. Recompute after
+an actual c_P is source-proved. No endpoint or new client-pin security figure
+is inferred from this arithmetic.
+
+### Validation run and evidence reused
+
+No unchanged compile was rerun. RR-LEAN-ROUND36-INPUTS.json records the
+207-module locally available transitive import closure of the two reused
+round-35 roots and its source hashes: ZERO source changes in that closure
+between the parking head 8e0d5da86d3 and merged b5c8e082e86.
+RR-LEAN-ROUND36-REUSE.json verifies the current SHA against round-35 FINAL
+and the exact accepted exit-0 X20 receipts, with no sorryAx, for:
+
+- AspisRR35OriginJoin: rr-r35-origin-2;
+- AspisRR35SnapshotOrigins: rr-r35-snapshot-2;
+- AspisRR35FallbackRegion: rr-r35-region-3;
+- AspisRR35RecordedObserver: rr-r35-observer-5;
+- AspisRR35Audit: rr-r35-audit-1.
+
+The exact old hashes and receipts are embedded in REUSE, with original
+commands, source revisions, LEAN_PATH, wall/RSS/swap and axioms output.
+The fresh X20 overlay already created in round35 is retained at
+`W/p0/rr/objs-x20`; the retired `W/p0/rr/objs` is ABSENT from every path.
+Only the two new objects were added; no object tree was copied or rebuilt.
+The appended rebuild-x20/final/lean_path_verifier_bind.txt hash was checked:
+`f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2`.
+Lane footprint after compilation is 31,452 KiB, below 3 GB.
+
+Every launch checked HOLD, used serial rr-owned `FV_CAP_G=8 bash W/fv_slot.sh`
+scopes (MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0), and invoked
+Lean 4.36.0-rc2 with `-j1 -M7000 -DElab.async=false`. Sources were committed
+before staging, transferred to a new file and renamed into place. Output
+objects were written to `.olean.new`. No unchanged full regression, package
+replay, Rust gate, emission replay, generator or local compiler was run.
+
+| Target | Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- | --- |
+| AspisRR36PrefixOrigins | rr-r36-prefix-1 | 1 | 1.93 s | 4,401,004 | 0 |
+| AspisRR36PrefixOrigins | rr-r36-prefix-2 | 1 | 1.77 s | 4,412,912 | 0 |
+| AspisRR36PrefixOrigins | rr-r36-prefix-3 | 0 | 1.82 s | 4,423,080 | 0 |
+| AspisRR36AttachedOrigins | rr-r36-attached-1 | 0 | 1.74 s | 4,411,140 | 0 |
+
+The two failures were missing namespace opens for Dec and completion-prefix
+stability. They were corrected in source before retrying; no cap change,
+resource failure, or unchanged retry occurred. Failed recovery axioms are
+not accepted evidence. COMPILES retains all attempts, full exact commands,
+target/source hashes, revisions, receipt files and #print axioms output.
+FINAL maps both final hashes to their clean accepted attempts. Each final
+compile includes its axioms audit; no unchanged extra audit was launched.
+This is focused model validation, not a coherent release replay.
+
+### Handoff
+
+Established: deterministic transport of the SAME canonical recovered-prefix
+site, before-table, address, answer and index into the complete RR log and
+its four-way origin partition. The exact final classifier is preserved.
+Assumptions: only the event/trace-domain antecedents listed above for the
+new lemmas; earlier probability estimates retain their existing guards.
+Validation: two final clean focused X20 compiles, all new axioms audited;
+five unchanged round-35 receipts reused by SHA. Remaining blocker: concrete
+produced/drawn-root association and pointwise verifier-ledger comparison for
+the retained index witness. Next deliverable: discharge those joins on the
+fixed operational source instance, then integrate the existing paid,
+simulator, sampler and verifier estimates with one collision charge and the
+bank alternative. The FreshKS bound still retains B*capMax and the exact
+region above. Reuse k<=8, the endpoint and zk-72's parked items were not
+worked on.
+
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
+
+Round-36 pin context: current client pin is
+`dd3a383a63f81e33cd14c9b36a846dd8580a1aa7`, per ASPIS-PIN-RECORD.md,
+a client-side prover change, owner-approved; on-chain emission is unchanged.
+This pass cites no client Rust source line and establishes no transport of
+an older client conformance/pole result to that pin. Costs stay symbolic;
+zk-72's parked associations remain open.
+
+Round-36 landing review at `39052c3882c` against `origin/future-version`
+`b5c8e082e86` exited 0: **2/2** committed Lean files have matching clean X20
+receipts; no unsound constructs, raised limits, outside-path changes,
+missing hashes, or exit-0 recovery axioms. RR-LEAN-ROUND36-LANDING.json
+retains the exact reviewed revisions and stdout. Subsequent edits are
+record-only; no unchanged compilation or review is repeated.
+
+## Lead review of round 36 (zk-11, 17 November 2026)
+
+Accepted as partial. 2/2 clean in X20; unchanged files cited by receipt. Proved: the prefix-index-preserving origin PARTITION, i.e. every prefix hit carries its exact origin, with indices preserved.
+The (a)/(b)/(c) rule: (c) still applies for now. B·capMax is kept, and the exact parameter region is recorded.
+The FreshKS composition is not closed. Two pieces are missing:
+- the produced/drawn-root association;
+- the comparison with the verifier ledger.
+Next, round 37, ONE deliverable: the produced/drawn-root association, i.e. that the root of each simulator-programmed hit is a root the simulator drew. Then simulator-origin hits are charged through the simulator term.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
