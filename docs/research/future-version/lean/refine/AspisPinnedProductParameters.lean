@@ -16,6 +16,8 @@ theorem ProductParameter0Outside : ProductParameter0.re.im ≠ 0 := by
   intro h
   have hr := congrArg QuadraticAlgebra.re h
   norm_num [ProductParameter0,word] at hr
+theorem ProductParameter0Embedded : LiteralOpeningView.eK ProductParameter0.re = ProductParameter0 := by rfl
+#print axioms ProductParameter0Embedded
 #print axioms ProductParameter0Rank
 #print axioms ProductParameter0Sample
 #print axioms ProductParameter0Outside
@@ -30,6 +32,8 @@ theorem ProductParameter1Outside : ProductParameter1.re.im ≠ 0 := by
   intro h
   have hr := congrArg QuadraticAlgebra.re h
   norm_num [ProductParameter1,word] at hr
+theorem ProductParameter1Embedded : LiteralOpeningView.eK ProductParameter1.re = ProductParameter1 := by rfl
+#print axioms ProductParameter1Embedded
 #print axioms ProductParameter1Rank
 #print axioms ProductParameter1Sample
 #print axioms ProductParameter1Outside

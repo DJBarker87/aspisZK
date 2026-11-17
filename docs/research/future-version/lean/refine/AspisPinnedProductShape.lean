@@ -55,6 +55,7 @@ theorem product_circle_coordinates
     algebraMap QM31Exact WideExact (AspisV8R15.CircleChord.py t)) = _
   rw [show (algebraMap QM31Exact WideExact) = LiteralOpeningView.eK from rfl]
   have h := product_map_circle (K := QM31Exact) (E := WideExact) LiteralOpeningView.eK t
+  trace_state
   exact h
 
 theorem product_geometry (q : Fin 262144) :
