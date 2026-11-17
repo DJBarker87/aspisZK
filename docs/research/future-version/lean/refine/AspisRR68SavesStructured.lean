@@ -139,6 +139,153 @@ theorem diagnostic_log (x : Public) (l : Leaf) (payload : Bytes) (w : State)
     show Fixed.saltedLeafAddress l.tag payload l.salt ≠
       Fixed.saltedLeafAddress l.tag l.payload l.salt from different]
 
+/-- The diagnostic contains a complete depth-zero tree. These are the
+per-call bodies of the retained honest predicate and RootsBuilt at empty
+history; this theorem does not instantiate the accepted experiment. -/
+theorem diagnostic_wellformed (x : Public) (l : Leaf) (payload : Bytes) (w : State)
+    (root : l.label = l.root) (pos : l.position = 0) :
+    let r := diagnosticRun l payload w
+    Round49.WellFormedCommit x Provenance.empty.history r ∧
+    WellFormedTree x Provenance.empty.history r ∧
+    ∀ v ∈ (Round47.drawn x Provenance.empty.history
+      (Round47.replay x Provenance.empty.history r)).roots, Round54.BuiltRoot r v := by
+  intro r
+  have lookup (j : Nat) (t : Tree) (q : Leaf) :
+      (∃ v p c o, r.eventAt j = some (.commit t q v p c o)) ↔
+        j = 0 ∧ t = .C1 ∧ q = l := by
+    cases j with
+    | zero => simp [r,SRun.eventAt,diagnosticRun,eq_comm]
+    | succ j => cases j with
+      | zero => simp [r,SRun.eventAt,diagnosticRun]
+      | succ j => cases j with
+        | zero => simp [r,SRun.eventAt,diagnosticRun]
+        | succ j => cases j <;> simp [r,SRun.eventAt,diagnosticRun]
+  have valid : (TreeBuild.leaf 0 l).valid x Provenance.empty.history r
+      l.instanceId .C1 l.root 0 :=
+    ⟨rfl,rfl,pos,l.label,false,false,(l.label,[]),rfl,rfl⟩
+  refine ⟨?_,⟨?_,?_,?_⟩,?_⟩
+  · intro before after t q v p c o split
+    have atEvent : r.eventAt before.length = some (.commit t q v p c o) := by
+      simp [SRun.eventAt,split]
+    obtain ⟨zero,_,_⟩ := (lookup before.length t q).mp ⟨v,p,c,o,atEvent⟩
+    have beforeEq : before = [] := List.length_eq_zero.mp zero
+    subst before
+    have same : t = .C1 ∧ q = l ∧ v = l.label := by
+      have head := congrArg List.head? split
+      simpa [r,diagnosticRun] using head.symm
+    obtain ⟨rfl,rfl,rfl⟩ := same
+    rfl
+  · intro t q saved
+    obtain ⟨v,p,c,o,mem⟩ := saved
+    obtain ⟨j,hit⟩ := List.mem_iff_getElem?.mp mem
+    obtain ⟨_,rfl,rfl⟩ := (lookup j t q).mp ⟨v,p,c,o,hit⟩
+    refine ⟨0,.leaf 0 l,1,root,valid,by change 0 < 1; omega,rfl,?_⟩
+    intro j q
+    constructor
+    · rintro ⟨v,p,c,o,hit,_⟩
+      obtain ⟨rfl,_,rfl⟩ := (lookup j .C1 q).mp ⟨v,p,c,o,hit⟩
+      simp [TreeBuild.leaves]
+    · intro mem
+      have eq : j = 0 ∧ q = l := by simpa [TreeBuild.leaves] using mem
+      obtain ⟨rfl,rfl⟩ := eq
+      exact ⟨l.label,false,false,(l.label,[]),rfl,rfl⟩
+  · intro j id t level index le re a b v p c o hit
+    cases j with
+    | zero => simp [r,SRun.eventAt,diagnosticRun] at hit
+    | succ j => cases j with
+      | zero => simp [r,SRun.eventAt,diagnosticRun] at hit
+      | succ j => cases j with
+        | zero => simp [r,SRun.eventAt,diagnosticRun] at hit
+        | succ j => cases j <;> simp [r,SRun.eventAt,diagnosticRun] at hit
+  · intro done id t n event value hit
+    cases done with
+    | zero => simp [r,SRun.eventAt,diagnosticRun] at hit
+    | succ done => cases done with
+      | zero =>
+        have eq : l.instanceId = id ∧ .C1 = t ∧ 0 = n ∧ 0 = event ∧ l.root = value := by
+          simpa [r,SRun.eventAt,diagnosticRun] using hit
+        obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := eq
+        exact ⟨.leaf 0 l,rfl,root,valid,by omega⟩
+      | succ done => cases done with
+        | zero => simp [r,SRun.eventAt,diagnosticRun] at hit
+        | succ done => cases done <;> simp [r,SRun.eventAt,diagnosticRun] at hit
+  · intro v mem
+    have same : v = l.label := by
+      simpa [Round47.drawn,Round47.eraseCall,Round47.replay,PVSim.Round23.replay,
+        PVSim.Round23.drawn,drawData,receivedRoots,r,diagnosticRun,SRun.erase,
+        SEvent.erase,PVSim.Round23.step,eventReads,readOne,Provenance.empty] using mem
+    subst v
+    exact ⟨1,l.instanceId,.C1,0,0,by simpa [root] using
+      (show r.eventAt 1 = some (.treeBuilt l.instanceId .C1 0 0 l.root) from rfl)⟩
+
+/-- Cleanliness for the exact full log, including the repeated cached read.
+The finite avoidance premises are discharged by safe_second below. -/
+theorem clean_log (iv a b : State) (first second : Bytes)
+    (different : second ≠ first) (ha : a ≠ iv) (hb : b ≠ iv) (ne : b ≠ a)
+    (pa : ∀ j : Fin 5, BinRawByteCollisionTargets.pred j first ≠ some a)
+    (pb : ∀ j : Fin 5, BinRawByteCollisionTargets.pred j first ≠ some b)
+    (pc : ∀ j : Fin 5, BinRawByteCollisionTargets.pred j second ≠ some b) :
+    ¬ FS.hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 2)
+      FS.emptyTable [(first,a),(second,b),(second,b)] := by
+  simp only [FS.hitsBad,FS.emptyTable,FS.put,different,if_false,if_true,
+    Option.some_ne_none,not_false_eq_true,true_and,false_and,or_false]
+  rintro (bad | bad)
+  · obtain ⟨_,eq | old | parsed⟩ := bad
+    · exact ha eq
+    · obtain ⟨_,hit⟩ := old; cases hit
+    · obtain ⟨j,address,eq | impossible,hit⟩ := parsed
+      · subst address; exact pa j hit
+      · exact impossible rfl
+  · obtain ⟨_,eq | old | parsed⟩ := bad
+    · exact hb eq
+    · obtain ⟨address,hit⟩ := old
+      split_ifs at hit with eq
+      · exact ne (Option.some.inj hit).symm
+      · cases hit
+    · obtain ⟨j,address,eq | prior,hit⟩ := parsed
+      · subst address; exact pc j hit
+      · by_cases eq : address = first
+        · subst address; exact pb j hit
+        · simp [eq] at prior
+
+/-- Finite avoidance for the second address. This is no entropy claim. -/
+theorem safe_second (iv a : State) (first second : Bytes) :
+    ∃ b : State, b ≠ iv ∧ b ≠ a ∧
+      (∀ j : Fin 5, BinRawByteCollisionTargets.pred j first ≠ some b) ∧
+      (∀ j : Fin 5, BinRawByteCollisionTargets.pred j second ≠ some b) := by
+  let f : Finset State := Finset.univ.image fun j : Fin 5 =>
+    (BinRawByteCollisionTargets.pred j first).getD iv
+  let g : Finset State := Finset.univ.image fun j : Fin 5 =>
+    (BinRawByteCollisionTargets.pred j second).getD iv
+  let s := insert iv (insert a (f ∪ g))
+  have hf : f.card ≤ 5 := by
+    exact (Finset.card_image_le).trans (by simp)
+  have hg : g.card ≤ 5 := by
+    exact (Finset.card_image_le).trans (by simp)
+  have small : s.card ≤ 12 := by
+    have hu := Finset.card_union_le f g
+    have h1 := Finset.card_insert_le a (f ∪ g)
+    have h2 := Finset.card_insert_le iv (insert a (f ∪ g))
+    dsimp [s]; omega
+  have missing : ∃ b : State, b ∉ s := by
+    by_contra! allPresent
+    have sub : (Finset.univ : Finset State) ⊆ s := fun b _ => allPresent b
+    have bound := Finset.card_le_card sub
+    rw [Finset.card_univ,state_card] at bound
+    have large : 12 < 256^32 := by norm_num
+    omega
+  obtain ⟨b,hb⟩ := missing
+  have absent : b ≠ iv ∧ b ≠ a ∧ b ∉ f ∧ b ∉ g := by
+    simpa [s,Finset.mem_union,not_or] using hb
+  refine ⟨b,absent.1,absent.2.1,?_,?_⟩
+  · intro j eq
+    exact absent.2.2.1 (Finset.mem_image.mpr ⟨j,Finset.mem_univ _,by simp [eq]⟩)
+  · intro j eq
+    exact absent.2.2.2 (Finset.mem_image.mpr ⟨j,Finset.mem_univ _,by simp [eq]⟩)
+
+#print axioms diagnostic_wellformed
+#print axioms clean_log
+#print axioms safe_second
 #print axioms erased_save
 #print axioms honest_satisfier
 #print axioms observer_violator
