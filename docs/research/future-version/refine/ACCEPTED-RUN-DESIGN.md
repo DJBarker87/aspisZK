@@ -616,3 +616,66 @@ See [P3-JOIN-20261116.md](P3-JOIN-20261116.md), Round 27, and its exact statemen
 compile, final-axioms and source/object identity records for validation limits.
 
 Status: target not yet established.
+
+## Round 28 — forward sparse execution, root and capacities
+
+Merged `origin/future-version` first. OLD bind-first environment remains of
+record; X20 is not used. Milestones **7, 8 and 9 remain CLOSED locally** under
+the accepted Round 26/27 scope. This includes milestone 7's digest/hash/copy
+linkage, chosen-commitment occupancy, coefficient descent and typed semantic
+serialization; it does not supply the final oracle or the complete stored wire.
+No previously closed milestone is reopened or expanded into model acceptance.
+
+Milestone **10 remains OPEN**. The following constituent obligations are now
+closed by symbolic forward proofs, rather than recovery from an accepted run:
+
+- `HonestSparseLevel.run_construct` constructs only the missing sibling words
+  in the exact `runLevel` order and proves exact consumption with an arbitrary
+  suffix. `indices` identifies its parent indices and exact supplied-word count
+  with `countLevel`, including the occupied adjacent-sibling branch.
+- `HonestSparseLevels.run_construct` composes levels and retains the suffix;
+  `bytes_length` proves `32 * nodeCount`. `padded_parts` proves exact prefix
+  readback and the whole-word zero suffix.
+- `HonestSparseIndices` proves shrinking, nonemptiness, provenance, strict
+  order preservation and the conservation identity relating parent count,
+  child count and missing-sibling count.
+- `HonestSparseTree.level_tree` links each generated sparse parent digest to
+  the query-independent full symbolic tree. `HonestSparseRoot.honest_root`
+  constructs the actual `runLevels` bytes and proves the singleton root at any
+  height for nonempty, strictly sorted in-range indices.
+- `HonestSparseBudget.capacity296` and `capacity254` prove the exact merged
+  capacities for at most 22 distinct full/folded indices. The latter uses
+  16-bit indices within the actual depth-18 tree, retaining the two upper
+  levels. A symbolic height split proves the bounds; no query/frontier
+  recurrence is normalized.
+- `HonestSparseLeaves.hashLeaves_forward` proves actual leaf ingestion for
+  strictly increasing index order, with every leaf hash retained. It does not
+  establish the packed bytes or canonical repeated-index ingestion.
+- `HonestSparseInPlace.honest_capacity296` / `honest_capacity254` construct
+  correctly padded slots whose actual `verifyInPlaceB 22` call returns true.
+  Their only premises are the displayed index shape/range/length conditions;
+  they do not assume execution, root equality, acceptance or collision freedom.
+
+The remaining milestone-10 join is substantive: construct the actual stored
+opening payloads/salts from the chosen words, bind their leaf hashes to the
+full-tree leaf function at the actual `index`, derive the frozen `sortedAll`
+frontier (handling duplicates, or prove the chosen full and folded indices are
+all distinct), and place these padded bytes at `mergedStart` in the full wire.
+Then prove `hashLeaves` followed by `tailB` is the actual `verifyMerged` for all
+three chosen commitments. The in-place theorem alone does not close that join.
+
+Milestones 11–15 remain open; no causal transcript or consistent oracle is
+claimed this round. The final oracle **must answer the chosen theta = mu = 0
+at their actual transcript addresses**, also chi = eta = 0 at the recorded
+addresses, with successful row-31 blocks and repeated-address consistency.
+The actual address distinctions, chronology, sampler success, row-33/final
+round serialization, full stored parsing and acceptance assembly are unproved.
+No new acceptance, Checks, semantic-endpoint, collision-free or runtime
+hypothesis has been added to `model_accepted_run (D : Decoder)`.
+
+Exact statements, full definitions, source hashes, scoped compile receipts,
+axioms and reused object identity are in the Round 28 records referenced by
+`P3-JOIN-20261116.md`. This is local model progress, not source refinement or
+the separate pinned-proof/SHA-provenance result.
+
+Status: target not yet established.
