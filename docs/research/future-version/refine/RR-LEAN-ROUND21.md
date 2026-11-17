@@ -2186,3 +2186,240 @@ Accepted as partial, and the shape of the result is now visible. Proved: simulat
 The decoder-start term is charged on ADVERSARY queries (Q_H·capMax). The honest proofs' calls enter only kappa(Q), whose Q is the total log length, at the /2^256 collision scale. That is exactly the design, and it is what removes Q_H ≥ Q_P·c once the remaining terms land. review_landing.py at 179cc77a212: 4/4 clean; no desired bound assumed.
 Open: the sampler and verifier mass estimates (expected to be the existing bound40P constants: verifierCharge40, 2^-126 and 2^-454), KS failure transport, adaptive reuse (m = 88), the single adversary-budget hypothesis (HashLimit vs hq, host note), and the absolute/normalised RR_honest endpoint.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 28 — semantic adversary budget and conditional verifier-prefix mass (partial)
+
+Merged `origin/future-version` FIRST, at source revision
+`8f30eaf277b7f96c77869e77fe1792c4d7b389e5`. Read the complete parent AGENTS.md,
+round-23 and round-27 lead reviews and host LEAD-NOTES.md. OLD Lean
+4.36.0-rc2, rr overlay then corrected bind objects BEFORE env/x6, retained.
+Round-19 remains SUPERSEDED on the five round-23 interface points. No landed
+Lean, model, Rust, emission, toolchain or library source was modified.
+
+Established: the paid-origin mass and the residual join now use ONE semantic
+adversary-query hypothesis `hq`, with NO `HashLimit`. Also proved: the
+conditional mass of starts in the actual causal 40-row verifier PREFIX is at
+most ONE `verifierCharge40`, under an arbitrary prior table, an arbitrary
+adaptive prior program, and an arbitrary later oracle-valued continuation.
+Not established: a bound on the full-log verifier residual, the selected
+sampler final-event estimate, fresh-KS failure transport, adaptive reuse, or
+the absolute/normalised RR_honest endpoint. This round is partial.
+
+### Exact claims and limits
+
+Every new result is a MODEL/interpreter theorem. None is an emitted
+source-helper refinement, an implementation instance, a composed security
+endpoint, or a frozen release result. Full statements, proofs, file:line,
+source hashes, and verbatim successful #check/#print axioms output are in
+`RR-LEAN-ROUND28-STATEMENTS.md`. Successful source/attempt pairs are in
+`RR-LEAN-ROUND28-FINAL.json`.
+
+- `AspisRR28AdversaryBudget.lean`: `hashLimit_game_counter` and
+  `hashLimit_real_counter` prove that the existing structural limit bounds
+  the actual adversary counter for arbitrary sample/entry programs.
+  `experiment_counter` proves that the verifier changes no such counter.
+  `hashLimit_visit_counter` establishes the same interpretation on the
+  instrumented joint operational game. These are SUFFICIENCY results.
+- `runtime_counter_not_hashLimit` proves the converse FALSE for a fixed
+  experiment. A Prove_h whose entry always returns bottom reaches only the
+  bottom continuation, with counter zero; its unreachable non-bottom
+  continuation contains a hash, so HashLimit at zero fails. Public/witness
+  and forgery are arbitrary DATA. No validity or security claim is made for
+  this example. Consequently an equivalence between the old fixed-experiment
+  outcome budget and HashLimit was not asserted. The endpoint domain was
+  not silently restricted to structural HashLimit.
+- `AspisRR28MemoPaidMass.lean`: `work` counts exactly the predictably paid
+  constructors, INCLUDING cached/repeated paid reads. `MemoBudget` is an
+  INTERNAL induction invariant which follows the cached answer when present.
+  `memoBudget_of_work` DERIVES it from counts under completed prior tables.
+  `memo_paid_hit_mass` proves its paid-start mass bound using the existing
+  decoder background-law argument. `paid_hit_mass_of_work` derives the bound
+  from ONE runtime work cap, with no structural HashLimit premise. The
+  pre-read marks and the complete completion suffix are unchanged.
+- `AspisRR28SemanticPaid.lean`: `work_seq` and `work_unpaid` prove count
+  algebra. `work_game_counter`, `work_experiment`, and `paid_work_counter`
+  identify this count EXACTLY with the SAME operational outcome's hashCalls,
+  initially zero. Sampler, S and verifier queries are retained and unpaid.
+  `operational_paid_mass_semantic` then proves paid mass <= Q_H*capMax using
+  only the runtime hq for THAT tree. No equivalence/coupling of games or
+  query-count hypothesis is supplied to prove the identity.
+- `AspisRR28ResidualJoin.lean`: `final_classifier_mass_semantic` composes
+  that paid estimate with the accepted simulator-origin bound by ONE
+  kappa(Q). Sampler and verifier masses remain EXACT residual terms in its
+  CONCLUSION. This is a genuine premise replacement at the same parameters,
+  carrier, final classifier, event, shared table and RHS as round 27.
+- `AspisRR28VerifierPrefixMass.lean`: `rows_mass` derives the probability
+  bound from `AspisR33.RowStarts40.verifier_weight40` via the existing weighted
+  decoded-first-read union bound, under ANY incoming table. `track_output_law`
+  proves the analysis-only history tracker's exact output law under ANY
+  incoming lazy table (the existing OracleProgramLawExt equality is only
+  stated for the empty table, so it was not misapplied conditionally).
+  `suffix_mass` retains arbitrary later reads and tests ONLY the saved row
+  prefix, using its prior table. `campaign_mass` composes an arbitrary
+  adaptive prior program with that bound. The prior program determines the
+  forgery and its actual table; no independence, fresh-row or prior-query
+  budget is assumed. The later continuation may depend on the row result.
+
+The verifier campaign's saved table/log output is analysis DATA. Its complete
+Program retains prior, row and continuation reads in order. Its `score` tests
+`hitsChain3 decFinal classifier40` on the saved ROW log at the saved incoming
+table. It does NOT test every verifier-origin first start in the full log,
+and does NOT identify an arbitrary full-log final-attached hit with this
+prefix event. That localisation remains to be proved before replacing the
+residual in `final_classifier_mass_semantic` by verifierCharge40.
+
+### Before/after adversary domain and complete component guard mapping
+
+Round 27 required `limit : HashLimit adv Q_H`.
+Round 28 instead requires, for the EXACT same let-bound experiment P,
+`hq : forall H, (eval H (erase P)).2.1.hashCalls <= Q_H`.
+Both conclude the SAME fresh final-hit mass bound:
+
+`mass <= Q_H*capMax + (sampler mass + (kappa Q + verifier mass))`.
+
+The complete emitted #check is in STATEMENTS.md and the residual compile
+receipt. The line-by-line mapping follows its binder order. This is a
+COMPONENT check; no RR_honest endpoint check is claimed.
+
+| #check line / binder | Guard-table row or role | Status and justification |
+|---|---|---|
+| implicit Tape | Repaired independent private-execution DATA | Round-23 carrier repair accepted; actual source attachment OPEN |
+| iv | Existing collision-IV DATA | Unchanged model collision parameter |
+| Q | Full-log first-read collision-budget DATA | Unchanged; not adversary work |
+| Q_H | Actual adversary digest-query budget DATA | Same quantity counted by hashCalls; repeated/cached queries count |
+| n, c | Finite code schedule / provider cost DATA | Unchanged c_S remains symbolic |
+| sample | Public sampler Program DATA | Source-selected honest sampler / final-event separation OPEN |
+| S, code | Repaired joint-law and instrumented-code DATA | Actual-client instance OPEN |
+| provider | Existing ChronologicalProviderFixed, SAME code | Accepted conditional model guard; source instance OPEN |
+| law | Existing ConditionalTableLawFixed / JointLaw, SAME code | Accepted conditional model guard; source instance OPEN |
+| drawn, path | Independent repaired observers, DATA | Concrete/admissible source attachments OPEN |
+| source | Existing SourcePathsFixed | Accepted conditional model guard; actual instance OPEN |
+| nc, pc | Fixed external schedules, DATA | No fresh/independent coin law inferred from the types |
+| adv | Existing adaptive adversary DATA | No constructor removed and no structural HashLimit restriction |
+| D, d | Existing decoder / oracle-valued decision DATA | Actual verifier and KS attachments remain OPEN |
+| whole | Final transcript DATA on SAME final outcome | Actual recovered transcript / parsing attachment OPEN |
+| P let binding | EXACT joint operational game / empty initial history | Definition, not an attachment hypothesis |
+| hq | EXISTING runtime adversary-counter budget | ONE adversary budget; work-to-counter identity PROVED this round; runtime transport to other hybrid worlds still required |
+| budget | Existing firstReads emptyTable full-log <= Q | Counts sampler, S and verifier work too; not a second ADVERSARY cap; source maximum remains OPEN |
+| decoder | Existing DecoderPathsFixed on EVERY reached invocation at actual final forgery/transcript/suffix | Existing guard instance, no event-inclusion or small-mass premise added; source instance OPEN |
+
+All remaining round-23/27 guard rows retain their previous status:
+DrawsFresh/HistoryInvariant, DrawsCausal, S2PlusFixed, S6PrimeFixed, S4Fixed,
+PoleSetBoundFixed, PoleAfterCommitFixed, observer admissibilities, S1Fixed,
+S3Fixed, S5, HonestCompilerIdentities, KS contracts and PublicHybridLawFixed.
+No new actual-client instance was supplied. MemoBudget is DERIVED internally,
+not an added simulator Prop needing a source instance. The generic mass
+lemmas expose the existing pointwise decoder-law premise and its
+nonnegativity, which the concrete paid theorem discharges with
+`decFinal_le_charge40`, `charge40_le_capMax`, `capMax_nonneg`. They do not
+assume a desired security estimate. Generic count/track lemmas have no Prop
+hypotheses. Structural-counter sufficiency helpers take the existing
+HashLimit only; the concrete residual join does not consume those helpers.
+
+### Constants, sampler, KS and reuse obligations
+
+Citations for the EXISTING bound40P constants:
+
+- `lean/AspisRowStarts40.lean:238` defines verifierCharge40;
+  `lean/AspisR33RowStarts40.lean:34` is the causal prefix ledger, and
+  `lean/AspisR33FailureBound.lean:125-143` uses it in failure_bound40.
+  Round-28 `campaign_mass` is a conditional PROBABILITY estimate for that
+  prefix, including adaptive prior work and later reads.
+- `1/(2:Rat)^126` is the CLEAN EXTRACTION remainder, not a generic sampler
+  mass bound: OLD library `RawRecordedOracleExtractionMassBin.lean:112-119`,
+  `shared_oracle_failure_le_supplied_hit_bound`, requires CleanAcceptedModel.
+  The invocation is `lean/AspisR33FailureBound.lean:135`.
+- `1/(2:Rat)^454` is QUERY-SCAN EXHAUSTION, not a sampler mass bound:
+  OLD library `QueryScanModelFailure.lean:89-90`, `exhaustion_bound`;
+  `lean/AspisR33FailureBound.lean:147-153` adds it in failure_bound40P.
+  These library sources were inspected read-only under W/x6/ported-src.
+
+No one of these estimates bounds an arbitrary ordinary Program prefix in
+`ValidSample`. Round-26 `valid_sample_prefix`/`public_sample_prefix` remain
+applicable: validity constrains returned pairs and preserves arbitrary
+queries. No concrete selected honest-sampler definition/source declaration
+has been identified in the existing RR interface. Requested that missing
+identifier during this round; no response was received before recording.
+This is an attachment/interface obligation, not a counterexample to the
+actual honest sampler, fresh-KS failure, or RR_honest. No zero-query sampler
+was silently substituted and no new sampler mass assumption was inserted.
+
+KS failure transport is still OPEN: need the original clean/final-decoding,
+extractor and recovered-log contracts on the SAME combined operational
+interpreter, with a restricted fresh-root event (plain KSFailure is not
+claimed small in the S world). In particular, the above verifier-prefix
+estimate alone does not discharge this inclusion or the sampler arm.
+
+Reuse composition remains OPEN at the operational adaptive history law.
+There is exactly ONE conservative coverage count retained: **m = 88 original
+indices** bounding the pulled-back opened set. This is neither a claim of
+88 distinct openings nor a replacement by the number of leaf points. No
+new numerical reuse term is inserted. Conditional fresh-position sampling,
+selection of the reused root and the saved-label preimage alternative still
+need the chronological joint law; finite-set counting alone supplies none
+of those conditional laws.
+
+The full absolute and normalised RR_honest bound WITHOUT Q_H >= Q_P*c is
+therefore NOT established. The contract normalises epsilon by Q_H+1; Q_P
+remains a separate free-observation budget. No endpoint #check or numerical
+security row is manufactured from a component theorem. The older fallback
+scan factor `(B+1)/(Q_H+1)` with `B=Q_H+Q_P*(c_P+c_S)` is still explicit until
+the failure/reuse/WH/public-hybrid composition closes. Redirect resistance
+of observed proofs: not established.
+
+### Validation and resources
+
+`RR-LEAN-ROUND28-COMPILES.json` retains EVERY attempt: exact target, command,
+source revision/hash, OLD bind-first LEAN_PATH, exit, wall, peak RSS, swap,
+full compiler/#check/#print axioms output, cgroup limits/peak/events,
+admission reservations and scope intervals. HOLD was checked before EVERY
+launch. Each ran through FV_CAP_G=8 fv_slot, timeout 180 and
+`lean -j1 -M7000 -DElab.async=false`. MemoryHigh=6 GiB, MemoryMax=8 GiB,
+MemorySwapMax=0. Strictly one lane scope at a time. No memory kill, raised
+cap or raised heartbeat limit. Every retry followed a proof-source change.
+Historical failed drafts are retained, including their failed axiom output;
+they are not final evidence. Final axiom sets are subsets of propext,
+Classical.choice and Quot.sound; no emission externals occur.
+
+| Final target | Clean attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| AspisRR28AdversaryBudget | RR28-budget-2 | 0 | 0:04.62 | 4395848 | 0 |
+| AspisRR28MemoPaidMass | RR28-memo-3 | 0 | 0:08.40 | 4420064 | 0 |
+| AspisRR28SemanticPaid | RR28-semantic-3 | 0 | 0:05.90 | 4391568 | 0 |
+| AspisRR28ResidualJoin | RR28-residual-1 | 0 | 0:04.81 | 4375744 | 0 |
+| AspisRR28VerifierPrefixMass | RR28-verifier-3 | 0 | 0:06.97 | 4381336 | 0 |
+
+`check_env.sh` matched all four pinned emission hashes before compilation.
+Pool objects were not imported. ENV.json retains toolchain, exact path,
+all 111/111 local/host RR source-hash matches and 25 MiB lane footprint. Dependencies
+and corrected objects reused by reference; no object tree copied. Smallest
+changed module compiled first, followed by generic mass, operational paid
+attachment, dependent residual bridge, and verifier-prefix component. No
+unchanged regression, package-wide replay, full manifest, Rust/SBF, runtime,
+adversarial or privacy suite was launched. This is focused model evidence,
+not a coherent release replay.
+
+Next deliverable: identify the selected honest sampler and prove its
+final-event estimate, then localise the failure event to the charged prefix
+on the same interpreter; consume the conditional verifier mass there,
+transport the fresh KS failure and compose reuse (m=88), WH and the public
+hybrids into the absolute/normalised endpoint. The single-budget component
+now consumes hq and requires no HashLimit equivalence.
+
+Status: target not yet established.
+
+Round-28 source landing: `6fcd3a9a50a`. Required
+`review_landing.py HEAD origin/future-version` exited 0: **5/5** committed
+Lean files have clean, hash-matched exit-0 compiles with corrected bind
+objects first. No outside-path edits, unsound constructs, raised limits,
+oversized blobs, co-author lines or exit-0 sorryAx entries. Historical failed
+draft diagnostics remain in the records. Full output is in
+`RR-LEAN-ROUND28-LANDING.json`. This metadata-only addition changes no Lean
+source and does not close the remaining sampler/failure/reuse/endpoint joins.
+
+## Lead review of round 28 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved: the paid mass and the residual join use ONE runtime hq, with no HashLimit. That meets the other lead's single-budget requirement: Q_H is the same quantity the contract's per-query metric divides by. The conditional verifier-prefix mass is bounded by one verifierCharge40, with arbitrary prior and later reads retained. review_landing.py at a6c8a3e8b04: 5/5 clean.
+On the requested input ("the selected honest-sampler definition or source declaration"): the model's sampler bounds already exist. Use them rather than a new definition: R1OpeningSamplerBound.openingCap (x6-ported-src/R1OpeningSamplerBound.lean:141, committed evidence copy), QueryScanModelFailure.failureProbability (x6-ported-src/QueryScanModelFailure.lean:74), and the row-start budgets in AspisRowStarts (LiteralClassifier.budget / capMax), which bound40P already consumes.
+Open: the selected-sampler estimate from those, full verifier-event localisation, KS failure transport, adaptive reuse (m = 88), and the endpoint with its admissible (Q_H, Q_P, c) region.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
