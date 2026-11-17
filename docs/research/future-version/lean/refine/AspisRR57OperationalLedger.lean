@@ -5,7 +5,7 @@ Linear is a proof invariant, derived for the actual game, not a new contract. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round57
-open FS AspisV8PairedCommitment
+open FS AspisV8PairedCommitment AspisR1 OraclePortStoredExperimentC4
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
@@ -48,16 +48,18 @@ theorem linear_append (H : Bytes → State) (tab : Bytes → Option State)
       · rintro ⟨ht,hl,rep,ft,tail⟩
         obtain ⟨head,rest⟩ := (ih c.table (log ++ c.log)).mp tail
         refine ⟨⟨ht,hl,rep,ft,head⟩,?_⟩
-        simpa only [finish_append,← ft,List.append_assoc] using rest
+        simpa only [finish_append,← ft,List.append_assoc,raw] using rest
       · rintro ⟨⟨ht,hl,rep,ft,head⟩,rest⟩
         refine ⟨ht,hl,rep,ft,(ih _ _).mpr ⟨head,?_⟩⟩
-        simpa only [finish_append,← ft,List.append_assoc] using rest
+        simpa only [finish_append,← ft,List.append_assoc,raw] using rest
 
 theorem outside_raw (source : VisitTrace.Origin) (log : List (Bytes × State)) :
     raw (log.map (fun av => Cell.outside source av.1 av.2)) = log := by
   induction log with
   | nil => rfl
-  | cons av log ih => simp [raw,ih]
+  | cons av log ih =>
+    change av :: raw (log.map (fun av => Cell.outside source av.1 av.2)) = av :: log
+    rw [ih]
 
 theorem outside_linear (H : Bytes → State) (source : VisitTrace.Origin)
     (reads : List (Bytes × State)) (consistent : ∀ av ∈ reads, av.2 = H av.1)
@@ -92,9 +94,9 @@ theorem invoke_linear (H : Bytes → State) (n c : Nat)
     ⟨finish h.table (eval H (code t x h)).1,h.log ++ (eval H (code t x h)).1,h.replies⟩ good
   simp only [VisitTrace.invoke,scan_seq,scan_lift_simulator,List.nil_append,VisitTrace.erase_lift,track_eval,scan]
   constructor
-  · exact ⟨rfl,rfl,rep,logged.2.1,by simpa only [logged.1,logged.2.1] using rest.1⟩
+  · exact ⟨rfl,rfl,rep,by simpa only [logged.1] using logged.2.1,by simpa only [logged.1,logged.2.1,finish,AspisRR.LazyContext.finalTable] using rest.1⟩
   · rw [raw,List.flatMap_cons,trace_log_seq,congrArg Prod.fst (VisitTrace.run_projection H _),VisitTrace.erase_lift,track_eval]
-    simpa only [logged.1,scan,VisitTrace.run] using congrArg (List.append (eval H (code t x h)).1) rest.2
+    simpa only [logged.1,scan,VisitTrace.run,raw,finish,AspisRR.LazyContext.finalTable] using congrArg (List.append (eval H (code t x h)).1) rest.2
 
 theorem game_linear (H : Bytes → State) (n c : Nat)
     (sample : Nat → Fin n → Program Bytes State Public)
@@ -133,9 +135,10 @@ theorem game_linear (H : Bytes → State) (n c : Nat)
     rw [scan_lift_outside H .sampler (by decide),track_eval]
     constructor
     · apply (linear_append H h.table h.log _ _).mpr
-      exact ⟨outside_linear H .sampler _ (FS.eval_consistent H _) _ _,by simpa only [outside_raw] using rest.1⟩
-    · rw [raw_append,outside_raw,rest.2,trace_log_seq]
+      exact ⟨outside_linear H .sampler _ (FS.eval_consistent H _) _ _,by simpa only [outside_raw,finish,AspisRR.LazyContext.finalTable] using rest.1⟩
+    · rw [raw_append,outside_raw,trace_log_seq]
       rw [congrArg Prod.fst (VisitTrace.run_projection H _),VisitTrace.erase_lift,track_eval]
+      simpa only [finish,AspisRR.LazyContext.finalTable] using congrArg (List.append (eval H (sample i (nc j))).1) rest.2
 
 /-- The ONE actual experiment. Only the existing provider and joint-law rows
 are retained. No budget, well-formed-tree, visibility or freshness premise. -/
