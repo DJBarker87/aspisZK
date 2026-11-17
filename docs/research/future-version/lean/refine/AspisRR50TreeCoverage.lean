@@ -98,8 +98,8 @@ theorem covered_leaf_receipt (x : Public) (h : History) (r : SRun)
   induction b generalizing i with
   | leaf k q =>
     have eq := List.mem_singleton.mp member
-    have ej := congrArg Prod.fst eq
-    have el := congrArg Prod.snd eq
+    have ej : j = k := congrArg Prod.fst eq
+    have el : l = q := congrArg Prod.snd eq
     subst j
     subst l
     exact ⟨valid.1,valid.2.1,valid.2.2.2⟩
@@ -122,8 +122,145 @@ theorem saved_build (x : Public) (h : History) (r : SRun)
   exact ⟨n,b,done,root,valid,prior,marker,j,
     (coverage j l).mp ⟨v,p,c,o,hj,rfl⟩⟩
 
+/-- Every reached read remains in the private replay log, including cache hits. -/
+theorem readFold_log_extends (rs : List (Bytes × State)) (s : Acc) :
+    ∃ more, (rs.foldl readOne s).log = s.log ++ more := by
+  induction rs generalizing s with
+  | nil => exact ⟨[],by simp⟩
+  | cons q rs ih =>
+    obtain ⟨more,eq⟩ := ih (readOne s q)
+    exact ⟨[(q.1,(s.table q.1).getD q.2)] ++ more,
+      by simpa [readOne,List.append_assoc] using eq⟩
+
+theorem step_log_extends (x : Public) (e : Event) (s : Acc) :
+    ∃ more, (step x s e).log = s.log ++ more := by
+  cases e with
+  | save l => exact ⟨[],by simp [step]⟩
+  | «prefix» a d b => exact readFold_log_extends _ _
+  | query f v p c o => exact ⟨[(frameAddress x f,(s.table (frameAddress x f)).getD v)],rfl⟩
+  | opening l =>
+    cases hit : s.table l.address <;>
+      simp [step,hit,readOne]
+
+theorem events_log_extends (x : Public) (es : List Event) (s : Acc) :
+    ∃ more, (es.foldl (step x) s).log = s.log ++ more := by
+  induction es generalizing s with
+  | nil => exact ⟨[],by simp⟩
+  | cons e es ih =>
+    obtain ⟨first,ef⟩ := step_log_extends x e s
+    obtain ⟨rest,er⟩ := ih (step x s e)
+    exact ⟨first ++ rest,by simpa [ef,List.append_assoc] using er⟩
+
+theorem query_logged (x : Public) (h : History) (es before after : List Event)
+    (f : OwnFrame) (v : State) (p c : Bool) (o : State × List Bytes)
+    (split : es = before ++ .query f v p c o :: after) :
+    (frameAddress x f,((before.foldl (step x) ⟨h.table,[],[],[],false⟩).table
+      (frameAddress x f)).getD v) ∈
+      (es.foldl (step x) ⟨h.table,[],[],[],false⟩).log := by
+  rw [split,List.foldl_append,List.foldl_cons]
+  obtain ⟨more,eq⟩ := events_log_extends x after
+    (step x (before.foldl (step x) ⟨h.table,[],[],[],false⟩) (.query f v p c o))
+  rw [eq]
+  exact List.mem_append_left _ (List.mem_append_right _ (by simp [step,readOne]))
+
+theorem commit_logged (x : Public) (h : History) (r : SRun)
+    (j : Nat) (t : Tree) (l : Leaf) (v : State) (p c : Bool) (o : State × List Bytes)
+    (atEvent : r.eventAt j = some (.commit t l v p c o)) :
+    (l.address,receivedAt x h r j l.address v) ∈ Round49.sharedLog x h r := by
+  obtain ⟨before,after,eq,len⟩ := eventAt_split r j _ atEvent
+  have erased : r.erase.events = before.flatMap SEvent.erase ++
+      .query (.leaf l.tag l.payload l.salt) v p c o ::
+        .save l :: after.flatMap SEvent.erase := by
+    simp [SRun.erase,eq,List.flatMap_append,SEvent.erase]
+  have logged := query_logged x h _ _ _ _ v p c o erased
+  apply List.mem_append_right h.log
+  simpa [Round49.sharedLog,execute,receivedAt,eq,← len,frameAddress,Leaf.address] using logged
+
+theorem node_logged (x : Public) (h : History) (r : SRun)
+    (j : Nat) (id : CommitmentId) (t : Tree) (n i le re : Nat)
+    (a b v : State) (p c : Bool) (o : State × List Bytes)
+    (atEvent : r.eventAt j = some (.buildNode id t n i le re a b v p c o)) :
+    (Fixed.nodeAddress a b,receivedAt x h r j (Fixed.nodeAddress a b) v) ∈
+      Round49.sharedLog x h r := by
+  obtain ⟨before,after,eq,len⟩ := eventAt_split r j _ atEvent
+  have erased : r.erase.events = before.flatMap SEvent.erase ++
+      .query (.node a b) v p c o :: after.flatMap SEvent.erase := by
+    simp [SRun.erase,eq,List.flatMap_append,SEvent.erase]
+  have logged := query_logged x h _ _ _ _ v p c o erased
+  apply List.mem_append_right h.log
+  simpa [Round49.sharedLog,execute,receivedAt,eq,← len,frameAddress] using logged
+
+/-- Owned receipts for ALL internal nodes, not just for the root. -/
+def TreeBuild.nodes (k : Nat) (id : CommitmentId) (t : Tree) :
+    {n : Nat} → Nat → TreeBuild n → List NodeReceipt
+  | _, _, .leaf _ _ => []
+  | n+1, i, .node j a b _ =>
+      ⟨k,j,id,t,n,i,a.root,b.root⟩ ::
+        (a.nodes k id t (2*i) ++ b.nodes k id t (2*i+1))
+
+theorem covered_node_event (x : Public) (h : History) (r : SRun)
+    (k : Nat) (id : CommitmentId) (t : Tree) (root : State) {n : Nat}
+    (b : TreeBuild n) (i : Nat) (q : NodeReceipt)
+    (valid : b.valid x h r id t root i) (member : q ∈ b.nodes k id t i) :
+    q.call = k ∧ ∃ le re v p c o,
+      r.eventAt q.event = some (.buildNode q.instanceId q.tree q.level q.index le re
+        q.left q.right v p c o) := by
+  induction b generalizing i with
+  | leaf j l => cases member
+  | node j a b value ia ib =>
+    rcases List.mem_cons.mp member with eq | mem
+    · subst q
+      obtain ⟨v,p,c,o,atEvent,_⟩ := valid.2.2.1
+      exact ⟨rfl,a.event,b.event,v,p,c,o,atEvent⟩
+    · rcases List.mem_append.mp mem with ha | hb
+      · exact ia (2*i) valid.2.2.2.1 ha
+      · exact ib (2*i+1) valid.2.2.2.2 hb
+
+theorem leaf_at_occurrence (r : SRun) (before after : List Occurrence)
+    (t : Tree) (l : Leaf) (j : Nat) (v : State) (p c : Bool) (o : State × List Bytes)
+    (atEvent : r.eventAt j = some (.commit t l v p c o)) :
+    (Receipt.mk before.length j t l).at (before ++ .call r :: after) := by
+  obtain ⟨es,fs,eq,len⟩ := eventAt_split r j _ atEvent
+  exact ⟨before,after,r,es,fs,v,p,c,o,rfl,rfl,eq,len⟩
+
+theorem covered_leaf_classification (x : Public) (h : History) (r : SRun)
+    (before after : List Occurrence) (id : CommitmentId) (t : Tree) (root : State)
+    {n : Nat} (b : TreeBuild n) (i j : Nat) (l : Leaf)
+    (valid : b.valid x h r id t root i) (member : (j,l) ∈ b.leaves) :
+    let receipt := Receipt.mk before.length j t l
+    ∃ found, report (runPrefix x (before ++ .call r :: after)) l.address = some found ∧
+      (Owned receipt.owner found ∨ Reuse receipt.owner found ∨ Outside found) ∧
+      ¬ (Owned receipt.owner found ∧ Reuse receipt.owner found) ∧
+      ¬ (Owned receipt.owner found ∧ Outside found) ∧
+      ¬ (Reuse receipt.owner found ∧ Outside found) := by
+  obtain ⟨_,_,v,p,c,o,atEvent,_⟩ := covered_leaf_receipt x h r id t root b i j l valid member
+  exact receipt_classification x _ _ (leaf_at_occurrence r before after t l j v p c o atEvent)
+
+theorem covered_node_classification (x : Public) (h : History) (r : SRun)
+    (before after : List Occurrence) (id : CommitmentId) (t : Tree) (root : State)
+    {n : Nat} (b : TreeBuild n) (i : Nat) (q : NodeReceipt)
+    (valid : b.valid x h r id t root i) (member : q ∈ b.nodes before.length id t i) :
+    ∃ found, report (runPrefix x (before ++ .call r :: after)) (q.address x) = some found ∧
+      (Owned q.owner found ∨ Reuse q.owner found ∨ Outside found) ∧
+      ¬ (Owned q.owner found ∧ Reuse q.owner found) ∧
+      ¬ (Owned q.owner found ∧ Outside found) ∧
+      ¬ (Reuse q.owner found ∧ Outside found) := by
+  obtain ⟨call,le,re,v,p,c,o,atEvent⟩ := covered_node_event x h r before.length id t root b i q valid member
+  obtain ⟨es,fs,eq,len⟩ := eventAt_split r q.event _ atEvent
+  exact node_receipt_classification x _ q ⟨before,after,r,es,fs,le,re,v,p,c,o,rfl,call.symm,eq,len⟩
+
 #print axioms eventAt_split
 #print axioms covered_leaf_receipt
 #print axioms saved_build
+#print axioms readFold_log_extends
+#print axioms step_log_extends
+#print axioms events_log_extends
+#print axioms query_logged
+#print axioms commit_logged
+#print axioms node_logged
+#print axioms covered_node_event
+#print axioms leaf_at_occurrence
+#print axioms covered_leaf_classification
+#print axioms covered_node_classification
 end AspisRR.Round50
 end
