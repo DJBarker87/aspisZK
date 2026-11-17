@@ -2407,3 +2407,12 @@ hybrids into the absolute/normalised endpoint. The single-budget component
 now consumes hq and requires no HashLimit equivalence.
 
 Status: target not yet established.
+
+Round-28 source landing: `6fcd3a9a50a`. Required
+`review_landing.py HEAD origin/future-version` exited 0: **5/5** committed
+Lean files have clean, hash-matched exit-0 compiles with corrected bind
+objects first. No outside-path edits, unsound constructs, raised limits,
+oversized blobs, co-author lines or exit-0 sorryAx entries. Historical failed
+draft diagnostics remain in the records. Full output is in
+`RR-LEAN-ROUND28-LANDING.json`. This metadata-only addition changes no Lean
+source and does not close the remaining sampler/failure/reuse/endpoint joins.
