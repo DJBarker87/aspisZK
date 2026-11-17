@@ -1,5 +1,6 @@
 import AspisPinnedFinalMessageValues
 import AspisPinnedArithmeticFinal00
+import AspisPinnedFiniteIndexCertificates
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
@@ -701,9 +702,8 @@ theorem FinalFold0Index31 : FinalMessageValues ⟨62,by omega⟩ + AspisR1.Liter
   rw [FinalFold0Input62,FinalFold0Input63,FinalFold0Output31,FinalFold0PointValue]
   exact fold_cell _ _ _ _ _ FinalFold0Delta31 FinalFold0Cell31
 attribute [local irreducible] FinalMessageValues FinalFold0Values
-theorem FinalFold0Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final00Point)
-    (finiteValues FinalMessageValues) = finiteValues FinalFold0Values := by
-  refine finite_fold (K := WideExact) (n := 32) (AspisR1.LiteralOpeningView.eK Final00Point) FinalMessageValues FinalFold0Values ?_
+def FinalFold0Predicate (j : Fin 32) : Prop := FinalMessageValues ⟨2*j.val,by omega⟩ + AspisR1.LiteralOpeningView.eK Final00Point * (FinalMessageValues ⟨2*j.val+1,by omega⟩ - FinalMessageValues ⟨2*j.val,by omega⟩) = FinalFold0Values j
+theorem FinalFold0Group0 : ∀ j : Fin 8, FinalFold0Predicate ⟨0+j.val,by omega⟩ := by
   intro j
   fin_cases j
   · exact FinalFold0Index00
@@ -714,6 +714,9 @@ theorem FinalFold0Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK
   · exact FinalFold0Index05
   · exact FinalFold0Index06
   · exact FinalFold0Index07
+theorem FinalFold0Group1 : ∀ j : Fin 8, FinalFold0Predicate ⟨8+j.val,by omega⟩ := by
+  intro j
+  fin_cases j
   · exact FinalFold0Index08
   · exact FinalFold0Index09
   · exact FinalFold0Index10
@@ -722,6 +725,9 @@ theorem FinalFold0Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK
   · exact FinalFold0Index13
   · exact FinalFold0Index14
   · exact FinalFold0Index15
+theorem FinalFold0Group2 : ∀ j : Fin 8, FinalFold0Predicate ⟨16+j.val,by omega⟩ := by
+  intro j
+  fin_cases j
   · exact FinalFold0Index16
   · exact FinalFold0Index17
   · exact FinalFold0Index18
@@ -730,6 +736,9 @@ theorem FinalFold0Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK
   · exact FinalFold0Index21
   · exact FinalFold0Index22
   · exact FinalFold0Index23
+theorem FinalFold0Group3 : ∀ j : Fin 8, FinalFold0Predicate ⟨24+j.val,by omega⟩ := by
+  intro j
+  fin_cases j
   · exact FinalFold0Index24
   · exact FinalFold0Index25
   · exact FinalFold0Index26
@@ -738,5 +747,16 @@ theorem FinalFold0Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK
   · exact FinalFold0Index29
   · exact FinalFold0Index30
   · exact FinalFold0Index31
+theorem FinalFold0All : ∀ j, FinalFold0Predicate j := by
+  apply all_fin32_chunks
+  intro g
+  fin_cases g
+  · exact FinalFold0Group0
+  · exact FinalFold0Group1
+  · exact FinalFold0Group2
+  · exact FinalFold0Group3
+theorem FinalFold0Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final00Point)
+    (finiteValues FinalMessageValues) = finiteValues FinalFold0Values := by
+  exact finite_fold (K := WideExact) (n := 32) (AspisR1.LiteralOpeningView.eK Final00Point) FinalMessageValues FinalFold0Values FinalFold0All
 #print axioms FinalFold0Stage
 end AspisRefine.PinnedArithmetic

@@ -12,7 +12,7 @@ s+='def FinalMessageValues : Fin 64 → WideExact := !['+','.join(w(c) for c in 
 emit('AspisPinnedFinalMessageValues',s+end);mods.append('AspisPinnedFinalMessageValues')
 for i,d in enumerate(data['rounds']):
  old='FinalMessageValues' if i==0 else f'FinalFold{i-1}Values';stem=f'FinalFold{i}';x=tuple(d['point']);us=[]
- s=f'import {mods[-1]}\nimport AspisPinnedArithmeticFinal{i:02}\n'+head
+ s=f'import {mods[-1]}\nimport AspisPinnedArithmeticFinal{i:02}\nimport AspisPinnedFiniteIndexCertificates\n'+head
  for j in range(len(vs)//2):
   a,c=vs[2*j],vs[2*j+1]
   text,delta=subcell(stem+f'Delta{j:02}',c,a);s+=text
@@ -28,8 +28,17 @@ for i,d in enumerate(data['rounds']):
   s+=f'  rw [{stem}Input{2*j:02},{stem}Input{2*j+1:02},{stem}Output{j:02},{stem}PointValue]\n'
   s+=f'  exact fold_cell _ _ _ _ _ {stem}Delta{j:02} {stem}Cell{j:02}\n'
  s+=f'attribute [local irreducible] {old} {stem}Values\n'
- s+=f'theorem {stem}Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final{i:02}Point)\n    (finiteValues {old}) = finiteValues {stem}Values := by\n  refine finite_fold (K := WideExact) (n := {len(us)}) (AspisR1.LiteralOpeningView.eK Final{i:02}Point) {old} {stem}Values ?_\n  intro j\n  fin_cases j\n'
- for j in range(len(us)):s+=f'  · exact {stem}Index{j:02}\n'
+ s+=f'def {stem}Predicate (j : Fin {len(us)}) : Prop := {old} ⟨2*j.val,by omega⟩ + AspisR1.LiteralOpeningView.eK Final{i:02}Point * ({old} ⟨2*j.val+1,by omega⟩ - {old} ⟨2*j.val,by omega⟩) = {stem}Values j\n'
+ if len(us)>8:
+  for g in range(len(us)//8):
+   s+=f'theorem {stem}Group{g} : ∀ j : Fin 8, {stem}Predicate ⟨{8*g}+j.val,by omega⟩ := by\n  intro j\n  fin_cases j\n'
+   for j in range(8):s+=f'  · exact {stem}Index{8*g+j:02}\n'
+  s+=f'theorem {stem}All : ∀ j, {stem}Predicate j := by\n  apply all_fin{len(us)}_chunks\n  intro g\n  fin_cases g\n'
+  for g in range(len(us)//8):s+=f'  · exact {stem}Group{g}\n'
+ else:
+  s+=f'theorem {stem}All : ∀ j, {stem}Predicate j := by\n  intro j\n  fin_cases j\n'
+  for j in range(len(us)):s+=f'  · exact {stem}Index{j:02}\n'
+ s+=f'theorem {stem}Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final{i:02}Point)\n    (finiteValues {old}) = finiteValues {stem}Values := by\n  exact finite_fold (K := WideExact) (n := {len(us)}) (AspisR1.LiteralOpeningView.eK Final{i:02}Point) {old} {stem}Values {stem}All\n'
  s+=f'#print axioms {stem}Stage\n';m='AspisPinnedArithmetic'+stem;emit(m,s+end);mods.append(m);vs=us
 s='import AspisPinnedArithmeticFinalFold5\nimport AspisPinnedFinalClaim\n'+head
 s+='open AspisR1 AspisFuture.StageD\n'

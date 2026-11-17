@@ -1,5 +1,6 @@
 import AspisPinnedArithmeticFinalFold2
 import AspisPinnedArithmeticFinal03
+import AspisPinnedFiniteIndexCertificates
 set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
@@ -100,14 +101,16 @@ theorem FinalFold3Index03 : FinalFold2Values ⟨6,by omega⟩ + AspisR1.LiteralO
   rw [FinalFold3Input06,FinalFold3Input07,FinalFold3Output03,FinalFold3PointValue]
   exact fold_cell _ _ _ _ _ FinalFold3Delta03 FinalFold3Cell03
 attribute [local irreducible] FinalFold2Values FinalFold3Values
-theorem FinalFold3Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final03Point)
-    (finiteValues FinalFold2Values) = finiteValues FinalFold3Values := by
-  refine finite_fold (K := WideExact) (n := 4) (AspisR1.LiteralOpeningView.eK Final03Point) FinalFold2Values FinalFold3Values ?_
+def FinalFold3Predicate (j : Fin 4) : Prop := FinalFold2Values ⟨2*j.val,by omega⟩ + AspisR1.LiteralOpeningView.eK Final03Point * (FinalFold2Values ⟨2*j.val+1,by omega⟩ - FinalFold2Values ⟨2*j.val,by omega⟩) = FinalFold3Values j
+theorem FinalFold3All : ∀ j, FinalFold3Predicate j := by
   intro j
   fin_cases j
   · exact FinalFold3Index00
   · exact FinalFold3Index01
   · exact FinalFold3Index02
   · exact FinalFold3Index03
+theorem FinalFold3Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final03Point)
+    (finiteValues FinalFold2Values) = finiteValues FinalFold3Values := by
+  exact finite_fold (K := WideExact) (n := 4) (AspisR1.LiteralOpeningView.eK Final03Point) FinalFold2Values FinalFold3Values FinalFold3All
 #print axioms FinalFold3Stage
 end AspisRefine.PinnedArithmetic
