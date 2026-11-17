@@ -71,6 +71,14 @@ theorem physical_payout_without_extraction_bound19
     (poolBorrow : ∀ H, (physicalPayout19 committed statementAt vault before after) H x amount destination →
       AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes
         (fun key => (before H key).copied_data.deref))
+    (keyBytes : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
+    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)
+    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)
+    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)
+    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)
     (createExecute : AspisX2.SignedCopyOneSemantics)
     (createPost : AspisX2.SignedInvocationPostState)
     (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)
