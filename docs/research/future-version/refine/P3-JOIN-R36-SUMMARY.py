@@ -22,19 +22,24 @@ import re
 claim=re.search(r'theorem Semantic00Boundary :.*?eval 1 = (\(word [0-9 ]+\)) :=', (o/'AspisPinnedBoundarySemantic00.lean').read_text(),re.S)[1]
 s+='def pinnedSemanticClaim : WideExact := '+claim+'\n'
 s+='def pinnedSemanticLastValue : WideExact := '+w(d[9]['value'])+'\n'
+for i in range(10):
+ s+=f'theorem pinned_semantic_polynomial{i:02} : pinnedSemanticPolynomials {i} = OpeningPolynomialView.polynomial Semantic{i:02}Coefficients := by rfl\n'
+ s+=f'theorem pinned_semantic_point{i:02} : pinnedSemanticPoints {i} = Semantic{i:02}Point := by rfl\n'
+s+='attribute [local irreducible] pinnedSemanticPolynomials pinnedSemanticPoints word\n'
 s+='''/-- All ten sumcheck boundary equations and the exact last evaluation.
 The terminal argument is the computed last value, not an assumed terminal join. -/
 theorem pinned_semantic_polynomial_equations :
     R3SemanticEquationCore.Equations pinnedSemanticClaim pinnedSemanticLastValue
       pinnedSemanticPoints pinnedSemanticPolynomials := by
   refine ⟨?_,?_,?_⟩
-  · exact Semantic00Boundary
+  · rw [pinned_semantic_polynomial00,pinnedSemanticClaim]
+    exact Semantic00Boundary
   · intro j
     fin_cases j
 '''
 for i in range(9):
- s+=f'    · change (OpeningPolynomialView.polynomial Semantic{i+1:02}Coefficients).eval 0 +\n        (OpeningPolynomialView.polynomial Semantic{i+1:02}Coefficients).eval 1 =\n        (OpeningPolynomialView.polynomial Semantic{i:02}Coefficients).eval Semantic{i:02}Point\n      rw [Semantic{i:02}Polynomial]\n      exact Semantic{i+1:02}Boundary\n'
-s+='  · exact Semantic09Polynomial\n'
+ s+=f'    · rw [pinned_semantic_polynomial{i+1:02},pinned_semantic_polynomial{i:02},pinned_semantic_point{i:02},Semantic{i:02}Polynomial]\n      exact Semantic{i+1:02}Boundary\n'
+s+='  · rw [pinned_semantic_polynomial09,pinned_semantic_point09,pinnedSemanticLastValue]\n    exact Semantic09Polynomial\n'
 s+='''/-- Coefficients in these equations are the actual stored parser's reads. -/
 theorem pinned_semantic_coefficients_read (i : Fin 10) :
     ∃ c : SemanticCoefficientCodec.Coefficients,
@@ -43,7 +48,7 @@ theorem pinned_semantic_coefficients_read (i : Fin 10) :
       SemanticCoefficientCodec.polynomial c = pinnedSemanticPolynomials i := by
   fin_cases i
 '''
-for i in range(10):s+=f'  · exact ⟨Semantic{i:02}Low,Semantic{i:02}Decode,rfl⟩\n'
+for i in range(10):s+=f'  · exact ⟨Semantic{i:02}Low,Semantic{i:02}Decode,Semantic{i:02}PolynomialModel.trans pinned_semantic_polynomial{i:02}.symm⟩\n'
 s+='''/-- The points are read from the actual forty-row transcript under finite
 recorded agreement. Real SHA-256 agreement is MEASURED, not proved. -/
 theorem pinned_semantic_points_of_recorded (D : LiteralByteProtocol.Decoder)
@@ -53,7 +58,7 @@ theorem pinned_semantic_points_of_recorded (D : LiteralByteProtocol.Decoder)
       some (pinnedSemanticPoints i) := by
   fin_cases i
 '''
-for i in range(10):s+=f'  · exact SemanticDigits{i:02}Actual D E H h\n'
+for i in range(10):s+=f'  · rw [pinned_semantic_point{i:02}]\n    exact SemanticDigits{i:02}Actual D E H h\n'
 s+='''#print axioms pinned_semantic_polynomial_equations
 #print axioms pinned_semantic_coefficients_read
 #print axioms pinned_semantic_points_of_recorded

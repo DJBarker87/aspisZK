@@ -5834,6 +5834,46 @@ import AspisPinnedSpecialChallenges
 #print axioms AspisRefine.Pinned.scanY1Part03_read
 #check @AspisRefine.Pinned.scanY1_canonical
 #print axioms AspisRefine.Pinned.scanY1_canonical
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial00
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial00
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point00
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point00
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial01
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial01
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point01
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point01
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial02
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial02
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point02
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point02
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial03
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial03
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point03
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point03
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial04
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial04
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point04
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point04
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial05
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial05
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point05
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point05
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial06
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial06
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point06
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point06
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial07
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial07
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point07
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point07
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial08
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial08
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point08
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point08
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial09
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial09
+#check @AspisRefine.PinnedArithmetic.pinned_semantic_point09
+#print axioms AspisRefine.PinnedArithmetic.pinned_semantic_point09
 #check @AspisRefine.PinnedArithmetic.pinned_semantic_polynomial_equations
 #print axioms AspisRefine.PinnedArithmetic.pinned_semantic_polynomial_equations
 #check @AspisRefine.PinnedArithmetic.pinned_semantic_coefficients_read
