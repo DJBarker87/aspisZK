@@ -17,4 +17,5 @@ for m in mods:
  s=re.sub(r'simp only \[([^\n]*)\] <;> rfl',finish,s)
  if m=='AspisPinnedProductGroups' and 'Nat.testBit' not in s:s=s.replace('maskColumn,','maskColumn,AspisWeightsInactive.masks,Nat.testBit,Nat.reduceShiftRight,Nat.reduceAnd,Nat.reduceBNe,Bool.false_eq_true,Bool.true_eq_false,')
  if 'set_option linter.unusedSimpArgs false' not in s:s=s.replace('set_option autoImplicit false','set_option autoImplicit false\nset_option linter.unusedSimpArgs false')
+ if ('Part' in m or m=='AspisPinnedProductCircles') and 'irreducible] AspisR1.RoundPairing.quarter' not in s:s=s.replace('noncomputable section','attribute [local irreducible] AspisR1.RoundPairing.quarter Inv.inv\nnoncomputable section')
  p.write_text(s)

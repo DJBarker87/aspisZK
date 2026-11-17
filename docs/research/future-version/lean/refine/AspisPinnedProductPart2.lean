@@ -4,6 +4,7 @@ set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+attribute [local irreducible] AspisR1.RoundPairing.quarter Inv.inv
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase AspisR1 AspisFuture.StageD

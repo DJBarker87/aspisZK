@@ -44,7 +44,7 @@ for n in ['ProductGroupsShape','ProductColumnsShape']:s+=f'#print axioms {n}\n'
 p=out/'AspisPinnedProductPart0.lean'
 s='import AspisPinnedProductGroups\n'+head
 root=dag['parts'][0]
-s+='attribute [local irreducible] '+' '.join(dag['columns'])+'\n'
+s+='attribute [local irreducible] '+' '.join(dict.fromkeys(dag['columns']))+'\n'
 s+=f'theorem ProductPart0Shape : groupedInactiveTensor Opening0Point Opening1Point (fun j => eqw (RingHom.id WideExact) ProductRoundList j.val) = {root} := by\n'
 s+='  have hc (b a : Fin 4) : maskColumn (groupSum (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val)) ⟨4*b.val+a.val,by have := b.isLt; have := a.isLt; omega⟩ = ProductColumns ⟨4*b.val+a.val,by have := b.isLt; have := a.isLt; omega⟩ := congrFun ProductColumnsShape _\n'
 s+='  unfold groupedInactiveTensor inactiveTensor\n  simp_rw [hc]\n'

@@ -3,6 +3,7 @@ set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+attribute [local irreducible] AspisR1.RoundPairing.quarter Inv.inv
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase AspisR1 AspisFuture.StageD
@@ -10,7 +11,7 @@ open AspisRefine.Pinned
 open AspisWeightsModel AspisWeightsFactors AspisWeightsComponents AspisWeightsInactive AspisWeightsLibra
 open scoped BigOperators
 attribute [local irreducible] word TerminalChallenges Opening0Point Opening1Point PinnedKappa
-attribute [local irreducible] ProductNode0695 ProductNode0697 ProductNode0697 ProductNode0697 ProductNode0697 ProductNode0697 ProductNode0708 ProductNode0711 ProductNode0723 ProductNode0697 ProductNode0697 ProductNode0697 ProductNode0697 ProductNode0733 ProductNode0743 ProductNode0754
+attribute [local irreducible] ProductNode0695 ProductNode0697 ProductNode0708 ProductNode0711 ProductNode0723 ProductNode0733 ProductNode0743 ProductNode0754
 theorem ProductPart0Shape : groupedInactiveTensor Opening0Point Opening1Point (fun j => eqw (RingHom.id WideExact) ProductRoundList j.val) = ProductNode0796 := by
   have hc (b a : Fin 4) : maskColumn (groupSum (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val)) ⟨4*b.val+a.val,by have := b.isLt; have := a.isLt; omega⟩ = ProductColumns ⟨4*b.val+a.val,by have := b.isLt; have := a.isLt; omega⟩ := congrFun ProductColumnsShape _
   unfold groupedInactiveTensor inactiveTensor
