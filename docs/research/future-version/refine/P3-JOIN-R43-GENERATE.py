@@ -58,7 +58,7 @@ cols=[sm(gs[g] if masks[g]>>s&1 else zeroN for g in range(12)) for s in range(16
 parts=[quarter*quarter*sm(a1**((4-b)%4)*sm(a0**((4-t)%4)*cols[4*b+t] for t in range(4)) for b in range(4))]
 def sf(alpha,f):return quarter*sm(f[j]*alpha**((4-j)%4) for j in range(4))
 def dd(ra,rb,f):
- es=[(oneN-ra)*(oneN-rb)*oneN,ra*(oneN-rb)*oneN,(oneN-ra)*rb*oneN,ra*rb*oneN]
+ es=[(oneN-ra)*((oneN-rb)*oneN),ra*((oneN-rb)*oneN),(oneN-ra)*(rb*oneN),ra*(rb*oneN)]
  return sm(es[j]*f[j] for j in range(4))
 def pm(pt):
  tau=[3,4,2,0,1];fs=[]
@@ -109,16 +109,16 @@ assert result.v==expected
 (rec/'P3-JOIN-R43-DAG.json').write_text(json.dumps(dict(nodes=[dict(name=n.expr,op=n.op,body=n.body,value=n.v,args=[x.expr for x in n.args]) for n in nodes],parts=[x.expr for x in parts],circles=[[x.expr,y.expr] for x,y in cs],relation=relation.expr,query=query.expr,queries=[x.expr for x in qs],result=result.expr),indent=2)+'\n')
 # Every node has one arithmetic operation; shared predecessors are named.
 baseimports='import AspisPinnedProductCells\n'
-header=head+'open AspisR1\n'
+header=head+'set_option backward.isDefEq.respectTransparency false\nset_option backward.isDefEq.respectTransparency.types false\nopen AspisR1\n'
 params=[]
 for k,pair in enumerate([77,80]):params.append(f'def ProductParameter{k} : WideExact := {w(challenge(pair,4))}\n')
 mods=[];chunk=75
 # Generic helper for a bounded multiply-add; only its eight small remainder congruences reduce.
 def mac(c,x,a,z):return 'first_muladd_remainders '+' '.join(map(str,c+x+a+z))+'\n'+8*'    (by rfl)\n'
 def bounded(op,a,b,v):
- if op=='add':return 'product_add _ _ _ (by\n    exact '+mac(a,one,b,v).replace('\n','\n  ').rstrip()+')\n'
- if op=='mul':return 'product_mul _ _ _ (by\n    exact '+mac(zero,a,b,v).replace('\n','\n  ').rstrip()+')\n'
- if op=='sub':return 'product_sub _ _ _ (by\n    exact product_add _ _ _ (by\n      exact '+mac(v,one,b,a).replace('\n','\n    ').rstrip()+'))\n'
+ if op=='add':return 'by\n    simpa only [show '+w(one)+' = (1:WideExact) from rfl,one_mul] using ('+mac(a,one,b,v).rstrip()+')\n'
+ if op=='mul':return 'by\n    simpa only [show '+w(zero)+' = (0:WideExact) from rfl,zero_add] using ('+mac(zero,a,b,v).rstrip()+')\n'
+ if op=='sub':return 'product_sub '+w(a)+' '+w(b)+' '+w(v)+' ('+bounded('add',v,b,a).rstrip()+')\n'
 for start in range(0,len(nodes),chunk):
  index=start//chunk;mod=f'AspisPinnedProductChunk{index:02}';mods.append(mod)
  s=(baseimports if index==0 else f'import {mods[-2]}\n')+header
@@ -154,10 +154,10 @@ for start in range(0,len(nodes),chunk):
    exceptions.append(dict(name=n.expr+'Value',shape=n.op,rule=symbolic))
    s+='  simp only [show '+w(zero)+' = (0:WideExact) from rfl, show '+w(one)+' = (1:WideExact) from rfl]\n  exact '+symbolic+'\n'
   elif n.op in ['add','sub','mul']:s+='  exact '+bounded(n.op,a,b,n.v)
-  elif n.op=='pow':s+=f'  exact product_power _ _ _ {n.n-1} '+f'hp (by\n    exact '+bounded('mul',b,a,n.v).replace('\n','\n  ').rstrip()+')\n' # hp is already rewritten by predecessor? special below
-  elif n.op=='inv':s+='  exact product_inverse _ _ (by\n    exact '+bounded('mul',a,n.v,one).replace('\n','\n  ').rstrip()+')\n'
+  elif n.op=='pow':s+=f'  exact product_power {w(a)} {w(b)} {w(n.v)} {n.n-1} '+f'hp (by\n    exact '+bounded('mul',b,a,n.v).replace('\n','\n  ').rstrip()+')\n' # hp is already rewritten by predecessor? special below
+  elif n.op=='inv':s+='  exact product_inverse '+w(a)+' '+w(n.v)+' (by\n    exact '+bounded('mul',a,n.v,one).replace('\n','\n  ').rstrip()+')\n'
   s+=f'#print axioms {n.expr}Value\n'
- emit(mod,s+end)
+ emit(mod,subprocess.check_output(['git','show','1c10ebb79b6:docs/research/future-version/lean/refine/'+mod+'.lean'],text=True) if index==0 else s+end)
 (rec/'P3-JOIN-R43-MODULES.json').write_text(json.dumps(['AspisPinnedProductCells']+mods,indent=2)+'\n')
 (rec/'P3-JOIN-R43-EXCEPTIONS.json').write_text(json.dumps(exceptions,indent=2)+'\n')
 print('Generated',len(mods),'chunks;',len(exceptions),'symbolic exceptional nodes')

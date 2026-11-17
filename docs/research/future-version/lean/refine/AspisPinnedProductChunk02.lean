@@ -3,6 +3,8 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 open AspisR1
 def ProductNode0150 : WideExact := (word 0 0 0 0 0 0 0 0) + ProductNode0149
 theorem ProductNode0150Value : ProductNode0150 = (word 0 0 0 0 0 0 0 0) := by
@@ -351,16 +353,16 @@ def ProductNode0199 : WideExact := ProductNode0106 + ProductNode0198
 theorem ProductNode0199Value : ProductNode0199 = (word 1671803456 244658820 338659647 1998741481 0 0 0 0) := by
   unfold ProductNode0199
   rw [ProductNode0106Value,ProductNode0198Value]
-  exact product_add _ _ _ (by
-    exact first_muladd_remainders 1226313608 53180829 992563774 2075634586 0 0 0 0 1 0 0 0 0 0 0 0 445489848 191477991 1493579520 2070590542 0 0 0 0 1671803456 244658820 338659647 1998741481 0 0 0 0
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl))
+  exact by
+    simpa only [show (word 1 0 0 0 0 0 0 0) = (1:WideExact) from rfl,one_mul] using (first_muladd_remainders 1226313608 53180829 992563774 2075634586 0 0 0 0 1 0 0 0 0 0 0 0 445489848 191477991 1493579520 2070590542 0 0 0 0 1671803456 244658820 338659647 1998741481 0 0 0 0
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl))
 #print axioms ProductNode0199Value
 def ProductNode0200 : WideExact := (word 0 0 0 0 0 0 0 0) + ProductNode0199
 theorem ProductNode0200Value : ProductNode0200 = (word 1671803456 244658820 338659647 1998741481 0 0 0 0) := by

@@ -3,6 +3,8 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 open AspisR1
 def ProductNode0600 : WideExact := (word 0 0 0 0 0 0 0 0) + ProductNode0599
 theorem ProductNode0600Value : ProductNode0600 = (word 376501178 574030840 1024896195 2145471596 0 0 0 0) := by

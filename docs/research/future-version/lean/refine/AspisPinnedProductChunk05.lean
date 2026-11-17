@@ -3,6 +3,8 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PinnedArithmetic
 open AspisWideTower AspisV8R15.ExactTowerBase
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 open AspisR1
 def ProductNode0375 : WideExact := (word 0 0 0 0 0 0 0 0) + ProductNode0374
 theorem ProductNode0375Value : ProductNode0375 = (word 954236847 7746305 1859014907 1320453603 0 0 0 0) := by
@@ -218,16 +220,16 @@ def ProductNode0405 : WideExact := ProductNode0053 + ProductNode0404
 theorem ProductNode0405Value : ProductNode0405 = (word 763005535 1290225520 1964176308 357580074 0 0 0 0) := by
   unfold ProductNode0405
   rw [ProductNode0053Value,ProductNode0404Value]
-  exact product_add _ _ _ (by
-    exact first_muladd_remainders 1956252335 1282479215 105161401 1184610118 0 0 0 0 1 0 0 0 0 0 0 0 954236847 7746305 1859014907 1320453603 0 0 0 0 763005535 1290225520 1964176308 357580074 0 0 0 0
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl))
+  exact by
+    simpa only [show (word 1 0 0 0 0 0 0 0) = (1:WideExact) from rfl,one_mul] using (first_muladd_remainders 1956252335 1282479215 105161401 1184610118 0 0 0 0 1 0 0 0 0 0 0 0 954236847 7746305 1859014907 1320453603 0 0 0 0 763005535 1290225520 1964176308 357580074 0 0 0 0
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl))
 #print axioms ProductNode0405Value
 def ProductNode0406 : WideExact := (word 0 0 0 0 0 0 0 0) + ProductNode0405
 theorem ProductNode0406Value : ProductNode0406 = (word 763005535 1290225520 1964176308 357580074 0 0 0 0) := by
@@ -338,16 +340,16 @@ def ProductNode0421 : WideExact := ProductNode0022 + ProductNode0420
 theorem ProductNode0421Value : ProductNode0421 = (word 2027138149 1706450603 1817288392 752106155 0 0 0 0) := by
   unfold ProductNode0421
   rw [ProductNode0022Value,ProductNode0420Value]
-  exact product_add _ _ _ (by
-    exact first_muladd_remainders 1264132614 416225083 2000595731 394526081 0 0 0 0 1 0 0 0 0 0 0 0 763005535 1290225520 1964176308 357580074 0 0 0 0 2027138149 1706450603 1817288392 752106155 0 0 0 0
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl))
+  exact by
+    simpa only [show (word 1 0 0 0 0 0 0 0) = (1:WideExact) from rfl,one_mul] using (first_muladd_remainders 1264132614 416225083 2000595731 394526081 0 0 0 0 1 0 0 0 0 0 0 0 763005535 1290225520 1964176308 357580074 0 0 0 0 2027138149 1706450603 1817288392 752106155 0 0 0 0
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl))
 #print axioms ProductNode0421Value
 def ProductNode0422 : WideExact := (word 0 0 0 0 0 0 0 0) + ProductNode0421
 theorem ProductNode0422Value : ProductNode0422 = (word 2027138149 1706450603 1817288392 752106155 0 0 0 0) := by
@@ -409,46 +411,46 @@ def ProductNode0430 : WideExact := ProductNode0130 + ProductNode0429
 theorem ProductNode0430Value : ProductNode0430 = (word 263185662 413257519 1173083450 1747830450 0 0 0 0) := by
   unfold ProductNode0430
   rw [ProductNode0130Value,ProductNode0429Value]
-  exact product_add _ _ _ (by
-    exact first_muladd_remainders 47736253 1412385169 1118149702 880191091 0 0 0 0 1 0 0 0 0 0 0 0 215449409 1148355997 54933748 867639359 0 0 0 0 263185662 413257519 1173083450 1747830450 0 0 0 0
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl))
+  exact by
+    simpa only [show (word 1 0 0 0 0 0 0 0) = (1:WideExact) from rfl,one_mul] using (first_muladd_remainders 47736253 1412385169 1118149702 880191091 0 0 0 0 1 0 0 0 0 0 0 0 215449409 1148355997 54933748 867639359 0 0 0 0 263185662 413257519 1173083450 1747830450 0 0 0 0
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl))
 #print axioms ProductNode0430Value
 def ProductNode0431 : WideExact := ProductNode0128 + ProductNode0430
 theorem ProductNode0431Value : ProductNode0431 = (word 84537555 591720307 939377280 1468937483 0 0 0 0) := by
   unfold ProductNode0431
   rw [ProductNode0128Value,ProductNode0430Value]
-  exact product_add _ _ _ (by
-    exact first_muladd_remainders 1968835540 178462788 1913777477 1868590680 0 0 0 0 1 0 0 0 0 0 0 0 263185662 413257519 1173083450 1747830450 0 0 0 0 84537555 591720307 939377280 1468937483 0 0 0 0
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl))
+  exact by
+    simpa only [show (word 1 0 0 0 0 0 0 0) = (1:WideExact) from rfl,one_mul] using (first_muladd_remainders 1968835540 178462788 1913777477 1868590680 0 0 0 0 1 0 0 0 0 0 0 0 263185662 413257519 1173083450 1747830450 0 0 0 0 84537555 591720307 939377280 1468937483 0 0 0 0
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl))
 #print axioms ProductNode0431Value
 def ProductNode0432 : WideExact := ProductNode0127 + ProductNode0431
 theorem ProductNode0432Value : ProductNode0432 = (word 1722106471 743909485 769497917 303521483 0 0 0 0) := by
   unfold ProductNode0432
   rw [ProductNode0127Value,ProductNode0431Value]
-  exact product_add _ _ _ (by
-    exact first_muladd_remainders 1637568916 152189178 1977604284 982067647 0 0 0 0 1 0 0 0 0 0 0 0 84537555 591720307 939377280 1468937483 0 0 0 0 1722106471 743909485 769497917 303521483 0 0 0 0
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl)
-      (by rfl))
+  exact by
+    simpa only [show (word 1 0 0 0 0 0 0 0) = (1:WideExact) from rfl,one_mul] using (first_muladd_remainders 1637568916 152189178 1977604284 982067647 0 0 0 0 1 0 0 0 0 0 0 0 84537555 591720307 939377280 1468937483 0 0 0 0 1722106471 743909485 769497917 303521483 0 0 0 0
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl)
+    (by rfl))
 #print axioms ProductNode0432Value
 def ProductNode0433 : WideExact := (word 0 0 0 0 0 0 0 0) + ProductNode0432
 theorem ProductNode0433Value : ProductNode0433 = (word 1722106471 743909485 769497917 303521483 0 0 0 0) := by

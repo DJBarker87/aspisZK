@@ -1,4 +1,4 @@
-import AspisPinnedProductCells
+import AspisPinnedProductChunk00
 /-! Structural identities only: evaluate no concrete tower arithmetic. -/
 set_option autoImplicit false
 noncomputable section
@@ -6,6 +6,8 @@ namespace AspisRefine.PinnedArithmetic
 open AspisR1 AspisWideTower AspisV8R15.ExactTowerBase
 open AspisFuture.StageD AspisWeightsModel AspisWeightsFactors
 open scoped BigOperators
+
+def ProductSemantic : List WideExact := List.ofFn TerminalChallenges
 
 def ProductRoundList : List WideExact :=
   [LiteralOpeningView.eK Final00Point,LiteralOpeningView.eK Final01Point,
@@ -27,6 +29,18 @@ theorem product_parts_context (cs ds : List WideExact)
   unfold optimizedRelWMle optimizedParts mleParts
   simp only [ha]
 
+theorem product_circle_coordinates
+    (fallback : AspisR0.ChordGeometry.Point WideExact) (t : QM31Exact) (ht : t.im ≠ 0) :
+    (R0P.SemSource.circleSampleParameterWith fallback t).val =
+      ((1 - (LiteralOpeningView.eK t)^2) / (1 + (LiteralOpeningView.eK t)^2),
+       2 * LiteralOpeningView.eK t / (1 + (LiteralOpeningView.eK t)^2)) := by
+  rw [R0P.SemSource.circleSampleParameterWith,dif_pos ht]
+  simp only [R0P.SemSource.embedCirclePoint, AspisV8R19.SamplerCirclePolicy.point,
+    AspisV8R15.ExactTowerChord.px, AspisV8R15.ExactTowerChord.py,
+    map_div,map_sub,map_add,map_pow,map_one,map_mul,map_ofNat]
+  rfl
+
+#print axioms product_circle_coordinates
 #print axioms product_round_list
 #print axioms product_parts_context
 end AspisRefine.PinnedArithmetic
