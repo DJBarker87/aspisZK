@@ -12,14 +12,14 @@ attribute [local irreducible] proofBytes words
 open AspisCircleGroupOrder
 theorem FirstGeometry08X : AspisWide.FinalEncoder.exactCircleX (K := WideExact) ⟨236470,by omega⟩ = (word 754347900 0 0 0 0 0 0 0) := by
   unfold AspisWide.FinalEncoder.exactCircleX
-  change algebraMap (ZMod P) WideExact ((g^(460747776:Int)).val.1) = _
+  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^(460747776:Int)).val.1) = _
   rw [zpow_natCast]
   rw [congrArg Prod.fst CirclePower460747776]
   rfl
 #print axioms FirstGeometry08X
 theorem FirstGeometry08Y : AspisWide.FinalEncoder.exactCircleY (K := WideExact) ⟨236470,by omega⟩ = (word 1221887053 0 0 0 0 0 0 0) := by
   unfold AspisWide.FinalEncoder.exactCircleY
-  change algebraMap (ZMod P) WideExact ((g^(460747776:Int)).val.2) = _
+  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^(460747776:Int)).val.2) = _
   rw [zpow_natCast]
   rw [congrArg Prod.snd CirclePower460747776]
   rfl

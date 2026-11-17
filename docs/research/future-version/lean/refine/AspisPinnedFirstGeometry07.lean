@@ -64,14 +64,14 @@ theorem CirclePower990262272 : (g^(990262272:Nat)).val = (1861772247,187808102) 
   exact circle_power_even 495131136 1439861238 554691523 1861772247 187808102 CirclePower495131136 (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (1765517699006833115) 1861772247 2147483647).mpr (by norm_num)) (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (1597357646029770948) 187808102 2147483647).mpr (by norm_num))
 theorem FirstGeometry07X : AspisWide.FinalEncoder.exactCircleX (K := WideExact) ⟨202807,by omega⟩ = (word 1861772247 0 0 0 0 0 0 0) := by
   unfold AspisWide.FinalEncoder.exactCircleX
-  change algebraMap (ZMod P) WideExact ((g^(990262272:Int)).val.1) = _
+  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^(990262272:Int)).val.1) = _
   rw [zpow_natCast]
   rw [congrArg Prod.fst CirclePower990262272]
   rfl
 #print axioms FirstGeometry07X
 theorem FirstGeometry07Y : AspisWide.FinalEncoder.exactCircleY (K := WideExact) ⟨202807,by omega⟩ = (word 187808102 0 0 0 0 0 0 0) := by
   unfold AspisWide.FinalEncoder.exactCircleY
-  change algebraMap (ZMod P) WideExact ((g^(990262272:Int)).val.2) = _
+  change algebraMap (ZMod AspisCircleGroupOrder.P) WideExact ((g^(990262272:Int)).val.2) = _
   rw [zpow_natCast]
   rw [congrArg Prod.snd CirclePower990262272]
   rfl
