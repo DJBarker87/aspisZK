@@ -10,6 +10,7 @@ theorem invoke_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (answer : core.result.Result Unit solana_program_error.ProgramError)
     (h : (logged inst).invoke initial ix infos  = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
+  dsimp only [logged] at h
   refine append_good initial final _ _ answer ?_ hi h
   intros
   exact hx
@@ -20,6 +21,7 @@ theorem invoke_signed_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (answer : core.result.Result Unit solana_program_error.ProgramError)
     (h : (logged inst).invoke_signed initial ix infos seeds = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
+  dsimp only [logged] at h
   refine append_good initial final _ _ answer ?_ hi h
   intros
   exact hx
@@ -30,6 +32,7 @@ theorem invoke_copy_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (answer : core.result.Result account_write.AccountCopyV1 solana_program_error.ProgramError)
     (h : (logged inst).invoke_copy_v1 initial ix infos index = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
+  dsimp only [logged] at h
   refine append_good initial final _ _ answer ?_ hi h
   intros
   exact hx
@@ -40,6 +43,7 @@ theorem invoke_copy_two_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (answer : core.result.Result (account_write.AccountCopyV1 × account_write.AccountCopyV1) solana_program_error.ProgramError)
     (h : (logged inst).invoke_copy_two_v1 initial ix infos first second = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
+  dsimp only [logged] at h
   refine append_good initial final _ _ answer ?_ hi h
   intros
   exact hx
@@ -50,6 +54,7 @@ theorem invoke_signed_copy_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1
     (answer : core.result.Result account_write.AccountCopyV1 solana_program_error.ProgramError)
     (h : (logged inst).invoke_signed_copy_v1 initial ix infos seeds index = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
+  dsimp only [logged] at h
   refine append_good initial final _ _ answer ?_ hi h
   intros
   exact hx
@@ -60,6 +65,7 @@ theorem invoke_signed_copy_owner_and_account_v1_good {R : Type} (inst : processo
     (answer : core.result.Result (solana_pubkey.Pubkey × account_write.AccountCopyV1) solana_program_error.ProgramError)
     (h : (logged inst).invoke_signed_copy_owner_and_account_v1 initial ix infos seeds ownerIndex accountIndex = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
+  dsimp only [logged] at h
   refine append_good initial final _ _ answer ?_ hi h
   intros
   exact hx
@@ -70,6 +76,7 @@ theorem invoke_signed_copy_two_v1_good {R : Type} (inst : processor.PoolCpiRunti
     (answer : core.result.Result (account_write.AccountCopyV1 × account_write.AccountCopyV1) solana_program_error.ProgramError)
     (h : (logged inst).invoke_signed_copy_two_v1 initial ix infos seeds first second = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
+  dsimp only [logged] at h
   refine append_good initial final _ _ answer ?_ hi h
   intros
   exact hx
