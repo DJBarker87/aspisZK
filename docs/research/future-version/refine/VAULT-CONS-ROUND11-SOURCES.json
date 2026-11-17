@@ -1,0 +1,31 @@
+{
+  "reference": "3d53b934b90d5b5d5716553fbcbf63aa20a07c70",
+  "Pool_emission": "4d5140e0925",
+  "Pool_pin": "25693841f3e",
+  "processor_sha256": "400cdf9d6d5d18cb3cade83abda7ad4ffb3894ede5e29c189cf8fa2dfa5160a1",
+  "comparison_receipt": "VAULT-CONS-ROUND3-SOURCES.json",
+  "retrieval": "curl -fsSL https://raw.githubusercontent.com/solana-program/token/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs",
+  "checks": [
+    {
+      "instruction": "Transfer/TransferChecked",
+      "lines": "272-298",
+      "claim": "Delegate branch validates delegate and allowance; otherwise validate_owner on owner. Zero and self-transfer reach authority validation first (300-310)."
+    },
+    {
+      "instruction": "Burn/BurnChecked",
+      "lines": "620-648",
+      "claim": "Except the system/incinerator special owner, validates delegate plus allowance or owner. Zero amount still reaches authority validation."
+    },
+    {
+      "instruction": "CloseAccount",
+      "lines": "687-699",
+      "claim": "Select close_authority.unwrap_or(owner); validate_owner except system/incinerator special owner, whose destination must be incinerator."
+    },
+    {
+      "instruction": "validate_owner",
+      "lines": "989-1024",
+      "claim": "Expected key equality; Token-owned 355-byte multisig branch counts distinct configured signer members; ordinary branch requires owner_account_info.is_signer."
+    }
+  ],
+  "source_to_raw_trace_link": "Not supplied by the accepted Pool endpoint rows. No new trust row installed."
+}
