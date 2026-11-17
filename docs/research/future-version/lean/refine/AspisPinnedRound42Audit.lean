@@ -13366,6 +13366,8 @@ import AspisPinnedFirstScalarPreflight
 #print axioms AspisRefine.PinnedArithmetic.First21FoldSpine
 #check @AspisRefine.PinnedArithmetic.First21FoldActual
 #print axioms AspisRefine.PinnedArithmetic.First21FoldActual
+#check @AspisRefine.PinnedArithmetic.first_residual_selected
+#print axioms AspisRefine.PinnedArithmetic.first_residual_selected
 #check @AspisRefine.PinnedArithmetic.pinned_first_fold_values
 #print axioms AspisRefine.PinnedArithmetic.pinned_first_fold_values
 #check @AspisRefine.PinnedArithmetic.pinned_payload_first_residuals

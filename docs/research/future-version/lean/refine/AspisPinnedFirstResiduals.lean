@@ -20,7 +20,7 @@ import AspisPinnedFirst18Fold
 import AspisPinnedFirst19Fold
 import AspisPinnedFirst20Fold
 import AspisPinnedFirst21Fold
-import AspisPairResidualBridge
+import AspisPinnedFirstResidualInterface
 /-! The first residual batch on the pinned recorded source input. This is
 an honest recorded-input model certificate, not emitted acceptance or F1B. -/
 set_option autoImplicit false
@@ -71,8 +71,7 @@ theorem pinned_payload_first_residuals (view : LiteralOpeningView.View)
         view.functionals view.baseFunctional PinnedGamma PinnedKappa Opening0Point Opening1Point)
       pinnedQueries = fun _ => 0 := by
   funext j
-  change FirstFold.foldWord Opening0Point (TwoFoldExtraction.batchedWord view.word PinnedGamma)
-    (pinnedQueries j) - (words pinnedParsed pinnedQueries).final (pinnedQueries j) = 0
+  rw [first_residual_selected]
   rw [hw,pinned_first_fold_values,sub_self]
 
 /-- Every first residual vanishes on the very input returned by the unchanged
