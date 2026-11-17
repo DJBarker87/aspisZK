@@ -61,8 +61,8 @@ theorem opening_read_challenges
           cases hz1 : LiteralChallengeRead.ordinaryAt rs 26 <;> simp only [hz1,Option.bind_none,Option.bind_some] at h
           case none => contradiction
           case some z1 =>
-            simp only [Option.pure_def,Option.bind_some,Option.some.injEq] at h
-            subst v
+            have hv := Option.some.inj h
+            cases hv
             have hr := semantic_read_challenges LiteralOpeningView.eK 0 (rs.take 25) sem hs j
             simpa only [LiteralChallengeRead.ordinaryAt,List.getElem?_take,ite_eq_left hj] using hr
 
