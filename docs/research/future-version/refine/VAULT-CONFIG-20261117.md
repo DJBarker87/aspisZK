@@ -133,3 +133,12 @@ The second theorem constructs `{ transaction with before := before }`. It retain
 4. Deployment base evidence remains the exact recorded check above: canonical addresses/bumps, pinned legacy Token owner, expected mint, canonical vault-authority PDA, delegate=None, delegated_amount=0, close_authority=None, is_native=None, and amount=0 at AS8I; retained slot/account bytes/program-runtime identities/signature and faithful observation. The source may accept an existing account. No deployment observation was performed.
 
 **Out of scope: conservation; the deployment observation itself.** The recorded check is a release input. The next concrete deliverable is the adopted primitive-effect/preprocessing bridge followed by the full-transaction invariant; only after those proofs can deployment base evidence be reported as the sole remaining release observation. Status: target not yet established.
+
+## Lead review of round 2 (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved: the configuration is preserved by failed and aborted transactions under RuntimeAtomic6 (named, pending the owner), with no returned-log restriction.
+Open for SUCCESSFUL transactions, two bridges:
+(a) primitive configuration preservation: each fold step (Token transfer CPI, System CPIs, WRITEs, the verifier CPI) leaves the vault's authority, delegate, delegated_amount and close_authority unchanged;
+(b) the link from transaction preprocessing to the checked base. This is the same input-serialization question as P1-ACC round 34's entry-owner clause, which is now with the owner.
+Next, round 3, ONE deliverable: (a). Use the Token and System callee semantics already in the adopted RuntimeCpi class (corrected trust row, ASPIS-TRUST-ROWS-20261112.md:103) and SPL-LEGACY-EXEC21. Show that a TransferChecked from the vault changes only the amount fields; that System creates touch only newly created accounts; and that WRITEs touch only the Pool's own data accounts, never the vault's token data. Then the successful-transaction invariant, with (b) as the named entry-owner hypothesis (pending the owner, worded as P1-ACC round 34's clause).
+Status: target not yet established.
