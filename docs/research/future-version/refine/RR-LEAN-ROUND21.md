@@ -1342,3 +1342,14 @@ this round.
 
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+Round-23 source landing: `aabd93cec5b84cf5fedd83259612d4a1b318a660`. review_landing.py against
+origin/future-version: exit 0, 16/16 final sources have clean exit-0 bind-first
+compile evidence, every final source hash is present, no unsound constructs,
+raised limits, oversized blobs, outside-path edits or attribution lines.
+Exact output: RR-LEAN-ROUND23-LANDING.json. Failed draft axiom output is
+retained separately and is not final evidence. Final peak RSS: 4,383,024 KiB;
+all final swaps 0, cap 8 GiB / no swap; observed lane footprint 16,276,079 bytes.
+The source revision above is the commit for every model guard/status row in
+this round's table. This follow-up changes only review metadata.
+Status: target not yet established.
