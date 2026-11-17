@@ -17,8 +17,8 @@ attribute [local instance] Classical.propDecidable
 /-- Cache reads agree with H; this includes an earlier ordinary/outside definer. -/
 theorem outside_step (H : Bytes → State) (x0 : Public) (k : Nat) (s : PrefixState)
     (a : Bytes) (agree : TableAgrees H s.history.table) :
-    (advance x0 k s (.outside a (H a))).history.table = put s.history.table a (H a) ∧
-    (advance x0 k s (.outside a (H a))).history.log = s.history.log ++ [(a,H a)] := by
+    (Provenance.advance x0 k s (.outside a (H a))).history.table = put s.history.table a (H a) ∧
+    (Provenance.advance x0 k s (.outside a (H a))).history.log = s.history.log ++ [(a,H a)] := by
   have value : (s.history.table a).getD (H a) = H a := by
     cases hit : s.history.table a with
     | none => rfl
@@ -26,9 +26,9 @@ theorem outside_step (H : Bytes → State) (x0 : Public) (k : Nat) (s : PrefixSt
   constructor
   · funext b
     by_cases eq : b = a
-    · subst b; simp [advance,readOne,Repaired.completeEntry,put,value]
-    · simp [advance,readOne,Repaired.completeEntry,put,eq]
-  · simp [advance,readOne,value]
+    · subst b; simp [Provenance.advance,readOne,Repaired.completeEntry,put,value]
+    · simp [Provenance.advance,readOne,Repaired.completeEntry,put,eq]
+  · simp [Provenance.advance,readOne,value]
 
 theorem finish_agrees (H : Bytes → State) (tab : Bytes → Option State)
     (agree : TableAgrees H tab) (log : List (Bytes × State))
@@ -55,33 +55,39 @@ theorem drive_projection (H : Bytes → State) (x0 : Public) (k : Nat)
     | outside source a v =>
       obtain ⟨value,tail⟩ := linear
       subst v
-      have step := outside_step H x0 k s a agree
-      have rest := ih (k+1) (advance x0 k s (.outside a (H a)))
-        (by simpa only [step.1,step.2] using tail)
-        (by rw [step.1]; exact agrees_put H _ agree a)
-        (fun q hq => consistent q (by simp [raw,hq]))
-      simpa [drive,Cell.publicInput,Cell.occurrence,raw,step.1,step.2,finish_append,
+      have nextStep := outside_step H x0 k s a agree
+      have rest := ih (k+1) (Provenance.advance x0 k s (.outside a (H a)))
+        (by simpa only [nextStep.1,nextStep.2] using tail)
+        (by rw [nextStep.1]; exact agrees_put H _ agree a)
+        (fun q hq => consistent q (by
+          change q ∈ _ ++ raw es
+          exact List.mem_append_right _ hq))
+      simpa [drive,Cell.publicInput,Cell.occurrence,raw,nextStep.1,nextStep.2,finish_append,
         AspisRR.LazyContext.finalTable,List.append_assoc] using rest
     | call x h c =>
       obtain ⟨tab,log,rep,ft,tail⟩ := linear
-      have step : (advance x k s (.call c.privateRun)).history.table = c.table ∧
-          (advance x k s (.call c.privateRun)).history.log = s.history.log ++ c.log := by
+      have nextStep : (Provenance.advance x k s (.call c.privateRun)).history.table = c.table ∧
+          (Provenance.advance x k s (.call c.privateRun)).history.log = s.history.log ++ c.log := by
         have tableEq : (execute x s.history c.privateRun.erase).table = c.table := by
           conv_rhs => rw [rep]
-          simpa only [Round47.replay,execute,tab] using (rfl :
+          simpa only [Round47.replay,PVSim.Round23.replay,execute,tab] using (rfl :
             (execute x s.history c.privateRun.erase).table = (execute x s.history c.privateRun.erase).table)
         have logEq : (execute x s.history c.privateRun.erase).log = c.log := by
           conv_rhs => rw [rep]
-          simp only [Round47.replay,execute,tab]
+          simp only [Round47.replay,PVSim.Round23.replay,execute,tab]
         exact ⟨tableEq,congrArg (List.append s.history.log) logEq⟩
       have nextAgree : TableAgrees H c.table := by
-        rw [ft]; exact finish_agrees H _ agree _ (fun q hq => consistent q (by simp [raw,hq]))
-      have rest := ih (k+1) (advance x k s (.call c.privateRun))
-        (by simpa only [step.1,step.2] using tail)
-        (by simpa only [step.1] using nextAgree)
-        (fun q hq => consistent q (by simp [raw,hq]))
+        rw [ft]; exact finish_agrees H _ agree _ (fun q hq => consistent q (by
+          change q ∈ _ ++ raw es
+          exact List.mem_append_right _ hq))
+      have rest := ih (k+1) (Provenance.advance x k s (.call c.privateRun))
+        (by simpa only [nextStep.1,nextStep.2] using tail)
+        (by simpa only [nextStep.1] using nextAgree)
+        (fun q hq => consistent q (by
+          change q ∈ _ ++ raw es
+          exact List.mem_append_right _ hq))
       simpa only [drive,Cell.publicInput,Cell.occurrence,raw,List.flatMap_cons,
-        step.1,step.2,finish_append,← ft,List.append_assoc] using rest
+        nextStep.1,nextStep.2,finish_append,← ft,List.append_assoc] using rest
 
 /-- At every embedded invocation the replay has its actual prior table/log,
 including ALL earlier outside occurrences. No assertion about History.replies:
@@ -119,7 +125,7 @@ theorem reads_table (s : Acc) (rs : List (Bytes × State)) (a : Bytes) :
     by_cases eq : av.1 = a <;> simp [List.find?,eq,Option.or_assoc]
 
 theorem step_table_reads (x : Public) (s : Acc) (e : Event) :
-    (step x s e).table = ((eventReads x e).foldl readOne s).table := by
+    (PVSim.Round23.step x s e).table = ((eventReads x e).foldl readOne s).table := by
   cases e with
   | save l => rfl
   | «prefix» a d b => rfl
@@ -127,13 +133,21 @@ theorem step_table_reads (x : Public) (s : Acc) (e : Event) :
   | opening l =>
     funext a
     cases hit : s.table l.address with
-    | none => simp [step,eventReads,readOne,Repaired.completeEntry,hit]
-    | some v => simp [step,eventReads,readOne,Repaired.completeEntry,hit]
+    | none => simp [PVSim.Round23.step,eventReads,readOne,Repaired.completeEntry,hit]
+    | some v => simp [PVSim.Round23.step,eventReads,readOne,Repaired.completeEntry,hit]
 
 /-- First raw ledger answer is exactly the table value, even when LATER
 annotations disagree with cache answers. -/
 def ValueAligned (s : PrefixState) : Prop :=
   ∀ a, s.history.table a = (Provenance.first s.ledger a).map Read.answer
+
+theorem first_map_answer (rs : List (Bytes × State)) (origin : Provenance.Origin) (a : Bytes) :
+    (Provenance.first (rs.map (fun av => Read.mk av.1 av.2 origin)) a).map Read.answer =
+      (rs.find? (fun av => av.1 = a)).map Prod.snd := by
+  induction rs with
+  | nil => rfl
+  | cons av rs ih =>
+    by_cases eq : av.1 = a <;> simp [Provenance.first,List.find?,eq,ih]
 
 theorem event_table_ledger (x : Public) (k j : Nat) (e : SEvent) (s : Acc) (a : Bytes) :
     (sstep x s e).table a =
@@ -141,7 +155,7 @@ theorem event_table_ledger (x : Public) (k j : Nat) (e : SEvent) (s : Acc) (a : 
   cases e with
   | ordinary e =>
     rw [sstep,SEvent.erase,List.foldl_cons,List.foldl_nil,step_table_reads,reads_table]
-    simp [eventLedger,SEvent.erase,Provenance.first,List.find?_map]
+    simp only [eventLedger,SEvent.erase,List.flatMap_cons,List.flatMap_nil,List.append_nil,first_map_answer]
   | commit t l v p c o =>
     simp [sstep,SEvent.erase,PVSim.Round23.step,eventReads,eventLedger,Provenance.first,readOne_table]
   | buildNode id t level index le re l r v p c o =>
@@ -149,29 +163,29 @@ theorem event_table_ledger (x : Public) (k j : Nat) (e : SEvent) (s : Acc) (a : 
   | treeBuilt id t height rootEvent root => simp [sstep,SEvent.erase,eventLedger,Provenance.first]
 
 theorem call_table_ledger (x : Public) (k j : Nat) (es : List SEvent) (s : Acc) (a : Bytes) :
-    ((es.flatMap SEvent.erase).foldl (step x) s).table a =
+    ((es.flatMap SEvent.erase).foldl (PVSim.Round23.step x) s).table a =
       (s.table a).or ((Provenance.first (callLedger x k j es) a).map Read.answer) := by
   induction es generalizing j s with
   | nil => simp [callLedger,Provenance.first]
   | cons e es ih =>
     rw [List.flatMap_cons,List.foldl_append,ih,callLedger,Provenance.first_append]
-    change (sstep x s e).table a |>.or _ = _
+    change ((sstep x s e).table a).or _ = _
     rw [event_table_ledger]
     cases Provenance.first (eventLedger x k j e) a <;> simp [Option.or_assoc]
 
 theorem advance_values (x : Public) (k : Nat) (s : PrefixState) (o : Occurrence)
-    (aligned : ValueAligned s) : ValueAligned (advance x k s o) := by
+    (aligned : ValueAligned s) : ValueAligned (Provenance.advance x k s o) := by
   intro a
   cases o with
   | outside b v =>
     change (readOne ⟨s.history.table,[],[],[],false⟩ (b,v)).table a = _
     rw [readOne_table]
-    simp only [advance,Provenance.first_append,aligned]
+    simp only [Provenance.advance,Provenance.first_append,aligned]
     by_cases eq : b = a <;> simp [occurrenceLedger,Provenance.first,eq,Option.map_or]
   | call r =>
-    change ((r.events.flatMap SEvent.erase).foldl (step x) ⟨s.history.table,[],[],[],false⟩).table a = _
-    rw [call_table_ledger]
-    simp [advance,occurrenceLedger,Provenance.first_append,aligned,Option.map_or]
+    change ((r.events.flatMap SEvent.erase).foldl (PVSim.Round23.step x) ⟨s.history.table,[],[],[],false⟩).table a = _
+    rw [call_table_ledger x k 0]
+    simp [Provenance.advance,occurrenceLedger,Provenance.first_append,aligned,Option.map_or]
 
 theorem drive_values (x0 : Public) (k : Nat) (s : PrefixState) (es : List Cell)
     (aligned : ValueAligned s) : ValueAligned (drive x0 k s es) := by
@@ -210,16 +224,16 @@ theorem reads_addresses (s : Acc) (rs : List (Bytes × State)) :
   | cons av rs ih => simp [List.foldl_cons,ih,readOne,List.map_append,List.append_assoc]
 
 theorem step_addresses (x : Public) (s : Acc) (e : Event) :
-    (step x s e).log.map Prod.fst = s.log.map Prod.fst ++ (eventReads x e).map Prod.fst := by
+    (PVSim.Round23.step x s e).log.map Prod.fst = s.log.map Prod.fst ++ (eventReads x e).map Prod.fst := by
   cases e with
-  | save l => simp [step,eventReads]
+  | save l => simp [PVSim.Round23.step,eventReads]
   | «prefix» a d b => exact reads_addresses _ _
   | query f v p c o => exact reads_addresses _ _
   | opening l =>
-    cases hit : s.table l.address <;> simp [step,eventReads,hit,readOne,List.map_append]
+    cases hit : s.table l.address <;> simp [PVSim.Round23.step,eventReads,hit,readOne,List.map_append]
 
 theorem events_addresses (x : Public) (s : Acc) (es : List Event) :
-    (es.foldl (step x) s).log.map Prod.fst =
+    (es.foldl (PVSim.Round23.step x) s).log.map Prod.fst =
       s.log.map Prod.fst ++ (es.flatMap (eventReads x)).map Prod.fst := by
   induction es generalizing s with
   | nil => simp
@@ -233,9 +247,9 @@ theorem drive_addresses (x0 : Public) (k : Nat) (s : PrefixState) (es : List Cel
   | cons e es ih =>
     apply ih
     cases e with
-    | outside source a v => simpa [advance,Cell.occurrence,readOne,List.map_append] using aligned
+    | outside source a v => simpa [Provenance.advance,Cell.occurrence,readOne,List.map_append] using aligned
     | call x h c =>
-      simp only [advance,Cell.occurrence,Cell.publicInput,List.map_append,occurrenceLedger]
+      simp only [Provenance.advance,Cell.occurrence,Cell.publicInput,List.map_append,occurrenceLedger]
       rw [call_addresses,execute,events_addresses]
       simpa using congrArg (fun xs => xs ++
         ((c.privateRun.events.flatMap SEvent.erase).flatMap (eventReads x)).map Prod.fst) aligned
@@ -250,7 +264,8 @@ theorem received_log (H : Bytes → State) (x0 : Public) (es : List Cell)
   have eq : ((drive x0 0 Provenance.empty es).history.log.map Prod.fst).map
       (fun a => (a,H a)) = (drive x0 0 Provenance.empty es).history.log := by
     rw [List.map_map]
-    apply List.map_id_of_mem
+    conv_rhs => rw [← List.map_id (drive x0 0 Provenance.empty es).history.log]
+    apply List.map_congr_left.mpr
     intro av mem
     exact Prod.ext rfl (consistent av mem).symm
   rw [← eq,← addresses,List.map_map]
@@ -274,6 +289,7 @@ theorem drive_cache_report (x0 : Public) (k : Nat) (s : PrefixState)
 #print axioms drive_addresses
 #print axioms received_log
 #print axioms drive_cache_report
+#print axioms first_map_answer
 #print axioms outside_step
 #print axioms finish_agrees
 #print axioms drive_projection
