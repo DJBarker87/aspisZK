@@ -20,6 +20,35 @@ theorem result_encode_validated (r : PoolV1PairForestTerminalResultV1)
     simp at h
   | Ok u => cases u; exact hv
 
+/-- The validator itself derives success of the nested afterstate encoder. -/
+theorem result_validation_afterstate (r : PoolV1PairForestTerminalResultV1)
+    (h : validate_result r = .ok (.Ok ())) :
+    ∃ a, aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1
+      r.verified_afterstate = .ok (.Ok a) := by
+  unfold validate_result at h
+  pool_reject_true
+  pool_reject_true
+  obtain ⟨v,hv,h⟩ := bind_ok_inv _ _ _ h
+  cases v with
+  | Err e =>
+    simp [core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+      validate_result.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1PairForestTerminalFormatErrorV1.call_once] at h
+  | Ok lane =>
+    simp only [core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
+      Aeneas.Std.bind_ok] at h
+    split at h
+    · simp at h
+    · obtain ⟨v,hv,h⟩ := bind_ok_inv _ _ _ h
+      cases v with
+      | Ok a => exact ⟨a,hv⟩
+      | Err e =>
+        simp [core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
+          validate_result.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairVerifierTransportErrorV1PoolV1PairForestTerminalFormatErrorV1.call_once] at h
+
+#print axioms result_validation_afterstate
+
 /-- Fixed result envelope, with the native afterstate image kept symbolic. -/
 def resultWire (r : PoolV1PairForestTerminalResultV1) (afterstate : Array U8 688#usize) :
     Array U8 792#usize :=
@@ -68,6 +97,18 @@ theorem result_encode_wire (r : PoolV1PairForestTerminalResultV1)
       resultWire,hk,aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.read_discriminant,
       List.take_of_length_le] <;> rfl
 
+/-- Layout on every successful verifier result encoding, without an image premise. -/
+theorem result_encode_layout (r : PoolV1PairForestTerminalResultV1)
+    (b : Array U8 792#usize)
+    (h : encode_pool_v1_pair_forest_terminal_result_v1 r = .ok (.Ok b)) :
+    ∃ a, aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1
+      r.verified_afterstate = .ok (.Ok a) ∧ b = resultWire r a := by
+  have hv := result_encode_validated r b h
+  obtain ⟨a,ha⟩ := result_validation_afterstate r hv
+  have hw := result_encode_wire r a hv ha
+  exact ⟨a,ha,core.result.Result.Ok.inj (Result.ok_injective (h.symm.trans hw))⟩
+
+#print axioms result_encode_layout
 #print axioms result_encode_validated
 #print axioms result_encode_wire
 end AspisRefine.Payment.Codecs
