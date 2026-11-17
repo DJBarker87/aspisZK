@@ -1,5 +1,6 @@
 import AspisPinnedSecondEncoder06
 import AspisPinnedNaturalEvalCells
+import R1NaturalEmbedding
 import AspisPinnedFinalMessageValues
 import AspisPinnedSecondValue07
 set_option autoImplicit false
@@ -10,42 +11,49 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 open AspisR1 AspisCircleTensorBinding AspisCircleGroupOrder
 open AspisRefine.Pinned
+attribute [local irreducible] naturalEval FinalMessageValues word
 theorem CirclePower1479647232 : (g^(1479647232:Nat)).val = (2113679202,684659786) := by
   exact circle_power_even 739823616 1116619393 967022059 2113679202 684659786 CirclePower739823616 (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (311707206231088968) 2113679202 2147483647).mpr (by norm_num)) (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (2159591169076380374) 684659786 2147483647).mpr (by norm_num))
-theorem SecondEncoder07X : AspisV5FriReleasedLineGeometry.storedLine16X ⟨50701,by omega⟩ = (2113679202:ZMod P) := by
+theorem SecondEncoder07X : AspisV5FriReleasedLineGeometry.storedLine16X ⟨50701,by omega⟩ = (2113679202:ZMod AspisCircleGroupOrder.P) := by
   unfold AspisV5FriReleasedLineGeometry.storedLine16X AspisV5FriReleasedLineGeometry.storedLine16Point AspisV5FriReleasedLineGeometry.line16Point
   change AspisCircleGroupOrder.X (g^(1479647232:Int)) = _
   exact circle_nat_coordinate 1479647232 2113679202 684659786 CirclePower1479647232
 theorem SecondEncoder07Double0 : doubledFactor ((word 2113679202 0 0 0 0 0 0 0)) 1 = (word 57359829 0 0 0 0 0 0 0) := by
-  apply doubled_cell
-  ext <;> norm_num [word]
-  · exact (ZMod.intCast_eq_intCast_iff' (8935279537934713607) 57359829 2147483647).mpr (by norm_num)
+  have h : doubledFactor (2113679202 : ZMod AspisCircleGroupOrder.P) 1 = 57359829 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (8935279537934713607) 57359829 2147483647).mpr (by norm_num))
+  have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
+  rw [NaturalEmbedding.map_doubledFactor] at hm
+  exact hm
 theorem SecondEncoder07Double1 : doubledFactor ((word 57359829 0 0 0 0 0 0 0)) 1 = (word 2049517551 0 0 0 0 0 0 0) := by
-  apply doubled_cell
-  ext <;> norm_num [word]
-  · exact (ZMod.intCast_eq_intCast_iff' (6580299965818481) 2049517551 2147483647).mpr (by norm_num)
+  have h : doubledFactor (57359829 : ZMod AspisCircleGroupOrder.P) 1 = 2049517551 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (6580299965818481) 2049517551 2147483647).mpr (by norm_num))
+  have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
+  rw [NaturalEmbedding.map_doubledFactor] at hm
+  exact hm
 theorem SecondEncoder07Double2 : doubledFactor ((word 2049517551 0 0 0 0 0 0 0)) 1 = (word 582903033 0 0 0 0 0 0 0) := by
-  apply doubled_cell
-  ext <;> norm_num [word]
-  · exact (ZMod.intCast_eq_intCast_iff' (8401044383714075201) 582903033 2147483647).mpr (by norm_num)
+  have h : doubledFactor (2049517551 : ZMod AspisCircleGroupOrder.P) 1 = 582903033 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (8401044383714075201) 582903033 2147483647).mpr (by norm_num))
+  have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
+  rw [NaturalEmbedding.map_doubledFactor] at hm
+  exact hm
 theorem SecondEncoder07Double3 : doubledFactor ((word 582903033 0 0 0 0 0 0 0)) 1 = (word 1841002001 0 0 0 0 0 0 0) := by
-  apply doubled_cell
-  ext <;> norm_num [word]
-  · exact (ZMod.intCast_eq_intCast_iff' (679551891761198177) 1841002001 2147483647).mpr (by norm_num)
+  have h : doubledFactor (582903033 : ZMod AspisCircleGroupOrder.P) 1 = 1841002001 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (679551891761198177) 1841002001 2147483647).mpr (by norm_num))
+  have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
+  rw [NaturalEmbedding.map_doubledFactor] at hm
+  exact hm
 theorem SecondEncoder07Double4 : doubledFactor ((word 1841002001 0 0 0 0 0 0 0)) 1 = (word 381159811 0 0 0 0 0 0 0) := by
-  apply doubled_cell
-  ext <;> norm_num [word]
-  · exact (ZMod.intCast_eq_intCast_iff' (6778576735372008001) 381159811 2147483647).mpr (by norm_num)
+  have h : doubledFactor (1841002001 : ZMod AspisCircleGroupOrder.P) 1 = 381159811 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (6778576735372008001) 381159811 2147483647).mpr (by norm_num))
+  have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
+  rw [NaturalEmbedding.map_doubledFactor] at hm
+  exact hm
 theorem SecondEncoder07Double5 : doubledFactor ((word 381159811 0 0 0 0 0 0 0)) 1 = (word 1768262097 0 0 0 0 0 0 0) := by
-  apply doubled_cell
-  ext <;> norm_num [word]
-  · exact (ZMod.intCast_eq_intCast_iff' (290565603043111441) 1768262097 2147483647).mpr (by norm_num)
+  have h : doubledFactor (381159811 : ZMod AspisCircleGroupOrder.P) 1 = 1768262097 := doubled_cell _ _ (by norm_num; exact (ZMod.intCast_eq_intCast_iff' (290565603043111441) 1768262097 2147483647).mpr (by norm_num))
+  have hm := congrArg (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact) h
+  rw [NaturalEmbedding.map_doubledFactor] at hm
+  exact hm
 theorem SecondEncoder07Twice0 : doubledFactor (word 2113679202 0 0 0 0 0 0 0) 2 = (word 2049517551 0 0 0 0 0 0 0) := by
-  rw [show (2:Nat) = 1+1 from rfl,doubledFactor_add,SecondEncoder07Double0,SecondEncoder07Double1]
+  rw [show (2:Nat) = 1+1 from rfl,AspisV5FriNaturalBasisRadix4.doubledFactor_add,SecondEncoder07Double0,SecondEncoder07Double1]
 theorem SecondEncoder07Twice2 : doubledFactor (word 2049517551 0 0 0 0 0 0 0) 2 = (word 1841002001 0 0 0 0 0 0 0) := by
-  rw [show (2:Nat) = 1+1 from rfl,doubledFactor_add,SecondEncoder07Double2,SecondEncoder07Double3]
+  rw [show (2:Nat) = 1+1 from rfl,AspisV5FriNaturalBasisRadix4.doubledFactor_add,SecondEncoder07Double2,SecondEncoder07Double3]
 theorem SecondEncoder07Twice4 : doubledFactor (word 1841002001 0 0 0 0 0 0 0) 2 = (word 1768262097 0 0 0 0 0 0 0) := by
-  rw [show (2:Nat) = 1+1 from rfl,doubledFactor_add,SecondEncoder07Double4,SecondEncoder07Double5]
+  rw [show (2:Nat) = 1+1 from rfl,AspisV5FriNaturalBasisRadix4.doubledFactor_add,SecondEncoder07Double4,SecondEncoder07Double5]
 theorem SecondEncoder07N2_0Even : (word 1213667367 813612957 1407149891 1066313972 1402109752 1212378485 230946242 1892204200) + (word 1841002001 0 0 0 0 0 0 0) * (word 751593879 808070751 1584866399 35810466 1361495387 1063123509 215986458 1841095909) = (word 222978830 1348146038 1508731325 404028539 1143499218 1524583882 2135428088 1580208632) := by
   ext <;> norm_num [word,wideU,qm31R]
   · exact (ZMod.intCast_eq_intCast_iff' (1383685836392019246) 222978830 2147483647).mpr (by norm_num)
@@ -77,10 +85,38 @@ theorem SecondEncoder07N2_0Join : (word 222978830 1348146038 1508731325 40402853
   · exact (ZMod.intCast_eq_intCast_iff' (128212570288024462) 1196485852 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (294102772624477617) 1642530692 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_0 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 1446020283 1950748393 273827271 25693545 1364626021 553799759 1196485852 1642530692) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨0+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+16*(4*j.val+0) = 0+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨16+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+16*(4*j.val+1) = 16+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨32+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+16*(4*j.val+2) = 32+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨48+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+16*(4*j.val+3) = 48+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_0Even SecondEncoder07N2_0Odd) SecondEncoder07N2_0Join
 theorem SecondEncoder07N2_4Even : (word 826798254 1904578664 1291927052 1994897758 289426841 727445281 869799204 1927009626) + (word 1841002001 0 0 0 0 0 0 0) * (word 1427230089 1648723266 2446663 1517011596 2000549500 628428508 932028528 208088860) = (word 1295285320 1225061755 180855567 696540460 1254636094 1137434101 1034113882 897771140) := by
@@ -114,10 +150,38 @@ theorem SecondEncoder07N2_4Join : (word 1295285320 1225061755 180855567 69654046
   · exact (ZMod.intCast_eq_intCast_iff' (297797048055077634) 1757385902 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (756364802429978673) 1584452544 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_4 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 1235566595 1097091844 1213856721 418634516 1887981654 1290724733 1757385902 1584452544) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨4+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 4+16*(4*j.val+0) = 4+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨20+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 4+16*(4*j.val+1) = 20+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨36+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 4+16*(4*j.val+2) = 36+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨52+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 4+16*(4*j.val+3) = 52+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_4Even SecondEncoder07N2_4Odd) SecondEncoder07N2_4Join
 theorem SecondEncoder07N2_8Even : (word 40985726 2077261552 815186184 1221210842 1266598038 1679999064 600855812 1700107522) + (word 1841002001 0 0 0 0 0 0 0) * (word 2032020984 1186504707 368739285 347985122 1258351098 1129109443 119468654 1066674864) = (word 178247403 765873244 795620531 1986234779 1314006516 601093727 1393683083 1055577128) := by
@@ -151,10 +215,38 @@ theorem SecondEncoder07N2_8Join : (word 178247403 765873244 795620531 1986234779
   · exact (ZMod.intCast_eq_intCast_iff' (179547180896115488) 918035851 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (492856473650908431) 182763971 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_8 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 318078503 1018122048 13844826 252771916 2123336374 1554228516 918035851 182763971) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨8+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 8+16*(4*j.val+0) = 8+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨24+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 8+16*(4*j.val+1) = 24+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨40+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 8+16*(4*j.val+2) = 40+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨56+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 8+16*(4*j.val+3) = 56+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_8Even SecondEncoder07N2_8Odd) SecondEncoder07N2_8Join
 theorem SecondEncoder07N2_12Even : (word 791729310 1099013888 1545474896 546014370 1055382302 600854957 2017071000 1058194325) + (word 1841002001 0 0 0 0 0 0 0) * (word 770888467 789102194 1194338439 133011904 1639320894 179525265 1889270345 1780791738) = (word 383823298 947332328 463684304 1111305150 203911580 95898341 550507347 1895534247) := by
@@ -188,10 +280,38 @@ theorem SecondEncoder07N2_12Join : (word 383823298 947332328 463684304 111130515
   · exact (ZMod.intCast_eq_intCast_iff' (592334913302316206) 803409820 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (66974895852897867) 503982315 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_12 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 1188569622 190005854 435558470 1840870219 994129623 215782801 803409820 503982315) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨12+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 12+16*(4*j.val+0) = 12+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨28+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 12+16*(4*j.val+1) = 28+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨44+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 12+16*(4*j.val+2) = 44+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨60+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 12+16*(4*j.val+3) = 60+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_12Even SecondEncoder07N2_12Odd) SecondEncoder07N2_12Join
 theorem SecondEncoder07N1_0Even : (word 1446020283 1950748393 273827271 25693545 1364626021 553799759 1196485852 1642530692) + (word 2049517551 0 0 0 0 0 0 0) * (word 1235566595 1097091844 1213856721 418634516 1887981654 1290724733 1757385902 1584452544) = (word 956033908 1919046060 87505999 697701321 1778565127 1970408003 1638499600 23125811) := by
@@ -225,11 +345,39 @@ theorem SecondEncoder07N1_0Join : (word 956033908 1919046060 87505999 697701321 
   · exact (ZMod.intCast_eq_intCast_iff' (85733601235292140) 290651247 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (732663380263768763) 2095379879 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N1_0 : naturalEval (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩) (word 2049517551 0 0 0 0 0 0 0) = (word 655791987 444249243 1162525558 410457254 436660589 180307426 290651247 2095379879) := by
-  rw [natural_eval_four,SecondEncoder07Double2,SecondEncoder07Twice2]
-  rw [show naturalEval (laneCoefficients 4 0 (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 1446020283 1950748393 273827271 25693545 1364626021 553799759 1196485852 1642530692) from SecondEncoder07N2_0]
-  rw [show naturalEval (laneCoefficients 4 1 (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 1235566595 1097091844 1213856721 418634516 1887981654 1290724733 1757385902 1584452544) from SecondEncoder07N2_4]
-  rw [show naturalEval (laneCoefficients 4 2 (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 318078503 1018122048 13844826 252771916 2123336374 1554228516 918035851 182763971) from SecondEncoder07N2_8]
-  rw [show naturalEval (laneCoefficients 4 3 (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 1188569622 190005854 435558470 1840870219 994129623 215782801 803409820 503982315) from SecondEncoder07N2_12]
+  rw [natural_eval_four (n := 4),SecondEncoder07Double2,SecondEncoder07Twice2]
+  have hl0 : laneCoefficients 4 0 (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨0+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+4*(4*j.val+0) = 0+16*j.val
+    omega
+  rw [hl0]
+  rw [SecondEncoder07N2_0]
+  have hl1 : laneCoefficients 4 1 (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨4+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+4*(4*j.val+1) = 4+16*j.val
+    omega
+  rw [hl1]
+  rw [SecondEncoder07N2_4]
+  have hl2 : laneCoefficients 4 2 (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨8+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+4*(4*j.val+2) = 8+16*j.val
+    omega
+  rw [hl2]
+  rw [SecondEncoder07N2_8]
+  have hl3 : laneCoefficients 4 3 (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨12+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+4*(4*j.val+3) = 12+16*j.val
+    omega
+  rw [hl3]
+  rw [SecondEncoder07N2_12]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 582903033 0 0 0 0 0 0 0)*b) SecondEncoder07N1_0Even SecondEncoder07N1_0Odd) SecondEncoder07N1_0Join
 theorem SecondEncoder07N2_1Even : (word 2002895451 953660078 557004559 920382345 1892417994 1292801089 1711431510 1448758410) + (word 1841002001 0 0 0 0 0 0 0) * (word 1240286347 673037698 1145852876 1041509897 748559103 1277064078 817980808 343424958) = (word 1034203848 42289189 628479353 1312176660 960647642 72555978 63628632 655260927) := by
   ext <;> norm_num [word,wideU,qm31R]
@@ -262,10 +410,38 @@ theorem SecondEncoder07N2_1Join : (word 1034203848 42289189 628479353 1312176660
   · exact (ZMod.intCast_eq_intCast_iff' (41042916500133096) 732755337 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (629726876490997743) 205363827 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_1 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 1037512134 1577468206 293864236 226669468 778506498 2032995726 732755337 205363827) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨1+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 1+16*(4*j.val+0) = 1+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨17+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 1+16*(4*j.val+1) = 17+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨33+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 1+16*(4*j.val+2) = 33+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨49+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 1+16*(4*j.val+3) = 49+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_1Even SecondEncoder07N2_1Odd) SecondEncoder07N2_1Join
 theorem SecondEncoder07N2_5Even : (word 701766016 1786921711 929497062 45896138 1452004862 952601227 536486153 158584055) + (word 1841002001 0 0 0 0 0 0 0) * (word 1365805159 507202732 734531367 1262848629 1131543424 67322234 1552721576 1738479331) = (word 78372942 425224235 682718989 1160439421 1264345189 1186711004 775025398 2000105351) := by
@@ -299,10 +475,38 @@ theorem SecondEncoder07N2_5Join : (word 78372942 425224235 682718989 1160439421 
   · exact (ZMod.intCast_eq_intCast_iff' (434446012813755914) 1474835131 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (602251244245692599) 1736733016 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_5 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 90520778 1590104459 2026694207 346204169 1591109731 38166539 1474835131 1736733016) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨5+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 5+16*(4*j.val+0) = 5+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨21+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 5+16*(4*j.val+1) = 21+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨37+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 5+16*(4*j.val+2) = 37+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨53+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 5+16*(4*j.val+3) = 53+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_5Even SecondEncoder07N2_5Odd) SecondEncoder07N2_5Join
 theorem SecondEncoder07N2_9Even : (word 1738068416 1038636041 1981653355 1620136026 1954754734 1932749779 1253966448 1154563041) + (word 1841002001 0 0 0 0 0 0 0) * (word 919343220 499620580 1936402594 675935549 1080748348 573538804 1303715547 1571772747) = (word 846293027 195185704 272517580 1671279475 623622116 214698658 2073365386 1236812413) := by
@@ -336,10 +540,38 @@ theorem SecondEncoder07N2_9Join : (word 846293027 195185704 272517580 1671279475
   · exact (ZMod.intCast_eq_intCast_iff' (322348259953448354) 1634730419 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (635046009880030604) 1284371330 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_9 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 1055565895 1910141660 797664228 151078783 251322724 79511028 1634730419 1284371330) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨9+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 9+16*(4*j.val+0) = 9+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨25+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 9+16*(4*j.val+1) = 25+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨41+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 9+16*(4*j.val+2) = 41+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨57+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 9+16*(4*j.val+3) = 57+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_9Even SecondEncoder07N2_9Odd) SecondEncoder07N2_9Join
 theorem SecondEncoder07N2_13Even : (word 2040755468 716815140 1477303637 773613905 1592352310 281416948 631311106 1835926509) + (word 1841002001 0 0 0 0 0 0 0) * (word 1958184019 1834450816 1665574902 1894693592 1896311131 662530775 324417899 1624795963) = (word 880916227 1116395495 1157101695 212799926 1616259087 927001053 1032776656 1666807210) := by
@@ -373,10 +605,38 @@ theorem SecondEncoder07N2_13Join : (word 880916227 1116395495 1157101695 2127999
   · exact (ZMod.intCast_eq_intCast_iff' (517353373788077407) 307823021 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (597639384008168274) 70094599 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_13 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 687124167 1608956662 186842824 1013890070 1670248708 963290689 307823021 70094599) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨13+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 13+16*(4*j.val+0) = 13+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨29+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 13+16*(4*j.val+1) = 29+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨45+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 13+16*(4*j.val+2) = 45+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨61+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 13+16*(4*j.val+3) = 61+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_13Even SecondEncoder07N2_13Odd) SecondEncoder07N2_13Join
 theorem SecondEncoder07N1_1Even : (word 1037512134 1577468206 293864236 226669468 778506498 2032995726 732755337 205363827) + (word 2049517551 0 0 0 0 0 0 0) * (word 90520778 1590104459 2026694207 346204169 1591109731 38166539 1474835131 1736733016) = (word 958262889 356713730 1766044611 1612291509 584545330 1936798622 789013318 1477138523) := by
@@ -410,11 +670,39 @@ theorem SecondEncoder07N1_1Join : (word 958262889 356713730 1766044611 161229150
   · exact (ZMod.intCast_eq_intCast_iff' (880217535303588601) 1699048791 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (997367163206079878) 758664659 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N1_1 : naturalEval (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩) (word 2049517551 0 0 0 0 0 0 0) = (word 1701864250 1020891187 1796423286 708171164 1239599951 1016769514 1699048791 758664659) := by
-  rw [natural_eval_four,SecondEncoder07Double2,SecondEncoder07Twice2]
-  rw [show naturalEval (laneCoefficients 4 0 (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 1037512134 1577468206 293864236 226669468 778506498 2032995726 732755337 205363827) from SecondEncoder07N2_1]
-  rw [show naturalEval (laneCoefficients 4 1 (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 90520778 1590104459 2026694207 346204169 1591109731 38166539 1474835131 1736733016) from SecondEncoder07N2_5]
-  rw [show naturalEval (laneCoefficients 4 2 (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 1055565895 1910141660 797664228 151078783 251322724 79511028 1634730419 1284371330) from SecondEncoder07N2_9]
-  rw [show naturalEval (laneCoefficients 4 3 (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 687124167 1608956662 186842824 1013890070 1670248708 963290689 307823021 70094599) from SecondEncoder07N2_13]
+  rw [natural_eval_four (n := 4),SecondEncoder07Double2,SecondEncoder07Twice2]
+  have hl0 : laneCoefficients 4 0 (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨1+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 1+4*(4*j.val+0) = 1+16*j.val
+    omega
+  rw [hl0]
+  rw [SecondEncoder07N2_1]
+  have hl1 : laneCoefficients 4 1 (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨5+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 1+4*(4*j.val+1) = 5+16*j.val
+    omega
+  rw [hl1]
+  rw [SecondEncoder07N2_5]
+  have hl2 : laneCoefficients 4 2 (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨9+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 1+4*(4*j.val+2) = 9+16*j.val
+    omega
+  rw [hl2]
+  rw [SecondEncoder07N2_9]
+  have hl3 : laneCoefficients 4 3 (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨13+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 1+4*(4*j.val+3) = 13+16*j.val
+    omega
+  rw [hl3]
+  rw [SecondEncoder07N2_13]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 582903033 0 0 0 0 0 0 0)*b) SecondEncoder07N1_1Even SecondEncoder07N1_1Odd) SecondEncoder07N1_1Join
 theorem SecondEncoder07N2_2Even : (word 1880912690 660280061 1186833777 297197628 922682951 1337023565 545965685 366803473) + (word 1841002001 0 0 0 0 0 0 0) * (word 1211672466 2007098220 1990770429 1774169198 175930457 1287461035 641631008 1061682432) = (word 682419194 979502511 293825757 367927281 227847070 659635125 72055257 2105721357) := by
   ext <;> norm_num [word,wideU,qm31R]
@@ -447,10 +735,38 @@ theorem SecondEncoder07N2_2Join : (word 682419194 979502511 293825757 367927281 
   · exact (ZMod.intCast_eq_intCast_iff' (528113867245870994) 818829593 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (642248982851229780) 570920044 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_2 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 1974714904 1250884759 1328084087 1745707444 1255574463 1125022436 818829593 570920044) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨2+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 2+16*(4*j.val+0) = 2+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨18+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 2+16*(4*j.val+1) = 18+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨34+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 2+16*(4*j.val+2) = 34+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨50+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 2+16*(4*j.val+3) = 50+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_2Even SecondEncoder07N2_2Odd) SecondEncoder07N2_2Join
 theorem SecondEncoder07N2_6Even : (word 1734560868 546381972 1639882131 1252371562 893595628 1094481224 76206554 443509071) + (word 1841002001 0 0 0 0 0 0 0) * (word 1400394723 422684986 1748176610 103254916 107062810 1179612014 1103261431 804441243) = (word 510342832 366299476 1214831607 273119344 281392036 1868068047 1936124789 1362259143) := by
@@ -484,10 +800,38 @@ theorem SecondEncoder07N2_6Join : (word 510342832 366299476 1214831607 273119344
   · exact (ZMod.intCast_eq_intCast_iff' (177881851153239551) 1793735474 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (51677820440713904) 865192984 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_6 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 942141586 1152298843 1572339684 805278510 1133203771 1919544749 1793735474 865192984) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨6+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 6+16*(4*j.val+0) = 6+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨22+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 6+16*(4*j.val+1) = 22+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨38+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 6+16*(4*j.val+2) = 38+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨54+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 6+16*(4*j.val+3) = 54+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_6Even SecondEncoder07N2_6Odd) SecondEncoder07N2_6Join
 theorem SecondEncoder07N2_10Even : (word 81466254 1563301421 217830750 1781109876 1736384049 144298571 839653157 1077327547) + (word 1841002001 0 0 0 0 0 0 0) * (word 1077550674 1865434086 1617690904 189370635 1377716938 1338708756 227398819 1443889058) = (word 1504080120 1694666072 333064095 1050506646 1005535564 669325606 1042938048 1446577903) := by
@@ -521,10 +865,38 @@ theorem SecondEncoder07N2_10Join : (word 1504080120 1694666072 333064095 1050506
   · exact (ZMod.intCast_eq_intCast_iff' (94319313944354675) 364563784 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (254874498072423097) 1996269755 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_10 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 2055929217 1832324439 501514116 721324438 365497557 1475480485 364563784 1996269755) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨10+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 10+16*(4*j.val+0) = 10+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨26+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 10+16*(4*j.val+1) = 26+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨42+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 10+16*(4*j.val+2) = 42+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨58+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 10+16*(4*j.val+3) = 58+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_10Even SecondEncoder07N2_10Odd) SecondEncoder07N2_10Join
 theorem SecondEncoder07N2_14Even : (word 957752921 125264841 891846573 610486465 2109076135 49218582 372688874 8561597) + (word 1841002001 0 0 0 0 0 0 0) * (word 1004505928 1022597149 1565631316 1432639353 1457205385 158525068 1613242693 976766208) = (word 1443734156 103911256 1798914223 1140219811 1579953516 640846409 2030881574 1727424359) := by
@@ -558,10 +930,38 @@ theorem SecondEncoder07N2_14Join : (word 1443734156 103911256 1798914223 1140219
   · exact (ZMod.intCast_eq_intCast_iff' (1823433975363718) 1315728724 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (23400020003608179) 951294678 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_14 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 984892322 341375601 2079187816 1453307564 1207849312 2011916689 1315728724 951294678) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨14+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 14+16*(4*j.val+0) = 14+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨30+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 14+16*(4*j.val+1) = 30+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨46+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 14+16*(4*j.val+2) = 46+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨62+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 14+16*(4*j.val+3) = 62+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_14Even SecondEncoder07N2_14Odd) SecondEncoder07N2_14Join
 theorem SecondEncoder07N1_2Even : (word 1974714904 1250884759 1328084087 1745707444 1255574463 1125022436 818829593 570920044) + (word 2049517551 0 0 0 0 0 0 0) * (word 942141586 1152298843 1572339684 805278510 1133203771 1919544749 1793735474 865192984) = (word 1235073026 997925905 1390549094 1396757189 1949360115 655325841 1703664533 1313622565) := by
@@ -595,11 +995,39 @@ theorem SecondEncoder07N1_2Join : (word 1235073026 997925905 1390549094 13967571
   · exact (ZMod.intCast_eq_intCast_iff' (380530159899503576) 431079468 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (641940695079322855) 1256409145 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N1_2 : naturalEval (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩) (word 2049517551 0 0 0 0 0 0 0) = (word 1689201558 138373461 1472845727 1301939865 1995256462 1545545998 431079468 1256409145) := by
-  rw [natural_eval_four,SecondEncoder07Double2,SecondEncoder07Twice2]
-  rw [show naturalEval (laneCoefficients 4 0 (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 1974714904 1250884759 1328084087 1745707444 1255574463 1125022436 818829593 570920044) from SecondEncoder07N2_2]
-  rw [show naturalEval (laneCoefficients 4 1 (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 942141586 1152298843 1572339684 805278510 1133203771 1919544749 1793735474 865192984) from SecondEncoder07N2_6]
-  rw [show naturalEval (laneCoefficients 4 2 (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 2055929217 1832324439 501514116 721324438 365497557 1475480485 364563784 1996269755) from SecondEncoder07N2_10]
-  rw [show naturalEval (laneCoefficients 4 3 (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 984892322 341375601 2079187816 1453307564 1207849312 2011916689 1315728724 951294678) from SecondEncoder07N2_14]
+  rw [natural_eval_four (n := 4),SecondEncoder07Double2,SecondEncoder07Twice2]
+  have hl0 : laneCoefficients 4 0 (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨2+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 2+4*(4*j.val+0) = 2+16*j.val
+    omega
+  rw [hl0]
+  rw [SecondEncoder07N2_2]
+  have hl1 : laneCoefficients 4 1 (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨6+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 2+4*(4*j.val+1) = 6+16*j.val
+    omega
+  rw [hl1]
+  rw [SecondEncoder07N2_6]
+  have hl2 : laneCoefficients 4 2 (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨10+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 2+4*(4*j.val+2) = 10+16*j.val
+    omega
+  rw [hl2]
+  rw [SecondEncoder07N2_10]
+  have hl3 : laneCoefficients 4 3 (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨14+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 2+4*(4*j.val+3) = 14+16*j.val
+    omega
+  rw [hl3]
+  rw [SecondEncoder07N2_14]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 582903033 0 0 0 0 0 0 0)*b) SecondEncoder07N1_2Even SecondEncoder07N1_2Odd) SecondEncoder07N1_2Join
 theorem SecondEncoder07N2_3Even : (word 1362666293 911857269 1552563394 149296628 952313246 2120128743 646266367 770823197) + (word 1841002001 0 0 0 0 0 0 0) * (word 756028143 1888813554 1972575303 2070576874 666077865 1433541773 1072857355 967758545) = (word 1983561280 896420025 1107316461 305385214 2115324374 1901775899 1442188002 1155040289) := by
   ext <;> norm_num [word,wideU,qm31R]
@@ -632,10 +1060,38 @@ theorem SecondEncoder07N2_3Join : (word 1983561280 896420025 1107316461 30538521
   · exact (ZMod.intCast_eq_intCast_iff' (103537715066894492) 1514841757 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (590763081742009994) 571172435 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_3 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 873373379 1030164624 1512430954 1837193538 1395697937 1263628178 1514841757 571172435) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨3+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 3+16*(4*j.val+0) = 3+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨19+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 3+16*(4*j.val+1) = 19+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨35+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 3+16*(4*j.val+2) = 35+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨51+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 3+16*(4*j.val+3) = 51+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_3Even SecondEncoder07N2_3Odd) SecondEncoder07N2_3Join
 theorem SecondEncoder07N2_7Even : (word 569767527 1427717573 1504072235 766459532 1136083084 527494939 376967863 1273957856) + (word 1841002001 0 0 0 0 0 0 0) * (word 1353093512 731853579 67160740 1619860889 236269217 1263539210 832904608 769335086) = (word 1066812954 966862793 1482025080 960187938 525023458 786259275 1820727957 1539642599) := by
@@ -669,10 +1125,38 @@ theorem SecondEncoder07N2_7Join : (word 1066812954 966862793 1482025080 96018793
   · exact (ZMod.intCast_eq_intCast_iff' (58706858344919320) 522736703 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (295249072980672795) 997761034 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_7 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 1905660151 685792312 1116165661 1363646386 1750066232 22251841 522736703 997761034) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨7+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 7+16*(4*j.val+0) = 7+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨23+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 7+16*(4*j.val+1) = 23+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨39+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 7+16*(4*j.val+2) = 39+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨55+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 7+16*(4*j.val+3) = 55+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_7Even SecondEncoder07N2_7Odd) SecondEncoder07N2_7Join
 theorem SecondEncoder07N2_11Even : (word 1706684148 921988922 1154085551 662839737 1908473997 360723301 765506805 1449232563) + (word 1841002001 0 0 0 0 0 0 0) * (word 1339962493 1073833835 520806336 1910940601 598849932 1244099351 2020040453 2037057138) = (word 1953774144 1841270397 595724158 1175617137 2146597228 1300931574 1126805321 1657960477) := by
@@ -706,10 +1190,38 @@ theorem SecondEncoder07N2_11Join : (word 1953774144 1841270397 595724158 1175617
   · exact (ZMod.intCast_eq_intCast_iff' (615921354369079612) 1909947302 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (568023413049988965) 1857496054 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_11 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 418767221 255840282 544400886 452023733 1649998970 1221138123 1909947302 1857496054) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨11+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 11+16*(4*j.val+0) = 11+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨27+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 11+16*(4*j.val+1) = 27+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨43+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 11+16*(4*j.val+2) = 43+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨59+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 11+16*(4*j.val+3) = 59+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_11Even SecondEncoder07N2_11Odd) SecondEncoder07N2_11Join
 theorem SecondEncoder07N2_15Even : (word 1739234899 1697759587 959978287 1273913376 1086921205 2138272825 1925879882 1533915518) + (word 1841002001 0 0 0 0 0 0 0) * (word 1773492390 1851153202 1624910221 909678176 2081799927 1049870639 1464528567 94345376) = (word 1299399496 1293155662 1826781949 1637627197 403562805 407464560 1582265271 1829943407) := by
@@ -743,10 +1255,38 @@ theorem SecondEncoder07N2_15Join : (word 1299399496 1293155662 1826781949 163762
   · exact (ZMod.intCast_eq_intCast_iff' (22130496593348556) 1153664751 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (389055410245111911) 543619090 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N2_15 : naturalEval (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) (word 1841002001 0 0 0 0 0 0 0) = (word 1757459636 1542362885 63207834 1925661137 1889804723 269947636 1153664751 543619090) := by
-  rw [natural_eval_four,SecondEncoder07Double4,SecondEncoder07Twice4]
+  rw [natural_eval_four (n := 1),SecondEncoder07Double4,SecondEncoder07Twice4]
+  have hl0 : laneCoefficients 1 0 (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨15+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 15+16*(4*j.val+0) = 15+64*j.val
+    omega
+  rw [hl0]
   rw [natural_eval_one]
+  have hl1 : laneCoefficients 1 1 (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨31+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 15+16*(4*j.val+1) = 31+64*j.val
+    omega
+  rw [hl1]
   rw [natural_eval_one]
+  have hl2 : laneCoefficients 1 2 (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨47+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 15+16*(4*j.val+2) = 47+64*j.val
+    omega
+  rw [hl2]
   rw [natural_eval_one]
+  have hl3 : laneCoefficients 1 3 (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) = (fun j : Fin 1 => FinalMessageValues ⟨63+64*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 15+16*(4*j.val+3) = 63+64*j.val
+    omega
+  rw [hl3]
   rw [natural_eval_one]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 381159811 0 0 0 0 0 0 0)*b) SecondEncoder07N2_15Even SecondEncoder07N2_15Odd) SecondEncoder07N2_15Join
 theorem SecondEncoder07N1_3Even : (word 873373379 1030164624 1512430954 1837193538 1395697937 1263628178 1514841757 571172435) + (word 2049517551 0 0 0 0 0 0 0) * (word 1905660151 685792312 1116165661 1363646386 1750066232 22251841 522736703 997761034) = (word 1974772745 820292956 1891700652 612922705 34664706 954500671 932862814 644246884) := by
@@ -780,11 +1320,39 @@ theorem SecondEncoder07N1_3Join : (word 1974772745 820292956 1891700652 61292270
   · exact (ZMod.intCast_eq_intCast_iff' (487459363915283215) 35870330 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (747597713909909065) 20874907 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N1_3 : naturalEval (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩) (word 2049517551 0 0 0 0 0 0 0) = (word 325713475 1795100407 1113915530 2135172739 437527293 1056495763 35870330 20874907) := by
-  rw [natural_eval_four,SecondEncoder07Double2,SecondEncoder07Twice2]
-  rw [show naturalEval (laneCoefficients 4 0 (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 873373379 1030164624 1512430954 1837193538 1395697937 1263628178 1514841757 571172435) from SecondEncoder07N2_3]
-  rw [show naturalEval (laneCoefficients 4 1 (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 1905660151 685792312 1116165661 1363646386 1750066232 22251841 522736703 997761034) from SecondEncoder07N2_7]
-  rw [show naturalEval (laneCoefficients 4 2 (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 418767221 255840282 544400886 452023733 1649998970 1221138123 1909947302 1857496054) from SecondEncoder07N2_11]
-  rw [show naturalEval (laneCoefficients 4 3 (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩)) (word 1841002001 0 0 0 0 0 0 0) = (word 1757459636 1542362885 63207834 1925661137 1889804723 269947636 1153664751 543619090) from SecondEncoder07N2_15]
+  rw [natural_eval_four (n := 4),SecondEncoder07Double2,SecondEncoder07Twice2]
+  have hl0 : laneCoefficients 4 0 (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨3+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 3+4*(4*j.val+0) = 3+16*j.val
+    omega
+  rw [hl0]
+  rw [SecondEncoder07N2_3]
+  have hl1 : laneCoefficients 4 1 (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨7+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 3+4*(4*j.val+1) = 7+16*j.val
+    omega
+  rw [hl1]
+  rw [SecondEncoder07N2_7]
+  have hl2 : laneCoefficients 4 2 (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨11+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 3+4*(4*j.val+2) = 11+16*j.val
+    omega
+  rw [hl2]
+  rw [SecondEncoder07N2_11]
+  have hl3 : laneCoefficients 4 3 (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩) = (fun j : Fin 4 => FinalMessageValues ⟨15+16*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 3+4*(4*j.val+3) = 15+16*j.val
+    omega
+  rw [hl3]
+  rw [SecondEncoder07N2_15]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 582903033 0 0 0 0 0 0 0)*b) SecondEncoder07N1_3Even SecondEncoder07N1_3Odd) SecondEncoder07N1_3Join
 theorem SecondEncoder07N0_0Even : (word 655791987 444249243 1162525558 410457254 436660589 180307426 290651247 2095379879) + (word 2113679202 0 0 0 0 0 0 0) * (word 1701864250 1020891187 1796423286 708171164 1239599951 1016769514 1699048791 758664659) = (word 21222751 1817550541 1319898920 1046887061 61426449 1535344202 357245873 1911722244) := by
   ext <;> norm_num [word,wideU,qm31R]
@@ -817,16 +1385,44 @@ theorem SecondEncoder07N0_0Join : (word 21222751 1817550541 1319898920 104688706
   · exact (ZMod.intCast_eq_intCast_iff' (27231072572986145) 676483113 2147483647).mpr (by norm_num)
   · exact (ZMod.intCast_eq_intCast_iff' (108108100846692777) 927944998 2147483647).mpr (by norm_num)
 theorem SecondEncoder07N0_0 : naturalEval (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩) (word 2113679202 0 0 0 0 0 0 0) = (word 339883781 263221736 1029043887 395866124 970200055 2008268271 676483113 927944998) := by
-  rw [natural_eval_four,SecondEncoder07Double0,SecondEncoder07Twice0]
-  rw [show naturalEval (laneCoefficients 16 0 (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩)) (word 2049517551 0 0 0 0 0 0 0) = (word 655791987 444249243 1162525558 410457254 436660589 180307426 290651247 2095379879) from SecondEncoder07N1_0]
-  rw [show naturalEval (laneCoefficients 16 1 (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩)) (word 2049517551 0 0 0 0 0 0 0) = (word 1701864250 1020891187 1796423286 708171164 1239599951 1016769514 1699048791 758664659) from SecondEncoder07N1_1]
-  rw [show naturalEval (laneCoefficients 16 2 (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩)) (word 2049517551 0 0 0 0 0 0 0) = (word 1689201558 138373461 1472845727 1301939865 1995256462 1545545998 431079468 1256409145) from SecondEncoder07N1_2]
-  rw [show naturalEval (laneCoefficients 16 3 (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩)) (word 2049517551 0 0 0 0 0 0 0) = (word 325713475 1795100407 1113915530 2135172739 437527293 1056495763 35870330 20874907) from SecondEncoder07N1_3]
+  rw [natural_eval_four (n := 16),SecondEncoder07Double0,SecondEncoder07Twice0]
+  have hl0 : laneCoefficients 16 0 (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩) = (fun j : Fin 16 => FinalMessageValues ⟨0+4*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+1*(4*j.val+0) = 0+4*j.val
+    omega
+  rw [hl0]
+  rw [SecondEncoder07N1_0]
+  have hl1 : laneCoefficients 16 1 (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩) = (fun j : Fin 16 => FinalMessageValues ⟨1+4*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+1*(4*j.val+1) = 1+4*j.val
+    omega
+  rw [hl1]
+  rw [SecondEncoder07N1_1]
+  have hl2 : laneCoefficients 16 2 (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩) = (fun j : Fin 16 => FinalMessageValues ⟨2+4*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+1*(4*j.val+2) = 2+4*j.val
+    omega
+  rw [hl2]
+  rw [SecondEncoder07N1_2]
+  have hl3 : laneCoefficients 16 3 (fun j : Fin 64 => FinalMessageValues ⟨0+1*j.val,by omega⟩) = (fun j : Fin 16 => FinalMessageValues ⟨3+4*j.val,by omega⟩) := by
+    funext j
+    apply congrArg FinalMessageValues
+    apply Fin.ext
+    change 0+1*(4*j.val+3) = 3+4*j.val
+    omega
+  rw [hl3]
+  rw [SecondEncoder07N1_3]
   exact Eq.trans (congrArg₂ (fun a b : WideExact => a + (word 57359829 0 0 0 0 0 0 0)*b) SecondEncoder07N0_0Even SecondEncoder07N0_0Odd) SecondEncoder07N0_0Join
 theorem SecondEncoder07Actual : ConcreteProjection.secondEncoder FinalMessageValues
     (parentIndex (pinnedQueries ⟨7,by omega⟩)) = Second07Value := by
   unfold ConcreteProjection.secondEncoder
-  change naturalEval FinalMessageValues (algebraMap (ZMod P) WideExact (AspisV5FriReleasedLineGeometry.storedLine16X ⟨50701,by omega⟩)) = _
+  change naturalEval FinalMessageValues (algebraMap (ZMod AspisCircleGroupOrder.P) WideExact (AspisV5FriReleasedLineGeometry.storedLine16X ⟨50701,by omega⟩)) = _
   rw [SecondEncoder07X]
   exact SecondEncoder07N0_0
 #print axioms SecondEncoder07X
