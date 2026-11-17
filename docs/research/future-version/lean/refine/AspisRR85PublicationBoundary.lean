@@ -86,10 +86,12 @@ theorem pair_valid (x : Public) (t : Tree) (l m : Leaf) (root : State)
     simp [receivedAt,pairRun,SEvent.erase,PVSim.Round23.step,readOne,eventReads,
       Provenance.empty,Repaired.frameAddress,Repaired.completeEntry,
       TreeBuild.root,Leaf.address] at leftNode rightNode ⊢
+    simp only [leftNode,rightNode,ite_false,Option.getD_none]
   · exact ⟨rfl,leftRoot,leftPosition,l.label,false,false,(l.label,[]),rfl,rfl⟩
   · refine ⟨sameId,rightRoot,rightPosition,m.label,false,false,(m.label,[]),rfl,?_⟩
     simp [receivedAt,pairRun,SEvent.erase,PVSim.Round23.step,readOne,eventReads,
       Provenance.empty,Repaired.frameAddress,Repaired.completeEntry,Leaf.address] at different ⊢
+    simp only [different,ite_false,Option.getD_none]
 
 /-- The fixed drawn observer treats the first LEAF answer as a root. This
 holds at every leaf width, including every Round84 source-shaped leaf. -/
@@ -119,13 +121,10 @@ theorem pair_fails_roots_body (x : Public) (t : Tree) (l m : Leaf) (root : State
       | zero => simp [pairRun,SRun.eventAt] at hit
       | succ done => cases done with
         | zero =>
-          have eq : root = l.label := by
-            simpa only [pairRun,SRun.eventAt,List.getElem?_cons_succ,
-              List.getElem?_cons_zero,Option.map_some,Option.some.injEq] using (congrArg
-              (fun e => e.map (fun e => match e with
-                | .treeBuilt _ _ _ _ r => r
-                | _ => root)) hit)
-          exact different eq.symm
+          have eq : l.instanceId = id ∧ t = u ∧ 1 = height ∧ 2 = event ∧
+              root = l.label := by
+            simpa [pairRun,SRun.eventAt] using hit
+          exact different eq.2.2.2.2.symm
         | succ done => simp [pairRun,SRun.eventAt] at hit
 
 #print axioms public_binding_length
