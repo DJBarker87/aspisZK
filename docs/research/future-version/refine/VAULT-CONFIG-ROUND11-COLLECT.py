@@ -97,4 +97,4 @@ sources['read_date']='2026-11-17'
 sources['round11_notes']['mint_none']='Existing initialized mint: process_set_authority FreezeAccount at processor.rs:493-508 cannot re-enable None; history persistence proved in mint_none_persists11.'
 sources['pool_cpi_gate']={'pin':'25693841f3e','source':'programs/aspis-pool/src/processor.rs','sha256':sha(git('show','25693841f3e:programs/aspis-pool/src/processor.rs')),'lines':'1098 and 1243-1264','trust_rows':['RuntimeStackHeight (Pool trust map row 66)','SdkConstant (Pool trust map row 30)']}
 (O/'VAULT-CONFIG-ROUND11-SOURCES.json').write_text(json.dumps(sources,indent=2)+'\n')
-print(json.dumps({'finals':[(x['module'],x['exit']) for x in finals],'axioms':sets,'lane_bytes':d['lane_bytes']},indent=2))
+print(json.dumps({'finals':[(x['module'],x['exit']) for x in finals],'axiom_audits':len(sets),'external_axioms':len(used),'lane_bytes':d['lane_bytes']},indent=2))
