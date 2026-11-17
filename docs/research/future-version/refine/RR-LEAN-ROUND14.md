@@ -891,3 +891,202 @@ Status: target not yet established.
 Accepted as partial progress. Proved: a partial corrected-L1 result. First-row transcript merging from different public bytes or roots implies the existing collision event, and its union with the earlier collision subevents is bounded by one explicit 6(Q_H+Q_S+1111)²/2^256. review_landing.py at f6f9713a616: 2/2 clean. Open: the full simulator separation (every relevant S decoder start attached to its origin in the complete log), the capMax split and the mixed fresh-root KS bound. These need the concrete S6' grammar/provider and the programmed-oracle law, both pending on the privacy side (conformance note, pending rows). Q_H ≥ Q_P·c remains required.
 Next (round 16): complete-log origin attachment for every relevant S decoder start, under S6' as a named hypothesis, then the capMax split.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 16 — complete-log address attachment; state-origin provider remains open
+
+Merged origin/future-version first, fast-forward 44e44ced7ea to
+9b06dfc8d7f1fdfe32c50f5687ed0bb695d58058. OLD environment of record, with
+corrected bind objects before environment/model/emission objects, unchanged
+from accepted round 15. No Rust, emitted Lean, existing theorem or model was
+changed. This round is partial: **address-scope attachment is not input-state
+origin attachment**. None of tasks 1–3 or their Rust transport is claimed closed.
+
+### Exact claims and hypotheses
+
+New model-only module: lean/refine/AspisRRKSDomainOrigin.lean. Its complete
+source statements and definitions are reproduced below with all binders.
+
+- `call_address_origin`, line 16: every entry of a positive supported S call
+  belongs to that call's public-prefix list or its own build/draw footprint.
+  Hypotheses: the brief's named S6'; support membership and positive weight
+  (the domain explicitly quantified by S6'); entry membership (the selected
+  read). These are applications of the existing scope contract, not its
+  concrete source/provider instance. No condition on the adaptive final x*.
+- `complete_log_decoder_origin`, line 31: at any exact position in a supported
+  call, a start recognized by the actual decFinal at the chronological table
+  is retained at the same position in before ++ call.log ++ after and has
+  the preceding two-arm address classification. Hypotheses: same S6', support
+  and positivity; exact call-log decomposition (selects a position); decoder
+  success (selects a relevant start). T is arbitrary and the decoder uses
+  foldl put T (before ++ pre), retaining cached queries and all prefix work.
+  Decoder success is retained, not derived. This is a list attachment result:
+  neither a concrete run/provider decomposition nor equality of h.table with
+  a reached execution table is proved or assumed. No acceptance premise.
+- `programmed_address_origin`, line 60: every S2-programmed pair occurs in
+  this call's original log and the complete concatenation, with the same
+  address classification. Hypotheses: S6', the existing S2 spec contract,
+  positive supported call, programmed-list membership. S2 is named by the
+  brief's existing simulator contracts; it is used only for log inclusion,
+  never as a uniform distribution or independence assertion.
+
+No hypothesis asserts separation, collision containment, a KS estimate, an
+origin-producing hash read, or the desired capMax split. No contract, axiom,
+structure/class carrying a security conclusion, or simulator instance added.
+
+### Validation run and reused evidence
+
+One smallest-module compile and its three #print axioms commands ran:
+`RR16-origin-1`, target AspisRRKSDomainOrigin, exit 0, wall 0:04.84,
+peak RSS 4396572 KiB, swaps 0. MemoryHigh 6 GiB, MemoryMax 8 GiB,
+MemorySwapMax 0, HOLD absent at launch; slot admission and cgroup receipts
+retained. All three printed axiom sets are exactly
+[propext, Classical.choice, Quot.sound]; no emitted external appears.
+Source SHA256: 42e32c337d13f3bf375d34a9dff1dbc10cc38b375932bc7cc42683298cac0b7c.
+Source revision at compile: 9b06dfc8d7f1fdfe32c50f5687ed0bb695d58058
+plus the source identified by that SHA256. Exact command, LEAN_PATH, wrapper,
+exit, resource data and complete theorem/axiom output are in
+RR-LEAN-ROUND16-RECEIPTS.json. RR-LEAN-ROUND16-ENV.json records the pinned
+four-source check, source-matched reusable lane overlay and lane footprint.
+No failed compile, unchanged regression, package build, Rust/Aeneas replay or
+complete manifest replay was run. This is not a formal release result.
+
+### Remaining blocker and next concrete deliverable
+
+S6' at AspisRRTightScope.lean:34 says only that av.1 belongs to
+pubPrefix x draws.pubData ++ build x draws. It does not state the byte
+constructors generating build, attach drawn labels/roots to their producing
+reads, or identify an earlier producer for the leading 32-byte state of a
+decoder start. The module's existing comment explicitly leaves that concrete
+source grammar/provenance open. Searches of the merged Lean sources found
+only the parameterized S6', not a concrete simulator/provider instance.
+The two scope arms established here cannot be promoted to hash-output origin
+uniqueness or off-Coll separation. Round 15's equal_output_origin needs TWO
+recorded hash outputs; S6' membership supplies neither upstream origin.
+Its two-read prefix result cannot silently cover all later decoder starts.
+
+Next deliverable is the concrete call-local frame grammar and chronological
+provider attaching EVERY relevant decoder start to its publicInit/row chain
+or its own root/label production in the completed log. It must include cached
+and rejected work and the exact final-transcript selection after x* exists.
+Then backtracking off the existing total-log Coll can justify the S charge
+restriction. The programmed-oracle law remains independently required before
+transporting a uniform lazyMean estimate to the mixed simulator experiment.
+Adding a premise directly asserting that separation or KS estimate would not
+close either obligation under the proof rules.
+
+Accordingly no actual per-query capMax split, mixed (KSFail AND fresh roots)
+bound, reuse-envelope composition or Rust endpoint transport is established.
+The original rust_failure_bound_oca(_six), verifier 1111/verifierCharge40 and
+Q_H >= Q_P*c requirement remain unchanged. Round 15's one collision charge
+6*(Q_H+Q_S+1111)^2/2^256 is reused only in its proved scope; no extra collision
+term or preselected final domain is introduced. The future assembly retains
+m=88 original indices: this conservatively upper-bounds the at most 66 opened
+points per call from S2+. No assembly or numerical tightening occurred here.
+
+### Complete source statements
+
+```lean
+import AspisRRTightScope
+import AspisRRKSDomainBound
+
+/-! Call-local address provenance for every concrete decoder start, retaining
+its exact position in the complete log. This does not identify the hash read
+that produced a leading input state: S6' alone specifies address membership. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.KSDomain
+open AspisRR.ReadScope
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8PairedCommitment
+
+/-- Every S entry, including cached reads and rejected work, belongs to one
+of THIS call's two scope arms. No final statement has been selected here. -/
+theorem call_address_origin (S : Simulator)
+    (pubPrefix : Public → CallPublic → List Bytes)
+    (build : Public → Draws → List Bytes)
+    (drawn : Public → History → CallRecord → Draws)
+    (hs : S6' S pubPrefix build drawn)
+    (x : Public) (h : History) (ow : CallRecord × ℚ)
+    (supported : ow ∈ S x h) (positive : 0 < ow.2)
+    (av : Bytes × State) (entry : av ∈ ow.1.log) :
+    av.1 ∈ pubPrefix x (drawn x h ow.1).pubData ∨
+      av.1 ∈ build x (drawn x h ow.1) := by
+  exact List.mem_append.mp (hs x h ow supported positive av entry)
+
+/-- Bind the actual decoder's chronological table to an exact log position.
+The table includes all preceding A/S/materialization entries. Neither an
+empty-table decoder nor an isolated-call decoder is substituted for it. -/
+theorem complete_log_decoder_origin (S : Simulator)
+    (pubPrefix : Public → CallPublic → List Bytes)
+    (build : Public → Draws → List Bytes)
+    (drawn : Public → History → CallRecord → Draws)
+    (hs : S6' S pubPrefix build drawn)
+    (x : Public) (h : History) (ow : CallRecord × ℚ)
+    (supported : ow ∈ S x h) (positive : 0 < ow.2)
+    (before pre post after : List (Bytes × State)) (av : Bytes × State)
+    (position : ow.1.log = pre ++ av :: post)
+    (T : Table Bytes State)
+    (decoded : AspisRows40.FinalStarts.decFinal av.1
+      ((before ++ pre).foldl (fun tab q => put tab q.1 q.2) T) ≠ none) :
+    (before ++ ow.1.log ++ after = (before ++ pre) ++ av :: (post ++ after)) ∧
+    av ∈ before ++ ow.1.log ++ after ∧
+    AspisRows40.FinalStarts.decFinal av.1
+      ((before ++ pre).foldl (fun tab q => put tab q.1 q.2) T) ≠ none ∧
+    (av.1 ∈ pubPrefix x (drawn x h ow.1).pubData ∨
+      av.1 ∈ build x (drawn x h ow.1)) := by
+  have entry : av ∈ ow.1.log := by
+    rw [position]
+    exact List.mem_append_right _ List.mem_cons_self
+  refine ⟨?_, ?_, decoded,
+    call_address_origin S pubPrefix build drawn hs x h ow supported positive av entry⟩
+  · simp only [position, List.append_assoc, List.cons_append]
+  · exact List.mem_append_left _ (List.mem_append_right _ entry)
+
+/-- Programming introduces no unlogged decoder origins under the existing
+S2 contract: its original occurrence remains in the call and complete log.
+No uniform law for programmed answers is inferred from this statement. -/
+theorem programmed_address_origin (S : Simulator)
+    (spec : Public → History → Law (List (Bytes × State)))
+    (pubPrefix : Public → CallPublic → List Bytes)
+    (build : Public → Draws → List Bytes)
+    (drawn : Public → History → CallRecord → Draws)
+    (hs : S6' S pubPrefix build drawn) (hs2 : S2 S spec)
+    (x : Public) (h : History) (ow : CallRecord × ℚ)
+    (supported : ow ∈ S x h) (positive : 0 < ow.2)
+    (before after : List (Bytes × State)) (av : Bytes × State)
+    (programmed : av ∈ ow.1.programmed) :
+    av ∈ ow.1.log ∧ av ∈ before ++ ow.1.log ++ after ∧
+    (av.1 ∈ pubPrefix x (drawn x h ow.1).pubData ∨
+      av.1 ∈ build x (drawn x h ow.1)) := by
+  have entry := (((hs2 x h).2 ow supported positive).2 av programmed).1
+  exact ⟨entry, List.mem_append_left _ (List.mem_append_right _ entry),
+    call_address_origin S pubPrefix build drawn hs x h ow supported positive av entry⟩
+
+#check @call_address_origin
+#print axioms call_address_origin
+#check @complete_log_decoder_origin
+#print axioms complete_log_decoder_origin
+#check @programmed_address_origin
+#print axioms programmed_address_origin
+end AspisRR.KSDomain
+end
+```
+
+Status: target not yet established.
+
+### Round 16 landing review
+
+review_landing.py HEAD origin/future-version at 9f9597d8cec passed, exit 0:
+one of one new Lean files has a hash-matched clean exit-0 compile, corrected
+bind objects first, no admissions or raised limits, and only the three
+accepted axioms. Exact output is in RR-LEAN-ROUND16-LANDING.json. The only
+non-add change is this requested record append. This evidence-only follow-up
+changes no Lean source and does not rerun compilation or regression.
+Status: target not yet established.
+
+## Lead review of round 16 (zk-11, 17 November 2026)
+
+Accepted as partial progress. Proved: S6' address-scope attachment for decoder starts at exact complete-log positions, and S2 programmed-entry attachment. review_landing.py at 42774be634b: 1/1 clean. The S6' text (AspisRRTightScope.lean:13-38) has been sent verbatim to the privacy lead, so their conformance proof discharges exactly this Prop.
+Assessment. The remaining RR steps (state-producing origins, full separation, the capMax split, the mixed fresh-root bound, reuse composition, Rust transport) are now blocked mainly on privacy-side items: the concrete grammar/provider and the programmed-oracle (conditional table) law. Round 17 states those remaining privacy-side obligations as exact Lean Props (ChronologicalProvider, ConditionalTableLaw and any other the chain consumes), each in one small module, so the two sides agree on one text. It also proves everything that follows from them, conditionally.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
