@@ -92,9 +92,9 @@ theorem unsigned_ledger16 (pool token key : solana_pubkey.Pubkey) (r : Receipt1)
   have accounting := movement_accounting4 pool token key r op program decoded
   have raw := effect_ledger3 op key b a effect
   have d : (contribution4 pool token key r).1 = 0 := by
-    cases op <;> simp [contribution4,decodedFlow4,decoded,program,noPool]
+    cases op <;> simp [contribution4,decodedFlow4,decoded,program,noPool] <;> split_ifs <;> rfl
   have w : (contribution4 pool token key r).2.1 = 0 := by
-    cases op <;> simp [contribution4,decodedFlow4,decoded,program,noPool]
+    cases op <;> simp [contribution4,decodedFlow4,decoded,program,noPool] <;> split_ifs <;> rfl
   exact ⟨by omega,d,w,by omega⟩
 
 /-- Full non-Pool effective-tree accounting. Custody is proved along the
@@ -129,8 +129,11 @@ theorem nonPool_accounting16 (writes : Writes6) (exec : Exec6)
       simp only [custodyConfigurationBytes,owner,bytes]
     have state : stateByte11 (a key) = stateByte11 (b key) := by simp only [stateByte11,bytes]
     refine ⟨custody.trans entry,?_,?_,?_⟩
-    · unfold Live11 at *; rw [state]; exact live
-    · simp [scopedReceipts16,credits16,ledgerValue3,vaultAmount1,bytes,Execution21.pre,Execution21.post]
+    · change Live11 (a key)
+      change Live11 (b key) at live
+      unfold Live11 at *; rw [state]; exact live
+    · change ledgerValue3 (a key) = ledgerValue3 (b key) + 0
+      simp only [Nat.add_zero,ledgerValue3,vaultAmount1,bytes]
     · simp [scopedReceipts16]
   | seq a b ia ib =>
     have first := ia valid.1 domain.1 current ancestors rules.1 foreign noPool entry live
