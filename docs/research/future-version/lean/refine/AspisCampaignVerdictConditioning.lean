@@ -7,6 +7,7 @@ No conclusion about acceptance or extraction follows from these lemmas. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisCampaign.VerdictConditioning
+open FS
 open AspisV8PairedCommitment
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.AdaptiveFirstReadLaw
 open AspisV8R19.OracleResampling
