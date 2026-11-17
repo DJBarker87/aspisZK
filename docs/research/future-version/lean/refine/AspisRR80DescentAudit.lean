@@ -8,11 +8,12 @@ assumed by a security theorem here. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round80
-open FS FS2 AspisV8PairedCommitment AspisR1
+open FS FS2 FS2.Duplex AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open Round50
+attribute [local instance] Classical.propDecidable
 
 /-- Literal input of a build's owning root read. -/
 def buildAddress : {n : Nat} → TreeBuild n → Bytes
@@ -31,12 +32,14 @@ theorem build_recorded (H : Bytes → State) (x : Public) (h : History) (r : SRu
     cases b with
     | leaf j l =>
       obtain ⟨_,_,_,v,p,c,o,atEvent,received⟩ := valid
-      exact included.subset (by simpa only [buildAddress,TreeBuild.root,received] using
-        commit_logged x h r j t l v p c o atEvent)
+      have localRead := commit_logged x h r j t l v p c o atEvent
+      rw [received] at localRead
+      exact included.subset localRead
     | @node n j a b value =>
       obtain ⟨v,p,c,o,atEvent,received⟩ := valid.2.2.1
-      exact included.subset (by simpa only [buildAddress,TreeBuild.root,received] using
-        node_logged x h r j id t n i a.event b.event a.root b.root v p c o atEvent)
+      have localRead := node_logged x h r j id t n i a.event b.event a.root b.root v p c o atEvent
+      rw [received] at localRead
+      exact included.subset localRead
   exact ⟨logged,(consistent _ logged).symm⟩
 
 /-- Off the EXISTING Coll, every leaf in a positive-height honest tree was
@@ -77,12 +80,12 @@ theorem leaf_before_root {O : Type} (iv : State) (Q : Nat)
     rcases List.mem_append.mp member with ma | mb
     · have edge := childBefore a (2*i) valid.2.2.2.1 0 rfl
       rcases ia (2*i) valid.2.2.2.1 ma with eq | before
-      · exact Or.inr (eq ▸ edge)
-      · exact Or.inr (before_trans v.1 _ _ _ before edge)
+      · exact Or.inr (by rw [eq]; exact edge)
+      · exact Or.inr (before_trans v.1 before edge)
     · have edge := childBefore b (2*i+1) valid.2.2.2.2 1 rfl
       rcases ib (2*i+1) valid.2.2.2.2 mb with eq | before
-      · exact Or.inr (eq ▸ edge)
-      · exact Or.inr (before_trans v.1 _ _ _ before edge)
+      · exact Or.inr (by rw [eq]; exact edge)
+      · exact Or.inr (before_trans v.1 before edge)
 
 /-- Exact independence question for finite private tapes. note is the whole
 sampler tape projection; prover is the whole prover tape projection. This is
@@ -90,11 +93,11 @@ unconditional independence, NOT conditional entropy of salted addresses. -/
 def SamplerProverIndependent {Tape Note Prover : Type} [Fintype Tape]
     (note : Tape → Note) (prover : Tape → Prover) : Prop :=
   ∀ a b, AspisV8R19.OracleResampling.mean (fun t =>
-    AspisV8R19.UniformStateFirstHit.indicator (note t = a ∧ prover t = b)) =
+    if note t = a ∧ prover t = b then (1 : ℚ) else 0) =
     AspisV8R19.OracleResampling.mean (fun t =>
-      AspisV8R19.UniformStateFirstHit.indicator (note t = a)) *
+      if note t = a then (1 : ℚ) else 0) *
     AspisV8R19.OracleResampling.mean (fun t =>
-      AspisV8R19.UniformStateFirstHit.indicator (prover t = b))
+      if prover t = b then (1 : ℚ) else 0)
 
 /-- A sampler coin reveals nothing about a separate coordinate. -/
 theorem independence_satisfier :
@@ -102,7 +105,7 @@ theorem independence_satisfier :
   intro a b
   cases a <;> cases b <;>
     norm_num [AspisV8R19.OracleResampling.mean,
-      AspisV8R19.UniformStateFirstHit.indicator, Fintype.sum_prod_type,
+      Fintype.sum_prod_type,
       Fintype.sum_bool]
 
 /-- Merely naming two projections 'note' and 'prover' does not separate them. -/
@@ -111,7 +114,7 @@ theorem independence_violator :
   intro good
   have h := good false false
   norm_num [AspisV8R19.OracleResampling.mean,
-    AspisV8R19.UniformStateFirstHit.indicator, Fintype.sum_bool] at h
+    Fintype.sum_bool] at h
 
 /-- All existing H4 code clauses coexist with the violating coin projection.
 This is a premise diagnostic, not a nonempty-root/accepted counterexample. -/
