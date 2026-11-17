@@ -32,10 +32,8 @@ theorem pinned_payload_boundaries (view : LiteralOpeningView.View) :
   rw [PinnedYFromPayloads]
   constructor
   · rw [wide_polynomial_eval]
-    exact OpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul RoundPairing.quarter
-      ((OpeningPolynomialView.polynomial Opening0Coefficients).eval Opening0Point)).symm
-  · exact FirstOpeningBoundaryJoin.trans (HonestTowerOperations.wide_mul RoundPairing.quarter
-      (JointFunctionalBinding.claimedValue PinnedY PinnedC0 PinnedGamma PinnedKappa)).symm
+    exact OpeningBoundaryJoin
+  · exact FirstOpeningBoundaryJoin
 
 end ScalarBoundaries
 
