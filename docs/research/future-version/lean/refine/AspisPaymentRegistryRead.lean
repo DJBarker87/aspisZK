@@ -27,7 +27,7 @@ macro "registry_walk" : tactic => `(tactic|
       core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.result.Result.map_err,bind_ok])
-  | (progress simp only [core.result.Result.Insts.CoreOpsTry.branch,
+  | (simp only [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.result.Result.map_err,bind_ok,Aeneas.Std.uncurry] at h)
   | (solve | unfold registryEntryRead; refine ⟨_,_,_,_,?_,?_,?_,Or.inl ⟨_,?_,?_⟩⟩
@@ -52,7 +52,7 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
   | (solve | simp_all only [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.result.Result.map_err,bind_ok,Result.ok.injEq])
-  | (progress simp only [core.result.Result.Insts.CoreOpsTry.branch,
+  | (simp only [core.result.Result.Insts.CoreOpsTry.branch,
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
       core.result.Result.map_err,bind_ok] at h)
   | (obtain ⟨x,hx,h⟩ := bind_ok_inv _ _ _ h)
