@@ -69,11 +69,13 @@ theorem afterstate_encode_transport
     AspisX2.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1
       (poolPoolV1PairVerifiedAfterstateV1 a) = .ok (.Ok (afterstateWire a)) := by
   have hp := afterstate_validation_transport a hv
-  have he := afterstate_encode_wire a hv
+  have he := congrArg (mapDecoded id poolPoolV1PairVerifierTransportErrorV1)
+    (afterstate_encode_wire a hv)
   unfold AspisX1.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1 at he
   rewrite [hv] at he
   simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch,
-    verifier_digest_image,frontier_loop_agreement] at he
+    verifier_digest_image,frontier_loop_agreement,mapDecoded_outer,mapOuter_bind,mapOuter_ok,
+    mapInner,id_eq] at he
   unfold AspisX2.aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1
   rewrite [hp]
   simp only [Aeneas.Std.bind_ok,core.result.Result.Insts.CoreOpsTry.branch,
