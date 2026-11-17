@@ -120,24 +120,25 @@ fn admit_pair(public: &Path, kind: &str, round: usize) -> Vec<std::fs::File> {
         .unwrap()
         / 4
         + 1;
-    let log = public.join(format!("conditions-{kind}-{round}.jsonl"));
+    let attempt = std::env::var("ASPIS_BENCHMARK_ATTEMPT").unwrap();
+    let log = public.join(format!("conditions-{attempt}-{kind}-{round}.jsonl"));
+    // Reserve each idle slot while current jobs finish. They never need our
+    // locks to finish, so continuous new admissions cannot starve this window.
+    let mut slots: Vec<Option<std::fs::File>> = (0..4).map(|_| None).collect();
     loop {
-        let mut locks = Vec::new();
-        let mut free = true;
         for slot in 1..=4 {
-            if slot == own {
+            if slot == own || slots[slot - 1].is_some() {
                 continue;
             }
             let f = fs::OpenOptions::new()
                 .write(true)
                 .open(format!("{w}/lean.lock.{slot}"))
                 .unwrap();
-            if f.try_lock_exclusive().is_err() {
-                free = false;
-                break;
+            if f.try_lock_exclusive().is_ok() {
+                slots[slot - 1] = Some(f);
             }
-            locks.push(f);
         }
+        let free = slots.iter().filter(|f| f.is_some()).count() == 3;
         let result = std::process::Command::new("python3")
             .arg(std::env::var("ASPIS_PAIR_CONDITIONS").unwrap())
             .output()
@@ -152,9 +153,8 @@ fn admit_pair(public: &Path, kind: &str, round: usize) -> Vec<std::fs::File> {
         writeln!(file, "{v}").unwrap();
         file.sync_all().unwrap();
         if free && result.status.success() {
-            return locks;
+            return slots.into_iter().flatten().collect();
         }
-        drop(locks);
         std::thread::sleep(std::time::Duration::from_secs(20));
     }
 }
@@ -389,12 +389,23 @@ fn main() {
         let request_sha256 = hex(&Sha256::digest(
             encode_pool_v1_pair_forest_terminal_request_v1(&request).unwrap(),
         ));
-        if let Ok(reference)=std::env::var("ASPIS_SIZE_REFERENCE") {
-            let reference:Value=serde_json::from_slice(&fs::read(reference).unwrap()).unwrap();
-            let kind=if withdrawal {"withdrawal"}else{"transfer"};
-            for old in reference["pairs"].as_array().unwrap().iter().filter(|r|r["kind"]==kind) {
-                assert_eq!(old["compiled_public_sha256"].as_str(),Some(input_sha256.as_str()));
-                assert_eq!(old["request_sha256"].as_str(),Some(request_sha256.as_str()));
+        if let Ok(reference) = std::env::var("ASPIS_SIZE_REFERENCE") {
+            let reference: Value = serde_json::from_slice(&fs::read(reference).unwrap()).unwrap();
+            let kind = if withdrawal { "withdrawal" } else { "transfer" };
+            for old in reference["pairs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|r| r["kind"] == kind)
+            {
+                assert_eq!(
+                    old["compiled_public_sha256"].as_str(),
+                    Some(input_sha256.as_str())
+                );
+                assert_eq!(
+                    old["request_sha256"].as_str(),
+                    Some(request_sha256.as_str())
+                );
             }
         }
         for round in 0..5 {

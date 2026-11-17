@@ -47,3 +47,14 @@ restore an older nonce ledger. The benchmark still asserts the exact original
 WALLET-2 request/compiled-public hashes before either kind's calls. This is a
 startup correction, not a replacement of measured pairs. All rejected host
 admission snapshots are retained in conditions-*.jsonl.
+
+WALLET3-size-27 was stopped while still before pair 1 (zero calls/pairs; every
+admission snapshot refused). Existing lane jobs repeatedly handed off their
+slots, so the waiter could miss each short fully idle window. The reservation
+correction retains each free shared slot lock while already admitted jobs
+finish, then requires all three other locks and the unchanged host condition.
+It never signals or changes another lane's job. Only our exact paired child,
+identified inside our receipt's cgroup, received SIGTERM; the validator shut
+through its own trap. The stop record is premeasurement-stop-27.json.
+WALLET3-build-reserved-31 compiles this driver; WALLET3-size-32 is the first
+measured run. No measured pair was excluded, replaced or repeated.
