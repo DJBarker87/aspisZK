@@ -90,6 +90,23 @@ theorem ordinary_then_owning_read (x : Public) (s : Acc) (id : CommitmentId)
   exact (owning_cache_read x _ id t level index le re a b fallback _ p c o
     (events_preserve x _ _ _ between firstHit)).1
 
+/-- If an outside read first fills this address, a later owning build
+consumes that planted value. This is a deterministic cache fact, not the
+salt-guessing probability law. Freshness is the named first-definer case. -/
+theorem fresh_outside_then_owning_read (x : Public) (s : Acc)
+    (id : CommitmentId) (t : Tree) (level index le re : Nat)
+    (a b planted fallback : State) (p c : Bool) (o : State × List Bytes)
+    (between : List Event) (fresh : s.table (Fixed.nodeAddress a b) = none) :
+    let beforeOwner := between.foldl (step x) (readOne s (Fixed.nodeAddress a b,planted))
+    (sstep x beforeOwner (.buildNode id t level index le re a b fallback p c o)).log =
+      beforeOwner.log ++ [(Fixed.nodeAddress a b,planted)] := by
+  dsimp only
+  have installed : (readOne s (Fixed.nodeAddress a b,planted)).table
+      (Fixed.nodeAddress a b) = some planted := by
+    simp [readOne,Repaired.completeEntry,fresh]
+  exact (owning_cache_read x _ id t level index le re a b fallback planted p c o
+    (events_preserve x _ _ _ between installed)).1
+
 /-- Expected height and position are checked at the actual structured event.
 The owner here is the reader's tag, not report's first-definer tag. -/
 theorem completed_root_read (x : Public) (h : History) (r : SRun)
@@ -149,6 +166,7 @@ theorem ordinary_has_no_owning_read (a b v : State) :
 #print axioms events_preserve
 #print axioms owning_cache_read
 #print axioms ordinary_then_owning_read
+#print axioms fresh_outside_then_owning_read
 #print axioms completed_root_read
 #print axioms reader_classification
 #print axioms ordinary_has_no_owning_read
