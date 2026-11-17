@@ -232,3 +232,10 @@ It has a satisfier and a concrete violator. Unsigned and signed configuration pr
 Release item: the record repeats SPL-LEGACY-EXEC21's own condition that the decoder and the deployed Tokenkeg image are linked to these semantics at release. That goes on the release deployment list.
 Next, round 5, ONE deliverable: the System callee instances (create/allocate/assign with seed, and transfer). Project the adopted RuntimeCpi System semantics the same way; prove that they touch only their addressed targets, never the vault's token data or owner; and note where lamports change (payer and transfer), since the vault's lamports are not configuration fields.
 Status: target not yet established.
+
+## Lead review of round 5 (zk-11, 17 November 2026)
+
+Accepted. 1/1 clean in X20; five axiom audits clean. contracts/RuntimeCpi_poolSystem.lean projects the ADOPTED RuntimeCpi System semantics, quoted verbatim, the same way as round 4. Proved for all seven invocation forms: each touches only its addressed fields, and preserves the vault's data and owner. It has a satisfier and a violator.
+Retained: the adopted callee contract; successful-occurrence facts; physical non-System ownership of the vault (from the deployment check and the init routes).
+Next, round 6, ONE deliverable: the source facts for EVERY emitted Pool WRITE. Each write_account_data_v1 call in each handler's computed log targets a Pool-owned data account (the master, lanes, markers or pages), never the vault, so that round 3's input_write_vault_unchanged applies to every WRITE.
+Status: target not yet established.
