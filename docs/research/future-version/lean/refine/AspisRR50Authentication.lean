@@ -12,7 +12,8 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
-open AspisR1 BinMerkle32Path
+open AspisR1 BinMerkle32Path OraclePortStoredExperimentC4
+open AspisV8R19.CausalFirstHitUnionBound
 attribute [local instance] Classical.propDecidable
 
 /-- A word and its address really occur in the containing log. -/
