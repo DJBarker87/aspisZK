@@ -7,6 +7,8 @@ noncomputable section
 namespace AspisRR.Round55
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw
+open FS FS2 AspisV8PairedCommitment
+open AspisV8R19.UniformStateFirstHit
 open AspisV8R19.AdaptiveFirstReadLaw AspisV8R19.OracleResampling
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 BinMerkle32Path
