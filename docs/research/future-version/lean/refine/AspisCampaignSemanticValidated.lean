@@ -71,7 +71,7 @@ theorem semanticValidated_source (D : aspis_core.digest.Digest32 Unit)
     rcases p with ⟨r,t⟩
     cases r <;> simp only [core.result.Result.Insts.CoreOpsTry.branch,
       Bind.bind, DigCode.run_bind, DigCode.run_ofResult, bind_ok, bind_tc_eq,
-      DigCode.run]
+      DigCode.run] <;> rfl
 
 #print axioms run_ite
 #print axioms run_controlFlow
