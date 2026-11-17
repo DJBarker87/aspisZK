@@ -13,7 +13,7 @@ theorem terminal_mul_cells (a b c d e f g h w x y z : Nat)
     (h3 : ((((a:ℤ)*h+b*g)+(c*f+d*e) : ℤ) : TerminalBase) = z) :
     word a b c d 0 0 0 0 * word e f g h 0 0 0 0 = word w x y z 0 0 0 0 := by
   push_cast at h0 h1 h2 h3
-  ext <;> simp [word,wideU,qm31R]
+  ext <;> norm_num [word,wideU,qm31R]
   all_goals first | linear_combination h0 | linear_combination h1 | linear_combination h2 | linear_combination h3
 
 theorem terminal_add_cells (a b c d e f g h w x y z : Nat)
