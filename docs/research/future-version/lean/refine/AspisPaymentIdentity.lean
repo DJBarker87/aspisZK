@@ -65,7 +65,7 @@ theorem verifier_program_checks
           | false =>
             simp only [Bool.false_eq_true,ite_false] at h
             obtain ⟨e,_,h⟩ := bind_ok_inv _ _ _ h; simp at h
-          | true => exact ⟨hk,he,hs,hw,hb⟩
+          | true => exact ⟨hk,rfl,rfl,rfl,hb⟩
         · obtain ⟨e,_,h⟩ := bind_ok_inv _ _ _ h; simp at h
       · obtain ⟨e,_,h⟩ := bind_ok_inv _ _ _ h; simp at h
 
