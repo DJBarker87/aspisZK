@@ -2772,3 +2772,210 @@ remain untracked and uncompiled.
 Accepted as a records-only round. HOLD blocked compile launches, as it should. The sampler-event and complete-log KS transport drafts are uncompiled and are not credited. The cutover is now merged and HOLD is lifted. The environment of record is X20 (host note; W/p0/rr/objs-x20 fresh). RR29SamplerBounds and RR29VerifierLocalization also need X20 compiles before landing.
 Answer to the sampler question. The parameter `sample` is Prove_h's HONEST SAMPLER: the wallet's preparation of (x_i, w_i), G-HONEST-SAMPLE, specified by HW-SPEC K1-K8 and C1-C3. It is not the model's challenge sampler. No source declaration exists at the pin (RR-GAPS-INVENTORY: no production note generator), so it stays a parameter. Its query law enters through ONE named hypothesis, SamplerOracleFree: the honest sampler makes NO digest-oracle query; its secrets come from OS randomness, and its derivations are field and Poseidon2 computations, not the SHA-256 digest oracle. It gets the usual guards: a violator (a sampler that queries the oracle fails it) and a satisfier (a toy oracle-free sampler). Record it as an HW-SPEC conformance item to be checked against the client derivation code. If SamplerOracleFree is FALSE for the real derivations, the sampler's queries instead count in the total log (kappa) and are bounded by a stated per-sample cap. State that alternative as a second named form, not an assumption of smallness.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Round 31 — X20 replay, honest sampler query law, full verifier charge
+
+Merged `origin/future-version` FIRST (`8f46de00c98`, incorporating X20 cutover
+`e5c6d4de07d`). Read `/Users/dominic/ZK/AGENTS.md` in full, the round-30
+lead review (including its sampler answer), and the lane host notes. HOLD
+was absent before every compile launch. Used the FRESH lane overlay
+`W/p0/rr/objs-x20` followed by EXACTLY
+`$(cat W/p0/rebuild-x20/final/lean_path_verifier_bind.txt)`. The path file
+SHA256 is `f28195e431e4c69c36aa6f03f01f310be8956cdeceb2175c9ea8447e482ca0c2`.
+No old `p0/rr/objs`, x6 object tree, or unbound R-BIND module was on the path.
+Objects were seeded only by reference. Each uploaded source came from a
+committed revision, recorded in its receipt. Source replacement used a new
+upload and rename. No Rust, emitted Lean, Aeneas/library, or existing model
+module was edited. The four raw pinned emission hashes were rechecked and
+match the brief; environment evidence is `RR-LEAN-ROUND31-ENV.json`. Lane
+footprint was 26 MiB at that capture, well below 3 GB.
+
+### Exact established claims and their limits
+
+Full theorem statements, file:line references, source SHA256s, namespace and
+carrier context are in `RR-LEAN-ROUND31-STATEMENTS.md`. Actual printed checks
+and axiom output are in `RR-LEAN-ROUND31-COMPILES.json`. This section describes
+the meaning of those complete statements; none is an emitted refinement or
+an RR_honest/security endpoint.
+
+1. **X20 revalidation:** `AspisRR29SamplerBounds` and
+   `AspisRR29VerifierLocalization` compile cleanly, smallest first. Their
+   statements are unchanged: existing selected opening/scan estimates and
+   exact whole-verifier/row-terminal decomposition respectively. The opening
+   estimate is about the model's challenge sampler. It is NOT the query law
+   of the wallet's G-HONEST-SAMPLE.
+2. **Round-30 drafts now checked:** `sampler_call_attachment` preserves the
+   tracked sampler's own reads, advanced table, and entire later completion
+   suffix; `final_sampler_game` identifies the exact sampler-origin residual
+   in the SAME game with the WHOLE verifier log as suffix. Fixed one local
+   let-reduction mismatch in the former; no statement weakening.
+   `observed_run_score` transports ANY score of the complete log and output.
+   `operational_freshKS_mass` transports the EXISTING `RootSplit.FreshKS`
+   event to the same all-simulated experiment. This is equality of laws,
+   **not a FreshKS mass bound**, and does not attach `produced` to source draws.
+3. **Honest sampler query law:** in `AspisRR31SamplerQueryLaw`, for generic
+   result carrier O (so it includes `(Public × Witness)`),
+   `SamplerOracleFree sample := ∀ i s H, (eval H (sample i s)).1 = []`.
+   `SamplerQueryCap sample c := ∀ i s H, (eval H (sample i s)).1.length ≤ c`.
+   The former is equivalent to the latter at c=0. These measure ISSUED
+   queries, including repeated/cached reads. They are not output-validity
+   assumptions or assumptions of a small bad-event probability.
+4. **Sampler guards and projection:** `sampler_free_toy` satisfies the free
+   law with `.done (o i s)`; `sampler_query_violates` rejects the concrete
+   one-query sampler, independently of address and returned value.
+   `sampler_one_query_cap` satisfies cap=1, and
+   `sampler_zero_cap_violates` rejects cap=0. `sampler_public_log`,
+   `sampler_public_free`, and `sampler_public_cap` prove that `publicOnly`
+   preserves the SAME log and transports BOTH laws from the pair sampler.
+   The toy is a satisfiability witness only, never a replacement for the
+   honest wallet's sampler or a claimed faithful HW-SPEC instance.
+5. **Sampler attachment:** `sampler_free_no_start` proves pointwise absence
+   with arbitrary incoming table and arbitrary later completion suffix;
+   `sampler_free_final_absent` specializes it to the full experiment;
+   `sampler_free_mass` proves exact ZERO sampler-origin mass, with arbitrary
+   simulator code, adversary, decoder, terminal decision and final whole.
+   No prover-call cap is needed for this zero result.
+   Under the alternative, `sampler_work_game` charges sampler work against
+   c times the actual prover-call increment. `sampler_cap_mass` proves
+   `sampler residual mass ≤ (c_sample*Q_P)*capMax` under the existing runtime
+   prover-call bound. It retains every later read and every origin. No
+   Q_H >= Q_P*c condition or structural HashLimit is introduced.
+6. **Full-log kappa accounting:** `originWork_total` proves EXACTLY
+   `full log length = adversary reads + sampler reads + simulator reads + verifier reads`.
+   All four counts use the same interpreter and log, including cached reads.
+   The alternative sampler cap does not authorize dropping sampler reads
+   from kappa's Q. The composed bound retains the existing firstReads bound
+   on the ENTIRE log. A future derivation of
+   Q=Q_H+Q_P*c+1111 must include sampler queries in c (or add their separate
+   c_sample*Q_P allowance if the other cost definition excludes them).
+   This round does not claim to have derived that source cost budget.
+7. **Charged verifier reduction:** `AspisRR31VerifierCharge.verifier_full_weight`
+   (namespace `AspisRR.VisitTrace`) splits the FULL verifier log at the row
+   boundary, bounds row weight by the existing verifierCharge40 at the real
+   incoming table, and bounds terminal weight by 975*capMax at the table
+   AFTER the rows. The 975 is the existing ALL-INPUT
+   `AspisR33.decision_budgetSR33` theorem, not a hypothesis. The terminal
+   decision is the FIXED model `AspisR33.dV_aspisR33`, not arbitrary d.
+   `verifier_full_mass` charges `hitsChain3` on that WHOLE log. Therefore
+   **both arms of final_verifier_rows_terminal are covered jointly**:
+   starts IN rows can use the FULL terminal completion suffix; starts IN
+   terminal are charged separately by their weight, never assumed zero.
+   `verifier_campaign_mass` allows arbitrary adaptive prior work on the same
+   lazy table. `verifier_block_generic` gives exact whole-block localization
+   for any classifier. `final_verifier_charged` bounds the actual final
+   verifier-origin event by
+   `verifierFullCharge = verifierCharge40 + 975*capMax`.
+   **This is a conservative full-block reduction, not the sharper proposed
+   one-verifierCharge40 estimate.** No claim that terminal starts vanish,
+   no pure-terminal substitution, and no unchanged-constant endpoint.
+8. **Composition:** `AspisRR31ResidualClosure.final_classifier_mass_oracle_free`
+   (namespace `AspisRR.VisitTrace`) closes both sampler/verifier residual
+   masses in the existing round-28 semantic join, giving
+   `FreshFinalHit mass ≤ Q_H*capMax + (kappa(Q) + verifierFullCharge)`.
+   `final_classifier_mass_sampler_cap` gives
+   `FreshFinalHit mass ≤ Q_H*capMax + (c_sample*Q_P*capMax + (kappa(Q) + verifierFullCharge))`.
+   Both are conditional MODEL final-classifier theorems, NOT FreshKS or
+   acceptance-failure bounds. The same `whole`, classifier, origins, full log,
+   chronological tables, visits and single runtime hq are retained.
+
+### Every hypothesis and conformance status
+
+| Hypothesis / binder | Justification and status |
+| --- | --- |
+| SamplerOracleFree | NEW named alternative authorized by round-30 lead review and round-31 brief. G-HONEST-SAMPLE / HW-SPEC K1-K8, C1-C3 conformance item. Real client derivation instance OPEN: no production note generator exists at the pin. Its intended OS entropy / field / Poseidon2 derivations must be checked against client code. Not proved merely from the toy. |
+| SamplerQueryCap c_sample | Alternative NEW named query-law form authorized by that same ruling. Actual per-sample cost remains symbolic and source conformance OPEN. Not combined with the free form as a second assumption. Explicit violator/satisfier above. |
+| hqp: actual proverCalls ≤ Q_P | Existing game prover-call budget, used only for the capped alternative, including explicit and honest calls. Free form needs none. Not an adversary-work bound. |
+| hq: actual hashCalls ≤ Q_H | The SAME runtime semantic adversary counter from round 28. Exactly ONE adversary budget, no HashLimit. Q_H remains the contract work denominator's quantity. |
+| firstReads emptyTable full log ≤ Q | Retained whole-log collision budget from round 28, not a second ADVERSARY cap. Includes sampler, simulator, terminal/verifier reads. Source maximum/c_P/c_S remain OPEN. |
+| ChronologicalProviderFixed n c code | Retained repaired simulator chronology/provider contract, not a sampler-query budget or probability premise. Actual source instance remains OPEN. |
+| ConditionalTableLawFixed S n code | Retained repaired shared lazy-table law, not discharged by this model composition. |
+| SourcePathsFixed S drawn path; DecoderPathsFixed on actual visits/full log | Retained repaired path and final-observer attachment obligations for the simulator fresh-origin kappa bound; no new event inclusion assumed. Actual source instances remain OPEN. |
+| ValidSample for every pair sample | ONLY in the compiled round-30 KS operational transport, retained existing valid honest-pair domain. Does not imply either query law. |
+| OperationalRealizationFixed n code sim | ONLY in that same KS transport, retained repaired operational public projection/realization contract. Not a mass bound. Actual source instance OPEN. |
+| degree0, degree1 ≤ 6; finite field/algebra/equivalences | Unchanged round-29 mathematical opening-sampler domain hypotheses, justified by that model theorem. Do not describe wallet query behavior. |
+| Generic implication in hits_mono/loggedHit_mono | Mathematical subevent helper premise, instantiated by projection h.1 from FinalClassifier = causal bad AND OnTranscript. Not an unresolved security assumption. |
+| Carrier typeclasses; sample/code/sim/adv/nc/pc; H, histories, tables, logs; dec/bad/D/d; whole/drawn/path/produced; score | DATA/mathematical domains, not hidden Prop security certificates. Verifier charge specializes d to the existing model decision. Full binder lists and generalized carriers in STATEMENTS. |
+
+No hypothesis carries the desired sampler-event mass, verifier-event mass,
+FreshKS bound or RR endpoint. No new trust axiom or structure/class containing
+such a conclusion was introduced. All successful current-source axiom outputs
+are subsets of `{propext, Classical.choice, Quot.sound}` (several elementary
+guards use fewer). No emitted external constant occurs in those axiom sets,
+so no additional external trust row is consumed here.
+
+### Validation, failures, and reuse
+
+Per attempt: exact target/command/argv, full LEAN_PATH, source revision and
+SHA256, exit, wall time, peak RSS, swap, scope limits, cgroup peak/events,
+admission data, stdout/stderr and #print axioms are preserved in
+`RR-LEAN-ROUND31-COMPILES.json`. Each launch used
+`FV_CAP_G=8 bash $W/fv_slot.sh <fresh-attempt> 600 bash <lane-runner>`;
+inside the scope: Lean 4.36.0-rc2 `lean -j1 -M7000 -DElab.async=false`.
+Every scope has MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0.
+Only ONE lane scope ran at once. No job was memory-killed, no larger cap or
+raised Lean limit was used, and no ten-minute/no-target threshold was reached.
+
+Successful FINAL current-source compiles (RSS is /usr/bin/time peak KiB):
+
+| Target | Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+| --- | --- | --- | --- | --- | --- |
+| AspisRR29SamplerBounds | RR31-x20-sampler29-1 | 0 | 0:02.25 | 4350896 | 0 |
+| AspisRR29VerifierLocalization | RR31-x20-verifier29-1 | 0 | 0:02.38 | 4394940 | 0 |
+| AspisRR30SamplerAttachment | RR31-x20-sampler30-2 | 0 | 0:02.36 | 4374860 | 0 |
+| AspisRR30KSInterpreterTransport | RR31-x20-ks30-1 | 0 | 0:01.99 | 4384136 | 0 |
+| AspisRR31SamplerQueryLaw | RR31-sampler-law-7 | 0 | 0:03.04 | 4387904 | 0 |
+| AspisRR31VerifierCharge | RR31-verifier-charge-6 | 0 | 0:02.61 | 4382440 | 0 |
+| AspisRR31ResidualClosure | RR31-residual-join-1 | 0 | 0:02.77 | 4376300 | 0 |
+
+All failed drafts are retained as failed receipts, including diagnostic
+sorryAx output on failed elaborations; none is credited as a clean theorem.
+Failures were let-reduction/namespace/tracker presentation issues and the
+initial attempt to use the weighted Pf×Bool theorem on a Bool-returning
+program. The latter was fixed by an analysis-only Unit×Bool wrapper whose
+log equality is proved in transport, with no change to the verifier.
+Two early verifier attempts hit the DEFAULT heartbeat limit while elaborating
+that wrong shape / unresolved placeholders. They were restructured with an
+explicit typed wrapper and explicit reductions, not retried with raised limits.
+The final verifier compile takes seconds. No failure is a counterexample to
+a security obligation and none is claimed as proof of impossibility.
+
+Reused only X20 rebuilt dependency objects by reference and the existing
+model theorems (not their old-environment landing receipts). Recompiled all
+seven modules in this landing; the four round-29/30 targets were completed
+before the new sampler/verifier development. No unchanged full regression,
+package-wide replay, generated certificate, Rust/SBF or release suite ran.
+This is focused coherent X20 dependency reuse, not a release rebuild.
+
+### Remaining work and handoff
+
+The tighter bound charging the complete verifier event to JUST one
+verifierCharge40 remains OPEN; the conservative extra 975*capMax is explicit
+and must be included in any later region calculation unless removed by a
+proved sharper argument. No arm was dropped to recover the old constant.
+The actual HW-SPEC sampler query-law instance remains a client conformance
+item. The fresh-KS probability bound still needs the accepted/final-decoding/
+recovered-log and actual-draw event inclusion; the compiled transport identity
+does not discharge it. Chronological adaptive reuse (m=88 ORIGINAL indices),
+source refinements/guard instances, and the absolute/normalised RR_honest
+endpoint remain OPEN. No new security number is asserted.
+
+The optional endpoint work was not claimed: its admissible region must use
+ONE runtime Q_H, denominator Q_H+1, the ENTIRE rhs_per_query margin, ONE reuse
+term, constant allowances, hybrid/WH additive terms, the explicit pole factor,
+and full-log kappa(Q_H+Q_P*c+1111); recompute after c_P is proved and include
+the conservative terminal allowance if still needed. No Q_H >= Q_P*c premise
+was added and no claim of an unconditional region is made.
+
+Round-23 repairs and supersession remain unchanged: the round-19/22 interface
+is SUPERSEDED on the privacy lead's five conformance points, and its toy
+satisfiers were never faithful source instances. Other KS/WH/pole/compiler/
+hybrid premises keep their prior OPEN status.
+
+Next concrete deliverable: prove the sharper terminal/row-completion
+reduction or carry verifierFullCharge forward explicitly; then attach FreshKS
+to the same complete-log classifier event before the m=88 chronological reuse
+and endpoint composition. Required landing review is recorded separately in
+`RR-LEAN-ROUND31-LANDING.json`.
+
+Status: target not yet established. Redirect resistance of observed proofs:
+not established.
