@@ -18,6 +18,7 @@ theorem freshKS_mass_le_new (D : LiteralByteProtocol.Decoder)
     lazyMean (AspisRR.experiment D dV_aspisR33 P) emptyTable
         (HonestIdeal.coinScore (RootSplit.FreshKS produced)) ≤
       lazyMean (AspisR33.exp D (forgeryProver P)) emptyTable failureMass := by
+  classical
   apply OracleProgramLawExt.lazyMean_le_of_eval
   intro H
   unfold HonestIdeal.coinScore failureMass
