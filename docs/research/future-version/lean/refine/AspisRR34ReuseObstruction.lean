@@ -9,10 +9,10 @@ namespace AspisRR.Round34
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisRR.Repaired AspisRR.CampaignAccounting
 
-def savesAt (id : CommitmentId) (root label : State) (positions : List Nat) : CompletionTrace :=
+def savesAt (id : Repaired.CommitmentId) (root label : State) (positions : List Nat) : Repaired.CompletionTrace :=
   positions.map fun i => .save id root i label
 
-theorem savesAt_root_unique (id : CommitmentId) (root label : State) (positions : List Nat) :
+theorem savesAt_root_unique (id : Repaired.CommitmentId) (root label : State) (positions : List Nat) :
     SavedRootUnique (savesAt id root label positions) := by
   intro other r s i j v w first second
   obtain ⟨a,_,ha⟩ := List.mem_map.mp first
@@ -21,7 +21,7 @@ theorem savesAt_root_unique (id : CommitmentId) (root label : State) (positions 
   cases hb
   rfl
 
-theorem savesAt_label_unique (id : CommitmentId) (root label : State) (positions : List Nat) :
+theorem savesAt_label_unique (id : Repaired.CommitmentId) (root label : State) (positions : List Nat) :
     SavedLabelUnique (savesAt id root label positions) := by
   intro other r s i v w first second
   obtain ⟨a,_,ha⟩ := List.mem_map.mp first
@@ -32,7 +32,7 @@ theorem savesAt_label_unique (id : CommitmentId) (root label : State) (positions
 
 /-- Every finite number of different positions can be saved while BOTH
 repairs hold, even with the SAME instance id, root, and saved label. -/
-theorem unique_saves_unbounded (id : CommitmentId) (root label : State) (n : Nat) :
+theorem unique_saves_unbounded (id : Repaired.CommitmentId) (root label : State) (n : Nat) :
     SavedRootUnique (savesAt id root label (List.range n)) ∧
     SavedLabelUnique (savesAt id root label (List.range n)) ∧
     (Finset.range n).card = n :=
@@ -41,7 +41,7 @@ theorem unique_saves_unbounded (id : CommitmentId) (root label : State) (n : Nat
 /-- Two disjoint 22-position schedules can share the same immutable saved
 instance. Their 44 folded positions pull back to 176 original positions.
 Root/label uniqueness does not turn their historical union into m=88. -/
-theorem two_schedules_not_m88 (id : CommitmentId) (root label : State) :
+theorem two_schedules_not_m88 (id : Repaired.CommitmentId) (root label : State) :
     SavedRootUnique (savesAt id root label (List.range 44)) ∧
     SavedLabelUnique (savesAt id root label (List.range 44)) ∧
     (Finset.range 22).card = 22 ∧
