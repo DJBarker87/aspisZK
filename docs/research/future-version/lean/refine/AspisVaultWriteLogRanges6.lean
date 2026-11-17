@@ -154,6 +154,22 @@ elab "dedup_write_source6" : tactic => withMainContext do
     seen := seen.push (lhs,val,mkFVar decl.fvarId)
   throwError "no distinct repeated source result"
 
+open Lean Meta Elab Tactic in
+elab "clear_write_tails6" : tactic => withMainContext do
+  let mut goal ← getMainGoal
+  for decl in (← getLCtx).decls.toList.reverse do
+    let some decl := decl | continue
+    let ty := (← instantiateMVars decl.type).consumeMData
+    unless ty.isAppOfArity ``Eq 3 do continue
+    let lhs := ty.getAppArgs[1]!.consumeMData
+    if lhs.isAppOf ``Aeneas.Std.Slice.index_usize ||
+        lhs.isAppOf ``account_write.write_account_data_v1 ||
+        lhs.isAppOf ``pair_forest.initialize_data_len_v1 ||
+        lhs.isAppOf ``pair_forest.write_range_fits_v1 ||
+        lhs.isAppOf ``aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES then continue
+    goal ← goal.tryClear decl.fvarId
+  replaceMainGoal [goal]
+
 /-- AS8I: all nine actual WRITEs. Slot 0 is master; slots 1--8 are
 lanes. The created-copy length route is retained in initialize_data_len_v1. -/
 theorem initialize_log_ranges {R : Type}
@@ -183,7 +199,7 @@ theorem initialize_log_ranges {R : Type}
     all_goals
       simp only [Aeneas.Std.lift,Result.ok.injEq] at *
       subst_vars
-      repeat' dedup_write_source6
+      clear_write_tails6
       simp only [pair_forest.FOREST_MASTER_ACCOUNT_INDEX,initialize_lane_index 0#usize 1#usize (by decide) (by rfl),
         initialize_lane_index 1#usize 2#usize (by decide) (by rfl),
         initialize_lane_index 2#usize 3#usize (by decide) (by rfl),
@@ -199,31 +215,31 @@ theorem initialize_log_ranges {R : Type}
       rcases member with member | member | member | member | member | member | member | member | member
       · cases member
         refine ⟨0#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
       · cases member
         refine ⟨1#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
       · cases member
         refine ⟨2#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
       · cases member
         refine ⟨3#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
       · cases member
         refine ⟨4#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
       · cases member
         refine ⟨5#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
       · cases member
         refine ⟨6#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
       · cases member
         refine ⟨7#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
       · cases member
         refine ⟨8#usize,_,_,by decide,by exact initialize_index _ (by decide),by assumption,by assumption,?_,rfl,by assumption⟩
-        exact range_facts _ _ _ _ (by assumption)
+        exact range_facts _ _ _ _ (by simp_all only [Result.ok.injEq])
 
 set_option pp.fullNames true
 set_option pp.piBinderNames true
