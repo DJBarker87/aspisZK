@@ -63,7 +63,7 @@ theorem no_pool_fold_owner {R : Type}
       exact (ih h.2 (ownerPreservingWrite post account start stop bytes before)).trans rfl
 
 /-- For ANY supplied successful actual combined run in the zero-Pool-call
-branch, the endpoint clause, writable-set frame and byte-write row admit a
+branch, the endpoint clause, writable-set frame and byte-write row permit a
 physical root with an arbitrary entry owner. Its entry bytes are unchanged.
 This does not assume or establish actual validator/source joint validity;
 the missing entry-owner read equation is exactly what would exclude it. -/
