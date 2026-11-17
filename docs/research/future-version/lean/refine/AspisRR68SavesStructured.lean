@@ -34,11 +34,11 @@ theorem erased_save (r : SRun) (good : RunSavesStructured r) (l : Leaf)
   obtain ⟨e,mem,hit⟩ := List.mem_flatMap.mp saved
   cases e with
   | ordinary e =>
-    have eq : e = .save l := by simpa [SEvent.erase] using hit
+    have eq : e = .save l := by simpa [SEvent.erase,eq_comm] using hit
     subst e
     exact False.elim (good l mem)
   | commit t q v p c o =>
-    have eq : l = q := by simpa [SEvent.erase] using hit
+    have eq : l = q := by simpa [SEvent.erase,eq_comm] using hit
     subst q
     exact ⟨t,v,p,c,o,mem⟩
   | buildNode id t level index le re a b v p c o => simp [SEvent.erase] at hit
@@ -50,9 +50,9 @@ theorem honest_satisfier : HonestCodeWellFormed3 Round49.emptyCode := by
   simp [Round49.emptyCode,eval,Round47.replay]
 
 /-- The round-67 diagnostic is excluded by the new clause. -/
-theorem observer_violator (l : Leaf) : ¬ SavesStructured (Round67.observerCode l) := by
+theorem observer_violator (x : Public) (l : Leaf) : ¬ SavesStructured (Round67.observerCode l) := by
   intro good
-  have bad := good () ([],[]) Provenance.empty.history (fun _ => l.label) l
+  have bad := good () x Provenance.empty.history (fun _ => l.label) l
   exact bad (by simp [Round67.observerCode,eval,Round47.replay,Round67.observerRun])
 
 /-- The fixed saved observer forgets address. This is an exact definitional
@@ -100,7 +100,8 @@ theorem diagnostic_not_available (o : Outcome) (x : Public) (l : Leaf)
     simp [v,diagnostic,diagnosticRun,Round56.Visible,Round47.opened,Round47.trace,
       Round47.eraseCall,Round47.replay,SRun.erase,SEvent.erase,
       PVSim.Round23.openedObserver,PVSim.Round23.trace,opened,execute,
-      PVSim.Round23.step,readOne,Provenance.empty,Repaired.completeEntry,Leaf.saved]
+      PVSim.Round23.step,readOne,Provenance.empty,Repaired.completeEntry,Leaf.saved,eventReads,frameAddress,Leaf.address,
+      show Fixed.saltedLeafAddress l.tag payload l.salt ≠ l.address from different]
   refine ⟨structured,save,visible,?_,?_⟩
   · have uniqueSave (t : Tree) (q : Leaf)
         (saved : Round67.HonestSave z.2.2.2 t q) : t = .C1 ∧ q = l := by
@@ -115,7 +116,7 @@ theorem diagnostic_not_available (o : Outcome) (x : Public) (l : Leaf)
   · rintro ⟨k,a,q,bound,hit,vis,_,_,_,addr,_⟩
     have zero : k = 0 := by omega
     subst k
-    have eq : a = v := by simpa [z,Round56.testObservation] using hit
+    have eq : a = v := by simpa [z,Round56.testObservation] using hit.symm
     subst a
     have opening := vis.1
     have eq : q = { l with payload := payload, label := w } ∨
