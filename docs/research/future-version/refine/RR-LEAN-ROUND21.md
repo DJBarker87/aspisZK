@@ -7008,3 +7008,15 @@ Accepted as partial. 1/1 clean in X20. DuplicateHonestLeaf is added, with a sati
 The remaining gap, shown by a proved local diagnostic: a VISIBLE save can be an ORDINARY event (a save not wrapped in a structured `commit`), so it has no structured owning commit. In the real prover every leaf save is made together with its leaf hash in the same loop iteration. That is exactly what the structured `commit` constructor encodes, so an honest run has no ordinary saves. This is a missing clause in the honest-prover premise, like RootsBuilt in round 54. It is not a proof gap.
 Next, round 68, ONE deliverable: add SavesStructured to the honest premise. In a NEW file, define HonestCodeWellFormed3 := HonestCodeWellFormed2 ∧ SavesStructured, where SavesStructured says every save an honest call makes occurs inside a structured `commit` event, with no ordinary save. Give a violator (the round-67 diagnostic) and a satisfier, and put its source attachment in the structured-stream item. Then derive the visible-to-owner association and Available for all 22 openings, closing obligation 5.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 68, and a change of approach (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20. SavesStructured and HonestCodeWellFormed3 are added and guarded, with the source attachment recorded.
+Obligation 5 is STILL open. A new local diagnostic: an address-mismatched visible opening can fail Available even with structured saves and off both charged events.
+Obligation 5 has now taken FOUR rounds (65-68), and each found a new local diagnostic against round 56's `Available`. Under AGENTS.md section 7 (investigate the shared obstruction rather than add another clause), the question is whether `Available` is the RIGHT requirement. It demands the full metadata equalities (instance, root, position, address, oracle answer) of a visible witness. The coverage term (obligation 9) is a count of honestly OPENED POSITIONS per instance, i.e. what the adversary has seen of each tree. It may need only the weaker fact "this opened position of the reused instance is among the positions the honest proofs revealed for that instance", not equality of every metadata field.
+Next, round 69, ONE deliverable, a DESIGN round:
+(a) state exactly what obligation 9's coverage kernel CONSUMES from obligation 5;
+(b) define the minimal requirement Available' that supplies exactly that, with a violator and a satisfier;
+(c) prove Available' for all 22 openings in the accepted context, OR compile a full accepted-context counterexample.
+If Available' is strictly weaker than Available, record that the event set is unchanged and only the intermediate interface changes. This is not a change of the security event.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
