@@ -51,13 +51,13 @@ theorem registry_v2_entry_id (pool : solana_pubkey.Pubkey)
   exact pool_byte_array_eq_of_ne_false _ _ (by assumption)
 
 open Lean Elab Tactic Meta in
-elab "registry_take" : tactic => do
+elab "registry_take" : tactic => withoutRecover do
   withMainContext do
     let hid ← getFVarId (mkIdent `h)
     let ty ← inferType (mkFVar hid)
     let some (_,lhs,_) := ty.eq? | throwError "not equality"
     let name := lhs.getAppFn.constName?.getD Name.anonymous
-    unless name.toString.endsWith ".bind" || name == ``Bind.bind do
+    unless name.toString.endsWith ".bind" || name == ``Bind.bind || name == ``Aeneas.Std.bind do
       throwError "not a source bind: {name}"
   let h := mkIdent `h
   let x := mkIdent `x
@@ -79,7 +79,7 @@ elab "registry_take" : tactic => do
         evalTactic (← `(tactic| cases $x:ident))
 
 open Lean Elab Tactic Meta in
-elab "registry_v2_finish" : tactic => withMainContext do
+elab "registry_v2_finish" : tactic => withoutRecover <| withMainContext do
   let hid ← getFVarId (mkIdent `h)
   let ty ← inferType (mkFVar hid)
   let some (_,lhs,_) := ty.eq? | throwError "not an equality"
