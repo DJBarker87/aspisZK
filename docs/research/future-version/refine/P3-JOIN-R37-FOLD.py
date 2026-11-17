@@ -18,7 +18,7 @@ for i,d in enumerate(data['rounds']):
   text,delta=subcell(stem+f'Delta{j:02}',c,a);s+=text
   text,z=cell(stem+f'Cell{j:02}',a,x,delta);s+=text;us.append(z)
  s+=f'def {stem}Values : Fin {len(us)} → WideExact := !['+','.join(w(z) for z in us)+']\n'
- s+=f'theorem {stem}Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final{i:02}Point)\n    (finiteValues {old}) = finiteValues {stem}Values := by\n  apply finite_fold\n  intro j\n  fin_cases j\n'
+ s+=f'theorem {stem}Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final{i:02}Point)\n    (finiteValues {old}) = finiteValues {stem}Values := by\n  refine finite_fold (K := WideExact) (n := {len(us)}) (AspisR1.LiteralOpeningView.eK Final{i:02}Point) {old} {stem}Values ?_\n  intro j\n  fin_cases j\n'
  for j in range(len(us)):s+=f'  · exact fold_cell _ _ _ _ _ {stem}Delta{j:02} {stem}Cell{j:02}\n'
  s+=f'#print axioms {stem}Stage\n';m='AspisPinnedArithmetic'+stem;emit(m,s+end);mods.append(m);vs=us
 s='import AspisPinnedArithmeticFinalFold5\nimport AspisPinnedFinalClaim\n'+head

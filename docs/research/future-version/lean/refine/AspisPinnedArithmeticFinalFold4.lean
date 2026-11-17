@@ -39,7 +39,7 @@ theorem FinalFold4Cell01 : (word 739713916 867229283 863756847 317729439 1780274
 def FinalFold4Values : Fin 2 → WideExact := ![(word 531433293 1985754564 1743739635 1865470189 1761665691 113939317 114790011 1415867058),(word 694554730 423791157 1102064263 1394865473 247032067 904638045 1216788301 519188800)]
 theorem FinalFold4Stage : AspisFuture.StageD.fold (AspisR1.LiteralOpeningView.eK Final04Point)
     (finiteValues FinalFold3Values) = finiteValues FinalFold4Values := by
-  apply finite_fold
+  refine finite_fold (K := WideExact) (n := 2) (AspisR1.LiteralOpeningView.eK Final04Point) FinalFold3Values FinalFold4Values ?_
   intro j
   fin_cases j
   · exact fold_cell _ _ _ _ _ FinalFold4Delta00 FinalFold4Cell00
