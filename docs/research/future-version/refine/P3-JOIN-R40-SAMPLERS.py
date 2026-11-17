@@ -38,7 +38,7 @@ theorem FinalDigits{row}Value : SelectedChallengeMap.sigma {row} reply{n+1:04} =
 
 def finalCarrier{row} : SelectedTranscriptParams.Message :=
   (AspisR33.claimsMessage {a} {b}).payload
-'''.replace(f'def finalCarrier{row} : SelectedTranscriptParams.Message :=\n  (AspisR33.claimsMessage {a} {b}).payload',f'def finalCarrier{row} : SelectedTranscriptParams.Message :=\n  ⟨AspisRefine.Pinned.framed (AspisR33.claimsPayload {a} {b}),by change 68 ≤ 3717; omega⟩')
+'''.replace(f'def finalCarrier{row} : SelectedTranscriptParams.Message :=\n  (AspisR33.claimsMessage {a} {b}).payload',f'def finalCarrier{row} : SelectedTranscriptParams.Message :=\n  ⟨framed (AspisR33.claimsPayload {a} {b}),by change 68 ≤ 3717; omega⟩')
  s+=f'''theorem finalErased{row} : LiteralTranscript.erase (AspisR33.claimsMessage {a} {b}) = .payload finalCarrier{row} := by rfl
 
 theorem finalFrame{row} : RawTranscriptFrameBytes.absorb reply{n-1:04} {row} finalCarrier{row}.val = request{n:04} := by rfl

@@ -25,7 +25,7 @@ theorem FinalDigits38Value : SelectedChallengeMap.sigma 38 reply0131 = LiteralOp
   rfl
 
 def finalCarrier38 : SelectedTranscriptParams.Message :=
-  ⟨AspisRefine.Pinned.framed (AspisR33.claimsPayload Final04Constant Final04Quadratic),by change 68 ≤ 3717; omega⟩
+  ⟨framed (AspisR33.claimsPayload Final04Constant Final04Quadratic),by change 68 ≤ 3717; omega⟩
 theorem finalErased38 : LiteralTranscript.erase (AspisR33.claimsMessage Final04Constant Final04Quadratic) = .payload finalCarrier38 := by rfl
 
 theorem finalFrame38 : RawTranscriptFrameBytes.absorb reply0129 38 finalCarrier38.val = request0130 := by rfl
