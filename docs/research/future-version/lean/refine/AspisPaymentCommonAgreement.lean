@@ -26,7 +26,8 @@ theorem payment_header_agreement (a : Array U8 216#usize) (magic : Array U8 4#us
   cases kind
   all_goals
     rw [mapDecoded_outer]
-    simp only [poolPoolV1TransitionKind,
+    simp only [AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.read_discriminant,
+      AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.read_discriminant,poolPoolV1TransitionKind,
       AspisX1.aspis_statement.pool_v1.payment_relation.require_header,
       AspisX2.aspis_statement.pool_v1.payment_relation.require_header,
       AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,

@@ -13,14 +13,38 @@ theorem field_byte_read_agreement (a : Array U8 4#usize) :
 
 #print axioms field_byte_read_agreement
 
+open Lean Elab Tactic Meta in
+elab "codec_bind" : tactic => withoutRecover <| withMainContext do
+  let type ← whnf (← getMainTarget)
+  let some (_,lhs,rhs) := type.eq? | throwError "not equality"
+  unless (lhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" &&
+      (rhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" do
+    throwError "not shared bind shape"
+  evalTactic (← `(tactic| apply bind_same; intro x))
+
+open Lean Elab Tactic Meta in
+elab "codec_pure" : tactic => withoutRecover <| withMainContext do
+  let type ← whnf (← getMainTarget)
+  let some (_,lhs,rhs) := type.eq? | throwError "not equality"
+  unless lhs.isAppOf ``Aeneas.Std.Result.ok && rhs.isAppOf ``Aeneas.Std.Result.ok do
+    throwError "not pure result shape"
+  evalTactic (← `(tactic| rfl))
+
+open Lean Elab Tactic Meta in
+elab "codec_split" : tactic => withoutRecover <| withMainContext do
+  let type ← whnf (← getMainTarget)
+  let some (_,lhs,_) := type.eq? | throwError "not equality"
+  if (lhs.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" then
+    throwError "unmatched source action"
+  evalTactic (← `(tactic| split))
+
 set_option hygiene false in
 macro "codec_walk" : tactic => `(tactic|
-  repeat' first
-  | rfl
-  | ((try simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,mapInner,id_eq]) <;> first
-     | rfl
-     | (apply bind_same; intro x)
-     | split))
+  repeat' ((try simp_all only [field_byte_read_agreement,mapOuter_bind,mapOuter_ok,
+    Aeneas.Std.bind_assoc,Aeneas.Std.bind_ok,mapInner,id_eq]) <;> first
+    | codec_bind
+    | codec_pure
+    | codec_split))
 
 /-- Both canonical digest readers preserve every outer effect. Their sole
 inner rejection is NonCanonicalDigest. No canonicality premise is assumed. -/
