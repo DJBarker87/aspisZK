@@ -151,6 +151,8 @@ theorem deposit_shape12 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     try simp only [List.nil_append]
     exact (good_append12 _ _).mpr ⟨good_pool12 _ pre pg,good_pool12 _ post sg⟩
 
+#print axioms good_append12
+#print axioms good_pool12
 #print axioms root_shape12
 #print axioms initialize_writes_shape12
 #print axioms checkpoint_writes_shape12
