@@ -64,14 +64,14 @@ theorem first_location (x0 : Public) (es : List Cell) (a : Bytes) (r : Read)
   cases e with
   | outside source a v =>
     left
-    exact ⟨before,after,source,a,v,eq,by simpa [Cell.occurrence,occurrenceLedger] using hit⟩
+    exact ⟨before,after,source,a,v,eq,by simpa [Cell.occurrence,Cell.publicInput,occurrenceLedger] using hit⟩
   | call x h c =>
     right
     obtain ⟨pre,e,post,events,atEvent⟩ := call_read_location x before.length 0 c.privateRun.events r
-      (by simpa [Cell.occurrence,occurrenceLedger] using hit)
+      (by simpa [Cell.occurrence,Cell.publicInput,occurrenceLedger] using hit)
     have origin : r.origin = eventOrigin before.length pre.length e := by
       obtain ⟨av,_,same⟩ := List.mem_map.mp atEvent
-      exact congrArg Read.origin same.symm
+      simpa using congrArg Read.origin same.symm
     exact ⟨before,after,x,h,c,pre,e,post,eq,events,by simpa using atEvent,origin⟩
 
 #print axioms call_read_location
