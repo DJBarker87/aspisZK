@@ -1,0 +1,62 @@
+[
+  {
+    "name": "transfer_prefix4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 13,
+    "statement": "theorem transfer_prefix4 (r : Receipt1) (source dest : solana_pubkey.Pubkey)\n    (tag : r.1.data.slice.val.head? = some (3#u8))\n    (length : 9 \u2264 r.1.data.slice.val.length)\n    (src : metaKey1 r.1 0 = some source)\n    (dst : metaKey1 r.1 1 = some dest) :\n    decodedFlow4 r = some (false,some source,dest,\n      littleEndian1 ((r.1.data.slice.val.drop 1).take 8))"
+  },
+  {
+    "name": "transferChecked_prefix4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 27,
+    "statement": "theorem transferChecked_prefix4 (r : Receipt1) (source dest : solana_pubkey.Pubkey)\n    (tag : r.1.data.slice.val.head? = some (12#u8))\n    (length : 10 \u2264 r.1.data.slice.val.length)\n    (src : metaKey1 r.1 0 = some source)\n    (dst : metaKey1 r.1 2 = some dest) :\n    decodedFlow4 r = some (false,some source,dest,\n      littleEndian1 ((r.1.data.slice.val.drop 1).take 8))"
+  },
+  {
+    "name": "mint_prefix4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 41,
+    "statement": "theorem mint_prefix4 (r : Receipt1) (dest : solana_pubkey.Pubkey)\n    (tag : r.1.data.slice.val.head? = some (7#u8))\n    (length : 9 \u2264 r.1.data.slice.val.length)\n    (dst : metaKey1 r.1 1 = some dest) :\n    decodedFlow4 r = some (true,none,dest,\n      littleEndian1 ((r.1.data.slice.val.drop 1).take 8))"
+  },
+  {
+    "name": "mintChecked_prefix4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 54,
+    "statement": "theorem mintChecked_prefix4 (r : Receipt1) (dest : solana_pubkey.Pubkey)\n    (tag : r.1.data.slice.val.head? = some (14#u8))\n    (length : 10 \u2264 r.1.data.slice.val.length)\n    (dst : metaKey1 r.1 1 = some dest) :\n    decodedFlow4 r = some (true,none,dest,\n      littleEndian1 ((r.1.data.slice.val.drop 1).take 8))"
+  },
+  {
+    "name": "movement_accounting4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 74,
+    "statement": "theorem movement_accounting4 (pool token key : solana_pubkey.Pubkey) (r : Receipt1)\n    (op : AmountOp3) (program : r.1.program_id = token)\n    (decoded : instructionOp3 r = some op) :\n    (movement3 key op).1 = (contribution4 pool token key r).1 +\n      (contribution4 pool token key r).2.2 \u2227\n    (movement3 key op).2 = (contribution4 pool token key r).2.1 +\n      unmatchedDebit4 pool key r op"
+  },
+  {
+    "name": "class_ledger4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 110,
+    "statement": "theorem class_ledger4 (pool token key : solana_pubkey.Pubkey) (r : Receipt1)\n    (op : AmountOp3) (program : r.1.program_id = token)\n    (decoded : instructionOp3 r = some op) :\n    ClassLedger4 (classOf4 pool key r op)\n      (contribution4 pool token key r).1 (contribution4 pool token key r).2.1\n      (contribution4 pool token key r).2.2 (unmatchedDebit4 pool key r op)"
+  },
+  {
+    "name": "class_unique4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 120,
+    "statement": "theorem class_unique4 (c : AmountClass4) (d w u x : Nat)\n    (h : ClassLedger4 c d w u x) : \u2203! k, ClassLedger4 k d w u x"
+  },
+  {
+    "name": "zero_movement_observation4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 128,
+    "statement": "theorem zero_movement_observation4 (op : AmountOp3) (key : solana_pubkey.Pubkey)\n    (before after : account_write.AccountCopyV1) (effect : RawEffect3 op key before after)\n    (zero : movement3 key op = (0,0)) (notClose : op \u2260 .close key) :\n    vaultAmount1 after = vaultAmount1 before"
+  },
+  {
+    "name": "unmatched_changed4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 146,
+    "statement": "theorem unmatched_changed4 (pool token key : solana_pubkey.Pubkey) (r : Receipt1)\n    (op : AmountOp3) (before after : account_write.AccountCopyV1)\n    (program : r.1.program_id = token) (decoded : instructionOp3 r = some op)\n    (effect : RawEffect3 op key before after)\n    (changed : vaultAmount1 after \u2260 vaultAmount1 before)\n    (unmatched : classOf4 pool key r op = .unmatchedDebit) :\n    0 < unmatchedDebit4 pool key r op \u2228 op = .close key"
+  },
+  {
+    "name": "amount_change_classification4",
+    "file": "docs/research/future-version/lean/refine/AspisVaultAmountClassification4.lean",
+    "line": 170,
+    "statement": "theorem amount_change_classification4\n    (exec : solana_instruction.Instruction \u2192 PhysicalAccountState \u2192 Option PhysicalAccountState)\n    (pool token key : solana_pubkey.Pubkey)\n    (spl : AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 exec token)\n    (r : Receipt1) (before after : PhysicalAccountState)\n    (program : r.1.program_id = token) (domain : NonNative3 token (before key))\n    (success : exec r.1 before = some after)\n    (changed : vaultAmount1 (after key) \u2260 vaultAmount1 (before key)) :\n    \u2203 op, instructionOp3 r = some op \u2227 RawEffect3 op key (before key) (after key) \u2227\n      vaultAmount1 (after key) \u2260 vaultAmount1 (before key) \u2227\n      ClassLedger4 (classOf4 pool key r op)\n        (contribution4 pool token key r).1 (contribution4 pool token key r).2.1\n        (contribution4 pool token key r).2.2 (unmatchedDebit4 pool key r op) \u2227\n      (classOf4 pool key r op = .unmatchedDebit \u2192\n        0 < unmatchedDebit4 pool key r op \u2228 op = .close key) \u2227\n      (\u2203! c, ClassLedger4 c (contribution4 pool token key r).1\n        (contribution4 pool token key r).2.1 (contribution4 pool token key r).2.2\n        (unmatchedDebit4 pool key r op)) \u2227\n      ledgerValue3 (after key) + (contribution4 pool token key r).2.1 +\n        unmatchedDebit4 pool key r op =\n      ledgerValue3 (before key) + (contribution4 pool token key r).1 +\n        (contribution4 pool token key r).2.2"
+  }
+]

@@ -440,3 +440,158 @@ Next, round 4, ONE deliverable:
 (b) a CLASSIFICATION theorem: under decodedFlow4 and amountEffect3, every non-native vault amount change in a successful instruction is EXACTLY one of D (Pool-ancestry incoming transfer), W (Pool-ancestry outgoing transfer), U (non-Pool incoming transfer or MintTo), or an UNMATCHED DEBIT (Burn, non-Pool outgoing transfer, CloseAccount). The unmatched-debit class is exactly what custody must exclude next.
 G2 (receipt completeness via RuntimeFaithful31/Pool6) moves to round 5.
 Status: target not yet established.
+
+
+## Round 4 — processor-prefix accounting and amount-change classification
+
+Status: target not yet established. **ONE deliverable**, comprising the corrected target specification and its one-instruction classification. The round-1 **accounting statement is SUPERSEDED** by `VaultConservationStatement4`. Round 1 remains verbatim in its old file and above as historical evidence. This corrects our accounting definition to match the already pinned processor; it changes neither source nor the security target. The same valid events now count in the appropriate D/W/U term. No adopted contract, Rust, emitted Lean, old model or accepted theorem is changed. All added files are new; this explicitly requested append is the sole pre-existing-file change.
+
+Fetched and merged `origin/future-version` first, fast-forward `800a0dddbab → d2649834651`. Read the binding AGENTS rules, round-3 lead review, VAULT-CONFIG record/ROUND13, and the complete `committed_sequence13`, `Transactions13`, `CommittedTrace13`, `Root13` statements. Round 13 remains the custody/live foundation, **not an amount theorem or receipt-linkage theorem**. Its pending EntryOwner and separate pending RuntimeAtomic6 failed case remain unchanged. This landing does not compose classification with that sequence theorem.
+
+### Before / after definitions (explicit correction)
+
+**Before — superseded accounting decoder:** exact payload length 9/10, so a valid suffix-bearing credit disappeared from D/W/U.
+
+```lean
+def decodedFlow1 (r : Receipt1) : Option (Bool × Option solana_pubkey.Pubkey × solana_pubkey.Pubkey × Nat) := do
+  let ix := r.1
+  let tag ← ix.data.slice.val.head?
+  let checked := tag = 12#u8 ∨ tag = 14#u8
+  if ix.data.slice.val.length ≠ (if checked then 10 else 9) then none else do
+    let amount := littleEndian1 ((ix.data.slice.val.drop 1).take 8)
+    if tag = 3#u8 ∨ tag = 12#u8 then
+      let source ← metaKey1 ix 0
+      let destination ← metaKey1 ix (if tag = 12#u8 then 2 else 1)
+      some (false, some source, destination, amount)
+    else if tag = 7#u8 ∨ tag = 14#u8 then
+      let destination ← metaKey1 ix 1
+      some (true, none, destination, amount)
+    else none
+```
+
+**After — processor-prefix decoder:** reuse the accepted `instructionOp3`'s complete prefix decoding, retaining exactly its Transfer/TransferChecked and MintTo/MintToChecked cases. Its exact-length fast path is `decodedFlow1`; all remaining inputs go through `fallbackOp3`, which checks **minimum** lengths 9/10, decodes `(data.drop 1).take 8`, reads the same account positions and ignores suffixes. Burn and Close remain instruction operations for classification and produce no incoming flow. There is no restriction to canonical-length successful inputs.
+
+```lean
+def decodedFlow4 (r : Receipt1) :
+    Option (Bool × Option solana_pubkey.Pubkey × solana_pubkey.Pubkey × Nat) :=
+  match instructionOp3 r with
+  | some (.transfer source dest n) => some (false, some source, dest, n)
+  | some (.mint dest n) => some (true, none, dest, n)
+  | _ => none
+```
+
+The processor dependency is **registry spl-token-interface 2.0.0** `instruction.rs:497–513` (unchecked amount prefix) and **527–542** (checked amount/decimals, discarded remaining suffix), selected by the pinned Token source's Cargo.lock, not the repository workspace's 3.0.0 interface. Accepted exact source/checksum receipts are reused in [ROUND3-SOURCES](VAULT-CONS-ROUND3-SOURCES.json): instruction.rs SHA256 `7f6f247b549e11d07c83059bad918bb2d0a78824867f961a10b239a9880a1a15`; crate checksum `8c564ac05a7c8d8b12e988a37d82695b5ba4db376d07ea98bc4882c81f96c7f3`; Token reference `3d53b934b90d5b5d5716553fbcbf63aa20a07c70`. See [the exact crate](https://static.crates.io/crates/spl-token-interface/spl-token-interface-2.0.0.crate) and [pinned processor dispatch](https://github.com/solana-program/token/blob/3d53b934b90d5b5d5716553fbcbf63aa20a07c70/program/src/processor.rs#L855). This is source inspection/contract projection, not an external Rust-to-Lean decoder refinement or a deployed-image measurement.
+
+Four generic compiled prefix theorems cover tags 3,12,7,14, every payload of at least the corresponding length, arbitrary suffixes and the actual resolved source/destination metas. The checked cases require the decimals byte's presence; actual decimals, authority and mint validation remain successful-execution requirements. Transfer source/destination are metas 0/1 (unchecked) or 0/2 (checked); MintTo destination is meta 1. Short amount/decimals payloads and missing required metas produce no flow through the same decoder definitions; other legacy operations produce no Transfer/MintTo flow. The positive prefix theorems are local decoder lemmas, not claims of source execution success.
+
+For example, the retained round-3 source-only `[3,1,0,0,0,0,0,0,0,99]` example, with distinct source/destination and vault destination, now counts amount 1 in D if the complete ancestry contains Pool, and in U otherwise. This follows from `transfer_prefix4` and `contribution4`; custody is not asked to exclude that valid incoming credit. No validator replay is claimed.
+
+The principal predicates before/after are:
+
+```lean
+def VaultConservationStatement1 (pool system token mint pda key : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1) (ts : List ObservedTransaction13)
+    (observations : Observations1) (before after : PhysicalAccountState) : Prop :=
+  Initial11 token mint pda initial ∧ Canonical11 pool pda ∧ token ≠ system ∧
+  (∀ t ∈ ts, CommittedTrace13 pool system token mint pda key initial t) ∧
+  Transactions13 ts before after ∧ before key = initial ∧
+  transactionBalances1 pool token key ts observations ∧
+  Balance1 pool token key before after observations.flatten.flatten
+```
+
+```lean
+def VaultConservationStatement4 (pool system token mint pda key : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1) (ts : List ObservedTransaction13)
+    (observations : Observations1) (before after : PhysicalAccountState) : Prop :=
+  Initial11 token mint pda initial ∧ Canonical11 pool pda ∧ token ≠ system ∧
+  (∀ t ∈ ts, CommittedTrace13 pool system token mint pda key initial t) ∧
+  Transactions13 ts before after ∧ before key = initial ∧
+  transactionBalances4 pool token key ts observations ∧
+  Balance4 pool token key before after observations.flatten.flatten
+```
+
+Only the accounting family changes: `contribution1/totals1/Balance1/transactionBalances1` becomes `contribution4/totals4/Balance4/transactionBalances4`, using `decodedFlow4`. Definitions are otherwise identical: Nat amounts and sums, self-transfer zero, D/W for Pool-ancestry transfers, U for non-Pool incoming transfers and **every MintTo regardless of ancestry**, root/transaction/whole-interval balances, positional duplicate-preserving `Observations1`, actual before/after endpoints, empty-list cases, and all retained round-13 operational conjuncts. Every quantifier/carrier is retained. Amount observations still cover Initialized and Frozen images; no freeze-authority-None assumption is added. The specification is a **goal predicate**, not a proved conservation theorem and never a hypothesis of the classification theorem.
+
+### Classification actually established
+
+[amount_change_classification4](../lean/refine/AspisVaultAmountClassification4.lean#L170), under the **unchanged** [contracts/SPL_LEGACY_EXEC21_amountEffect3](../lean/refine/contracts/SPL_LEGACY_EXEC21_amountEffect3.lean), proves for one successful same-Token occurrence in its explicit `NonNative3` domain whose raw amount observation changes:
+
+```text
+∃ op, instructionOp3 r = some op ∧ RawEffect3 op key before after ∧
+  ClassLedger4 (classOf4 pool key r op) D W U X ∧
+  (classOf4 ... = unmatchedDebit → 0 < X ∨ op = close key) ∧
+  (∃! c, ClassLedger4 c D W U X) ∧
+  value_after + W + X = value_before + D + U
+```
+
+Here D/W/U are literally `contribution4`'s projections and X is `unmatchedDebit4`, computed from the decoded instruction, **never an endpoint residual**. `movement_accounting4` proves that there is **no unmatched credit**. `classOf4` identifies the source kind and ancestry, independently of endpoints; `ClassLedger4` gives disjoint numeric meanings:
+
+| Class | Source case on an actual change | Proved ledger shape |
+|---|---|---|
+| D | Positive distinct incoming transfer, full ancestry contains Pool | D>0; W=U=X=0 |
+| W | Positive distinct outgoing transfer, full ancestry contains Pool | W>0; D=U=X=0 |
+| U | Positive non-Pool incoming transfer, or MintTo at **any** ancestry | U>0; D=W=X=0 |
+| UNMATCHED DEBIT | Burn/BurnChecked, non-Pool outgoing transfer, CloseAccount, or remaining operation | D=W=U=0; on a changed observation X>0 or the selected key is closed |
+
+The fourth class is **retained, not excluded**. `unmatchedDebit4` is the burn amount for a selected Burn source, or a distinct non-Pool transfer-out amount; it is zero for Close. CloseAccount is still an unmatched **effect**: on this non-native domain it requires pre-amount zero and deletes data, giving `vaultAmount1 after = none`, not a surviving `some 0`. `RawEffect3` retains that deletion and all raw observations/ranges. Reused `close_case3` exposes it directly. `ledgerValue3` assigns numerical zero to deletion solely for the augmented equation; this is not account-survival evidence.
+
+The class function sends zero/self/irrelevant operations to the harmless default fourth branch. `unmatched_changed4` uses actual raw-effect arithmetic and the changed-observation hypothesis to show that such a branch cannot hide an unchanged observation: it must be a positive unmatched debit or selected Close. `zero_movement_observation4` proves the needed preservation except for selected Close. Thus the principal theorem's uniqueness is a proved disjoint ledger classification, not merely uniqueness of an enumerated function value. It does not assume all unmatched debits absent.
+
+### Statements, theorem locations and every hypothesis
+
+[ROUND4-STATEMENTS](VAULT-CONS-ROUND4-STATEMENTS.md) gives the complete numbered old/new definitions, imported primitive contract and all proofs. [ROUND4-THEOREMS](VAULT-CONS-ROUND4-THEOREMS.json) records each **full** theorem statement and file:line.
+
+| Theorem (Classification4.lean) | Line | Classification / limit |
+|---|---:|---|
+| transfer_prefix4 | 13 | Local exact prefix decoding, unchecked transfer, arbitrary suffix |
+| transferChecked_prefix4 | 27 | Local exact prefix decoding, checked transfer, arbitrary suffix |
+| mint_prefix4 | 41 | Local exact prefix decoding, unchecked mint, arbitrary suffix |
+| mintChecked_prefix4 | 54 | Local exact prefix decoding, checked mint, arbitrary suffix |
+| movement_accounting4 | 74 | Local decoder/accounting identity; no unmatched credit |
+| class_ledger4 | 110 | Source-defined class has its stated ledger shape |
+| class_unique4 | 120 | The four ledger predicates are disjoint, with a unique inhabited class |
+| zero_movement_observation4 | 128 | Local RawEffect3 consequence, excluding only the selected-Close branch of this helper |
+| unmatched_changed4 | 146 | Local raw-effect/classification consequence: positive debit or selected Close |
+| amount_change_classification4 | 170 | Principal conditional adopted-contract one-instruction projection; not history/source/deployment composition |
+
+`VaultConservationStatement4` is at Statement4:73; `decodedFlow4` at :19. Every hypothesis is exposed:
+
+1. `exec`, keys, receipt, physical states, instruction operations, amounts and raw bytes are data/interpretation parameters. The receipt contains actual instruction plus all ancestors, but **G2 physical/source completeness is not asserted** by this carrier.
+2. `spl : amountEffect3 exec token` is exactly the previously accepted Prop-valued projection of adopted SPL-LEGACY-EXEC21; no contract is strengthened or introduced. Its full definition and verbatim row are retained in STATEMENTS/AmountEffect3. It supplies raw one-instruction effects, not D/W/U, custody, source-log completeness or an endpoint balance.
+3. `program` identifies the selected legacy Token program; `success` identifies the same successful committed-effect occurrence of `exec`; `domain : NonNative3 token (before key)` requires Token physical owner, length 165, **Initialized** state and non-native option bytes. These are the unchanged round-3 contract's named domain requirements, not a new restriction hidden in a wrapper. **Frozen-input coverage remains an explicit later domain/caller split**, since round 13 permits Frozen and this primitive contract does not cover Frozen inputs. The statement's amount observer supports Frozen; this one-instruction theorem is not silently promoted to that whole history.
+4. `changed` is the requested event (unequal Option amount observations), including deletion. It is used in `unmatched_changed4`. No clean-authority/PDA, signer-absence, no-burn, no-close, distinct-account or ancestry-exclusion premise is added. No PlatformWord64 is used.
+5. Prefix helper tag/minimum-length/meta equations select the exact source case and required account positions. They are caller decoding data, not asserted arithmetic effects. `decoded` selects an instruction operation. Helpers using `RawEffect3` are local consequences of the principal contract's result, not independent external-source proofs. `notClose` is only the explicit branch condition of `zero_movement_observation4`; selected Close is handled separately, not excluded from the principal theorem. `ClassLedger4` hypotheses in the uniqueness helper are local logical inputs, discharged by `class_ledger4` in the principal theorem.
+6. The new target predicate retains exactly round 1's round-13 domain evidence, expanded in [ROUND13](VAULT-CONFIG-ROUND13.md#every-hypothesis-and-its-justification). Its balance conjuncts remain goals. No structure/hypothesis carries the classification or conservation conclusion.
+
+### Validation and receipts
+
+[ROUND4-COMPILES](VAULT-CONS-ROUND4-COMPILES.json) retains **all six attempts**, exact commands, source SHA256/base revision, expanded LEAN_PATH, exit, wall, peak RSS, swap, admission/cgroup limits and full stdout/stderr. The final two exact-source modules are clean in **X21**, Pool emission **4d5140e0925**, pin **25693841f3e**. Each launch checked HOLD absent immediately before the serial `FV_CAP_G=8 fv_slot.sh` scope, using `lean -j1 -M7000 -DElab.async=false`, MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. No package/manifest/runtime gate or unchanged full regression ran.
+
+| Attempt (`VAULT-CONS-r4-`) | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---:|---:|---:|---:|
+| statement-01 | 1 | 0:01.73 | 4695056 | 0 |
+| statement-02 (final) | 0 | 0:01.82 | 4705320 | 0 |
+| classification-01 | 1 | 0:04.30 | 4733024 | 0 |
+| classification-02 | 0 | 0:04.27 | 4750916 | 0 |
+| classification-03 | 1 | 0:04.18 | 4734296 | 0 |
+| classification-04 (final) | 0 | 0:04.34 | 4748780 | 0 |
+
+Statement-01 duplicated an inherited observation alias; statement-02 reuses it. Classification-01 needed elementary Nat positivity; classification-02 adds that and proves the changed-unmatched consequence. Classification-03 was a failed tactic cleanup; classification-04 restores correct per-goal sequencing. Failed draft axiom output is retained only as failure evidence. The final classification has two nonsemantic tactic-style linter warnings; no unsolved goals. No OOM, cap increase or swap occurred.
+
+The path order is `W/state-rekey/objs-x21 : W/p0/rekey/objs-x21 : W/p0/vault/objs-x21 : W/p0/vcons/objs-x21 : $(cat W/x21env/env/lean_path_joint.txt)`. The first three roots remained read-only. The vcons overlay was freshly established for X21 in the accepted previous rounds; this round adds only new module objects and reuses its unchanged accepted X21 dependencies by reference. No retired overlay or copied object tree is used. The sealed path file SHA256 is `f622813c50e1b0cbf0055854cd0ef93a2f3619084e0254638e54e0672a905a5d`. Footprint is about 2.5 MiB, below 3 GB. Host source replacement used `.new` then rename.
+
+[ROUND4-AXIOMS](VAULT-CONS-ROUND4-AXIOMS.json) contains all ten theorem audits plus the target-definition dependency audit. All theorem audits use only propext, Classical.choice, Quot.sound and pinned `solana_pubkey.Pubkey` (SdkTypeModels/HM-A, Pool map row 73 / verifier row 45). The definition's unchanged operational-domain external dependencies are each mapped to their pinned declaration and trust row in that file, reused from the accepted round-1 audit; no new discharge is claimed. No forbidden/unmapped axiom occurs in either final compile.
+
+[ROUND4-REUSE](VAULT-CONS-ROUND4-REUSE.json) freshly rehashes 1,372 host paths (sealed programs, dependency sources/objects and direct round-3 lane sources/objects); all previously fingerprinted entries match. It also compares 191 available local source files with their host copies, with zero mismatches. Accepted round-3 G1/satisfier/violator/native-guard and round-13 evidence is reused, not rerun. The exact final hashes are in COMPILES and match the committed new files. [ROUND4-LANDING](VAULT-CONS-ROUND4-LANDING.json) records the single `review_landing.py HEAD origin/future-version` result after the source/evidence commit; it is an evidence-consistency review, not proof of the overall security target.
+
+**Out of scope: G2 receipt completeness (round 5); custody exclusion of unmatched debits; the composed conservation proof; the deployment observation; NULLIFIER and double-spend.** D/W source settlement attribution and the Frozen-domain/caller split also remain open. No deployment query, transaction, key or wallet operation occurred.
+
+### Handoff
+
+Established: corrected processor-prefix accounting target, superseding round 1 explicitly; four arbitrary-suffix decoder lemmas; under unchanged amountEffect3 on its Initialized non-native successful occurrence domain, a unique D/W/U/unmatched-debit classification, no unmatched credit, exact augmented one-step amount equation, and positive unmatched debit or selected Close on any changed unmatched observation.
+
+Retained assumptions: adopted SPL raw amount semantics and actual same-Token successful occurrence/domain; source/runtime receipt and deployed decoder/image linkage remain uninstantiated. Round-13 EntryOwner/RuntimeAtomic6 status is unchanged. No unmatched debit is excluded and no conservation predicate is proved.
+
+Validation run: two exact final focused X21 modules, ten theorem audits and one definition audit; six attempts retained. Reused: freshly hash-checked prior G1 and round-13 dependencies/receipts. Remaining blocker: complete occurrence-to-source/runtime linkage, Frozen-domain split, custody disposition and history composition. Next deliverable: G2 receipt completeness via RuntimeFaithful31/RuntimeFaithfulPool6 (round 5).
+
+Status: target not yet established.
