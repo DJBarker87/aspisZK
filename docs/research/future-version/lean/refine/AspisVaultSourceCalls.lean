@@ -10,7 +10,9 @@ theorem invoke_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (answer : core.result.Result Unit solana_program_error.ProgramError)
     (h : (logged inst).invoke initial ix infos  = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
-  exact append_good initial final _ _ answer (fun _ _ _ => hx) hi h
+  refine append_good initial final _ _ answer ?_ hi h
+  intros
+  exact hx
 
 theorem invoke_signed_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (initial final : R × List (CallRecord R)) (ix : solana_instruction.Instruction)
@@ -18,7 +20,9 @@ theorem invoke_signed_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (answer : core.result.Result Unit solana_program_error.ProgramError)
     (h : (logged inst).invoke_signed initial ix infos seeds = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
-  exact append_good initial final _ _ answer (fun _ _ _ => hx) hi h
+  refine append_good initial final _ _ answer ?_ hi h
+  intros
+  exact hx
 
 theorem invoke_copy_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (initial final : R × List (CallRecord R)) (ix : solana_instruction.Instruction)
@@ -26,7 +30,9 @@ theorem invoke_copy_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (answer : core.result.Result account_write.AccountCopyV1 solana_program_error.ProgramError)
     (h : (logged inst).invoke_copy_v1 initial ix infos index = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
-  exact append_good initial final _ _ answer (fun _ _ _ => hx) hi h
+  refine append_good initial final _ _ answer ?_ hi h
+  intros
+  exact hx
 
 theorem invoke_copy_two_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (initial final : R × List (CallRecord R)) (ix : solana_instruction.Instruction)
@@ -34,7 +40,9 @@ theorem invoke_copy_two_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (answer : core.result.Result (account_write.AccountCopyV1 × account_write.AccountCopyV1) solana_program_error.ProgramError)
     (h : (logged inst).invoke_copy_two_v1 initial ix infos first second = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
-  exact append_good initial final _ _ answer (fun _ _ _ => hx) hi h
+  refine append_good initial final _ _ answer ?_ hi h
+  intros
+  exact hx
 
 theorem invoke_signed_copy_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (initial final : R × List (CallRecord R)) (ix : solana_instruction.Instruction)
@@ -42,7 +50,9 @@ theorem invoke_signed_copy_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1
     (answer : core.result.Result account_write.AccountCopyV1 solana_program_error.ProgramError)
     (h : (logged inst).invoke_signed_copy_v1 initial ix infos seeds index = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
-  exact append_good initial final _ _ answer (fun _ _ _ => hx) hi h
+  refine append_good initial final _ _ answer ?_ hi h
+  intros
+  exact hx
 
 theorem invoke_signed_copy_owner_and_account_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (initial final : R × List (CallRecord R)) (ix : solana_instruction.Instruction)
@@ -50,7 +60,9 @@ theorem invoke_signed_copy_owner_and_account_v1_good {R : Type} (inst : processo
     (answer : core.result.Result (solana_pubkey.Pubkey × account_write.AccountCopyV1) solana_program_error.ProgramError)
     (h : (logged inst).invoke_signed_copy_owner_and_account_v1 initial ix infos seeds ownerIndex accountIndex = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
-  exact append_good initial final _ _ answer (fun _ _ _ => hx) hi h
+  refine append_good initial final _ _ answer ?_ hi h
+  intros
+  exact hx
 
 theorem invoke_signed_copy_two_v1_good {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (initial final : R × List (CallRecord R)) (ix : solana_instruction.Instruction)
@@ -58,12 +70,28 @@ theorem invoke_signed_copy_two_v1_good {R : Type} (inst : processor.PoolCpiRunti
     (answer : core.result.Result (account_write.AccountCopyV1 × account_write.AccountCopyV1) solana_program_error.ProgramError)
     (h : (logged inst).invoke_signed_copy_two_v1 initial ix infos seeds first second = .ok (answer,final))
     (hi : GoodLog initial) (hx : SafeIx ix) : GoodLog final := by
-  exact append_good initial final _ _ answer (fun _ _ _ => hx) hi h
+  refine append_good initial final _ _ answer ?_ hi h
+  intros
+  exact hx
 
 macro "system_good" : tactic => `(tactic|
   (apply Or.inl; solve_by_elim (maxDepth := 2)
     [SystemBuilt.create, SystemBuilt.transfer, SystemBuilt.allocate, SystemBuilt.assign,
      SystemBuilt.createSeed, SystemBuilt.allocateSeed, SystemBuilt.assignSeed]))
+
+syntax "chain_good" : tactic
+macro_rules
+| `(tactic| chain_good) => `(tactic|
+  first
+  | assumption
+  | system_good
+  | (apply invoke_good <;> chain_good)
+  | (apply invoke_signed_good <;> chain_good)
+  | (apply invoke_copy_v1_good <;> chain_good)
+  | (apply invoke_copy_two_v1_good <;> chain_good)
+  | (apply invoke_signed_copy_v1_good <;> chain_good)
+  | (apply invoke_signed_copy_owner_and_account_v1_good <;> chain_good)
+  | (apply invoke_signed_copy_two_v1_good <;> chain_good))
 
 theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (runtime : R × List (CallRecord R)) (payer : solana_account_info.AccountInfo) (payer_owner : solana_pubkey.Pubkey) (account : solana_account_info.AccountInfo) (system_program_account : solana_account_info.AccountInfo) (exact_bytes : Std.Usize) (owner : solana_pubkey.Pubkey) (signer_seeds : Slice (Slice Std.U8)) (answer : core.result.Result Unit solana_program_error.ProgramError)
@@ -75,8 +103,8 @@ theorem safe_create_pda {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   all_goals
     first
     | (have he := Result.ok_injective h; cases he
-       solve_by_elim (maxDepth := 4) [invoke_good,invoke_signed_good,invoke_copy_v1_good,invoke_copy_two_v1_good,invoke_signed_copy_v1_good,invoke_signed_copy_owner_and_account_v1_good,invoke_signed_copy_two_v1_good])
-    | solve_by_elim (maxDepth := 4) [invoke_good,invoke_signed_good,invoke_copy_v1_good,invoke_copy_two_v1_good,invoke_signed_copy_v1_good,invoke_signed_copy_owner_and_account_v1_good,invoke_signed_copy_two_v1_good]
+       chain_good)
+    | chain_good
   all_goals system_good
 
 #check @safe_create_pda
