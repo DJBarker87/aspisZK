@@ -183,6 +183,21 @@ theorem sampler_cap_mass
     simp only [P, experiment, erase_seq, eval_bind, erase_lift, erase, eval] at count
     simpa only [Nat.mul_zero, Nat.add_zero] using b.trans (Nat.mul_le_mul_left c count)
 
+/-- The sampler reads stay in kappa's complete log, including cached reads.
+This identity forbids charging only adversary/S/verifier reads as its budget. -/
+theorem originWork_total (H : Bytes → State) (P : Trace Tape O) :
+    (eval H (erase P)).1.length =
+      originWork .adversary H P + originWork .sampler H P +
+        originWork .simulator H P + originWork .verifier H P := by
+  induction P with
+  | done o => rfl
+  | ask origin a k ih =>
+      simp only [erase, eval, List.length_cons, originWork, mark, AspisRR.MarkedMass.work] at *
+      cases origin <;> simp only [choose, reduceCtorEq, decide_true, decide_false,
+        ite_true, ite_false, Nat.zero_add] <;> omega
+  | visit x h r next ih => exact ih
+
+#print axioms originWork_total
 /-- Oracle-free samplers have no starts even when all later verifier reads
 are allowed to complete a start. -/
 theorem sampler_free_no_start
@@ -211,8 +226,9 @@ theorem sampler_free_no_start
         exact ih _ _ _ _ _ _ _ _
   | prove_h i k ih =>
       simp only [game]
-      rw [sampler_call_attachment]
-      simp only [free i (nc j) H, PrefixHit, advance, List.foldl_nil, false_or, invoke]
+      rw [originHit_seq, originHit_lift]
+      simp only [true_and, erase_lift, track_eval, free i (nc j) H,
+        PrefixHit, advance, List.foldl_nil, false_or, invoke]
       rw [originHit_other_lift_seq .sampler .simulator (by decide)]
       exact ih _ _ _ _ _ _ _ _
 
@@ -224,7 +240,9 @@ theorem sampler_free_final_absent
     let P := experiment D d (game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
     ¬ FinalOriginHit .sampler whole (snapshot H P) := by
   dsimp only
-  rw [final_sampler_game]
+  have attached := final_sampler_game sample code nc pc adv D d whole H
+  dsimp only at attached
+  rw [attached]
   exact sampler_free_no_start sample free code nc pc adv H _ _ _ _ _ _ _ _ _
 
 theorem sampler_free_mass
@@ -240,7 +258,7 @@ theorem sampler_free_mass
     apply OracleProgramLawExt.lazyMean_eq_of_eval
     intro H
     rw [eval_observe]
-    exact indicator_false (sampler_free_final_absent sample free code nc pc adv D d whole H)
+    simp only [indicator, if_neg (sampler_free_final_absent sample free code nc pc adv D d whole H)]
   simpa only [lazyMean_const] using eq
 
 #check @sampler_free_final_absent
