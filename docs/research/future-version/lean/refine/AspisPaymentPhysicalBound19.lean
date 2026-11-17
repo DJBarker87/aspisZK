@@ -1,6 +1,7 @@
 import AspisPaymentFailureBound19
 import AspisPaymentPhysicalEvent19
 import AspisPaymentReleaseRows19
+import AspisPaymentProcess
 
 set_option autoImplicit false
 noncomputable section
@@ -62,6 +63,40 @@ theorem physical_payout_without_extraction_bound19
       (runContext19 dc lc (run H) fallback).program_id (run H).slot)
     (computeUnits : (Bytes → State) → Nat) (computeBudget : Nat)
     (cu : ∀ H, (physicalPayout19 committed statementAt vault before after) H x amount destination → computeUnits H ≤ computeBudget)
+    (cellBytes : AspisX1.alloc.rc.Rc (AspisX1.core.cell.RefCell (Slice U8)) → Slice U8)
+    (refBytes : AspisX1.core.cell.Ref (Slice U8) → Slice U8)
+    (s2Borrow : AspisContracts.S2TrustedSdkBorrow.tryBorrowData
+      AspisContracts.S2TrustedSdkBorrow.S2Entry.domain cellBytes refBytes)
+    (s2Deref : AspisContracts.S2TrustedSdkBorrow.refDeref refBytes)
+    (poolBorrow : ∀ H, (physicalPayout19 committed statementAt vault before after) H x amount destination →
+      AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes
+        (fun key => (before H key).copied_data.deref))
+    (createExecute : AspisX2.SignedCopyOneSemantics)
+    (createPost : AspisX2.SignedInvocationPostState)
+    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)
+    (createVisible : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneState createExecute createPost)
+    (unsignedPost : AspisX2.solana_instruction.Instruction → Slice AspisX2.solana_account_info.AccountInfo →
+      AspisX2.PhysicalAccountState → AspisX2.PhysicalAccountState)
+    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame unsignedPost)
+    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame createPost)
+    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute createPost)
+    (verifierPost : AspisX2.InvocationPostState)
+    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame
+      (AspisRefine.Pool.verifierInvocation (ConcreteVerifierAccepts dc lc) response) verifierPost)
+    (settleExecute : AspisX2.SignedCopyTwoSemantics)
+    (settlementPost : AspisX2.SignedInvocationPostState)
+    (settleBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyTwo settleExecute)
+    (settleVisible : ∀ state, AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoData settleExecute
+      (AspisRefine.Pool.physicalPostData settlementPost state))
+    (settleFrame : AspisContracts.RuntimeCpi.poolFrame settleExecute settlementPost)
+    (writePost : AspisX2.WriteDataPostState)
+    (writeBoundary : AspisContracts.AccountWriteBoundary.poolWriteData writePost)
+    (poolExecute : (Bytes → State) → Result
+      (core.result.Result Unit AspisX2.solana_program_error.ProgramError × AspisX2.processor.SolanaPoolCpiRuntimeV1))
+    (poolPinnedExecution : ∀ H, (physicalPayout19 committed statementAt vault before after) H x amount destination →
+      poolExecute H = AspisX2.pair_forest.process_pair_forest_terminal_v1
+        AspisX2.processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+        (run H).program (run H).accounts (run H).data (run H).slot (run H).rent (run H).before)
     (filteredBoundaryAt : ∀ H, Targets.FilteredBoundaryAt dc lc
       (runContext19 dc lc (run H) fallback).program_id response)
     (sharedIdentity : solana_pubkey.Pubkey → AspisX2.aspis_statement.pool_v1.format.PoolIdentityV1)
