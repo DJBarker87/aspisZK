@@ -46,9 +46,13 @@ theorem pair_tree_wellformed (x : Public) (t : Tree) (l m : Leaf) (root : State)
         q.instanceId = l.instanceId) ↔ (j,q) ∈ (pairBuild l m root).leaves := by
     intro j q
     cases j with
-    | zero => simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves,eq_comm]
+    | zero =>
+      simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves,eq_comm]
+      intro eq; subst q; rfl
     | succ j => cases j with
-      | zero => simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves,eq_comm,ids]
+      | zero =>
+        simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves,eq_comm]
+        intro eq; subst q; exact ids.symm
       | succ j => cases j with
         | zero => simp [SRun.eventAt,pairRun,pairBuild,TreeBuild.leaves]
         | succ j => cases j with
@@ -57,14 +61,22 @@ theorem pair_tree_wellformed (x : Public) (t : Tree) (l m : Leaf) (root : State)
   refine ⟨?_,?_,?_⟩
   · intro u q saved
     have eq : u = t ∧ (q = l ∨ q = m) := by
-      simpa [Round49.Saved,pairRun] using saved
-    rcases eq with ⟨rfl,rfl | rfl⟩
-    · refine ⟨1,pairBuild l m root,3,lr.symm,?_,by change 2 < 3; omega,?_,?_⟩
+      obtain ⟨v,p,c,o,mem⟩ := saved
+      simp only [pairRun,List.mem_cons,List.not_mem_nil,or_false] at mem
+      rcases mem with eq | eq | eq | eq <;> cases eq
+      · exact ⟨rfl,Or.inl rfl⟩
+      · exact ⟨rfl,Or.inr rfl⟩
+    obtain ⟨eu,eq⟩ := eq
+    subst u
+    rcases eq with eq | eq
+    · subst q
+      refine ⟨1,pairBuild l m root,3,lr.symm,?_,by change 2 < 3; omega,?_,?_⟩
       · simpa only [lr] using valid
       · simpa only [lr] using (show (pairRun t l m root).eventAt 3 =
           some (.treeBuilt l.instanceId t 1 2 root) from rfl)
       · exact coverage
-    · refine ⟨1,pairBuild l m root,3,mr.symm,?_,by change 2 < 3; omega,?_,?_⟩
+    · subst q
+      refine ⟨1,pairBuild l m root,3,mr.symm,?_,by change 2 < 3; omega,?_,?_⟩
       · simpa only [mr,ids] using valid
       · simpa only [mr,ids] using (show (pairRun t l m root).eventAt 3 =
           some (.treeBuilt l.instanceId t 1 2 root) from rfl)
