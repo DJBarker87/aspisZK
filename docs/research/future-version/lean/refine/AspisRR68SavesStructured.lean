@@ -234,7 +234,7 @@ theorem clean_log (iv a b : State) (first second : Bytes)
     ¬ FS.hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 2)
       FS.emptyTable [(first,a),(second,b),(second,b)] := by
   simp only [FS.hitsBad,FS.emptyTable,put,different,ite_false,ite_true,
-    Option.some_ne_none,not_false_eq_true,true_and,false_and,or_false]
+    Option.some_ne_none,true_and,false_and,or_false]
   rintro (bad | bad)
   · obtain ⟨_,eq | old | parsed⟩ := bad
     · exact ha eq
@@ -313,7 +313,7 @@ theorem structured_counterexample (o : Outcome) (x : Public) (iv : State) (base 
   have diff : ({ base with payload := payload } : Leaf).address ≠ base.address := by
     intro eq
     have len := congrArg List.length eq
-    simp [Leaf.address,Fixed.saltedLeafAddress,payload] at len
+    simp [Leaf.address,Fixed.saltedLeafAddress,BinMerkle32Leaf.leafInput,payload] at len
   obtain ⟨a,ha,pa⟩ := Round52.safe_answer iv base.address
   obtain ⟨b,hb,ne,pb,pc⟩ := safe_second iv a base.address
     ({ base with payload := payload } : Leaf).address
@@ -331,7 +331,7 @@ theorem structured_counterexample (o : Outcome) (x : Public) (iv : State) (base 
     change v.call.log[0]? = some (l.address,l.label)
     rw [log]; rfl
   · exact ⟨0,v,{ l with payload := payload },by simp [z,Round56.testObservation],
-      by simp [z,Round56.testObservation],visible,rfl,rfl⟩
+      by simp [v,z,Round56.testObservation],visible,rfl,rfl⟩
   · change ¬ FS.hitsBad (AllAddressCollision.bad iv BinRawByteCollisionTargets.pred 2)
       FS.emptyTable v.call.log
     rw [log]
