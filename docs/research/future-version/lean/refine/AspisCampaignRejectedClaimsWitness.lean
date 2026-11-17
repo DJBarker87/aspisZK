@@ -18,6 +18,14 @@ def payload (j : Fin 22) (slot : Fin 4) : E :=
 /-- The model selects the first occurrence of each shared parent. -/
 def first (j : Fin 22) : Fin 22 := ⟨j.val / 4 * 4, by omega⟩
 
+/-- This is the unchanged model's actual selectedPosition, not an invented
+recovery rule. Only 22 small integer positions are normalized here. -/
+theorem selected_position (j : Fin 22) :
+    OraclePortStoredDecisionDraftC4.selectedPosition secondSiblingQueries 2 (j.val / 4) =
+      some (first j).val := by
+  rcases j with ⟨j,hj⟩
+  interval_cases j <;> rfl
+
 theorem first_ne_one (j : Fin 22) : first j ≠ 1 := by
   intro h
   have hv := congrArg Fin.val h
@@ -54,7 +62,16 @@ theorem recovered_sum :
       (finalSharedChannels 0 0 0 (payload (first j)))) = 0 := by
   simp [finalCubic, finalSharedChannels, recovered_zero]
 
+/-- Zero recovery persists for every alpha, rho and geometry, including
+the nonzero challenges used by the native witness. -/
+theorem recovered_dot (alpha rho : E) (ix iy iz : Fin 22 → E) :
+    (∑ j : Fin 22, rho ^ j.val * finalCubic alpha
+      (finalSharedChannels (ix j) (iy j) (iz j) (payload (first j)))) = 0 := by
+  simp [finalCubic, finalSharedChannels, recovered_zero]
+
 set_option pp.fullNames true
+#check @selected_position
+#print axioms selected_position
 #check @first_ne_one
 #print axioms first_ne_one
 #check @recovered_zero
@@ -65,5 +82,7 @@ set_option pp.fullNames true
 #print axioms occurrence_sum
 #check @recovered_sum
 #print axioms recovered_sum
+#check @recovered_dot
+#print axioms recovered_dot
 end AspisCampaign.RejectedClaimsWitness
 end
