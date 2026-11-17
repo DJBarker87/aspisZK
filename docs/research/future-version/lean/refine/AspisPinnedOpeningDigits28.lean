@@ -15,8 +15,7 @@ theorem OpeningDigits28Rank : (R0C.ModuloField.blockRank AspisRefine.Pinned.repl
     Matrix.cons_val_zero,Matrix.cons_val_succ]
 
 theorem OpeningDigits28Value : AspisR1.SelectedChallengeMap.sigma 28 AspisRefine.Pinned.reply0087 = PinnedKappa := by
-  simp only [AspisR1.SelectedChallengeMap.sigma,show (28:Nat) = 28 from rfl,
-    show (28:Nat) ≠ 27 by omega,ite_false,ite_true]
+  rw [AspisR1.SelectedChallengeMap.sigma,ite_eq_right (by omega : (28:Nat) ≠ 27),ite_eq_left (by omega : (28:Nat) = 28 ∨ 28 = 29 ∨ 28 = 30)]
   rw [wide_of_digits _ OpeningDigits28 OpeningDigits28Rank]
   rfl
 

@@ -15,8 +15,7 @@ theorem OpeningDigits29Rank : (R0C.ModuloField.blockRank AspisRefine.Pinned.repl
     Matrix.cons_val_zero,Matrix.cons_val_succ]
 
 theorem OpeningDigits29Value : AspisR1.SelectedChallengeMap.sigma 29 AspisRefine.Pinned.reply0090 = Opening0Point := by
-  simp only [AspisR1.SelectedChallengeMap.sigma,show (29:Nat) = 29 from rfl,
-    show (29:Nat) ≠ 27 by omega,ite_false,ite_true]
+  rw [AspisR1.SelectedChallengeMap.sigma,ite_eq_right (by omega : (29:Nat) ≠ 27),ite_eq_left (by omega : (29:Nat) = 28 ∨ 29 = 29 ∨ 29 = 30)]
   rw [wide_of_digits _ OpeningDigits29 OpeningDigits29Rank]
   rfl
 

@@ -15,8 +15,7 @@ theorem OpeningDigits27Rank : (R0C.ModuloField.blockRank AspisRefine.Pinned.repl
     Matrix.cons_val_zero,Matrix.cons_val_succ]
 
 theorem OpeningDigits27Value : AspisR1.SelectedChallengeMap.sigma 27 AspisRefine.Pinned.reply0084 = PinnedGamma := by
-  simp only [AspisR1.SelectedChallengeMap.sigma,show (27:Nat) = 27 from rfl,
-    ite_true]
+  rw [AspisR1.SelectedChallengeMap.sigma,ite_eq_left rfl]
   rw [gamma_of_digits _ OpeningDigits27 OpeningDigits27Rank]
   rfl
 

@@ -15,8 +15,7 @@ for row,pair,point,target,imp in [(27,84,g,'PinnedGamma','AspisPinnedClaimedValu
     Matrix.cons_val_zero,Matrix.cons_val_succ]
 
 theorem {stem}Value : AspisR1.SelectedChallengeMap.sigma {row} AspisRefine.Pinned.reply{pair:04} = {target} := by
-  simp only [AspisR1.SelectedChallengeMap.sigma,show ({row}:Nat) = {row} from rfl,
-    '''+('ite_true' if row==27 else f'show ({row}:Nat) ≠ 27 by omega,ite_false,ite_true')+f''']
+  '''+('rw [AspisR1.SelectedChallengeMap.sigma,ite_eq_left rfl]' if row==27 else f'rw [AspisR1.SelectedChallengeMap.sigma,ite_eq_right (by omega : ({row}:Nat) ≠ 27),ite_eq_left (by omega : ({row}:Nat) = 28 ∨ {row} = 29 ∨ {row} = 30)]')+f'''
   rw [{"gamma" if row==27 else "wide"}_of_digits _ {stem} {stem}Rank]
   rfl
 
