@@ -72,7 +72,12 @@ theorem registry_v2_immutable_field (pool : solana_pubkey.Pubkey)
   pool_reject_true
   pool_reject_true
   pool_reject_true
-  pool_reject_false
+  have hs : ¬ (entry.statement_version != selection.statement_version) = true := by
+    intro hs
+    rw [if_pos hs] at h
+    pool_take
+    simp at h
+  rw [if_neg hs] at h
   pool_take
   pool_reject_true
   pool_take

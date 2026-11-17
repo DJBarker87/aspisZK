@@ -4,12 +4,34 @@ set_option autoImplicit false
 namespace AspisRefine.Payment.Codecs
 open Aeneas Aeneas.Std
 
+theorem header_PrivateTransfer (a : Array U8 216#usize) (magic : Array U8 4#usize) :
+    AspisX2.aspis_statement.pool_v1.payment_relation.require_header a magic
+      AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer =
+    mapDecoded id poolPoolV1PaymentStatementFormatError
+      (AspisX1.aspis_statement.pool_v1.payment_relation.require_header a magic
+        AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer) :=
+  payment_header_agreement a magic .PrivateTransfer
+
+#print axioms header_PrivateTransfer
+
+theorem header_Withdrawal (a : Array U8 216#usize) (magic : Array U8 4#usize) :
+    AspisX2.aspis_statement.pool_v1.payment_relation.require_header a magic
+      AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal =
+    mapDecoded id poolPoolV1PaymentStatementFormatError
+      (AspisX1.aspis_statement.pool_v1.payment_relation.require_header a magic
+        AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal) :=
+  payment_header_agreement a magic .Withdrawal
+
+#print axioms header_Withdrawal
+
 theorem private_transfer_read_agreement (b : Slice U8) :
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1 b =
       mapDecoded poolPoolV1PrivateTransferPublicV1 poolPoolV1PaymentStatementFormatError
         (AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1 b) := by
   rw [mapDecoded_outer]
-  simp only [AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1,
+  simp only [header_PrivateTransfer,header_Withdrawal,
+    AspisX1.Slice.Insts.CoreCmpPartialEqSlice,AspisX2.Slice.Insts.CoreCmpPartialEqSlice,
+    AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1,
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1,
     AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
     AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
@@ -71,7 +93,9 @@ theorem withdrawal_read_agreement (b : Slice U8) :
       mapDecoded poolPoolV1WithdrawalPublicV1 poolPoolV1PaymentStatementFormatError
         (AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1 b) := by
   rw [mapDecoded_outer]
-  simp only [AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1,
+  simp only [header_PrivateTransfer,header_Withdrawal,
+    AspisX1.Slice.Insts.CoreCmpPartialEqSlice,AspisX2.Slice.Insts.CoreCmpPartialEqSlice,
+    AspisX1.aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1,
     AspisX2.aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1,
     AspisX1.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
     AspisX2.aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES,
