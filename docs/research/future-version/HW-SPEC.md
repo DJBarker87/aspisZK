@@ -98,3 +98,22 @@ The privacy statement covers the prover entry's output (the proof bytes and the 
 fixed (x, w) it is simulatable from x alone. It is statistical per fixed (x, w), so it composes with auxiliary
 information correlated with w, including the encrypted note payload or the recipient's own note opening. It is NOT
 cited for anything the payload reveals to the recipient (salt, owner key, value); that is the scope of K6 and K8.
+
+## 8. Compiler-domain rules (added 17 November 2026, after the privacy lead's honest-compiler finding; source reading at ea976ef67b6)
+
+The Lean spend relation Rspend (SpendRelation.lean:41-47) allows non-negative values and does not require the change
+commitment's limb 7 to be nonzero (R0Z/BuilderModelSentinel.lean:5-16). The native compiler REFUSES both:
+pair_forest_trace.rs:416-423 and 468-472 require strictly positive values, and PairLeaf::two_outputs
+(pair_tree_profile.rs:221-223) returns OccupiedSentinelZero when change_commitment[7] = 0. Both refusals occur before
+any mask, oracle read or publication. So the honest wallet's witnesses must lie in the compiler's accepted domain
+(Rspend+ / ModelRel; BuilderModelRefines.lean:10-12):
+- C1. No zero-value output, recipient or change note. Every value placed in a statement is strictly positive.
+- C2. If a newly created recipient or change note's commitment has limb 7 equal to zero, the wallet re-randomises that
+  note's salt and recomputes before use (about 2^-31 per note, so it happens at scale).
+- C3 (amends K3). K3 forbids selection conditioned on secret-derived values. C2 is the one permitted exception,
+  because its predicate is a function of the commitment, which is PUBLISHED. Every published commitment satisfies
+  limb 7 ≠ 0 regardless of the witness, so C2 reveals nothing about a particular note beyond a public property of all
+  commitments. εWH is derived over the salt law conditioned on that event, at a cost of about 2^-31 of the law's mass,
+  stated, not dropped.
+The redirect-resistance game's honest sampler (Prove_h) produces only witnesses in this domain. HonestCompilerIdentities
+is quantified over Rspend+ / ModelRel, not over Rspend.
