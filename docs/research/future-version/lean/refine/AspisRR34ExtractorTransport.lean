@@ -69,8 +69,9 @@ theorem original_projected_words (D : LiteralByteProtocol.Decoder)
     change LiteralTranscript.valid n (CanonicalCutEnrichedTranscript.enrichMessage _ _)
     have hv := valid n (by omega)
     change LiteralTranscript.valid n ((eval H (canon P)).2.proof n) at hv
-    cases hm : (eval H (canon P)).2.proof n <;>
-      simpa only [CanonicalCutEnrichedTranscript.enrichMessage, LiteralTranscript.valid, hm] using hv
+    generalize (eval H (canon P)).2.proof n = m at hv ⊢
+    unfold LiteralTranscript.valid at hv
+    split at hv <;> simp_all [CanonicalCutEnrichedTranscript.enrichMessage, LiteralTranscript.valid]
   rw [wraw, RawCutWordsFromRunExecutableBin.wordsFromRun_eq_buildWords D can vcan,
     RawCutWordsFromRunExecutableBin.wordsFromRun_eq_buildWords D out vout]
   exact (CleanFacts.words_recorded D P H).symm
