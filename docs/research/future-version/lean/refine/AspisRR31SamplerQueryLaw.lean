@@ -1,0 +1,182 @@
+import AspisRR30SamplerAttachment
+import AspisRR28SemanticPaid
+
+/-! Honest wallet sampling query laws. These are HW-SPEC conformance items,
+not implementations of the absent production note generator. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.VisitTrace
+open FS FS2 R0C.V3 AspisV8PairedCommitment
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisRR.Repaired AspisRR.Operational
+open AspisR1 OraclePortStoredExperimentC4
+variable {Tape Seed O R : Type}
+attribute [local instance] Classical.propDecidable
+
+/-- Per-sample issued digest queries, including repeated/cached reads. -/
+def SamplerQueryCap (sample : Nat → Seed → Program Bytes State O) (c : Nat) : Prop :=
+  ∀ i s H, (eval H (sample i s)).1.length ≤ c
+
+/-- G-HONEST-SAMPLE uses OS entropy, field and Poseidon2 computations;
+none of its derivations calls the digest oracle. Client conformance OPEN. -/
+def SamplerOracleFree (sample : Nat → Seed → Program Bytes State O) : Prop :=
+  ∀ i s H, (eval H (sample i s)).1 = []
+
+theorem sampler_free_iff_cap_zero (sample : Nat → Seed → Program Bytes State O) :
+    SamplerOracleFree sample ↔ SamplerQueryCap sample 0 := by
+  simp only [SamplerOracleFree, SamplerQueryCap, Nat.le_zero, List.length_eq_zero]
+
+theorem sampler_free_toy (o : Nat → Seed → O) :
+    SamplerOracleFree (fun i s => .done (o i s)) := by
+  intro i s H; rfl
+
+theorem sampler_query_violates (a : Bytes) (o : O) :
+    ¬ SamplerOracleFree (fun (_ : Nat) (_ : Unit) => .ask a (fun _ => .done o)) := by
+  intro free
+  have h := free 0 () (fun _ => default)
+  simp only [eval, List.cons_ne_self] at h
+
+theorem sampler_one_query_cap (a : Bytes) (o : O) :
+    SamplerQueryCap (fun (_ : Nat) (_ : Unit) => .ask a (fun _ => .done o)) 1 := by
+  intro i s H; exact Nat.le_refl 1
+
+theorem sampler_public_log (P : Program Bytes State (Public × Witness)) (H : Bytes → State) :
+    (eval H (publicOnly P)).1 = (eval H P).1 := by
+  induction P with
+  | done o => rfl
+  | ask a k ih => simp only [publicOnly, eval, ih]
+
+theorem sampler_public_free (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (free : SamplerOracleFree sample) :
+    SamplerOracleFree (fun i s => publicOnly (sample i s)) := by
+  intro i s H; rw [sampler_public_log]; exact free i s H
+
+def originWork (origin : Origin) (H : Bytes → State) (P : Trace Tape O) : Nat :=
+  AspisRR.MarkedMass.work H (mark (choose origin) P)
+
+theorem originWork_seq (origin : Origin) (H : Bytes → State)
+    (P : Trace Tape O) (k : O → Trace Tape R) :
+    originWork origin H (seq P k) = originWork origin H P +
+      originWork origin H (k (eval H (erase P)).2) := by
+  simp only [originWork, mark_seq, AspisRR.OperationalOrigins.work_seq, erase_mark]
+
+theorem originWork_lift (origin actual : Origin) (H : Bytes → State)
+    (P : Program Bytes State O) :
+    originWork origin H (lift (Tape := Tape) actual P) =
+      if actual = origin then (eval H P).1.length else 0 := by
+  induction P with
+  | done o => simp [originWork, mark, lift, AspisRR.MarkedMass.work, eval]
+  | ask a k ih =>
+      simp only [originWork, lift, mark, AspisRR.MarkedMass.work, eval, List.length_cons] at *
+      by_cases eq : actual = origin <;> simp [choose, eq, ih, Nat.add_comm]
+
+/-- This charges sampler queries against prover-call count, NOT Q_H.
+The original complete query log is unchanged. -/
+theorem sampler_work_game
+    (sample : Nat → Seed → Program Bytes State Public) (c : Nat)
+    (cap : SamplerQueryCap sample c)
+    (code : Seed → Public → History → Program Bytes State (JointCall Tape))
+    (nc pc : Nat → Seed) (adv : Adversary) (H : Bytes → State)
+    (j : Nat) (xs hs : List Public) (q : Nat) (h : History) :
+    originWork .sampler H (game sample code nc pc adv j xs hs q h) + c*j ≤
+      c * (eval H (erase (game sample code nc pc adv j xs hs q h))).2.proverCalls := by
+  induction adv generalizing j xs hs q h with
+  | output f => exact Nat.le_refl _
+  | hash a k ih =>
+      simpa only [game, originWork, mark, choose, reduceCtorEq, decide_false,
+        AspisRR.MarkedMass.work, Bool.false_eq_true, ite_false, Nat.zero_add, erase, eval]
+        using ih (H a) j xs hs (q+1) ⟨put h.table a (H a),h.log ++ [(a,H a)],h.replies⟩
+  | prove x w k ih =>
+      by_cases rel : LiteralProtocol.relation x w
+      · simp only [game, if_pos rel, invoke, originWork_seq, originWork_lift,
+          reduceCtorEq, ite_false, Nat.zero_add, erase_seq, erase_lift, eval_bind,
+          track_eval, erase, originWork] at *
+        have b := ih _ (j+1) _ _ q _
+        simp only [Nat.mul_add, Nat.mul_one] at b
+        omega
+      · simp only [game, if_neg rel]
+        have b := ih none (j+1) (x::xs) hs q ⟨h.table,h.log,h.replies ++ [none]⟩
+        have inc : c*j ≤ c*(j+1) := Nat.mul_le_mul_left c (Nat.le_succ j)
+        omega
+  | prove_h i k ih =>
+      simp only [game, invoke, originWork_seq, originWork_lift, reduceCtorEq,
+        ite_true, ite_false, Nat.zero_add, erase_seq, erase_lift, eval_bind,
+        track_eval, erase, originWork] at *
+      have b := ih _ (j+1) _ _ q _
+      have small := cap i (nc j) H
+      simp only [Nat.mul_add, Nat.mul_one] at b
+      omega
+
+/-- Sampler starts are bounded with ALL later completion reads retained.
+No small sampler-event probability is assumed. -/
+theorem sampler_cap_mass
+    (sample : Nat → Seed → Program Bytes State Public) (c Q_P : Nat)
+    (cap : SamplerQueryCap sample c)
+    (code : Seed → Public → History → Program Bytes State (JointCall Tape))
+    (nc pc : Nat → Seed) (adv : Adversary)
+    (D : LiteralByteProtocol.Decoder) (d : Decision) (whole : FinalWhole) :
+    let P := experiment D d (game sample code nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
+    (∀ H : Bytes → State, (eval H (erase P)).2.1.proverCalls ≤ Q_P) →
+    lazyMean (observe P) emptyTable (fun r => indicator (FinalOriginHit .sampler whole r.2)) ≤
+      ((c*Q_P : Nat) : ℚ) * AspisPerStep.RowStarts.capMax := by
+  intro P calls
+  have eq : lazyMean (observe P) emptyTable (fun r => indicator (FinalOriginHit .sampler whole r.2)) ≤
+      lazyMean (AspisRR.MarkedMass.erase (mark (choose .sampler) P)) emptyTable
+        (fun r => indicator (AspisRR.MarkedMass.Hit AspisRows40.FinalStarts.decFinal
+          (AspisCharge40.classifier40 AspisOneTx.decodePairS)
+          (mark (choose .sampler) P) emptyTable r.1)) := by
+    have transport : lazyMean (observe P) emptyTable (fun r => indicator
+        (LoggedHit .sampler AspisRows40.FinalStarts.decFinal
+          (AspisCharge40.classifier40 AspisOneTx.decodePairS) r.2.origins emptyTable r.2.log)) =
+        lazyMean (AspisRR.MarkedMass.erase (mark (choose .sampler) P)) emptyTable
+          (fun r => indicator (AspisRR.MarkedMass.Hit AspisRows40.FinalStarts.decFinal
+            (AspisCharge40.classifier40 AspisOneTx.decodePairS)
+            (mark (choose .sampler) P) emptyTable r.1)) := by
+      apply OracleProgramLawExt.lazyMean_eq_of_eval
+      intro H
+      rw [eval_observe]
+      apply indicator_iff
+      rw [loggedHit_eq]
+      simp only [OriginHit, List.append_nil, erase_mark, snapshot]
+    rw [← transport]
+    apply AllAddressFiatShamir.lazyMean_mono_of_eval
+    intro H
+    rw [eval_observe]
+    apply indicator_mono
+    intro hit
+    exact loggedHit_mono .sampler AspisRows40.FinalStarts.decFinal
+      (FinalClassifier whole (snapshot H P).output)
+      (AspisCharge40.classifier40 AspisOneTx.decodePairS)
+      (fun _ _ _ _ h => h.1) (snapshot H P).origins emptyTable (snapshot H P).log hit
+  apply eq.trans
+  apply AspisRR.MarkedMass.paid_hit_mass_of_work _ _ _ AspisPerStep.RowStarts.capMax_nonneg
+  · intro a T own pend g decoded
+    exact (AspisCharge40.decFinal_le_charge40 AspisOneTx.decodePairS a T own pend g decoded).trans
+      (AspisRowStarts40.charge40_le_capMax a T)
+  · intro H
+    have b := sampler_work_game sample c cap code nc pc adv H 0 [] [] 0 ⟨emptyTable,[],[]⟩
+    have count := calls H
+    simp only [P, experiment, originWork_seq, originWork_lift, reduceCtorEq,
+      ite_false, originWork, mark, AspisRR.MarkedMass.work, Nat.add_zero,
+      erase_seq, eval_bind, erase_lift, erase, eval] at *
+    have ce : complete emptyTable H = H := by funext a; rfl
+    rw [ce]
+    exact b.trans (Nat.mul_le_mul_left c count)
+
+#check @SamplerOracleFree
+#check @SamplerQueryCap
+#print axioms sampler_free_iff_cap_zero
+#print axioms sampler_free_toy
+#print axioms sampler_query_violates
+#print axioms sampler_one_query_cap
+#print axioms sampler_public_log
+#print axioms sampler_public_free
+#print axioms originWork_seq
+#print axioms originWork_lift
+#check @sampler_work_game
+#print axioms sampler_work_game
+#check @sampler_cap_mass
+#print axioms sampler_cap_mass
+end AspisRR.VisitTrace
+end
