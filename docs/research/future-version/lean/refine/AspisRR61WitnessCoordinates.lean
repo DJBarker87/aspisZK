@@ -64,12 +64,14 @@ theorem prefix_width (H : Bytes → State) (x0 : Public) (es before after : List
   have projected := drive_projection H x0 0 Provenance.empty before head
     (by intro a v hv; cases hv) (fun av mem => consistent av (by rw [split,raw_append]; exact List.mem_append_left _ mem))
   have len := congrArg List.length (drive_addresses x0 0 Provenance.empty before rfl)
-  have tags : (sourceTags before).length = (raw before).length := by
-    induction before with
+  have tags : ∀ bs : List Cell, (sourceTags bs).length = (raw bs).length := by
+    intro bs
+    induction bs with
     | nil => rfl
-    | cons e es ih =>
-      cases e <;> simp only [sourceTags,raw,List.flatMap_cons,List.length_append,List.length_singleton,List.length_replicate] at * <;> omega
-  exact ⟨by simpa [projected.2,Provenance.empty] using len,tags⟩
+    | cons e bs ih =>
+      cases e <;> simpa only [sourceTags,raw,List.flatMap_cons,List.length_append,List.length_singleton,List.length_replicate] using congrArg (fun z => _ + z) ih
+  rw [List.length_map,List.length_map,projected.2] at len
+  exact ⟨by simpa only [Provenance.empty,List.nil_append] using len,tags before⟩
 
 section Actual
 variable (H : Bytes → State) (x0 : Public) (n c : Nat)
@@ -80,7 +82,7 @@ variable (H : Bytes → State) (x0 : Public) (n c : Nat)
     (provider : ChronologicalProviderFixed n c code)
     (law : ConditionalTableLawFixed (Round47.simulator runs) n code)
     (nc pc : Nat → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)
-include honest provider law
+include x0 honest provider law
 
 /-- Every original commit has the unchanged LeafRead predicate, including
 cache hits; its label is checked by the existing honest-code row. -/
@@ -115,7 +117,7 @@ theorem owned_first_coordinate :
     let es := scan H T
     ∀ (i : Nat) (r : Read) (m j : Nat) (key : Tag), (drive x0 0 Provenance.empty es).ledger[i]? = some r →
       r.origin = .owned m j key →
-      ∃ (k : Nat) (v : Invocation SRun) t l, (VisitTrace.run H T).2.2.2[k]? = some v ∧
+      ∃ (k : Nat) (v : Invocation SRun) (t : Tree) (l : Leaf), (VisitTrace.run H T).2.2.2[k]? = some v ∧
         Round56.LeafRead (VisitTrace.run H T) v j t l ∧
         l.instanceId = key.instanceId ∧ l.address = r.address ∧ Round56.readOffset v j = i := by
   intro T es i r m j key hit owner
