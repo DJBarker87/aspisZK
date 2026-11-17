@@ -49,15 +49,33 @@ def TreeBuild.valid (x : Public) (h : History) (r : SRun)
         receivedAt x h r j (Fixed.nodeAddress a.root b.root) v = value) ∧
       a.valid x h r id t root (2*i) ∧ b.valid x h r id t root (2*i+1)
 
+/-- Owned receipts for ALL internal nodes, not just for the root. -/
+def TreeBuild.nodes (k : Nat) (id : CommitmentId) (t : Tree) :
+    {n : Nat} → Nat → TreeBuild n → List NodeReceipt
+  | _, _, .leaf _ _ => []
+  | n+1, i, .node j a b _ =>
+      ⟨k,j,id,t,n,i,a.root,b.root⟩ ::
+        (a.nodes k id t (2*i) ++ b.nodes k id t (2*i+1))
+
 /-- Every saved leaf belongs to a complete owned build. The completion marker
 checks the root pointer, height and root value. Conversely every leaf of that
 build is an actual commit of this instance, with its exact event index. -/
 def WellFormedTree (x : Public) (h : History) (r : SRun) : Prop :=
-  ∀ t l, Round49.Saved r t l → ∃ (n : Nat) (b : TreeBuild n) (done : Nat),
+  (∀ t l, Round49.Saved r t l → ∃ (n : Nat) (b : TreeBuild n) (done : Nat),
     b.root = l.root ∧ b.valid x h r l.instanceId t l.root 0 ∧
     b.event < done ∧ r.eventAt done = some (.treeBuilt l.instanceId t n b.event l.root) ∧
     ∀ j q, (∃ v p c o, r.eventAt j = some (.commit t q v p c o) ∧
-      q.instanceId = l.instanceId) ↔ (j,q) ∈ b.leaves
+      q.instanceId = l.instanceId) ↔ (j,q) ∈ b.leaves) ∧
+  (∀ j id t level index le re left right answer pole commit origin,
+    r.eventAt j = some (.buildNode id t level index le re left right answer pole commit origin) →
+    ∃ (n : Nat) (b : TreeBuild n) (done : Nat) (root : State),
+      b.root = root ∧ b.valid x h r id t root 0 ∧ b.event < done ∧
+      r.eventAt done = some (.treeBuilt id t n b.event root) ∧
+      NodeReceipt.mk 0 j id t level index left right ∈ b.nodes 0 id t 0) ∧
+  (∀ done id t n rootEvent root,
+    r.eventAt done = some (.treeBuilt id t n rootEvent root) →
+    ∃ b : TreeBuild n, b.event = rootEvent ∧ b.root = root ∧
+      b.valid x h r id t root 0 ∧ rootEvent < done)
 
 def HonestCodeWellFormed {Seed : Type}
     (code : Seed → Public → History → Program Bytes State (JointCall SRun)) : Prop :=
@@ -116,7 +134,7 @@ theorem saved_build (x : Public) (h : History) (r : SRun)
       b.root = l.root ∧ b.valid x h r l.instanceId t l.root 0 ∧
       b.event < done ∧ r.eventAt done = some (.treeBuilt l.instanceId t n b.event l.root) ∧
       ∃ j, (j,l) ∈ b.leaves := by
-  obtain ⟨n,b,done,root,valid,prior,marker,coverage⟩ := good t l saved
+  obtain ⟨n,b,done,root,valid,prior,marker,coverage⟩ := good.1 t l saved
   obtain ⟨v,p,c,o,mem⟩ := saved
   obtain ⟨j,hj⟩ := List.mem_iff_getElem?.mp mem
   exact ⟨n,b,done,root,valid,prior,marker,j,
@@ -190,14 +208,6 @@ theorem node_logged (x : Public) (h : History) (r : SRun)
   apply List.mem_append_right h.log
   simpa [Round49.sharedLog,execute,receivedAt,eq,← len,frameAddress] using logged
 
-/-- Owned receipts for ALL internal nodes, not just for the root. -/
-def TreeBuild.nodes (k : Nat) (id : CommitmentId) (t : Tree) :
-    {n : Nat} → Nat → TreeBuild n → List NodeReceipt
-  | _, _, .leaf _ _ => []
-  | n+1, i, .node j a b _ =>
-      ⟨k,j,id,t,n,i,a.root,b.root⟩ ::
-        (a.nodes k id t (2*i) ++ b.nodes k id t (2*i+1))
-
 theorem covered_node_event (x : Public) (h : History) (r : SRun)
     (k : Nat) (id : CommitmentId) (t : Tree) (root : State) {n : Nat}
     (b : TreeBuild n) (i : Nat) (q : NodeReceipt)
@@ -249,6 +259,55 @@ theorem covered_node_classification (x : Public) (h : History) (r : SRun)
   obtain ⟨es,fs,eq,len⟩ := eventAt_split r q.event _ atEvent
   exact node_receipt_classification x _ q ⟨before,after,r,es,fs,le,re,v,p,c,o,rfl,call.symm,eq,len⟩
 
+/-- Nonempty depth-zero guard: an actual received leaf and completion marker. -/
+def completedSingle (t : Tree) (l : Leaf) : SRun :=
+  ⟨[],[.commit t l l.label false false (l.label,[]),
+    .treeBuilt l.instanceId t 0 0 l.root],none⟩
+
+theorem completed_single_valid (x : Public) (t : Tree) (l : Leaf)
+    (root : l.label = l.root) (pos : l.position = 0) :
+    (TreeBuild.leaf 0 l).valid x Provenance.empty.history (completedSingle t l)
+      l.instanceId t l.root 0 := by
+  refine ⟨rfl,rfl,pos,l.label,false,false,(l.label,[]),rfl,?_⟩
+  rfl
+
+theorem completed_single_wellformed (x : Public) (t : Tree) (l : Leaf)
+    (root : l.label = l.root) (pos : l.position = 0) :
+    WellFormedTree x Provenance.empty.history (completedSingle t l) := by
+  have valid := completed_single_valid x t l root pos
+  refine ⟨?_,?_,?_⟩
+  · intro u q saved
+    have eq : u = t ∧ q = l := by simpa [Round49.Saved,completedSingle] using saved
+    rcases eq with ⟨rfl,rfl⟩
+    refine ⟨0,.leaf 0 l,1,root,valid,by decide,rfl,?_⟩
+    intro j q
+    cases j with
+    | zero => simp [SRun.eventAt,completedSingle,TreeBuild.leaves]
+    | succ j =>
+      cases j with
+      | zero => simp [SRun.eventAt,completedSingle,TreeBuild.leaves]
+      | succ j => simp [SRun.eventAt,completedSingle,TreeBuild.leaves]
+  · intro j id u level index le re a b answer pole commit origin atEvent
+    cases j with
+    | zero => simp [SRun.eventAt,completedSingle] at atEvent
+    | succ j =>
+      cases j with
+      | zero => simp [SRun.eventAt,completedSingle] at atEvent
+      | succ j => simp [SRun.eventAt,completedSingle] at atEvent
+  · intro done id u n rootEvent value atEvent
+    cases done with
+    | zero => simp [SRun.eventAt,completedSingle] at atEvent
+    | succ done =>
+      cases done with
+      | zero =>
+        have eq : l.instanceId = id ∧ t = u ∧ 0 = n ∧ 0 = rootEvent ∧ l.root = value := by
+          simpa [SRun.eventAt,completedSingle] using atEvent
+        rcases eq with ⟨rfl,rfl,rfl,rfl,rfl⟩
+        exact ⟨.leaf 0 l,rfl,root,valid,by decide⟩
+      | succ done => simp [SRun.eventAt,completedSingle] at atEvent
+
+#print axioms completed_single_valid
+#print axioms completed_single_wellformed
 #print axioms eventAt_split
 #print axioms covered_leaf_receipt
 #print axioms saved_build
