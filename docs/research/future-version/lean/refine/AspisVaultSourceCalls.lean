@@ -100,9 +100,21 @@ elab "source_chain" : tactic => withMainContext do
     let rhs := t.getAppArgs[2]!
     unless rhs.isAppOf ``Aeneas.Std.Result.ok do continue
     let ret := rhs.getAppArgs.back!
-    let args := lhs.getAppArgs
-    let f := lhs.getAppFn.constName?
-    let some f := f | continue
+    let mut args := lhs.getAppArgs
+    let mut fn := lhs.getAppFn
+    if let .proj _ index inst := fn then
+      let names := #[``processor.PoolCpiRuntimeV1.invoke,
+        ``processor.PoolCpiRuntimeV1.invoke_signed,
+        ``processor.PoolCpiRuntimeV1.invoke_copy_v1,
+        ``processor.PoolCpiRuntimeV1.invoke_copy_two_v1,
+        ``processor.PoolCpiRuntimeV1.invoke_signed_copy_v1,
+        ``processor.PoolCpiRuntimeV1.invoke_signed_copy_owner_and_account_v1,
+        ``processor.PoolCpiRuntimeV1.invoke_signed_copy_two_v1]
+      if index >= names.size then continue
+      fn := mkConst names[index]!
+      let rt := (← inferType inst).getAppArgs.back!
+      args := #[rt,inst] ++ args
+    let some f := fn.constName? | continue
     let table : List (Name × Name) := [
       (``processor.PoolCpiRuntimeV1.invoke, ``invoke_good),
       (``processor.PoolCpiRuntimeV1.invoke_signed, ``invoke_signed_good),
