@@ -27,14 +27,14 @@ open Aeneas Aeneas.Std
 /-- Carrier-independent consistency, allowing explicit interpretations. -/
 def findCreateRelation {S K B E : Type}
     (find : S → Result (K × B))
-    (create : S → B → Result (AspisX2.core.result.Result K E)) : Prop :=
+    (create : S → B → Result (core.result.Result K E)) : Prop :=
   ∀ s k b, find s = .ok (k,b) → create s b = .ok (.Ok k)
 
 /-- A returning satisfier, rather than a vacuous always-failing finder. -/
 theorem unit_satisfier : findCreateRelation
     (fun (_ : Unit) => Result.ok ((), 0#u8))
     (fun (_ : Unit) (_ : U8) => Result.ok
-      (AspisX2.core.result.Result.Ok () : AspisX2.core.result.Result Unit Unit)) := by
+      (core.result.Result.Ok () : core.result.Result Unit Unit)) := by
   intro s k b h
   cases k
   rfl
@@ -43,7 +43,7 @@ theorem unit_satisfier : findCreateRelation
 theorem unit_violator : ¬ findCreateRelation
     (fun (_ : Unit) => Result.ok ((), 0#u8))
     (fun (_ : Unit) (_ : U8) => Result.ok
-      (AspisX2.core.result.Result.Err () : AspisX2.core.result.Result Unit Unit)) := by
+      (core.result.Result.Err () : core.result.Result Unit Unit)) := by
   intro h
   have bad := h () () (0#u8) rfl
   cases bad
