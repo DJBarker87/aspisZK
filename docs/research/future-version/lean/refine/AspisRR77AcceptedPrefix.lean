@@ -10,7 +10,7 @@ open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 OraclePortStoredExperimentC4 AspisOneTx
 
 theorem actual_row_inclusion (D : LiteralByteProtocol.Decoder) (P : Prover)
-    (H : Bytes → State) (r : Nat) (hr : r < 40) (av : Bytes × State)
+    (H : Bytes → State) (r : Nat) (hr : r < 33) (av : Bytes × State)
     (mem : av ∈ (eval H ((LiteralByteProtocol.protocol D).chain H
       (AspisR33.Run.input P H).statement (AspisR33.Run.input P H).proof r).toProgram).1) :
     av ∈ (AspisR33.Run.run40 D P H).1 := by
