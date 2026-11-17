@@ -2559,3 +2559,1271 @@ Accepted as partial. Proved: concrete byte constructors for the address grammar,
 Still OPEN, and correctly not faked (no isPole = False substitutes, no empty annotations): S6'Fixed, DrawsFresh, DrawsCausal, S2PlusFixed, PoleSetBoundFixed, PoleAfterCommitFixed, S4Fixed, SourcePathsFixed, DecoderPathsFixed and PublicHybridLawFixed. Most need a concrete SOURCE observer that only the privacy side's source refinement can supply: draws/received-answer provenance, the completion/save/install observer, the emitted pole set, the chronological pole/commit observers, the published-bytes observer (G-BROADCAST), and the hybrid family.
 Next (round 19): declare each open Prop in its fixed form over NAMED observer parameters whose required properties are themselves stated as fixed Props, with the observer to be supplied by the privacy side. Give each a violator lemma that holds for every admissible observer. Then produce the request list for the privacy lead: observer name, its type, and what it must satisfy.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 19 — named observer interfaces and privacy-side requests
+
+Status: target not yet established. This round declares all TEN requested
+fixed Props and separate observer-admissibility Props. It proves conditional
+model violator guards for every admissible observer, and guards against the
+old trivialising observer choices themselves. It does NOT establish any of
+these source-conformance instances for the client. In particular the `source`,
+`emitted` and `parsed` parameters must be fixed independently by source
+refinement before the observers are chosen. Choosing these parameters to be
+the proposed observer would leave the original problem unresolved.
+
+### Inputs and environment
+
+Read /Users/dominic/ZK/AGENTS.md completely, the round-18 lead review and guard
+table, and the complete host p0/rr/LEAD-NOTES.md, including its round-19 rule
+that admissibility itself needs both a violator and a satisfier/obligation.
+Merged origin/future-version 10f23bacb11a1b6fc02c254bcc2192d1da6c2883 first;
+merge/source baseline e52a86baad6d247671d04041a840d08ec6be769c.
+The OLD environment is retained, with the mandatory bind-first correction:
+`W/p0/rr/objs:$(cat W/p0/lead/lean_path_verifier_bind.txt)`.
+`bash W/p0/env/check_env.sh` passed all four pinned emission hashes. Source
+readings below are at CLIENT pin ea976ef67b6, not attributed to verifier pin
+3df10bfced17. No Rust, emission, Aeneas library, model file, key or account
+was changed. Only four new Lean modules and lane records were added/updated.
+
+Every compile checked p0/HOLD immediately before launch (absent), then used
+`FV_CAP_G=8 bash W/fv_slot.sh ATTEMPT 180 env LEAN_PATH=... LEAN -j1 -M7000
+-DElab.async=false -o W/p0/rr/objs/MODULE.olean W/p0/rr/src/MODULE.lean`.
+LEAN is `/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean`.
+Only one RR scope ran at once. Each receipt records admission/reservations,
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0, complete LEAN_PATH, command,
+exit, wall time, maximum RSS, swaps, and axioms output. Source revision plus
+exact source hash identifies uncommitted source at each launch.
+
+### Exact scope and remaining source obligations
+
+`SourceCall` contains DATA only: public variant/digest/nonce, draw provenance
+values, complete local coins and received answers, typed grammar operands,
+completion/save/install trace, opened addresses, chronological pole/commit
+indices, independently returned publication, exact source-site inventory and
+path annotations. `OwnFrame` is a finite constructor grammar interpreted by
+the round-18 byte constructors. Neither pubPrefix nor a build callback is a
+free parameter of S6PrimeFixed. The footprint is H(PB), the precommit input,
+and this call's typed private frames. There is no arbitrary-byte constructor.
+
+Admissibility fixes observers to projections of this independently supplied
+source instrumentation. These equality premises are NEW retained source
+attachments. Their identity satisfiers show consistency of the interface only;
+they do not prove that arbitrary SourceCall data came from execution. Privacy
+must supply the instrumentation and its complete execution correspondence,
+including rejected work, cached answers, and all local origins. It must not
+build frames/draws from the completed CallRecord.log, or omit source sites.
+No completeness/provenance claim is inferred from the name SourceCall.
+
+DrawsFresh compares the exact whole-call hit probability against an EXPLICIT
+pre-call guess set and charge. It does not assert zero guessing probability,
+use a unit allowance, or derive freshness from causality. The guess-set
+construction from the prior adversarial history and the useful symbolic bound
+on charge are still privacy-side conformance, as are normalization and coupling
+to the causal program. DrawsCausal compares calls with the same x, local coins,
+received answers and public metadata while permitting different prior histories.
+It asserts equality of the actual draw observations, not independence of the
+already-observed answers. Private drawn/received values exclude the predictable
+public metadata; this distinction needs its source attachment.
+
+S2PlusFixed retains ALL old S2Plus clauses with q=22 and leaves/query=3.
+No arbitrary spec is called uniform: its exact source-fixed joint law remains
+open (the separate S2 row was not a requested round-19 closure). Completion
+admissibility must come from the scanner's C1/C2 u and folded u/4 openings,
+not arbitrary empty trace/opened observers. The current equality interface
+requires that source observation; the scanner/address pullback proof is NOT
+provided here. PoleSetBoundFixed makes lambda explicit and retains 856 for
+every valid witness/history/lambda; no 273 replacement or chi-dependent set.
+PoleAfterCommitFixed uses log indices from independent chronological events,
+not freely chosen predicates on addresses. S4Fixed uses an independent
+publication including bottom, never defines actual publication to be reply.
+
+SourcePathsFixed fixes the served encoding to x.pubBytes. Its admissibility
+requires EXACT annotation-domain coverage of the independently inventoried
+source sites. DecoderPathsFixed fixes target/three roots/selected indices via
+an independently parsed FinalObservation (capturing the fixed final proof).
+The roots must be exactly the parsed final roots, not simulator roots; selected
+indices are precisely those used by the final classifier. Exact parsing and
+classifier coverage are still RR/source obligations; privacy supplies source
+paths and the served publication association. An empty inventory is not a
+claimed source instance.
+
+PublicHybridLawFixed fixes deltaBar and exponent 8, quantifies over all bounded
+public tests, and requires nonnegative additive terms. HybridAdmissible pins
+the family to the existing operational H interpreter on the same seed/tape,
+programs and shared table, with publicRecord projection. This is stronger than
+an arbitrary vector of laws. Additive terms remain named source bounds, with
+NO useful numerical value claimed. public_density_of_fixed obtains the old
+consumer's exact PublicHybridDensity formula from this fixed OPEN law and the
+interpreter equality. It does not derive the public law from per-history S1,
+erasure, aliases or compiler identities. No density premise has been discharged.
+
+### Guard table (supersedes the ten OPEN definition/guard rows of round 18)
+
+All theorem names below are in AspisRR.Fixed. Every target violator quantifies
+over every observer satisfying the displayed admissibility at the SAME source.
+Except for the hybrid's rational test gap, the bad simulator is the explicit
+unit law singletonSimulator r, or the given finite pole/source data. These are
+conditional model tests on the data described in the full statements below,
+not claims that the intended privacy simulator is a violator.
+
+| Fixed Prop | Separate admissibility | Target violator | Satisfier / implementation status |
+|---|---|---|---|
+| S6PrimeFixed (S6'Fixed) | ScopeAdmissible | outside_read_fails_scope: a logged read outside the concrete source footprint | abort_joint_nine_fixed; actual source: privacy-side conformance |
+| DrawsFresh | DrawsAdmissible | guessed_draw_fails_fresh: one deterministic hit exceeds any charge < 1 | satisfier: privacy-side conformance; no guessed zero/unit charge |
+| DrawsCausal | DrawsAdmissible | history_draw_fails_causal: identical local inputs/answers/metadata, different source draws | satisfier: privacy-side conformance |
+| S2PlusFixed | CompletionAdmissible | excess_openings_fail: 67 or more actual opened addresses | satisfier: privacy-side conformance; local StagewiseS2 is smaller model evidence |
+| PoleSetBoundFixed | PoleSetAdmissible | excess_poles_fail: 857 or more slots on a valid x,w/history/lambda | satisfier: privacy-side conformance |
+| PoleAfterCommitFixed | ChronologyAdmissible | first_pole_fails_order: pole read at log index zero | abort_joint_nine_fixed for ANY pole/commit observers; source chronology: privacy-side conformance |
+| S4Fixed | PublicationAdmissible | wrong_publication_fails: actual publication differs from reply | abort_joint_nine_fixed with toy bottom publication; actual J3/G-BROADCAST: privacy-side conformance |
+| SourcePathsFixed | DrawsAdmissible and SourcePathsAdmissible | wrong_source_root_fails: annotated source root absent from this call's draws | satisfier: privacy-side conformance |
+| DecoderPathsFixed | DecoderAdmissible | missing_decoder_path_fails: selected successful decode has no source path | satisfier: privacy-side conformance plus RR classifier/parser attachment |
+| PublicHybridLawFixed | HybridAdmissible | public_test_gap_fails: actual adjacent bounded public test violates the fixed rational envelope | satisfier: privacy-side conformance; operational H attachment alone is insufficient |
+
+One joint toy now satisfies NINE target Props: the previous six, plus scope,
+pole ordering and S4 with c=0 and an explicit bottom-publication observer.
+It has no reads/programming, so scope and order hold for EVERY observer;
+no empty-pole choice is substituted for a real source observer. The toy Real
+is still abortReal, all histories, epsilon=0; it is not the client's Real law.
+The seven other newly requested rows have the exact status “satisfier:
+privacy-side conformance”. No absent source conformance theorem is invented.
+
+Admissibility has its own guards, so the old escapes are not silently moved:
+
+| Admissibility | Trivialising observer rejected | Model satisfier / remaining obligation |
+|---|---|---|
+| ScopeAdmissible | log_laundering_not_admissible, using a witnessed outside read | source_observers_admissible, sourceFootprint source; actual operands/completeness pending |
+| DrawsAdmissible (both draw Props) | empty_draws_not_admissible when source has a received/drawn root | source_observers_admissible; actual origin instrumentation pending |
+| CompletionAdmissible | erased_completion_not_admissible when actual completion is nonempty | source_observers_admissible; scanner/address/source trace join pending |
+| PoleSetAdmissible | empty_poles_not_admissible when emitted set contains a slot | emitted_poles_admissible; emitted witness/lambda slot-set join pending |
+| ChronologyAdmissible | erased_pole_reads_not_admissible when a pole read occurred | source_observers_admissible; actual commit/pole indices pending |
+| PublicationAdmissible | reply_projection_not_admissible when actual entry publication differs | source_observers_admissible; J3/G-BROADCAST pending |
+| SourcePathsAdmissible | absent_paths_not_admissible at an inventoried source site | source_paths_admissible retains the EXACT source inventory/domain equality as a named source-coverage obligation, not its proof |
+| DecoderAdmissible | erased_selection_not_admissible at a parsed classifier-selected index | parsed_observer_admissible; actual parsed proof/classifier attachment pending |
+| HybridAdmissible | zero_hybrid_not_admissible when an operational public test has nonzero mean | operational_hybrid_admissible for the actual interpreter expression; source program joins pending |
+
+The conditional witnesses (nonempty completion, received root, selected index,
+nonzero operational expectation, etc.) are not universal assertions that an
+abort execution has such events. Erasing nonexistent events can correctly be
+admissible. observer_disagreement additionally rejects ANY differing observer,
+not only the empty examples. Identity satisfiers are model attachment witnesses,
+not source conformance and not privacy satisfiers.
+
+### Request list for the privacy lead (no message sent)
+
+Please supply independently fixed definitions, source-refinement theorem names,
+exact source hashes, objects and bind-first LEAN_PATH. All source locations in
+this table use ea976ef67b6. `P` abbreviates
+`crates/aspis-r1-cost-probe/src/`; `C` abbreviates `crates/aspis-core/src/`.
+Full Lean types and Prop statements are reproduced verbatim below.
+
+| Observer / source object | Lean type | Must meet | Exact source function/object to refine |
+|---|---|---|---|
+| source | SourceObserver = Public → History → CallRecord → SourceCall | Independent full-call instrumentation, not reconstructed from r.log; must include ALL rejected attempts, entropy, cached answers and reached values. This source attachment itself remains OPEN. | P/prover.rs:246 prove_masked_attempt_timed_with_digest; :282 prove_masked_with_attempt; :906 prove_masked_retrying_from_timed_with_digest; :939 retry_attempt (secret provider at :950 and publication/error branches :954-956). Include P/prover.rs:402 derive_private_salts and actual provider expansion in aspis-prover, not merely its output marginal. |
+| drawn | DrawsObserver = Public → History → CallRecord → Draws | DrawsAdmissible source drawn; then DrawsFresh for the actual pre-call guess set and explicit charge; DrawsCausal for the SAME local coins/answers | Same P/prover entries, :294 reserve_and_build_pool_v1_pair_forest_mask_material_v1_with_digest and :321 salt derivation; oracle answers through P/r1_wire.rs:311 SemanticTranscript::new and :327 sample_block_validated; C/state_only_private_merkle.rs:40 private_leaf_hash_with_digest. Separate predictable public nonce/H(PB) from private/received values. Supply actual draw origins, not labels copied from log. |
+| scope | ScopeObserver = Public → History → CallRecord → List Bytes | ScopeAdmissible source scope, then S6PrimeFixed. Each OwnFrame operand must be a reached local value with the above provenance; prove exhaustive rejected/successful call footprint. | P/prover.rs:255-258 public bytes/digest/precommit; :421 prove_from_semantics; C/state_only_private_merkle.rs:40-46 leaves; P/r1_wire.rs:311-337 semantic start/absorb/squeeze/advance; P/transcript.rs:20-25 opening transcript; P/prover.rs:939 retry_attempt. Use the fixed byte constructors, not arbitrary builders. |
+| trace, opened | CompletionObserver and OpenedObserver = Public → History → CallRecord → CompletionTrace / Finset Bytes | CompletionAdmissible source trace opened, then S2PlusFixed with 22*3=66; exact spec joint law; address pullback of openingSchedule (u,u,u/4); save labels before install | P/prover.rs:436-465 prove_from_semantics (committed roots/scanner/publish); :577 append_query_openings (C1/C2 u and folded u/4); :622 append_node_slots; P/host_commitment.rs:107 Commitment::new_salted plus root/opening_salt accessors. Actual simulator saved/install instrumentation must join these source values. StagewiseS2 alone is insufficient. |
+| emitted, poles | PoleObserver K = Witness → History → K → Finset K | PoleSetAdmissible emitted poles, then PoleSetBoundFixed; emitted is the witness/lambda active slot set BEFORE chi. Keep 856 and specify the K field abstraction. | P/host_semantic.rs:510 no_pole, :532 rows_clear, :548 masked_row_clear, :558 row_clear, :583 lean_copy_row_values; source active-row masks and four producer/consumer slots. Bound at every valid witness and fixed lambda, not an empirically enumerated set. |
+| pole, commit | ChronologyObserver = Public → History → CallRecord → Finset Nat | ChronologyAdmissible source pole commit, then PoleAfterCommitFixed. Must identify actual pole-challenge reads and earlier salted-C1 absorption indices in the SAME log/attempt. | P/host_semantic.rs:305 build_with_helper_mode (:322-327 C1 then lambda/chi), :453 build_with_material (:484-487 no_pole); P/r1_wire.rs:311 SemanticTranscript::new and :326-337 sample_block_validated. Preserve public prefix, both challenge advances, retries and failed work. |
+| publication | PublicationObserver = Public → History → CallRecord → Reply | PublicationAdmissible source publication and S4Fixed with actual c_S. Independently equal the bytes/statement returned by entry, including bottom/errors, per J3/G-BROADCAST; no attempts/audit/private state exposed. | P/prover.rs:421 prove_from_semantics -> :493 publish_compact -> :507 returned bytes; :330-331 prove_masked_with_attempt returns proof/audit; :939 retry_attempt returns RetriedProof at :954 and errors at :955-956. Supply actual external projection of RetriedProof.proof, not the internal audit/attempt fields. |
+| path | PathsObserver = Public → History → CallRecord → Nat → Option (State × List Bytes) | SourcePathsAdmissible source path with exact sourceSites/domain equality; SourcePathsFixed with SAME drawn. Public encoding fixed x.pubBytes. No absent annotation at a reached transcript-state source site. | P/r1_wire.rs:311 SemanticTranscript::new and :327 sample_block_validated; P/host_semantic.rs:63 semantic_scalar and :305 build_with_helper_mode; P/prover.rs:421 prove_from_semantics and P/transcript.rs:20-25. Derive path suffixes from producing reads, not from the final adversarial statement. |
+| parsed, final | FinalObserver = CallRecord → FinalObservation (target : Bytes, roots : List State, selected : Finset Nat) | DecoderAdmissible parsed final and DecoderPathsFixed. Capture the fixed FINAL proof/context; exact final public bytes, three parsed roots and classifier-selected starts. RR owns selected-start attachment; privacy supplies source/served-output correspondence. | P/r1_wire.rs:424 Prefix::parse and :522 begin for semantic roots/public binding; P/prover.rs:493 publish_compact for produced compact bytes. Final decoder/classifier join to AspisRows40.FinalStarts.decFinal is an RR/source obligation, not supplied by publication equality alone. |
+| family | HybridObserver = Nat → (PublicRecord → ℚ) → ℚ | HybridAdmissible sample entry sim nc pc D d adv family; PublicHybridLawFixed cap family epsilonSim epsilonErase epsilonAlias with useful source-fixed errors, no freely inflated allowance | Existing Lean Operational.H interpreter with publicRecord projection (operationalHybrid). There is NO Rust hybrid-family function to cite: source joins must identify entry with P/prover.rs:906/:939 retry entry above, publication with :493/:954, sim with the privacy construction, and sampler with the Rspend+/ModelRel honest caller. Supply per-history-to-public transport including compiler identities, erasure/alias and bottom/rejected histories. |
+
+Also supply the actual pre-call `guesses : History → Finset Bytes`,
+`charge : History → ℚ`, and additive hybrid error functions with their explicit
+budgets and source-event meanings. The observer equalities alone prove none
+of these quantitative bounds. Public prefix and transcript grammar reads are
+not source conformance until their values, chronology, and whole-call coverage
+are attached. No nonexistent emitted client declaration name is invented.
+
+### Validation, hypotheses and handoff
+
+Final focused compiles: Observers, RemainingFixed, ObserverGuards, HybridFixed,
+in dependency order. No package build, frozen-manifest replay, capMax/mixed-KS
+work, arithmetic elimination, SBF rebuild or unrelated runtime suite was run.
+59 unchanged lane source hashes match host sources; cached objects were reused
+by reference, with prior bind-first evidence from rounds 17/18. The two failed
+source attempts are retained: RemainingFixed-1 needed explicit equality
+rewrites through admissibility defs; HybridFixed-1 lacked namespace opens.
+Neither was a counterexample or a resource failure. RemainingFixed-2 passed;
+RemainingFixed-3 then checked the added joint toy. HybridFixed-2 passed with
+only unused Nonempty Tape section-variable warnings. Every final theorem's
+#print axioms output is either empty or exactly [propext, Classical.choice,
+Quot.sound]; no emitted external axiom is used by these new model guards.
+
+Every hypothesis is visible in the verbatim declarations below. Target guard
+hypotheses are: independently fixed source/parsed/emitted DATA, the named
+admissibility Prop from this brief, a concrete test input with the stated
+bad observation (read, guessed hit, same local coins/answers, excess cardinal,
+first pole, publication mismatch, source annotation/consistency, selected
+successful decode with missing path, or strict public-test gap). Valid-domain
+x,w is required only by the pole-set test; H/log consistency is required only
+by the source-path test. Those are test preconditions named by the obligation,
+not hypotheses asserting the target property. Admissibility guards retain the
+specific independent source event they would erase; source_paths_admissible
+explicitly RETAINS the source inventory coverage obligation. public_density_of_fixed
+retains BOTH admissibility and the entire fixed public-law premise and is only
+a model projection. The toy's source-independent universal scope/order
+parameters add no premise; its real law remains the explicit toy abortReal.
+No hypothesis discharge for actual Rust is claimed.
+
+Remaining blocker: independently supplied and refined source, emitted pole set,
+parsed final observer, useful guess/error bounds and source-fixed simulator law.
+Next deliverable: privacy's definitions/theorems for the request list and RR's
+final parser/classifier attachment, then focused source consumer joins. The
+capMax/mixed-KS transport remains paused as requested.
+
+### Verbatim fixed Props, observer types and guard statements
+
+`docs/research/future-version/lean/refine/AspisRRObligationObservers.lean` — sha256 `1a809348b6b78f7030abc53b32a71f1b532a063821247281ba40edca8ca44f5b`. All declarations in this file are MODEL interfaces/guards, not source refinement. Line numbers are those of the committed source.
+
+Declarations: `OwnFrame` L21, `frameAddress` L30, `PathAnnotation` L39, `SourceCall` L46, `SourceObserver` L62, `DrawsObserver` L63, `ScopeObserver` L64, `ChronologyObserver` L65, `PublicationObserver` L66, `PathsObserver` L67, `sourceFootprint` L69, `DrawsAdmissible` L74, `ScopeAdmissible` L77, `CompletionAdmissible` L80, `ChronologyAdmissible` L85, `PublicationAdmissible` L90, `SourcePathsAdmissible` L95, `FinalObservation` L101, `FinalObserver` L106, `DecoderAdmissible` L108, `PoleObserver` L113, `PoleSetAdmissible` L115, `observer_disagreement` L121, `observer_identity` L128.
+
+```lean
+import AspisRRObligationConcreteGrammar
+import AspisRRObligationExecutionFixed
+import AspisRRObligationDecoderPaths
+import AspisRRS2Plus
+
+/-! Round 19 observer interfaces. All structures below contain DATA only.
+`source` is a separately fixed execution instrumentation function, still owed by
+privacy. Equality to it is a retained source attachment premise, not a proof
+that arbitrary data describes Rust. Never instantiate source from the observer
+being checked. In particular no field stores any of the target Props. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw
+open AspisRR.ReadScope
+
+/-- Fixed grammar DATA, interpreted only by the round-18 byte constructors.
+The source join must attach operands to reached local values, including
+rejected attempts; this list is not a list of arbitrary byte addresses. -/
+inductive OwnFrame where
+  | leaf (tag : Fin 256) (payload : Bytes) (salt : State)
+  | node (left right : State)
+  | start (root : State)
+  | semantic (state : State) (row : Nat) (tag : Fin 256) (payload : Bytes)
+  | opening (state : State) (row : Nat) (payload : Bytes)
+  | challenge (state : State)
+  | advance (state : State)
+
+def frameAddress (x : Public) : OwnFrame → Bytes
+  | .leaf tag payload salt => saltedLeafAddress tag payload salt
+  | .node l r => nodeAddress l r
+  | .start root => semanticStartAddress x root
+  | .semantic s row tag payload => semanticAbsorbAddress s row tag payload
+  | .opening s row payload => openingAbsorbAddress s row payload
+  | .challenge s => challengeInput s
+  | .advance s => advanceInput s
+
+abbrev PathAnnotation := Nat → Option (State × List Bytes)
+
+/-- Independent source instrumentation, NOT reconstructed from CallRecord.log.
+coins and answers are this call's entire private randomness / received oracle
+answers, in order. poleReads and commitReads are chronological log indices.
+publication is the entry's actual returned public response, including bottom.
+sourceSites contains ALL reached transcript-state source sites. -/
+structure SourceCall where
+  variant : Fin 256
+  digest : State
+  nonce : State
+  draws : Draws
+  coins : Bytes
+  answers : List (Bytes × State)
+  frames : List OwnFrame
+  completion : CompletionTrace
+  opened : Finset Bytes
+  poleReads : Finset Nat
+  commitReads : Finset Nat
+  publication : Reply
+  sourceSites : Finset Nat
+  paths : PathAnnotation
+
+abbrev SourceObserver := Public → History → CallRecord → SourceCall
+abbrev DrawsObserver := Public → History → CallRecord → Draws
+abbrev ScopeObserver := Public → History → CallRecord → List Bytes
+abbrev ChronologyObserver := Public → History → CallRecord → Finset Nat
+abbrev PublicationObserver := Public → History → CallRecord → Reply
+abbrev PathsObserver := Public → History → CallRecord → PathAnnotation
+
+def sourceFootprint (source : SourceObserver) (x : Public) (h : History)
+    (r : CallRecord) : List Bytes :=
+  let s := source x h r
+  publicPrefix x s.variant s.digest s.nonce ++ s.frames.map (frameAddress x)
+
+def DrawsAdmissible (source : SourceObserver) (drawn : DrawsObserver) : Prop :=
+  drawn = fun x h r => (source x h r).draws
+
+def ScopeAdmissible (source : SourceObserver) (scope : ScopeObserver) : Prop :=
+  scope = sourceFootprint source
+
+def CompletionAdmissible (source : SourceObserver)
+    (trace : CompletionObserver) (opened : OpenedObserver) : Prop :=
+  trace = (fun x h r => (source x h r).completion) ∧
+  opened = (fun x h r => (source x h r).opened)
+
+def ChronologyAdmissible (source : SourceObserver)
+    (pole commit : ChronologyObserver) : Prop :=
+  pole = (fun x h r => (source x h r).poleReads) ∧
+  commit = (fun x h r => (source x h r).commitReads)
+
+def PublicationAdmissible (source : SourceObserver)
+    (publication : PublicationObserver) : Prop :=
+  publication = fun x h r => (source x h r).publication
+
+/-- Exact annotation AND coverage; no always-None escape at a source site. -/
+def SourcePathsAdmissible (source : SourceObserver) (path : PathsObserver) : Prop :=
+  path = (fun x h r => (source x h r).paths) ∧
+  ∀ x h r i, i ∈ (source x h r).sourceSites ↔ path x h r i ≠ none
+
+/-- This is DATA from the final parsed proof and the actual classifier.
+It is separate from the serving-call source annotation. -/
+structure FinalObservation where
+  target : Bytes
+  roots : List State
+  selected : Finset Nat
+
+abbrev FinalObserver := CallRecord → FinalObservation
+
+def DecoderAdmissible (parsed : FinalObserver) (final : FinalObserver) : Prop :=
+  final = parsed
+
+/-- Emitted witness/lambda slot set. Lambda is explicit: a set chosen after
+seeing chi would have the wrong quantifiers. K is supplied by the field join. -/
+abbrev PoleObserver (K : Type) := Witness → History → K → Finset K
+
+def PoleSetAdmissible {K : Type} (emitted poles : PoleObserver K) : Prop :=
+  poles = emitted
+
+/-- Admissibility guards: any disagreement with the separately fixed source
+fails. Specializing bad to [] / none / False classifiers / reply projections
+rejects exactly the old escape whenever the source actually differs. -/
+theorem observer_disagreement {A B : Type} (source bad : A → B)
+    (a : A) (different : bad a ≠ source a) : bad ≠ source := by
+  intro eq
+  exact different (congrFun eq a)
+
+/-- Identity is a satisfier for the equality attachment, NOT source refinement.
+The path coverage clause additionally needs the source's exact site inventory. -/
+theorem observer_identity {A : Type} (source : A) : source = source := rfl
+
+#print axioms observer_disagreement
+#print axioms observer_identity
+end AspisRR.Fixed
+end
+```
+
+`docs/research/future-version/lean/refine/AspisRRObligationRemainingFixed.lean` — sha256 `598ffd312695eb65da99c95d80f301dfad712d6c22a55adacd3c0de17c050d0e`. All declarations in this file are MODEL interfaces/guards, not source refinement. Line numbers are those of the committed source.
+
+Declarations: `S6PrimeFixed` L15, `DrawHit` L22, `DrawsFresh` L26, `DrawsCausal` L33, `S2PlusFixed` L40, `PoleSetBoundFixed` L45, `PoleAfterCommitFixed` L49, `S4Fixed` L55, `SourcePathsFixed` L59, `DecoderPathsFixed` L63, `singletonSimulator` L69, `outside_read_fails_scope` L71, `guessed_draw_fails_fresh` L81, `history_draw_fails_causal` L93, `excess_openings_fail` L107, `excess_poles_fail` L120, `first_pole_fails_order` L130, `wrong_publication_fails` L142, `wrong_source_root_fails` L154, `missing_decoder_path_fails` L174, `abort_scope_order_publication` L192, `abort_joint_nine_fixed` L211.
+
+```lean
+import AspisRRObligationObservers
+
+/-! Fixed targets over named observers; admissibility is separate, so guards
+quantify over EVERY observer agreeing with the same independently fixed source.
+All guards are model tests on explicit bad source data. Their source attachment
+hypotheses do not establish a client instance. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw
+open AspisRR.ReadScope AspisRR.Obligations
+
+/-- Whole call, including rejected work; programming is covered by S2. -/
+def S6PrimeFixed (S : Simulator) (scope : ScopeObserver) : Prop :=
+  ∀ x h ow, ow ∈ S x h → 0 < ow.2 →
+    ∀ av ∈ ow.1.log, av.1 ∈ scope x h ow.1
+
+/-- Guesses are fixed BEFORE the call. Public nonce/digest metadata is not
+claimed unpredictable. Both private draws and received answers are included.
+The source law must charge prior cache hits, guesses and aliases explicitly. -/
+def DrawHit (d : Draws) (guesses : Finset Bytes) : Prop :=
+  (∃ label ∈ d.labels, label ∈ guesses) ∨
+    (∃ root ∈ d.roots, bytes root ∈ guesses)
+
+def DrawsFresh (S : Simulator) (drawn : DrawsObserver)
+    (guesses : History → Finset Bytes) (charge : History → ℚ) : Prop :=
+  ∀ x h, 0 ≤ charge h ∧
+    probability (S x h) (fun r => DrawHit (drawn x h r) (guesses h)) ≤ charge h
+
+/-- Same public metadata, local randomness and received answers: changing
+prior history cannot change provenance. This is NOT inferred from final log. -/
+def DrawsCausal (source : SourceObserver) (drawn : DrawsObserver) : Prop :=
+  ∀ x h r h' r',
+    (source x h r).coins = (source x h' r').coins →
+    (source x h r).answers = (source x h' r').answers →
+    (source x h r).draws.pubData = (source x h' r').draws.pubData →
+    drawn x h r = drawn x h' r'
+
+def S2PlusFixed (S : Simulator)
+    (spec : Public → History → Law (List (Bytes × State)))
+    (opened : OpenedObserver) (trace : CompletionObserver) : Prop :=
+  S2Plus S spec opened trace 22 3
+
+def PoleSetBoundFixed {K : Type} (poles : PoleObserver K) : Prop :=
+  ∀ x w h lambda, AspisR1.LiteralProtocol.relation x w →
+    (poles w h lambda).card ≤ 856
+
+def PoleAfterCommitFixed (S : Simulator)
+    (pole commit : ChronologyObserver) : Prop :=
+  ∀ x h ow, ow ∈ S x h → 0 < ow.2 → ∀ i av,
+    ow.1.log[i]? = some av → i ∈ pole x h ow.1 →
+      ∃ j, j < i ∧ j ∈ commit x h ow.1
+
+def S4Fixed (S : Simulator) (c : Nat) (publication : PublicationObserver) : Prop :=
+  ∀ x h ow, ow ∈ S x h → 0 < ow.2 →
+    ow.1.log.length ≤ c ∧ publication x h ow.1 = ow.1.reply
+
+def SourcePathsFixed (S : Simulator) (drawn : DrawsObserver)
+    (path : PathsObserver) : Prop :=
+  SourcePaths S (fun x => x.pubBytes) drawn path
+
+def DecoderPathsFixed (H : Bytes → State) (log : List (Bytes × State))
+    (h : History) (call : CallRecord) (path : PathAnnotation)
+    (final : FinalObserver) : Prop :=
+  DecoderPaths H log h call (final call).target (final call).roots path
+    (fun i => i ∈ (final call).selected)
+
+abbrev singletonSimulator (r : CallRecord) : Simulator := fun _ _ => [(r,1)]
+
+theorem outside_read_fails_scope (source : SourceObserver) (scope : ScopeObserver)
+    (admissible : ScopeAdmissible source scope) (x : Public) (h : History)
+    (r : CallRecord) (av : Bytes × State) (read : av ∈ r.log)
+    (outside : av.1 ∉ sourceFootprint source x h r) :
+    ¬ S6PrimeFixed (singletonSimulator r) scope := by
+  intro good
+  apply outside
+  rw [← admissible]
+  exact good x h (r,1) (List.mem_singleton_self _) (by norm_num) av read
+
+theorem guessed_draw_fails_fresh (source : SourceObserver) (drawn : DrawsObserver)
+    (admissible : DrawsAdmissible source drawn) (x : Public) (h : History)
+    (r : CallRecord) (guesses : History → Finset Bytes) (charge : History → ℚ)
+    (hit : DrawHit (source x h r).draws (guesses h)) (small : charge h < 1) :
+    ¬ DrawsFresh (singletonSimulator r) drawn guesses charge := by
+  intro good
+  have bound := (good x h).2
+  have observed : DrawHit (drawn x h r) (guesses h) := by rw [admissible]; exact hit
+  have one : (1 : ℚ) ≤ charge h := by
+    simpa [singletonSimulator, probability, observed] using bound
+  exact (not_le_of_gt small) one
+
+theorem history_draw_fails_causal (source : SourceObserver) (drawn : DrawsObserver)
+    (admissible : DrawsAdmissible source drawn) (x : Public)
+    (h h' : History) (r r' : CallRecord)
+    (coins : (source x h r).coins = (source x h' r').coins)
+    (answers : (source x h r).answers = (source x h' r').answers)
+    (metadata : (source x h r).draws.pubData = (source x h' r').draws.pubData)
+    (different : (source x h r).draws ≠ (source x h' r').draws) :
+    ¬ DrawsCausal source drawn := by
+  intro good
+  apply different
+  have eq := good x h r h' r' coins answers metadata
+  rw [admissible] at eq
+  exact eq
+
+theorem excess_openings_fail (source : SourceObserver)
+    (trace : CompletionObserver) (opened : OpenedObserver)
+    (admissible : CompletionAdmissible source trace opened)
+    (spec : Public → History → Law (List (Bytes × State)))
+    (x : Public) (h : History) (r : CallRecord)
+    (excess : 66 < (source x h r).opened.card) :
+    ¬ S2PlusFixed (singletonSimulator r) spec opened trace := by
+  intro good
+  have bound := good.2.1 x h (r,1) (List.mem_singleton_self _) (by norm_num)
+  rw [admissible.2] at bound
+  change (source x h r).opened.card ≤ 22 * 3 at bound
+  omega
+
+theorem excess_poles_fail {K : Type} (emitted poles : PoleObserver K)
+    (admissible : PoleSetAdmissible emitted poles)
+    (x : Public) (w : Witness) (h : History) (lambda : K)
+    (valid : AspisR1.LiteralProtocol.relation x w)
+    (excess : 857 ≤ (emitted w h lambda).card) : ¬ PoleSetBoundFixed poles := by
+  intro good
+  have bound := good x w h lambda valid
+  rw [admissible] at bound
+  omega
+
+theorem first_pole_fails_order (source : SourceObserver)
+    (pole commit : ChronologyObserver)
+    (admissible : ChronologyAdmissible source pole commit)
+    (x : Public) (h : History) (r : CallRecord) (av : Bytes × State)
+    (first : r.log[0]? = some av) (isPole : 0 ∈ (source x h r).poleReads) :
+    ¬ PoleAfterCommitFixed (singletonSimulator r) pole commit := by
+  intro good
+  have observed : 0 ∈ pole x h r := by rw [admissible.1]; exact isPole
+  obtain ⟨j, earlier, _⟩ := good x h (r,1) (List.mem_singleton_self _)
+    (by norm_num) 0 av first observed
+  omega
+
+theorem wrong_publication_fails (source : SourceObserver)
+    (publication : PublicationObserver)
+    (admissible : PublicationAdmissible source publication)
+    (x : Public) (h : History) (r : CallRecord) (c : Nat)
+    (different : (source x h r).publication ≠ r.reply) :
+    ¬ S4Fixed (singletonSimulator r) c publication := by
+  intro good
+  apply different
+  have eq := (good x h (r,1) (List.mem_singleton_self _) (by norm_num)).2
+  rw [admissible] at eq
+  exact eq
+
+theorem wrong_source_root_fails (source : SourceObserver)
+    (drawn : DrawsObserver) (path : PathsObserver)
+    (drawOK : DrawsAdmissible source drawn)
+    (pathOK : SourcePathsAdmissible source path)
+    (x : Public) (h : History) (r : CallRecord) (H : Bytes → State)
+    (consistent : ∀ av ∈ h.log ++ r.log, av.2 = H av.1)
+    (i : Nat) (av : Bytes × State) (root : State) (suffixes : List Bytes)
+    (read : r.log[i]? = some av)
+    (annotation : (source x h r).paths i = some (root,suffixes))
+    (missing : root ∉ (source x h r).draws.roots) :
+    ¬ SourcePathsFixed (singletonSimulator r) drawn path := by
+  intro good
+  have annotated : path x h r i = some (root,suffixes) := by
+    rw [pathOK.1]; exact annotation
+  have bound := (good x h (r,1) (List.mem_singleton_self _) (by norm_num)
+    H consistent i av root suffixes read annotated).1
+  apply missing
+  rw [drawOK] at bound
+  exact bound
+
+theorem missing_decoder_path_fails (parsed final : FinalObserver)
+    (admissible : DecoderAdmissible parsed final)
+    (H : Bytes → State) (log : List (Bytes × State)) (h : History)
+    (r : CallRecord) (path : PathAnnotation) (i : Nat) (av : Bytes × State)
+    (selected : i ∈ (parsed r).selected) (read : r.log[i]? = some av)
+    (success : AspisRows40.FinalStarts.decFinal av.1
+      (AspisRR.LazyContext.finalTable h.table (r.log.take i)) ≠ none)
+    (missing : path i = none) : ¬ DecoderPathsFixed H log h r path final := by
+  intro good
+  have relevant : i ∈ (final r).selected := by rw [admissible]; exact selected
+  obtain ⟨sr,tr,suffixes,annotation,_⟩ := good i av relevant read success
+  rw [missing] at annotation
+  cases annotation
+
+/-- One toy extends the previous SIX with the two observer-independent empty
+work obligations. Publication still has an independent source attachment:
+the publication of this toy is bottom, as in abortOperation. It is not
+an attachment for the real client publication. -/
+theorem abort_scope_order_publication (scope : ScopeObserver)
+    (pole commit : ChronologyObserver) :
+    S6PrimeFixed abortSimulator scope ∧
+    PoleAfterCommitFixed abortSimulator pole commit ∧
+    S4Fixed abortSimulator 0 (fun _ _ _ => none) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro x h ow hm hp av hav
+    have eq := List.mem_singleton.mp hm
+    subst ow
+    simp [abortRecord] at hav
+  · intro x h ow hm hp i av read
+    have eq := List.mem_singleton.mp hm
+    subst ow
+    simp [abortRecord] at read
+  · intro x h ow hm hp
+    have eq := List.mem_singleton.mp hm
+    subst ow
+    exact ⟨by simp [abortRecord], rfl⟩
+
+theorem abort_joint_nine_fixed (scope : ScopeObserver)
+    (pole commit : ChronologyObserver) :
+    (S1Fixed abortSimulator abortReal (fun _ => True) (fun _ => 0) ∧
+      S3Fixed abortSimulator ∧ S5 abortSimulator ∧
+      ChronologicalProviderFixed 1 0 abortCode ∧
+      ConditionalTableLawFixed abortSimulator 1 abortCode ∧
+      OperationalRealizationFixed 1 abortCode abortOperation) ∧
+    S6PrimeFixed abortSimulator scope ∧
+    PoleAfterCommitFixed abortSimulator pole commit ∧
+    S4Fixed abortSimulator 0 (fun _ _ _ => none) :=
+  ⟨abort_joint_six_fixed, abort_scope_order_publication scope pole commit⟩
+
+#print axioms abort_joint_nine_fixed
+#print axioms outside_read_fails_scope
+#print axioms guessed_draw_fails_fresh
+#print axioms history_draw_fails_causal
+#print axioms excess_openings_fail
+#print axioms excess_poles_fail
+#print axioms first_pole_fails_order
+#print axioms wrong_publication_fails
+#print axioms wrong_source_root_fails
+#print axioms missing_decoder_path_fails
+#print axioms abort_scope_order_publication
+end AspisRR.Fixed
+end
+```
+
+`docs/research/future-version/lean/refine/AspisRRObligationObserverGuards.lean` — sha256 `9fa88212db5be1a069310d34b66bcd495446a744ac9bc2ace6140c0eadac0971`. All declarations in this file are MODEL interfaces/guards, not source refinement. Line numbers are those of the committed source.
+
+Declarations: `log_laundering_not_admissible` L13, `empty_draws_not_admissible` L23, `erased_completion_not_admissible` L35, `empty_poles_not_admissible` L42, `erased_pole_reads_not_admissible` L51, `reply_projection_not_admissible` L60, `absent_paths_not_admissible` L67, `erased_selection_not_admissible` L74, `source_observers_admissible` L86, `source_paths_admissible` L96, `parsed_observer_admissible` L102, `emitted_poles_admissible` L105.
+
+```lean
+import AspisRRObligationRemainingFixed
+
+/-! Admissibility itself is guarded. These tests exclude the old trivialising
+observer when independent source data contains the event it would erase.
+The source-equality satisfiers below are exact model witnesses, not assertions
+that the proposed source instrumentation has been implemented or refined. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisRR.ReadScope
+
+theorem log_laundering_not_admissible (source : SourceObserver)
+    (x : Public) (h : History) (r : CallRecord) (av : Bytes × State)
+    (read : av ∈ r.log) (outside : av.1 ∉ sourceFootprint source x h r) :
+    ¬ ScopeAdmissible source (fun _ _ r => r.log.map Prod.fst) := by
+  intro eq
+  apply outside
+  have same := congrFun (congrFun (congrFun eq x) h) r
+  rw [← same]
+  exact List.mem_map.mpr ⟨av,read,rfl⟩
+
+theorem empty_draws_not_admissible (source : SourceObserver) (bad : DrawsObserver)
+    (empty : ∀ x h r, (bad x h r).roots = [])
+    (x : Public) (h : History) (r : CallRecord) (root : State)
+    (received : root ∈ (source x h r).draws.roots) :
+    ¬ DrawsAdmissible source bad := by
+  intro eq
+  have same := congrArg (fun d : Draws => d.roots)
+    (congrFun (congrFun (congrFun eq x) h) r)
+  rw [empty] at same
+  rw [← same] at received
+  simp at received
+
+theorem erased_completion_not_admissible (source : SourceObserver)
+    (opened : OpenedObserver) (x : Public) (h : History) (r : CallRecord)
+    (nonempty : (source x h r).completion ≠ []) :
+    ¬ CompletionAdmissible source (fun _ _ _ => []) opened := by
+  intro eq
+  exact nonempty (congrFun (congrFun (congrFun eq.1 x) h) r).symm
+
+theorem empty_poles_not_admissible {K : Type} (emitted : PoleObserver K)
+    (w : Witness) (h : History) (lambda chi : K)
+    (member : chi ∈ emitted w h lambda) :
+    ¬ PoleSetAdmissible emitted (fun _ _ _ => ∅) := by
+  intro eq
+  have same := congrFun (congrFun (congrFun eq w) h) lambda
+  rw [← same] at member
+  simp at member
+
+theorem erased_pole_reads_not_admissible (source : SourceObserver)
+    (commit : ChronologyObserver) (x : Public) (h : History) (r : CallRecord)
+    (i : Nat) (member : i ∈ (source x h r).poleReads) :
+    ¬ ChronologyAdmissible source (fun _ _ _ => ∅) commit := by
+  intro eq
+  have same := congrFun (congrFun (congrFun eq.1 x) h) r
+  rw [← same] at member
+  simp at member
+
+theorem reply_projection_not_admissible (source : SourceObserver)
+    (x : Public) (h : History) (r : CallRecord)
+    (different : (source x h r).publication ≠ r.reply) :
+    ¬ PublicationAdmissible source (fun _ _ r => r.reply) := by
+  intro eq
+  exact different (congrFun (congrFun (congrFun eq x) h) r).symm
+
+theorem absent_paths_not_admissible (source : SourceObserver)
+    (x : Public) (h : History) (r : CallRecord) (i : Nat)
+    (site : i ∈ (source x h r).sourceSites) :
+    ¬ SourcePathsAdmissible source (fun _ _ _ _ => none) := by
+  intro eq
+  exact ((eq.2 x h r i).mp site) rfl
+
+theorem erased_selection_not_admissible (parsed bad : FinalObserver)
+    (empty : ∀ r, (bad r).selected = ∅) (r : CallRecord) (i : Nat)
+    (selected : i ∈ (parsed r).selected) : ¬ DecoderAdmissible parsed bad := by
+  intro eq
+  have same := congrArg FinalObservation.selected (congrFun eq r)
+  rw [empty] at same
+  rw [← same] at selected
+  simp at selected
+
+/-- Simultaneous model satisfier for every equality-based source observer.
+No target property (freshness, scope, completion, density, ...) is stored here.
+SourcePaths coverage is intentionally separate and still has to be supplied. -/
+theorem source_observers_admissible (source : SourceObserver) :
+    DrawsAdmissible source (fun x h r => (source x h r).draws) ∧
+    ScopeAdmissible source (sourceFootprint source) ∧
+    CompletionAdmissible source (fun x h r => (source x h r).completion)
+      (fun x h r => (source x h r).opened) ∧
+    ChronologyAdmissible source (fun x h r => (source x h r).poleReads)
+      (fun x h r => (source x h r).commitReads) ∧
+    PublicationAdmissible source (fun x h r => (source x h r).publication) :=
+  ⟨rfl,rfl,⟨rfl,rfl⟩,⟨rfl,rfl⟩,rfl⟩
+
+theorem source_paths_admissible (source : SourceObserver)
+    (coverage : ∀ x h r i, i ∈ (source x h r).sourceSites ↔
+      (source x h r).paths i ≠ none) :
+    SourcePathsAdmissible source (fun x h r => (source x h r).paths) :=
+  ⟨rfl,coverage⟩
+
+theorem parsed_observer_admissible (parsed : FinalObserver) :
+    DecoderAdmissible parsed parsed := rfl
+
+theorem emitted_poles_admissible {K : Type} (emitted : PoleObserver K) :
+    PoleSetAdmissible emitted emitted := rfl
+
+#print axioms log_laundering_not_admissible
+#print axioms empty_draws_not_admissible
+#print axioms erased_completion_not_admissible
+#print axioms empty_poles_not_admissible
+#print axioms erased_pole_reads_not_admissible
+#print axioms reply_projection_not_admissible
+#print axioms absent_paths_not_admissible
+#print axioms erased_selection_not_admissible
+#print axioms source_observers_admissible
+#print axioms source_paths_admissible
+#print axioms parsed_observer_admissible
+#print axioms emitted_poles_admissible
+end AspisRR.Fixed
+end
+```
+
+`docs/research/future-version/lean/refine/AspisRRObligationHybridFixed.lean` — sha256 `86cf7c0601066b5456b2ab6c1449c994c0d9b6673ce6c56bdc2e7455b4c518f5`. All declarations in this file are MODEL interfaces/guards, not source refinement. Line numbers are those of the committed source.
+
+Declarations: `HybridObserver` L15, `operationalHybrid` L19, `HybridAdmissible` L29, `PublicHybridLawFixed` L37, `public_test_gap_fails` L47, `zero_hybrid_not_admissible` L69, `operational_hybrid_admissible` L80, `public_density_of_fixed` L92.
+
+```lean
+import AspisRRObligationRemainingFixed
+import AspisRRObligationPublicHybridLaw
+
+/-! The hybrid observer is pinned to the operational H interpreter, not an
+arbitrary law vector. Delta is the round-18 constant. Additive source bounds
+remain named inputs; no useful numerical value is claimed for them. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Fixed
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
+open AspisR1 OraclePortStoredExperimentC4 AspisRR.Operational
+open AspisRR.LazyContext AspisRR.HonestIdeal
+
+abbrev HybridObserver := Nat → (PublicRecord → ℚ) → ℚ
+
+variable {Seed Tape : Type} [Fintype Tape] [Nonempty Tape]
+
+def operationalHybrid
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (sim : Seed → Public → History → Program Bytes State Reply)
+    (nc pc : Tape → Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
+    (adv : Adversary) : HybridObserver :=
+  fun j f => mean (fun t => lazyMean
+    (H j sample entry sim (nc t) (pc t) D d adv) (fun _ => none)
+    (fun r => f (publicRecord r)))
+
+def HybridAdmissible
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (sim : Seed → Public → History → Program Bytes State Reply)
+    (nc pc : Tape → Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
+    (adv : Adversary) (family : HybridObserver) : Prop :=
+  family = operationalHybrid sample entry sim nc pc D d adv
+
+def PublicHybridLawFixed (cap : Nat) (family : HybridObserver)
+    (epsilonSim epsilonErase epsilonAlias : Nat → ℚ) : Prop :=
+  (∀ j < cap, 0 ≤ epsilonSim j ∧ 0 ≤ epsilonErase j ∧ 0 ≤ epsilonAlias j) ∧
+  ∀ j < cap, ∀ f : PublicRecord → ℚ, Bounded f →
+    family j f ≤ poleFactor deltaBar ^ 8 *
+      (family (j+1) f + epsilonSim j + epsilonErase j + epsilonAlias j)
+
+/-- Any actual adjacent public-test violation survives EVERY admissible
+observer. The witness is a concrete rational strict inequality, not a renamed
+assumption that PublicHybridLawFixed fails. -/
+theorem public_test_gap_fails
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (sim : Seed → Public → History → Program Bytes State Reply)
+    (nc pc : Tape → Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
+    (adv : Adversary) (family : HybridObserver)
+    (admissible : HybridAdmissible sample entry sim nc pc D d adv family)
+    (cap j : Nat) (within : j < cap)
+    (epsilonSim epsilonErase epsilonAlias : Nat → ℚ)
+    (f : PublicRecord → ℚ) (bounded : Bounded f)
+    (gap : poleFactor deltaBar ^ 8 *
+      (operationalHybrid sample entry sim nc pc D d adv (j+1) f +
+        epsilonSim j + epsilonErase j + epsilonAlias j) <
+      operationalHybrid sample entry sim nc pc D d adv j f) :
+    ¬ PublicHybridLawFixed cap family epsilonSim epsilonErase epsilonAlias := by
+  intro good
+  have bound := good.2 j within f bounded
+  rw [admissible] at bound
+  exact (not_le_of_gt gap) bound
+
+/-- Zeroing all observations makes density vacuous but fails attachment as
+soon as one operational test has nonzero expectation. -/
+theorem zero_hybrid_not_admissible
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (sim : Seed → Public → History → Program Bytes State Reply)
+    (nc pc : Tape → Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
+    (adv : Adversary) (j : Nat) (f : PublicRecord → ℚ)
+    (nonzero : operationalHybrid sample entry sim nc pc D d adv j f ≠ 0) :
+    ¬ HybridAdmissible sample entry sim nc pc D d adv (fun _ _ => 0) := by
+  intro eq
+  exact nonzero (congrFun (congrFun eq j) f).symm
+
+theorem operational_hybrid_admissible
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (sim : Seed → Public → History → Program Bytes State Reply)
+    (nc pc : Tape → Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
+    (adv : Adversary) :
+    HybridAdmissible sample entry sim nc pc D d adv
+      (operationalHybrid sample entry sim nc pc D d adv) := rfl
+
+/-- The original consumer's exact public-density formula, now obtained only
+for an admissible operational family and the fixed delta. This projects an
+OPEN density premise; it is not a per-history-to-public transport proof. -/
+theorem public_density_of_fixed
+    (sample : Nat → Seed → Program Bytes State (Public × Witness))
+    (entry : Public → Witness → Seed → Program Bytes State Reply)
+    (sim : Seed → Public → History → Program Bytes State Reply)
+    (nc pc : Tape → Nat → Seed) (D : LiteralByteProtocol.Decoder) (d : Decision)
+    (adv : Adversary) (family : HybridObserver) (cap : Nat)
+    (epsilonSim epsilonErase epsilonAlias : Nat → ℚ)
+    (admissible : HybridAdmissible sample entry sim nc pc D d adv family)
+    (law : PublicHybridLawFixed cap family epsilonSim epsilonErase epsilonAlias) :
+    PublicHybridDensity cap sample entry sim nc pc D d adv deltaBar
+      epsilonSim epsilonErase epsilonAlias := by
+  have bound := law.2
+  rw [admissible] at bound
+  exact bound
+
+#print axioms public_test_gap_fails
+#print axioms zero_hybrid_not_admissible
+#print axioms operational_hybrid_admissible
+#print axioms public_density_of_fixed
+end AspisRR.Fixed
+end
+```
+
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+### Round 19 landing check
+
+`review_landing.py HEAD origin/future-version` at 5bac391d661 exited 0:
+4/4 committed Lean sources have clean exit-0 compile evidence and all four
+used bind objects first. No unsound constructs, raised limits, coauthor lines,
+missing hashes, files outside the allowed paths, or final sorryAx dependencies.
+The seven sorryAx sets printed in its historical-attempt summary are the failed
+elaborations retained in COMPILES.json, not final proof dependencies.
+Exact output is in RR-LEAN-ROUND19-LANDING.json.
+
+| Final target | Attempt | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---|---|---|---|---|
+| AspisRRObligationObservers | RR19-observers-1 | 0 | 4.42 s | 4396196 | 0 |
+| AspisRRObligationRemainingFixed | RR19-remaining-3 | 0 | 4.08 s | 4397352 | 0 |
+| AspisRRObligationObserverGuards | RR19-observer-guards-1 | 0 | 4.21 s | 4383056 | 0 |
+| AspisRRObligationHybridFixed | RR19-hybrid-2 | 0 | 4.77 s | 4384412 | 0 |
+
+Status: target not yet established.
+
+## Lead review of round 19 (zk-11, 17 November 2026)
+
+Accepted. All ten remaining Props are now declared in fixed form over named observers, each with a SEPARATE admissibility Prop and a target violator lemma. The admissibility Props are themselves guarded (the "Trivialising observer rejected" table), so vacuity does not move up a level. The joint toy satisfier covers nine Props; the rest are marked "satisfier: privacy-side conformance". The privacy request list (record ~line 2712) gives each observer's Lean type, its admissibility Prop and the exact source function or object at ea976ef67b6. New guards use only the three logical axioms. review_landing.py at c933f9b1492: 4/4 clean.
+The simulator-side interface is now complete and guarded. RR's remaining open items are (a) the privacy lead's observers and conformance proofs against the request list, with the quantitative pre-call guess sets, charges and hybrid errors; and (b) on our side, the capMax/mixed-KS transport over the fixed Props.
+Next (round 20): resume (b) conditional on the fixed Props: the capMax split, the mixed fresh-root KS bound, reuse composition, and the RR_honest per-query bound without Q_H ≥ Q_P·c, all conditional and with every premise in the guard table.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 20 — selected-start cap and operand-provenance finding
+
+Merged origin/future-version at `a9789ea6add`; exact parents are in git.
+The exact merged source revision is recorded in every compile entry.
+This round is PARTIAL. It does not establish the requested mixed fresh-root
+KS bound or RR_honest per-adversary-query endpoint. No security target,
+query metric, fixed Prop, or existing module has been weakened or changed.
+
+### Claims and limits
+
+1. `AspisRR.Fixed.SelectedCap.no_selected_decode`: with the SAME fixed
+   `SourcePathsFixed` and `DecoderPathsFixed` interfaces, a selected S start
+   cannot decode off the existing full-log Coll event when every final root
+   is absent from the call's drawn roots. It preserves the chronological
+   table and the complete log, including prior/rejected/cached work.
+   This is a model theorem rerouting the existing conditional path lemma,
+   not a new source-refinement result. It uses the symbolic common-shape
+   backtracking argument; no preselection of the final statement is made.
+2. `adversary_query_cap` and `simulator_query_cap`: the explicitly defined
+   single-query upper cap is at most capMax for A, and at most
+   `if Coll then capMax else 0` for selected S queries. This is a cap ledger,
+   **not** an equality with decoderFirstWeight or a KS hit-mass estimate.
+   No inference from this ledger to the mixed KS failure event is claimed.
+3. `AspisRR.Fixed.OperandGap`: an independent immutable source DATA observer
+   can list `.challenge s` in its frames while listing no draws. At that
+   SAME source, ScopeAdmissible, S6PrimeFixed, DrawsAdmissible, DrawsFresh
+   (zero charge for EVERY guess set), and DrawsCausal hold jointly.
+   SourcePathsAdmissible and SourcePathsFixed also hold with an empty site
+   inventory. Literal input overlap has unit call-law mass; corrected L1's
+   BadState footprint-alias event holds deterministically. A consistent
+   three-read transcript with this challenge query exists outside Coll.
+   These are model interface diagnostics, **not** a counterexample to
+   accepted fresh-root KS failure, the actual client simulator, or Rust.
+   In particular the diagnostic does not prove acceptance, fresh parsed
+   roots, or classifier coverage, and must not be reported as doing so.
+
+The distinction matters: S6PrimeFixed constrains membership in frames;
+DrawsFresh constrains labels/roots in draws; DrawsCausal constrains dependence
+of draws on local inputs. None of these three definitions connects EVERY
+OwnFrame state operand to those draws. The exact round-19 source-attachment
+request already asks for this provenance in prose. Its satisfaction by Rust
+is still open; equality to a separately chosen source DATA observer alone
+is not that source theorem. Corrected L1 excludes queries OFF an alias event;
+it cannot itself show that this event has the zero DrawHit charge. The
+selected path theorem avoids this gap only at sites covered by DecoderPaths.
+No unconditional all-S-query separation claim is made here.
+
+### Premise-to-guard audit
+
+Round-19's guard table remains authoritative; this table lists EVERY Prop
+premise of the new selected-start/cap theorems. There are no hypotheses
+assuming a mixed KS estimate, a failure-event inclusion, a security bound,
+or a ledger equality that is the desired conclusion.
+
+| Premise (source binder) | Guard row / exact role and status |
+|---|---|
+| source : SourcePathsFixed S drawn path | SourcePathsFixed; source/Draws attachments still privacy-side conformance; used without alteration |
+| decoder : DecoderPathsFixed H r.1 h ow.1 (path x h ow.1) final | DecoderPathsFixed; SAME final/path; actual parser/classifier source attachment open |
+| supported : ow ∈ S x h | Positive-support domain of SourcePathsFixed, not an extra simulator property |
+| positive : 0 < ow.2 | Positive-support domain of SourcePathsFixed |
+| consistent : ∀ q ∈ r.1, q.2 = H q.1 | Existing KS/collision library log-consistency contract; obtained by FS.eval_consistent for actual oracle programs, not asserted of a programmed simulator distribution |
+| budget : firstReads emptyTable r.1 ≤ Q | Existing full-log collision-library budget, including S and verifier work; no adversary-only replacement |
+| outside : ¬ Coll iv Q r (only no_selected_decode) | Event restriction; removed by the explicit collision gate in simulator_query_cap |
+| complete : (h.log ++ ow.1.log).Sublist r.1 | Existing chronological log-assembly interface from conditional_decoder_separation; concrete interpreter/source join still owed |
+| fresh : ∀ root ∈ final.roots, root ∉ drawn.roots | Requested fresh-root EVENT restriction for this call; correspondence of actual produced-root union across calls is still owed |
+| selected : i ∈ final.selected | DecoderPathsFixed's selected-start domain; no coverage of unselected starts inferred |
+| position : ow.1.log[i]? = some av | Exact chronological query-position domain, including duplicates |
+
+`adversary_query_cap` has no Prop hypothesis. All OperandGap theorems have
+no Prop hypotheses: base, s, answer, pub, root, iv, x, h, r and guesses are
+DATA parameters. Their full quantifiers appear below. In particular base
+has only the DATA fields of SourceCall, not a hidden contract/conclusion.
+No new external axiom or simulator premise is introduced.
+
+The scope/draw guards do reject disagreeing observers at a FIXED source.
+The diagnostic does not contradict that fact. It shows why source operand
+provenance / classifier-site coverage cannot be inferred merely from these
+observer equalities. An empty true source inventory satisfies the guard;
+a false empty inventory for the actual source would not.
+
+### Remaining requested deliverables
+
+| Item | Round-20 disposition |
+|---|---|
+| all S-query input-state separation with explicit collision/alias mass | Not established. Literal overlap is not in general a small Coll event; diagnostic retained. The selected decoded-start consequence of the fixed path Props is established. Full source-operand and alias-law join still needed. |
+| capMax split | Established for the explicitly defined selected-query cap only. Existing round-13 split_charge_le remains a deterministic explicit-ledger fact; neither is promoted to the KS first-hit ledger. |
+| mixed (KSFail ∧ fresh roots) and reuse composition | Not established. Need an actual final classifier/first-hit localization and a probability-law transport for the SAME programmed interpreter. No plain KSFail bound in S's world is asserted. |
+| RR_honest absolute and normalised bound without Q_H ≥ Q_P*c | Not established. No new endpoint theorem, and no false #check for it. Existing total-budget conditional endpoint remains unchanged. |
+
+No new reuse-envelope estimate or count was composed. The retained
+conservative choice is **88** with its stated upper-bound sentence:
+For future assembly retain m=88 ORIGINAL indices throughout: it upper-bounds
+the pulled-back opened set. The S2+ at-most-66 leaf points do not replace the
+folded pullback's at-most-88 original indices. No tightened envelope is mixed
+into that choice, and no assertion of exactly 88 distinct points is made.
+The whole-history union and conditional saved-label law remain obligations.
+
+For the lead's joint-toy question: the nine-Prop toy is precisely
+abort_joint_nine_fixed. It proves S1Fixed only with **abortReal**, not the
+client Real law and a useful client epsilon. The sole density interface
+needed to turn the toy into a client RR hybrid is **PublicHybridLawFixed**
+for the actual operational family; it is not proved for that family.
+The record does not assert the stronger and inaccurate claim that exactly
+one of all sixteen guarded Props lacks a joint-toy theorem: round 19 names
+seven additional conformance rows, and those remain open as recorded.
+
+### Validation
+
+Ran environment check_env.sh: all four pinned emitted source hashes OK.
+OLD 4.36.0-rc2 environment retained, with corrected bind objects first:
+rr/objs : lead/lean_path_verifier_bind.txt. No emitted Lean, Rust, shared
+library or existing lane module was edited. Twenty-eight unchanged RR
+predecessor source hashes matched host overlay sources and their objects
+were present; reused by reference (ROUND20-REUSE.json). No object tree copied.
+
+Every launch checked HOLD, used a fresh attempt with FV_CAP_G=8,
+MemoryHigh=6 GiB, MemoryMax=8 GiB, MemorySwapMax=0 and
+lean -j1 -M7000 -DElab.async=false. Full commands, exact source hash/revision,
+LEAN_PATH, admission reservation, wall/RSS/swap and axioms output for EVERY
+attempt are in ROUND20-COMPILES.json. Failed elaboration diagnostics are
+retained; only final hash-matched clean exits are accepted. No memory kill.
+No full manifest or unchanged runtime/Rust/privacy suite rerun.
+
+| Final module | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---|---:|---:|
+| AspisRRFixedOperandGap | RR20-gap-3 | 0 | 0:03.99 | 4391276 | 0 |
+| AspisRRFixedSelectedCap | RR20-selected-2 | 0 | 0:04.15 | 4389676 | 0 |
+
+All nine final theorem axiom sets are subsets of propext, Classical.choice,
+Quot.sound. No emitted external appears. Historical failed drafts contain
+sorryAx diagnostics; no final source-hash-matched exit-0 entry does.
+
+### Complete statements and source locations
+
+The following exact source listings are the full statements and proofs of
+all new theorems. Each listing identifies its sha256; line numbers are
+included for file:line citation. These are model/helper results, not a
+source refinement, whole mixed-KS bound, or release security theorem.
+
+`docs/research/future-version/lean/refine/AspisRRFixedOperandGap.lean` — sha256 `87d612dadc6884d4b83f233380a1c2d2bcbb46bd9366d17d4f0a922a7b33a4e2`.
+
+```lean
+  1 import AspisRRObligationRemainingFixed
+  2 import AspisRRKSDomainOverlap
+  3
+  4 /-! Model diagnostic for the round-20 separation step. A fixed source DATA
+  5 observer can contain a transcript operand without including it in draws.
+  6 This is not an instance of the Rust client or a KS-failure counterexample. -/
+  7 set_option autoImplicit false
+  8 noncomputable section
+  9 namespace AspisRR.Fixed.OperandGap
+ 10 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+ 11 open AspisV8R19.MemoizedProgramLaw
+ 12 open FS AspisR1
+ 13 open AspisRR.ReadScope AspisRR.ScopePrefetch AspisRR.KSDomain
+ 14
+ 15 /-- No reconstruction from the call log; immutable source data. The missing
+ 16 invariant is precisely the relation between frames and draw provenance. -/
+ 17 def source (base : SourceCall) (s : State) : SourceObserver :=
+ 18   fun _ _ _ => { base with
+ 19     draws := ⟨[], [], ⟨[], []⟩⟩
+ 20     frames := [.challenge s]
+ 21     sourceSites := ∅
+ 22     paths := fun _ => none }
+ 23
+ 24 def record (s answer : State) : CallRecord :=
+ 25   ⟨none, fun _ => none, [(challengeInput s,answer)], [], false⟩
+ 26
+ 27 def drawn (base : SourceCall) (s : State) : DrawsObserver :=
+ 28   fun x h r => (source base s x h r).draws
+ 29
+ 30 theorem fixed_scope (base : SourceCall) (s answer : State) :
+ 31     ScopeAdmissible (source base s) (sourceFootprint (source base s)) ∧
+ 32     S6PrimeFixed (singletonSimulator (record s answer))
+ 33       (sourceFootprint (source base s)) := by
+ 34   refine ⟨rfl, ?_⟩
+ 35   intro x h ow member positive av read
+ 36   have eq := List.mem_singleton.mp member
+ 37   subst ow
+ 38   have eq := List.mem_singleton.mp read
+ 39   subst av
+ 40   apply List.mem_append_right
+ 41   exact List.mem_singleton.mpr rfl
+ 42
+ 43 theorem fixed_draws (base : SourceCall) (s answer : State)
+ 44     (guesses : History → Finset Bytes) :
+ 45     DrawsAdmissible (source base s) (drawn base s) ∧
+ 46     DrawsFresh (singletonSimulator (record s answer)) (drawn base s) guesses
+ 47       (fun _ => 0) ∧
+ 48     DrawsCausal (source base s) (drawn base s) := by
+ 49   refine ⟨rfl, ?_, ?_⟩
+ 50   · intro x h
+ 51     constructor
+ 52     · exact le_refl _
+ 53     · simp [probability, singletonSimulator, DrawHit, drawn, source]
+ 54   · intro x h r h' r' coins answers metadata
+ 55     rfl
+ 56
+ 57 /-- Guarded path attachment is also satisfied: the site inventory is empty.
+ 58 It does not assert that every transcript operand is a source site. -/
+ 59 theorem fixed_empty_paths (base : SourceCall) (s answer : State) :
+ 60     SourcePathsAdmissible (source base s) (fun _ _ _ _ => none) ∧
+ 61     SourcePathsFixed (singletonSimulator (record s answer)) (drawn base s)
+ 62       (fun _ _ _ _ => none) := by
+ 63   refine ⟨⟨rfl, ?_⟩, ?_⟩
+ 64   · intro x h r i
+ 65     simp [source]
+ 66   · intro x h ow member positive H consistent i av root suffixes read annotation
+ 67     cases annotation
+ 68
+ 69 /-- Literal overlap has unit mass under this unit call law, despite zero
+ 70 DrawHit mass for EVERY pre-call guess set. This is not a collision bound. -/
+ 71 theorem input_overlap_mass_one (s answer : State) (x : Public) (h : History) :
+ 72     probability (singletonSimulator (record s answer) x h)
+ 73       (fun r => ∃ av ∈ r.log, av.1.take 32 = bytes s) = 1 := by
+ 74   have hit : ∃ av ∈ (record s answer).log, av.1.take 32 = bytes s := by
+ 75     refine ⟨(challengeInput s,answer), List.mem_singleton_self _, ?_⟩
+ 76     simp [challengeInput, bytes_length]
+ 77   simp [singletonSimulator, probability, hit]
+ 78
+ 79 /-- Corrected L1's explicit alias event holds deterministically here. Thus
+ 80 zero DrawHit charge cannot pay for this alias event under the fixed Props. -/
+ 81 theorem footprint_alias (base : SourceCall) (s : State) (x : Public)
+ 82     (h : History) (r : CallRecord) :
+ 83     BadState (sourceFootprint (source base s) x h r) (bytes s) := by
+ 84   refine ⟨challengeInput s, ?_, Or.inl rfl⟩
+ 85   apply List.mem_append_right
+ 86   exact List.mem_singleton.mpr rfl
+ 87
+ 88 /-- The operand can be the state of a recorded transcript in a consistent
+ 89 complete log OUTSIDE the existing collision event. No hash axiom is assumed.
+ 90 The final origin is earlier, so corrected L1's chronology is respected. -/
+ 91 theorem operand_overlap_outside_collision (iv : State) (pub : Bytes) (root : State) :
+ 92     ∃ H : Bytes → State,
+ 93       let s := H (AspisR1.RawTranscriptFrameBytes.rowZero
+ 94         (H (AspisR1.RawTranscriptFrameBytes.publicInit pub root)))
+ 95       (record s (H (challengeInput s))).log = (eval H (prefetch pub root)).1.drop 2 ∧
+ 96       ¬ BinCombinedMerkleCollision.Coll iv (0 + 3 + 1111)
+ 97         (eval H (prefetch pub root)) := by
+ 98   obtain ⟨H, overlap, outside⟩ := overlap_outside_collision iv pub root
+ 99   refine ⟨H, ?_, outside⟩
+100   rw [prefetch_trace]
+101   rfl
+102
+103 #print axioms footprint_alias
+104 #print axioms fixed_scope
+105 #print axioms fixed_draws
+106 #print axioms fixed_empty_paths
+107 #print axioms input_overlap_mass_one
+108 #print axioms operand_overlap_outside_collision
+109 end AspisRR.Fixed.OperandGap
+110 end
+```
+
+`docs/research/future-version/lean/refine/AspisRRFixedSelectedCap.lean` — sha256 `be41a18ff4b5309dbbdb1023ea978c11e7dccc55fd3dc6f72f2ce4533c7194d6`.
+
+```lean
+  1 import AspisRRObligationRemainingFixed
+  2 import AspisRRProviderConsequences
+  3 import AspisRowStarts
+  4
+  5 /-! Fixed-Prop selected-start separation and its per-query cap. This does not
+  6 identify the selected ledger with the KS library's full first-hit observable.
+  7 In particular no mixed KS estimate is a hypothesis of these theorems. -/
+  8 set_option autoImplicit false
+  9 noncomputable section
+ 10 namespace AspisRR.Fixed.SelectedCap
+ 11 attribute [local instance] Classical.propDecidable
+ 12 open FS AspisV8PairedCommitment AspisR1
+ 13 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+ 14 open AspisV8R19.MemoizedProgramLaw
+ 15 open AspisRR.ReadScope
+ 16
+ 17 /-- The guarded path Props suffice at classifier-selected successful starts.
+ 18 Scope and draw freshness are not substituted for these path attachments. -/
+ 19 theorem no_selected_decode {O : Type} (iv : State) (Q : Nat)
+ 20     (S : Simulator) (drawn : DrawsObserver) (path : PathsObserver)
+ 21     (source : SourcePathsFixed S drawn path)
+ 22     (x : Public) (h : History) (ow : CallRecord × ℚ)
+ 23     (supported : ow ∈ S x h) (positive : 0 < ow.2)
+ 24     (H : Bytes → State) (r : View Bytes State O)
+ 25     (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+ 26     (budget : firstReads emptyTable r.1 ≤ Q)
+ 27     (outside : ¬ BinCombinedMerkleCollision.Coll iv Q r)
+ 28     (complete : (h.log ++ ow.1.log).Sublist r.1)
+ 29     (final : FinalObserver)
+ 30     (decoder : DecoderPathsFixed H r.1 h ow.1 (path x h ow.1) final)
+ 31     (fresh : ∀ root ∈ (final ow.1).roots, root ∉ (drawn x h ow.1).roots)
+ 32     (i : Nat) (av : Bytes × State) (selected : i ∈ (final ow.1).selected)
+ 33     (position : ow.1.log[i]? = some av) :
+ 34     AspisRows40.FinalStarts.decFinal av.1
+ 35       (AspisRR.LazyContext.finalTable h.table (ow.1.log.take i)) = none :=
+ 36   AspisRR.Obligations.conditional_decoder_separation iv Q S (fun x => x.pubBytes)
+ 37     drawn path source x h ow supported positive H r consistent budget outside complete
+ 38     (final ow.1).target (final ow.1).roots (fun i => i ∈ (final ow.1).selected)
+ 39     decoder fresh i av selected position
+ 40
+ 41 /-- A cap ledger for one selected query, retaining its chronological table.
+ 42 This is an upper cap, not the library's decoderFirstWeight. -/
+ 43 def queryCap (T : Table Bytes State) (address : Bytes) : ℚ := by
+ 44   classical
+ 45   exact if AspisRows40.FinalStarts.decFinal address T = none then 0
+ 46     else AspisPerStep.RowStarts.capMax
+ 47
+ 48 theorem adversary_query_cap (T : Table Bytes State) (address : Bytes) :
+ 49     queryCap T address ≤ AspisPerStep.RowStarts.capMax := by
+ 50   classical
+ 51   unfold queryCap
+ 52   split
+ 53   · exact AspisPerStep.RowStarts.capMax_nonneg
+ 54   · exact le_refl _
+ 55
+ 56 /-- S's selected query costs zero off the ONE full-log collision event.
+ 57 The adversary cap above has no such gate. All path and log premises are
+ 58 visible; final selection and roots may be taken after execution. -/
+ 59 theorem simulator_query_cap {O : Type} (iv : State) (Q : Nat)
+ 60     (S : Simulator) (drawn : DrawsObserver) (path : PathsObserver)
+ 61     (source : SourcePathsFixed S drawn path)
+ 62     (x : Public) (h : History) (ow : CallRecord × ℚ)
+ 63     (supported : ow ∈ S x h) (positive : 0 < ow.2)
+ 64     (H : Bytes → State) (r : View Bytes State O)
+ 65     (consistent : ∀ q ∈ r.1, q.2 = H q.1)
+ 66     (budget : firstReads emptyTable r.1 ≤ Q)
+ 67     (complete : (h.log ++ ow.1.log).Sublist r.1)
+ 68     (final : FinalObserver)
+ 69     (decoder : DecoderPathsFixed H r.1 h ow.1 (path x h ow.1) final)
+ 70     (fresh : ∀ root ∈ (final ow.1).roots, root ∉ (drawn x h ow.1).roots)
+ 71     (i : Nat) (av : Bytes × State) (selected : i ∈ (final ow.1).selected)
+ 72     (position : ow.1.log[i]? = some av) :
+ 73     queryCap (AspisRR.LazyContext.finalTable h.table (ow.1.log.take i)) av.1 ≤
+ 74       if BinCombinedMerkleCollision.Coll iv Q r then AspisPerStep.RowStarts.capMax else 0 := by
+ 75   classical
+ 76   by_cases collision : BinCombinedMerkleCollision.Coll iv Q r
+ 77   · rw [if_pos collision]
+ 78     exact adversary_query_cap _ _
+ 79   · rw [if_neg collision]
+ 80     have absent := no_selected_decode iv Q S drawn path source x h ow supported
+ 81       positive H r consistent budget collision complete final decoder fresh i av selected position
+ 82     simp only [queryCap, absent, if_true, le_refl]
+ 83
+ 84 #check @no_selected_decode
+ 85 #print axioms no_selected_decode
+ 86 #check @adversary_query_cap
+ 87 #print axioms adversary_query_cap
+ 88 #check @simulator_query_cap
+ 89 #print axioms simulator_query_cap
+ 90 end AspisRR.Fixed.SelectedCap
+ 91 end
+```
+
+Remaining blocker: source operand provenance and actual classifier coverage,
+then the selected-ledger / first-hit probability transport under the programmed
+interpreter. Next deliverable: prove that exact event/log/conditional-law
+attachment before applying the mixed fresh-root KS library and reuse envelope.
+Status: target not yet established.
+
+### Round 20 landing review
+
+review_landing.py HEAD origin/future-version at 5c21a778c13: exit 0;
+2/2 new Lean files have clean hash-matched bind-first compile entries;
+no unsound constructs, raised limits, missing source hashes or final
+sorryAx. Full output: RR-LEAN-ROUND20-LANDING.json. Record-only trailing
+whitespace was then removed; Lean source hashes are unchanged.
+
+## Lead review of round 20 (zk-11, 17 November 2026)
+
+Accepted as partial. Proved: selected-start separation, and the conditional per-query capMax gate from the fixed path Props. Also an operand-provenance diagnostic, recorded rather than overstated: scope, freshness and causality ALONE do not give all-query input-state separation. Only the selected decoded starts are separated, via the fixed path Props, and literal overlap is not in general a small collision event. review_landing.py at 5589ead0c60: 2/2 clean.
+Owed from the host note (added while the round ran): name the tenth fixed Prop that the joint toy does not satisfy, and say why; and give the final RR_honest theorem's #check mapped line by line to the guard table.
+Next (round 21): connect classifier coverage and the selected ledger to the KS first-hit observable under the programmed interpreter (the lane's stated next step), then the mixed fresh-root KS bound, reuse composition and the RR_honest per-query endpoint.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+
+## Round 21 — canonical KS first-hit connection (partial)
+
+Merged origin/future-version at 7e6987c20cf before compiling. The canonical
+selection now uses the library decoderFirstWeight fresh/decode gate. New
+proofs identify its exact ledger/count, give bidirectional classifier-hit
+coverage and connect that observable to the same conditional provider call
+law and ordinary interpreter trace. A deterministic actual-KS cap gate is
+proved on the canonical DecoderPathsFixed instance; the previous arbitrary
+parser selection is not silently replaced.
+
+The tenth new guard-table row is PublicHybridLawFixed. The nine-Prop abort
+toy does not supply its operational-family attachment; this is not a theorem
+that the toy fails that Prop. Seven of the ten new rows are outside the
+nine-Prop conjunction. A new constant-family satisfier records the distinction.
+
+The full statement/domain/guard audit, exact claims and limits, remaining
+mixed-KS/reuse/endpoint blockers, original-index upper bound 88, source hashes
+and all new declarations are in [RR-LEAN-ROUND21.md](RR-LEAN-ROUND21.md).
+Final focused bind-first receipts are in ROUND21-COMPILES.json / FINAL.json.
+No mixed fresh-root KS bound or new RR_honest endpoint is claimed.
+Status: target not yet established.
