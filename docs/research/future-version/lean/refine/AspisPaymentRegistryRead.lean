@@ -147,6 +147,15 @@ elab "registry_reduce" : tactic => withoutRecover <| withMainContext do
     let args := lhs.getAppArgs
     let action := args[args.size-2]!
     let value ← registryWhnf action
+    if action.isAppOf ``core.result.Result.map_err &&
+        (value.getAppFn.constName?.getD Name.anonymous).toString.endsWith ".bind" then
+      let args := args.set! (args.size-2) value
+      let expanded := mkAppN lhs.getAppFn args
+      let goal ← (← getMainGoal).replaceLocalDeclDefEq hid (← mkEq expanded rhs)
+      replaceMainGoal [goal]
+      let h := mkIdent `h
+      evalTactic (← `(tactic| rw [Aeneas.Std.bind_assoc] at $h:ident))
+      return
     unless value.isAppOf ``Aeneas.Std.Result.ok do throwError "next action is not pure: {value}"
     let args := args.set! (args.size-2) value
     next := mkAppN lhs.getAppFn args
@@ -184,13 +193,15 @@ elab "registry_result_ok" : tactic => withoutRecover <| withMainContext do
 
 open Lean Elab Tactic Meta in
 elab "registry_finish_v1" : tactic => withoutRecover <| withMainContext do
+  let selectionId ← getFVarId (mkIdent `selection)
+  let expected ← mkAppM ``registry.VerifierSelectionV1.verifier_program #[mkFVar selectionId]
   let mut witness : Option FVarId := none
   for decl in ← getLCtx do
     let ty ← whnf decl.type
     if let some (_,lhs,rhs) := ty.eq? then
       if lhs.isAppOf ``core.array.equality.PartialEqArray.ne && rhs.isAppOf ``Aeneas.Std.Result.ok then
-        if lhs.getAppArgs.back!.isAppOf ``registry.VerifierSelectionV1.verifier_program &&
-            rhs.getAppArgs.back!.isConstOf ``Bool.false then
+        if rhs.getAppArgs.back!.consumeMData.isConstOf ``Bool.false &&
+            (← isDefEq lhs.getAppArgs.back! expected) then
           witness := some decl.fvarId
   let some fid := witness | throwError "not at the selected-id check"
   let eqn ← Term.exprToSyntax (mkFVar fid)
