@@ -293,7 +293,7 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - No assumption about Aspis's own code remains in this theorem.
       - It does not by itself establish the 100-bit target. Still owed:
         - the committed-tree replay: DONE (REBUILD-X20 gate approved; cutover e5c6d4de07d; this family compiles there with no linked overlay objects and with axioms equal to their records);
-        - campaign accounting (D4, with the owner);
+        - campaign accounting (D4): the metric was decided by the owner on 17 November (OWNER-DECISIONS-20261117 item 4: t/ε(t) ≥ 2^100, with t = hash invocations + submissions). The campaign theorem, (Q_tot + k)/2^100, is owed;
         - the model accepted-run witness (P1-PARSE milestones 10-15);
         - the payment join with the Pool;
         - redirect resistance, a separate property (ONE-TRANSACTION-GAME 12.1-12.7).

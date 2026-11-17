@@ -42,8 +42,8 @@ metric.
   an honest proof makes counts against the same table, so the soundness term is evaluated at Q_H + Q_P·c_P, where c_P
   is the honest prover's maximum digest calls per proof (to be measured from the source and proved, not estimated).
 - Statements x_j are adaptive and may repeat; several Prove calls on one x are allowed.
-- Multi-target: one forgery output. Campaign accounting follows the soundness contract's open owner decision (D4/S3)
-  and is not decided here.
+- Multi-target: one forgery output. Campaign accounting follows the soundness contract's D4 decision (owner, 17
+  November 2026, OWNER-DECISIONS-20261117 item 4): t/ε(t) ≥ 2^100, with t = hash invocations + submissions.
 
 ## 3. Bound shape (target form; every term must be derived, none assumed)
 
