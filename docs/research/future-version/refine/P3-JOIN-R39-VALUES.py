@@ -24,11 +24,11 @@ for i,q in enumerate(qs):
  cs=[scale(add(ev0,ev1),pow(2,-1,p)),scale(add(od0,od1),pow(2,-1,p)),scale(sub(ev0,ev1),pow(2*xs[2],-1,p)),scale(sub(od0,od1),pow(2*xs[2],-1,p))]
  group=next(f.stem for f in out.glob('AspisPinnedTree2LeafGroup*.lean') if f'theorem leaf2_{i}Payload :' in f.read_text())
  s=f'import AspisPinnedSecondGeometry{i:02}\nimport AspisPinnedSecondFoldReconstruction\nimport {group}\nimport AspisPinnedOpeningDigits30\n'+head
- s+='set_option backward.isDefEq.respectTransparency false\nset_option backward.isDefEq.respectTransparency.types false\nopen AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4\nopen AspisRefine.Pinned AspisRefine.PinnedCertificates\n'
+ s+='set_option backward.isDefEq.respectTransparency false\nset_option backward.isDefEq.respectTransparency.types false\nopen AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4\nopen AspisRefine.Pinned AspisRefine.PinnedCertificates\nattribute [local irreducible] proofBytes\n'
  s+=f'def {stem}Leaf : Fin 4 → WideExact := !['+','.join(w(v) for v in vs)+']\n'
  s+=f'def {stem}Coefficients : Fin 4 → WideExact := !['+','.join(w(v) for v in cs)+']\n'
  s+=f'theorem {stem}Selected : selectedPosition pinnedQueries 2 {q//4} = some {i} := by rfl\n'
- s+=f'theorem {stem}Packed : packed pinnedParsed pinnedQueries 2 {q//4} = some (slice proofBytes {off} 128) := by\n  exact packed_second_selected _ _ _ _ {stem}Selected\n'
+ s+=f'theorem {stem}Packed : packed pinnedParsed pinnedQueries 2 {q//4} = some (slice proofBytes {off} 128) := by\n  exact packed_second_selected pinnedParsed pinnedQueries {q//4} {i} {stem}Selected\n'
  # The 128-byte literal is split into four bounded encoder equalities.
  s+=f'theorem {stem}Decode : FoldedLeafCodec.decodeFolded (slice proofBytes {off} 128) = some {stem}Leaf := by\n  rw [leaf2_{i}Payload]\n  apply (FoldedLeafCodec.decodeFolded_eq_some_iff _ _).mpr\n  refine ⟨by rfl,?_⟩\n  intro j\n  fin_cases j\n'
  for j in range(4):s+='  · rw [FoldedLeafCodec.decodeWide_eq_some_iff]; rfl\n'
@@ -72,7 +72,7 @@ for i,q in enumerate(qs):
   s+=f'def {stem}Tail{j} : List WideExact := {w(cs[j])} :: {stem}Tail{j+1}\n'
   s+=f'theorem {stem}Horner{j} : horner Opening1Point {stem}Tail{j} = {w(rs[j])} := by\n  rw [{stem}Tail{j}]\n  exact horner_step _ _ _ _ _ {stem}Horner{j+1} {stem}HornerCell{j}\n'
  s+=f'theorem {stem}Spine : List.ofFn {stem}Coefficients = {stem}Tail0 := by rfl\n'
- s+=f'theorem {stem}Horner : horner Opening1Point (List.ofFn {stem}Coefficients) = {stem}Value := by\n  rw [{stem}Spine,{stem}Horner0]\n'
+ s+=f'theorem {stem}Horner : horner Opening1Point (List.ofFn {stem}Coefficients) = {stem}Value := by\n  rw [{stem}Spine,{stem}Horner0,{stem}Value]\n'
  s+='attribute [local irreducible] words\n'
  s+=f'theorem {stem}Actual : AspisV5FriDegreeThreeCorrelatedAgreement.curveValue\n    (SecondFoldRestoration.channels (words pinnedParsed pinnedQueries).final) Opening1Point\n    (AspisR1.parentIndex (pinnedQueries ⟨{i},by omega⟩)) = {stem}Value := by\n'
  s+=f'  have hc := second_channels (words pinnedParsed pinnedQueries).final\n    (⟨{q//4},by omega⟩ : Fin 65536) {stem}Coefficients\n    ({stem}Fibre.trans {stem}Evaluation.symm)\n'

@@ -10,11 +10,12 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
 open AspisRefine.Pinned AspisRefine.PinnedCertificates
+attribute [local irreducible] proofBytes
 def Second03Leaf : Fin 4 → WideExact := ![(word 521611371 1917182718 1101102079 1410273161 556473653 1566076000 2007026357 515759139),(word 1229035899 1446263545 840781188 2056146891 286185204 128145788 107441349 121600591),(word 1257314670 664375803 2048986201 98174361 860718314 802807845 330079260 1472621434),(word 822075722 1298176127 965964650 981422407 1569440503 2032845351 590236152 694411524)]
 def Second03Coefficients : Fin 4 → WideExact := ![(word 2031251239 1868370460 165466706 1136504205 1891946242 1132468746 1832437603 701098172),(word 716492755 1544520885 943713665 1352063590 365557674 1729407526 2143407059 189839450),(word 1103619358 698959514 1616812284 698881590 1321539095 1055837090 1107815094 570944546),(word 36403449 832142439 1882628595 1652529320 1399709478 1086308869 144403646 190288454)]
 theorem Second03Selected : selectedPosition pinnedQueries 2 9892 = some 3 := by rfl
 theorem Second03Packed : packed pinnedParsed pinnedQueries 2 9892 = some (slice proofBytes 13223 128) := by
-  exact packed_second_selected _ _ _ _ Second03Selected
+  exact packed_second_selected pinnedParsed pinnedQueries 9892 3 Second03Selected
 theorem Second03Decode : FoldedLeafCodec.decodeFolded (slice proofBytes 13223 128) = some Second03Leaf := by
   rw [leaf2_3Payload]
   apply (FoldedLeafCodec.decodeFolded_eq_some_iff _ _).mpr
@@ -214,7 +215,7 @@ theorem Second03Horner0 : horner Opening1Point Second03Tail0 = (word 1301268736 
   exact horner_step _ _ _ _ _ Second03Horner1 Second03HornerCell0
 theorem Second03Spine : List.ofFn Second03Coefficients = Second03Tail0 := by rfl
 theorem Second03Horner : horner Opening1Point (List.ofFn Second03Coefficients) = Second03Value := by
-  rw [Second03Spine,Second03Horner0]
+  rw [Second03Spine,Second03Horner0,Second03Value]
 attribute [local irreducible] words
 theorem Second03Actual : AspisV5FriDegreeThreeCorrelatedAgreement.curveValue
     (SecondFoldRestoration.channels (words pinnedParsed pinnedQueries).final) Opening1Point

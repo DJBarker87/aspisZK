@@ -10,11 +10,12 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
 open AspisRefine.Pinned AspisRefine.PinnedCertificates
+attribute [local irreducible] proofBytes
 def Second17Leaf : Fin 4 → WideExact := ![(word 614866616 272028030 2020040194 1489629467 1961906925 236330372 602084860 1529934064),(word 2082912948 853445818 715090065 820961875 66435979 249670604 144318326 292557306),(word 1201297403 1229265722 240019941 1872122372 1595144337 426455124 1088462061 1993089280),(word 1814049183 1788289697 1512601199 1772455516 1141161567 1857052918 827602415 1132004696)]
 def Second17Coefficients : Fin 4 → WideExact := ![(word 354539714 498886405 585066938 415050484 1191162202 1766119078 1739358739 163154513),(word 343403352 281641546 892879175 384126591 80771902 518706918 320834027 1595028509),(word 297343247 1072155165 453625378 526504148 1692932112 1117865232 352981321 1207019789),(word 643929527 479515344 605519709 1599757929 965940894 99006204 2009133717 791775352)]
 theorem Second17Selected : selectedPosition pinnedQueries 2 14647 = some 17 := by rfl
 theorem Second17Packed : packed pinnedParsed pinnedQueries 2 14647 = some (slice proofBytes 24871 128) := by
-  exact packed_second_selected _ _ _ _ Second17Selected
+  exact packed_second_selected pinnedParsed pinnedQueries 14647 17 Second17Selected
 theorem Second17Decode : FoldedLeafCodec.decodeFolded (slice proofBytes 24871 128) = some Second17Leaf := by
   rw [leaf2_17Payload]
   apply (FoldedLeafCodec.decodeFolded_eq_some_iff _ _).mpr
@@ -218,7 +219,7 @@ theorem Second17Horner0 : horner Opening1Point Second17Tail0 = (word 1670850582 
   exact horner_step _ _ _ _ _ Second17Horner1 Second17HornerCell0
 theorem Second17Spine : List.ofFn Second17Coefficients = Second17Tail0 := by rfl
 theorem Second17Horner : horner Opening1Point (List.ofFn Second17Coefficients) = Second17Value := by
-  rw [Second17Spine,Second17Horner0]
+  rw [Second17Spine,Second17Horner0,Second17Value]
 attribute [local irreducible] words
 theorem Second17Actual : AspisV5FriDegreeThreeCorrelatedAgreement.curveValue
     (SecondFoldRestoration.channels (words pinnedParsed pinnedQueries).final) Opening1Point
