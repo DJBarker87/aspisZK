@@ -26,6 +26,64 @@ theorem rootWrites_fold {R : Type}
     simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect,rootPagePost]
     simp_all only []
 
+open Lean Meta Elab Tactic in
+elab "select_write_witnesses" : tactic => withMainContext do
+  let mut la := none
+  let mut ma := none
+  let mut pa := none
+  let mut pi := none
+  let mut pw := none
+  let mut pe := none
+  let mut le := none
+  let mut ml := none
+  let mut reads : Array (Expr × Expr) := #[]
+  for decl in ← getLCtx do
+    unless decl.isImplementationDetail do
+      let ty ← instantiateMVars decl.type
+      if ty.isAppOfArity ``Eq 3 then
+        let lhs := ty.getAppArgs[1]!
+        let rhs := ty.getAppArgs[2]!
+        if rhs.isAppOf ``Aeneas.Std.Result.ok then
+          let val := rhs.getAppArgs.back!
+          match lhs.getAppFn.constName? with
+          | some ``AspisX2.pair_forest.terminal_page_write_v1 =>
+            pi := some (← mkAppM ``Prod.fst #[val])
+            let tail ← mkAppM ``Prod.snd #[val]
+            pw := some (← mkAppM ``Prod.fst #[tail])
+            pe := some (← mkAppM ``Prod.snd #[tail])
+            la := some lhs.getAppArgs[1]!
+          | some ``AspisX2.pair_forest.account_data_len_v1 =>
+            reads := reads.push (lhs.getAppArgs.back!,val.getAppArgs.back!)
+          | some ``AspisX2.pair_forest.created_or_account_data_len_v1 =>
+            ma := some lhs.getAppArgs.back!
+            ml := some val.getAppArgs.back!
+          | some ``AspisX2.aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES =>
+            le := some val
+          | _ => pure ()
+        if lhs.isAppOf ``AspisRefine.Pool.Combined30.rootWrites then
+          pa := some lhs.getAppArgs[1]!
+  let some page := pa | throwError "missing page"
+  let some marker := ma | throwError "missing marker"
+  let some index := pi | throwError "missing page index"
+  let some plan := pw | throwError "missing page plan"
+  let some err := pe | throwError "missing page error"
+  let some laneEnd := le | throwError "missing lane end"
+  let some markerLen := ml | throwError "missing marker len"
+  let mut lane := none
+  let mut laneLen := none
+  let mut pageLen := none
+  for (account,len) in reads do
+    if ← isDefEq account page then pageLen := some len
+    else
+      lane := some account
+      laneLen := some len
+  let some laneAccount := lane | throwError "missing lane account"
+  let some ll := laneLen | throwError "missing lane len"
+  let some pl := pageLen | throwError "missing page len"
+  let vals := [laneAccount,page,marker,index,plan,err,laneEnd,ll,pl,markerLen]
+  let syn ← vals.mapM Term.exprToSyntax
+  evalTactic (← `(tactic| refine ⟨$(syn[0]!),$(syn[1]!),$(syn[2]!),$(syn[3]!),$(syn[4]!),$(syn[5]!),$(syn[6]!),$(syn[7]!),$(syn[8]!),$(syn[9]!),?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩))
+
 /-- Includes the lane WRITE, both possible page WRITEs, and final marker
 WRITE, with the exact supplied primitive interpretation at every entry. -/
 theorem terminalWrites_fold {R : Type}
@@ -69,24 +127,24 @@ theorem terminalWrites_fold {R : Type}
     try casesm* _ × _
     cases he
     try casesm* Unit
-    simp_all only [Aeneas.Std.lift,Result.ok.injEq]
+    simp only [Aeneas.Std.lift,Result.ok.injEq] at *
+    subst_vars
     have page := rootWrites_fold u s v w before _ _ _ _ (by assumption)
-    refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
-    rotate_left 10
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
-    · solve_by_elim
+    select_write_witnesses
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
+    · assumption
     · unfold terminalWritePost
       rw [fold_append,page]
       simp only [fold,List.foldl_append,List.foldl_cons,List.foldl_nil,effect]
