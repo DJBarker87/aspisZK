@@ -54,6 +54,8 @@ theorem attached_prefix_four_origins (D : LiteralByteProtocol.Decoder)
   obtain ⟨tail,eq⟩ := Round34.row_prefix_original D (Round34.forgeryProver P) H
   rw [Round32.rowCampaign_trace] at eq
   have logs := congrArg Prod.fst (Round34.original_view D dV_aspisR33 P H)
+  change (eval H (AspisRR.experiment D dV_aspisR33 P)).1 =
+    (eval H (HitMass.original D dV_aspisR33 (Round34.forgeryProver P))).1 at logs
   have trace := congrArg Prod.fst (run_projection H T)
   rw [same] at trace
   rw [trace, logs, eq]
