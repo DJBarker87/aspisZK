@@ -11,6 +11,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 open AspisR1 BinMerkle32Path OraclePortStoredExperimentC4
 open OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
+open OraclePortAllSelectedRecoveryC6
 open AspisRR.Operational VisitTrace Round50 Round51 AspisOneTx
 attribute [local instance] Classical.propDecidable
 
@@ -127,7 +128,7 @@ theorem accepted_positions (H : Bytes → State) (iv : State) (n c Q : Nat)
         else (q ⟨pos.val%22,Nat.mod_lt _ (by omega)⟩).val) < 2^18
       split <;> omega) _ _ route
   obtain ⟨j,l,fallback,pole,commit,origin,mem,hi,hr,position,addr,label,event,received,owner⟩ := aligned.1
-  have readJ := Round61.actual_leaf_read J ([] : Bytes) n c sample runs code honest.1 provider law
+  have readJ := Round61.actual_leaf_read J v.publicInput n c sample runs code honest.1 provider law
     nc pc adv D k v candidateJ.2.2.2.1 j t l fallback pole commit origin event
   have known : Round59.KnownLabel z.2.2.2 id l.label := by
     rcases Round64.information_or_missing2 J G D p q kind k v id t j pos.val l
@@ -145,8 +146,11 @@ theorem accepted_positions (H : Bytes → State) (iv : State) (n c Q : Nat)
   have sLogged := (operational_shared_log J n c sample runs code provider law nc pc adv
     D AspisR33.dV_aspisR33 w wmem).subset
     (saved_log _ _ _ (wellformed_member J T good w wmem).2 u s saved)
-  have lLogged := included.subset (by simpa only [received,addr,label] using
-    commit_logged v.publicInput v.history v.call.privateRun j t l fallback pole commit origin event)
+  have localRead := commit_logged v.publicInput v.history v.call.privateRun j t l
+    fallback pole commit origin event
+  rw [addr,received,← label] at localRead
+  have lLogged : (l.address,l.label) ∈ (eval J (VisitTrace.erase T)).1 :=
+    included.subset (by simpa only [addr] using localRead)
   have sValue : s.label = J s.address := FS.eval_consistent J _ _ sLogged
   have lValue : l.label = J l.address := by simpa only [addr] using label
   have equalAddress : s.address = l.address := by
