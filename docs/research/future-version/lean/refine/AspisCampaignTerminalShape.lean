@@ -49,7 +49,11 @@ theorem absorb_node_iff (s : State) (label : AspisV8R19.DuplexFrames.Byte) (data
   simp only [absorb, List.length_append, bytes_length, List.length_cons, List.length_nil]
   rw [List.append_assoc, List.head?_append_of_ne_nil _ hs, hb]
   simp only [Option.some.injEq]
-  omega
+  constructor
+  · rintro ⟨hl,hb⟩
+    exact ⟨by omega,hb⟩
+  · rintro ⟨hl,hb⟩
+    exact ⟨by omega,hb⟩
 
 #print axioms node_shape_iff
 #print axioms absorb_node_iff
