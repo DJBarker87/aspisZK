@@ -39,11 +39,12 @@ def GoodLog {R : Type} (state : R × List (CallRecord R)) : Prop :=
 private theorem push_values {T : Type} (v out : alloc.vec.Vec T) (x : T)
     (h : alloc.vec.Vec.push v x = .ok out) : out.val = v.val ++ [x] := by
   unfold alloc.vec.Vec.push at h
+  dsimp only at h
   split at h
   · have he := Result.ok_injective h
     cases he
     simp only [alloc.vec.Vec.from_val,List.concat_eq_append]
-  · contradiction
+  · cases h
 
 private theorem extend_values {T : Type} (clone : core.clone.Clone T)
     (v out : alloc.vec.Vec T) (s : Slice T)
@@ -55,7 +56,7 @@ private theorem extend_values {T : Type} (clone : core.clone.Clone T)
     have he := Result.ok_injective h
     cases he
     exact ⟨_,alloc.vec.Vec.from_val _ _⟩
-  · contradiction
+  · cases h
 
 theorem push_head (v out : alloc.vec.Vec U8) (tag x : U8) (tail : List U8)
     (hv : v.val = tag :: tail) (h : alloc.vec.Vec.push v x = .ok out) :
