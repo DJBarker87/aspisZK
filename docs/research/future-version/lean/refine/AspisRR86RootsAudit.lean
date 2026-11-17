@@ -33,6 +33,24 @@ theorem equal_pair_roots (x : Public) (t : Tree) (l m : Leaf) (root : State)
   subst value
   exact ⟨3,l.instanceId,t,1,2,rfl⟩
 
+/-- Conversely the exact one-completion run must identify its left-leaf
+answer with its full root. Thus the existential guard is NOT an all-oracle
+honest-code conformance theorem. -/
+theorem pair_roots_forces_left (x : Public) (t : Tree) (l m : Leaf) (root : State)
+    (good : RootsBody x Provenance.empty.history (pairRun t l m root)) :
+    l.label = root := by
+  by_contra different
+  exact pair_fails_roots_body x t l m root different good
+
+/-- The equal-answer guard uses two genuinely DIFFERENT hash inputs. It is
+therefore inappropriate to present it as a collision-free satisfier. -/
+theorem leaf_parent_inputs_differ (l : Leaf) (a b : State) :
+    l.address ≠ Fixed.nodeAddress a b := by
+  intro eq
+  have head := congrArg List.head? eq
+  simp [Fixed.nodeAddress,Leaf.address,Fixed.saltedLeafAddress,
+    BinMerkle32Leaf.leafInput] at head
+
 /-- All leaves, internal reads and the completion belong to the SAME full
 build under the existing bidirectional coverage predicate. -/
 theorem pair_tree_wellformed (x : Public) (t : Tree) (l m : Leaf) (root : State)
@@ -149,7 +167,7 @@ theorem program_constant (x : Public) (t : Tree) (l m : Leaf) (root : State)
         Round47.replay x Provenance.empty.history (pairRun t l m root)) := by
   have le : {l with label := root, root := root} = l := by cases l; simp_all
   have me : {m with label := root, root := root} = m := by cases m; simp_all
-  simp [buildProgram,eval,le,me,left,right]
+  simp [buildProgram,eval,le,me]
 
 /-- This is a source-width depth-one build, not a depth-zero or read-free
 satisfier. Its only marker is the parent completion. The leaf inputs differ. -/
@@ -183,6 +201,8 @@ theorem source_build_satisfier (x : Public) (base : Leaf) :
   · exact program_constant x .C1 l m root rfl rfl rfl rfl
 
 #print axioms equal_pair_roots
+#print axioms pair_roots_forces_left
+#print axioms leaf_parent_inputs_differ
 #print axioms pair_tree_wellformed
 #print axioms tree_implies_commit
 #print axioms program_constant
