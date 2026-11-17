@@ -121,7 +121,7 @@ theorem global_decoded_mass (D : LiteralByteProtocol.Decoder) (s : Strategy)
       (fun v => indicator (hitsChain3 AspisRows40.FinalStarts.decFinal
         (classifier40 AspisOneTx.decodePairS) emptyTable v.1)) ≤
           (Q : ℚ)*capMax + (k : ℚ)*verifierFullCharge := by
-  apply weighted_decoded_first_read_bound _ _ charge40
+  apply weighted_decoded_first_read_bound _ _ campaignCharge
   · exact decFinal_le_campaignCharge
   · apply weightedReadsBound_of_traces
     intro H
