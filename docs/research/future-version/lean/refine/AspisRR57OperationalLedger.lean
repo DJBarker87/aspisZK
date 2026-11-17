@@ -96,7 +96,9 @@ theorem invoke_linear (H : Bytes → State) (n c : Nat)
   constructor
   · exact ⟨rfl,rfl,rep,by simpa only [logged.1] using logged.2.1,by simpa only [logged.1,logged.2.1,finish,AspisRR.LazyContext.finalTable] using rest.1⟩
   · rw [raw,List.flatMap_cons,trace_log_seq,congrArg Prod.fst (VisitTrace.run_projection H _),VisitTrace.erase_lift,track_eval]
-    simpa only [logged.1,scan,VisitTrace.run,raw,finish,AspisRR.LazyContext.finalTable] using congrArg (List.append (eval H (code t x h)).1) rest.2
+    simp only [logged.1,scan,VisitTrace.run]
+    congr 1
+    simpa only [raw,finish,AspisRR.LazyContext.finalTable] using rest.2
 
 theorem game_linear (H : Bytes → State) (n c : Nat)
     (sample : Nat → Fin n → Program Bytes State Public)
@@ -138,7 +140,9 @@ theorem game_linear (H : Bytes → State) (n c : Nat)
       exact ⟨outside_linear H .sampler _ (FS.eval_consistent H _) _ _,by simpa only [outside_raw,finish,AspisRR.LazyContext.finalTable] using rest.1⟩
     · rw [raw_append,outside_raw,trace_log_seq]
       rw [congrArg Prod.fst (VisitTrace.run_projection H _),VisitTrace.erase_lift,track_eval]
-      simpa only [finish,AspisRR.LazyContext.finalTable] using congrArg (List.append (eval H (sample i (nc j))).1) rest.2
+      dsimp only
+      congr 1
+      simpa only [finish,AspisRR.LazyContext.finalTable] using rest.2
 
 /-- The ONE actual experiment. Only the existing provider and joint-law rows
 are retained. No budget, well-formed-tree, visibility or freshness premise. -/
@@ -156,6 +160,7 @@ theorem operational_linear (H : Bytes → State) (n c : Nat)
     ⟨emptyTable,[],[]⟩ (by intro a v hv; cases hv)
   simp only [T,VisitTrace.experiment,scan_seq,VisitTrace.erase_lift,scan]
   rw [scan_lift_outside H .verifier (by decide)]
+  simp only [List.append_nil]
   constructor
   · apply (linear_append H _ _ _ _).mpr
     exact ⟨head.1,outside_linear H .verifier _ (FS.eval_consistent H _) _ _⟩
