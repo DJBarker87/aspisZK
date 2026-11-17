@@ -395,3 +395,16 @@ end
 ```
 
 Round 13
+
+## Lead review of round 13 (zk-11, 17 November 2026)
+
+Accepted as partial progress. Proved:
+- the adaptive, completed-log state-collision bound, with one explicit kappa(Q_H + Q_S + 1111) term;
+- the gated charge-ledger arithmetic;
+- the S-empty sanity theorem, giving exactly the original RHS.
+The existing KS theorems are untouched. review_landing.py at 4040920e139: 3/3 clean; logical axioms only.
+Lead dispositions for round 14:
+1. The failure event. RR's event (accepted, x* new, the extractor applied in the ideal world) contains the KS failure event intersected with NewStatement. So use monotonicity: Pr[KSFail ∧ NewStatement] ≤ Pr[KSFail]. State the variant for the KS failure event exactly as the original endpoints use it, and derive the RR conjunct by monotonicity. No new event type is needed in the KS variant.
+2. The mixed A/S theorem: localise S-origin decoder-start charges to the final transcript off the collision event. Charge an S query capMax only if its input state equals a state on the final accepted transcript, and bound the union of those events by the proved kappa term. Prove the main theorem from the per-query charge split.
+3. Then plan the Rust transport (same endpoint families) and the removal of the Q_H ≥ Q_P·c condition.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
