@@ -45,35 +45,35 @@ theorem tree_digest_pool_canonical (a : Array U32 8#usize)
   obtain ⟨h0,h⟩ := tree_digest_next a 0#usize (by scalar_tac) h
   rw [usize_add_eq 0#usize 1#usize 1#usize (by scalar_tac)] at h
   have hc0 : digestAt a 0 < AspisX2.aspis_core.field.P := by
-    simpa only [digestAt,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h0
+    simpa only [digestAt,Fin.val_ofNat,Nat.reduceMod,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h0
   obtain ⟨h1,h⟩ := tree_digest_next a 1#usize (by scalar_tac) h
   rw [usize_add_eq 1#usize 1#usize 2#usize (by scalar_tac)] at h
   have hc1 : digestAt a 1 < AspisX2.aspis_core.field.P := by
-    simpa only [digestAt,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h1
+    simpa only [digestAt,Fin.val_ofNat,Nat.reduceMod,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h1
   obtain ⟨h2,h⟩ := tree_digest_next a 2#usize (by scalar_tac) h
   rw [usize_add_eq 2#usize 1#usize 3#usize (by scalar_tac)] at h
   have hc2 : digestAt a 2 < AspisX2.aspis_core.field.P := by
-    simpa only [digestAt,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h2
+    simpa only [digestAt,Fin.val_ofNat,Nat.reduceMod,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h2
   obtain ⟨h3,h⟩ := tree_digest_next a 3#usize (by scalar_tac) h
   rw [usize_add_eq 3#usize 1#usize 4#usize (by scalar_tac)] at h
   have hc3 : digestAt a 3 < AspisX2.aspis_core.field.P := by
-    simpa only [digestAt,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h3
+    simpa only [digestAt,Fin.val_ofNat,Nat.reduceMod,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h3
   obtain ⟨h4,h⟩ := tree_digest_next a 4#usize (by scalar_tac) h
   rw [usize_add_eq 4#usize 1#usize 5#usize (by scalar_tac)] at h
   have hc4 : digestAt a 4 < AspisX2.aspis_core.field.P := by
-    simpa only [digestAt,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h4
+    simpa only [digestAt,Fin.val_ofNat,Nat.reduceMod,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h4
   obtain ⟨h5,h⟩ := tree_digest_next a 5#usize (by scalar_tac) h
   rw [usize_add_eq 5#usize 1#usize 6#usize (by scalar_tac)] at h
   have hc5 : digestAt a 5 < AspisX2.aspis_core.field.P := by
-    simpa only [digestAt,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h5
+    simpa only [digestAt,Fin.val_ofNat,Nat.reduceMod,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h5
   obtain ⟨h6,h⟩ := tree_digest_next a 6#usize (by scalar_tac) h
   rw [usize_add_eq 6#usize 1#usize 7#usize (by scalar_tac)] at h
   have hc6 : digestAt a 6 < AspisX2.aspis_core.field.P := by
-    simpa only [digestAt,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h6
+    simpa only [digestAt,Fin.val_ofNat,Nat.reduceMod,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h6
   obtain ⟨h7,h⟩ := tree_digest_next a 7#usize (by scalar_tac) h
   rw [usize_add_eq 7#usize 1#usize 8#usize (by scalar_tac)] at h
   have hc7 : digestAt a 7 < AspisX2.aspis_core.field.P := by
-    simpa only [digestAt,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h7
+    simpa only [digestAt,Fin.val_ofNat,Nat.reduceMod,UScalar.ofNatCore_val_eq,AspisX1.aspis_core.field.P,AspisX2.aspis_core.field.P] using h7
   rw [digest_eight a]
   exact (digest_check_eight _ _ _ _ _ _ _ _).2 ⟨hc0,hc1,hc2,hc3,hc4,hc5,hc6,hc7⟩
 
