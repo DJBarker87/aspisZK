@@ -13,6 +13,7 @@ open AspisRefine.Pinned
 open AspisWeightsModel AspisWeightsFactors AspisWeightsComponents AspisWeightsInactive AspisWeightsLibra
 open scoped BigOperators
 attribute [local irreducible] word TerminalChallenges Opening0Point Opening1Point PinnedKappa
+attribute [local irreducible] AspisV5FriReleasedLineGeometry.storedLine17X AspisRefine.modelGeometry
 theorem ProductQuery04Geometry : AspisRefine.modelGeometry (pinnedQueries ⟨4,by omega⟩) ⟨4,by omega⟩ = (1721215010:M31Exact) := by
   rw [product_geometry]
   exact SecondGeometry04X2

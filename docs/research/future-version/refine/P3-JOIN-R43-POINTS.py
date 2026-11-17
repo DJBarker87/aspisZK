@@ -15,7 +15,7 @@ for i,pt in enumerate(dag['points']):
   elif i==1:
    s+=f'  change R0P.SemSource.successorPoint (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨{j},by omega⟩ = _\n  simp only [R0P.SemSource.successorPoint,Fin.val_mk,Nat.reduceSub,ProductCarry{9-j:02}Shape,ProductAlphaAt]\n'
    # Four operations; keep the carry itself opaque.
-   s+='  simp only ['+','.join(ancestors(root,dag['carries']))+',product_word_one]\n  rfl\n'
+   s+='  simp only ['+','.join(ancestors(root,[dag['carries'][9-j]]))+',product_word_one]\n  rfl\n'
   else:s+='  change R0P.SemSource.xor12Point (SelectedOpeningFunctionals.alpha ProductSemantic) ⟨'+str(j)+',by omega⟩ = _\n  simp only [R0P.SemSource.xor12Point,ProductAlphaAt'+(','+root if root in nodes else '')+',product_word_one]\n  rfl\n'
   s+=f'#print axioms ProductPoint{i}Coordinate{j:02}\n'
  s+=f'def ProductPoint{i}Vector : Fin 10 → WideExact := !['+','.join('('+x+')' for x in pt['points'])+']\n'

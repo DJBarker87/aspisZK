@@ -2,7 +2,7 @@ exec(open('docs/research/future-version/refine/P3-JOIN-R43-SHAPES.py').read().sp
 mods=[]
 for i,root in enumerate(dag['queries']):
  mod=f'AspisPinnedProductQuery{i:02}';mods.append(mod);last=int(root[-4:])//75
- s=f'import AspisPinnedProductChunk{last:02}\nimport AspisPinnedProductShape\nimport AspisPinnedFinalCoordinates\nimport AspisPinnedSecondGeometry{i:02}\n'+head
+ s=f'import AspisPinnedProductChunk{last:02}\nimport AspisPinnedProductShape\nimport AspisPinnedFinalCoordinates\nimport AspisPinnedSecondGeometry{i:02}\n'+head+'attribute [local irreducible] AspisV5FriReleasedLineGeometry.storedLine17X AspisRefine.modelGeometry\n'
  q=int(json.loads((rec/'P3-JOIN-R40-SECOND-DATA.json').read_text())[i]['query'])
  src=(out/f'AspisPinnedSecondGeometry{i:02}.lean').read_text();gx=int(re.search(f'theorem SecondGeometry{i:02}X2.*?= \\((\\d+) : ZMod',src,re.S).group(1))
  word=f'(word {gx} 0 0 0 0 0 0 0)'

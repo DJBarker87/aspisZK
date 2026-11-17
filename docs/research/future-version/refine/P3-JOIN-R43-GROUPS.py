@@ -50,3 +50,24 @@ s+='  have hc (b a : Fin 4) : maskColumn (groupSum (fun j : Fin 64 => eqw (RingH
 s+='  unfold groupedInactiveTensor inactiveTensor\n  simp_rw [hc]\n'
 s+='  simp only ['+','.join(ancestors(root,dag['columns']))+',ProductColumns,Fin.sum_univ_succ,Fin.sum_univ_zero,product_word_zero,product_word_one]\n  rfl\n#print axioms ProductPart0Shape\nend AspisRefine.PinnedArithmetic\n'
 p.write_text(s)
+# Four independent low-row contractions keep the inactive consumer bounded.
+root=dag['parts'][0];outer=nodes[root]['args'][1];rr=[]
+for b in range(4):
+ term,outer=nodes[outer]['args'];rr.append(nodes[term]['args'][1])
+s='import AspisPinnedProductGroups\n'+head
+s+='attribute [local irreducible] AspisR1.RoundPairing.quarter Inv.inv\n'
+s+='attribute [local irreducible] '+' '.join(dict.fromkeys(dag['columns']))+'\n'
+for b,rowroot in enumerate(rr):
+ s+=f'theorem ProductInactiveRow{b}Shape : (∑ a : Fin 4, Opening0Point^((4-a.val)%4) * ProductColumns ⟨{4*b}+a.val,by have := a.isLt; omega⟩) = {rowroot} := by\n'
+ s+='  simp only ['+','.join(ancestors(rowroot,dag['columns']))+',ProductColumns,Fin.sum_univ_succ,Fin.sum_univ_zero,product_word_zero,product_word_one]\n  rfl\n'
+ s+=f'#print axioms ProductInactiveRow{b}Shape\n'
+s+='def ProductInactiveRows : Fin 4 → WideExact := !['+','.join(rr)+']\n'
+s+='theorem ProductInactiveRowsShape : (fun b : Fin 4 => ∑ a : Fin 4, Opening0Point^((4-a.val)%4) * ProductColumns ⟨4*b.val+a.val,by have := b.isLt; have := a.isLt; omega⟩) = ProductInactiveRows := by\n  funext b\n  fin_cases b\n'
+for b in range(4):s+=f'  · exact ProductInactiveRow{b}Shape\n'
+s+=f'theorem ProductPart0Shape : groupedInactiveTensor Opening0Point Opening1Point (fun j => eqw (RingHom.id WideExact) ProductRoundList j.val) = {root} := by\n'
+s+='  have hc (b a : Fin 4) : maskColumn (groupSum (fun j : Fin 64 => eqw (RingHom.id WideExact) ProductRoundList j.val)) ⟨4*b.val+a.val,by have := b.isLt; have := a.isLt; omega⟩ = ProductColumns ⟨4*b.val+a.val,by have := b.isLt; have := a.isLt; omega⟩ := congrFun ProductColumnsShape _\n'
+s+='  have hr (b : Fin 4) : (∑ a : Fin 4, Opening0Point^((4-a.val)%4) * ProductColumns ⟨4*b.val+a.val,by have := b.isLt; have := a.isLt; omega⟩) = ProductInactiveRows b := congrFun ProductInactiveRowsShape b\n'
+s+='  unfold groupedInactiveTensor inactiveTensor\n  simp_rw [hc,hr]\n'
+s+='  simp only ['+','.join(ancestors(root,rr))+',ProductInactiveRows,Fin.sum_univ_succ,Fin.sum_univ_zero,product_word_zero,product_word_one]\n  rfl\n'
+s+='#print axioms ProductInactiveRowsShape\n#print axioms ProductPart0Shape\nend AspisRefine.PinnedArithmetic\n'
+(out/'AspisPinnedProductPart0.lean').write_text(s)
