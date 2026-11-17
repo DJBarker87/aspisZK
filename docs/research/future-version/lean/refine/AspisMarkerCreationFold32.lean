@@ -1,4 +1,5 @@
 import AspisMarkerSize32
+import contracts.RuntimeCpi_S2TrustedSdkBorrow_invokeSignedCopyOne
 
 noncomputable section
 namespace AspisRefine.State.MarkerSize32
@@ -25,7 +26,7 @@ theorem seed_log_copy
   have index : Slice.index_usize (seedCreationInfos payer account base system) 1#usize = .ok account := by
     simp [seedCreationInfos,Array.to_slice,Array.make,Slice.index_usize,Slice.from_val]
   have copyCall : ∀ r s i,
-      solana.invoke_signed_copy_v1 r i (seedCreationInfos payer account base system)
+      processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_v1 r i (seedCreationInfos payer account base system)
         (seedCreationSeeds seeds) 1#usize = .ok (.Ok copy,s) →
       execute i (seedCreationInfos payer account base system) (seedCreationSeeds seeds)
         1#usize = .ok (.Ok copy) := by
@@ -82,6 +83,7 @@ theorem created_marker_log_fields
     obtain ⟨recorded,he,trace⟩ := seed_creation_log solana clone payer account master system seed
       _ program seeds rent (runtime,[]) (after,calls) copy hcall
     simp only [List.nil_append] at he
+    dsimp only
     rw [he,seed_log_copy execute boundary unsigned signed verifier writePost visible
       payer account master system seed _ program seeds runtime after copy recorded trace before]
     have he := Option.some.inj hcreated
