@@ -1,0 +1,106 @@
+{
+  "file": "docs/research/future-version/lean/refine/AspisPoolWithdrawalIdentity.lean",
+  "imports": [
+    "AspisPoolWithdrawalPlan",
+    "AspisPoolWithdrawalDelta"
+  ],
+  "source_sha256": "c506b56a1afd42d7b37563a85522e39a2eff83452ce615beca448400d3d13cf2",
+  "bytes": 4511,
+  "module": "AspisPoolWithdrawalIdentity",
+  "order": 74,
+  "attempt": "REKEY-X21-r1-074-1794940661413092789",
+  "source_revision": "4f166b29b9f6e0613c9812101e89d13f392eba43",
+  "LEAN_PATH": "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean",
+  "command": [
+    "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+    "-j1",
+    "-M7000",
+    "-DElab.async=false",
+    "-R",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src",
+    "-o",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21/AspisPoolWithdrawalIdentity.olean",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/src/AspisPoolWithdrawalIdentity.lean"
+  ],
+  "axioms_command": [
+    "/home/dombarker/.elan/toolchains/leanprover--lean4---v4.36.0-rc2/bin/lean",
+    "-j1",
+    "-M7000",
+    "-DElab.async=false",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/audit/74.lean"
+  ],
+  "scope_command": [
+    "bash",
+    "/home/dombarker/project-offloads/future-version-20261111/fv_slot.sh",
+    "REKEY-X21-r1-074-1794940661413092789",
+    "600",
+    "bash",
+    "/home/dombarker/project-offloads/future-version-20261111/p0/rekey/module-receipts/074/run.sh"
+  ],
+  "hold_checked_absent_utc": "2026-11-17T18:37:41Z",
+  "exit": 0,
+  "receipt": {
+    "time.log": "\tCommand being timed: \"timeout 600 bash /home/dombarker/project-offloads/future-version-20261111/p0/rekey/module-receipts/074/run.sh\"\n\tUser time (seconds): 2.96\n\tSystem time (seconds): 0.79\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:03.77\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 2784044\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 1\n\tMinor (reclaiming a frame) page faults: 140403\n\tVoluntary context switches: 409\n\tInvoluntary context switches: 124\n\tSwaps: 0\n\tFile system inputs: 424\n\tFile system outputs: 3920\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\n",
+    "scope_wall": "1794940661.434238386 1794940665.266488684\n",
+    "slot.txt": "slot 1\ncpus 0-3\ncap 8G high 6144M\n",
+    "stdout.log": "'AspisRefine.Pool.identity_plan_calls' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.system_program.id,\n core.result.Result.is_ok_and,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.plan_legacy_withdrawal_transfer_from_identity_v1.match_1.splitter' depends on axioms: [solana_pubkey.Pubkey]\n'_private.AspisPoolWithdrawalIdentity.0.Aeneas.Std.core.result.Result.is_ok.match_1.eq_2' does not depend on any axioms\n'AspisRefine.Pool.tacticName_checked_inputs_' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.nullifier.classify_nullifier_marker_account_v1.match_1.splitter' depends on axioms: [propext,\n AspisX2.core.cell.Ref]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.parse_coption_pubkey.match_3.eq_2' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.nullifier.classify_nullifier_marker_account_v1.match_1.eq_2' depends on axioms: [propext,\n AspisX2.core.cell.Ref]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.parse_coption_pubkey.match_3.splitter' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.nullifier.classify_nullifier_marker_account_v1.match_1.eq_1' depends on axioms: [propext,\n AspisX2.core.cell.Ref]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.parse_coption_pubkey.match_3.eq_1' does not depend on any axioms\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.pair_forest.require_forest_mint_account.match_1.splitter' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.validate_exact_deposit_delta_v1.match_2.eq_2' does not depend on any axioms\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1._sparseCasesOn_1' depends on axioms: [propext]\n'_private.AspisPoolWithdrawalIdentity.0.Aeneas.Std.core.result.Result.is_ok.match_1.eq_1' does not depend on any axioms\n'AspisRefine.Pool.identity_plan_calls' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n AspisX2.alloc.rc.Rc,\n AspisX2.core.cell.Ref,\n AspisX2.core.cell.RefCell,\n AspisX2.solana_account_info.AccountInfo.data_is_empty,\n AspisX2.solana_account_info.AccountInfo.try_borrow_data,\n AspisX2.solana_pubkey.Pubkey.create_program_address,\n AspisX2.solana_pubkey.Pubkey.find_program_address,\n AspisX2.solana_pubkey.Pubkey.from_str_const,\n AspisX2.solana_pubkey.Pubkey.new_from_array,\n AspisX2.solana_pubkey.Pubkey.to_bytes,\n AspisX2.solana_sdk_ids.system_program.id,\n AspisX2.core.result.Result.is_ok_and,\n AspisX2.solana_instruction.account_meta.AccountMeta.new,\n AspisX2.solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref]\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1.match_1' depends on axioms: [propext]\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1.match_2' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.validate_exact_deposit_delta_v1.match_2.splitter' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.validate_exact_deposit_delta_v1.match_2.eq_1' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.pair_forest.require_forest_mint_account.match_1.eq_2' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.Aeneas.Std.core.result.Result.is_ok.match_1.splitter' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.plan_legacy_withdrawal_transfer_from_identity_v1.match_1.eq_2' depends on axioms: [solana_pubkey.Pubkey]\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1.match_3' depends on axioms: [propext]\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1._sparseCasesOn_3' depends on axioms: [propext]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.plan_legacy_withdrawal_transfer_from_identity_v1.match_1.eq_1' depends on axioms: [solana_pubkey.Pubkey]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.pair_forest.require_forest_mint_account.match_1.eq_1' does not depend on any axioms\n",
+    "cgroup_memory_peak": "303017984\n",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "argv.txt": "bash\n/home/dombarker/project-offloads/future-version-20261111/p0/rekey/module-receipts/074/run.sh\n",
+    "stderr.log": "",
+    "exit": "0\n",
+    "limits.txt": "memory.high 6442450944\nmemory.max 8589934592\nmemory.swap.max 0\npids.max 256\n",
+    "admission.log": "2026-11-17T18:37:41Z try=0 running_scopes=0 running_memory_max_bytes=0 mem_available_bytes=58031005696 load=2 admit\n"
+  },
+  "compile_log": "'AspisRefine.Pool.identity_plan_calls' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n alloc.rc.Rc,\n core.cell.Ref,\n core.cell.RefCell,\n solana_account_info.AccountInfo.data_is_empty,\n solana_account_info.AccountInfo.try_borrow_data,\n solana_pubkey.Pubkey.create_program_address,\n solana_pubkey.Pubkey.find_program_address,\n solana_pubkey.Pubkey.from_str_const,\n solana_pubkey.Pubkey.new_from_array,\n solana_pubkey.Pubkey.to_bytes,\n solana_sdk_ids.system_program.id,\n core.result.Result.is_ok_and,\n solana_instruction.account_meta.AccountMeta.new,\n solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n core.cell.Ref.Insts.CoreOpsDerefDeref.deref]\n",
+  "axioms_log": "'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.plan_legacy_withdrawal_transfer_from_identity_v1.match_1.splitter' depends on axioms: [solana_pubkey.Pubkey]\n'_private.AspisPoolWithdrawalIdentity.0.Aeneas.Std.core.result.Result.is_ok.match_1.eq_2' does not depend on any axioms\n'AspisRefine.Pool.tacticName_checked_inputs_' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.nullifier.classify_nullifier_marker_account_v1.match_1.splitter' depends on axioms: [propext,\n AspisX2.core.cell.Ref]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.parse_coption_pubkey.match_3.eq_2' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.nullifier.classify_nullifier_marker_account_v1.match_1.eq_2' depends on axioms: [propext,\n AspisX2.core.cell.Ref]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.parse_coption_pubkey.match_3.splitter' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.nullifier.classify_nullifier_marker_account_v1.match_1.eq_1' depends on axioms: [propext,\n AspisX2.core.cell.Ref]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.parse_coption_pubkey.match_3.eq_1' does not depend on any axioms\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.pair_forest.require_forest_mint_account.match_1.splitter' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.validate_exact_deposit_delta_v1.match_2.eq_2' does not depend on any axioms\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1._sparseCasesOn_1' depends on axioms: [propext]\n'_private.AspisPoolWithdrawalIdentity.0.Aeneas.Std.core.result.Result.is_ok.match_1.eq_1' does not depend on any axioms\n'AspisRefine.Pool.identity_plan_calls' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n solana_pubkey.Pubkey,\n AspisX2.alloc.rc.Rc,\n AspisX2.core.cell.Ref,\n AspisX2.core.cell.RefCell,\n AspisX2.solana_account_info.AccountInfo.data_is_empty,\n AspisX2.solana_account_info.AccountInfo.try_borrow_data,\n AspisX2.solana_pubkey.Pubkey.create_program_address,\n AspisX2.solana_pubkey.Pubkey.find_program_address,\n AspisX2.solana_pubkey.Pubkey.from_str_const,\n AspisX2.solana_pubkey.Pubkey.new_from_array,\n AspisX2.solana_pubkey.Pubkey.to_bytes,\n AspisX2.solana_sdk_ids.system_program.id,\n AspisX2.core.result.Result.is_ok_and,\n AspisX2.solana_instruction.account_meta.AccountMeta.new,\n AspisX2.solana_instruction.account_meta.AccountMeta.new_readonly,\n solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,\n solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,\n AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref]\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1.match_1' depends on axioms: [propext]\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1.match_2' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.validate_exact_deposit_delta_v1.match_2.splitter' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.validate_exact_deposit_delta_v1.match_2.eq_1' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.pair_forest.require_forest_mint_account.match_1.eq_2' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.Aeneas.Std.core.result.Result.is_ok.match_1.splitter' does not depend on any axioms\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.plan_legacy_withdrawal_transfer_from_identity_v1.match_1.eq_2' depends on axioms: [solana_pubkey.Pubkey]\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1.match_3' depends on axioms: [propext]\n'AspisRefine.Pool._aux_AspisPoolWithdrawalIdentity___elabRules_AspisRefine_Pool_tacticName_checked_inputs__1._sparseCasesOn_3' depends on axioms: [propext]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.vault.plan_legacy_withdrawal_transfer_from_identity_v1.match_1.eq_1' depends on axioms: [solana_pubkey.Pubkey]\n'_private.AspisPoolWithdrawalIdentity.0.AspisX2.pair_forest.require_forest_mint_account.match_1.eq_1' does not depend on any axioms\n",
+  "compile_exit": 0,
+  "status": "pass",
+  "first_error": null,
+  "object_sha256": "191986f36fe661fe1228842fe9b168ce9fa0f7b8b7b6cc2cdf8cc8b4c4aae7e0",
+  "wall_elapsed": "0:03.77",
+  "peak_rss_kib": 2784044,
+  "swaps": 0,
+  "peak_swap_bytes": 0,
+  "peak_cgroup_bytes": 303017984,
+  "scope_wall_seconds": 3.8322503566741943,
+  "axioms_status": "audited",
+  "accepted_axioms": [
+    "AspisX2.alloc.rc.Rc",
+    "AspisX2.core.cell.Ref",
+    "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref",
+    "AspisX2.core.cell.RefCell",
+    "AspisX2.core.result.Result.is_ok_and",
+    "AspisX2.solana_account_info.AccountInfo.data_is_empty",
+    "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+    "AspisX2.solana_instruction.account_meta.AccountMeta.new",
+    "AspisX2.solana_instruction.account_meta.AccountMeta.new_readonly",
+    "AspisX2.solana_pubkey.Pubkey.create_program_address",
+    "AspisX2.solana_pubkey.Pubkey.find_program_address",
+    "AspisX2.solana_pubkey.Pubkey.from_str_const",
+    "AspisX2.solana_pubkey.Pubkey.new_from_array",
+    "AspisX2.solana_pubkey.Pubkey.to_bytes",
+    "AspisX2.solana_sdk_ids.system_program.id",
+    "Classical.choice",
+    "Quot.sound",
+    "propext",
+    "solana_pubkey.Pubkey",
+    "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+    "solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref"
+  ],
+  "unmapped_or_forbidden_axioms": [],
+  "explicit_unfold_sites": [
+    {
+      "line": 64,
+      "text": "unfold vault.plan_legacy_withdrawal_transfer_from_identity_v1 at h",
+      "functions": [
+        "AspisX2.vault.plan_legacy_withdrawal_transfer_from_identity_v1"
+      ]
+    }
+  ],
+  "changed_or_caller_mentions": [
+    "AspisX2.vault.plan_legacy_withdrawal_transfer_from_identity_v1"
+  ],
+  "missing_module": null,
+  "failure_kind": null
+}

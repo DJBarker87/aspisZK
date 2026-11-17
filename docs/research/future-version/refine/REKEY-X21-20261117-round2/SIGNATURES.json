@@ -1,0 +1,61 @@
+{
+  "method": "UTF-8 bytes from declaration keyword up to, excluding, first :=; includes complete binders and result; byte comparison for every declaration in repaired file",
+  "file": "AspisPaymentCommonAgreement.lean",
+  "old_sha256": "81043039fb48351340ab7187e8c54707ea3cc73c5384a948ecc3fdb24f55552d",
+  "scratch_sha256": "18e5fcb49b9a95c06a73619c02e844a64df12177fcc43dbbe6c829cb3f99b7bd",
+  "byte_identical": true,
+  "before": [
+    {
+      "name": "poolCommon",
+      "signature": "def poolCommon (p : AspisX1.aspis_statement.pool_v1.payment_relation.CommonPublicV1) :\n    AspisX2.aspis_statement.pool_v1.payment_relation.CommonPublicV1 ",
+      "line": 7
+    },
+    {
+      "name": "transfer_discriminant_agreement",
+      "signature": "theorem transfer_discriminant_agreement :\n    read_discriminant AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer =\n    read_discriminant AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer ",
+      "line": 11
+    },
+    {
+      "name": "withdrawal_discriminant_agreement",
+      "signature": "theorem withdrawal_discriminant_agreement :\n    read_discriminant AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal =\n    read_discriminant AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal ",
+      "line": 15
+    },
+    {
+      "name": "payment_header_agreement",
+      "signature": "theorem payment_header_agreement (a : Array U8 216#usize) (magic : Array U8 4#usize)\n    (kind : AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind) :\n    AspisX2.aspis_statement.pool_v1.payment_relation.require_header a magic (poolPoolV1TransitionKind kind) =\n    mapDecoded id poolPoolV1PaymentStatementFormatError\n      (AspisX1.aspis_statement.pool_v1.payment_relation.require_header a magic kind) ",
+      "line": 22
+    },
+    {
+      "name": "common_read_agreement",
+      "signature": "theorem common_read_agreement (a : Array U8 216#usize) :\n    AspisX2.aspis_statement.pool_v1.payment_relation.decode_common a =\n      mapDecoded poolCommon poolPoolV1PaymentStatementFormatError\n        (AspisX1.aspis_statement.pool_v1.payment_relation.decode_common a) ",
+      "line": 68
+    }
+  ],
+  "after": [
+    {
+      "name": "poolCommon",
+      "signature": "def poolCommon (p : AspisX1.aspis_statement.pool_v1.payment_relation.CommonPublicV1) :\n    AspisX2.aspis_statement.pool_v1.payment_relation.CommonPublicV1 ",
+      "line": 7
+    },
+    {
+      "name": "transfer_discriminant_agreement",
+      "signature": "theorem transfer_discriminant_agreement :\n    read_discriminant AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer =\n    read_discriminant AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer ",
+      "line": 11
+    },
+    {
+      "name": "withdrawal_discriminant_agreement",
+      "signature": "theorem withdrawal_discriminant_agreement :\n    read_discriminant AspisX2.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal =\n    read_discriminant AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal ",
+      "line": 15
+    },
+    {
+      "name": "payment_header_agreement",
+      "signature": "theorem payment_header_agreement (a : Array U8 216#usize) (magic : Array U8 4#usize)\n    (kind : AspisX1.aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind) :\n    AspisX2.aspis_statement.pool_v1.payment_relation.require_header a magic (poolPoolV1TransitionKind kind) =\n    mapDecoded id poolPoolV1PaymentStatementFormatError\n      (AspisX1.aspis_statement.pool_v1.payment_relation.require_header a magic kind) ",
+      "line": 22
+    },
+    {
+      "name": "common_read_agreement",
+      "signature": "theorem common_read_agreement (a : Array U8 216#usize) :\n    AspisX2.aspis_statement.pool_v1.payment_relation.decode_common a =\n      mapDecoded poolCommon poolPoolV1PaymentStatementFormatError\n        (AspisX1.aspis_statement.pool_v1.payment_relation.decode_common a) ",
+      "line": 68
+    }
+  ]
+}

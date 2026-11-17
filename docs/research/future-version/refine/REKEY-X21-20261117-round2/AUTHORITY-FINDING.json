@@ -1,0 +1,101 @@
+{
+  "file": "docs/research/future-version/lean/refine/AspisPoolFixedIds.lean",
+  "line": 92,
+  "source_sha256": "8cfe7fe2bf2a3bfd074f76928a9f30ead1b2b5059281943b7e98f3b6096c296c",
+  "theorem": "AspisRefine.Pool.authority_check_stored_address",
+  "signature": "theorem authority_check_stored_address\n    (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)\n    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)\n    (program pool key owner authority : solana_pubkey.Pubkey)\n    (executable signer writable empty : Bool) (hints : vault.VaultBumpHintsV1) (bump : U8)\n    (h : vault.withdrawal_vault_authority_v1 program pool key owner executable signer writable empty\n      (some hints) = .ok (.Ok (authority,bump))) :\n    storedAddress program pool vault.POOL_V1_VAULT_AUTHORITY_SEED hints.vault_authority =\n      .ok (.Ok key) ",
+  "disposition": "FINDING: no proof-only repair under unchanged hypotheses and opaque external boundary",
+  "repair_applied": false,
+  "scratch_repair_compiled": false,
+  "reason": "R3A withdrawal_vault_authority_v1 checks the canonical find_program_address result and bump; it no longer executes stored_bump_address_matches. The conclusion still requires create_program_address success with the stored bump. The only contract hypotheses specify Pubkey equality and Result.is_ok_and, neither relating find_program_address to create_program_address.",
+  "hypotheses": [
+    {
+      "name": "eqContract",
+      "justification": "Existing SdkTypeModels.poolPubkeyEq contract: equality matches Pubkey equality."
+    },
+    {
+      "name": "okAnd",
+      "justification": "Existing CoreOptionResultCombinators.poolIsOkAnd contract: Err false, Ok invokes predicate."
+    },
+    {
+      "name": "h",
+      "justification": "Existing successful emitted withdrawal authority call precondition."
+    }
+  ],
+  "trust_rows": [
+    "SdkTypeModels (HM-A)",
+    "CoreOptionResultCombinators (HM-C)",
+    "SdkAddressDerivation"
+  ],
+  "counterinterpretation": {
+    "scope": "Interpretation of the opaque emission declarations under exactly the two theorem contract hypotheses. It demonstrates the missing contract; it does not refute the actual SDK PDA relationship.",
+    "Pubkey": "Unit",
+    "find_program_address": "For every seed/program return .ok ((), 0#u8).",
+    "create_program_address": "For every seed/program return .ok (.Err error).",
+    "as_ref": "For every key return .ok emptySlice.",
+    "system_program_id": ".ok ()",
+    "Pubkey_eq": "Return .ok true (exact equality for Unit).",
+    "Result_is_ok_and": "Its specified implementation: Err returns .ok false; Ok invokes predicate.",
+    "inputs": "program = pool = key = owner = authority = (); executable = signer = writable = false; empty = true; hints.vault_authority = bump = 0#u8.",
+    "evaluation": "Both contracts hold. The emitted R3A authority call returns .ok (.Ok ((),0#u8)), satisfying h. storedAddress returns .ok (.Err error), falsifying the stated conclusion."
+  },
+  "next_obligation": "Lead must authorize an explicit SdkAddressDerivation find/create consistency contract and affected statement changes, or provide an already proved relationship available under the existing signature. No hypothesis added here.",
+  "emitted_body_evidence": {
+    "vault.pool_v1_vault_authority_address": {
+      "line": 19543,
+      "source": "def vault.pool_v1_vault_authority_address\n  (program_id : solana_pubkey.Pubkey) (pool : solana_pubkey.Pubkey) :\n  Result (solana_pubkey.Pubkey \u00d7 Std.U8)\n  := do\n  let s \u2190 solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref pool\n  let s1 \u2190\n    lift (Array.to_slice\n      (Array.make 2#usize [ vault.POOL_V1_VAULT_AUTHORITY_SEED, s ]))\n  solana_pubkey.Pubkey.find_program_address s1 program_id\n"
+    },
+    "vault.withdrawal_vault_authority_v1": {
+      "line": 26358,
+      "source": "def vault.withdrawal_vault_authority_v1\n  (program_id : solana_pubkey.Pubkey) (pool : solana_pubkey.Pubkey)\n  (authority_key : solana_pubkey.Pubkey)\n  (authority_owner : solana_pubkey.Pubkey) (authority_executable : Bool)\n  (authority_is_signer : Bool) (authority_is_writable : Bool)\n  (authority_data_is_empty : Bool) (bump_hints : Option vault.VaultBumpHintsV1)\n  :\n  Result (core.result.Result (solana_pubkey.Pubkey \u00d7 Std.U8)\n    solana_program_error.ProgramError)\n  := do\n  let (expected_authority, authority_bump) \u2190\n    vault.pool_v1_vault_authority_address program_id pool\n  match bump_hints with\n  | none =>\n    let b \u2190\n      core.cmp.PartialEq.ne.trait_default\n        solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey authority_key\n        expected_authority\n    if b\n    then\n      let pe \u2190\n        core.convert.IntoFrom.into\n          solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n          error.PoolV1ProgramError.InvalidVaultAuthority\n      ok (core.result.Result.Err pe)\n    else\n      let p \u2190 solana_sdk_ids.system_program.id\n      let b1 \u2190\n        core.cmp.PartialEq.ne.trait_default\n          solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey authority_owner p\n      if b1\n      then\n        let pe \u2190\n          core.convert.IntoFrom.into\n            solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n            error.PoolV1ProgramError.InvalidVaultAuthority\n        ok (core.result.Result.Err pe)\n      else\n        if authority_executable\n        then\n          let pe \u2190\n            core.convert.IntoFrom.into\n              solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n              error.PoolV1ProgramError.InvalidVaultAuthority\n          ok (core.result.Result.Err pe)\n        else\n          if authority_is_signer\n          then\n            let pe \u2190\n              core.convert.IntoFrom.into\n                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n                error.PoolV1ProgramError.InvalidVaultAuthority\n            ok (core.result.Result.Err pe)\n          else\n            if authority_is_writable\n            then\n              let pe \u2190\n                core.convert.IntoFrom.into\n                  solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n                  error.PoolV1ProgramError.InvalidVaultAuthority\n              ok (core.result.Result.Err pe)\n            else\n              if authority_data_is_empty\n              then\n                ok (core.result.Result.Ok (expected_authority, authority_bump))\n              else\n                let pe \u2190\n                  core.convert.IntoFrom.into\n                    solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n                    error.PoolV1ProgramError.InvalidVaultAuthority\n                ok (core.result.Result.Err pe)\n  | some hints =>\n    if hints.vault_authority != authority_bump\n    then\n      let pe \u2190\n        core.convert.IntoFrom.into\n          solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n          error.PoolV1ProgramError.InvalidVaultAuthority\n      ok (core.result.Result.Err pe)\n    else\n      let b \u2190\n        core.cmp.PartialEq.ne.trait_default\n          solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey authority_key\n          expected_authority\n      if b\n      then\n        let pe \u2190\n          core.convert.IntoFrom.into\n            solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n            error.PoolV1ProgramError.InvalidVaultAuthority\n        ok (core.result.Result.Err pe)\n      else\n        let p \u2190 solana_sdk_ids.system_program.id\n        let b1 \u2190\n          core.cmp.PartialEq.ne.trait_default\n            solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey authority_owner p\n        if b1\n        then\n          let pe \u2190\n            core.convert.IntoFrom.into\n              solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n              error.PoolV1ProgramError.InvalidVaultAuthority\n          ok (core.result.Result.Err pe)\n        else\n          if authority_executable\n          then\n            let pe \u2190\n              core.convert.IntoFrom.into\n                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n                error.PoolV1ProgramError.InvalidVaultAuthority\n            ok (core.result.Result.Err pe)\n          else\n            if authority_is_signer\n            then\n              let pe \u2190\n                core.convert.IntoFrom.into\n                  solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n                  error.PoolV1ProgramError.InvalidVaultAuthority\n              ok (core.result.Result.Err pe)\n            else\n              if authority_is_writable\n              then\n                let pe \u2190\n                  core.convert.IntoFrom.into\n                    solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n                    error.PoolV1ProgramError.InvalidVaultAuthority\n                ok (core.result.Result.Err pe)\n              else\n                if authority_data_is_empty\n                then\n                  ok (core.result.Result.Ok (expected_authority,\n                    authority_bump))\n                else\n                  let pe \u2190\n                    core.convert.IntoFrom.into\n                      solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError\n                      error.PoolV1ProgramError.InvalidVaultAuthority\n                  ok (core.result.Result.Err pe)\n"
+    }
+  },
+  "external_trust_evidence": [
+    {
+      "axiom": "AspisX2.solana_pubkey.Pubkey.create_program_address",
+      "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::create_program_address",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/FunsExternal.lean.gz",
+      "line": 367,
+      "trust_rows": [
+        {
+          "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::create_program_address",
+          "kind": "function",
+          "x7_class": "Solana runtime",
+          "trust_row": "SdkAddressDerivation",
+          "note": "",
+          "aspis_callers": "aspis_pool::registry::authenticate_verifier_selection_v2 (programs/aspis-pool/src/registry.rs:344); aspis_pool::registry::stored_bump_address_matches (programs/aspis-pool/src/registry.rs:280); aspis_pool::registry::verifier_selection_from_entry_v2 (programs/aspis-pool/src/registry.rs:432)",
+          "trust_map_program": "pool",
+          "trust_map_line": 39
+        },
+        {
+          "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::create_program_address",
+          "kind": "function",
+          "x7_class": "Solana runtime",
+          "trust_row": "SdkAddressDerivation",
+          "note": "",
+          "aspis_callers": "aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts (programs/r1-cost-probe/src/r1_pool_adapter_owned.rs:336); aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts (programs/r1-cost-probe/src/r1_pool_adapter_owned.rs:361); aspis_r1_cost_probe_pr",
+          "trust_map_program": "verifier",
+          "trust_map_line": 31
+        }
+      ]
+    },
+    {
+      "axiom": "AspisX2.solana_pubkey.Pubkey.find_program_address",
+      "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::find_program_address",
+      "external_source": "evidence/aspis-extraction-20261112/x21-env/round2/joint/src/AspisX2/FunsExternal.lean.gz",
+      "line": 357,
+      "trust_rows": [
+        {
+          "rust_path": "solana_pubkey::{solana_pubkey::Pubkey}::find_program_address",
+          "kind": "function",
+          "x7_class": "Solana runtime",
+          "trust_row": "SdkAddressDerivation",
+          "note": "",
+          "aspis_callers": "aspis_pool::history::pool_v1_root_page_address (programs/aspis-pool/src/history.rs:38); aspis_pool::pair_forest::pool_v1_pair_forest_checkpoint_address (programs/aspis-pool/src/pair_forest.rs:344); aspis_pool::pair_forest::pool_v1_pair_forest_lane_address (programs/aspis-pool/src/pair_forest.rs:333)",
+          "trust_map_program": "pool",
+          "trust_map_line": 38
+        }
+      ]
+    }
+  ]
+}
