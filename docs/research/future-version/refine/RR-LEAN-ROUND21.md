@@ -7092,3 +7092,7 @@ In the deployed system the sampler is the wallet's note generator. A future, OPT
 (c) Principles (1) and (3) from round 73 stand: a selector decoded from the input against previously published honest roots, and Available' at the prior cut.
 Round 75 ONE deliverable: (a) the input-binding exclusion of honest and simulator first definitions (or a precise STOP), together with the Q_H + Q_S + 1 count for (b).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Reporting note on Q_S (zk-11, 17 November 2026, agreed with the other lead)
+
+Q_S counts the honest sampler's oracle reads, not attacker work. With Q_S > 0 the RR bound is NOT (attacker work + 1)/2^100. Every RR figure must show Q_S explicitly. A headline with Q_S = 0 is allowed only once wallet requirement HW-SPEC section 13 (S0: the honest sampler never queries the SHA-256 transcript oracle) has been checked against the wallet code (conformance item, wallet lane). Until then any RR figure carries "+ Q_S".
