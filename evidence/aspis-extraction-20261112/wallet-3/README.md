@@ -22,3 +22,14 @@ it does not solve full recovery. No silent amount or compiler change is made.
 
 `broadcast_supported()` remains false pending all gates and the recovery issue.
 No source refinement or redirect-resistance result is claimed.
+
+The first fresh-pool run (WALLET3-local-04) reached a full page with 255
+finalized keeper deposits, then its rollover simulated `InvalidAccountData`.
+WALLET3-rollover-11 repeated it with the allowed 256 KiB heap: same rejection.
+The cause is client flags: `require_program_account` checks exact writability;
+`validate_lane_current_page(..., false, ...)` requires the old full page RO.
+Both deposit and terminal builders had always marked it RW. The correction
+uses RO for the old page only during rollover and RW for the new page. The
+failed transactions and public page snapshot remain in the record. The old
+pool, all 256 planned keeper notes (one unsent), user notes and keys remain
+retained; no cleanup is authorized by this correction.

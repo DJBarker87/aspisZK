@@ -60,10 +60,17 @@ pub fn deposit_instruction(
     let mut accounts = vec![
         AccountMeta::new_readonly(master, false),
         AccountMeta::new(lane, false),
-        AccountMeta::new(
-            pool_v1_root_page_address(&d.pool, &lane, current.page_number).0,
-            false,
-        ),
+        if current.page_number == next.page_number {
+            AccountMeta::new(
+                pool_v1_root_page_address(&d.pool, &lane, current.page_number).0,
+                false,
+            )
+        } else {
+            AccountMeta::new_readonly(
+                pool_v1_root_page_address(&d.pool, &lane, current.page_number).0,
+                false,
+            )
+        },
     ];
     if current.page_number != next.page_number {
         accounts.push(AccountMeta::new(
@@ -142,6 +149,7 @@ mod tests {
             .unwrap();
             assert_eq!(&ix.data[..4], b"AS8D");
             assert_eq!(ix.accounts.len(), expected);
+            assert_eq!(ix.accounts[2].is_writable, index != 255);
             let decoded = decode_pair_forest_deposit_instruction_v1(&ix.data).unwrap();
             assert_eq!(
                 encode_digest_canonical(&decoded.owner_key),

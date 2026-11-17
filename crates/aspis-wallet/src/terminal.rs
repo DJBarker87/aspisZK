@@ -84,7 +84,12 @@ fn build_terminal(
     )
     .map_err(|_| Error::Failed)?
     .0;
-    let mut accounts = vec![ro(master), ro(checkpoint), rw(lane), rw(page)];
+    let current_page = if current.page_number == next.page_number {
+        rw(page)
+    } else {
+        ro(page)
+    };
+    let mut accounts = vec![ro(master), ro(checkpoint), rw(lane), current_page];
     if current.page_number != next.page_number {
         accounts.push(rw(pool_v1_root_page_address(
             &d.pool,
@@ -204,6 +209,10 @@ mod tests {
                 );
                 let rollover = root_history_location(index).page_number
                     != root_history_location(index + 1).page_number;
+                assert_eq!(ix.accounts[3].is_writable, !rollover);
+                if rollover {
+                    assert!(ix.accounts[4].is_writable);
+                }
                 let cursor = if rollover { 5 } else { 4 };
                 assert_eq!(
                     ix.accounts.len(),
