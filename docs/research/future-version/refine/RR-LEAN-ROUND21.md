@@ -7043,3 +7043,11 @@ No new premises.
 Progress: obligations 1-6 of 13 are done.
 Next, round 71, ONE deliverable: obligation 7, the per-call envelope and historical-union cap. This is where k enters: m ≤ 264·k, with k from W-INSTANCE-OWNERSHIP, and per-query k ≤ 42 (target k ≤ 8).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 71 (zk-11, 17 November 2026)
+
+Accepted. Obligation 7 is DONE at the conditional model level. 3/3 clean in X20. Proved m ≤ 264·k, plus accepted-witness composition, conditional on an explicit SOURCE BUDGET of at most 66 opening events per call.
+That budget is the S2+ fact (≤ 66 opened per call), and it now appears as a named source-attachment premise. Its client attachment, together with the numeric k from W-INSTANCE-OWNERSHIP (target k ≤ 8; the per-query target fails at k ≥ 43), stays OPEN as wallet and client items. Neither is assumed as a number.
+Progress: obligations 1-7 of 13 are done.
+Next, round 72, ONE deliverable: obligation 8, adaptive candidate attachment and count.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
