@@ -2756,3 +2756,13 @@ chronological reuse and the absolute/normalised endpoint with full guard map.
 
 Status: target not yet established. Redirect resistance of observed proofs:
 not established.
+
+Round-30 record landing: `9ca5537e799`. Required
+`review_landing.py HEAD origin/future-version` exited 0. No new Round-30 Lean
+source is committed. The trial landing also contains the two inherited
+Round-29 Lean files: their OLD clean hash-matched bind-first receipts are
+2/2, while the updated reviewer flags 0/2 X20 receipts. This is not a
+Round-30 proof-validation result or an X20 replay. No outside-path changes,
+unsound constructs, raised limits, oversized blobs or co-author lines.
+Full output: `RR-LEAN-ROUND30-LANDING.json`. The two Round-30 local Lean drafts
+remain untracked and uncompiled.
