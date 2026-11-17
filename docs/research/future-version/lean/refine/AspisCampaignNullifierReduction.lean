@@ -42,10 +42,39 @@ def hash : Input → R0P.Digest M31Exact
   | .owner sk => R0P.ownerKey sk
   | .note t => R0P.noteCommitment t.1 t.2.1 t.2.2.1 t.2.2.2
 
+/-- Equal serialized field inputs imply equal structured inputs. -/
+theorem words_injective : Function.Injective words := by
+  intro a b h
+  cases a with
+  | owner x =>
+    cases b with
+    | owner y => exact congrArg Input.owner (List.ofFn_injective h)
+    | note y =>
+      have hl := congrArg List.length h
+      simp [words] at hl
+  | note x =>
+    cases b with
+    | owner y =>
+      have hl := congrArg List.length h
+      simp [words] at hl
+    | note y =>
+      change (List.ofFn x.1 ++ [x.2.1, x.2.2.1]) ++ List.ofFn x.2.2.2 =
+        (List.ofFn y.1 ++ [y.2.1, y.2.2.1]) ++ List.ofFn y.2.2.2 at h
+      have hp := List.append_inj_left h (by simp)
+      have hs := List.ofFn_injective (List.append_inj_right h (by simp))
+      have hk := List.ofFn_injective (List.append_inj_left hp (by simp))
+      have hv := List.append_inj_right hp (by simp)
+      have he : x.2.1 = y.2.1 ∧ x.2.2.1 = y.2.2.1 := by simpa using hv
+      exact congrArg Input.note (Prod.ext hk (Prod.ext he.1 (Prod.ext he.2 hs)))
+
 abbrev Collision := Input × Input
 /-- Distinct full inputs in the same domain, equal eight-field outputs. -/
 def Valid (c : Collision) : Prop :=
   c.1 ≠ c.2 ∧ domain c.1 = domain c.2 ∧ hash c.1 = hash c.2
+
+theorem valid_encoded (c : Collision) (h : Valid c) :
+    words c.1 ≠ words c.2 ∧ domain c.1 = domain c.2 ∧ hash c.1 = hash c.2 :=
+  ⟨fun e => h.1 (words_injective e), h.2⟩
 
 abbrev Opening := Public × Wspend
 
@@ -58,13 +87,11 @@ theorem collision_candidate (p q : Public) (w z : Wspend)
     ∃ c ∈ candidates (p,w) (q,z), Valid c := by
   rcases h with h | h
   · refine ⟨(.note (noteInput p w), .note (noteInput q z)), by simp [candidates], ?_⟩
-    refine ⟨?_, rfl, h.1⟩
-    intro e
-    have et : noteInput p w = noteInput q z := Input.note.inj e
-    apply h.2
-    exact ⟨congrArg Prod.fst et, congrArg (fun t : NoteInput => t.2.1) et,
-      congrArg (fun t : NoteInput => t.2.2.1) et,
-      congrArg (fun t : NoteInput => t.2.2.2) et⟩
+    have hn : noteInput p w ≠ noteInput q z := by
+      simpa only [noteInput, Prod.mk.injEq] using h.2
+    refine ⟨fun e => hn (Input.note.inj e), rfl, ?_⟩
+    change note p w = note q z
+    exact h.1
   · exact ⟨(.owner w.sk, .owner z.sk), by simp [candidates],
       fun e => h.1 (Input.owner.inj e), rfl, h.2⟩
 
@@ -153,6 +180,30 @@ theorem B_output (D : LiteralByteProtocol.Decoder) (s : Strategy) {k : Nat}
     (eval H (B D s coins)).2 = finish D (eval H (run D s [])).2.2 coins := by
   simp [B, eval_bind, eval]
 
+theorem B_succeeds (D : LiteralByteProtocol.Decoder) (s : Strategy) {k : Nat}
+    (coins : PrivateCoins k) (H : Bytes → State)
+    (h : NoteReuse D (eval H (run D s [])).2.2 coins) :
+    ∃ c, (eval H (B D s coins)).2 = some c ∧ Valid c := by
+  rw [B_output]
+  exact reuse_outputs_collision D _ coins h
+
+/-- No live oracle surcharge for offline extraction or collision search. -/
+theorem B_query_budget (D : LiteralByteProtocol.Decoder) (s : Strategy)
+    (Q k : Nat) (budget : Budget D s Q k) (coins : PrivateCoins k) (H : Bytes → State) :
+    (eval H (B D s coins)).1.length ≤ Q + 1111 * k := by
+  rw [B_trace]
+  exact (issued_budget D s H []).trans
+    (Nat.add_le_add (budget H).1 (Nat.mul_le_mul_left 1111 (budget H).2))
+
+/-- Exact number of extractor invocations in the materialized openings pass:
+one for each accepted existing coordinate; the other coordinates cost none. -/
+def extractionCalls {k : Nat} (items : List Submission) : Nat :=
+  ((List.ofFn (fun i : Fin k => (items[i.val]?).any (fun a => a.verdict))).filter id).length
+
+theorem extractionCalls_le (k : Nat) (items : List Submission) :
+    extractionCalls (k := k) items ≤ k := by
+  exact (List.length_filter_le _ _).trans (by simp)
+
 /-- Pushforward of the SAME lazy campaign law and independent private mean.
 No independent oracle experiment or probability assumption is substituted. -/
 def successProbability (D : LiteralByteProtocol.Decoder) (s : Strategy) (k : Nat) : ℚ :=
@@ -185,6 +236,11 @@ theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
   exact (noteReuse_le_success D s k).trans
     ((le_add_of_nonneg_left hn).trans (add_le_add bound (le_refl (successProbability D s k))))
 
+#check @words_injective
+#check @valid_encoded
+#check @B_succeeds
+#check @B_query_budget
+#check @extractionCalls_le
 #check @collision_candidate
 #check @opening_mem
 #check @scan_complete
@@ -194,6 +250,11 @@ theorem reduction_bound (D : LiteralByteProtocol.Decoder) (s : Strategy)
 #check @noteReuse_le_success
 #check @failure_nonneg
 #check @reduction_bound
+#print axioms words_injective
+#print axioms valid_encoded
+#print axioms B_succeeds
+#print axioms B_query_budget
+#print axioms extractionCalls_le
 #print axioms collision_candidate
 #print axioms opening_mem
 #print axioms scan_complete
