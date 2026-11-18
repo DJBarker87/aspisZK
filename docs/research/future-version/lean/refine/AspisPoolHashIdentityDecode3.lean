@@ -28,6 +28,7 @@ open aspis_statement.pool_v1.format
     core.slice.index.SliceIndexRangeUsizeSlice.index,core.slice.index.SliceIndexRangeToUsizeSlice.index,
     identityBytes3,List.slice,Array.to_slice,Array.repeat,Slice.eq_iff,
     List.take_append,List.drop_append,POOL_V1_IDENTITY_MAGIC,Slice.index_usize]
+  rfl
 
  theorem identity_decode3 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (id : PoolIdentityV1) (canonical : id.asset_id.val < 2147483647) :
