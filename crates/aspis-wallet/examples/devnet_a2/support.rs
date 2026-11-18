@@ -192,21 +192,28 @@ impl Rpc for Bridge {
         signer: &SelectedUpload,
         lookup: Option<&AddressLookupTableAccount>,
     ) -> Result<Vec<Finalized>, Error> {
+        // One blockhash for the whole batch: every transaction is signed first, then all are
+        // submitted without waiting for one another (the proof writes are disjoint).
+        let h = self.rpc("getLatestBlockhash", json!([{"commitment":"confirmed"}]))?;
+        let hash = Hash::from_str(h["value"]["blockhash"].as_str().ok_or(Error::Failed)?)
+            .map_err(|_| Error::Failed)?
+            .to_bytes();
+        let wires = batches
+            .iter()
+            .map(|ixs| signed_transaction(ixs, signer, hash, lookup).map(|w| hex(&w)))
+            .collect::<Result<Vec<_>, _>>()?;
+        let signatures = wires
+            .iter()
+            .map(|w| wire_signature(w))
+            .collect::<Result<Vec<_>, _>>()?;
+        let r = self.call(json!({"op":"batch","signatures":signatures,"wires":wires,"negative":false}))?;
+        let values = r.as_array().ok_or(Error::Failed)?;
+        if values.len() != batches.len() {
+            return Err(Error::Failed);
+        }
         let mut results = Vec::new();
-        for instructions in batches {
-            // Finalization is sequential, so refresh the blockhash for each
-            // transaction rather than aging an entire proof-upload batch.
-            let h = self.rpc("getLatestBlockhash", json!([{"commitment":"confirmed"}]))?;
-            let hash = Hash::from_str(h["value"]["blockhash"].as_str().ok_or(Error::Failed)?)
-                .map_err(|_| Error::Failed)?
-                .to_bytes();
-            let wire = signed_transaction(instructions, signer, hash, lookup)?;
-            let r = self.call(json!({"op":"batch","wires":[hex(&wire)],"negative":false}))?;
-            let values = r.as_array().ok_or(Error::Failed)?;
-            if values.len() != 1 {
-                return Err(Error::Failed);
-            }
-            let result = status(&values[0])?;
+        for value in values {
+            let result = status(value)?;
             if result != Finalized::Success {
                 return Err(Error::Failed);
             }
