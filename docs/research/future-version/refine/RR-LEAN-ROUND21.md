@@ -7421,3 +7421,27 @@ Round 98 ONE deliverable:
 - compose it with round 96 (matched) and round 95 (unmatched) on the SAME accepted candidate, including the fresh verifier / final-submission branch, removing the selection antecedent;
 - CLOSE obligation 8, in the kernel-facing form.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 98: OBLIGATION 8 DONE (zk-11, 18 November 2026)
+
+Accepted. 13/13 clean in X20; 43 axiom audits. I read the full statement of obligation8 (AspisRR98Obligation8.lean:21).
+Hypotheses:
+- Round95.HonestRunsClassified;
+- ChronologicalProviderFixed and ConditionalTableLawFixed;
+- the total-first-read budget Q;
+- ReusedAccept;
+- off MissingLabelSHA2, Collision, DuplicateHonestLeaf, Outside2 and Reuse;
+- hashCalls ≤ Q_H, and samplerReads = Q_S.
+Conclusion, for EVERY accepted reused candidate (p, q, kind, k, v):
+- a cut f at the actual first (d = 0) Q22 query input, first-defined there;
+- the committed root DECODED from f's pre-answer history (corrected row-30 parser);
+- f is a paid-family member (|family| ≤ Q_H + Q_S + 1) or the final verifier slot;
+- a chain selector s;
+- Available' at f for all 22 openings;
+- rawChoice q ∈ choices 22 and rawChoice q ⊆ Round73.opened f (s, kind).
+Successful selection is an OUTPUT, not an antecedent. No probability law is asserted, which is correct: that is obligation 9.
+Obligation 8 is DONE at its conditional operational-model scope. Obligations 1-8 of 13 are done.
+Next, round 99, ONE deliverable: OBLIGATION 9, the conditional RAW Q22 law and the epsilonCoverage attachment. For each paid cut f, the Q22 answer at f is fresh and uniform given the pre-answer history (ConditionalTableLawFixed), so
+  Pr[ rawChoice q ⊆ opened f (s, kind) ] ≤ (|opened| / N)^22, with |opened| ≤ 264·k (round 92; k = 1 is wallet-conformant) and N = 262144.
+A union bound over the family of size ≤ Q_H + Q_S + 1 then gives epsilonCoverage. State the exact constant, and expose Q_S.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

@@ -1,0 +1,127 @@
+{
+  "client_pin": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+  "scope": "Read-only source citations, not Rust conformance or emission refinement",
+  "sources": [
+    {
+      "path": "crates/aspis-r1-cost-probe/src/compact.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "6cdeef23688c42e2174dac1c692bd93b3b2dcc970f111e528edb482712567707",
+      "git_blob": "df14c7c4e1009c5b1f9096b9a8b9e82fc56a8968",
+      "excerpts": [
+        {
+          "start": 11,
+          "end": 18,
+          "numbered_text": "11: //! Stored layout (`MAGIC`, variant S2 only):\n12: //! header 16 | compact semantic 7,015 | compact y1 464 | inactive 32 |\n13: //! round0 224 | folded root 32 | round1 224 | final 2,048 |\n14: //! 22 openings x 832 (C1 values 480, C2 values 128, C1 salt, C2 salt,\n15: //! folded values 128, folded salt) | six fixed node slots, batch A then\n16: //! batch B, each batch C1, C2, folded (`SLOT_NODES`). Batch A = queries\n17: //! 0..SPLIT, batch B = SPLIT..22. Fixed length (lead ruling 2026-10-19): each\n18: //! slot holds its multiproof's nodes followed by zero bytes up to the slot's"
+        },
+        {
+          "start": 25,
+          "end": 46,
+          "numbered_text": "25: pub const MAGIC: &[u8; 8] = b\"R1P3CB18\";\n26: pub const HEADER: usize = 16;\n27: pub const SPLIT: usize = 10;\n28: pub const QUERIES: usize = 22;\n29: pub const SEMANTIC_ROWS: u8 = 27;\n30: /// Logical (shipped) semantic bytes: root 32 + 27 framed records.\n31: pub const LOGICAL_SEMANTIC: usize = crate::verifier::SEMANTIC_BYTES;\n32: /// Values with an implied zero high half: rows 14..=26.\n33: pub const SEMANTIC_COMPACT_VALUES: usize = 1 + 10 * 28 + (87 + 29) + 29;\n34: pub const COMPACT_SEMANTIC: usize = LOGICAL_SEMANTIC - 16 * SEMANTIC_COMPACT_VALUES;\n35: pub const COMPACT_Y1: usize = 29 * 16;\n36: pub const LOGICAL_Y1: usize = 29 * 32;\n37: pub const OPENING: usize = 480 + 128 + 32 + 32 + 128 + 32;\n38: pub const OFF_SEMANTIC: usize = HEADER;\n39: pub const OFF_Y1: usize = OFF_SEMANTIC + COMPACT_SEMANTIC;\n40: pub const OFF_INACTIVE: usize = OFF_Y1 + COMPACT_Y1;\n41: pub const OFF_ROUND0: usize = OFF_INACTIVE + 32;\n42: pub const OFF_FOLDED_ROOT: usize = OFF_ROUND0 + 224;\n43: pub const OFF_ROUND1: usize = OFF_FOLDED_ROOT + 32;\n44: pub const OFF_FINAL: usize = OFF_ROUND1 + 224;\n45: pub const FINAL_LEN: usize = 64;\n46: pub const OFF_OPENINGS: usize = OFF_FINAL + FINAL_LEN * 32;"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/prover.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "9df571787373a87b691cb0e3400119d35abac9e8ed442a8fa47ba1c22cfffe95",
+      "git_blob": "6537fdd79247e7ed47dd25c78a4328632e5ef27d",
+      "excerpts": [
+        {
+          "start": 447,
+          "end": 465,
+          "numbered_text": "447:     let q:Vec<E>=opening_batch(&coefficients,&gp);\n448:     let w=Weights::new(variant,&sem.alpha,&sem.z)?;\n449:     let inactive=opening_inactive(&q,&w);\n450:     let kappa=t.scalar(28,&inactive.to_le_bytes(),false);\n451:     let weights=w.materialize(kappa)?;\n452:     let c0=round(&q,&weights);let c0bytes=encoded_slice(&c0);\n453:     let alpha0=t.scalar(29,&c0bytes,false);let q1=fold(&q,alpha0,false);let w1=fold(&weights,alpha0,true);\n454:     let folded_word=backend.domain.evaluate(&q1,0).map_err(|_|Error::Allocation)?;\n455:     let (reserved,context)=salts;\n456:     let folded_salts=derive_private_salts(reserved,context,hash,0x72)?;\n457:     let leaves=folded_leaves(hash,&folded_word,&folded_salts);\n458:     let tree=some_or(multiproof::BinaryTree::new(hash,leaves),Error::Allocation)?;\n459:     let root=tree.root();\n460:     let c1=round(&q1,&w1);let c1bytes=encoded_slice(&c1);\n461:     let mut payload=root.to_vec();payload.extend_from_slice(&c1bytes);\n462:     let alpha1=t.scalar(30,&payload,false);\n463:     let final_message=fold(&q1,alpha1,false);\n464:     let fbytes=encoded_slice(&final_message);\n465:     let queries=match t.queries(31,&fbytes) { Ok(queries)=>queries, Err(error)=>return Err(query_error(error)) };let _rho=t.scalar_k(32,&[]); trace_guard(&w,&sem.alpha,&queries)?;"
+        },
+        {
+          "start": 503,
+          "end": 514,
+          "numbered_text": "503: fn publish_compact(l:&LogicalProof<'_>)->Result<Vec<u8>,Error> {\n504:     use crate::compact;\n505:     let mut out=Vec::with_capacity(compact::PROOF_BYTES);\n506:     out.extend_from_slice(compact::MAGIC);\n507:     out.extend_from_slice(&[l.variant.tag(),0,0,0,0,0,0,0]);\n508:     compact::compact_semantic(l.semantic,&mut out).map_err(|_|Error::Semantic)?;\n509:     compact::compact_values(l.y1,&mut out).map_err(|_|Error::Semantic)?;\n510:     out.extend_from_slice(&l.inactive.to_le_bytes());out.extend_from_slice(l.c0bytes);\n511:     out.extend_from_slice(&l.root);out.extend_from_slice(l.c1bytes);out.extend_from_slice(l.fbytes);\n512:     assert_eq!(out.len(),compact::OFF_OPENINGS);\n513:     let (cc1,cc2)=(l.c1.as_ref().unwrap(),l.c2.as_ref().unwrap());\n514:     let out=append_query_openings(out,cc1,cc2,l.queries,l.folded_word,l.folded_salts);"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/r1_wire.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "99747675eff64e3a037da426f50af18ce0c50da3737eeb1f4f7d4bd9c0461947",
+      "git_blob": "f08102cca45df2a8a57e901981c0353d02c34882",
+      "excerpts": [
+        {
+          "start": 301,
+          "end": 315,
+          "numbered_text": "301: /// C1-time binding is exactly SPEC \u00a79: public bytes and the C1 root in one\n302: /// hash, with no profile/basis/nonce/registry pre-absorbs. Row 0 is empty.\n303: #[derive(Clone)]\n304: pub struct SemanticTranscript<H: Digest32> {\n305:     state: [u8; 32],\n306:     hash: H,\n307:     next_row: u8,\n308: }\n309: \n310: impl<H: Digest32> SemanticTranscript<H> {\n311:     pub fn new(hash: H, public_bytes: &[u8], c1_root: &[u8; 32]) -> Result<Self, Error> {\n312:         let length = u32::try_from(public_bytes.len()).map_err(|_| Error::Public)?;\n313:         Ok(Self {\n314:             state: hash.digest(&[DOMAIN, &[0], &length.to_le_bytes(), public_bytes, c1_root]),\n315:             hash,"
+        },
+        {
+          "start": 39,
+          "end": 48,
+          "numbered_text": "39: pub const fn row_shape(row: u8) -> Option<(u8, usize)> {\n40:     match row {\n41:         0 | 1 | 3..=13 => Some((0, 0)),\n42:         2 => Some((1, 32)),\n43:         14 => Some((3, 32)),\n44:         15..=24 => Some((2, 28 * 32)),\n45:         25 => Some((4, (CLAIMS + LANES) * 32)),\n46:         26 => Some((5, LANES * 32)),\n47:         _ => None,\n48:     }"
+        },
+        {
+          "start": 326,
+          "end": 339,
+          "numbered_text": "326:     fn sample_block_validated(&mut self, row: u8, framed: &[u8]) -> Result<[u8; 32], Error> {\n327:         if row != self.next_row {\n328:             return Err(Error::RowOrder {\n329:                 expected: self.next_row,\n330:                 actual: row,\n331:             });\n332:         }\n333:         // Exactly one absorb, one squeeze and one advance. Both reads\n334:         // use s_abs; advancing from the challenge block would be wrong.\n335:         let absorbed = self.hash.digest(&[&self.state, &[0, 0xa0 + row], framed]);\n336:         let block = self.hash.digest(&[&absorbed, &[1]]);\n337:         self.state = self.hash.digest(&[&absorbed, &[2]]);\n338:         self.next_row += 1;\n339:         Ok(block)"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/r1_semantic.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "ec491ff71321a7b644d55ee26cb8236b6e0e811bf3d791fffd9cd42a88e1c258",
+      "git_blob": "dbdcb5419dda05de8ce492a8d5521e7db07f14c8",
+      "excerpts": [
+        {
+          "start": 395,
+          "end": 402,
+          "numbered_text": "395:         );\n396:     }\n397:     if z0 == z1 {\n398:         return Err(Error::EqualCirclePoints);\n399:     }\n400:     Ok(Verified {\n401:         roots: [*prefix.c1_root, prefix.payload(2)?.try_into().unwrap()],\n402:         challenges,"
+        }
+      ]
+    },
+    {
+      "path": "evidence/aspis-extraction-20261112/x6-ported-src/OraclePortCompactDraft.lean",
+      "revision": "556e943dea2",
+      "sha256": "a72943753d1d2cb0afb86126ab64f529b11018c58b9a05e526345045251eefd3",
+      "git_blob": "be68ebde0906af105f548107e4e31c5570443b6b",
+      "excerpts": [
+        {
+          "start": 68,
+          "end": 84,
+          "numbered_text": "68: \n69: def root0 (p : Parsed) : Bytes := slice p.wire 16 32\n70: def root2 (p : Parsed) : Bytes := slice p.wire 7751 32\n71: \n72: def framed (payload : Bytes) : Bytes := le32 payload.length ++ payload\n73: \n74: /-- Message bytes through row 32. The root at row zero is handled separately. -/\n75: def rowBytes (p : Parsed) (row : Nat) : Bytes :=\n76:   if row < 27 then p.semantic[row]?.getD []\n77:   else if row = 27 then framed (expand 29 (slice p.wire 7031 464))\n78:   else if row = 28 then framed (slice p.wire 7495 32)\n79:   else if row = 29 then framed (slice p.wire 7527 224)\n80:   else if row = 30 then framed (slice p.wire 7751 256)\n81:   else if row = 31 then framed (slice p.wire 8007 2048)\n82:   else framed []\n83: \n84: def Aligned (p : Parsed) (tr : ErasedPrefix) : Prop :="
+        }
+      ]
+    },
+    {
+      "path": "evidence/aspis-extraction-20261112/x6-ported-src/OraclePortBatchDraft.lean",
+      "revision": "556e943dea2",
+      "sha256": "4df77076c9b3c7ca7921c437970f795956a72f5b729aba239907b426e662bd9c",
+      "git_blob": "dd4c5a75b78bacd6c1ce37575a079c8373e18589",
+      "excerpts": [
+        {
+          "start": 57,
+          "end": 62,
+          "numbered_text": "57: def committedRoot (p : Parsed) (kind : Nat) : State :=\n58:   let b := if kind = 0 then root0 p else if kind = 1 then\n59:     ((p.semantic[2]?.getD []).drop 5) else root2 p\n60:   (SemanticRecordCodec.decodeState b).getD (fun _ => 0)\n61: \n62: def verifySlot (p : Parsed) (q : Fin 22 \u2192 Fin 262144) (batch kind : Nat) :"
+        }
+      ]
+    },
+    {
+      "path": "evidence/aspis-extraction-20261112/x6-ported-src/AspisOneTxRun.lean",
+      "revision": "556e943dea2",
+      "sha256": "26cbb3f61f10a5f6a4c14aae485cb90549c482013947d8b5c03591c03d60ec97",
+      "git_blob": "9024c2fcb49d5e855f6e846f5f42d3bde38862e7",
+      "excerpts": [
+        {
+          "start": 226,
+          "end": 237,
+          "numbered_text": "226: \n227: theorem targets40 (D : LiteralByteProtocol.Decoder) (P : Prover) (H : Bytes \u2192 State)\n228:     (ha : (run40 D P H).2.2 = true) (p : Parsed) (q : Fin 22 \u2192 Fin 262144)\n229:     (parsed : parseReachedS (input P H).stored (reached40 D P H) = some p)\n230:     (query : queries (take33 (reached40 D P H)) = some q) :\n231:     \u2200 k : Fin 3, BinRawByteCollisionTargets.pred (OraclePortReachedRootsC6.selectors k)\n232:       (frames40 D P H k) = some (committedRoot p k.val) := by\n233:   obtain \u27e8_,_,p',q',i,hp,hq,_,input',checked\u27e9 := accepted_detailsS _ _ _ H (accepted40 D P H ha)\n234:   have psame : p' = p := Option.some.inj (hp.symm.trans parsed)\n235:   have qsame : q' = q := Option.some.inj (hq.symm.trans query)\n236:   subst p'; subst q'\n237:   have matching : LiteralMatchingData.read (OraclePortStoredDecisionDraftC4.typedRows p q"
+        },
+        {
+          "start": 248,
+          "end": 259,
+          "numbered_text": "248:     change BinRawByteCollisionTargets.pred 2 (RawCutWordsFromView.frameFromView D (view (run40 D P H)) 0) = _\n249:     rw [frame_eq40 D P H 0 (by decide),root0same]\n250:     exact OraclePortFrameShapesC6.initial_target D H _ _ root0 msg0\n251:   obtain \u27e8b2,c2,row2,bytes2\u27e9 := rows 2 (by decide) (by decide)\n252:   obtain \u27e8c2',at2\u27e9 := OraclePortReachedRootsC6.erased_index D P H 2 (by decide)\n253:   have msg2 : LiteralTranscript.erase ((input P H).proof 2) = .payload b2 :=\n254:     congrArg Prod.fst (Option.some.inj (at2.symm.trans row2))\n255:   obtain \u27e8root1,encoded2\u27e9 := OraclePortParsedRootsC6.c2_record p q\n256:     (OraclePortReachedRunC6.reached D P H) i.data matching b2 c2 row2\n257:   have record2 : p.semantic[2]?.getD [] = b2.val := by\n258:     simpa only [rowBytes,show (2:Nat) < 27 by decide,ite_true] using bytes2.symm\n259:   have root1same := OraclePortRootBytesC6.second p root1 (record2.trans encoded2)"
+        },
+        {
+          "start": 270,
+          "end": 304,
+          "numbered_text": "270:           (LiteralTranscript.erasePrefix ((LiteralByteProtocol.protocol D).transcript H\n271:             (input P H).statement (input P H).proof 2))) ++ [0,SelectedTranscriptParams.label 2] ++\n272:           RecordFrameCodec.header 1 (bytes root1).length) root1\n273:   obtain \u27e8b30,c30,row30,bytes30\u27e9 := rows 30 (by decide) (by decide)\n274:   obtain \u27e8c30',at30\u27e9 := OraclePortReachedRootsC6.erased_index D P H 30 (by decide)\n275:   have msg30 : LiteralTranscript.erase ((input P H).proof 30) = .payload b30 :=\n276:     congrArg Prod.fst (Option.some.inj (at30.symm.trans row30))\n277:   obtain \u27e8payload,encoded30\u27e9 := OraclePortParsedRootsC6.folded_record p q\n278:     (OraclePortReachedRunC6.reached D P H) i.data matching b30 c30 row30\n279:   have root2same := OraclePortRootBytesC6.folded p payload (bytes30.symm.trans encoded30)\n280:   have h2 : BinRawByteCollisionTargets.pred 3 (frames40 D P H 2) = some (committedRoot p 2) := by\n281:     change BinRawByteCollisionTargets.pred 3 (RawCutWordsFromView.frameFromView D (view (run40 D P H)) 30) = _\n282:     rw [frame_eq40 D P H 30 (by decide),root2same]\n283:     rw [OraclePortFrameShapesC6.ordinary D H _ _ 30 (by decide) (by decide) (by decide) b30 msg30,\n284:       OraclePortFrameShapesC6.absorb_bytes,encoded30,BinRawByteCollisionTargets.pred_middle]\n285:     let state := UnifiedSampler.stateOf SelectedTranscriptParams.params\n286:       (LiteralTranscript.erasePrefix ((LiteralByteProtocol.protocol D).transcript H\n287:         (input P H).statement (input P H).proof 30))\n288:     let tail := SelectedFieldSequenceCodec.encodeWide payload.2\n289:     let pre := bytes state ++ [0,SelectedTranscriptParams.label 30] ++\n290:       PublicInitFrame.lengthBytes (bytes payload.1 ++ tail).length\n291:     have prelen : pre.length = 38 := by\n292:       simp only [pre,List.length_append,bytes_length,List.length_cons,List.length_nil,PublicInitFrame.lengthBytes_length]\n293:     have encode : OpeningRecordCodec.encode payload =\n294:         LengthFrameCodec.frame (bytes payload.1 ++ SelectedFieldSequenceCodec.encodeWide payload.2) := by\n295:       cases payload\n296:       rfl\n297:     simpa only [encode,LengthFrameCodec.frame,pre,tail,state,input,List.append_assoc] using\n298:       BinRawByteCollisionTargets.fixed_frame 38 pre payload.1 tail prelen\n299:   intro k\n300:   fin_cases k\n301:   \u00b7 exact h0\n302:   \u00b7 exact h1\n303:   \u00b7 exact h2\n304: end roots"
+        }
+      ]
+    }
+  ]
+}
