@@ -2044,3 +2044,24 @@ No Layer 1 clause is proved. No suspension is lifted.
 Status: target not yet established.
 
 landing check exits 0.
+
+## Lead review of round 13 (partial): the first handler sub-result compiles relative to named targets; selection stops at the page codec (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Five modules, clean in X21; landing check exits 0.
+Consumer, named first: Layer 2 through deposit_layer2_plug11. Nothing new feeds it yet. Answer: NOT DECIDED.
+What exists: load_relative13, the emitted load_deposit_inputs_v1 succeeds for one supplied tuple, relative to named
+round-12 computation targets and seven primitive master/lane SDK observations; load_and_writes_relative13, the write
+stage for the SAME returned inputs; finite consistency checks for the load's observations
+(load_assignments_iff13: the seven load assignments are compatible exactly when the master and lane borrow guards
+differ; aliased_load_assignments_fail13: they fail when those guards alias; load_cell_assignments_iff13: under the
+own-carried-cell row, compatibility requires and suffices for distinct master and lane data handles). This is the
+first piece of the consistency discipline and it found a real condition: the witness needs distinct data handles
+for master and lane, which the eight-distinct-keys domain must be shown to give (or stated).
+Where it stopped: sub-result 2 (page selection) at history.validate_root_page_bytes on the 8256-byte page; the
+missing lemma is PageImageDecodesGoal13 (AspisDepositPageFrontier13.lean:29), an OPEN proposition under the
+slice/array comparison, result-combinator and pubkey-equality rows.
+Point for the landing lead: the record says the separately named return premises (sliceComparisonTotality13 and
+four others) "expose return content already present in Fixed10". If the adopted Fixed10 predicates already contain
+return equations, then those rows were adopted with a totality clause and the class question for the owner is
+smaller; if not, these five premises are unadopted. This needs checking against the adopted texts before any use.
+No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
