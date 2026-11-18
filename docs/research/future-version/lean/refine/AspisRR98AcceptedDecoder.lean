@@ -60,7 +60,7 @@ theorem accepted_decoder (D : LiteralByteProtocol.Decoder) (P : Prover)
   refine ⟨?_,?_⟩
   · rw [operand]
     exact decodeRoot_build H pre _ c _ kind.val _ consistentPre injective prefixRecorded phase frame
-  · have rec : BuildRecorded H pre (AspisR33.Run.input P H).statement c (fun r => (b r).val)
+  · have recovered : BuildRecorded H pre (AspisR33.Run.input P H).statement c (fun r => (b r).val)
         (rootPhase kind.val) := by
       intro av mem
       apply prefixRecorded av
@@ -74,7 +74,7 @@ theorem accepted_decoder (D : LiteralByteProtocol.Decoder) (P : Prover)
           · subst m; exact fun av mem => mem
           · exact fun av mem => List.mem_append_left _ (ih (by omega) av mem)
       exact monotone _ 64 phase av mem
-    exact ⟨_,_,rec _ (buildAddress_mem H _ c _ _),frame⟩
+    exact ⟨_,_,recovered _ (buildAddress_mem H _ c _ _),frame⟩
 
 #print axioms accepted_decoder
 end AspisRR.Round98
