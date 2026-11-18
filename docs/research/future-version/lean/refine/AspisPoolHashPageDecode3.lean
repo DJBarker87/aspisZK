@@ -25,6 +25,21 @@ open AspisRefine.PoolHash1 AspisRefine.PoolHash2 AspisRefine.Pool
   simp only [Array.to_slice,Slice.from,Slice.val,Data.ListN.ListN.from_to_inverse,
     ne_self_iff_false,decide_false]
 
+theorem u16_bytes_roundtrip3 (x : U16) :
+    core.num.U16.from_le_bytes (core.num.U16.to_le_bytes x) = x := by
+  apply UScalar.val_eq_imp
+  change ((BitVec.fromLEBytes
+    ((core.num.U16.to_le_bytes x).val.map U8.bv)).cast (by simp)).toNat = x.val
+  rw [BitVec.toNat_cast]
+  unfold core.num.U16.to_le_bytes
+  rw [Array.from_val]
+  have hm : ((x.bv.toLEBytes.map (@UScalar.mk .U8)).map U8.bv) = x.bv.toLEBytes := by
+    simp only [List.map_map]
+    exact List.map_id _
+  change (BitVec.fromLEBytes ((x.bv.toLEBytes.map (@UScalar.mk .U8)).map U8.bv)).toNat = x.val
+  rw [hm, BitVec.fromLEBytes_toLEBytes (by decide), BitVec.toNat_cast]
+  exact U16.bv_toNat x
+
  theorem page_header3
     (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (resultRow : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
@@ -50,8 +65,7 @@ open AspisRefine.PoolHash1 AspisRefine.PoolHash2 AspisRefine.Pool
     unfold core.num.U64.from_le_bytes
     rfl
   have two : core.num.U16.from_le_bytes (core.num.U16.to_le_bytes (2#u16)) = 2#u16 := by
-    unfold core.num.U16.from_le_bytes core.num.U16.to_le_bytes
-    decide
+    exact u16_bytes_roundtrip3 _
   unfold history.validate_root_page_bytes
   simp only [array_len12,page_size3,bind_ok,ne_self_iff_false,decide_false,Bool.false_eq_true,ite_false]
   simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
@@ -71,6 +85,7 @@ open AspisRefine.PoolHash1 AspisRefine.PoolHash2 AspisRefine.Pool
     show ¬(2#usize > 256#usize) from by scalar_tac]
   simp only [roots,bind_ok,ite_true,cast_two3,mul,history.PAGE_ROOTS_OFFSET,add,tail,
     page_zero3,bind_ok,ite_true]
+  simp [lift,bind_tc_eq]
 
  theorem page_read3 (key : solana_pubkey.Pubkey) (lane first second : Array U8 32#usize)
     (d2 : Digest12)
@@ -106,6 +121,7 @@ open AspisRefine.PoolHash1 AspisRefine.PoolHash2 AspisRefine.Pool
 
 #print axioms page_size3
 #print axioms compare_self3
+#print axioms u16_bytes_roundtrip3
 #print axioms page_header3
 #print axioms page_read3
 #print axioms page_image_decodes3
