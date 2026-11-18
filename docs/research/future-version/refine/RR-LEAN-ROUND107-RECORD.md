@@ -160,3 +160,12 @@ separately; it validates hygiene, not the unproved agreement.
 
 Out of scope: obligations 10–13; joins (2)/(3); the endpoint; Rust conformance.
 Status: target not yet established.
+
+Landing review: RR-LEAN-ROUND107-LANDING.json, review_landing.py HEAD
+origin/future-version exit0, exec-tool wall0.159s, reviewed bcb28c2e881,
+trial merged tree4a06c7ca3863. Both committed Lean files have exact-source
+clean X20 receipts; no unsound constructs, raised limits, missing hashes,
+co-author lines or out-of-lane changes. The master append is the sole
+non-additive change. X21 informational; no Pool-dependent credit. Subsequent
+changes are records only. This does not discharge the wrong-block alternative
+or complete the Round107 deliverable. Status: target not yet established.
