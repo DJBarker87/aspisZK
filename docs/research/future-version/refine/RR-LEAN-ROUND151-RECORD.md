@@ -245,9 +245,11 @@ subsequently changed; no unchanged successful compile was rerun.
 Every launch checked HOLD, used fv_slot, one worker and one capped scope,
 MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. All recorded swap is zero;
 peak RSS over all attempts is 2109832 KiB. The retained lane footprint was
-143 MiB before the final audit. No missing dependency, timeout, memory kill,
+143 MiB before the final audit. No missing dependency, wall-clock timeout, memory kill,
 cap increase, package replay, cold rebuild or heavy arithmetic gate occurred.
-Failures were local elaboration/proof/indicator-instance errors, including
+Failures included elaboration heartbeat limits, resolved by separating the
+restricted-cell lemma and transporting indicators explicitly, and local
+proof/indicator-instance errors, including
 a rejected Boolean equality-instance attempt; every final source was fixed
 and compiled. No failed attempt is treated as validation.
 
@@ -269,3 +271,17 @@ attachment of the real composed program, actual classes, carriers, windows,
 counts, and addressing certificate. That work is not assumed or discharged
 by these model fixtures. Obligations 11, 12 and 13 remain OPEN; joins and the
 endpoint are not established. Status: target not yet established.
+
+## Landing review and synchronization
+
+review_landing.py HEAD origin/future-version exits 0 on c8cd2dcb488
+against e13300ab116. Short evidence is RR-LEAN-ROUND151-LANDING.json:
+14/14 exact-source clean X20 entries; no identifiers, missing hashes,
+unsound constructs, raised limits, successful disallowed axioms, or conflict.
+
+The final fetch found e13300ab116. Its tree equals the initially merged
+922628858b7 tree. The lane merged it at f3f503bf40d after a fresh Mac free-space
+check, without changing any source or dependency. The receipts-only landing
+update does not warrant another compile or manifest replay. A final landing
+check and push follow this record. The result remains MODEL; obligation 12
+stays OPEN. Status: target not yet established.
