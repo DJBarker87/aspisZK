@@ -46,7 +46,9 @@ theorem retained {Seed : Type}
     (code : Seed → Public → History → Program Bytes State (JointCall SRun))
     (good : HonestRunsClassified code) : Round86.HonestRunsClassified' code := by
   refine ⟨good.1,?_⟩
-  intro seed x h H i a v hit
+  intro seed x h H i a v
+  dsimp only
+  intro hit
   obtain ⟨k,hk,_⟩ := good.2 seed x h H i a v hit
   exact ⟨k,hk.1,fun j hj => Round84.read_kind_unique x h _ _ i a v j k hj hk.1⟩
 
