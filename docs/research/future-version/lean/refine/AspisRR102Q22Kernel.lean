@@ -93,7 +93,8 @@ theorem rawScanner_kernel (M : Finset (Fin (2^18))) :
     apply chainE_congr_lengths
     intro bs xs _ hx
     rw [scanOut_first _ _ _ _ _ (by omega)]
-  rw [same,R0C.V3.Q22.chainE_scanOut]
+  rw [same,R0C.V3.Q22.chainE_scanOut 8 (fun _ => 0) R0C.V3.Q22.q0
+    (fun r => R0C.QuerySource.containsOnly M r.1)]
   exact R0C.QuerySource.successful_subset_le (fun _ => 0) M
 
 /-- At a strict prefix before every squeeze's first definition, the actual
