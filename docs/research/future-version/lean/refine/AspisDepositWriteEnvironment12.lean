@@ -41,6 +41,7 @@ theorem page_append_two12 (header : history.RootPageHeaderV1) (root : Digest12)
     have add : U16.wrapping_add (2#u16) (1#u16) = 3#u16 := by decide
     rw [add]
     apply Aeneas.Std.Array.ext
+    simp only [core.num.U16.to_le_bytes,Aeneas.Std.Array.from_val,Aeneas.Std.Array.make_val]
     decide
   simp [history.root_page_append_one_v1,filled,history.PAGE_ROOTS_OFFSET,
     history.PAGE_FILLED_OFFSET,mul,add1,add2,cast,encodedFilled,encoded,PageAppend12,lift,bind_tc_eq]
