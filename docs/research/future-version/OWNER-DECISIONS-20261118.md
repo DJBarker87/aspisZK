@@ -133,3 +133,42 @@ vacuity (FINDING-20261118-BORROW-VACUITY.md; refine/BORROW-STATE-AUDIT-20261118.
 per-occurrence SDK encoding PoolBorrowCarried, which needs no new trust. The suspended sequence-level STATE,
 VAULT-CONFIG and VAULT-CONS theorems remain suspended until they are re-established on the corrected contracts, and a
 joint real satisfier with changing data is exhibited.
+
+## 8. Form of the sequence-level fund-safety claim: option 1, the layered form (owner, 18 November, about 16:10 UTC)
+
+Given in the soundness lead's session and relayed to the landing lead by the soundness lead; the landing lead did not
+hear it directly. Verbatim: "option 1".
+
+What was put to the owner, as the soundness lead reports it. Option 1: prove what one run of the program does to the
+accounts; separately prove that if every run behaves like that, the vault stays solvent and nobody double-spends; in
+between, write down in plain words that every real run of the program behaves the way the translated code says.
+Stated for it: no code change, no re-translation, nothing already proved is discarded, it matches how the program
+really runs. Stated against it: the final result is not one computer-checked chain from the code to "the vault is
+safe"; one sentence in the middle is trusted, not checked; it is the same kind of trust already accepted for the
+compiler and the Solana runtime, but it is stated openly as part of the claim. Option 2: rebuild the translation so
+that it can describe many runs at once; no trusted sentence in the middle, at the cost of a translator change, a
+re-translation and every proof redone. The soundness lead recommended option 1 and said option 2 can still be done
+later as a strengthening.
+
+What the decision adopts:
+- the SINGLE-THEOREM form of the sequence-level results (solvency, no double spend, vault configuration as one Lean
+  theorem from contract hypotheses about the emitted code) is WITHDRAWN. Its hypotheses were contradictory for real
+  sequences (FINDING-20261118-BORROW-VACUITY.md and refine/BORROW-FIX-20261118.md, round 3);
+- every sequence-level result is to be stated as three parts: a Layer 1 theorem about the emitted handler for one
+  execution, concluding a physical statement about that execution's own pre and post state; a Layer 2 theorem over a
+  sequence of occurrences whose premises are physical occurrence statements only; and the JOIN, a written, named
+  trust-boundary statement that each real execution, in its own environment, is an instance of the emitted code. The
+  join lies in the already adopted compiler, translation and runtime class, applied once per execution.
+No new behaviour row is adopted by this decision. The release target is unchanged. Option 2 is not excluded later.
+
+Refinements agreed between the soundness lead and the landing lead. These are the leads' reading of how to carry out
+the adopted option; they were NOT separately put to the owner:
+- the join statement divides the externals of the emitted code into two kinds. Environment-reading externals (clock,
+  stack height, borrows, invocation results and copies, return data, entry data) are taken once per execution.
+  Argument-determined externals (program address derivation, SHA-256, Poseidon2, field arithmetic) are one
+  mathematical function at every execution, and a Layer 1 conclusion names their results as explicit terms so that two
+  executions yield comparable Layer 2 premises. An external counts as argument-determined only if its adopted trust
+  row says so; looking pure in the emission is not enough;
+- "one execution" means one invocation of the Pool code with its own environment. A nested attempt inside another
+  program's transaction is its own execution; "per execution" is not "per transaction".
+The join statement itself is still to be drafted (soundness lead) and reviewed before it enters any record.
