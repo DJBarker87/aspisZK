@@ -22,11 +22,14 @@ def MasterSeeds12 (mint : Array U8 32#usize) (bump : U8) : Slice (Slice U8) :=
 
 theorem byte_zip_self12 (xs : List U8) :
     List.allM (fun x : U8 × U8 => (Result.ok (decide (x.1.val = x.2.val)))) (xs.zip xs) = .ok true := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    simp only [List.zip_self] at ih
-    simpa [List.zip,List.allM] using ih
+  have diagonal : ∀ ys : List U8,
+      List.allM (fun x : U8 × U8 => (Result.ok (decide (x.1.val = x.2.val))))
+        (ys.map (fun x => (x,x))) = .ok true := by
+    intro ys
+    induction ys with
+    | nil => rfl
+    | cons x ys ih => simp [List.allM,ih]
+  simpa [List.zip] using diagonal xs
 
 /-- Positive SDK-to-helper boundary for actual encoded master bytes.
 The parser observation is a local pure precursor, not an environment row. -/
