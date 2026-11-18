@@ -8156,3 +8156,22 @@ domain, the real program, windows, B, W and the constants). Obligation 12 stays 
 Round 144 ONE deliverable: revise the events and modes in one place (shared asks out of both events; a MEMO mode;
 modes that may depend on the transcript) and restate the coupling, the sampling law and the corollary on them.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 144: a correct, narrow STOP; the brief asked for a false statement (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a compiled STOP. 1/1 clean in X20; AspisRR144SharedObstruction.lean sha256 5479469f94382a2d9717e7f7a61d0b145f6f2a9968bc9ced4db89d3941c958bb.
+What it shows. Round 142's suffix_oracle is stated for an ARBITRARY prefix table D, which may disagree with H. Its
+no-PreAny premise used to keep the honest program away from every address in D, shared ones included. Once shared
+asks leave the events, the honest program may read a shared address in D; it reads H there and the replay writes H
+over D's entry, while the old conclusion still says the suffix sees D's entry. With D disagreeing with H at a shared
+address the two differ: failure mass 1, revised Bad mass 0 (one address, one ask, no hypotheses).
+What it does not show. Nothing about the actual game: there D is the cache of the prefix's own log against the same
+H, so every entry of D equals H, and the same fixture then has old Bad mass 1, revised Bad mass 0, equal honest
+runs and an equal suffix oracle. Round 143's sampling law is untouched.
+The fault is the lead's brief, item (1), which asked to re-prove the arbitrary-D statement on the revised events.
+The worker stopped as instructed rather than change the statement. Nothing else of round 144 was delivered: MEMO,
+transcript-dependent modes and the restated chain remain open.
+Repair for round 145: state the suffix oracle for prefix tables that agree with H on their shared entries, prove
+that the cache of any prefix log evaluated against H is such a table, and continue with the rest of round 144's
+deliverable in the order (1), (4), (2), (3).
+Obligation 12 stays OPEN. Status: target not yet established.
