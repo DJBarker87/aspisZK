@@ -73,7 +73,7 @@ theorem joint_real_build (base : Leaf) (x : Public) (pub : SourcePublic x) (iv :
       let v := eval H (code base () x Provenance.empty.history)
       let l := left base (H (leafA base)) (rootValue base H)
       let m := right base (H (leafB base)) (rootValue base H)
-      v.1.length = 78 ∧
+      v.2.log = v.1 ∧ v.1.length = 78 ∧
       SourceLeaf .C1 l ∧ SourceLeaf .C1 m ∧
       l.label ≠ l.root ∧
       Round49.Saved v.2.privateRun .C1 l ∧ Round49.Saved v.2.privateRun .C1 m ∧
@@ -85,8 +85,10 @@ theorem joint_real_build (base : Leaf) (x : Public) (pub : SourcePublic x) (iv :
   obtain ⟨H,clean⟩ := exists_off_coll base x Provenance.empty.history iv
   refine ⟨H,?_⟩
   simp only [code,if_pos pub,real_eval,Round47.replay]
-  refine ⟨?_,left_source base _ _,right_source base _ _,?_,run_saved_left base H x,
+  refine ⟨?_,?_,left_source base _ _,right_source base _ _,?_,run_saved_left base H x,
     run_saved_right base H x,run_marker base H x,?_,?_,?_⟩
+  · simpa only [code,if_pos pub,real_eval,Round47.replay,Provenance.empty,complete,Option.getD_none] using
+      real_replay_log base x pub Provenance.empty.history H
   · simpa only [real_eval] using real_length base x Provenance.empty.history H
   · exact off_coll_leaf_root_unequal base x Provenance.empty.history iv H clean
   · simp only [callRun,extend,List.map_append,List.map_cons,List.map_nil]

@@ -142,6 +142,7 @@ theorem real_replay_log (base : Leaf) (x : Public) (pub : SourcePublic x)
   simp only [code,if_pos pub,real_eval,Round47.replay,PVSim.Round23.replay,execute]
   simpa only [List.nil_append,raw] using exactRun.2
 
+#print axioms ordinary_erasure
 #print axioms readOne_agrees
 #print axioms reads_exact
 #print axioms step_log_reads
