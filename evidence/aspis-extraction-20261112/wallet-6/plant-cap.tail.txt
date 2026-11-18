@@ -1,0 +1,25 @@
+555 |         use zeroize::Zeroize;
+    |             ^^^^^^^^^^^^^^^^
+
+warning: `aspis-wallet` (lib test) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 3m 45s
+     Running unittests src/lib.rs (W6/plant-target/release/deps/aspis_wallet-2ab9db6ce9acb35d)
+
+running 1 test
+test spend::entry_failure_tests::wallet6_call_cap ... FAILED
+
+failures:
+
+---- spend::entry_failure_tests::wallet6_call_cap stdout ----
+
+thread 'spend::entry_failure_tests::wallet6_call_cap' (5341) panicked at src/spend.rs:378:9:
+assertion failed: matches!(redemption_budget(1, 1, 0, 3), Err(Error::ProverCallBudgetExceeded))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spend::entry_failure_tests::wallet6_call_cap
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 61 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`
