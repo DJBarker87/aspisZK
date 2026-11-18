@@ -335,3 +335,27 @@ client class-count figure. Next deliverable: the variable-selection
 integration and remaining whole-premise fixtures, then the actual-game
 transfer/composition. Obligation 12 stays OPEN.
 Status: target not yet established.
+
+## Final focused validation
+
+29 attempts were recorded; 19 failed proof/elaboration attempts are not counted as validation.
+Every final source has an exact-hash clean X20 receipt. All successful
+axiom outputs are subsets of propext, Classical.choice, Quot.sound; no
+emitted external axiom is used. The final frozen import audit exits 0.
+
+| Final module | Attempt | Exit | Wall | Peak RSS KiB | Swap |
+| --- | --- | ---: | --- | ---: | ---: |
+| AspisRR150Audit | rr-r150-audit-1 | 0 | 0:00.71 | 1923436 | 0 |
+| AspisRR150ClassEvidence | rr-r150-class-evidence-3 | 0 | 0:00.95 | 1943412 | 0 |
+| AspisRR150Fixture | rr-r150-fixture-4 | 0 | 0:01.58 | 1964808 | 0 |
+| AspisRR150Guessing | rr-r150-guessing-3 | 0 | 0:01.24 | 1947524 | 0 |
+| AspisRR150Path | rr-r150-path-2 | 0 | 0:00.89 | 1947972 | 0 |
+| AspisRR150PathTwo | rr-r150-path-two-2 | 0 | 0:00.86 | 1943580 | 0 |
+| AspisRR150Reuse | rr-r150-reuse-4 | 0 | 0:00.89 | 1949436 | 0 |
+| AspisRR150SelectionEvidence | rr-r150-selection-evidence-7 | 0 | 0:00.92 | 1946192 | 0 |
+| AspisRR150Stable | rr-r150-stable-3 | 0 | 0:01.03 | 1952096 | 0 |
+
+The largest peak RSS over all attempts was 1989404 KiB.
+The record contains no command lines, launcher/limits output, raw output
+dumps, or collector scripts. Compilation stopped after the one final audit;
+subsequent receipt/landing edits do not change Lean and require no replay.
