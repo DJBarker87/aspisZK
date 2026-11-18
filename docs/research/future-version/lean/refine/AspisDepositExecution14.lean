@@ -11,7 +11,7 @@ attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
 def Closed14 : Prop :=
-  RequestCodecGoal12 ∧ MasterCodecGoal12 ∧ NoteCommitmentGoal12 ∧ DepositLaneGoal12 ∧
+  MasterCodecGoal12 ∧ NoteCommitmentGoal12 ∧ DepositLaneGoal12 ∧
   SingleOutputGoal12 ∧ EntryLaneCodecGoal12 ∧ PrepareAppendGoal12 ∧ DigestEncodingGoal12 ∧
   PageImageDecodesGoal13 ∧ RootLocationGoal12
 
@@ -78,11 +78,11 @@ theorem whole_relative14
     HandlerSuccess10 pool a rent runtime runtime ∧
     HypothesesExceptHandler10 pool token a cells lamports root := by
   dsimp only
-  obtain ⟨requestTarget,masterTarget,noteTarget,laneTarget,singleTarget,entryTarget,appendTarget,digestTarget,pageTarget,locationTarget⟩ := closed
+  obtain ⟨masterTarget,noteTarget,laneTarget,singleTarget,entryTarget,appendTarget,digestTarget,pageTarget,locationTarget⟩ := closed
   obtain ⟨masterImage,laneImage,inputs,laneHeader,laneTail,amount,indexOne,sequenceOk,canonicalAppend,
     laneCounter,poolBinding,canonicalLane,masterValue,load⟩ :=
     load_relative14 pool token loader raw poolBytes mint tokenBytes deployment registry authority binding
-      masterBump laneBump fixed nonzero requestTarget masterTarget noteTarget laneTarget singleTarget entryTarget appendTarget chunks
+      masterBump laneBump fixed nonzero masterTarget noteTarget laneTarget singleTarget entryTarget appendTarget chunks
   obtain ⟨rootBytes,rootEncode⟩ := digestTarget inputs.append.root canonicalAppend
   obtain ⟨pageImage,select⟩ := select_relative14 pool token loader raw inputs.lane laneBytes fixed
     digestTarget pageTarget locationTarget indexOne canonicalLane

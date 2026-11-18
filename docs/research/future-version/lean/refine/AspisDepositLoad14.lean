@@ -1,4 +1,4 @@
-import AspisDepositRows14
+import AspisDepositRequestOne14
 
 set_option autoImplicit false
 noncomputable section
@@ -15,7 +15,7 @@ theorem load_relative14
     (masterBump laneBump : U8) (fixed : Fixed10)
     (nonzero : ∀ bytes ∈ [poolBytes,mint,tokenBytes,deployment,registry,authority,binding],
       bytes.val ≠ List.replicate 32 (0#u8))
-    (requestTarget : RequestCodecGoal12) (masterTarget : MasterCodecGoal12)
+    (masterTarget : MasterCodecGoal12)
     (noteTarget : NoteCommitmentGoal12) (laneTarget : DepositLaneGoal12)
     (singleTarget13 : SingleOutputGoal12) (entryTarget : EntryLaneCodecGoal12) (appendTarget : PrepareAppendGoal12)
     (chunksTotality13 : AspisContracts.CoreSliceIteratorModel.poolChunksM31_12) :
@@ -41,8 +41,7 @@ theorem load_relative14
   let a := Accounts13 pool token loader raw
   let master := MasterValue12 poolBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump
   obtain ⟨requestBytes,request,requestEncode,requestLength,requestDecode,ownerEq,saltEq,amountEq⟩ :=
-    requestTarget sliceComparisonTotality13 ZeroDigest11 ZeroDigest11 (1#u32)
-      zero_canonical11 zero_canonical11 (by decide) (by decide)
+    request_one14 sliceComparisonTotality13
   have requestSame := Result.ok_injective (requestEncode.symm.trans request_wire13)
   subst requestBytes
   obtain ⟨masterImage,masterEncode,masterDecode⟩ := masterTarget sliceComparisonTotality13

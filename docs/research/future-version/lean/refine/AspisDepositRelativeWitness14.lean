@@ -25,7 +25,9 @@ def EntryImages14 (token : solana_pubkey.Pubkey) (base : account_write.AccountCo
 /-- ONE common relative witness and its independent final finite check.
 The key representations are selected before the computation targets or Obs
 are used. All hash-dependent bytes are obtained from Closed's existentials.
-The new key-return premise is explicitly separate from the adopted rows. -/
+The new key-return premise is explicitly separate from the adopted rows.
+The request instance is proved at amount one; the false universal request
+codec target is not a member of Closed14. -/
 theorem relative_whole_and_consistent14
     (pool token loader vaultAuthority : solana_pubkey.Pubkey) (raw : Fin 8 → solana_account_info.AccountInfo)
     (deployment registry authority binding : Array U8 32#usize)
