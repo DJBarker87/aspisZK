@@ -62,10 +62,15 @@ theorem shared_array_slice2 {N : Usize} (a : Array U8 N) :
   let sb := digestEncoderBytes salt
   change pair_forest.decode_pair_forest_deposit_instruction_v1 (requestWire2 ob sb amount) = _
   obtain ⟨howner,hsalt,hamount,hreserved,hlen,hmagic,hversion,hzero⟩ := request_wire_parts2 ob sb amount
-  have magicEq := row (Array.to_slice pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC)
-    pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC
-  have reservedEq := row (Array.to_slice (Array.repeat 4#usize (0#u8))) (Array.repeat 4#usize (0#u8))
-  simp only [Array.to_slice,Slice.from_val,ne_self_iff_false,decide_false] at magicEq reservedEq
+  have magicEq : Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8
+      (Array.to_slice pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC)
+      pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC = .ok false := by
+    rw [row]
+    simp [Array.to_slice]
+  have reservedEq : Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8
+      (Array.to_slice (Array.repeat 4#usize (0#u8))) (Array.repeat 4#usize (0#u8)) = .ok false := by
+    rw [row]
+    simp [Array.to_slice]
   have twoZero : core.num.U16.from_le_bytes (Array.repeat 2#usize (0#u8)) = 0#u16 := by rfl
   have widenZero : core.convert.num.FromUsizeU16.from (0#u16) = 0#usize := by
     apply UScalar.val_eq_imp
@@ -75,6 +80,8 @@ theorem shared_array_slice2 {N : Usize} (a : Array U8 N) :
     simpa using request_wire_length2 ob sb amount
   have ownerDecode := decode_encoded2 owner ho
   have saltDecode := decode_encoded2 salt hs
+  change aspis_statement.atomic_statement.decode_digest_canonical ob = .ok (.Ok owner) at ownerDecode
+  change aspis_statement.atomic_statement.decode_digest_canonical sb = .ok (.Ok salt) at saltDecode
   have addZero := checked_add_small2 80#usize 0#usize 80#usize (by scalar_tac)
   unfold pair_forest.decode_pair_forest_deposit_instruction_v1
     deposit_transport.decode_deposit_instruction_with_magic_v1
@@ -101,11 +108,21 @@ theorem shared_array_slice2 {N : Usize} (a : Array U8 N) :
   simp only [show rangeSlice2 (requestWire2 ob sb amount) 8#usize 40#usize = _ from howner,
     show rangeSlice2 (requestWire2 ob sb amount) 48#usize 80#usize = _ from hsalt,
     bind_ok,shared_array_slice2,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch]
-  simp only [ob,sb,ownerDecode,saltDecode,bind_ok,
+  simp only [ownerDecode,saltDecode,bind_ok,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch]
   simp only [show rangeSlice2 (requestWire2 ob sb amount) 40#usize 44#usize = _ from hamount,
     AspisRefine.BorrowFix10.copy_array_slice10,u32_bytes_roundtrip,lift,bind_ok,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,value_limit2]
+  have payload : core.slice.index.Slice.index (core.slice.index.SliceIndexRangeFromUsizeSlice U8)
+      (requestWire2 ob sb amount) {start := 80#usize} =
+      .ok (Slice.from [] (by simp)) := by
+    simp [core.slice.index.Slice.index,core.slice.index.SliceIndexRangeFromUsizeSlice.index,
+      requestWire2,List.drop_append,Array.length_eq,Slice.eq_iff]
+  rw [payload]
+  simp only [bind_ok,ge_iff_le,UScalar.le_equiv,UScalar.ofNatCore_val_eq]
+  by_cases hz : amount = 0#u32
+  · simp only [hz,ite_true,true_or]
+  · simp only [hz,ite_false,false_or,requestValue2]
 
 #print axioms value_limit2
 #print axioms checked_add_small2
