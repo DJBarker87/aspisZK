@@ -46,7 +46,8 @@ theorem stored_arm {R O Z : Type}
   · apply inventory id
     simp only [Round133.honestFor,List.mem_filter,Finset.mem_toList,Finset.mem_univ,true_and,decide_eq_true_eq]
     exact ⟨call,event,tree,leaf,read,hi,rfl⟩
-  · rw [visibility id j,Round132.mem_shownFor]
+  · change leaf.label ∉ publication id v.2.1.2 j
+    rw [visibility id j,Round132.mem_shownFor]
     exact unseen
 
 #print axioms terminal_arm
