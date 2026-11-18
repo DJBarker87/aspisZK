@@ -79,3 +79,14 @@ new address would need a rebuilt verifier that is not byte-identical to the pinn
 Accepted consequence: the three old test pools stop working for spends, because their registry entries point at the
 old verifier, whose result format the new Pool rejects. Their test-token balances (2,000, 1,750 and 2,000 units of
 the deploy payer's own mints) become unspendable. Nothing is closed.
+
+### Item 5 correction (lead, 18 November, before any devnet transaction)
+
+The consequence stated above ("the three old test pools stop working for spends") is SUPERSEDED. It was an inference
+from source inspection, not a test. Lane DEVNET-A2's local rehearsal (wallet branch aspis/wallet-20261117 89acc3003bb,
+evidence/aspis-extraction-20261112/devnet-a2/OLD-SPEND.md) set up an old-ELF pool with the frozen verifier 6f53dc5a...,
+upgraded the Pool in place to 9bfa408a..., and re-simulated a valid old transfer. It still succeeded (1,230,987 CU
+before, 1,229,904 CU after). So after the upgrade, old pools are expected to keep working, now as a combination of the
+pinned Pool and the old frozen verifier. That combination is NOT the pin and is outside every theorem. It holds only the
+deploy payer's test tokens. This changes reporting, not the protocol or the decision. The new pool alone runs the pinned
+Pool, verifier, registry and upload programs byte for byte.
