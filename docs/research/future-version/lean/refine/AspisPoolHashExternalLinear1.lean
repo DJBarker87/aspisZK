@@ -14,7 +14,6 @@ open AspisRefine.BorrowFix11
     aspis_statement.poseidon2.external_linear_lazy state ⦃ CanonicalWords11 ⦄ := by
   unfold aspis_statement.poseidon2.external_linear_lazy
   step*
-  assumption
 
 #print axioms external_linear_spec
 end AspisRefine.PoolHash1
