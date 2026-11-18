@@ -44,7 +44,7 @@ theorem shared_answers (m : Nat → Mode) (S : I → Prop) (H : I → A)
         intro i a hr hs
         simp only [fresh,run,hm,hc,List.mem_cons,Prod.mk.injEq] at hr
         rcases hr with ⟨rfl,rfl⟩ | hr
-        · exact inv x b hs hc
+        · exact inv i a hs hc
         · exact ih b own (j+1) inv i a hr hs
     | renew =>
       let b := if S x then H x else u j
@@ -85,7 +85,8 @@ theorem full_log_completion (m : Nat → Mode) (S : I → Prop) (H : I → A)
   · have same := shared_answers m S H D u p (fun _ => none) 0 (by simp) i
     have hc := replay_constant (fresh m S H D u p (fun _ => none) 0).1
       (fun _ => none) i (H i) (Or.inl rfl) (fun a h => same a h hs)
-    rcases hc with hc | hc <;> simp [complete,Round139.freshCache,hs,Round139.cache,← replay,hc]
+    change Round139.cache _ i = none ∨ Round139.cache _ i = some (H i) at hc
+    rcases hc with hc | hc <;> simp [complete,Round139.freshCache,hs,hc]
   · simp [complete,Round139.freshCache,hs]
 
 /-- No-PreAny also protects shared prefix entries: events conservatively
@@ -108,7 +109,7 @@ theorem prefix_untouched (m : Nat → Mode) (S : I → Prop) (H : I → A)
         intro i a hr
         simp only [fresh,run,hm,hc,List.mem_cons,Prod.mk.injEq] at hr
         rcases hr with ⟨rfl,rfl⟩ | hr
-        · exact inv x (by simp [hc])
+        · exact inv i (by simp [hc])
         · exact ih b own (j+1) inv np' i a hr
     | renew =>
       have hd : D x = none := by
