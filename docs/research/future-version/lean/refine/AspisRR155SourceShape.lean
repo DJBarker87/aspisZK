@@ -27,8 +27,8 @@ theorem source_eval (base : Leaf) (n : Nat) (seed : Fin 1) (H : Bytes → State)
 theorem published_fields (base : Leaf) (x : Public) (h : History) (H : Bytes → State) :
     let call := (eval H (publishedCode base 0 x h)).2
     call.reply = some (proofInput x (rootOf 18 (eval H (code base 0 x h)).2.privateRun)) ∧
-    call.reply.getD (proofInput x (fun _ => 0)) |>.statement = x ∧
-    call.reply.getD (proofInput x (fun _ => 0)) |>.stored = [] := by
+    (call.reply.getD (proofInput x (fun _ => 0))).statement = x ∧
+    (call.reply.getD (proofInput x (fun _ => 0))).stored = [] := by
   simp only [publishedCode,published_eval,publish,Option.getD_some,proofInput]
   exact ⟨rfl,rfl,rfl⟩
 
