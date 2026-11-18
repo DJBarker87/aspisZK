@@ -39,8 +39,7 @@ theorem canonical_root_frame (D : LiteralByteProtocol.Decoder) (P : Prover)
         (b 2) (payload 2 (by omega) (by omega)),OraclePortFrameShapesC6.absorb_bytes]
     have state := actual_before D H (AspisR33.Run.input P H).statement (AspisR33.Run.input P H).proof c word b initial payload 2 (by omega) (by omega)
     change RawTranscriptFrameBytes.absorb _ 2 (b 2).val = RawTranscriptFrameBytes.absorb _ 2 (b 2).val
-    rw [state]
-    rfl
+    exact congrArg (fun s => RawTranscriptFrameBytes.absorb s 2 (b 2).val) state.symm
   · change buildAddress H (AspisR33.Run.input P H).statement c (fun r => (b r).val) 62 = _
     rw [buildAddress]
     rw [(opening_input _ c _ _ 30 (by omega) (by omega)).1]
@@ -51,8 +50,7 @@ theorem canonical_root_frame (D : LiteralByteProtocol.Decoder) (P : Prover)
         (b 30) (payload 30 (by omega) (by omega)),OraclePortFrameShapesC6.absorb_bytes]
     have state := actual_before D H (AspisR33.Run.input P H).statement (AspisR33.Run.input P H).proof c word b initial payload 30 (by omega) (by omega)
     change RawTranscriptFrameBytes.absorb _ 30 (b 30).val = RawTranscriptFrameBytes.absorb _ 30 (b 30).val
-    rw [state]
-    rfl
+    exact congrArg (fun s => RawTranscriptFrameBytes.absorb s 30 (b 30).val) state.symm
 
 theorem accepted_root_parser (D : LiteralByteProtocol.Decoder) (P : Prover)
     (H : Bytes → State) (accepted : (AspisR33.Run.run40 D P H).2.2 = true)
