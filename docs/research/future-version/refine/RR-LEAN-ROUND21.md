@@ -7807,3 +7807,13 @@ Plan for both arms, in the ideal game off SeedGuess:
 epsilon12 = DuplicateHonestLeaf + arm (i) + arm (ii) + Pr[SeedGuess]. The coefficient on arm (i) is k·L, not Q_H + Q_S; record that difference from my earlier sketch.
 Round 125 ONE deliverable: both arms, and epsilon12 composed through round 123's hop. That CLOSES obligation 12.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 125 (zk-11, 18 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved: the parser / window accounting, with L = 55,815 in-bounds windows per stored proof, and the label kernel for a FIXED submission.
+Remaining: the ADAPTIVE bounds for both arms, then the epsilon12 composition. Use exactly the obligation-9 machinery:
+- arm (i): disintegrate at each SUBMISSION index (round 104 trace_indexed_law). At the prefix before submission j, each hidden label is the oracle answer at a never-non-honestly-queried input, so it is uniform given the prefix (round 102 domination, off SeedGuess). The per-submission bound is L·B/2^256; sum over at most k submissions;
+- arm (ii): disintegrate at each non-honest READ index; the per-read bound is B/2^256; sum over at most Q_H + Q_S reads.
+No independence premise: the conditioning comes from the lazy-sampling law exactly as in rounds 104 and 116.
+Round 126 ONE deliverable: both adaptive bounds and epsilon12 through round 123's hop. That CLOSES obligation 12.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
