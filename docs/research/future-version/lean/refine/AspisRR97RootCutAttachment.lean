@@ -82,7 +82,7 @@ theorem root_cut_attachment (H : Bytes → State) (x0 : Public) (iv : State)
     g gCut gParsed gMatched
   have paidMem : g ∈ Round75.paid H T := by
     apply List.mem_filter.mpr
-    exact ⟨gCut,by simpa only [g,extendCut,decide_eq_true_eq] using origin⟩
+    exact ⟨gCut,by simpa only [g,extendCut,decide_eq_true_eq,Round80.NonHonest] using origin⟩
   obtain ⟨i,paid⟩ := List.mem_iff_getElem?.mp paidMem
   obtain ⟨family,count,prior,legal,subset⟩ := Round96.indexed_selected_coverage H iv n c Q Q_H Q_S
     sample runs code provider law nc pc adv D coins honest budget accepted noMissing noCollision noDuplicate
