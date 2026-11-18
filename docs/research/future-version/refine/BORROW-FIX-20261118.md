@@ -2096,3 +2096,6 @@ full statements, the finite call/argument lists, projection/totality table
 and receipts. Remaining Closed targets and required row totality are not
 claimed proved/adopted. No Layer 1 clause is proved; no suspension is lifted.
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND14-20261118-evidence/LANDING.json).

@@ -308,3 +308,6 @@ Read the full repository AGENTS.md, rounds 12/13 lead reviews, round-10 through 
 Out of scope: proving the remaining Closed targets (POOL-HASH lane); proving any clause of the Layer 1 statement; other execution kinds; re-establishments. The remaining delivery to Layer 2 is a proof of the unchanged Layer 1 proposition after its computation targets and required totality rows are settled. No suspension is lifted.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND14-20261118-evidence/LANDING.json).
