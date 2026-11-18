@@ -26,7 +26,8 @@ def badD : Table I A := put D (source 0 0) 5
 theorem never_error (s : A) (u : Nat → A) :
     (fresh modes shared H D u (honest s) (fun _ => none) 0).2 =
       some (u 0,u 2,u 5) := by
-  simp [fresh,run,modes,shared,honest,put,source,leaf,parent]
+  by_cases h : u 0 = u 1 <;>
+    simp [fresh,run,modes,shared,honest,put,source,leaf,parent,h]
 
 /-- One witness of the WHOLE conjunction: nonempty retained prefix, valid
 CACHE, no Alias, no PreAny, full-log equality, output and suffix equality. -/
@@ -104,9 +105,9 @@ theorem collision_is_alias (s : A) :
 /-- All old renew-only views are preserved, not just a fixture output. This
 rewrites any round141 view predicate/test, including its Hit theorem. -/
 theorem renew_predicate {J B Z : Type} [DecidableEq J]
-    (S : J → Prop) (base : J → B) (prefix : Table J B) (u : Nat → B)
+    (S : J → Prop) (base : J → B) (D1 : Table J B) (u : Nat → B)
     (p : Program J B Z) (j : Nat) (test : View J B (Option Z) → Prop) :
-    test (fresh (fun _ => .renew) S base prefix u p (fun _ => none) j) ↔
+    test (fresh (fun _ => .renew) S base D1 u p (fun _ => none) j) ↔
     test ((Round139.fresh S base u p j).1,some (Round139.fresh S base u p j).2) := by
   rw [renew_only]
 
