@@ -24,7 +24,9 @@ theorem byte_zip_self12 (xs : List U8) :
     List.allM (fun x : U8 × U8 => (Result.ok (decide (x.1.val = x.2.val)))) (xs.zip xs) = .ok true := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => simp [List.zip,List.allM,ih]
+  | cons x xs ih =>
+    simp only [List.zip_self] at ih
+    simpa [List.zip,List.allM] using ih
 
 /-- Positive SDK-to-helper boundary for actual encoded master bytes.
 The parser observation is a local pure precursor, not an environment row. -/
