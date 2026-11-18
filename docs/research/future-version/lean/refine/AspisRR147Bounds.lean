@@ -74,7 +74,9 @@ theorem actual_hidden_bound
       then (1:ℚ) else 0
   have transfer := avg_le _ _ (fun c =>
     actual_hidden_transfer S default n pre (p c) post det (bounded c) (valid c) (coverage c))
+  trace "transfer built"
   simp only [avg_plus] at transfer
+  trace "transfer averaged"
   have law := placement_law n e f
   have hitBound : mean (fun x => mean (fun v : (Fin B → A) => f (e (x,v)))) ≤ (W:ℚ)*B/(Fintype.card A-(W:ℚ)) := by
     refine (avg_le _ (fun _ : V => (W:ℚ)*B/(Fintype.card A-(W:ℚ))) (fun x => ?_)).trans (le_of_eq (mean_const _))
@@ -85,8 +87,11 @@ theorem actual_hidden_bound
       (fun _ pi => post pi (eval (H x) pre).2) windows
       (fun _ v => mapCarrier x v) (fun _ v => budget x v) range
     simpa only [Finset.univ_unique,Finset.sum_singleton,one_mul,f,Hit,baseline] using h
+  trace "hit bound built"
   rw [law] at hitBound
+  trace "hit reindexed"
   dsimp only [f] at hitBound
+  trace "composing"
   exact transfer.trans (add_le_add_right hitBound _)
 
 /-- MODEL theorem for the actual memoised game. Independent uniform coins,
@@ -139,7 +144,9 @@ theorem actual_hidden_two_kind_bound
       then (1:ℚ) else 0
   have transfer := avg_le _ _ (fun c =>
     actual_hidden_transfer S default n pre (p c) post det (bounded c) (valid c) (coverage c))
+  trace "transfer built"
   simp only [avg_plus] at transfer
+  trace "transfer averaged"
   have law := placement_law n e f
   have hitBound : mean (fun x => mean (fun v : ((Fin B₁ → A) × (Fin B₂ → K)) => f (e (x,v)))) ≤ (W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ)) := by
     refine (avg_le _ (fun _ : V => (W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ))) (fun x => ?_)).trans (le_of_eq (mean_const _))
@@ -152,8 +159,11 @@ theorem actual_hidden_two_kind_bound
       (fun v w => budget₁ x (v,w)) (fun v w => budget₂ x (v,w)) range₁ range₂
     rw [← mean_prod] at h
     simpa only [f,Hit,baseline] using h
+  trace "hit bound built"
   rw [law] at hitBound
+  trace "hit reindexed"
   dsimp only [f] at hitBound
+  trace "composing"
   exact transfer.trans (add_le_add_right hitBound _)
 
 #print axioms placement_law
