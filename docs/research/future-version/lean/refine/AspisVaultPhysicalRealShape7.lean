@@ -63,7 +63,7 @@ def firstNine7 (infos : Fin 10 → Slice solana_account_info.AccountInfo) :
 theorem first_seven_injective7 (ks : Fin 8 → solana_pubkey.Pubkey) (h : Function.Injective ks) :
     Function.Injective (firstSeven7 ks) := by
   intro i j eq
-  exact Fin.ext (congrArg Fin.val (h eq))
+  exact Fin.ext (congrArg (fun x : Fin 8 => x.val) (h eq))
 
 def realRoots7 (ks : Fin 8 → solana_pubkey.Pubkey)
     (infos : Fin 10 → Slice solana_account_info.AccountInfo) (i : Fin 3) : Execution21 :=
@@ -104,10 +104,15 @@ theorem real_roots_physical7 (ks : Fin 8 → solana_pubkey.Pubkey) (h : Function
     · exact distinct 7 1 (by decide)
     · exact distinct 7 0 (by decide)
     · exact distinct 0 1 (by decide)
-    · dsimp only [freshStates7]; rw [state]; exact (token_byte_amount3 _ _ _).1
-    · dsimp only [freshStates7]; rw [state]; exact (token_byte_amount3 _ _ _).1.2.1
-    · dsimp only [freshStates7]; rw [state,state]
-      apply byte_transferN7 _ _ _ _ _ (distinct 2 4 (by decide))
+    · change NonNative3 (ks 1) (stage7 (firstSeven7 ks) 3#u8 0#u8 0#u8 2#u64 (firstSeven7 ks 2))
+      rw [state]; exact (token_byte_amount3 _ _ _).1
+    · change (stage7 (firstSeven7 ks) 2#u8 0#u8 1#u8 2#u64 (firstSeven7 ks 2)).copied_data.deref.val.length = 165
+      rw [state]; exact (token_byte_amount3 _ _ _).1.2.1
+    · change RawEffect3 (.transfer (ks 2) (ks 4) 1) (ks 2)
+        (stage7 (firstSeven7 ks) 3#u8 0#u8 0#u8 2#u64 (firstSeven7 ks 2))
+        (stage7 (firstSeven7 ks) 2#u8 0#u8 1#u8 2#u64 (firstSeven7 ks 2))
+      rw [state,state]
+      apply byte_transferN7 (1#u8) _ _ _ _ (distinct 2 4 (by decide))
       · simp [movement3,firstSeven7,distinct 2 4 (by decide),distinct 4 2 (by decide)]
       · simp [movement3,firstSeven7,distinct 2 4 (by decide),distinct 4 2 (by decide)]
   · exact freshRoots_physical7 (firstSeven7 ks) kh (firstNine7 infos) 2
