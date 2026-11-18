@@ -8610,3 +8610,17 @@ Remaining for redirect resistance: the five targets (12 through transports C and
 target: distinct attempt components from the per-call draw), the FreshKS term, and the simulator-to-real step.
 Obligations 10, 11, 12, 13 OPEN (13: composed and now shown non-vacuous at model level). Status: target not yet
 established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 159: CollisionTarget proved on the END experiment (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. Three modules, clean in X20; landing check exits 0.
+Consumer, named first: RR_end_one. This round feeds it: CollisionTarget and AverageCollisionTarget are proved on
+EXACTLY the END experiment (the lazy byte-string oracle campaign with the terminal verifier), with
+eps_collision = 6 * Q^2 / |State| = 6 * Q^2 / 256^32, using only the first-read budget Q that RR_end already
+assumes (AspisRR159Collision.lean, sha256 a2b3e0ace9caef5d287472a77a72b708510fb53b117886198c978d2f7e119134). The step is an equality of laws (instrumentation erasure,
+collision_log_law), not a change of oracle. RR_end_one_collision is the corollary with four eps parameters left.
+On round 158's satisfier the collision mass is positive and below the formula: this is the first of the five targets
+met with eps below 1 for a non-trivial reason (the landing lead's test).
+No figure: the formula is stated; it is not converted into bits, and Q is not yet attached to anything real.
+Remaining targets: MissingTarget (12), DuplicateTarget and ReuseTarget (10), OutsideTarget (11).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
