@@ -66,9 +66,64 @@ theorem coordinate_window [∀ j, DecidableEq (A j)] (j : J) (qs : List (A j))
   rw [AspisGeneric.mean_vector_succ] at h
   simpa [Fin.exists_fin_succ,mean_const] using h
 
-/-- Generic integration helper. Class contributions remain unnormalised.
-Only cells meeting the class and safe event need the ACTUAL inventory cap.
-The per-cell window estimate is proved here, rather than assumed. -/
+/-- The restricted contribution in one stable cell. Empty safe fibres cost zero. -/
+theorem cell_window_bound [∀ j, DecidableEq (A j)] {L I O : Type}
+    (g : ((j : J) → A j) → L) (l : L)
+    (actual s : ((j : J) → A j) → Finset J) (stable : Stable s)
+    (agree : ∀ v, g v = l → s v = actual v)
+    (safe : ((j : J) → A j) → Prop) (obs : ((j : J) → A j) → O)
+    (blind : ∀ v w, g v = l → g w = l → Cell s v w → safe v → safe w → obs v = obs w)
+    (log : O → List I) (windows : (j : J) → I → List (A j)) (W : J → Nat)
+    (budget : ∀ v j, ((log (obs v)).flatMap (windows j)).length ≤ W j)
+    (range : ∀ j, W j < Fintype.card (A j))
+    (d : ℚ) (nonneg : 0 ≤ d)
+    (inventory : ∀ v, (∑ j ∈ actual v, (W j:ℚ)/(Fintype.card (A j)-(W j:ℚ))) ≤ d)
+    (u : (j : J) → A j) :
+    mean (fun z => let v := ((cellEquiv s stable u) z).val
+      if g v = l ∧ safe v ∧ ∃ j ∈ actual v,
+        v j ∈ (log (obs v)).flatMap (windows j) then (1:ℚ) else 0) ≤ d := by
+  by_cases ex : ∃ v, Cell s u v ∧ g v = l ∧ safe v
+  · obtain ⟨v,hv,hg,hs⟩ := ex
+    have sel : s u = actual v := hv.1.symm.trans (agree v hg)
+    let qs := fun j => (log (obs v)).flatMap (windows j)
+    let test := fun z : (j : {j // j ∈ s u}) → A j.val =>
+      let w := ((cellEquiv s stable u) z).val
+      g w = l ∧ safe w ∧ ∃ j ∈ actual w, w j ∈ (log (obs w)).flatMap (windows j)
+    have cover : ∀ z, test z → ∃ j : {j // j ∈ s u}, z j ∈ qs j.val := by
+      intro z hz
+      let w := ((cellEquiv s stable u) z).val
+      have hw : Cell s u w := ((cellEquiv s stable u) z).property
+      have same : obs w = obs v := blind w v hz.1 hg
+        ((cell_equivalence s).trans ((cell_equivalence s).symm hw) hv) hz.2.1 hs
+      obtain ⟨j,hj,hit⟩ := hz.2.2
+      have mem : j ∈ s u := by rw [← hw.1,agree w hz.1]; exact hj
+      refine ⟨⟨j,mem⟩,?_⟩
+      have atCoord : w j = z ⟨j,mem⟩ := by simp [w,cellEquiv,mem]
+      rw [← atCoord]
+      simpa only [qs,← same] using hit
+    have bound := Round149.cover_mass test
+      (fun (j : {j // j ∈ s u}) z => z j ∈ qs j.val) cover
+    have each (j : {j // j ∈ s u}) := coordinate_window
+      (A := fun k : {j // j ∈ s u} => A k.val) j (qs j.val) (W j.val)
+      (budget v j.val) (range j.val)
+    have sum : (∑ j : {j // j ∈ s u}, (W j.val:ℚ)/(Fintype.card (A j.val)-(W j.val:ℚ))) =
+        ∑ j ∈ actual v, (W j:ℚ)/(Fintype.card (A j)-(W j:ℚ)) := by
+      rw [← sel]
+      symm
+      exact Finset.sum_subtype _ (by simp) _
+    exact bound.trans ((Finset.sum_le_sum (fun j _ => each j)).trans (sum.le.trans (inventory v)))
+  · have off (z : (j : {j // j ∈ s u}) → A j.val) :
+        ¬(g ((cellEquiv s stable u) z).val = l ∧ safe ((cellEquiv s stable u) z).val ∧
+          ∃ j ∈ actual ((cellEquiv s stable u) z).val,
+            ((cellEquiv s stable u) z).val j ∈
+              (log (obs ((cellEquiv s stable u) z).val)).flatMap (windows j)) := by
+      intro h
+      exact ex ⟨_,((cellEquiv s stable u) z).property,h.1,h.2.1⟩
+    simpa only [off,ite_false,mean_const] using nonneg
+
+/-- Exact cell weights sum to one separately for each reachable class.
+There is one class sum, hence one factor P. No extension-size bound outside
+its class is required. -/
 theorem selected_windows [∀ j, DecidableEq (A j)] {L I O : Type}
     (g : ((j : J) → A j) → L) (P : Nat) (count : (classes g).card ≤ P)
     (actual : ((j : J) → A j) → Finset J)
@@ -92,55 +147,10 @@ theorem selected_windows [∀ j, DecidableEq (A j)] {L I O : Type}
       _ ≤ ∑ c : Cells (ext l), cellWeight (ext l) c * d := by
         apply Finset.sum_le_sum; intro c _
         apply mul_le_mul_of_nonneg_left _ (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-        let u := representative (ext l) c
-        by_cases existsSafe : ∃ v, Cell (ext l) u v ∧ g v = l ∧ safe v
-        · obtain ⟨v,hv,hg,hs⟩ := existsSafe
-          have sel : ext l u = actual v := by rw [← hv.1,← hg,agree]
-          let qs := fun j => (log (obs v)).flatMap (windows j)
-          have bound := Round149.cover_mass
-            (fun z : (j : {j // j ∈ ext l u}) → A j.val =>
-              g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
-              safe ((cellEquiv (ext l) (stable l) u) z).val ∧
-              ∃ j ∈ actual ((cellEquiv (ext l) (stable l) u) z).val,
-                ((cellEquiv (ext l) (stable l) u) z).val j ∈
-                  (log (obs ((cellEquiv (ext l) (stable l) u) z).val)).flatMap (windows j))
-            (fun (j : {j // j ∈ ext l u}) z => z j ∈ qs j.val) (by
-              intro z hz
-              let w := ((cellEquiv (ext l) (stable l) u) z).val
-              have hw : Cell (ext l) u w := ((cellEquiv (ext l) (stable l) u) z).property
-              have same : obs w = obs v := blind w v (hz.1.trans hg.symm)
-                (by rw [hz.1]; exact (cell_equivalence (ext l)).trans ((cell_equivalence (ext l)).symm hw) hv) hz.2.1 hs
-              obtain ⟨j,hj,hit⟩ := hz.2.2
-              have mem : j ∈ ext l u := by rw [← hw.1,← hz.1,agree]; exact hj
-              refine ⟨⟨j,mem⟩,?_⟩
-              change w j ∈ qs j
-              simpa only [qs,← same] using hit)
-          have each (j : {j // j ∈ ext l u}) := coordinate_window
-            (A := fun k : {j // j ∈ ext l u} => A k.val) j (qs j.val) (W j.val)
-            (budget v j.val) (range j.val)
-          refine bound.trans ((Finset.sum_le_sum (fun j _ => each j)).trans ?_)
-          have sum : (∑ j : {j // j ∈ ext l u}, (W j.val:ℚ)/(Fintype.card (A j.val)-(W j.val:ℚ))) =
-              ∑ j ∈ actual v, (W j:ℚ)/(Fintype.card (A j)-(W j:ℚ)) := by
-            rw [← sel]
-            exact Finset.sum_subtype _ (by simp) _
-          rw [sum]
-          exact inventory v
-        · have zero (z : (j : {j // j ∈ ext l u}) → A j.val) :
-              ¬(g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
-                safe ((cellEquiv (ext l) (stable l) u) z).val) := by
-            rintro ⟨hg,hs⟩
-            exact existsSafe ⟨_,((cellEquiv (ext l) (stable l) u) z).property,hg,hs⟩
-          have off (z : (j : {j // j ∈ ext l u}) → A j.val) :
-              (if g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
-                safe ((cellEquiv (ext l) (stable l) u) z).val ∧
-                ∃ j ∈ actual ((cellEquiv (ext l) (stable l) u) z).val,
-                  ((cellEquiv (ext l) (stable l) u) z).val j ∈
-                    (log (obs ((cellEquiv (ext l) (stable l) u) z).val)).flatMap (windows j)
-                then (1:ℚ) else 0) = 0 := by
-            split_ifs with h
-            · exact False.elim (zero z ⟨h.1,h.2.1⟩)
-            · rfl
-          simpa only [off,mean_const] using nonneg
+        exact cell_window_bound g l actual (ext l) (stable l)
+          (fun v hv => by rw [← hv]; exact agree v) safe obs
+          (fun v w hv hw hcell hs ht => blind v w (hv.trans hw.symm)
+            (by rwa [hv]) hs ht) log windows W budget range d nonneg inventory (representative (ext l) c)
       _ = d := by rw [← Finset.sum_mul,weights_sum (ext l) (stable l),one_mul]
 
 #print axioms cell_key
@@ -148,5 +158,6 @@ theorem selected_windows [∀ j, DecidableEq (A j)] {L I O : Type}
 #print axioms weights_sum
 #print axioms coordinate_mean
 #print axioms coordinate_window
+#print axioms cell_window_bound
 #print axioms selected_windows
 end AspisRR.Round151
