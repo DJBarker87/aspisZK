@@ -116,6 +116,89 @@ theorem transfer_one_observations10 (token src dst : solana_pubkey.Pubkey) (diff
     · rw [frame key hs hd]
       exact unchanged_transfer10 token src dst key 1 different hs hd (b key) domain
 
+def SourceCopy10 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports)
+    (base : account_write.AccountCopyV1) (headBytes : Array U8 64#usize) : account_write.AccountCopyV1 :=
+  PutData10 (InfoCopy10 cells lamports (a 4)) (TokenImage10 base token headBytes 0#u8).copied_data.deref
+
+def VaultCopy10 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports)
+    (base : account_write.AccountCopyV1) (headBytes : Array U8 64#usize) : account_write.AccountCopyV1 :=
+  PutData10 (InfoCopy10 cells lamports (a 6)) (TokenImage10 base token headBytes 1#u8).copied_data.deref
+
+def CpiAfter10 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (sourceHead vaultHead : Array U8 64#usize) : PhysicalAccountState :=
+  CopiesPost10 a (EntryState10 a cells lamports base)
+    (SourceCopy10 token a cells lamports base sourceHead) (VaultCopy10 token a cells lamports base vaultHead)
+
+def LaneAfter10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : PhysicalAccountState :=
+  Splice10 (a 1) 0#usize 768#usize (Array.to_slice (Chosen10 pool token a lane pageRoot).2.1)
+    (CpiAfter10 token a cells lamports base sourceHead vaultHead)
+
+def PageRootAfter10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : PhysicalAccountState :=
+  let append := (Chosen10 pool token a lane pageRoot).2.2
+  Splice10 (a 2) append.root_start append.root_end (Array.to_slice append.root_bytes)
+    (LaneAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot)
+
+def FinalAfter10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : PhysicalAccountState :=
+  let append := (Chosen10 pool token a lane pageRoot).2.2
+  Splice10 (a 2) append.filled_start append.filled_end (Array.to_slice append.filled_bytes)
+    (PageRootAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot)
+
+def WitnessRoot10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : Execution21 :=
+  let b := EntryState10 a cells lamports base
+  let c := CpiAfter10 token a cells lamports base sourceHead vaultHead
+  let w1 := LaneAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot
+  let w2 := PageRootAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot
+  let w3 := FinalAfter10 pool token a cells lamports base sourceHead vaultHead lane pageRoot
+  .call (EntryInstruction10 pool a) (EntrySlice10 a) [] b w3 true
+    (Body10 (Chosen10 pool token a lane pageRoot).1 (SettlementSlice10 a) [(a 5).key]
+      b c w1 w2 w3 (.atom b c))
+
+/-- Every antecedent of DepositLayer1Statement10 for this supplied execution,
+except the handler equation. This is expanded in the round record. -/
+def HypothesesExceptHandler10 (pool token : solana_pubkey.Pubkey)
+    (a : Fin 8 → solana_account_info.AccountInfo) (cells : PoolCellBytes)
+    (lamports : PoolCellLamports) (root : Execution21) : Prop :=
+  Fixed10 ∧ (EntryInstruction10 pool a).data.slice = OneData10 ∧
+  pool ≠ token ∧ Function.Injective (fun i => (a i).key) ∧
+  (a 1).owner = pool ∧ (a 2).owner = pool ∧
+  SamePageEntry10 root.pre (a 1).key 1 ∧
+  NonNative3 token (root.pre (a 6).key) ∧
+  AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cells ∧
+  AspisContracts.EntryData cells (EntrySlice10 a) root ∧
+  AspisContracts.EntryLamports lamports (EntrySlice10 a) root ∧
+  AspisContracts.EntryOwner (EntrySlice10 a) root ∧
+  AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone ∧
+  ReadMetadata10 cells lamports (EntrySlice10 a) ∧
+  AtSuccessfulSites10 pool token a OneData10 root ∧
+  vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token ∧
+  ReachedInvocation [root] 0 (EntryInstruction10 pool a) (EntrySlice10 a) root ∧
+  AspisContracts.RuntimeStackHeight.stackHeightAt (fun _ => processor.runtime_stack_height_v1)
+    [root] 0 (EntryInstruction10 pool a) (EntrySlice10 a) root (1#usize) ∧
+  solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok (1#usize) ∧
+  (1#usize) = 1#usize ∧ (1#usize) = 1#usize ∧ AllCallsSucceeded root
+
+/-- The positive write observations are supplied one by one, rather than
+assumed as a source-handler outcome. -/
+def WriteSuccesses10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) : Prop :=
+  let site := Chosen10 pool token a lane pageRoot
+  account_write.write_account_data_v1 (a 1) 0#usize 768#usize (Array.to_slice site.2.1) = .ok (.Ok ()) ∧
+  account_write.write_account_data_v1 (a 2) site.2.2.root_start site.2.2.root_end
+    (Array.to_slice site.2.2.root_bytes) = .ok (.Ok ()) ∧
+  account_write.write_account_data_v1 (a 2) site.2.2.filled_start site.2.2.filled_end
+    (Array.to_slice site.2.2.filled_bytes) = .ok (.Ok ())
+
 #print axioms chosen_sites10
 #print axioms chosen_wire10
 #print axioms amount_from_data10

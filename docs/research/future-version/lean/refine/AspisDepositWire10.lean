@@ -61,7 +61,9 @@ theorem exact_five10 (a : Fin 8 → solana_account_info.AccountInfo)
   simp [vault.exact_five_accounts,TokenSlice10,Slice.index_usize,Slice.len,eqRow,unique.eq_iff]
 
 theorem promote_one10 : core.convert.num.FromU64U32.from (1#u32) = 1#u64 := by rfl
-theorem encoded_one10 : core.num.U64.to_le_bytes (1#u64) = AmountArray10 (1#u8) := by rfl
+theorem encoded_one10 : core.num.U64.to_le_bytes (1#u64) = AmountArray10 (1#u8) := by
+  apply Array.ext
+  decide
 
 /-- No numeric effect is a premise. The instruction is classified from the
 actual source builder's successful return, with SDK meta constructors fixed. -/
@@ -83,14 +85,12 @@ theorem identity_wire_one10 (pool token : solana_pubkey.Pubkey)
   simp only [bind_ok,uncurry_apply_pair] at success
   simp [Array.index_usize,Array.make] at success
   rw [tokenId] at success
-  simp only [bind_ok,uncurry_apply_pair,metaRow.1,metaRow.2] at success
+  simp only [Aeneas.Std.lift,bind_ok,uncurry_apply_pair,metaRow.1,metaRow.2,
+    promote_one10,encoded_one10,vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT] at success
   accepted_steps success
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
-    simp_all only [Aeneas.Std.lift,Result.ok.injEq,promote_one10,encoded_one10,
-      vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT]
-    subst_vars
     refine ⟨rfl,?_⟩
     apply decode_built_one10
     · simp [alloc.slice.Slice.into_vec,Array.to_slice,Array.make,alloc.vec.Vec.val]
@@ -102,7 +102,8 @@ theorem identity_wire_one10 (pool token : solana_pubkey.Pubkey)
 theorem token_end10 : Usize.wrapping_add (3#usize) (5#usize) = 8#usize := by
   apply UScalar.eq_of_val_eq
   simp only [Usize.wrapping_add_val_eq,UScalar.ofNatCore_val_eq]
-  have bound : 8 < UScalar.size .Usize := by scalar_tac
+  have bound : 8 < UScalar.size .Usize := by
+    cases System.Platform.numBits_eq <;> simp [UScalar.size,*]
   exact Nat.mod_eq_of_lt bound
 
 theorem token_suffix10 (a : Fin 8 → solana_account_info.AccountInfo) :
