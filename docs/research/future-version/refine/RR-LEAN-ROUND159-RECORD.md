@@ -28,7 +28,7 @@ adversary query, cache hit, early exit and adaptive continuation.
 Round56.Collision is definitionally the existing Coll on the observation's
 run projection (AspisRR56SemanticEvents.lean:147). Round56.collision_actual
 (:152) identifies it pointwise with eval H (erase T).
-Round154.materialized_score (AspisRR154Mass.lean:69) transports every score
+Round154.materialized_score (AspisRR154Mass.lean:65) transports every score
 of that projection under the same lazyMean; collision_log_law applies it.
 Neither acceptance conditioning nor an event inclusion replaces this equality.
 
@@ -202,3 +202,5 @@ attachments, MissingLabelSHA2 routing, FreshKS estimate and simulator-to-real
 step. Next deliverable: a remaining event target on this same END experiment.
 
 Status: target not yet established.
+
+landing check exits 0
