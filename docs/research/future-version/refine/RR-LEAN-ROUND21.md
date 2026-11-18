@@ -8059,3 +8059,40 @@ Round 141 ONE deliverable: the repaired first-touch statement against the progra
 extra excluded event, carriers of both kinds, and round 140's honest program (extended with a seed) as the joint
 satisfier.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 141: the fresh Hit term is proved (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 8/8 clean in X20; every committed source hash is in the receipts (checked by the lead).
+Statements read in full by the lead: Coverage, SameRest, AddressOnly, first_touch_hit_alias, fresh_hit_bound,
+joint_satisfier, and the three violators. What is established, all MODEL theorems in the fresh experiment:
+- first_touch_hit_alias (AspisRR141Programmed.lean, sha256 6d3918b6a787869c34afd4691301140c0a62bb0e24d5df73014646b3293d758f):
+  for every tape and adaptive suffix, the run against the completed cache equals the run against programmed, or the
+  programmed run touches Hidden, or Alias. Only premise: Coverage (every determined address is a non-shared actual
+  read with det's value).
+- fresh_hit_bound (AspisRR141FreshHit.lean, sha256 3ac71210528b1decd0774708ca9f79f7a86f2d9106d120332d23136f21382375):
+  Hit-against-programmed has mass at most W*B/(|A|-W) for W < |A|. Premises: a normalised weight on the rest; a
+  placement of one uniform block into coin and tape carrier positions that changes nothing else; AddressOnly for
+  every rest; every Hidden address has a window containing a block coordinate; the programmed suffix names at most W
+  windows. Blindness of the suffix is DERIVED inside the proof, not assumed. No premise mentions Hit or a probability.
+- joint_satisfier (AspisRR141JointEvidence.lean, sha256 768a1a1250aa269b22fad17c71504fb9af50c47771c11bc6d3fb0da1bf057c58):
+  one seeded five-read program satisfies all premises at once, under the actual causal law (joint_sampling_law),
+  with Hit mass exactly 1/8 for a suffix that asks a label-source address, against a bound of 3/7. Round 140's
+  colliding tape is an Alias case and its two leakage masses are both zero against programmed.
+- violators with masses: a det naming an unread address breaks Coverage (difference mass 1); publishing a label
+  breaks AddressOnly (Hit mass 1 against 1/3); a public constant source address breaks the window map (1 against 1/7).
+Limits the lead records:
+- nothing here is in the actual memoised game, and the round-133/138 constants are not attached. The fixture's
+  alphabets have 4 or 8 elements: the masses show the statements are exercised, not how large the terms are;
+- B counts independent carrier coordinates (a seed, hidden labels, AND hidden answers that occur in a later Hidden
+  address). Whether round 138's B has that meaning for the real tree is an attachment question, open;
+- every non-shared ask still renews. Alias therefore contains every intentional honest reread;
+- some receipt command labels are descriptive strings, not revisions; the collector matches hashes to git blobs.
+Obligation 12 stays OPEN. What it still needs, in the lead's reading: the transfer from the actual memoised game to the
+fresh experiment (the privacy lead's hop01 in its prefix-retaining form and hop12 off Alias or PreAny, with cache-mode
+rereads separated from renewals); the Alias and PreAny bounds on that same space; and the attachment of windows, B
+and W to the real program. The general exact hop to an ideal publication kernel may not be needed for obligation 12
+at all, since obligation 12 bounds events of the actual game; round 142 is asked to settle that from the obligation's
+own statement before any work on it.
+Round 142 ONE deliverable: the pointwise coupling of the cached interpreter and the fresh interpreter off Alias or
+PreAny, with intentional rereads in cache mode.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
