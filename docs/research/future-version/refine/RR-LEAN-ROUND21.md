@@ -8275,3 +8275,136 @@ should not change. Round 148 does that, and its acceptance test is that round 14
 carriers and the re-read of the opened leaf) satisfies the whole premise conjunction.
 Still open after that: bounds on Alias and PreAny; attachment. Obligation 12 stays OPEN.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 148: the actual-game bound now has a premise a real-shaped program satisfies (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 8/8 clean in X20; the landing check passes, identifiers none.
+Read in full by the lead: AddressOnlyOffAlias, the statement of actual_hidden_bound in its round-148 form,
+joint_satisfier, and the import and namespace lines of the fixture files.
+- AddressOnlyOffAlias (AspisRR148OffAlias.lean): the invariances of round 147's AddressOnly (publication, ask count,
+  shared classification, non-carrier logged answers, sequence of modes) are required only between equal-rest
+  tapes on NEITHER of which the fresh run raises Alias, where Alias is round 146's event, the same one that is the
+  first disjunct of Bad in the bound. A second clause requires every designated tape carrier to be a slot the run
+  actually consumes, never a discarded one.
+- actual_hidden_bound and the two-alphabet form (AspisRR148Bounds.lean, sha256
+  8645c2e1a49b70bd0091e5c5bc4df8d2be71b977de2255d50fd30a6ac6f08ef7) have the SAME conclusion as in round 147:
+  actual-game mass of "the suffix asks a Hidden address" <= W*B/(|A|-W) + fresh mass of (Alias or PreAny), one
+  union term. Round 147's theorem is the special case (addressOnly_implies_offAlias).
+- The acceptance test is met. The satisfier (Round148.Original.joint_satisfier) is stated about round 147's ORIGINAL
+  fixture: the files import AspisRR147FixtureObstruction and open Round147.Original, and that file is unchanged
+  since the round-147 review (checked by the lead with git). Hidden carriers: the seed, a hidden label and a hidden
+  leaf answer; a CACHE re-read of the opened leaf. All premises hold together: Valid, Bounded, Coverage,
+  AddressOnlyOffAlias, SameRest, the window map, the budget, the range. Masses: actual 1/8; Bad 11/32; bound
+  3/7 + 11/32 = 173/224. The tape with equal labels is an Alias tape (equal_labels_alias), and the fixture fails
+  round 147's stronger premise (strict_weakening), so the weakening is real.
+- Violators: publishing a label, a mode chosen from a carrier, a public constant source address, a det naming an
+  unread address, and a new one, publishing a hidden leaf answer on non-aliasing tapes, each still violate a
+  premise or the bound.
+What this is: a MODEL theorem about the actual memoised game for abstract moded programs, whose premise
+conjunction is now shown satisfiable by a program with hidden tape carriers and a re-read. It is not yet a
+statement about the Aspis prover: nothing is attached, and the union term Alias or PreAny is unbounded.
+Obligation 12 stays OPEN. Remaining: (iii) a bound on Alias or PreAny in the fresh game; (iv) attachment to the real
+honest call (the privacy lead's composed program and classification, the finite-support reduction, windows, B, W,
+the non-zero seed alphabet, the attempt budget).
+Round 149 ONE deliverable: (iii).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 149: the union term is bounded; and two mismatches found by the attachment pass (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 7/7 clean in X20; the landing check passes, identifiers none.
+Read in full by the lead: Space, AnswerGraph, CoinGraph, answerEq, coinEq, AnswerErased, CoinErased, Addressing,
+bad_bound, the conclusion of actual_hidden_two_kind_bound in its round-149 form, and the fixture's statement list.
+- Addressing (AspisRR149Addressing.lean, sha256 a367f913c73d7e79d9ba0e6572371782d9e03e73e1bef6d384d796bd59723b0d) is a
+  finite cover certificate: whenever Alias holds, one of finitely many listed equations holds, each saying that one
+  tape coordinate (or one coin) equals a function of the OTHER coordinates; likewise for PreAny. "A function of the
+  other coordinates" is checked structurally (Erased), not assumed as independence. The prefix is evaluated against
+  the baseline alone, so its whole log survives a change of tape or coins.
+- bad_bound: on the same sample space and with the same averaging as the union term of round 148, the mass of
+  Alias or PreAny is at most (PA + QA)/|A| + (PK + QK)/|K|, where PA and PK count the listed collision equations
+  and QA and QK the listed prefix incidences, per alphabet.
+- The composed bound (AspisRR149Bounds.lean, sha256 3f178d75bf6d4a7a9b4399bce0a78d73ef1b0a20ae8349014e555b196cc42a05):
+  actual-game mass of "the suffix asks a Hidden address" <= W1*B1/(|A|-W1) + W2*B2/(|K|-W2)
+  + (PA + QA)/|A| + (PK + QK)/|K|. Every term is explicit; no bare probability remains.
+- The original fixture satisfies the condition with ONE collidable pair and TWO prefix incidences, listed
+  (pair_list, incidence_list): exact Bad mass 11/32 against 3/8, and the composed bound 45/56, below 1 on an
+  8-element alphabet. Mass-one violators compiled.
+This completes the ABSTRACT argument for obligation 12: a model theorem for moded programs with every term explicit.
+It is NOT yet a statement about the Aspis prover, and the privacy lead's attachment pass (its branch
+codex/pv-compose-20261118, AttachStatement16.lean, typed against rounds 146 to 148 by reference) has found two places
+where round 148's premises do not fit the pinned client. Both are faults of the premises; the program follows the
+Rust.
+1. A chained transcript answer both steers continuation (a refusal guard reads a challenge derived from it) and is
+   the only hidden coordinate of the next transcript address. As a carrier it breaks the ask-count invariance; as
+   rest it breaks the window map. No Alias is involved.
+2. The consumption clause quantifies over all runs, but the client exits early by value, so a slot after the first
+   possible exit is unconsumed on some run; and which salts are hidden depends on the query positions, which are
+   transcript answers, while the carrier slots are fixed globally.
+Round 150 ONE deliverable: restate the Hit side for these: (a) a proved guessing lemma for a view that depends on
+the block only through a path class with at most P values, with factor P; (b) the address-only invariance required
+only within a path class; (c) the consumption clause per class and the hidden set selected by the rest. The two
+smallest fragments the privacy lead gave are required acceptance fixtures beside the original one.
+Obligation 12 stays OPEN. Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 150 (partial): path classes proved; one-step stability is false for a hidden-to-revealed switch (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. 9/9 clean in X20; the landing check passes, identifiers none.
+Read in full by the lead: adaptive_guessing_class, AddressOnlyWithin, the record's account of Stable, the
+stability counterexample and its correction.
+Proved:
+- adaptive_guessing_class (AspisRR150Guessing.lean, sha256 dcf9f3d1245747e39b8e736ff058ddf69cf12076e5cf410bac3f1643899128de):
+  if the guesser's choices depend on the block only through a class g x v, and for every rest x the classes
+  reachable by changing the block number at most P, the hit mass is at most P * W*B/(|A|-W). Two-alphabet form
+  too. No information-theoretic hypothesis; P is a count.
+- AddressOnlyWithin (AspisRR150Path.lean, sha256 ad9c6dc125a5c2ff369e9408052738d612f1ae4ea1dbb0effc37338820032019): the
+  invariances are required only between equal-rest, non-aliasing tapes of the same class, with carrier coins and
+  slots depending on the rest and the class; the path shape is among the conclusions within a class, and the
+  consumption clause is per class. fresh_hit_bound and its two-alphabet form on that premise, factor P on the Hit
+  term. Round 148's premise is the special case (offAlias_within).
+- Fixture (i), the first fragment from the attachment pass (an answer that steers continuation and is the only
+  hidden coordinate of the next address): whole premise conjunction, exact mass 1/8 against 4/7.
+- Stable selection (AspisRR150Stable.lean, sha256 7928ef717fdab0a44713a7c7ced8dec8460d83841b870ee1bd4b87e3a3a6215d):
+  for a selection that changing a selected value never changes, the sample space splits into cells that are full
+  products over the selected coordinates (cell_sampling, cell_weighted_sampling). Proved from the product law.
+A correction the round found, which the lead and the privacy lead both had wrong: the one-step stable form does NOT
+cover the fifth fragment. There the answer t is selected in the stopping class; changing t's value moves the run to
+the continuing class, where t is published and a salt is selected instead (switch_not_stable). A class-local
+stability with full product uniformity claimed would be false (stopping_cell_masses: conditional mass 0 where a
+uniform coordinate has 1/4). The corrected form is proved: one globally stable selector EXTENSION per class,
+agreeing with the actual selection on its class, with the class indicator kept inside the product
+(class_restricted_sampling, class_restricted_le).
+NOT done, owed to round 151: the integration of the per-class stable extensions with the class count and with
+B = the largest actual hidden inventory; the actual-game and composed bounds in this form; fixtures (ii), (iii)
+and (v) as whole-conjunction satisfiers.
+Obligation 12 stays OPEN. Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 151: the path-class form is complete as a model result (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 14/14 clean in X20; the landing check passes, identifiers none. Read in full by the lead: PathCertificate,
+composed_hidden_two_kind_bound and actual_hidden_maximum_bound (AspisRR151Bounds.lean, sha256
+977f8e1b6f9bfed06f71edd9a24bfc9ec77fe024d5ac283ee27d7f89e7cd783b), the record's account of where P enters, and the definition of each fixture.
+The statement of record for obligation 12 at model level is now composed_hidden_two_kind_bound:
+  actual-game mass of "the suffix asks a Hidden address"
+    <= P * (W1*B1/(|A|-W1) + W2*B2/(|K|-W2)) + (|PA|+|QA|)/|A| + (|PK|+|QK|)/|K|
+under PathCertificate (bounded, valid, coverage; at most P classes reachable per rest; one globally stable selector
+extension per class agreeing with the actual hidden selection on its class; the within-class address-only
+invariances; every Hidden address covered by a window of a selected coordinate; the suffix's window count per
+coordinate at most W, W below the alphabet size), caps B1, B2 on the ACTUAL selected inventory, and round 149's
+Addressing cover for the Alias-or-PreAny union. actual_hidden_maximum_bound takes B1, B2 as the maxima of the
+actual inventory. Rounds 148 and 149 are the case P = 1 with a constant selection (constant_certificate).
+P enters ONCE: the only source is the sum over reachable classes (Round150.class_sum_bound); the representative
+and the window estimate sit inside that same sum, so there is no second factor for the selection split. The
+factor is on the Hit term only; the union term is unscaled.
+Fixtures, each the whole premise conjunction with exact actual-game mass: (ii) 3/16 against 2/3; (iii) 3/16
+against 2/3, with a proof that changing the rest alone or the answer alone changes the class; (v) 3/16 against 2/3;
+(i) restated in the actual game, 1/8 against 4/7; the original round-147 fixture through the new theorem, 1/8
+against 45/56. Compared by the lead with the fragments as the attachment pass described them: (ii), (iii) and (v)
+keep the described control flow and hidden sets; each ADDS an upstream seed and seeded salt sources (so the salt
+is a tape answer at a seed-derived address, as in the real call) and none removes a step. Violators against the
+final certificate: under-declared P; a publication depending on a selected carrier within a class (mass 1 against
+1/7); a selected slot discarded on its class; an extension disagreeing with the actual hidden set (mass 3/4).
+What this does NOT establish: anything about the real prover. PathCertificate and Addressing for the composed
+honest call are attachment obligations: the class map and a PROVED bound on reachable classes, the per-class
+selector extensions, the within-class invariances (which need "no guard reads a salt, label or leaf digest" for
+the instance), the window map and its budget, and the cover of collidable pairs. No figure is formed.
+Obligation 12 stays OPEN until attachment. Status: target not yet established. Redirect resistance of observed
+proofs: not established.

@@ -1,0 +1,654 @@
+[
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Audit.lean",
+    "source_sha256": "8d5ee3ef38c6cb3043d8ad79fcf6d1aa517c819a9b99ccb452d734976d5d90a9",
+    "git_revision": "3f0472f946c110fb0d4855ef45a97ff58c8b9d19",
+    "attempt": "rr-r148-audit-1",
+    "exit": 0,
+    "wall_time": "0:02.32",
+    "peak_RSS_KiB": 1926876,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.addressOnly_implies_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.fresh_hit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.two_kind_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_two_kind_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.strict_weakening' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.equal_labels_alias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.joint_satisfier' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.publishing_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.mode_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_mass' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_other' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round147.Violators.unread_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round147.Violators.public_map' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round147.Violators.public_mass' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round147.Violators.publishing_mass' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round147.Violators.mode_mass' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Bounds.lean",
+    "source_sha256": "64390790ad8a76cc3464f546a98521185241fa03109ac4a6558c3df26af580c9",
+    "git_revision": "5598e984547ef24d992ecab33fbafd9a357b2f35",
+    "attempt": "rr-r148-bounds-1",
+    "exit": 1,
+    "wall_time": "0:00.23",
+    "peak_RSS_KiB": 202840,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Bounds.lean",
+    "source_sha256": "50439ba34015352b5c4ae75d24eea6d54f5a7350f002bc98104d1f5e516a1bd8",
+    "git_revision": "4194ae74d5e08c33ff620782ba2fb523d0e6a2fe",
+    "attempt": "rr-r148-bounds-2",
+    "exit": 1,
+    "wall_time": "0:03.03",
+    "peak_RSS_KiB": 1925640,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.placement_law' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_two_kind_bound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Bounds.lean",
+    "source_sha256": "8645c2e1a49b70bd0091e5c5bc4df8d2be71b977de2255d50fd30a6ac6f08ef7",
+    "git_revision": "cffb3a83032b278e8f8a342c9f2357070935db88",
+    "attempt": "rr-r148-bounds-3",
+    "exit": 0,
+    "wall_time": "0:03.00",
+    "peak_RSS_KiB": 1938076,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.placement_law' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_two_kind_bound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Fixture.lean",
+    "source_sha256": "4b9a0f6eef537d4af2ca95dfe7c6da101d0cfc5f6b00ea87561f34a12ba5a6d8",
+    "git_revision": "b7cdd81194de0f12d6869966704d5783d3fea2be",
+    "attempt": "rr-r148-fixture-1",
+    "exit": 0,
+    "wall_time": "0:03.65",
+    "peak_RSS_KiB": 1951964,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.Original.alias_formula' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.address_only_off_alias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.equal_labels_alias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.strict_weakening' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Hit.lean",
+    "source_sha256": "3721cea0e64b3dfaa8dbe4194c7425f84b8e69fdaaf50c4864edcce27d87d1d6",
+    "git_revision": "29d2e2109d7d5b68348a1171870433ceeb405a8b",
+    "attempt": "rr-r148-hit-1",
+    "exit": 1,
+    "wall_time": "0:02.86",
+    "peak_RSS_KiB": 1931984,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.fresh_hit_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.two_kind_window_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Hit.lean",
+    "source_sha256": "54749d06ae3de8eb4136c5f5a21fbdc86af912d2f3fb0c6e5a849c93ee32ba82",
+    "git_revision": "5598e984547ef24d992ecab33fbafd9a357b2f35",
+    "attempt": "rr-r148-hit-2",
+    "exit": 1,
+    "wall_time": "0:04.02",
+    "peak_RSS_KiB": 1931824,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.fresh_hit_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.two_kind_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Hit.lean",
+    "source_sha256": "2767506258705d9f971b47b728e83ccabf1fa8c8d327fe7de473113b56d1587a",
+    "git_revision": "b7cdd81194de0f12d6869966704d5783d3fea2be",
+    "attempt": "rr-r148-hit-3",
+    "exit": 0,
+    "wall_time": "0:03.66",
+    "peak_RSS_KiB": 1941724,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.fresh_hit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.two_kind_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Joint.lean",
+    "source_sha256": "fd50926b3a296c8f02d02f2fdaf5cf5ae1e55768059b16bb919047951fd2ff33",
+    "git_revision": "40940e737845b1243e553e36433f94aef4eb45de",
+    "attempt": "rr-r148-joint-1",
+    "exit": 0,
+    "wall_time": "0:27.60",
+    "peak_RSS_KiB": 2007864,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.Original.sampling_law' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.bound_instance' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.actual_score' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.actual_mass' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.bad_formula' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.bad_mass' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Original.joint_satisfier' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148OffAlias.lean",
+    "source_sha256": "9031658da380fd32b37980a12abf03a290e7af96c6c60bc52d5b7233f76b75e8",
+    "git_revision": "29d2e2109d7d5b68348a1171870433ceeb405a8b",
+    "attempt": "rr-r148-offalias-1",
+    "exit": 0,
+    "wall_time": "0:02.47",
+    "peak_RSS_KiB": 1930424,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.addressOnly_implies_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.representative_safe' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148OffAlias.lean",
+    "source_sha256": "d66adbdb9249e576ade7d8a2ecf3064f8a447d3d4c256650356f37b4866c992e",
+    "git_revision": "b042af356a5c16d2a82d7d0b5dc420c6735ead1d",
+    "attempt": "rr-r148-offalias-2",
+    "exit": 0,
+    "wall_time": "0:02.36",
+    "peak_RSS_KiB": 1930240,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.addressOnly_implies_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.representative_safe' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Transfer.lean",
+    "source_sha256": "6c8717bb489ac981637ecf3159c4090f3588eb97f8e5a9921ab6ba841024f8cd",
+    "git_revision": "5598e984547ef24d992ecab33fbafd9a357b2f35",
+    "attempt": "rr-r148-transfer-1",
+    "exit": 1,
+    "wall_time": "0:02.38",
+    "peak_RSS_KiB": 1926024,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.cached_hidden_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_transfer' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Transfer.lean",
+    "source_sha256": "3794611cc374e774d64854b9d850cec78f2e5690c4eeadcc6dcdcd98fa4b499f",
+    "git_revision": "40940e737845b1243e553e36433f94aef4eb45de",
+    "attempt": "rr-r148-transfer-2",
+    "exit": 1,
+    "wall_time": "0:03.65",
+    "peak_RSS_KiB": 1926044,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.cached_hidden_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_transfer' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Transfer.lean",
+    "source_sha256": "6095827cc03b2bc59804bab76b551a3a8a9b16ebaaee88611cbd5679eb107322",
+    "git_revision": "4194ae74d5e08c33ff620782ba2fb523d0e6a2fe",
+    "attempt": "rr-r148-transfer-3",
+    "exit": 0,
+    "wall_time": "0:03.21",
+    "peak_RSS_KiB": 1936020,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.cached_hidden_le' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.actual_hidden_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Violators.lean",
+    "source_sha256": "6741ee71294292ed46585bb0518149c6dbd0b5a22ab7729168539024adf1b84a",
+    "git_revision": "40940e737845b1243e553e36433f94aef4eb45de",
+    "attempt": "rr-r148-violators-1",
+    "exit": 1,
+    "wall_time": "0:03.16",
+    "peak_RSS_KiB": 1936608,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.Violators.publishing_safe' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.publishing_offAlias' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.mode_safe' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.mode_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_mass' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_other' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Violators.lean",
+    "source_sha256": "5559eb73b38e97e9862f77778cd956665f1b039897400ccbcf7a26b424c63e8c",
+    "git_revision": "2ba8449122fd2b849c7a45e2d262866dd79a4a0d",
+    "attempt": "rr-r148-violators-2",
+    "exit": 1,
+    "wall_time": "0:01.91",
+    "peak_RSS_KiB": 1935120,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.Violators.publishing_safe' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.publishing_offAlias' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.mode_safe' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.mode_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_mass' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_other' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  },
+  {
+    "module": "docs/research/future-version/lean/refine/AspisRR148Violators.lean",
+    "source_sha256": "3e1b4152522cf5b56e0a0d999d434190711e122f3ee5ad5971f1e55df1ce39ad",
+    "git_revision": "b042af356a5c16d2a82d7d0b5dc420c6735ead1d",
+    "attempt": "rr-r148-violators-3",
+    "exit": 0,
+    "wall_time": "0:03.22",
+    "peak_RSS_KiB": 1947792,
+    "swap": 0,
+    "cgroup_cap": {
+      "MemoryHigh": 6442450944,
+      "MemoryMax": 8589934592,
+      "MemorySwapMax": 0
+    },
+    "axioms": [
+      "'AspisRR.Round148.Violators.publishing_safe' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.publishing_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.mode_safe' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.mode_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leak_run' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leak_safe' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_offAlias' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_mass' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'AspisRR.Round148.Violators.leaf_answer_other' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "LEAN_PATH": [
+      "objs-x20",
+      "../../p0/rebuild-x20/round8/out",
+      "../../p0/rebuild-x20/round7/bound/out",
+      "../../p0/rebuild-x20/round6/bound/out",
+      "../../x20/joint/out",
+      "../../x20/aeneas-objs",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean",
+      "../../x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean"
+    ],
+    "path_list_sha256": "42bbb249e1a89688914bf9005ad111edc47372fbec5079cfe820fb48b7160614"
+  }
+]
