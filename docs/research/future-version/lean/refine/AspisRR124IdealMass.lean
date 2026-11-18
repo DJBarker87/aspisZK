@@ -33,10 +33,12 @@ theorem pair_mass {n : Nat} (i j : Fin n) (ne : i ≠ j) :
     · intro ne; exact False.elim (ne rfl)
     · intro _
       simp only [Fin.cons_zero,Fin.cons_succ]
+      trace_state
       simp_rw [Round123.mean_coordinate j]
       simp [mean,card]
     · intro _
       simp only [Fin.cons_zero,Fin.cons_succ]
+      trace_state
       simp_rw [Round123.mean_coordinate i]
       simp [mean,card]
     · intro ne
@@ -71,6 +73,7 @@ theorem birthday (n : Nat) :
   have each : ∀ p : Pair n,
       mean (fun salt : Fin n → State => if salt p.val.1 = salt p.val.2 then (1:ℚ) else 0) =
         1/(2:ℚ)^256 := fun p => pair_mass _ _ (ne_of_lt p.property)
+  trace_state
   simp_rw [each]
   simp [pair_count,div_eq_mul_inv]
 
@@ -79,7 +82,7 @@ arbitrary variable-length payloads. Equality of salts alone is not sufficient. -
 theorem address_salt (l m : Leaf) (eq : l.address = m.address) : l.salt = m.salt := by
   have suffix (l : Leaf) : Round123.seedSuffix l.address = bytes l.salt := by
     simp [Round123.seedSuffix,Leaf.address,AspisRR.Fixed.saltedLeafAddress,
-      List.append_assoc,bytes_length,List.drop_append]
+      AspisR1.BinMerkle32Leaf.leafInput,List.append_assoc,bytes_length,List.drop_append]
   exact AspisRR.ReadScope.bytes_injective (by
     rw [← suffix l,← suffix m,eq])
 
