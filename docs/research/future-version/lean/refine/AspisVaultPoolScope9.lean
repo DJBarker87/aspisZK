@@ -1,4 +1,5 @@
 import AspisVaultPhysicalTeeth7
+import AspisVaultPhysicalFlowTeeth7
 
 /-! Round 9 preflight. Token bodies are complete Execution21 subtrees, but
 Nested4 and the four guarded predicates summarize Token calls without descent.+Keep the full-tree and summarized-tree statements visibly different. -/
@@ -91,8 +92,8 @@ theorem token_body_counterexample9
     (token_byte_amount3 _ token (2#u8)).1.2.1
   have effect : RawEffect3 (.transfer src key 1) key (b key) (a key) := by
     apply byte_transfer6 _ _ _ _ sk
-    · simp [movement3,sk,Ne.symm sk]
-    · simp [movement3,sk,Ne.symm sk]
+    · simp [movement3,sk]
+    · simp [movement3,sk]
   have decode (anc : List solana_pubkey.Pubkey) :
       instructionOp3 (transferOne2 token src mint key authority,anc) = some (.transfer src key 1) :=
     transfer_one_decodes2 token src mint key authority
@@ -102,10 +103,10 @@ theorem token_body_counterexample9
       simp only [committed6,List.mem_singleton] at hr
       subst r
       refine ⟨rfl,?_,?_,?_,?_,?_⟩
-      · simp [root,tokenCall,call7,plainIx6,Endpoints4,pt,transferOne2,
+      · simp [call7,plainIx6,Endpoints4,pt,transferOne2,
           Execution21.pre,Execution21.post]
-      · simp [root,tokenCall,call7,plainIx6,Frames4,pt,transferOne2]
-      · simp [root,tokenCall,call7,plainIx6,Nested4,pt,Ne.symm pt,transferOne2]
+      · simp [call7,plainIx6,Frames4,pt,transferOne2]
+      · simp [call7,plainIx6,Nested4,pt,Ne.symm pt,transferOne2]
       · change (_ → _ → _) ∧ (_ → _ → _ → _)
         refine ⟨fun hp _ => False.elim (pt hp),fun _ _ _ => ?_⟩
         change (_ → _ → _) ∧ (_ → _ → _ → _)
@@ -127,7 +128,30 @@ theorem token_body_counterexample9
   · intro top
     have bad := top.2.2.1 rfl
     have lengths := congrArg List.length bad
-    simp [root,tokenCall,child,call7,plainIx6,transferOne2] at lengths
+    simp [plainIx6,transferOne2] at lengths
+
+/-- A nonvacuous refutation of the literal full-tree claim, relative only to
+the adopted argument-determined SDK byte contract providing distinct keys. -/
+theorem full_tree_claim_fails9
+    (sdk : AspisContracts.SdkTypeModels.poolPubkeyBytes) :
+    ¬ (∀ (pool token key : solana_pubkey.Pubkey)
+      (t : ObservedTransaction13) (rss : List (List Receipt1)),
+      PhysicalTransaction pool token key t rss → t.1.committed = true →
+      ∀ e ∈ t.1.instructions, AllPoolScopesTop9 pool [] e) := by
+  obtain ⟨ks,inj,_⟩ := keys_of_arrays6 keyArrays6 key_arrays_distinct6 sdk
+  have pt : ks 0 ≠ ks 1 := by
+    intro h
+    have bad := congrArg Fin.val (inj h)
+    norm_num at bad
+  have sk : ks 2 ≠ ks 4 := by
+    intro h
+    have bad := congrArg Fin.val (inj h)
+    norm_num at bad
+  have counter := token_body_counterexample9 (ks 0) (ks 1) (ks 2) (ks 3) (ks 4) (ks 5)
+    pt sk emptyInfos6 emptyInfos6 emptyInfos6
+  dsimp only at counter
+  intro claim
+  exact counter.2 (claim _ _ _ _ _ counter.1 rfl _ (by simp [committed6]))
 
 /-- Remove only Nested4: a committed foreign root has a successful Pool child.
 All other PhysicalTransaction clauses remain, including item 9. -/
@@ -187,6 +211,7 @@ theorem without_all_success9 (pool token foreign key : solana_pubkey.Pubkey)
 #print axioms guarded_top9
 #print axioms committed_guarded_top9
 #print axioms token_body_counterexample9
+#print axioms full_tree_claim_fails9
 #print axioms without_nested9
 #print axioms without_all_success9
 end AspisRefine.BorrowFix9
