@@ -52,22 +52,24 @@ theorem valid_index (p : Core.Code I A O) (seen : I → Prop) (j t : Nat) :
     Core.Valid p seen j ↔ Core.Valid p seen t := by
   induction p generalizing seen j t with
   | done o => rfl
-  | ask mode i k ih => cases mode <;> simp only [Core.Valid] <;>
-      simp_rw [ih (seen := seen) (t := t+1), ih (seen := fun x => x = i ∨ seen x) (t := t+1)]
+  | ask mode i k ih =>
+    cases mode with
+    | cache => exact and_congr_right (fun _ => forall_congr' (fun a => ih a seen (j+1) (t+1)))
+    | renew => exact forall_congr' (fun a => ih a (fun x => x = i ∨ seen x) (j+1) (t+1))
 
-@[simp] theorem valid_done (o : O) (seen : I → Prop) : Valid (.done o) seen := trivial
+@[simp] theorem valid_done (o : O) (seen : I → Prop) : Valid (.done o : Code I A O) seen := trivial
 @[simp] theorem valid_cache (i : I) (k : A → Code I A O) (seen : I → Prop) :
     Valid (.ask .cache i k) seen ↔ seen i ∧ ∀ a, Valid (k a) seen := by
-  simp only [Valid,lower,Core.Valid]; simp_rw [valid_index (j := 1) (t := 0)]; rfl
+  simp only [Valid,lower,Core.Valid]; simp_rw [valid_index (j := 1) (t := 0)]
 @[simp] theorem valid_renew (i : I) (k : A → Code I A O) (seen : I → Prop) :
     Valid (.ask .renew i k) seen ↔ ∀ a, Valid (k a) (fun x => x = i ∨ seen x) := by
-  simp only [Valid,lower,Core.Valid]; simp_rw [valid_index (j := 1) (t := 0)]; rfl
+  simp only [Valid,lower,Core.Valid]; simp_rw [valid_index (j := 1) (t := 0)]
 @[simp] theorem valid_memo (i : I) (k : A → Code I A O) (seen : I → Prop) :
     Valid (.ask .memo i k) seen ↔
       if seen i then ∀ a, Valid (k a) seen
       else ∀ a, Valid (k a) (fun x => x = i ∨ seen x) := by
-  by_cases h : seen i <;> simp only [Valid,lower,h,ite_true,ite_false,Core.Valid];
-    simp_rw [valid_index (j := 1) (t := 0)]; simp [h]
+  by_cases h : seen i <;> simp only [Valid,lower,h,ite_true,ite_false,Core.Valid] <;>
+    simp_rw [valid_index (j := 1) (t := 0)] <;> simp [h]
 
 abbrev emptyCode (p : Code I A O) := lower p (fun _ => False)
 def fresh (S : I → Prop) (H : I → A) (D : Table I A) (u : Nat → A) (p : Code I A O) :=
