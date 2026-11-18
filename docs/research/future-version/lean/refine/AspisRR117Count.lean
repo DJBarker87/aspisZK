@@ -31,7 +31,8 @@ theorem origin_accounting (xs : List Round72.QueryCut) :
   | nil => exact Nat.le_refl 0
   | cons f xs ih =>
     by_cases gate : Round116.Gate (Round105.prefixOfCut f)
-    · obtain ⟨s,selected,earliest,origin⟩ := gate
+    · have origin := gate
+      obtain ⟨s,selected,earliest,origin⟩ := origin
       change Round115.OriginGate f.origin at origin
       cases ho : f.origin <;>
         simp_all [gateCount,verifierCount,List.filter,Round115.OriginGate] <;> omega
@@ -53,7 +54,7 @@ theorem operational_paid_accounting {Seed : Type} (H : Bytes → State)
       Q_H + Q_S + verifierCount (Round72.cuts H T [] []) := by
   intro T hashBudget samplerTotal
   have paid := Round72.operational_count H sample code nc pc adv D AspisR33.dV_aspisR33
-  simp only [Round72.family,Finset.card_range] at paid
+  change (Round72.paid H T).length + 1 = (eval H (erase T)).2.1.hashCalls + 1 at paid
   have advEq : ((Round72.cuts H T [] []).filter
       (fun f => f.origin = .adversary)).length = (eval H (erase T)).2.1.hashCalls := by
     change (Round72.paid H T).length = _
