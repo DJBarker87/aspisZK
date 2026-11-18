@@ -54,9 +54,13 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash2
   unfold history.validate_root_page_bytes_loop
   rw [loop.eq_1]
   dsimp only
-  rw [b0,bind_ok,loop.eq_1]
+  rw [b0,bind_ok]
   dsimp only
-  rw [b1,bind_ok,loop.eq_1]
+  rw [loop.eq_1]
+  dsimp only
+  rw [b1,bind_ok]
+  dsimp only
+  rw [loop.eq_1]
   dsimp only
   simp only [history.validate_root_page_bytes_loop.body,cast_two3,
     show ¬(2#usize < 2#usize) from by scalar_tac,ite_false,lift,bind_ok]
