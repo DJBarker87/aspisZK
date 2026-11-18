@@ -110,8 +110,11 @@ theorem birthday (n : Nat) :
     rw [card]
     norm_cast
   have h := birthday_generic (A := State) n
-  rw [den] at h
-  exact h
+  trace_state
+  calc
+    _ = mean (fun salt : Fin n → State => if ∃ i j, i < j ∧ salt i = salt j then (1:ℚ) else 0) := rfl
+    _ ≤ (Nat.choose n 2 : ℚ)/(Fintype.card State : ℚ) := h
+    _ = _ := by rw [den]
 
 /-- Exact address equality implies equal last-32-byte salts, even with
 arbitrary variable-length payloads. Equality of salts alone is not sufficient. -/
@@ -145,13 +148,13 @@ theorem exact_address_birthday {n : Nat}
 
 /-- A tree is explicit inventory data, independent of the leaf's tag. -/
 def SaveInventory {n : Nat} (z : AspisRR.Round56.Observation)
-    (tree : Fin n → AspisRR.Repaired.Tree) (leaves : Fin n → Leaf) : Prop :=
+    (tree : Fin n → PVSim.Round23.Provenance.Tree) (leaves : Fin n → Leaf) : Prop :=
   ∀ t l, Round67.HonestSave z.2.2.2 t l → ∃ i,
     Round67.coordinate t l = Round67.coordinate (tree i) (leaves i) ∧
     l.address = (leaves i).address
 
 theorem duplicate_inventory {n : Nat} (z : AspisRR.Round56.Observation)
-    (tree : Fin n → AspisRR.Repaired.Tree) (leaves : Fin n → Leaf)
+    (tree : Fin n → PVSim.Round23.Provenance.Tree) (leaves : Fin n → Leaf)
     (inventory : SaveInventory z tree leaves) (hit : Round67.DuplicateHonestLeaf z) :
     ∃ i j, i < j ∧ (leaves i).address = (leaves j).address := by
   obtain ⟨t,u,l,m,hl,hm,diff,eq⟩ := hit
@@ -167,7 +170,7 @@ theorem duplicate_inventory {n : Nat} (z : AspisRR.Round56.Observation)
 
 theorem duplicateHonestLeaf_bound (S_h : Nat)
     (z : (Fin (honestLeaves S_h) → State) → AspisRR.Round56.Observation)
-    (tree : Fin (honestLeaves S_h) → AspisRR.Repaired.Tree)
+    (tree : Fin (honestLeaves S_h) → PVSim.Round23.Provenance.Tree)
     (template : (Fin (honestLeaves S_h) → State) → Fin (honestLeaves S_h) → Leaf)
     (inventory : ∀ salt, SaveInventory (z salt) tree
       (fun i => {template salt i with salt := salt i})) :
