@@ -98,6 +98,8 @@ The final fetch/merge brought only unrelated RR sources/records from origin; non
 
 Mac disk was 94 GiB free on recovery and 103 GiB before the source/record commit; checked again before commits against the 5 GiB STOP rule. Host remained at 48 GiB free/98%; own overlay was under 1 MiB including reference links after compilation. No deletion, wallet/key action, deployment or external message occurred. Out of scope: consumer re-establishment (next rounds), RR, privacy and deployment.
 
+Landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `3207807e596` exited 0. [LANDING.json](BORROW-FIX-20261118-evidence/LANDING.json) retains the exact tool hash/output and wall time. All 15 landing paths were additions inside the allowed directories; all ten Lean files had exact-source clean X21 receipts. No conflicts, unsound constructs, raised limits, oversized blobs, attribution lines or exit-0 incomplete-proof entries were found. The displayed failed-attempt axiom sets are historical diagnostics only. X20/bind-first informational counts are zero because this lane uses the mandated X21 environment. Subsequent changes are records only; no gate was repeated.
+
 Next deliverable: re-establish VAULT-CONS solvency on the corrected occurrence interface, followed in the mandated order by STATE-RAW, VAULT-CONFIG and any still-needed STATE results, and construct the joint real changing-data source/runtime satisfier. The original security target is unchanged.
 
 Status: target not yet established.
