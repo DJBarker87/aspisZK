@@ -194,6 +194,16 @@ theorem identical_until_seedGuess {c : Nat} (address : Fin c → Bytes)
       (fun r => score (lowerView (physical address) r)) :=
   alias_lowering_law _ [] p _ _ (fun _ _ => rfl) score
 
+/-- Exact product-uniform ideal salt vector, sampled independently of the
+shared-byte oracle; unused coordinates integrate out and cached repeats agree. -/
+theorem ideal_independent_salts {c : Nat} (p : Program (Sum (Fin c) Bytes) State O)
+    (score : View (Sum (Fin c) Bytes) State O → ℚ) :
+    lazyMean p (fun _ => none) score = mean (fun salts : Fin c → State =>
+      lazyMean p (Round102.install Sum.inl salts (fun _ => none)) score) := by
+  exact Round102.presample_distinct Sum.inl (fun _ _ h => Sum.inl.inj h)
+    p (fun _ => none) (fun _ => rfl) score
+
+#print axioms ideal_independent_salts
 /-- Executed salt targets only, retaining repeated logical reads. -/
 def honestInputs {c : Nat} (address : Fin c → Bytes)
     (log : List (Sum (Fin c) Bytes × State)) : List Bytes :=

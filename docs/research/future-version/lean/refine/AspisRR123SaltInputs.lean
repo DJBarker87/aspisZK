@@ -90,8 +90,10 @@ theorem byteArray_list_data (bs : ByteArray) : bs.toList = bs.data.toList := by
         have hi : i < bs.data.toList.length := by simpa using lt
         rw [List.drop_eq_getElem_cons hi]
         have get : bs.get! i = bs.data.toList[i] := by
-          cases bs
-          simp_all [ByteArray.get!]
+          cases bs with
+          | mk data =>
+            change i < data.size at lt
+            simpa only [ByteArray.get!,Array.getElem_toList] using getElem!_pos data i lt
         simp [List.reverse_cons,List.append_assoc,get]
       · rename_i ge
         have nil : bs.data.toList.drop i = [] := List.drop_eq_nil_iff.mpr (by simpa using Nat.le_of_not_gt ge)
