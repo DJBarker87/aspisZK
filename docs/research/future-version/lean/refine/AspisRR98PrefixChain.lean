@@ -28,7 +28,9 @@ theorem pair_in_prefix (H : Bytes → State) (log pre tail : List (Bytes × Stat
   obtain ⟨s,atRead⟩ := Round95.firstIdx_read log a read
   have value := consistent _ (List.mem_of_getElem? atRead)
   have bound : firstIdx a log < pre.length := earlier
-  rw [whole,List.getElem?_append_left bound] at atRead
+  have looked := congrArg (fun xs : List (Bytes × State) => xs[firstIdx a log]?) whole
+  rw [List.getElem?_append_left bound] at looked
+  rw [looked] at atRead
   simpa only [value] using List.mem_of_getElem? atRead
 
 /-- All canonical producers lie in the strict pre-answer log, using the SAME
@@ -59,7 +61,7 @@ theorem recorded_prefix (H : Bytes → State) (iv : State) (Q : Nat)
       have before := AllAddressCollisionTrace.parsed_target_after iv BinRawByteCollisionTargets.pred H log Q
         consistent budget noCollision j (buildAddress H x c p 0) a
         (List.mem_map.mpr ⟨_,last,rfl⟩) read
-        (by rw [buildAddress_state]; exact hit)
+        (by simpa only [buildAddress_state H x c p _] using hit)
       have pref := pair_in_prefix H log pre tail b v whole consistent _
         (List.mem_map.mpr ⟨_,last,rfl⟩) (lt_of_lt_of_le before.2 cutoff)
       have eq := List.mem_singleton.mp mem
@@ -71,7 +73,8 @@ theorem recorded_prefix (H : Bytes → State) (iv : State) (Q : Nat)
       have lastRead : Read log (buildAddress H x c p (m+1)) := List.mem_map.mpr ⟨_,last,rfl⟩
       have before := AllAddressCollisionTrace.parsed_target_after iv BinRawByteCollisionTargets.pred H log Q
         consistent budget noCollision j (buildAddress H x c p (m+1)) a lastRead read
-        (by rw [buildAddress_state]; exact hit)
+        (by simpa only [buildAddress_state H x c p _] using hit)
+      have strict := before.2
       have previous : BuildRecorded H pre x c p m :=
         ih (by omega) (recorded_previous H log x c p m rec) _ lastRead
           (predecessor_target (m+1) _ _ (predecessor_producing x c _ p (m+1) (by omega)))
@@ -81,7 +84,7 @@ theorem recorded_prefix (H : Bytes → State) (iv : State) (Q : Nat)
       · have eq := List.mem_singleton.mp final
         subst av
         have pref := pair_in_prefix H log pre tail b v whole consistent _ lastRead (by omega)
-        simpa only [buildAddress_state] using pref
+        simpa only [buildAddress_state,buildAddress] using pref
   exact allBefore n (le_refl _) recorded b bRead target bBound
 
 theorem prefix_injective (H : Bytes → State) (iv : State) (Q : Nat)
