@@ -45,10 +45,10 @@ theorem address_only : AddressOnly coins slots shared H honest := by
   refine ⟨?_,?_,?_,?_⟩
   · simp [honest,fresh,shared,h0,h2,h4]
   · simp [honest,fresh,shared]
-  · simp [honest,fresh,shared]
+  · rfl
   · intro j hj
-    have hj1 : j ≠ 1 := by simpa [slots] using (show j ∉ slots from hj) |>.1
-    have hj3 : j ≠ 3 := by simpa [slots] using (show j ∉ slots from hj) |>.2
+    have hj1 : j ≠ 1 := by intro h; subst j; simp [slots] at hj
+    have hj3 : j ≠ 3 := by intro h; subst j; simp [slots] at hj
     simp only [honest,fresh,shared,ite_false]
     match j with
     | 0 => simp [h0]
@@ -69,12 +69,16 @@ theorem coverage (s : A) : Coverage shared det (honest (fun _ => s)) H := by
       subst i
       subst a
       simp [run_formula,shared]
-    · contradiction
   refine ⟨f,?_⟩
   intro i
-  cases hd : det (run s u).2 i with
-  | none => simp [hd]
-  | some a => exact ⟨fun _ => ⟨a,hd,(f i a hd).2⟩,fun _ => by simp [hd]⟩
+  change ((det (run s u).2 i).isSome ↔ ∃ a, det (run s u).2 i = some a ∧ (i,a) ∈ (run s u).1)
+  constructor
+  · intro hs
+    cases hd : det (run s u).2 i with
+    | none => simp [hd] at hs
+    | some a => exact ⟨a,hd,(f i a hd).2⟩
+  · rintro ⟨a,hd,_⟩
+    simp [hd]
 
 /-- Windows in the abstract address constructor; each is one alphabet value.
 The parent has two windows. Tags do not contain secret values. -/
@@ -114,12 +118,11 @@ theorem window_map (rest : Fin 3 → A) (v : Fin 3 → A) (i : I)
     intro h
     simp [h] at hd
   simp only [freshCache,shared,ite_false,cache,List.foldl_cons,List.foldl_nil,put] at hc
-  split_ifs at hc with hp hl1 hl0 hs1 hs0
+  split_ifs at hc with hp hl1 hs1 hs0
   · subst i
     exact ⟨2,by simp [windows,parent,tape]⟩
   · subst i
     exact ⟨1,by simp [windows,leaf,tape]⟩
-  · exact False.elim (ne hl0)
   · subst i
     exact ⟨0,by simp [windows,source]⟩
   · subst i
