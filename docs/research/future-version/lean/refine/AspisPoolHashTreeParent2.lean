@@ -50,11 +50,11 @@ theorem small_sub (x y : Usize) (h : y.val ≤ x.val) :
   case hx =>
     change ∀ x ∈ _, Canon x
     simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice,Slice.from,Slice.val,Data.ListN.ListN.from_to_inverse]
-    exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero (by simpa using hl)) (by simpa using hr)
+    exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero (by simpa [CanonicalWords11] using hl)) (by simpa [CanonicalWords11] using hr)
   case hx =>
     change ∀ x ∈ _, Canon x
     simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice,Slice.from,Slice.val,Data.ListN.ListN.from_to_inverse]
-    exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero (by simpa using hl)) (by simpa using hr)
+    exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero (by simpa [CanonicalWords11] using hl)) (by simpa [CanonicalWords11] using hr)
   intro x hx
   change x ∈ [_,_,_,_,_,_,_,_] at hx
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
