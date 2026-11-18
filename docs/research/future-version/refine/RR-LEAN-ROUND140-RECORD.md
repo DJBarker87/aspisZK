@@ -218,3 +218,15 @@ pressure. No warning or failed declaration in the final compile. Reused
 Round139 and Round137 evidence is explicitly separate from these new runs.
 Landing review is recorded in RR-LEAN-ROUND140-LANDING.json, after committing
 this evidence. Status: target not yet established.
+
+
+Round 140 landing review: `review_landing.py HEAD origin/future-version`,
+reviewed 8103296fa4f against a5fad8bfc0d, exit 0,
+wall 0.538s. Exact output: RR-LEAN-ROUND140-LANDING.json.
+Trial merge has no conflicts, no out-of-scope path, no unsound constructs,
+no raised limits, no co-author line, one of one committed Lean files with
+a clean exact-source X20 compile, and no exit-0 entry on that source showing
+sorryAx. The sole non-additive path is the authorised master append. Failed
+attempt axiom outputs are retained and are not counted as accepted proof
+results. No X21/Pool credit is sought. No source changed after its final
+compile. Status: target not yet established.
