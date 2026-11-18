@@ -15,6 +15,16 @@ variable [Fintype C] [DecidableEq C] [Fintype K] [Nonempty K] [DecidableEq K]
 variable [Fintype X] [Nonempty X] [Fintype J] [DecidableEq J]
 variable {Alph : J → Type} [∀ j, Fintype (Alph j)] [∀ j, Nonempty (Alph j)] [∀ j, DecidableEq (Alph j)]
 
+/-- Reindex every test while retaining the caller's coordinate equality instances. -/
+theorem placement_law (n : Nat)
+    (e : (X × ((j : J) → Alph j)) ≃ Round149.Space I A C K n)
+    (f : Round149.Space I A C K n → ℚ) :
+    mean (fun x => mean (fun u => f (e (x,u)))) =
+      mean (fun c => mean (fun H => mean (fun u => f (c,H,u)))) := by
+  rw [← mean_prod,mean_equiv e f]
+  exact (mean_prod (fun c q => f (c,q))).trans
+    (mean_congr (fun c => mean_prod (fun H u => f (c,H,u))))
+
 /-- Expanded structural premises of the selected-coordinate theorem.
 This definition contains no probability inequality. The product equivalence
 and baseline equality are separate arguments of the actual-game theorem. -/
@@ -81,7 +91,7 @@ theorem actual_hidden_bound
       Hit S det q.2.1 (run S q.2.1 (Round141.extend default q.2.2) (p q.1))
         (post (run S q.2.1 (Round141.extend default q.2.2) (p q.1)).2 (eval q.2.1 pre).2)
       then (1:ℚ) else 0
-  have law := Round147.placement_law n e f
+  have law := placement_law n e f
   have hb : mean (fun x => mean (fun u => f (e (x,u)))) ≤ (P:ℚ)*d := by
     simpa only [f,baseline] using hit
   rw [law] at hb
@@ -148,6 +158,7 @@ theorem composed_hidden_two_kind_bound
   have result := old.trans (add_le_add (le_refl _) bad)
   convert result using 1 <;> ring
 
+#print axioms placement_law
 #print axioms actual_hidden_bound
 #print axioms actual_hidden_two_kind_bound
 #print axioms composed_hidden_two_kind_bound
