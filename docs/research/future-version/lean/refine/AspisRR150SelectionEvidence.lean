@@ -92,7 +92,6 @@ theorem stopping_cell_masses :
     rw [AspisGeneric.mean_vector_succ]
     simp only [Fin.cons_zero,Fin.cons_succ]
     conv_lhs => arg 1; ext a; rw [AspisGeneric.mean_vector_succ]
-    simp only [Fin.cons_zero,Fin.cons_succ]
     conv_lhs => arg 1; ext a; arg 1; ext b; rw [AspisGeneric.mean_vector_succ]
     simp only [Fin.cons_zero,mean_const]
     norm_num [mean,Fin.sum_univ_succ]
