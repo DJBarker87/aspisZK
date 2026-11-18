@@ -207,7 +207,8 @@ failure, Rust/Aeneas/SBF job, emission import or raw kernel reduction of a
 large generated term. Proof attempts changed source after each failure;
 no unchanged compile or successful target was rerun.
 
-Mac disk checks before source/record commits showed at least 168GiB free;
+Mac disk checks before source/record commits all exceeded 5GiB free
+(168GiB during source work, 163GiB before the landing-record commit);
 no file was deleted. The initial merge was performed before the first disk
 reading; subsequent readings establish ample remaining capacity. Host disk
 was 98%, 48GiB free; the entire lane directory was about 105MiB. No keys,
