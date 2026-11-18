@@ -123,12 +123,12 @@ theorem pool_fold_accounting16 {R : Type}
           have same := readonly ix infos b key (good key)
           change custodyConfigurationBytes (v ix infos b key) = _ ∧ _
           simp only [effect,same]
-          exact ⟨rfl,rfl,by simp [computedReceipts16,debits16,deposits16,fold],rfl⟩
+          exact ⟨True.intro,True.intro,by simp [computedReceipts16,debits16,deposits16,fold],rfl⟩
       | WRITE a lo hi bytes ans =>
         have same := writeFrame a lo hi bytes b key (excluded a lo hi bytes ans List.mem_cons_self)
         change custodyConfigurationBytes (w a lo hi bytes b key) = _ ∧ _
         simp only [effect,same]
-        exact ⟨rfl,rfl,by simp [computedReceipts16,debits16,deposits16,fold],rfl⟩
+        exact ⟨True.intro,True.intro,by simp [computedReceipts16,debits16,deposits16,fold],rfl⟩
     have nextLive : Live11 (effect u s v w b e key) := by unfold Live11 at *; rw [one.2.1]; exact live
     have rest := ih (effect u s v w b e) (one.1.trans entry) nextLive
       (fun x mem => shape x (List.mem_cons_of_mem _ mem)) domain.2
