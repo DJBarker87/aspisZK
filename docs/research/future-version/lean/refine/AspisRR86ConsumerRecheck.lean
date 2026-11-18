@@ -9,7 +9,8 @@ backwards through the weakened honest premise. Joint satisfiability: round 87. -
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round86
-open FS FS2 AspisV8PairedCommitment AspisR1
+open FS FS2 FS2.Duplex AspisV8PairedCommitment AspisR1 OraclePortStoredExperimentC4
+open AspisRR.Round51
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
