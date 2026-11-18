@@ -62,8 +62,9 @@ theorem actual (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public) (H :
   have props := Round154.Toy.finish_properties H (outcome x c) V
   dsimp only [h,c,V] at props
   simp only [run,props.1,props.2.1,props.2.2,List.map_nil,List.nil_append]
+  exact ⟨rfl,rfl,rfl⟩
 
- theorem sampler_count (H : Bytes → State) (origin : VisitTrace.Origin)
+theorem sampler_count (H : Bytes → State) (origin : VisitTrace.Origin)
     (P : Program Bytes State O) (k : O → Trace SRun R)
     (log : List (Bytes × State)) (calls : List (Invocation SRun)) :
     ((Round72.cuts H (seq (lift origin P) k) log calls).filter
@@ -76,28 +77,26 @@ theorem actual (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public) (H :
   | ask a next ih =>
     simp only [lift,seq,Round72.cuts,eval,List.filter_cons,List.length_cons]
     by_cases eq : origin = .sampler <;>
-      simp only [eq,decide_true,decide_false,Bool.true_eq_true,Bool.false_eq_true,ite_true,ite_false,List.length_cons,ih,List.append_assoc,
-        List.singleton_append,List.cons_append] <;> omega
+      simp [eq,ih,List.append_assoc] <;> omega
+
+theorem finish_sampler (H : Bytes → State) (o : Outcome) (P : Program Bytes State Bool)
+    (log : List (Bytes × State)) (calls : List (Invocation SRun)) :
+    ((Round72.cuts H (Round154.Toy.finish o P) log calls).filter
+      (fun f => f.origin = .sampler)).length = 0 := by
+  apply List.length_eq_zero_iff.mpr
+  apply List.filter_eq_nil_iff.mpr
+  intro cut mem
+  have origin := (Round154.Toy.finish_cuts H o P log calls cut mem).2
+  simp [origin]
 
 theorem samplerTotal (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public)
     (H : Bytes → State) : Round75.samplerReads H (campaign base D x) = 1 := by
   rw [shape]
   unfold Round75.samplerReads
-  simp only [Round72.cuts,List.filter_cons,decide_true,Bool.true_eq_true,ite_true,List.length_cons]
+  simp only [Round72.cuts,List.filter_cons,decide_true,ite_true,List.length_cons]
   rw [sampler_count]
   simp only [show VisitTrace.Origin.simulator ≠ .sampler from by decide,ite_false,zero_add,
-    Round72.cuts]
-  have empty : ((Round72.cuts H
-      (Round154.Toy.finish (outcome x (eval H (publishedCode base 0 x (sampledHistory (H [])))).2)
-        (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33
-          (outcome x (eval H (publishedCode base 0 x (sampledHistory (H [])))).2).forgery))
-      _ _).filter (fun f => f.origin = .sampler)) = [] := by
-    apply List.filter_eq_nil_iff.mpr
-    intro cut mem
-    have origin := (Round154.Toy.finish_cuts H _ _ _ _ cut mem).2
-    simp only [origin,reduceCtorEq,decide_false,Bool.false_eq_true,not_false_eq_true]
-  rw [empty]
-  rfl
+    Round72.cuts,finish_sampler]
 
 theorem honest (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public)
     (H : Bytes → State) : Round95.HonestRunsClassified (publishedCode base)
@@ -122,6 +121,8 @@ theorem budget (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public)
   rw [completeH] at cap
   let f := (outcome x (eval H (publishedCode base 0 x (sampledHistory (H [])))).2).forgery
   have verifier := AspisR33.verifier_issued D f.stored H f.statement f.proof
+  change (eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 f)).1.length ≤ 1111 at verifier
+  dsimp only [f] at verifier
   omega
 
 theorem hashBudget (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public)
@@ -149,6 +150,7 @@ theorem ownerBound (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public)
 #print axioms shape
 #print axioms actual
 #print axioms sampler_count
+#print axioms finish_sampler
 #print axioms samplerTotal
 #print axioms honest
 #print axioms budget
