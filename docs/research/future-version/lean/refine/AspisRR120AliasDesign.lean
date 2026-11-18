@@ -23,7 +23,7 @@ salts, oracle history, retry decisions and the adaptive scheduler. Cached
 re-reads are not new coordinates. This is a Prop, not an installed premise. -/
 def SaltFreshness {P A : Type} [Fintype A] [Nonempty A]
     (law : P → (A → ℚ) → ℚ) : Prop :=
-  ∀ prefix score, law prefix score = mean score
+  ∀ context score, law context score = mean score
 
 theorem saltFreshness_satisfier {P A : Type} [Fintype A] [Nonempty A] :
     SaltFreshness (fun (_ : P) (score : A → ℚ) => mean score) := by
