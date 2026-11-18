@@ -53,6 +53,7 @@ theorem salt_transport_counterexample (D : LiteralByteProtocol.Decoder) :
   have upper := Round124.birthday_generic (A := State) leafCensus
   have bound : mass (Round156.campaign D) Round67.DuplicateHonestLeaf ≤
       duplicateEps leafCensus := by
+    unfold duplicateEps
     apply le_trans transport
     convert upper using 1
     apply AspisV8R19.OracleResampling.mean_congr
@@ -77,7 +78,7 @@ theorem round158_duplicate (D : LiteralByteProtocol.Decoder) :
     DuplicateTarget (Round158.T D) (duplicateEps leafCensus) := by
   refine ⟨Round158.duplicate_mass _ D,?_⟩
   change mass (Round158.T D) Round67.DuplicateHonestLeaf ≤ duplicateEps leafCensus
-  rw [Round158.duplicate_mass]
+  rw [show mass (Round158.T D) Round67.DuplicateHonestLeaf = 0 from Round158.duplicate_mass _ D]
   unfold duplicateEps
   positivity
 
