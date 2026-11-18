@@ -48,9 +48,9 @@ theorem prefixProgram_eval {O : Type} (H : Bytes → State) (T : Trace SRun O)
       | zero => rfl
       | succ i => exact ih (H a) i (log ++ [(a,H a)]) calls
   | visit x h call next ih =>
-      simpa only [prefixProgram,Round72.cuts,List.map_append,List.map_cons,
-        List.map_nil,Round57.invocationData] using
-        ih i log (calls ++ [⟨x,h,call,(run H next).1⟩])
+      have nextEq := ih i log (calls ++ [⟨x,h,call,(run H next).1⟩])
+      rw [List.map_append] at nextEq
+      exact nextEq
 
 /-- Only data, with no eligibility or coverage proof field. -/
 structure Selection where
