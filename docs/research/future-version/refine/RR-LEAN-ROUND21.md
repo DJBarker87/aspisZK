@@ -7701,3 +7701,14 @@ The remaining obligations each bound the mass of a CHARGED event, so the final i
 The machinery built in rounds 100-119 (generic lazy-sampling domination, prefix-only selectors, chronological disintegration, per-index bound and sum) should transfer.
 Round 120 ONE deliverable: obligation 10's DESIGN. State ReuseAt's mass target precisely, identify the fresh randomness it charges, and list which round 100-119 tools apply. Prove what follows directly. STOP with a list for anything missing.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 120 (zk-11, 18 November 2026)
+
+Accepted. 1/1 clean in X20. Useful structure: an owning read plus ReuseAt IMPLIES DuplicateHonestLeaf, so the alias mass largely reduces to the duplicate-leaf mass of obligation 12. The epsilonAlias envelope is defined UNCLIPPED. The missing salt law, AdaptiveSaltMinEntropy, is stated with a satisfier and a violator, and is not assumed.
+Two items are missing, and they are SHARED with obligation 12:
+(a) the honest salt law;
+(b) the campaign pair count B (or M).
+Plan for (a). The source derives each leaf salt as H(LEAF_SALT tag ‖ attempt binding ‖ nonce ‖ tree tag ‖ index ‖ private salt seed) (state_only_entropy.rs:791-808). The private salt seed comes from getrandom (PE:343-405). So a salt is the oracle answer at an input containing a 256-bit secret the adversary has not seen. By round 102's generic lazy-sampling domination it is uniform, UNLESS that input was queried before, which requires guessing the seed (at most Q/2^256 per salt). The ONE premise this needs is that the per-attempt seed is uniform: the coin law, which is HW-SPEC K2/E1'' (OS entropy). It must be named, not assumed silently. The privacy lead's prover model (HonestPrelude.lean, slice 2: per-attempt Coins with saltSeed32) gives the program shape.
+Plan for (b). B ≤ (number of honest calls) × 3 trees × 2^18 leaves. The number of honest calls is bounded by the prove-query count, which is an existing parameter.
+Round 121 ONE deliverable: (a). Derive AdaptiveSaltMinEntropy, i.e. honest salts conditionally uniform given the pre-draw history up to the seed-guess term, from (i) a NAMED coin-law premise (per-attempt salt seed uniform over 256 bits: HW-SPEC K2/E1''; cite it, with a satisfier and a violator) and (ii) round 102's lazy-sampling lemma applied to the salt-derivation reads. Cite the privacy lead's HonestPrelude for the derivation shape if it is importable; otherwise mirror the exact source shape. Obligation 12 will reuse it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
