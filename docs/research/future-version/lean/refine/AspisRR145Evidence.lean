@@ -87,7 +87,6 @@ theorem fresh_mass :
   have inner : mean (fun u : Fin 7 → A => if u 1 = 0 then (1:ℚ) else 0) = 1/8 := by
     rw [AspisGeneric.mean_vector_succ]
     simp_rw [AspisGeneric.mean_vector_succ]
-    simp only [Fin.cons_zero,mean_const]
     exact uniform_atom 0
   simp only [inner,mean_const]
 
@@ -100,7 +99,6 @@ theorem bad_mass :
       then (1:ℚ) else 0) = 11/32 := by
     rw [AspisGeneric.mean_vector_succ]
     simp_rw [AspisGeneric.mean_vector_succ]
-    simp only [Fin.cons_zero,Fin.cons_succ,mean_const]
     exact bad_two _
   simp only [inner,mean_const]
 
