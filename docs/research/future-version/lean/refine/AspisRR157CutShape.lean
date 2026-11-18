@@ -40,7 +40,7 @@ theorem block_chain (H : Bytes → State) (x : Public) (root : State)
       (List.replicate 2048 0) (by rfl) (List.length_replicate ..)
     have addr (t : State) : producingInput x root Round87.payload 64 t =
         RawTranscriptFrameBytes.absorb t 31 (Round87.payload 31) := by
-      norm_num only [producingInput]
+      norm_num only [producingInput,ite_false,ite_true,false_and]
     rw [addr]
     exact source
   refine ⟨x,a,.opening,s,frame,by decide,?_,?_,rfl⟩
