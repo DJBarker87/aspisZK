@@ -15,7 +15,7 @@ abbrev Canon (x : U32) : Prop := x.val < 2147483647
 theorem spec_result {α : Type} {m : Result α} {p : α → Prop}
     (h : m ⦃ p ⦄) : ∃ out, m = .ok out ∧ p out := by
   cases m with
-  | ok out => exact ⟨out, rfl, (spec_ok out).mp h⟩
+  | ret out => exact ⟨out, rfl, (spec_ok out).mp h⟩
   | vis e k => exact False.elim ((spec_vis e k).mp h)
   | div => exact False.elim (spec_div.mp h)
 
