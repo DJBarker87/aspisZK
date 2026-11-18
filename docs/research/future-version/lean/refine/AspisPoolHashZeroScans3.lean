@@ -32,7 +32,8 @@ open aspis_statement.pool_v1.pair_forest_accounts
     step*
     have next : index1.val = j.val+1 := by
       rw [index1_post,index_next3 _ n (by scalar_tac)]
-    exact ⟨by omega,by omega⟩
+    trace_state
+    exact ⟨by scalar_tac,by scalar_tac⟩
   · exact hi
 
  theorem zero_byte_scan3 (n : Usize) :
@@ -65,7 +66,8 @@ open aspis_statement.pool_v1.pair_forest_accounts
     step*
     have next : lane1.val = j.val+1 := by
       rw [lane1_post,index_next3 _ (8#usize) (by scalar_tac)]
-    exact ⟨by omega,by omega⟩
+    trace_state
+    exact ⟨by scalar_tac,by scalar_tac⟩
   · exact hi
 
  theorem sequences_zero3 : any_lane_sequence_above_capacity (Array.repeat (8#usize) (0#u64)) = .ok false := by
