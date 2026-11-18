@@ -90,3 +90,24 @@ before, 1,229,904 CU after). So after the upgrade, old pools are expected to kee
 pinned Pool and the old frozen verifier. That combination is NOT the pin and is outside every theorem. It holds only the
 deploy payer's test tokens. This changes reporting, not the protocol or the decision. The new pool alone runs the pinned
 Pool, verifier, registry and upload programs byte for byte.
+
+## 6. D4 work unit: SHA-256 is counted in compression calls (lead, 18 November; reported, not a decision)
+
+D4 (OWNER-DECISIONS-20261117 item 4) defines t as "the attacker's hash (random-oracle) invocations plus one step for
+each proof it submits". That wording did not say how a hash call on a long input is counted. RR-LEAN round 131 showed
+it matters. A single SHA-256 query on a long input can carry many guesses of an unseen honest label, one per 32-byte
+window. So the hidden-label term, at most W_H·B/2^256 with W_H ≤ 64·C_H, grows with the bytes hashed, not with the
+number of queries. Counted per query, one huge query would cost one unit while making arbitrarily many guesses, and no
+per-query bound would exist.
+
+Before: t = (hash invocations) + k.
+After: t = (SHA-256 compression-function calls) + (Poseidon2 permutation calls) + k, k the number of submissions.
+
+Why this is a clarification and not a weakening:
+- A compression call is the smallest real unit of SHA-256 work, and the cost unit used in hash cryptanalysis. It is
+  not a new, expensive "attempt" unit (AGENTS.md section 2).
+- Every query costs at least one compression call. So every existing bound stated in queries Q still holds with Q
+  replaced by the compression count, and no existing figure, including rhs_per_query (rhs Q ≤ (Q+1)/2^100), changes.
+- The target stays 100 bits, and no grinding credit is used.
+Starknet's "hash invocations" are fixed-size Merkle hashes, where the two counts agree. The owner may restate D4 with a
+different unit; until then, campaign theorems use this one.
