@@ -1,0 +1,81 @@
+# Owner decisions, 18 November 2026
+
+Status: target not yet established. Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
+
+The owner answered directly in the lead's session, verbatim: "agree with you on all". The open questions were put just
+before, each with a recommendation; the answers are the recommendations.
+
+## 1. Mint freeze authority (availability)
+
+ADOPTED as a named availability trust. VAULT-CONFIG round 10 found that a direct Token FreezeAccount, signed by the
+mint's freeze authority, can freeze the canonical vault and lock every deposit of that mint until it is thawed. No
+funds move.
+- Every pool records its mint's freeze authority at deployment.
+- A non-None authority is a named availability trust in that party, stated plainly.
+- Mints without a freeze authority are preferred.
+- The proof splits into custody configuration and a separate freeze statement (VAULT-CONFIG rounds 10-11, 13).
+
+## 2. Devnet Pool: option A, upgrade in place
+
+The devnet Pool (4hxEyoU8...) is upgraded in place to the on-chain pin 25693841f3e (Pool ELF 9bfa408a...), using the
+held upgrade authority. With it, the lead runs a read-only check of each devnet pool's vault and mint:
+- canonical master, vault and authority addresses and bumps;
+- vault owner equal to the legacy Token program;
+- authority equal to the vault PDA;
+- no delegate and no close authority;
+- is_native None;
+- the mint's freeze authority.
+The RPC URL is never written to any file. Mainnet is not approved.
+
+## 3. Four runtime trust rows, ADOPTED
+
+The runtime class of 4 and 10 November; each is an instance of standard Solana runtime behaviour:
+1. RuntimeAtomic6: a failed transaction changes no account.
+2. EntryOwner (P1-ACC round 34): at entry, the owner field a program sees for each account is that account's actual
+   owner.
+3. System funding owner (STATE round 10): the System program debits lamports only from accounts it owns.
+4. RuntimeOwnerChange8, as corrected in VAULT-CONS round 9: an account's owner changes only when the current owner
+   program reassigns it, the account is writable, and its data is empty or all zero.
+
+Not asked, recorded: RuntimeCpiExact13 was withdrawn (unused). RuntimePoolNestedOutcome15 is an instance of the adopted
+compiler/translation class (10 November).
+
+## Consequences
+
+- VAULT-CONFIG and VAULT-CONS hold with these rows adopted, subject to the deployment observations in item 2.
+- P1-ACC's entry-owner dependency and STATE's double-spend composition can resume.
+
+## Correction to item 2 (lead, 18 November, before any transaction)
+
+The upgrade-in-place plan rested on a wrong premise and was not carried out. A read-only devnet check showed:
+- the devnet verifier 8EEVxFAX... is the frozen-tree verifier (ELF 6f53dc5a...) with upgrade authority none;
+- the devnet Pool is the frozen-tree Pool (ELF 0553a8bd...);
+- the pin's Pool needs the pin's verifier (the round-2i return-data link), so a Pool-only upgrade would break every
+  devnet payment, and the verifier cannot be upgraded in place.
+The devnet question is back with the owner, with options: a fresh deployment of the pin's verifier and Pool at new
+addresses (recommended); an in-place Pool upgrade plus a newly registered verifier; or no devnet change for now. The
+read-only vault and freeze checks of the existing pools go ahead regardless. No devnet transaction has been sent.
+
+## 4. Devnet: option A, fresh deployment (owner, 18 November)
+
+Verbatim: "a". This answers the corrected item 2. The pin's verifier and Pool go to devnet at NEW addresses:
+- the verifier is made immutable and registered in the registry;
+- a new pool is initialised;
+- the upload and registry programs are reused, since their ELFs equal the pin's;
+- the old devnet pools are left untouched;
+- the read-only vault and freeze checks are repeated on the new pool.
+The RPC URL is never written to a file. Mainnet is not approved.
+
+## 5. Devnet: option A2 (owner, 18 November)
+
+Verbatim: "a2". The fresh-address option A was replaced before any transaction was sent, because the verifier embeds
+the Pool and registry program ids at compile time (programs/r1-cost-probe/src/r1_pool_adapter.rs 81-85). A Pool at a
+new address would need a rebuilt verifier that is not byte-identical to the pinned ELF. A2:
+- upgrade the Pool program in place at 4hxEyoU8... to the pinned Pool ELF 9bfa408a..., using the held upgrade
+  authority;
+- deploy the pinned deployable verifier ELF ef97ff9e... unchanged at a new address and make it immutable;
+- register it, and initialise a new pool with a new test mint;
+- devnet then runs the pinned programs byte-for-byte.
+Accepted consequence: the three old test pools stop working for spends, because their registry entries point at the
+old verifier, whose result format the new Pool rejects. Their test-token balances (2,000, 1,750 and 2,000 units of
+the deploy payer's own mints) become unspendable. Nothing is closed.
