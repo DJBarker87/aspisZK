@@ -20,6 +20,12 @@ def MasterSeeds12 (mint : Array U8 32#usize) (bump : U8) : Slice (Slice U8) :=
     [pair_forest.POOL_V1_PAIR_FOREST_MASTER_SEED,Array.to_slice mint,
       Array.to_slice (Array.make 1#usize [bump])])
 
+theorem byte_zip_self12 (xs : List U8) :
+    List.allM (fun x : U8 × U8 => (Result.ok (decide (x.1.val = x.2.val)))) (xs.zip xs) = .ok true := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => simp [List.zip,List.allM,ih]
+
 /-- Positive SDK-to-helper boundary for actual encoded master bytes.
 The parser observation is a local pure precursor, not an environment row. -/
 theorem terminal_master_from_image12
@@ -52,7 +58,7 @@ theorem terminal_master_from_image12
     registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
     core.convert.IntoFrom.into,keyBytes,lift,bind_tc_eq,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
-    core.slice.cmp.PartialEqSlice.eq]
+    core.slice.cmp.PartialEqSlice.eq,byte_zip_self12]
 
 /-- The bytes are obtained from the named pure goal's existential. SDK
 successes are conditional observations at these exact bytes and seed terms;
@@ -126,6 +132,7 @@ theorem repeated_read_equal12
   subst h
   exact Result.ok_injective (firstRead.symm.trans secondRead)
 
+#print axioms byte_zip_self12
 #print axioms terminal_master_from_image12
 #print axioms master_image_boundary12
 #print axioms load_requires_master_read12
