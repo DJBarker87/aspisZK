@@ -52,7 +52,21 @@ theorem observed_event_mass (iv : State) (Q : Nat)
       (List.mem_map.mpr ⟨av,mem,rfl⟩)).trans (consistent av mem).symm
   rw [← scanAt_iff (Round56.oracle (run H T)) iv Q T j,
     scanAt_agrees H (Round56.oracle (run H T)) iv Q T agree j [] []]
-  rfl
+  by_cases hit : (eval H (scanAt iv Q j T [] [])).2 = true <;>
+    simp only [hit,ite_true,ite_false]
+
+/-- Round104's exact chronological disintegration for this same E_j score. -/
+theorem event_disintegration (iv : State) (Q : Nat)
+    (T : Trace SRun (Outcome × Bool)) (j : Nat) :
+    lazyMean (Round104.materialize T) emptyTable
+      (fun r => if E_j iv Q (Round56.oracle r.2) T j then (1 : ℚ) else 0) =
+    lazyMean (Round104.stopAt j (Round104.materialize T) emptyTable) emptyTable
+      (fun r => match r.2 with
+      | .inl z => if E_j iv Q (Round56.oracle z) T j then (1 : ℚ) else 0
+      | .inr (u,p) => lazyMean p u
+          (fun s => if E_j iv Q (Round56.oracle s.2) T j then (1 : ℚ) else 0)) :=
+  Round104.trace_indexed_law j T emptyTable
+    (fun z => if E_j iv Q (Round56.oracle z) T j then (1 : ℚ) else 0)
 
 private theorem lazyMean_mul {O : Type} (p : Program Bytes State O)
     (t : Table Bytes State) (score : View Bytes State O → ℚ) (c : ℚ) :
@@ -128,6 +142,7 @@ theorem per_index_product (iv : State) (Q K : Nat)
 
 #print axioms scanAt_agrees
 #print axioms observed_event_mass
+#print axioms event_disintegration
 #print axioms per_index_product
 end AspisRR.Round116
 end
