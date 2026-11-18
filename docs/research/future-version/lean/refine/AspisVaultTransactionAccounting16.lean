@@ -59,6 +59,32 @@ theorem custody_amount16 (token mint pda : solana_pubkey.Pubkey)
   have full : b.copied_data.deref.val.length = 165 := by omega
   simp only [ledgerValue3,vaultAmount1,full,ite_true,Option.getD_some]
 
+/-- (B), stated directly on physical amount observations. U is the computed
+nonnegative sum of external transfer/MintTo credits; it is not an endpoint
+residual. This is the ordinary-authority / Initialized G1 domain, with the
+named pending nested outcome row inside RawRules16. -/
+theorem nonPool_physical_amount16 (writes : Writes6) (exec : Exec6)
+    (pool token mint pda key : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1) (initialization : Initial11 token mint pda initial)
+    (canonical : Canonical11 pool pda)
+    (spl : AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 exec token)
+    (e : Execution21) (valid : Raw6 writes exec e) (domain : AmountDomain6 token key e)
+    (current : solana_pubkey.Pubkey) (foreign : current ≠ token)
+    (rules : RawRules16 pool token pda initial current [] e)
+    (entry : custodyConfigurationBytes (e.pre key) = custodyConfigurationBytes initial)
+    (live : Live11 (e.pre key)) :
+    ∃ a b, vaultAmount1 (e.pre key) = some a ∧ vaultAmount1 (e.post key) = some b ∧
+      b = a + credits16 pool token key (scopedReceipts16 token [] e) ∧
+      0 ≤ credits16 pool token key (scopedReceipts16 token [] e) ∧
+      ∀ r ∈ scopedReceipts16 token [] e, ∃ op, instructionOp3 r = some op ∧
+        unmatchedDebit4 pool key r op = 0 := by
+  have result := nonPool_accounting16 writes exec pool token pda key initial initialization.1
+    ⟨mint,initialization⟩ canonical spl e valid domain current [] rules foreign (by simp) entry live
+  exact ⟨ledgerValue3 (e.pre key),ledgerValue3 (e.post key),
+    custody_amount16 token mint pda initial _ initialization entry live,
+    custody_amount16 token mint pda initial _ initialization result.1 result.2.1,
+    result.2.2.1,Nat.zero_le _,fun r mem => (result.2.2.2 r mem).2.2⟩
+
 /-- The sum notation is definitionally the existing round-4 accounting, not
 a new choice of D/W/U or a residual endpoint ledger. -/
 theorem totals_eq16 (pool token key : solana_pubkey.Pubkey) (rs : List Receipt1) :
@@ -250,6 +276,7 @@ theorem per_committed_transaction16
 set_option pp.fullNames true
 set_option pp.piBinderNames true
 #check @per_committed_transaction16
+#print axioms nonPool_physical_amount16
 #print axioms custody_amount16
 #print axioms totals_eq16
 #print axioms zero_dw16
