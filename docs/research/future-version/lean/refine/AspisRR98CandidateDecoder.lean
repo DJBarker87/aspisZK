@@ -107,7 +107,7 @@ theorem candidate_first_decoder (H : Bytes → State) (G : Trace SRun Outcome)
   have replayCuts := cuts_run_eq J H T (sameRun.trans rfl) [] []
   have decoded := accepted_decoder D F J iv Q acceptJ p q hp hq
     (by rw [full]; exact budget) (by
-      change ¬ BinCombinedMerkleCollision.Coll iv Q (z.1,())
+      rw [full]
       exact noCollision) f.beforeLog tail value (by rw [full,inputEq]; simpa only [fa,fv] using split)
     ⟨kind,candidate.2.2.1⟩
   have fresh := Round95.firstIdx_fresh z.1 (actualQueryInput D J z.2.1.1.forgery 0)
