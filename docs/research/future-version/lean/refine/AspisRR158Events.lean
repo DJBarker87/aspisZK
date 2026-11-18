@@ -108,7 +108,7 @@ theorem accepts_reused (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   rw [Round154.reused,run_projection]
   refine ⟨ok,?_,p,?_,1,by omega,?_⟩
   · rw [NewStatement,forgery,T,← run_projection,(actual (acceptedInput D) D H).2.1]
-    simp only [outcome,List.mem_cons,List.mem_singleton,not_or]
+    simp only [outcome,List.mem_cons,List.not_mem_nil,or_false,not_or]
     exact ⟨acceptedInput_new D,acceptedInput_new D⟩
   · rw [forgery]; exact parsed
   · change OraclePortBatchDraft.committedRoot p 1 ∈
