@@ -8241,3 +8241,37 @@ Round 147 ONE deliverable: lift round 141's first-touch theorem and Hit bound to
 selection that does not depend on a carrier, and compose it with event_transfer into the first bound on the
 hidden-address event in the ACTUAL game.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 147: first bound in the actual game, with a limit the fixture exposes (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted for what it proves. 9/9 clean in X20; the landing check passes, including the rule against host identifiers.
+Read in full by the lead: AddressOnly (moded), actual_hidden_bound and the conclusion of actual_hidden_two_kind_bound;
+the fixture obstruction and its correction; the lists of evidence and violator theorems. All MODEL theorems.
+- actual_hidden_bound (AspisRR147Bounds.lean, sha256 a9fd65fe50f1270f6e699bc5c30dbd5e9d467d836a585262876a1b307c49f294):
+  for moded programs (RENEW, CACHE, MEMO), the mass in the ACTUAL memoised game of "the suffix asks a Hidden
+  address", averaged over uniform coins and oracle, is at most W*B/(|A|-W) plus the fresh-game mass of Alias or
+  PreAny, ONE union term. Premises: the ask bound, Valid, Coverage, a bijection placing one uniform block and an
+  independent rest onto coins, baseline and tape (placement_law), SameRest for that placement, the moded
+  AddressOnly, the window map, the window budget, W < |A|. actual_hidden_two_kind_bound is the same with a coin
+  alphabet K beside the answer alphabet A.
+- The moded AddressOnly adds that the sequence of modes is unchanged when carriers change; a program that picks its
+  mode from a carrier value is a compiled violator with its masses.
+- Fixture: actual mass 1/8, against 1/7 + 11/32.
+THE LIMIT, which the lead considers the main finding of the round. The worker's first fixture kept round 146's
+shape: hidden tape carriers (a hidden label and a hidden leaf answer) and a CACHE re-read of the OPENED leaf. It
+fails AddressOnly (not_address_only, compiled): on a tape where the hidden label equals the published one, the two
+leaf addresses coincide, the re-read returns the other leaf's answer, and a non-carrier logged answer changes with
+a carrier. The corrected fixture avoids this by publishing every tape answer, so that ONLY THE SEED is a carrier.
+That witness satisfies the premises, but it is not the shape of the real program, whose hidden labels and hidden
+digests are tape answers and whose pack and self-check steps re-read determined addresses. AddressOnly is required
+for EVERY tape, including tapes on which Alias holds, and on those a re-read of a determined address can return a
+carrier-dependent answer. This is round 140's overwrite again, now inside the premise. As stated, the theorem's
+premise conjunction has NOT been shown satisfiable by a program with hidden tape carriers and a re-read, and the
+lead expects that it cannot be for the real honest call. The theorem is correct; its applicability to the real
+program is not established and probably fails.
+The repair is not a stronger assumption but a weaker premise: require the address-only invariance only between
+tapes on which the fresh run has no Alias. The conclusion already pays for Alias in its union term, so the bound
+should not change. Round 148 does that, and its acceptance test is that round 147's ORIGINAL fixture (hidden tape
+carriers and the re-read of the opened leaf) satisfies the whole premise conjunction.
+Still open after that: bounds on Alias and PreAny; attachment. Obligation 12 stays OPEN.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
