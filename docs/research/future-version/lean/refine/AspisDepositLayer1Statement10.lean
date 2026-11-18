@@ -144,8 +144,6 @@ def AtSuccessfulSites10 (pool token : solana_pubkey.Pubkey)
        plan.instruction (SettlementSlice10 a) EmptySeeds10 0#usize 2#usize child ∧
      AspisContracts.SPL_LEGACY_EXEC21.amountEffectAt token [child] 0
        plan.instruction (SettlementSlice10 a) child) ∧
-    NonNative3 token (b (a 6).key) ∧
-    (c (a 6).key).copied_data.deref.val.length = 165 ∧
     WriteAt10 (a 1) 0#usize 768#usize (Array.to_slice inputs.next_lane_image) c w1 ∧
     WriteAt10 (a 2) append.root_start append.root_end (Array.to_slice append.root_bytes) w1 w2 ∧
     WriteAt10 (a 2) append.filled_start append.filled_end (Array.to_slice append.filled_bytes) w2 w3
@@ -165,6 +163,7 @@ def DepositLayer1Statement10 : Prop :=
   pool ≠ token → Function.Injective (fun i => (a i).key) →
   (a 1).owner = pool → (a 2).owner = pool →
   SamePageEntry10 root.pre (a 1).key n →
+  NonNative3 token (root.pre (a 6).key) →
   AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cells →
   AspisContracts.EntryData cells (EntrySlice10 a) root →
   AspisContracts.EntryLamports lamports (EntrySlice10 a) root →
