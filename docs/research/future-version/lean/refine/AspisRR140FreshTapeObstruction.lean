@@ -70,12 +70,10 @@ def suffix (pi : Pi) : Program Nat A A := .ask pi.1.val (fun a => .done a)
 theorem cache_opened (u : Nat → A) :
     overlay u (u 0).val = some (if (u 1).val = (u 0).val then u 3 else u 2) := by
   have small := (u 0).isLt
-  have h10 : (u 0).val ≠ 10 := by omega
-  have h11 : (u 0).val ≠ 11 := by omega
   have hp : (u 0).val ≠ 20 + (u 2).val * 4 + (u 3).val := by omega
   by_cases h : (u 1).val = (u 0).val
-  · simp [overlay,freshCache,shared,run_formula,cache,put,h,h10,h11,hp]
-  · simp [overlay,freshCache,shared,run_formula,cache,put,h,Ne.symm h,h10,h11,hp]
+  · simp [overlay,freshCache,shared,run_formula,cache,put,h,hp]
+  · simp [overlay,freshCache,shared,run_formula,cache,put,h,Ne.symm h,hp]
 
 theorem removed_opened (u : Nat → A) :
     erasedOracle u (u 0).val = if (u 1).val = (u 0).val then u 3 else u 2 := by
@@ -128,7 +126,8 @@ with fixed rest. The hidden coordinate is sampled ONCE. -/
 theorem erased_answer_mass :
     mean (fun l : A => if (eval (erasedOracle (tape l)) (suffix (run (tape l)).2)).2 ≠
       (run (tape l)).2.2.1 then (1:ℚ) else 0) = 1/4 := by
-  simp [suffix_answer,run_formula,tape,mean,Fin.sum_univ_succ]
+  simp_rw [suffix_answer]
+  simp [run_formula,tape,mean,Fin.sum_univ_succ]
 
 /-- Joint masses on the ACTUAL causal fresh law, all five answers uniform:
 public label0=0, hidden label1=0, and a changed non-Hit answer: 3/64;
@@ -142,6 +141,14 @@ theorem causal_joint_masses :
     freshMean shared H honest (leakScore 1) = 0 := by
   norm_num [freshMean,honest,shared,leakScore,removed,det,complete,
     freshCache,cache,put,mean,Fin.sum_univ_succ]
+
+/-- With a uniform hidden label independent of the complete view, these
+joint masses would agree. The causal experiment does not have that law. -/
+theorem unequal_joint_masses :
+    freshMean shared H honest (leakScore 0) ≠
+      freshMean shared H honest (leakScore 1) := by
+  rw [causal_joint_masses.1,causal_joint_masses.2]
+  norm_num
 
 /-- Required diagnostic: publishing a label is not address-only. -/
 def publishesLabel : Program Nat A Pi :=
@@ -163,11 +170,11 @@ theorem published_label_masses :
   have all : ∀ v : Fin 1 → A,
       AspisGeneric.hits (fun _ => some (v 0)) v 1 = true := by
     intro v
-    simp [AspisGeneric.hits,AspisGeneric.past]
+    simp [AspisGeneric.hits]
   refine ⟨?_, ?_, ?_⟩
   · simp only [all,ite_true,mean_const]
   · rw [AspisGeneric.mean_vector_succ]
-    simp [mean_const,mean,Fin.sum_univ_succ]
+    simp [mean]
   · norm_num
 
 /-- Required control-flow diagnostic: a label decides whether a read occurs. -/
@@ -180,6 +187,9 @@ theorem branching_violates_structure : ¬AddressOnly branchesOnLabel := by
   have len := (h (tape 0) (tape 1) (tapes_same_rest 0 1)).2.1
   norm_num [branchesOnLabel,fresh,shared,tape] at len
 
+#print axioms run_formula
+#print axioms tapes_same_rest
+#print axioms suffix_answer
 #print axioms honest_address_only
 #print axioms cache_opened
 #print axioms removed_opened
@@ -189,6 +199,7 @@ theorem branching_violates_structure : ¬AddressOnly branchesOnLabel := by
 #print axioms no_blind_factorization
 #print axioms erased_answer_mass
 #print axioms causal_joint_masses
+#print axioms unequal_joint_masses
 #print axioms publishing_violates_structure
 #print axioms published_label_masses
 #print axioms branching_violates_structure
