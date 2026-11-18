@@ -8,7 +8,8 @@ memoised game, source refinement, epsilon12, or endpoint.
 
 Initial HEAD 1643787ca41564132aad0b63d96cc8f2bdd9b31a on
 aspis/rr-lean-20261116. Fetched origin, then merged origin/future-version
-ca43a62e71cae09a425da0e33279573345a882f5 before compiling. Merge exited 0.
+8ad61896d77a92be7e43678387c0e5090cd853e6 before compiling. Merge commit
+46de474607f193847ab562277a7f887328a242d1 exited 0.
 Read /Users/dominic/ZK/AGENTS.md completely, the complete required Lean files,
 Round140 record and final lead review, and the privacy lead's external notes
 read-only. The external notes are not committed. Client pin remains
@@ -245,4 +246,22 @@ Exact full source revisions and hashes are in RECEIPTS and STATEMENTS.
 Final JointEvidence SHA256:
 768a1a1250aa269b22fad17c71504fb9af50c47771c11bc6d3fb0da1bf057c58.
 Landing review is recorded separately after committing these artifacts.
+Status: target not yet established.
+
+
+Round 141 landing review: `review_landing.py HEAD origin/future-version`,
+reviewed 2895220441a2c1f739eb96e8840994077ce638dd against
+257374334c34fd228dc5e15a906ec3c98808421a, exit 0, wall 0.867s.
+Exact output: RR-LEAN-ROUND141-LANDING.json. It reports eight of eight
+exact-source clean X20 compiles, no unsound source constructs, raised limits,
+out-of-scope paths, missing source hashes, co-author lines or exit-0 entries
+on committed source containing sorryAx. The sole non-additive path is the
+authorized master append. X21/Pool credit is not sought.
+
+The shared origin/future-version tracking ref advanced during this run;
+review used the then-current target above. The four required imported source
+files and the X20 environment directory have no diff between HEAD and that
+target. The initial merged revision is recorded above from the merge's exact
+second parent. No imported proof source changed and no unchanged compile was
+rerun. The final commit after this review adds only its receipt and record.
 Status: target not yet established.
