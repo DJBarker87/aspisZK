@@ -153,7 +153,7 @@ struct RetainedKeeper<'a> {
 impl keeper::RetainKeeper for RetainedKeeper<'_> {
     fn retain_note(&mut self, note: &notes::Note, lane: u8, index: u64) -> Result<(), Error> {
         let name = format!("keeper-{}-{index}.json", self.spend);
-        durable(&self.private.join(name),serde_json::to_vec(&json!({"key":hex(&encode_digest_canonical(note.nullifier_key())),"owner":hex(note.opening().owner_key()),"salt":hex(note.opening().salt()),"value":1,"lane":lane,"index":index,"recovery":"retain: compiler requires positive withdrawal and change"})).unwrap().as_slice());
+        durable(&self.private.join(name),serde_json::to_vec(&json!({"key":hex(&encode_digest_canonical(note.nullifier_key())),"owner":hex(note.opening().owner_key()),"salt":hex(note.opening().salt()),"value":1,"lane":lane,"index":index,"recovery":"retain: this rehearsal does not redeem keeper notes; current pin supports full redemption"})).unwrap().as_slice());
         Ok(())
     }
 }
