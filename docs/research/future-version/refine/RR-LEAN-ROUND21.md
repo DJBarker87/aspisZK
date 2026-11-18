@@ -8481,3 +8481,44 @@ the numeric shown-label fixture; the routing premise of the stored arm; the atta
 selected coordinates" for any real inventory.
 Obligations 10, 11, 12, 13 OPEN; for 12: transport B partly done as above, C, D, A owed, then attachment.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 154: transport A compiles; the END theorem of the chain exists, conditional on five event-mass targets (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted, with item (4) partial. Six modules, clean in X20; landing check exits 0. Read in full by the lead: the
+statement of RR_end (AspisRR154Bound.lean:56, sha256 75a94b22e138a7b059fea6fe716a38af0e12de300d262d299ac20f1c9fc09790)
+and the record's sections 1 to 4.
+Consumer, named first: KSDomain.rr_failure_root_mass (the corrected root-split endpoint), which retains the mass of
+reused acceptance. This round feeds it: Round119.accepted_residual_bound and the five charged events are composed
+on Round119's own experiment (same lazy byte-string oracle, same tapes, same campaign with the terminal verifier),
+and the result is substituted into the endpoint. No measure or tape mismatch: endpoint_reused_mass proves the two
+masses are the same object.
+Proved:
+- reused_mass_composition: mass(ReusedAccept) <= mass(acceptedResidual) + mass(MissingLabelSHA2) + mass(Collision)
+  + mass(DuplicateHonestLeaf) + mass(Outside2) + mass(Reuse), every mass the lazyMean of the consumer's own event.
+- RR_end: with every premise of Round119 unchanged and five hypotheses "mass(event) <= eps" on that experiment,
+    weakMass(erase T) <= mass(FreshKS) + (Q_H + Q_S + 1111) * C(264*K, 22) / C(262144, 22)
+                         + eps_missing + eps_collision + eps_duplicate + eps_outside + eps_reuse.
+  RR_end_average: the same under an outer finite tape average.
+- The five TARGET statements as Lean Props on this experiment (MissingTarget, CollisionTarget, DuplicateTarget,
+  OutsideTarget, ReuseTarget, and their averaged forms). None is proved. These, and nothing else, are what
+  obligations 12, 10 and 11 must now deliver; a bound on another experiment does not discharge them.
+What RR_end still assumes or leaves, in full:
+ 1. the five targets (obligation 12: MissingTarget, needing round 153's bound carried through transports C and D
+    and the stored arm's routing; obligation 10: DuplicateTarget and ReuseTarget; obligation 11: OutsideTarget;
+    CollisionTarget: a candidate estimate exists, not instantiated);
+ 2. Round119's structural premises for the real source: ChronologicalProviderFixed, ConditionalTableLawFixed for
+    the SIMULATOR family, SourceOpeningBudget, HonestRunsClassified, the three budgets Q, Q_H, Q_S, and the
+    selected-owner bound K: all attachments, none made;
+ 3. the fresh-root term mass(FreshKS), which is retained and not estimated here;
+ 4. the step from this experiment (the simulator family) to the real honest prover: the other endpoint,
+    RootSplit.RR_honest_round7_split, takes PublicHybridDensity for that, and nothing in this round touches it.
+Satisfier, and its limit: Toy.joint_satisfier is the FIRST joint satisfier of Round119's whole premise conjunction
+that exists (the round found none earlier), and of RR_end's. It is a rejecting, low-information campaign: one
+honest call whose reply is empty, no sampler reads, K = 0, every mass 0, conclusion 0 <= 5. It shows the premises
+are not contradictory. It is NOT a real-shaped satisfier: no honest run with openings, no selected owner, no
+saved leaf. Until one exists, Round119's premises are not known to be jointly satisfiable by a campaign in which
+an honest proof is actually produced. That is the next round.
+Violator: dropping the duplicate-leaf charge from the residual inclusion is refuted on a local observation test
+(1 <= 0); it is not a campaign satisfying the END premises. Item (4) is partial to that extent.
+Obligations 10, 11, 12, 13 OPEN (13: the composition now exists, conditional as listed).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
