@@ -7479,3 +7479,16 @@ Corrected plan:
 (3) Instantiate (1) with (2), and obtain EarliestQ22ScannerDomination as a theorem.
 Round 102 ONE deliverable: (1)-(3).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 102 (zk-11, 18 November 2026)
+
+Accepted. 6/6 clean in X20. Proved, with NO additional law assumption beyond ConditionalTableLawFixed:
+- the generic distinct-coordinate lazy-sampling domination lemma;
+- distinctness of the Q22 squeeze inputs off Coll;
+- EarliestQ22ScannerDomination as a THEOREM, including the scanner kernel and the existing joint-law transport.
+The generic lemma is reusable, for example by the privacy lead's hit terms.
+Remaining for obligation 9: attach the earliest cut e to the accepted candidate and the paid family, with the owner completed before e (round 96's inventory equality at e), restating round 98's obligation-8 output at e; then the UNION giving epsilonCoverage.
+Round 103 ONE deliverable: that attachment plus the campaign bound
+  epsilonCoverage ≤ (Q_H + Q_S + 1) · kernel(264k, 262144, 22),
+with the kernel's exact constant, Q_S explicit, and the value at k = 1 recorded. That CLOSES obligation 9.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
