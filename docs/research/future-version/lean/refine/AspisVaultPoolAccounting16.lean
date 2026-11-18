@@ -49,7 +49,7 @@ theorem noTransfer_contribution16 (builders : SystemBuilders12)
 
 theorem data_ledger16 (b a : account_write.AccountCopyV1)
     (same : systemConfig5 a = systemConfig5 b) : ledgerValue3 a = ledgerValue3 b := by
-  have bytes := congrArg Prod.snd same
+  have bytes : a.copied_data = b.copied_data := congrArg Prod.snd same
   simp only [ledgerValue3,vaultAmount1,bytes]
 
 /-- Source-classified fold, not a preservation callback. Every nonzero term
@@ -77,7 +77,7 @@ theorem pool_fold_accounting16 {R : Type}
       ledgerValue3 (b key) + deposits16 pool token key (computedReceipts16 pool log) ∧
     credits16 pool token key (computedReceipts16 pool log) = 0 := by
   induction log generalizing b with
-  | nil => exact ⟨entry,live,by simp [computedReceipts16,debits16,deposits16],rfl⟩
+  | nil => exact ⟨entry,live,by simp [computedReceipts16,debits16,deposits16,fold],rfl⟩
   | cons e es ih =>
     have good := shape e List.mem_cons_self
     have owner : (b key).copied_owner = token := (congrArg Prod.fst entry).trans initialization.1
@@ -93,7 +93,7 @@ theorem pool_fold_accounting16 {R : Type}
           have split := same_data_split12 _ _ same
           have eq := data_ledger16 _ _ same
           have zero := noTransfer_contribution16 builders pool token key initialization.2.1 (instruction c) nt
-          exact ⟨split.1,split.2,by simpa [computedReceipts16,debits16,deposits16,zero] using eq,
+          exact ⟨split.1,split.2,by simpa [effect,computedReceipts16,debits16,deposits16,zero] using eq,
             by simp [computedReceipts16,credits16,zero]⟩
         · have split := pool_step12 u s spl foreign builders token mint pda initial initialization b key entry live c safe
           by_cases isToken : (instruction c).program_id = token
@@ -108,27 +108,27 @@ theorem pool_fold_accounting16 {R : Type}
                 rcases tagEq with rfl | rfl <;> simp
             obtain ⟨eq,zero,_⟩ := pool_ledger16 pool token key (instruction c,[pool]) op (b key)
               (poolEffect u s b c key) isToken (by simp) decoded (allowed_op16 _ _ tags decoded) raw
-            exact ⟨split.1,split.2,by simpa [computedReceipts16,debits16,deposits16] using eq,
+            exact ⟨split.1,split.2,by simpa [effect,computedReceipts16,debits16,deposits16] using eq,
               by simpa [computedReceipts16,credits16] using zero⟩
           · have raw := foreign token (instruction c) b key owner isToken
             have same : systemConfig5 (poolEffect u s b c key) = systemConfig5 (b key) := by
               cases c <;> first | exact raw.1 _ | exact raw.2 _ _
             have eq := data_ledger16 _ _ same
             have zero : contribution4 pool token key (instruction c,[pool]) = (0,0,0) := by simp [contribution4,isToken]
-            exact ⟨split.1,split.2,by simpa [computedReceipts16,debits16,deposits16,zero] using eq,
+            exact ⟨split.1,split.2,by simpa [effect,computedReceipts16,debits16,deposits16,zero] using eq,
               by simp [computedReceipts16,credits16,zero]⟩
       | verifier c =>
         cases c with
         | invoke_for_return_data r a ix infos ans =>
           have same := readonly ix infos b key (good key)
           change custodyConfigurationBytes (v ix infos b key) = _ ∧ _
-          rw [same]
-          exact ⟨rfl,rfl,by simp [computedReceipts16,debits16,deposits16],rfl⟩
+          simp only [effect,same]
+          exact ⟨rfl,rfl,by simp [computedReceipts16,debits16,deposits16,fold],rfl⟩
       | WRITE a lo hi bytes ans =>
         have same := writeFrame a lo hi bytes b key (excluded a lo hi bytes ans List.mem_cons_self)
         change custodyConfigurationBytes (w a lo hi bytes b key) = _ ∧ _
-        rw [same]
-        exact ⟨rfl,rfl,by simp [computedReceipts16,debits16,deposits16],rfl⟩
+        simp only [effect,same]
+        exact ⟨rfl,rfl,by simp [computedReceipts16,debits16,deposits16,fold],rfl⟩
     have nextLive : Live11 (effect u s v w b e key) := by unfold Live11 at *; rw [one.2.1]; exact live
     have rest := ih (effect u s v w b e) (one.1.trans entry) nextLive
       (fun x mem => shape x (List.mem_cons_of_mem _ mem)) domain.2
@@ -136,7 +136,7 @@ theorem pool_fold_accounting16 {R : Type}
     refine ⟨rest.1,rest.2.1,?_,?_⟩
     · have receipts : computedReceipts16 pool (e :: es) = computedReceipts16 pool [e] ++ computedReceipts16 pool es := by
         cases e <;> rfl
-      simp only [receipts,debits16,deposits16,List.map_append,List.sum_append] at *
+      simp only [fold,List.foldl_cons,receipts,debits16,deposits16,List.map_append,List.sum_append] at *
       exact (by omega)
     · have receipts : computedReceipts16 pool (e :: es) = computedReceipts16 pool [e] ++ computedReceipts16 pool es := by
         cases e <;> rfl
