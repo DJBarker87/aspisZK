@@ -14,10 +14,10 @@ abbrev Canon (x : U32) : Prop := x.val < 2147483647
 /-- Total correctness implies an actual successful Result equation. -/
 theorem spec_result {α : Type} {m : Result α} {p : α → Prop}
     (h : m ⦃ p ⦄) : ∃ out, m = .ok out ∧ p out := by
-  exact Aeneas.Data.Coinductive.DWP.induction
-    (P := fun t _ => ∃ out, t = Aeneas.Data.Coinductive.ITree.ret out ∧ p out)
-    (fun value _ hp => ⟨value, rfl, hp⟩)
-    (fun _ _ _ hf => False.elim hf) h
+  cases m with
+  | ok out => exact ⟨out, rfl, (spec_ok out).mp h⟩
+  | vis e k => exact False.elim ((spec_vis e k).mp h)
+  | div => exact False.elim (spec_div.mp h)
 
 @[step] theorem add_spec (x y : U32) (hx : Canon x) (hy : Canon y) :
     aspis_core.field.M31.add x y ⦃ Canon ⦄ := by
@@ -83,7 +83,7 @@ theorem spec_result {α : Type} {m : Result α} {p : α → Prop}
   rw [he]
   intro y hy
   simp only [Array.set_val_eq] at hy
-  rcases List.mem_set.mp hy with h | h
+  rcases List.mem_or_eq_of_mem_set hy with h | h
   · exact hx y h
   · subst y; exact hc
 
