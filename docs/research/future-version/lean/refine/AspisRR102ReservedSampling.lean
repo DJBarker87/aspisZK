@@ -58,7 +58,7 @@ def install : {n : Nat} → (Fin n → I) → (Fin n → A) → Table I A → Ta
       install (fun j => address j.succ) (fun j => values j.succ)
         (put t (address 0) (values 0))
 
-private theorem mean_fin_succ {n : Nat} (f : (Fin (n+1) → A) → ℚ) :
+theorem mean_fin_succ {n : Nat} (f : (Fin (n+1) → A) → ℚ) :
     mean f = mean (fun a : A => mean (fun v : Fin n → A => f (Fin.cons a v))) := by
   let e : (A × (Fin n → A)) ≃ (Fin (n+1) → A) :=
     { toFun := fun v => Fin.cons v.1 v.2
@@ -95,7 +95,7 @@ theorem presample_distinct {n : Nat} (address : Fin n → I)
       simp [put,ne,fresh]
     exact ih _ tailDistinct _ tailFresh
 
-private theorem install_at {n : Nat} (address : Fin n → I)
+theorem install_at {n : Nat} (address : Fin n → I)
     (distinct : Function.Injective address) (values : Fin n → A)
     (t : Table I A) (b : Fin n) : install address values t (address b) = some (values b) := by
   induction n generalizing t with
@@ -125,6 +125,15 @@ private theorem install_at {n : Nat} (address : Fin n → I)
       simp [put]
     · exact ih _ (fun _ _ eq => Fin.succ_injective _ (distinct eq)) _ _ k
 
+theorem install_outside {n : Nat} (address : Fin n → I) (values : Fin n → A)
+    (t : Table I A) (i : I) (outside : ∀ b, address b ≠ i) :
+    install address values t i = t i := by
+  induction n generalizing t with
+  | zero => rfl
+  | succ n ih =>
+    rw [install,ih _ _ (fun b => outside b.succ)]
+    simp [put,Ne.symm (outside 0)]
+
 /-- Every supported complete-oracle evaluation bounds the actual lazy mean.
 The background oracle is arbitrary; this is not an independence assumption. -/
 theorem lazyMean_bound (p : Program I A O) (t : Table I A)
@@ -148,7 +157,7 @@ theorem lazyMean_bound (p : Program I A O) (t : Table I A)
       rw [complete_resample t H i a hit] at h
       simpa only [eval,complete_put_at] using h
 
-private theorem eval_entry (H : I → A) (p : Program I A O)
+theorem eval_entry (H : I → A) (p : Program I A O)
     (av : I × A) (mem : av ∈ (eval H p).1) : av.2 = H av.1 := by
   induction p with
   | done o => cases mem
@@ -188,6 +197,31 @@ theorem lazy_sampling_domination (address : Fin 8 → I)
   · simp only [if_neg h]
     split <;> norm_num
 
+/-- Deterministic linkage to the pre-sampled vector suffices for any
+subevent, without conditioning on that subevent. -/
+theorem domination_from_linkage (address : Fin 8 → I)
+    (distinct : Round101.DistinctReservedCoordinates address)
+    (p : Program I A O) (t : Table I A)
+    (fresh : ∀ b, t (address b) = none) (P : (Fin 8 → A) → Prop)
+    (event : View I A O → Prop)
+    (link : ∀ values H,
+      event (eval (complete (install address values t) H) p) → P values) :
+    lazyMean p t (fun r => if event r then 1 else 0) ≤
+      mean (fun values => if P values then (1 : ℚ) else 0) := by
+  rw [presample_distinct address distinct p t fresh]
+  apply FS.mean_mono
+  intro values
+  apply lazyMean_bound
+  intro H
+  by_cases h : event (eval (complete (install address values t) H) p)
+  · simp only [if_pos h,if_pos (link values H h),le_refl]
+  · simp only [if_neg h]
+    split <;> norm_num
+
+#print axioms install_at
+#print axioms install_outside
+#print axioms eval_entry
+#print axioms domination_from_linkage
 #print axioms presample_cell
 #print axioms presample_distinct
 #print axioms lazyMean_bound
