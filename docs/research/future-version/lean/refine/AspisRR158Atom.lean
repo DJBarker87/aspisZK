@@ -24,7 +24,12 @@ theorem execution_atom (P : Program I A O) (tab : Table I A) (H : I → A)
       obtain ⟨w,mem,weight⟩ := ih v tab agree
       refine ⟨w,?_,?_⟩
       · simpa only [eval,eq,Round155.outputs,ht] using mem
-      · simpa only [eval,eq,firstReads,ht,Option.noConfusion,ite_false,zero_add] using weight
+      · have unchanged : put tab a v = tab := by
+          funext b
+          by_cases same : b = a
+          · subst b; simp [put,ht]
+          · simp [put,same]
+        simpa only [eval,eq,firstReads,ht,Option.some_ne_none,ite_false,zero_add,unchanged] using weight
     | none =>
       have ag : ∀ b v, put tab a (H a) b = some v → H b = v := by
         intro b v hit
@@ -46,7 +51,7 @@ theorem atom_bound (P : Program I A O) (H : I → A) (E : O → Prop)
     (1 / (Fintype.card A : ℚ)) ^ firstReads emptyTable (eval H P).1 ≤
       lazyMean P emptyTable (fun r => if E r.2 then 1 else 0) := by
   obtain ⟨w,mem,weight⟩ := execution_atom P emptyTable H (by intro a v bad; cases bad)
-  rw [← Round155.outputs_score]
+  rw [← Round155.outputs_score P emptyTable (fun o : O => if E o then (1:ℚ) else 0)]
   have nonneg := Round155.outputs_nonnegative P emptyTable
   have bound : w * (if E (eval H P).2 then (1:ℚ) else 0) ≤
       ((Round155.outputs P emptyTable).map (fun ow => ow.2 * if E ow.1 then (1:ℚ) else 0)).sum := by
