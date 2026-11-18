@@ -489,3 +489,688 @@ means a translator change, a re-extraction and a re-keying of every proof.
 The lead proceeds with what both routes need: the Layer 2 form of VAULT-CONS, with its joint real-shaped satisfier
 first. No suspension is lifted by this round.
 Status: target not yet established.
+
+
+## Round 4 — physical Layer 2 statement; STOP at unconditional satisfier
+
+18 November 2026. **The requested deliverable is not complete.** A physical
+Layer 2 statement and exhaustive old-premise census are written and compile
+in X21. The necessary changing-transfer preflight is compiled. B's
+**unconditional** real-shaped joint satisfier is not proved; C, D and the
+final E list are not completed. No Layer 2 solvency theorem is claimed.
+In particular, the requested result label “Layer 2 statement proved from
+physical premises; Layer 1 and the join open” is **not earned by this round**.
+No suspension is lifted. The lead's Layer 1 / Layer 2 / join arrangement
+remains a **proposal to the owner**, not an adopted architecture.
+
+Read the complete repository AGENTS, round 1–3 records and reviews, the class
+audit's bundle-expansion section and VAULT-CONS census rows. Fetched and
+merged origin/future-version FIRST: merge `544a8bb1b38202439ed34f27bd13dfc14d4bbfb3`
+from lane head `ab6c4d36c3620499bd7660757feb6fddf200af1d`. Only new Lean/evidence
+files were written; this record is the specifically requested append. No old
+Lean source, Rust, emission, Aeneas or model source was edited. Sparse checkout
+was not widened. No wallet/key operation occurred.
+
+### A: exact proposed statement, before B and before proof
+
+The statement/census source commit is `e45b8db9db7` and precedes the diagnostic
+proof commit `aba02137bce`. Full exact sources, every binder, hashes and
+file:line are in [STATEMENTS.md](BORROW-FIX-ROUND4-20261118-evidence/STATEMENTS.md).
+The immutable old statements/definitions are reproduced with line numbers,
+source hashes and revision in [SOURCE-INPUTS.md](BORROW-FIX-ROUND4-20261118-evidence/SOURCE-INPUTS.md).
+The full statement is:
+
+```lean
+Layer2Statement4 :=
+  ∀ (pool token key : solana_pubkey.Pubkey) (initial : account_write.AccountCopyV1)
+    (ts : List ObservedTransaction13) (observations : Observations1)
+    (before after : PhysicalAccountState),
+    initial.copied_data.deref.val.length = 165 →
+    before key = initial → Transactions13 ts before after →
+    List.Forall₂ (PhysicalTransaction4 pool token key) ts observations →
+    ∃ aBase aEnd : Nat,
+      vaultAmount1 (before key) = some aBase ∧
+      vaultAmount1 (after key) = some aEnd ∧
+      aBase + sequenceSum17 (deposits16 pool token key) observations ≤
+        aEnd + sequenceSum17 (debits16 pool token key) observations
+```
+
+PhysicalTransaction4 and all five recursive physical predicates are defined
+in full in the source appendix; the following census describes every clause.
+This is a candidate antecedent awaiting the B/C tests, not a theorem being
+credited on the strength of a declaration or an axioms print.
+
+### A census (full)
+
+The Layer 1 / Layer 2 / join arrangement is the lead's proposal to the owner,
+not an adopted architecture. `AspisVaultPhysicalStatement4.lean` defines the
+proposed Layer 2 statement; it does not prove it. The exact source and line
+numbers are in STATEMENTS.md. This file precedes B and any proof of D.
+
+### Before and after (security rule 3)
+
+Before: `committed_sequence_solvency17 pool system token mint pda key initial
+initialization canonical distinct ts observations source evidence before after
+thread postInitialization`. The complete old binder and conclusion are in the
+source appendix. `source` is universal CommittedTrace13 at every transaction;
+`evidence` is positional TransactionEvidence16. Both carry emitted links.
+
+After: `Layer2Statement4` quantifies pool/token/key, initial, ts, observations,
+before/after, then requires initial data width 165, before(key)=initial,
+Transactions13 threading, and positional PhysicalTransaction4. The latter
+contains preprocessing's selected-data frame, exact ordered roots and receipt
+lists, root success, physical endpoint linkage, direct-write frames, direct
+nested rejection, occurrence-local decoded RawEffect3, and source scope. It
+contains no emitted external function, no final balance, no root balance and
+no transaction balance. Scope4's zero foreign raw debit is a local physical
+custody exclusion obligation, NOT discharged by calling it a premise.
+
+The carrier is UNCHANGED: emitted Pubkey/Instruction/AccountCopyV1 and the old
+Execution21, Transaction21, ObservedTransaction13 and Observations1. Exact
+physical observer vaultAmount1, contribution4, sequenceSum17, deposits16 and
+debits16 are unchanged. The conclusion is literally the old existential
+Some/Some endpoint inequality, factored as SolvencyConclusion4. The new domain
+also permits failed transactions with empty effective flow (old solvency17
+covered committed transactions only; failed_transaction_amount17 was separate).
+Initial11/Canonical11 and System identities move to the one-execution source
+obligations; their numerical consequence needed here is the physical initial
+width. This is a DIFFERENT antecedent, not a premise-removal refinement of the
+old emitted-code theorem. No implication between antecedents is claimed.
+
+### Complete old top-level and bundle field census
+
+P = PHYSICAL, L = EMITTED LINK, N = NOT NEEDED at Layer 2. A parameter is
+identified separately from its Prop fields; no existence or success follows
+from a parameter. Every L is removed from Layer2Statement4. No STOP at A needs
+an emitted function to perform the sequence arithmetic.
+
+| Old location / every binder or field | Class | Disposition / expanded content |
+|---|---|---|
+| solvency17 pool, system, token, mint, pda, key; initial; ts, observations; before, after | P (parameters) | pool/token/key and all physical carriers retained; system/mint/pda no longer needed by Layer 2 arithmetic |
+| initialization : Initial11 | L | copied_owner=token is P; LEGACY_SPL_TOKEN_PROGRAM_ID success and parse success are L; parsed.mint=mint, parsed.authority=pda, Clean parsed are one-execution domain facts. Retain only derived physical width=165 at this layer |
+| canonical : Canonical11 | L | exists pool,bump with emitted vault_authority_address program pool = ok(pda,bump); discharge in Layer 1 for signer-origin exclusion, no address function in Layer 2 |
+| distinct : token != system | N | needed only to derive preprocessing/foreign frames from owners; selected physical frame supplied here |
+| source : forall t in ts, CommittedTrace13 | split below | universal over actual transactions retained by positional physical evidence |
+| evidence : Forall₂ TransactionEvidence16 ts observations | P wrapper; contents split below | keep positional matching; remove embedded source bundles |
+| thread : Transactions13 ts before after | P | [] means before=after; cons means t.before=before and remaining thread from t.after |
+| postInitialization : before key=initial | P | retained exactly |
+| CommittedTrace13 committed=true | P | retained in committed branch; failed branch is separately explicit |
+| CommittedTrace13 instructions=map fst roots | P | retained exactly |
+| CommittedTrace13 Thread21 entry tentative | P | retained exactly; sequential physical state endpoints |
+| CommittedTrace13 forall observed root, Root13 and RootSuccess | split | RootSuccess P retained; Root13 expanded below and removed |
+| CommittedTrace13 preprocess13 | split | SDK System-id equation L; forall key entry.owner=before.owner and (entry.data=before.data or before.owner=system) P. Retain selected-data equality, derived in Layer 1 on Token-owned target |
+| TransactionEvidence16 | P wrapper | Forall₂ (fun root rs => AmountEvidence16 ... root rs) exact roots rss; no additional hidden fields |
+| AmountEvidence16.pool u,s,v,w | P parameters | supplied pre-dependent effects, NOT proof of physical provenance; removed at this layer |
+| AmountEvidence16.pool arithmetic : PoolArithmetic16 | L | forall infos amountEffect3(unsignedExec16 u infos); forall infos,seeds amountEffect3(signedExec16 s infos seeds); Exec16 tests pure emitted invoke success independently of before. Replace by TokenEffects4's actual occurrence RawEffect3; this is amountEffectAt's physical consequent |
+| AmountEvidence16.pool init : ExistingInit16 | L | universal InitAccount3 frame under Initial11/live/custody guards. Specialize actual call; its amount frame is covered by unchanged physical Token effect; source tag classification L |
+| AmountEvidence16.pool spl : poolAmount12 | L | universally transferBytes4 for u/s under token/tag/live/custody guards, including error. Needed for Layer 1 custody/domain propagation; no custody-preservation goal in Layer 2 |
+| AmountEvidence16.pool foreign : poolForeign12 | P | foreign u/s preserve owner/data under Token ownership; selected actual occurrence becomes Frames4 |
+| AmountEvidence16.pool writeFrame : poolFrame12 | P | writePost changes no other key; actual writes excluding vault become Frames4 |
+| AmountEvidence16.pool readonly : Readonly16 | P | not-writable key implies v(...,before,key)=before(key); actual verifier occurrence becomes frame |
+| AmountEvidence16.pool builders : SystemBuilders12 | L | conjunction poolCreateAccount, poolTransfer, poolAllocate, poolAssign, poolCreateAccountWithSeed, poolAllocateWithSeed, poolAssignWithSeed, poolSystemTokenDistinct. All SDK builder/value contracts used once for source classification, no SDK call in Layer 2 |
+| AmountEvidence16.pool eqRow, metas | L | poolPubkeyEq (opaque eq equals propositional equality); poolAccountMeta (opaque meta constructors' fields). Source/argument provenance, removed |
+| AmountEvidence16.pool signedCopy, unsignedCopy | L | successful emitted signed/unsigned two-copy wrapper implies emitted invoke[_signed] success; removed, actual successful constructor supplies occurrence success |
+| AmountEvidence16.pool accounts,data,out | P parameters | one-execution inputs/log; no physical assertion; not needed once physical tree and exact receipts supplied |
+| AmountEvidence16.pool systemId | L | system_program.id=ok system; removed |
+| AmountEvidence16.pool poolDistinct, systemDistinct | N | source classifier facts, not needed by physical arithmetic |
+| AmountEvidence16.pool entryOwner | P | passed AccountInfo at selected index carries root.pre owner at its key. EntryData and EntryLamports are likewise one-entry physical facts, needed only in Layer 1 read/copy derivations; Layer 2 reads no AccountInfos or copies |
+| AmountEvidence16.pool computed : ComputedRoot16 | L | terminal: RuntimeFaithful31 and run success. handler: kind != terminal, RuntimeFaithfulPool6, processTrace5 success and SourceLog. Full details below |
+| AmountEvidence16.pool domain : PoolDomain16 | P | recursive actual fold predecessor NonNative3 when pool call targets token; specializations retained as TokenEffects4's per-call input domain |
+| AmountEvidence16.pool resulting computedReceipts16 pool out | L | source .pool CallRecord instructions paired with [pool], others filtered out. Replace by exact physical scopedReceipts16 including full ancestry; one-execution source attribution still open |
+| AmountEvidence16.nonPool writes,exec,validator | P parameters | generic relational writes and state-dependent exec, no emitted success test inherently; no function needed after per-occurrence physical projection |
+| AmountEvidence16.nonPool complete : traceComplete6 | P | validator=observed and Raw6 writes exec validator; Raw6 atom writes; seq children valid + a.post=b.pre; true call exec ix b=some a + body valid + body.pre=b + body.post=a; false call effective post=b. Retain physical endpoints/frames/selected token effects, discard generic exec |
+| AmountEvidence16.nonPool spl : amountEffect3 exec token | P | forall receipt,before,after,key, Token program + NonNative + exec success gives decoded RawEffect3; specialize own reached call, never pure SDK success/all-before |
+| AmountEvidence16.nonPool domain : AmountDomain6 | P | recursive true Token calls' input NonNative3, false scopes suppressed; retained selected occurrence domain |
+| AmountEvidence16.nonPool current, foreign | P | current!=token is physical executing-program classifier used to derive direct-write frame; Layer 1 duty |
+| AmountEvidence16.nonPool rules : RawRules16 | split below | expanded instead of treating bundle name as discharge |
+| AmountEvidence16.nonPool scopedReceipts16 token [] root | P | actual effective Token scopes once; foreign successful scopes expand bodies, failed scopes empty; retained exactly for both new root cases |
+
+#### Root13 (all constructor alternatives, not simultaneous assumptions)
+
+| Constructor / every field | Class | Disposition |
+|---|---|---|
+| terminal eqRow, clone, metas | L | opaque equality, AccountInfo clone, AccountMeta construction semantics; one-execution source facts |
+| terminal createExecute,unsigned,signed,invoke,verifier,execute,writePost | P parameters | mathematical interpretations, not assertions of correct runtime implementation; no supplied effect functions at Layer 2 |
+| terminal createBoundary | L | emitted invoke_signed_copy_v1 equals supplied createExecute; remove |
+| terminal createVisible | L | old universal copyOneState at every before; replace one-execution copyOneStateAt ONLY where source proof uses returned image; no copy used at Layer 2 |
+| terminal createMeta,allocateMeta,assignMeta,transferMeta | L | writable meta projections of actual SDK seeded/System builders; remove |
+| terminal unsignedFrame,signedFrame | L | opaque invoke/invoke_signed success guards a non-writable-key frame; remove source guard and retain only actual physical frame |
+| terminal createFrame | P | supplied createExecute success guards a non-writable-key frame (no emitted function in this definition); specialize actual occurrence, retain physical frame |
+| terminal verifierBoundary | L | emitted invoke_for_return_data equals supplied invoke, return-data history contract; remove |
+| terminal verifierFrame | P | post-state frame on accounts not writable; specialize physical frame |
+| terminal boundary | L | emitted signed two-copy wrapper equals execute; remove |
+| terminal frame | P | unrelated/unwritable pool signed invocation frame, specialize actual physical frame |
+| terminal systemRow,tokenRow | L | poolSystem contains SDK System-id, emitted System-builder equations and invoke success guards; poolTokenTransferChecked contains Token-id/parser/clean-domain and invoke-success guards. Physical systemFields5/transferBytes4 consequences are specialized once and retained only as frames/domain |
+| terminal copySuccess | L | emitted signed two-copy success -> emitted invoke_signed success; remove |
+| terminal writeBoundary | L | emitted successful write at bounds gives raw byte splice + unrelated frame. Layer 2 retains physical selected frame, needs no opaque write call |
+| terminal borrow | L | old global key-indexed poolTryBorrowDataBytes(root.pre). Replace in ONE execution by PoolBorrowCarried + EntryData + actual successful reads/provenance, never repeated across sequence |
+| terminal accounts,data,slot,rent,runtime,after,out,system | P parameters | source environment carriers; not retained as sequence hypotheses |
+| terminal systemId,tokenId | L | emitted constants' successful identities; remove |
+| terminal entryOwner | P | selected entry owner, as above; EntryData/EntryLamports are source-only physical entry links |
+| terminal poolDistinct,systemDistinct | N | Layer 1 source discriminator facts |
+| terminal runtimeFaithful31,h | L | root success + run success imply final fold endpoint; source equation h is exact successful run. Derive physical reached nodes/endpoint/threading for ONE execution |
+| handler u,s,v,w | P parameters | remove supplied interpretations from Layer 2 |
+| handler spl | L | poolAmount12 guards contain Initial11 source identity/parser facts; only actual byte/domain consequence retained |
+| handler foreign,writeFrame | P | poolForeign12 and poolFrame12 physical projections, as above |
+| handler builders,eqRow,systemId | L | eight builder conjuncts, equality and System-id source rows, as above |
+| handler system,accounts,data,kind,out | P parameters | one-execution carriers/classifier; no success follows from names |
+| handler poolDistinct,systemDistinct,otherHandlers | N | one-execution routing (kind!=terminal) |
+| handler entryOwner | P | selected entry owner, source-only at this layer |
+| handler runtimeFaithfulPool6,computed,source | L | processTrace5 source success plus endpoint runtime row; SourceLog alternatives initialize/checkpoint/deposit carry their exact computed run equations (terminal alternative excluded by otherHandlers). Physical output must be derived once |
+| nonPool program,different | P | physical current-program input and program!=Pool domain; root may contain nested Pool attempts |
+| nonPool spl : custodySplit11 | L | Initial11 guarded per-event Token packing/live/freeze-or-owner-signer alternative; use locally to derive physical scope/domain |
+| nonPool runtime : custodySplit11 | L | canonical guarded foreign owner/data frame and pda signer -> Pool ancestor; local provenance duty |
+| nonPool origins : nonPoolOrigins11 | L | canonical + nonPool root + actual PDA signer -> exists origin with global nested height equations, processTrace5 answer/log equation and nonempty log; remove global heights; direct Nested4 physical rejection instead |
+| nonPool ordinary | P | forall event ordinaryVaultAuthority=true (non-multisig branch), local custody scope |
+| nonPool thread : Thread11 | P | [] before=after; cons physical before=event.before and rest threads event.after to final; physical events/root endpoint linkage retained by actual tree |
+
+#### RawRules16 and its contained contracts
+
+| Branch / every conjunct | Class | Expanded content / replacement |
+|---|---|---|
+| atom rawForeignWrite16 current token b a | P | forall key, before.owner=token and current!=token -> after.data=before.data; Frames4 |
+| atom owner-change clause | P | changed owner -> exists writable, RuntimeOwnerChange8 current oldOwner writable oldData; requires owning program/writable/empty-data condition, used for Layer 1 custody only |
+| seq | P | both children's rules; explicit Endpoints4 additionally retains Raw6 threading |
+| call ordinary | P | successful Token call -> OrdinaryAuthority16 token pda b, i.e. PDA account not Token-owned or length!=355 |
+| call TokenCustody16 / rawCustody16 | L | canonical + Initial11 + success + live/custody/ordinary -> PackedEffect11 and live OR PDA signer. PackedEffect11 keeps owner and symbolic 64-byte head, 8-byte old/new amounts, 36-byte delegate, state byte, 56-byte tail. Local custody/width projection |
+| call TokenAuthority16 / rawAuthority16 | L | canonical + Initial11 + successful Token + custody/ordinary/NonNative + decoded positive raw debit -> PDA signer. Combined with origin/nested rejection, creates Scope4's zero foreign raw debit |
+| call rawOrigin16 | P | PDA signer -> Pool in ALL ancestors, including forwarded privilege; no global external function |
+| call nested witness | L | ix.program_id=pool -> exists height,top, runtime_stack_height_v1=ok height AND TRANSACTION_LEVEL_STACK_HEIGHT=ok top AND height!=top AND RuntimePoolNestedOutcome15. Last contract says matching non-top source log cannot be successful, uses processTrace5 and process_instruction equality. Replace whole link by direct physical nested call flag=false (Nested4), no global height at all |
+| call bodyRules | P | surviving non-Token/non-Pool scopes recurse with actual ancestry appended; retained physical recursion |
+
+### New hypotheses, individually
+
+All plain carrier binders are mathematical parameters, not trusted facts.
+
+| Premise | Class | Named source / why needed |
+|---|---|---|
+| initial width=165 | P | old post-initialization legacy domain; gives genuine Some base, never deletion-as-zero |
+| postInitialization | P | old exact physical initial image |
+| Transactions13 | P | old consecutive physical transaction threading |
+| positional Forall₂ | P | same number/order of physical transactions and effective receipt lists |
+| preprocessing selected-data equality | P | selected Token account frame from old preprocess13; fees/nonce handled once in Layer 1 |
+| committed branch roots equality, Thread21, RootSuccess | P | old actual-root/ordered endpoint package |
+| committed receipt equality | P | complete physical Token scopes once, exact ancestry and positional observations |
+| Endpoints4 | P | every sequence adjacency and expanded successful call body endpoint; no emitted function |
+| Frames4 | P | direct selected data frame at actual surviving atoms, independent of claimed balances |
+| Nested4 | P | actual nested Pool attempts rejected; failed scope effective rollback remains Execution21's definition |
+| TokenEffects4 | P | actual call's NonNative input, surviving post width, decoder result and RawEffect3; not any aggregate accounting equation |
+| Scope4 | P | source-allowed Pool op classification; zero foreign raw debit from local custody/signer-origin exclusion. Proving this from emitted code is explicitly OPEN |
+| failed branch rss=[] | P | effective transaction flow empty; Transaction21.after selects before for failure; physical runtime realization still Layer 1/join duty |
+
+No EntryData/EntryLamports or ...At copy is needed in the sequence statement:
+there are no carried reads or copied-value consumers in its arithmetic. Their
+one-entry derivation belongs to Layer 1; importing a type does not discharge it.
+
+### Planned Layer 1 obligations (not proofs, not adopted joins)
+
+For ONE execution only, with its own SDK/borrow/copy/height interpretation:
+
+1. Emitted handler success, exact instrumentation success, source/root identity,
+   carried borrow + EntryData/EntryLamports and selected-copy ...At contracts,
+   actual inputs/metas/seeds and runtime endpoint contract imply that execution's
+   Endpoints4, Frames4, complete physical receipt list and source Scope4 Pool
+   classification. `computed_source16`, terminal_shape16/deposit_shape16 and
+   source write-exclusion lemmas provide pieces; old pool_root_accounting16 is
+   suspended and is NOT a discharge. RuntimeFaithful31/Pool6 are endpoint
+   hypotheses, not proofs of them. The ...At migration remains open.
+2. For this one reached successful Token call with ix.program_id=token,
+   NonNative3 token (b key), SPL-LEGACY-EXEC21 at this call and exact physical
+   pre/post linkage imply exists op, instructionOp3(ix,ancestors)=some op and
+   RawEffect3 op key (b key) (a key), with surviving post width165. The physical
+   consequent is amountEffectAt; no emitted SPL implementation proof is
+   present. `effect_ledger3`, `pool_ledger16`, `unsigned_ledger16` consume it;
+   they do not discharge the SDK contract.
+3. For this single foreign Token occurrence, Initial11/canonical/clean custody,
+   ordinary authority, rawAuthority16, rawOrigin16 and actual nested rejection
+   imply (movement3 key op).2=0. The pointwise authority/origin logic inside
+   nonPool_accounting16 is reusable; that whole theorem is suspended because
+   RawRules16 stores a global-height link. No existing theorem discharges the
+   new physical statement outright.
+4. For this ONE nested Pool attempt at observed depth!=top, its local height
+   interpretation and pinned process_instruction gate imply success=false and
+   effective post=pre. nested_not_success15/nested_no_success_log15 and
+   nested_effective_identity15 give conditional one-snapshot pieces; the
+   source/environment and runtime outcome link remains open. Do not link a
+   second occurrence to that same pure emitted height function.
+5. For this ONE transaction, actual preprocessing on a Token-owned selected
+   account implies entry.data=before.data; its successful ordered root list is
+   complete and threaded, or failure selects before and yields empty effective
+   receipts. preprocessing_amount16/preprocessing_split13 provide conditional
+   projections; failed_transaction_amount17 gives the separate conditional
+   rollback amount fact. None proves the per-execution runtime join.
+
+These obligations are intentionally not described as existing whole-refinement
+proofs. A final complete E obligation list is withheld if B stops this round.
+
+
+### B: exact STOP and its limits
+
+B's required fixture includes a deposit and a withdrawal, with a changed
+physical vault amount at each, and the actual encoded Token transfer effect.
+Even ONE such physical transfer implies:
+
+```lean
+∃ x y : solana_pubkey.Pubkey, x ≠ y
+```
+
+`AspisVaultPhysicalPreflight4.lean:22`,
+`changing_transfer_requires_distinct4`, proves in full:
+
+```lean
+∀ (src dst key : solana_pubkey.Pubkey) (n : Nat)
+  (before after : account_write.AccountCopyV1),
+  RawEffect3 (.transfer src dst n) key before after →
+  vaultAmount1 after ≠ vaultAmount1 before → src ≠ dst
+```
+
+The proof **applies** old `zero_movement_observation4`; self-transfer's zero
+movement preserves the observation. It introduces no fresh arithmetic
+assumption. `ChangingTransfer4` (:15) existentially quantifies all these
+values and conjoins raw effect and changed observation.
+`changing_witness_requires_two_keys4` (:34) proves
+`ChangingTransfer4 → ∃ x y : Pubkey, x ≠ y`.
+`singleton_carrier_stop4` (:42) proves
+`(∀ x y : Pubkey, x=y) → ¬ChangingTransfer4`.
+
+The **interface finding, by source inspection**, is that current X21 declares
+`axiom solana_pubkey.Pubkey : Type` (AspisShared/TypesExternal.lean:27).
+`new_from_array`, `from_str_const`, `to_bytes` are opaque functions; their
+success/inverse laws are not definitional. The existing
+`AspisContracts.SdkTypeModels.poolPubkeyBytes` is a **contract hypothesis**:
+its second conjunct says every byte array has a successful construction and
+round-trip observation. It is not a proved representation of the key type.
+`poolPubkeyEq` only relates the opaque equality function to logical equality;
+it would not establish two distinct values even if supplied. No source in
+the retained physical statement proves Pubkey has at least two elements.
+The bare relevant declarations admit a singleton interpretation. A real
+32-byte Pubkey carrier has many distinct values, but that property has not
+been supplied as a theorem in this opaque interface.
+
+This is **not** an unconditional proof of `¬ChangingTransfer4` for the actual
+opaque type. The compiled singleton result is conditional and is classified
+as a diagnostic only. It identifies the exact missing representational fact;
+no claim is made that Solana keys, transfers or conservation are false.
+The earlier round-3 fixture explicitly assumed `src ≠ dst`; importing or
+applying it would keep that hypothesis. This round explicitly forbids that
+relative satisfier. Removing opaque external functions from the premises
+does not, by itself, make an opaque TYPE constructively rich enough for an
+unconditional concrete witness. I have not introduced a cardinality axiom,
+assumed a successful key constructor, or relabelled symbolic distinct-key
+parameters as an unconditional concrete execution.
+
+STOP at B: no joint conjunction for the initialization/deposit/transfer/
+withdrawal/foreign-nested/failed sequence is established. The minimal
+changing-transfer subcase already needs a key-cardinality fact beyond the
+permitted premise-free interface. The problem is not an emitted function
+that the sequence induction needs (none is retained); it is the concrete
+satisfier carrier. Resolving it requires a proved concrete physical key
+representation/transport, or explicitly allowing the existing key-value
+contract/physical key distinction in the satisfier. Neither change is made
+silently here. The latter would fail this round's unconditional requirement;
+the former changes the carrier and needs an explicit before/after interface.
+
+**Hypotheses of the diagnostics:** src/dst/key/n/before/after are arbitrary
+mathematical parameters; raw and changed are the tested necessary physical
+fixture subcase, not positive sequence premises. witness is that existential
+subcase. singleton is the countermodel's explicit equality property, never
+an assertion about the real Pubkey type. No PlatformWord64, SDK success,
+borrow/copy/link/height/Clock/process_instruction hypothesis is used.
+
+### C, D, E: withheld behind B
+
+No single-premise conclusion violators were compiled, including the requested
+excess-withdrawal, foreign-debit and successful-nested-Pool cases. No proof of
+Layer2Statement4 was attempted. No computed solvency conclusion for the
+required joint sequence exists. These are uncompleted requirements, not
+vacuous passes or claims that the omitted premises lack teeth.
+
+The planned one-execution obligations and the existing local pieces are
+listed above. No Layer 1 proof or join is proved; no suspended round-16 theorem
+is counted as discharging a new obligation. In particular, the full E
+one-execution implication list and discharge audit are not claimed complete.
+The physical lemmas pool_ledger16/unsigned_ledger16, movement_accounting4,
+effect_ledger3 and telescope17 were inspected for future application; only
+zero_movement_observation4 was applied in this round's proof. No unchanged
+module was recompiled.
+
+### Validation and resources
+
+[COMPILES.json](BORROW-FIX-ROUND4-20261118-evidence/COMPILES.json) retains both
+attempts: exact argv, git revision, source SHA256, full LEAN_PATH, exit, wall,
+RSS, swap, cgroup limits/peak/events, admission and all #print axioms output.
+[collect.py](BORROW-FIX-ROUND4-20261118-evidence/collect.py) is the collection
+script. Both first attempts passed; no compile was repeated.
+
+| Target | Receipt | Revision | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---|---:|---:|---:|---:|
+| AspisVaultPhysicalStatement4 | W/receipts/BFIX4-statement-01 | e45b8db9db7 | 0 | 3.42 s | 4,650,024 | 0 |
+| AspisVaultPhysicalPreflight4 | W/receipts/BFIX4-preflight-01 | aba02137bce | 0 | 2.57 s | 4,655,368 | 0 |
+
+Each launch checked W/p0/HOLD absent immediately before the unchanged runner:
+`FV_CAP_G=8 bash $W/fv_slot.sh BFIX4-... 300 bash $W/p0/bfix/scripts/run.sh MODULE`.
+Lean 4.36.0-rc2: `-j1 -M7000 -DElab.async=false`; memory.high 6 GiB,
+memory.max 8 GiB, memory.swap.max 0. One lane scope at a time. Writes under
+W/p0/bfix only, apart from fv_slot's required receipt infrastructure. No
+missing object was encountered, no object rebuilt, no cache copied and no
+reference link changed. Runner and existing 62 reference links reused from
+round 1. Own objs-x21 is first; then state-rekey/rekey/vault/vcons/sraw X21
+read-only overlays and committed X21 joint path (SHA256
+f622813c50e1b0cbf0055854cd0ef93a2f3619084e0254638e54e0672a905a5d).
+
+Installed pin 25693841f3e Pool Funs/Types hashes were checked again:
+610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc /
+1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8.
+Host lane footprint 2.0 MiB; host free 193 GiB at check. Mac df was checked
+before each commit, 164 GiB free, above the 5 GiB STOP threshold. No full
+manifest/runtime/Aeneas/Rust/SBF/deployment job was run. No limits were raised.
+
+[AXIOMS.md](BORROW-FIX-ROUND4-20261118-evidence/AXIOMS.md) lists all external
+constants. Layer2Statement4's executed audit contains only propext,
+Classical.choice, Quot.sound and emitted TYPE constants Pubkey (SdkTypeModels),
+Rc/RefCell (S2TrustedSdkBorrow). This is the **statement's** audit, not a final
+theorem audit. All three diagnostic proofs have only the three logical axioms
+plus Pubkey. No emitted opaque FUNCTION, new axiom, sorryAx or reduction
+shortcut appears. There is no final solvency theorem for which to claim D's
+required audit.
+
+**Out of scope:** Layer 1 proofs; the per-execution join statement (the lead
+is taking the proposal to the owner); STATE-RAW, VAULT-CONFIG, P1-ACC consumers;
+deployment observations. No suspension is lifted. Next concrete deliverable:
+resolve the concrete physical key-carrier witness interface, then the complete
+unconditional B conjunction, C teeth, D physical induction and final E audit,
+in that order. The release target is unchanged.
+
+Status: target not yet established.
+
+
+Round-4 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+at `f088d20e687` exited **0** in 0.74 s.
+[LANDING.json](BORROW-FIX-ROUND4-20261118-evidence/LANDING.json) retains exact
+revisions, script SHA256 and output. Two of two committed Lean sources have
+exact-source clean X21 receipts. No unsound constructs, raised limits,
+oversized blobs, attribution or successful incomplete-proof entries were
+found. The sole modified pre-round file is this explicitly requested append.
+The successful statement compile is NOT counted as a solvency theorem.
+Subsequent changes add only this landing receipt/record; no Lean or dependency
+source changed, so no compile or landing review was repeated.
+
+## Owner decision and lead review of round 4 (soundness lead, session zk-a9, 18 November 2026)
+
+OWNER DECISION. The Layer 1 / Layer 2 / join arrangement is no longer a proposal. On 18 November 2026 the owner chose
+"option 1" (OWNER-DECISIONS-20261118.md item 8, future-version 1ca5f71a792): per-execution theorems about the emitted
+code, sequence theorems over physical facts, and a written per-execution join in the adopted compiler, translation
+and runtime class; the translation is not changed. The single-theorem form of the sequence results is withdrawn.
+Round 4 was written before the decision and rightly calls the arrangement a proposal; later rounds cite item 8.
+The join statement is being drafted by the lead and reviewed by the landing lead; it is not yet a record.
+
+Round 4: accepted as a partial result with a STOP at (B). Two modules clean in X21.
+- Done: the physical Layer 2 statement Layer2Statement4 (same conclusion as committed_sequence_solvency17: genuine
+  some-amount endpoints and the inequality), with premises Transactions13 threading and a per-transaction
+  PhysicalTransaction4, and the census of every old premise. The statement compiles with no emitted opaque
+  FUNCTION among its axioms.
+- The STOP: the lead's brief required an UNCONDITIONAL joint satisfier. A changing transfer needs two distinct
+  account keys, and the emitted Pubkey type is opaque, so no two keys can be proved distinct without a hypothesis.
+  The worker compiled that preflight and stopped rather than add the hypothesis. (C), (D) and (E) are not done.
+  No Layer 2 solvency theorem is claimed.
+Lead ruling for round 5. The satisfier may assume that the finitely many keys it names are pairwise distinct, and
+nothing else. That is a statement about the carrier, not about any execution; it is to be listed as a
+satisfier-only assumption. It does not weaken the check that mattered: no emitted function may appear in a premise.
+Lead correction of the brief, from the join statement review (landing lead, checked by the lead against the Solana
+SDK documentation of invoke: if the callee returns an error the transaction immediately fails and control does not
+return to the caller): a successful outer call containing a rejected nested child is not the shape of a real
+execution. Round 3's top_nested_satisfier3 stays valid as a model object but is not a real-shaped satisfier. In
+round 5 the real-shaped sequence has a transaction that FAILS AS A WHOLE (for instance because a nested Pool attempt
+is rejected) and changes nothing; it has no successful transaction with a failed call inside.
+No suspension is lifted.
+Status: target not yet established.
+
+## Round 5 — compiled STOP: failed-transaction rollback premise missing
+
+18 November 2026. **The requested B–E deliverable is not complete.**
+`Layer2Statement4` is false as written. This round compiles an instance of
+**every premise together with the negation of its conclusion**, and applies
+that instance to refute the unchanged statement. This is a Layer 2 interface
+diagnostic, not an observation about execution of the pinned program.
+The required success label is not earned. No suspension is lifted.
+
+The arrangement is **ADOPTED**, per [OWNER-DECISIONS-20261118 item 8](../OWNER-DECISIONS-20261118.md#8-form-of-the-sequence-level-fund-safety-claim-option-1-the-layered-form-owner-18-november-about-1610-utc).
+Read the complete repository AGENTS, round-4 record, both round-4 Lean files,
+round-4 census, the round-3 lead review and the binding owner decision/lead
+review at the end of round 4. Fetched and merged origin/future-version FIRST,
+merge `8090fdb80f53879e1098a061827f1e37552af58b`. Mac free space was 164 GiB
+before that merge commit and before each later commit. Sparse checkout was
+not widened. Existing Lean, emission, Rust, Aeneas and model files were not
+changed. This record is the specifically requested append-only exception.
+No wallet or key operation occurred.
+
+### Exact finding and correction of the round-4 census
+
+Round 4's census says “Transaction21.after selects before for failure”. That
+sentence is **incorrect**, both in the record and in its immutable CENSUS.md.
+The actual definition (`AspisTransactionRealisation21.lean:64`) is:
+
+```lean
+def Transaction21.after (t : Transaction21) : PhysicalAccountState :=
+  if t.committed then t.tentative else t.rolledBack
+```
+
+`rolledBack` is an independent physical-state field. The failed branch of
+`PhysicalTransaction4` only requires `rss = []`. Its entry frame constrains
+`entry`, not `rolledBack`. `Transactions13` threads the actual `after`, so it
+does not fill the gap. Nested invocation rollback in `Execution21.post` is a
+different definition and cannot supply transaction rollback.
+
+The compiled counterexample has one failed transaction with no instructions,
+pre/entry/tentative amounts all 1, rollback amount 0, and empty effective
+receipts. Every account image is explicitly constructed with width 165.
+All four top-level premises hold, including physical threading and positional
+evidence, but the conclusion is `1 + 0 ≤ 0 + 0`. The universal statement
+covers this object: there is no failed-root-shape or rollback constraint
+excluding it. It is deliberately not claimed to be a real validator execution
+or B's requested joint real-shaped satisfier. It tests the quantified domain
+of the retained statement, as AGENTS section 3 requires.
+
+### Full statements and hypotheses
+
+[STATEMENTS.md](BORROW-FIX-ROUND5-20261118-evidence/STATEMENTS.md) contains the
+complete new source, every definition/binder, file:line and source SHA256.
+[SOURCE-INPUTS.md](BORROW-FIX-ROUND5-20261118-evidence/SOURCE-INPUTS.md) retains
+the complete immutable Layer2Statement4 and its physical definitions, transaction
+carrier/after, threading, RuntimeAtomic6 and the old failed-transaction theorem.
+No hidden structure or contract supplies the result.
+
+The new statements, with all binders, are:
+
+```lean
+amount5 (token : solana_pubkey.Pubkey) (n : U8) :
+  vaultAmount1 (account5 token n) = some n.val
+
+failed_rollback_counterexample5 (pool token key : solana_pubkey.Pubkey) :
+  let initial := account5 token 1#u8
+  let before := state5 token 1#u8
+  let after := state5 token 0#u8
+  let ts := [failed5 token]
+  let observations : Observations1 := [[]]
+  initial.copied_data.deref.val.length = 165 ∧
+  before key = initial ∧ Transactions13 ts before after ∧
+  List.Forall₂ (PhysicalTransaction4 pool token key) ts observations ∧
+  ¬ SolvencyConclusion4 pool token key observations before after
+
+layer2_statement_false5 (pool token key : solana_pubkey.Pubkey) :
+  ¬ Layer2Statement4
+```
+
+These live in `AspisRefine.BorrowFix5` in
+`AspisVaultPhysicalRollbackStop5.lean:27`, `:34` and `:59` respectively.
+`amount5` **applies** `token_byte_amount3`; the counterexample applies that
+same physical byte lemma for the initial width and `amount5` for both amount
+observations. The statement refutation **applies** the counterexample. No
+source theorem with emitted-function hypotheses is repackaged as physical.
+
+| Every binder/hypothesis | Class | Meaning / justification |
+|---|---|---|
+| pool, token, key | P parameters | arbitrary emitted TYPE values, no identity, distinction or successful constructor assumed |
+| n in amount5 | P parameter | arbitrary U8; token_byte_amount3 handles its representation |
+| initial/before/after/ts/observations | definitions | explicit physical objects, not existence or behaviour hypotheses |
+| width, initial equality, threading, positional physical evidence | P proved outputs | exactly the four Layer2Statement4 antecedents; none is assumed by the diagnostic |
+| ha, hb, inequality inside negation proof | reductio only | existential conclusion being refuted, not execution premises |
+| claimed inside layer2_statement_false5 | reductio only | the entire statement being refuted, not a retained trust assumption |
+| pairwise distinction of finitely named keys | satisfier-only permission, UNUSED | ruling accepted; this diagnostic needs no distinction at all |
+
+There is no PlatformWord64, source success, emitted function, arithmetic
+effect, SDK/borrow/copy/height contract or new behavioural hypothesis.
+The classification of all original physical premises remains round 4's
+census, with the failed-branch description corrected above. In this failed
+instance none of the committed-branch roots, frame, endpoint, nested,
+TokenEffects or Scope obligations is activated.
+
+### Before/after audit and precise STOP
+
+Before and after this round, the complete retained target remains:
+
+```lean
+∀ (pool token key : solana_pubkey.Pubkey) (initial : account_write.AccountCopyV1)
+  (ts : List ObservedTransaction13) (observations : Observations1)
+  (before after : PhysicalAccountState),
+  initial.copied_data.deref.val.length = 165 →
+  before key = initial → Transactions13 ts before after →
+  List.Forall₂ (PhysicalTransaction4 pool token key) ts observations →
+  ∃ aBase aEnd : Nat,
+    vaultAmount1 (before key) = some aBase ∧
+    vaultAmount1 (after key) = some aEnd ∧
+    aBase + sequenceSum17 (deposits16 pool token key) observations ≤
+      aEnd + sequenceSum17 (debits16 pool token key) observations
+```
+
+No quantifier, carrier, observer, sum, conclusion or premise was changed.
+No replacement statement is installed and no premise-removal claim is made.
+Instead the diagnostic establishes its negation for arbitrary named keys.
+
+**STOP at D's failed-transaction step:** no available premise implies a
+physical frame from `t.before key` to `t.rolledBack key`. The exact missing
+physical fact sufficient for this step is:
+
+```lean
+t.committed = false →
+  (t.rolledBack key).copied_data = (t.before key).copied_data
+```
+
+This is a selected-account byte frame, not an assumed solvency equation.
+A prospective revised failed branch would read, in full,
+`rss = [] ∧ (t.1.rolledBack key).copied_data = (t.1.before key).copied_data`,
+under the existing `if ... then ... else ...`. This would strengthen only the
+failed-transaction antecedent, preserving all quantifiers, carriers and the
+conclusion. It is a proposed repair, **not adopted or proved here**. The brief
+requires stopping on a false stated obligation and permits a statement change
+only if B shows one necessary; this diagnostic does not silently reinterpret
+that permission as a successful completion of B.
+
+Old `failed_transaction_amount17` is not applicable without its explicit
+`AspisContracts.RuntimeAtomic6 t` hypothesis. Its full definition is
+`t.committed = false → t.after = t.before`; it is stronger than the selected
+byte frame and was not among Layer2Statement4's premises. The one-execution
+runtime rollback/selected-vault frame must be produced at Layer 1/join before
+it can be supplied physically at Layer 2. It is not proved by the emitted
+Pool error result alone, and no such rejection fact is imported here.
+
+### B, C and E status
+
+B's complete initialization/deposit/changing-transfer/withdrawal/whole-failed-
+transaction/untouched-foreign conjunction is **not established**. No computed
+conclusion from a proved D exists. The pairwise-key ruling removes round 4's
+carrier obstruction, but cannot repair this independent false universal
+statement. No successful outer transaction containing a failed callee is
+constructed or credited as real-shaped.
+
+C's per-premise teeth, including the excess-withdrawal, foreign-debit and
+successful nested-Pool fixtures, are **not completed**. The new diagnostic is
+stronger in a different direction: it violates the conclusion while violating
+**none** of the premises. It is not misreported as one of those teeth tests.
+
+E's full per-handler one-execution statements/discharge/external list is
+**not completed** after the mandatory false-obligation STOP. No existing
+single-execution theorem is claimed to discharge the missing rollback frame.
+The accepted-direction Layer 1 obligation remains: **a successful Pool
+execution observed the transaction-level stack height**. It is an obligation
+for one execution in its own environment, not an emitted rejection fact and
+not a sequence premise. No Layer 1 proof is attempted this round.
+
+**Out of scope:** Layer 1 proofs; the join statement; STATE-RAW, VAULT-CONFIG
+and P1-ACC consumers; deployment observations. Layer 1 and the join remain
+open, and all prior suspensions remain in force. Next concrete deliverable:
+repair the failed-transaction physical interface explicitly, then finish the
+real-shaped B conjunction, C teeth, physical D induction and full E audit.
+
+### Validation and resources
+
+[COMPILES.json](BORROW-FIX-ROUND5-20261118-evidence/COMPILES.json) retains exact
+commands, complete LEAN_PATH, source hashes, git revisions, stdout/stderr,
+exit/wall/RSS/swap, cgroup limits/peak/events and admission receipts.
+[collect.py](BORROW-FIX-ROUND5-20261118-evidence/collect.py) produced the bundle.
+
+| Target | Receipt | Git revision | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---|---:|---:|---:|---:|
+| AspisVaultPhysicalRollbackStop5 | W/receipts/BFIX5-rollback-01 | e12677be294d4fe26aa26a435b924ca18a8b926e | 1 | 2.87 s | 4,654,364 | 0 |
+| AspisVaultPhysicalRollbackStop5 | W/receipts/BFIX5-rollback-02 | 4f1f1e0df84098e3ffe30abe55126ce2d6b7962e | 0 | 2.13 s | 4,663,620 | 0 |
+
+Attempt 01 failed solely because `simp` had closed the empty-Slice bound goal
+before a following `scalar_tac` (“No goals to be solved”). That trailing
+tactic was removed; the theorem proof was not weakened. Attempt 02 compiled
+the changed committed source. No unchanged compile was rerun. Source hashes
+and the exact failed diagnostic are retained in the receipts and git history.
+
+Both launches checked W/p0/HOLD absent immediately before
+`FV_CAP_G=8 bash $W/fv_slot.sh BFIX5-rollback-NN 300 bash $W/p0/bfix/scripts/run.sh AspisVaultPhysicalRollbackStop5`.
+The unchanged runner uses `-j1 -M7000 -DElab.async=false`, 6 GiB memory.high,
+8 GiB memory.max and zero swap. Own `objs-x21` is first, then the existing
+read-only state-rekey/rekey/vault/vcons/sraw overlays and committed X21 joint
+path. Pin `25693841f3e` Pool Funs/Types hashes were rechecked as
+`610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc` /
+`1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`.
+All unchanged dependency receipts, runner and reference links were reused.
+No missing object, dependency rebuild, copied cache, concurrent lane scope,
+large arithmetic gate, full replay or limit increase occurred. Host writes
+were confined to W/p0/bfix apart from the required fv_slot receipts. Lane
+footprint 2.1 MiB, host free 191 GiB. Mac df checks remained above 5 GiB.
+
+[AXIOMS.md](BORROW-FIX-ROUND5-20261118-evidence/AXIOMS.md) lists the executed
+proof audits: propext, Classical.choice, Quot.sound and only emitted TYPE
+constants Pubkey (SdkTypeModels), Rc/RefCell (S2TrustedSdkBorrow). No emitted
+opaque FUNCTION, new axiom, sorryAx or reduction shortcut appears. These are
+counterexample/refutation audits, not the requested positive theorem audit.
+
+Status: target not yet established.
+
+Round-5 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+at `b56f4f4b2774f827d6c732a6b698f3c7cd12532b` against
+`a03e93b95807ffa89e44152cd851bd587ef76d8a` exited **0** in 0.64 s.
+[LANDING.json](BORROW-FIX-ROUND5-20261118-evidence/LANDING.json) retains exact
+revisions, script SHA256 and stdout/stderr. One of one new committed Lean
+sources has an exact-source clean X21 receipt. No unsound construct, raised
+limit, oversized blob, attribution or successful incomplete-proof entry was
+found. The only changed pre-round file is this requested append. Subsequent
+changes add only this review receipt/record; no Lean or dependency changed,
+so no compile or landing review is repeated. This successful landing check
+does not turn the false Layer2Statement4 into a proved solvency theorem.
+
+## Lead review of round 5: the statement was false, found by the satisfier-first order (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a compiled STOP. One module clean in X21 (AspisVaultPhysicalRollbackStop5.lean).
+Finding: Layer2Statement4 is false as written. A failed transaction's after-state is its rolledBack field, an
+independent state; nothing in the round-4 premises ties rolledBack to the state before the transaction. One failed
+transaction with before-amount 1 and rolledBack-amount 0 satisfies every premise and makes the conclusion 1 <= 0.
+Round 4's census said the after-state of a failed transaction "selects before"; that sentence was wrong and is
+corrected in the round-5 record.
+What is missing is the adopted row RuntimeAtomic6 (OWNER-DECISIONS-20261118.md item 3: a failed transaction changes
+no account), as a PHYSICAL premise on each failed transaction: its rolledBack state equals its before state. It was
+a premise of the old theorems and was lost in the restatement. No theorem had been proved from the false
+statement; this is the reason the satisfier comes first.
+Also adopted since round 4: RuntimeErrorAborts (OWNER-DECISIONS-20261118.md item 9, future-version a03e93b9580): when
+a called program fails, the whole transaction fails and the caller does not continue. A real committed transaction
+therefore contains no failed call inside a successful one.
+Lead ruling for round 6, to stop losing rounds to single missing premises: where the statement lacks a premise
+that is a physical statement backed by an ADOPTED row, add it, record the before/after with the row quoted, and
+CONTINUE. STOP only where the needed fact is not backed by an adopted row, or would bring an emitted function into
+a premise, or where a premise cannot be met by the real-shaped sequence.
+No suspension is lifted. Status: target not yet established.
