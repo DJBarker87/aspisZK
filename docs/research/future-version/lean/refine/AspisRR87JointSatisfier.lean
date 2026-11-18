@@ -1,5 +1,4 @@
-import AspisRR86CompletedRoots
-import AspisRR77ChainedGuard
+import AspisRR87RealCall
 
 set_option autoImplicit false
 noncomputable section
@@ -27,6 +26,121 @@ theorem start_classification_requires_public (x : Public) (root v : State)
   cases frame with
   | initial r pub => exact pub
 
+theorem own_transcript_read (x : Public) (h : History) (call : JointCall SRun)
+    (log : List (Bytes × State)) (i : Nat) (a : Bytes) (v : State) (k : Kind)
+    (kind : TranscriptKind k) (frame : Frame x k a)
+    (own : OwnTranscript x call log i a v) : ReadOfKind x h call log i a v k := by
+  rcases kind with rfl | rfl | rfl | rfl | rfl | rfl <;> exact ⟨frame,own⟩
+
+theorem run_saved_left (base : Leaf) (K : Bytes → State) (x : Public) :
+    Round49.Saved (callRun base K x) .C1 (left base (K (leafA base)) (rootValue base K)) := by
+  apply (extended_saved _ _ _ _).mpr
+  exact ⟨_,false,false,_,by simp [pairRun]⟩
+
+theorem run_saved_right (base : Leaf) (K : Bytes → State) (x : Public) :
+    Round49.Saved (callRun base K x) .C1 (right base (K (leafB base)) (rootValue base K)) := by
+  apply (extended_saved _ _ _ _).mpr
+  exact ⟨_,false,false,_,by simp [pairRun]⟩
+
+theorem run_node_received (base : Leaf) (x : Public) (h : History) (H : Bytes → State) :
+    let K := complete h.table H
+    receivedAt x h (callRun base K x) 2
+      (Fixed.nodeAddress (K (leafA base)) (K (leafB base))) (rootValue base K) = rootValue base K := by
+  dsimp only
+  rw [show callRun base (complete h.table H) x = extend _ _ from rfl,
+    extended_received x h _ _ 2 (by change 2 ≤ 4; omega)]
+  have pv := pair_history_valid x h .C1
+    (left base (complete h.table H (leafA base)) (rootValue base (complete h.table H)))
+    (right base (complete h.table H (leafB base)) (rootValue base (complete h.table H)))
+    (rootValue base (complete h.table H)) rfl rfl rfl rfl rfl (leaf_different base _ _ _)
+    (complete_cached h H (leafA base)) (complete_cached h H (leafB base)) (complete_cached h H _)
+  exact pv.2.2.1.choose_spec.choose_spec.choose_spec.choose_spec.2
+
+theorem tree_read_classified (base : Leaf) (x : Public) (h : History) (H : Bytes → State)
+    (i : Nat) (a : Bytes) (v : State)
+    (mem : (a,v) ∈ prefixLog base (complete h.table H)) :
+    ∃ k, ReadOfKind x h (Round47.replay x h (callRun base (complete h.table H) x))
+      (fullLog base (complete h.table H) x) i a v k := by
+  let K := complete h.table H
+  have ml := run_saved_left base K x
+  have mr := run_saved_right base K x
+  simp only [prefixLog,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at mem
+  rcases mem with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+  · exact ⟨.leaf,Frame.leaf .C1 _ (left_source base _ _),
+      .C1,left base (K (leafA base)) (rootValue base K),left_source base _ _,rfl,rfl,ml⟩
+  · exact ⟨.leaf,Frame.leaf .C1 _ (right_source base _ _),
+      .C1,right base (K (leafB base)) (rootValue base K),right_source base _ _,rfl,rfl,mr⟩
+  · exact ⟨.node,Frame.node _ _,2,base.instanceId,.C1,0,0,0,1,
+      K (leafA base),K (leafB base),rootValue base K,false,false,(rootValue base K,[]),
+      rfl,rfl,run_node_received base x h H⟩
+
+theorem chain_read_classified (base : Leaf) (x : Public) (pub : SourcePublic x)
+    (h : History) (K : Bytes → State) (i : Nat) (a : Bytes) (v : State)
+    (hit : (chainLog base K x)[i]? = some (a,v)) :
+    ∃ k, ReadOfKind x h (Round47.replay x h (callRun base K x)) (fullLog base K x) (3+i) a v k := by
+  obtain ⟨le,value,addr⟩ := build_read K x (rootValue base K) payload 71 i a v hit
+  have source : ∃ k, TranscriptKind k ∧ Frame x k a := by
+    rcases addr with ⟨zero,addr⟩ | ⟨j,eq,addr⟩
+    · rw [addr]
+      exact ⟨.initial,Or.inl rfl,Frame.initial _ pub⟩
+    · rw [addr]
+      exact producing_source x pub _ _ i le
+  obtain ⟨k,kind,frame⟩ := source
+  refine ⟨k,own_transcript_read x h _ _ _ _ _ k kind frame ?_⟩
+  refine ⟨rootValue base K,payload,i,source_payloads,⟨3,base.instanceId,1,2,run_marker base K x⟩,Or.inl ?_⟩
+  rw [value]
+  have chain := chain_prepend x (prefixLog base K) (chainLog base K x) _ payload i i _
+    (build_chain_prefix K x _ payload i 71 le (by omega))
+  exact Round77.chain_append x _ _ _ payload i (3+i) _ chain
+
+theorem log_classified (base : Leaf) (x : Public) (pub : SourcePublic x)
+    (h : History) (H : Bytes → State) (i : Nat) (a : Bytes) (v : State)
+    (hit : (fullLog base (complete h.table H) x)[i]? = some (a,v)) :
+    ∃ k, ReadOfKind x h (Round47.replay x h (callRun base (complete h.table H) x))
+      (fullLog base (complete h.table H) x) i a v k := by
+  let K := complete h.table H
+  have prelen : (prefixLog base K).length = 3 := rfl
+  have chainlen : (chainLog base K x).length = 72 := Round77.build_length K x _ payload 71
+  change (fullLog base K x)[i]? = some (a,v) at hit
+  simp only [fullLog,List.append_assoc] at hit
+  by_cases pre : i < 3
+  · rw [List.getElem?_append_left (by omega)] at hit
+    exact tree_read_classified base x h H i a v (List.mem_of_getElem? hit)
+  · rw [List.getElem?_append_right (by omega)] at hit
+    simp only [prelen] at hit
+    by_cases mid : i-3 < 72
+    · rw [List.getElem?_append_left (by omega)] at hit
+      have good := chain_read_classified base x pub h K (i-3) a v hit
+      simpa only [show 3+(i-3)=i by omega] using good
+    · rw [List.getElem?_append_right (by omega)] at hit
+      simp only [chainlen] at hit
+      have bound := (List.getElem?_eq_some_iff.mp hit).1
+      change i-3-72 < 3 at bound
+      have casesI : i=75 ∨ i=76 ∨ i=77 := by omega
+      rcases casesI with rfl | rfl | rfl
+      · have eq : (Fixed.challengeInput (challengeState base K x),K (Fixed.challengeInput (challengeState base K x))) = (a,v) := Option.some.inj hit
+        cases eq
+        refine ⟨.squeeze,own_transcript_read x h _ _ _ _ _ .squeeze
+          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))) (Frame.squeeze _) ?_⟩
+        refine ⟨rootValue base K,payload,71,source_payloads,⟨3,base.instanceId,1,2,run_marker base K x⟩,
+          Or.inr ⟨74,challengeState base K x,Or.inr (Or.inr (Or.inl ⟨by omega,by omega⟩)),by omega,?_,rfl⟩⟩
+        exact Round77.chain_append x _ _ _ payload 71 74 _
+          (chain_prepend x (prefixLog base K) (chainLog base K x) _ payload 71 71 _
+            (Round77.build_chain K x _ payload 71 (by omega)))
+      · have eq : (leafA base,K (leafA base)) = (a,v) := Option.some.inj hit
+        cases eq
+        exact tree_read_classified base x h H 76 _ _ (by simp [prefixLog])
+      · have eq : (leafB base,K (leafB base)) = (a,v) := Option.some.inj hit
+        cases eq
+        exact tree_read_classified base x h H 77 _ _ (by simp [prefixLog])
+
 #print axioms start_classification_requires_public
+#print axioms own_transcript_read
+#print axioms run_saved_left
+#print axioms run_saved_right
+#print axioms run_node_received
+#print axioms tree_read_classified
+#print axioms chain_read_classified
+#print axioms log_classified
 end AspisRR.Round87
 end
