@@ -1,0 +1,57 @@
+import AspisPoolHashExternalLinear1
+import AspisPoolHashConstants1
+
+/-! The sixteen S-box updates are a terminating loop with canonical state
+as its invariant. The final phase uses the same invariant. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.PoolHash1
+open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
+open AspisRefine.BorrowFix11
+abbrev State := Array U32 16#usize
+abbrev Range := core.ops.range.Range Usize
+
+def RoundInv (n : Usize) (s : Range × State) : Prop :=
+  s.1.end = n ∧ s.1.start.val ≤ n.val ∧ CanonicalWords11 s.2
+
+@[step] theorem external_sboxes (constants : State) (iter : Range) (state : State)
+    (cc : CanonicalWords11 constants) (hc : CanonicalWords11 state)
+    (he : iter.end = 16#usize) (hs : iter.start.val ≤ 16) :
+    aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0 iter state constants
+      ⦃ CanonicalWords11 ⦄ := by
+  unfold aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0
+  apply loop.spec_decr_nat (fun s => 16 - s.1.start.val) (RoundInv 16#usize)
+    CanonicalWords11
+  · rintro ⟨range, current⟩ ⟨hend,hbound,hcanon⟩
+    unfold aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body
+    step
+    rename_i next
+    have hend' : next.end = 16#usize := r_post1.trans hend
+    simp only [hend] at r_post
+    by_cases hlt : range.start.val < 16
+    · simp only [show range.start.val < (16#usize).val by simpa using hlt,
+        ↓reduceIte] at r_post
+      rcases r_post with ⟨rfl, hstart⟩
+      dsimp only
+      step*
+      exact ⟨⟨hend',by omega,by assumption⟩,by omega⟩
+    · simp only [show ¬range.start.val < (16#usize).val by simpa using hlt,
+        ↓reduceIte] at r_post
+      rcases r_post with ⟨rfl, _⟩
+      simpa only [spec_ok] using hcanon
+  · exact ⟨he,hs,hc⟩
+
+/-- One external round, for any canonical round-constant array. -/
+theorem external_round (constants state : State)
+    (cc : CanonicalWords11 constants) (hc : CanonicalWords11 state) :
+    (do
+      let s ← aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0
+        { start := 0#usize, «end» := 16#usize } state constants
+      aspis_statement.poseidon2.external_linear_lazy s) ⦃ CanonicalWords11 ⦄ := by
+  step*
+  assumption
+
+#print axioms external_sboxes
+#print axioms external_round
+end AspisRefine.PoolHash1
+end
