@@ -8570,3 +8570,17 @@ whose selector chooses the saving owner (no longer needed for K, but needed for 
 terms to be exercised).
 Obligations 10, 11, 12, 13 OPEN. Status: target not yet established. Redirect resistance of observed proofs: not
 established.
+
+## Lead review of round 157 (partial): distinct salts and a selected cut; acceptance events still zero (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Twenty-four modules, clean in X20; landing check exits 0.
+Consumer, named first: RR_end_one, through RR_end to KSDomain.rr_failure_root_mass. Answer: NOT DECIDED.
+Proved on ONE campaign with every END premise: an indexed height-18 tree with position-distinct salts (injective
+below 2^24; every saved position below 2^18), different between the two calls; duplicate-leaf mass exactly 0; an
+actual verifier cut whose selector chooses the saving owner, with k = 1.
+Still open, and named by the round as a compiled obstruction for this narrower shape: the adversary's submission is
+unchanged from round 156 and is rejected, so the reused-accept and accepted-residual masses are 0
+(unchanged_submission_obstruction). A satisfier in which those events have positive mass needs a submission the
+verifier can accept. Round 158 does that.
+Obligations 10, 11, 12, 13 OPEN. Status: target not yet established. Redirect resistance of observed proofs: not
+established.
