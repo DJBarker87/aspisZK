@@ -249,7 +249,6 @@ theorem identical_until_seedGuess {c : Nat} (address : Fin c → Bytes)
 
 /-- Equality of the EXACT bad-event masses in the FULL original runs. The
 stopped games are an intermediate proof device, not the event definition. -/
-set_option pp.explicit true in
 theorem actual_bad_eq_ideal_bad {c : Nat} (address : Fin c → Bytes)
     (distinct : Function.Injective address) (p : Program (Sum (Fin c) Bytes) State O) :
     mappedMean (physical address) p (fun _ => none)
@@ -268,9 +267,13 @@ theorem actual_bad_eq_ideal_bad {c : Nat} (address : Fin c → Bytes)
       simp only [test]
     _ = lazyMean (lower (physical address) (aliasStopped (physical address) [] p))
         (fun _ => none) (fun r => if r.2 = none then 1 else 0) := by
-      simpa only [lowerView] using (mapped_lower_law (physical address)
+      have map := mapped_lower_law (physical address)
         (aliasStopped (physical address) [] p) (fun _ => none)
-        (fun r : View Bytes State (Option O) => if r.2 = none then (1:ℚ) else 0)).symm
+        (fun r : View Bytes State (Option O) => if r.2 = none then (1:ℚ) else 0)
+      apply Eq.trans ?_ map.symm
+      congr 1
+      funext r
+      by_cases h : r.2 = none <;> simp [lowerView,h]
     _ = lazyMean (aliasStopped (physical address) [] p) (fun _ => none)
         (fun r => if r.2 = none then 1 else 0) := identical_until_seedGuess _ p _
     _ = _ := by
@@ -340,7 +343,7 @@ theorem seedGuessTrace_eq_origin {c : Nat} (address : Fin c → Bytes)
     | inr r =>
       cases eq
       cases saltQuery with
-      | inl i => exact ⟨i,salt,r,answer,mi,mq,Option.some.inj targetEq⟩
+      | inl i => exact ⟨i,salt,_,answer,mi,mq,Option.some.inj targetEq⟩
       | inr r => cases targetEq
 
 #print axioms origin_satisfier
