@@ -109,7 +109,8 @@ theorem sample_congr (m : Nat → Mode) (S : I → Prop) (p : Program I A O)
     cases hm : m j with
     | cache =>
       cases hc : own i with
-      | none => exact congrArg (fun f => (([],none),f)) eq
+      | none => simpa [sampledView,sample,hm,hc] using
+          congrArg (fun f => (([],none),f)) eq
       | some a =>
         simpa [sampledView,sample,hm,hc] using
           congrArg (fun r : View I A (Option O) × (I → A) =>
@@ -159,22 +160,20 @@ theorem cached_expectation [Fintype I] [Fintype A] [Nonempty A]
         | none => simp [realModes,sampledView,sample,hm,hc,mean_const]
         | some a =>
           simp only [realModes,sampledView,sample,hm,hc,tail]
-          rw [← ih (k a) (bound a) D own (j+1)
-            (fun r => test (((i,a)::r.1.1,r.1.2),r.2))]
-          exact (mean_const _).symm
+          have step := ih (k a) (bound a) D own (j+1)
+            (fun r => test (((i,a)::r.1.1,r.1.2),r.2))
+          simpa only [sampledView,mean_const] using step
       | renew =>
         cases hd : D i with
         | some a =>
           have hu : put D i a = D := by
             funext x; by_cases h : x = i <;> simp [put,h,hd]
           simp only [realModes,sampledView,sample,hm,complete,hd,Option.getD_some,tail,hu]
-          rw [← ih (k a) (bound a) D (put own i a) (j+1)
-            (fun r => test (((i,a)::r.1.1,r.1.2),r.2))]
-          exact (mean_const _).symm
+          have step := ih (k a) (bound a) D (put own i a) (j+1)
+            (fun r => test (((i,a)::r.1.1,r.1.2),r.2))
+          simpa only [sampledView,mean_const] using step
         | none =>
           let D' := fun a => put D i a
-          have promote (H : I → A) : complete (D' (H i)) H = complete D H := by
-            rw [complete_put]; exact Function.update_eq_self i (complete_missing D H i hd).symm
           have left : mean (fun H => test
               (realModes m (complete D H) (.ask i k) own j,complete D H)) =
               mean (fun a => mean (fun H => test
@@ -187,7 +186,9 @@ theorem cached_expectation [Fintype I] [Fintype A] [Nonempty A]
             rw [complete_resample D H i a hd]
             simp [realModes,hm,complete_put_at,D']
           rw [left]
-          simp_rw [ih]
+          have step (a : A) := ih (k a) (bound a) (D' a) (put own i a) (j+1)
+            (fun r => test (((i,a)::r.1.1,r.1.2),r.2))
+          simp_rw [step]
           simp only [sampledView,sample,hm,hd,Option.getD_none,tail,Round141.extend,Fin.cons_zero]
           by_cases hs : S i
           · simp only [hs,ite_true,mean_const]
