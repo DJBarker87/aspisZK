@@ -67,7 +67,7 @@ theorem root_cut_attachment (H : Bytes → State) (x0 : Public) (iv : State)
     · exact noReuse reuse
     · exact noDuplicate duplicate
     · exact noCollision collision
-  let cont := fun o : Outcome => VisitTrace.seq
+  let cont : Outcome → Trace SRun (Outcome × Bool) := fun o => VisitTrace.seq
     (VisitTrace.lift .verifier (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 o.forgery))
     (fun ok => .done (o,ok))
   let tail := (run H (cont (run H G).2.1)).1
