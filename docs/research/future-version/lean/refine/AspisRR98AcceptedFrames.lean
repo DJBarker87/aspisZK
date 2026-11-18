@@ -9,6 +9,7 @@ open FS FS2 FS2.Duplex AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired Round77
+attribute [local irreducible] buildState
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
 
 /-- Exact phase-to-source-frame equation: row 0/public initialization, row 2,
@@ -28,7 +29,8 @@ theorem canonical_root_frame (D : LiteralByteProtocol.Decoder) (P : Prover)
     rw [AspisR33.Run.frame_eq40 D P H 0 (by omega),
       OraclePortFrameShapesC6.initial D H _ _ c (by rw [initial]; rfl)]
     rfl
-  · change producingInput _ c _ 5 (buildState H _ c _ 4) = _
+  · change buildAddress H (AspisR33.Run.input P H).statement c (fun r => (b r).val) 5 = _
+    rw [buildAddress]
     rw [(semantic_input _ c _ _ 2 (by omega) (by omega)).1]
     rw [AspisR33.Run.frames40]
     change _ = RawCutWordsFromView.frameFromView D (OraclePortStoredExperimentC4.view (AspisR33.Run.run40 D P H)) 2
@@ -39,7 +41,8 @@ theorem canonical_root_frame (D : LiteralByteProtocol.Decoder) (P : Prover)
     change RawTranscriptFrameBytes.absorb _ 2 (b 2).val = RawTranscriptFrameBytes.absorb _ 2 (b 2).val
     rw [state]
     rfl
-  · change producingInput _ c _ 62 (buildState H _ c _ 61) = _
+  · change buildAddress H (AspisR33.Run.input P H).statement c (fun r => (b r).val) 62 = _
+    rw [buildAddress]
     rw [(opening_input _ c _ _ 30 (by omega) (by omega)).1]
     rw [AspisR33.Run.frames40]
     change _ = RawCutWordsFromView.frameFromView D (OraclePortStoredExperimentC4.view (AspisR33.Run.run40 D P H)) 30
@@ -73,14 +76,20 @@ theorem accepted_root_parser (D : LiteralByteProtocol.Decoder) (P : Prover)
         BinRawByteCollisionTargets.pred_tail,BinRawByteCollisionTargets.trailing_frame]
     have same := Option.some.inj (actual.symm.trans target)
     simpa only [rootPhase,ite_true,buildAddress,same] using initial_root (AspisR33.Run.input P H).statement c
-  · change BinRawByteCollisionTargets.pred 2 (producingInput _ c _ 5 _) = _ at target
+  · change BinRawByteCollisionTargets.pred 2
+      (buildAddress H (AspisR33.Run.input P H).statement c (fun r => (b r).val) 5) = _ at target
+    rw [buildAddress] at target
     rw [(semantic_input _ c _ _ 2 (by omega) (by omega)).1] at target
-    change inputRoot (producingInput _ c _ 5 _) = _
+    change inputRoot (buildAddress H (AspisR33.Run.input P H).statement c (fun r => (b r).val) 5) = _
+    rw [buildAddress]
     rw [(semantic_input _ c _ _ 2 (by omega) (by omega)).1]
     exact row_target _ _ _ 0 target
-  · change BinRawByteCollisionTargets.pred 3 (producingInput _ c _ 62 _) = _ at target
+  · change BinRawByteCollisionTargets.pred 3
+      (buildAddress H (AspisR33.Run.input P H).statement c (fun r => (b r).val) 62) = _ at target
+    rw [buildAddress] at target
     rw [(opening_input _ c _ _ 30 (by omega) (by omega)).1] at target
-    change inputRoot (producingInput _ c _ 62 _) = _
+    change inputRoot (buildAddress H (AspisR33.Run.input P H).statement c (fun r => (b r).val) 62) = _
+    rw [buildAddress]
     rw [(opening_input _ c _ _ 30 (by omega) (by omega)).1]
     exact row_target _ _ _ 1 target
 
