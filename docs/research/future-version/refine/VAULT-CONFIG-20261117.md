@@ -339,3 +339,9 @@ New contract RUNTIME_CUSTODY21.preprocess13: transaction preprocessing changes n
 Retained, named: EntryOwner (pending owner); RuntimeAtomic6 (pending owner; failed case only); the round-1 post-check to physical link, and the physical deployment observation. Both of those last two are deployment items.
 The lane is COMPLETE as a conditional source/runtime composition (rounds 1-13). It is not conservation, and not a deployment instance. Paused.
 Status: target not yet established.
+
+## Owner decision, 18 November 2026: pending rows ADOPTED (zk-11)
+
+The owner said "agree with you on all" (OWNER-DECISIONS-20261118.md, recorded by the other lead). As a result, RuntimeAtomic6, EntryOwner, the System funding-owner row and RuntimeOwnerChange8 (corrected: Agave set_owner's three checks) are ADOPTED runtime rows, no longer pending. The mint freeze authority is ADOPTED as a named AVAILABILITY trust, recorded per pool.
+This lane's results therefore hold under adopted rows only. They still depend on the deployment observations: the round-1 physical link, and the per-pool vault and mint-freeze checks, which the other lead is running with the in-place devnet Pool upgrade. This is a records relabel; no .lean file changes.
+Status: target not yet established.
