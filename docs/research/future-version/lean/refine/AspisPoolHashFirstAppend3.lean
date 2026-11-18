@@ -66,7 +66,7 @@ open aspis_statement.pool_v1.incremental_merkle
       let history ← aspis_statement.pool_v1.root_history.root_history_location (1#u64)
       .ok (core.result.Result.Ok ((⟨1#u64,out,f⟩ : Tree12),(⟨0#u64,1#u64,out,history⟩ : AppendOneV1)))
     | .Err err => .ok (core.result.Result.Err err)) = _
-  simp only [hu,bind_ok,hr,loc]
+  simp only [bind_tc_eq,hu,bind_ok,hr,loc]
 
 #print axioms zero_carry_body3
 #print axioms zero_carry3

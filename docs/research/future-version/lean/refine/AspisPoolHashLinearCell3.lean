@@ -18,8 +18,8 @@ set_option maxRecDepth 4000 in
     simp [Array.index_usize,mat4_zero3,mat4_first3,lift,bind_ok]
     step*
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [Array.set_val_eq,Array.make_val]
-    all_goals simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
+    all_goals simp_all only [Array.set_val_eq,Array.make_val,UScalar.ofNatCore_val_eq]
+    all_goals try simp only [List.set_cons_zero,List.set_cons_succ,List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
     all_goals norm_num [U64.wrapping_add_val_eq,UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,
