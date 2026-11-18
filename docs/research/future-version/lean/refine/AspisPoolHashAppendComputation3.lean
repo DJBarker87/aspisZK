@@ -1,0 +1,39 @@
+import AspisPoolHashReconstruct3
+
+/-! Append computation success and canonical outputs. The frontier-shape
+and reconstruction-versus-validation join are deliberately separate. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.PoolHash3
+open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
+open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1 AspisRefine.PoolHash2
+open aspis_statement.pool_v1.incremental_merkle
+attribute [local step] carry_loop
+
+@[local step] theorem append_location3 (n : U64) :
+    aspis_statement.pool_v1.root_history.root_history_location n ⦃ fun _ => True ⦄ := by
+  obtain ⟨location,success,_⟩ := root_location_success n
+  rw [success,spec_ok]
+  trivial
+
+ theorem append_computation3 (n : U64) (oldRoot leaf : Digest12) (frontier : Frontier12) (empty : EmptyRoots12)
+    (bound : n.val < 2^20) (lc : CanonicalWords11 leaf) (fc : CanonicalNodes12 frontier)
+    (ec : CanonicalNodes12 empty) :
+    ∃ (next : Tree12) (append : AppendOneV1),
+      IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots ⟨n,oldRoot,frontier⟩ leaf empty =
+        .ok (.Ok (next,append)) ∧ next.next_leaf_index.val = n.val+1 ∧
+      append.leaf_index = n ∧ append.root_sequence = next.next_leaf_index ∧ append.root = next.root ∧
+      CanonicalWords11 next.root ∧ CanonicalNodes12 next.frontier := by
+  have nv : (U64.wrapping_add n (1#u64)).val = n.val+1 := by
+    rw [U64.wrapping_add_val_eq,Nat.mod_eq_of_lt]
+    · scalar_tac
+    · have := n.hBounds; scalar_tac
+  apply spec_result
+  unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
+  step*
+  all_goals try (simp_all only [CarryInv]; scalar_tac)
+
+#print axioms append_location3
+#print axioms append_computation3
+end AspisRefine.PoolHash3
+end

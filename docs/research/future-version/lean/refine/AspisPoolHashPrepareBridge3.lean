@@ -19,7 +19,9 @@ open AspisRefine.BorrowFix12 AspisRefine.PoolHash2
   refine ⟨append,laneBytes3 master laneId bump next,?_,leafIndex,?_,?_⟩
   · unfold pair_forest.prepare_deposit_append_v1
     simp only [emptySuccess,success,encode,bind_ok,core.result.Result.map_err,
-      core.result.Result.Insts.CoreOpsTry.branch]
+      core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq]
+    dsimp only
+    simp only [encode,bind_ok,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq]
   · simpa only [sequence] using index
   · simpa only [root] using rootCanonical
 
