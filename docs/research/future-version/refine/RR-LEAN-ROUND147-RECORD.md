@@ -40,17 +40,17 @@ AspisRR147Programmed.lean has final validation. All its results are MODEL
 theorems, not source helpers, refinements, concrete-client attachment or
 security endpoint results. Its namespace is AspisRR.Round147.
 
-- Core.preserve, file line 28: for arbitrary core program, initial own
+- Core.preserve, file line 30: for arbitrary core program, initial own
   table and tape index, an earlier own(i)=some a at non-shared i remains
   some a in replay own fullFreshLog, provided no final-core Alias occurs.
   Premises are non-shared i, the prior own entry, and no Alias. This is
   an internal generalized cache invariant, not an assumed final bound.
-- Core.read_cache, line 54: an actual non-shared logged read (i,a) has
+- Core.read_cache, line 56: an actual non-shared logged read (i,a) has
   final replay value some a off core Alias, including repeated CACHE log
   entries. Premises: non-shared i, membership in that execution log, and
   no Alias; initial own and index are arbitrary. No nodup-of-full-log
   premise is imposed, which would reject intentional rereads.
-- mismatch_alias, line 89: for final round146 Code, a determined value
+- mismatch_alias, line 90: for final round146 Code, a determined value
   disagreeing with the reconstructed non-shared cache implies FINAL
   round146 Alias. Sole substantive external premise: Coverage S det p H.
   Coverage quantifies all tapes, witnesses every det value by a successful
@@ -158,4 +158,20 @@ Obligation 12 remains OPEN: Alias-or-PreAny is unbounded and nothing is
 attached, and this round has not finished the first actual-game bound.
 Next deliverable remains the original complete round147 task, beginning
 with the Hit draft and then actual transfer and all joint/violator evidence.
+Status: target not yet established.
+
+## Landing review (incomplete checkpoint; not landing-ready)
+
+Ran `review_landing.py HEAD origin/future-version` on
+54457f8609e810b05648b08e2cfaa40e7dcfda09 against
+3e96d67a750dcc31ecd29d06b3a21a5c2d7859cc. Exit 0, wall
+0.692474s. Exact command/stdout/stderr: RR-LEAN-ROUND147-LANDING.json.
+The script's exit 0 is informational, NOT successful validation of the
+requested deliverable: it explicitly reports 1 of 3 clean exact-source
+X20 compiles, with AspisRR147Hit and AspisRR147Actual missing successful
+compiles. No unsound source constructs, raised limits, outside paths,
+missing recorded source hashes, co-author lines, or exit-0 sorryAx entries.
+Trial merge is conflict-free; the only non-additive path is the requested
+master-record append. No X21/Pool credit sought. Final record commit
+changes no Lean bytes and triggers no unchanged compile.
 Status: target not yet established.
