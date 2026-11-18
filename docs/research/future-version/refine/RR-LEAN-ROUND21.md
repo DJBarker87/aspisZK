@@ -7817,3 +7817,12 @@ Remaining: the ADAPTIVE bounds for both arms, then the epsilon12 composition. Us
 No independence premise: the conditioning comes from the lazy-sampling law exactly as in rounds 104 and 116.
 Round 126 ONE deliverable: both adaptive bounds and epsilon12 through round 123's hop. That CLOSES obligation 12.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 126, and the hidden-history transport (zk-11, 18 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Both numerical kernels are proved under full-cache freshness. The prefix audit makes a correct and important point: a hidden honest label is ALREADY IN THE TABLE, because the honest prover read it. Round 102's freshness, "not yet queried", therefore does not apply to it. What we need is uniformity given the ADVERSARY'S VIEW, not given the full history.
+This is a genuine new lemma: HIDDEN-HISTORY TRANSPORT. Shape: let v be a hidden honest value (a label: the oracle answer at an honest salted-leaf input). Suppose every honest read whose INPUT contains v (its parent-node queries) has a FRESH answer at an input no non-honest read made, so the adversary sees only those answers (roots and nodes) and never v itself. Then the joint law of (adversary view, v) equals (law of the view) × uniform(v).
+Proof idea, by re-randomisation. Resampling v while carrying the parent-query inputs along is a measure-preserving bijection on oracle tables that preserves the view: the parent answers stay fresh and uniform, and the inputs are never seen. Coupled with lazy sampling, this gives the transport.
+This is the same fact the privacy lead's hidden-operand hit term needs, so I am raising it with them so that it is proved ONCE.
+Round 127 ONE deliverable: state HiddenHistoryTransport precisely, generic in the hidden value and the set of reads depending on it, with a satisfier and a counterexample showing why parent freshness is needed. Prove it by the re-randomisation coupling, then instantiate it for hidden honest labels (parents are honest node reads at fresh inputs, by SaltInputsDistinct-style distinctness for node inputs; check whether the existing results suffice). If the privacy lead already has an equivalent lemma, cite it instead of duplicating it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
