@@ -51,6 +51,9 @@ theorem earliest_chosen_inventory (H : Bytes → State) (x0 : Public) (iv : Stat
           Round56.Instance w chosen.owner.2.1 chosen.owner.2.2 chosen.root) ∧
         Round69.openedPositions f.beforeCalls f.beforeCalls.length chosen.owner.2.1 =
           Round69.openedPositions z.2.2.2 z.2.2.2.length chosen.owner.2.1 ∧
+        Round73.opened f (chosen.owner.2.1,chosen.kind.val) =
+          Round70.pullback chosen.kind.val
+            (Round69.openedPositions z.2.2.2 z.2.2.2.length chosen.owner.2.1) ∧
         (Round73.opened f (chosen.owner.2.1,chosen.kind.val)).card ≤
           264 * Round71.k f.beforeCalls f.beforeCalls.length chosen.owner.2.1 := by
   intro G T z honest budget accepted noMissing noCollision noDuplicate noOutside noReuse
@@ -77,7 +80,7 @@ theorem earliest_chosen_inventory (H : Bytes → State) (x0 : Public) (iv : Stat
     chosen.owner.1 w chosen.owner.2.1 hit (Round96.instance_carries w _ _ _ inst)
   rw [← whole] at equal
   exact ⟨i,j,f,chosen,atCut,selected,program,family,count,slot,chosenOwner,
-    ⟨w,hit,inst⟩,equal,Round73.opened_cap H T j f atCut
+    ⟨w,hit,inst⟩,equal,by unfold Round73.opened; rw [equal],Round73.opened_cap H T j f atCut
       (Round71.operational_budgets H sample code sourceBudget nc pc adv D)
       (chosen.owner.2.1,chosen.kind.val)⟩
 
