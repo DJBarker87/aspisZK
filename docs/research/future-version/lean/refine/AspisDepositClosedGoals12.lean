@@ -83,6 +83,7 @@ def TreeAppendGoal12 : Prop :=
 /-- Encoding the result of one append, including its decode roundtrip.
 This avoids treating an arbitrary canonical root as a valid tree root. -/
 def LaneEncodingGoal12 : Prop :=
+  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (master : Array U8 32#usize) (laneId bump : U8)
     (n : U64) (oldRoot leaf : Digest12) (frontier : Frontier12) (empty : EmptyRoots12),
     master.val ≠ List.replicate 32 (0#u8) → laneId.val < 8 → n.val < 2^20 →
@@ -93,9 +94,9 @@ def LaneEncodingGoal12 : Prop :=
       aspis_statement.pool_v1.incremental_merkle.IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots
         ⟨n,oldRoot,frontier⟩ leaf empty = .ok (.Ok (next,append)) ∧
       aspis_statement.pool_v1.pair_forest_accounts.encode_pool_v1_pair_forest_lane_state_v1
-        ⟨master,laneId,bump,next⟩ empty = .ok (.Ok bytes) ∧
+        { bump := bump, master := master, lane_id := laneId, tree := next } empty = .ok (.Ok bytes) ∧
       aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_lane_state_v1
-        (Array.to_slice bytes) empty = .ok (.Ok ⟨master,laneId,bump,next⟩)
+        (Array.to_slice bytes) empty = .ok (.Ok { bump := bump, master := master, lane_id := laneId, tree := next })
 
 /-- Exact prepare helper, tree append and lane encoding together.
 Its bytes are results of emitted computations, never independently chosen. -/
@@ -108,7 +109,7 @@ def PrepareAppendGoal12 : Prop :=
     (FrontierShape12 n frontier empty →
       ∃ (append : aspis_statement.pool_v1.incremental_merkle.AppendOneV1)
         (bytes : Array U8 768#usize),
-        pair_forest.prepare_deposit_append_v1 ⟨master,laneId,bump,⟨n,oldRoot,frontier⟩⟩ laneId leaf =
+        pair_forest.prepare_deposit_append_v1 { bump := bump, master := master, lane_id := laneId, tree := ⟨n,oldRoot,frontier⟩ } laneId leaf =
           .ok (.Ok (append,bytes)) ∧
         append.leaf_index = n ∧ append.root_sequence.val = n.val + 1 ∧
         CanonicalWords11 append.root)
@@ -131,6 +132,67 @@ def RootAppendBytesGoal12 : Prop :=
       aspis_statement.atomic_statement.encode_digest_canonical root = .ok bytes ∧
       ∃ filled : Array U8 2#usize, core.num.U16.to_le_bytes (3#u16) = filled
 
+/-- A master with all lanes initialized and no checkpoint. Its policy
+uses mutable authority mode and explicit nonzero byte bindings. -/
+def MasterValue12 (pool mint token deployment registry authority binding : Array U8 32#usize)
+    (asset : U32) (bump : U8) :
+    aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1 :=
+  { bump := bump, identity := ⟨pool,mint,token,asset,deployment⟩
+    verifier_policy := ⟨0#u8,registry,authority,binding⟩
+    initialized_lane_mask := 255#u8, has_checkpoint := false
+    next_checkpoint_sequence := 0#u64
+    last_checkpoint_lane_sequences := Array.repeat 8#usize (0#u64) }
+
+def MasterCodecGoal12 : Prop :=
+  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
+  ∀ (pool mint token deployment registry authority binding : Array U8 32#usize)
+    (asset : U32) (bump : U8),
+    (∀ bytes ∈ [pool,mint,token,deployment,registry,authority,binding],
+      bytes.val ≠ List.replicate 32 (0#u8)) → asset.val < 2147483647 →
+    ∃ bytes : Array U8 384#usize,
+      aspis_statement.pool_v1.pair_forest_accounts.encode_pool_v1_pair_forest_master_v1
+        (MasterValue12 pool mint token deployment registry authority binding asset bump) = .ok (.Ok bytes) ∧
+      aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1
+        (Array.to_slice bytes) = .ok (.Ok (MasterValue12 pool mint token deployment registry authority binding asset bump))
+
+/-- First append creates a validated n=1 lane from plain digests and the
+fixed empty-root table; every byte comes from the emitted encoder. -/
+def EntryLaneCodecGoal12 : Prop :=
+  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
+  ∀ (master : Array U8 32#usize) (laneId bump : U8) (firstLeaf : Digest12),
+    master.val ≠ List.replicate 32 (0#u8) → laneId.val < 8 → CanonicalWords11 firstLeaf →
+    ∃ (empty : EmptyRoots12) (tree : Tree12)
+      (append : aspis_statement.pool_v1.incremental_merkle.AppendOneV1) (bytes : Array U8 768#usize),
+      empty_roots.POOL_V1_PAIR_EMPTY_ROOTS = .ok empty ∧
+      aspis_statement.pool_v1.incremental_merkle.IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots
+        ⟨0#u64,Array.repeat 8#usize (0#u32),Array.make 20#usize (empty.val.take 20)⟩ firstLeaf empty =
+        .ok (.Ok (tree,append)) ∧
+      tree.next_leaf_index = 1#u64 ∧ CanonicalWords11 tree.root ∧
+      CanonicalNodes12 tree.frontier ∧ FrontierShape12 tree.next_leaf_index tree.frontier empty ∧
+      aspis_statement.pool_v1.pair_forest_accounts.encode_pool_v1_pair_forest_lane_state_v1
+        { bump := bump, master := master, lane_id := laneId, tree := tree } empty = .ok (.Ok bytes) ∧
+      aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_lane_state_v1
+        (Array.to_slice bytes) empty = .ok (.Ok { bump := bump, master := master, lane_id := laneId, tree := tree }) ∧
+      ∃ (header : Array U8 88#usize) (tail : Array U8 672#usize),
+        Array.to_slice bytes = AspisRefine.BorrowFix10.LaneCounter10 header tail
+
+/-- Request bytes are computed by the canonical digest encoders. -/
+def RequestBytes12 (owner salt : Digest12) (amount : U32) : Result (Slice U8) := do
+  let ownerBytes ← aspis_statement.atomic_statement.encode_digest_canonical owner
+  let saltBytes ← aspis_statement.atomic_statement.encode_digest_canonical salt
+  let amountBytes := core.num.U32.to_le_bytes amount
+  let bytes := [65#u8,83#u8,56#u8,68#u8,1#u8,0#u8,0#u8,0#u8] ++
+    ownerBytes.val ++ amountBytes.val ++ List.replicate 4 (0#u8) ++ saltBytes.val
+  if h : bytes.length ≤ Usize.max then .ok (Slice.from bytes h) else .fail .panic
+
+def RequestCodecGoal12 : Prop :=
+  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
+  ∀ (owner salt : Digest12) (amount : U32),
+    CanonicalWords11 owner → CanonicalWords11 salt → 0 < amount.val → amount.val < 2147483647 →
+    ∃ bytes request, RequestBytes12 owner salt amount = .ok bytes ∧ bytes.val.length = 80 ∧
+      pair_forest.decode_pair_forest_deposit_instruction_v1 bytes = .ok (.Ok request) ∧
+      request.owner_key = owner ∧ request.salt = salt ∧ request.amount = amount
+
 /-- Trivial statement audit only; no success proposition is discharged. -/
 theorem goal_statement_audit12 :
     PermutationGoal12 = PermutationSuccessGoal11 ∧
@@ -144,8 +206,11 @@ theorem goal_statement_audit12 :
     (PrepareAppendGoal12 → PrepareAppendGoal12) ∧
     (EmptyRootsGoal12 → EmptyRootsGoal12) ∧
     (DigestEncodingGoal12 → DigestEncodingGoal12) ∧
-    (RootAppendBytesGoal12 → RootAppendBytesGoal12) :=
-  ⟨rfl,id,id,id,id,id,id,id,id,id,id,id⟩
+    (RootAppendBytesGoal12 → RootAppendBytesGoal12) ∧
+    (MasterCodecGoal12 → MasterCodecGoal12) ∧
+    (EntryLaneCodecGoal12 → EntryLaneCodecGoal12) ∧
+    (RequestCodecGoal12 → RequestCodecGoal12) :=
+  ⟨rfl,id,id,id,id,id,id,id,id,id,id,id,id,id,id⟩
 
 #print axioms PermutationGoal12
 #print axioms HashFieldsGoal12
@@ -159,6 +224,9 @@ theorem goal_statement_audit12 :
 #print axioms EmptyRootsGoal12
 #print axioms DigestEncodingGoal12
 #print axioms RootAppendBytesGoal12
+#print axioms MasterCodecGoal12
+#print axioms EntryLaneCodecGoal12
+#print axioms RequestCodecGoal12
 #print axioms goal_statement_audit12
 end AspisRefine.BorrowFix12
 end
