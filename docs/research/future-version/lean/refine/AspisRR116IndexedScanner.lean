@@ -92,8 +92,13 @@ theorem indexed_scanner_bound {O : Type} (iv : State) (Q : Nat)
           rfl
         simp only [scanAt,show Round110.selector ⟨origin,a,log,past⟩ = some s from chosen,
           ]
-        rw [map_mass]
-        simp only [decide_eq_true_eq]
+        let test : Round104.Observation O → Bool := fun z => decide
+          (EarliestEligible f s ∧ Round115.OriginGate origin ∧
+            Round102.ChainScannerEvent iv Q log (Round113.prefixTable log)
+              (Round113.selectedAbsorb f s) (Round102.RawScannerInside (prefixOpened f s)) (z.1,()))
+        rw [map_mass (Round104.materialize (Trace.ask origin a next)) t test
+          (fun b : Bool => if b then (1 : ℚ) else 0)]
+        simp only [test,decide_eq_true_eq]
         rw [← table,scoreEq]
         apply le_trans bound
         simp only [weightAt,Round105.prefixProgram,AspisV8R19.OracleProgramOps.bind,lazyMean,weight,chosen]
