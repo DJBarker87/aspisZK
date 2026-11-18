@@ -86,9 +86,12 @@ theorem load_relative13
   have mask := initialized13 laneId laneRange
   have shiftNonzero : U8.wrapping_shl (1#u8) (core.convert.num.FromU32U8.from laneId) ≠ 0#u8 := by simpa using mask
   have capacity : aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_CAPACITY = .ok (1048576#u64) := by
-    simp [aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_CAPACITY,
+    simp only [aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_CAPACITY,
       aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_DEPTH,
-      HShiftLeft.hShiftLeft,UScalar.shiftLeft_UScalar,UScalar.shiftLeft]
+      HShiftLeft.hShiftLeft,UScalar.shiftLeft_UScalar,UScalar.shiftLeft,
+      UScalar.ofNatCore_val_eq,UScalarTy.U64_numBits_eq,Nat.reduceLT,ite_true]
+    congr 1
+    apply UScalar.eq_of_val_eq
     rfl
   have andThen := fixed.2.2.2.2.2.2.2.1.2.2
   unfold pair_forest.load_deposit_inputs_v1
