@@ -1456,3 +1456,33 @@ No unsound construct, raised limit, oversized blob, attribution or successful
 incomplete-proof entry was found. The only modified pre-round file is this
 requested append. Subsequent changes are evidence/record only; no compile or
 landing review was repeated. No suspension is lifted.
+
+## Lead review of round 6 (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial result with a STOP at (B). The corrected statement and its tools compile in X21.
+Done, and read by the lead: the corrected Layer 2 statement (AspisVaultPhysicalCorrected6.lean) with two premises
+added to round 4's: for a failed transaction, the selected vault account's data is unchanged; for a committed
+transaction, every call in its tree succeeded. The two-column premise table (BORROW-FIX-ROUND6-20261118-evidence/
+PREMISES.md) was made before any proof. Round 5's counterexample violates the new premise; a failed transaction
+that charges a fee to another account satisfies it. The distinct-keys bridge from poolPubkeyBytes is proved.
+Authority for the two added premises, now on record (cite these, not the wording used while the round ran):
+- the failed-transaction premise is a consequence of the CORRECTED failed-transaction row,
+  OWNER-DECISIONS-20261118.md item 10 (future-version bebf747e077): a failed transaction changes nothing except that
+  the fee is still taken from the account that pays it and a durable nonce, if used, is advanced; no other account
+  changes and no account changes owner. The old RuntimeAtomic6 is superseded and is not used;
+- the all-calls-succeeded premise is RuntimeErrorAborts, item 9 (future-version a03e93b9580).
+The join statement is now a record: docs/research/future-version/JOIN-STATEMENT-20261118.md (future-version
+7cba8ba3e1b). The file AspisVaultPhysicalStatement6.lean at 9327060cddb (whole-state equality) is SUPERSEDED and
+must not be cited; it came from the lead's first, wrong, round-6 brief.
+The STOP: a real-shaped call node carries a non-empty slice of AccountInfo values, and AccountInfo contains the
+opaque Rc / RefCell carriers, of which no value can be constructed. poolPubkeyBytes gives keys, not handles. The
+worker rightly refused to present empty slices as a real-shaped deposit, transfer or withdrawal.
+Lead ruling for round 7. Do not construct account handles. The satisfier QUANTIFIES over them: for every choice of
+the account-info slices that appear in its call nodes, the premises hold. Add a hypothesis on the supplied slices
+only where a premise of the statement actually reads them (their length, or the keys at given indices), and list
+each such hypothesis with the premise that needs it. A statement that holds for every supplied slice holds for
+the real ones; it assumes nothing about any execution. That an AccountInfo value exists at all is inhabitation of
+an opaque emitted type, which Lean cannot prove and which the S2-ENTRY text describes in prose; record it as that
+and nothing more.
+(C), (D) and (E) are not done. No Layer 2 theorem is claimed. No suspension is lifted.
+Status: target not yet established.
