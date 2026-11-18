@@ -152,7 +152,7 @@ theorem transaction_accounting7 (pool token key : solana_pubkey.Pubkey)
       | nil => rfl
       | cons x xs ih =>
         simpa only [List.map_cons,List.flatten_cons,List.flatMap_cons] using
-          congrArg (List.append (scopedReceipts16 token [] x.1)) ih
+          congrArg (fun ys : List Receipt1 => scopedReceipts16 token [] x.1 ++ ys) ih
     rw [eqReceipts]
     have pre := data_amount7 _ _ entry
     simpa only [Transaction21.after,hc,ite_true,ledgerValue3,pre] using result
