@@ -33,7 +33,6 @@ theorem conditional_on_unadopted_targets2 : HashFieldsGoal12 ∧ NoteCommitmentG
 #print axioms absorb_loop
 #print axioms absorb_slice
 #print axioms deposit_lane_success
-#print axioms is
 #print axioms digest_encoding_success
 #print axioms nodeListCanon_mem
 #print axioms empty_data_canonical
@@ -83,6 +82,7 @@ theorem conditional_on_unadopted_targets2 : HashFieldsGoal12 ∧ NoteCommitmentG
 #print axioms permutation_step
 #print axioms compress_spec
 #print axioms tree_parent_success
+#print axioms AspisContracts.CoreSliceIteratorModel.full_implies_eight2
 #print axioms closed_targets2
 #print axioms conditional_on_unadopted_targets2
 end AspisRefine.PoolHash2
