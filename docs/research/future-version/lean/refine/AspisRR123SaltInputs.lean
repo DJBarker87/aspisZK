@@ -74,13 +74,37 @@ theorem salt_index_injective (a n s : State) (tag : Fin 256) :
   intro i j h
   exact (salt_fields a n a n s s tag tag i j h).2.2.2.1
 
+/-- Symbolic conversion avoids reducing a nested byte-array loop for each
+literal byte. This is a Lean library helper, not an external contract. -/
+theorem byteArray_list_data (bs : ByteArray) : bs.toList = bs.data.toList := by
+  have aux : ∀ n i r, bs.size-i = n →
+      ByteArray.toList.loop bs i r = r.reverse ++ bs.data.toList.drop i := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro i r measure
+      rw [ByteArray.toList.loop]
+      split
+      · rename_i lt
+        rw [ih (bs.size-(i+1)) (by omega) (i+1) (bs.get! i::r) rfl]
+        have hi : i < bs.data.toList.length := by simpa using lt
+        rw [List.drop_eq_getElem_cons hi]
+        have get : bs.get! i = bs.data.toList[i] := by
+          cases bs
+          simp_all [ByteArray.get!]
+        simp [List.reverse_cons,List.append_assoc,get]
+      · rename_i ge
+        have nil : bs.data.toList.drop i = [] := List.drop_eq_nil_iff.mpr (by simpa using Nat.le_of_not_gt ge)
+        simp [nil]
+  simpa only [ByteArray.toList,List.reverse_nil,List.nil_append,List.drop_zero] using
+    aux bs.size 0 [] (by omega)
+
 theorem salt_domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" =
     Round84.privateTag 6 := by
   unfold Round121.ascii
   rw [String.toUTF8_eq_toByteArray,← String.utf8Encode_toList]
   norm_num [Round84.privateTag,List.utf8Encode,String.utf8EncodeChar,
-    List.toByteArray,ByteArray.toList, List.toByteArray.loop,ByteArray.toList.loop,
-    ByteArray.empty,ByteArray.push,ByteArray.size,ByteArray.get! ,ByteArray.getElem!]
+    byteArray_list_data,List.toList_data_toByteArray]
 
 /-- Salt domain 6 has the exact production total width 138. -/
 theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32)) :
@@ -213,6 +237,7 @@ theorem nonce_attachment_violator (x : Public) (l : Leaf) (s : State) :
 #print axioms other_frames_violator
 #print axioms nonce_attachment_satisfier
 #print axioms nonce_attachment_violator
+#print axioms byteArray_list_data
 #print axioms salt_domain
 #print axioms le32_injective
 #print axioms salt_fields

@@ -194,6 +194,59 @@ theorem identical_until_seedGuess {c : Nat} (address : Fin c → Bytes)
       (fun r => score (lowerView (physical address) r)) :=
   alias_lowering_law _ [] p _ _ (fun _ _ => rfl) score
 
+/-- Executed salt targets only, retaining repeated logical reads. -/
+def honestInputs {c : Nat} (address : Fin c → Bytes)
+    (log : List (Sum (Fin c) Bytes × State)) : List Bytes :=
+  log.filterMap fun av => match av.1 with
+    | .inl i => some (address i) | .inr _ => none
+
+def originReads {c : Nat} (address : Fin c → Bytes) (origin : Bytes → Round122.ReadOrigin)
+    (log : List (Sum (Fin c) Bytes × State)) : List (Round122.ReadOrigin × Bytes) :=
+  log.map fun av => match av.1 with
+    | .inl i => (.honest,address i) | .inr q => (origin q,q)
+
+/-- Shared honest reads must be in the audited OTHER-honest census. -/
+def SharedOriginAttachment (origin : Bytes → Round122.ReadOrigin) (otherReads : List Bytes) : Prop :=
+  ∀ q, origin q = .honest → q ∈ otherReads
+
+theorem origin_satisfier (reads : List Bytes) :
+    SharedOriginAttachment (fun _ => .adversary) reads := by
+  intro q h; cases h
+
+theorem origin_violator : ¬ SharedOriginAttachment (fun _ => .honest) [] := by
+  intro h
+  exact List.not_mem_nil (h [] rfl)
+
+/-- Equality to ROUND122's unchanged bad event, including sampler origin,
+forward guesses, aborted branches and repeated reads. -/
+theorem seedGuessTrace_eq_origin {c : Nat} (address : Fin c → Bytes)
+    (otherReads : List Bytes) (distinct : SaltInputsDistinct address otherReads)
+    (origin : Bytes → Round122.ReadOrigin) (attach : SharedOriginAttachment origin otherReads)
+    (log : List (Sum (Fin c) Bytes × State)) :
+    SeedGuessTrace address log ↔
+      Round122.SeedGuess (originReads address origin log) (honestInputs address log) := by
+  constructor
+  · rintro ⟨i,salt,q,answer,mi,mq,eq⟩
+    refine ⟨origin q,q,?_,?_,?_⟩
+    · exact List.mem_map.mpr ⟨(.inr q,answer),mq,rfl⟩
+    · intro h
+      exact distinct.2 i q (attach q h) eq
+    · apply List.mem_filterMap.mpr
+      exact ⟨(.inl i,salt),mi,congrArg some eq⟩
+  · rintro ⟨o,q,mem,nonhonest,target⟩
+    obtain ⟨⟨query,answer⟩,mq,eq⟩ := List.mem_map.mp mem
+    obtain ⟨⟨saltQuery,salt⟩,mi,targetEq⟩ := List.mem_filterMap.mp target
+    cases query with
+    | inl i => simp only at eq; cases eq; exact False.elim (nonhonest rfl)
+    | inr r =>
+      cases eq
+      cases saltQuery with
+      | inl i => exact ⟨i,salt,r,answer,mi,mq,Option.some.inj targetEq⟩
+      | inr r => cases targetEq
+
+#print axioms origin_satisfier
+#print axioms origin_violator
+#print axioms seedGuessTrace_eq_origin
 #print axioms lazyMean_const
 #print axioms alias_stopping_law
 #print axioms alias_lowering_law
