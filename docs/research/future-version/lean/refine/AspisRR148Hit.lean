@@ -68,12 +68,11 @@ theorem fresh_hit_bound {V C K : Type} [Fintype V]
   · simp only [show (¬Round146.Alias shared (H x) (tapeInput x v)
         (p (coinInput x v))) = True from propext (iff_true_intro hv),true_and]
     change (if ∃ i a, (i,a) ∈ (sim x v).1 ∧ _ then (1:ℚ) else 0) = _
-    rw [blind x v hv]
-    simp only [hv,true_and]
+    simp only [blind x v hv,hv,true_and]
   · simp only [show (¬Round146.Alias shared (H x) (tapeInput x v)
         (p (coinInput x v))) = False from propext (iff_false_intro hv),false_and,ite_false]
     simp only [show safe x v = False from propext (iff_false_intro hv),false_and,and_false,
-      exists_const,ite_false]
+      exists_const,exists_false,ite_false]
 
 /-- Two alphabets, independent blocks, at one fixed rest. The simulation is
 proved blind by the same structural predicate, not assumed blind. -/
@@ -126,10 +125,9 @@ theorem two_kind_window_bound {C K : Type}
   rw [Round141.touched_log]
   by_cases hv : safe (v,w)
   · change (if safe (v,w) ∧ ∃ i a, (i,a) ∈ (sim v w).1 ∧ _ then (1:ℚ) else 0) = _
-    rw [blind v w hv]
-    simp only [hv,true_and]
+    simp only [blind v w hv,hv,true_and]
   · change (if safe (v,w) ∧ _ then (1:ℚ) else 0) = _
-    simp only [hv,false_and,and_false,exists_const,ite_false]
+    simp only [hv,false_and,and_false,exists_const,exists_false,ite_false]
 
 #print axioms fresh_hit_bound
 #print axioms two_kind_window_bound
