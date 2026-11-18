@@ -111,3 +111,9 @@ Why this is a clarification and not a weakening:
 - The target stays 100 bits, and no grinding credit is used.
 Starknet's "hash invocations" are fixed-size Merkle hashes, where the two counts agree. The owner may restate D4 with a
 different unit; until then, campaign theorems use this one.
+
+Addendum (RR-LEAN round 132, conservative event change, reported). The hidden-label event now also counts guesses made
+through the VERIFIER's own SHA-256 reads of submitted bytes, since a submitted proof can place a guessed label where
+the verifier will hash it. The window budget becomes 64·(C_H + k·C_V), where C_V is the SHA-256 compression count of
+one verification: a fixed constant of the verifier, to be bounded from its code, not assumed. This is a larger charged
+event, so it can only enlarge the bound. The work unit t is unchanged, since verifier work is charged per submission.
