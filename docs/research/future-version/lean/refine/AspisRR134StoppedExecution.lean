@@ -94,7 +94,7 @@ theorem stopping_law (honest shown : Nat → List State) (t : Table Bytes State)
     lazyMean (stopped honest shown t n P) t (fun r => score r.2) =
       lazyMean (collect P) t (fun r => score (cut honest shown t n r.2)) := by
   induction P generalizing t n score with
-  | done o => rfl
+  | done o => simp [stopped,collect,lazyMean,cut]
   | visit x h call next ih => exact ih t n score
   | ask origin input next ih =>
       simp only [stopped,collect,lazyMean]
@@ -152,20 +152,20 @@ theorem hiddenEver_iff (honest shown : Nat → List State) (n : Nat) (reads : Li
       · rintro (⟨paid,label,owned,unseen,window⟩ | hit)
         · exact ⟨0,origin,input,label,rfl,paid,by simpa using owned,
             by simpa using unseen,window⟩
-        · obtain ⟨i,o,b,l,at,paid,owned,unseen,window⟩ := hit
-          exact ⟨i+1,o,b,l,at,paid,by simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using owned,
+        · obtain ⟨i,o,b,l,hitAt,paid,owned,unseen,window⟩ := hit
+          exact ⟨i+1,o,b,l,hitAt,paid,by simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using owned,
             by simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using unseen,window⟩
-      · rintro ⟨i,o,b,l,at,paid,owned,unseen,window⟩
+      · rintro ⟨i,o,b,l,hitAt,paid,owned,unseen,window⟩
         cases i with
         | zero =>
-            have eq := Option.some.inj at
+            have eq := Option.some.inj hitAt
             have oe := congrArg Prod.fst eq
             have be := congrArg Prod.snd eq
             dsimp at oe be
             subst o; subst b
             exact Or.inl ⟨paid,l,by simpa using owned,by simpa using unseen,window⟩
         | succ i =>
-            exact Or.inr ⟨i,o,b,l,at,paid,
+            exact Or.inr ⟨i,o,b,l,hitAt,paid,
               by simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using owned,
               by simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using unseen,window⟩
 
@@ -192,7 +192,7 @@ theorem cut_hidden_sound (honest shown : Nat → List State) (t : Table Bytes St
     (n : Nat) (reads : List Read) (o : O) :
     (cut honest shown t n (reads,o)).2 = .hidden → hiddenEver honest shown n reads := by
   induction reads generalizing t n with
-  | nil => intro hit; cases hit
+  | nil => simp [cut]
   | cons r tail ih =>
       rcases r with ⟨origin,input,a⟩
       by_cases hidden : hiddenAt honest shown n origin input
