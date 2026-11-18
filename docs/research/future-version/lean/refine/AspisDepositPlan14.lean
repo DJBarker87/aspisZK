@@ -73,26 +73,39 @@ theorem plan_relative14
   have metaRow := fixed.2.2.1
   have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 0).key poolBytes masterBytes
   have vs : vault.pool_v1_vault_token_account_address pool (raw 0).key = .ok ((raw 6).key,vaultBump) := by
-    simpa [vault.pool_v1_vault_token_account_address,asRef,VaultSeeds14,lift,bind_tc_eq] using vfind
+    simpa [vault.pool_v1_vault_token_account_address,asRef,VaultSeeds14,Accounts13,lift,bind_tc_eq] using vfind
   have va : vault.pool_v1_vault_authority_address pool (raw 0).key = .ok (vaultAuthority,authorityBump) := by
-    simpa [vault.pool_v1_vault_authority_address,asRef,VaultSeeds14,lift,bind_tc_eq] using afind
+    simpa [vault.pool_v1_vault_authority_address,asRef,VaultSeeds14,Accounts13,lift,bind_tc_eq] using afind
   have sourceParse := token_parses14 base token (a 3).key (a 5).key mint sourceAuthorityBytes (1#u8) mctor sctor
   have vaultParse := token_parses14 base token (a 3).key vaultAuthority mint vaultAuthorityBytes (0#u8) mctor vctor
   have scan := unique_eight14 a uniqueA fixed.1 fixed.2.1
   have five := exact_five10 a uniqueA fixed.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   unfold AspisContracts.SdkInstructionBuilders.poolAccountMeta at metaRow
-  simp [pair_forest.plan_deposit_transfer_v1,pair_forest.require_exact_account_count,
-    scan,token_end10,token_suffix10,EntrySlice10,Slice.len,Slice.index_usize,
-    pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,processor.require_token_program_account,
-    processor.supported_program_loader,loaderId,Accounts13,tokenKey,tokenId,eqRow,
+  have count : pair_forest.require_exact_account_count (EntrySlice10 a) (8#usize) = .ok (.Ok ()) := by
+    simp [pair_forest.require_exact_account_count,EntrySlice10,Slice.len]
+  have programOk : processor.require_token_program_account (a 7) = .ok (.Ok ()) := by
+    simp [processor.require_token_program_account,processor.supported_program_loader,
+      a,Accounts13,tokenKey,tokenId,loaderId,eqRow,core.cmp.impls.PartialEqShared.ne,
+      core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,lift,bind_tc_eq]
+  have tokenAt : Slice.index_usize (TokenSlice10 a) (4#usize) = .ok (a 7) := by
+    simp [TokenSlice10,Slice.index_usize]
+  have masterAt : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX = .ok (a 0) := by
+    simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX]
+  change pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs (3#usize) (8#usize) = _
+  unfold pair_forest.plan_deposit_transfer_v1
+  simp only [count,scan,try_ok10,bind_ok,uncurry_apply_pair,lift,token_end10,token_suffix10,tokenAt,masterAt,programOk]
+  unfold vault.plan_legacy_deposit_transfer_from_identity_v1
+  rw [five]
+  simp only [bind_ok,uncurry_apply_pair,Array.index_usize,Array.make_val]
+  simp only [a,Accounts13] at bm bs bv mctor sctor sourceParse vaultParse
+  simp [mintBinding,tokenBinding,amount,tbytes,mctor,tokenId,tokenKey,eqRow,a,Accounts13,
     core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,
-    vault.plan_legacy_deposit_transfer_from_identity_v1,five,mintBinding,tokenBinding,amount,tbytes,mctor,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
     core.slice.cmp.PartialEqSlice.eq,byte_zip_self12,
     vault.require_token_owned_account,bm,rm,bs,rs,bv,rv,mint_parses14,sourceParse,vaultParse,vs,va,
-    Array.index_usize,Array.make_val,core.result.Result.Insts.CoreOpsTry.branch,
-    core.result.Result.map_err,Plan14,metaRow.1,metaRow.2,lift,bind_tc_eq] at *
+    core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.map_err,
+    Plan14,metaRow.1,metaRow.2,lift,bind_tc_eq]
 
 #print axioms plan_relative14
 end AspisRefine.BorrowFix14
