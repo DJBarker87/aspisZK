@@ -37,13 +37,13 @@ theorem window_hit [Fintype A] [Nonempty A] [DecidableEq A] {B : Nat} (qs : List
     have hm := (misses_iff (enumerate qs) v qs.length).mp hh k
     simp [available,past_enumerate qs qs.length (le_refl _),hk] at hm
 
-private theorem hits_mono {B : Nat} (choose : List A → Option A)
+private theorem hits_mono [DecidableEq A] {B : Nat} (choose : List A → Option A)
     (v : Fin B → A) (j W : Nat) (le : j ≤ W)
     (hit : hits choose v j = true) : hits choose v W = true := by
   obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le le
   induction d with
   | zero => exact hit
-  | succ d ih => simp [hits,ih,Nat.add_succ]
+  | succ d ih => simp [hits,ih]
 
 /-- Fixed-list corollary of the adaptive lemma, not a fresh sampling at each
 window. The single block is product-uniform once. -/
@@ -60,8 +60,8 @@ theorem window_list_bound [Fintype A] [Nonempty A] [DecidableEq A]
         apply Finset.sum_le_sum
         intro v _
         by_cases h : ∃ k, v k ∈ qs
-        · rw [if_pos h,if_pos (hits_mono (enumerate qs) v qs.length W budget (window_hit qs v h))]
-        · rw [if_neg h]
+        · rw [ite_eq_left h,ite_eq_left (hits_mono (enumerate qs) v qs.length W budget (window_hit qs v h))]
+        · rw [ite_eq_right h]
           split_ifs <;> norm_num
     _ ≤ _ := adaptive_guessing B W (enumerate qs) range
 
@@ -97,8 +97,8 @@ theorem hidden_window_bound {V : Type} [Fintype V]
         obtain ⟨k,hk⟩ := mapCarrier x v i hb
         have he : ∃ k, v k ∈ (run x).1.flatMap (fun r => windows r.1) :=
           ⟨k,List.mem_flatMap.mpr ⟨(i,a),hi,hk⟩⟩
-        rw [if_pos original,if_pos he]
-      · rw [if_neg h]
+        rw [ite_eq_left original,ite_eq_left he]
+      · rw [ite_eq_right h]
         split_ifs <;> norm_num
     _ ≤ ∑ x, weight x * ((W:ℚ)*B/(Fintype.card A-(W:ℚ))) := by
       apply Finset.sum_le_sum
