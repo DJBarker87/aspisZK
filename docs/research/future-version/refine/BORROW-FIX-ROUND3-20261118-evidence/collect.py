@@ -31,6 +31,6 @@ for p in paths:
 (D/'COMPILES.json').write_text(json.dumps({'environment_pin':'25693841f3e','runner_reference':'BORROW-FIX-20261118-evidence/COMPILES.json; unchanged run.sh and all 62 reference links reused','attempts':items,'final':final},indent=2)+'\n')
 text=['# Round 3 exact source and statement appendix','All paths below are additions. Line numbers belong to the source bytes hashed here. Full statements include every binder and definition used to interpret the local interface. No complete runtime refinement is claimed.']
 for p in paths:
- text.extend(['','## '+str(p),'SHA256 '+hashlib.sha256(p.read_bytes()).hexdigest(),'```lean']+[f'{i:4}  {l}' for i,l in enumerate(p.read_text().splitlines(),1)]+['```'])
+ text.extend(['','## '+str(p),'SHA256 '+hashlib.sha256(p.read_bytes()).hexdigest(),'```lean']+[f'{i:4}  {l}'.rstrip() for i,l in enumerate(p.read_text().splitlines(),1)]+['```'])
 (D/'STATEMENTS.md').write_text('\n'.join(text)+'\n')
 print(json.dumps(final,indent=2))
