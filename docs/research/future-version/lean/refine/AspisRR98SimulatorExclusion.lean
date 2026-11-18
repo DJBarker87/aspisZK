@@ -55,11 +55,14 @@ theorem simulator_exclusion (H : Bytes → State) (iv : State) (n c Q : Nat)
   have hit' : v.call.log[i]? = some (Round77.actualQueryInput D J (eval J (erase T)).2.1.forgery 0,av.2) := by
     rw [inputEq]; exact hit
   have cases' := Round86.queried_or_collision_corrected J iv n c Q sample code provider honest nc pc adv D
-    budget (by rw [replay]; exact accepted.1) v (by rw [sameRun]; exact vm) 0 (by omega) i av.2 hit'
+    budget (by change (eval J (erase T)).2.2 = true; rw [replay]; exact accepted.1) v
+      (by change v ∈ (run J T).2.2.2; rw [sameRun]; exact vm) 0 (by omega) i av.2 hit'
   rcases cases' with queried | collision
-  · rw [replay] at queried
+  · change (eval J (erase T)).2.1.forgery.statement ∈ (eval J (erase T)).2.1.queried at queried
+    rw [replay] at queried
     exact accepted.2.1 queried
   · apply noCollision
+    change BinCombinedMerkleCollision.Coll iv Q (eval J (erase T)) at collision
     have bad := (Round56.collision_actual iv Q T J).mpr collision
     rw [sameRun] at bad
     exact bad
