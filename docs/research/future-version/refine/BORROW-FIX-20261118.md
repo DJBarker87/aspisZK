@@ -2065,3 +2065,34 @@ four others) "expose return content already present in Fixed10". If the adopted 
 return equations, then those rows were adopted with a totality clause and the class question for the owner is
 smaller; if not, these five premises are unadopted. This needs checking against the adopted texts before any use.
 No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
+
+## Round 14
+
+Consumer: Layer 2, through `deposit_layer2_plug11`.
+handler success holds relative to Closed and Obs, and Obs is consistent
+
+`relative_whole_and_consistent14` compiles the whole round-10 antecedent,
+`HandlerSuccess10` included, for one ExistingSamePage execution, together
+with the independent final `ObsConsistent13` finite check. Load, selection,
+plan, settlement and writes are joined on the same tuple. Hash-dependent
+bytes remain encoder/append outputs selected from the named Closed targets.
+
+The five extra round-13 return premises are discharged by compiled
+projections from unchanged `Fixed10`. Arbitrary-key to_bytes return totality
+is absent from the adopted byte predicate; `PubkeyBytesTotality14` is
+separately named and not claimed adopted. The checked key table is selected
+before Obs. Supplied data handles and Ref guards have explicit injective
+no-alias domains; the own-cell table derives master/lane separation from
+that domain, not from key distinctness alone.
+
+The later POOL-HASH merge refutes universal `RequestCodecGoal12` at amount
+1073741824. That compiled counterexample is reused, and `request_one14`
+applies the corrected-domain theorem to the SAME amount-one wire. The false
+universal premise is removed from the final load and Closed package; work
+continued through the complete execution and finite check.
+
+The [round record](BORROW-FIX-ROUND14-20261118.md) gives every assumption,
+full statements, the finite call/argument lists, projection/totality table
+and receipts. Remaining Closed targets and required row totality are not
+claimed proved/adopted. No Layer 1 clause is proved; no suspension is lifted.
+Status: target not yet established.
