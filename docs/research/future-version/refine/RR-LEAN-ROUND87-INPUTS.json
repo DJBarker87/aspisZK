@@ -1,0 +1,86 @@
+{
+  "client_pin": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+  "initial_merge": {
+    "from": "652ca1d7db5",
+    "to": "fd3d92c6fa2",
+    "exit": 0
+  },
+  "final_merge": {
+    "revision": "89e00e353fa6c8a5ca72646e19c8163d8b503d4e",
+    "origin_future_version": "7af6f920313221dba5f8d6a93a781ae3de1caa43",
+    "exit": 0,
+    "changes": "Vault files only; none in the RR87 import closure; exact-source focused evidence reused."
+  },
+  "sources": [
+    {
+      "path": "crates/aspis-r1-cost-probe/src/prover.rs",
+      "sha256": "9df571787373a87b691cb0e3400119d35abac9e8ed442a8fa47ba1c22cfffe95",
+      "verification": "fresh git show at the client pin; byte-identical to round86 input receipt",
+      "excerpts_reused_from": "RR-LEAN-ROUND86-INPUTS.json",
+      "excerpts": [
+        {
+          "start": 249,
+          "end": 259,
+          "numbered": "249:     variant:Variant,\n250:     hash:H,\n251:     attempt:StateOnlyAttemptSecrets,\n252:     nonce_store:&mut S,\n253:     check:&mut C,\n254: )->Result<(Vec<u8>,MaskedFixtureAudit),Error> {\n255:     let public_bytes=public.public_bytes().map_err(|_|Error::Semantic)?;\n256:     let context=StateOnlyHidingContext::pool_v1_pair_forest_v1(hash.digest(&[&public_bytes]),attempt.mask_nonce());\n257:     let binding=hash.digest(&[b\"UNPROVED:R1:P3:PRIVATE-ATTEMPT\",&public_bytes,&[variant.tag()],&context.encode()]);\n258:     prove_masked_with_attempt(public,compiled,variant,hash,context,binding,attempt,nonce_store,check)\n259: }"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/r1_wire.rs",
+      "sha256": "99747675eff64e3a037da426f50af18ce0c50da3737eeb1f4f7d4bd9c0461947",
+      "verification": "fresh git show at the client pin; byte-identical to round86 input receipt",
+      "excerpts_reused_from": "RR-LEAN-ROUND86-INPUTS.json",
+      "excerpts": [
+        {
+          "start": 38,
+          "end": 48,
+          "numbered": "38: /// P1 tag and exact payload length, including the message-free rows.\n39: pub const fn row_shape(row: u8) -> Option<(u8, usize)> {\n40:     match row {\n41:         0 | 1 | 3..=13 => Some((0, 0)),\n42:         2 => Some((1, 32)),\n43:         14 => Some((3, 32)),\n44:         15..=24 => Some((2, 28 * 32)),\n45:         25 => Some((4, (CLAIMS + LANES) * 32)),\n46:         26 => Some((5, LANES * 32)),\n47:         _ => None,\n48:     }"
+        },
+        {
+          "start": 311,
+          "end": 338,
+          "numbered": "311:     pub fn new(hash: H, public_bytes: &[u8], c1_root: &[u8; 32]) -> Result<Self, Error> {\n312:         let length = u32::try_from(public_bytes.len()).map_err(|_| Error::Public)?;\n313:         Ok(Self {\n314:             state: hash.digest(&[DOMAIN, &[0], &length.to_le_bytes(), public_bytes, c1_root]),\n315:             hash,\n316:             next_row: 0,\n317:         })\n318:     }\n319:     pub fn state(&self) -> [u8; 32] {\n320:         self.state\n321:     }\n322:     pub fn next_row(&self) -> u8 {\n323:         self.next_row\n324:     }\n325: \n326:     fn sample_block_validated(&mut self, row: u8, framed: &[u8]) -> Result<[u8; 32], Error> {\n327:         if row != self.next_row {\n328:             return Err(Error::RowOrder {\n329:                 expected: self.next_row,\n330:                 actual: row,\n331:             });\n332:         }\n333:         // Exactly one absorb, one squeeze and one advance. Both reads\n334:         // use s_abs; advancing from the challenge block would be wrong.\n335:         let absorbed = self.hash.digest(&[&self.state, &[0, 0xa0 + row], framed]);\n336:         let block = self.hash.digest(&[&absorbed, &[1]]);\n337:         self.state = self.hash.digest(&[&absorbed, &[2]]);\n338:         self.next_row += 1;"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/transcript.rs",
+      "sha256": "0266db44df92c05a2772690ad8997ceadb11943f46b2a5a86af56b5477c7edef",
+      "verification": "fresh git show at the client pin; byte-identical to round86 input receipt",
+      "excerpts_reused_from": "RR-LEAN-ROUND86-INPUTS.json",
+      "excerpts": [
+        {
+          "start": 7,
+          "end": 27,
+          "numbered": "7:     pub fn new(hash:H, semantic_state:[u8;32], variant:Variant) -> Self {\n8:         #[cfg(not(feature = \"private-leaf-salts\"))]\n9:         let domain: &[u8] = b\"UNPROVED:R1:COST-PROBE:P2\";\n10:         #[cfg(feature = \"private-leaf-salts\")]\n11:         let domain: &[u8] = b\"UNPROVED:R1:PRIVATE-SALTED:P3\";\n12:         Self { state:hash.digest(&[domain,&[variant.tag()],&semantic_state]), hash }\n13:     }\n14:     /// Continue a transcript from its current state. No start frame is hashed:\n15:     /// the rows that follow extend the same chain. Used by the Aspis\n16:     /// one-transaction verifier for the final sumcheck (owner decision,\n17:     /// 2026-11-11), so that it adds no transcript start.\n18:     pub fn resume(hash:H, state:[u8;32]) -> Self { Self { state, hash } }\n19:     pub fn absorb(&mut self, row:u8, payload:&[u8]) {\n20:         self.state=self.hash.digest(&[&self.state,&[0,0xa0+row],&(payload.len() as u32).to_le_bytes(),payload]);\n21:     }\n22:     pub fn block(&mut self,row:u8,payload:&[u8])->[u8;32] {\n23:         self.absorb(row,payload);\n24:         let block=self.hash.digest(&[&self.state,&[1]]);\n25:         self.state=self.hash.digest(&[&self.state,&[2]]);\n26:         block\n27:     }"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-core/src/state_only_private_merkle.rs",
+      "sha256": "6f9f030ea3add192358330f8012c81884a1f599e7dcd6b95ca837a5584ecd451",
+      "verification": "fresh git show at the client pin; byte-identical to round86 input receipt",
+      "excerpts_reused_from": "RR-LEAN-ROUND86-INPUTS.json",
+      "excerpts": [
+        {
+          "start": 1,
+          "end": 95,
+          "numbered": "1: //! Domain-separated private Merkle leaves for state-only profile 21.\n2: //!\n3: //! The caller fixes the width of `value` from the profile/layout.  A fresh\n4: //! hidden 32-byte salt belongs to one logical leaf and is disclosed only for\n5: //! queried leaves.  Tree tags must be unique across committed oracles.\n6: \n7: use crate::transcript::HashFn;\n8: use crate::{digest::LegacyHashFn, Digest32};\n9: \n10: const DOM_LEAF: u8 = 0x10;\n11: \n12: pub const STATE_ONLY_PRIVATE_LEAF_SALT_BYTES: usize = 32;\n13: \n14: /// Hash a wire-contiguous `value || salt32` record with exactly two `hashv`\n15: /// slices. The profile parser validates the fixed value width before calling\n16: /// this function. This is byte-identical to [`private_leaf_hash`] and avoids\n17: /// one SBF slice descriptor for every opened leaf.\n18: #[inline]\n19: pub fn private_leaf_hash_record(hash: HashFn, tree_tag: u8, value_and_salt: &[u8]) -> [u8; 32] {\n20:     hash(&[&[DOM_LEAF, tree_tag], value_and_salt])\n21: }\n22: \n23: /// Hash one fixed-width private Merkle leaf as\n24: /// `SHA256(0x10 || tree_tag || value || salt32)`.\n25: ///\n26: /// Keeping the inputs as three slices avoids an allocation and is byte-exact\n27: /// for both the host SHA-256 backend and Solana's `hashv` syscall.\n28: #[inline]\n29: pub fn private_leaf_hash(\n30:     hash: HashFn,\n31:     tree_tag: u8,\n32:     value: &[u8],\n33:     salt: &[u8; STATE_ONLY_PRIVATE_LEAF_SALT_BYTES],\n34: ) -> [u8; 32] {\n35:     private_leaf_hash_with_digest(LegacyHashFn(hash), tree_tag, value, salt)\n36: }\n37: \n38: /// The same three-slice leaf grammar with a statically selected backend.\n39: #[inline]\n40: pub fn private_leaf_hash_with_digest<H: Digest32>(\n41:     hash: H,\n42:     tree_tag: u8,\n43:     value: &[u8],\n44:     salt: &[u8; STATE_ONLY_PRIVATE_LEAF_SALT_BYTES],\n45: ) -> [u8; 32] {\n46:     hash.digest(&[&[DOM_LEAF, tree_tag], value, salt])\n47: }\n48: \n49: #[cfg(test)]\n50: mod tests {\n51:     use sha2::{Digest, Sha256};\n52: \n53:     use super::*;\n54: \n55:     fn test_hash(inputs: &[&[u8]]) -> [u8; 32] {\n56:         let mut hasher = Sha256::new();\n57:         for input in inputs {\n58:             hasher.update(input);\n59:         }\n60:         hasher.finalize().into()\n61:     }\n62: \n63:     #[test]\n64:     fn private_leaf_hash_matches_independent_concatenation() {\n65:         let value = core::array::from_fn::<_, 416, _>(|index| {\n66:             (index as u8).wrapping_mul(73).wrapping_add(19)\n67:         });\n68:         let salt = core::array::from_fn(|index| (index as u8).wrapping_mul(29).wrapping_add(7));\n69:         let actual = private_leaf_hash(test_hash, 0x31, &value, &salt);\n70: \n71:         let mut independent = Sha256::new();\n72:         independent.update([DOM_LEAF, 0x31]);\n73:         independent.update(value);\n74:         independent.update(salt);\n75:         let expected: [u8; 32] = independent.finalize().into();\n76:         assert_eq!(actual, expected);\n77: \n78:         let mut record = [0u8; 448];\n79:         record[..value.len()].copy_from_slice(&value);\n80:         record[value.len()..].copy_from_slice(&salt);\n81:         assert_eq!(private_leaf_hash_record(test_hash, 0x31, &record), actual);\n82:         assert_eq!(\n83:             actual,\n84:             [\n85:                 0xdb, 0x5c, 0x38, 0x74, 0xf4, 0x84, 0x7f, 0x35, 0xee, 0xf4, 0x7a, 0x66, 0xa2, 0x63,\n86:                 0x96, 0xd9, 0xc9, 0x86, 0xb8, 0x46, 0xae, 0xd6, 0x18, 0x07, 0x33, 0xb6, 0x0a, 0x91,\n87:                 0xf4, 0x35, 0x56, 0x6a,\n88:             ]\n89:         );\n90:     }\n91: \n92:     #[test]\n93:     fn tree_tag_value_and_salt_each_have_teeth() {\n94:         let value = core::array::from_fn::<_, 256, _>(|index| {\n95:             (index as u8).wrapping_mul(11).wrapping_add(3)"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/multiproof.rs",
+      "sha256": "40155632ef6bc5f9aa3be8b40b070ac8d0bb5cbbf133b72d813911ca0210af72",
+      "verification": "fresh git show at the client pin; byte-identical to round86 input receipt",
+      "excerpts_reused_from": "RR-LEAN-ROUND86-INPUTS.json",
+      "excerpts": [
+        {
+          "start": 15,
+          "end": 55,
+          "numbered": "15: use aspis_core::{r0::merkle, Digest32};\n16: \n17: /// Leaves in every committed tree (C1, C2 and the padded folded tree).\n18: pub const LEAF_BITS: u32 = 18;\n19: /// New domain separator for binary parent nodes (leaves use 0x10, eight-way\n20: /// parents 0x18). UNPROVED: its disjointness is one of the obligations.\n21: pub const BINARY_NODE_TAG: u8 = 0x12;\n22: /// Largest index set one multiproof call accepts (one transaction batch).\n23: pub const MAX_BATCH: usize = 16;\n24: \n25: #[derive(Clone, Copy, Debug, PartialEq, Eq)]\n26: pub enum Arity {\n27:     Two,\n28:     Eight,\n29: }\n30: impl Arity {\n31:     #[inline(always)]\n32:     pub const fn bits(self) -> u32 {\n33:         match self {\n34:             Self::Two => 1,\n35:             Self::Eight => 3,\n36:         }\n37:     }\n38:     #[inline(always)]\n39:     pub const fn width(self) -> usize {\n40:         1 << self.bits()\n41:     }\n42:     #[inline(always)]\n43:     pub const fn levels(self) -> u32 {\n44:         LEAF_BITS / self.bits()\n45:     }\n46: }\n47: \n48: #[inline(always)]\n49: pub fn binary_parent<H: Digest32>(hash: H, left: &[u8; 32], right: &[u8; 32]) -> [u8; 32] {\n50:     hash.digest(&[&[BINARY_NODE_TAG], left, right])\n51: }\n52: \n53: /// Strictly increasing and inside the leaf domain.\n54: fn well_formed(indices: &[u32]) -> bool {\n55:     // pv-aspis-r2s: the two `all` scans are the counted loops of `strictly_increasing` and `inside_leaf_domain` (end of this file)."
+        }
+      ]
+    }
+  ]
+}

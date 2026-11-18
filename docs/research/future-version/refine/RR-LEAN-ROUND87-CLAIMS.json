@@ -1,0 +1,418 @@
+[
+  {
+    "name": "AspisRR.Round87.start_classification_requires_public",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 16,
+    "statement": "theorem start_classification_requires_public (x : Public) (root v : State)\n    (h : History) (call : JointCall SRun) (log : List (Bytes \u00d7 State)) (i : Nat)\n    (classified : \u2203 k, ReadOfKind x h call log i\n      (Fixed.semanticStartAddress x root) v k) : SourcePublic x",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.own_transcript_read",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 31,
+    "statement": "theorem own_transcript_read (x : Public) (h : History) (call : JointCall SRun)\n    (log : List (Bytes \u00d7 State)) (i : Nat) (a : Bytes) (v : State) (k : Kind)\n    (kind : TranscriptKind k) (frame : Frame x k a)\n    (own : OwnTranscript x call log i a v) : ReadOfKind x h call log i a v k",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.run_saved_left",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 37,
+    "statement": "theorem run_saved_left (base : Leaf) (K : Bytes \u2192 State) (x : Public) :\n    Round49.Saved (callRun base K x) .C1 (left base (K (leafA base)) (rootValue base K))",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.run_saved_right",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 42,
+    "statement": "theorem run_saved_right (base : Leaf) (K : Bytes \u2192 State) (x : Public) :\n    Round49.Saved (callRun base K x) .C1 (right base (K (leafB base)) (rootValue base K))",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.run_node_received",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 47,
+    "statement": "theorem run_node_received (base : Leaf) (x : Public) (h : History) (H : Bytes \u2192 State) :\n    let K := complete h.table H\n    receivedAt x h (callRun base K x) 2\n      (Fixed.nodeAddress (K (leafA base)) (K (leafB base))) (rootValue base K) = rootValue base K",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.tree_read_classified",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 68,
+    "statement": "theorem tree_read_classified (base : Leaf) (x : Public) (h : History) (H : Bytes \u2192 State)\n    (i : Nat) (a : Bytes) (v : State)\n    (mem : (a,v) \u2208 prefixLog base (complete h.table H)) :\n    \u2203 k, ReadOfKind x h (Round47.replay x h (callRun base (complete h.table H) x))\n      (fullLog base (complete h.table H) x) i a v k",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.chain_read_classified",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 86,
+    "statement": "theorem chain_read_classified (base : Leaf) (x : Public) (pub : SourcePublic x)\n    (h : History) (K : Bytes \u2192 State) (i : Nat) (a : Bytes) (v : State)\n    (hit : (chainLog base K x)[i]? = some (a,v)) :\n    \u2203 k, ReadOfKind x h (Round47.replay x h (callRun base K x)) (fullLog base K x) (3+i) a v k",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.log_classified",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 105,
+    "statement": "theorem log_classified (base : Leaf) (x : Public) (pub : SourcePublic x)\n    (h : History) (H : Bytes \u2192 State) (i : Nat) (a : Bytes) (v : State)\n    (hit : (fullLog base (complete h.table H) x)[i]? = some (a,v)) :\n    \u2203 k, ReadOfKind x h (Round47.replay x h (callRun base (complete h.table H) x))\n      (fullLog base (complete h.table H) x) i a v k",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.chained_extend",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 146,
+    "statement": "theorem chained_extend (x : Public) (before middle after : List (Bytes \u00d7 State))\n    (good : Round77.LogTranscriptChained x middle)\n    (pre : \u2200 s v, (Fixed.challengeInput s,v) \u2209 before)\n    (post : \u2200 s v, (Fixed.challengeInput s,v) \u2209 after) :\n    Round77.LogTranscriptChained x (before ++ middle ++ after)",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.prefix_no_challenge",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 165,
+    "statement": "theorem prefix_no_challenge (base : Leaf) (K : Bytes \u2192 State) (s v : State) :\n    (Fixed.challengeInput s,v) \u2209 prefixLog base K",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.log_chained",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 176,
+    "statement": "theorem log_chained (base : Leaf) (K : Bytes \u2192 State) (x : Public) :\n    Round77.LogTranscriptChained x (fullLog base K x)",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.joint_satisfier",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 201,
+    "statement": "theorem joint_satisfier (base : Leaf) : HonestRunsClassified' (code base)",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.joint_nonempty",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointSatisfier.lean",
+    "line": 231,
+    "statement": "theorem joint_nonempty (base : Leaf) (x : Public) (pub : SourcePublic x)\n    (h : History) (H : Bytes \u2192 State) :\n    (eval (complete h.table H) (code base () x h)).1.length = 78 \u2227\n    (eval (complete h.table H) (code base () x h)).2.privateRun.eventAt 3 =\n      some (.treeBuilt base.instanceId .C1 1 2 (rootValue base (complete h.table H)))",
+    "classification": "authored model theorem",
+    "source_sha256": "94e8a18418b0965759bd7664beadeab59dd71406992a6971d757e63a63a70233"
+  },
+  {
+    "name": "AspisRR.Round87.real_length",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointWitness.lean",
+    "line": 18,
+    "statement": "theorem real_length (base : Leaf) (x : Public) (h : History) (H : Bytes \u2192 State) :\n    (eval H (realProgram base x h)).1.length = 78",
+    "classification": "authored model theorem",
+    "source_sha256": "a095e6f5770f964e3d6f23eaf72a4e79e27f89636bbd944b75d931c8973e6e26"
+  },
+  {
+    "name": "AspisRR.Round87.real_budget",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointWitness.lean",
+    "line": 24,
+    "statement": "theorem real_budget (base : Leaf) (x : Public) (h : History) (H : Bytes \u2192 State) :\n    FS.firstReads FS.emptyTable (eval H (realProgram base x h)).1 \u2264 78",
+    "classification": "authored model theorem",
+    "source_sha256": "a095e6f5770f964e3d6f23eaf72a4e79e27f89636bbd944b75d931c8973e6e26"
+  },
+  {
+    "name": "AspisRR.Round87.exists_off_coll",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointWitness.lean",
+    "line": 31,
+    "statement": "theorem exists_off_coll (base : Leaf) (x : Public) (h : History) (iv : State) :\n    \u2203 H : Bytes \u2192 State, \u00ac BinCombinedMerkleCollision.Coll iv 78 (eval H (realProgram base x h))",
+    "classification": "authored model theorem",
+    "source_sha256": "a095e6f5770f964e3d6f23eaf72a4e79e27f89636bbd944b75d931c8973e6e26"
+  },
+  {
+    "name": "AspisRR.Round87.off_coll_leaf_root_unequal",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointWitness.lean",
+    "line": 48,
+    "statement": "theorem off_coll_leaf_root_unequal (base : Leaf) (x : Public) (h : History)\n    (iv : State) (H : Bytes \u2192 State)\n    (clean : \u00ac BinCombinedMerkleCollision.Coll iv 78 (eval H (realProgram base x h))) :\n    H (leafA base) \u2260 rootValue base H",
+    "classification": "authored model theorem",
+    "source_sha256": "a095e6f5770f964e3d6f23eaf72a4e79e27f89636bbd944b75d931c8973e6e26"
+  },
+  {
+    "name": "AspisRR.Round87.joint_real_build",
+    "file": "docs/research/future-version/lean/refine/AspisRR87JointWitness.lean",
+    "line": 70,
+    "statement": "theorem joint_real_build (base : Leaf) (x : Public) (pub : SourcePublic x) (iv : State) :\n    HonestRunsClassified' (code base) \u2227\n    \u2203 H : Bytes \u2192 State,\n      let v := eval H (code base () x Provenance.empty.history)\n      let l := left base (H (leafA base)) (rootValue base H)\n      let m := right base (H (leafB base)) (rootValue base H)\n      v.2.log = v.1 \u2227 v.1.length = 78 \u2227\n      SourceLeaf .C1 l \u2227 SourceLeaf .C1 m \u2227\n      l.label \u2260 l.root \u2227\n      Round49.Saved v.2.privateRun .C1 l \u2227 Round49.Saved v.2.privateRun .C1 m \u2227\n      v.2.privateRun.eventAt 3 = some (.treeBuilt base.instanceId .C1 1 2 l.root) \u2227\n      .ordinary (.opening l) \u2208 v.2.privateRun.events \u2227\n      .ordinary (.opening m) \u2208 v.2.privateRun.events \u2227\n      \u00ac BinCombinedMerkleCollision.Coll iv 78 v",
+    "classification": "authored model theorem",
+    "source_sha256": "a095e6f5770f964e3d6f23eaf72a4e79e27f89636bbd944b75d931c8973e6e26"
+  },
+  {
+    "name": "AspisRR.Round87.capture_eval",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 20,
+    "statement": "theorem capture_eval {O : Type} (K : Bytes \u2192 State) (P : Program Bytes State O) :\n    eval K (capture P) = ((eval K P).1,eval K P)",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.frameable",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 26,
+    "statement": "theorem frameable (x : Public) (a : Bytes) (k : Kind)\n    (kind : TranscriptKind k) (fr : Frame x k a) : \u2203 f : OwnFrame, frameAddress x f = a",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.frameFor_address",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 39,
+    "statement": "theorem frameFor_address (x : Public) (a : Bytes)\n    (existsFrame : \u2203 f : OwnFrame, frameAddress x f = a) :\n    frameAddress x (frameFor x a) = a",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.left_source",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 54,
+    "statement": "theorem left_source (base : Leaf) (a root : State) : SourceLeaf .C1 (left base a root)",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.right_source",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 57,
+    "statement": "theorem right_source (base : Leaf) (b root : State) : SourceLeaf .C1 (right base b root)",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.leaf_different",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 60,
+    "statement": "theorem leaf_different (base : Leaf) (a b root : State) :\n    (right base b root).address \u2260 (left base a root).address",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.real_eval",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 118,
+    "statement": "theorem real_eval (base : Leaf) (K : Bytes \u2192 State) (x : Public) (h : History) :\n    eval K (realProgram base x h) = (fullLog base K x,Round47.replay x h (callRun base K x))",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.run_wellformed",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 124,
+    "statement": "theorem run_wellformed (base : Leaf) (x : Public) (h : History) (H : Bytes \u2192 State) :\n    WellFormedTree x h (callRun base (complete h.table H) x)",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.run_structured",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 138,
+    "statement": "theorem run_structured (base : Leaf) (K : Bytes \u2192 State) (x : Public) :\n    Round68.RunSavesStructured (callRun base K x)",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.run_marker",
+    "file": "docs/research/future-version/lean/refine/AspisRR87RealCall.lean",
+    "line": 143,
+    "statement": "theorem run_marker (base : Leaf) (K : Bytes \u2192 State) (x : Public) :\n    (callRun base K x).eventAt 3 =\n      some (.treeBuilt base.instanceId .C1 1 2 (rootValue base K))",
+    "classification": "authored model theorem",
+    "source_sha256": "b4559c6780d67f47289b154e5fc442a960f0edfbc89797a3593c5c01d8ea77ed"
+  },
+  {
+    "name": "AspisRR.Round87.readOne_agrees",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 15,
+    "statement": "theorem readOne_agrees (K : Bytes \u2192 State) (s : Acc) (a : Bytes)\n    (agree : TableAgrees K s.table) :\n    TableAgrees K (readOne s (a,K a)).table \u2227\n    (readOne s (a,K a)).log = s.log ++ [(a,K a)]",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.reads_exact",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 35,
+    "statement": "theorem reads_exact (K : Bytes \u2192 State) (s : Acc) (rs : List (Bytes \u00d7 State))\n    (agree : TableAgrees K s.table) (consistent : \u2200 q \u2208 rs, q.2 = K q.1) :\n    TableAgrees K (rs.foldl readOne s).table \u2227\n    (rs.foldl readOne s).log = s.log ++ rs",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.step_log_reads",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 49,
+    "statement": "theorem step_log_reads (x : Public) (s : Acc) (e : Event) :\n    (PVSim.Round23.step x s e).log = ((eventReads x e).foldl readOne s).log",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.events_exact",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 58,
+    "statement": "theorem events_exact (K : Bytes \u2192 State) (x : Public) (s : Acc) (es : List Event)\n    (agree : TableAgrees K s.table)\n    (consistent : \u2200 q \u2208 allReads x es, q.2 = K q.1) :\n    TableAgrees K (es.foldl (PVSim.Round23.step x) s).table \u2227\n    (es.foldl (PVSim.Round23.step x) s).log = s.log ++ allReads x es",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.chain_frameable",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 76,
+    "statement": "theorem chain_frameable (base : Leaf) (K : Bytes \u2192 State) (x : Public) (pub : SourcePublic x)\n    (a : Bytes) (v : State) (mem : (a,v) \u2208 chainLog base K x) :\n    \u2203 f : OwnFrame, frameAddress x f = a",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.chain_event_reads",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 87,
+    "statement": "theorem chain_event_reads (base : Leaf) (K : Bytes \u2192 State) (x : Public) (pub : SourcePublic x) :\n    allReads x ((chainLog base K x).map (queryEvent x)) = chainLog base K x",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.ordinary_erasure",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 103,
+    "statement": "theorem ordinary_erasure (es : List Event) :\n    (es.map SEvent.ordinary).flatMap SEvent.erase = es",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.run_raw_log",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 109,
+    "statement": "theorem run_raw_log (base : Leaf) (K : Bytes \u2192 State) (x : Public) (pub : SourcePublic x) :\n    allReads x (callRun base K x).erase.events = fullLog base K x",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.real_replay_log",
+    "file": "docs/research/future-version/lean/refine/AspisRR87ReplayGuard.lean",
+    "line": 126,
+    "statement": "theorem real_replay_log (base : Leaf) (x : Public) (pub : SourcePublic x)\n    (h : History) (H : Bytes \u2192 State) :\n    let out := eval (complete h.table H) (code base () x h)\n    out.2.log = out.1",
+    "classification": "authored model theorem",
+    "source_sha256": "457a25d68ccbc2a2c5c0f60c8d43a802aa60fb6c280d2ca9b58fed844a420489"
+  },
+  {
+    "name": "AspisRR.Round87.source_payloads",
+    "file": "docs/research/future-version/lean/refine/AspisRR87SourceChain.lean",
+    "line": 20,
+    "statement": "theorem source_payloads : SourcePayloads payload",
+    "classification": "authored model theorem",
+    "source_sha256": "eda8f157d07ec16bbd42adce217e6393081b89a836e4bd69d08e0e3d0f51b128"
+  },
+  {
+    "name": "AspisRR.Round87.semantic_framed",
+    "file": "docs/research/future-version/lean/refine/AspisRR87SourceChain.lean",
+    "line": 36,
+    "statement": "theorem semantic_framed (x : Public) (s : State) (row n : Nat) (tag : Fin 256)\n    (raw : Bytes) (shape : semanticShape row = some (tag,n)) (width : raw.length = n) :\n    Frame x .semantic (RawTranscriptFrameBytes.absorb s row\n      ([tag] ++ RawTranscriptFrameBytes.lengthBytes n ++ raw))",
+    "classification": "authored model theorem",
+    "source_sha256": "eda8f157d07ec16bbd42adce217e6393081b89a836e4bd69d08e0e3d0f51b128"
+  },
+  {
+    "name": "AspisRR.Round87.opening_framed",
+    "file": "docs/research/future-version/lean/refine/AspisRR87SourceChain.lean",
+    "line": 42,
+    "statement": "theorem opening_framed (x : Public) (s : State) (row n : Nat)\n    (raw : Bytes) (shape : openingWidth row = some n) (width : raw.length = n) :\n    Frame x .opening (RawTranscriptFrameBytes.absorb s row\n      (RawTranscriptFrameBytes.lengthBytes n ++ raw))",
+    "classification": "authored model theorem",
+    "source_sha256": "eda8f157d07ec16bbd42adce217e6393081b89a836e4bd69d08e0e3d0f51b128"
+  },
+  {
+    "name": "AspisRR.Round87.producing_source",
+    "file": "docs/research/future-version/lean/refine/AspisRR87SourceChain.lean",
+    "line": 48,
+    "statement": "theorem producing_source (x : Public) (pub : SourcePublic x) (root s : State)\n    (n : Nat) (bound : n \u2264 71) :\n    \u2203 k, TranscriptKind k \u2227 Frame x k (Round77.producingInput x root payload n s)",
+    "classification": "authored model theorem",
+    "source_sha256": "eda8f157d07ec16bbd42adce217e6393081b89a836e4bd69d08e0e3d0f51b128"
+  },
+  {
+    "name": "AspisRR.Round87.chain_prepend",
+    "file": "docs/research/future-version/lean/refine/AspisRR87SourceChain.lean",
+    "line": 125,
+    "statement": "theorem chain_prepend (x : Public) (before log : List (Bytes \u00d7 State))\n    (root : State) (p : Nat \u2192 Bytes) (n j : Nat) (s : State)\n    (chain : Round77.ChainAt x log root p n j s) :\n    Round77.ChainAt x (before ++ log) root p n (before.length+j) s",
+    "classification": "authored model theorem",
+    "source_sha256": "eda8f157d07ec16bbd42adce217e6393081b89a836e4bd69d08e0e3d0f51b128"
+  },
+  {
+    "name": "AspisRR.Round87.build_chain_prefix",
+    "file": "docs/research/future-version/lean/refine/AspisRR87SourceChain.lean",
+    "line": 137,
+    "statement": "theorem build_chain_prefix (K : Bytes \u2192 State) (x : Public) (root : State)\n    (p : Nat \u2192 Bytes) (n N : Nat) (le : n \u2264 N) (bound : N \u2264 88) :\n    Round77.ChainAt x (Round77.buildLog K x root p N) root p n n\n      (Round77.buildState K x root p n)",
+    "classification": "authored model theorem",
+    "source_sha256": "eda8f157d07ec16bbd42adce217e6393081b89a836e4bd69d08e0e3d0f51b128"
+  },
+  {
+    "name": "AspisRR.Round87.build_read",
+    "file": "docs/research/future-version/lean/refine/AspisRR87SourceChain.lean",
+    "line": 151,
+    "statement": "theorem build_read (K : Bytes \u2192 State) (x : Public) (root : State)\n    (p : Nat \u2192 Bytes) (N i : Nat) (a : Bytes) (v : State)\n    (hit : (Round77.buildLog K x root p N)[i]? = some (a,v)) :\n    i \u2264 N \u2227 v = Round77.buildState K x root p i \u2227\n      (i = 0 \u2227 a = Fixed.semanticStartAddress x root \u2228\n       \u2203 j, i = j+1 \u2227 a = Round77.producingInput x root p i\n          (Round77.buildState K x root p j))",
+    "classification": "authored model theorem",
+    "source_sha256": "eda8f157d07ec16bbd42adce217e6393081b89a836e4bd69d08e0e3d0f51b128"
+  },
+  {
+    "name": "AspisRR.Round87.pair_history_valid",
+    "file": "docs/research/future-version/lean/refine/AspisRR87TreeCall.lean",
+    "line": 15,
+    "statement": "theorem pair_history_valid (x : Public) (h : History) (t : Tree) (l m : Leaf) (root : State)\n    (leftRoot : l.root = root) (rightRoot : m.root = root)\n    (sameId : m.instanceId = l.instanceId)\n    (leftPosition : l.position = 0) (rightPosition : m.position = 1)\n    (different : m.address \u2260 l.address)\n    (lc : (h.table l.address).getD l.label = l.label)\n    (mc : (h.table m.address).getD m.label = m.label)\n    (rc : (h.table (Fixed.nodeAddress l.label m.label)).getD root = root) :\n    (pairBuild l m root).valid x h (pairRun t l m root)\n      l.instanceId t root 0",
+    "classification": "authored model theorem",
+    "source_sha256": "cbaca56663a3243f340b3d2fb274de1bd623a4116b70ef7ee0ee75a11901cad4"
+  },
+  {
+    "name": "AspisRR.Round87.pair_history_wellformed",
+    "file": "docs/research/future-version/lean/refine/AspisRR87TreeCall.lean",
+    "line": 47,
+    "statement": "theorem pair_history_wellformed (x : Public) (h : History) (t : Tree) (l m : Leaf) (root : State)\n    (lr : l.root = root) (mr : m.root = root)\n    (ids : m.instanceId = l.instanceId) (lp : l.position = 0) (mp : m.position = 1)\n    (different : m.address \u2260 l.address)\n    (lc : (h.table l.address).getD l.label = l.label)\n    (mc : (h.table m.address).getD m.label = m.label)\n    (rc : (h.table (Fixed.nodeAddress l.label m.label)).getD root = root) :\n    WellFormedTree x h (pairRun t l m root)",
+    "classification": "authored model theorem",
+    "source_sha256": "cbaca56663a3243f340b3d2fb274de1bd623a4116b70ef7ee0ee75a11901cad4"
+  },
+  {
+    "name": "AspisRR.Round87.complete_cached",
+    "file": "docs/research/future-version/lean/refine/AspisRR87TreeCall.lean",
+    "line": 129,
+    "statement": "theorem complete_cached (h : History) (H : Bytes \u2192 State) (a : Bytes) :\n    (h.table a).getD (complete h.table H a) = complete h.table H a",
+    "classification": "authored model theorem",
+    "source_sha256": "cbaca56663a3243f340b3d2fb274de1bd623a4116b70ef7ee0ee75a11901cad4"
+  },
+  {
+    "name": "AspisRR.Round87.extended_structure",
+    "file": "docs/research/future-version/lean/refine/AspisRR87TreeCall.lean",
+    "line": 138,
+    "statement": "theorem extended_structure (r : SRun) (tail : List Event) (j : Nat) (e : SEvent)\n    (structured : \u2200 a, e \u2260 .ordinary a) :\n    (extend r tail).eventAt j = some e \u2194 r.eventAt j = some e",
+    "classification": "authored model theorem",
+    "source_sha256": "cbaca56663a3243f340b3d2fb274de1bd623a4116b70ef7ee0ee75a11901cad4"
+  },
+  {
+    "name": "AspisRR.Round87.extended_received",
+    "file": "docs/research/future-version/lean/refine/AspisRR87TreeCall.lean",
+    "line": 151,
+    "statement": "theorem extended_received (x : Public) (h : History) (r : SRun) (tail : List Event)\n    (j : Nat) (bound : j \u2264 r.events.length) (a : Bytes) (v : State) :\n    receivedAt x h (extend r tail) j a v = receivedAt x h r j a v",
+    "classification": "authored model theorem",
+    "source_sha256": "cbaca56663a3243f340b3d2fb274de1bd623a4116b70ef7ee0ee75a11901cad4"
+  },
+  {
+    "name": "AspisRR.Round87.extended_valid",
+    "file": "docs/research/future-version/lean/refine/AspisRR87TreeCall.lean",
+    "line": 156,
+    "statement": "theorem extended_valid (x : Public) (h : History) (r : SRun) (tail : List Event)\n    (id : CommitmentId) (t : Tree) (root : State) {n : Nat} (b : TreeBuild n)\n    (i : Nat) (valid : b.valid x h r id t root i) :\n    b.valid x h (extend r tail) id t root i",
+    "classification": "authored model theorem",
+    "source_sha256": "cbaca56663a3243f340b3d2fb274de1bd623a4116b70ef7ee0ee75a11901cad4"
+  },
+  {
+    "name": "AspisRR.Round87.extended_saved",
+    "file": "docs/research/future-version/lean/refine/AspisRR87TreeCall.lean",
+    "line": 174,
+    "statement": "theorem extended_saved (r : SRun) (tail : List Event) (t : Tree) (l : Leaf) :\n    Round49.Saved (extend r tail) t l \u2194 Round49.Saved r t l",
+    "classification": "authored model theorem",
+    "source_sha256": "cbaca56663a3243f340b3d2fb274de1bd623a4116b70ef7ee0ee75a11901cad4"
+  },
+  {
+    "name": "AspisRR.Round87.extended_wellformed",
+    "file": "docs/research/future-version/lean/refine/AspisRR87TreeCall.lean",
+    "line": 178,
+    "statement": "theorem extended_wellformed (x : Public) (h : History) (r : SRun) (tail : List Event)\n    (good : WellFormedTree x h r) : WellFormedTree x h (extend r tail)",
+    "classification": "authored model theorem",
+    "source_sha256": "cbaca56663a3243f340b3d2fb274de1bd623a4116b70ef7ee0ee75a11901cad4"
+  }
+]
