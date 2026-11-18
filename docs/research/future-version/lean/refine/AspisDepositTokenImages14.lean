@@ -131,7 +131,7 @@ theorem token_parses14
     core.array.TryFromArrayCopySlice.try_from,Array.from_val,core.result.Result.map_err,
     core.result.Result.Insts.CoreOpsTry.branch,mintCtor,authorityCtor,bind_tc_eq,lift,
     mint.length_eq,authority.length_eq,AmountArray10,List.drop_append,List.take_append,List.getElem?_append]
-  rfl
+  constructor <;> rfl
 
 #print axioms zero_scan14
 #print axioms zero_slice14
