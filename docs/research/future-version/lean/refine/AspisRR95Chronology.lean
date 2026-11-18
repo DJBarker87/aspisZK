@@ -72,7 +72,7 @@ theorem raw_location (es : List Cell) (i : Nat) (a : Bytes) (v : State)
       | succ i =>
         have tail : (raw es)[i]? = some (a,v) := by simpa [raw] using hit
         rcases ih i tail with ⟨pre,post,s,eq,idx⟩ | ⟨pre,post,x,h,c,j,eq,read⟩
-        · exact Or.inl ⟨.outside source b w :: pre,post,s,by simp [eq],by simpa [raw] using congrArg (·+1) idx⟩
+        · exact Or.inl ⟨.outside source b w :: pre,post,s,by simp [eq],by change i+1 = 1+(raw pre).length; omega⟩
         · exact Or.inr ⟨.outside source b w :: pre,post,x,h,c,j,by simp [eq],read⟩
     | call x h c =>
       by_cases lt : i < c.log.length
@@ -80,7 +80,7 @@ theorem raw_location (es : List Cell) (i : Nat) (a : Bytes) (v : State)
       · have tail : (raw es)[i-c.log.length]? = some (a,v) := by
           simpa [raw,List.getElem?_append,lt] using hit
         rcases ih _ tail with ⟨pre,post,s,eq,idx⟩ | ⟨pre,post,y,g,d,j,eq,read⟩
-        · exact Or.inl ⟨.call x h c :: pre,post,s,by simp [eq],by simp only [raw,List.flatMap_cons,List.length_append]; omega⟩
+        · exact Or.inl ⟨.call x h c :: pre,post,s,by simp [eq],by change i = c.log.length+(raw pre).length; omega⟩
         · exact Or.inr ⟨.call x h c :: pre,post,y,g,d,j,by simp [eq],read⟩
 
 /-- Game outside cells are exactly adversary or sampler work; verifier work
