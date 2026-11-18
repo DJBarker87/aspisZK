@@ -1,0 +1,367 @@
+{
+  "status": "target not yet established",
+  "comparison": "Subset of existing STATE X21 external inventory, modulo AspisX2 qualification; no external discharge.",
+  "new_axioms": [],
+  "modules": [
+    {
+      "module": "AspisStateEntryOwner11",
+      "source_sha256": "367d76557a35b3b3d035a07c0c7c891daa7d93e429f90c1f9454c8b8a9e77d8e",
+      "attempt": "STATE1-r11-entryowner11-1794985584630069000",
+      "declarations": [
+        {
+          "name": "AspisRefine.State.Initialize11.entry_owner_compat11",
+          "axioms": [
+            "propext",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Initialize11.initialize_root_vault_exclusion11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.Ref",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.data_is_empty",
+            "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+            "AspisX2.solana_pubkey.Pubkey.find_program_address",
+            "AspisX2.solana_pubkey.Pubkey.from_str_const",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+            "solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref",
+            "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "AspisStateInitializeExclusion11",
+      "source_sha256": "3f0e539d5c37e9e96e81e710f91d626f1abfb1ce49129b2949aed154437b2de4",
+      "attempt": "STATE1-r11-initializeexclusion11-1794985044779359000",
+      "declarations": [
+        {
+          "name": "AspisRefine.State.Initialize11.initialized_empty_reads_token11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.Ref",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+            "AspisX2.solana_pubkey.Pubkey.find_program_address",
+            "AspisX2.solana_pubkey.Pubkey.from_str_const",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+            "solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref",
+            "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Initialize11.vault_plan_excludes_marker11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.Ref",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.data_is_empty",
+            "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+            "AspisX2.solana_pubkey.Pubkey.find_program_address",
+            "AspisX2.solana_pubkey.Pubkey.from_str_const",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+            "solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref",
+            "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "AspisStateInitializeLog11",
+      "source_sha256": "e99357e30839e5989bfd0a3c62a989f373840c3626701418981cf9b5d3e700a3",
+      "attempt": "STATE1-r11-initializelog11-1794985365109582000",
+      "declarations": [
+        {
+          "name": "AspisRefine.State.Initialize11.initialize_computed_token11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.solana_rent.Rent",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.data_is_empty",
+            "AspisX2.solana_pubkey.Pubkey.find_program_address",
+            "AspisX2.solana_pubkey.Pubkey.from_str_const",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "AspisX2.solana_rent.Rent.minimum_balance",
+            "AspisX2.solana_sdk_ids.native_loader.id",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.solana_system_interface.instruction.allocate",
+            "AspisX2.solana_system_interface.instruction.assign",
+            "AspisX2.solana_system_interface.instruction.create_account",
+            "AspisX2.solana_system_interface.instruction.transfer",
+            "AspisX2.solana_account_info.AccountInfo.impl.lamports",
+            "AspisX2.solana_instruction.account_meta.AccountMeta.new",
+            "AspisX2.solana_instruction.account_meta.AccountMeta.new_readonly",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+            "solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref",
+            "AspisX2.solana_account_info.AccountInfo.Insts.CoreCloneClone.clone",
+            "AspisX2.solana_rent.Rent.Insts.Solana_sysvarSysvar.get"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Initialize11.initialize_computed_marker_exclusion11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.solana_rent.Rent",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.Ref",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.data_is_empty",
+            "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+            "AspisX2.solana_pubkey.Pubkey.find_program_address",
+            "AspisX2.solana_pubkey.Pubkey.from_str_const",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "AspisX2.solana_rent.Rent.minimum_balance",
+            "AspisX2.solana_sdk_ids.native_loader.id",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.solana_system_interface.instruction.allocate",
+            "AspisX2.solana_system_interface.instruction.assign",
+            "AspisX2.solana_system_interface.instruction.create_account",
+            "AspisX2.solana_system_interface.instruction.transfer",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne",
+            "AspisX2.solana_account_info.AccountInfo.impl.lamports",
+            "AspisX2.solana_instruction.account_meta.AccountMeta.new",
+            "AspisX2.solana_instruction.account_meta.AccountMeta.new_readonly",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+            "solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref",
+            "AspisX2.solana_account_info.AccountInfo.Insts.CoreCloneClone.clone",
+            "AspisX2.solana_rent.Rent.Insts.Solana_sysvarSysvar.get",
+            "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "AspisStateInitializePlan11",
+      "source_sha256": "9c065c6b5976e0bd70ee05a4a09395ee58b04fff83f7c01a074bdf2145aa1979",
+      "attempt": "STATE1-r11-initializeplan11-1794985569131645000",
+      "declarations": [
+        {
+          "name": "AspisRefine.State.Initialize11.initialize_plan_vault11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.Ref",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.data_is_empty",
+            "AspisX2.solana_account_info.AccountInfo.try_borrow_data",
+            "AspisX2.solana_pubkey.Pubkey.find_program_address",
+            "AspisX2.solana_pubkey.Pubkey.from_str_const",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+            "solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref",
+            "AspisX2.core.cell.Ref.Insts.CoreOpsDerefDeref.deref"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "AspisStateInitializeToken11",
+      "source_sha256": "4c6f54349872e8a1c4aaf6acf7e4c6f2459a2799dfe126ded7753ee207060f47",
+      "attempt": "STATE1-r11-initializetoken11-1794985295531595000",
+      "declarations": [
+        {
+          "name": "AspisRefine.State.Initialize11.initialize_token_call11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.solana_rent.Rent",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_account_info.AccountInfo.data_is_empty",
+            "AspisX2.solana_pubkey.Pubkey.find_program_address",
+            "AspisX2.solana_pubkey.Pubkey.from_str_const",
+            "AspisX2.solana_pubkey.Pubkey.new_from_array",
+            "AspisX2.solana_rent.Rent.minimum_balance",
+            "AspisX2.solana_sdk_ids.native_loader.id",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.solana_system_interface.instruction.allocate",
+            "AspisX2.solana_system_interface.instruction.assign",
+            "AspisX2.solana_system_interface.instruction.create_account",
+            "AspisX2.solana_system_interface.instruction.transfer",
+            "AspisX2.solana_account_info.AccountInfo.impl.lamports",
+            "AspisX2.solana_instruction.account_meta.AccountMeta.new",
+            "AspisX2.solana_instruction.account_meta.AccountMeta.new_readonly",
+            "solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq",
+            "solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref",
+            "AspisX2.solana_account_info.AccountInfo.Insts.CoreCloneClone.clone",
+            "AspisX2.solana_rent.Rent.Insts.Solana_sysvarSysvar.get"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "AspisStateSystemFunding11",
+      "source_sha256": "f488b8d0260af0820bf53c2ea24c7c3d5ee63e89ca824550d4c943b18bedb037",
+      "attempt": "STATE1-r11-systemfunding11-1794984783264092000",
+      "declarations": [
+        {
+          "name": "AspisRefine.State.Funding11.payer_exclusion11",
+          "axioms": [
+            "propext",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_program.program.invoke",
+            "AspisX2.solana_program.program.invoke_signed",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.solana_system_interface.instruction.allocate",
+            "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+            "AspisX2.solana_system_interface.instruction.assign",
+            "AspisX2.solana_system_interface.instruction.assign_with_seed",
+            "AspisX2.solana_system_interface.instruction.create_account",
+            "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+            "AspisX2.solana_system_interface.instruction.transfer"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Funding11.seeded_marker_payer_exclusion11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_program.program.invoke",
+            "AspisX2.solana_program.program.invoke_signed",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.solana_system_interface.instruction.allocate",
+            "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+            "AspisX2.solana_system_interface.instruction.assign",
+            "AspisX2.solana_system_interface.instruction.assign_with_seed",
+            "AspisX2.solana_system_interface.instruction.create_account",
+            "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+            "AspisX2.solana_system_interface.instruction.transfer",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Funding11.marker_alias_forces_system11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_program.program.invoke",
+            "AspisX2.solana_program.program.invoke_signed",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.solana_system_interface.instruction.allocate",
+            "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+            "AspisX2.solana_system_interface.instruction.assign",
+            "AspisX2.solana_system_interface.instruction.assign_with_seed",
+            "AspisX2.solana_system_interface.instruction.create_account",
+            "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+            "AspisX2.solana_system_interface.instruction.transfer",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Funding11.system_marker_fields11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_program.program.invoke",
+            "AspisX2.solana_program.program.invoke_signed",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.solana_system_interface.instruction.allocate",
+            "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+            "AspisX2.solana_system_interface.instruction.assign",
+            "AspisX2.solana_system_interface.instruction.assign_with_seed",
+            "AspisX2.solana_system_interface.instruction.create_account",
+            "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+            "AspisX2.solana_system_interface.instruction.transfer",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne"
+          ]
+        },
+        {
+          "name": "AspisRefine.State.Funding11.system_funding_marker_unchanged11",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound",
+            "solana_pubkey.Pubkey",
+            "AspisX2.alloc.rc.Rc",
+            "AspisX2.core.cell.RefCell",
+            "AspisX2.solana_program.program.invoke",
+            "AspisX2.solana_program.program.invoke_signed",
+            "AspisX2.solana_sdk_ids.system_program.id",
+            "AspisX2.solana_system_interface.instruction.allocate",
+            "AspisX2.solana_system_interface.instruction.allocate_with_seed",
+            "AspisX2.solana_system_interface.instruction.assign",
+            "AspisX2.solana_system_interface.instruction.assign_with_seed",
+            "AspisX2.solana_system_interface.instruction.create_account",
+            "AspisX2.solana_system_interface.instruction.create_account_with_seed",
+            "AspisX2.solana_system_interface.instruction.transfer",
+            "AspisX2.Slice.Insts.CoreCmpPartialEqArray.ne"
+          ]
+        }
+      ]
+    }
+  ],
+  "plants": [
+    {
+      "plant": "wrong-hash",
+      "rejected": true
+    },
+    {
+      "plant": "nonzero-exit",
+      "rejected": true
+    },
+    {
+      "plant": "nonliteral-path",
+      "rejected": true
+    },
+    {
+      "plant": "sorryAx",
+      "rejected": true
+    },
+    {
+      "plant": "unknown-axiom",
+      "rejected": true
+    }
+  ]
+}
