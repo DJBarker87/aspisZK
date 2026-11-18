@@ -15,7 +15,7 @@ def Functional13 {A B : Type} (sites : List (A × B)) : Prop :=
 
 theorem functional_pair13 {A B : Type} (x y : A) (u v : B) :
     Functional13 [(x,u),(y,v)] ↔ (x = y → u = v) := by
-  simp only [Functional13,List.mem_cons,List.mem_singleton]
+  simp only [Functional13,List.mem_cons,List.mem_nil,or_false]
   constructor
   · intro h e
     exact h (x,u) (y,v) (Or.inl rfl) (Or.inr rfl) e
@@ -46,7 +46,7 @@ def LoadAssignmentsConsistent13
     (lane : Lane12) (masterImage : Array U8 384#usize) (laneImage : Array U8 768#usize)
     (gM gL : core.cell.Ref (Slice U8))
     (rM rL : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit) : Prop :=
-  Functional13 [(a 0,Result.ok (core.result.Result.Ok gM,rM)),
+  Functional13 [(a 0,Result.ok ((core.result.Result.Ok gM : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError),rM)),
     (a 1,Result.ok (core.result.Result.Ok gL,rL)),
     (a 1,Result.ok (core.result.Result.Ok gL,rL))] ∧
   Functional13 [(gM,Result.ok (Array.to_slice masterImage)),
@@ -73,7 +73,7 @@ theorem load_assignments_iff13
   have imageDifferent : (Result.ok (Array.to_slice masterImage) : Result (Slice U8)) ≠ .ok (Array.to_slice laneImage) := by
     intro e
     have lengths := congrArg (fun s : Slice U8 => s.val.length) (Result.ok_injective e)
-    simp only [Array.length_to_slice,UScalar.ofNatCore_val_eq] at lengths
+    have impossible : (384 : Nat) = 768 := by simpa only [Array.length_to_slice,UScalar.ofNatCore_val_eq] using lengths
     omega
   have pdaDifferent := load_create_arguments_distinct13 pool master.identity.asset_mint lane.master
     master.bump lane.lane_id lane.bump
@@ -85,11 +85,11 @@ theorem load_assignments_iff13
   · intro different
     refine ⟨?_,?_,?_,?_⟩
     · intro x y hx hy eq
-      simp only [List.mem_cons,List.mem_singleton] at hx hy
+      simp only [List.mem_cons,List.mem_nil,or_false] at hx hy
       rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
         first | rfl | exact False.elim (infoDifferent eq) | exact False.elim (infoDifferent eq.symm)
     · intro x y hx hy eq
-      simp only [List.mem_cons,List.mem_singleton] at hx hy
+      simp only [List.mem_cons,List.mem_nil,or_false] at hx hy
       rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
         first | rfl | exact False.elim (different eq) | exact False.elim (different eq.symm)
     · intro x y hx hy _
