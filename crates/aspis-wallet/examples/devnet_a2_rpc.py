@@ -70,7 +70,7 @@ def send_many(wires, label, negative=False):
         record()
         encoded=base64.b64encode(data).decode()
         simulation=rpc('simulateTransaction',[encoded,dict(encoding='base64',sigVerify=True,commitment='confirmed')])
-        row.update(simulation_slot=simulation.get('context',{}).get('slot'),simulation_error=simulation['value']['err'],simulation_compute_units=simulation['value'].get('unitsConsumed'),simulation_logs=[re.sub(r'https?://[^\s]+','[endpoint redacted]',line) for line in simulation['value'].get('logs',[])])
+        row.update(simulation_slot=simulation.get('context',{}).get('slot'),simulation_error=simulation['value']['err'],simulation_compute_units=simulation['value'].get('unitsConsumed'),simulation_logs=[re.sub(r'\b[A-Za-z][A-Za-z0-9+.-]*://[^\s]+','[endpoint redacted]',line) for line in simulation['value'].get('logs',[])])
         if simulation['value']['err'] is not None:
             row['outcome']='simulation rejected';record()
             raise RuntimeError('simulation rejected; retained keys and recorded transaction')

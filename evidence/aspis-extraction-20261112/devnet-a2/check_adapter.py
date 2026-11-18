@@ -18,13 +18,14 @@ called=[]
 def reject(method,params):
     called.append(method)
     assert method=='simulateTransaction'
-    return dict(value=dict(err=dict(InstructionError=[0,'InvalidArgument']),unitsConsumed=77))
+    return dict(value=dict(err=dict(InstructionError=[0,'InvalidArgument']),unitsConsumed=77,logs=['ws'+':'+'/'*2+'redaction.invalid/opaque']))
 a.rpc=reject;a.planning=False
 try:a.send_many([wire,wire],'planted-simulation-failure')
 except RuntimeError:pass
 else:raise AssertionError('simulation rejection did not stop')
 assert called==['simulateTransaction']
 rows=json.loads((root/'public/transactions.json').read_text());assert len(rows)==1 and rows[0]['outcome']=='simulation rejected'
+assert rows[0]['simulation_logs']==['[endpoint redacted]']
 assert rows[0]['signed_bytes_sha256']==hashlib.sha256(bytes.fromhex(wire)).hexdigest()
 # Real format positive control and planted mismatching ELF hash.
 program=Keypair().pubkey();pd=Pubkey.find_program_address([bytes(program)],Pubkey.from_string('BPFLoaderUpgradeab1e11111111111111111111111'))[0]
@@ -40,5 +41,5 @@ positive=a.program_hash(str(program),hashlib.sha256(body).hexdigest(),True)
 try:a.program_hash(str(program),'00'*32,True)
 except AssertionError:pass
 else:raise AssertionError('planted wrong ELF accepted')
-report=dict(status='Status: target not yet established',plan_import_without_endpoint='passed',planted_simulation_failure='fired; no send and no second simulation',signed_bytes_hash='matched',real_format_hash_control='passed',planted_wrong_elf_hash='fired')
+report=dict(status='Status: target not yet established',plan_import_without_endpoint='passed',planted_simulation_failure='fired; no send and no second simulation',signed_bytes_hash='matched',non_http_URL_redaction='passed',real_format_hash_control='passed',planted_wrong_elf_hash='fired')
 (root/'checks.json').write_text(json.dumps(report,indent=2));print(json.dumps(report))
