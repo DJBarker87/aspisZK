@@ -6,11 +6,11 @@ The ONE deliverable compiles. Obligation9 is DONE at its conditional authored op
 
 ## What the proofs establish
 
-AspisRR119VerifierCount.lean:15 verifier_subset bounds gated verifier occurrences by ALL verifier-origin reads. :25 verifier_reads identifies that count with originWork .verifier. :39 game_verifier_zero proves that no pre-verification game read is verifier-origin. :63 operational_verifier_bound proves both inequalities, for every oracle, including rejected and collision runs. :80 operational_count combines this with Round117 paid accounting to give gateCount ≤ Q_H+Q_S+1111. No gate/event/count premise or independent-chain premise is added.
+AspisRR119VerifierCount.lean:15 verifier_subset bounds gated verifier occurrences by ALL verifier-origin reads. :24 verifier_reads identifies that count with originWork .verifier. :37 game_verifier_zero proves that no pre-verification game read is verifier-origin. :61 operational_verifier_bound proves both inequalities, for every oracle, including rejected and collision runs. :78 operational_count combines this with Round117 paid accounting to give gateCount ≤ Q_H+Q_S+1111. No gate/event/count premise or independent-chain premise is added.
 
 The 1111 source is AspisCampaignAcceptedGlobalCollision.lean:58 onward (global kappa(Q+1111*k)); the actual lemma used is AspisR33.verifier_issued, also used by AspisRR33WorkLedger.experiment_work at :87. It bounds the SAME model HitMass.verifier's issued read log: 136 transcript + 975 terminal reads. We count issued reads, including cache hits, rather than only first reads.
 
-AspisRR119AcceptedBound.lean:17 accepted_residual_bound substitutes this pointwise bound into Round117.accepted_residual_sum by lazyMean monotonicity and the constant-mean identity. It proves Pr[accepted reused AND off MissingLabelSHA2, Collision, DuplicateHonestLeaf, OutsideAt2, ReuseAt] ≤ (Q_H+Q_S+1111)*C(264*K,22)/C(262144,22) on exactly Round117.acceptedResidual. Event, carrier and gate are unchanged.
+AspisRR119AcceptedBound.lean:15 accepted_residual_bound substitutes this pointwise bound into Round117.accepted_residual_sum by lazyMean monotonicity and the constant-mean identity. It proves Pr[accepted reused AND off MissingLabelSHA2, Collision, DuplicateHonestLeaf, OutsideAt2, ReuseAt] ≤ (Q_H+Q_S+1111)*C(264*K,22)/C(262144,22) on exactly Round117.acceptedResidual. Event, carrier and gate are unchanged.
 
 ## Hypotheses and scope
 
@@ -197,3 +197,5 @@ end
 SHA256 1f97312cf545640aee7d031b458afeb015d9965be0b8cf785f686cf68f56678d
 
 Status: target not yet established.
+
+Round119 landing review: review_landing.py HEAD origin/future-version exit0, wall0.369s, reviewed 6c244c00dff against 4c35902fc0f. 2/2 exact-source clean X20 compiles; no successful committed-source sorryAx, unsound constructs, raised limits, missing hashes, co-author lines or out-of-lane changes. Only authorized master append is non-additive. Full receipt: RR-LEAN-ROUND119-LANDING.json. Latest future-version merged before review; incoming StateRaw/Pool fidelity/vault records do not change this proof dependency closure or X20 environment. Review was repeated solely to retain its previously missing output artifact after labeling the merge commit; no unchanged compile replay. Subsequent changes are records only. Obligation4 DONE at accepted scope, obligation9 DONE at conditional operational-model scope; +1 deferred. Obligations10–13, joins and endpoint remain open/out of scope. Status: target not yet established.
