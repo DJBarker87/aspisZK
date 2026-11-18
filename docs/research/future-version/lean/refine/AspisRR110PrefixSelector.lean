@@ -7,7 +7,7 @@ namespace AspisRR.Round110
 open FS FS2 FS2.Duplex AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
-open Round102
+open Round102 AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 
 /-- Logged producers through d only. Every answer is in the supplied prefix;
@@ -38,12 +38,12 @@ theorem selector_exists (f : Round105.Prefix) (h : ∃ s, Eligible' f s) :
     ∃ s, selector f = some s ∧ Eligible' f s :=
   ⟨Classical.choose h,by simp only [selector,dif_pos h],Classical.choose_spec h⟩
 
-def selectProgram {O : Type} (i : Nat) (T : VisitTrace.Trace Repaired.SRun O) :
+def selectProgram {O : Type} (i : Nat) (T : VisitTrace.Trace SRun O) :
     Program Bytes State (Option Round105.Selection) :=
   bind (Round105.prefixProgram i T [] []) (fun f => .done (f.bind selector))
 
 theorem selectProgram_eval {O : Type} (H : Bytes → State)
-    (T : VisitTrace.Trace Repaired.SRun O) (i : Nat) :
+    (T : VisitTrace.Trace SRun O) (i : Nat) :
     (eval H (selectProgram i T)).2 =
       (((Round72.cuts H T [] [])[i]?).map Round105.prefixOfCut).bind selector := by
   simp only [selectProgram,eval_bind,eval]
