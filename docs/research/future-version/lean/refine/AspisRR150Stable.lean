@@ -20,7 +20,10 @@ theorem patch_stable (select : ((j : J) → A j) → Finset J) (stable : Stable 
     (u v : (j : J) → A j) (s : Finset J) (sub : s ⊆ select u) :
     select (patch u s v) = select u := by
   induction s using Finset.induction_on with
-  | empty => simp [patch]
+  | empty =>
+    apply congrArg select
+    funext j
+    simp [patch]
   | @insert j s hj ih =>
     have small : s ⊆ select u := (Finset.subset_insert _ _).trans sub
     have prev := ih small
