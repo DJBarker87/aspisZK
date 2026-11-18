@@ -42,17 +42,17 @@ theorem inventory_eq (before after : List (Invocation SRun))
   have allHit : (before ++ after)[i]? = some v := by
     simpa [List.getElem?_append,hi] using hit
   constructor
-  · rintro ⟨j,w,l,bound,at,vis,li,lp⟩
-    exact ⟨j,w,l,by simp; omega,by simpa [List.getElem?_append,bound] using at,vis,li,lp⟩
-  · rintro ⟨j,w,l,bound,at,vis,li,lp⟩
+  · rintro ⟨j,w,l,bound,read,vis,li,lp⟩
+    exact ⟨j,w,l,by simp; omega,by simpa [List.getElem?_append,bound] using read,vis,li,lp⟩
+  · rintro ⟨j,w,l,bound,read,vis,li,lp⟩
     have carries : Round95.Carries w.call.privateRun id := by
       rw [← li]
-      exact visible_carries w l (structured w (List.mem_of_getElem? at)) vis
+      exact visible_carries w l (structured w (List.mem_of_getElem? read)) vis
     have same : i = j := by
       by_contra different
-      exact Round95.same_instance_vacuous _ fresh i j v w id id allHit at owner carries different rfl
+      exact Round95.same_instance_vacuous _ fresh i j v w id id allHit read owner carries different rfl
     have prior : j < before.length := by omega
-    exact ⟨j,w,l,prior,by simpa [List.getElem?_append,prior] using at,vis,li,lp⟩
+    exact ⟨j,w,l,prior,by simpa [List.getElem?_append,prior] using read,vis,li,lp⟩
 
 /-- Exact all-22 transfer, including repeated checked indices and kind 2. -/
 theorem prior_available (before after : List (Invocation SRun))
