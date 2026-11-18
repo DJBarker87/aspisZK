@@ -142,7 +142,8 @@ theorem extended_structure (r : SRun) (tail : List Event) (j : Nat) (e : SEvent)
   · simp [extend,SRun.eventAt,List.getElem?_append_left bound]
   · have none : r.eventAt j = none := List.getElem?_eq_none (by omega)
     rw [none]
-    simp only [SRun.eventAt,extend,List.getElem?_append_right (by omega)]
+    simp only [SRun.eventAt,extend,List.getElem?_append]
+    simp only [bound,↓reduceIte]
     cases hit : tail[j-r.events.length]? with
     | none => simp [List.getElem?_map,hit]
     | some a => simp [List.getElem?_map,hit,Ne.symm (structured a)]
@@ -182,7 +183,11 @@ theorem extended_wellformed (x : Public) (h : History) (r : SRun) (tail : List E
     refine ⟨n,b,done,root,extended_valid x h r tail _ _ _ b 0 valid,prior,?_,?_⟩
     · exact (extended_structure r tail done _ (by intro a eq; cases eq)).mpr marker
     · intro j q
-      simpa only [extended_structure r tail j _ (by intro a eq; cases eq)] using cov j q
+      have cv (v : State) (p c : Bool) (o : State × List Bytes) :
+          (extend r tail).eventAt j = some (.commit t q v p c o) ↔
+          r.eventAt j = some (.commit t q v p c o) :=
+        extended_structure r tail j _ (by intro a eq; cases eq)
+      simpa only [cv] using cov j q
   · intro j id t level index le re a b v p c o hit
     have old := (extended_structure r tail j _ (by intro a eq; cases eq)).mp hit
     obtain ⟨n,build,done,root,eq,valid,prior,marker,mem⟩ := good.2.1 j id t level index le re a b v p c o old
