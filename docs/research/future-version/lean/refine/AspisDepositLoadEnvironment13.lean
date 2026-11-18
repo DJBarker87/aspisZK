@@ -1,4 +1,5 @@
 import AspisDepositWriteEnvironment12
+import AspisPoolDigestRoundtrip
 
 /-! Relative source composition. All digest-dependent values are obtained
 from the named round-12 computation targets. No hash is evaluated. -/
@@ -69,12 +70,14 @@ theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
     simp only [aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_COUNT]
     change ¬ (core.convert.num.FromUsizeU8.from laneId).val ≥ 8
     simpa only [core.convert.num.FromUsizeU8.from_val_eq] using Nat.not_le.mpr laneRange
+  have rangeNat : ¬ 8 ≤ laneId.val := by omega
   simp only [LaneSeeds13] at pda
   simp [pair_forest.decode_deposit_lane_box_v1,pair_forest.decode_lane_account,
     history.require_program_account,core.cmp.impls.PartialEqShared.ne,
-    core.cmp.PartialEq.ne.default,owner,writable,signer,executable,eqRow,
+    core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,owner,writable,signer,executable,eqRow,
     pair_forest.stored_lane_bump,borrow,read,array_len12,lane_size12,stored,
-    pair_forest.lane_address_matches,range,asRef,registry.stored_bump_address_matches,
+    pair_forest.lane_address_matches,
+    aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_COUNT,rangeNat,asRef,registry.stored_bump_address_matches,
     pda,combinator,optionRow,emptyOk,decoded,keyBytes,
     registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
     registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
@@ -84,13 +87,40 @@ theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
 
 /-- Only fixed wire bytes are reduced here; no field/hash computation. -/
 theorem request_wire13 : RequestBytes12 ZeroDigest11 ZeroDigest11 (1#u32) = .ok OneData10 := by
+  rw [RequestBytes12,AspisRefine.Pool.digest_encoder_returns]
+  have bytes : AspisRefine.Pool.digestEncoderBytes ZeroDigest11 = Array.repeat 32#usize (0#u8) := by
+    decide
+  simp only [bytes,bind_ok]
   rfl
 
 /-- Finite eight-lane mask check, independent of the commitment value. -/
 theorem initialized13 (lane : U8) (range : lane.val < 8) :
     (255#u8 &&& U8.wrapping_shl (1#u8) (core.convert.num.FromU32U8.from lane)) ≠ 0#u8 := by
-  interval_cases h : lane.val <;> have e : lane = UScalar.ofNatCore .U8 lane.val (by omega) := rfl
-  all_goals simp only [h] at e; subst lane; decide
+  interval_cases h : lane.val
+  · have e : lane = 0#u8 := by apply UScalar.eq_of_val_eq; exact h
+    subst lane
+    decide
+  · have e : lane = 1#u8 := by apply UScalar.eq_of_val_eq; exact h
+    subst lane
+    decide
+  · have e : lane = 2#u8 := by apply UScalar.eq_of_val_eq; exact h
+    subst lane
+    decide
+  · have e : lane = 3#u8 := by apply UScalar.eq_of_val_eq; exact h
+    subst lane
+    decide
+  · have e : lane = 4#u8 := by apply UScalar.eq_of_val_eq; exact h
+    subst lane
+    decide
+  · have e : lane = 5#u8 := by apply UScalar.eq_of_val_eq; exact h
+    subst lane
+    decide
+  · have e : lane = 6#u8 := by apply UScalar.eq_of_val_eq; exact h
+    subst lane
+    decide
+  · have e : lane = 7#u8 := by apply UScalar.eq_of_val_eq; exact h
+    subst lane
+    decide
 
 #print axioms decoded_lane_bump13
 #print axioms lane_boundary13
