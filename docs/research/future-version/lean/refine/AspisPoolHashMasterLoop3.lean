@@ -45,7 +45,8 @@ decreasing_by
       identity.val ++ policy.val
   refine ⟨p ++ List.replicate 8 (0#u8),?_,?_⟩
   · simp [p]
-  · change p ++ List.replicate 72 (0#u8) =
+  · simp only [masterBytes3,Array.make_val]
+    change p ++ List.replicate 72 (0#u8) =
       (p ++ List.replicate 8 (0#u8)) ++ List.replicate 64 (0#u8)
     rw [List.append_assoc,← List.replicate_add]
 
