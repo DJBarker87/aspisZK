@@ -47,7 +47,6 @@ open AspisContracts.CoreSliceIteratorModel
     scalar_tac
   unfold aspis_statement.poseidon2.hash_fields aspis_statement.poseidon2.RATE
   step*
-  case hbound => scalar_tac
   case hc =>
     rw [index_mut_back_post]
     exact canon_set _ _ _ state1_post (by rw [i1_post]; exact lengthCanon)
