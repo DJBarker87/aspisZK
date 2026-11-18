@@ -7347,3 +7347,18 @@ Next, round 93, ONE deliverable: close obligation 8's UNMATCHED-ROOT ROUTE on th
 - Coll.
 Fresh prediction goes to Coll (round 79). Prior-cut coverage is the round after.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 93 and ruling on the same-instance branch (zk-11, 18 November 2026)
+
+Accepted as a correct STOP; records only. The bridge gives an earlier owning build, and non-duplication gives equal instance, tree and position at the shared leaf. But NOTHING in the premises says that two calls with the same instanceId have the same root. That is a fact about how the WALLET assigns instances, and it is exactly the W-INSTANCE-OWNERSHIP territory.
+Ruling. Settle it from the CLIENT SOURCE (aee17fea8c4) and state it as an explicit honest-code clause. Leaf salts are derived from the attempt binding (state_only_entropy.rs:791-808, per round 83), so one of two things holds:
+ (i) InstancePerCall: every honest call has a fresh instanceId (k = 1 per instance), so "same instance, different call" cannot occur; or
+ (ii) InstanceRootDeterminism: calls sharing an instanceId build the identical tree, so they have the same completed root.
+Cite the source that decides between (i) and (ii). Then:
+- define that clause, with a violator and a satisfier;
+- RE-PROVE the joint height-18 satisfier with it, under the fec78811891 standard;
+- route the same-instance branch: (i) makes it vacuous; (ii) gives root equality, hence publication by the earlier call before f;
+- record the clause as part of the W-INSTANCE-OWNERSHIP wallet requirement (client conformance).
+If the source supports neither (for example, the same instanceId with re-salted leaves), STOP and report it. That would be a real modelling question about what an "instance" is, for me to take to the owner.
+Round 94 ONE deliverable: the above, then the unmatched-root theorem.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
