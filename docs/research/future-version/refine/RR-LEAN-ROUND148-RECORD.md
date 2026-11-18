@@ -236,3 +236,21 @@ A second pre-landing merge `c3eef4fa944458e1501728ef0cdf0e3f567f5e22` incorporat
 upstream work; no round139–148 dependency source changed. No unchanged
 compile was repeated after that merge.
 Status: target not yet established.
+
+## Reused receipts and landing review
+
+Unchanged dependency evidence is reused from
+RR-LEAN-ROUND147-RECEIPTS.json: rr-r147-programmed-2, rr-r147-hit-2,
+rr-r147-actual-5, rr-r147-bounds-6, rr-r147-obstruction-2 and
+rr-r147-violators-3. The final round146 chain is recorded in
+RR-LEAN-ROUND146-RECEIPTS.json. These imports were not recompiled.
+
+Landing review of `2db6f780c5a058ace6f293cda11666cfdd73cb78` against
+`d133814a055798c1c156064a0ac24a75a218f9ea` exits 0. The short result is
+RR-LEAN-ROUND148-LANDING.json. It reports eight of eight clean X20 source
+compiles, all source hashes matched, no successful disallowed axioms, no
+unsound constructs, no raised limits, no personal identifiers and no
+outside paths. The only non-additive change is the authorized master-record
+append. The trial merge is conflict-free. No Pool/X21 credit is claimed.
+This final evidence commit changes no Lean source and needs no new compile.
+Status: target not yet established.
