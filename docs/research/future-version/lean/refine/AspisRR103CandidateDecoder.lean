@@ -27,6 +27,7 @@ theorem candidate_first_decoder_at (H : Bytes → State) (G : Trace SRun Outcome
     ∃ (i : Nat) (f : Round72.QueryCut), (Round72.cuts H T [] [])[i]? = some f ∧
       f.address = actualQueryInput D J z.2.1.1.forgery d ∧
       f.beforeLog.length = i ∧
+      i = firstIdx (actualQueryInput D J z.2.1.1.forgery d) z.1 ∧
       (∀ j, j < i → ∀ value, z.1[j]? ≠ some (f.address,value)) ∧
       decodeRootAt f.beforeLog f.address d kind = some (committedRoot p kind) ∧
       ∃ frame, Read z.1 frame ∧
@@ -88,7 +89,7 @@ theorem candidate_first_decoder_at (H : Bytes → State) (G : Trace SRun Outcome
       exact noCollision) d hd f.beforeLog tail value (by rw [full,inputEq]; simpa only [fa,fv] using split)
     ⟨kind,candidate.2.2.1⟩
   have fresh := Round95.firstIdx_fresh z.1 (actualQueryInput D J z.2.1.1.forgery d)
-  refine ⟨_,f,atCut,fa,len,?_,?_,?_⟩
+  refine ⟨_,f,atCut,fa,len,rfl,?_,?_,?_⟩
   · intro j earlier w hit
     exact fresh j earlier (f.address,w) (by simpa only [fa] using hit) (by simp [fa])
   · simpa only [inputEq,fa] using decoded.1
