@@ -99,7 +99,8 @@ theorem fresh_hit_bound {X C K L : Type} [Fintype X]
     (fun v => safe x v ∧ Round139.touched
       (Round139.Hidden S det (r x v).2 (Round139.freshCache S (r x v).1))
       (Round139.programmed det (r x v).2 (H x)) (post x (r x v).2))
-    P ((W:ℚ)*B/(Fintype.card A-(W:ℚ))) (by positivity) (count x) (by
+    P ((W:ℚ)*B/(Fintype.card A-(W:ℚ)))
+    (div_nonneg (by positivity) (sub_nonneg.mpr denom.le)) (count x) (by
       intro l _
       calc
         _ ≤ mean (fun v : Fin B → A =>
@@ -114,12 +115,15 @@ theorem fresh_hit_bound {X C K L : Type} [Fintype X]
             have mem : (i,a) ∈ (sim x (ref x l)).1 := by rw [← eq]; exact hi
             have he : ∃ k, v k ∈ (sim x (ref x l)).1.flatMap (fun a => windows a.1) :=
               ⟨k,List.mem_flatMap.mpr ⟨(i,a),mem,hk⟩⟩
-            simp only [h,he,ite_true]
+            simp only [h,he,ite_true,and_self,le_refl]
           · simp only [h,ite_false]; split_ifs <;> norm_num
         _ ≤ _ := Round141.window_list_bound B W _ (budget x (ref x l)) range)
   calc
-    _ ≤ ∑ x, weight x * ((P:ℚ)*((W:ℚ)*B/(Fintype.card A-(W:ℚ)))) :=
-      Finset.sum_le_sum (fun x _ => mul_le_mul_of_nonneg_left (one x) (positive x))
+    _ ≤ ∑ x, weight x * ((P:ℚ)*((W:ℚ)*B/(Fintype.card A-(W:ℚ)))) := by
+      apply Finset.sum_le_sum; intro x _
+      apply mul_le_mul_of_nonneg_left _ (positive x)
+      convert one x using 1
+      apply mean_congr; intro v; dsimp only [safe,r]; split_ifs <;> rfl
     _ = _ := by rw [← Finset.sum_mul,normalized,one_mul]
 
 #print axioms offAlias_within
