@@ -12,6 +12,7 @@ open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix4
 open AspisRefine.BorrowFix6Corrected AspisRefine.BorrowFix7Proof AspisRefine.BorrowFix10
 open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
 open AspisRefine.Pool.VaultConfig.Sequence13
+attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 
 /-- Count the full tree, including Token implementation bodies. -/
