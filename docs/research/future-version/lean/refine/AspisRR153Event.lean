@@ -157,8 +157,11 @@ theorem actual_event_bound
       exact ⟨safe,j,hj,List.mem_flatMap.mpr ⟨i,List.mem_map.mpr ⟨(i,a),hi,rfl⟩,hm⟩⟩
     · rintro ⟨safe,j,hj,hm⟩
       obtain ⟨i,hi,hm⟩ := List.mem_flatMap.mp hm
-      obtain ⟨⟨i,a⟩,hi,rfl⟩ := List.mem_map.mp hi
-      exact ⟨safe,i,a,hi,j,hj,hm⟩
+      obtain ⟨ia,hia,eq⟩ := List.mem_map.mp hi
+      rcases ia with ⟨b,a⟩
+      change b = i at eq
+      subst i
+      exact ⟨safe,b,a,hia,j,hj,hm⟩
   rw [Round151.placement_law n e (fun q => if test q then (1:ℚ) else 0)] at bound
   exact transfer.trans (add_le_add bound (le_refl _))
 
