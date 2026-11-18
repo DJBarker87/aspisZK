@@ -334,3 +334,115 @@ SPL-LEGACY-EXEC21, RuntimeStackHeight) and proposes no new row. Order of work: f
 (arithmetic and stack height, round 3), then re-establish consumers with the joint real-shaped satisfier first, in
 the order VAULT-CONS, the P1-ACC payment path, STATE-RAW, VAULT-CONFIG.
 Status: target not yet established.
+
+## Round 3 — occurrence arithmetic and invocation height
+
+18 November 2026. **H is now a compiled contradiction; the pure emitted height link is a compiled STOP for the lead/owner.** Installed the two local occurrence contracts below as re-encodings of adopted rows, with no new adoption. No consumer is re-established and no suspension is lifted. These are local interface statements and diagnostics, not a whole-handler refinement or a deployment result.
+
+Read the complete `/Users/dominic/ZK/AGENTS.md`, round-2 lead review and class-audit consequences, the audit's first table, A, H, Shared repair form, and its relevant contracts/definition/consumer census rows (including Rules10, RawRules16, amountEffect3, RuntimeFaithful31 and SourceCall21). The audit's reading is not credited as proof. Fetched and merged `origin/future-version` before compiling (merge `18c63ab17aa4d3fa61ad16a9eb93a4a242791326`, lead parent `80bfb5ebc9dd94374ea96a27100d1c7fc2ff57c6`). The merge brought unrelated RR records and the lead suspension record; no old contract/theorem source was edited. Sparse patterns were not widened.
+
+### Statements and authority
+
+[STATEMENTS.md](BORROW-FIX-ROUND3-20261118-evidence/STATEMENTS.md) gives the **complete exact source, every statement/binder and file:line, and SHA256** for all five added modules. It is part of this round's statement record. The contract bodies, fully stated here, are:
+
+```lean
+AspisContracts.SPL_LEGACY_EXEC21.amountEffectAt token calls n ix infos root :=
+  ReachedCall calls n ix infos root → ix.program_id = token →
+  ∀ key, NonNative3 token (root.pre key) →
+    ∃ op, instructionOp3 (ix,[]) = some op ∧
+      RawEffect3 op key (root.pre key) (root.post key)
+
+AspisContracts.RuntimeStackHeight.stackHeightAt observe calls n ix infos root depth :=
+  ReachedInvocation calls n ix infos root → observe n = .ok depth
+```
+
+`ReachedCall` is the round-1 successful `.call ... true body` constructor at this exact list position. `ReachedInvocation` is its new outcome-general counterpart: `calls[n]? = some root ∧ ∃ signers before after success body, root = .call ix infos signers before after success body`. It includes failed attempts. `SuccessiveCalls` remains the round-1 equation `b.pre = a.post` for each consecutive pair. Neither contract quantifies a second physical predecessor; `root.pre` and `root.post` are that selected occurrence's own states. No consumer conclusion is a field of either contract.
+
+**A authority, verbatim adopted SPL-LEGACY-EXEC21**, read at `AspisVaultAmountEffect3.lean:6–22`: “For the measured, deployed legacy Tokenkeg program, its successful instructions have the SPL Token state-transition semantics.” The relevant arithmetic text is “Transfer to a distinct destination of the same mint subtracts the encoded amount from source and adds it to destination, with checked arithmetic; self-transfer does not create a strict debit. An error rolls back that instruction's changes.” The same row says “The decoder and deployed Tokenkeg image must be linked to these semantics at release.” `amountEffectAt` preserves RawEffect3 and its complete decoder projection, including all operation alternatives; the fixture merely selects positive TransferChecked. It **supersedes `poolArithmetic16`/`PoolArithmetic16`'s unsignedExec16/signedExec16 instantiation for physical occurrence linkage**, not the generic state-dependent `amountEffect3` theorem/contract. No claim is made that sufficient funds alone proves SPL success: mint, authority, account/seed provenance, parsing and deployed-image linkage remain caller/release duties.
+
+Full SPL-LEGACY-EXEC21 row text (same source, no new adoption):
+
+> SPL-LEGACY-EXEC21:
+> For the measured, deployed legacy Tokenkeg program, its successful instructions
+> have the SPL Token state-transition semantics. In particular, for an existing,
+> initialized, non-native token account whose token authority is the canonical
+> Pool PDA (not a multisig or the system/incinerator special owner), a strict
+> decrease in its amount at a token instruction is a Transfer/TransferChecked or
+> Burn/BurnChecked from that account. Authority validation succeeds for its
+> owner or its recorded delegate; for the delegate, the delegated allowance must
+> cover the amount. For this non-multisig authority, validation requires the
+> runtime signer privilege. Transfer to a distinct destination of the same mint
+> subtracts the encoded amount from source and adds it to destination, with
+> checked arithmetic; self-transfer does not create a strict debit. An error
+> rolls back that instruction's changes. Token data cannot be changed directly
+> by a different program (RUNTIME-CUSTODY21). The decoder and deployed Tokenkeg
+> image must be linked to these semantics at release.
+
+**H authority, verbatim adopted RuntimeStackHeight text**, read in `evidence/aspis-extraction-20261112/effects-audit/inputs/ASPIS-TRUST-ROWS-20261112.md:77`: “SBF realisation the sol_get_stack_height syscall (invocation depth)”. The correction at :105 says “Since runtime_stack_height_v1 is opaque in the emission, the host branch does not enter the proofs; the direction of transfer recorded earlier stands (the emission must not be used for rejection facts at that check).” The full :77 paragraph limits accepted-implies transfer and explicitly excludes rejection transfer. `OWNER-DECISIONS-20261118.md:40–41` records RuntimePoolNestedOutcome15 as “an instance of the adopted compiler/translation class (10 November).” These texts are authority for occurrence-observed depth and the existing compiler-class gate, not an adoption of globally equal heights. `stackHeightAt` **supersedes the global height equation in `RuntimeStackHeight.nested11` and in the nested clauses of Rules10/RawRules16 when composing different invocation depths**. It does not replace the source-outcome proof or silently revise those old definitions. The rejected-call constructor's effective post is its pre by Execution21's existing rollback definition.
+
+Complete RuntimeStackHeight entries read for this round:
+
+> - RuntimeStackHeight, closed: host realisation is the constant TRANSACTION_LEVEL_STACK_HEIGHT = 1 (solana-instruction 2.3.3 lib.rs:290); SBF realisation the sol_get_stack_height syscall (invocation depth); it feeds require_transaction_level_invocation_v1 (processor.rs 797-803, CpiInvocationForbidden). Direction of transfer, recorded in the row: the host value admits every invocation depth the chain admits at depth 1, so the host program's accepted set contains the deployed one at that check. Statements of the form "accepted implies P" transfer from the emission to the deployed program; statements about rejection at this check do not. The soundness headline is of the first kind.
+
+> - RuntimeStackHeight. Host realisation: Aspis's own cfg branch (processor.rs 786-795) returns the constant 1; the SDK's host get_stack_height returns 0. Since runtime_stack_height_v1 is opaque in the emission, the host branch does not enter the proofs; the direction of transfer recorded earlier stands (the emission must not be used for rejection facts at that check).
+
+### Compiled arithmetic results and source link
+
+`AspisAmountOccurrenceFixtures3.lean` constructs three full physical states with source/destination amounts `(3,0)`, `(2,1)`, `(1,2)` and identical other account images. Images have 165 bytes, initialized state and a zero native tag. The two calls use the **same complete instruction and infos**, not just the same bytes: round 2's ten-byte `transferOne2` encodes TransferChecked amount 1, source ≠ destination. Both call constructors are successful. `two_transfers_satisfier3` proves both ReachedCall facts, SuccessiveCalls, both amountEffectAt instances (all selected keys), entry-source amounts 3 and 2 (hence different and each sufficient for 1), and first.post = second.pre. It assumes no arithmetic effect. `token_byte_amount3` proves the packed observations; `small_transfer_effect3` proves the checked equations, including unchanged bytes for irrelevant keys. This is a structural interface satisfier, not an SPL implementation execution certificate.
+
+`no_debit_violator3` rejects a successful positive transfer with source amount 3 both before and after. `insufficient_violator3` rejects a successful one-unit distinct transfer from an initialized non-native zero source, for **every** supplied post-state. Both are violations at their own reached occurrence, without counterfactual predecessors.
+
+`old_refuted_new_holds3` proves, in the same two-occurrence situation, both new arithmetic rows and both exact source/outcome links, while refuting PoolArithmetic16. Its one additional premise is the emitted invoke success at those arguments; the proof **applies** round 2's `unsigned_arithmetic_positive_stop2`, rather than re-proving the old obstruction. The new satisfier itself does not need or manufacture that opaque success.
+
+The exact success-to-occurrence premise is the **caller obligation** `EmittedInvokeAt3 calls n ix infos root`: it identifies this list element and call constructor, and requires `InvokeSuccessAt3 ix infos flag`, defined by `flag = true ↔ solana_program.program.invoke ix infos = .ok (.Ok ())`. `emitted_success_reached3` proves emitted success plus this link gives the selected successful ReachedCall; `reached_emitted_link3` checks the converse packaging for the supplied successful fixture. This is not asserted to follow from RuntimeFaithful31: that row is a successful root's final fold equation. SourceCall21 concerns a selected terminal handler and does not by itself identify this Token CPI. Actual source log/seeds/account completeness and predecessor provenance remain caller obligations. A signed CPI needs the analogous full-arguments link including its actual seeds; this round does not claim a signed source instance.
+
+`equal_arguments_outcomes3` proves two linked equal-argument calls have equal Bool outcomes. **This does not refute the two successful transfers**: invoke returns Unit success, not account state. The compiled `old_refuted_new_holds3` simultaneously accommodates both links and different balances, conditional on that single source success. No theorem infers equal post-state from equal Unit results. The round-2 copied-value equal-argument obstruction still applies when those copied results are joined; no copy/source joint satisfier is claimed here.
+
+### Compiled H check, replacement fixture, and mandatory STOP
+
+Before installing H's replacement, `AspisStackHeightOccurrenceCheck3.rules_top_success_stop3` compiled the audit claim for **Rules10**: at any selected `.call ix infos signers before after success body` with `ix.program_id = pool`, Rules10 plus `processor.process_instruction pool topInfos data = .ok (.Ok ())` is False. The top source arguments need not equal the nested arguments; the nested success flag may be false. The proof extracts Rules10's non-top height equations and applies the existing `Hybrid15.nested_not_success15` from AspisVaultNestedResult15. It does not assume a rejection conclusion. This establishes the requested disjunction through Rules10; RawRules16 was read but not separately replayed. The claim is contradictory, so the alternative “consistent; lift precautionary suspension” does not apply. Only the lead can change suspension status.
+
+`top_nested_satisfier3` constructs **one tree** with a successful outer call and a rejected nested child, both invoking the same supplied instruction (take Pool = ix.program_id). Its reached list is exactly `[root, child]`, and `root.body` is literally that child. An occurrence observation returns top at 0 and nested at 1. It proves both selected reaches, RootSuccess, child effective-post = pre, both stackHeightAt rows and unequal observations. `height_violator3` rejects reporting the top observation for that selected nested depth. These are structural runtime-interface fixtures; no emitted processor success is assumed or asserted for the outer node.
+
+The exact remaining **caller/source obligation** is `EmittedHeightAt3 observe n := observe n = processor.runtime_stack_height_v1`. `equal_pure_heights3` proves any two such links equate their observations. `height_pure_link_stop3` composes both reached rows, both pure links and top ≠ nested to derive False. **STOP H at this compiled link obstruction**: the occurrence row can describe both depths; a single fixed interpretation of the argument-free pure emitted observation cannot instantiate both. This needs the lead/owner's source-environment/translation treatment before any consumer may be reinstated. No host constant behaviour or invented fresh-value axiom repairs it here.
+
+### Every hypothesis and its class
+
+All complete binders are in STATEMENTS.md; the classification below covers them without treating plain type parameters as trust assumptions.
+
+| Binders / premise | Class and justification |
+|---|---|
+| token, src, mint, dst, authority, base, infos; ix, lists, positions, states, body, signers, Bool flag, observations, U8 values and post functions | Mathematical inputs / fixture parameters. No source success, physical validity, authority or deployment fact follows merely from their names. |
+| `amountEffectAt`, RawEffect3 conclusion and NonNative3 selected-input scope | Re-encoding of adopted SPL-LEGACY-EXEC21 quoted above; RawEffect3 is proved in fixtures, never assumed as a fixture field. NonNative3 is the row's named domain, discharged by token_byte_amount3 (or reused zero_token_domain2). |
+| ReachedCall, ReachedInvocation, exact list member and call arguments; SuccessiveCalls; path/depth being the actual invocation's depth | Caller provenance/threading obligations. Fixture constructors prove their list membership/tree nesting/threading; actual source/validator instance remains open. Depth parameter must be the selected invocation's actual depth, not an arbitrary number chosen to fit an observation. |
+| source ≠ destination | Satisfier-only transfer-domain assumption, as required by the brief; no key-distinctness axiom. It is also the violators' explicit domain. |
+| small_transfer_effect3's `debit`, `credit` | Arithmetic fixture parameters relating four small bytes, not assumed RawEffect3. Discharged for 3→2, 0→1 and 2→1, 1→2 by tiny closed decisions. |
+| `top ≠ nested` in height fixtures | Satisfier-only depth-domain assumption for top versus nested invocations. Reused as a caller depth distinction in the pure-link diagnostic; no assertion that the pure external realizes it. |
+| stackHeightAt | Re-encoding of adopted RuntimeStackHeight quoted above. Its depth/source identity is separately a caller obligation. |
+| Rules10 + nested program=Pool + top source success in rules_top_success_stop3 | Deliberately tested **old-premise conjunction**, not a new assumption offered for use. Rules10 contains the adopted runtime height/compiler outcome encodings; exact top processor success and source/root identity are caller obligations. This theorem refutes their conjunction. |
+| EmittedInvokeAt3 / InvokeSuccessAt3; equal_arguments_outcomes3's first/second links | Named caller/source success and exact-argument provenance obligations. Not derived from an adopted whole-handler row and not an adoption. Fixture conditional theorem packages both from one supplied emitted success and its actual successful constructors. |
+| old_refuted_new_holds3's `success` | Caller/source computation obligation, explicitly conditional and not discharged by sufficient funds. It is not needed by two_transfers_satisfier3. |
+| PoolArithmetic16 in the old refutation's proof | The **old contract being negated**, passed to the unchanged round-2 stop theorem, not retained as a new positive assumption. |
+| emitted_success_reached3's `link`, `success`; reached_emitted_link3's `reach`, `success` | Caller source/list identity and actual source success; packaging consequences only. |
+| height_pure_link_stop3's first/second rows, reachFirst/reachSecond, linkFirst/linkSecond, different | Adopted occurrence-height projection + caller selected invocation/depth/source links and depth distinction. Their incompatible pure instantiation is the conclusion under test, not a satisfier claim. |
+| rules check's extracted stack/constant/nested equations | Old Rules10 clauses, not added hypotheses: RuntimeStackHeight / SdkConstant; reused nested_not_success15 proves the source-gate consequence. No PlatformWord64 premise is used anywhere. |
+
+### Validation, reuse and scope
+
+[COMPILES.json](BORROW-FIX-ROUND3-20261118-evidence/COMPILES.json) retains **all ten attempts**, complete argv, exact source hashes, **git revisions** (not revision-plus-notes strings), full LEAN_PATH, exit, wall, peak RSS, swaps, cgroup limits/peaks/events, admission and executed #print axioms output. [AXIOMS.md](BORROW-FIX-ROUND3-20261118-evidence/AXIOMS.md) lists **every** external constant printed by final theorems with its trust row. Final audits contain only propext/Classical.choice/Quot.sound and pinned emission externals; no non-emission axiom, sorryAx or reduction shortcut. Failed output is retained only as failed evidence.
+
+| Final target | Successful receipt under W/receipts | Exit | Wall | Peak RSS KiB | Swap |
+|---|---|---:|---:|---:|---:|
+| AspisStackHeightOccurrenceCheck3 | BFIX3-height-check-01 | 0 | 2.59 s | 4,683,904 | 0 |
+| contracts.SPL_LEGACY_EXEC21_amountEffectAt | BFIX3-amount-contract-01 | 0 | 6.70 s | 4,610,412 | 0 |
+| contracts.RuntimeStackHeight_stackHeightAt | BFIX3-height-contract-01 | 0 | 5.70 s | 4,589,396 | 0 |
+| AspisStackHeightOccurrenceFixtures3 | BFIX3-height-fixtures-02 | 0 | 2.96 s | 4,640,204 | 0 |
+| AspisAmountOccurrenceFixtures3 | BFIX3-amount-fixtures-05 | 0 | 2.72 s | 4,677,980 | 0 |
+
+Every launch checked HOLD absent, then used `FV_CAP_G=8 bash $W/fv_slot.sh BFIX3-... 300 bash $W/p0/bfix/scripts/run.sh MODULE`, one lane scope at a time. MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0; no cap or Lean limit raised. The unchanged round-1 runner/reference links were reused. Own `W/p0/bfix/objs-x21` is first, followed by exactly state-rekey, rekey, vault, vcons, sraw X21 overlays and committed X21 joint path (SHA256 f622813c50e1b0cbf0055854cd0ef93a2f3619084e0254638e54e0672a905a5d). Current installed Pool Funs/Types hashes were rechecked: 610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc / 1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8, X21 pin 25693841f3e. No missing object was encountered or rebuilt. Host lane footprint 1.5 MiB, host free 62 GiB at the resource check; Mac free 164 GiB at source-commit checks. No deletion or wallet/key action occurred.
+
+Arithmetic failures 01–02 were broad-list simplification/implicit reduction and selected-if elaboration timeouts; replaced by explicit symbolic byte projections and branch simplification, never by a larger cap. Attempts 03–04 isolated the remaining selected conditional/numeral rewrites; named tiny byte-value lemmas replaced them. Height-01's sole error was introducing a hypothesis before reducing the statement's let binder; height-02 fixed that source. Every retry changed source and recorded a real git revision. No unchanged successful compile was rerun. Reused round-1 occurrence definitions, round-2 decoder and stop theorems, existing nested gate and read-only objects, rather than recompiling their unchanged closures. No full manifest, runtime/adversarial suite, Aeneas, Rust, SBF or deployment gate was run for these local interfaces.
+
+**Out of scope:** re-establishing any consumer (**VAULT-CONS next round, joint satisfier first**); C2-all callers in P1-ACC; STATE-RAW and VAULT-CONFIG consumers; clock and return-data contracts (**restrictive but consistent in the audit, not yet re-encoded**); deployment observations. H's explicit compiled outcome confirms the precautionary finding; it does not lift any suspension. The next deliverable requires the lead/owner to resolve the pure emitted height interpretation and then a joint real-shaped consumer-premise satisfier including source/copy links, before consumer proofs resume.
+
+Status: target not yet established.
