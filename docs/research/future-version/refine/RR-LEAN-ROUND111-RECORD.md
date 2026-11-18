@@ -6,8 +6,8 @@ No campaign mass bound or instantiated-client security claim is made.
 Merged origin/future-version first, fast-forward **6d6be1a7711 → 2ad56fdcd1b**,
 fetch and merge exit0. Final fetch/merge exit0, already up to date at the same
 target. Read the complete /Users/dominic/ZK/AGENTS.md, worktree AGENTS.md,
-Round55's thirteen obligations (RR-LEAN-20261116.md:3936 onward), and the entire
-Round110 lead review (RR-LEAN-ROUND21.md:7584). Client pin remains
+Round55's thirteen obligations (RR-LEAN-20261116.md:3914 onward), and the entire
+Round110 lead review (RR-LEAN-ROUND21.md:7580). Client pin remains
 **aee17fea8c4c1a015fe04de70cef1a283be2519e**, verified to be an existing commit.
 Six new Lean modules; no existing model, event, selector, library, emitted Lean,
 Rust or key changed. The specifically requested master-record append is the
@@ -52,7 +52,7 @@ the same oracle used to decode q in `Round56.Candidate`, not a new sampler law.
 
 `slotCut` (`AspisRR111IndexedEvent.lean:21`) is deterministic: paid index i uses
 paid[i]; index paid.length is ONE final slot and uses the earliest of the final
-proof's eight actual Q22 addresses; other indices give none. `slotCut_eq` proves
+proof's eight actual Q22 addresses; the final cut must have verifier origin and final completed-call inventory; other indices give none. `slotCut_eq` proves
 that Round110's earliest cut is exactly this cut, using cuts_log and the existing
 all-eight-address freshness. The final slot is not an existential union over
 verifier cuts. `finalIndex` uses the complete final proof/observation to identify

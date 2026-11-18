@@ -23,7 +23,8 @@ def slotCut (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   match (Round75.paid H T)[i]? with
   | some f => some f
   | none => if i = (Round75.paid H T).length then
-      (Round72.cuts H T [] [])[finalIndex D (run H T)]? else none
+      ((Round72.cuts H T [] [])[finalIndex D (run H T)]?).filter
+        (fun f => decide (f.origin = .verifier ∧ f.beforeCalls = (run H T).2.2.2)) else none
 
 /-- The final selector recovers the already-proved earliest cut. -/
 theorem slotCut_eq (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
@@ -38,7 +39,7 @@ theorem slotCut_eq (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (slot : (Round75.paid H T)[i]? = some f ∨
       (i = (Round75.paid H T).length ∧ f.origin = .verifier ∧
         f.beforeCalls = (run H T).2.2.2)) : slotCut D H T i = some f := by
-  rcases slot with paid | ⟨last,_,_⟩
+  rcases slot with paid | ⟨last,origin,inventory⟩
   · simp only [slotCut,paid]
   · subst i
     have logAt : (run H T).1[j]? = some (f.address,f.answer) := by
@@ -59,7 +60,7 @@ theorem slotCut_eq (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
           rw [atB]
           congr 1
           exact Prod.ext eq rfl)
-    simp only [slotCut,List.getElem?_eq_none (le_refl _),ite_true,indexEq,atCut]
+    simp [slotCut,List.getElem?_eq_none (le_refl _),indexEq,atCut,origin,inventory]
 
 #print axioms slotCut_eq
 end AspisRR.Round111
