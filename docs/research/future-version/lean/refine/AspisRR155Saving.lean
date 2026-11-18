@@ -75,7 +75,8 @@ theorem actual_saving_count (base : Leaf) (D : LiteralByteProtocol.Decoder) (H :
   change Round49.Saved (eval H (publishedCode base 0 fixedPublic h)).2.privateRun .C1
     (Round89.uniformLeaf base 0 (H (Round89.uniformAddress base)) root) at saved
   rw [call] at saved
-  exact singleton_saving fixedPublic h r _ .C1 _ saved
+  exact singleton_saving fixedPublic h r _ .C1
+    (Round89.uniformLeaf base 0 (H (Round89.uniformAddress base)) root) saved
 
 #print axioms step_save_preserves
 #print axioms events_save_preserves
