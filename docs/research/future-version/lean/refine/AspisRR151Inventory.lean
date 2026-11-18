@@ -20,7 +20,7 @@ def widths {J₁ J₂ : Type} (W₁ W₂ : Nat) : J₁ ⊕ J₂ → Nat
   | .inl _ => W₁
   | .inr _ => W₂
 
-def leftCount {J₁ J₂ : Type} (s : Finset (J₁ ⊕ J₂)) : Nat := (s.filter Sum.isLeft).card
+def leftCount {J₁ J₂ : Type} (s : Finset (J₁ ⊕ J₂)) : Nat := (s.filter (fun j => j.isLeft = true)).card
 def rightCount {J₁ J₂ : Type} (s : Finset (J₁ ⊕ J₂)) : Nat := (s.filter (fun j => ¬j.isLeft)).card
 
 /-- Maximum over actual samples; extension values off their class do not enter. -/
@@ -32,7 +32,11 @@ theorem actual_le_maximum {T J₁ J₂ : Type} [Fintype T]
     (actual : T → Finset (J₁ ⊕ J₂)) (u : T) :
     leftCount (actual u) ≤ maximumInventory actual true ∧
     rightCount (actual u) ≤ maximumInventory actual false := by
-  constructor <;> exact Finset.le_sup (f := fun u => _) (Finset.mem_univ u)
+  constructor
+  · change leftCount (actual u) ≤ Finset.univ.sup (fun v => leftCount (actual v))
+    exact Finset.le_sup (Finset.mem_univ u)
+  · change rightCount (actual u) ≤ Finset.univ.sup (fun v => rightCount (actual v))
+    exact Finset.le_sup (Finset.mem_univ u)
 
 theorem inventory_two {A K J₁ J₂ : Type} [Fintype A] [Fintype K]
     [Fintype J₁] [Fintype J₂] [DecidableEq J₁] [DecidableEq J₂]
@@ -54,8 +58,8 @@ theorem inventory_two {A K J₁ J₂ : Type} [Fintype A] [Fintype K]
     rw [Finset.sum_ite]
     simp [leftCount,rightCount]
   rw [sum]
-  have h := add_le_add (mul_le_mul_of_nonneg_right (by exact_mod_cast cap₁) nn₁)
-    (mul_le_mul_of_nonneg_right (by exact_mod_cast cap₂) nn₂)
+  have h := add_le_add (mul_le_mul_of_nonneg_right (show (leftCount s:ℚ) ≤ (B₁:ℚ) by exact_mod_cast cap₁) nn₁)
+    (mul_le_mul_of_nonneg_right (show (rightCount s:ℚ) ≤ (B₂:ℚ) by exact_mod_cast cap₂) nn₂)
   convert h using 1 <;> dsimp [a,k] <;> ring
 
 #print axioms actual_le_maximum
