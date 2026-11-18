@@ -88,8 +88,9 @@ theorem duplicate_target (T : Trace SRun (Outcome × Bool)) (N : Nat)
     (source : FreshSaltInventory T N address coord) :
     DuplicateTarget T (duplicateEps N) := by
   change mass T Round67.DuplicateHonestLeaf ≤ duplicateEps N
-  exact (salt_vector_domination T N address coord source).trans
-    (Round124.birthday_generic (A := State) N)
+  unfold duplicateEps
+  have birthday := Round124.birthday_generic (A := State) N
+  exact le_trans (salt_vector_domination T N address coord source) birthday
 
 theorem average_duplicate_target {Tape : Type} [Fintype Tape] [Nonempty Tape]
     (T : Tape → Trace SRun (Outcome × Bool)) (N : Nat)
