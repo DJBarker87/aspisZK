@@ -42,6 +42,8 @@ theorem alias_characterization (m : Nat → Mode) (S : I → Prop) (H : I → A)
       rw [show event (fun own i => own i ≠ none) m S H u
         (k (if S x then H x else u j))
         (put own x (if S x then H x else u j)) (j+1) ↔ _ from ih _ _ (j+1)]
+      generalize renews m S H u (k (if S x then H x else u j))
+        (put own x (if S x then H x else u j)) (j+1) = ls
       simp only [List.mem_cons,List.nodup_cons,not_and_or,not_not,put_domain]
       aesop
 
