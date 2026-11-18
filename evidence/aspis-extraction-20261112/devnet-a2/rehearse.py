@@ -126,7 +126,7 @@ def send_many(wires,label,negative=False):
         before=json.loads((RUN/'old-pool/public/old-spend-before.json').read_text());assert before['simulation']['value']['err'] is None
         save(RUN/'old-pause.json',dict(status='Status: target not yet established',exit=old_status,reason='intentional pause after successful old spend simulation, before broadcast'))
     finally:replace_helper(original)
-    send('pool-extend',[loader(6,[meta(pd(POOL),True),meta(POOL,True),meta(SYSTEM),meta(PAYER.pubkey(),True,True)],struct.pack('<I',len(NEW_POOL)-340320))])
+    send('pool-extend',[loader(9,[meta(pd(POOL),True),meta(POOL,True),meta(PAYER.pubkey(),True,True),meta(SYSTEM),meta(PAYER.pubkey(),True,True)],struct.pack('<I',len(NEW_POOL)-340320))])
     pool_buffer=buffer(NEW_POOL,'pool-buffer')
     send('pool-upgrade',[loader(3,[meta(pd(POOL),True),meta(POOL,True),meta(pool_buffer.pubkey(),True),meta(PAYER.pubkey(),True),meta(RENT),meta(CLOCK),meta(PAYER.pubkey(),False,True)])])
     assert run('--plan',RUN/'new-pool',RUN/'plan.log')==0
@@ -141,9 +141,13 @@ def send_many(wires,label,negative=False):
     keys=[PAYER]+[Keypair.from_seed(p.read_bytes()) for p in old_private.glob('*.key')]
     required=list(tx.message.account_keys[:tx.message.header.num_required_signatures])
     selected=[next(k for k in keys if k.pubkey()==public) for public in required]
-    from solders.message import Message
-    message=Message.new_with_compiled_instructions(tx.message.header.num_required_signatures,tx.message.header.num_readonly_signed_accounts,tx.message.header.num_readonly_unsigned_accounts,tx.message.account_keys,Hash.from_string(a.rpc('getLatestBlockhash',[dict(commitment='confirmed')])['value']['blockhash']),tx.message.instructions)
-    fresh=Transaction(selected,message,message.recent_blockhash)
+    from solders.message import Message, MessageV0
+    block=Hash.from_string(a.rpc('getLatestBlockhash',[dict(commitment='confirmed')])['value']['blockhash'])
+    if isinstance(tx.message,MessageV0):
+        message=MessageV0(tx.message.header,tx.message.account_keys,block,tx.message.instructions,tx.message.address_table_lookups)
+    else:
+        message=Message.new_with_compiled_instructions(tx.message.header.num_required_signatures,tx.message.header.num_readonly_signed_accounts,tx.message.header.num_readonly_unsigned_accounts,tx.message.account_keys,block,tx.message.instructions)
+    fresh=VersionedTransaction(message,selected)
     after=a.rpc('simulateTransaction',[base64.b64encode(bytes(fresh)).decode(),dict(encoding='base64',sigVerify=True,commitment='confirmed')])
     save(RUN/'old-spend-after.json',dict(status='Status: target not yet established',simulation=after,signed_bytes_sha256=hashlib.sha256(bytes(fresh)).hexdigest(),sent=False))
     assert after['value']['err'] is not None,'old pool spend unexpectedly still accepted'
