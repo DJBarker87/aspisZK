@@ -26,7 +26,8 @@ private theorem advance_eq_iff (s t : State) :
   constructor
   · intro eq
     have h := congrArg (fun xs : Bytes => xs.take 32) eq
-    exact List.ofFn_injective (by simpa [Fixed.advanceInput,bytes_length] using h)
+    have byteEq : bytes s = bytes t := by simpa [Fixed.advanceInput,bytes_length] using h
+    exact List.ofFn_injective byteEq
   · exact congrArg Fixed.advanceInput
 
 /-- Equal states descend through equal advance inputs. At state zero the
