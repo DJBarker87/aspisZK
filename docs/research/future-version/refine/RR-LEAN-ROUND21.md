@@ -7362,3 +7362,21 @@ Cite the source that decides between (i) and (ii). Then:
 If the source supports neither (for example, the same instanceId with re-salted leaves), STOP and report it. That would be a real modelling question about what an "instance" is, for me to take to the owner.
 Round 94 ONE deliverable: the above, then the unmatched-root theorem.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 94 and RULING: InstancePerCall as a wallet requirement (zk-11, 18 November 2026)
+
+Accepted as a correct STOP; records only. What the source shows:
+- One entered attempt builds FRESH C1/C2/folded trees from its own reserved nonce and private material (prover.rs:293-299, 321-325, 455-459; state_only_entropy.rs:383-403, 791-808).
+- The SHARED DURABLE LEDGER allows at most one successful reservation per public nonce, failing closed even after rejection (RealR1_client.rs:10-19; state_only_entropy.rs:610-620, 1183-1187, 1360-1399, 1449-1457).
+- InstanceRootDeterminism is NOT supported.
+- The model's CommitmentId (attempt : Nat, tree) has no source attachment. A generic StateOnlyMaskNonceStore, or separate ledger directories, does not give cross-call uniqueness.
+Ruling. InstancePerCall is the supported reading. Adopt it as a WALLET REQUIREMENT inside W-INSTANCE-OWNERSHIP:
+  W-INSTANCE-OWNERSHIP (strengthened): the production wallet uses ONE shared durable nonce ledger for all proving calls (not a generic or in-memory store, not per-call directories). The model's instance id of each honest call is the injective image of that call's reserved nonce generation, so distinct honest calls have distinct instance ids.
+In the model: InstancePerCall :≡ distinct honest call occurrences carry distinct CommitmentId.attempt values. It is a clause of the honest premise, with a violator and a satisfier. Its client conformance (shared ledger, injective attachment) is a wallet item for HW-SPEC.
+Consequence to record. Under InstancePerCall each instance is used by exactly ONE honest call, so k = 1 per instance. Obligation 7's cap becomes m ≤ 264, well inside the per-query range (k ≤ 42). k stays symbolic in the theorems; k = 1 is the wallet-conformant instance.
+Round 95 ONE deliverable:
+- the InstancePerCall clause;
+- the joint height-18 satisfier re-proved with it (fec78811891 standard);
+- the same-instance branch routed as VACUOUS;
+- the unmatched-root theorem: unmatched implies OutsideAt2 OR ReuseAt OR DuplicateHonestLeaf OR Coll.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
