@@ -22,6 +22,7 @@ theorem scanner_raw (H : Bytes → State) (a : Bytes) (S : Finset (Fin 262144))
     | zero => rfl
     | succ n ih =>
       simp only [QuerySampler.state,chainState,ih,advanceA,Addr.toBytes_ofBytes]
+      rfl
   obtain ⟨xs,scan,covered⟩ := inside
   refine ⟨xs,?_,covered⟩
   unfold scanner QueryFirstRead.result at scan
@@ -88,14 +89,12 @@ theorem accepted_logged_chain (D : LiteralByteProtocol.Decoder) (P : Prover)
     have read := actual_row_inclusion D P H 31 (by omega) _
       (query_advance_read D H x (AspisR33.Run.input P H).proof (b 31)
         (payload 31 (by omega) (by omega)) i.val (by omega))
-    dsimp only at read
     rw [states _ (by omega)] at read
     exact read
   · intro i
     have read := actual_row_inclusion D P H 31 (by omega) _
       (query_squeeze_read D H x (AspisR33.Run.input P H).proof (b 31)
         (payload 31 (by omega) (by omega)) i.val i.isLt)
-    dsimp only at read
     rwa [states _ (by omega)] at read
   · intro i
     have same : queryPayload (AspisR33.Run.input P H).proof = b 31 := by
