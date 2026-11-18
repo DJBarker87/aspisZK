@@ -48,6 +48,12 @@ theorem closed_joint_satisfier (D : LiteralByteProtocol.Decoder) (iv : State) :
 
 ## AspisRR155Campaign.lean
 
+Ambient declaration (universally quantified where used):
+
+```lean
+variable {O R X : Type}
+```
+
 AspisRR155Campaign.lean:26. MODEL theorem; the full statement is:
 
 ```lean
@@ -207,6 +213,12 @@ theorem classified (base : Leaf) : Round89.HonestRunsClassified (code base)
 ```
 
 ## AspisRR155FiniteLaw.lean
+
+Ambient declaration (universally quantified where used):
+
+```lean
+variable {I A O : Type} [DecidableEq I] [Fintype A] [Nonempty A]
+```
 
 AspisRR155FiniteLaw.lean:23. MODEL theorem; the full statement is:
 
@@ -596,4 +608,3 @@ AspisRR155Witness.lean:58. MODEL theorem; the full statement is:
 theorem honest_issued_length (base : Leaf) (H : Bytes → State) :
     (eval H (publishedCode base 0 fixedPublic (sampledHistory (H [])))).1.length = 524362
 ```
-
