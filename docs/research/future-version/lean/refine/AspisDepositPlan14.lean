@@ -99,13 +99,24 @@ theorem plan_relative14
   rw [five]
   simp only [bind_ok,uncurry_apply_pair,Array.index_usize,Array.make_val]
   simp [a,Accounts13] at bm bs bv mctor sctor sourceParse vaultParse
+  have d0 : core.num.U64.from_le_bytes (AmountArray10 (0#u8)) = 0#u64 := by rfl
+  have d1 : core.num.U64.from_le_bytes (AmountArray10 (1#u8)) = 1#u64 := by rfl
+  have sub : U64.checked_sub (1#u64) (1#u64) = some (0#u64) := by decide
+  have add : U64.checked_add (0#u64) (1#u64) = some (1#u64) := by decide
+  have b1 : 1 ≤ Usize.max := by scalar_tac
+  have b9 : 9 ≤ Usize.max := by scalar_tac
+  have b10 : 10 ≤ Usize.max := by scalar_tac
   simp [mintBinding,tokenBinding,amount,tbytes,mctor,tokenId,tokenKey,eqRow,a,Accounts13,
     core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
     core.slice.cmp.PartialEqSlice.eq,byte_zip_self12,
     vault.require_token_owned_account,bm,rm,bs,rs,bv,rv,mint_parses14,sourceParse,vaultParse,vs,va,
     core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.map_err,
-    Plan14,metaRow.1,metaRow.2,lift,bind_tc_eq]
+    Plan14,metaRow.1,metaRow.2,lift,bind_tc_eq,d0,d1,promote_one10,sub,add,
+    vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,encoded_one10,AmountArray10,
+    transferOne2,alloc.vec.Vec.with_capacity,alloc.vec.Vec.push,alloc.vec.Vec.extend_from_slice,
+    alloc.vec.Vec.from_val,alloc.vec.Vec.val,alloc.slice.Slice.into_vec,
+    List.clone,core.clone.CloneU8,Array.to_slice,Array.make_val,b1,b9,b10]
 
 #print axioms plan_relative14
 end AspisRefine.BorrowFix14
