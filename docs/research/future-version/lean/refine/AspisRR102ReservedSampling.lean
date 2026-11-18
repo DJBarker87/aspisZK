@@ -60,7 +60,12 @@ def install : {n : Nat} → (Fin n → I) → (Fin n → A) → Table I A → Ta
 
 private theorem mean_fin_succ {n : Nat} (f : (Fin (n+1) → A) → ℚ) :
     mean f = mean (fun a : A => mean (fun v : Fin n → A => f (Fin.cons a v))) := by
-  have h := mean_equiv (Equiv.piFinSucc (fun _ : Fin (n+1) => A)).symm f
+  let e : (A × (Fin n → A)) ≃ (Fin (n+1) → A) :=
+    { toFun := fun v => Fin.cons v.1 v.2
+      invFun := fun v => (v 0,fun j => v j.succ)
+      left_inv := fun _ => rfl
+      right_inv := fun v => by funext j; exact Fin.cases rfl (fun _ => rfl) j }
+  have h := mean_equiv e f
   rw [mean_prod] at h
   exact h.symm
 
@@ -118,7 +123,7 @@ private theorem install_at {n : Nat} (address : Fin n → I)
         omega
       rw [absent]
       simp [put]
-    · exact ih _ (fun _ _ eq => Fin.succ_injective _ (distinct eq)) _ k
+    · exact ih _ (fun _ _ eq => Fin.succ_injective _ (distinct eq)) _ _ k
 
 /-- Every supported complete-oracle evaluation bounds the actual lazy mean.
 The background oracle is arbitrary; this is not an independence assumption. -/
