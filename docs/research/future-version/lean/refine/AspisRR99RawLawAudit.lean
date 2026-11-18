@@ -40,6 +40,29 @@ theorem law_with_cached_paid (H : Bytes → State) (a : Bytes) :
     ∃ f, (Round75.paid H (twice a))[1]? = some f ∧ (a,f.answer) ∈ f.beforeLog := by
   exact ⟨abort_joint_law (),_,paid_cached H a⟩
 
+/-- A legal query order can prepare block 1 before asking for block 0. -/
+def prefetch (s : State) : Trace SRun Unit :=
+  .ask .adversary (Fixed.advanceInput s) (fun t =>
+    .ask .adversary (Fixed.challengeInput t) (fun _ =>
+      .ask .adversary (Fixed.challengeInput s) (fun _ => .done ())))
+
+theorem prefetched_cut (H : Bytes → State) (s : State) :
+    let t := H (Fixed.advanceInput s)
+    let f : Round72.QueryCut := ⟨.adversary,Fixed.challengeInput s,
+      H (Fixed.challengeInput s),
+      [(Fixed.advanceInput s,t),(Fixed.challengeInput t,H (Fixed.challengeInput t))],[]⟩
+    (Round75.paid H (prefetch s))[2]? = some f ∧
+    (Fixed.challengeInput t,H (Fixed.challengeInput t)) ∈ f.beforeLog ∧
+    (f.address ∉ f.beforeLog.map Prod.fst ↔ s ≠ t) := by
+  intro t f
+  have cross : Fixed.challengeInput s ≠ Fixed.advanceInput s := cross_disjoint _ _
+  have inj : Fixed.challengeInput s = Fixed.challengeInput t ↔ s = t := by
+    constructor
+    · intro eq
+      exact List.ofFn_injective (squeeze_injective eq)
+    · rintro rfl; rfl
+  simp [prefetch,Round75.paid,Round72.cuts,f,cross,inj]
+
 private theorem keep_preserves (xs : List Nat) (x y : Nat) (h : y ∈ xs) :
     y ∈ keep xs x := by
   unfold keep
@@ -144,6 +167,7 @@ theorem prefetched_second_forces (b0 b1 x0 x1 s : State) (bs xs : List State)
 #print axioms paid_cached
 #print axioms cached_atom
 #print axioms law_with_cached_paid
+#print axioms prefetched_cut
 #print axioms scan_preserves
 #print axioms scan_short
 #print axioms scanOut_preserves
