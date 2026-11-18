@@ -66,7 +66,7 @@ theorem address_only : AddressOnlyWithin coins slots ci ti g S H honest := by
       refine ⟨by simp [run_formula,hv,hw],?_,?_,?_⟩
       · simp only [pathShape,run_formula]
         simp [hv,hw,trace,honest,ci,ti,S]
-      · simp [run_formula,hv,hw,S] <;> first | rfl | exact ⟨rfl,rfl⟩
+      · simp [run_formula,hv,hw,S]; all_goals first | rfl | exact ⟨rfl,rfl⟩
       · intro j hj
         cases j with
         | zero => simp [slots] at hj
@@ -75,7 +75,7 @@ theorem address_only : AddressOnlyWithin coins slots ci ti g S H honest := by
       refine ⟨by simp [run_formula,hv,hw],?_,?_,?_⟩
       · simp only [pathShape,run_formula]
         simp [hv,hw,trace,honest,ci,ti,S,source,frame,put]
-      · simp [run_formula,hv,hw,S] <;> first | rfl | exact ⟨rfl,rfl⟩
+      · simp [run_formula,hv,hw,S]; all_goals first | rfl | exact ⟨rfl,rfl⟩
       · intro j hj
         match j with
         | 0 => simp [slots] at hj
@@ -143,10 +143,8 @@ theorem bound_instance : mean (fun x : X => mean (score x)) ≤ 4/7 := by
     (by simp [weight]) 2 1 2 coins slots ci ti g count
     (fun x v w _ => rest x v w) S H honest address_only det post windows window_map budget (by norm_num)
   have law : (∑ x, weight x * mean (score x)) = mean (fun x => mean (score x)) := by
-    conv_rhs => unfold mean
-    dsimp only [weight]
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl; intro x _; ring
+    simp only [exact_mass,mean_const]
+    norm_num [weight]
   change (∑ x, weight x * mean (score x)) ≤ _ at b
   rw [law] at b
   norm_num at b ⊢
