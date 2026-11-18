@@ -1,0 +1,244 @@
+{
+  "round": 94,
+  "scope": "Source-assignment audit and STOP; no new Lean theorem or compile.",
+  "client_pin": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+  "merged_origin_future_version": "8d332da5e7ac5539d6061a80f6d04e614da295c0",
+  "merge": {
+    "before": "0e20c8768c7",
+    "after": "8d332da5e7ac5539d6061a80f6d04e614da295c0",
+    "exit": 0,
+    "kind": "fast-forward"
+  },
+  "sources": [
+    {
+      "path": "crates/aspis-r1-cost-probe/src/RealR1_client.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "2dfbb3b6da9ae7b9320ab67c3a6668447c1d5466420ffbe285e0fe53f22c6f14",
+      "git_blob": "54fc3061f04e5cff438795ce3779655ee0fd5b78",
+      "excerpts": [
+        {
+          "start": 10,
+          "end": 35,
+          "numbered_text": "10: /// Request the public key of a retained proof account for each entered attempt.\n11: /// The client keeps the keys, including rejected attempts, and uses the key at\n12: /// `result.attempts - 1` for the published proof account. This function handles\n13: /// public keys only; it never creates, funds, deletes or uploads an account.\n14: ///\n15: /// Keys may be chosen after prior attempts. The supplied durable ledger is\n16: /// shared across calls; duplicate keys fail closed, even after rejection.\n17: /// Only the two private 32-byte seeds come from the OS (E1); reservation uses\n18: /// the existing atomic, persistent ledger (E2). Errors and the eight-attempt\n19: /// cap are exactly those of `prove_masked_retrying_with`.\n20: pub fn prove_for_proof_accounts(\n21:     public: Public<'_>,\n22:     compiled: &PoolV1PairForestMergedC1CompilationV1,\n23:     hash: HashFn,\n24:     nonce_store: &mut DurableStateOnlyMaskNonceStore,\n25:     proof_account: impl FnMut(usize) -> [u8; 32],\n26: ) -> Result<RetriedProof, Error> {\n27:     // pv-r3a: shell. The per-attempt secrets source is the named provider\n28:     // `ProofAccountAttemptSecrets` (was a closure around `proof_account` handed to\n29:     // `prover::prove_masked_retrying_with`, whose body is the two lines below with\n30:     // that closure as the provider). `times` is declared last so that it is dropped\n31:     // first and the caller's `proof_account` after it, as before\n32:     // (evidence/pv-aspis-r3a-20261114/notes/02-prove_for_proof_accounts.md).\n33:     let mut provider = ProofAccountAttemptSecrets { proof_account, entropy: OsEntropy {} };\n34:     let mut times = prover::CheckTimesShell::default();\n35:     prover::prove_masked_retrying_from_timed(public, compiled, Variant::S2, hash, nonce_store, &mut provider, &mut times.log)"
+        },
+        {
+          "start": 38,
+          "end": 69,
+          "numbered_text": "38: /// pv-r3a: `prove_for_proof_accounts` without a hash argument and for any nonce store: the client entry at\n39: /// `prover::HostSha256` (SHA-256, the function behind `aspis_prover::HOST_HASH`). With `nonce_store` a\n40: /// `DurableStateOnlyMaskNonceStore` it does what `prove_for_proof_accounts(.., aspis_prover::HOST_HASH, ..)`\n41: /// does, except for how the P_R1 check is run (below)\n42: /// (evidence/pv-aspis-r3a-20261114/notes/15-pointer-free-entries.md).\n43: /// pv-r4c: this is the entry of the client of record and it carries no telemetry: no `CheckTimesShell`, no\n44: /// write to this thread's check-time store, no wall clock, no panic hook. Each attempt's P_R1 verdict is\n45: /// `prover::r1p_verdict_or_reject` (the pure core, a panic read as a rejection), through `prover::CoreCheck`.\n46: /// Until pv-r4c it owned a `CheckTimesShell` and called `prove_for_proof_accounts_sha256_timed`, which is kept\n47: /// for the measurement tools and tests (evidence/pv-aspis-r4c-20261115/README.md).\n48: pub fn prove_for_proof_accounts_sha256<S: StateOnlyMaskNonceStore, F: FnMut(usize) -> [u8; 32]>(\n49:     public: Public<'_>,\n50:     compiled: &PoolV1PairForestMergedC1CompilationV1,\n51:     nonce_store: &mut S,\n52:     proof_account: F,\n53: ) -> Result<RetriedProof, Error> {\n54:     let mut provider = ProofAccountAttemptSecrets { proof_account, entropy: OsEntropy {} };\n55:     prove_for_proof_accounts_sha256_core(public, compiled, nonce_store, &mut provider)\n56: }\n57: \n58: /// pv-r4c: the client entry of record for an explicit key provider: the retry loop of R1 (variant S2) at\n59: /// `prover::HostSha256` with the check `prover::CoreCheck`. No function pointer, no thread-local state, no\n60: /// duration record: this is the form to translate. It differs from `prove_for_proof_accounts_sha256_timed`\n61: /// only in the last argument.\n62: pub fn prove_for_proof_accounts_sha256_core<S: StateOnlyMaskNonceStore, F: FnMut(usize) -> [u8; 32], E: EntropySource>(\n63:     public: Public<'_>,\n64:     compiled: &PoolV1PairForestMergedC1CompilationV1,\n65:     nonce_store: &mut S,\n66:     provider: &mut ProofAccountAttemptSecrets<F, E>,\n67: ) -> Result<RetriedProof, Error> {\n68:     let mut check = prover::CoreCheck;\n69:     prover::prove_masked_retrying_from_timed_with_digest(public, compiled, Variant::S2, prover::HostSha256, nonce_store, provider, &mut check)"
+        },
+        {
+          "start": 85,
+          "end": 96,
+          "numbered_text": "85: /// pv-r3a: the secrets provider of `prove_for_proof_accounts`. For every entered\n86: /// attempt `k` it asks the caller's `proof_account` for that attempt's public key,\n87: /// once, and draws the two private seeds from the OS for it; an OS failure or a\n88: /// zero key is `Error::Entropy`.\n89: pub struct ProofAccountAttemptSecrets<F: FnMut(usize) -> [u8; 32], E: EntropySource = OsEntropy> {\n90:     pub entropy: E,\n91:     pub proof_account: F,\n92: }\n93: impl<F: FnMut(usize) -> [u8; 32], E: EntropySource> prover::AttemptSecretsProvider for ProofAccountAttemptSecrets<F, E> {\n94:     fn attempt_secrets(&mut self, k: usize) -> Result<StateOnlyAttemptSecrets, Error> {\n95:         StateOnlyAttemptSecrets::generate_for_mask_nonce_with_entropy((self.proof_account)(k), &mut self.entropy).map_err(|_| Error::Entropy)\n96:     }"
+        },
+        {
+          "start": 99,
+          "end": 116,
+          "numbered_text": "99: /// pv-aspis-rw: first-order form of `prove_for_proof_accounts`, for callers\n100: /// that fix the eight proof-account keys before proving. `nonces[k]` is the\n101: /// public key of the proof account of attempt `k`. It behaves as\n102: /// `prove_for_proof_accounts` does when given a `proof_account` that returns\n103: /// `nonces[k]` and has no other effect: the same retry loop, the same\n104: /// reservation in the durable ledger before any mask or salt is derived, the\n105: /// same errors and the same eight-attempt cap; attempt `k` reads `nonces[k]`\n106: /// only when it is entered, and its two private seeds are drawn from the OS at\n107: /// that moment, as before. `prove_for_proof_accounts` itself is unchanged: it\n108: /// asks its callback for a key only when an attempt is entered, which a\n109: /// callback can observe, so it is not defined through this function\n110: /// (evidence/pv-aspis-rewrite-20261111/notes/08-prove_for_proof_accounts.md).\n111: pub fn prove_for_proof_account_nonces(\n112:     public: Public<'_>,\n113:     compiled: &PoolV1PairForestMergedC1CompilationV1,\n114:     hash: HashFn,\n115:     nonce_store: &mut DurableStateOnlyMaskNonceStore,\n116:     nonces: &[[u8; 32]; prover::ATTEMPT_CAP],"
+        },
+        {
+          "start": 140,
+          "end": 164,
+          "numbered_text": "140: /// pv-hashfn: `prove_for_proof_account_nonces_timed` with the hash as a `Digest32`\n141: /// value (the former body). This is the form to translate: no function pointer,\n142: /// no closure and no thread-local state.\n143: /// pv-r3a: generic in the nonce store `S` (was the concrete `DurableStateOnlyMaskNonceStore`).\n144: pub fn prove_for_proof_account_nonces_timed_with_digest<H: Digest32, S: StateOnlyMaskNonceStore>(\n145:     public: Public<'_>,\n146:     compiled: &PoolV1PairForestMergedC1CompilationV1,\n147:     hash: H,\n148:     nonce_store: &mut S,\n149:     nonces: &[[u8; 32]; prover::ATTEMPT_CAP],\n150:     times: &mut prover::CheckTimesLog,\n151: ) -> Result<RetriedProof, Error> {\n152:     let mut provider = ProofAccountNonces { nonces: *nonces };\n153:     prover::prove_masked_retrying_from_timed_with_digest(public, compiled, Variant::S2, hash, nonce_store, &mut provider, times)\n154: }\n155: \n156: /// pv-aspis-rw: the secrets provider of `prove_for_proof_account_nonces`.\n157: /// The retry loop calls it only for `k < ATTEMPT_CAP`.\n158: struct ProofAccountNonces {\n159:     nonces: [[u8; 32]; prover::ATTEMPT_CAP],\n160: }\n161: impl prover::AttemptSecretsProvider for ProofAccountNonces {\n162:     fn attempt_secrets(&mut self, k: usize) -> Result<StateOnlyAttemptSecrets, Error> {\n163:         StateOnlyAttemptSecrets::generate_for_mask_nonce(self.nonces[k]).map_err(|_| Error::Entropy)\n164:     }"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/RealR1_publication.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "01d45b9bd9f04d16f197fb42d7bce431b670567ff1b6a65f5bdb264c4a74c337",
+      "git_blob": "5110d930ef0401e312d18e0b1b4ac71f2ea55c0c",
+      "excerpts": [
+        {
+          "start": 31,
+          "end": 69,
+          "numbered_text": "31: /// Owns public account keys and the entropy world; both survive each attempt.\n32: pub struct PublicationSecrets<E: EntropySource> {\n33:     keys: [[u8; 32]; 8],\n34:     entered: usize,\n35:     entropy: E,\n36: }\n37: impl<E: EntropySource> prover::AttemptSecretsProvider for PublicationSecrets<E> {\n38:     fn attempt_secrets(&mut self, k: usize) -> Result<StateOnlyAttemptSecrets, Error> {\n39:         assert_eq!(k, self.entered, \"selected adapter callback order changed\");\n40:         let nonce = self.keys[k];\n41:         self.entered += 1;\n42:         match StateOnlyAttemptSecrets::generate_for_mask_nonce_with_entropy(nonce, &mut self.entropy) {\n43:             Ok(value) => Ok(value),\n44:             Err(_) => Err(Error::Entropy),\n45:         }\n46:     }\n47: }\n48: \n49: /// The caller must bind `public` to `compiled.public_statement`.\n50: /// No reservation is made for a key whose attempt is never entered.\n51: pub fn prove_for_publication<S: StateOnlyMaskNonceStore, E: EntropySource>(\n52:     public: Public<'_>,\n53:     compiled: &PoolV1PairForestMergedC1CompilationV1,\n54:     store: &mut S,\n55:     entropy: E,\n56:     keys: [[u8; 32]; 8],\n57: ) -> (Result<Publication, PublicationError>, E, usize) {\n58:     let mut provider = PublicationSecrets { keys, entered: 0, entropy };\n59:     let mut check = prover::CoreCheck;\n60:     let result = prover::prove_masked_retrying_from_timed_with_digest(\n61:         public, compiled, Variant::S2, prover::HostSha256, store, &mut provider, &mut check,\n62:     );\n63:     let entered = provider.entered;\n64:     let entropy = provider.entropy;\n65:     let publication = match result {\n66:         Ok(result) => finish_publication(public, compiled, result, entered),\n67:         Err(error) => Err(PublicationError::Prover(error)),\n68:     };\n69:     (publication, entropy, entered)"
+        },
+        {
+          "start": 104,
+          "end": 145,
+          "numbered_text": "104: fn publish_with_ledger<F: NonceLedgerFs, E: EntropySource>(\n105:     public: Public<'_>, compiled: &PoolV1PairForestMergedC1CompilationV1,\n106:     mut store: NonceLedger<F>, entropy: E, keys: [[u8; 32]; 8],\n107: ) -> (Result<Publication, DurablePublicationError<F::Error, F::ErrorKind>>, E, usize) {\n108:     let (result, entropy, entered) = prove_for_publication(public, compiled, &mut store, entropy, keys);\n109:     let publication = match result {\n110:         Ok(value) => Ok(value),\n111:         Err(error) => Err(DurablePublicationError::Publication { error, last_error: store.last_error(), entered }),\n112:     };\n113:     (publication, entropy, entered)\n114: }\n115: \n116: pub fn prove_for_publication_durable<F: NonceLedgerFs,\n117:     D: NonceLedgerDirectory<F, F::Error>, E: EntropySource>(\n118:     public: Public<'_>, compiled: &PoolV1PairForestMergedC1CompilationV1,\n119:     directory: D, entropy: E, keys: [[u8; 32]; 8],\n120: ) -> (Result<Publication, DurablePublicationError<F::Error, F::ErrorKind>>, E, usize) {\n121:     let store = match NonceLedger::<F>::open(directory) {\n122:         Ok(store) => store,\n123:         Err(error) => return (Err(DurablePublicationError::Open(error)), entropy, 0),\n124:     };\n125:     publish_with_ledger(public, compiled, store, entropy, keys)\n126: }\n127: \n128: pub fn prove_for_publication_in<F: NonceLedgerFs, E: EntropySource>(\n129:     public: Public<'_>, compiled: &PoolV1PairForestMergedC1CompilationV1,\n130:     fs: F, entropy: E, keys: [[u8; 32]; 8],\n131: ) -> (Result<Publication, DurablePublicationError<F::Error, F::ErrorKind>>, E, usize) {\n132:     let store = match NonceLedger::open_in(fs) {\n133:         Ok(store) => store,\n134:         Err(error) => return (Err(DurablePublicationError::Open(error)), entropy, 0),\n135:     };\n136:     publish_with_ledger(public, compiled, store, entropy, keys)\n137: }\n138: \n139: pub fn prove_for_publication_os(\n140:     public: Public<'_>, compiled: &PoolV1PairForestMergedC1CompilationV1,\n141:     directory: std::path::PathBuf, keys: [[u8; 32]; 8],\n142: ) -> Result<Publication, DurablePublicationError<std::io::Error, std::io::ErrorKind>> {\n143:     let (result, _entropy, _entered) = prove_for_publication_durable::<StdFs, _, _>(\n144:         public, compiled, directory, OsEntropy {}, keys);\n145:     result"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/prover.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "9df571787373a87b691cb0e3400119d35abac9e8ed442a8fa47ba1c22cfffe95",
+      "git_blob": "6537fdd79247e7ed47dd25c78a4328632e5ef27d",
+      "excerpts": [
+        {
+          "start": 246,
+          "end": 258,
+          "numbered_text": "246: pub fn prove_masked_attempt_timed_with_digest<H:Digest32,S:StateOnlyMaskNonceStore,C:AttemptCheck>(\n247:     public:Public<'_>,\n248:     compiled:&PoolV1PairForestMergedC1CompilationV1,\n249:     variant:Variant,\n250:     hash:H,\n251:     attempt:StateOnlyAttemptSecrets,\n252:     nonce_store:&mut S,\n253:     check:&mut C,\n254: )->Result<(Vec<u8>,MaskedFixtureAudit),Error> {\n255:     let public_bytes=public.public_bytes().map_err(|_|Error::Semantic)?;\n256:     let context=StateOnlyHidingContext::pool_v1_pair_forest_v1(hash.digest(&[&public_bytes]),attempt.mask_nonce());\n257:     let binding=hash.digest(&[b\"UNPROVED:R1:P3:PRIVATE-ATTEMPT\",&public_bytes,&[variant.tag()],&context.encode()]);\n258:     prove_masked_with_attempt(public,compiled,variant,hash,context,binding,attempt,nonce_store,check)"
+        },
+        {
+          "start": 282,
+          "end": 299,
+          "numbered_text": "282: fn prove_masked_with_attempt<H:Digest32,C:AttemptCheck>(\n283:     public:Public<'_>,\n284:     compiled:&PoolV1PairForestMergedC1CompilationV1,\n285:     variant:Variant,\n286:     hash:H,\n287:     context:StateOnlyHidingContext,\n288:     binding:[u8;32],\n289:     attempt:StateOnlyAttemptSecrets,\n290:     nonce_store:&mut impl StateOnlyMaskNonceStore,\n291:     check:&mut C,\n292: )->Result<(Vec<u8>,MaskedFixtureAudit),Error> {\n293:     let (reserved,material)=attempt.reserve_and_build_pool_v1_pair_forest_mask_material_v1_with_digest(hash,binding,context,nonce_store).map_err(mask_error)?;\n294:     #[cfg(all(test,feature=\"r1p-check\"))]\n295:     if test_hooks::forced_exhaustion(reserved.mask_nonce()) { return Err(mask_error(StateOnlyMaskBuildError::MaskSampleExhausted)); }\n296:     let mut noised_c1=compiled.semantic_c1.clone();\n297:     let applied=apply_pool_v1_pair_forest_mask_material_v1(&mut noised_c1,material).map_err(|_|Error::Semantic)?;\n298:     let masks=pool_v1_pair_forest_copy_active_row_masks_v1().map_err(|_|Error::Semantic)?;\n299:     let d: [K;1024]=reserved.derive_pool_v1_pair_forest_zero_factor_d_with_digest(hash,context).map_err(mask_error)?.try_into().map_err(|_|Error::Semantic)?;"
+        },
+        {
+          "start": 321,
+          "end": 325,
+          "numbered_text": "321:     let (c1_salts,c2_salts)=(Some(derive_private_salts(&reserved,context,hash,merkle::C1_TAG)?),Some(derive_private_salts(&reserved,context,hash,merkle::C2_TAG)?));\n322:     #[cfg(all(test,feature=\"r1p-check\"))]\n323:     test_hooks::observe_secrets(hash,reserved.mask_nonce(),&g,c1_salts.as_ref().unwrap().get(0));\n324:     let mut backend=Backend{hash,variant,domain:EncodingDomain::new().map_err(|_|Error::Allocation)?,messages:vec![[E::ZERO;1024];29],c1:None,c2:None,c1_salts,c2_salts};\n325:     let sem=crate::host_semantic::build_with_material(public,compiled,&noised_c1,&applied.mask_only_c1,&d,&g,&h1_padding,&mut backend,hash,variant).map_err(semantic_error)?;"
+        },
+        {
+          "start": 411,
+          "end": 423,
+          "numbered_text": "411: fn derive_private_salts<H:Digest32>(reserved:&ReservedStateOnlyAttemptSecrets,context:StateOnlyHidingContext,hash:H,tag:u8)->Result<PrivateSalts,Error> {\n412:     let mut salts=Vec::new();salts.try_reserve_exact(aspis_core::r0::FIBRE_COUNT).map_err(|_|Error::Allocation)?;\n413:     let mut result=Ok(salts);\n414:     let mut index=0usize;\n415:     while index<aspis_core::r0::FIBRE_COUNT {\n416:         result=match result {\n417:             Ok(salts)=>derive_private_salt_step(reserved,context,hash,tag,index as u32,salts),\n418:             Err(error)=>Err(error),\n419:         };\n420:         index+=1;\n421:     }\n422:     result.map(PrivateSalts::new)\n423: }"
+        },
+        {
+          "start": 450,
+          "end": 459,
+          "numbered_text": "450:     let kappa=t.scalar(28,&inactive.to_le_bytes(),false);\n451:     let weights=w.materialize(kappa)?;\n452:     let c0=round(&q,&weights);let c0bytes=encoded_slice(&c0);\n453:     let alpha0=t.scalar(29,&c0bytes,false);let q1=fold(&q,alpha0,false);let w1=fold(&weights,alpha0,true);\n454:     let folded_word=backend.domain.evaluate(&q1,0).map_err(|_|Error::Allocation)?;\n455:     let (reserved,context)=salts;\n456:     let folded_salts=derive_private_salts(reserved,context,hash,0x72)?;\n457:     let leaves=folded_leaves(hash,&folded_word,&folded_salts);\n458:     let tree=some_or(multiproof::BinaryTree::new(hash,leaves),Error::Allocation)?;\n459:     let root=tree.root();"
+        },
+        {
+          "start": 850,
+          "end": 875,
+          "numbered_text": "850: /// pv-r3a: the secrets provider of `prove_masked_retrying`: fresh OS attempt secrets for every entered\n851: /// attempt, whatever its number; an OS failure is `Error::Entropy`. The provider retains its mutable entropy source.\n852: #[cfg(feature=\"r1p-check\")]\n853: pub struct OsAttemptSecrets<E: aspis_prover::state_only_entropy::EntropySource = aspis_prover::state_only_entropy::OsEntropy> { pub entropy: E }\n854: #[cfg(feature=\"r1p-check\")]\n855: impl<E: aspis_prover::state_only_entropy::EntropySource> AttemptSecretsProvider for OsAttemptSecrets<E> {\n856:     fn attempt_secrets(&mut self,_k:usize)->Result<StateOnlyAttemptSecrets,Error> {\n857:         StateOnlyAttemptSecrets::generate_with_entropy(&mut self.entropy).map_err(|_|Error::Entropy)\n858:     }\n859: }\n860: \n861: /// D38.3 retry loop. `next_attempt(k)` must return fresh OS-generated secrets\n862: /// for attempt k; a client that binds the nonce to the proof-account address\n863: /// (D38.4) generates a fresh account keypair per attempt and calls\n864: /// `StateOnlyAttemptSecrets::generate_for_mask_nonce` with its public key.\n865: ///\n866: /// Each attempt durably burns its nonce in `nonce_store` before any mask or\n867: /// salt is derived (`reserve_and_build_\u2026`). As in Lean `realGameP`\n868: /// (R1Z/GamesR1P.lean:184: accept on `P \u2227 VR1 \u2227 \u00ac exh`), an attempt is\n869: /// rejected when its challenges fail P_R1, when \u03c7 is a LogUp pole (`\u00ac VR1`,\n870: /// LOG D40.3, D73.4.1), or when its mask decode is exhausted (`exh`,\n871: /// D73.4.2). Each returns the same detail-free `Error::Rejected` before any\n872: /// proof byte exists; its secrets are dropped (zeroized), it consumes one of\n873: /// the `ATTEMPT_CAP` attempts, and nothing about it is returned or logged.\n874: /// After `ATTEMPT_CAP` rejections the result is `AttemptsExhausted` and\n875: /// nothing is published (Lean's fixed `failView`, R1Z/GamesR1P.lean:185)."
+        },
+        {
+          "start": 916,
+          "end": 926,
+          "numbered_text": "916: pub fn prove_masked_retrying_from_timed_with_digest<H:Digest32,P:AttemptSecretsProvider,S:StateOnlyMaskNonceStore,C:AttemptCheck>(\n917:     public:Public<'_>,\n918:     compiled:&PoolV1PairForestMergedC1CompilationV1,\n919:     variant:Variant,\n920:     hash:H,\n921:     nonce_store:&mut S,\n922:     provider:&mut P,\n923:     check:&mut C,\n924: )->Result<RetriedProof,Error> {\n925:     if variant!=Variant::S2 { return Err(Error::Semantic); }\n926:     retry_attempt(public,compiled,variant,hash,nonce_store,provider,0,check)"
+        },
+        {
+          "start": 949,
+          "end": 967,
+          "numbered_text": "949: fn retry_attempt<H:Digest32,P:AttemptSecretsProvider,S:StateOnlyMaskNonceStore,C:AttemptCheck>(\n950:     public:Public<'_>,\n951:     compiled:&PoolV1PairForestMergedC1CompilationV1,\n952:     variant:Variant,\n953:     hash:H,\n954:     nonce_store:&mut S,\n955:     provider:&mut P,\n956:     k:usize,\n957:     check:&mut C,\n958: )->Result<RetriedProof,Error> {\n959:     if k>=ATTEMPT_CAP { return Err(Error::AttemptsExhausted); }\n960:     let attempt=provider.attempt_secrets(k)?;\n961:     // pv-aspis-rw: the attempt runs through `prove_masked_attempt_timed` (the\n962:     // body of `prove_masked_attempt`), so this loop touches no thread-local state.\n963:     match prove_masked_attempt_timed_with_digest(public,compiled,variant,hash,attempt,nonce_store,check) {\n964:         Ok((proof,audit))=>Ok(RetriedProof{proof,audit,attempts:k+1}),\n965:         Err(Error::Rejected)=>retry_attempt(public,compiled,variant,hash,nonce_store,provider,k+1,check),\n966:         Err(e)=>Err(e),\n967:     }"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-prover/src/state_only_entropy.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "398532e9919742df0b764864600c99d647a6aa1c9d57fbef86cdf9c1e4dae6c7",
+      "git_blob": "64b361daa19c438ed40f80c5aeb48a661323dd90",
+      "excerpts": [
+        {
+          "start": 100,
+          "end": 118,
+          "numbered_text": "100: /// Three independent 256-bit attempt values sampled from the operating\n101: /// system. The public nonce is serialized; both private seeds are zeroized on\n102: /// drop. The field seed and leaf-salt seed are never derived from one another.\n103: pub struct StateOnlyAttemptSecrets {\n104:     mask_nonce: [u8; 32],\n105:     field_mask_entropy: Zeroizing<[u8; 32]>,\n106:     leaf_salt_seed: Zeroizing<[u8; 32]>,\n107: }\n108: \n109: /// A successful durable reservation and affine-mask build is the only way to\n110: /// obtain this type. Private leaf salts therefore cannot be derived before\n111: /// the public attempt nonce is burned.\n112: pub struct ReservedStateOnlyAttemptSecrets {\n113:     mask_nonce: [u8; 32],\n114:     precommit_binding: [u8; 32],\n115:     reserved_context: StateOnlyHidingContext,\n116:     leaf_salt_seed: Zeroizing<[u8; 32]>,\n117:     source_mask_seed: Zeroizing<[u8; 32]>,\n118: }"
+        },
+        {
+          "start": 343,
+          "end": 410,
+          "numbered_text": "343:     pub fn generate() -> Result<Self, StateOnlyAttemptEntropyError> {\n344:         Self::generate_with_entropy(&mut OsEntropy {})\n345:     }\n346: \n347:     pub fn generate_with_entropy(entropy: &mut impl EntropySource) -> Result<Self, StateOnlyAttemptEntropyError> {\n348:         for _ in 0..ENTROPY_RETRY_LIMIT {\n349:             let mut bytes = Zeroizing::new([0u8; 96]);\n350:             entropy.fill(bytes.as_mut())?;\n351: \n352:             let mut mask_nonce = [0u8; 32];\n353:             let mut field_mask_entropy = Zeroizing::new([0u8; 32]);\n354:             let mut leaf_salt_seed = Zeroizing::new([0u8; 32]);\n355:             mask_nonce.copy_from_slice(&bytes[..32]);\n356:             field_mask_entropy.copy_from_slice(&bytes[32..64]);\n357:             leaf_salt_seed.copy_from_slice(&bytes[64..]);\n358: \n359:             if mask_nonce != [0; 32] && *field_mask_entropy != [0; 32] && *leaf_salt_seed != [0; 32]\n360:             {\n361:                 return Ok(Self {\n362:                     mask_nonce,\n363:                     field_mask_entropy,\n364:                     leaf_salt_seed,\n365:                 });\n366:             }\n367:         }\n368:         Err(StateOnlyAttemptEntropyError::RepeatedZeroBlock)\n369:     }\n370: \n371:     /// Generate fresh private attempt entropy for a preselected public nonce.\n372:     ///\n373:     /// A deployed proof binds this nonce to the proof-account address. Clients\n374:     /// therefore generate the account keypair first and pass its public key\n375:     /// here. The public nonce only needs to be unique; both secret seeds still\n376:     /// come independently from the operating system and are zeroized on drop.\n377:     pub fn generate_for_mask_nonce(\n378:         mask_nonce: [u8; 32],\n379:     ) -> Result<Self, StateOnlyAttemptEntropyError> {\n380:         Self::generate_for_mask_nonce_with_entropy(mask_nonce, &mut OsEntropy {})\n381:     }\n382: \n383:     pub fn generate_for_mask_nonce_with_entropy(\n384:         mask_nonce: [u8; 32],\n385:         entropy: &mut impl EntropySource,\n386:     ) -> Result<Self, StateOnlyAttemptEntropyError> {\n387:         if mask_nonce == [0; 32] {\n388:             return Err(StateOnlyAttemptEntropyError::RepeatedZeroBlock);\n389:         }\n390:         for _ in 0..ENTROPY_RETRY_LIMIT {\n391:             let mut bytes = Zeroizing::new([0u8; 64]);\n392:             entropy.fill(bytes.as_mut())?;\n393: \n394:             let mut field_mask_entropy = Zeroizing::new([0u8; 32]);\n395:             let mut leaf_salt_seed = Zeroizing::new([0u8; 32]);\n396:             field_mask_entropy.copy_from_slice(&bytes[..32]);\n397:             leaf_salt_seed.copy_from_slice(&bytes[32..]);\n398:             if *field_mask_entropy != [0; 32] && *leaf_salt_seed != [0; 32] {\n399:                 return Ok(Self {\n400:                     mask_nonce,\n401:                     field_mask_entropy,\n402:                     leaf_salt_seed,\n403:                 });\n404:             }\n405:         }\n406:         Err(StateOnlyAttemptEntropyError::RepeatedZeroBlock)\n407:     }\n408: \n409:     pub fn mask_nonce(&self) -> [u8; 32] {\n410:         self.mask_nonce"
+        },
+        {
+          "start": 602,
+          "end": 651,
+          "numbered_text": "602:     pub fn reserve_and_build_pool_v1_pair_forest_mask_material_v1_with_digest<H: Digest32>(\n603:         mut self,\n604:         hash: H,\n605:         precommit_binding: [u8; 32],\n606:         context: StateOnlyHidingContext,\n607:         nonce_store: &mut impl StateOnlyMaskNonceStore,\n608:     ) -> Result<(ReservedStateOnlyAttemptSecrets, StateOnlyMaskMaterial), StateOnlyMaskBuildError>\n609:     {\n610:         if context.mask_nonce != self.mask_nonce\n611:             || context.mask_layout_fingerprint\n612:                 != PINNED_POOL_V1_PAIR_FOREST_RELATION_FREE_MASK_FINGERPRINT_V1\n613:             || context.layout_factor_fingerprint\n614:                 != PINNED_POOL_V1_PAIR_FOREST_HIDING_LAYOUT_FACTOR_FINGERPRINT_V1\n615:         {\n616:             return Err(StateOnlyMaskBuildError::Layout);\n617:         }\n618:         if !nonce_store.reserve(context.statement_digest, context.mask_nonce) {\n619:             return Err(StateOnlyMaskBuildError::ReusedMaskNonce);\n620:         }\n621:         let mut pre_reserved = PreReservedNonce {\n622:             statement_digest: context.statement_digest,\n623:             mask_nonce: context.mask_nonce,\n624:             consumed: false,\n625:         };\n626:         let material = build_pool_v1_pair_forest_mask_material_v1_from_entropy_ref(\n627:             hash,\n628:             precommit_binding,\n629:             context,\n630:             &self.field_mask_entropy,\n631:             &mut pre_reserved,\n632:         )?;\n633:         if !pre_reserved.consumed {\n634:             return Err(StateOnlyMaskBuildError::ReusedMaskNonce);\n635:         }\n636:         let source_mask_seed = Zeroizing::new(hash.digest(&[\n637:             POOL_V1_SOURCE_SEED_DOMAIN,\n638:             &precommit_binding,\n639:             &context.encode(),\n640:             self.field_mask_entropy.as_ref(),\n641:         ]));\n642:         self.field_mask_entropy.zeroize();\n643:         Ok((\n644:             ReservedStateOnlyAttemptSecrets {\n645:                 mask_nonce: self.mask_nonce,\n646:                 precommit_binding,\n647:                 reserved_context: context,\n648:                 leaf_salt_seed: self.leaf_salt_seed,\n649:                 source_mask_seed,\n650:             },\n651:             material,"
+        },
+        {
+          "start": 779,
+          "end": 808,
+          "numbered_text": "779:         &self,\n780:         hash: HashFn,\n781:         context: StateOnlyHidingContext,\n782:         tree_tag: u8,\n783:         leaf_index: u32,\n784:     ) -> Result<[u8; 32], StateOnlyMaskBuildError> {\n785:         // pv-hashfn shell: the body is `derive_pool_v1_leaf_salt_with_digest`.\n786:         self.derive_pool_v1_leaf_salt_with_digest(LegacyHashFn(hash), context, tree_tag, leaf_index)\n787:     }\n788: \n789:     /// pv-hashfn: `derive_pool_v1_leaf_salt` with the hash as a `Digest32` value (the\n790:     /// former body, unchanged apart from that parameter).\n791:     pub fn derive_pool_v1_leaf_salt_with_digest<H: Digest32>(\n792:         &self,\n793:         hash: H,\n794:         context: StateOnlyHidingContext,\n795:         tree_tag: u8,\n796:         leaf_index: u32,\n797:     ) -> Result<[u8; 32], StateOnlyMaskBuildError> {\n798:         self.validate_pool_v1_context(context)?;\n799:         let attempt_binding =\n800:             pool_v1_private_attempt_binding_with_digest(hash, &self.precommit_binding, context);\n801:         Ok(hash.digest(&[\n802:             LEAF_SALT_DOMAIN,\n803:             &attempt_binding,\n804:             &self.mask_nonce,\n805:             &[tree_tag],\n806:             &leaf_index.to_le_bytes(),\n807:             self.leaf_salt_seed.as_ref(),\n808:         ]))"
+        },
+        {
+          "start": 1178,
+          "end": 1187,
+          "numbered_text": "1178: /// two-digit hex of SHA-256(`ATTEMPT_RESERVATION_DOMAIN` || nonce), byte by\n1179: /// byte in order, then \".burn\". The fixed-input SHA-256 below is translated;\n1180: /// no third-party hasher is reached on this path. Public data only. The name is the former `reservation_path`'s file name (differential\n1181: /// test `pv_r4n_names_match_pin`, and the golden names of\n1182: /// `pv_rw_a_reservation_path_matches_pin_body`).\n1183: fn reservation_name(mask_nonce: &[u8; 32]) -> [u8; RESERVATION_NAME_LEN] {\n1184:     // The nonce is burned globally within this wallet ledger, even if a\n1185:     // caller tries to reuse it under a different statement digest.\n1186:     let digest = reservation_digest(mask_nonce);\n1187:     reservation_name_of_digest(&digest)"
+        },
+        {
+          "start": 1360,
+          "end": 1412,
+          "numbered_text": "1360:     pub fn reserve_fallible(\n1361:         &mut self,\n1362:         statement_digest: [u8; 32],\n1363:         mask_nonce: [u8; 32],\n1364:     ) -> Result<bool, F::Error> {\n1365:         self.last_error = None;\n1366:         let name = reservation_name(&mask_nonce);\n1367:         let mut file = match self.fs.create_new(&name, RESERVATION_FILE_MODE) {\n1368:             Ok(file) => file,\n1369:             Err(error) => {\n1370:                 if F::already_exists(&error) {\n1371:                     return Ok(false);\n1372:                 }\n1373:                 return Err(error);\n1374:             }\n1375:         };\n1376: \n1377:         // A partially written file is still a burned nonce. Never remove it\n1378:         // on failure.\n1379:         match self.fs.write_all(&mut file, RESERVATION_MAGIC) {\n1380:             Ok(()) => {}\n1381:             Err(error) => return Err(error),\n1382:         }\n1383:         match self.fs.write_all(&mut file, &statement_digest) {\n1384:             Ok(()) => {}\n1385:             Err(error) => return Err(error),\n1386:         }\n1387:         match self.fs.write_all(&mut file, &mask_nonce) {\n1388:             Ok(()) => {}\n1389:             Err(error) => return Err(error),\n1390:         }\n1391:         match self.fs.sync_file(&file) {\n1392:             Ok(()) => {}\n1393:             Err(error) => return Err(error),\n1394:         }\n1395:         match self.fs.sync_dir() {\n1396:             Ok(()) => {}\n1397:             Err(error) => return Err(error),\n1398:         }\n1399:         Ok(true)\n1400:     }\n1401: }\n1402: \n1403: impl<F: NonceLedgerFs> StateOnlyMaskNonceStore for NonceLedger<F> {\n1404:     fn reserve(&mut self, statement_digest: [u8; 32], mask_nonce: [u8; 32]) -> bool {\n1405:         match self.reserve_fallible(statement_digest, mask_nonce) {\n1406:             Ok(reserved) => reserved,\n1407:             Err(error) => {\n1408:                 self.last_error = Some(F::error_kind(&error));\n1409:                 false\n1410:             }\n1411:         }\n1412:     }"
+        },
+        {
+          "start": 1427,
+          "end": 1457,
+          "numbered_text": "1427: /// pv-r4n: the standard library's file system, rooted at the ledger directory.\n1428: pub struct StdFs {\n1429:     directory: PathBuf,\n1430: }\n1431: \n1432: impl NonceLedgerFs for StdFs {\n1433:     type File = File;\n1434:     type Error = io::Error;\n1435:     type ErrorKind = io::ErrorKind;\n1436: \n1437:     fn create_dir_all(&mut self) -> io::Result<()> {\n1438:         fs::create_dir_all(&self.directory)\n1439:     }\n1440: \n1441:     fn is_dir(&mut self) -> io::Result<bool> {\n1442:         Ok(fs::metadata(&self.directory)?.is_dir())\n1443:     }\n1444: \n1445:     fn not_a_directory(message: &'static str) -> io::Error {\n1446:         io::Error::new(io::ErrorKind::NotADirectory, message)\n1447:     }\n1448: \n1449:     fn create_new(&mut self, name: &[u8; RESERVATION_NAME_LEN], mode: u32) -> io::Result<File> {\n1450:         let path = self.directory.join(&*String::from_utf8_lossy(name));\n1451:         let mut options = OpenOptions::new();\n1452:         options.write(true).create_new(true);\n1453:         #[cfg(unix)]\n1454:         options.mode(mode);\n1455:         #[cfg(not(unix))]\n1456:         let _ = mode;\n1457:         options.open(path)"
+        },
+        {
+          "start": 1489,
+          "end": 1500,
+          "numbered_text": "1489: impl<P: AsRef<Path>> NonceLedgerDirectory<StdFs, io::Error> for P {\n1490:     fn create(&mut self) -> io::Result<()> {\n1491:         fs::create_dir_all(self.as_ref())\n1492:     }\n1493: \n1494:     fn directory_status(&mut self) -> io::Result<bool> {\n1495:         Ok(fs::metadata(self.as_ref())?.is_dir())\n1496:     }\n1497: \n1498:     fn into_fs(self) -> StdFs {\n1499:         StdFs { directory: self.as_ref().to_path_buf() }\n1500:     }"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-prover/src/state_only_hiding.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "1e2db9d1416ca6e0c8f1e9f0fadaf70a06d6d333be167726859ff2a3c6cc21ea",
+      "git_blob": "f9cba63f4d695deb6f00c3335a4ff80b9404bc28",
+      "excerpts": [
+        {
+          "start": 59,
+          "end": 74,
+          "numbered_text": "59: /// The caller must back this with storage whose lifetime covers every proof\n60: /// made under the same key. The in-memory implementation below is a test and\n61: /// single-process helper, not a durable wallet database.\n62: pub trait StateOnlyMaskNonceStore {\n63:     fn reserve(&mut self, statement_digest: [u8; 32], mask_nonce: [u8; 32]) -> bool;\n64: }\n65: \n66: #[derive(Default)]\n67: pub struct InMemoryStateOnlyMaskNonceStore {\n68:     seen: BTreeSet<([u8; 32], [u8; 32])>,\n69: }\n70: \n71: impl StateOnlyMaskNonceStore for InMemoryStateOnlyMaskNonceStore {\n72:     fn reserve(&mut self, statement_digest: [u8; 32], mask_nonce: [u8; 32]) -> bool {\n73:         self.seen.insert((statement_digest, mask_nonce))\n74:     }"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs",
+      "revision": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "sha256": "46b979c5cd4bfab7f11752dbc47d478e74491dc1d10ab25687c5d52558cab74e",
+      "git_blob": "f0f65677d9c993c7b1f7b5161a4c5a6b5a2cd933",
+      "excerpts": [
+        {
+          "start": 138,
+          "end": 147,
+          "numbered_text": "138:         Ok(Self {\n139:             transition_kind,\n140:             carrier_instruction_ordinal,\n141:             terminal_instruction_ordinal,\n142:             pool,\n143:             // In Tag-73 the proof account address is the attempt identifier.\n144:             // Keep both typed fields in the envelope and require equality so a\n145:             // future lifecycle cannot silently reinterpret one of them.\n146:             attempt_id: proof_account,\n147:             proof_account,"
+        }
+      ]
+    }
+  ],
+  "identifier_search": {
+    "command": [
+      "git",
+      "grep",
+      "-n",
+      "-E",
+      "CommitmentId|instanceId|instance_id",
+      "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+      "--",
+      ":(glob)**/*.rs"
+    ],
+    "exit": 0,
+    "stdout": "aee17fea8c4c1a015fe04de70cef1a283be2519e:xtask/src/spend_devnet.rs:1932:fn certified_instance_identity(\naee17fea8c4c1a015fe04de70cef1a283be2519e:xtask/src/spend_devnet.rs:1999:    let expected = certified_instance_identity(release, &instance, policy)?;\n",
+    "stderr": "",
+    "meaning": "No literal CommitmentId/instanceId/instance_id in Rust at pin; absence of a name alone is not a proof about semantics."
+  },
+  "reused": [
+    {
+      "path": "docs/research/future-version/lean/refine/AspisRR23Carriers.lean",
+      "sha256": "4f62fbf5c184eca46fa8cf2b93a67e57b0cfa1574b02c23a645c5ac7ff3ca889",
+      "scope": "Reused statement/receipt only; no new compile credit."
+    },
+    {
+      "path": "docs/research/future-version/refine/RR-LEAN-ROUND93-STOP.md",
+      "sha256": "d74cf95ceeb5ae63c623f466cab484be781152fc9cb59faf3c9a9dd6a0b3cc8d",
+      "scope": "Reused statement/receipt only; no new compile credit."
+    },
+    {
+      "path": "docs/research/future-version/refine/RR-LEAN-ROUND93-INPUTS.json",
+      "sha256": "cf3c14f2d1c59219e4028cf1a9a2e15d125b44e12d656a1477ee3dace0cdce7f",
+      "scope": "Reused statement/receipt only; no new compile credit."
+    },
+    {
+      "path": "docs/research/future-version/refine/RR-LEAN-ROUND89-COMPILES.json",
+      "sha256": "1701450519556f0688c5d579462ff89b5a10c259b4c6d3fcb1896a14690c725e",
+      "scope": "Reused statement/receipt only; no new compile credit."
+    },
+    {
+      "path": "docs/research/future-version/refine/RR-LEAN-ROUND90-COMPILES.json",
+      "sha256": "31f7603326fb7afc8420199ff531ec02573cabd629838b31bfdb28d39110cdf3",
+      "scope": "Reused statement/receipt only; no new compile credit."
+    },
+    {
+      "path": "docs/research/future-version/refine/RR-LEAN-ROUND92-COMPILES.json",
+      "sha256": "e673cb40a1a3147e3f1034f037eb5ccd819efcace91c9c4641efacb84c728a7d",
+      "scope": "Reused statement/receipt only; no new compile credit."
+    }
+  ],
+  "compile_attempts": [],
+  "new_theorems": [],
+  "environment": "X20 required; no compile launched. Read-only HOLD probe returned absent; no build reservation made.",
+  "out_of_scope": [
+    "obligations 9-13",
+    "joins (2)/(3)",
+    "endpoint"
+  ],
+  "status": "target not yet established"
+}
