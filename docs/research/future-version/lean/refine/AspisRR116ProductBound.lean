@@ -52,6 +52,7 @@ theorem observed_event_mass (iv : State) (Q : Nat)
       (List.mem_map.mpr ⟨av,mem,rfl⟩)).trans (consistent av mem).symm
   rw [← scanAt_iff (Round56.oracle (run H T)) iv Q T j,
     scanAt_agrees H (Round56.oracle (run H T)) iv Q T agree j [] []]
+  rfl
 
 private theorem lazyMean_mul {O : Type} (p : Program Bytes State O)
     (t : Table Bytes State) (score : View Bytes State O → ℚ) (c : ℚ) :
@@ -94,7 +95,12 @@ theorem per_index_product (iv : State) (Q K : Nat)
   cases atCut : (Round72.cuts H T [] [])[j]? with
   | none => simp only [Option.map_none,reduceCtorEq,false_and,exists_false,ite_false,zero_mul,le_refl]
   | some f =>
-    simp only [Option.map_some,Option.some.injEq,exists_eq_left]
+    simp only [Option.map_some,Option.some.injEq]
+    have eg : (∃ g, Round105.prefixOfCut f = g ∧ Gate g) ↔ Gate (Round105.prefixOfCut f) := by
+      constructor
+      · rintro ⟨g,eq,h⟩; exact eq.symm ▸ h
+      · intro h; exact ⟨_,rfl,h⟩
+    rw [eg]
     cases selected : Round110.selector (Round105.prefixOfCut f) with
     | none =>
       have noGate : ¬ Gate (Round105.prefixOfCut f) := by
@@ -102,7 +108,7 @@ theorem per_index_product (iv : State) (Q K : Nat)
       simp only [weight,selected,if_neg noGate,zero_mul,le_refl]
     | some s =>
       have gateEq : Gate (Round105.prefixOfCut f) ↔
-          EarliestEligible (Round105.prefixOfCut f) s ∧ Round115.OriginGate f.origin := by
+          EarliestEligible (Round105.prefixOfCut f) s ∧ Round115.OriginGate (Round105.prefixOfCut f).origin := by
         constructor
         · rintro ⟨t,chosen,earliest,origin⟩
           have eq : t = s := Option.some.inj (chosen.symm.trans selected)
@@ -110,7 +116,7 @@ theorem per_index_product (iv : State) (Q K : Nat)
           exact ⟨earliest,origin⟩
         · rintro ⟨earliest,origin⟩; exact ⟨s,selected,earliest,origin⟩
       simp only [weight,selected,gateEq]
-      by_cases gate : EarliestEligible (Round105.prefixOfCut f) s ∧ Round115.OriginGate f.origin
+      by_cases gate : EarliestEligible (Round105.prefixOfCut f) s ∧ Round115.OriginGate (Round105.prefixOfCut f).origin
       · simp only [gate,true_and,ite_true,one_mul]
         have cap := Round73.opened_cap H T j f atCut (openingBudget H) (s.owner.2.1,s.kind.val)
         have bound := ownerBound H f s atCut selected
