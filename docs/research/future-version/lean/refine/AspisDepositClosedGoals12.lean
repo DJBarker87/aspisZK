@@ -234,11 +234,11 @@ def PageCodecRowGoal12 : Prop :=
   AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (laneBytes : Array U8 32#usize) (first second : Digest12),
     CanonicalWords11 first → CanonicalWords11 second →
-    ∃ key prefix,
+    ∃ key pagePrefix,
       solana_pubkey.Pubkey.new_from_array laneBytes = .ok key ∧
-      history.new_root_page_prefix_two_v1 key (0#u64) (0#u64) first second = .ok prefix ∧
+      history.new_root_page_prefix_two_v1 key (0#u64) (0#u64) first second = .ok pagePrefix ∧
       ∃ bytes : Array U8 8256#usize,
-        bytes.val = prefix.val ++ List.replicate 8128 (0#u8) ∧
+        bytes.val = pagePrefix.val ++ List.replicate 8128 (0#u8) ∧
         history.validate_root_page_bytes (Array.to_slice bytes) key (0#u64) =
           .ok (.Ok ⟨key,0#u64,0#u64,2#u16⟩) ∧
         history.read_retained_root (Array.to_slice bytes) ⟨key,0#u64,0#u64,2#u16⟩ (1#u64) =
