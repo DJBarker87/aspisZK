@@ -10,7 +10,6 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment Round147
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
-local instance unitEquality : DecidableEq Unit := fun a b => Classical.propDecidable (a = b)
 
 namespace FragmentOne
 /-- Seed coin and t are the two selected coordinates. The payload coin and
@@ -43,6 +42,7 @@ end FragmentOne
 
 namespace Original
 open Round147.Original Round148.Original
+local instance unitEquality : DecidableEq Unit := fun a b => Classical.propDecidable (a = b)
 abbrev X := Round148.Original.Rest
 def ci (x : X) (v : Fin 3 → A) : Unit → A := fun _ => v 0
 def ti (x : X) (v : Fin 3 → A) : Nat → A := tape x.2 v
@@ -89,7 +89,9 @@ theorem rejected : ¬AddressOnlyWithin
     · intros; rfl
     · intro j hj; have ne : j ≠ 0 := by simpa using hj
       simp [ti,ne]
-  have eq := (ao.1 () (fun _ => 0) (fun _ => 1) rfl rest (leak_safe _ _) (leak_safe _ _)).1
+  have eq := (ao.1 () (fun _ => 0) (fun _ => 1) rfl rest
+    (leak_safe (ci () (fun _ => 0)) (ti () (fun _ => 0)))
+    (leak_safe (ci () (fun _ => 1)) (ti () (fun _ => 1)))).1
   norm_num [leak_run,ti] at eq
 end Publishing
 
