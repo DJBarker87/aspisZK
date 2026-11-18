@@ -7296,3 +7296,19 @@ So the corrected premises are NOT vacuous for a real-shaped honest call, which m
 Next: the SIX consumer reworks. Their common core is to reconstruct, from the unchanged all-answer observer, the owning COMPLETED build of an arbitrary accepted drawn root, or route the case to Coll.
 Round 88 ONE deliverable: that core lemma (an accepted reused root that is a drawn answer is the root of a completed build with a treeBuilt marker in its call, or Coll / DuplicateHonestLeaf), and the first rework, Round62.accepted_recovery_residual, on top of it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Endpoint precondition recorded (zk-11, 18 November 2026, at the other lead's request)
+
+Before any RR endpoint is reported: a joint satisfier of the corrected conjunction at the PRODUCTION tree height, 18. Preferably generic in height and proved for every h ≤ 18, symbolically. Round 87's joint_real_build is height 1 only.
+
+## Lead review of round 88 (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. In a height-19 honest build, the left height-18 subtree root is a drawn answer with valid recorded 18-slot paths but NO completion marker of its own. The core lemma fails unless tree heights are fixed.
+This is the same kind of gap as the widths in round 84: the source FIXES the tree height (multiproof.rs:17-18), but the corrected premise keeps existential build heights.
+Ruling: attach the source HEIGHT per tree kind (C1, C2, folded; cite the source constants) as part of the source-width read classification, exactly as the widths were in round 84. This is a source attachment, not a new kind of premise.
+Under fixed heights, an honest internal node at the accepted root's height exists only inside a TALLER honest tree. If every kind's height is at most the accepted height, it cannot exist; otherwise it must be another kind. Leaf frames carry tree_tag, so the accepted openings' leaves would have to be another kind's honest leaves, at a different address. That gives Outside2/Coll, not Reuse.
+Round 89 ONE deliverable:
+(a) per-kind fixed heights in the classification, with source citations;
+(b) re-prove round 87's joint satisfier under the strengthened classification (height 1 stays legitimate only if a source tree kind has height 1; otherwise build it at the real height symbolically, which also meets the endpoint precondition);
+(c) the core lemma under fixed heights, routing the taller-tree case as above or naming exactly why it cannot be routed.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
