@@ -119,8 +119,21 @@ theorem bad_bound {n : Nat} {PA QA PK QK : Type}
   have hkp (t : QK) : mean (fun x : Space I A C K n =>
       if coinEq (kp t) x then (1:ℚ) else 0) = 1 / Fintype.card K := by
     convert (mass_flat (coinEq (kp t))).symm.trans (coin_mass (kp t) (h.2.2.2.1 t)) using 1
-  simp_rw [ha,hp,hka,hkp] at b
-  simpa [div_eq_mul_inv,add_assoc] using b
+  have sa : (∑ t : PA, mean (fun x : Space I A C K n => if answerEq (aa t) x then (1:ℚ) else 0)) =
+      (Fintype.card PA:ℚ)/Fintype.card A := by simp only [ha]; simp [div_eq_mul_inv]
+  have sp : (∑ t : QA, mean (fun x : Space I A C K n => if answerEq (ap t) x then (1:ℚ) else 0)) =
+      (Fintype.card QA:ℚ)/Fintype.card A := by simp only [hp]; simp [div_eq_mul_inv]
+  have ska : (∑ t : PK, mean (fun x : Space I A C K n => if coinEq (ka t) x then (1:ℚ) else 0)) =
+      (Fintype.card PK:ℚ)/Fintype.card K := by simp only [hka]; simp [div_eq_mul_inv]
+  have skp : (∑ t : QK, mean (fun x : Space I A C K n => if coinEq (kp t) x then (1:ℚ) else 0)) =
+      (Fintype.card QK:ℚ)/Fintype.card K := by simp only [hkp]; simp [div_eq_mul_inv]
+  have b' : mean (fun x : Space I A C K n => if Round146.Bad S x.2.1
+      (Round141.extend default x.2.2) pre (p x.1) then (1:ℚ) else 0) ≤
+      ((Fintype.card PA:ℚ)/Fintype.card A + (Fintype.card QA:ℚ)/Fintype.card A) +
+      ((Fintype.card PK:ℚ)/Fintype.card K + (Fintype.card QK:ℚ)/Fintype.card K) := by
+    rw [← sa,← sp,← ska,← skp]
+    convert b using 1
+  simpa only [add_assoc] using b' 
 
 #print axioms mass_flat
 #print axioms answer_mass
