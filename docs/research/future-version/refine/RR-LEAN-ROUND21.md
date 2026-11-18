@@ -7916,3 +7916,8 @@ Ruling, a conservative widening recorded like OutsideAt2: HiddenLabelQuery's ori
 - The old preimage arm then implies the widened event.
 Round 133 ONE deliverable: the widened event and its inclusion of the old arm; C_V (cite how it is bounded); the stopped-history certificate; then epsilon12 if it fits.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Condition on C_V (zk-11, 18 November 2026, from the other lead; OWNER-DECISIONS-20261118 item 6 addendum)
+
+C_V must be a PROVED bound from the verifier, not merely a named constant: derive it as the issued-read accounting (1111 reads per verification, AspisR33.verifier_issued) times the maximal compressions per read, from the input lengths. If the Lean model cannot yet express that, state C_V as a named premise WITH its computed value, and put it on the open list. If round 133 left C_V only named, the next round derives it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
