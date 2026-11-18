@@ -22,7 +22,20 @@ open aspis_statement.pool_v1.format
       POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY
       POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT
     step*
-    all_goals scalar_tac
+  obtain ⟨_,he,rfl⟩ := spec_result hs
+  exact he
+
+ theorem policy_registry_flag3 : POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY = .ok (1#u8) := by
+  have hs : POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY ⦃ fun x => x = 1#u8 ⦄ := by
+    unfold POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY
+    step*
+  obtain ⟨_,he,rfl⟩ := spec_result hs
+  exact he
+
+ theorem policy_deployment_flag3 : POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT = .ok (2#u8) := by
+  have hs : POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT ⦃ fun x => x = 2#u8 ⦄ := by
+    unfold POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT
+    step*
   obtain ⟨_,he,rfl⟩ := spec_result hs
   exact he
 
@@ -30,7 +43,7 @@ open aspis_statement.pool_v1.format
     (nonzero : bytes.val ≠ List.replicate 32 (0#u8)) :
     core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 bytes (zeroBytes3 (32#usize)) = .ok false := by
   rw [byte_array_eq3]
-  simp [Array.repeat,nonzero]
+  simp [-List.reduceReplicate,Array.repeat,nonzero]
 
  theorem policy_valid3 (registry authority binding : Array U8 32#usize)
     (hr : registry.val ≠ List.replicate 32 (0#u8))
@@ -43,8 +56,7 @@ open aspis_statement.pool_v1.format
   unfold validate_verifier_policy_v1 policy3
   simp only [policy_mask3,lift,bind_ok,and0,bne_self_eq_false,Bool.false_eq_true,
     ite_false,nonzero_compare3 _ hr,nonzero_compare3 _ hb,
-    POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY,
-    POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT,nonzero_compare3 _ ha]
+    policy_registry_flag3,policy_deployment_flag3,nonzero_compare3 _ ha]
 
  theorem policy_encode3 (registry authority binding : Array U8 32#usize)
     (hr : registry.val ≠ List.replicate 32 (0#u8))
@@ -75,6 +87,8 @@ open aspis_statement.pool_v1.format
   exact he
 
 #print axioms policy_mask3
+#print axioms policy_registry_flag3
+#print axioms policy_deployment_flag3
 #print axioms nonzero_compare3
 #print axioms policy_valid3
 #print axioms policy_encode3
