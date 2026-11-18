@@ -52,7 +52,7 @@ theorem fresh_coupling [Fintype A] [DecidableEq I]
         mean (fun a => lazyMean (p a) (put t i a) (fun r => f r.2)) =
             mean (fun a => lazyMean (q (e a)) (put u j (e a)) (fun r => f r.2)) :=
               mean_congr ih
-        _ = _ := mean_equiv e _
+        _ = _ := mean_equiv e (fun a => lazyMean (q a) (put u j a) (fun r => f r.2))
 
 /-- HiddenHistoryTransport: every rational joint test agrees with independent
 resampling of the hidden coordinate after the public transcript. The initial
