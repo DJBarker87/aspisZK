@@ -7,6 +7,7 @@ noncomputable section
 namespace AspisRR.Round153
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment Round147 Round151
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 attribute [local instance] Classical.propDecidable
 
 /-- Any suffix origin is eligible. Inventories and visibility remain cut-indexed
