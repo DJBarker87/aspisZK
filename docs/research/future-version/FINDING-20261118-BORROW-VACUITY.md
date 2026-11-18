@@ -138,3 +138,65 @@ One form for the class: one reached occurrence, its own pre and post state, prov
 repair is a re-encoding of an already adopted row and proposes no new row. Order: occurrence contracts for arithmetic
 and stack height, then the consumers with the joint satisfier first: VAULT-CONS, the P1-ACC payment path, STATE-RAW,
 VAULT-CONFIG. The release target is unchanged.
+
+## Third extension, 18 November 2026 (night): the adopted atomicity row is stated too strongly
+
+Status: target not yet established. Found by the soundness lead while correcting the Layer 2 solvency statement
+(BORROW-FIX rounds 5 and 6), after the landing lead pointed out that the transaction model itself keeps fee and nonce
+effects on failure. Confirmed by the landing lead from the row's text. The row belongs to the landing lead's STATE
+lane (round 6) and was adopted by the owner as OWNER-DECISIONS-20261118 item 3.
+
+### The defect
+
+lean/refine/AspisStateRuntime6.lean 37-42 defines
+
+    RuntimeAtomic6 transaction := transaction.committed = false -> transaction.after = transaction.before
+
+with the comment "literal whole-account equality, including lamports. It does not silently replace before with
+Transaction21.entry (the post-fee endpoint)". Item 3 records it as "a failed transaction changes no account".
+
+That is false of every real failed transaction. The fee is deducted from the fee payer before execution, and the
+fee-subtracted fee payer (and the advanced nonce account, for a durable-nonce transaction) are exactly the accounts
+that are committed when execution fails (Solana documentation, transaction pipeline and durable nonces; the fee payer
+must be a System-owned account). The transaction model already says so in its own comment
+(AspisTransactionRealisation21.lean 52-55: "rolledBack retains the runtime-specified fee/nonce effects on failure.
+Neither is silently equated to the original pre-state").
+
+So a theorem that takes RuntimeAtomic6 at a failed transaction has a premise no real failed transaction satisfies.
+For a real sequence that contains a failed transaction, such a theorem says nothing. The row is true as intended for
+every account other than the fee payer and a nonce account; the defect is the over-strong encoding and the over-strong
+sentence, not Solana's behaviour and not the Pool.
+
+### Results that take the row as a hypothesis
+
+From a search of lean/refine at future-version 90021d1f554 (22 declarations in 12 files):
+- AspisStateRuntime6: failed_transaction_unchanged, failed_transaction_fields, atomic_iff;
+- AspisStateRuntimeTests6: structural_joint_satisfier (a model instance with no fee, so not real-shaped),
+  atomic_endpoint_violator;
+- AspisStateRawDesign1 failed_recorded1; AspisStateRawInduction11 failed_interval11; AspisStateRawCommitted11
+  attempts_induction11; AspisStateRawSpendInduction13 failed_interval13; AspisStateRawSpendCommitted13
+  attempts_induction13;
+- AspisVaultTransaction2 failed_transaction_configuration, committed_before_unconstrained; AspisVaultTerminalWrite7
+  failed_configuration_bytes7; AspisVaultTerminalConfig8 terminal_configuration8, terminal_failed_configuration8;
+  AspisVaultTransactionScope9 arbitrary_roots_gap9; AspisVaultPoolHandlers12 handler_custody_freeze12,
+  failed_custody_freeze12; AspisVaultTransactionSequence13 committed_sequence_initial_none13, failed_transaction13;
+  AspisVaultSequenceSolvency17 committed_sequence_solvency17, failed_transaction_amount17.
+Nineteen further files name the row or failed_transaction_unchanged without one of these as their own hypothesis; they
+inherit through the results above.
+
+Effect: every statement of the form "a failed transaction preserves X" among these, and every sequence result that
+admits failed transactions through this row, is SUSPENDED for sequences that contain a failed transaction. Most of
+the sequence results were already suspended by the earlier parts of this finding; the new suspensions are the
+failed-transaction preservation results of STATE round 6 and the VAULT-CONFIG and VAULT-CONS failed-transaction
+lemmas. A sequence with no failed transaction does not use the row. "Markers survive failed transactions" as reported
+on 18 November is SUPERSEDED until restated.
+
+### Correction
+
+The row's wording is to be corrected by the owner (it is an adopted row, so the leads do not reword it): a failed
+transaction changes nothing except that the fee is still taken from the fee payer and, for a durable-nonce
+transaction, the nonce account is advanced; both are System-owned accounts; no other account changes. In the Lean it
+becomes a relation between before and rolledBack, not an equality. The consumers need only its consequence for
+accounts that are not the fee payer or a nonce account (the Token-owned vault, Pool-owned markers and state).
+A real-shaped satisfier for any premise set that uses the corrected row must contain a failed transaction whose fee
+payer's lamports decrease. The release target is unchanged.

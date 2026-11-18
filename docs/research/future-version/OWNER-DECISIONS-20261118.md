@@ -29,6 +29,8 @@ The RPC URL is never written to any file. Mainnet is not approved.
 
 ## 3. Four runtime trust rows, ADOPTED
 
+> CORRECTED on 18 November by item 10 below: the sentence "a failed transaction changes no account" is superseded (a failed transaction still pays its fee and still advances a durable nonce). Read item 10 for the wording in force.
+
 The runtime class of 4 and 10 November; each is an instance of standard Solana runtime behaviour:
 1. RuntimeAtomic6: a failed transaction changes no account.
 2. EntryOwner (P1-ACC round 34): at entry, the owner field a program sees for each account is that account's actual
@@ -203,3 +205,38 @@ Consequences, recorded as the two leads' reading and NOT as owner text:
    Lean admits a failed call under a successful parent; theorems over that larger class remain valid, but such a tree
    is not a real-shaped example. The RuntimeStackHeight row's wording is unchanged: no rejection fact is drawn from the
    emission at the transaction-level check.
+
+## 10. Correction of item 3: the atomicity row's wording (owner, 18 November, about 16:35 UTC)
+
+Given in the soundness lead's session and relayed to the landing lead by the soundness lead; the landing lead did not
+hear it directly. Verbatim: "yes".
+
+What was put to the owner. The current wording of the row adopted in item 3: "a failed transaction changes no
+account." The proposed replacement:
+
+  "A failed transaction changes nothing, except that the fee is still taken from the account that pays it, and, if the
+  transaction used a durable nonce, that nonce account is advanced. No other account changes, and no account changes
+  owner. (The fee payer and a nonce account are always System-owned accounts.)"
+
+Why: the current wording is false on Solana; a failed transaction still pays its fee and a durable nonce still
+advances (Solana documentation, transaction pipeline and durable nonces; checked by both leads). Why this exact wording
+and not a looser one: "accounts not owned by the System program are unchanged" would leave every System-owned account
+free in the model, including a marker address before its creation. If refused: every result about what survives a
+failed transaction stays suspended with no rule to rebuild it on. The owner was told that 22 results in 12 files rely
+on the old wording (FINDING-20261118-BORROW-VACUITY.md, third extension) and that sequences with no failed transaction
+are unaffected. Both leads recommended it as a correction to match real behaviour, not a new assumption.
+
+Effect on the record:
+- item 3's sentence "a failed transaction changes no account" is SUPERSEDED by the sentence above. It is a correction
+  of an adopted runtime row, the same class as before; no new behaviour row is adopted;
+- the Lean definition AspisContracts.RuntimeAtomic6 (lean/refine/AspisStateRuntime6.lean 37-42, whole-account equality
+  after = before) is SUPERSEDED where it stands and must not be restated or used at a failed transaction;
+- the results listed in the finding's third extension stay suspended until restated on the corrected row.
+
+The leads' encoding, NOT owner text: a relation between the state before a failed transaction and its rolled-back
+state with four clauses: (i) every account other than the fee payer and the nonce account is equal; (ii) the fee
+payer differs only by a decrease of lamports; (iii) the nonce account differs only in its data; (iv) every account's
+owner is equal; together with the fact in the owner's parenthesis, that the fee payer and a nonce account are
+System-owned at the start of the transaction. Consumers use (i); for a Pool-owned or Token-owned account they obtain
+equality because such an account can be neither. A real-shaped satisfier of any premise set that uses the corrected
+row contains a failed transaction whose fee payer's lamports decrease.
