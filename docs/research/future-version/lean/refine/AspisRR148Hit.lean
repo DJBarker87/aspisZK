@@ -69,6 +69,7 @@ theorem fresh_hit_bound {V C K : Type} [Fintype V]
         (p (coinInput x v))) = True from propext (iff_true_intro hv),true_and]
     change (if ∃ i a, (i,a) ∈ (sim x v).1 ∧ _ then (1:ℚ) else 0) = _
     simp only [blind x v hv,hv,true_and]
+    rfl
   · simp only [show (¬Round146.Alias shared (H x) (tapeInput x v)
         (p (coinInput x v))) = False from propext (iff_false_intro hv),false_and,ite_false]
     simp only [show safe x v = False from propext (iff_false_intro hv),false_and,and_false,
