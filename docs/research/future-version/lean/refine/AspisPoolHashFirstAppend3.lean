@@ -6,14 +6,15 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PoolHash3
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
-open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash2
+open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1 AspisRefine.PoolHash2
 open aspis_statement.pool_v1.incremental_merkle
 
  theorem zero_carry_body3 (empty : EmptyRoots12) (frontier : Frontier12) (leaf : Digest12) :
     append_one_core_v1_loop.body (0#u64) empty frontier leaf (0#usize) =
       .ok (.done (frontier,leaf,0#usize)) := by
   have bit : (U64.wrapping_shr (0#u64) (UScalar.cast .U32 (0#usize)) &&& (1#u64)) = 0#u64 := by
-    with_unfolding_all rfl
+    bvify
+    simp
   unfold append_one_core_v1_loop.body aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
   simp only [show (0#usize) < 20#usize from by decide,ite_true,lift,bind_ok,bit,
     show ¬(0#u64) = 1#u64 from by decide,ite_false]
