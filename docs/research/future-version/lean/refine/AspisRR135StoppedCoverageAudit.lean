@@ -74,6 +74,7 @@ theorem height18_stopped_coverage_obstruction
   rw [Round89.height_eq,position]
   obtain ⟨p,hp⟩ := Round129.first_parent 17 (Round129.labels (fun _ => 0))
   obtain ⟨q,hq⟩ := Round129.first_parent 17 (Round129.labels (fun _ => 1))
+  simp only [Round129.labels] at hp hq
   rw [hp,hq]
   apply retained_trigger_obstruction (a := fun _ => 0)
   · exact Round129.changed_parent
