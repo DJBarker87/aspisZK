@@ -1723,7 +1723,7 @@ not edits attributed to this lane.
 ### Exact validation and reuse
 
 [COMPILES.json](BORROW-FIX-ROUND7-20261118-evidence/COMPILES.json) retains EVERY
-attempt's exact argv/command, source SHA256, **git revision** field, LEAN_PATH,
+attempt's argv/command with documented public path substitutions, source SHA256, **git revision** field, LEAN_PATH,
 exit status, wall time, peak RSS, swap, cgroup admission/limits/events and full
 stdout/stderr. `collect.py` collects receipts without recompiling. Final targets:
 
@@ -1771,7 +1771,7 @@ source SHA256. The final merge 9ae84cb1375c incorporated lead c99b1843066f;
 its unrelated additions did not alter this dependency closure, so it justified
 no unchanged compile. Host footprint was measured at 6.5 MiB before the final
 small witness additions, with 187 GiB free; this remains far below 3 GB.
-Mac `df -h /Users/dominic` was checked before every commit and both merges,
+Mac `df -h /Users/BUILD_USER` was checked before every commit and both merges,
 remaining 163–164 GiB free. Host writes stayed in W/p0/bfix except the mandatory
 fv_slot receipt directory. No wallet/key, chain transaction, deployment,
 Rust/emission/Aeneas/model change, index.lock removal or other-lane process
@@ -1781,3 +1781,12 @@ Landing review and its exact head/base/tool hash/output are recorded separately
 below after the record commit. No suspension is lifted.
 
 Status: target not yet established.
+
+Landing attempt at 8a5b7c4e911 against c99b1843066f exited 3: the updated
+landing tool refused personal build identifiers in raw receipt paths. All nine
+X21 compile and soundness checks passed. This was corrected by public
+BUILD_USER/BUILD_HOST/W path substitutions, with SHA256 hashes of every original
+receipt file retained for the untouched host originals. No Lean source,
+source hash, git revision or compile metric changed; no compile was repeated.
+[LANDING-REJECTED.json](BORROW-FIX-ROUND7-20261118-evidence/LANDING-REJECTED.json)
+retains the rejected review with its public-path substitutions.

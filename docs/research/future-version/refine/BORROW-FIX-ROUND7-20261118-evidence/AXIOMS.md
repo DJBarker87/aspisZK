@@ -1,12 +1,13 @@
-# Complete executed round-7 audit
+# Executed round-7 theorem audits
+Public paths use W and BUILD_USER; original stdout hashes are in COMPILES.json.
 
-Receipt W/receipts/BFIX7-audit-01, revision ad87e6d51302a428bc41cf69cf406dc8e3456b44; source SHA256 feb13a17394bd699373d2d82b981108c4c812b46e95bce669bd3ccad52b44cc6. Every new theorem is checked here.
-
+## W/receipts/BFIX7-audit-01
+Git revision ad87e6d51302a428bc41cf69cf406dc8e3456b44; source SHA256 feb13a17394bd699373d2d82b981108c4c812b46e95bce669bd3ccad52b44cc6
 ```text
-LEAN_PATH=/home/dombarker/project-offloads/future-version-20261111/p0/bfix/objs-x21:/home/dombarker/project-offloads/future-version-20261111/state-rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/vault/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/vcons/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/sraw/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
-feb13a17394bd699373d2d82b981108c4c812b46e95bce669bd3ccad52b44cc6  /home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalAudit7.lean
+LEAN_PATH=W/p0/bfix/objs-x21:W/state-rekey/objs-x21:W/p0/rekey/objs-x21:W/p0/vault/objs-x21:W/p0/vcons/objs-x21:W/p0/sraw/objs-x21:W/x21env/joint/out:W/x20/aeneas-objs:W/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+feb13a17394bd699373d2d82b981108c4c812b46e95bce669bd3ccad52b44cc6  W/p0/bfix/src/AspisVaultPhysicalAudit7.lean
 ad87e6d51302a428bc41cf69cf406dc8e3456b44
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalAudit7.lean:34:42: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalAudit7.lean:34:42: warning: This simp argument is unused:
   ne 2 3 (by decide)
 
 Hint: Omit it from the simp argument list.
@@ -726,64 +727,62 @@ AspisRefine.BorrowFix7Fresh.fresh_conclusion7 : ∀ (ks : Fin 7 → solana_pubke
 
 ```
 
-## Final real-shaped satisfier audit
-
-Receipt W/receipts/BFIX7-realshape-03, revision 00cdbc7d1b5c2f5a5760c4f5687681e286f668ea.
-
+## W/receipts/BFIX7-realshape-03
+Git revision 00cdbc7d1b5c2f5a5760c4f5687681e286f668ea; source SHA256 15939a697a00d110bd2c4d32fa87d693e45cf4c9347bc37d77a3bf6adb5c13ee
 ```text
-LEAN_PATH=/home/dombarker/project-offloads/future-version-20261111/p0/bfix/objs-x21:/home/dombarker/project-offloads/future-version-20261111/state-rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/rekey/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/vault/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/vcons/objs-x21:/home/dombarker/project-offloads/future-version-20261111/p0/sraw/objs-x21:/home/dombarker/project-offloads/future-version-20261111/x21env/joint/out:/home/dombarker/project-offloads/future-version-20261111/x20/aeneas-objs:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:/home/dombarker/project-offloads/future-version-20261111/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
-15939a697a00d110bd2c4d32fa87d693e45cf4c9347bc37d77a3bf6adb5c13ee  /home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean
+LEAN_PATH=W/p0/bfix/objs-x21:W/state-rekey/objs-x21:W/p0/rekey/objs-x21:W/p0/vault/objs-x21:W/p0/vcons/objs-x21:W/p0/sraw/objs-x21:W/x21env/joint/out:W/x20/aeneas-objs:W/x3/aeneas-src/backends/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/Qq/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/aesop/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/batteries/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/importGraph/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/mathlib/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/plausible/.lake/build/lib/lean:W/x3/aeneas-src/backends/lean/.lake/packages/proofwidgets/.lake/build/lib/lean
+15939a697a00d110bd2c4d32fa87d693e45cf4c9347bc37d77a3bf6adb5c13ee  W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean
 00cdbc7d1b5c2f5a5760c4f5687681e286f668ea
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:114:24: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:114:24: warning: This simp argument is unused:
   firstSeven7
 
 Hint: Omit it from the simp argument list.
   [apply] simp [movement3, distinct 3 2 (by decide), distinct 2 3 (by decide)]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:114:61: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:114:61: warning: This simp argument is unused:
   distinct 2 3 (by decide)
 
 Hint: Omit it from the simp argument list.
   [apply] simp [movement3, firstSeven7, distinct 3 2 (by decide)]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:115:24: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:115:24: warning: This simp argument is unused:
   firstSeven7
 
 Hint: Omit it from the simp argument list.
   [apply] simp [movement3, distinct 3 2 (by decide), distinct 2 3 (by decide)]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:115:61: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:115:61: warning: This simp argument is unused:
   distinct 2 3 (by decide)
 
 Hint: Omit it from the simp argument list.
   [apply] simp [movement3, firstSeven7, distinct 3 2 (by decide)]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:129:24: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:129:24: warning: This simp argument is unused:
   firstSeven7
 
 Hint: Omit it from the simp argument list.
   [apply] simp [movement3, distinct 2 4 (by decide), distinct 4 2 (by decide)]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:130:24: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:130:24: warning: This simp argument is unused:
   firstSeven7
 
 Hint: Omit it from the simp argument list.
   [apply] simp [movement3, distinct 2 4 (by decide), distinct 4 2 (by decide)]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:142:24: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:142:24: warning: This simp argument is unused:
   firstSeven7
 
 Hint: Omit it from the simp argument list.
   [apply] simp [movement3, distinct 2 4 (by decide), distinct 4 2 (by decide)]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/home/dombarker/project-offloads/future-version-20261111/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:143:24: warning: This simp argument is unused:
+W/p0/bfix/src/AspisVaultPhysicalRealShape7.lean:143:24: warning: This simp argument is unused:
   firstSeven7
 
 Hint: Omit it from the simp argument list.

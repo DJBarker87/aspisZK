@@ -1,5 +1,5 @@
 # Round 7 exact source and statement appendix
-All paths below are additions. Line numbers belong to the source bytes hashed here. Full statements include every binder and definition used to interpret the local interface. No complete runtime refinement is claimed.
+All source hashes and line numbers refer to these exact bytes. Full statements include all binders. No Layer 1 refinement is claimed.
 
 ## docs/research/future-version/lean/refine/AspisVaultPhysicalAudit7.lean
 SHA256 feb13a17394bd699373d2d82b981108c4c812b46e95bce669bd3ccad52b44cc6
