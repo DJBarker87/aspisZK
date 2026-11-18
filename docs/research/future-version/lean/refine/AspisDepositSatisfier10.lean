@@ -234,6 +234,77 @@ def WriteSuccesses10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_a
   account_write.write_account_data_v1 (a 2) site.2.2.filled_start site.2.2.filled_end
     (Array.to_slice site.2.2.filled_bytes) = .ok (.Ok ())
 
+
+/-- The copy, amount and three write rows hold together for the same
+source-selected occurrence. Source guards do not supply physical effects. -/
+theorem sites_joint10 (pool token : solana_pubkey.Pubkey)
+    (a : Fin 8 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key))
+    (cells : PoolCellBytes) (lamports : PoolCellLamports)
+    (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
+    (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize)
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (metaRow : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
+    (beforeSource : vaultAmount1 (EntryWorld10 a cells lamports rest (a 4).key) = some 1)
+    (beforeVault : vaultAmount1 (EntryWorld10 a cells lamports rest (a 6).key) = some 0)
+    (copySdk : account_write.invoke_copy_two_v1 (Chosen10 pool token a lane pageRoot).1
+      (SettlementSlice10 a) 0#usize 2#usize = .ok (.Ok
+        (SourceCopy10 token a cells lamports base sourceHead,VaultCopy10 token a cells lamports base vaultHead))) :
+    AtSuccessfulSites10 pool token a OneData10
+      (WitnessRoot10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot) := by
+  let b := EntryWorld10 a cells lamports rest
+  let c := CpiAfter10 token a cells lamports base rest sourceHead vaultHead
+  let w1 := LaneAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot
+  let w2 := PageRootAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot
+  let w3 := FinalAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot
+  let ix := (Chosen10 pool token a lane pageRoot).1
+  let child := Execution21.call ix (SettlementSlice10 a) [(a 5).key] b c true (.atom b c)
+  have different : (a 4).key ≠ (a 6).key := by
+    intro h; have wrong := congrArg Fin.val (unique h); norm_num at wrong
+  have sourceAt : c (a 4).key = SourceCopy10 token a cells lamports base sourceHead := by
+    simp [c,CpiAfter10,CopiesPost10]
+  have vaultAt : c (a 6).key = VaultCopy10 token a cells lamports base vaultHead := by
+    simp [c,CpiAfter10,CopiesPost10,Ne.symm different]
+  have afterSource : vaultAmount1 (c (a 4).key) = some 0 := by
+    rw [sourceAt]
+    exact amount_from_data10 _ base token sourceHead 0#u8 (by
+      simp [SourceCopy10,PutData10,alloc.vec.Vec.deref,alloc.vec.Vec.val])
+  have afterVault : vaultAmount1 (c (a 6).key) = some 1 := by
+    rw [vaultAt]
+    exact amount_from_data10 _ base token vaultHead 1#u8 (by
+      simp [VaultCopy10,PutData10,alloc.vec.Vec.deref,alloc.vec.Vec.val])
+  have raw := transfer_one_observations10 token (a 4).key (a 6).key different b c
+    beforeSource beforeVault afterSource afterVault (by
+      intro key hs hd; simp [c,CpiAfter10,CopiesPost10,hs,hd,b])
+  have copyRow := (copy_joint10 a ix [(a 5).key] b c (.atom b c)
+    (SourceCopy10 token a cells lamports base sourceHead) (VaultCopy10 token a cells lamports base vaultHead)
+    copySdk (by rw [sourceAt]) (by rw [vaultAt])).2
+  have amountRow : AspisContracts.SPL_LEGACY_EXEC21.amountEffectAt token [child] 0 ix
+      (SettlementSlice10 a) child := by
+    intro _ _ key domain
+    exact ⟨.transfer (a 4).key (a 6).key 1,
+      (chosen_wire10 pool token a unique lane pageRoot eqRow metaRow tokenId).2,raw key domain⟩
+  intro inputs header plan append source
+  have selected := chosen_sites10 pool token a lane pageRoot inputs header plan append source
+  have wire := congrArg Prod.fst selected
+  have laneSame := congrArg (fun x => x.2.1) selected
+  have appendSame := congrArg (fun x => x.2.2) selected
+  dsimp only at wire laneSame appendSame
+  refine ⟨b,c,w1,w2,w3,.atom b c,[(a 5).key],EntryInstruction10 pool a,rfl,?_,?_,?_,?_,?_⟩
+  · change Execution21.call _ _ _ _ _ _ _ = _
+    dsimp only [WitnessRoot10]
+    rw [wire]
+  · simpa only [wire] using And.intro copyRow amountRow
+  · rw [← laneSame]
+    exact write_joint10 _ _ _ _ _
+  · rw [← appendSame]
+    exact write_joint10 _ _ _ _ _
+  · rw [← appendSame]
+    exact write_joint10 _ _ _ _ _
+
+#print axioms sites_joint10
+
 #print axioms chosen_sites10
 #print axioms chosen_wire10
 #print axioms amount_from_data10
