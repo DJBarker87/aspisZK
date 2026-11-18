@@ -20,12 +20,8 @@ open aspis_statement.pool_v1.incremental_merkle
       ⦃ fun r => ∃ root, r = .Ok root ∧ CanonicalWords11 root ⦄ := by
   unfold IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level
   unfold aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
-  step*
-  apply spec_bind (node_index empty level he (by scalar_tac))
-  intro node hc
-  apply spec_bind (reconstruct_loop ⟨level,20#usize⟩ tree.next_leaf_index tree.frontier empty node rfl hl hf he hc)
-  intro root hr
-  exact ⟨root,rfl,hr⟩
+  step* [reconstruct_loop]
+  exact ⟨_,rfl,by assumption⟩
 
 #print axioms capacity3
 #print axioms reconstruct3
