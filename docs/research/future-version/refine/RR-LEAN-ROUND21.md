@@ -7380,3 +7380,14 @@ Round 95 ONE deliverable:
 - the same-instance branch routed as VACUOUS;
 - the unmatched-root theorem: unmatched implies OutsideAt2 OR ReuseAt OR DuplicateHonestLeaf OR Coll.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 95: unmatched-root route CLOSED (zk-11, 18 November 2026)
+
+Accepted. 6/6 clean in X20; 19 axiom audits.
+- InstancePerCall is installed, with a violator. The JOINT height-18 satisfier is re-proved with it, so the standard is kept.
+- The same-instance branch is vacuous.
+- unmatched_root / unmatched_root_events (AspisRR95UnmatchedRoot.lean:24,122): at every actual pre-verifier non-honest ROOT-BEARING query cut, an unmatched accepted root implies OutsideAt2, or ReuseAt at an authenticated opening, or DuplicateHonestLeaf, or Coll. No new event.
+- The strengthened W-INSTANCE-OWNERSHIP and the wallet-conformant k = 1 are recorded.
+Last piece of obligation 8: the selector and prior-cut coverage. InstancePerCall SIMPLIFIES this. A matched root (published before f) belongs to exactly ONE honest call, and that call completed before f. All of that instance's revealed positions therefore lie in beforeCalls at f, so the prior-cut and terminal inventories of the SELECTED instance coincide. That resolves round 72's later_inventory diagnostic for honest-conformant runs.
+Round 96 ONE deliverable: the pre-answer selector (from the query input's root, matched to the single honest call that published it before f), Available' at f for all 22 accepted openings (via the inventory equality above), and the obligation-8 theorem in the kernel-facing form of round 78's record: rawChoice q ⊆ Round73.opened f (id, kind), with paid count Q_H + Q_S + 1. That CLOSES obligation 8.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
