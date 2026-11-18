@@ -65,15 +65,15 @@ theorem entry_joint10 (a : Fin 8 → solana_account_info.AccountInfo)
     AspisContracts.EntryLamports lamports (EntrySlice10 a) root ∧
     AspisContracts.EntryOwner (EntrySlice10 a) root := by
   dsimp only
-  have at := entry_state_at10 a unique cells lamports base
+  have atEntry := entry_state_at10 a unique cells lamports base
   refine ⟨?_,?_,?_⟩
   all_goals intro i x member; obtain ⟨j,rfl⟩ := entry_selected10 a i x member
   · change cells (a j).data = _
-    rw [at j]; rfl
+    rw [atEntry j]; rfl
   · change lamports (a j).lamports = _
-    rw [at j]; rfl
+    rw [atEntry j]; rfl
   · change (EntryState10 a cells lamports base (a j).key).copied_owner = _
-    rw [at j]; rfl
+    rw [atEntry j]; rfl
 
 /-- Explicit successful SDK metadata observations suffice for the S2 row.
 They are not assumptions about a second execution or a second snapshot. -/
@@ -110,7 +110,7 @@ theorem write_joint10 (a : solana_account_info.AccountInfo) (start stop : Usize)
     (before : PhysicalAccountState) :
     WriteAt10 a start stop bytes before (Splice10 a start stop bytes before) := by
   intro ordered sized fits _
-  have length := (before a.key).copied_data.deref.hmax
+  have length := (before a.key).copied_data.deref.property
   have bounded : ((before a.key).copied_data.deref.val.take start.val ++ bytes.val ++
       (before a.key).copied_data.deref.val.drop stop.val).length ≤ Usize.max := by
     simp only [List.length_append,List.length_take,List.length_drop]
@@ -154,7 +154,9 @@ theorem copy_joint10 (a : Fin 8 → solana_account_info.AccountInfo)
   have es := Result.ok_injective (srcAt.symm.trans (slice_widths10 a).2.2.2.1)
   have et := Result.ok_injective (dstAt.symm.trans (slice_widths10 a).2.2.2.2)
   subst src; subst dst
-  rw [← ev,← ed]
+  change v = v' at ev
+  change d = d' at ed
+  subst v'; subst d'
   exact ⟨source,vault⟩
 
 /-- A real transfer has a physical source debit as well as a destination
@@ -167,6 +169,7 @@ theorem token_joint10 (a : Fin 8 → solana_account_info.AccountInfo)
     let c := balanceState3 base token (a 4).key (a 6).key 2#u8 1#u8
     let child := transferCall3 ix (SettlementSlice10 a) b c
     AspisContracts.SPL_LEGACY_EXEC21.amountEffectAt token [child] 0 ix (SettlementSlice10 a) child := by
+  dsimp only
   intro _ _ key _
   exact ⟨_,transfer_one_decodes2 token (a 4).key mint (a 6).key authority,
     small_transfer_effect3 base token (a 4).key (a 6).key distinct
@@ -196,7 +199,7 @@ theorem prepare_existing10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (header : history.RootPageHeaderV1) (rent : solana_rent.Rent) (runtime : R) :
     pair_forest.prepare_deposit_writable_page_v1 inst pool (EntrySlice10 a) (a 1) (a 2)
       (.ExistingSamePage header) rent runtime = .ok (.Ok (2#usize,none),runtime) := by
-  rfl
+  simp [pair_forest.prepare_deposit_writable_page_v1,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
 
 /-- Exact emitted sub-results sufficient to discharge the still-unproved
 handler equation. This is source sequencing, not a Layer 1 theorem. -/
@@ -221,7 +224,18 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX]
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
-  simp only [lane,page,bind_ok,select,planOk,prepare_existing10,settle,writes]
+  simp only [lane,page,bind_ok,select]
+  dsimp only
+  rw [planOk]
+  simp only [bind_ok]
+  rw [prepare_existing10]
+  simp only [bind_ok]
+  dsimp only
+  rw [settle]
+  simp only [bind_ok]
+  dsimp only
+  rw [writes]
+  simp only [bind_ok]
 
 #print axioms source_sites_unique10
 #print axioms prepare_existing10
