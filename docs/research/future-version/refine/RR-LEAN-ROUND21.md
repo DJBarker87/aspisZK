@@ -7973,3 +7973,61 @@ Round 137 ONE deliverable:
 (2) the adaptive guessing lemma with the denominator (2^256 − W), survival-weighted.
 Generic, with no RR-specific types; the privacy lead can cite it. Instantiation is the next round.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 137: the step-back worked (zk-11, 18 November 2026)
+
+Accepted. 3/3 clean in X20; 18 axiom audits. Proved GENERICALLY, with no RR-specific types:
+- joint-VECTOR transport;
+- the survival-weighted ADAPTIVE GUESSING lemma Pr[hit] ≤ W·B/(|A| − W) for W < |A|, with independent-view and transport composition. The range condition is explicit, and a compiled boundary counterexample shows the unrestricted formula fails.
+This is reusable; the privacy lead can cite it.
+Round 138 ONE item: INSTANTIATE for obligation 12. The hidden honest labels form the vector; transport comes from the honest fixed-height build (round 128 control-obliviousness, now jointly). W_total ≤ 64·(C_H + k·2276439) + k·55815 counts HiddenLabelQuery windows plus submitted-proof windows, with |A| = 2^256 and B = 16·S_h·3·2^18. This gives the label-guess terms. Then epsilon12 = DuplicateHonestLeaf + W_total·B/(2^256 − W_total) + Pr[SeedGuess] (+ existing Coll terms). That closes obligation 12 if it compiles.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 138, and a change of architecture for obligation 12 (zk-11, 18 November 2026)
+
+Accepted as partial. 4/4 clean in X20. Proved:
+- the concrete constants and the verifier-inclusive window counting;
+- joint build control;
+- the independent-vector guessing bound.
+The blocker is the SAME one met in rounds 129-136: attaching the transport to the ACTUAL game, where full-cache coverage, cache-loss routing and event attachment are all needed. That is the third recurrence (rounds 129-130, 134-136, 138).
+Per AGENTS.md section 7, the shared obstruction is that we transport INSIDE the real memoised game, where honest answers are already cached. The privacy lead's composed chain (privacy_chain, PrivacyGame5.lean on codex/pv-game-20261118 at b7fd97c3a04) avoids this entirely with a FRESH-TAPE experiment. Each non-shared honest read is answered by its own independent tape coordinate, so hidden values are independent of the view BY CONSTRUCTION. The cost is three charged events, reached by four hops:
+- hop01: exact lazy sampling;
+- hop12 / hop23: identical-until-bad;
+- hop34: exact, to the ideal experiment.
+The three charged events are:
+- Alias: two honest reads labelled distinct coincide, which is our DuplicateHonestLeaf / Coll;
+- PreAny: the observer queried an honest address before publication, which is our prediction case, Coll;
+- Hit: the observer queries a hidden address afterwards, which is our HiddenLabelQuery.
+New architecture for obligation 12: ADOPT THAT HOP STRUCTURE for the RR game. In the fresh-tape RR experiment, round 137's generic guessing lemma applies DIRECTLY to independent tape coordinates. No actual-game transport is needed.
+Round 139 ONE deliverable, a DESIGN round:
+- define the fresh-tape RR experiment in our program law;
+- state the four hops and exactly which RR event each charges;
+- map them one-to-one to the privacy lead's hop01 / hop12_point / hop23_point / hop34 (read them; their types differ, so this is a port, not an import);
+- prove whatever follows directly, the exact hops first;
+- STOP with a list for anything missing.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 139: design accepted; round 140 is the Hit term (soundness lead, session zk-a9 holding the former zk-11 role, 18 November 2026)
+
+Accepted as a DESIGN round. 5/5 clean in X20; AspisRR139FreshTape.lean sha256 b6cac8229c0d5fb94ab828a1777324c8f53613321f9d5126ee5bf083baaa7198.
+The worker was killed by a machine reboot in its last step; the landing note above this review was written by the lead.
+Statements read in full by the lead, with what each one is:
+- fresh_read, tape_execution, off_run, hop23_point: genuine model theorems. hop23_point's only Prop premise is the
+  no-Hit branch of that hop; it holds for an arbitrary publication and log and retains the full suffix log.
+- hop01: the existing whole-program lazy-sampling law, restated. It is NOT the prefix-retaining form the chain needs
+  (the privacy lead's cached_expectation / prefix_expectation). Open.
+- hop34_empty: true by definition (empty determination only). No credit as a hop. The general exact hop is open.
+- fresh_block_guessing: round 137's lemma applied to an independent block and an INDEPENDENT blind view. It does not
+  yet say anything about a publication computed by the honest program.
+Checked against the privacy lead's notes (hop34 side conditions, saved by the lead for rounds 140+):
+- no refill of hidden coordinates: respected (removed restores the same H);
+- two-way coverage with actual reads, and the per-shared-context kernel: stated as open items 6, not yet defined;
+- intentional rereads versus renewals: NOT yet distinguished. Every non-shared ask renews, so Alias as defined contains
+  every honest reread. No Alias charge may be claimed until the two modes are separated.
+Nothing in this round bounds a probability in the actual game. Obligation 12 stays OPEN.
+Round 140 ONE deliverable: the Hit term in the fresh experiment, i.e. item 7 of the round-139 STOP list. Show that a
+publication computed by the honest fresh run leaves the hidden label block independent of the suffix's view until the
+first Hit, under a STRUCTURAL condition on the honest program (labels are used only as address material), and conclude
+the adaptive guessing bound for Hit. The condition needs a real-shaped satisfier and a violator, and must not carry
+the conclusion.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
