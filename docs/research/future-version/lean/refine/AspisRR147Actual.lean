@@ -26,8 +26,9 @@ private theorem fold_none (log : List (I × A)) (own : Table I A) (i : I) :
   | cons x xs ih =>
     rw [show Round142.replay own (x::xs) = Round142.replay (put own x.1 x.2) xs from rfl,ih]
     by_cases h : i = x.1
-    · subst i; simp only [put,ite_true,Option.some_ne_none,false_iff]
-      intro h; exact h x.2 (by simp)
+    · subst i
+      have no : ¬(∀ a : A, (x.1,a) ∉ x::xs) := fun h => h x.2 (by simp)
+      simp [put,no]
     · have ne : ∀ a : A, (i,a) ≠ x := fun a e => h (congrArg Prod.fst e)
       simp [put,h,ne]
 
@@ -72,7 +73,7 @@ theorem prefix_oracle (S : I → Prop) (H : I → A) (u : Nat → A)
     have e := Round143.eager_replay H pre (fun _ => none)
     have ev := Round143.eager_eval H pre (fun _ => none)
     have empty : complete (fun _ : I => (none : Option A)) H = H := by rfl
-    simpa only [e,ev,empty] using h
+    simpa only [e,ev,empty,Round142.replay,Round139.cache,D] using h
   have absent := Round146.Core.prefix_untouched S H D u (Round146.emptyCode p)
     (fun _ => none) 0 (by simp) np
   funext i
@@ -117,28 +118,31 @@ theorem cached_hidden_le (S : I → Prop) (H : I → A) (u : Nat → A)
       (eval H pre,run S H u p,eval (complete (freshCache S (run S H u p).1) H)
         (post (run S H u p).2 (eval H pre).2)) := by
     simp only [Round146.freshGame,Round146.Core.freshGame,fd]
-    change (eval H pre,run S H u p,eval _ _) = _
+    change (eval H pre,run S H u p,eval
+      (fun i => if Round139.cache (eval H pre).1 i = none then
+        complete (freshCache S (run S H u p).1) H i
+        else (Round139.cache (eval H pre).1 i).getD (H i))
+      (post (run S H u p).2 (eval H pre).2)) = _
     rw [oracle]
   rw [fg]
   have first := first_touch_hit_alias S H det p cov u (post (run S H u p).2 (eval H pre).2)
-  rcases first with same | hit | ha
-  · unfold Round146.score Round146.Core.score HiddenEvent
-    simp only [bad,ite_false,add_zero]
-    by_cases h : Hit S det H (run S H u p) (post (run S H u p).2 (eval H pre).2)
-    · simp only [h,ite_true]; split_ifs <;> norm_num
-    · have off : ¬HiddenEvent S det (eval H pre,run S H u p,
-          eval (complete (freshCache S (run S H u p).1) H)
-            (post (run S H u p).2 (eval H pre).2)) := by
-        simpa only [HiddenEvent,same,Hit,Round141.touched_log] using h
-      simpa only [HiddenEvent] using (show
-        (if HiddenEvent S det (eval H pre,run S H u p,
-          eval (complete (freshCache S (run S H u p).1) H)
-            (post (run S H u p).2 (eval H pre).2)) then (1:ℚ) else 0) ≤
-          (if Hit S det H (run S H u p) (post (run S H u p).2 (eval H pre).2) then 1 else 0)
-        from by simp [off,h])
-  · simp only [Hit] at hit
-    simp [Round146.score,Round146.Core.score,hit,bad]
-  · exact False.elim (na ha)
+  have incl : HiddenEvent S det (eval H pre,run S H u p,
+      eval (complete (freshCache S (run S H u p).1) H)
+        (post (run S H u p).2 (eval H pre).2)) →
+      Hit S det H (run S H u p) (post (run S H u p).2 (eval H pre).2) := by
+    intro he
+    rcases first with same | hit | ha
+    · rw [Hit,Round141.touched_log]
+      simpa only [HiddenEvent,same] using he
+    · exact hit
+    · exact False.elim (na ha)
+  unfold Round146.score Round146.Core.score
+  simp only [bad,ite_false,add_zero]
+  split_ifs with he ht
+  · exact le_refl _
+  · exact False.elim (ht (incl he))
+  · norm_num
+  · exact le_refl _
 
 private theorem avg_mono {X : Type} [Fintype X] (f g : X → ℚ)
     (h : ∀ x, f x ≤ g x) : mean f ≤ mean g := by
