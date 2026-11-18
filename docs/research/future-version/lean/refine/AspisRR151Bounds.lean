@@ -87,4 +87,68 @@ theorem actual_hidden_bound
   rw [law] at hb
   exact transfer.trans (add_le_add hb (le_refl _))
 
+/-- B₁ and B₂ bound only the actual inventory. They may be chosen as
+maximumInventory over (rest,sample); no cap on an extension off its class. -/
+theorem actual_hidden_two_kind_bound
+    {J₁ J₂ : Type} [Fintype J₁] [Fintype J₂] [DecidableEq J₁] [DecidableEq J₂]
+    (S : I → Prop) (default : A) (n P B₁ B₂ W₁ W₂ : Nat)
+    (pre : Program I A R) (p : (C → K) → Round146.Code I A O)
+    (post : Option O → R → Program I A Z) (det : Option O → I → Option A)
+    (e : (X × ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j)) ≃ Round149.Space I A C K n)
+    (H : X → I → A) (g : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → L)
+    (actual : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Finset (J₁ ⊕ J₂))
+    (ext : X → L → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Finset (J₁ ⊕ J₂))
+    (coins : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Set C)
+    (slots : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Set Nat)
+    (windows : (j : J₁ ⊕ J₂) → I → List (Alphabet A K J₁ J₂ j))
+    (cert : PathCertificate S default n P pre p post det e H g actual ext coins slots windows (widths W₁ W₂))
+    (cap₁ : ∀ x u, leftCount (actual x u) ≤ B₁)
+    (cap₂ : ∀ x u, rightCount (actual x u) ≤ B₂)
+    (range₁ : W₁ < Fintype.card A) (range₂ : W₂ < Fintype.card K) :
+    mean (fun c : C → K => mean (fun h : I → A =>
+      Round146.score (HiddenEvent S det) (Round146.actual h pre (p c) post))) ≤
+      (P:ℚ)*((W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ))) +
+      Round149.mass (fun q : Round149.Space I A C K n =>
+        Round146.Bad S q.2.1 (Round141.extend default q.2.2) pre (p q.1)) := by
+  exact actual_hidden_bound S default n P pre p post det e H g actual ext coins slots windows
+    (widths W₁ W₂) cert _
+    (add_nonneg (div_nonneg (by positivity) (sub_nonneg.mpr (by exact_mod_cast range₁.le)))
+      (div_nonneg (by positivity) (sub_nonneg.mpr (by exact_mod_cast range₂.le))))
+    (fun x u => inventory_two (actual x u) B₁ B₂ W₁ W₂ (cap₁ x u) (cap₂ x u) range₁ range₂)
+
+/-- Every term explicit, with P on Hit only and one Alias-or-PreAny union.
+The addressing certificate is evaluated on exactly the same original law. -/
+theorem composed_hidden_two_kind_bound
+    {PA QA PK QK : Type} [Fintype PA] [Fintype QA] [Fintype PK] [Fintype QK]
+    {J₁ J₂ : Type} [Fintype J₁] [Fintype J₂] [DecidableEq J₁] [DecidableEq J₂]
+    (S : I → Prop) (default : A) (n P B₁ B₂ W₁ W₂ : Nat)
+    (pre : Program I A R) (p : (C → K) → Round146.Code I A O)
+    (post : Option O → R → Program I A Z) (det : Option O → I → Option A)
+    (e : (X × ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j)) ≃ Round149.Space I A C K n)
+    (H : X → I → A) (g : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → L)
+    (actual : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Finset (J₁ ⊕ J₂))
+    (ext : X → L → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Finset (J₁ ⊕ J₂))
+    (coins : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Set C)
+    (slots : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Set Nat)
+    (windows : (j : J₁ ⊕ J₂) → I → List (Alphabet A K J₁ J₂ j))
+    (cert : PathCertificate S default n P pre p post det e H g actual ext coins slots windows (widths W₁ W₂))
+    (cap₁ : ∀ x u, leftCount (actual x u) ≤ B₁)
+    (cap₂ : ∀ x u, rightCount (actual x u) ≤ B₂)
+    (range₁ : W₁ < Fintype.card A) (range₂ : W₂ < Fintype.card K)
+    (aa : PA → Round149.AnswerGraph I A C K n) (ap : QA → Round149.AnswerGraph I A C K n)
+    (ka : PK → Round149.CoinGraph I A C K n) (kp : QK → Round149.CoinGraph I A C K n)
+    (addressing : Round149.Addressing S default pre p aa ap ka kp) :
+    mean (fun c : C → K => mean (fun h : I → A =>
+      Round146.score (HiddenEvent S det) (Round146.actual h pre (p c) post))) ≤
+      (P:ℚ)*((W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ))) +
+      ((Fintype.card PA:ℚ)+(Fintype.card QA:ℚ))/Fintype.card A +
+      ((Fintype.card PK:ℚ)+(Fintype.card QK:ℚ))/Fintype.card K := by
+  have old := actual_hidden_two_kind_bound S default n P B₁ B₂ W₁ W₂ pre p post det e H g actual ext coins slots windows cert cap₁ cap₂ range₁ range₂
+  have bad := Round149.bad_bound S default pre p aa ap ka kp addressing
+  have result := old.trans (add_le_add (le_refl _) bad)
+  convert result using 1 <;> ring
+
+#print axioms actual_hidden_bound
+#print axioms actual_hidden_two_kind_bound
+#print axioms composed_hidden_two_kind_bound
 end AspisRR.Round151
