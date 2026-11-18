@@ -129,7 +129,8 @@ theorem two_answer_counterexample :
       (fun r => if r.2.1 = r.2.2 then (1 : ℚ) else 0) ≤
       mean (fun v : Fin 8 → Fin 2 =>
         if v 0 = v 1 then (1 : ℚ) else 0)) :=
-  law_and_counterexample () (by simp)
+  law_and_counterexample (I := Unit) (A := Fin 2) ()
+    (by simp only [Fintype.card_fin]; omega)
 
 /-- Candidate missing structural condition, stated only as a Prop.
 Not assumed by a theorem claiming the requested domination. -/
