@@ -5,7 +5,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.PoolHash3
 open Aeneas Aeneas.Std Aeneas.Std.WP AspisX2
-open AspisRefine.BorrowFix12 AspisRefine.PoolHash2
+open AspisRefine.BorrowFix12 AspisRefine.PoolHash2 AspisRefine.PoolHash1
 attribute [local instance] Classical.propDecidable
 
  theorem byte_slice_eq3 (a b : Slice U8) :
@@ -20,9 +20,9 @@ attribute [local instance] Classical.propDecidable
  theorem byte_array_eq3 {N : Usize} (a b : Array U8 N) :
     core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 a b =
       .ok (decide (a.val = b.val)) := by
-  unfold core.array.equality.PartialEqArray.eq
-  rw [byte_slice_eq3]
-  simp only [Slice.eq_iff,Array.to_slice]
+  have hs := byte_slice_eq3 (Array.to_slice a) (Array.to_slice b)
+  simpa only [core.array.equality.PartialEqArray.eq,core.slice.cmp.PartialEqSlice.eq,
+    Array.to_slice,Slice.eq_iff,Slice.length,Array.length] using hs
 
  theorem page_zero3 (n : Usize) :
     history.page_bytes_are_zero (Array.to_slice (zeroBytes3 n)) = .ok true := by
@@ -39,17 +39,19 @@ attribute [local instance] Classical.propDecidable
     have slices :
       core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice U8)
         (Array.to_slice (zeroBytes3 n)) {«end» := Usize.wrapping_sub n (1#usize)} =
-        .ok (Slice.from (List.replicate (n.val-1) (0#u8)) (by simp; have := n.hSize; omega)) ∧
+        .ok (Slice.from (List.replicate (n.val-1) (0#u8)) (by simp; have := n.hBounds; scalar_tac)) ∧
       core.slice.index.Slice.index (core.slice.index.SliceIndexRangeFromUsizeSlice U8)
         (Array.to_slice (zeroBytes3 n)) {start := 1#usize} =
-        .ok (Slice.from (List.replicate (n.val-1) (0#u8)) (by simp; have := n.hSize; omega)) := by
+        .ok (Slice.from (List.replicate (n.val-1) (0#u8)) (by simp; have := n.hBounds; scalar_tac)) := by
       apply And.intro
       all_goals simp [-List.reduceReplicate,core.slice.index.Slice.index,
         core.slice.index.SliceIndexRangeToUsizeSlice.index,
         core.slice.index.SliceIndexRangeFromUsizeSlice.index,Array.to_slice,Array.repeat,
         Slice.eq_iff,sub,show n.val - 1 ≤ n.val from by omega,show 1 ≤ n.val from hn]
+    have nonempty : (Array.to_slice (zeroBytes3 n)).length ≠ 0 := by
+      simpa only [Slice.length,Array.length_to_slice] using (show n.val ≠ 0 from by omega)
     unfold history.page_bytes_are_zero
-    simp only [core.slice.Slice.is_empty,len,hz,decide_false,bind_ok,index,
+    simp only [core.slice.Slice.is_empty,nonempty,len,decide_false,bind_ok,index,
       ite_true,lift,slices.1,slices.2,byte_slice_eq3,decide_true]
 
 #print axioms byte_slice_eq3
