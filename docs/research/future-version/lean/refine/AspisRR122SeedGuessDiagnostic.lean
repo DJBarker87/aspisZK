@@ -51,8 +51,8 @@ theorem pair_mass {N : Nat} [NeZero N] (s t : Fin N) :
   · subst t
     simp [honestPair,lazyMean,put,mean_const]
   · simp only [honestPair,lazyMean]
-    simp only [put,Ne.symm eq,if_false]
-    simpa only [Fintype.card_fin] using
+    simp only [put,Ne.symm eq,ite_false]
+    simpa [Fintype.card_fin,eq] using
       (Round101.independent_mass (A := Fin N))
 
 theorem real_mass {N : Nat} [NeZero N] :
@@ -73,7 +73,7 @@ theorem real_mass {N : Nat} [NeZero N] :
 
 theorem ideal_mass {N : Nat} [NeZero N] :
     idealMass (N := N) = 1/(N : ℚ) := by
-  simpa only [idealMass,Fintype.card_fin] using
+  simpa [idealMass,Fintype.card_fin] using
     (Round101.independent_mass (A := Fin N))
 
 /-- Strict UNCONDITIONED law separation. No posterior is used. -/
