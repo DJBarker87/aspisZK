@@ -882,3 +882,15 @@ unconditional B conjunction, C teeth, D physical induction and final E audit,
 in that order. The release target is unchanged.
 
 Status: target not yet established.
+
+
+Round-4 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+at `f088d20e687` exited **0** in 0.74 s.
+[LANDING.json](BORROW-FIX-ROUND4-20261118-evidence/LANDING.json) retains exact
+revisions, script SHA256 and output. Two of two committed Lean sources have
+exact-source clean X21 receipts. No unsound constructs, raised limits,
+oversized blobs, attribution or successful incomplete-proof entries were
+found. The sole modified pre-round file is this explicitly requested append.
+The successful statement compile is NOT counted as a solvency theorem.
+Subsequent changes add only this landing receipt/record; no Lean or dependency
+source changed, so no compile or landing review was repeated.
