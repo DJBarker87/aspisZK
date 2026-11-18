@@ -1,5 +1,5 @@
 import AspisRR103Decoder
-import AspisRR98CutOrigins
+import AspisRR98CandidateDecoder
 
 set_option autoImplicit false
 noncomputable section
