@@ -7619,3 +7619,18 @@ Status: target not yet established. Redirect resistance of observed proofs: not 
 Accepted. 3/3 clean in X20. Step 1 of 3 of the sum is done. accepted_E_prime_inclusion (AspisRR113Inclusion.lean:80) defines the chronological E'_j, keeping the full chain receipts, all-eight freshness, the budget, no-Collision and scanner containment. NO new premise.
 Round 114 ONE deliverable, step 2: the PER-INDEX conditional bound E[1{E'_j}] ≤ E[1{Eligible'(j) ∧ paid-or-final(j)}]·kernel(k). It uses round 104's chronological disintegration at j and round 102's earliestQ22_coverage applied at the prefix. kernel(k) = C(264k,22)/C(262144,22), with k bounding Round71.k for the selected owner at j.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 114: replace the suffix-dependent gate (zk-11, 18 November 2026)
+
+Accepted as partial. 1/1 clean in X20. The fixed-prefix bounds compile. The obstacle is that "j is the final verifier slot" (finalIndex) depends on the SUFFIX, so it cannot be factored through the disintegration at j. No independence premise was added, which is correct.
+Fix: use a PREFIX-DETERMINED gate. The ORIGIN of read j is known when the read is issued: adversary, sampler, verifier or simulator.
+- Replace "paid-or-final(j)" with "origin(j) ∈ {adversary, sampler, verifier}". Simulator and honest first definitions are already excluded by round 77, which gives queried or Coll.
+- Pointwise count. At most Q_H indices have adversary origin and at most Q_S have sampler origin. Verifier-origin indices satisfying Eligible' number at most 1: the verifier checks ONE submission, whose Q22 chain has one earliest-defined block, and every other block of that chain is no longer fresh after it, so it fails Eligible'.
+- Re-prove round 113's inclusion with the new gate. That is immediate: paid means adversary or sampler origin, and the final slot means verifier origin.
+Round 115 ONE deliverable:
+- the new gate;
+- the inclusion with it;
+- the per-index conditional bound E[1{E''_j}] ≤ E[1{Eligible'(j) ∧ origin-gate(j)}]·kernel(k), now prefix-determined;
+- the pointwise count ≤ Q_H + Q_S + 1, and the SUM.
+That CLOSES obligation 9. If one round is not enough, deliver the gate, inclusion and per-index bound, and leave the sum for round 116.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
