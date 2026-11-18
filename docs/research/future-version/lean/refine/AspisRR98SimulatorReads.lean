@@ -31,6 +31,7 @@ theorem simInputs_seq (H : Bytes → State) (T : Trace SRun O) (k : O → Trace 
 
 theorem dataCalls_seq (H : Bytes → State) (T : Trace SRun O) (k : O → Trace SRun R) :
     dataCalls H (seq T k) = dataCalls H T ++ dataCalls H (k (run H T).2.1) := by
+  unfold dataCalls
   rw [← Round57.calls_scan,Round57.scan_seq,Round57.calls_append,
     Round57.calls_scan,Round57.calls_scan]
 
@@ -50,7 +51,11 @@ theorem simInputs_lift (H : Bytes → State) (origin : VisitTrace.Origin) (P : P
       if origin = .simulator then (eval H P).1.map Prod.fst else [] := by
   induction P with
   | done o => simp [simInputs,VisitTrace.lift,eval]
-  | ask a next ih => by_cases hs : origin = .simulator <;> simp [simInputs,VisitTrace.lift,eval,hs,ih]
+  | ask a next ih =>
+    by_cases hs : origin = .simulator
+    · subst origin
+      simpa [simInputs,VisitTrace.lift,eval] using congrArg (List.cons a) (ih (H a))
+    · simp [simInputs,VisitTrace.lift,eval,hs,ih]
 
 theorem simCovered_other_lift (H : Bytes → State) (origin : VisitTrace.Origin)
     (P : Program Bytes State O) (different : origin ≠ .simulator) :
@@ -59,7 +64,7 @@ theorem simCovered_other_lift (H : Bytes → State) (origin : VisitTrace.Origin)
   rw [simInputs_lift,if_neg different] at mem
   cases mem
 
-theorem simCovered_invoke {Seed : Type} (H : Bytes → State) (n c : Nat)
+theorem simCovered_invoke (H : Bytes → State) (n c : Nat)
     (code : Fin n → Public → History → Program Bytes State (JointCall SRun))
     (provider : ChronologicalProviderFixed n c code) (seed : Fin n) (x : Public) (h : History)
     (agree : TableAgrees H h.table) (k : Reply → History → Trace SRun O)
@@ -76,7 +81,7 @@ theorem simCovered_invoke {Seed : Type} (H : Bytes → State) (n c : Nat)
   have runLift := congrArg Prod.snd (run_projection H (VisitTrace.lift (Tape := SRun) .simulator (track (code seed x h) h)))
   simp only [erase_lift,track_eval] at runLift
   have output : (run H (VisitTrace.lift (Tape := SRun) .simulator (track (code seed x h) h))).2.1 =
-      (eval H (track (code seed x h) h)).2 := congrArg Prod.fst runLift
+      (eval H (track (code seed x h) h)).2 := by simpa only [track_eval] using runLift
   rw [output,track_eval] at mem ⊢
   rcases List.mem_append.mp mem with read | rest
   · refine ⟨x,h,(eval H (code seed x h)).2,List.mem_append_right _ ?_,?_⟩
@@ -85,7 +90,7 @@ theorem simCovered_invoke {Seed : Type} (H : Bytes → State) (n c : Nat)
   · obtain ⟨y,hh,call,member,read⟩ := tail _ _ good a rest
     exact ⟨y,hh,call,List.mem_append_right _ (by simpa [dataCalls,run] using List.mem_cons_of_mem _ member),read⟩
 
-theorem simCovered_game {Seed : Type} (H : Bytes → State) (n c : Nat)
+theorem simCovered_game (H : Bytes → State) (n c : Nat)
     (sample : Nat → Fin n → Program Bytes State Public)
     (code : Fin n → Public → History → Program Bytes State (JointCall SRun))
     (provider : ChronologicalProviderFixed n c code) (nc pc : Nat → Fin n) (adv : Adversary)
@@ -94,7 +99,8 @@ theorem simCovered_game {Seed : Type} (H : Bytes → State) (n c : Nat)
   induction adv generalizing j xs hs q h with
   | output f => intro a mem; cases mem
   | hash a k ih =>
-    exact ih (H a) j xs hs (q+1) _ (agrees_put H h.table agree a)
+    simpa only [VisitTrace.game,SimCovered,simInputs,run,reduceCtorEq,ite_false] using
+      ih (H a) j xs hs (q+1) _ (agrees_put H h.table agree a)
   | prove x w k ih =>
     by_cases rel : LiteralProtocol.relation x w
     · rw [VisitTrace.game,if_pos rel]
@@ -108,7 +114,7 @@ theorem simCovered_game {Seed : Type} (H : Bytes → State) (n c : Nat)
     apply simCovered_seq H _ _ (simCovered_other_lift H .sampler _ (by decide))
     have good := track_agrees H (sample i (nc j)) h agree
     rw [track_eval] at good
-    have output := congrArg (fun z => z.2.1) (run_projection H (VisitTrace.lift (Tape := SRun) .sampler (track (sample i (nc j)) h)))
+    have output := congrArg Prod.snd (run_projection H (VisitTrace.lift (Tape := SRun) .sampler (track (sample i (nc j)) h)))
     simp only [erase_lift,track_eval] at output
     rw [output]
     apply simCovered_invoke H n c code provider (pc j) _ _ good
