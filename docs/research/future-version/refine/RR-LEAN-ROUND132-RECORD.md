@@ -173,3 +173,11 @@ Status: target not yet established.
 Final integration fetch and merge exit0 at e71c7be92dd (origin/future-version
 State/owner changes only). No new Round132 source or dependency changed;
 final successful compile evidence is reused, not rerun unchanged.
+
+Inherited lead commit8a8e72d1116 records the compression work unit in
+RR-LEAN-ROUND21.md. Round132 did not edit that file. Campaign query budgets
+are not silently reinterpreted: this round proves direct W_H/C_H accounting
+and a per-query at-least-one-compression lemma; no campaign Q replacement
+or endpoint claim is made. Landing review exit0: RR-LEAN-ROUND132-LANDING.json,
+4/4 final exact hashes clean in X20; all flagged non-additive paths explained
+in the master append. Review is tool evidence, not semantic closure.
