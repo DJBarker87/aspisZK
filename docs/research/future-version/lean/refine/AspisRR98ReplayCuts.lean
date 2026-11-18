@@ -34,10 +34,13 @@ theorem cuts_run_eq (H K : Bytes → State) (T : Trace SRun O)
     rw [ih (K a) rest]
   | visit x h c next ih =>
     have rest : run H next = run K next := by
-      apply Prod.ext (congrArg Prod.fst same)
-      apply Prod.ext (congrArg (fun z => z.2.1) same)
-      apply Prod.ext (congrArg (fun z => z.2.2.1) same)
-      simpa only [run,List.tail_cons] using congrArg (fun z => z.2.2.2.tail) same
+      apply Prod.ext
+      · simpa only [run] using congrArg Prod.fst same
+      · apply Prod.ext
+        · simpa only [run] using congrArg (fun z => z.2.1) same
+        · apply Prod.ext
+          · simpa only [run] using congrArg (fun z => z.2.2.1) same
+          · simpa only [run,List.tail_cons] using congrArg (fun z => z.2.2.2.tail) same
     have logs := congrArg Prod.fst rest
     simp only [Round72.cuts,logs]
     exact ih rest log _
