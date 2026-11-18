@@ -293,9 +293,8 @@ theorem sites_joint10 (pool token : solana_pubkey.Pubkey)
   dsimp only at wire laneSame appendSame
   refine ⟨b,c,w1,w2,w3,.atom b c,[(a 5).key],EntryInstruction10 pool a,rfl,?_,?_,?_,?_,?_⟩
   · change Execution21.call _ _ _ _ _ _ _ = _
-    dsimp only [WitnessRoot10]
     rw [wire]
-  · simpa only [wire] using And.intro copyRow amountRow
+  · simpa only [child,ix,wire] using And.intro copyRow amountRow
   · rw [← laneSame]
     exact write_joint10 _ _ _ _ _
   · rw [← appendSame]
@@ -304,6 +303,112 @@ theorem sites_joint10 (pool token : solana_pubkey.Pubkey)
     exact write_joint10 _ _ _ _ _
 
 #print axioms sites_joint10
+
+
+/-- Joint satisfier of EVERY antecedent except the emitted handler equation.
+The AccountInfos, their opaque handles and SDK successes are SUPPLIED. None
+of these successes is inferred from a physical model or from another run.
+The metadata observations range over the eight actual entry accounts. -/
+theorem one_execution_satisfier_except_handler10
+    (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : PoolCellLamports)
+    (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
+    (sourceHead vaultHead : Array U8 64#usize)
+    (laneHeader : Array U8 88#usize) (laneTail : Array U8 672#usize)
+    (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize)
+    (fixed : Fixed10) (programsDifferent : pool ≠ token)
+    (unique : Function.Injective (fun i => (a i).key))
+    (laneOwner : (a 1).owner = pool) (pageOwner : (a 2).owner = pool)
+    (vaultOwner : (a 6).owner = token)
+    (carried : AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cells)
+    (cloneRow : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
+    (sourceGuard vaultGuard laneGuard : core.cell.Ref (Slice U8))
+    (sourceRelease vaultRelease laneRelease :
+      core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit)
+    (sourceBorrow : solana_account_info.AccountInfo.try_borrow_data (a 4) = .ok (.Ok sourceGuard,sourceRelease))
+    (sourceRead : core.cell.Ref.Insts.CoreOpsDerefDeref.deref sourceGuard =
+      .ok (TokenImage10 base token sourceHead 1#u8).copied_data.deref)
+    (vaultBorrow : solana_account_info.AccountInfo.try_borrow_data (a 6) = .ok (.Ok vaultGuard,vaultRelease))
+    (vaultRead : core.cell.Ref.Insts.CoreOpsDerefDeref.deref vaultGuard =
+      .ok (TokenImage10 base token vaultHead 0#u8).copied_data.deref)
+    (laneBorrow : solana_account_info.AccountInfo.try_borrow_data (a 1) = .ok (.Ok laneGuard,laneRelease))
+    (laneRead : core.cell.Ref.Insts.CoreOpsDerefDeref.deref laneGuard = .ok (LaneCounter10 laneHeader laneTail))
+    (lengths : ∀ j, solana_account_info.AccountInfo.data_len (a j) = .ok (Slice.len (cells (a j).data)))
+    (empty : ∀ j, solana_account_info.AccountInfo.data_is_empty (a j) = .ok (decide ((cells (a j).data).val = [])))
+    (balances : ∀ j, solana_account_info.AccountInfo.impl.lamports (a j) = .ok (lamports (a j).lamports))
+    (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
+    (heightSdk : processor.runtime_stack_height_v1 = .ok (1#usize))
+    (topSdk : solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok (1#usize))
+    (back4 back3 back6 back5 back7 : solana_account_info.AccountInfo → Unit)
+    (clone4 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 4) = .ok (a 4,back4))
+    (clone3 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 3) = .ok (a 3,back3))
+    (clone6 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 6) = .ok (a 6,back6))
+    (clone5 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 5) = .ok (a 5,back5))
+    (clone7 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 7) = .ok (a 7,back7))
+    (copySdk : account_write.invoke_copy_two_v1 (Chosen10 pool token a lane pageRoot).1
+      (SettlementSlice10 a) 0#usize 2#usize = .ok (.Ok
+        (SourceCopy10 token a cells lamports base sourceHead,VaultCopy10 token a cells lamports base vaultHead)))
+    (writeLane : account_write.write_account_data_v1 (a 1) 0#usize 768#usize
+      (Array.to_slice (Chosen10 pool token a lane pageRoot).2.1) = .ok (.Ok ()))
+    (writeRoot : account_write.write_account_data_v1 (a 2)
+      (Chosen10 pool token a lane pageRoot).2.2.root_start (Chosen10 pool token a lane pageRoot).2.2.root_end
+      (Array.to_slice (Chosen10 pool token a lane pageRoot).2.2.root_bytes) = .ok (.Ok ()))
+    (writeFilled : account_write.write_account_data_v1 (a 2)
+      (Chosen10 pool token a lane pageRoot).2.2.filled_start (Chosen10 pool token a lane pageRoot).2.2.filled_end
+      (Array.to_slice (Chosen10 pool token a lane pageRoot).2.2.filled_bytes) = .ok (.Ok ())) :
+    let root := WitnessRoot10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot
+    HypothesesExceptHandler10 pool token a cells lamports root ∧
+    WriteSuccesses10 pool token a lane pageRoot ∧
+    (∃ back, vault.exact_transfer_account_infos_v1 (TokenSlice10 a) =
+      .ok (.Ok (Array.make 5#usize [a 4,a 3,a 6,a 5,a 7]),back)) ∧
+    (EntrySlice10 a).val.length = 8 ∧ (SettlementSlice10 a).val.length = 5 ∧
+    vaultAmount1 (root.pre (a 6).key) = some 0 ∧
+    vaultAmount1 (CpiAfter10 token a cells lamports base rest sourceHead vaultHead (a 6).key) = some 1 := by
+  dsimp only
+  let root := WitnessRoot10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot
+  have sourceData := entry_read10 a unique cells lamports rest carried 4 _ _ _ sourceBorrow sourceRead
+  have vaultData := entry_read10 a unique cells lamports rest carried 6 _ _ _ vaultBorrow vaultRead
+  have laneData := entry_read10 a unique cells lamports rest carried 1 _ _ _ laneBorrow laneRead
+  have sourceAmount : vaultAmount1 (EntryWorld10 a cells lamports rest (a 4).key) = some 1 :=
+    amount_from_data10 _ base token sourceHead 1#u8 sourceData
+  have vaultAmount : vaultAmount1 (EntryWorld10 a cells lamports rest (a 6).key) = some 0 :=
+    amount_from_data10 _ base token vaultHead 0#u8 vaultData
+  have samePage : SamePageEntry10 root.pre (a 1).key 1 := by
+    change SamePageEntry10 (EntryWorld10 a cells lamports rest) (a 1).key 1
+    unfold SamePageEntry10
+    rw [laneData]
+    exact ⟨(lane_counter10 laneHeader laneTail).1,(lane_counter10 laneHeader laneTail).2,
+      by norm_num,by norm_num,by norm_num⟩
+  have domain : NonNative3 token (root.pre (a 6).key) := by
+    change NonNative3 token (EntryWorld10 a cells lamports rest (a 6).key)
+    have imageDomain := (token_image_amount10 base token vaultHead 0#u8).1
+    refine ⟨?_,?_,?_,?_⟩
+    · rw [entry_world_at10 a unique cells lamports rest 6]; exact vaultOwner
+    · simpa only [vaultData] using imageDomain.2.1
+    · simpa only [vaultData] using imageDomain.2.2.1
+    · simpa only [vaultData] using imageDomain.2.2.2
+  have entryRows := entry_world_rows10 a unique cells lamports rest (EntryInstruction10 pool a)
+    (FinalAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot) _
+  have sites := sites_joint10 pool token a unique cells lamports base rest sourceHead vaultHead lane pageRoot
+    fixed.1 fixed.2.2.1 tokenId sourceAmount vaultAmount copySdk
+  have rootReached : ReachedInvocation [root] 0 (EntryInstruction10 pool a) (EntrySlice10 a) root :=
+    ⟨rfl,[],_,_,true,_,rfl⟩
+  have hypotheses : HypothesesExceptHandler10 pool token a cells lamports root := by
+    refine ⟨fixed,rfl,programsDifferent,unique,laneOwner,pageOwner,samePage,domain,carried,
+      entryRows.1,entryRows.2.1,entryRows.2.2,cloneRow,
+      metadata_joint10 a cells lamports lengths empty balances,sites,tokenId,rootReached,?_,topSdk,rfl,rfl,?_⟩
+    · intro _; exact heightSdk
+    · simp [root,WitnessRoot10,Body10,AllCallsSucceeded]
+  refine ⟨hypotheses,⟨writeLane,writeRoot,writeFilled⟩,
+    settlement_infos10 a unique fixed.1 _ _ _ _ _ clone4 clone3 clone6 clone5 clone7,
+    (slice_widths10 a).1,(slice_widths10 a).2.2.1,vaultAmount,?_⟩
+  have different : (a 6).key ≠ (a 4).key := by
+    intro h; have wrong := congrArg Fin.val (unique h); norm_num at wrong
+  simp only [CpiAfter10,CopiesPost10,if_neg different,if_pos rfl]
+  exact amount_from_data10 _ base token vaultHead 1#u8 (by
+    simp [VaultCopy10,PutData10,alloc.vec.Vec.deref,alloc.vec.Vec.val])
+
+#print axioms one_execution_satisfier_except_handler10
 
 #print axioms chosen_sites10
 #print axioms chosen_wire10
