@@ -272,8 +272,6 @@ theorem actual_bad_eq_ideal_bad {c : Nat} (address : Fin c → Bytes)
         (fun r : View Bytes State (Option O) => if r.2 = none then (1:ℚ) else 0)
       apply Eq.trans ?_ map.symm
       congr 1
-      funext r
-      by_cases h : r.2 = none <;> simp [lowerView,h]
     _ = lazyMean (aliasStopped (physical address) [] p) (fun _ => none)
         (fun r => if r.2 = none then 1 else 0) := identical_until_seedGuess _ p _
     _ = _ := by
