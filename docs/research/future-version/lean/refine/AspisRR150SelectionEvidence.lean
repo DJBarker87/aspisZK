@@ -80,20 +80,17 @@ theorem stopping_cell_masses :
     mean (fun v : Sample => if Cell actualSelect (fun _ => 0) v then (1:ℚ) else 0) = 1/64 ∧
     mean (fun v : Sample => if Cell actualSelect (fun _ => 0) v ∧ v 0 = 1 then (1:ℚ) else 0) = 0 ∧
     ¬((0:ℚ)/(1/64) = 1/4) := by
-  have eq (v : Sample) : (v = fun _ => 0) ↔ v 0 = 0 ∧ v 1 = 0 ∧ v 2 = 0 := by
-    constructor
-    · intro h; simp [h]
-    · intro h; funext j; fin_cases j
-      · exact h.1
-      · exact h.2.1
-      · exact h.2.2
   refine ⟨?_,?_,by norm_num⟩
-  · simp only [stopping_cell,eq]
-    rw [AspisGeneric.mean_vector_succ]
-    simp only [Fin.cons_zero,Fin.cons_succ]
-    conv_lhs => arg 1; ext a; rw [AspisGeneric.mean_vector_succ]
-    conv_lhs => arg 1; ext a; arg 1; ext b; rw [AspisGeneric.mean_vector_succ]
-    norm_num [mean,Fin.sum_univ_succ,Fin.cons]
+  · calc
+      _ = mean (fun v : Sample => if ∀ j, v j ∈ ({0} : Finset A) then (1:ℚ) else 0) := by
+        apply mean_congr; intro v
+        have eq : Cell actualSelect (fun _ => 0) v ↔ ∀ j, v j = 0 :=
+          ⟨fun h j => congrFun ((stopping_cell v).mp h) j,
+            fun h => (stopping_cell v).mpr (funext h)⟩
+        simp only [Finset.mem_singleton,eq]
+      _ = ((1:ℚ)/4)^3 := by
+        simpa using AspisGeneric.mean_membership ({0} : Finset A) 3
+      _ = 1/64 := by norm_num
   · have off (v : Sample) : ¬(Cell actualSelect (fun _ => 0) v ∧ v 0 = 1) := by
       rintro ⟨h,eq⟩
       have hz := congrFun ((stopping_cell v).mp h) 0
