@@ -4,6 +4,8 @@ import AspisDepositJointInterface10
 /-! Source-local observations needed by the joint satisfier. These are not
 Layer 1 physical conclusions. No old physical borrow/copy contract is used. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.BorrowFix10
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment
@@ -31,27 +33,63 @@ theorem amount_slice10 (base : account_write.AccountCopyV1)
     vault.TOKEN_ACCOUNT_AMOUNT_OFFSET,vault.TOKEN_ACCOUNT_DELEGATE_OFFSET,
     List.slice,Array.to_slice,AmountArray10,Array.make,Slice.eq_iff]
 
-/-- Mint/authority bytes stay symbolic. Successful parsing fixes the amount
-from the actual eight amount bytes, even when the earlier key SDK operations
-are opaque. Only four tiny numeral cases are normalized here. -/
-theorem parsed_image_amount10 (base : account_write.AccountCopyV1)
-    (token : solana_pubkey.Pubkey) (headBytes : Array U8 64#usize) (n : Fin 4)
-    (parsed : vault.LegacyTokenAccountV1)
-    (success : vault.parse_legacy_token_account_v1
-      (TokenImage10 base token headBytes (U8.ofNatCore n.val (by have := n.isLt; change n.val < 256; omega))).copied_data.deref =
-      .ok (.Ok parsed)) : parsed.amount.val = n.val := by
-  unfold vault.parse_legacy_token_account_v1 at success
-  rw [amount_slice10,token_array_slice10] at success
+/-- A real deposit wire shape: AS8D, version 1, no encrypted payload,
+canonical zero owner/salt field encodings, amount one. -/
+def OneData10 : Slice U8 := Slice.from
+  ([65#u8,83#u8,56#u8,68#u8,1#u8,0#u8,0#u8,0#u8] ++
+    List.replicate 32 (0#u8) ++ [1#u8,0#u8,0#u8,0#u8] ++
+    List.replicate 4 (0#u8) ++ List.replicate 32 (0#u8)) (by simp; scalar_tac)
+
+def RequestAmount10 : Array U8 4#usize := Array.make 4#usize [1#u8,0#u8,0#u8,0#u8]
+
+theorem copy_array_slice10 {N : Usize} (a : Array U8 N) :
+    core.array.TryFromArrayCopySlice.try_from N core.marker.CopyU8 (Array.to_slice a) = .ok (.Ok a) := by
+  simp [core.array.TryFromArrayCopySlice.try_from,Array.to_slice,Array.eq_iff]
+
+theorem request_amount_slice10 :
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8) OneData10
+      {start := deposit_transport.INSTRUCTION_AMOUNT_OFFSET, «end» := 44#usize} =
+      .ok (Array.to_slice RequestAmount10) := by
+  simp [core.slice.index.Slice.index,core.slice.index.SliceIndexRangeUsizeSlice,
+    core.slice.index.SliceIndexRangeUsizeSlice.index,OneData10,
+    deposit_transport.INSTRUCTION_AMOUNT_OFFSET,List.slice,
+    Array.to_slice,RequestAmount10,Array.make,Slice.eq_iff]
+
+theorem decoded_request_amount10 (request : deposit.DepositRequestV1)
+    (success : pair_forest.decode_pair_forest_deposit_instruction_v1 OneData10 = .ok (.Ok request)) :
+    request.amount = 1#u32 := by
+  unfold pair_forest.decode_pair_forest_deposit_instruction_v1
+    deposit_transport.decode_deposit_instruction_with_magic_v1 at success
+  rw [request_amount_slice10] at success
   accepted_steps success
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
-    simp_all only [Aeneas.Std.lift,Result.ok.injEq]
+    simp_all only [Aeneas.Std.lift,Result.ok.injEq,copy_array_slice10,core.result.Result.Ok.injEq]
     subst_vars
-    fin_cases n <;> rfl
+    rfl
+
+theorem loaded_amount10 (pool : solana_pubkey.Pubkey)
+    (a : Fin 8 → solana_account_info.AccountInfo) (inputs : pair_forest.DepositInputsV1)
+    (success : pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) OneData10 = .ok (.Ok inputs)) :
+    inputs.amount = 1#u32 := by
+  unfold pair_forest.load_deposit_inputs_v1 at success
+  accepted_steps success
+  all_goals
+    have he := core.result.Result.Ok.inj (Result.ok_injective success)
+    cases he
+    have observed : ∃ request : deposit.DepositRequestV1,
+        pair_forest.decode_pair_forest_deposit_instruction_v1 OneData10 = .ok (.Ok request) ∧
+        request.amount = _ := by
+      exact ⟨_,by assumption,rfl⟩
+    obtain ⟨request,decoded,same⟩ := observed
+    exact same.symm.trans (decoded_request_amount10 request decoded)
 
 #print axioms token_array_slice10
 #print axioms amount_slice10
-#print axioms parsed_image_amount10
+#print axioms copy_array_slice10
+#print axioms request_amount_slice10
+#print axioms decoded_request_amount10
+#print axioms loaded_amount10
 end AspisRefine.BorrowFix10
 end
