@@ -163,3 +163,6 @@ No unchanged compile, package replay, full regression, arithmetic gate or hash/t
 Out of scope: proving the Closed targets (POOL-HASH lane); proving any Layer 1 clause; other execution kinds; re-establishments. The relative result does not reinstate any suspended result.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND13-20261118-evidence/LANDING.json).

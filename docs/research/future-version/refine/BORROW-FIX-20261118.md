@@ -2042,3 +2042,5 @@ An independent finite check of the load assignments compiles, with exact Ref-gua
 
 No Layer 1 clause is proved. No suspension is lifted.
 Status: target not yet established.
+
+landing check exits 0.
