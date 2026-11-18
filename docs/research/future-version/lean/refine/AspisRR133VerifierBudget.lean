@@ -99,7 +99,7 @@ theorem level_bound (H : Bytes → State) (fuel : Nat) (live : Live) (nodes : By
     | cons iv rest =>
       cases rest with
       | nil =>
-        simp only [runLevel]
+        simp only [runLevel,Bool.false_eq_true,ite_false]
         split
         · exact bound_done H _
         · apply bound_ask
