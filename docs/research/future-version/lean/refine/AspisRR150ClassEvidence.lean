@@ -25,7 +25,12 @@ theorem count : (classes g).card = 2 := by
 theorem hit_mass : mean (fun v : Fin 1 → A =>
     if hits (choose (g v)) v 1 = true then (1:ℚ) else 0) = 1/2 := by
   rw [mean_vector_succ]
-  norm_num [mean,Fin.sum_univ_succ,hits,past,g,choose,Fin.exists_fin_succ]
+  change mean (fun a : A => mean (fun _ : Fin 0 → A =>
+    if a = (if a < 2 then 0 else 2) then (1:ℚ) else 0)) = 1/2
+  simp only [mean_const]
+  rw [mean]
+  simp only [Fin.sum_univ_succ]
+  norm_num
 
 /-- The same mass exceeds the P=1 formula, while the P=2 formula holds.
 This is a quantitative counterexample to dropping the class factor. -/
