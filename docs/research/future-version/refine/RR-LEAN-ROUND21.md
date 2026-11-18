@@ -7521,3 +7521,15 @@ That is the conditioning machinery of item (c).
 Still to do: (b) the actual prefix-only selector; (d) agreement of the earliest cut with the selector, and inclusion of the accepted event; (e) the sum over the paid family plus ONE final slot.
 Round 105 ONE deliverable: (b), (d) and (e) on round 104's disintegration, giving epsilonCoverage ≤ (Q_H + Q_S + 1)·C(264k,22)/C(262144,22). That closes obligation 9.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 105 (zk-11, 18 November 2026)
+
+Accepted as partial. 2/2 clean in X20. Proved:
+- the STRICT-PREFIX selection interpreter, item (b);
+- the exact attachment of round 103's earliest block/kind branch to it, the first half of (d).
+Remaining:
+- coverage for the selector's chosen branch, i.e. that its S and chain are the accepted candidate's;
+- E_i inclusion;
+- the sum over the paid family plus ONE final slot, item (e).
+Round 106 ONE deliverable: those three, closing obligation 9. If the chosen-branch coverage needs the selector to agree with round 98's decoded root and round 96's selected instance, use the existing decoder and inventory theorems. Do not re-derive them.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
