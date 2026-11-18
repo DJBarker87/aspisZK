@@ -25,7 +25,7 @@ run_cmd do
     logInfo m!"ROOT {root}"
     let names := (visit env root {}).toArray.qsort (fun a b => a.toString < b.toString)
     for n in names do
-      let ci := env.find! n
+      let some ci := env.find? n | continue
       let kind := match ci with
         | .axiomInfo _ => "OPAQUE"
         | .defnInfo _ => "BODY"
