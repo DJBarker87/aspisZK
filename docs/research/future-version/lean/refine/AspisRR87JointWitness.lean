@@ -6,6 +6,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round87
 open FS FS2 AspisV8PairedCommitment AspisR1
+open AspisV8R19.OracleResampling AspisV8R19.CausalFirstHitUnionBound
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
@@ -32,12 +33,12 @@ theorem exists_off_coll (base : Leaf) (x : Public) (h : History) (iv : State) :
   by_contra! all
   let P := realProgram base x h
   have mass := BinCombinedMerkleCollision.mass iv 78 P (real_budget base x h)
-  have one : FS.lazyMean P FS.emptyTable
-      (fun v => FS.indicator (BinCombinedMerkleCollision.Coll iv 78 v)) = 1 := by
+  have one : lazyMean P FS.emptyTable
+      (fun v => indicator (BinCombinedMerkleCollision.Coll iv 78 v)) = 1 := by
     calc
-      _ = FS.lazyMean P FS.emptyTable (fun _ => (1 : ℚ)) :=
+      _ = lazyMean P FS.emptyTable (fun _ => (1 : ℚ)) :=
         OracleProgramLawExt.lazyMean_eq_of_eval P P _ _ (fun H => by
-          simp only [FS.indicator,if_pos (all H)])
+          simp only [indicator,if_pos (all H)])
       _ = 1 := FS.lazyMean_const P FS.emptyTable 1
   rw [one] at mass
   have small : BinCombinedMerkleCollision.kappa 78 < 1 := by
@@ -52,7 +53,7 @@ theorem off_coll_leaf_root_unequal (base : Leaf) (x : Public) (h : History)
   let view := eval H (realProgram base x h)
   have leftread : (leafA base,H (leafA base)) ∈ view.1 := by
     rw [show view.1 = fullLog base H x from congrArg Prod.fst (real_eval base H x h)]
-    exact List.mem_append_left _ (List.mem_append_left _ (by simp only [prefixLog,List.mem_cons]; exact Or.inl rfl))
+    exact List.mem_append_left _ (List.mem_append_left _ (by exact List.mem_cons_self))
   have rootread : (Fixed.nodeAddress (H (leafA base)) (H (leafB base)),rootValue base H) ∈ view.1 := by
     rw [show view.1 = fullLog base H x from congrArg Prod.fst (real_eval base H x h)]
     exact List.mem_append_left _ (List.mem_append_left _ (by simp only [prefixLog,List.mem_cons]; exact Or.inr (Or.inr (Or.inl rfl))))
@@ -88,11 +89,11 @@ theorem joint_real_build (base : Leaf) (x : Public) (pub : SourcePublic x) (iv :
     run_saved_right base H x,run_marker base H x,?_,?_,?_⟩
   · simpa only [real_eval] using real_length base x Provenance.empty.history H
   · exact off_coll_leaf_root_unequal base x Provenance.empty.history iv H clean
-  · simp only [callRun,extend,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,or_false]
-    exact Or.inr ⟨_,Or.inr (Or.inl rfl),rfl⟩
-  · simp only [callRun,extend,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,or_false]
-    exact Or.inr ⟨_,Or.inr (Or.inr (Or.inl rfl)),rfl⟩
-  · simpa only [real_eval] using clean
+  · simp only [callRun,extend,List.map_append,List.map_cons,List.map_nil]
+    exact List.mem_append_right _ (List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_cons_self)))
+  · simp only [callRun,extend,List.map_append,List.map_cons,List.map_nil]
+    exact List.mem_append_right _ (List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self))))
+  · simpa only [real_eval,Round47.replay] using clean
 
 #print axioms real_length
 #print axioms real_budget
