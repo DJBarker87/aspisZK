@@ -38,7 +38,7 @@ abbrev zeroBytes3 (n : Usize) : Array U8 n := Array.repeat n (0#u8)
   have fl := first.length_eq
   have sl := second.length_eq
   repeat' apply And.intro
-  all_goals simp [rangeSlice2,core.slice.index.Slice.index,
+  all_goals simp [-List.reduceReplicate,rangeSlice2,core.slice.index.Slice.index,
     core.slice.index.SliceIndexRangeUsizeSlice,core.slice.index.SliceIndexRangeUsizeSlice.index,
     core.slice.index.SliceIndexRangeToUsizeSlice,core.slice.index.SliceIndexRangeToUsizeSlice.index,
     core.slice.index.SliceIndexRangeFromUsizeSlice,core.slice.index.SliceIndexRangeFromUsizeSlice.index,
