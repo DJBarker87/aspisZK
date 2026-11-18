@@ -9,6 +9,7 @@ namespace AspisRR.Round150
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment Round147
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] mean
 
 namespace FragmentOne
 /-- Seed coin and t are the two selected coordinates. The payload coin and
@@ -16,7 +17,7 @@ the leaf answer are rest. Tape slot 0 is consumed on BOTH paths. -/
 def selected (_ : Fin 4 → A) : Finset (Fin 4) := {0,2}
 theorem selection_stable : StableSelection.Stable selected := by
   intro u j hj a; rfl
-theorem selection_size (u : Fin 4 → A) : (selected u).card = 2 := by decide
+theorem selection_size (u : Fin 4 → A) : (selected u).card = 2 := by simp [selected]
 
 /-- An out-of-range slot cannot pass the per-run consumption clause.
 Discard mass is one, including the continuing class. -/
@@ -47,7 +48,7 @@ def g (_ : X) (_ : Fin 3 → A) : Unit := ()
 class-local predicate at P=1, beside the old complete joint satisfier. -/
 theorem address_only : AddressOnlyWithin (fun (_ : X) (_ : Unit) => coins)
     (fun (_ : X) (_ : Unit) => slots) ci ti g shared (fun x => x.1) honest :=
-  offAlias_within coins slots ci ti shared (fun x => x.1) honest address_only_off_alias
+  offAlias_within coins slots ci ti shared (fun x => x.1) honest (fun x => address_only_off_alias x.1)
 theorem count (x : X) : (classes (g x)).card ≤ 1 :=
   (Finset.card_le_univ _).trans (by decide)
 
@@ -55,7 +56,7 @@ def selected (_ : (Unit ⊕ Fin 9) → A) : Finset (Unit ⊕ Fin 9) :=
   {.inl (),.inr 2,.inr 4}
 theorem selection_stable : StableSelection.Stable selected := by
   intro u j hj a; rfl
-theorem selection_size (u : (Unit ⊕ Fin 9) → A) : (selected u).card = 3 := by decide
+theorem selection_size (u : (Unit ⊕ Fin 9) → A) : (selected u).card = 3 := by simp [selected]
 
 /-- The original operation/publication/observer fixture is not modified.
 Its existing complete conjunction and exact actual/Bad masses are reused. -/
