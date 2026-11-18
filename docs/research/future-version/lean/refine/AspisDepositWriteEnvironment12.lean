@@ -10,7 +10,7 @@ open Aeneas Aeneas.Std AspisX2 AspisRefine.BorrowFix10
 
 /-- Payload at the next slot of the n=1, filled=2 page. -/
 def PageAppend12 (rootBytes : Array U8 32#usize) : history.RootPageAppendOneV1 :=
-  ⟨128#usize,160#usize,rootBytes,56#usize,58#usize,Array.make 2#usize [3#u8,0#u8]⟩
+  ⟨128#usize,160#usize,rootBytes,56#usize,58#usize,core.num.U16.to_le_bytes (U16.wrapping_add (2#u16) (1#u16))⟩
 
 /-- Tiny width-generic bound; no platform-width hypothesis. -/
 theorem small_mod12 (n : Nat) (h : n < 65536) : n % UScalar.size .Usize = n := by
@@ -36,15 +36,8 @@ theorem page_append_two12 (header : history.RootPageHeaderV1) (root : Digest12)
   have cast : core.convert.num.FromUsizeU16.from (2#u16) = 2#usize := by
     apply UScalar.eq_of_val_eq
     simp only [core.convert.num.FromUsizeU16.from_val_eq,UScalar.ofNatCore_val_eq]
-  have encodedFilled : core.num.U16.to_le_bytes (U16.wrapping_add (2#u16) (1#u16)) =
-      Array.make 2#usize [3#u8,0#u8] := by
-    have add : U16.wrapping_add (2#u16) (1#u16) = 3#u16 := by decide
-    rw [add]
-    apply Aeneas.Std.Array.ext
-    simp only [core.num.U16.to_le_bytes,Aeneas.Std.Array.from_val,Aeneas.Std.Array.make_val]
-    decide
   simp [history.root_page_append_one_v1,filled,history.PAGE_ROOTS_OFFSET,
-    history.PAGE_FILLED_OFFSET,mul,add1,add2,cast,encodedFilled,encoded,PageAppend12,lift,bind_tc_eq]
+    history.PAGE_FILLED_OFFSET,mul,add1,add2,cast,encoded,PageAppend12,lift,bind_tc_eq]
 
 theorem array_len12 {T : Type} {N : Usize} (bytes : Array T N) :
     Slice.len (Array.to_slice bytes) = N := by
@@ -105,7 +98,7 @@ theorem write_existing_two12
     (writeRoot : account_write.write_account_data_v1 (a 2) 128#usize 160#usize
       (Array.to_slice rootBytes) = .ok (.Ok ()))
     (writeFilled : account_write.write_account_data_v1 (a 2) 56#usize 58#usize
-      (Array.to_slice (Array.make 2#usize [3#u8,0#u8])) = .ok (.Ok ())) :
+      (Array.to_slice (core.num.U16.to_le_bytes (U16.wrapping_add (2#u16) (1#u16)))) = .ok (.Ok ())) :
     pair_forest.write_deposit_accounts_v1 (EntrySlice10 a) 2#usize none (.ExistingSamePage header) inputs =
       .ok (.Ok ()) := by
   have append := page_append_two12 header inputs.append.root rootBytes filled encoded
