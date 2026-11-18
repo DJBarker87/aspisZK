@@ -82,7 +82,7 @@ theorem fresh_hit_bound {V C K : Type} [Fintype V]
   change (if touched _ _ _ then (1:ℚ) else 0) = _
   rw [touched_log]
   change (if ∃ i a, (i,a) ∈ (sim x v).1 ∧ _ then (1:ℚ) else 0) = _
-  rw [blind]
+  simp only [blind x v]
 
 #print axioms touched_log
 #print axioms fresh_hit_bound
