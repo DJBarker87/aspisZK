@@ -49,7 +49,7 @@ theorem address_only : AddressOnly coins slots shared H honest := by
   · intro j hj
     have hj1 : j ≠ 1 := by intro h; subst j; simp [slots] at hj
     have hj3 : j ≠ 3 := by intro h; subst j; simp [slots] at hj
-    simp only [honest,fresh,shared,ite_false]
+    simp only [honest,fresh,shared]
     match j with
     | 0 => simp [h0]
     | 1 => contradiction
@@ -76,7 +76,7 @@ theorem coverage (s : A) : Coverage shared det (honest (fun _ => s)) H := by
   · intro hs
     cases hd : det (run s u).2 i with
     | none => simp [hd] at hs
-    | some a => exact ⟨a,hd,(f i a hd).2⟩
+    | some a => exact ⟨a,rfl,(f i a hd).2⟩
   · rintro ⟨a,hd,_⟩
     simp [hd]
 
