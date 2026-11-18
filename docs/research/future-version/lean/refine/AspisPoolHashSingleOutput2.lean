@@ -15,7 +15,7 @@ open aspis_statement.pool_v1.pair_forest_accounts
   · intro j hj
     unfold digest_is_canonical_loop.body aspis_core.field.P
     step*
-    all_goals scalar_tac
+    all_goals (simp_all [Array.to_slice,Slice.len]; scalar_tac)
   · exact hi
 
  theorem canonical_check (digest : Digest12) (hc : CanonicalWords11 digest) :
@@ -30,9 +30,6 @@ open aspis_statement.pool_v1.pair_forest_accounts
     unfold aspis_statement.pool_v1.pair_tree_profile.digest_is_canonical digest_is_canonical
       aspis_statement.pool_v1.pair_tree_profile.digest_is_canonical_loop digest_is_canonical_loop
     congr 1
-    funext i
-    unfold aspis_statement.pool_v1.pair_tree_profile.digest_is_canonical_loop.body digest_is_canonical_loop.body
-    rfl
   rw [same,canonical_check digest hc]
 
  def zeroDigest : Digest12 := Array.repeat 8#usize aspis_core.field.M31.ZERO
@@ -53,6 +50,12 @@ open aspis_statement.pool_v1.pair_forest_accounts
   unfold aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.validate
   simp only [singleLeaf,profile_canonical_check commitment hc,
     profile_canonical_check zeroDigest zero_canonical,bind_ok,ite_true]
+  simp only [aspis_core.field.M31.ZERO,aspis_core.field.M31.ONE,aspis_core.field.P,
+    aspis_core.field.M31.sub,aspis_core.field.M31.mul,aspis_core.field.reduce_u64,
+    aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.second_sentinel,
+    aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_SECOND_SENTINEL_LANE,
+    core.cmp.PartialEq.ne.trait_default,aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq,
+    zeroDigest]
   rfl
 
  theorem single_output_success : SingleOutputGoal12 := by
@@ -60,18 +63,25 @@ open aspis_statement.pool_v1.pair_forest_accounts
   have hv := single_validate commitment hc
   refine ⟨singleLeaf commitment,?_,?_⟩
   · unfold aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.single_output
+    have same : Array.repeat 8#usize aspis_core.field.M31.ZERO = zeroDigest := rfl
+    rw [same]
     change (do
       let r ← aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.validate (singleLeaf commitment)
       let cf ← core.result.Result.Insts.CoreOpsTry.branch r
       match cf with
-      | .Continue _ => .ok (.Ok (singleLeaf commitment))
-      | .Break residual => core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual _
-          (core.convert.FromSame _) residual) = _
+      | .Continue _ => .ok (core.result.Result.Ok (singleLeaf commitment))
+      | .Break residual => core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1
+          (core.convert.FromSame aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1) residual) = _
     simp only [hv,bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
   · obtain ⟨out,he,ho⟩ := tree_parent_success commitment zeroDigest hc zero_canonical
     refine ⟨out,?_,ho⟩
     unfold aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.leaf_digest
-    simp only [hv,bind_ok,core.result.Result.Insts.CoreOpsTry.branch,singleLeaf,he]
+    simp only [hv,bind_ok,core.result.Result.Insts.CoreOpsTry.branch]
+    change (do
+      let a ← aspis_statement.pool_v1.format.pool_v1_tree_parent commitment zeroDigest
+      .ok (core.result.Result.Ok a)) = _
+    rw [he,bind_ok]
 
 #print axioms canonical_loop
 #print axioms canonical_check
