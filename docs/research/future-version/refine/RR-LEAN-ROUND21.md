@@ -8443,3 +8443,41 @@ and the frozen audit print only propext, Classical.choice and Quot.sound, and bu
 (AspisRR151SwitchPath.lean:178).
 Obligations 10, 11, 12, 13 OPEN. Status: target not yet established. Redirect resistance of observed proofs: not
 established.
+
+## Lead review of round 153 (partial): transport B, with the lead's reading refuted and corrected (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Ten modules, clean in X20; landing check exits 0.
+Consumer, named first: Round64.MissingLabelSHA2, reached through Round133.HiddenLabelQuery. What this round connects
+is POINTWISE and conditional; nothing here is a statement on the consumer's experiment, so at the level of the
+campaign theorem nothing consumes it yet (transports C, D and A are still owed).
+The lead's reading in the brief was FALSE. The brief proposed replacing the Hidden-address cover of PathCertificate
+by a cover of the event alone. Compiled counterexample (AspisRR153Obstruction.lean, sha256
+03375868ab9968fb0ba505870811e55601c045133aa45e0d62be90bdf310c537): one honest renewing read with a hidden answer; the suffix first reads
+that Hidden address (no candidate window) and then supplies the answer it received; the event-only certificate
+holds, the label event has mass 1, and the proposed bound is 1/7. The address cover is needed because a first touch
+of a Hidden address changes what the suffix sees afterwards; the window count of round 151 is taken on the
+programmed suffix, which is blind only while no Hidden address has been touched.
+Proved, corrected form (AspisRR153Event.lean, sha256 0a118ed286af2eac55cf0d56160d8d38d2cec5c6f8de179f0974bd7e61100eac): keep PathCertificate
+entire AND add a cover of the event E on the fresh view; then for ANY event E of the complete view,
+  actual mass(E) <= P*(W1*B1/(|A|-W1) + W2*B2/(|K|-W2)) + mass(Alias or PreAny),
+and the composed form with Addressing. One P, no extra term. Round 151's theorem is recovered as E = HiddenEvent
+with no stronger premise (hidden_recovered).
+The label-window instance (AspisRR153LabelBound.lean, sha256 84902214c1ad1e4ff5c7bb97bef4f8f75131ff582ad14d83f82768cd028f544d):
+HonestLabelWindow (a suffix read of any origin whose input contains, at any 32-byte offset, an honest answer the
+publication has not shown) is bounded by the same expression, under two explicit extra premises: the answer
+coordinates' windows are the offset candidates, and EVERY unshown eligible honest answer is an actually selected
+answer coordinate. Selecting only salts is not enough for this event.
+Consumer direction: Round133.HiddenLabelQuery implies the producer's LabelWindow given equal issued input sequences
+(consumer_included); the consumer's shown list is exactly KnownLabel at the same cut (consumer_visibility). Both
+arms of MissingLabelSHA2 are kept: the terminal preimage arm through Round133.semantic_preimage_included
+(terminal_arm); the stored arm ONLY under an explicit premise that the supplied bytes are an issued suffix input
+(stored_arm), which is not proved.
+Budget: W1 is defined as the supremum over samples of the number of 32-byte windows of all issued inputs, bounded
+by Q*(L-31), and agrees with Round133.W, hence with 64*(C_H + k*2276439) under that round's ledger premises.
+Fixture (a), whole corrected conjunction: the suffix asks the bare hidden label; label-window mass 1/8, hidden-address
+mass 0, union 0, bound 2/7.
+NOT done: fixture (b) (verifier-origin read at a non-zero offset); fixture (c) (published root of a two-leaf tree);
+the numeric shown-label fixture; the routing premise of the stored arm; the attachments "unshown honest answers are
+selected coordinates" for any real inventory.
+Obligations 10, 11, 12, 13 OPEN; for 12: transport B partly done as above, C, D, A owed, then attachment.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
