@@ -16,41 +16,41 @@ inductive Clause7 where
   | rootSuccess | endpoints | frames | nested | effects | scope | rollback | allSuccess
   deriving DecidableEq
 
-def retain7 (omit clause : Clause7) (p : Prop) : Prop := omit = clause ∨ p
+def retain7 (dropped clause : Clause7) (p : Prop) : Prop := dropped = clause ∨ p
 
-def rootExcept7 (omit : Clause7) (pool token key : solana_pubkey.Pubkey) (e : Execution21) : Prop :=
-  retain7 omit .rootSuccess e.RootSuccess ∧
-  retain7 omit .endpoints (Endpoints4 pool token [] e) ∧
-  retain7 omit .frames (Frames4 pool token key [] e) ∧
-  retain7 omit .nested (Nested4 pool token [] e) ∧
-  retain7 omit .effects (TokenEffects4 pool token key [] e) ∧
-  retain7 omit .scope (Scope4 pool token key [] e)
+def rootExcept7 (dropped : Clause7) (pool token key : solana_pubkey.Pubkey) (e : Execution21) : Prop :=
+  retain7 dropped .rootSuccess e.RootSuccess ∧
+  retain7 dropped .endpoints (Endpoints4 pool token [] e) ∧
+  retain7 dropped .frames (Frames4 pool token key [] e) ∧
+  retain7 dropped .nested (Nested4 pool token [] e) ∧
+  retain7 dropped .effects (TokenEffects4 pool token key [] e) ∧
+  retain7 dropped .scope (Scope4 pool token key [] e)
 
-def transactionExcept7 (omit : Clause7) (pool token key : solana_pubkey.Pubkey)
+def transactionExcept7 (dropped : Clause7) (pool token key : solana_pubkey.Pubkey)
     (t : ObservedTransaction13) (rss : List (List Receipt1)) : Prop :=
-  retain7 omit .entry ((t.1.entry key).copied_data = (t.1.before key).copied_data) ∧
+  retain7 dropped .entry ((t.1.entry key).copied_data = (t.1.before key).copied_data) ∧
   (if t.1.committed then
-    retain7 omit .roots (t.1.instructions = t.2.map Prod.fst) ∧
-    retain7 omit .rootThread (Thread21 t.1.instructions t.1.entry t.1.tentative) ∧
-    retain7 omit .receipts (rss = t.2.map (fun r => scopedReceipts16 token [] r.1)) ∧
-    ∀ r ∈ t.2, rootExcept7 omit pool token key r.1
-  else retain7 omit .receipts (rss = [])) ∧
-  retain7 omit .rollback (t.1.committed = false →
+    retain7 dropped .roots (t.1.instructions = t.2.map Prod.fst) ∧
+    retain7 dropped .rootThread (Thread21 t.1.instructions t.1.entry t.1.tentative) ∧
+    retain7 dropped .receipts (rss = t.2.map (fun r => scopedReceipts16 token [] r.1)) ∧
+    ∀ r ∈ t.2, rootExcept7 dropped pool token key r.1
+  else retain7 dropped .receipts (rss = [])) ∧
+  retain7 dropped .rollback (t.1.committed = false →
     (t.1.rolledBack key).copied_data = (t.1.before key).copied_data) ∧
-  retain7 omit .allSuccess (t.1.committed = true → ∀ e ∈ t.1.instructions, AllCallsSucceeded e)
+  retain7 dropped .allSuccess (t.1.committed = true → ∀ e ∈ t.1.instructions, AllCallsSucceeded e)
 
-def premisesExcept7 (omit : Clause7) (pool token key : solana_pubkey.Pubkey)
+def premisesExcept7 (dropped : Clause7) (pool token key : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1) (ts : List ObservedTransaction13)
     (obs : Observations1) (b a : PhysicalAccountState) : Prop :=
-  retain7 omit .width (initial.copied_data.deref.val.length = 165) ∧
-  retain7 omit .initial (b key = initial) ∧
-  retain7 omit .thread (Transactions13 ts b a) ∧
-  retain7 omit .positional (List.Forall₂ (transactionExcept7 omit pool token key) ts obs)
+  retain7 dropped .width (initial.copied_data.deref.val.length = 165) ∧
+  retain7 dropped .initial (b key = initial) ∧
+  retain7 dropped .thread (Transactions13 ts b a) ∧
+  retain7 dropped .positional (List.Forall₂ (transactionExcept7 dropped pool token key) ts obs)
 
 /-- A complete conclusion violation, retaining every clause except the named
 one. The proved Layer 2 theorem ensures the omitted clause cannot also hold. -/
-def Tooth7 (omit : Clause7) (pool token key : solana_pubkey.Pubkey) : Prop :=
-  ∃ initial ts obs b a, premisesExcept7 omit pool token key initial ts obs b a ∧
+def Tooth7 (dropped : Clause7) (pool token key : solana_pubkey.Pubkey) : Prop :=
+  ∃ initial ts obs b a, premisesExcept7 dropped pool token key initial ts obs b a ∧
     ¬ SolvencyConclusion4 pool token key obs b a
 
 /-- An empty instruction transaction, useful for boundary/frame tests. -/
@@ -135,11 +135,11 @@ theorem zero_root_bad7 (pool token key : solana_pubkey.Pubkey) (b a : PhysicalAc
   have yy := Option.some.inj (hy.symm.trans ha)
   simp [sequenceSum17,deposits16,debits16,xx,yy] at ineq
 
-theorem root_tooth7 (omit : Clause7) (pool token key : solana_pubkey.Pubkey)
+theorem root_tooth7 (dropped : Clause7) (pool token key : solana_pubkey.Pubkey)
     (root : Execution21)
     (pre : root.pre = state5 token 1#u8) (post : root.post = state5 token 0#u8)
-    (rules : rootExcept7 omit pool token key root) (success : AllCallsSucceeded root)
-    (empty : scopedReceipts16 token [] root = []) : Tooth7 omit pool token key := by
+    (rules : rootExcept7 dropped pool token key root) (success : AllCallsSucceeded root)
+    (empty : scopedReceipts16 token [] root = []) : Tooth7 dropped pool token key := by
   refine ⟨account5 token 1#u8,[committed6 root],[[[]]],root.pre,root.post,?_,?_⟩
   · refine ⟨Or.inr (token_byte_amount3 _ _ _).1.2.1,Or.inr ?_,
       Or.inr ⟨rfl,rfl⟩,Or.inr (.cons ?_ .nil)⟩
@@ -191,9 +191,9 @@ theorem tooth_nested7 (pool token foreign key : solana_pubkey.Pubkey)
   · simp [root,child,down7,call7,plainIx6,scopedReceipts16,pt,nt]
 
 /-- Physical transaction evidence implies every corresponding retained clause. -/
-theorem full_implies_except7 (omit : Clause7) (pool token key : solana_pubkey.Pubkey)
+theorem full_implies_except7 (dropped : Clause7) (pool token key : solana_pubkey.Pubkey)
     (t : ObservedTransaction13) (rs : List (List Receipt1))
-    (h : PhysicalTransaction pool token key t rs) : transactionExcept7 omit pool token key t rs := by
+    (h : PhysicalTransaction pool token key t rs) : transactionExcept7 dropped pool token key t rs := by
   obtain ⟨⟨entry,rest⟩,rollback,success⟩ := h
   refine ⟨Or.inr entry,?_,Or.inr rollback,Or.inr success⟩
   cases hc : t.1.committed <;> simp only [hc,Bool.false_eq_true,ite_false,ite_true] at rest ⊢
