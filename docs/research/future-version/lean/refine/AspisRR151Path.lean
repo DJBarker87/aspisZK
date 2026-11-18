@@ -42,7 +42,7 @@ theorem within_addressOnly {X T C K L : Type}
 budget below is arithmetic over the actual selected inventory, not a Hit
 estimate. Stable extension cells, their weights and their window estimates
 are discharged by selected_windows. -/
-theorem fresh_hit_bound {X C K L J : Type} [Fintype X] [Fintype J] [DecidableEq J]
+theorem fresh_hit_bound {X C K L J : Type} [Fintype X] [Nonempty X] [Fintype J] [DecidableEq J]
     {Alph : J → Type} [∀ j, Fintype (Alph j)] [∀ j, Nonempty (Alph j)]
     [∀ j, DecidableEq (Alph j)]
     (g : X → ((j : J) → Alph j) → L) (P : Nat)
@@ -64,7 +64,7 @@ theorem fresh_hit_bound {X C K L J : Type} [Fintype X] [Fintype J] [DecidableEq 
       ∃ j ∈ actual x u, u j ∈ windows j i)
     (budget : ∀ x u j, ((eval
       (Round139.programmed det (run S (H x) (ti x u) (p (ci x u))).2 (H x))
-      (post x (run S (H x) (ti x u) (p (ci x u))).2)).1.flatMap (windows j)).length ≤ W j)
+      (post x (run S (H x) (ti x u) (p (ci x u))).2)).1.flatMap (fun r => windows j r.1)).length ≤ W j)
     (range : ∀ j, W j < Fintype.card (Alph j))
     (d : ℚ) (nonneg : 0 ≤ d)
     (inventory : ∀ x u, (∑ j ∈ actual x u, (W j:ℚ)/(Fintype.card (Alph j)-(W j:ℚ))) ≤ d) :
@@ -72,7 +72,8 @@ theorem fresh_hit_bound {X C K L J : Type} [Fintype X] [Fintype J] [DecidableEq 
       if ¬Round146.Alias S (H x) (ti x u) (p (ci x u)) ∧
         Hit S det (H x) (run S (H x) (ti x u) (p (ci x u)))
           (post x (run S (H x) (ti x u) (p (ci x u))).2) then (1:ℚ) else 0)) ≤ (P:ℚ)*d := by
-  apply (Round149.mean_mono _ _ (fun x => ?_)).trans (le_of_eq (mean_const _))
+  refine (Round149.mean_mono _ (fun _ : X => (P:ℚ)*d) ?_).trans (le_of_eq (mean_const _))
+  intro x
   let r := fun u => run S (H x) (ti x u) (p (ci x u))
   let safe := fun u => ¬Round146.Alias S (H x) (ti x u) (p (ci x u))
   let obs := fun u => (r u).2

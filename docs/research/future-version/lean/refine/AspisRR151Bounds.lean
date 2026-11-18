@@ -46,7 +46,7 @@ def PathCertificate (S : I → Prop) (default : A) (n P : Nat)
   (∀ x u j, ((eval (Round139.programmed det
     (run S (H x) (Round141.extend default (e (x,u)).2.2) (p (e (x,u)).1)).2 (H x))
     (post (run S (H x) (Round141.extend default (e (x,u)).2.2) (p (e (x,u)).1)).2
-      (eval (H x) pre).2)).1.flatMap (windows j)).length ≤ W j) ∧
+      (eval (H x) pre).2)).1.flatMap (fun r => windows j r.1)).length ≤ W j) ∧
   (∀ j, W j < Fintype.card (Alph j))
 
 /-- Actual-game MODEL theorem. Exactly one unchanged Bad union is added,
