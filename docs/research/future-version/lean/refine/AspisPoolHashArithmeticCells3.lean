@@ -20,7 +20,9 @@ theorem mat4_zero3 :
     all_goals simp only [List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
-    all_goals scalar_tac
+    all_goals norm_num [U64.wrapping_add_val_eq,U64.wrapping_mul_val_eq,
+      UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,UScalar.size,UScalarTy.numBits] at *
+    all_goals omega
   obtain ⟨_,he,rfl⟩ := spec_result hs
   exact he
 
@@ -36,7 +38,9 @@ theorem mat4_first3 :
     all_goals simp only [List.cons.injEq,and_true]
     all_goals repeat' apply And.intro
     all_goals apply UScalar.eq_of_val_eq
-    all_goals scalar_tac
+    all_goals norm_num [U64.wrapping_add_val_eq,U64.wrapping_mul_val_eq,
+      UScalar.cast_val_eq,UScalar.ofNatCore_val_eq,UScalar.size,UScalarTy.numBits] at *
+    all_goals omega
   obtain ⟨_,he,rfl⟩ := spec_result hs
   exact he
 
