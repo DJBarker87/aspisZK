@@ -32,7 +32,7 @@ theorem length_le_horizon {O : Type} (H : Bytes → State) (T : Trace SRun O) :
       intro log calls
       have mx : horizon (next (H a)) ≤ Finset.univ.sup (fun v => horizon (next v)) :=
         Finset.le_sup (s := (Finset.univ : Finset State))
-          (f := fun v : State => horizon (next v)) (Finset.mem_univ (H a))
+          (f := fun v : State => horizon (next v)) (Finset.mem_univ (α := State) (H a))
       simp only [Round72.cuts,List.length_cons,horizon]
       exact Nat.add_le_add_right ((ih (H a) _ _).trans mx) 1
   exact bound [] []
