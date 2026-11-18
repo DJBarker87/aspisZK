@@ -127,7 +127,7 @@ theorem erased_answer_mass :
     mean (fun l : A => if (eval (erasedOracle (tape l)) (suffix (run (tape l)).2)).2 ≠
       (run (tape l)).2.2.1 then (1:ℚ) else 0) = 1/4 := by
   simp_rw [suffix_answer]
-  simp [run_formula,tape,mean,Fin.sum_univ_succ]
+  simp [run_formula,tape,mean]
 
 /-- Address-only structure does not force Hit to have zero mass. On the same
 real-shaped family, the fixed guess 1 hits the hidden second leaf with mass
@@ -139,6 +139,7 @@ theorem positive_hit_mass :
       (.ask 1 (fun a => .done a)) then (1:ℚ) else 0) = 1/4 := by
   norm_num [mean,Fin.sum_univ_succ,touched,Hidden,shared,det,overlay,
     run_formula,tape,cache,put,freshCache,complete]
+  decide
 
 /-- Joint masses on the ACTUAL causal fresh law, all five answers uniform:
 public label0=0, hidden label1=0, and a changed non-Hit answer: 3/64;
