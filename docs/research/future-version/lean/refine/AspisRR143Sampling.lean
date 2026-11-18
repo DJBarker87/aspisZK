@@ -198,12 +198,13 @@ theorem cached_expectation [Fintype I] [Fintype A] [Nonempty A]
             rw [resample_cell i]
             apply mean_congr; intro a
             apply mean_congr; intro H
-            simp only [Function.update_same]
+            simp only [Function.update_self]
             exact congrArg (fun r : View I A (Option O) × (I → A) =>
               test (((i,a)::r.1.1,r.1.2),r.2))
               (sample_congr m S (k a) (D' a) (put own i a)
                 (Round141.extend default u) (j+1) _ _ (cached_coordinate D H i a a))
           · simp only [hs,ite_false]
+            rfl
 
 #print axioms plain_modes
 #print axioms sample_congr
