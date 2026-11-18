@@ -10,6 +10,7 @@ attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 
 namespace Switch
+local instance boolEquality : DecidableEq Bool := fun a b => Classical.propDecidable (a = b)
 
 def witness (t : A) : Sample := (e.symm ((fun _ => 0),(fun _ => 0),![t,0,0,0,0])).2
 
@@ -47,7 +48,7 @@ theorem discarded_rejected : ¬AddressOnly coins (fun (_ : X) (_ : Sample) => ({
 
 theorem discard_mass (x : X) : mean (fun u : Sample => if
     ((trace S x (ti x u) (honest (ci x u)) (fun _ => none) 0)[5]?).map Prod.snd ≠ some true
-    then (1:ℚ) else 0) = 1 := by simp only [discarded,reduceCtorEq,not_false_eq_true,ite_true,mean_const]
+    then (1:ℚ) else 0) = 1 := by simp [discarded,mean_const]
 
 def wrongExtension (x : X) (_ : Bool) : Sample → Finset J := ext x true
 
