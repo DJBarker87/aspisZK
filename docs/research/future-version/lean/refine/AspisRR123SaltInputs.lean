@@ -11,6 +11,7 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
+open FS FS2 AspisRR.VisitTrace Round50
 attribute [local instance] Classical.propDecidable
 
 private theorem le_succ (n k : Nat) :
@@ -28,6 +29,7 @@ private theorem le_injective (k n m : Nat) (hn : n < 256^k) (hm : m < 256^k)
   | succ k ih =>
     rw [le_succ,le_succ] at h
     have hd := congrArg Fin.val (List.cons.inj h).1
+    change n % 256 = m % 256 at hd
     have hn' : n/256 < 256^k := by
       apply (Nat.div_lt_iff_lt_mul (by omega)).2
       simpa [Nat.pow_succ,Nat.mul_comm] using hn
@@ -51,15 +53,17 @@ theorem salt_fields (a n b m s t : State) (tag other : Fin 256)
     a = b ∧ n = m ∧ tag = other ∧ i = j ∧ s = t := by
   have body : bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s =
       bytes b ++ bytes m ++ [other] ++ Round121.le32 j ++ bytes t := by
-    exact List.append_cancel_left h
+    apply List.append_cancel_left (as := Round121.ascii "aspis:state-only:private-leaf-salt:v1")
+    simpa only [Round121.saltFrame,List.append_assoc] using h
   have ab := congrArg (fun l : Bytes => l.take 32) body
   have nm := congrArg (fun l : Bytes => (l.drop 32).take 32) body
   have tags := congrArg (fun l : Bytes => (l.drop 64).head?) body
   have ij := congrArg (fun l : Bytes => (l.drop 65).take 4) body
   have st := congrArg (fun l : Bytes => l.drop 69) body
-  simp [List.append_assoc,bytes_length,List.take_append,List.drop_append,Round121.le32] at ab nm tags ij st
+  have len : ∀ i, (Round121.le32 i).length = 4 := fun _ => by simp [Round121.le32]
+  simp [List.append_assoc,bytes_length,List.drop_append,len] at ab nm tags ij st
   exact ⟨ReadScope.bytes_injective ab,ReadScope.bytes_injective nm,
-    Option.some.inj tags,le32_injective ij,ReadScope.bytes_injective st⟩
+    tags,le32_injective ij,ReadScope.bytes_injective st⟩
 
 theorem salt_seed_injective (a n : State) (tag : Fin 256) (i : Fin (2^32)) :
     Function.Injective (Round121.saltFrame a n tag i) := by
@@ -74,6 +78,8 @@ theorem salt_index_injective (a n s : State) (tag : Fin 256) :
 /-- Salt domain 6 has the exact production total width 138. -/
 theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32)) :
     Round84.Frame x .tagged (Round121.saltFrame a n tag i s) := by
+  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by rfl
+  simp only [Round121.saltFrame,domain,List.append_assoc]
   change Round84.Frame x .tagged (Round84.privateTag 6 ++
     (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s))
   apply Round84.Frame.tagged
@@ -83,7 +89,9 @@ theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32))
 theorem salt_other_tag (a n s : State) (tag : Fin 256) (i : Fin (2^32))
     (k : Fin 8) (tail : Bytes) (different : k ≠ 6) :
     Round121.saltFrame a n tag i s ≠ Round84.privateTag k ++ tail := by
-  exact Round84.private_tags_separate 6 k _ _ (Ne.symm different)
+  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by rfl
+  simpa only [Round121.saltFrame,domain,List.append_assoc] using
+    Round84.private_tags_separate 6 k (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s) tail (Ne.symm different)
 
 /-- The two parts needed for presampling a run's coordinate inventory. -/
 def SaltInputsDistinct {c : Nat} (address : Fin c → Bytes) (otherReads : List Bytes) : Prop :=
@@ -99,7 +107,7 @@ def CoordinateInventory {a c : Nat} (owner : Fin c → Fin a)
 theorem inventory_satisfier {a : Nat} :
     CoordinateInventory (fun i : Fin a => i) (fun _ => 0) (fun _ => 0) := by
   intro i j h
-  exact congrArg (fun p => p.1.1) h
+  exact congrArg Prod.fst h
 
 theorem inventory_violator :
     ¬ CoordinateInventory (fun _ : Fin 2 => (0 : Fin 1)) (fun _ => 0) (fun _ => 0) := by
@@ -119,7 +127,7 @@ theorem other_frames_satisfier (x : Public) (s : State) :
   intro q h
   have eq := List.mem_singleton.mp h
   subst q
-  exact Or.inl ⟨.squeeze,by intro h; cases h,Round84.Frame.squeeze s⟩
+  exact Or.inl ⟨.squeeze,(by intro h; cases h),Round84.Frame.squeeze s⟩
 
 theorem salt_inputs_distinct {a c : Nat} (x : Public)
     (binding nonce seed : Fin a → State) (owner : Fin c → Fin a)
@@ -132,7 +140,9 @@ theorem salt_inputs_distinct {a c : Nat} (x : Public)
   constructor
   · intro i j h
     have fields := salt_fields _ _ _ _ _ _ _ _ _ _ h
-    exact inventory (by rw [reserved fields.2.1,fields.2.2.1,fields.2.2.2.1])
+    apply inventory
+    change (owner i,tag i,index i) = (owner j,tag j,index j)
+    rw [reserved fields.2.1,fields.2.2.1,fields.2.2.2.1]
   · intro i q mem
     rcases frames q mem with ⟨k,ne,frame⟩ | ⟨k,tail,ne,eq⟩
     · exact Round84.frames_separate (salt_frame x _ _ _ _ _) frame (Ne.symm ne)
