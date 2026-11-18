@@ -30,7 +30,7 @@ theorem published_fields (base : Leaf) (x : Public) (h : History) (H : Bytes →
     (call.reply.getD (proofInput x (fun _ => 0))).statement = x ∧
     (call.reply.getD (proofInput x (fun _ => 0))).stored = [] := by
   simp only [publishedCode,published_eval,publish,Option.getD_some,proofInput]
-  exact ⟨rfl,rfl,rfl⟩
+  trivial
 
 /-- Both saved positions and both counted openings occur in the returned run.
 The build, root and labels remain functions of the oracle. -/
