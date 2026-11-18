@@ -129,3 +129,163 @@ Two conditions the consumer rounds must meet before any sequence theorem is call
    handles for the same key at the two occurrences.
 The sequence-level VAULT-CONS, STATE-RAW and VAULT-CONFIG theorems stay SUSPENDED. Round 2: VAULT-CONS solvency.
 Status: target not yet established.
+
+## Round 2 — mandatory joint-premise STOP (18 November 2026)
+
+**No VAULT-CONS sequence statement is re-established.** The mandatory (A) preflight fails in a retained arithmetic conjunct, independently of the corrected borrow/copy interface. A successful positive distinct-account Token transfer is incompatible with `PoolArithmetic16 token u s`. Both the unsigned deposit and signed withdrawal copy-boundary subcases are now compiled negative results. This is a finding about the universal contract encoding, **not** a counterexample to SPL Token or to solvency. No replacement solvency theorem is proved from these inconsistent premises.
+
+Merged `origin/future-version` first (initial merge already up to date at local source base `8ad61896d77a92be7e43678387c0e5090cd853e6`). Final fetch/merge fast-forwarded to `ca43a62e71cae09a425da0e33279573345a882f5`; only unrelated RR files changed, with no change in these modules or their dependency closure, so no compile was repeated. Read the complete repository AGENTS, the round-1 lead review and landing merge message `a5fad8bfc0d`, audit sections 3–5 and the VAULT consumer index. Sparse patterns were not widened. No old VAULT-CONS source was edited. The old sequence applications remain **superseded for changing physical executions and SUSPENDED**, with their original proofs retained unchanged.
+
+### A: failed conjunction, before sequence re-proving
+
+The intended replacement preserves the physical amount conclusion of `committed_sequence_solvency17`: genuine `some aBase`/`some aEnd` observations and `aBase + sequenceSum17 deposits16 observations ≤ aEnd + sequenceSum17 debits16 observations`. Its source premises must replace the terminal `Root13` borrow/copy fields with carried/entry/occurrence contracts, retain actual successful source computations and physical threading, and retain the round-16 amount evidence. The retained portion already prevents the required positive deposit/withdrawal witness. Consequently **there is no finalized full corrected sequence-theorem statement or joint satisfier in this round**: (A)'s STOP applies before that deliverable can be certified. The complete old statement is retained at `lean/refine/AspisVaultSequenceSolvency17.lean:85–103`; it is not relabelled as a corrected statement. This is an explicit uncompleted requirement, not a premise-removal claim.
+
+The minimal failed conjunction is written and compiled in full, with every argument explicit, in [STATEMENTS.md](BORROW-FIX-ROUND2-20261118-evidence/STATEMENTS.md). For deposit it is:
+
+```lean
+PoolArithmetic16 token u s ∧
+AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.unsignedCopySuccess16 ∧
+src ≠ dst ∧
+account_write.invoke_copy_two_v1 (transferOne2 token src mint dst authority)
+  (Array.to_slice infos) 0#usize 2#usize = .ok (.Ok copies)
+```
+
+Here `infos : Array AccountInfo 5#usize`; `transferOne2` has the real four-meta, ten-byte TransferChecked format, amount **one**, and source/destination meta positions 0/2. `transfer_one_decodes2` proves its actual `instructionOp3` decoder result. The signed withdrawal conjunction substitutes `signedCopySuccess` and `invoke_signed_copy_two_v1 ... seeds 0 2`; it too implies False. Neither negative theorem assumes EntryData, a balance conclusion, a whole-handler outcome, account-slice singleton, or the old B/C contracts. It applies whatever the full handler slice or call history is. These are **necessary CPI subcases**, not a fabricated full handler fixture. No full-width two-transaction witness, fresh-handle witness, or write-followed-by-handler-continuation witness is claimed.
+
+Exact cause:
+
+1. `AspisVaultPoolArithmetic16.lean:15–16` defines `unsignedExec16 u infos ix before` by the **pure** SDK success `program.invoke ix infos`, independent of `before`; :18–20 does the same for signed invocation.
+2. `poolArithmetic16` (:30–33) installs `amountEffect3` for every infos/seeds. `amountEffect3` in `AspisVaultAmountEffect3.lean:132–139` quantifies **every physical before** satisfying only `NonNative3` for the selected key, without carried-input/predecessor linkage.
+3. A successful emitted copy, with the retained `unsignedCopySuccess16` or `signedCopySuccess` contract, therefore makes that same instruction successful at a counterfactual zero-source predecessor. `zeroToken2` constructs an Initialized, non-native, 165-byte image; `zero_token_domain2` proves its domain and `vaultAmount1 = some 0` symbolically.
+4. `RawEffect3` then requires `b + 1 = 0` at the source of a distinct transfer. `raw_positive_transfer_zero_stop2` proves the contradiction for **every** positive amount. It does not rely on the counterfactual image being the actual passed account or having a matching mint/authority; the erroneous all-before quantifier is precisely what omits that linkage.
+
+The zero image's shape is proved before amount use. A generic lemma handles all-zero little-endian strings. No 165-byte broad normalization or enlarged recursion/resource limit is used in the successful proof. An earlier small-image `rfl`/simp attempt hit default recursion depth and was replaced with symbolic list equations, rather than raising the limit.
+
+**New finding for the owner:** the audit's SAFE classification of state-indexed arithmetic did not cover `unsignedExec16`/`signedExec16` turning a pure emitted success into success at arbitrary states. Correcting only B/C does not repair this retained conjunct. The adopted SPL-LEGACY-EXEC21 text in `AspisVaultAmountEffect3.lean:6–22` says *successful instructions* have checked subtraction/addition semantics; it does not adopt success for one immutable argument tuple at every counterfactual predecessor. No new row is adopted here. The next repair must make the execution-success/effect relation occurrence/predecessor scoped (or prove the exact input-state consistency guard), while retaining the real SPL arithmetic conclusion. Adding sufficient funds to the **actual** root alone does not fix the universal contract. The generic `amountEffect3` theorem with genuinely state-dependent `exec` is not refuted.
+
+### B and C: compiled consequences, without claiming a satisfier
+
+`AspisVaultOccurrenceBoundary2.lean` defines explicit caller/source obligations `EmittedOneAt2`, `EmittedTwoAt2`, `EmittedOwnerAt2`. Each equates `execute n` at the complete supplied arguments to the **emitted** boundary function at those arguments. They are Prop definitions, not adopted SDK facts or emitted implementation proofs.
+
+`equal_arguments_one2`, `equal_arguments_two2`, and `equal_arguments_owner2` compile the equal-arguments consequence for arbitrary occurrence positions `n,m`. `equal_arguments_selected_posts2` composes C1 at two reached occurrences, membership, one successful copied result and both source links to prove equality of the two selected full post copies. This equality is conditional on equal complete arguments; it does not force posts to agree when fresh account-info values differ. No joint witness showing different arguments is credited because A stopped first.
+
+`repeated_handle_entry_data2` compiles the stronger cell-level statement: two passed accounts with `a0.data = a1.data`, selected at arbitrary indices in two entry slices under **one** cellBytes, have equal entry physical data. It does not require equal keys; for the same-key case it says exactly the requested consequence. `changing_entries_fresh_cells2` proves different data cells, different AccountInfo values, and different slices when the two selected entry bytes differ at the same index. These results derive representational requirements; they do not manufacture opaque Rc values or assert actual fresh reconstruction.
+
+Justification is in the **accepted** SDK class, not a new adoption. The S2-ENTRY paragraph in `evidence/aspis-extraction-20261112/effects-audit/inputs/ASPIS-TRUST-ROWS-20261112.md:137–144` says:
+
+> each non-duplicate AccountInfo has its own freshly created Rc<RefCell<..>> for lamports and data, with no borrow outstanding;
+
+and:
+
+> a duplicate entry (dup marker) is an Rc clone of the earlier AccountInfo, so it shares both cells.
+
+That supports constructing fresh entry cells for different invocations; it does not prove that opaque immutable Rc values at two invocations are unequal in Lean, nor bytes=physical-pre. The latter is the separately adopted EntryData row, owner item 7. A future satisfier must supply/derive distinct cell values for changing same-key entries and prove exact membership/provenance. No freshness premise is silently upgraded to a theorem about actual SDK output.
+
+### C2: pinned emitted continuation inspection; joint test remains blocked
+
+Inspected the **current X21** `W/x21env/joint/src/AspisX2/Funs.lean`, SHA256 `610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc`, Types `1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8`, pin `25693841f3e`. The checked-out historical `x21-install/host-record/joint/src` source has the old X7 hashes and different line numbers; it is **not** the source credited here. Initial inspection used that historical copy; the final site citations and source audit were corrected to the installed pin before recording. [EMITTED-SITES.md](BORROW-FIX-ROUND2-20261118-evidence/EMITTED-SITES.md) retains numbered installed-source excerpts.
+
+| Handler / site in installed Funs | Continuation after first direct account-data WRITE | Carried-data read after that WRITE? |
+|---|---|---|
+| Deposit: writer :18782, first WRITE :18812; handler :20412 | lane write → `write_root_page_v1` → return. Page writer :18656 has only more writes; handler returns `r5`. All account-data length borrows precede writes. | None in this suffix. |
+| Terminal transfer/withdrawal: writer :25796, first WRITE :25844; handler :27152 | lane write → page writes → marker write → successful `set_return_data` → return. Length borrows occur first. | None in this suffix. |
+| Initialize: writer :27569, first WRITE :27587; handler :29094 | `initialize_writes_fit_v1` runs first; then master write followed by eight lane writes; successful return. | None in this suffix. |
+| Checkpoint: writer :29318, first WRITE :29347; handler :29404 | length read and both bounds checks first; checkpoint write → master write → return. | None in this suffix. |
+
+The deposit and withdrawal Token CPIs write Token accounts before the direct Pool WRITE suffix. Their following delta validation reads the returned **AccountCopyV1 vectors**, not `try_borrow_data` through the old Token handle: :19439–19449 and :25730–25739. The five-info arrays and copy indices 0/2 are visible there. Creation paths similarly route created-account checks through returned copies/created lengths; no new post-write same-handle data-borrow site is reported. Reused write/log order results: `AspisVaultTerminalPrefix8.lean:31` (`terminalWrites_prefix8`), `AspisVaultPoolSource16.lean:197–262` (`terminal_shape16`), and `AspisVaultRootAccounting16.lean:37` (`computed_source16`). They are cited as existing source/log facts, not recompiled or re-proved. A log of writes alone does not prove the absence of an unlogged read: the continuation inspection above supplies that source check.
+
+This is a source inspection of the pinned continuations, not a compiled whole-handler no-read theorem or the requested joint execution test. A stopped first, so **condition 3 is not reported fully discharged**. No new snapshot interpretation is adopted and no false same-handle post-write-read equation is assumed. The joint satisfier including these continuations remains part of the next deliverable after arithmetic repair.
+
+### Scope, hypotheses and before/after accounting
+
+All exact theorem statements, binders, file:line and full successful source bytes are in [STATEMENTS.md](BORROW-FIX-ROUND2-20261118-evidence/STATEMENTS.md). Classification: every result this round is a **local logical/source-interface diagnostic**, not a component refinement, sequence solvency theorem or composed security result.
+
+| Hypothesis / parameter | Class and justification |
+|---|---|
+| arbitrary keys, amount, physical states, functions, base copy, arrays, seeds, positions | mathematical universally quantified parameters; no existence/success claim |
+| positive amount / src≠dst; program id and decoder result in generic stops | caller transfer-domain obligations; the concrete one-unit wire constructor discharges program id and decoding in the CPI stops |
+| `PoolArithmetic16 token u s` | retained round-16 **claimed projection** of adopted SPL-LEGACY-EXEC21; this round disproves its compatibility with positive pure SDK success; not a newly accepted row |
+| `unsignedCopySuccess16`, `signedCopySuccess` | adopted RuntimeCpi/S2 error-propagation contracts; source definitions `AspisVaultPoolSource16.lean:15` and `AspisVaultSignedCopySuccess8.lean:11` |
+| successful invoke/copy equations | explicit **satisfier-only source-success assumptions** in these negative preflight tests; opaque SDK boundaries, not fabricated handler successes |
+| `Emitted*At2`, ReachedCall, successful returned copy, index membership | **caller obligations**, exact actual boundary/occurrence/provenance links for B's diagnostic; they assert no balance or solvency |
+| EntryData at the two slices | **adopted runtime row**, OWNER-DECISIONS-20261118 item 7; slice membership and handle equality/changed bytes are caller-selected diagnostic conditions |
+| C1/copyOneStateAt in selected-post lemma | **adopted RuntimeCpi/S2 contract realization**, round-1 corrected definition; actual occurrence and source link remain caller obligations |
+| zero source amount in raw-effect lemma | mathematical diagnostic precondition; discharged by `zero_token_domain2` in both arithmetic stops, not assumed of the real transaction |
+
+No theorem this round assumes PoolBorrowCarried to fabricate a global borrow row; the B/C interface diagnostics need no borrow success. EntryLamports is imported for the corrected interface context, but no theorem silently claims a joint realization of that row.
+
+| Required consumer | Before | After this round |
+|---|---|---|
+| `roots_accounting16` | Root13 at every successful root + positional AmountEvidence16 | **SUSPENDED**, no replacement; retained arithmetic blocks positive Pool subcase before induction. |
+| `committed_transaction16` | CommittedTrace13 + TransactionEvidence16 + initial custody/live | **SUSPENDED**, same blocker. |
+| `accounting_transactions16` | all CommittedTrace13 + positional transaction evidence | **SUSPENDED**, same blocker. |
+| `per_committed_transaction16` | preceding premises + postInitialization | **SUSPENDED**, same blocker. |
+| `committed_sequence_conservation17` | preceding premises + same sequence threading | **SUSPENDED**, same blocker. |
+| `committed_sequence_solvency17` | same premises; Some endpoint amounts and Nat inequality | **SUSPENDED**, same blocker. |
+
+There are **no re-established statements**, hence no claimed before/after quantifier or conclusion change. Old source bytes are unchanged. SAFE per-transaction/single-root proofs and `telescope17` are reused only as references during inspection; none is re-proved as a workaround. The proposed borrow/copy replacement has not been promoted to an applicable sequence result. A complete corrected statement, all-premises changing-data witness and D proofs remain uncompleted under A's explicit STOP.
+
+Out of scope: **STATE-RAW, VAULT-CONFIG, aspis/state-20261117** (later rounds, in that order), **P1-ACC, RR, privacy and deployment observations**. This round lifts no suspension.
+
+### Validation receipts and resources
+
+[COMPILES.json](BORROW-FIX-ROUND2-20261118-evidence/COMPILES.json) includes every attempted target, argv, exact source SHA256, source-revision note, full LEAN_PATH, exit, GNU time wall/RSS/swaps, cgroup cap/peak, admission and complete axioms output. The unchanged round-1 runner and all reference links were reused. Own `W/p0/bfix/objs-x21` is first, then exactly the round-1 read-only overlays and X21 joint path. No retired emission/model tree was rebuilt or copied. Host disk remained 48 GiB free / 98%; own complete overlay 1.2 MiB.
+
+| Final module | Exact receipt | Exit | Wall | Peak RSS KiB | Swaps |
+|---|---|---:|---:|---:|---:|
+| `AspisVaultOccurrenceArithmeticStop2` | `W/receipts/BFIX2-arithmetic-06` | 0 | 2.70 s | 4,696,220 | 0 |
+| `AspisVaultOccurrenceBoundary2` | `W/receipts/BFIX2-boundary-01` | 0 | 2.59 s | 4,643,076 | 0 |
+| `AspisVaultOccurrencePreflightStop2` | `W/receipts/BFIX2-preflight-02` | 0 | 3.04 s | 4,690,420 | 0 |
+
+All launches checked HOLD absent immediately before `FV_CAP_G=8 bash $W/fv_slot.sh BFIX2-... 300 bash $W/p0/bfix/scripts/run.sh MODULE`; one lane scope at a time. Runner: Lean 4.36.0-rc2 `-j1 -M7000 -DElab.async=false`, MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0. No limit raised. The arithmetic 01–05 failures are retained: representation reduction, an incompletely simplified product equation, then default recursion-depth/list-simplification issues. Symbolic shape lemmas replaced the problematic reduction; no failed proof is credited. Preflight-01 passed; preflight-02 was required by the **source change correcting comments' emitted site numbers to the actual pin**. No unchanged successful compile was rerun. Arithmetic-01 printed stale round-1 revision.txt metadata; exact source SHA256 remains recorded and COMPILES.json supplies the correct base+uncommitted-source revision. Revision metadata was corrected before attempt 02.
+
+Every final theorem has an executed `#print axioms`. All final results use only propext/Classical.choice/Quot.sound and pinned external declarations:
+
+| External constant(s) printed | Trust row |
+|---|---|
+| `solana_pubkey.Pubkey` | SdkTypeModels (shared carrier) |
+| `alloc.rc.Rc`, `core.cell.RefCell` | S2TrustedSdkBorrow |
+| `solana_program.program.invoke`, `...invoke_signed` | RuntimeCpi |
+| `account_write.invoke_copy_two_v1`, `...invoke_signed_copy_v1`, `...invoke_signed_copy_two_v1`, `...invoke_signed_copy_owner_and_account_v1` | RuntimeCpi + S2TrustedSdkBorrow copy-boundary instantiation |
+
+These are the X21 packaged Pool external declarations identified by the Pool externals map and trust-row copy paragraph (:130–132). No non-emission axiom, sorryAx or reduction shortcut occurs in successful results. Failed-attempt axioms are historical diagnostics only. No complete manifest/runtime/Aeneas/Rust/SBF/deployment suite was run; the changed deliverable is local Lean diagnostics and records.
+
+Next deliverable: repair the retained pure-success/all-predecessor arithmetic projection at actual occurrences; restate the complete corrected sequence premises; prove the joint full-width changing-data sequence with the emitted links and write continuations; only then resume `roots_accounting16` through `committed_sequence_solvency17`. Preserve the release target and all suspensions.
+
+Status: target not yet established.
+
+Round-2 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `c7f79fcb376943a3cd36b95b3d41a6be231a855a` against `ca43a62e71cae09a425da0e33279573345a882f5` exited **0**. [LANDING.json](BORROW-FIX-ROUND2-20261118-evidence/LANDING.json) records command, script SHA256, output and wall time. All three final Lean sources have clean exact-source X21 receipts; no unsound constructs, raised limits, oversized blobs, attribution or successful incomplete-proof entries. The sole modified existing path is this explicitly requested append-only round record; all Lean/evidence paths are additions. Subsequent changes are records only; no gate rerun. Mac disk was checked before each commit, 168 GiB free, above the 5 GiB STOP threshold. No deletion, key/wallet action or deployment occurred.
+
+## Lead review of round 2: the STOP is correct, and it is a third finding of the same kind (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a compiled STOP at step (A). Three modules clean in X21. The lead read the definitions and confirms the
+finding from the source, independently of the worker's proof:
+- AspisVaultPoolArithmetic16.lean:15-20 defines unsignedExec16 / signedExec16 as "if the pure SDK invoke of (ix, infos)
+  succeeds then some post else none". The test does not mention the physical state b.
+- AspisVaultAmountEffect3.lean amountEffect3 quantifies over EVERY physical before whose selected account is in the
+  non-native domain, and concludes the checked amount equation between before and after.
+- So poolArithmetic16, together with one successful positive transfer between distinct accounts, asserts the amount
+  equation from a before in which the source holds zero: b + n = 0 with n > 0. The premises are contradictory.
+What this means, stated plainly. This is a defect of the contract ENCODING. It is not a counterexample to SPL Token,
+to the Pool, or to solvency. But every theorem that takes poolArithmetic16 among its premises and covers a
+transaction with a successful positive transfer is vacuous for that transaction. Those are the round-16 VAULT-CONS
+results (AspisVaultRootAccounting16, AspisVaultPoolAccounting16, AspisVaultTransactionAccounting16) and everything
+built on them, including committed_sequence_solvency17 and the STATE-RAW solvency conjuncts.
+Correction of earlier claims (AGENTS.md security section 2):
+- the 18 November audit classified the per-transaction arithmetic as SAFE. That classification is SUPERSEDED for
+  every result that uses poolArithmetic16;
+- the earlier records that call VAULT-CONS solvency established, landed or complete are SUPERSEDED: it is not
+  established for any execution containing a successful positive transfer. The release target is unchanged.
+This is the third defect of one family (RootsBuilt on 17 November; the stateless borrow and copy contracts on
+18 November; now pure success applied at every state). Each was found only by building a joint real-shaped
+satisfier. Per AGENTS.md security section 7 the lead is not commissioning another single repair first. Next:
+1. a read-only CLASS audit of every contract and every Exec-style definition on future-version and the lane branches
+   for the shared shape: a result of a pure emitted function related to a universally quantified physical state;
+2. then the arithmetic repair, as an occurrence-scoped re-encoding of the adopted SPL-LEGACY-EXEC21 row (success and
+   effect at a reached call, between that call's pre and post), covering whatever the class audit finds beside it.
+Round 2 also compiled the two consequences the lead asked for (equal arguments give equal copies; a handle seen at
+two entries carries the same entry data) and inspected the emitted continuations for reads after writes (none found
+in the four handlers). The inspection is a source reading, not a theorem; condition 3 is not discharged.
+All VAULT-CONS, STATE-RAW and VAULT-CONFIG sequence results stay SUSPENDED; the round-16 per-transaction VAULT-CONS
+results are now SUSPENDED as well.
+Status: target not yet established.

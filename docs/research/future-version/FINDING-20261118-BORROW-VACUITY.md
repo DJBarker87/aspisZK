@@ -36,3 +36,55 @@ lead's assessment is that this is a corrected ENCODING of the already-adopted SD
 the account's current bytes"), and strictly weaker than the defective statement. So it needs no new trust, only a
 report. If the audit shows that an entry-data runtime clause is needed beyond the SDK row, it goes to the owner as a
 named row.
+
+## Extension, 18 November 2026 (later): the VAULT-CONS arithmetic contract contradicts a positive transfer
+
+Status: target not yet established. Found by BORROW-FIX round 2 (soundness lead; branch aspis/borrow-fix-20261118 at
+76ef270e2f8, refine/BORROW-FIX-20261118.md, lead review of round 2) while building the joint satisfier for VAULT-CONS
+solvency. Confirmed by the landing lead from the text of the definitions. It is the third defect of one family: a pure
+emitted result is related to a universally quantified physical state.
+
+### The defect
+
+lean/refine/AspisVaultPoolArithmetic16.lean 15-20 defines
+
+    unsignedExec16 u infos = fun ix b => if invoke ix infos = .ok (.Ok ()) then some (u ix infos b) else none
+
+and signedExec16 likewise. Whether the call "succeeds" depends only on the pure SDK result for (ix, infos), not on the
+state b. The contract poolArithmetic16 then asserts amountEffect3 for these, and amountEffect3
+(AspisVaultAmountEffect3.lean) holds for EVERY before-state whose account at the key is an initialised non-native
+token account. Take one successful TransferChecked of a positive amount n between distinct accounts, and a before-state
+whose source holds zero: the checked equation reads b + n = 0. So
+
+    poolArithmetic16 token u s  and  one successful positive transfer between distinct accounts  imply  False.
+
+Compiled in the X21 environment: raw_positive_transfer_zero_stop2, unsigned_arithmetic_positive_stop2,
+signed_arithmetic_positive_stop2 (AspisVaultOccurrenceArithmeticStop2.lean), and, at the emitted five-account copy
+boundaries of the deposit and the withdrawal settlement, positive_deposit_copy_preflight_stop2 and
+positive_withdrawal_copy_preflight_stop2 (AspisVaultOccurrencePreflightStop2.lean).
+
+This is a defect of the contract ENCODING. It is not a counterexample to SPL Token, to the Pool, or to solvency.
+
+### What is suspended in addition
+
+Every result with a poolArithmetic16 premise is vacuous for any execution that contains a successful positive transfer,
+which includes every deposit and every withdrawal:
+- VAULT-CONS round 16 PER-TRANSACTION results: AspisVaultRootAccounting16, AspisVaultPoolAccounting16,
+  AspisVaultTransactionAccounting16 (roots_accounting16 through per_committed_transaction16);
+- through them committed_sequence_conservation17 and committed_sequence_solvency17, already suspended above;
+- the solvency conjuncts of STATE-RAW no_double_spend_solvency12/13.
+Do not cite any of them as non-vacuous. The scope audit of 18 November (refine/BORROW-STATE-AUDIT-20261118.md)
+classified the per-transaction arithmetic lemmas as SAFE; that classification is SUPERSEDED for everything that takes
+poolArithmetic16 as a premise. Records and merge messages that call VAULT-CONS solvency established, landed or
+complete are SUPERSEDED: it is not established for any execution containing a successful positive transfer.
+
+The release target is unchanged.
+
+### Next
+
+The soundness lead is running a read-only class audit of every contract and Exec-style definition of this shape on
+future-version and the lane branches, the verifier side included (~/aspis-lead-infra/audits/PURE-STATE-CLASS-AUDIT.md).
+Its first table is the list of affected results not yet suspended. The arithmetic repair, an occurrence-scoped
+re-encoding of the adopted SPL-LEGACY-EXEC21 row, follows the audit. No result of this family is to be called
+re-established without a joint real-shaped satisfier of its whole premise conjunction, with changing data and a
+positive transfer.
