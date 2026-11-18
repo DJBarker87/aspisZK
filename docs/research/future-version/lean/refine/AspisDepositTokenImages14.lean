@@ -39,7 +39,7 @@ theorem zero_scan14 (bytes : Slice U8) (zero : ∀ b ∈ bytes.val, b = 0#u8)
       apply Nat.mod_eq_of_lt
       have width := bytes.property
       have maxb : Usize.max < UScalar.size .Usize := by
-        cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.max,Usize.numBits,*]
+        cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.max,Usize.numBits, *]
       simp only [UScalar.ofNatCore_val_eq]
       omega
     change vault.require_zero_loop bytes false (Usize.wrapping_add i (1#usize)) = .ok false
@@ -51,7 +51,7 @@ decreasing_by
   simp_wf
   have idx : i.val < bytes.val.length := by simpa only [UScalar.lt_equiv,Slice.len_val] using hi
   have maxb : Usize.max < UScalar.size .Usize := by
-    cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.max,Usize.numBits,*]
+    cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.max,Usize.numBits, *]
   rw [Usize.wrapping_add_val_eq]
   simp only [UScalar.ofNatCore_val_eq]
   rw [Nat.mod_eq_of_lt (by omega)]
