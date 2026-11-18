@@ -1989,3 +1989,76 @@ Next, round 16, ONE deliverable:
 (B) full non-Pool root accounting (vault change = U ≥ 0, using nested_effective_identity15);
 then per-committed-transaction conservation A_post + W = A_pre + D + U.
 Status: target not yet established.
+
+## Classification of RuntimePoolNestedOutcome15 (zk-11, 17 November 2026, with the other lead)
+
+RuntimePoolNestedOutcome15 ("raw success at a nested Pool frame implies emitted processor success") is an INSTANCE of the adopted compiler/translation class: the deployed ELF realises the emitted source (owner, 10 November: "compiler/runtime are trust rows"). Its named rows are AllocatorABICompilerSourceToELF plus the emission-fidelity evidence of the pin record ("Fidelity of the emission", F1/F2). It is measured by F2 for the Pool ELF.
+It stays a NAMED Prop hypothesis, as every Pool-side theorem relying on that class does. It is not a new trust request and not an owner-batch item. RuntimeCpiExact13 is WITHDRAWN: the file remains as a record and is unused.
+The landed .lean docstring is not edited in place (no in-place edits to landed files). This record entry is the citation, and later theorems cite it here.
+Status: target not yet established.
+
+
+## Round 16 — hybrid root accounting and per-committed-transaction amounts
+
+The requested conditional hybrid deliverable is proved on the explicitly retained Initialized/non-native G1 and ordinary-authority domains. **(A)** `pool_root_accounting16` derives the Pool root's D/W equation from its actual computed source log, full round-3 SPL arithmetic on the SAME primitive interpretations, and ADOPTED RuntimeFaithful31 / RuntimeFaithfulPool6. **(B)** `nonPool_physical_amount16` derives physical `b = a + U`, nonnegative explicit external credits and zero unmatched numeric debit, using the raw authority/origin projections, custody induction and `nested_effective_identity15` under **NAMED PENDING RuntimePoolNestedOutcome15**. **`per_committed_transaction16`**, AspisVaultTransactionAccounting16.lean:260, composes physical root amounts through actual preprocessing/threading into **A_post + W = A_pre + D + U** at every committed transaction of the accepted CONFIG sequence. Both endpoint amounts are genuine `vaultAmount1 = some ...` observations; no truncated subtraction, endpoint residual, preservation callback or RuntimeCpiExact13 is used.
+
+[ROUND16-RECORD](VAULT-CONS-ROUND16-RECORD.md) gives the exact principal statement, every hypothesis/contract/domain, theorem ledger, source justification, pending rows and limitations. [ROUND16-STATEMENTS](VAULT-CONS-ROUND16-STATEMENTS.md) contains all full statements/definitions and final audits. **RuntimeOwnerChange8 remains NAMED PENDING and is explicitly USED at raw owner-changing atoms**, separate from adopted owner-only DATA semantics. EntryOwner remains named pending; RuntimeAtomic6 remains pending only in the inherited separate failed-transaction case. RuntimeCpiExact13 remains unused, with the prior withdrawal request unchanged. The accounting receipts are explicitly hybrid/scoped; global all-raw custody exclusion is not claimed.
+
+Validation: [ROUND16-COMPILES](VAULT-CONS-ROUND16-COMPILES.json), 15 final sources clean in X21, all 44 attempts preserved; [ROUND16-AXIOMS](VAULT-CONS-ROUND16-AXIOMS.json), 62 final audits and 72 mapped pinned externals, no forbidden/unmapped final axiom; [ROUND16-REUSE](VAULT-CONS-ROUND16-REUSE.json), all 1,390 inherited fingerprints match. Fresh lane overlay follows the three mandated read-only overlays and precedes x21env/joint/out; Pool emission 4d5140e0925 / pin 25693841f3e. No unchanged gates were rerun. [ROUND16-LANDING](VAULT-CONS-ROUND16-LANDING.txt) records review_landing.py with Pool-dependent X21 receipts.
+
+Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend**. The explicitly requested per-transaction arithmetic composition is proved; the broader composed security/release target and physical instance remain open.
+
+Handoff: established conditional hybrid per-root and per-committed-transaction physical amount accounting. Assumptions are exactly expanded in ROUND16-RECORD, including the ordinary/G1 domain and USED pending owner/outcome rows. Validated 15 X21 modules/62 audits; reused fingerprint-matching accepted dependencies. Remaining: pending/runtime/deployed-image/decoder observations and named out-of-scope coverage/composition. Next: lead review and physical interpretation of those rows. Status: target not yet established.
+
+## Lead review of round 16: per-transaction conservation PROVED, conditionally (zk-11, 18 November 2026)
+
+Accepted. 15/15 clean in X21; 62 axiom audits.
+per_committed_transaction16 (namespace Hybrid16) proves, for each committed transaction in the accepted finite CONFIG sequence domain:
+  A_post + W = A_pre + D + U
+- (A) Pool roots: the amount change is the computed planned-transfer D/W terms (pool_root_accounting16).
+- (B) Non-Pool roots: only nonnegative U credits, with zero unmatched numeric debit (nonPool_accounting16, AspisVaultNonPoolAccounting16.lean:148).
+RuntimeCpiExact13 is UNUSED.
+I read two of the eight new contract facades.
+- SPL_LEGACY_EXEC21.rawCustody16: a successful Token instruction on a clean live account either only packs amount/state, or has the PDA as signer.
+- SPL_LEGACY_EXEC21.rawAuthority16: a positive encoded debit needs the PDA signer.
+Both are projections of the adopted SPL row's authority semantics, and neither carries the conclusion: debit exclusion is derived from them together with the raw origin projection. The others (rawForeignWrite16, rawOrigin16, unsignedCopySuccess16, readonly16, existingInit16, poolArithmetic16) project rows already in force.
+Named and pending: RuntimePoolNestedOutcome15 (an instance of the adopted compiler/translation class), RuntimeOwnerChange8 (owner batch), EntryOwner and RuntimeAtomic6 (owner batch). The ordinary-authority domain is retained.
+Next, round 17, ONE deliverable:
+- compose per_committed_transaction16 over ANY finite committed sequence from the round-1 base, giving A_end + ΣW = A_base + ΣD + ΣU;
+- the SOLVENCY corollary A_end ≥ A_base + ΣD − ΣW, in Nat-safe form;
+- failed transactions through the pending RuntimeAtomic6 only.
+The lane is then conditionally complete. Deployment instantiation stays a deployment item.
+Status: target not yet established.
+
+
+## Round 17 — finite-sequence conservation and Nat-safe solvency
+
+The one requested deliverable is proved conditionally on the **unchanged round-16 operational hypotheses**. `Sequence17.committed_sequence_conservation17`, [AspisVaultSequenceSolvency17.lean:57](../lean/refine/AspisVaultSequenceSolvency17.lean#L57), composes **per_committed_transaction16** over every finite `Transactions13` committed sequence from the round-1 base, including the empty sequence, giving **A_end + ΣW = A_base + ΣD + ΣU**. Both endpoint amounts are genuine physical `vaultAmount1 = some ...` observations. The result retains CONFIG's transaction results and the positional root/transaction `Balance4` statements, so every contribution retains its transaction/root/receipt index. D/W/U are unchanged round-16 hybrid source/raw receipt sums, never endpoint residuals.
+
+`committed_sequence_solvency17`, :85, derives **A_base + ΣD ≤ A_end + ΣW**, the requested Nat-safe solvency form, from that equality and nonnegative explicit U. `failed_transaction_amount17`, :105, separately preserves the physical amount option and gives zero-effective-flow accounting on an observed amount **only through NAMED PENDING RuntimeAtomic6**, including outer aborts without returned logs. No successful-root row is used for rollback.
+
+[ROUND17-RECORD](VAULT-CONS-ROUND17-RECORD.md) lists every hypothesis and its justification, package contents, full claim/limit ledger, and remaining physical instance obligations. [ROUND17-STATEMENTS](VAULT-CONS-ROUND17-STATEMENTS.md) contains the complete new statements and imported package source. **EntryOwner and RuntimeOwnerChange8 remain USED and NAMED PENDING; RuntimeAtomic6 remains NAMED PENDING in the separate failure theorem only. RuntimePoolNestedOutcome15 is retained as a named Prop hypothesis and cited as an instance of the adopted compiler/translation class**, per the authoritative classification above: AllocatorABICompilerSourceToELF plus pin-record F1/F2, measured by F2 for the Pool ELF. This supersedes stale pending wording in immutable round-15/16 records; its concrete physical instance is still required. RuntimeCpiExact13 is withdrawn and unused. No new execution premise or trust row is introduced.
+
+Validation: [ROUND17-COMPILES](VAULT-CONS-ROUND17-COMPILES.json), one exact-source X21 compile, `VAULT-CONS-r17-sequence-01`, exit 0, wall 0:01.77, peak RSS 4,723,896 KiB, swaps 0; [ROUND17-AXIOMS](VAULT-CONS-ROUND17-AXIOMS.json), four final audits, 72 mapped pinned externals, no forbidden/unmapped axiom; [ROUND17-REUSE](VAULT-CONS-ROUND17-REUSE.json), all 1,424 inherited fingerprints match. Fresh lane overlay follows the three mandated read-only overlays and precedes x21env/joint/out; Pool emission **4d5140e0925**, pin **25693841f3e**. HOLD checked, 8 GiB capped serial scope, swap disabled; no unchanged gates rerun. [ROUND17-LANDING](VAULT-CONS-ROUND17-LANDING.txt) records review_landing.py with Pool-dependent X21 receipts.
+
+Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend**. The explicitly requested finite-sequence arithmetic composition is proved; broader protocol/security composition remains outside the deliverable.
+
+Handoff: established conditional finite-sequence conservation with physical endpoints and positional attribution, Nat-safe solvency, and a separate pending-RuntimeAtomic6 failed amount theorem. No assumptions added to round 16's committed interface. Validation run: one focused X21 compile/four axiom audits and landing review; reused 1,424 verified inherited paths, no unchanged gates. Remaining: pending/runtime/compiler/decoder/deployment base and history instantiation plus named out-of-scope obligations. Next deliverable: lead acceptance of the conditionally complete lane; deployment instantiation stays a deployment item. No key/wallet/deployment operation occurred.
+
+Status: target not yet established.
+
+## Lead review of round 17: VAULT-CONS complete, conditionally (zk-11, 18 November 2026)
+
+Accepted. 1/1 clean in X21. Proved, conditionally (AspisVaultSequenceSolvency17.lean):
+- finite-sequence conservation from round 1's base, keeping transaction/root attribution:
+  A_end + ΣW = A_base + ΣD + ΣU;
+- Nat-safe SOLVENCY: A_base + ΣD ≤ A_end + ΣW. The vault always holds at least the base plus deposits minus withdrawals, i.e. what the Pool owes;
+- failed transactions accounted separately, under the named pending RuntimeAtomic6 only.
+Retained, all named:
+- adopted rows by projection: SPL-LEGACY-EXEC21, RUNTIME-CUSTODY21, RuntimeCpi/S2TrustedSdkBorrow, RuntimeStackHeight, SdkConstant, RuntimeFaithful31, RuntimeFaithfulPool6;
+- RuntimePoolNestedOutcome15, an instance of the adopted compiler/translation class (measured by F2);
+- PENDING owner decision: RuntimeOwnerChange8, EntryOwner, RuntimeAtomic6;
+- the ordinary-authority domain;
+- deployment items: the round-1 physical link and the deployed-vault observation (each pool mint's freeze authority included).
+This is a conditional source/runtime theorem about the pinned Pool, not a deployment instance. The lane took rounds 1-17 and is COMPLETE and PAUSED. The consumer is the other lead's STATE composition (NULLIFIER / double-spend).
+Status: target not yet established.
