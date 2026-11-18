@@ -26,7 +26,7 @@ theorem class_sum_bound {T L : Type} [Fintype T]
     exact ⟨⟨g t, Finset.mem_image.mpr ⟨t,Finset.mem_univ _,rfl⟩⟩,rfl,ht⟩
   calc
     _ ≤ ∑ l : L', mean (fun t => if g t = l.val ∧ E t then (1:ℚ) else 0) :=
-      Round149.cover_mass E (fun l t => g t = l.val ∧ E t) cover
+      Round149.cover_mass E (fun (l : L') (t : T) => g t = l.val ∧ E t) cover
     _ ≤ ∑ _l : L', d := Finset.sum_le_sum (fun l _ => cell l.val l.property)
     _ = ((classes g).card:ℚ)*d := by simp [L']
     _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast count) nonneg
@@ -47,7 +47,8 @@ theorem adaptive_guessing_class {A X L : Type}
   have denom : (W:ℚ) < Fintype.card A := by exact_mod_cast range
   have one (x : X) := class_sum_bound (g x)
     (fun v => hits (choose x (g x v)) v W = true) P
-    ((W:ℚ)*B/(Fintype.card A-(W:ℚ))) (by positivity) (count x)
+    ((W:ℚ)*B/(Fintype.card A-(W:ℚ)))
+    (div_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (sub_nonneg.mpr denom.le)) (count x)
     (by
       intro l _
       calc
@@ -58,8 +59,11 @@ theorem adaptive_guessing_class {A X L : Type}
           split_ifs <;> norm_num
         _ ≤ _ := adaptive_guessing B W (choose x l) range)
   calc
-    _ ≤ ∑ x, weight x * ((P:ℚ)*((W:ℚ)*B/(Fintype.card A-(W:ℚ)))) :=
-      Finset.sum_le_sum (fun x _ => mul_le_mul_of_nonneg_left (one x) (positive x))
+    _ ≤ ∑ x, weight x * ((P:ℚ)*((W:ℚ)*B/(Fintype.card A-(W:ℚ)))) := by
+      apply Finset.sum_le_sum; intro x _
+      apply mul_le_mul_of_nonneg_left _ (positive x)
+      convert one x using 1
+      apply mean_congr; intro v; split_ifs <;> rfl
     _ = _ := by rw [← Finset.sum_mul,normalized,one_mul]
 
 theorem mean_add {T : Type} [Fintype T] (f h : T → ℚ) :
@@ -89,15 +93,17 @@ theorem adaptive_guessing_class_two {A K X L : Type}
     (fun q => hits (choose₁ x (g x q)) q.1 W₁ = true ∨
       hits (choose₂ x (g x q)) q.2 W₂ = true) P
     ((W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ)))
-    (by positivity) (count x) (by
+    (add_nonneg
+      (div_nonneg (by positivity) (sub_nonneg.mpr denom₁.le))
+      (div_nonneg (by positivity) (sub_nonneg.mpr denom₂.le))) (count x) (by
       intro l _
       calc
         _ ≤ mean (fun q : (Fin B₁ → A) × (Fin B₂ → K) =>
             (if hits (choose₁ x l) q.1 W₁ = true then (1:ℚ) else 0) +
             (if hits (choose₂ x l) q.2 W₂ = true then (1:ℚ) else 0)) := by
           apply Round149.mean_mono; intro q
-          by_cases h : g x q = l <;> simp only [h,ite_false,false_and]
-          all_goals split_ifs <;> norm_num_all
+          by_cases h : g x q = l <;> simp only [h,ite_false,false_and,true_and]
+          all_goals split_ifs <;> norm_num <;> simp_all
         _ = mean (fun v : Fin B₁ → A => if hits (choose₁ x l) v W₁ = true then (1:ℚ) else 0) +
             mean (fun w : Fin B₂ → K => if hits (choose₂ x l) w W₂ = true then (1:ℚ) else 0) := by
           rw [mean_add,mean_prod,mean_prod]
