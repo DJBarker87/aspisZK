@@ -34,7 +34,6 @@ theorem token_image_amount10 (base : account_write.AccountCopyV1)
   have size : (TokenImage10 base token headBytes n).copied_data.deref.val.length = 165 := by
     rw [bytes]
     simp only [headLen,List.length_append,List.length_replicate,List.length_cons,List.length_nil]
-    norm_num
   have amount : ((TokenImage10 base token headBytes n).copied_data.deref.val.drop 64).take 8 =
       n :: List.replicate 7 (0#u8) := by
     rw [bytes]

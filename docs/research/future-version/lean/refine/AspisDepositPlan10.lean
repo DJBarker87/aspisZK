@@ -8,7 +8,7 @@ noncomputable section
 namespace AspisRefine.BorrowFix10
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment
 open AspisRefine.BorrowFix1 AspisRefine.BorrowFix2 AspisRefine.BorrowFix3
-open AspisRefine.Pool.VaultCons
+open AspisRefine.Pool AspisRefine.Pool.VaultCons
 attribute [local instance] Classical.propDecidable
 
 def AmountArray10 (n : U8) : Array U8 8#usize :=
@@ -38,7 +38,7 @@ theorem parsed_image_amount10 (base : account_write.AccountCopyV1)
     (token : solana_pubkey.Pubkey) (headBytes : Array U8 64#usize) (n : Fin 4)
     (parsed : vault.LegacyTokenAccountV1)
     (success : vault.parse_legacy_token_account_v1
-      (TokenImage10 base token headBytes (U8.ofNatCore n.val (by have := n.isLt; omega))).copied_data.deref =
+      (TokenImage10 base token headBytes (U8.ofNatCore n.val (by have := n.isLt; change n.val < 256; omega))).copied_data.deref =
       .ok (.Ok parsed)) : parsed.amount.val = n.val := by
   unfold vault.parse_legacy_token_account_v1 at success
   rw [amount_slice10,token_array_slice10] at success
@@ -46,6 +46,8 @@ theorem parsed_image_amount10 (base : account_write.AccountCopyV1)
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
+    simp_all only [Aeneas.Std.lift,Result.ok.injEq]
+    subst_vars
     fin_cases n <;> rfl
 
 #print axioms token_array_slice10
