@@ -97,7 +97,6 @@ theorem joint_raw_log (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public)
     allReads,List.flatMap_append,chain,preReads,List.flatMap_cons,List.flatMap_nil,eventReads,
     Round87.queryEvent,challenge,uniform_leaf_address,labels,jointLog,
     List.singleton_append,List.nil_append,List.append_assoc]
-  rfl
 
 theorem joint_replay_log (base : Leaf) (n : Nat) (x : Public) (pub : SourcePublic x)
     (h : History) (H : Bytes → State) :
