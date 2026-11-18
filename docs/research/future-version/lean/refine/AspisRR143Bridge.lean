@@ -110,7 +110,11 @@ theorem hop01 [Fintype I] [Fintype A] [Nonempty A]
     simpa [complete,ha] using e
   have sc := sample_cached m S H (Round139.cache (eval H pre).1) (fun _ => none)
     (Round141.extend default u) p 0 shared
-  simpa only [pipeline,sampledView,ee,ed,complete_empty,overlay,Option.none_or,Nat.zero_add,
+  have ov : overlay (fun _ => none) (Round139.cache (eval H pre).1) =
+      Round139.cache (eval H pre).1 := by
+    funext i; simp [overlay]
+  rw [ov] at sc
+  simpa only [pipeline,sampledView,ee,ed,complete_empty,Nat.zero_add,
     cachedGame] using congrArg
       (fun r : View I A (Option O) × Table I A =>
         test (eval H pre,r.1,eval (complete r.2 H) (post r.1.2 (eval H pre).2))) sc
