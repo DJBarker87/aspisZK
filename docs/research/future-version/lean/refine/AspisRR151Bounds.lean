@@ -1,0 +1,90 @@
+import AspisRR151Path
+import AspisRR151Inventory
+import AspisRR149Addressing
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Round151
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
+open AspisV8PairedCommitment Round147 Round150.StableSelection
+attribute [local instance] Classical.propDecidable
+attribute [local irreducible] mean
+variable {I A O R Z C K X L J : Type} [DecidableEq I]
+variable [Fintype I] [Fintype A] [Nonempty A] [DecidableEq A]
+variable [Fintype C] [Fintype K] [Nonempty K] [DecidableEq K]
+variable [Fintype X] [Nonempty X] [Fintype J] [DecidableEq J]
+variable {Alph : J → Type} [∀ j, Fintype (Alph j)] [∀ j, Nonempty (Alph j)] [∀ j, DecidableEq (Alph j)]
+
+/-- Expanded structural premises of the selected-coordinate theorem.
+This definition contains no probability inequality. The product equivalence
+and baseline equality are separate arguments of the actual-game theorem. -/
+def PathCertificate (S : I → Prop) (default : A) (n P : Nat)
+    (pre : Program I A R) (p : (C → K) → Round146.Code I A O)
+    (post : Option O → R → Program I A Z) (det : Option O → I → Option A)
+    (e : (X × ((j : J) → Alph j)) ≃ Round149.Space I A C K n) (H : X → I → A)
+    (g : X → ((j : J) → Alph j) → L)
+    (actual : X → ((j : J) → Alph j) → Finset J)
+    (ext : X → L → ((j : J) → Alph j) → Finset J)
+    (coins : X → ((j : J) → Alph j) → Set C) (slots : X → ((j : J) → Alph j) → Set Nat)
+    (windows : (j : J) → I → List (Alph j)) (W : J → Nat) : Prop :=
+  (∀ c, Round146.Bounded n (p c)) ∧
+  (∀ c, Round146.Valid (p c) (fun _ => False)) ∧
+  (∀ c h, Coverage S det (p c) h) ∧
+  (∀ x u, (e (x,u)).2.1 = H x) ∧
+  (∀ x, (Round150.classes (g x)).card ≤ P) ∧
+  (∀ x l, Stable (ext x l)) ∧
+  (∀ x u, ext x (g x u) u = actual x u) ∧
+  (∀ x u v, (∀ j, j ∉ actual x u → v j = u j) →
+    Round141.SameRest (coins x u) (slots x u) (e (x,u)).1 (e (x,v)).1
+      (Round141.extend default (e (x,u)).2.2) (Round141.extend default (e (x,v)).2.2)) ∧
+  AddressOnly coins slots (fun x u => (e (x,u)).1)
+    (fun x u => Round141.extend default (e (x,u)).2.2) g S H p ∧
+  (∀ x u i, Round139.Hidden S det
+    (run S (H x) (Round141.extend default (e (x,u)).2.2) (p (e (x,u)).1)).2
+    (Round139.freshCache S (run S (H x) (Round141.extend default (e (x,u)).2.2) (p (e (x,u)).1)).1) i →
+      ∃ j ∈ actual x u, u j ∈ windows j i) ∧
+  (∀ x u j, ((eval (Round139.programmed det
+    (run S (H x) (Round141.extend default (e (x,u)).2.2) (p (e (x,u)).1)).2 (H x))
+    (post (run S (H x) (Round141.extend default (e (x,u)).2.2) (p (e (x,u)).1)).2
+      (eval (H x) pre).2)).1.flatMap (windows j)).length ≤ W j) ∧
+  (∀ j, W j < Fintype.card (Alph j))
+
+/-- Actual-game MODEL theorem. Exactly one unchanged Bad union is added,
+on the original uniform coins/baseline/tape sample space. -/
+theorem actual_hidden_bound
+    (S : I → Prop) (default : A) (n P : Nat)
+    (pre : Program I A R) (p : (C → K) → Round146.Code I A O)
+    (post : Option O → R → Program I A Z) (det : Option O → I → Option A)
+    (e : (X × ((j : J) → Alph j)) ≃ Round149.Space I A C K n) (H : X → I → A)
+    (g : X → ((j : J) → Alph j) → L)
+    (actual : X → ((j : J) → Alph j) → Finset J)
+    (ext : X → L → ((j : J) → Alph j) → Finset J)
+    (coins : X → ((j : J) → Alph j) → Set C) (slots : X → ((j : J) → Alph j) → Set Nat)
+    (windows : (j : J) → I → List (Alph j)) (W : J → Nat)
+    (cert : PathCertificate S default n P pre p post det e H g actual ext coins slots windows W)
+    (d : ℚ) (nonneg : 0 ≤ d)
+    (inventory : ∀ x u, (∑ j ∈ actual x u, (W j:ℚ)/(Fintype.card (Alph j)-(W j:ℚ))) ≤ d) :
+    mean (fun c : C → K => mean (fun h : I → A =>
+      Round146.score (HiddenEvent S det) (Round146.actual h pre (p c) post))) ≤
+      (P:ℚ)*d + Round149.mass (fun q : Round149.Space I A C K n =>
+        Round146.Bad S q.2.1 (Round141.extend default q.2.2) pre (p q.1)) := by
+  obtain ⟨bounded,valid,coverage,baseline,count,stable,agree,split,ao,mapCarrier,budget,range⟩ := cert
+  have transfer := Round149.mean_mono _ _ (fun c =>
+    Round148.actual_hidden_transfer S default n pre (p c) post det (bounded c) (valid c) (coverage c))
+  simp only [Round150.mean_add] at transfer
+  have hit := fresh_hit_bound g P count actual ext stable agree coins slots
+    (fun x u => (e (x,u)).1) (fun x u => Round141.extend default (e (x,u)).2.2)
+    split S H p ao det (fun x pi => post pi (eval (H x) pre).2)
+    windows W mapCarrier budget range d nonneg inventory
+  let f := fun q : Round149.Space I A C K n =>
+    if ¬Round146.Alias S q.2.1 (Round141.extend default q.2.2) (p q.1) ∧
+      Hit S det q.2.1 (run S q.2.1 (Round141.extend default q.2.2) (p q.1))
+        (post (run S q.2.1 (Round141.extend default q.2.2) (p q.1)).2 (eval q.2.1 pre).2)
+      then (1:ℚ) else 0
+  have law := Round147.placement_law n e f
+  have hb : mean (fun x => mean (fun u => f (e (x,u)))) ≤ (P:ℚ)*d := by
+    simpa only [f,baseline] using hit
+  rw [law] at hb
+  exact transfer.trans (add_le_add hb (le_refl _))
+
+end AspisRR.Round151
