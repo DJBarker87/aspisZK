@@ -10,6 +10,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
+open Round154
 attribute [local instance] Classical.propDecidable
 
 theorem RR_end_one (x0 : Public) (iv : State) (n c Q Q_H Q_S : Nat)
