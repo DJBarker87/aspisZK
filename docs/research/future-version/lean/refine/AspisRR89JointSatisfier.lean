@@ -90,9 +90,13 @@ theorem joint_raw_log (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public)
     ⟨.challenge _,rfl⟩
   have preReads := uniform_run_reads base K n x
   simp only [allReads] at chain preReads
+  simp only [SRun.erase] at preReads
+  have labels (i : Nat) : (uniformLeaf base i (K (uniformAddress base)) (uniformValue base K n)).label =
+      K (uniformAddress base) := rfl
   simp only [jointRun,Round87.extend,SRun.erase,List.flatMap_append,Round87.ordinary_erasure,
     allReads,List.flatMap_append,chain,preReads,List.flatMap_cons,List.flatMap_nil,eventReads,
-    Round87.queryEvent,challenge,uniform_leaf_address,jointLog]
+    Round87.queryEvent,challenge,uniform_leaf_address,labels,jointLog,
+    List.singleton_append,List.nil_append,List.append_assoc]
   rfl
 
 theorem joint_replay_log (base : Leaf) (n : Nat) (x : Public) (pub : SourcePublic x)
