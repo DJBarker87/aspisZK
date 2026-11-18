@@ -14,7 +14,7 @@ open aspis_statement.pool_v1.incremental_merkle
   Array.make 688#usize
     ([65#u8,83#u8,80#u8,84#u8,1#u8,20#u8,3#u8,1#u8] ++
       (core.num.U64.to_le_bytes tree.next_leaf_index).val ++
-      (digestEncoderBytes tree.root).val ++ List.replicate 640 (0#u8)) (by simp)
+      (digestEncoderBytes tree.root).val ++ List.replicate 640 (0#u8)) (by simp [-List.reduceReplicate])
 
  def treeImage3 (tree : Tree12) : Array U8 688#usize :=
   frontierImage tree.frontier (treeHeader3 tree)
@@ -44,7 +44,6 @@ open aspis_statement.pool_v1.incremental_merkle
         aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,replicate_set_head3]
       simp only [List.take_of_length_le (by simp : (core.num.U64.to_le_bytes tree.next_leaf_index).val.length ≤ 8),
         List.take_of_length_le (by simp : (digestEncoderBytes tree.root).val.length ≤ 32)]
-      rfl
     have image := tree_frontier_image3 tree.frontier (treeHeader3 tree)
     simp only [frontierIter,UScalar.ofNatCore_val_eq] at image
     rw [header,image]
