@@ -172,6 +172,60 @@ theorem token_joint10 (a : Fin 8 → solana_account_info.AccountInfo)
     small_transfer_effect3 base token (a 4).key (a 6).key distinct
       3#u8 0#u8 2#u8 1#u8 (by decide) (by decide) key⟩
 
+/-- Source candidates at this ONE execution cannot disagree. Quantifying
+candidate snapshots is not interpreting an external at two executions. -/
+theorem source_sites_unique10 (pool : solana_pubkey.Pubkey)
+    (a : Fin 8 → solana_account_info.AccountInfo) (data : Slice U8)
+    (i j : pair_forest.DepositInputsV1) (h k : history.RootPageHeaderV1)
+    (p q : vault.LegacyDepositTransferPlanV1) (x y : history.RootPageAppendOneV1)
+    (one : SourceSites10 pool a data i h p x)
+    (two : SourceSites10 pool a data j k q y) : i = j ∧ h = k ∧ p = q ∧ x = y := by
+  have ij := core.result.Result.Ok.inj (Result.ok_injective (one.1.symm.trans two.1))
+  subst j
+  have selected := core.result.Result.Ok.inj (Result.ok_injective (one.2.1.symm.trans two.2.1))
+  have hk := pair_forest.PairForestDepositPageModeV1.ExistingSamePage.inj (congrArg Prod.fst selected)
+  subst k
+  have pq := core.result.Result.Ok.inj (Result.ok_injective (one.2.2.1.symm.trans two.2.2.1))
+  subst q
+  have xy := Result.ok_injective (one.2.2.2.symm.trans two.2.2.2)
+  exact ⟨rfl,rfl,rfl,xy⟩
+
+/-- ExistingSamePage has no preparation CPI. Small constructor branch only. -/
+theorem prepare_existing10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (header : history.RootPageHeaderV1) (rent : solana_rent.Rent) (runtime : R) :
+    pair_forest.prepare_deposit_writable_page_v1 inst pool (EntrySlice10 a) (a 1) (a 2)
+      (.ExistingSamePage header) rent runtime = .ok (.Ok (2#usize,none),runtime) := by
+  rfl
+
+/-- Exact emitted sub-results sufficient to discharge the still-unproved
+handler equation. This is source sequencing, not a Layer 1 theorem. -/
+theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
+    (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (data : Slice U8) (rent : solana_rent.Rent) (runtime runtimeOut : R)
+    (inputs : pair_forest.DepositInputsV1) (header : history.RootPageHeaderV1)
+    (plan : vault.LegacyDepositTransferPlanV1)
+    (load : pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) data = .ok (.Ok inputs))
+    (select : pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2)
+      inputs.lane inputs.append.root_sequence = .ok (.Ok (.ExistingSamePage header,3#usize,8#usize)))
+    (planOk : pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok plan))
+    (settle : pair_forest.settle_deposit_transfer_v1 inst runtime (EntrySlice10 a) 3#usize plan =
+      .ok (.Ok (),runtimeOut))
+    (writes : pair_forest.write_deposit_accounts_v1 (EntrySlice10 a) 2#usize none
+      (.ExistingSamePage header) inputs = .ok (.Ok ())) :
+    pair_forest.process_pair_forest_deposit_with_runtime_v1 inst pool (EntrySlice10 a) data rent runtime =
+      .ok (.Ok (),runtimeOut) := by
+  unfold pair_forest.process_pair_forest_deposit_with_runtime_v1
+  simp only [load,bind_ok]
+  have lane : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX = .ok (a 1) := by
+    simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX]
+  have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
+    simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
+  simp only [lane,page,bind_ok,select,planOk,prepare_existing10,settle,writes]
+
+#print axioms source_sites_unique10
+#print axioms prepare_existing10
+#print axioms handler_of_subresults10
 #print axioms write_joint10
 #print axioms slice_widths10
 #print axioms copy_joint10
