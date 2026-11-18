@@ -104,7 +104,7 @@ theorem indexed_scanner_bound {O : Type} (iv : State) (Q : Nat)
         change _ ≤ weight f
         rw [weight,chosen]
         by_cases gate : EarliestEligible f s ∧ Round115.OriginGate f.origin <;>
-          simp only [gate,ite_true,ite_false,one_mul,zero_mul,zero_div,le_refl]
+          simp only [gate,true_and,ite_true,ite_false,one_mul,zero_mul,zero_div,le_refl]
     | succ j =>
       change lazyMean (.ask a (fun v => scanAt iv Q j (next v) (log ++ [(a,v)]) past)) t _ ≤
         lazyMean (.ask a (fun v => weightAt j (next v) (log ++ [(a,v)]) past)) t _
