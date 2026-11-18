@@ -6,6 +6,7 @@ namespace AspisRR.Round149
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] mean
 variable {I A C K O R : Type} [DecidableEq I] [DecidableEq C]
 
 abbrev Space (I A C K : Type) (n : Nat) := (C → K) × ((I → A) × (Fin n → A))
@@ -52,8 +53,10 @@ def mass {n : Nat} (E : Space I A C K n → Prop) : ℚ :=
 
 theorem mass_flat {n : Nat} (E : Space I A C K n → Prop) :
     mass E = mean (fun x => if E x then (1:ℚ) else 0) := by
-  rw [mean_prod]
-  exact mean_congr (fun c => (mean_prod (fun H u => if E (c,H,u) then (1:ℚ) else 0)).symm)
+  unfold mass
+  symm
+  exact (mean_prod (fun c q => if E (c,q) then (1:ℚ) else 0)).trans
+    (mean_congr (fun c => mean_prod (fun H u => if E (c,H,u) then (1:ℚ) else 0)))
 
 theorem answer_mass {n : Nat} (g : AnswerGraph I A C K n) (h : AnswerErased g) :
     mass (answerEq g) = 1 / Fintype.card A := by
