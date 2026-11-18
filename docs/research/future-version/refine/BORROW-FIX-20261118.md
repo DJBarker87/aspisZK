@@ -255,3 +255,37 @@ Next deliverable: repair the retained pure-success/all-predecessor arithmetic pr
 Status: target not yet established.
 
 Round-2 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `c7f79fcb376943a3cd36b95b3d41a6be231a855a` against `ca43a62e71cae09a425da0e33279573345a882f5` exited **0**. [LANDING.json](BORROW-FIX-ROUND2-20261118-evidence/LANDING.json) records command, script SHA256, output and wall time. All three final Lean sources have clean exact-source X21 receipts; no unsound constructs, raised limits, oversized blobs, attribution or successful incomplete-proof entries. The sole modified existing path is this explicitly requested append-only round record; all Lean/evidence paths are additions. Subsequent changes are records only; no gate rerun. Mac disk was checked before each commit, 168 GiB free, above the 5 GiB STOP threshold. No deletion, key/wallet action or deployment occurred.
+
+## Lead review of round 2: the STOP is correct, and it is a third finding of the same kind (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a compiled STOP at step (A). Three modules clean in X21. The lead read the definitions and confirms the
+finding from the source, independently of the worker's proof:
+- AspisVaultPoolArithmetic16.lean:15-20 defines unsignedExec16 / signedExec16 as "if the pure SDK invoke of (ix, infos)
+  succeeds then some post else none". The test does not mention the physical state b.
+- AspisVaultAmountEffect3.lean amountEffect3 quantifies over EVERY physical before whose selected account is in the
+  non-native domain, and concludes the checked amount equation between before and after.
+- So poolArithmetic16, together with one successful positive transfer between distinct accounts, asserts the amount
+  equation from a before in which the source holds zero: b + n = 0 with n > 0. The premises are contradictory.
+What this means, stated plainly. This is a defect of the contract ENCODING. It is not a counterexample to SPL Token,
+to the Pool, or to solvency. But every theorem that takes poolArithmetic16 among its premises and covers a
+transaction with a successful positive transfer is vacuous for that transaction. Those are the round-16 VAULT-CONS
+results (AspisVaultRootAccounting16, AspisVaultPoolAccounting16, AspisVaultTransactionAccounting16) and everything
+built on them, including committed_sequence_solvency17 and the STATE-RAW solvency conjuncts.
+Correction of earlier claims (AGENTS.md security section 2):
+- the 18 November audit classified the per-transaction arithmetic as SAFE. That classification is SUPERSEDED for
+  every result that uses poolArithmetic16;
+- the earlier records that call VAULT-CONS solvency established, landed or complete are SUPERSEDED: it is not
+  established for any execution containing a successful positive transfer. The release target is unchanged.
+This is the third defect of one family (RootsBuilt on 17 November; the stateless borrow and copy contracts on
+18 November; now pure success applied at every state). Each was found only by building a joint real-shaped
+satisfier. Per AGENTS.md security section 7 the lead is not commissioning another single repair first. Next:
+1. a read-only CLASS audit of every contract and every Exec-style definition on future-version and the lane branches
+   for the shared shape: a result of a pure emitted function related to a universally quantified physical state;
+2. then the arithmetic repair, as an occurrence-scoped re-encoding of the adopted SPL-LEGACY-EXEC21 row (success and
+   effect at a reached call, between that call's pre and post), covering whatever the class audit finds beside it.
+Round 2 also compiled the two consequences the lead asked for (equal arguments give equal copies; a handle seen at
+two entries carries the same entry data) and inspected the emitted continuations for reads after writes (none found
+in the four handlers). The inspection is a source reading, not a theorem; condition 3 is not discharged.
+All VAULT-CONS, STATE-RAW and VAULT-CONFIG sequence results stay SUSPENDED; the round-16 per-transaction VAULT-CONS
+results are now SUSPENDED as well.
+Status: target not yet established.
