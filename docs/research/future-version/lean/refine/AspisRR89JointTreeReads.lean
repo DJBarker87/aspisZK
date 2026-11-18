@@ -125,7 +125,7 @@ theorem joint_tree_read (base : Leaf) (n : Nat) (height : n = 18)
           exact List.mem_append_right _ (List.mem_cons_self)
         exact (by rw [uniform_run_reads] at rawmem; exact uniform_log_consistent base K n _ rawmem)
       rw [fallback,rr]
-      exact (by simpa only [NodeReceipt.address,Repaired.frameAddress] using value.symm)
+      exact (by simpa only [NodeReceipt.address,Repaired.frameAddress] using (show K (q.address x) = v by rw [← addr]; exact value.symm))
     have addrX : a = q.address x := by simpa only [NodeReceipt.address,Repaired.frameAddress] using addr
     refine ⟨.node,⟨⟨?_,q.event,q.instanceId,q.tree,q.level,q.index,le,re,q.left,q.right,f,p,c,o,
       hit,addrX,?_⟩,heights⟩⟩
