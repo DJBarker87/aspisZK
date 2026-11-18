@@ -81,10 +81,11 @@ theorem reaches_second (a b label : State) (H : Bytes → State)
   by_cases first : label = a
   · simp [twoReads,exclusive,first_test,first,eval,reached]
   · by_cases second : label = b
+    · subst label
+      simp [twoReads,exclusive,first_test,first,Round134.cachedParent,
+        eval,Round134.mapOutput,reached]
     · simp [twoReads,exclusive,first_test,first,second,Round134.cachedParent,
-        eval,Round134.eval_map,Round134.mapOutput,reached]
-    · simp [twoReads,exclusive,first_test,first,second,Round134.cachedParent,
-        eval,Round134.eval_map,Round134.mapOutput,reached]
+        eval,Round134.mapOutput,reached]
 
 def indicator (p : Prop) [Decidable p] : ℚ := if p then 1 else 0
 
