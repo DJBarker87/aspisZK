@@ -14,7 +14,7 @@ open AspisRefine.BorrowFix3 AspisRefine.BorrowFix4
 
 /-- Fully constructed physical account; no successful opaque constructor. -/
 def account5 (token : solana_pubkey.Pubkey) (n : U8) : account_write.AccountCopyV1 :=
-  tokenByte3 ⟨token,0#u64,⟨Slice.from [] (by simp; scalar_tac)⟩⟩ token n
+  tokenByte3 ⟨token,0#u64,⟨Slice.from [] (by simp)⟩⟩ token n
 
 def state5 (token : solana_pubkey.Pubkey) (n : U8) : PhysicalAccountState :=
   fun _ => account5 token n
@@ -63,8 +63,8 @@ theorem layer2_statement_false5 (pool token key : solana_pubkey.Pubkey) :
   exact bad (claimed pool token key (account5 token 1#u8) [failed5 token] [[]]
     (state5 token 1#u8) (state5 token 0#u8) width initial thread physical)
 
-#print failed_rollback_counterexample5
-#print layer2_statement_false5
+#check @failed_rollback_counterexample5
+#check @layer2_statement_false5
 #print axioms amount5
 #print axioms failed_rollback_counterexample5
 #print axioms layer2_statement_false5
