@@ -123,6 +123,103 @@ theorem committed_failed_child7 (pool token foreign key : solana_pubkey.Pubkey)
   · simp [root,child,call7,AllCallsSucceeded]
   · simp [sequenceSum17,deposits16,debits16]
 
+/-- Exactly PhysicalTransaction4, omitting RootSuccess alone. -/
+def PhysicalWithoutRootSuccess7 (pool token key : solana_pubkey.Pubkey)
+    (t : ObservedTransaction13) (rss : List (List Receipt1)) : Prop :=
+  (t.1.entry key).copied_data = (t.1.before key).copied_data ∧
+  if t.1.committed then
+    t.1.instructions = t.2.map Prod.fst ∧
+    Thread21 t.1.instructions t.1.entry t.1.tentative ∧
+    rss = t.2.map (fun r => scopedReceipts16 token [] r.1) ∧
+    ∀ r ∈ t.2, Endpoints4 pool token [] r.1 ∧ Frames4 pool token key [] r.1 ∧
+      Nested4 pool token [] r.1 ∧ TokenEffects4 pool token key [] r.1 ∧ Scope4 pool token key [] r.1
+  else rss = []
+
+theorem transaction_no_root_success7 (pool token key : solana_pubkey.Pubkey)
+    (t : ObservedTransaction13) (rss : List (List Receipt1))
+    (physical : PhysicalWithoutRootSuccess7 pool token key t rss)
+    (rollback : t.1.committed = false →
+      (t.1.rolledBack key).copied_data = (t.1.before key).copied_data)
+    (width : (t.1.before key).copied_data.deref.val.length = 165) :
+    (t.1.after key).copied_data.deref.val.length = 165 ∧
+    ledgerValue3 (t.1.after key) + debits16 pool token key rss.flatten =
+      ledgerValue3 (t.1.before key) + deposits16 pool token key rss.flatten + credits16 pool token key rss.flatten := by
+  obtain ⟨entry,rest⟩ := physical
+  cases hc : t.1.committed with
+  | false =>
+    have rs : rss = [] := by simpa only [hc,Bool.false_eq_true,if_false] using rest
+    have data := rollback hc
+    subst rss
+    refine ⟨?_,?_⟩
+    · simpa only [Transaction21.after,hc,Bool.false_eq_true,ite_false,data] using width
+    · simp only [Transaction21.after,hc,Bool.false_eq_true,ite_false,List.flatten_nil,debits16,deposits16,
+        credits16,List.map_nil,List.sum_nil,Nat.add_zero,ledgerValue3]
+      rw [data_amount7 _ _ data]
+  | true =>
+    have rest' := rest
+    simp only [hc,ite_true] at rest'
+    obtain ⟨roots,thread,receipts,rules⟩ := rest'
+    have entryWidth : (t.1.entry key).copied_data.deref.val.length = 165 := by rw [entry]; exact width
+    have actual : ∀ e ∈ t.1.instructions, Endpoints4 pool token [] e ∧ Frames4 pool token key [] e ∧
+        Nested4 pool token [] e ∧ TokenEffects4 pool token key [] e ∧ Scope4 pool token key [] e := by
+      intro e he
+      rw [roots] at he
+      obtain ⟨r,hr,eq⟩ := List.mem_map.mp he
+      subst e
+      exact rules r hr
+    have result := roots_accounting7 pool token key _ _ _ thread actual entryWidth
+    have eqReceipts : rss.flatten = t.1.instructions.flatMap (scopedReceipts16 token []) := by
+      rw [receipts,roots]
+      simp only [List.flatMap_map,Function.comp_def]
+      induction t.2 with
+      | nil => rfl
+      | cons x xs ih =>
+        simpa only [List.map_cons,List.flatten_cons,List.flatMap_cons] using
+          congrArg (fun ys : List Receipt1 => scopedReceipts16 token [] x.1 ++ ys) ih
+    rw [eqReceipts]
+    have pre := data_amount7 _ _ entry
+    simpa only [Transaction21.after,hc,ite_true,ledgerValue3,pre] using result
+
+/-- General sequence induction with rollback data only. This also proves that
+AllCallsSucceeded admits no single-premise conclusion violator. -/
+theorem sequence_no_root_success7 (pool token key : solana_pubkey.Pubkey)
+    (ts : List ObservedTransaction13) (obs : Observations1) (b a : PhysicalAccountState)
+    (thread : Transactions13 ts b a)
+    (physical : List.Forall₂ (fun t rs => PhysicalWithoutRootSuccess7 pool token key t rs ∧
+      (t.1.committed = false → (t.1.rolledBack key).copied_data = (t.1.before key).copied_data)) ts obs)
+    (width : (b key).copied_data.deref.val.length = 165) :
+    (a key).copied_data.deref.val.length = 165 ∧
+    ledgerValue3 (a key) + sequenceSum17 (debits16 pool token key) obs =
+      ledgerValue3 (b key) + sequenceSum17 (deposits16 pool token key) obs +
+        sequenceSum17 (credits16 pool token key) obs := by
+  induction physical generalizing b a with
+  | nil =>
+    change b = a at thread
+    subst a
+    exact ⟨width,by simp [sequenceSum17]⟩
+  | @cons t rs ts obs one tail ih =>
+    obtain ⟨first,rest⟩ := thread
+    have next := transaction_no_root_success7 pool token key t rs one.1 one.2 (by rw [first]; exact width)
+    have later := ih _ _ rest next.1
+    refine ⟨later.1,?_⟩
+    have begin := congrArg (fun st => ledgerValue3 (st key)) first
+    simp only [sequenceSum17,List.map_cons,List.sum_cons] at *
+    omega
+
+/-- RootSuccess has no single-premise solvency violator. -/
+theorem no_single_rootSuccess7 (pool token key : solana_pubkey.Pubkey)
+    (initial : account_write.AccountCopyV1) (ts : List ObservedTransaction13)
+    (obs : Observations1) (b a : PhysicalAccountState)
+    (width : initial.copied_data.deref.val.length = 165) (image : b key = initial)
+    (thread : Transactions13 ts b a)
+    (physical : List.Forall₂ (fun t rs => PhysicalWithoutRootSuccess7 pool token key t rs ∧
+      (t.1.committed = false → (t.1.rolledBack key).copied_data = (t.1.before key).copied_data)) ts obs) :
+    SolvencyConclusion4 pool token key obs b a := by
+  have start : (b key).copied_data.deref.val.length = 165 := by rw [image]; exact width
+  have result := sequence_no_root_success7 pool token key ts obs b a thread physical start
+  exact ⟨_,_,width_amount7 _ start,width_amount7 _ result.1,by omega⟩
+
+#print axioms no_single_rootSuccess7
 #print axioms tooth_receipts7
 #print axioms tooth_positional7
 #print axioms tooth_roots7
