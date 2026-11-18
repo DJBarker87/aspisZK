@@ -13,24 +13,32 @@ attribute [local instance] Classical.propDecidable
 /-- A defined constant word; no word or tree is evaluated. -/
 def zeroWord : LiteralTranscript.C1Word := fun _ => (fun _ => 0,0)
 
+theorem lengthBytes_size (n : Nat) : (RawTranscriptFrameBytes.lengthBytes n).length = 4 := rfl
+
 theorem payload_size (row : Nat) : (Round87.payload row).length ≤ SelectedTranscriptParams.D := by
   cases hs : Round84.semanticShape row with
   | none =>
-    simp only [Round87.payload,hs]
-    unfold Round84.openingWidth
-    split <;> simp [RawTranscriptFrameBytes.lengthBytes,SelectedTranscriptParams.D]
+    have small : (Round84.openingWidth row).getD 0 ≤ 3712 := by
+      unfold Round84.openingWidth
+      split <;> norm_num only [Option.getD_some,Option.getD_none]
+    simp only [Round87.payload,hs,List.length_append,lengthBytes_size,List.length_replicate]
+    change 4 + (Round84.openingWidth row).getD 0 ≤ 3717
+    omega
   | some shape =>
     rcases shape with ⟨tag,n⟩
-    unfold Round84.semanticShape at hs
-    split_ifs at hs <;> cases hs <;>
-      simp [Round87.payload,Round84.semanticShape,RawTranscriptFrameBytes.lengthBytes,
-        SelectedTranscriptParams.D,List.length_replicate] <;> omega
+    have small : n ≤ 3712 := by
+      unfold Round84.semanticShape at hs
+      split_ifs at hs <;> cases hs <;> omega
+    simp only [Round87.payload,hs,List.length_append,lengthBytes_size,List.length_replicate,
+      List.length_singleton]
+    change 1+4+n ≤ 3717
+    omega
 
 def message (row : Nat) : SelectedTranscriptParams.Message := ⟨Round87.payload row,payload_size row⟩
-def proof (root : State) (row : Nat) : LiteralProtocol.Proof :=
+def proof (root : State) : LiteralProtocol.Proof :=
   fun i => if i = 0 then .initial root zeroWord else .payload (message i)
 
-def proofInput (x : Public) (root : State) : Input := ⟨x,proof root 0,[]⟩
+def proofInput (x : Public) (root : State) : Input := ⟨x,proof root,[]⟩
 
 def rootOf (n : Nat) (r : SRun) : State :=
   match r.eventAt (Round89.cellCount n) with
@@ -69,8 +77,7 @@ theorem published_law (base : Leaf) :
     obtain ⟨H,_,eq⟩ := outputs_witness _ _ ow mem
     have rep : (eval H (publishedCode base 0 x h)).2 =
         Round47.replay x h (eval H (publishedCode base 0 x h)).2.privateRun := by
-      change (eval H (publishedCodeAt base 18 0 x h)).2 = _
-      rw [published_eval]
+      simp only [publishedCode,published_eval]
       have old := replay_output base 18 x h H
       conv_lhs => rw [old]
       rw [publish_replay]
@@ -102,7 +109,6 @@ theorem published_classified (base : Leaf) : Round89.HonestRunsClassified (publi
   have old := classified base
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   · intro seed x h H
-    change Round50.HonestCodeWellFormed (publishedCode base) at *
     simp only [publishedCode,published_eval]
     exact old.1.1.1.1 seed x h H
   · intro seed x h H
@@ -112,7 +118,7 @@ theorem published_classified (base : Leaf) : Round89.HonestRunsClassified (publi
     simp only [publishedCode,published_eval]
     exact old.1.1.2 seed x h H
   · intro seed x h H
-    simpa only [publishedCode,published_eval] using old.1.2 seed x h H
+    simpa only [publishedCode,published_eval,code] using old.1.2 seed x h H
   · intro seed x h H i a v
     dsimp only
     simp only [publishedCode,published_eval]
