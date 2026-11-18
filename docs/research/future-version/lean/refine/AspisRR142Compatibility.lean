@@ -24,6 +24,7 @@ theorem cached_renew_only (S : I → Prop) (H : I → A) (D own : Table I A)
   induction p generalizing own j with
   | done o => rfl
   | ask i k ih =>
+    simp only [cached] at ih
     simp only [cached,run,Round139.cached,ite_true]
     rw [ih,overlay_put]
 
@@ -39,6 +40,13 @@ theorem renew_sampling [Fintype A] [Nonempty A]
   simp only [renew_only]
   exact Round141.finite_tape_law S H default n p bounded (fun r => test (r.1,some r.2))
 
+/-- The literal round140 colliding tape, with its original Fin4 alphabet. -/
+theorem round140_collision :
+    Alias (fun _ => .renew) Round140.shared Round140.H (Round140.tape 0)
+      Round140.honest (fun _ => none) 0 := by
+  norm_num [Alias,event,Round140.honest,Round140.shared,Round140.tape,put]
+
+#print axioms round140_collision
 #print axioms cached_renew_only
 #print axioms renew_sampling
 end AspisRR.Round142
