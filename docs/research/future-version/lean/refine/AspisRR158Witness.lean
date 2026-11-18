@@ -11,7 +11,9 @@ open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRefine
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] HonestCommittedWords.baseWord HonestFrozenRoots.roots
-  HonestSpend.explicitData
+  HonestSpend.explicitData HonestSemanticTerminal.payloads HonestRestoredFoldChecks.openingData
+  HonestStoredRoots.result HonestStoredOpening.result HonestFinalPairs.pairs
+  HonestCommittedWords.c1 HonestCommittedWords.c2 HonestOpeningFolds.V
 
 theorem payload_zero (payload : Bytes) (s : State) (len : payload.length = 128)
     (tail : payload.getD 30 0 = 0 ∧ payload.getD 31 0 = 0) :
@@ -65,9 +67,9 @@ theorem stored_root_one (d : HonestSpend.Data)
     (HonestAcceptedWitnessData.c1 d) (HonestAcceptedWitnessData.c2 d)
     (HonestAcceptedWitnessData.folded d) HonestAcceptedWitnessData.salts n0 n1 n2 (HonestFinalPairs.pairs d) (1:Fin 3)
   have zeroRoot : HonestAcceptedWitnessData.roots d 1 = 0 := by
-    unfold HonestFrozenRoots.roots
+    unfold HonestAcceptedWitnessData.roots HonestFrozenRoots.roots
     exact c2_layer_zero d 18 0
-  simpa only [Matrix.cons_val_one,Matrix.cons_val_zero,zeroRoot] using root
+  exact root.trans zeroRoot
 
 /-- One fixed submitted byte proof, chosen from existing constructive slot data. -/
 def acceptedInput (D : LiteralByteProtocol.Decoder) : OraclePortStoredExperimentC4.Input :=
