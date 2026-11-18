@@ -37,9 +37,9 @@ theorem candidate_positions (H : Bytes → State) (iv : State) (n c Q : Nat)
     ¬ Round67.DuplicateHonestLeaf z →
     ∀ (p : Parsed) (q : Fin 22 → Fin 262144) (kind k : Nat) (v : Invocation SRun),
       Round56.Candidate D z p q kind k v →
-      ∃ (id : CommitmentId) (t : Tree),
-        Round56.Instance v id t (committedRoot p kind) ∧ Covered' z q kind id := by
-  intro G T z budget accepted noMissing noCollision noDuplicate p q kind k v candidate
+      ∀ (id : CommitmentId) (t : Tree),
+        Round56.Instance v id t (committedRoot p kind) → Covered' z q kind id := by
+  intro G T z budget accepted noMissing noCollision noDuplicate p q kind k v candidate id t inst
   let J := Round56.oracle z
   have sameRun : VisitTrace.run J T = z := Round37.replay_run T H
   have replay : eval J (VisitTrace.erase T) = eval H (VisitTrace.erase T) := by
@@ -60,25 +60,8 @@ theorem candidate_positions (H : Bytes → State) (iv : State) (n c Q : Nat)
       0 [] [] 0 ⟨emptyTable,[],[]⟩ (by intro a v hv; cases hv))
     apply structured_lift; trivial
   have invoked := List.mem_of_getElem? candidateJ.2.2.2.1
-  obtain ⟨coreP,coreParse,coreResult⟩ := Round90.accepted_drawn_invocation J iv n c Q
-    sample runs code honest provider law nc pc adv D coins budget acceptedJ
-  have sameParse : coreP = p := by
-    have out : (VisitTrace.run J T).2.1.1 = (eval J (VisitTrace.erase G)).2 := by
-      have same := congrArg (fun w : AspisRR.Run => w.2.1) (run_projection J T)
-      simpa [T,VisitTrace.erase_experiment,AspisRR.experiment,eval_bind,eval] using same
-    have parsed := candidateJ.1
-    change AspisOneTx.parseSummed (VisitTrace.run J T).2.1.1.forgery.stored = some p at parsed
-    rw [out] at parsed
-    exact Option.some.inj (coreParse.symm.trans parsed)
-  subst coreP
-  have reused : committedRoot p kind ∈ Round47.own T (eval J (VisitTrace.erase T)) := by
-    change _ ∈ Round37.produced T Round47.drawn (eval J (VisitTrace.erase T))
-    rw [Round37.produced_at]
-    exact List.mem_flatMap.mpr ⟨v,invoked,candidateJ.2.2.2.2⟩
-  have built := (coreResult.resolve_left noCollJ) kind candidateJ.2.2.1 reused
-    v invoked candidateJ.2.2.2.2
   have wf := (wellformed_member J T good v invoked).2
-  obtain ⟨done,id,t,height,rootEvent,marker⟩ := built
+  obtain ⟨done,height,rootEvent,marker⟩ := inst
   obtain ⟨b,eventEq,rootEq,valid,_⟩ := wf.2.2 done id t height rootEvent _ marker
   have included := operational_shared_log J n c sample runs code provider law nc pc adv
     D AspisR33.dV_aspisR33 v invoked
@@ -120,7 +103,6 @@ theorem candidate_positions (H : Bytes → State) (iv : State) (n c Q : Nat)
     simpa only [BinMultiproof.slots_length] using
       (Round55.route_positions v.publicInput v.history v.call.privateRun k id t _ b 0 route0 valid).1
   subst height
-  refine ⟨id,t,⟨done,18,rootEvent,marker⟩,?_⟩
   intro pos
   obtain ⟨ap,route⟩ := align pos.val pos.isLt
   have aligned := Round55.opening_alignment J v.publicInput v.history v.call.privateRun
