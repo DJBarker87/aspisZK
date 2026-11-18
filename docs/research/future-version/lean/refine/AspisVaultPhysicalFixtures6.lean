@@ -36,7 +36,7 @@ theorem keys_of_arrays6 {n : Nat} (bytes : Fin n → Array U8 32#usize)
   exact Result.ok_injective same
 
 def keyArrays6 (i : Fin 7) : Array U8 32#usize :=
-  Array.make 32#usize (List.replicate 32 (U8.ofNatCore i.val (by have := i.isLt; norm_num [UScalarTy.U8.numBits]; omega)))
+  Array.make 32#usize (List.replicate 32 (U8.ofNatCore i.val (by have := i.isLt; change i.val < 256; omega)))
 
 theorem key_arrays_distinct6 : Function.Injective keyArrays6 := by
   intro i j h
@@ -46,6 +46,11 @@ theorem key_arrays_distinct6 : Function.Injective keyArrays6 := by
     Option.some.injEq] at heads
   have vals := congrArg (fun x : U8 => x.val) heads
   exact Fin.ext vals
+
+theorem seven_keys6 (sdk : AspisContracts.SdkTypeModels.poolPubkeyBytes) :
+    ∃ keys : Fin 7 → solana_pubkey.Pubkey, Function.Injective keys ∧
+      ∀ i, solana_pubkey.Pubkey.to_bytes (keys i) = .ok (keyArrays6 i) :=
+  keys_of_arrays6 keyArrays6 key_arrays_distinct6 sdk
 
 /-- Only physical state images and wire instructions are constructed here.
 The irrelevant AccountInfo slices are empty; source/validator realization is
@@ -177,6 +182,7 @@ theorem empty_cells_stop6
 #print axioms rollback_excludes_round5
 #print axioms keys_of_arrays6
 #print axioms key_arrays_distinct6
+#print axioms seven_keys6
 #print axioms byte_transfer6
 #print axioms transfer_physical6
 #print axioms quiet_physical6
