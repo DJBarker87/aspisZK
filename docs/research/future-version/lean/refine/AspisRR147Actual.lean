@@ -26,8 +26,10 @@ private theorem fold_none (log : List (I × A)) (own : Table I A) (i : I) :
   | cons x xs ih =>
     rw [show Round142.replay own (x::xs) = Round142.replay (put own x.1 x.2) xs from rfl,ih]
     by_cases h : i = x.1
-    · subst i; simp [put]
-    · simp [put,h,Ne.symm h]
+    · subst i; simp only [put,ite_true,Option.some_ne_none,false_iff]
+      intro h; exact h x.2 (by simp)
+    · have ne : ∀ a : A, (i,a) ≠ x := fun a e => h (congrArg Prod.fst e)
+      simp [put,h,ne]
 
 theorem cache_domain (log : List (I × A)) (i : I) :
     Round139.cache log i ≠ none ↔ ∃ a, (i,a) ∈ log := by
@@ -40,10 +42,18 @@ private theorem fresh_D (S : I → Prop) (H : I → A) (u : Nat → A)
     Round146.Core.fresh S H D u p own j = Round146.Core.fresh S H E u p own j := by
   induction p generalizing own j with
   | done o => rfl
-  | ask m i k ih => cases m <;>
-    simp only [Round146.Core.fresh,Round146.Core.run,Bool.false_eq_true,ite_false]
-    · rw [ih]
-    · cases own i <;> simp_all
+  | ask m i k ih =>
+    cases m with
+    | renew =>
+      simpa only [Round146.Core.fresh,Round146.Core.run,Bool.false_eq_true,ite_false] using
+        congrArg (fun r : View I A (Option O) => ((i,if S i then H i else u j)::r.1,r.2))
+          (ih _ (put own i (if S i then H i else u j)) (j+1))
+    | cache =>
+      cases hc : own i with
+      | none => simp [Round146.Core.fresh,Round146.Core.run,hc]
+      | some a =>
+        simpa only [Round146.Core.fresh,Round146.Core.run,hc] using
+          congrArg (fun r : View I A (Option O) => ((i,a)::r.1,r.2)) (ih a own (j+1))
 
 /-- For a genuine prefix, its table equals H on its entire domain.
 Off PreAny, that domain is disjoint from non-shared honest reads, including
@@ -61,7 +71,8 @@ theorem prefix_oracle (S : I → Prop) (H : I → A) (u : Nat → A)
     have h := Round143.eager_complete H pre (fun _ => none)
     have e := Round143.eager_replay H pre (fun _ => none)
     have ev := Round143.eager_eval H pre (fun _ => none)
-    simpa only [e,ev,Round139.complete_empty] using h
+    have empty : complete (fun _ : I => (none : Option A)) H = H := by rfl
+    simpa only [e,ev,empty] using h
   have absent := Round146.Core.prefix_untouched S H D u (Round146.emptyCode p)
     (fun _ => none) 0 (by simp) np
   funext i
@@ -105,11 +116,12 @@ theorem cached_hidden_le (S : I → Prop) (H : I → A) (u : Nat → A)
   have fg : Round146.freshGame S H u pre p post =
       (eval H pre,run S H u p,eval (complete (freshCache S (run S H u p).1) H)
         (post (run S H u p).2 (eval H pre).2)) := by
-    simp only [Round146.freshGame,Round146.Core.freshGame,fd,← Round146.fresh]
+    simp only [Round146.freshGame,Round146.Core.freshGame,fd]
+    change (eval H pre,run S H u p,eval _ _) = _
     rw [oracle]
   rw [fg]
   have first := first_touch_hit_alias S H det p cov u (post (run S H u p).2 (eval H pre).2)
-  rcases first with same | hit | alias
+  rcases first with same | hit | ha
   · unfold Round146.score Round146.Core.score HiddenEvent
     simp only [bad,ite_false,add_zero]
     by_cases h : Hit S det H (run S H u p) (post (run S H u p).2 (eval H pre).2)
@@ -126,7 +138,7 @@ theorem cached_hidden_le (S : I → Prop) (H : I → A) (u : Nat → A)
         from by simp [off,h])
   · simp only [Hit] at hit
     simp [Round146.score,Round146.Core.score,hit,bad]
-  · exact False.elim (na alias)
+  · exact False.elim (na ha)
 
 private theorem avg_mono {X : Type} [Fintype X] (f g : X → ℚ)
     (h : ∀ x, f x ≤ g x) : mean f ≤ mean g := by
