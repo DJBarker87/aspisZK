@@ -68,6 +68,7 @@ theorem obligation8 (H : Bytes → State) (x0 : Public) (iv : State)
       (Round72.cuts H G [] []).map (Round97.extendCut tail) ++
       Round72.cuts H (cont (run H G).2.1) (run H G).1
         ((run H G).2.2.2.map (Round97.extendCall tail)) := by
+    change Round72.cuts H (seq G cont) [] [] = _
     simpa only [List.map_nil,List.nil_append] using Round97.cuts_seq H G cont [] []
   have attached : ∃ i,
       i ∈ Round75.family H T ∧
@@ -81,8 +82,8 @@ theorem obligation8 (H : Bytes → State) (x0 : Public) (iv : State)
         ⟨emptyTable,[],[]⟩) [] [] g gCut
       have nonHonest : Round80.NonHonest g.origin := by
         cases ho : g.origin with
-        | adversary => exact Or.inl ho
-        | sampler => exact Or.inr ho
+        | adversary => exact Or.inl rfl
+        | sampler => exact Or.inr rfl
         | simulator => exact False.elim (noSim (by rw [← eq]; exact ho))
         | verifier => exact False.elim (noVerifier ho)
       have matched : ∃ w ∈ g.beforeCalls,
