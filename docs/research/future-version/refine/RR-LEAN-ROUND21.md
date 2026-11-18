@@ -7634,3 +7634,14 @@ Round 115 ONE deliverable:
 - the pointwise count ≤ Q_H + Q_S + 1, and the SUM.
 That CLOSES obligation 9. If one round is not enough, deliver the gate, inclusion and per-index bound, and leave the sum for round 116.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 115 (zk-11, 18 November 2026)
+
+Accepted as partial. 3/3 clean in X20. The prefix-origin gate and the E''_j inclusion are proved with the premises unchanged. AspisRR115FreshnessAudit shows that Eligible' checks only that the CURRENT address is fresh, so later blocks of the same chain can also be eligible. That breaks the "≤ 1 verifier index" count, and the per-index bound needs all-eight freshness.
+Fix: EarliestEligible(j) := Eligible'(j) AND, for every block i of the decoded chain whose state s_i is DETERMINED by the prefix (absorb and advances up to i are in the table), squeeze(s_i) is ABSENT from the table before j.
+- This is prefix-checkable.
+- Blocks whose state is not yet determined cannot have been queried except by predicting a fresh answer, which is Coll (round 79). So off Coll, EarliestEligible gives the all-eight freshness that round 102's ChainScannerEvent needs.
+- At most ONE index per chain is EarliestEligible: after it, that block's input is in the table. The verifier checks one submission, so it has at most one such index. Adversary and sampler indices are bounded by Q_H and Q_S anyway.
+- The accepted earliest cut satisfies EarliestEligible (round 103's earliest_attachment: all eight are absent before e).
+Round 116 ONE deliverable: EarliestEligible, its inclusion, the per-index bound, the pointwise count ≤ Q_H + Q_S + 1, and the SUM, closing obligation 9. If one round is not enough, stop after the per-index bound.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
