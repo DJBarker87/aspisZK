@@ -7717,3 +7717,12 @@ Status: target not yet established. Redirect resistance of observed proofs: not 
 
 The coin-law premise belongs to HW-SPEC E3' (section 13: the per-attempt salt seed drawn through the entropy provider is uniform over its full width and independent of every earlier draw, attempt, call and secret). It does NOT belong to K2, which concerns NOTE salts (8 M31 limbs, about 248 bits). The width must be QUOTED from the client source, not assumed to be 256. The first round-121 run was stopped before writing anything and relaunched with the premise renamed CoinLawE3.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## External evidence: the privacy lead's prover-model bridge (zk-11, 18 November 2026)
+
+The bridge is on codex/pv-pmodel-bridge-20261118 at 896b4a14ecd (evidence/pv-pmodel-20261118/bridge/BRIDGE-RESULT.md). It was compiled in X20 only (p0/rr/objs-x20, no retired root), against our hashes at 34d19637dfa. It checks the joined prelude plus first-tree model against Round95.HonestRunsClassified, body by body.
+- PROVED: WellFormedCommit; saved-leaf, internal-node and completion-build coverage; CompletedRootsBody, via Round54.BuiltRoot and RootRead; SavesStructured; TranscriptChained, vacuously on this prefix since no squeeze read occurs yet; InstancePerCall, for a singleton call; source heights of 18.
+- FALSE as it stands: HonestReadsClassified. The cause is on the model side: the model's encoder is unconstrained, so an empty payload gives a 34-byte C1 leaf that fits none of our eleven kinds. With the source width restriction (480-byte payloads) every read is typed. The privacy lead will fix the encoder to the source width.
+- Census: every prelude read maps onto our kinds (statement → publicDigest; precommit → binding; seeds → tagged 0-3; expansions → tagged 4-5; leaf salts → tagged 6). No read falls outside them, so our round-82 census has NO gap.
+- Limit: the "code" given to our predicate is a snapshot adapter, not causal code. An attachment of the model's real program (code/eval) to our code parameter is still OWED. Until then this is strong but partial evidence that the corrected premise matches the real prover. It is not a proof that the real prover satisfies it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
