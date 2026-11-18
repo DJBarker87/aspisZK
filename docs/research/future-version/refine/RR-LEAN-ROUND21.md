@@ -7765,3 +7765,18 @@ codex/pv-sim-prov-20261117 at fc094b2a4fe, evidence/pv-pmodel-20261118/causal/, 
 CausalTarget.lean:33 shows Round95.HonestRunsClassified FAILS for that UNGUARDED code on malformed Public (pubBytes = [255] is hashed and fits no kind).
 Lead decision: the privacy lead uses a GUARDED code. No oracle read occurs when SourcePublic x fails, and the reply is rejected with an empty SRun. Our premise stays ∀ x, and no landed consumer changes. This is faithful to the source, since the real prover only ever serialises a typed statement.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 123 (zk-11, 18 November 2026)
+
+Accepted. 4/4 clean in X20. Proved, in the conditional model:
+- SaltInputsDistinct;
+- the EXACT identical-until-bad SeedGuess hop;
+- Pr[SeedGuess] ≤ (Q_H + Q_S)·16·S_h / 2^256.
+Retained as NAMED source attachments, with the same character as InstancePerCall: NonceAttachment (each indexed attempt maps to its chronological invocation), SharedOriginAttachment, and the transport of the session/request inventory. These are client-conformance items for the wallet / HW-SPEC.
+Next: the MASSES of the charged events, computed in the IDEAL game (independent uniform salts), plus Pr[SeedGuess].
+Round 124 ONE deliverable: OBLIGATION 12.
+(a) DuplicateHonestLeaf: two structured honest saves with different coordinates and the same leaf address. By SaltInputsDistinct and frame separation, equal addresses need equal salts at different coordinates, so the ideal-game mass is ≤ C(B,2)/2^256 by a birthday bound over independent uniform salts. B counts honest leaves: 16·S_h attempts × 3 trees × 2^18 leaves.
+(b) MissingLabelSHA2: recovering an honest leaf preimage the adversary has not seen. The salt is uniform and hidden, so the mass is ≤ (Q_H + Q_S)·B / 2^256.
+Total for obligation 12: (a) + (b) + Pr[SeedGuess].
+State every constant, with S_h and Q_S explicit. If either event's definition needs more than the salt to coincide (for example the address includes value bytes), use the exact address equality and state it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
