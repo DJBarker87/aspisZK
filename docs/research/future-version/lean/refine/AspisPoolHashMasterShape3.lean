@@ -11,14 +11,14 @@ open aspis_statement.pool_v1.pair_forest_accounts
  def masterBytes3 (format : Array U8 32#usize) (identity : Array U8 144#usize)
     (policy : Array U8 104#usize) (bump : U8) : Array U8 384#usize :=
   Array.make 384#usize
-    ([65#u8,83#u8,70#u8,77#u8,1#u8,8#u8,1#u8,bump] ++ format.val ++
+    ([65#u8,83#u8,77#u8,56#u8,2#u8,8#u8,1#u8,bump] ++ format.val ++
       List.replicate 8 (0#u8) ++ [255#u8,0#u8] ++ List.replicate 14 (0#u8) ++
       identity.val ++ policy.val ++ List.replicate 72 (0#u8)) (by simp)
 
- theorem zero_overwrite3 {α : Type} (prefix : List α) (zero : α) (n i k : Nat)
+ theorem zero_overwrite3 {α : Type} (head : List α) (zero : α) (n i k : Nat)
     (bound : i+k ≤ n) :
-    (prefix ++ List.replicate n zero).setSlice! (prefix.length+i) (List.replicate k zero) =
-      prefix ++ List.replicate n zero := by
+    (head ++ List.replicate n zero).setSlice! (head.length+i) (List.replicate k zero) =
+      head ++ List.replicate n zero := by
   have hi : i ≤ n := by omega
   have ht : k ≤ n-i := by omega
   simp [-List.reduceReplicate,List.setSlice!,List.take_append,List.drop_append,
@@ -35,7 +35,7 @@ open aspis_statement.pool_v1.pair_forest_accounts
       ⦃ fun b => b = true ⦄ := by
     simpa [core.array.equality.PartialEqArray.eq,core.slice.cmp.PartialEqSlice.eq] using hs
   obtain ⟨_,he,rfl⟩ := spec_result spec
-  simp only [core.array.equality.PartialEqArray.ne,he,bind_ok,Bool.not_true]
+  simp [core.array.equality.PartialEqArray.ne,he,bind_tc_eq]
 
  def masterValue3 (id : aspis_statement.pool_v1.format.PoolIdentityV1)
     (registry authority binding : Array U8 32#usize) (bump : U8) :
