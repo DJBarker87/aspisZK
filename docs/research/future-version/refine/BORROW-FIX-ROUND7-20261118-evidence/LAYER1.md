@@ -95,6 +95,22 @@ sources in its SOURCE-INPUTS.md; this list replaces their old global read/copy
 uses by the named corrected carried/occurrence files. No equation saying the
 selected solvency conclusion holds is among these antecedents.
 
+All five successful-handler targets additionally take the actual **entry**
+success equation `processor.process_instruction program accounts data =
+.ok (.Ok ())` under this same I_e, together with the source dispatcher
+identification of the reached handler equation displayed below. Handler success
+in isolation would not imply that the entrypoint observed the accepted height.
+This is a P source-outcome premise for ONE execution, discharged by join §4(c),
+not success of an opaque CPI or an assumption on a sequence.
+
+Every once-only list below also includes the Pool entrypoint's
+`solana_program.program.set_return_data` clear (Funs:29776), under
+RuntimeReturnData. The error prefix may clear again at Funs:29799; check its
+ordered effects, and any intervening verifier return-data event, without
+identifying their physical environments merely because the empty-byte arguments
+are equal. The lists are reached-site inventories, not assertions that every
+listed operation is reached on every branch.
+
 ## Deposit — full one-execution target
 
 For all the one-execution parameters above, if the existing-vault domain and
