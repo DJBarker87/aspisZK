@@ -65,7 +65,7 @@ theorem fresh_hit_two_kind_bound {C K L : Type}
       by_cases hg : g q = l
       · by_cases hs : safe q
         · have eq : sim q = sim (ref l) := by rw [blind q hs,hg]
-          change (if g q = l ∧ safe q ∧ ∃ i a, (i,a) ∈ (sim q).1 ∧ _ then (1:ℚ) else 0) = _
+          dsimp only [sim] at eq ⊢
           simp only [hg,hs,true_and,eq]
         · simp only [hs,false_and,and_false,exists_const,exists_false,ite_false]
       · simp only [hg,false_and,and_false,exists_const,exists_false,ite_false])

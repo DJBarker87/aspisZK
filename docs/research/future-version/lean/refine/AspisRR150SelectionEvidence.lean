@@ -25,7 +25,7 @@ theorem switch_not_stable : ¬Stable actualSelect := by
     rw [eq]; simp [actualSelect,stopSelect]
   norm_num [actualSelect,continueSelect] at mem
 
-theorem stop_stable : Stable stopSelect := by intros; rfl
+theorem stop_stable : Stable stopSelect := by intro u j hj a; rfl
 theorem continue_stable : Stable continueSelect := by
   intro u j hj a
   have ne : (0 : Fin 3) ≠ j := by
