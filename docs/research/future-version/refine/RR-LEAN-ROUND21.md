@@ -7793,3 +7793,17 @@ Scope, not to be over-read:
 - a singleton call inventory; the multi-call case needs NonceAttachment;
 - NOT attached to the emitted client Rust; client conformance stays open.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 124 (zk-11, 18 November 2026)
+
+Accepted as partial. 2/2 clean in X20. Proved: the exact DuplicateHonestLeaf birthday bound under an explicit honest-leaf census.
+The round also audited the EVENT rather than its name, which is correct. MissingLabelSHA2 has TWO arms:
+(i) Round56.MissingAt: an honest label appears in ANY in-bounds 32-byte window of the stored proof, absent from the visible same-instance labels. This is a LABEL GUESS, with no preimage query needed;
+(ii) the terminal preimage branch.
+Plan for both arms, in the ideal game off SeedGuess:
+- A HIDDEN honest label is the oracle answer at a salted-leaf input that no non-honest read made. Off SeedGuess the salt is fresh, so the label is uniform and independent of the adversary's view (round 102 lazy sampling).
+- Arm (i) is charged PER SUBMITTED WINDOW, not per oracle query. Each submission has at most L in-bounds 32-byte windows, with L the stored-proof byte length; cite the parser's length bound. Each window equals one of at most B hidden labels with probability ≤ B/2^256. So arm (i) ≤ (submissions)·L·B/2^256 = k·L·B/2^256.
+- Arm (ii) ≤ (Q_H + Q_S)·B/2^256, as before.
+epsilon12 = DuplicateHonestLeaf + arm (i) + arm (ii) + Pr[SeedGuess]. The coefficient on arm (i) is k·L, not Q_H + Q_S; record that difference from my earlier sketch.
+Round 125 ONE deliverable: both arms, and epsilon12 composed through round 123's hop. That CLOSES obligation 12.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
