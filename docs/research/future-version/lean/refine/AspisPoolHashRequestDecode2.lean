@@ -42,6 +42,10 @@ open AspisRefine.Pool
     aspis_statement.atomic_statement.decode_digest_canonical (digestEncoderBytes digest) = .ok (.Ok digest) :=
   digest_codec_roundtrip digest (payment_check2 digest hc)
 
+theorem shared_array_slice2 {N : Usize} (a : Array U8 N) :
+    core.array.TryFromSharedArraySlice.try_from N (Array.to_slice a) = .ok (.Ok a) := by
+  simp [core.array.TryFromSharedArraySlice.try_from,Array.to_slice,Array.eq_iff]
+
  def requestValue2 (owner salt : Digest12) (amount : U32) : deposit.DepositRequestV1 :=
   ⟨owner,amount,salt,Slice.from [] (by simp)⟩
 
@@ -61,6 +65,11 @@ open AspisRefine.Pool
   have magicEq := row (Array.to_slice pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC)
     pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC
   have reservedEq := row (Array.to_slice (Array.repeat 4#usize (0#u8))) (Array.repeat 4#usize (0#u8))
+  simp only [Array.to_slice,Slice.from_val,ne_self_iff_false,decide_false] at magicEq reservedEq
+  have twoZero : core.num.U16.from_le_bytes (Array.repeat 2#usize (0#u8)) = 0#u16 := by rfl
+  have widenZero : core.convert.num.FromUsizeU16.from (0#u16) = 0#usize := by
+    apply UScalar.val_eq_imp
+    simp
   have len : Slice.len (requestWire2 ob sb amount) = 80#usize := by
     apply UScalar.val_eq_imp
     simpa using request_wire_length2 ob sb amount
@@ -77,14 +86,26 @@ open AspisRefine.Pool
   simp only [len,instruction_max2,bind_ok]
   simp only [show ¬(80#usize < 80#usize) from by scalar_tac,
     show ¬(80#usize > 592#usize) from by scalar_tac,ite_false]
-  simp only [hmagic,bind_ok,magicEq,Array.to_slice_val,ne_self_iff_false,decide_false,ite_false,
+  simp only [hmagic,bind_ok,magicEq,ne_self_iff_false,decide_false,ite_false,
     hversion,hzero,show (1#u8 != 1#u8) = false from by decide,
     show (0#u8 != 0#u8) = false from by decide,Bool.false_eq_true]
   simp only [show rangeSlice2 (requestWire2 ob sb amount) 44#usize 48#usize = _ from hreserved,
-    bind_ok,reservedEq,Array.to_slice_val,ne_self_iff_false,decide_false,ite_false]
+    bind_ok,reservedEq,ne_self_iff_false,decide_false,ite_false]
   simp only [show rangeSlice2 (requestWire2 ob sb amount) 6#usize 8#usize = _ from hlen,
     bind_ok,AspisRefine.BorrowFix10.copy_array_slice10,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch]
+  simp only [twoZero,lift,bind_ok,widenZero,
+    aspis_statement.pool_v1.deposit.POOL_V1_ENCRYPTED_NOTE_PAYLOAD_MAX_BYTES,
+    show ¬(0#usize > 512#usize) from by scalar_tac,ite_false,addZero,
+    show (80#usize != 80#usize) = false from by decide,Bool.false_eq_true]
+  simp only [show rangeSlice2 (requestWire2 ob sb amount) 8#usize 40#usize = _ from howner,
+    show rangeSlice2 (requestWire2 ob sb amount) 48#usize 80#usize = _ from hsalt,
+    bind_ok,shared_array_slice2,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch]
+  simp only [ob,sb,ownerDecode,saltDecode,bind_ok,
+    core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch]
+  simp only [show rangeSlice2 (requestWire2 ob sb amount) 40#usize 44#usize = _ from hamount,
+    AspisRefine.BorrowFix10.copy_array_slice10,u32_bytes_roundtrip,lift,bind_ok,
+    core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,value_limit2]
 
 #print axioms value_limit2
 #print axioms checked_add_small2
