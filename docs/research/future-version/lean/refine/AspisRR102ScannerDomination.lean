@@ -204,7 +204,7 @@ theorem EarliestQ22ScannerDomination {O : Type}
     constructor
     · exact (Round84.frames_separate frame (Round84.Frame.squeeze s) notSqueeze).symm
     · intro y
-      exact (Round84.frames_separate (Round84.Frame.advance y) (Round84.Frame.squeeze s)
+      exact (Round84.frames_separate (x := x) (Round84.Frame.advance y) (Round84.Frame.squeeze s)
         (by intro eq; cases eq))
 
 #print axioms EarliestQ22ScannerDomination
