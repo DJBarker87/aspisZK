@@ -233,18 +233,96 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
   simp only [lane,page,bind_ok,select]
-  dsimp only
+  try dsimp only
   rw [planOk]
   simp only [bind_ok]
   rw [prepare_existing10]
   simp only [bind_ok]
-  dsimp only
+  try dsimp only
   rw [settle]
   simp only [bind_ok]
-  dsimp only
+  try dsimp only
   rw [writes]
   simp only [bind_ok]
 
+/-- The real emitted five-info reordering, relative to FIVE separately
+named clone successes. The entry/suffix widths and copy indices are not
+replaced by singleton slices. Only argument-determined key equality is used. -/
+theorem settlement_infos10 (a : Fin 8 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key))
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (back4 back3 back6 back5 back7 : solana_account_info.AccountInfo → Unit)
+    (clone4 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 4) = .ok (a 4,back4))
+    (clone3 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 3) = .ok (a 3,back3))
+    (clone6 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 6) = .ok (a 6,back6))
+    (clone5 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 5) = .ok (a 5,back5))
+    (clone7 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 7) = .ok (a 7,back7)) :
+    ∃ back, vault.exact_transfer_account_infos_v1 (TokenSlice10 a) =
+      .ok (.Ok (Array.make 5#usize [a 4,a 3,a 6,a 5,a 7]),back) := by
+  refine ⟨fun _ => (),?_⟩
+  simp [vault.exact_transfer_account_infos_v1,vault.exact_five_accounts,TokenSlice10,
+    Slice.index_usize,Slice.len,eqRow,unique.eq_iff,clone4,clone3,clone6,clone5,clone7]
+
+#print axioms settlement_infos10
+/-- The post-copy state is constructed from the actual returned values,
+without assuming the copy-to-physical equality being demonstrated. -/
+def CopiesPost10 (a : Fin 8 → solana_account_info.AccountInfo)
+    (before : PhysicalAccountState) (source vault : account_write.AccountCopyV1) : PhysicalAccountState :=
+  fun key => if key = (a 4).key then source else if key = (a 6).key then vault else before key
+
+/-- Joint entry/copy/three-write/height interface, with supplied real-width
+slices and positive SDK successes. This still DOES NOT include the source
+snapshot correspondence or Token row, and is not the requested full satisfier. -/
+theorem boundaries_joint10 (a : Fin 8 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key))
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (entryIx ix : solana_instruction.Instruction) (v d : account_write.AccountCopyV1)
+    (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) (filled : Array U8 2#usize)
+    (lengths : ∀ j, solana_account_info.AccountInfo.data_len (a j) = .ok (Slice.len (cells (a j).data)))
+    (empty : ∀ j, solana_account_info.AccountInfo.data_is_empty (a j) = .ok (decide ((cells (a j).data).val = [])))
+    (balances : ∀ j, solana_account_info.AccountInfo.impl.lamports (a j) = .ok (lamports (a j).lamports))
+    (copySdk : account_write.invoke_copy_two_v1 ix (SettlementSlice10 a) 0#usize 2#usize = .ok (.Ok (v,d)))
+    (heightSdk : processor.runtime_stack_height_v1 = .ok (1#usize)) :
+    let b := EntryState10 a cells lamports base
+    let c := CopiesPost10 a b v d
+    let w1 := Splice10 (a 1) 0#usize 768#usize (Array.to_slice lane) c
+    let w2 := Splice10 (a 2) 128#usize 160#usize (Array.to_slice pageRoot) w1
+    let w3 := Splice10 (a 2) 56#usize 58#usize (Array.to_slice filled) w2
+    let child := Execution21.call ix (SettlementSlice10 a) [] b c true (.atom b c)
+    let root := Execution21.call entryIx (EntrySlice10 a) [] b w3 true
+      (Body10 ix (SettlementSlice10 a) [] b c w1 w2 w3 (.atom b c))
+    let execute : Nat → SignedCopyTwoSemantics := fun _ ix infos _ first second =>
+      account_write.invoke_copy_two_v1 ix infos first second
+    (AspisContracts.EntryData cells (EntrySlice10 a) root ∧
+      AspisContracts.EntryLamports lamports (EntrySlice10 a) root ∧
+      AspisContracts.EntryOwner (EntrySlice10 a) root) ∧
+    ReadMetadata10 cells lamports (EntrySlice10 a) ∧
+    (ReachedCall [child] 0 ix (SettlementSlice10 a) child ∧
+      AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyTwoDataAt execute [child] 0
+        ix (SettlementSlice10 a) EmptySeeds10 0#usize 2#usize child) ∧
+    WriteAt10 (a 1) 0#usize 768#usize (Array.to_slice lane) c w1 ∧
+    WriteAt10 (a 2) 128#usize 160#usize (Array.to_slice pageRoot) w1 w2 ∧
+    WriteAt10 (a 2) 56#usize 58#usize (Array.to_slice filled) w2 w3 ∧
+    ReachedInvocation [root] 0 entryIx (EntrySlice10 a) root ∧
+    AspisContracts.RuntimeStackHeight.stackHeightAt (fun _ => processor.runtime_stack_height_v1)
+      [root] 0 entryIx (EntrySlice10 a) root (1#usize) ∧
+    AspisRefine.BorrowFix6Corrected.AllCallsSucceeded root := by
+  dsimp only
+  have distinct : (a 6).key ≠ (a 4).key := by
+    intro eq
+    have wrong := congrArg Fin.val (unique eq)
+    norm_num at wrong
+  refine ⟨entry_joint10 a unique cells lamports base entryIx _ _,
+    metadata_joint10 a cells lamports lengths empty balances,?_,
+    write_joint10 _ _ _ _ _,write_joint10 _ _ _ _ _,write_joint10 _ _ _ _ _,?_,?_,?_⟩
+  · apply copy_joint10 a ix [] _ _ _ v d copySdk
+    · simp [CopiesPost10]
+    · simp [CopiesPost10,distinct]
+  · exact ⟨rfl,[],_,_,true,_,rfl⟩
+  · intro _; exact heightSdk
+  · simp [Body10,AspisRefine.BorrowFix6Corrected.AllCallsSucceeded]
+
+#print axioms boundaries_joint10
 #print axioms source_sites_unique10
 #print axioms prepare_existing10
 #print axioms handler_of_subresults10
