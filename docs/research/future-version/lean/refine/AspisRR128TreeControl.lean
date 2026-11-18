@@ -10,7 +10,10 @@ namespace AspisRR.Round128
 open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisRR.Repaired AspisRR.Operational
+open PVSim.Round23 PVSim.Round23.Provenance
+open AspisRR.VisitTrace
 attribute [local instance] Classical.propDecidable
 
 /-- Substitution is restricted to source-framed parent inputs. Answers retain
