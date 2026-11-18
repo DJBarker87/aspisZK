@@ -112,11 +112,16 @@ theorem plan_relative14
     core.slice.cmp.PartialEqSlice.eq,byte_zip_self12,
     vault.require_token_owned_account,bm,rm,bs,rs,bv,rv,mint_parses14,sourceParse,vaultParse,vs,va,
     core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.map_err,
-    Plan14,metaRow.1,metaRow.2,lift,bind_tc_eq,d0,d1,promote_one10,sub,add,
-    vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,encoded_one10,AmountArray10,
-    transferOne2,alloc.vec.Vec.with_capacity,alloc.vec.Vec.push,alloc.vec.Vec.extend_from_slice,
-    alloc.vec.Vec.from_val,alloc.vec.Vec.val,alloc.slice.Slice.into_vec,
-    List.clone,core.clone.CloneU8,Array.to_slice,Array.make_val,b1,b9,b10]
+    Plan14,metaRow.1,metaRow.2,lift,bind_tc_eq]
+  rw [d0,d1,promote_one10,sub,add]
+  simp only [lift,bind_ok]
+  rw [encoded_one10]
+  simp [vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,AmountArray10,
+    transferOne2,alloc.vec.Vec.with_capacity,alloc.vec.Vec.new,alloc.vec.Vec.push,alloc.vec.Vec.extend_from_slice,
+    alloc.vec.Vec.from,alloc.vec.Vec.from_val,alloc.vec.Vec.val,alloc.slice.Slice.into_vec,
+    List.mapM_with_length,liftFun1,core.clone.impls.CloneU8.clone,
+    Array.to_slice,Array.make_val,b1,b9,b10,U32.max,U32.numBits,lift,bind_tc_eq]
+
 
 #print axioms plan_relative14
 end AspisRefine.BorrowFix14
