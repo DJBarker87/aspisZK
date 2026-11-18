@@ -7,6 +7,7 @@ namespace AspisRR.Round147.Fixture
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment
 attribute [local instance] Classical.propDecidable
+attribute [local irreducible] mean
 
 abbrev Rest := (I → A) × (Fin 9 → A)
 /-- All nine slots, including shared/hit discarded slots, are retained in
