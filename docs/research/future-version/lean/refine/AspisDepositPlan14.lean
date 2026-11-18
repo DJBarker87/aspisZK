@@ -48,6 +48,17 @@ def ObsPlan14 (pool token loader vaultAuthority : solana_pubkey.Pubkey)
   solana_sdk_ids.bpf_loader.id = .ok loader ∧
   vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token
 
+theorem clone_bytes14 (bytes : List U8) :
+    List.clone core.clone.CloneU8.clone bytes = .ok ⟨bytes,rfl⟩ := by
+  have hc := List.clone_spec (clone := core.clone.CloneU8.clone) (l := bytes) (by intro x hx; rfl)
+  cases h : List.clone core.clone.CloneU8.clone bytes with
+  | ret out =>
+    simp only [h,WP.spec_ok] at hc
+    congr 1
+    exact Subtype.ext hc.1
+  | vis e k => simp [h] at hc
+  | div => simp [h] at hc
+
 /-- The transfer plan is derived from primitive observations and parsed
 images, with all eight account keys checked by the actual source scan. -/
 theorem plan_relative14
@@ -121,12 +132,9 @@ theorem plan_relative14
   simp [vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,AmountArray10,
     transferOne2,alloc.vec.Vec.with_capacity,alloc.vec.Vec.new,alloc.vec.Vec.push,alloc.vec.Vec.extend_from_slice,
     alloc.vec.Vec.from,alloc.vec.Vec.from_val,alloc.vec.Vec.val,alloc.slice.Slice.into_vec,
-    List.clone,List.mapM_with_length,liftFun1,core.clone.impls.CloneU8.clone,
-    Array.to_slice,Array.make_val,b1,b9,b10,U32.max,U32.numBits,lift,bind_tc_eq]
-  simp only [Slice.from_val,Array.make_val,List.mapM_with_length,liftFun1,
-    core.clone.impls.CloneU8.clone,pure,bind_tc_eq]
-  rfl
+    clone_bytes14,Array.to_slice,Array.make_val,Slice.from_val,b1,b9,b10,U32.max,U32.numBits,lift,bind_tc_eq]
 
+#print axioms clone_bytes14
 #print axioms plan_relative14
 end AspisRefine.BorrowFix14
 end
