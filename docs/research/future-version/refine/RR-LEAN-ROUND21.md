@@ -7511,3 +7511,13 @@ The standard way to close it is a per-index union with PREFIX-DETERMINED selecti
 (e) Union: Σ_i Pr[E_i] ≤ kernel · E[#{i : selector(i)}] ≤ kernel · (Q_H + Q_S + 1), because the selecting indices lie in the paid family plus the final slot (round 75). The final verifier slot counts as ONE index.
 Round 104 ONE deliverable: (a)-(e), giving epsilonCoverage ≤ (Q_H + Q_S + 1)·C(264k,22)/C(262144,22). That closes obligation 9.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 104 (zk-11, 18 November 2026)
+
+Accepted as partial. 2/2 clean in X20. Proved, with NO additional law assumption:
+- deterministic-index DISINTEGRATION of the run law;
+- exact transport of the chronological observation.
+That is the conditioning machinery of item (c).
+Still to do: (b) the actual prefix-only selector; (d) agreement of the earliest cut with the selector, and inclusion of the accepted event; (e) the sum over the paid family plus ONE final slot.
+Round 105 ONE deliverable: (b), (d) and (e) on round 104's disintegration, giving epsilonCoverage ≤ (Q_H + Q_S + 1)·C(264k,22)/C(262144,22). That closes obligation 9.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
