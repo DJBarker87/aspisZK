@@ -7312,3 +7312,13 @@ Round 89 ONE deliverable:
 (b) re-prove round 87's joint satisfier under the strengthened classification (height 1 stays legitimate only if a source tree kind has height 1; otherwise build it at the real height symbolically, which also meets the endpoint precondition);
 (c) the core lemma under fixed heights, routing the taller-tree case as above or naming exactly why it cannot be routed.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 89 (zk-11, 18 November 2026)
+
+Accepted. 13/13 clean in X20; 57 axiom audits.
+- The source attachment fixes the height at 18 for C1, C2 and folded trees, inside the read classification. No source kind is taller, so round 88's height-19 case cannot arise.
+- The JOINT satisfier now exists at the PRODUCTION height of 18: exact replay, transcript/openings, off Coll. That meets the endpoint precondition recorded at fe1a434d02c.
+- The CORE lemma is proved: every accepted reused drawn root is a completed root carrying a treeBuilt marker, or Coll.
+Remaining open: client conformance and the provider/joint-law implementation attachments.
+Next, round 90, ONE deliverable: re-establish OBLIGATION 4 under the corrected premises on the core lemma. That means the reworks of Round62.accepted_recovery_residual and Round64.accepted_first_definer_cases, as new theorems in new files, with the old ones kept as historical.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
