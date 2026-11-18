@@ -263,12 +263,17 @@ pub(crate) fn test_artifact(
     request: PoolV1PairForestTerminalRequestV1,
     proof: Vec<u8>,
 ) -> ProofArtifact {
+    test_artifact_at(request, proof, 20)
+}
+
+#[cfg(test)]
+pub(crate) fn test_artifact_at(request: PoolV1PairForestTerminalRequestV1, proof: Vec<u8>, next_pair_index: u64) -> ProofArtifact {
     let call = crate::upload::test_call();
     ProofArtifact {
         request,
         proof,
         upload: call.select(3).unwrap(),
-        next_pair_index: 20,
+        next_pair_index,
     }
 }
 

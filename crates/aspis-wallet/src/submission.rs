@@ -7,10 +7,7 @@ use crate::{
     Error,
 };
 use solana_program::{
-    hash::Hash,
-    instruction::Instruction,
-    message::{v0, AddressLookupTableAccount, Message, VersionedMessage},
-    pubkey::Pubkey,
+    hash::Hash, instruction::Instruction, message::AddressLookupTableAccount, pubkey::Pubkey,
 };
 
 /// Finalized execution only. RPC timeout/unknown outcome is Err and retains all
@@ -27,6 +24,10 @@ pub enum Finalized {
 /// transaction is finalized. Implementations must retain public signed bytes
 /// and inspect all of them for unused-key disclosure in conformance tests.
 pub trait Rpc {
+    /// Explicit v1 capability gate. Never select an alternate wire plan.
+    fn require_transaction_v1(&mut self) -> Result<(), Error> {
+        Err(Error::TransactionV1Unsupported)
+    }
     /// One approval for an immutable payment and its whole finite session.
     fn approve_payment(
         &mut self,
@@ -53,7 +54,7 @@ pub trait Rpc {
     fn wait_until_slot(&mut self, slot: u64) -> Result<(), Error>;
     /// Persist public recovery instructions before any account can be funded.
     fn retain_plan(&mut self, instructions: &[Instruction]) -> Result<(), Error>;
-    /// One approval covers funding and creation/extension of the used-only table.
+    /// One user signature covers OPEN: funding, both creates and the proof tail.
     fn approve_funding(
         &mut self,
         payer: Pubkey,
@@ -71,44 +72,25 @@ pub trait Rpc {
     fn fee(&mut self, instructions: &[Instruction], payer: Pubkey) -> Result<u64, Error>;
 }
 
-/// Exactly serialized Solana transaction, with the base as sole signer. A v0
-/// table may contain only previously public identities and the used address.
+/// V1 only, with the session base as sole signer. Unsupported transports must
+/// return TransactionV1Unsupported; no alternate upload plan is available.
 pub fn signed_transaction(
     instructions: &[Instruction],
     signer: &SelectedUpload,
     blockhash: [u8; 32],
     lookup: Option<&AddressLookupTableAccount>,
 ) -> Result<Vec<u8>, Error> {
-    let message = if let Some(table) = lookup {
-        VersionedMessage::V0(
-            v0::Message::try_compile(
-                &signer.base(),
-                instructions,
-                core::slice::from_ref(table),
-                Hash::new_from_array(blockhash),
-            )
-            .map_err(|_| Error::InvalidBinding)?,
-        )
-    } else {
-        VersionedMessage::Legacy(Message::new_with_blockhash(
-            instructions,
-            Some(&signer.base()),
-            &Hash::new_from_array(blockhash),
-        ))
-    };
-    if message.header().num_required_signatures != 1
-        || message.static_account_keys()[0] != signer.base()
+    if lookup.is_some() {
+        return Err(Error::TransactionV1LookupForbidden);
+    }
+    let m = crate::transaction_v1::message(instructions, signer.base(), blockhash)?;
+    if m.header().num_required_signatures != 1
+        || m.static_account_keys()[0].as_ref() != signer.base().as_ref()
     {
         return Err(Error::InvalidBinding);
     }
-    let bytes = message.serialize();
-    let mut wire = vec![1];
-    wire.extend_from_slice(&signer.sign(&bytes));
-    wire.extend_from_slice(&bytes);
-    if wire.len() > 1232 {
-        return Err(Error::InvalidBinding);
-    }
-    Ok(wire)
+    let sig = signer.sign(&m.serialize());
+    crate::transaction_v1::wire(m, vec![sig])
 }
 
 /// Upload after successful proving. There is no API accepting a failed prover
@@ -185,6 +167,12 @@ fn submit_inner(
     session: Option<&mut crate::session::SessionBudget>,
 ) -> Result<Finalized, Error> {
     let signer = artifact.upload();
+    // Retain the old argument for source compatibility; a payment now owns its
+    // verifier buffer, derived from the same already-public selected seed.
+    let _ = verifier_checkpoint;
+    let verifier_checkpoint =
+        Pubkey::create_with_seed(&signer.base(), signer.seed(), &deployment.verifier)
+            .map_err(|_| Error::InvalidBinding)?;
     if retained_payer == signer.base() {
         return Err(Error::InvalidBinding);
     }
@@ -195,6 +183,7 @@ fn submit_inner(
     {
         return Err(Error::InvalidBinding);
     }
+    rpc.require_transaction_v1()?;
     // Finish all pure validation before even asking for funding.
     let pair = terminal_with_delivery(
         &artifact,
@@ -203,43 +192,48 @@ fn submit_inner(
         verifier_checkpoint,
         recipient,
         change,
-        u16::try_from(resources.len()).map_err(|_| Error::InvalidBinding)?,
+        0,
     )?;
     let mut terminal = resources.to_vec();
     terminal.extend(pair);
-    #[allow(deprecated)]
-    use solana_program::address_lookup_table::instruction as alt;
-    let slot = rpc.recent_slot()?;
-    let (create_table, table_key) = alt::create_lookup_table(signer.base(), retained_payer, slot);
-    let mut addresses = Vec::new();
-    for ix in &terminal {
-        for account in &ix.accounts {
-            if !account.is_signer && !addresses.contains(&account.pubkey) {
-                addresses.push(account.pubkey);
-            }
-        }
-    }
-    let lookup = AddressLookupTableAccount {
-        key: table_key,
-        addresses,
+    signed_transaction(&terminal, signer, [1; 32], None)?;
+    let mut writes = signer.writes(artifact.proof())?;
+    let tail = if artifact.proof().len() % crate::upload::WRITE_CHUNK != 0 {
+        writes.pop()
+    } else {
+        None
     };
-    signed_transaction(&terminal, signer, [1; 32], Some(&lookup))?;
-    let writes = signer.writes(artifact.proof())?;
     let rent = rpc.rent(artifact.proof().len())?;
+    let checkpoint_rent = rpc.rent(1768)?;
     let funding = rent
-        .checked_add(reserve_lamports)
+        .checked_add(checkpoint_rent)
+        .and_then(|v| v.checked_add(reserve_lamports))
         .ok_or(Error::InvalidValue)?;
     let create = signer.create(signer.base(), rent, artifact.proof().len())?;
     #[allow(deprecated)]
+    let create_checkpoint = solana_program::system_instruction::create_account_with_seed(
+        &signer.base(),
+        &verifier_checkpoint,
+        &signer.base(),
+        signer.seed(),
+        checkpoint_rent,
+        1768,
+        &deployment.verifier,
+    );
+    #[allow(deprecated)]
     let fund =
         solana_program::system_instruction::transfer(&retained_payer, &signer.base(), funding);
-    let extend = alt::extend_lookup_table(
-        table_key,
-        signer.base(),
-        Some(retained_payer),
-        lookup.addresses.clone(),
-    );
-    rpc.retain_plan(core::slice::from_ref(&create))?;
+    let mut funding_instructions = vec![fund, create.clone(), create_checkpoint.clone()];
+    if let Some(tail) = tail {
+        funding_instructions.push(tail);
+    }
+    // Size/keys checked before asking the user to sign OPEN.
+    let open = crate::transaction_v1::message(&funding_instructions, retained_payer, [1; 32])?;
+    crate::transaction_v1::wire(
+        open.clone(),
+        vec![[0; 64]; usize::from(open.header().num_required_signatures)],
+    )?;
+    rpc.retain_plan(&[create, create_checkpoint])?;
     // Authenticate public lane/page state before any upload or funding.
     crate::keeper::check_output_lane(
         rpc,
@@ -247,18 +241,9 @@ fn submit_inner(
         artifact.request(),
         artifact.next_pair_index(),
     )?;
-    let funding_instructions = [fund, create_table, extend];
     let approved = if let Some(session) = session {
-        // Count gross outlay, never credit an expected future refund. The table
-        // has a 56-byte metadata prefix and 32 bytes per address at this pin.
-        let table_rent = rpc.rent(56 + 32 * lookup.addresses.len())?;
         let fee = rpc.fee(&funding_instructions, retained_payer)?;
-        session.debit(
-            funding
-                .checked_add(table_rent)
-                .and_then(|v| v.checked_add(fee))
-                .ok_or(Error::SessionAllowance)?,
-        )?;
+        session.debit(funding.checked_add(fee).ok_or(Error::SessionAllowance)?)?;
         rpc.fund_authorized(retained_payer, signer, &funding_instructions)?
     } else {
         rpc.approve_funding(retained_payer, signer, &funding_instructions)?
@@ -266,61 +251,50 @@ fn submit_inner(
     if approved != Finalized::Success {
         return Err(Error::Failed);
     }
-    // A newly extended address cannot be loaded in the extension's own slot.
-    let activated = rpc.slot()?.checked_add(1).ok_or(Error::Failed)?;
-    rpc.wait_until_slot(activated)?;
-    require_success(rpc.execute_batch(&[vec![create]], signer, None)?, 1)?;
     let batches: Vec<_> = writes.into_iter().map(|ix| vec![ix]).collect();
     require_success(rpc.execute_batch(&batches, signer, None)?, batches.len())?;
     if rpc.read_owned(signer.address(), signer.program())? != artifact.proof() {
         return Err(Error::Failed);
     }
-    let result = rpc.execute_batch(&[terminal], signer, Some(&lookup))?;
+    let result = rpc.execute_batch(&[terminal], signer, None)?;
     if result.len() != 1 {
         return Err(Error::Failed);
     }
     // Known finalized result: selected proof can be safely closed in either case.
     // On any ambiguous transport error above, retain the base and funded account.
-    require_success(rpc.execute_batch(&[vec![signer.close()]], signer, None)?, 1)?;
-    if rpc.balance(signer.address())? != 0 {
-        return Err(Error::Failed);
-    }
-    require_success(
-        rpc.execute_batch(
-            &[vec![alt::deactivate_lookup_table(table_key, signer.base())]],
-            signer,
-            None,
-        )?,
-        1,
-    )?;
-    let deactivated = rpc.slot()?;
-    rpc.wait_until_slot(deactivated.checked_add(514).ok_or(Error::Failed)?)?;
-    require_success(
-        rpc.execute_batch(
-            &[vec![alt::close_lookup_table(
-                table_key,
-                signer.base(),
-                retained_payer,
-            )]],
-            signer,
-            None,
-        )?,
-        1,
-    )?;
-    if rpc.balance(table_key)? != 0 {
-        return Err(Error::Failed);
-    }
-    let balance = rpc.balance(signer.base())?;
+    let mut close_data = vec![7, 32];
+    close_data.extend_from_slice(signer.seed().as_bytes());
+    let close_checkpoint = Instruction {
+        program_id: deployment.verifier,
+        accounts: vec![
+            solana_program::instruction::AccountMeta::new(verifier_checkpoint, false),
+            solana_program::instruction::AccountMeta::new(signer.base(), true),
+        ],
+        data: close_data,
+    };
+    let balance = rpc
+        .balance(signer.base())?
+        .checked_add(rpc.balance(signer.address())?)
+        .and_then(|v| v.checked_add(checkpoint_rent))
+        .ok_or(Error::Failed)?;
     #[allow(deprecated)]
     let provisional =
         solana_program::system_instruction::transfer(&signer.base(), &retained_payer, balance);
-    let fee = rpc.fee(core::slice::from_ref(&provisional), signer.base())?;
-    let refund = balance.checked_sub(fee).ok_or(Error::Failed)?;
+    let mut close = vec![signer.close(), close_checkpoint, provisional];
+    let fee = rpc.fee(&close, signer.base())?;
     #[allow(deprecated)]
-    let transfer =
-        solana_program::system_instruction::transfer(&signer.base(), &retained_payer, refund);
-    require_success(rpc.execute_batch(&[vec![transfer]], signer, None)?, 1)?;
-    if rpc.balance(signer.base())? != 0 {
+    {
+        close[2] = solana_program::system_instruction::transfer(
+            &signer.base(),
+            &retained_payer,
+            balance.checked_sub(fee).ok_or(Error::Failed)?,
+        );
+    }
+    require_success(rpc.execute_batch(&[close], signer, None)?, 1)?;
+    if rpc.balance(signer.address())? != 0
+        || rpc.balance(verifier_checkpoint)? != 0
+        || rpc.balance(signer.base())? != 0
+    {
         return Err(Error::Failed);
     }
     Ok(result[0])
@@ -402,8 +376,17 @@ mod tests {
         corrupt: bool,
         uncertain: bool,
         approvals: usize,
+        v1: bool,
+        batch_sizes: Vec<usize>,
     }
     impl Rpc for Mock {
+        fn require_transaction_v1(&mut self) -> Result<(), Error> {
+            if self.v1 {
+                Ok(())
+            } else {
+                Err(Error::TransactionV1Unsupported)
+            }
+        }
         fn approve_payment(&mut self, _: &[u8], _: u64, _: u32) -> Result<(), Error> {
             self.approvals += 1;
             Ok(())
@@ -426,7 +409,7 @@ mod tests {
             Ok(68)
         }
         fn wait_until_slot(&mut self, _: u64) -> Result<(), Error> {
-            Ok(())
+            panic!("payment must never wait for ALT activation/deactivation")
         }
         fn retain_plan(&mut self, _: &[Instruction]) -> Result<(), Error> {
             Ok(())
@@ -440,29 +423,22 @@ mod tests {
             s: &SelectedUpload,
             ixs: &[Instruction],
         ) -> Result<Finalized, Error> {
-            if !ixs.is_empty() {
-                assert_eq!(
-                    u64::from_le_bytes(ixs[1].data[4..12].try_into().unwrap()),
-                    68
-                );
-            }
             self.approvals += 1;
             self.base = s.base();
             self.base_balance = 1_000_000;
-            // The real approval has two signatures; retain its entire serialized
-            // message for unused-key inspection without inventing a payer secret.
-            self.trace.push(
-                Message::new_with_blockhash(
-                    ixs,
-                    Some(
-                        &ixs.first()
-                            .map(|i| i.accounts[0].pubkey)
-                            .unwrap_or(s.base()),
-                    ),
-                    &Hash::new_from_array([1; 32]),
-                )
-                .serialize(),
+            let payer = Pubkey::new_from_array(
+                ed25519_dalek::SigningKey::from_bytes(&[14; 32])
+                    .verifying_key()
+                    .to_bytes(),
             );
+            let m = crate::transaction_v1::message(ixs, payer, [1; 32])?;
+            use ed25519_dalek::Signer;
+            let bytes = m.serialize();
+            let user = ed25519_dalek::SigningKey::from_bytes(&[14; 32])
+                .sign(&bytes)
+                .to_bytes();
+            self.trace
+                .push(crate::transaction_v1::wire(m, vec![user, s.sign(&bytes)])?); // WALLET7 user signature plant point
             Ok(Finalized::Success)
         }
         fn execute_batch(
@@ -471,6 +447,7 @@ mod tests {
             s: &SelectedUpload,
             lookup: Option<&AddressLookupTableAccount>,
         ) -> Result<Vec<Finalized>, Error> {
+            self.batch_sizes.push(batches.len());
             let mut results = Vec::new();
             for batch in batches {
                 self.trace
@@ -602,6 +579,8 @@ mod tests {
             corrupt: false,
             uncertain: false,
             approvals: 0,
+            v1: true,
+            batch_sizes: Vec::new(),
         };
         let pk = ViewingSecretKeyV1::from_bytes([13; 32])
             .unwrap()
@@ -619,13 +598,25 @@ mod tests {
     #[test]
     fn wallet6_session_call_cap() {
         let (artifact, _, _, _, mut rpc) = fixture();
-        let payer = Pubkey::new_from_array([14;32]);
-        assert!(matches!(crate::session::SessionBudget::approve(&mut rpc, *artifact.request(), payer, 100, 3), Err(Error::ProverCallBudgetExceeded)));
+        let payer = Pubkey::new_from_array(
+            ed25519_dalek::SigningKey::from_bytes(&[14; 32])
+                .verifying_key()
+                .to_bytes(),
+        );
+        assert!(matches!(
+            crate::session::SessionBudget::approve(&mut rpc, *artifact.request(), payer, 100, 3),
+            Err(Error::ProverCallBudgetExceeded)
+        ));
         for calls in [1, 2, 3] {
-            let prepared = crate::spend::entry_failure_tests::redemption_budget(1, 1, 0, 2).unwrap();
-            let result = crate::session::PaymentSession::approve(&mut rpc, prepared, payer, 100, calls);
-            if calls == 3 { assert!(matches!(result, Err(Error::ProverCallBudgetExceeded))); }
-            else { assert!(result.is_ok()); }
+            let prepared =
+                crate::spend::entry_failure_tests::redemption_budget(1, 1, 0, 2).unwrap();
+            let result =
+                crate::session::PaymentSession::approve(&mut rpc, prepared, payer, 100, calls);
+            if calls == 3 {
+                assert!(matches!(result, Err(Error::ProverCallBudgetExceeded)));
+            } else {
+                assert!(result.is_ok());
+            }
         }
         assert_eq!(rpc.approvals, 2);
     }
@@ -641,7 +632,11 @@ mod tests {
             mock,
             artifact,
             d,
-            Pubkey::new_from_array([14; 32]),
+            Pubkey::new_from_array(
+                ed25519_dalek::SigningKey::from_bytes(&[14; 32])
+                    .verifying_key()
+                    .to_bytes(),
+            ),
             Pubkey::new_from_array([15; 32]),
             None,
             Delivery {
@@ -656,7 +651,11 @@ mod tests {
     fn session_one_approval_reproof_binding_budget_and_allowance() {
         let (a, d, n, k, mut m) = fixture();
         let request = *a.request();
-        let payer = Pubkey::new_from_array([14; 32]);
+        let payer = Pubkey::new_from_array(
+            ed25519_dalek::SigningKey::from_bytes(&[14; 32])
+                .verifying_key()
+                .to_bytes(),
+        );
         let mut session =
             crate::session::SessionBudget::approve(&mut m, request, payer, 3_000_000, 2).unwrap();
         for rejected in [true, false] {
@@ -758,7 +757,11 @@ mod tests {
                 &mut m,
                 a,
                 &d,
-                Pubkey::new_from_array([14; 32]),
+                Pubkey::new_from_array(
+                    ed25519_dalek::SigningKey::from_bytes(&[14; 32])
+                        .verifying_key()
+                        .to_bytes(),
+                ),
                 Pubkey::new_from_array([15; 32]),
                 if transfer {
                     Some(Delivery {
@@ -780,6 +783,156 @@ mod tests {
             assert_eq!(m.approvals, 0);
         }
     }
+    fn real_length_fixture() -> (
+        ProofArtifact,
+        Deployment,
+        NoteOpeningV1,
+        crate::ViewingPublicKeyV1,
+        Mock,
+    ) {
+        let (a, d, n, k, mut m) = fixture();
+        // Library frame_for_publication adds the encoded 688-byte afterstate;
+        // retained WALLET-5 create-account space is 56503, body is 55815.
+        m.proof = vec![42; POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES + 55815];
+        let a = crate::spend::test_artifact(*a.request(), m.proof.clone());
+        m.proof_address = a.upload().address();
+        m.base = a.upload().base();
+        (a, d, n, k, m)
+    }
+    fn decode(w: &[u8]) -> solana_transaction_v1::versioned::VersionedTransaction {
+        wincode::deserialize(w).unwrap()
+    }
+    #[test]
+    fn wallet7_transaction_count_and_plan() {
+        let (a, d, n, k, mut m) = real_length_fixture();
+        assert_eq!(a.proof().len(), 56503);
+        assert_eq!(a.proof().len() / crate::upload::WRITE_CHUNK, 15);
+        assert_eq!(a.proof().len() % crate::upload::WRITE_CHUNK, 58);
+        let base = a.upload().base();
+        assert_eq!(run(&mut m, a, &d, &n, &k), Ok(Finalized::Success));
+        assert_eq!(
+            m.batch_sizes,
+            [15, 1, 1],
+            "one batch of full writes, then settle and close"
+        );
+        assert_eq!(m.trace.len(), 18, "OPEN + 15 full writes + settle + close");
+        let open = decode(&m.trace[0]);
+        assert_eq!(open.message.instructions().len(), 4); // transfer, both creates, tail
+        let instructions = open.message.instructions();
+        let tail = &instructions[3].data;
+        assert_eq!(tail.len(), 38 + 58);
+        assert_eq!(
+            u32::from_le_bytes(tail[34..38].try_into().unwrap()),
+            15 * 3763
+        );
+        let hashes: Vec<_> = m.trace[1..16]
+            .iter()
+            .map(|w| {
+                let t = decode(w);
+                assert_eq!(t.message.header().num_required_signatures, 1);
+                assert_eq!(t.message.static_account_keys()[0].as_ref(), base.as_ref());
+                assert_eq!(t.message.instructions()[0].data.len(), 38 + 3763);
+                assert!(w.len() > 1232); // detection control: v1 upload cannot fit classic
+                t.message.recent_blockhash().to_bytes()
+            })
+            .collect();
+        assert!(hashes.iter().all(|h| *h == hashes[0]));
+        let settle = decode(&m.trace[16]);
+        assert_eq!(settle.message.instructions().len(), 2); // ASC8 / ASQ8, config carries resources
+        assert_eq!(decode(&m.trace[17]).message.instructions().len(), 3); // both closes + sweep
+        assert_eq!(m.proof_balance, 0);
+        assert_eq!(m.base_balance, 0);
+        println!("wallet7 uploaded=56503 split=15x3763+58 total=18 session=17 settle_wire={} settle_keys={}",m.trace[16].len(),settle.message.static_account_keys().len());
+    }
+    #[test]
+    fn wallet7_one_user_signature_whole_payment() {
+        let (a, d, n, k, mut m) = real_length_fixture();
+        let payer = Pubkey::new_from_array(
+            ed25519_dalek::SigningKey::from_bytes(&[14; 32])
+                .verifying_key()
+                .to_bytes(),
+        );
+        run(&mut m, a, &d, &n, &k).unwrap();
+        let mut user_signatures = 0;
+        for wire in &m.trace {
+            let tx = decode(wire);
+            let message = tx.message.serialize();
+            for (key, sig) in tx.message.static_account_keys().iter().zip(&tx.signatures) {
+                let key_bytes: [u8; 32] = key.as_ref().try_into().unwrap();
+                let verifying = ed25519_dalek::VerifyingKey::from_bytes(&key_bytes).unwrap();
+                let sig_bytes: [u8; 64] = sig.as_ref().try_into().unwrap();
+                verifying
+                    .verify_strict(&message, &ed25519_dalek::Signature::from_bytes(&sig_bytes))
+                    .unwrap();
+                if key.as_ref() == payer.as_ref() {
+                    user_signatures += 1;
+                }
+            }
+        }
+        assert_eq!(user_signatures, 1, "only OPEN may carry a user signature");
+    }
+    #[test]
+    fn wallet7_static_settle_transfer_with_rollover() {
+        let (a, d, n, k, _) = real_length_fixture();
+        let mut request = *a.request();
+        if let PoolV1PairForestTerminalPaymentV1::Withdrawal(p) = request.public {
+            request.public =
+                PoolV1PairForestTerminalPaymentV1::PrivateTransfer(PoolV1PrivateTransferPublicV1 {
+                    pool: p.pool,
+                    deployment_domain: p.deployment_domain,
+                    anchor_sequence: p.anchor_sequence,
+                    anchor_root: p.anchor_root,
+                    nullifier: p.nullifier,
+                    asset_id: p.asset_id,
+                    recipient_commitment: p.change_commitment,
+                    change_commitment: p.change_commitment,
+                });
+        }
+        let a = crate::spend::test_artifact_at(request, vec![42; 56503], 255);
+        let cp =
+            Pubkey::create_with_seed(&a.upload().base(), a.upload().seed(), &d.verifier).unwrap();
+        let ixs = terminal_with_delivery(
+            &a,
+            &d,
+            a.upload().base(),
+            cp,
+            Some(Delivery {
+                opening: &n,
+                viewing_key: &k,
+            }),
+            Delivery {
+                opening: &n,
+                viewing_key: &k,
+            },
+            0,
+        )
+        .unwrap();
+        let wire = signed_transaction(&ixs, a.upload(), [1; 32], None).unwrap();
+        let tx = decode(&wire);
+        assert!(wire.len() <= crate::transaction_v1::MAX_SIGNED_TRANSACTION_WIRE_BYTES_V1);
+        assert!(tx.message.static_account_keys().len() <= 64);
+        println!(
+            "wallet7 transfer_rollover_settle_wire={} keys={}",
+            wire.len(),
+            tx.message.static_account_keys().len()
+        );
+    }
+    #[test]
+    fn wallet7_wire_limit_and_explicit_refusal() {
+        let (a, d, n, k, mut m) = real_length_fixture();
+        let write = a.upload().writes(a.proof()).unwrap().remove(0);
+        let wire = signed_transaction(&[write], a.upload(), [1; 32], None).unwrap();
+        assert!(wire.len() <= crate::transaction_v1::MAX_SIGNED_TRANSACTION_WIRE_BYTES_V1);
+        println!("wallet7 full_write_wire={}", wire.len());
+        m.v1 = false;
+        assert_eq!(
+            run(&mut m, a, &d, &n, &k),
+            Err(Error::TransactionV1Unsupported)
+        );
+        assert!(m.trace.is_empty());
+        assert_eq!(m.approvals, 0);
+    }
+
     #[test]
     fn b1_submission_one_approval_upload_readback_terminal_close_refund() {
         let (a, d, n, k, mut m) = fixture();
@@ -789,8 +942,8 @@ mod tests {
         assert_eq!(m.base_balance, 0);
         assert!(m.trace.iter().any(|b| b.windows(4).any(|w| w == b"ASC8")));
         assert!(m.trace.iter().any(|b| b.windows(4).any(|w| w == b"ASQ8")));
-        // The fixture's synthetic proof is split into three parallelizable writes.
-        assert_eq!(m.trace.len(), 10);
+        // Synthetic proof fits entirely into OPEN.
+        assert_eq!(m.trace.len(), 3);
     }
     #[test]
     fn r2_bad_binding_is_empty_public_transcript() {
@@ -833,7 +986,11 @@ mod tests {
             &mut m,
             a,
             &d,
-            Pubkey::new_from_array([14; 32]),
+            Pubkey::new_from_array(
+                ed25519_dalek::SigningKey::from_bytes(&[14; 32])
+                    .verifying_key()
+                    .to_bytes(),
+            ),
             Pubkey::new_from_array([15; 32]),
             None,
             Delivery {

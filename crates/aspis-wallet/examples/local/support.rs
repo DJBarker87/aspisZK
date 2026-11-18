@@ -7,10 +7,7 @@ use aspis_wallet::{
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
 use solana_program::{
-    hash::Hash,
-    instruction::Instruction,
-    message::{AddressLookupTableAccount, Message},
-    pubkey::Pubkey,
+    hash::Hash, instruction::Instruction, message::AddressLookupTableAccount, pubkey::Pubkey,
 };
 use std::{
     io::{BufRead, BufReader, Write},
@@ -120,16 +117,30 @@ impl Rpc for Bridge {
     }
     fn fund_authorized(
         &mut self,
-        _payer: Pubkey,
+        payer: Pubkey,
         signer: &SelectedUpload,
         instructions: &[Instruction],
     ) -> Result<Finalized, Error> {
-        let base = format!("base-{}", signer.base());
-        self.named(
-            &format!("session-funding-{}", signer.base()),
-            instructions,
-            &["payer", &base],
-        )
+        self.open(payer, signer, instructions)
+    }
+
+    fn require_transaction_v1(&mut self) -> Result<(), Error> {
+        let a = self.rpc("getAccountInfo", json!(["txv1aq4pp281K9um3tnPgkfX8UqtFT6wcVW3hNezGLL", {"encoding":"base64","commitment":"finalized"}]))?;
+        let v = &a["value"];
+        if v["owner"] != "Feature111111111111111111111111111111111111" {
+            return Err(Error::TransactionV1Unsupported);
+        }
+        let data = STANDARD
+            .decode(
+                v["data"][0]
+                    .as_str()
+                    .ok_or(Error::TransactionV1Unsupported)?,
+            )
+            .map_err(|_| Error::TransactionV1Unsupported)?;
+        if data.len() != 9 || data[0] != 1 {
+            return Err(Error::TransactionV1Unsupported);
+        }
+        Ok(())
     }
 
     fn rent(&mut self, bytes: usize) -> Result<u64, Error> {
@@ -157,13 +168,13 @@ impl Rpc for Bridge {
     }
     fn approve_funding(
         &mut self,
-        _payer: Pubkey,
+        payer: Pubkey,
         signer: &SelectedUpload,
         instructions: &[Instruction],
     ) -> Result<Finalized, Error> {
-        let base = format!("base-{}", signer.base());
-        self.named("payment-approval", instructions, &["payer", &base])
+        self.open(payer, signer, instructions)
     }
+
     fn execute_batch(
         &mut self,
         batches: &[Vec<Instruction>],
@@ -178,7 +189,7 @@ impl Rpc for Bridge {
             .iter()
             .map(|ixs| signed_transaction(ixs, signer, hash, lookup).map(|w| hex(&w)))
             .collect::<Result<Vec<_>, _>>()?;
-        let r = self.call(json!({"op":"batch","wires":wires,"negative":self.allow_rejection}))?;
+        let r = self.call(json!({"op":"batch","signatures":wires.iter().map(|w| wire_signature(w)).collect::<Result<Vec<_>,_>>()?,"wires":wires,"negative":self.allow_rejection}))?;
         r.as_array()
             .ok_or(Error::Failed)?
             .iter()
@@ -200,12 +211,49 @@ impl Rpc for Bridge {
         let h = self.rpc("getLatestBlockhash", json!([{"commitment":"confirmed"}]))?;
         let hash = Hash::from_str(h["value"]["blockhash"].as_str().ok_or(Error::Failed)?)
             .map_err(|_| Error::Failed)?;
-        let m = Message::new_with_blockhash(ixs, Some(&payer), &hash);
+        let m = aspis_wallet::transaction_v1::message(ixs, payer, hash.to_bytes())?;
         self.rpc(
             "getFeeForMessage",
             json!([STANDARD.encode(m.serialize()),{"commitment":"confirmed"}]),
         )?["value"]
             .as_u64()
             .ok_or(Error::Failed)
+    }
+}
+
+fn wire_signature(w: &str) -> Result<String, Error> {
+    let tx: solana_transaction_v1::versioned::VersionedTransaction =
+        wincode::deserialize(&unhex(w)).map_err(|_| Error::TransactionV1Compile)?;
+    Ok(tx.signatures[0].to_string())
+}
+impl Bridge {
+    fn open(
+        &mut self,
+        payer: Pubkey,
+        signer: &SelectedUpload,
+        instructions: &[Instruction],
+    ) -> Result<Finalized, Error> {
+        let h = self.rpc("getLatestBlockhash", json!([{"commitment":"confirmed"}]))?;
+        let hash = Hash::from_str(h["value"]["blockhash"].as_str().ok_or(Error::Failed)?)
+            .map_err(|_| Error::Failed)?
+            .to_bytes();
+        let m = aspis_wallet::transaction_v1::message(instructions, payer, hash)?;
+        if m.header().num_required_signatures != 2
+            || m.static_account_keys()[0].as_ref() != payer.as_ref()
+            || m.static_account_keys()[1].as_ref() != signer.base().as_ref()
+        {
+            return Err(Error::InvalidBinding);
+        }
+        let bytes = m.serialize();
+        // Sole user-key signing operation of this payment. The session base
+        // signs the exact same OPEN message; subsequent messages use it alone.
+        let sig = self.call(json!({"op":"sign_payment_open","message":hex(&bytes)}))?;
+        let user: [u8; 64] = unhex(sig.as_str().ok_or(Error::Failed)?)
+            .try_into()
+            .map_err(|_| Error::Failed)?;
+        let wire = aspis_wallet::transaction_v1::wire(m, vec![user, signer.sign(&bytes)])?;
+        let signature = wire_signature(&hex(&wire))?;
+        let results = self.call(json!({"op":"batch","wires":[hex(&wire)],"signatures":[signature],"label":"payment-open"}))?;
+        status(&results[0])
     }
 }

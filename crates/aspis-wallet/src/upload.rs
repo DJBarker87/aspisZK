@@ -8,7 +8,8 @@ use solana_program::{
 };
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-pub const WRITE_CHUNK: usize = 800;
+/// Frozen 15 November demonstration chunk (PIN2_lib / Pin2_upload).
+pub const WRITE_CHUNK: usize = 3763;
 fn seed_symbol(draw: u8) -> u8 {
     ALPHABET[usize::from(draw & 63)]
 }
@@ -228,7 +229,7 @@ mod tests {
         let selected = call.select(3).unwrap();
         let proof = vec![42; 1701];
         let writes = selected.writes(&proof).unwrap();
-        assert_eq!(writes.len(), 3);
+        assert_eq!(writes.len(), 1);
         let mut restored = Vec::new();
         for (i, ix) in writes.iter().enumerate() {
             assert_eq!(&ix.data[..2], &[1, 32]);

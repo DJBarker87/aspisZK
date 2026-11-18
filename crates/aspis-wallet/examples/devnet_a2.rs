@@ -450,25 +450,9 @@ fn main() {
             )
             .unwrap(),
         );
-        let rent = b.rent(1768).unwrap();
-        check(
-            b.named(
-                "verifier-buffer",
-                &[
-                    solana_program::system_instruction::create_account_with_seed(
-                        &payer,
-                        &verifiercp,
-                        &payer,
-                        cpseed,
-                        rent,
-                        1768,
-                        &verifier,
-                    ),
-                ],
-                &["payer"],
-            )
-            .unwrap(),
-        );
+        // Each payment OPEN now creates its own verifier buffer; no shared
+        // user-funded buffer is allocated by fresh setup.
+
     }
     let source_data = b.account(source, token).unwrap();
     let source_amount = u64::from_le_bytes(source_data[64..72].try_into().unwrap());

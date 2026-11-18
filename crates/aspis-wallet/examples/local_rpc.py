@@ -44,13 +44,15 @@ def ix(v):
     return Instruction(Pubkey.from_string(v['program']),bytes.fromhex(v['data']),
         [AccountMeta(Pubkey.from_string(a[0]),a[1],a[2]) for a in v['accounts']])
 
-def send_many(wires, label, negative=False):
-    txs=[VersionedTransaction.from_bytes(bytes.fromhex(w)) for w in wires]
-    signatures=[str(t.signatures[0]) for t in txs]
+def send_many(wires, label, negative=False, signatures=None):
+    if signatures is None:
+        # Setup still builds classic transactions with solders; only these
+        # retain the classic 1232-byte envelope.
+        assert all(len(bytes.fromhex(w)) <= 1232 for w in wires)
+        signatures=[str(VersionedTransaction.from_bytes(bytes.fromhex(w)).signatures[0]) for w in wires]
     paths=[]
     for wire, signature in zip(wires,signatures):
         data=bytes.fromhex(wire)
-        assert len(data)<=1232
         path=records/(signature+'.json')
         durable(path,json.dumps(dict(status='target not yet established',label=label,signature=signature,
             bytes_sha256=hashlib.sha256(data).hexdigest(),wire_hex=wire)).encode())
@@ -72,7 +74,7 @@ def send_many(wires, label, negative=False):
         time.sleep(1)
     else: raise RuntimeError('unknown transaction outcome; retain keys')
     for path,sig in zip(paths,signatures):
-        metadata=rpc('getTransaction',[sig,dict(encoding='json',commitment='finalized',maxSupportedTransactionVersion=0)])
+        metadata=rpc('getTransaction',[sig,dict(encoding='json',commitment='finalized',maxSupportedTransactionVersion=1)])
         durable(path.with_suffix('.finalized.json'),json.dumps(dict(status='target not yet established',transaction=metadata)).encode())
     return ['Success' if s['err'] is None else 'Rejected' for s in statuses]
 
@@ -153,7 +155,8 @@ def dispatch(v):
         durable(records/('recovery-'+hashlib.sha256(wire).hexdigest()+'.json'),wire)
         return True
     if op=='named': return named(v)
-    if op=='batch': return send_many(v['wires'],v.get('label','payment'),v.get('negative',False))
+    if op=='sign_payment_open': return bytes(key('payer').sign_message(bytes.fromhex(v['message']))).hex()
+    if op=='batch': return send_many(v['wires'],v.get('label','payment'),v.get('negative',False),v.get('signatures'))
     if op=='wait':
         end=time.monotonic()+600
         while rpc('getSlot',[dict(commitment='confirmed')])<v['slot']:

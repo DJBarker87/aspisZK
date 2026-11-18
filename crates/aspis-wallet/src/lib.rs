@@ -21,12 +21,18 @@ pub mod notes;
 pub mod session;
 pub mod spend;
 pub mod submission;
+pub mod transaction_v1;
 pub mod terminal;
 pub mod upload;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
     Failed,
+    TransactionV1Unsupported,
+    TransactionV1Compile,
+    TransactionV1TooLarge,
+    TransactionV1TooManyKeys,
+    TransactionV1LookupForbidden,
     InvalidValue,
     InvalidAsset,
     InvalidCommitment,

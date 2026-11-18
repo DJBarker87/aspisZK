@@ -48,16 +48,19 @@ def ix(v):
     return Instruction(Pubkey.from_string(v['program']),bytes.fromhex(v['data']),
         [AccountMeta(Pubkey.from_string(a[0]),a[1],a[2]) for a in v['accounts']])
 
-def send_many(wires, label, negative=False):
+def send_many(wires, label, negative=False, signatures=None):
     assert not planning and not negative
     results=[]
-    for wire in wires:
+    if signatures is None:
+        # named() is classic setup, the only remaining classic transaction path.
+        assert all(len(bytes.fromhex(w)) <= 1232 for w in wires)
+        signatures=[str(VersionedTransaction.from_bytes(bytes.fromhex(w)).signatures[0]) for w in wires]
+    pending=[]
+    for wire,signature in zip(wires,signatures):
         data=bytes.fromhex(wire)
-        assert len(data)<=1232
-        signature=str(VersionedTransaction.from_bytes(data).signatures[0])
         row=dict(status='Status: target not yet established', label=label,
             signature=signature, signed_bytes_sha256=hashlib.sha256(data).hexdigest(),
-            slot=None, compute_units=None, outcome='signed', accounts=[str(k) for k in VersionedTransaction.from_bytes(data).message.account_keys])
+            slot=None, compute_units=None, outcome='signed', accounts=[])
         def record():
             # Each update is atomic; unsigned configuration and endpoints never enter results.
             path=records/'transactions.json'
@@ -82,16 +85,20 @@ def send_many(wires, label, negative=False):
             row['outcome']='simulation rejected';record()
             raise RuntimeError('simulation rejected; retained keys and recorded transaction')
         row['outcome']='submitting after successful simulation';record()
-        sent=rpc('sendTransaction',[encoded,dict(encoding='base64',skipPreflight=False,preflightCommitment='confirmed',maxRetries=3)])
+        pending.append((encoded,signature,row.copy()))
+    # Submission has no finality dependency between disjoint proof writes.
+    for encoded,signature,row in pending:
+        sent=rpc('sendTransaction',[encoded,dict(encoding='base64',skipPreflight=True,maxRetries=3)])
         assert sent==signature
         row['outcome']='sent';record()
+    for encoded,signature,row in pending:
         deadline=time.monotonic()+150
         while time.monotonic()<deadline:
             status=rpc('getSignatureStatuses',[[signature],dict(searchTransactionHistory=True)])['value'][0]
             if status and status['confirmationStatus']=='finalized':break
             time.sleep(0.2)
         else:raise RuntimeError('unknown transaction outcome; retain keys')
-        metadata=rpc('getTransaction',[signature,dict(encoding='json',commitment='finalized',maxSupportedTransactionVersion=0)])
+        metadata=rpc('getTransaction',[signature,dict(encoding='json',commitment='finalized',maxSupportedTransactionVersion=1)])
         row.update(slot=metadata['slot'],compute_units=metadata['meta'].get('computeUnitsConsumed'),
             fee=metadata['meta']['fee'],loaded_accounts=(metadata['meta'].get('loadedAddresses') or {}),outcome='finalized' if status['err'] is None else 'rejected')
         record()
@@ -125,7 +132,8 @@ def dispatch(v):
         durable(records/('recovery-'+hashlib.sha256(wire).hexdigest()+'.json'),wire)
         return True
     if op=='named': return named(v)
-    if op=='batch': return send_many(v['wires'],v.get('label','payment'),v.get('negative',False))
+    if op=='sign_payment_open': return bytes(key('payer').sign_message(bytes.fromhex(v['message']))).hex()
+    if op=='batch': return send_many(v['wires'],v.get('label','payment'),v.get('negative',False),v.get('signatures'))
     if op=='wait':
         end=time.monotonic()+600
         while rpc('getSlot',[dict(commitment='confirmed')])<v['slot']:
