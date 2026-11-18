@@ -1153,3 +1153,24 @@ found. The only changed pre-round file is this requested append. Subsequent
 changes add only this review receipt/record; no Lean or dependency changed,
 so no compile or landing review is repeated. This successful landing check
 does not turn the false Layer2Statement4 into a proved solvency theorem.
+
+## Lead review of round 5: the statement was false, found by the satisfier-first order (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a compiled STOP. One module clean in X21 (AspisVaultPhysicalRollbackStop5.lean).
+Finding: Layer2Statement4 is false as written. A failed transaction's after-state is its rolledBack field, an
+independent state; nothing in the round-4 premises ties rolledBack to the state before the transaction. One failed
+transaction with before-amount 1 and rolledBack-amount 0 satisfies every premise and makes the conclusion 1 <= 0.
+Round 4's census said the after-state of a failed transaction "selects before"; that sentence was wrong and is
+corrected in the round-5 record.
+What is missing is the adopted row RuntimeAtomic6 (OWNER-DECISIONS-20261118.md item 3: a failed transaction changes
+no account), as a PHYSICAL premise on each failed transaction: its rolledBack state equals its before state. It was
+a premise of the old theorems and was lost in the restatement. No theorem had been proved from the false
+statement; this is the reason the satisfier comes first.
+Also adopted since round 4: RuntimeErrorAborts (OWNER-DECISIONS-20261118.md item 9, future-version a03e93b9580): when
+a called program fails, the whole transaction fails and the caller does not continue. A real committed transaction
+therefore contains no failed call inside a successful one.
+Lead ruling for round 6, to stop losing rounds to single missing premises: where the statement lacks a premise
+that is a physical statement backed by an ADOPTED row, add it, record the before/after with the row quoted, and
+CONTINUE. STOP only where the needed fact is not backed by an adopted row, or would bring an emitted function into
+a premise, or where a premise cannot be met by the real-shaped sequence.
+No suspension is lifted. Status: target not yet established.
