@@ -7542,3 +7542,12 @@ Rounds 104-106 each closed ONE well-defined piece of the three I asked for, so t
 - round 108: E_i inclusion;
 - round 109: the campaign sum. That closes obligation 9.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 107 (zk-11, 18 November 2026)
+
+Accepted as partial. 2/2 clean in X20. Proved:
+- candidate_cut_all_roots: every kind decodes at the actual cut;
+- earliest_chosen_coverage_residual: EITHER chosen.block ≠ d, OR the full coverage conclusion (root agreement, inventory equality, Available' for all 22, rawChoice ⊆ opened, |S| ≤ 264·k).
+Only the residual "chosen.block ≠ d" remains. Round 103's chain_overlap (AspisRR103ChainInjection.lean:21) should rule it out. Off Coll, equal squeeze inputs of two framed non-advance chains force equality of BOTH their absorbs and their offsets. The selector's chosen block and the candidate's block d have the SAME input address (the cut's address), so chain_overlap forces the same absorb and the same offset, i.e. chosen.block = d.
+Round 108 ONE deliverable: discharge "chosen.block ≠ d" with chain_overlap off Coll, giving UNCONDITIONAL chosen-chain coverage. If chain_overlap's hypotheses (both frames non-advance, actual absorbs) are not available for the selector's chain, name exactly which one is missing.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
