@@ -36,13 +36,13 @@ def repeatedEight (a : I) : Program I A (A × A) :=
 
 def addressFamily (a : I) : Fin 8 → I := fun _ => a
 
-/-- Every address in the family is absent before its (shared) first read. -/
 omit [DecidableEq I] [Fintype A] [Nonempty A] in
+/-- Every address in the family is absent before its (shared) first read. -/
 theorem family_fresh (a : I) (t : Table I A) (fresh : t a = none) :
     ∀ b, t (addressFamily a b) = none := fun _ => fresh
 
-/-- There really are eight reads, and every answer is the oracle's one value. -/
 omit [DecidableEq I] [Fintype A] [Nonempty A] in
+/-- There really are eight reads, and every answer is the oracle's one value. -/
 theorem repeatedEight_trace (a : I) (H : I → A) :
     (eval H (repeatedEight a)).1 = List.replicate 8 (a,H a) ∧
     (eval H (repeatedEight a)).2 = (H a,H a) := by
@@ -122,6 +122,15 @@ theorem law_and_counterexample (a : I) (nontrivial : 1 < Fintype.card A) :
         if v 0 = v 1 then (1 : ℚ) else 0)) :=
   ⟨abort_joint_law (),unrestricted_family_domination_false a _ rfl nontrivial⟩
 
+/-- A closed, satisfiable two-answer witness; no Prop hypothesis remains. -/
+theorem two_answer_counterexample :
+    ConditionalTableLawFixed (abortSimulator ()) 1 (abortCode ()) ∧
+    ¬ (lazyMean (repeatedEight (A := Fin 2) ()) (fun _ => none)
+      (fun r => if r.2.1 = r.2.2 then (1 : ℚ) else 0) ≤
+      mean (fun v : Fin 8 → Fin 2 =>
+        if v 0 = v 1 then (1 : ℚ) else 0)) :=
+  law_and_counterexample () (by simp)
+
 /-- Candidate missing structural condition, stated only as a Prop.
 Not assumed by a theorem claiming the requested domination. -/
 def DistinctReservedCoordinates (address : Fin 8 → I) : Prop :=
@@ -143,6 +152,7 @@ theorem repeated_not_distinct (a : I) :
 #print axioms independent_eight_mass
 #print axioms unrestricted_family_domination_false
 #print axioms law_and_counterexample
+#print axioms two_answer_counterexample
 #print axioms repeated_not_distinct
 end AspisRR.Round101
 end
