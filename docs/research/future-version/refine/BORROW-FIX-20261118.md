@@ -2065,3 +2065,63 @@ four others) "expose return content already present in Fixed10". If the adopted 
 return equations, then those rows were adopted with a totality clause and the class question for the owner is
 smaller; if not, these five premises are unadopted. This needs checking against the adopted texts before any use.
 No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
+
+## Round 14
+
+Consumer: Layer 2, through `deposit_layer2_plug11`.
+handler success holds relative to Closed and Obs, and Obs is consistent
+
+`relative_whole_and_consistent14` compiles the whole round-10 antecedent,
+`HandlerSuccess10` included, for one ExistingSamePage execution, together
+with the independent final `ObsConsistent13` finite check. Load, selection,
+plan, settlement and writes are joined on the same tuple. Hash-dependent
+bytes remain encoder/append outputs selected from the named Closed targets.
+
+The five extra round-13 return premises are discharged by compiled
+projections from unchanged `Fixed10`. Arbitrary-key to_bytes return totality
+is absent from the adopted byte predicate; `PubkeyBytesTotality14` is
+separately named and not claimed adopted. The checked key table is selected
+before Obs. Supplied data handles and Ref guards have explicit injective
+no-alias domains; the own-cell table derives master/lane separation from
+that domain, not from key distinctness alone.
+
+The later POOL-HASH merge refutes universal `RequestCodecGoal12` at amount
+1073741824. That compiled counterexample is reused, and `request_one14`
+applies the corrected-domain theorem to the SAME amount-one wire. The false
+universal premise is removed from the final load and Closed package; work
+continued through the complete execution and finite check.
+
+The [round record](BORROW-FIX-ROUND14-20261118.md) gives every assumption,
+full statements, the finite call/argument lists, projection/totality table
+and receipts. Remaining Closed targets and required row totality are not
+claimed proved/adopted. No Layer 1 clause is proved; no suspension is lifted.
+Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND14-20261118-evidence/LANDING.json).
+
+## Lead review of round 14: the deposit handler succeeds on one execution, relative to named targets and observations, and the observations are consistent (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. Thirteen modules, clean in X21; landing check exits 0.
+Consumer, named first: Layer 2 through deposit_layer2_plug11. This round supplies the satisfier side of that plug's
+premise, relative: relative_whole_and_consistent14 (AspisDepositRelativeWitness14.lean:31, sha256 4aeda7cce629e64bdb554a91245adbb00f423efa7c23b6f32b26084578e22b85) gives, for ONE
+common tuple, the five emitted handler stages, HandlerSuccess10 and the whole round-10 antecedent, and proves
+ObsConsistent13 for that tuple's observation set.
+Vacuity answer: "handler success holds relative to Closed and Obs, and Obs is consistent". The vacuity feared at the
+handler does not occur for this execution kind: the emitted handler can succeed on one execution whose external
+observations agree wherever their arguments agree. That answers the question the landing lead raised after round 10.
+The five round-13 return premises are DERIVED from the adopted Fixed10 predicates (AspisDepositRows14.lean); none
+remains. The refuted request target is replaced by its proved one-unit instance.
+What the result is still RELATIVE to, in full:
+ 1. the Closed computation targets not yet proved (POOL-HASH round 3 is on the tree append, prepare-append and
+    codecs);
+ 2. adopted rows: Fixed10 and owner decision 18 November item 11 (chunk iterator totality);
+ 3. ONE unadopted proposition, PubkeyBytesTotality14: for every key, Pubkey.to_bytes returns 32 bytes;
+ 4. explicit domain conditions: pool and Token distinct; eight distinct supplied keys; account 7 is the Token program;
+    nonzero master, mint and Token keys and four nonzero bindings; and dataHandlesDistinct14 and
+    refGuardsDistinct14: the eight supplied accounts have pairwise distinct data cells and borrow guards. The last
+    two are stated, not derived from distinct keys; master_lane_handles14 shows the master and lane cells must
+    differ, because they must hold images of different lengths.
+This is NOT a satisfier of DepositLayer1Statement10 yet, and no clause of that statement is proved. When items 1 and
+3 are discharged and item 4's handle conditions are justified, it is one.
+No suspension is lifted. Status: target not yet established.
