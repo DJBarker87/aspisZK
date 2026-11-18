@@ -894,3 +894,33 @@ found. The sole modified pre-round file is this explicitly requested append.
 The successful statement compile is NOT counted as a solvency theorem.
 Subsequent changes add only this landing receipt/record; no Lean or dependency
 source changed, so no compile or landing review was repeated.
+
+## Owner decision and lead review of round 4 (soundness lead, session zk-a9, 18 November 2026)
+
+OWNER DECISION. The Layer 1 / Layer 2 / join arrangement is no longer a proposal. On 18 November 2026 the owner chose
+"option 1" (OWNER-DECISIONS-20261118.md item 8, future-version 1ca5f71a792): per-execution theorems about the emitted
+code, sequence theorems over physical facts, and a written per-execution join in the adopted compiler, translation
+and runtime class; the translation is not changed. The single-theorem form of the sequence results is withdrawn.
+Round 4 was written before the decision and rightly calls the arrangement a proposal; later rounds cite item 8.
+The join statement is being drafted by the lead and reviewed by the landing lead; it is not yet a record.
+
+Round 4: accepted as a partial result with a STOP at (B). Two modules clean in X21.
+- Done: the physical Layer 2 statement Layer2Statement4 (same conclusion as committed_sequence_solvency17: genuine
+  some-amount endpoints and the inequality), with premises Transactions13 threading and a per-transaction
+  PhysicalTransaction4, and the census of every old premise. The statement compiles with no emitted opaque
+  FUNCTION among its axioms.
+- The STOP: the lead's brief required an UNCONDITIONAL joint satisfier. A changing transfer needs two distinct
+  account keys, and the emitted Pubkey type is opaque, so no two keys can be proved distinct without a hypothesis.
+  The worker compiled that preflight and stopped rather than add the hypothesis. (C), (D) and (E) are not done.
+  No Layer 2 solvency theorem is claimed.
+Lead ruling for round 5. The satisfier may assume that the finitely many keys it names are pairwise distinct, and
+nothing else. That is a statement about the carrier, not about any execution; it is to be listed as a
+satisfier-only assumption. It does not weaken the check that mattered: no emitted function may appear in a premise.
+Lead correction of the brief, from the join statement review (landing lead, checked by the lead against the Solana
+SDK documentation of invoke: if the callee returns an error the transaction immediately fails and control does not
+return to the caller): a successful outer call containing a rejected nested child is not the shape of a real
+execution. Round 3's top_nested_satisfier3 stays valid as a model object but is not a real-shaped satisfier. In
+round 5 the real-shaped sequence has a transaction that FAILS AS A WHOLE (for instance because a nested Pool attempt
+is rejected) and changes nothing; it has no successful transaction with a failed call inside.
+No suspension is lifted.
+Status: target not yet established.
