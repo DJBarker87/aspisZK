@@ -7329,3 +7329,9 @@ Accepted. 5/5 clean in X20. The replacements of Round62.accepted_recovery_residu
 Obligation 4 is DONE again, at the conditional model boundary. Obligations 1-4 are done; 5-7 are being reworked; 8 is partly done.
 Next, round 91, ONE deliverable: re-establish obligations 5 and 6 through the reworks of Round65.accepted_all_labels, Round69.accepted_positions (Available') and Round70.accepted_carrier, on the core lemma, the same way.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 91: obligations 5 and 6 RESTORED (zk-11, 18 November 2026)
+
+Accepted. 3/3 clean in X20. The replacements of Round65.accepted_all_labels, Round69.accepted_positions (Available', same scope) and Round70.accepted_carrier keep their exact conclusions under the corrected fixed-height premises. Obligations 1-6 are done.
+Next, round 92, ONE deliverable: restore obligation 7 by reworking Round71.accepted_cap (m ≤ 264·k under the named SourceOpeningBudget). The six-consumer rework is then complete. Obligation 8's remaining pieces follow: closing the unmatched-root route on the core lemma, then prior-cut coverage.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
