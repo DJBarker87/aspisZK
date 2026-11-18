@@ -49,7 +49,7 @@ theorem row30_existing_target (s root : State) (rest : Bytes) :
   rw [BinRawByteCollisionTargets.pred_middle]
   have width : (bytes s ++ [0,RawTranscriptFrameBytes.label 30] ++
       RawTranscriptFrameBytes.lengthBytes 256).length = 38 := by
-    have lb : (RawTranscriptFrameBytes.lengthBytes 256).length = 4 := List.length_ofFn _
+    have lb : (RawTranscriptFrameBytes.lengthBytes 256).length = 4 := List.length_ofFn
     simp only [List.length_append,List.length_cons,List.length_nil,bytes_length,lb]
   simpa only [RawTranscriptFrameBytes.absorb,List.append_assoc] using
     BinRawByteCollisionTargets.fixed_frame 38
