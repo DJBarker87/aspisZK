@@ -69,7 +69,14 @@ def send_many(wires, label, negative=False):
             os.replace(tmp,path)
         record()
         encoded=base64.b64encode(data).decode()
-        simulation=rpc('simulateTransaction',[encoded,dict(encoding='base64',sigVerify=True,commitment='confirmed')])
+        # A load-balanced endpoint can simulate on a node that has not yet seen the blockhash the
+        # signer just fetched. Re-simulate the SAME signed bytes (never re-sign, never send) a bounded
+        # number of times; any other result, or exhaustion, takes the normal path below.
+        for _ in range(12):
+            simulation=rpc('simulateTransaction',[encoded,dict(encoding='base64',sigVerify=True,commitment='confirmed')])
+            if simulation['value']['err']!='BlockhashNotFound':break
+            row['blockhash_not_found_retries']=row.get('blockhash_not_found_retries',0)+1
+            time.sleep(1.0)
         row.update(simulation_slot=simulation.get('context',{}).get('slot'),simulation_error=simulation['value']['err'],simulation_compute_units=simulation['value'].get('unitsConsumed'),simulation_logs=[re.sub(r'\b[A-Za-z][A-Za-z0-9+.-]*://[^\s]+','[endpoint redacted]',line) for line in simulation['value'].get('logs',[])])
         if simulation['value']['err'] is not None:
             row['outcome']='simulation rejected';record()
