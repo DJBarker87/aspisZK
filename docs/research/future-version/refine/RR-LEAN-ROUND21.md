@@ -8031,3 +8031,31 @@ first Hit, under a STRUCTURAL condition on the honest program (labels are used o
 the adaptive guessing bound for Hit. The condition needs a real-shaped satisfier and a violator, and must not carry
 the conclusion.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 140: the STOP is correct, and it names the repair (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a compiled STOP. AspisRR140FreshTapeObstruction.lean sha256 90d22d2ca04b7ab7d45c517e580923f1c9df7680e64ea25f2d03286293696d24,
+clean in X20. Statements read by the lead: AddressOnly, honest, det, suffix_no_hit, no_blind_factorization,
+causal_joint_masses. They say what the record says. The lead's round-140 brief was wrong at its step (2): address-only
+use of a label does NOT make the suffix's view before Hit independent of the label, when the comparison oracle is
+round 139's removed.
+Why, in the lead's reading of the counterexample. removed returns the honest run's LAST-WRITE cache value at a
+determined address. When the two salted leaf addresses coincide (label1 = label0, which is the event Alias for two
+renew asks), the second leaf's answer overwrites the opened leaf's entry. The suffix then reads a determined address
+and sees a value that depends on whether the hidden label equals the published one. That read is not Hit. So the
+leak is carried entirely by Alias, at a determined address.
+Consequences for the architecture, both already in the privacy lead's notes and not yet in our port:
+- the oracle the suffix is compared against must give det's PUBLISHED value at a determined address (round 139's
+  programmed over the same H), not the cache's last write. That oracle is a function of the publication and H alone;
+- the two oracles then differ on a suffix run only at a Hidden address (Hit) or at a determined address whose cache
+  value differs from det's value. The second case needs determined-coordinate coverage (every determined address is
+  an honest read whose answer is det's value) and then implies Alias. Alias is charged once, by its own term.
+One further gap the round found and the lead confirms: the label-SOURCE reads (addresses 10 and 11 in the model) are
+Hidden but their addresses are public constants, so Hit as defined has mass 1 against a suffix that asks them. In the
+real program a label source address contains a secret prover seed (round 123's SeedGuess). The window map must
+therefore allow two kinds of carrier inside a Hidden address: a prover coin, or an earlier hidden tape answer.
+Nothing is bounded in the actual game. Obligation 12 stays OPEN.
+Round 141 ONE deliverable: the repaired first-touch statement against the programmed oracle, with Alias as the only
+extra excluded event, carriers of both kinds, and round 140's honest program (extended with a seed) as the joint
+satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
