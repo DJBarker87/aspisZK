@@ -158,8 +158,38 @@ theorem composed_hidden_two_kind_bound
   have result := old.trans (add_le_add (le_refl _) bad)
   convert result using 1 <;> ring
 
+/-- The budget constants are defined to be the largest ACTUAL inventories.
+This is the same actual-game bound with no extension-size premise. -/
+theorem actual_hidden_maximum_bound
+    {J₁ J₂ : Type} [Fintype J₁] [Fintype J₂] [DecidableEq J₁] [DecidableEq J₂]
+    (S : I → Prop) (default : A) (n P W₁ W₂ : Nat)
+    (pre : Program I A R) (p : (C → K) → Round146.Code I A O)
+    (post : Option O → R → Program I A Z) (det : Option O → I → Option A)
+    (e : (X × ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j)) ≃ Round149.Space I A C K n)
+    (H : X → I → A) (g : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → L)
+    (actual : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Finset (J₁ ⊕ J₂))
+    (ext : X → L → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Finset (J₁ ⊕ J₂))
+    (coins : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Set C)
+    (slots : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Set Nat)
+    (windows : (j : J₁ ⊕ J₂) → I → List (Alphabet A K J₁ J₂ j))
+    (cert : PathCertificate S default n P pre p post det e H g actual ext coins slots windows (widths W₁ W₂))
+    (range₁ : W₁ < Fintype.card A) (range₂ : W₂ < Fintype.card K) :
+    let B₁ := maximumInventory (fun z : X × ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) => actual z.1 z.2) true
+    let B₂ := maximumInventory (fun z : X × ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) => actual z.1 z.2) false
+    mean (fun c : C → K => mean (fun h : I → A =>
+      Round146.score (HiddenEvent S det) (Round146.actual h pre (p c) post))) ≤
+      (P:ℚ)*((W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ))) +
+      Round149.mass (fun q : Round149.Space I A C K n =>
+        Round146.Bad S q.2.1 (Round141.extend default q.2.2) pre (p q.1)) := by
+  dsimp only
+  exact actual_hidden_two_kind_bound S default n P _ _ W₁ W₂ pre p post det e H g actual ext
+    coins slots windows cert
+    (fun x u => (actual_le_maximum (fun z => actual z.1 z.2) (x,u)).1)
+    (fun x u => (actual_le_maximum (fun z => actual z.1 z.2) (x,u)).2) range₁ range₂
+
 #print axioms placement_law
 #print axioms actual_hidden_bound
 #print axioms actual_hidden_two_kind_bound
 #print axioms composed_hidden_two_kind_bound
+#print axioms actual_hidden_maximum_bound
 end AspisRR.Round151
