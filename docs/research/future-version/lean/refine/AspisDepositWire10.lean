@@ -63,8 +63,8 @@ theorem exact_five10 (a : Fin 8 → solana_account_info.AccountInfo)
 theorem promote_one10 : core.convert.num.FromU64U32.from (1#u32) = 1#u64 := by rfl
 theorem encoded_one10 : core.num.U64.to_le_bytes (1#u64) = AmountArray10 (1#u8) := by
   apply Aeneas.Std.Array.ext
-  simp [core.num.U64.to_le_bytes,AmountArray10]
-  <;> rfl
+  simp [core.num.U64.to_le_bytes,AmountArray10,BitVec.toLEBytes]
+  <;> decide
 
 open Lean Meta Elab Tactic in
 elab "source_option10" h:ident : tactic => withMainContext do
