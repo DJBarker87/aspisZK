@@ -30,7 +30,7 @@ theorem uniform_recover (base : Leaf) (K J : Bytes → State) (n : Nat)
   induction n with
   | zero =>
     have value := agree _ _ List.mem_cons_self
-    exact ⟨value,fun root i off => by simp only [uniformBuild,uniformEvents,uniformValue,value]; exact ⟨rfl,rfl⟩⟩
+    exact ⟨value,fun root i off => by simp only [uniformBuild,uniformEvents,uniformValue,value]; exact ⟨True.intro,True.intro⟩⟩
   | succ n ih =>
     have child := ih (fun a v mem => agree a v (List.mem_append_left _ (List.mem_append_left _ mem)))
     have value : uniformValue base J (n+1) = uniformValue base K (n+1) := by
@@ -41,7 +41,7 @@ theorem uniform_recover (base : Leaf) (K J : Bytes → State) (n : Nat)
     have l := child.2 root (2*i) off
     have r := child.2 root (2*i+1) (off+cellCount n)
     simp only [uniformBuild,uniformEvents,l.1,r.1,l.2,r.2,child.1,value]
-    exact ⟨rfl,rfl⟩
+    exact ⟨True.intro,True.intro⟩
 
 def jointLog (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public) : List (Bytes × State) :=
   uniformLog base K n ++ Round77.buildLog K x (uniformValue base K n) Round87.payload 71 ++
@@ -83,6 +83,7 @@ theorem joint_eval (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public) (h
   have agree := replayOracle_eq K (uniformLog base K n) (uniform_log_consistent base K n)
   have recovery := uniform_recover base K (replayOracle (uniformLog base K n)) n agree
   have leafRead : (uniformAddress base,K (uniformAddress base)) ∈ uniformLog base K n := by
+    clear recovery agree
     induction n with
     | zero => exact List.mem_cons_self
     | succ n ih => exact List.mem_append_left _ (List.mem_append_left _ ih)
