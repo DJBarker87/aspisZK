@@ -2062,3 +2062,9 @@ Retained, all named:
 - deployment items: the round-1 physical link and the deployed-vault observation (each pool mint's freeze authority included).
 This is a conditional source/runtime theorem about the pinned Pool, not a deployment instance. The lane took rounds 1-17 and is COMPLETE and PAUSED. The consumer is the other lead's STATE composition (NULLIFIER / double-spend).
 Status: target not yet established.
+
+## Owner decision, 18 November 2026: pending rows ADOPTED (zk-11)
+
+The owner said "agree with you on all" (OWNER-DECISIONS-20261118.md, recorded by the other lead). As a result, RuntimeAtomic6, EntryOwner, the System funding-owner row and RuntimeOwnerChange8 (corrected: Agave set_owner's three checks) are ADOPTED runtime rows, no longer pending. The mint freeze authority is ADOPTED as a named AVAILABILITY trust, recorded per pool.
+This lane's results therefore hold under adopted rows only. They still depend on the deployment observations: the round-1 physical link, and the per-pool vault and mint-freeze checks, which the other lead is running with the in-place devnet Pool upgrade. This is a records relabel; no .lean file changes.
+Status: target not yet established.
