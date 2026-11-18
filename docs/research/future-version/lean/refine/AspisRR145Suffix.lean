@@ -73,7 +73,7 @@ theorem prefix_untouched (m : Nat → Mode) (S : I → Prop) (H : I → A)
       have inv' : ∀ i, ¬S i → put own x b i ≠ none → D i = none := by
         intro i hs hi
         by_cases hx : i = x
-        · exact hd (by simpa [hx] using hs)
+        · simpa [hx] using hd (by simpa [hx] using hs)
         · apply inv i hs; simpa [put,hx] using hi
       intro i a hr hs
       simp only [fresh,run,hm,Bool.false_eq_true,ite_false,List.mem_cons,Prod.mk.injEq] at hr
@@ -109,8 +109,8 @@ theorem suffix_oracle (m : Nat → Mode) (S : I → Prop) (H : I → A)
     · have same := Round142.shared_answers m S H D u p (fun _ => none) 0 (by simp) i
       have init : D i = none ∨ D i = some (H i) := by
         cases he : D i with
-        | none => exact Or.inl he
-        | some a => exact Or.inr (by rw [agree i a hs he] at he; exact he)
+        | none => exact Or.inl rfl
+        | some a => exact Or.inr (congrArg some (agree i a hs he))
       have hc := replay_constant (fresh m S H D u p (fun _ => none) 0).1 D i
         (H i) init (fun a h => same a h hs)
       have dv : (D i).getD (H i) = H i := by
