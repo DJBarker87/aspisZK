@@ -11,6 +11,7 @@ open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 
 open Round77 Round98
+attribute [local irreducible] indexedValue indexedLog indexedEvents indexedBuild jointLog jointRun buildState
 
 theorem build_mono (H : Bytes → State) (x : Public) (root : State) (p : Nat → Bytes)
     (n N : Nat) (le : n ≤ N) :
@@ -32,9 +33,9 @@ theorem block_chain (H : Bytes → State) (x : Public) (root : State)
   have frame : Round84.Frame x .opening a := by
     change Round84.Frame x .opening (producingInput x root Round87.payload 64
       (buildState H x root Round87.payload 63))
-    have source := Round87.opening_framed x (buildState H x root Round87.payload 63) 31 3712
-      (List.replicate 3712 0) (by rfl) (List.length_replicate ..)
-    simpa only [producingInput,Round87.payload,Round84.semanticShape,Round84.openingWidth] using source
+    have source := Round87.opening_framed x (buildState H x root Round87.payload 63) 31 2048
+      (List.replicate 2048 0) (by rfl) (List.length_replicate ..)
+    simpa [producingInput,Round87.payload,Round84.semanticShape,Round84.openingWidth] using source
   refine ⟨x,a,.opening,s,frame,by decide,?_,?_,rfl⟩
   · exact recorded _ (build_mono H x root Round87.payload 64 71 (by omega) _
       (buildAddress_mem H x root Round87.payload 64))
