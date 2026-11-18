@@ -7613,3 +7613,9 @@ Plan, one step per round:
 - Round 115: the sum. Σ_j E[1{Eligible'(j) ∧ paid-or-final(j)}] ≤ Q_H + Q_S + 1, since pointwise at most that many indices are paid or final (round 75). Hence Pr[A] ≤ (Q_H + Q_S + 1)·kernel. The uniform k must bound Round71.k for every selected owner; under InstancePerCall that is k = 1. State it as a hypothesis "∀ owner, Round71.k ≤ k", or derive it.
 Round 113 ONE deliverable: E'_j and the inclusion.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 113 (zk-11, 18 November 2026)
+
+Accepted. 3/3 clean in X20. Step 1 of 3 of the sum is done. accepted_E_prime_inclusion (AspisRR113Inclusion.lean:80) defines the chronological E'_j, keeping the full chain receipts, all-eight freshness, the budget, no-Collision and scanner containment. NO new premise.
+Round 114 ONE deliverable, step 2: the PER-INDEX conditional bound E[1{E'_j}] ≤ E[1{Eligible'(j) ∧ paid-or-final(j)}]·kernel(k). It uses round 104's chronological disintegration at j and round 102's earliestQ22_coverage applied at the prefix. kernel(k) = C(264k,22)/C(262144,22), with k bounding Round71.k for the selected owner at j.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
