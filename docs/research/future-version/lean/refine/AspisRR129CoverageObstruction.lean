@@ -44,9 +44,11 @@ theorem cached_changed_read {O : Type}
   | fresh _ _ _ _ _ _ _ _ left => rw [cached] at left; contradiction
 
 /-- A concrete common baseline keeps the owning leaf fresh and every other
-address cached. Parent cache hits are legal memoised reads. -/
+address absent except one bottom parent. Parent cache hits are legal memoised reads. -/
 def baseline (leaf : Bytes) : Table Bytes State :=
-  fun i => if i = leaf then none else some (fun _ => 0)
+  fun i => if i = leaf then none
+    else if i = Fixed.nodeAddress (fun _ => 0) (fun _ => 0)
+    then some (fun _ => 0) else none
 
 def labels (v : State) : Nat → State := replaceLeaf (fun _ _ => 0) 0 v
 
@@ -90,7 +92,7 @@ theorem height18_coverage_obstruction (kind : Tree) (own : Leaf)
   apply cached_changed_read _ _ _ p q _ _ (fun _ => 0) changed_parent ?_ h
   have sep := (source_leaf_ne_parent kind own source
     (labels (fun _ => 0) 0) (labels (fun _ => 0) 1)).symm
-  simp [put,baseline,sep]
+  simp [put,baseline,sep,labels,replaceLeaf]
 
 #print axioms first_parent
 #print axioms cached_changed_read
