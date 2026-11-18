@@ -63,7 +63,8 @@ theorem sourceBudget (base : Leaf) : Round71.SourceOpeningBudget (code base) := 
     simp only [codeAt,Round89.jointCode,if_pos pub,Round89.joint_eval]
     change (Round71.openings (Round89.jointRun base 18 (complete h.table H) x)).length ≤ 22*3
     rw [joint_openings]
-    decide
+    change 2 ≤ 22*3
+    omega
   · simp [code,codeAt,Round89.jointCode,pub,eval,Round71.OpeningBudget,Round71.openings,
       Round47.replay,SRun.erase]
 
