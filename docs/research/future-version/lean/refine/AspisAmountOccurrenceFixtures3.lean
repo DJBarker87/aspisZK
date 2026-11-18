@@ -21,8 +21,36 @@ theorem token_byte_amount3 (base : account_write.AccountCopyV1)
     (token : solana_pubkey.Pubkey) (n : U8) :
     NonNative3 token (tokenByte3 base token n) ∧
       vaultAmount1 (tokenByte3 base token n) = some n.val := by
-  simp [NonNative3,tokenByte3,vaultAmount1,alloc.vec.Vec.deref,alloc.vec.Vec.val,
-    Slice.from_val,List.drop_append,List.take_append,littleEndian1]
+  have bytes : (tokenByte3 base token n).copied_data.deref.val =
+      List.replicate 64 (0#u8) ++ [n] ++ List.replicate 43 (0#u8) ++
+        [1#u8] ++ List.replicate 56 (0#u8) := by
+    simp only [tokenByte3,alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val]
+  have size : (tokenByte3 base token n).copied_data.deref.val.length = 165 := by
+    rw [bytes]
+    simp only [List.length_append,List.length_replicate,List.length_cons,List.length_nil]
+  have amount : ((tokenByte3 base token n).copied_data.deref.val.drop 64).take 8 =
+      n :: List.replicate 7 (0#u8) := by
+    rw [bytes]
+    simp only [List.drop_append,List.drop_replicate,List.length_append,List.length_replicate,
+      List.length_cons,List.length_nil,List.take_append,List.take_replicate,
+      Nat.reduceAdd,Nat.reduceSub,List.drop_zero,List.take_zero,List.nil_append,List.append_nil]
+    rfl
+  have native : ((tokenByte3 base token n).copied_data.deref.val.drop 109).take 4 =
+      List.replicate 4 (0#u8) := by
+    rw [bytes]
+    simp only [List.drop_append,List.drop_replicate,List.length_append,List.length_replicate,
+      List.length_cons,List.length_nil,List.take_append,List.take_replicate,
+      Nat.reduceAdd,Nat.reduceSub,List.drop_zero,List.drop_cons,
+      List.drop_nil,List.replicate_zero,List.nil_append,List.take_nil]
+    rfl
+  have state : (tokenByte3 base token n).copied_data.deref.val[108]? = some (1#u8) := by
+    rw [bytes]
+    simp only [List.getElem?_append,List.length_append,List.length_replicate,
+      List.length_cons,List.length_nil,Nat.reduceAdd,Nat.reduceLT,ite_true,ite_false,
+      Nat.reduceSub,List.getElem?_cons_zero]
+  exact ⟨⟨rfl,size,state,native⟩,by
+    simp only [vaultAmount1,size,ite_true,amount,littleEndian1,little_endian_zero2,
+      Nat.mul_zero,Nat.add_zero]⟩
 
 /-- Three successive states: (source,destination) = (3,0),(2,1),(1,2). -/
 def balanceState3 (base : account_write.AccountCopyV1) (token src dst : solana_pubkey.Pubkey)
@@ -61,6 +89,22 @@ theorem small_transfer_effect3 (base : account_write.AccountCopyV1)
       · simp [movement3,different,Ne.symm hs,Ne.symm hd]
       · intro _; rfl
 
+theorem reached_transfer3 (calls : List Execution21) (n : Nat)
+    (ix : solana_instruction.Instruction) (infos : Slice solana_account_info.AccountInfo)
+    (b a : PhysicalAccountState) (member : calls[n]? = some (transferCall3 ix infos b a)) :
+    ReachedCall calls n ix infos (transferCall3 ix infos b a) :=
+  ⟨member,[],b,a,.atom b a,rfl⟩
+
+theorem successive_pair3 (ix : solana_instruction.Instruction)
+    (infos : Slice solana_account_info.AccountInfo) (b m a : PhysicalAccountState) :
+    SuccessiveCalls [transferCall3 ix infos b m,transferCall3 ix infos m a] := by
+  intro n x y hx hy
+  cases n with
+  | zero => simp only [List.getElem?_cons_zero,Option.some.injEq] at hx
+            simp only [List.getElem?_cons_succ,List.getElem?_cons_zero,Option.some.injEq] at hy
+            subst x; subst y; rfl
+  | succ n => cases n <;> simp at hy
+
 theorem two_transfers_satisfier3 (base : account_write.AccountCopyV1)
     (token src mint dst authority : solana_pubkey.Pubkey) (different : src ≠ dst)
     (infos : Slice solana_account_info.AccountInfo) :
@@ -79,11 +123,8 @@ theorem two_transfers_satisfier3 (base : account_write.AccountCopyV1)
       vaultAmount1 (second.pre src) = some 2 ∧
       first.post = second.pre := by
   dsimp only
-  refine ⟨?_,⟨rfl,⟨[],_,_,_,rfl⟩⟩,⟨rfl,⟨[],_,_,_,rfl⟩⟩,?_,?_,?_,?_,rfl⟩
-  · intro n x y hx hy
-    cases n with
-    | zero => simp at hx hy; subst x; subst y; rfl
-    | succ n => cases n <;> simp at hy
+  refine ⟨successive_pair3 _ _ _ _ _,reached_transfer3 _ _ _ _ _ _ rfl,
+    reached_transfer3 _ _ _ _ _ _ rfl,?_,?_,?_,?_,rfl⟩
   · intro _ _ key _
     exact ⟨_,transfer_one_decodes2 token src mint dst authority,
       small_transfer_effect3 base token src dst different 3#u8 0#u8 2#u8 1#u8 (by decide) (by decide) key⟩
@@ -104,6 +145,23 @@ theorem equal_arguments_outcomes3 (ix : solana_instruction.Instruction)
     (first : InvokeSuccessAt3 ix infos a) (second : InvokeSuccessAt3 ix infos b) : a = b := by
   cases a <;> cases b <;> simp_all [InvokeSuccessAt3]
 
+/-- Caller obligation identifying this exact call and its success outcome. -/
+def EmittedInvokeAt3 (calls : List Execution21) (n : Nat)
+    (ix : solana_instruction.Instruction) (infos : Slice solana_account_info.AccountInfo)
+    (root : Execution21) : Prop :=
+  calls[n]? = some root ∧ ∃ signers before after success body,
+    root = .call ix infos signers before after success body ∧ InvokeSuccessAt3 ix infos success
+
+theorem emitted_success_reached3 (calls : List Execution21) (n : Nat)
+    (ix : solana_instruction.Instruction) (infos : Slice solana_account_info.AccountInfo)
+    (root : Execution21) (link : EmittedInvokeAt3 calls n ix infos root)
+    (success : solana_program.program.invoke ix infos = .ok (.Ok ())) :
+    ReachedCall calls n ix infos root := by
+  obtain ⟨member,signers,b,a,flag,body,equal,outcome⟩ := link
+  have good : flag = true := outcome.mpr success
+  subst flag
+  exact ⟨member,signers,b,a,body,equal⟩
+
 theorem old_refuted_new_holds3 (base : account_write.AccountCopyV1)
     (token src mint dst authority : solana_pubkey.Pubkey) (different : src ≠ dst)
     (infos : Slice solana_account_info.AccountInfo)
@@ -118,6 +176,7 @@ theorem old_refuted_new_holds3 (base : account_write.AccountCopyV1)
     amountEffectAt token [first,second] 0 ix infos first ∧
       amountEffectAt token [first,second] 1 ix infos second ∧
       InvokeSuccessAt3 ix infos true ∧ ¬ PoolArithmetic16 token u s := by
+  dsimp only
   refine ⟨(two_transfers_satisfier3 base token src mint dst authority different infos).2.2.2.1,
     (two_transfers_satisfier3 base token src mint dst authority different infos).2.2.2.2.1,
     ?_,?_⟩
@@ -134,8 +193,9 @@ theorem no_debit_violator3 (base : account_write.AccountCopyV1)
     let b := balanceState3 base token src dst 3#u8 0#u8
     let root := transferCall3 ix infos b b
     ¬ amountEffectAt token [root] 0 ix infos root := by
+  dsimp only
   intro row
-  obtain ⟨op,decoded,effect⟩ := row ⟨rfl,⟨[],_,_,_,rfl⟩⟩ rfl src
+  obtain ⟨op,decoded,effect⟩ := row (reached_transfer3 _ _ _ _ _ _ rfl) rfl src
     (token_byte_amount3 base token (3#u8)).1
   have same := Option.some.inj (decoded.symm.trans (transfer_one_decodes2 token src mint dst authority))
   subst op
@@ -153,13 +213,17 @@ theorem insufficient_violator3 (base : account_write.AccountCopyV1)
     let b : PhysicalAccountState := fun _ => zeroToken2 base token
     let root := transferCall3 ix infos b after
     ¬ amountEffectAt token [root] 0 ix infos root := by
+  dsimp only
   intro row
-  obtain ⟨op,decoded,effect⟩ := row ⟨rfl,⟨[],_,_,_,rfl⟩⟩ rfl src (zero_token_domain2 base token).1
+  obtain ⟨op,decoded,effect⟩ := row (reached_transfer3 _ _ _ _ _ _ rfl) rfl src (zero_token_domain2 base token).1
   have same := Option.some.inj (decoded.symm.trans (transfer_one_decodes2 token src mint dst authority))
   subst op
   exact raw_positive_transfer_zero_stop2 src dst 1 different (by omega) _ _
     (zero_token_domain2 base token).2 effect
 
+#print axioms reached_transfer3
+#print axioms successive_pair3
+#print axioms emitted_success_reached3
 #print axioms token_byte_amount3
 #print axioms small_transfer_effect3
 #print axioms two_transfers_satisfier3

@@ -30,6 +30,7 @@ theorem height_violator3
     (state : PhysicalAccountState) (top nested : Usize) (different : top ≠ nested) :
     let root := Execution21.call ix infos [] state state false (.atom state state)
     ¬ stackHeightAt (fun _ => .ok top) [root] 0 ix infos root nested := by
+  dsimp only
   intro row
   exact different (Result.ok_injective (row ⟨rfl,⟨[],state,state,false,_,rfl⟩⟩))
 
