@@ -139,17 +139,22 @@ theorem campaign_seed_guess {a : Nat} (qs : List Bytes) :
       ∑ i : Fin a, mean (fun seed : Fin a → State =>
         if ∃ q ∈ qs, bytes (seed i) = seedSuffix q then (1:ℚ) else 0) := by
     convert union using 1
-    apply mean_congr
-    intro seed
-    by_cases h : ∃ attempt q, q ∈ qs ∧ bytes (seed attempt) = seedSuffix q <;>
-      simp only [if_pos h,if_neg h]
+    · apply mean_congr
+      intro seed
+      by_cases h : ∃ attempt q, q ∈ qs ∧ bytes (seed attempt) = seedSuffix q <;> simp [h]
+    · apply Finset.sum_congr rfl
+      intro i _
+      apply mean_congr
+      intro seed
+      by_cases h : ∃ q ∈ qs, bytes (seed i) = seedSuffix q <;> simp [h]
   apply le_trans first
   calc
     _ = ∑ _i : Fin a, mean (fun s : State =>
         if ∃ q ∈ qs, bytes s = seedSuffix q then (1:ℚ) else 0) := by
       apply Finset.sum_congr rfl
       intro i _
-      exact mean_coordinate i _
+      convert mean_coordinate i (fun s : State =>
+        if ∃ q ∈ qs, bytes s = seedSuffix q then (1:ℚ) else 0) using 1 <;> congr 1
     _ ≤ ∑ _i : Fin a, (qs.length : ℚ)/(2:ℚ)^256 :=
       Finset.sum_le_sum (fun _ _ => list_seed_guess qs)
     _ = _ := by simp; ring
