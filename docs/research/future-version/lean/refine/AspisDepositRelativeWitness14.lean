@@ -45,6 +45,7 @@ theorem relative_whole_and_consistent14
     ∃ (zero : solana_pubkey.Pubkey) (bytes : Fin 7 → Array U8 32#usize)
       (masterImage : Array U8 384#usize) (laneImage : Array U8 768#usize)
       (inputs : pair_forest.DepositInputsV1) (rootBytes : Array U8 32#usize) (pageImage : Array U8 8256#usize),
+    inputs.master = MasterValue12 (bytes 0) (bytes 3) (bytes 2) deployment registry authority binding (1#u32) masterBump ∧
     let images := EntryImages14 token base bytes masterImage laneImage pageImage
     let cells := Cells14 a images
     let root := WitnessRoot10 pool token a cells lamports base rest (Head14 (bytes 3) (bytes 4))
@@ -69,7 +70,7 @@ theorem relative_whole_and_consistent14
       (bytes i).val ≠ List.replicate 32 (0#u8) := by
     intro i different equal
     have arrayEqual : bytes i = Array.repeat 32#usize (0#u8) := by
-      apply Array.ext
+      apply Aeneas.Std.Array.ext
       simpa [Array.repeat] using equal
     have ctor := fixed.2.1.1 _ _ (returned i)
     rw [arrayEqual] at ctor
@@ -86,13 +87,13 @@ theorem relative_whole_and_consistent14
     · exact nzMint
     · exact nzT
     all_goals subst b; exact nonzeroBindings _ (by simp)
-  obtain ⟨masterImage,laneImage,inputs,rootBytes,pageImage,whole⟩ :=
+  obtain ⟨masterImage,laneImage,inputs,rootBytes,pageImage,masterValue,whole⟩ :=
     whole_relative14 pool token loader vaultAuthority raw (bytes 0) (bytes 1) (bytes 3) (bytes 2)
       deployment registry authority binding (bytes 4) (bytes 5) masterBump laneBump pageBump vaultBump authorityBump
       base rest rent runtime fixed programsDifferent unique tokenKey nonzero chunks closed
   let images := EntryImages14 token base bytes masterImage laneImage pageImage
   let cells := Cells14 a images
-  refine ⟨zero,bytes,masterImage,laneImage,inputs,rootBytes,pageImage,
+  refine ⟨zero,bytes,masterImage,laneImage,inputs,rootBytes,pageImage,masterValue,
     checked images g r lamports back inputs rootBytes _ _ pageBump vaultBump authorityBump uniqueA refGuardsDistinct14 handlesA,
     cells_at14 a images handlesA,returned,?_⟩
   intro carried cloneRow obs

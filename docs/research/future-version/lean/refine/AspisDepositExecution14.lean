@@ -59,6 +59,7 @@ theorem whole_relative14
     let a := Accounts13 pool token loader raw
     ∃ (masterImage : Array U8 384#usize) (laneImage : Array U8 768#usize)
       (inputs : pair_forest.DepositInputsV1) (rootBytes : Array U8 32#usize) (pageImage : Array U8 8256#usize),
+    inputs.master = MasterValue12 poolBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump ∧
     ∀ (cells : PoolCellBytes) (lamports : PoolCellLamports)
       (g : Fin 8 → Guard14) (r : Fin 8 → Release14) (back : Fin 8 → solana_account_info.AccountInfo → Unit),
     AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cells →
@@ -85,7 +86,7 @@ theorem whole_relative14
   obtain ⟨rootBytes,rootEncode⟩ := digestTarget inputs.append.root canonicalAppend
   obtain ⟨pageImage,select⟩ := select_relative14 pool token loader raw inputs.lane laneBytes fixed
     digestTarget pageTarget locationTarget indexOne canonicalLane
-  refine ⟨masterImage,laneImage,inputs,rootBytes,pageImage,?_⟩
+  refine ⟨masterImage,laneImage,inputs,rootBytes,pageImage,masterValue,?_⟩
   intro cells lamports g r back carried cloneRow obs
   let a := Accounts13 pool token loader raw
   have uniqueA : Function.Injective (fun i => (a i).key) := unique
