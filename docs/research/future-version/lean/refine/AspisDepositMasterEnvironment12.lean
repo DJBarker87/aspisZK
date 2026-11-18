@@ -50,7 +50,9 @@ theorem terminal_master_from_image12
     MasterSeeds12,pda,combinator,
     registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
     registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
-    core.convert.IntoFrom.into,keyBytes]
+    core.convert.IntoFrom.into,keyBytes,lift,bind_tc_eq,
+    core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
+    core.slice.cmp.PartialEqSlice.eq]
 
 /-- The bytes are obtained from the named pure goal's existential. SDK
 successes are conditional observations at these exact bytes and seed terms;
@@ -89,15 +91,15 @@ theorem load_requires_master_read12
       (bytes : Slice U8),
       solana_account_info.AccountInfo.try_borrow_data (a 0) = .ok (.Ok guard,release) ∧
       core.cell.Ref.Insts.CoreOpsDerefDeref.deref guard = .ok bytes := by
+  have at0 : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX = .ok (a 0) := by
+    simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX]
+  have at1 : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX = .ok (a 1) := by
+    simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX]
   have master : ∃ value, pair_forest.decode_terminal_master_box_v1 pool (a 0) = .ok (.Ok value) := by
     unfold pair_forest.load_deposit_inputs_v1 at success
+    simp only [at0,at1,bind_ok] at success
     accepted_steps success
-    all_goals
-      simp_all only [EntrySlice10,Slice.index_usize,Slice.len,
-        pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,
-        pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX,
-        pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
-      first | exact ⟨_,by assumption⟩
+    all_goals exact ⟨_,by assumption⟩
   obtain ⟨value,observed⟩ := master
   have inner : ∃ m, pair_forest.decode_master_account pool (a 0) false = .ok (.Ok m) := by
     unfold pair_forest.decode_terminal_master_box_v1 at observed
