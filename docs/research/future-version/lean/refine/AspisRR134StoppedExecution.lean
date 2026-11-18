@@ -50,6 +50,13 @@ theorem map_law {I A X Y : Type} [Fintype A] [DecidableEq I]
       | some a => simp only [h]; exact ih a t _
       | none => simp only [h]; exact mean_congr (fun a => ih a (put t i a) _)
 
+theorem eval_map {I A X Y : Type} (H : I → A) (f : X → Y)
+    (p : Program I A X) :
+    eval H (mapOutput f p) = ((eval H p).1,f (eval H p).2) := by
+  induction p with
+  | done o => rfl
+  | ask i next ih => simp only [mapOutput,eval,ih]
+
 /-- Full execution, preserving the origin of EVERY issued read and all answers.
 Visits remain on the source tree; they issue no hash query. -/
 def collect : Trace Tape O → Program Bytes State (List Read × O)
@@ -57,6 +64,19 @@ def collect : Trace Tape O → Program Bytes State (List Read × O)
   | .ask origin input next => .ask input (fun a =>
       mapOutput (fun r => ((origin,input,a)::r.1,r.2)) (collect (next a)))
   | .visit _ _ _ next => collect next
+
+/-- Attachment to the unchanged operational interpreter: exact ordinary log,
+exact origin-tagged answers, exact final outcome, including rejected calls. -/
+theorem collect_run (H : Bytes → State) (P : Trace Tape O) :
+    eval H (collect P) = ((VisitTrace.run H P).1,
+      (List.zipWith (fun origin av => (origin,av))
+        (VisitTrace.run H P).2.2.1 (VisitTrace.run H P).1,
+        (VisitTrace.run H P).2.1)) := by
+  induction P with
+  | done o => rfl
+  | visit x h call next ih => exact ih
+  | ask origin input next ih =>
+      simp only [collect,eval,eval_map,VisitTrace.run,ih,List.zipWith_cons_cons]
 
 /-- The triggering input is issued and retained, with its real cached/fresh
 answer. Hidden takes priority when both tests hold. No suffix is executed. -/
@@ -212,6 +232,37 @@ theorem first_hit_unless_cached (honest shown : Nat → List State) (t : Table B
   exact ⟨fun hit => (cut_cover honest shown t n reads o hit).resolve_right survives,
     cut_hidden_sound honest shown t n reads o⟩
 
+theorem output_mono {I A X : Type} [Fintype A] [DecidableEq I]
+    (p : Program I A X) (t : Table I A) (f g : X → ℚ)
+    (bound : ∀ x, f x ≤ g x) :
+    lazyMean p t (fun r => f r.2) ≤ lazyMean p t (fun r => g r.2) := by
+  induction p generalizing t with
+  | done o => exact bound o
+  | ask i next ih =>
+      cases h : t i with
+      | some a => simpa only [lazyMean,h] using ih a t
+      | none => simpa only [lazyMean,h] using mean_mono (fun a => ih a (put t i a))
+
+/-- Actual full-run window-hit mass is bounded by the stopped hidden OR cached
+marker mass. This is not the requested numerical bound: the cache loss still
+needs a routing certificate, and the cut inventories still need attachment. -/
+theorem stopped_event_cover (honest shown : Nat → List State) (t : Table Bytes State)
+    (n : Nat) (P : Trace Tape O) :
+    lazyMean (collect P) t
+      (fun r => if hiddenEver honest shown n r.2.1 then 1 else 0) ≤
+    lazyMean (stopped honest shown t n P) t
+      (fun r => if r.2.2 = .hidden ∨ r.2.2 = .cached then 1 else 0) := by
+  rw [stopping_law]
+  apply output_mono
+  intro r
+  by_cases hit : hiddenEver honest shown n r.1
+  · rw [if_pos hit,if_pos (cut_cover honest shown t n r.1 r.2 hit)]
+  · rw [if_neg hit]; split <;> norm_num
+
+#print axioms eval_map
+#print axioms collect_run
+#print axioms output_mono
+#print axioms stopped_event_cover
 #print axioms map_law
 #print axioms constant_law
 #print axioms stopping_law
