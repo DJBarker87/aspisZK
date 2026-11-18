@@ -33,15 +33,14 @@ def RoundInv (n : Usize) (s : Range × State) : Prop :=
     by_cases hlt : range.start.val < range.end.val
     · rw [if_pos hlt] at hnext
       rcases hnext with ⟨rfl,hstart⟩
-      have hi : range.start.val < 16 := by simpa only [hend] using hlt
+      have hi : range.start.val < 16 := by scalar_tac
       dsimp only
       step*
       dsimp only [RoundInv]
       refine ⟨⟨hend',?_,by assumption⟩,?_⟩ <;> scalar_tac
     · rw [if_neg hlt] at hnext
       rcases hnext with ⟨rfl,_⟩
-      dsimp only
-      simpa only [spec_ok] using hcanon
+      step*
   · exact ⟨he,hs,hc⟩
 
 /-- One external round, for any canonical round-constant array. -/
