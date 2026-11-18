@@ -37,10 +37,12 @@ def repeatedEight (a : I) : Program I A (A × A) :=
 def addressFamily (a : I) : Fin 8 → I := fun _ => a
 
 /-- Every address in the family is absent before its (shared) first read. -/
+omit [DecidableEq I] [Fintype A] [Nonempty A] in
 theorem family_fresh (a : I) (t : Table I A) (fresh : t a = none) :
     ∀ b, t (addressFamily a b) = none := fun _ => fresh
 
 /-- There really are eight reads, and every answer is the oracle's one value. -/
+omit [DecidableEq I] [Fintype A] [Nonempty A] in
 theorem repeatedEight_trace (a : I) (H : I → A) :
     (eval H (repeatedEight a)).1 = List.replicate 8 (a,H a) ∧
     (eval H (repeatedEight a)).2 = (H a,H a) := by
@@ -57,7 +59,7 @@ theorem repeated_mass (a : I) (t : Table I A) (fresh : t a = none) :
     intro x
     simpa using discard_mean 6 a (x,x) (put t a x)
       (fun p => if p.1 = p.2 then (1 : ℚ) else 0)
-  simpa only [put,if_pos rfl,step] using (mean_const (X := A) (1 : ℚ))
+  simpa [put,step] using (mean_const (X := A) (1 : ℚ))
 
 /-- With independent coordinates, the same scanner has mass 1/card(A).
 The unused six coordinates integrate to one. No finite enumeration occurs. -/
@@ -67,8 +69,34 @@ theorem independent_mass :
   have inner : ∀ x : A, mean (fun y : A =>
       if x = y then (1 : ℚ) else 0) = 1 / (Fintype.card A : ℚ) := by
     intro x
-    simp [mean,eq_comm]
+    simp [mean]
   simp only [inner,mean_const]
+
+/-- The actual eight-coordinate i.i.d. product law has the same mass.
+Both resamplings are symbolic finite-oracle bijections. -/
+theorem independent_eight_mass :
+    mean (fun v : Fin 8 → A =>
+      if v 0 = v 1 then (1 : ℚ) else 0) = 1 / (Fintype.card A : ℚ) := by
+  calc
+    _ = mean (fun x : A => mean (fun H : Fin 8 → A =>
+        if x = H 1 then (1 : ℚ) else 0)) := by
+      rw [resample_cell (0 : Fin 8)]
+      apply mean_congr
+      intro x
+      apply mean_congr
+      intro H
+      simp
+    _ = mean (fun x : A => mean (fun y : A => mean (fun _ : Fin 8 → A =>
+        if x = y then (1 : ℚ) else 0))) := by
+      apply mean_congr
+      intro x
+      rw [resample_cell (1 : Fin 8)]
+      apply mean_congr
+      intro y
+      apply mean_congr
+      intro H
+      simp
+    _ = _ := by simpa only [mean_const] using (independent_mass (A := A))
 
 /-- Strict failure of domination for any nontrivial finite answer carrier.
 Freshness is exactly an initially absent address, not a cached initial value.
@@ -77,9 +105,9 @@ theorem unrestricted_family_domination_false (a : I) (t : Table I A)
     (fresh : t a = none) (nontrivial : 1 < Fintype.card A) :
     ¬ (lazyMean (repeatedEight a) t
       (fun r => if r.2.1 = r.2.2 then (1 : ℚ) else 0) ≤
-      mean (fun x : A => mean (fun y : A =>
-        if x = y then (1 : ℚ) else 0))) := by
-  rw [repeated_mass a t fresh,independent_mass]
+      mean (fun v : Fin 8 → A =>
+        if v 0 = v 1 then (1 : ℚ) else 0)) := by
+  rw [repeated_mass a t fresh,independent_eight_mass]
   have card : (1 : ℚ) < Fintype.card A := by exact_mod_cast nontrivial
   exact not_le_of_gt ((div_lt_one (lt_trans zero_lt_one card)).mpr card)
 
@@ -88,10 +116,10 @@ with this counterexample in adversary-continuation semantics. It cannot
 repair coordinate aliasing by imposing an adversary query-order restriction. -/
 theorem law_and_counterexample (a : I) (nontrivial : 1 < Fintype.card A) :
     ConditionalTableLawFixed (abortSimulator ()) 1 (abortCode ()) ∧
-    ¬ (lazyMean (repeatedEight a) (fun _ => none)
+    ¬ (lazyMean (repeatedEight (A := A) a) (fun _ => none)
       (fun r => if r.2.1 = r.2.2 then (1 : ℚ) else 0) ≤
-      mean (fun x : A => mean (fun y : A =>
-        if x = y then (1 : ℚ) else 0))) :=
+      mean (fun v : Fin 8 → A =>
+        if v 0 = v 1 then (1 : ℚ) else 0)) :=
   ⟨abort_joint_law (),unrestricted_family_domination_false a _ rfl nontrivial⟩
 
 /-- Candidate missing structural condition, stated only as a Prop.
@@ -99,6 +127,7 @@ Not assumed by a theorem claiming the requested domination. -/
 def DistinctReservedCoordinates (address : Fin 8 → I) : Prop :=
   Function.Injective address
 
+omit [DecidableEq I] in
 theorem repeated_not_distinct (a : I) :
     ¬ DistinctReservedCoordinates (addressFamily a) := by
   intro distinct
@@ -111,6 +140,7 @@ theorem repeated_not_distinct (a : I) :
 #print axioms repeatedEight_trace
 #print axioms repeated_mass
 #print axioms independent_mass
+#print axioms independent_eight_mass
 #print axioms unrestricted_family_domination_false
 #print axioms law_and_counterexample
 #print axioms repeated_not_distinct
