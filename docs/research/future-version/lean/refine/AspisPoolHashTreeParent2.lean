@@ -49,11 +49,11 @@ theorem small_sub (x y : Usize) (h : y.val ≤ x.val) :
   all_goals try ((first | rw [i_post] | rw [i1_post]); rw [sub]; scalar_tac)
   case hx =>
     change ∀ x ∈ _, Canon x
-    simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice]
+    simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice,Slice.from]
     exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr
   case hx =>
     change ∀ x ∈ _, Canon x
-    simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice]
+    simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice,Slice.from]
     exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr
   intro x hx
   change x ∈ [_,_,_,_,_,_,_,_] at hx
