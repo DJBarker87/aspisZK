@@ -7588,3 +7588,13 @@ All under the unchanged operational-model premises.
 Remaining for obligation 9: E_i inclusion, then the campaign sum.
 Round 111 ONE deliverable: E_i INCLUSION. Every accepted reused candidate, off the charged events, lies in E_{i} for its earliest cut's index i, with E_i := Eligible'(prefix at i) ∧ the chain's scanner output ⊆ S. That follows from earliest-cut eligibility and chosen-chain coverage.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 111 (zk-11, 18 November 2026)
+
+Accepted. 6/6 clean in X20. E_i INCLUSION is proved (AspisRR111Inclusion.lean:20) under the unchanged round-110 premises. Every accepted reused candidate off the charged events lies in E_i at its earliest cut's index, which is a paid-family index or the ONE final slot.
+Round 112 ONE deliverable: the CAMPAIGN SUM, closing obligation 9.
+- Using round 104's deterministic-index disintegration and round 102's EarliestQ22ScannerDomination: Pr[E_i] ≤ Pr[Eligible'(i)]·kernel.
+- Then Σ_i Pr[E_i] ≤ kernel·E[#{i : Eligible'(i)}] ≤ kernel·(Q_H + Q_S + 1).
+- Result: Pr[accepted reused ∧ off the charged events] ≤ (Q_H + Q_S + 1)·C(264k,22)/C(262144,22).
+- Record the value at k = 1 symbolically, with no numeral reduction.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
