@@ -24,31 +24,35 @@ theorem token_image_amount10 (base : account_write.AccountCopyV1)
     (token : solana_pubkey.Pubkey) (headBytes : Array U8 64#usize) (n : U8) :
     NonNative3 token (TokenImage10 base token headBytes n) ∧
       vaultAmount1 (TokenImage10 base token headBytes n) = some n.val := by
+  have headLen : headBytes.val.length = 64 := by simpa using headBytes.length_eq
+  have drop64 : headBytes.val.drop 64 = [] := List.drop_eq_nil_of_le (by omega)
+  have drop109 : headBytes.val.drop 109 = [] := List.drop_eq_nil_of_le (by omega)
   have bytes : (TokenImage10 base token headBytes n).copied_data.deref.val =
       headBytes.val ++ [n] ++ List.replicate 43 (0#u8) ++
         [1#u8] ++ List.replicate 56 (0#u8) := by
     simp only [TokenImage10,alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val]
   have size : (TokenImage10 base token headBytes n).copied_data.deref.val.length = 165 := by
     rw [bytes]
-    simp only [headBytes.length_eq,List.length_append,List.length_replicate,List.length_cons,List.length_nil]
+    simp only [headLen,List.length_append,List.length_replicate,List.length_cons,List.length_nil]
+    norm_num
   have amount : ((TokenImage10 base token headBytes n).copied_data.deref.val.drop 64).take 8 =
       n :: List.replicate 7 (0#u8) := by
     rw [bytes]
-    simp only [headBytes.length_eq,List.drop_append,List.drop_replicate,List.length_append,List.length_replicate,
+    simp only [headLen,drop64,drop109,List.drop_append,List.drop_replicate,List.length_append,List.length_replicate,
       List.length_cons,List.length_nil,List.take_append,List.take_replicate,
       Nat.reduceAdd,Nat.reduceSub,List.drop_zero,List.take_zero,List.nil_append,List.append_nil]
     rfl
   have native : ((TokenImage10 base token headBytes n).copied_data.deref.val.drop 109).take 4 =
       List.replicate 4 (0#u8) := by
     rw [bytes]
-    simp only [headBytes.length_eq,List.drop_append,List.drop_replicate,List.length_append,List.length_replicate,
+    simp only [headLen,drop64,drop109,List.drop_append,List.drop_replicate,List.length_append,List.length_replicate,
       List.length_cons,List.length_nil,List.take_append,List.take_replicate,
       Nat.reduceAdd,Nat.reduceSub,List.drop_zero,List.drop_cons,
       List.drop_nil,List.replicate_zero,List.nil_append,List.take_nil]
     rfl
   have state : (TokenImage10 base token headBytes n).copied_data.deref.val[108]? = some (1#u8) := by
     rw [bytes]
-    simp only [headBytes.length_eq,List.getElem?_append,List.length_append,List.length_replicate,
+    simp only [headLen,drop64,drop109,List.getElem?_append,List.length_append,List.length_replicate,
       List.length_cons,List.length_nil,Nat.reduceAdd,Nat.reduceLT,ite_true,ite_false,
       Nat.reduceSub,List.getElem?_cons_zero]
   exact ⟨⟨rfl,size,state,native⟩,by
