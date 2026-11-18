@@ -10,14 +10,13 @@ attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
 
 namespace Switch
-local instance boolEquality : DecidableEq Bool := fun a b => Classical.propDecidable (a = b)
 
 def witness (t : A) : Sample := (e.symm ((fun _ => 0),(fun _ => 0),![t,0,0,0,0])).2
 
 theorem reachable_count (x : X) : (Round150.classes (g x)).card = 2 := by
-  have yes : true ∈ Round150.classes (g x) := Finset.mem_image.mpr
+  have yes : true ∈ Round150.classes (g x) := (@Finset.mem_image Sample Bool (fun a b => Classical.propDecidable (a = b)) (g x) Finset.univ true).mpr
     ⟨witness 0,Finset.mem_univ _,by norm_num [witness,e,g]⟩
-  have no : false ∈ Round150.classes (g x) := Finset.mem_image.mpr
+  have no : false ∈ Round150.classes (g x) := (@Finset.mem_image Sample Bool (fun a b => Classical.propDecidable (a = b)) (g x) Finset.univ false).mpr
     ⟨witness 1,Finset.mem_univ _,by norm_num [witness,e,g]⟩
   have sub : ({true,false} : Finset Bool) ⊆ Round150.classes (g x) := by
     intro l hl; simp only [Finset.mem_insert,Finset.mem_singleton] at hl
