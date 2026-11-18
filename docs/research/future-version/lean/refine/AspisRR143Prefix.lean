@@ -115,7 +115,7 @@ theorem prefix_expectation [Fintype I] [Fintype A] [Nonempty A]
         funext x; by_cases h : x = i <;> simp [complete,put,h]
       have pc := pipeline_congr m S (k a) p (put D i a)
         (Round141.extend default u) _ _ eq
-      simpa only [pipeline,eager,complete,hd,Option.getD_none,Function.update_same] using
+      simpa only [pipeline,eager,complete,hd,Option.getD_none,Function.update_self] using
         congrArg (fun z : View I A R × (View I A (Option O) × (I → A)) =>
           test (((i,a)::z.1.1,z.1.2),z.2)) pc
 
