@@ -48,7 +48,11 @@ decreasing_by
   · simp only [masterBytes3,Array.make_val]
     change p ++ List.replicate 72 (0#u8) =
       (p ++ List.replicate 8 (0#u8)) ++ List.replicate 64 (0#u8)
-    rw [List.append_assoc,← List.replicate_add]
+    calc
+      p ++ List.replicate 72 (0#u8) = p ++ (List.replicate 8 (0#u8) ++ List.replicate 64 (0#u8)) := by
+        rw [← List.replicate_add]
+      _ = (p ++ List.replicate 8 (0#u8)) ++ List.replicate 64 (0#u8) :=
+        (List.append_assoc _ _ _).symm
 
  theorem master_write_suffix3 (format : Array U8 32#usize) (identity : Array U8 144#usize)
     (policy : Array U8 104#usize) (bump : U8) :
