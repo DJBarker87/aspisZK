@@ -46,15 +46,19 @@ theorem small_sub (x y : Usize) (h : y.val ≤ x.val) :
   unfold aspis_statement.poseidon2.merkle_node_compress_v3
   unfold aspis_statement.poseidon2.DIGEST_ELEMS aspis_statement.poseidon2.POSEIDON2_WIDTH
   step*
-  all_goals first
-    | (change ∀ x ∈ _, Canon x
-       simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice]
-       exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr)
-    | ((first | rw [i_post] | rw [i1_post]); rw [sub]; scalar_tac)
-    | (intro x hx
-       change x ∈ [_,_,_,_,_,_,_,_] at hx
-       simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
-       rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
+  all_goals try ((first | rw [i_post] | rw [i1_post]); rw [sub]; scalar_tac)
+  case hx =>
+    change ∀ x ∈ _, Canon x
+    simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice]
+    exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr
+  case hx =>
+    change ∀ x ∈ _, Canon x
+    simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice]
+    exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr
+  intro x hx
+  change x ∈ [_,_,_,_,_,_,_,_] at hx
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
+  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
 
  theorem tree_parent_success : TreeParentGoal12 := by
   intro left right hl hr
