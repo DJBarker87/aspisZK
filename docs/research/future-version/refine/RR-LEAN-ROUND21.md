@@ -8129,3 +8129,49 @@ on the fresh space and their routing to the existing collision and prediction te
 (iv) attachment of the program, windows, B and W to the real client program and the round-133/138 constants.
 Round 143 ONE deliverable: (i).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 143: the retained-prefix sampling law is proved; its corollary is provisional (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted for the law. 6/6 clean in X20; all six source hashes are in the receipts (checked by the lead).
+Read in full by the lead: actual, cachedGame, realModes, Valid, hop01, freshGame, Bad, off_bad, event_transfer.
+- hop01 (AspisRR143Bridge.lean, sha256 3c10e7b598a9885fdeef9e0e420a2e589add3199dc77cb98240db3f22f2d9a76): for every
+  rational test of the complete view (prefix log and state, honest log and output, suffix log and result), the mean
+  over a uniform oracle H of the ACTUAL game (prefix, honest program and suffix all evaluated against the same H)
+  EQUALS the mean over uniform H and an independent uniform tape of the cached game (prefix against H; honest
+  program by round 142's cached interpreter from the prefix's full cache; suffix against the completed replay).
+  Exact, no error term, no bad-event premise. Premises: finite address and answer types, a bound on the honest
+  program's asks, and Valid.
+- Valid is structural: every CACHE ask's address was asked by an earlier RENEW of the same run, on every answer
+  branch. plain_modes proves that for a Valid program the plain evaluation equals the moded one. A prefix entry
+  does not make a CACHE ask valid, as the landing lead required.
+- Violators with masses: an independent suffix oracle breaks the law; dropping the prefix cache breaks it;
+  unnormalised observer weights break the additive form.
+PROVISIONAL, no credit: event_transfer. It is correct as a theorem and has ONE union term, but its Bad event is round
+142's Alias or PreAny, which count SHARED renew asks. An observer can make PreAny certain by asking a shared address
+the honest program later renews (landing lead's point on round 142, accepted). The corollary is to be restated on
+events that exclude shared asks before it is used.
+Still open for obligation 12: (ii) the lift of round 141's Hit bound and first-touch theorem to moded programs;
+(iii) bounds on Alias and PreAny, each charged once; (iv) attachment (finite-support reduction for the Bytes
+domain, the real program, windows, B, W and the constants). Obligation 12 stays OPEN.
+Round 144 ONE deliverable: revise the events and modes in one place (shared asks out of both events; a MEMO mode;
+modes that may depend on the transcript) and restate the coupling, the sampling law and the corollary on them.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 144: a correct, narrow STOP; the brief asked for a false statement (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a compiled STOP. 1/1 clean in X20; AspisRR144SharedObstruction.lean sha256 5479469f94382a2d9717e7f7a61d0b145f6f2a9968bc9ced4db89d3941c958bb.
+What it shows. Round 142's suffix_oracle is stated for an ARBITRARY prefix table D, which may disagree with H. Its
+no-PreAny premise used to keep the honest program away from every address in D, shared ones included. Once shared
+asks leave the events, the honest program may read a shared address in D; it reads H there and the replay writes H
+over D's entry, while the old conclusion still says the suffix sees D's entry. With D disagreeing with H at a shared
+address the two differ: failure mass 1, revised Bad mass 0 (one address, one ask, no hypotheses).
+What it does not show. Nothing about the actual game: there D is the cache of the prefix's own log against the same
+H, so every entry of D equals H, and the same fixture then has old Bad mass 1, revised Bad mass 0, equal honest
+runs and an equal suffix oracle. Round 143's sampling law is untouched.
+The fault is the lead's brief, item (1), which asked to re-prove the arbitrary-D statement on the revised events.
+The worker stopped as instructed rather than change the statement. Nothing else of round 144 was delivered: MEMO,
+transcript-dependent modes and the restated chain remain open.
+Repair for round 145: state the suffix oracle for prefix tables that agree with H on their shared entries, prove
+that the cache of any prefix log evaluated against H is such a table, and continue with the rest of round 144's
+deliverable in the order (1), (4), (2), (3).
+Obligation 12 stays OPEN. Status: target not yet established.
