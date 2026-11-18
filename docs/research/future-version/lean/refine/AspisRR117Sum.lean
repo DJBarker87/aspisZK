@@ -3,7 +3,7 @@ import AspisRR117Count
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round117
-open FS FS2 AspisV8PairedCommitment AspisR1
+open FS FS2 FS2.Duplex AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.VisitTrace PVSim.Round23 PVSim.Round23.Provenance
@@ -25,7 +25,7 @@ theorem length_le_horizon {O : Type} (H : Bytes → State) (T : Trace SRun O) :
     | ask origin a next ih =>
       intro log calls
       have mx : horizon (next (H a)) ≤ Finset.univ.sup (fun v => horizon (next v)) :=
-        Finset.le_sup (Finset.mem_univ (H a))
+        Finset.le_sup (f := fun v => horizon (next v)) (Finset.mem_univ (H a))
       change (Round72.cuts H (next (H a)) (log ++ [(a,H a)]) calls).length + 1 ≤ _
       exact Nat.add_le_add_right ((ih (H a) _ _).trans mx) 1
   exact bound [] []
@@ -115,7 +115,7 @@ is therefore visible, rather than hidden in a premise claiming ≤ 1. -/
 theorem chronological_sum (iv : State) (Q K : Nat)
     (T : Trace SRun (Outcome × Bool))
     (openingBudget : ∀ H, ∀ v ∈ (run H T).2.2.2, Round71.OpeningBudget v.call.privateRun)
-    (ownerBound : ∀ H j f s, (Round72.cuts H T [] [])[j]? = some f →
+    (ownerBound : ∀ (H : Bytes → State) (j : Nat) (f : Round72.QueryCut) (s : Round105.Selection), (Round72.cuts H T [] [])[j]? = some f →
       Round110.selector (Round105.prefixOfCut f) = some s →
       Round71.k f.beforeCalls f.beforeCalls.length s.owner.2.1 ≤ K) :
     lazyMean (Round104.materialize T) emptyTable
