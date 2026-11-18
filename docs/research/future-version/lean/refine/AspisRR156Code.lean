@@ -12,7 +12,8 @@ open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 
 def base (attempt : Nat) : Leaf :=
-  {Round155.fixedBase with instanceId := ⟨attempt,0⟩,
+  {Round155.fixedBase with
+    instanceId := ⟨attempt,0⟩
     salt := fun _ => if attempt = 0 then 0 else 1}
 
 /-- Allocate from the completed-reply ledger, retaining the existing code. -/
@@ -27,9 +28,9 @@ theorem provider : ChronologicalProviderFixed 1 (Round89.cellCount 18+75) code :
 theorem law : ConditionalTableLawFixed (Round47.simulator runs) 1 code := by
   refine ⟨by omega,?_,?_⟩
   · intro x h
-    exact (Round155.published_law (base h.replies.length)).2.1 x h
+    simpa only [Round47.simulator,runs] using (Round155.published_law (base h.replies.length)).2.1 x h
   · intro x h f
-    exact (Round155.published_law (base h.replies.length)).2.2 x h f
+    simpa only [Round47.simulator,runs,code] using (Round155.published_law (base h.replies.length)).2.2 x h f
 
 theorem sourceBudget : Round71.SourceOpeningBudget code :=
   fun seed x h H => Round155.published_sourceBudget (base h.replies.length) seed x h H
@@ -55,7 +56,7 @@ theorem uniform_ids (b : Leaf) (H : Bytes → State) (root : State) (n i off : N
   | zero =>
     have eq := List.mem_singleton.mp mem
     subst e
-    simpa only [Round95.eventIds,List.mem_singleton] using carried
+    simpa only [Round95.eventIds,List.mem_singleton,Round89.uniformLeaf] using carried
   | succ n ih =>
     rcases List.mem_append.mp mem with child | last
     · rcases List.mem_append.mp child with left | right
@@ -63,7 +64,7 @@ theorem uniform_ids (b : Leaf) (H : Bytes → State) (root : State) (n i off : N
       · exact ih (2*i+1) (off+Round89.cellCount n) right
     · have eq := List.mem_singleton.mp last
       subst e
-      simpa only [Round95.eventIds,List.mem_singleton] using carried
+      simpa only [Round95.eventIds,List.mem_singleton,Round89.uniformLeaf] using carried
 
 theorem joint_ids (b : Leaf) (H : Bytes → State) (n : Nat) (x : Public)
     (id : CommitmentId) (carried : Round95.Carries (Round89.jointRun b n H x) id) :
@@ -90,8 +91,8 @@ theorem code_ids (H : Bytes → State) (h : History) (id : CommitmentId)
 
 theorem base_salts_distinct : (base 0).salt ≠ (base 1).salt := by
   intro eq
-  have at := congrFun eq (0 : Fin 32)
-  norm_num [base] at at
+  have point :=  congrFun eq (0 : Fin 32)
+  norm_num [base] at point
 
 #print axioms provider
 #print axioms law
