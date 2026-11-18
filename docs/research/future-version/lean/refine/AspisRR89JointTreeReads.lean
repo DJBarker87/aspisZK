@@ -112,6 +112,7 @@ theorem joint_tree_read (base : Leaf) (n : Nat) (height : n = 18)
     obtain ⟨_,id,tree⟩ := Round55.nodes_metadata _ 0 base.instanceId .C1 0 q qmem
     have recv : receivedAt x h (jointRun base n K x) q.event (q.address x) f = v := by
       have old := (Round87.extended_structure r tail q.event _ (by intro a bad; cases bad)).mp hit
+      change receivedAt x h (Round87.extend r tail) q.event (q.address x) f = v
       rw [Round87.extended_received x h r tail q.event (by
         have := (List.getElem?_eq_some_iff.mp old).1; omega)]
       have rr := raw_received K x h r agree
@@ -129,7 +130,9 @@ theorem joint_tree_read (base : Leaf) (n : Nat) (height : n = 18)
     refine ⟨.node,⟨⟨?_,q.event,q.instanceId,q.tree,q.level,q.index,le,re,q.left,q.right,f,p,c,o,
       hit,addrX,?_⟩,heights⟩⟩
     · rw [addrX]; exact Frame.node _ _
-    · simpa only [addrX] using recv
+    · change receivedAt x h (jointRun base n K x) q.event a f = v
+      rw [addrX]
+      exact recv
 
 #print axioms uniform_first
 #print axioms uniform_second
