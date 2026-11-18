@@ -105,7 +105,7 @@ theorem actual_properties (D : LiteralByteProtocol.Decoder) (f : Input) (H : Byt
     Round47.replay f.statement ⟨emptyTable,[],[]⟩ emptyRun,
     (run H (finish (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f)))).1⟩
   refine ⟨props.2.1,v,?_,?_⟩
-  · simp only [run,props.2.2]
+  · simp only [run,props.2.2,v]
   · intro cut mem
     simpa only [Round72.cuts,List.nil_append] using
       finish_cuts H (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f)) [] [_] cut mem
@@ -240,8 +240,8 @@ theorem END_numeric (D : LiteralByteProtocol.Decoder) (f : Input) (iv : State)
       (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own (campaign D f)))) +
     ((0+0+1111:Nat):ℚ)*((Nat.choose (264*0) 22:ℚ)/Nat.choose 262144 22)+1+1+1+1+1 at result
   rw [(evaluated D f coins).2.1] at result
-  have num : Nat.choose (264*0) 22 = 0 := Nat.choose_eq_zero_of_lt (by omega)
-  simpa only [num,Nat.cast_zero,zero_div,mul_zero,add_zero,zero_add] using result
+  have num : Nat.choose 0 22 = 0 := Nat.choose_eq_zero_of_lt (by omega)
+  simpa only [Nat.mul_zero,num,Nat.cast_zero,zero_div,mul_zero,add_zero,zero_add] using result
 
 #print axioms joint_satisfier
 #print axioms evaluated
