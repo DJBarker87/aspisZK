@@ -166,9 +166,9 @@ query_read, fresh_cut and terminal_cut discharge all of them in selected_cut.
 No selector result, ownership, salt separation or requested count is taken
 as a hypothesis of the final existential or satisfier.
 
-RR-LEAN-ROUND157-RECEIPTS.json records40 distinct
-(module,source_sha256) attempts:24 final exit0 compiles and16 changed-source
-elaboration attempts. Each of the120 new theorems has printed axioms;
+RR-LEAN-ROUND157-RECEIPTS.json records41 distinct
+(module,source_sha256) attempts:24 final exit0 compiles, one superseded clean formatting version,
+and16 changed-source elaboration attempts. Each of the120 new theorems has printed axioms;
 all final audits use only propext, Classical.choice and Quot.sound, or
 subsets. No emission external axiom appears. Failed-attempt audits remain
 associated with their failed hashes and exit1.
@@ -190,7 +190,7 @@ associated with their failed hashes and exit1.
 | AspisRR157Law.lean | rr-r157-law-1 | 0 | 0:01.63 | 4363576 |
 | AspisRR157Openings.lean | rr-r157-openings-1 | 0 | 0:02.04 | 4370148 |
 | AspisRR157Published.lean | rr-r157-published-1 | 0 | 0:01.62 | 4369136 |
-| AspisRR157Reads.lean | rr-r157-reads-3 | 0 | 0:01.63 | 4364872 |
+| AspisRR157Reads.lean | rr-r157-reads-4 | 0 | 0:01.64 | 4365540 |
 | AspisRR157Result.lean | rr-r157-result-1 | 0 | 0:01.55 | 4363820 |
 | AspisRR157Salts.lean | rr-r157-salts-2 | 0 | 0:01.71 | 4373972 |
 | AspisRR157Satisfier.lean | rr-r157-satisfier-2 | 0 | 0:01.49 | 4375084 |
