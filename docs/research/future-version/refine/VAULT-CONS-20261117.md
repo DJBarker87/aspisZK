@@ -2068,3 +2068,18 @@ Status: target not yet established.
 The owner said "agree with you on all" (OWNER-DECISIONS-20261118.md, recorded by the other lead). As a result, RuntimeAtomic6, EntryOwner, the System funding-owner row and RuntimeOwnerChange8 (corrected: Agave set_owner's three checks) are ADOPTED runtime rows, no longer pending. The mint freeze authority is ADOPTED as a named AVAILABILITY trust, recorded per pool.
 This lane's results therefore hold under adopted rows only. They still depend on the deployment observations: the round-1 physical link, and the per-pool vault and mint-freeze checks, which the other lead is running with the in-place devnet Pool upgrade. This is a records relabel; no .lean file changes.
 Status: target not yet established.
+
+## Deployment observation, 18 November 2026 (cited with its scope; zk-11)
+
+The other lead's read-only check, at future-version fdd926c5b76 (lead-pin-checks/devnet-vault-check-20261118/), slot 523544868, records the raw bytes and their decoding. All three devnet pool vaults of the FROZEN Pool 4hxEyoU8 match the custody configuration this lane proves invariant:
+- owned by Tokenkeg;
+- the expected mint;
+- authority = the canonical vault-authority PDA;
+- no delegate, delegated_amount 0;
+- no close authority;
+- not native.
+NO mint has a freeze authority, so the availability trust is not exercised on devnet.
+Scope limits:
+(i) these are CURRENT states, not the post-AS8I initialisation image, so round 1's physical link at initialisation is still owed;
+(ii) the devnet pools run the frozen-tree Pool, not pin 25693841f3e, so this observes the deployed configuration and does not instantiate the pinned theorems.
+Status: target not yet established.
