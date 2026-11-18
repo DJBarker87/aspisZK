@@ -19,11 +19,12 @@ def code (_ : Fin 1) (x : Public) (h : History) : Program Bytes State (JointCall
 def runs (_ : Public) (_ : History) : Law SRun := [(emptyRun,1)]
 def tape (_ : Nat) : Fin 1 := 0
 def sample (f : Input) (_ : Nat) (_ : Fin 1) : Program Bytes State Public := .done f.statement
-def adv (f : Input) : Adversary := .prove_h 0 (fun _ => .output f)
+def bad (f : Input) : Input := {f with stored := []}
+def adv (f : Input) : Adversary := .prove_h 0 (fun _ => .output (bad f))
 def campaign (D : LiteralByteProtocol.Decoder) (f : Input) :=
   VisitTrace.experiment D AspisR33.dV_aspisR33
     (VisitTrace.game (sample f) code tape tape (adv f) 0 [] [] 0 ⟨emptyTable,[],[]⟩)
-def outcome (f : Input) : Outcome := ⟨f,[f.statement],[f.statement],0,1⟩
+def outcome (f : Input) : Outcome := ⟨bad f,[f.statement],[f.statement],0,1⟩
 
 /-- Keep the terminal verifier opaque; induct only on its query tree. -/
 def finish (o : Outcome) : Program Bytes State Bool → Trace SRun (Outcome × Bool)
@@ -39,7 +40,7 @@ theorem finish_eq (o : Outcome) (P : Program Bytes State Bool) :
 theorem shape (D : LiteralByteProtocol.Decoder) (f : Input) :
     campaign D f = .visit f.statement ⟨emptyTable,[],[]⟩
       (Round47.replay f.statement ⟨emptyTable,[],[]⟩ emptyRun)
-      (finish (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 f)) := by
+      (finish (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f))) := by
   rw [finish_eq]
   rfl
 
@@ -74,7 +75,7 @@ theorem law : ConditionalTableLawFixed (Round47.simulator runs) 1 code := by
   refine ⟨by omega,?_,?_⟩
   · intro x h; simp [Round47.simulator,runs,IsLaw]
   · intro x h f
-    simp [Round47.simulator,runs,code,HonestIdeal.mean,lazyMean]
+    simp [Round47.simulator,runs,code,AspisV8R19.OracleResampling.mean,lazyMean]
 
 theorem sourceBudget : Round71.SourceOpeningBudget code := by
   intro seed x h H
@@ -97,12 +98,12 @@ theorem actual_properties (D : LiteralByteProtocol.Decoder) (f : Input) (H : Byt
       ∀ cut ∈ Round72.cuts H (campaign D f) [] [],
         cut.beforeCalls = [v] ∧ cut.origin = .verifier := by
   rw [shape]
-  have props := finish_properties H (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 f)
+  have props := finish_properties H (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f))
   refine ⟨props.2.1,_,?_,?_⟩
   · simp only [run,props.2.2]
   · intro cut mem
     simpa only [Round72.cuts,List.nil_append] using
-      finish_cuts H (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 f) [] [_] cut mem
+      finish_cuts H (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f)) [] [_] cut mem
 
 theorem honest (D : LiteralByteProtocol.Decoder) (f : Input) (H : Bytes → State) :
     Round95.HonestRunsClassified code (run H (campaign D f)).2.2.2 := by
@@ -113,7 +114,7 @@ theorem budget (D : LiteralByteProtocol.Decoder) (f : Input) (H : Bytes → Stat
     firstReads emptyTable (eval H (erase (campaign D f))).1 ≤ 1111 := by
   apply (VerifierCallBudget.firstReads_le_length _ _).trans
   rw [← run_projection,shape]
-  change (run H (finish (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 f))).1.length ≤ 1111
+  change (run H (finish (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f)))).1.length ≤ 1111
   rw [(finish_properties H _ _).1]
   exact AspisR33.verifier_issued D _ H _ _
 
@@ -145,18 +146,24 @@ theorem ownerBound (D : LiteralByteProtocol.Decoder) (f : Input)
     Round71.k cut.beforeCalls cut.beforeCalls.length s.owner.2.1 ≤ 0 := by
   rw [shape] at atCut
   have calls := (finish_cuts H (outcome f)
-    (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 f) [] [_] cut
+    (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f)) [] [_] cut
     (List.mem_of_getElem? atCut)).1
   rw [calls]
   exact le_of_eq (zero_saves _ _ _ _)
 
 theorem mass_le_one (T : Trace SRun (Outcome × Bool)) (E : Round56.Observation → Prop) :
     mass T E ≤ 1 := by
-  unfold mass
-  rw [← FS.lazyMean_const (Round104.materialize T) emptyTable (1:ℚ)]
-  apply lazyMean_mono
-  intro r
-  split <;> norm_num
+  exact (LazyContext.bounds (Round104.materialize T) emptyTable
+    (fun r => if E r.2 then (1:ℚ) else 0) (fun r => by split <;> norm_num)).2
+
+theorem rejected (D : LiteralByteProtocol.Decoder) (f : Input) (H : Bytes → State) :
+    (eval H (erase (campaign D f))).2.2 ≠ true := by
+  intro ok
+  rw [campaign,VisitTrace.erase_experiment] at ok
+  obtain ⟨p,q,parsed,_⟩ := Round51.accepted_paths D _ H ok
+  change AspisOneTx.parseSummed [] = some p at parsed
+  have header := AspisOneTx.parseSummed_header [] p parsed
+  simp at header
 
 theorem evaluated (D : LiteralByteProtocol.Decoder) (f : Input) (coins : HonestIdeal.Coins) :
     weakMass (erase (campaign D f)) = 0 ∧
@@ -181,7 +188,7 @@ theorem evaluated (D : LiteralByteProtocol.Decoder) (f : Input) (coins : HonestI
     apply OracleProgramLawExt.lazyMean_eq_of_eval
     intro H
     simp [HonestIdeal.coinScore,HonestIdeal.indicator,RootSplit.FreshKS,
-      HonestIdeal.KSFailure,notNew H,AspisV8R19.OracleResampling.mean_const]
+      HonestIdeal.KSFailure,rejected D f H,AspisV8R19.OracleResampling.mean_const]
   refine ⟨weak,fresh,?_⟩
   rw [← endpoint_reused_mass _ coins]
   rw [← FS.lazyMean_const (erase (campaign D f)) emptyTable (0:ℚ)]

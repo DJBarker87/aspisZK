@@ -46,7 +46,7 @@ theorem reused_average_composition (T : Tape → Trace SRun (Outcome × Bool))
       averageMass T (fun _ => Round67.DuplicateHonestLeaf) +
       averageMass T (fun _ => Round80.Outside2 D) +
       averageMass T (fun _ => Round56.Reuse D) := by
-  have union := AspisV8R19.OracleResampling.mean_mono (fun t => reused_mass_composition (T t) D iv Q coins)
+  have union := LazyContext.mean_mono (fun t => reused_mass_composition (T t) D iv Q coins)
   simpa only [averageMass,HonestIdeal.mean_add] using union
 
 theorem RR_end_average (x0 : Public) (iv : State) (n c Q K Q_H Q_S : Nat)
@@ -83,13 +83,13 @@ theorem RR_end_average (x0 : Public) (iv : State) (n c Q K Q_H Q_S : Nat)
       ((Q_H + Q_S + 1111 : Nat) : ℚ) *
         ((Nat.choose (264*K) 22 : ℚ) / Nat.choose 262144 22) := by
     unfold averageMass
-    apply le_trans (AspisV8R19.OracleResampling.mean_mono (fun t =>
+    apply le_trans (LazyContext.mean_mono (fun t =>
       Round119.accepted_residual_bound x0 iv n c Q K Q_H Q_S sample runs code
         provider law sourceBudget (nc t) (pc t) adv D coins
         (honest t) (budget t) (hashBudget t) (samplerTotal t) (ownerBound t)))
     exact le_of_eq (AspisV8R19.OracleResampling.mean_const _)
   have union := reused_average_composition T D iv Q coins
-  have endpoint := AspisV8R19.OracleResampling.mean_mono (fun t =>
+  have endpoint := LazyContext.mean_mono (fun t =>
     KSDomain.rr_failure_root_mass (Round47.own (T t)) (erase (T t)))
   simp only [endpoint_reused_mass _ coins,HonestIdeal.mean_add] at endpoint
   change AspisV8R19.OracleResampling.mean (fun t => weakMass (erase (T t))) ≤
