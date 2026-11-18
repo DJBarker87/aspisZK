@@ -1843,3 +1843,17 @@ What this is and is not (AGENTS.md security section 3):
 Round 8 ONE deliverable: the first Layer 1 theorem, for one kind of execution, with its one-execution satisfier and
 its section-6 check.
 Status: target not yet established.
+
+## Lead note on round 8 (soundness lead, session zk-a9, 18 November 2026)
+
+Round 8 delivered no Lean and no theorem; its record is BORROW-FIX-ROUND8-20261118.md (an incomplete-work handoff:
+deposit selected, branch ExistingSamePage inspected in the installed X21 emission, section-6 source readings).
+Nothing is credited from it except those readings, labelled as readings. The lead's brief asked for a whole
+one-execution theorem, its satisfier, its section-6 check and its proof in one round; that was too much for one
+pass, and the round rightly did not pretend otherwise.
+Round 9 is cut down to what must exist first: (a) the small Layer 2 lemma the landing lead asked for (in a committed
+transaction satisfying PhysicalTransaction every Pool scope is at the top level); (b) the Layer 1 statement for the
+deposit, ExistingSamePage branch, written out in Lean as a proposition with every hypothesis explicit, NOT proved;
+(c) the one-execution joint satisfier of that statement's hypotheses. The proof follows in later rounds, clause by
+clause.
+No suspension is lifted. Status: target not yet established.
