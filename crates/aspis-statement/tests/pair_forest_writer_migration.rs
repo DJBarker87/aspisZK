@@ -371,14 +371,21 @@ fn shipped_compiler_equals_pre_migration_compiler() {
     let muts = mutations();
     let mut mutated = 0usize;
     for case in &base {
-        for (_, m) in &muts {
+        for (name, m) in &muts {
             let mut c = case.clone();
             m(&mut c);
-            check(&c, &mut tally);
+            if name.contains("non-canonical") {
+                let shipped = c.run().0;
+                assert_eq!(shipped.unwrap_err(), PoolV1PairTraceErrorV1::WitnessDigest,
+                    "canonical preflight must refuse {name}");
+                *tally.entry("WitnessDigest".into()).or_default() += 1;
+            } else {
+                check(&c, &mut tally);
+            }
             mutated += 1;
         }
     }
-    println!("mutations: {} kinds x {} base cases = {mutated} cases, shipped == reference", muts.len(), base.len());
+    println!("mutations: {} kinds x {} base cases = {mutated} cases, canonical comparisons and noncanonical refusals", muts.len(), base.len());
     println!("result tally (all cases): {tally:?}");
     assert!(tally.len() >= 10, "the mutations must reach many distinct error paths");
 }

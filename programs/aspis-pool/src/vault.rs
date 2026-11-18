@@ -558,29 +558,15 @@ fn withdrawal_vault_authority_v1(
     authority_data_is_empty: bool,
     bump_hints: Option<VaultBumpHintsV1>,
 ) -> Result<(Pubkey, u8), ProgramError> {
-    // With hints (B4-style, Pool-only): one `create_program_address` each.
-    // A hinted non-canonical authority cannot pass, because the vault token
-    // account (authenticated below) records the canonical authority, and the
-    // Pool creates the vault token account only at its canonical bump.
-    let (expected_authority, authority_bump) = match bump_hints {
-        Some(hints) => (
-            if crate::registry::stored_bump_address_matches(
-                &[
-                    POOL_V1_VAULT_AUTHORITY_SEED,
-                    pool.as_ref(),
-                    &[hints.vault_authority],
-                ],
-                program_id,
-                &authority_key,
-            ) {
-                authority_key
-            } else {
-                return Err(PoolV1ProgramError::InvalidVaultAuthority.into());
-            },
-            hints.vault_authority,
-        ),
-        None => pool_v1_vault_authority_address(program_id, pool),
-    };
+    // The wire hint never supplies a signing bump. The account format stores
+    // no vault-authority bump, so derive the canonical pair in the Pool.
+    // Both forest and pair withdrawals consume this checked plan.
+    let (expected_authority, authority_bump) = pool_v1_vault_authority_address(program_id, pool);
+    if let Some(hints) = bump_hints {
+        if hints.vault_authority != authority_bump {
+            return Err(PoolV1ProgramError::InvalidVaultAuthority.into());
+        }
+    }
     if authority_key != expected_authority
         || authority_owner != system_program::id()
         || authority_executable
@@ -1028,5 +1014,29 @@ mod x2f_delta_differential {
         ] {
             assert!(seen.contains(&wanted), "{wanted} not reached; seen {seen:?}");
         }
+    }
+}
+
+#[cfg(test)]
+mod pool_r3a_bump_plants {
+    use super::*;
+
+    #[test]
+    fn canonical_signing_bump_rejects_caller_alternative() {
+        let program_id = Pubkey::new_unique();
+        let pool = Pubkey::new_unique();
+        let (key, bump) = pool_v1_vault_authority_address(&program_id, &pool);
+        let check = |key, hint| withdrawal_vault_authority_v1(
+            &program_id, &pool, key, system_program::id(), false, false, false, true,
+            Some(VaultBumpHintsV1 { vault_authority: hint, vault_token_account: 0 }),
+        );
+        assert_eq!(check(key, bump), Ok((key, bump)));
+        assert!(check(key, bump.wrapping_sub(1)).is_err());
+        // A valid off-curve alternative must fail even when its key matches its hint.
+        let alternative = (0..bump).rev().find_map(|candidate| {
+            Pubkey::create_program_address(&[POOL_V1_VAULT_AUTHORITY_SEED, pool.as_ref(), &[candidate]], &program_id)
+                .ok().map(|key| (key, candidate))
+        }).unwrap();
+        assert!(check(alternative.0, alternative.1).is_err());
     }
 }

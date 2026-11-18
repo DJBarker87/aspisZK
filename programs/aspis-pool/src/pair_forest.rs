@@ -585,16 +585,9 @@ fn decode_lane_account(
     Ok(lane)
 }
 
-/// Decode the complete canonical lane byte image while treating only the
-/// persisted active root/frontier relation as an inductive Pool-owned state
-/// invariant. This remains private and is used only by named default-off
-/// terminal or deposit audit features. Checkpoint keeps the generic strict
-/// codec, and each caller must independently authenticate the retained
-/// history root before any CPI or persistence.
-#[cfg(any(
-    feature = "pair-forest-source-invariant-audit",
-    feature = "pair-forest-deposit-invariant-audit"
-))]
+/// Decode canonical lane bytes using the inductive Pool-owned root/frontier
+/// invariant. Checkpoint authenticates all eight Pool-owned lane PDAs; terminal
+/// and deposit additionally authenticate their current history entry.
 fn decode_lane_account_from_program_invariant_v1(
     program_id: &Pubkey,
     master: &Pubkey,
@@ -630,10 +623,6 @@ fn decode_lane_account_from_program_invariant_v1(
 /// The byte part of `decode_lane_account_from_program_invariant_v1` over plain data . The frontier loop stops at
 /// the first level that fails, with the error of the frozen loop at that level: a non-canonical node gives
 /// InvalidAccountType, an inactive level whose node is not the empty root gives StateHistoryMismatch.
-#[cfg(any(
-    feature = "pair-forest-source-invariant-audit",
-    feature = "pair-forest-deposit-invariant-audit"
-))]
 fn decode_lane_bytes_from_program_invariant_v1(
     data: &[u8],
     master: &Pubkey,
@@ -850,35 +839,35 @@ fn decode_checkpoint_lanes_box_v1(
     // through the heap Vec (an [_; 8] on the stack would exceed the SBF frame).
     const _: () = assert!(POOL_V1_PAIR_FOREST_LANE_COUNT == 8);
     let mut lane_states = Vec::with_capacity(POOL_V1_PAIR_FOREST_LANE_COUNT);
-    match decode_lane_account(program_id, master, 0, &lane_accounts[0], false) {
+    match decode_lane_account_from_program_invariant_v1(program_id, master, 0, &lane_accounts[0], false) {
         Ok(state) => lane_states.push(state),
         Err(err) => return Err(err),
     }
-    match decode_lane_account(program_id, master, 1, &lane_accounts[1], false) {
+    match decode_lane_account_from_program_invariant_v1(program_id, master, 1, &lane_accounts[1], false) {
         Ok(state) => lane_states.push(state),
         Err(err) => return Err(err),
     }
-    match decode_lane_account(program_id, master, 2, &lane_accounts[2], false) {
+    match decode_lane_account_from_program_invariant_v1(program_id, master, 2, &lane_accounts[2], false) {
         Ok(state) => lane_states.push(state),
         Err(err) => return Err(err),
     }
-    match decode_lane_account(program_id, master, 3, &lane_accounts[3], false) {
+    match decode_lane_account_from_program_invariant_v1(program_id, master, 3, &lane_accounts[3], false) {
         Ok(state) => lane_states.push(state),
         Err(err) => return Err(err),
     }
-    match decode_lane_account(program_id, master, 4, &lane_accounts[4], false) {
+    match decode_lane_account_from_program_invariant_v1(program_id, master, 4, &lane_accounts[4], false) {
         Ok(state) => lane_states.push(state),
         Err(err) => return Err(err),
     }
-    match decode_lane_account(program_id, master, 5, &lane_accounts[5], false) {
+    match decode_lane_account_from_program_invariant_v1(program_id, master, 5, &lane_accounts[5], false) {
         Ok(state) => lane_states.push(state),
         Err(err) => return Err(err),
     }
-    match decode_lane_account(program_id, master, 6, &lane_accounts[6], false) {
+    match decode_lane_account_from_program_invariant_v1(program_id, master, 6, &lane_accounts[6], false) {
         Ok(state) => lane_states.push(state),
         Err(err) => return Err(err),
     }
-    match decode_lane_account(program_id, master, 7, &lane_accounts[7], false) {
+    match decode_lane_account_from_program_invariant_v1(program_id, master, 7, &lane_accounts[7], false) {
         Ok(state) => lane_states.push(state),
         Err(err) => return Err(err),
     }
@@ -4479,8 +4468,8 @@ mod tests {
 
         // The one explicit boundary is real: a canonical but inconsistent
         // active root is accepted here and rejected by the generic codec.
-        // Every invariant-backed caller additionally binds this root to the
-        // Pool-owned current history entry before CPI.
+        // Terminal and deposit additionally bind this root to the Pool-owned
+        // current history entry. Checkpoint relies on Pool writes alone.
         account.data[root_start..root_start + 32]
             .copy_from_slice(&encode_digest_canonical(&digest(90_000)));
         assert!(
@@ -4509,6 +4498,39 @@ mod tests {
             true,
         )
         .is_err());
+    }
+
+    #[test]
+    fn pool_r3a_checkpoint_lane_boundary_plants() {
+        let program_id = Pubkey::new_unique();
+        let master = Pubkey::new_unique();
+        let mut lanes: Vec<TestAccount> = (0..8).map(|id| {
+            let lane = lane_state(program_id, master, id);
+            TestAccount {
+                key: pool_v1_pair_forest_lane_address(&program_id, &master, id).unwrap().0,
+                owner: program_id, lamports: 1,
+                data: encode_pool_v1_pair_forest_lane_state_v1(&lane, &POOL_V1_PAIR_EMPTY_ROOTS).unwrap().to_vec(),
+                signer: false, writable: false, executable: false,
+            }
+        }).collect();
+        let check = |lanes: &mut Vec<TestAccount>| {
+            let infos: Vec<_> = lanes.iter_mut().map(TestAccount::info).collect();
+            decode_checkpoint_lanes_box_v1(&program_id, &master, &infos).map(|_| ())
+        };
+        assert_eq!(check(&mut lanes), Ok(()));
+        for plant in 0..4 {
+            let original = lanes[3].data.clone();
+            match plant {
+                0 => lanes[3].data[5] = 4,
+                1 => lanes[3].data[40] ^= 1,
+                2 => lanes[3].owner = system_program::id(),
+                _ => lanes[3].data[72] ^= 1,
+            }
+            assert!(check(&mut lanes).is_err(), "plant {plant} accepted");
+            lanes[3].data = original;
+            lanes[3].owner = program_id;
+            assert_eq!(check(&mut lanes), Ok(()));
+        }
     }
 
     #[cfg(any(
