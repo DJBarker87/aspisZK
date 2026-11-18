@@ -80,7 +80,6 @@ theorem scan_short (s : ScanState) (xs : List Nat)
       refine ⟨nextScan.1,?_,?_⟩
       · have := nextScan.2.1
         simp only [List.length_cons] at *
-        dsimp at this
         omega
       · simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using nextScan.2.2
 
@@ -132,9 +131,9 @@ theorem prefetched_second_forces (b0 b1 x0 x1 s : State) (bs xs : List State)
   have first : R0C.V3.Q22.scanOut 8 R0C.V3.Q22.q0
       (b0 :: b1 :: bs) (x0 :: x1 :: xs) s =
       R0C.V3.Q22.scanOut 7 q (b1 :: bs) (x1 :: xs) x0 := by
-    simp only [R0C.V3.Q22.scanOut,R0C.V3.Q22.q0,show (0 : Nat) < 64 by omega,if_true]
-    rw [short.1]
-    rfl
+    change (if (scan R0C.V3.Q22.q0 (AspisV8R19.SamplerWords.words 18 b0)).2 then
+      (finish q,x0) else R0C.V3.Q22.scanOut 7 q (b1 :: bs) (x1 :: xs) x0) = _
+    simp only [short.1,Bool.false_eq_true,ite_false]
   rw [first] at ok
   change (R0C.V3.Q22.scanOut 7 q (b1 :: bs) (x1 :: xs) x0).1 = .ok ys at ok
   simp only [R0C.V3.Q22.scanOut,show q.draws < 64 by omega,if_true] at ok
