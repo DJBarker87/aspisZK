@@ -134,6 +134,19 @@ theorem per_read_conditional_false (a b : State) (different : b ≠ a) :
     have h := (div_le_iff₀ (by linarith : (0:ℚ) < 1 - 1/(2:ℚ)^256)).mp bound
     nlinarith [sq_pos_of_pos small.1]
 
+/-- Explicit distinct labels discharge the diagnostic's only logical
+parameter. This is a concrete 256-bit-carrier counterexample. -/
+theorem concrete_conditional_false :
+    ¬ (mean (fun label : State => indicator
+        (reached (fun _ => 0) label ∧
+          Round56.SuppliedLabel (bytes (fun _ => 1)) label)) /
+      mean (fun label : State => indicator (reached (fun _ => 0) label))
+        ≤ 1/(2:ℚ)^256) := by
+  apply (per_read_conditional_false (fun _ => 0) (fun _ => 1) ?_).2
+  intro eq
+  have h := congrFun eq (0 : Fin 32)
+  norm_num at h
+
 /-- Round104's chronological law is retained verbatim. It is an exact
 weighted identity and supplies no conditional independence. -/
 theorem chronological_identity : Round104.IndexedPrefixDisintegration :=
@@ -147,5 +160,6 @@ theorem chronological_identity : Round104.IndexedPrefixDisintegration :=
 #print axioms reach_mass
 #print axioms joint_mass
 #print axioms per_read_conditional_false
+#print axioms concrete_conditional_false
 #print axioms chronological_identity
 end AspisRR.Round136
