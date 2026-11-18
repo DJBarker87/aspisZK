@@ -32,7 +32,7 @@ theorem nodeListCanon_mem {nodes : List Digest12} (h : NodeListCanon nodes) :
     all_goals change x ∈ [_,_,_,_,_,_,_,_] at hx
     all_goals simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
     all_goals rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals decide
+    all_goals first | decide | (unfold aspis_core.field.M31.ZERO; decide)
   exact nodeListCanon_mem data
 
 @[step] theorem node_index {N : Usize} (nodes : Array Digest12 N) (i : Usize)
