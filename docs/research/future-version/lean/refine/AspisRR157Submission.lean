@@ -32,7 +32,7 @@ theorem not_new (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
   rw [← run_projection] at fields
   rw [(actual D H).2.1] at fields ⊢
   simp only [outcome,fields,List.mem_cons,List.mem_singleton,not_not]
-  exact Or.inl rfl
+  exact Or.inl fields
 
 theorem rejected (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     (eval H (erase (campaign D))).2.2 ≠ true := by
