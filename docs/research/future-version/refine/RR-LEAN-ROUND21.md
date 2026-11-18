@@ -7945,3 +7945,15 @@ Remaining for obligation 12, ONE per round, in this order:
 Obligation 12 has now taken 15 rounds (120-134). Each round has closed a real piece, so the decomposition is converging. But per AGENTS.md section 7 I am sizing the briefs to exactly one named item, so that progress is visible and stalls are caught early.
 Round 135: item 1 only.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 135, and stopping EXCLUSIVELY (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. Round 134's stopped run RETAINS the triggering read, which itself changes the cache, so the unchanged coverage relations cannot be applied to it directly.
+The fix is the standard exclusive stopping:
+- Stop BEFORE the first bad read: run the game on the prefix strictly before the first HiddenLabelQuery or cached-parent read.
+- On that prefix, coverage and freshness hold by construction, since no bad read has happened.
+- The bad read's INPUT is a function of that prefix and the adversary's next choice. So its probability of containing a given hidden label is bounded by transport applied to the PREFIX: the label is uniform given the prefix view, 1/2^256 per window per label.
+- Sum over the read positions with round 104's chronological disintegration, exactly as in obligation 9.
+The triggering read is then never inside the coupled runs.
+Round 136 ONE item: exclusive stopping plus prefix coverage, and the per-read conditional bound via transport on the prefix.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
