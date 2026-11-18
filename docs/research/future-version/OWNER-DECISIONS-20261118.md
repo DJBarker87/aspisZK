@@ -172,3 +172,34 @@ the adopted option; they were NOT separately put to the owner:
 - "one execution" means one invocation of the Pool code with its own environment. A nested attempt inside another
   program's transaction is its own execution; "per execution" is not "per transaction".
 The join statement itself is still to be drafted (soundness lead) and reviewed before it enters any record.
+
+## 9. RuntimeErrorAborts ADOPTED (owner, 18 November, about 16:20 UTC)
+
+Given in the soundness lead's session and relayed to the landing lead by the soundness lead; the landing lead did not
+hear it directly. Verbatim: "yes".
+
+What was put to the owner: "When a program that was called fails, the whole transaction fails and nothing it did is
+kept; the calling program never gets the chance to carry on." Source given: the Solana SDK's documentation for
+invoke: "If the callee completes and returns a ProgramError, then the transaction will immediately fail. Control will
+not return to the caller." Why it is needed: "a failed transaction changes no account" is already adopted
+(RuntimeAtomic6); this is the missing link that lets the claim say a rejected Pool call, for example one nested
+inside another program, leaves no trace. If refused: that statement could not be made, and the double-spend and
+solvency arguments would need another way to exclude effects from rejected calls. Both leads recommended adopting it.
+
+Adopted runtime row, runtime class (standard Solana behaviour; the same class as RuntimeAtomic6 and EntryOwner):
+- RuntimeErrorAborts: if an invoked program ends in an error, the transaction fails; control does not return to the
+  calling program.
+Independent check by the landing lead, 18 November: the Solana documentation's CPI pages state the same ("if any
+program in the CPI chain fails, the entire transaction aborts, and all state changes revert"; invoke "does not return
+on anything but success").
+
+Consequences, recorded as the two leads' reading and NOT as owner text:
+1. When control returns to a caller from invoke or invoke_signed, the callee succeeded. The copy boundaries' clause
+   "the call's error is returned unchanged" therefore covers only invoke's own pre-call check (a borrow conflict in the
+   caller's account cells), not an error of the invoked program.
+2. No real committed transaction contains a failed call inside a successful one. Premises of the Nested4 kind (a
+   nested Pool call is unsuccessful) hold for real traces through this row together with the Pool's own rejection of
+   nested invocation, and a real-shaped satisfier uses a transaction that fails as a whole. The tree model used in the
+   Lean admits a failed call under a successful parent; theorems over that larger class remain valid, but such a tree
+   is not a real-shaped example. The RuntimeStackHeight row's wording is unchanged: no rejection fact is drawn from the
+   emission at the transaction-level check.
