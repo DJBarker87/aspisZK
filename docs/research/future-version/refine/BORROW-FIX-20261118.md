@@ -1880,3 +1880,34 @@ which no premise states and which the theorem does not need. The request for the
 and was right to make: the note was wrong and only the attempt to compile it showed that.
 Round 10: parts (b) and (c) of round 9's brief, unchanged.
 No suspension is lifted. Status: target not yet established.
+
+## Lead review of round 10: the deposit Layer 1 statement, and a satisfier that is NOT yet complete (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Ten new Lean files, clean in X21; the landing check passes. Read in full by the lead:
+DepositLayer1Statement10 (AspisDepositLayer1Statement10.lean:171, sha256 686c6d9c6015640bf9012d81dc47c4e6e05590b91f0c05fe0b04dd8c1ff63c68) and the record's sections
+(b) and (c).
+Consumer, named first as the landing lead now requires: Layer 2 (layer2_proved7 : Layer2Statement, round 7) takes
+PhysicalTransaction facts. The conclusion of DepositLayer1Statement10 is the six successful-root clauses of
+PhysicalTransaction for this execution (RootSuccess, Endpoints4, Frames4, Nested4, TokenEffects4, Scope4), with those
+definitions imported unchanged, plus the source-determined values Layer 2 shares (the whole Token instruction, the
+ordered infos, the vault derivation). NOTHING CONSUMES IT YET: it is a proposition, not a theorem, and no compiled
+statement yet takes it (as a hypothesis) to Layer 2's premises for a one-deposit transaction. That plug is owed.
+What exists:
+- The statement, for ONE ExistingSamePage deposit, with every hypothesis classed (argument-determined,
+  environment-dependent, runtime identification, caller or branch precondition) and its adopted row quoted; each
+  environment-dependent row taken once, for this invocation. It uses none of the superseded contracts
+  (poolTryBorrowDataBytes, copyOneState, copyTwoData, poolArithmetic16, RuntimeAtomic6).
+- one_execution_satisfier_except_handler10 (AspisDepositSatisfier10.lean:320, sha256 5c077426b4da28ddb3b69a85552db20445840e11acfe5c8b9210786c448a3a18): one
+  real-width execution (eight supplied account infos, the five-info settlement list in the emitted order, the
+  80-byte one-unit wire, vault amount 0 before and 1 after the Token call, an arbitrary background bank) satisfying
+  every hypothesis EXCEPT the emitted handler's success equation, relative to a named list of SDK success
+  observations.
+What does NOT exist, and why the round is partial: the satisfier does not include HandlerSuccess10
+(process_pair_forest_deposit_with_runtime_v1 ... = .ok (.Ok (), runtimeOut)). Until one execution satisfies the
+WHOLE antecedent, the statement's hypotheses are not known to be jointly satisfiable, which is the same question
+that the suspended results failed. The record is explicit that the source-guard implication in the satisfier may
+be vacuous when no successful source snapshots exist. handler_of_subresults10 reduces the missing equation to five
+emitted sub-results (load_deposit_inputs_v1, select_deposit_page_mode_v1, plan_deposit_transfer_v1,
+settle_deposit_transfer_v1, write_deposit_accounts_v1); none of the five is proved for the witness.
+No Layer 1 theorem is proved. No sequence result is reinstated. No suspension is lifted.
+Status: target not yet established.
