@@ -13,7 +13,7 @@ open aspis_statement.pool_v1.root_history
   have size := (256#usize).hSize
   have hs : (1#usize <<< 8#u8) ⦃ fun x => x = 256#usize ⦄ := by
     step*
-    all_goals first | scalar_tac | (apply UScalar.val_eq_imp; simp_all; scalar_tac)
+    all_goals first | scalar_tac | (apply UScalar.val_eq_imp; simp_all; exact Nat.mod_eq_of_lt size)
   obtain ⟨out,he,rfl⟩ := spec_result hs
   exact he
 
