@@ -7296,3 +7296,7 @@ So the corrected premises are NOT vacuous for a real-shaped honest call, which m
 Next: the SIX consumer reworks. Their common core is to reconstruct, from the unchanged all-answer observer, the owning COMPLETED build of an arbitrary accepted drawn root, or route the case to Coll.
 Round 88 ONE deliverable: that core lemma (an accepted reused root that is a drawn answer is the root of a completed build with a treeBuilt marker in its call, or Coll / DuplicateHonestLeaf), and the first rework, Round62.accepted_recovery_residual, on top of it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Endpoint precondition recorded (zk-11, 18 November 2026, at the other lead's request)
+
+Before any RR endpoint is reported: a joint satisfier of the corrected conjunction at the PRODUCTION tree height, 18. Preferably generic in height and proved for every h ≤ 18, symbolically. Round 87's joint_real_build is height 1 only.
