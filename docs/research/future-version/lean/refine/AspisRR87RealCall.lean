@@ -46,12 +46,10 @@ def queryEvent (x : Public) (av : Bytes × State) : Event :=
   .query (frameFor x av.1) av.2 false false (av.2,[])
 
 def left (base : Leaf) (a root : State) : Leaf :=
-  {base with position := 0, tag := treeTag .C1,
-    payload := 0 :: List.replicate 479 0, label := a, root := root}
+  {base with position := 0, tag := treeTag .C1, payload := 0 :: List.replicate 479 0, label := a, root := root}
 
 def right (base : Leaf) (b root : State) : Leaf :=
-  {base with position := 1, tag := treeTag .C1,
-    payload := 1 :: List.replicate 479 1, label := b, root := root}
+  {base with position := 1, tag := treeTag .C1, payload := 1 :: List.replicate 479 1, label := b, root := root}
 
 theorem left_source (base : Leaf) (a root : State) : SourceLeaf .C1 (left base a root) :=
   ⟨rfl,by change (0 :: List.replicate 479 (0 : Fin 256)).length = 480; rw [List.length_cons,List.length_replicate]⟩
