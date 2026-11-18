@@ -53,7 +53,7 @@ decreasing_by
   have maxb : Usize.max < UScalar.size .Usize := by
     cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.size,Usize.max,Usize.numBits, *]
   change bytes.val.length - (i.val + 1) % Usize.size < bytes.val.length - i.val
-  have ms : Usize.max < Usize.size := by simpa only [UScalar.size,UScalarTy.Usize_numBits_eq,Usize.size] using maxb
+  have ms : Usize.max < Usize.size := by simpa only [UScalar.size,UScalarTy.Usize_numBits_eq,Usize.size,Usize.numBits] using maxb
   rw [Nat.mod_eq_of_lt (by omega)]
   omega
 
@@ -92,7 +92,7 @@ theorem coption_u64_zero14 :
 theorem mint_parses14 :
     vault.parse_legacy_mint_v1 (Array.to_slice MintImage14) = .ok (.Ok ⟨0#u64,0#u8⟩) := by
   have pk := coption_pubkey_zero14
-  simp only [ZeroSlice14] at pk
+  simp only [ZeroSlice14,List.replicate] at pk
   simp [vault.parse_legacy_mint_v1,MintImage14,Array.to_slice,Array.make_val,Slice.len,
     core.slice.index.Slice.index,core.slice.index.SliceIndexRangeToUsizeSlice.index,
     core.slice.index.SliceIndexRangeFromUsizeSlice.index,
@@ -116,7 +116,7 @@ theorem token_parses14
       .ok (.Ok ⟨mintKey,authorityKey,core.num.U64.from_le_bytes (AmountArray10 n),false,false,0#u64,false⟩) := by
   have pk := coption_pubkey_zero14
   have u64 := coption_u64_zero14
-  simp only [ZeroSlice14] at pk u64
+  simp only [ZeroSlice14,List.replicate] at pk u64
   simp [vault.parse_legacy_token_account_v1,TokenImage10,Head14,
     alloc.vec.Vec.deref,alloc.vec.Vec.val,Array.to_slice,Array.make_val,Slice.len,
     core.slice.index.Slice.index,core.slice.index.SliceIndexRangeToUsizeSlice.index,
@@ -130,7 +130,8 @@ theorem token_parses14
     Slice.index_usize,Slice.drop,List.slice,pk,u64,vault.token_array,
     core.array.TryFromArrayCopySlice.try_from,Array.from_val,core.result.Result.map_err,
     core.result.Result.Insts.CoreOpsTry.branch,mintCtor,authorityCtor,bind_tc_eq,lift,
-    mint.length_eq,authority.length_eq,AmountArray10]
+    mint.length_eq,authority.length_eq,AmountArray10,List.drop_append,List.take_append,List.getElem?_append]
+  rfl
 
 #print axioms zero_scan14
 #print axioms zero_slice14
