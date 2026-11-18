@@ -7445,3 +7445,14 @@ Next, round 99, ONE deliverable: OBLIGATION 9, the conditional RAW Q22 law and t
   Pr[ rawChoice q ⊆ opened f (s, kind) ] ≤ (|opened| / N)^22, with |opened| ≤ 264·k (round 92; k = 1 is wallet-conformant) and N = 262144.
 A union bound over the family of size ≤ Q_H + Q_S + 1 then gives epsilonCoverage. State the exact constant, and expose Q_S.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 99, and the corrected law argument (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. The flaw is in MY sketch. The Q22 chain is s(i+1) = H(advance(s_i)), and block i = squeeze(s_i). The advance chain does not depend on the squeeze answers, so an attacker can compute s1..s3, query squeeze(s1..s3) FIRST, and query squeeze(s0) last. "The d = 0 squeeze is fresh at f" therefore does not make the whole raw choice fresh at f.
+Corrected argument:
+(1) Index each Q22 chain by its EARLIEST first-defined squeeze query among its blocks, call it e. Off Coll, distinct chains have distinct earliest queries (distinct inputs), so the index is injective into the paid family, and the union over chains still has size ≤ Q_H + Q_S + 1.
+(2) The inventory is FIXED before e. Every squeeze input of the chain carries a state derived from the reused root. Under InstancePerCall the selected instance's ONLY honest call published that root, so any block query before that call completed predicts a fresh answer, which is Coll (round 79). Hence the selected instance's revealed set S was fixed, |S| ≤ 264·k, before ANY block was defined.
+(3) Chain rule. Each block's answer is fresh and uniform at its OWN first definition (ConditionalTableLawFixed), with S already fixed. So the probability that all the words the scanner consumes land in S is at most (|S|/N)^22 per chain, via round 44's coverage kernel applied to the whole chain, not to one block.
+(4) Restate obligation 8's output at the cut e: Available' is unchanged because S is fixed. Then union over e.
+Round 100 ONE deliverable: (1)-(4), giving epsilonCoverage = (Q_H + Q_S + 1)·(264k/262144)^22 or the precise kernel constant. Expose Q_S, and record the value at k = 1.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
