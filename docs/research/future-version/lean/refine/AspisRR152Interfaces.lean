@@ -52,8 +52,19 @@ theorem producer_under_own_premises
 def ResidualExclusion (D : AspisR1.LiteralByteProtocol.Decoder)
     (z : Round56.Observation) : Prop := ¬ Round64.MissingLabelSHA2 D z
 
--- GUARD_RESIDUAL
-#guard_msgs (drop info) in
+/--
+error: Type mismatch
+  producer_under_own_premises S default n P B₁ B₂ W₁ W₂ pre p post det e H g actual ext coins slots windows cert cap₁
+    cap₂ range₁ range₂ aa ap ka kp addressing
+has type
+  (mean fun c => mean fun h => Round146.score (HiddenEvent S det) (Round146.actual h pre (p c) post)) ≤
+    ↑P * (↑W₁ * ↑B₁ / (↑(Fintype.card A) - ↑W₁) + ↑W₂ * ↑B₂ / (↑(Fintype.card K) - ↑W₂)) +
+        (↑(Fintype.card PA) + ↑(Fintype.card QA)) / ↑(Fintype.card A) +
+      (↑(Fintype.card PK) + ↑(Fintype.card QK)) / ↑(Fintype.card K)
+but is expected to have type
+  ResidualExclusion D z
+-/
+#guard_msgs (error, drop info) in
 #check fun (D : AspisR1.LiteralByteProtocol.Decoder) (z : Round56.Observation)
     {PA QA PK QK : Type} [Fintype PA] [Fintype QA] [Fintype PK] [Fintype QK]
     {J₁ J₂ : Type} [Fintype J₁] [Fintype J₂] [DecidableEq J₁] [DecidableEq J₂]
@@ -78,7 +89,12 @@ def ResidualExclusion (D : AspisR1.LiteralByteProtocol.Decoder)
     producer_under_own_premises S default n P B₁ B₂ W₁ W₂ pre p post det e H g actual ext
       coins slots windows cert cap₁ cap₂ range₁ range₂ aa ap ka kp addressing)
 
--- GUARD_FINITE
+/--
+error: failed to synthesize
+  Fintype Bytes
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+-/
 #guard_msgs in
 #synth Fintype Bytes
 
@@ -138,7 +154,8 @@ theorem two_target_masses :
     mean (fun v : Fin 2 → Fin 4 => if v 0 = 0 ∨ v 1 = 0 then (1:ℚ) else 0) = 7/16 ∧
     (7/16:ℚ) > 1/4 := by
   simp only [AspisGeneric.mean_vector_succ,Fin.cons_zero,mean_const]
-  norm_num [mean,Fin.sum_univ_succ,Finset.filter_eq]
+  have card0 : (Finset.univ.filter (fun x : Fin 4 => x = 0)).card = 1 := by decide
+  norm_num [mean,Fin.sum_univ_succ,card0]
 
 /-- Prefix-only queries are absent from the suffix event even if the honest
 call renews that address: PreAny is the separate charge. -/
