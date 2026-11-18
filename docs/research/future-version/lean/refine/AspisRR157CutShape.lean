@@ -17,7 +17,10 @@ theorem build_mono (H : Bytes → State) (x : Public) (root : State) (p : Nat �
     (n N : Nat) (le : n ≤ N) :
     ∀ av ∈ buildLog H x root p n, av ∈ buildLog H x root p N := by
   induction N with
-  | zero => have eq : n = 0 := by omega; subst n; exact fun _ h => h
+  | zero =>
+    have eq : n = 0 := by omega
+    subst n
+    exact fun _ h => h
   | succ N ih =>
     by_cases eq : n = N+1
     · subst n; exact fun _ h => h
@@ -35,7 +38,11 @@ theorem block_chain (H : Bytes → State) (x : Public) (root : State)
       (buildState H x root Round87.payload 63))
     have source := Round87.opening_framed x (buildState H x root Round87.payload 63) 31 2048
       (List.replicate 2048 0) (by rfl) (List.length_replicate ..)
-    simpa [producingInput,Round87.payload,Round84.semanticShape,Round84.openingWidth] using source
+    have addr (t : State) : producingInput x root Round87.payload 64 t =
+        RawTranscriptFrameBytes.absorb t 31 (Round87.payload 31) := by
+      norm_num only [producingInput]
+    rw [addr]
+    exact source
   refine ⟨x,a,.opening,s,frame,by decide,?_,?_,rfl⟩
   · exact recorded _ (build_mono H x root Round87.payload 64 71 (by omega) _
       (buildAddress_mem H x root Round87.payload 64))
