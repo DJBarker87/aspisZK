@@ -7,6 +7,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment Round147 Round150.StableSelection
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
+attribute [local reducible] Alphabet
 abbrev J := Fin 5 ⊕ Unit
 abbrev Sample := (j : J) → Alphabet A A (Fin 5) Unit j
 abbrev X := I → A
@@ -52,7 +53,7 @@ theorem extension_agrees (x : X) (u : Sample) : ext x (g x u) u = actual x u := 
 
 theorem actual_sizes (x : X) (u : Sample) : leftCount (actual x u) = 1 ∧ rightCount (actual x u) = 1 := by
   by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
-    simp [actual,h,hq,leftCount,rightCount]
+    norm_num [actual,h,hq,leftCount,rightCount]
 
 theorem count (x : X) : (Round150.classes (g x)).card ≤ 2 :=
   (Finset.card_le_univ _).trans (by decide)
@@ -90,6 +91,13 @@ theorem split (x : X) (u v : Sample) (rest : ∀ j, j ∉ actual x u → v j = u
       simpa [ti,Round141.extend] using (rest _ ne).symm
     | j+5 => simp [ti,Round141.extend,Nat.add_comm]
 
+theorem shape_formula (H : I → A) (c : Unit → A) (u : Nat → A) :
+    Round150.pathShape S H u (honest c) =
+      if u 0 = 0 then (1,[Round146.Mode.renew]) else
+        (5,[.renew,.renew,.renew,.renew,.renew]) := by
+  simp only [Round150.pathShape,run_formula]
+  by_cases h : u 0 = 0 <;> simp [h,trace,honest,S]
+
 theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := by
   constructor
   · intro x u v hg rest _ _
@@ -97,7 +105,7 @@ theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := 
     by_cases h : u (.inl 0) = (0:A)
     · have hv := guard.mp h
       refine ⟨by simp [run_formula,ti,Round141.extend,h,hv],?_,?_,?_⟩
-      · simp [Round150.pathShape,run_formula,trace,honest,ci,ti,Round141.extend,S,h,hv]
+      · simp [shape_formula,ti,Round141.extend,h,hv]
       · simp [run_formula,ti,Round141.extend,S,h,hv]
       · intro j hj
         cases j
@@ -114,7 +122,7 @@ theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := 
       · have h1 : u (.inl 1) = v (.inl 1) := by
           simpa [ti,Round141.extend] using rest.2 1 (by simp [slots,h,hq])
         refine ⟨by simp [run_formula,ti,Round141.extend,h,hv,← h0,hq,← h1,← h3],?_,?_,?_⟩
-        · simp [Round150.pathShape,run_formula,trace,honest,ci,ti,Round141.extend,S,h,hv,source,saltSource,leaf,put]
+        · simp [shape_formula,ti,Round141.extend,h,hv]
         · simp [run_formula,ti,Round141.extend,S,h,hv]
         · intro j hj
           match j with
@@ -127,7 +135,7 @@ theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := 
       · have h2 : u (.inl 2) = v (.inl 2) := by
           simpa [ti,Round141.extend] using rest.2 2 (by simp [slots,h,hq])
         refine ⟨by simp [run_formula,ti,Round141.extend,h,hv,← h0,hq,← h2,← h4],?_,?_,?_⟩
-        · simp [Round150.pathShape,run_formula,trace,honest,ci,ti,Round141.extend,S,h,hv,source,saltSource,leaf,put]
+        · simp [shape_formula,ti,Round141.extend,h,hv]
         · simp [run_formula,ti,Round141.extend,S,h,hv]
         · intro j hj
           match j with
