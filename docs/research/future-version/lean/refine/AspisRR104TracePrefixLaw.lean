@@ -33,11 +33,9 @@ theorem materialize_eval {O : Type} (H : Bytes → State) (T : Trace SRun O) :
   induction T with
   | done o => rfl
   | ask origin a next ih =>
-      simp only [materialize,eval,eval_bind,ih]
-      rfl
+      simp only [materialize,eval,eval_bind,ih,List.append_nil,run]
   | visit x h call next ih =>
-      simp only [materialize,eval_bind,ih,eval]
-      rfl
+      simp only [materialize,eval_bind,ih,eval,List.append_nil,run]
 
 /-- Deterministic-index disintegration for the actual chronological trace,
 with an arbitrary score on the complete observation. This equality is an
@@ -50,7 +48,7 @@ theorem trace_indexed_law {O : Type} (i : Nat) (T : Trace SRun O)
         match r.2 with
         | .inl o => score o
         | .inr (u,q) => lazyMean q u (fun s => score s.2)) := by
-  exact indexedPrefixDisintegration (Observation O) i (materialize T) t (fun r => score r.2)
+  simpa only using indexedPrefixDisintegration (Observation O) i (materialize T) t (fun r => score r.2)
 
 #print axioms materialize_eval
 #print axioms trace_indexed_law
