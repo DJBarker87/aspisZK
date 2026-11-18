@@ -37,10 +37,10 @@ theorem exhaustive_contains (label : State) :
     simpa only [List.flatMap_singleton,exhaustiveInput] using expanded
   obtain ⟨left,right,eq⟩ := window
   refine ⟨left.length,?_,?_⟩
-  · rw [eq]
+  · rw [← eq]
     simp only [List.length_append,bytes_length]
     omega
-  · rw [eq]
+  · rw [← eq]
     simp [List.drop_append,bytes_length]
 
 /-- Exact event on the first adversary read, one already built hidden label,
@@ -91,9 +91,9 @@ theorem two_window_lower (a b : State) (different : a ≠ b) :
         (fun _ => [label]) (fun _ => []) := by
     refine ⟨0,.adversary,bytes a ++ bytes b,label,by simp,
       by simp [Round80.NonHonest],by simp,by simp,?_⟩
-    rcases guess with rfl | rfl
-    · exact (two_window_contains a b).1
-    · exact (two_window_contains a b).2
+    rcases guess with ha | hb
+    · rw [ha]; exact (two_window_contains a b).1
+    · rw [hb]; exact (two_window_contains a b).2
   have lower := FS.mean_mono (fun label : State =>
     show (if label = a then (1:ℚ) else 0) + (if label = b then 1 else 0) ≤
       (if HiddenLabelQuery [(.adversary,bytes a ++ bytes b)]
@@ -113,6 +113,16 @@ theorem two_window_lower (a b : State) (different : a ≠ b) :
     <;> ring
   rw [mass] at lower
   exact lower
+
+/-- The requested one-read bound is false already for a 64-byte query. -/
+theorem two_window_bound_false (a b : State) (different : a ≠ b) :
+    ¬ (mean (fun label : State =>
+      if HiddenLabelQuery [(.adversary,bytes a ++ bytes b)]
+        (fun _ => [label]) (fun _ => []) then (1:ℚ) else 0)
+      ≤ ((1+0:ℚ)*1)/(2:ℚ)^256) := by
+  intro bound
+  have impossible := le_trans (two_window_lower a b different) bound
+  norm_num at impossible
 
 /-- Even the full Round128 transport identity holds for this fixed public
 input. Thus independence/transport cannot repair the missing window count.
@@ -137,5 +147,6 @@ theorem stopped_prefix_transport (f : Bytes → State → ℚ) :
 #print axioms requested_bound_false
 #print axioms two_window_contains
 #print axioms two_window_lower
+#print axioms two_window_bound_false
 #print axioms stopped_prefix_transport
 end AspisRR.Round131
