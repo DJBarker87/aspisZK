@@ -94,7 +94,7 @@ def JointWitness (base : Leaf) (n : Nat) (x : Public) (iv : State) : Prop :=
       SourceLeaf .C1 l ∧ SourceLeaf .C1 m ∧ l.label ≠ l.root ∧
       Round49.Saved out.2.privateRun .C1 l ∧ Round49.Saved out.2.privateRun .C1 m ∧
       out.2.privateRun.eventAt (cellCount n) = some (.treeBuilt base.instanceId .C1 n
-        (uniformBuild base H (uniformValue base H n) 18 0 0).event l.root) ∧
+        (uniformBuild base H (uniformValue base H n) n 0 0).event l.root) ∧
       .ordinary (.opening l) ∈ out.2.privateRun.events ∧
       .ordinary (.opening m) ∈ out.2.privateRun.events ∧
       ¬ BinCombinedMerkleCollision.Coll iv (cellCount n+75) out
@@ -110,7 +110,6 @@ theorem positive_joint (base : Leaf) (n : Nat) (x : Public) (pub : SourcePublic 
       cellCount (n+1)+75 := by
     rw [joint_eval]
     simp only [jointLog,List.length_append,uniform_log_length,Round77.build_length,List.length_cons,List.length_nil]
-    omega
   have budget (K : Bytes → State) : firstReads emptyTable
       (eval K (jointProgram base (n+1) x Provenance.empty.history)).1 ≤ cellCount (n+1)+75 :=
     (VerifierCallBudget.firstReads_le_length _ _).trans (le_of_eq (length K))
@@ -119,7 +118,7 @@ theorem positive_joint (base : Leaf) (n : Nat) (x : Public) (pub : SourcePublic 
     (cellCount (n+1)+75) budget (by rw [count]; norm_num [BinCombinedMerkleCollision.kappa])
   refine ⟨H,?_⟩
   simp only [jointCode,if_pos pub,joint_eval,Round47.replay]
-  refine ⟨?_,length H,uniform_leaf_source ..,uniform_leaf_source ..,
+  refine ⟨?_,(by simpa only [joint_eval] using length H),uniform_leaf_source ..,uniform_leaf_source ..,
     joint_unequal base n (cellCount (n+1)+75) x Provenance.empty.history iv H (budget H) off,
     joint_saved base H (n+1) x Provenance.empty.history (by intro a v hit; cases hit) 0 _ (uniform_first ..),
     joint_saved base H (n+1) x Provenance.empty.history (by intro a v hit; cases hit) 1 _ (uniform_second base H _ n),
