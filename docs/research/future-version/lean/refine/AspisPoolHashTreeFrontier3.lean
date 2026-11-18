@@ -59,6 +59,7 @@ attribute [local irreducible] frontierImage frontierAt digestEncoderBytes
   unfold decode_tree_image_unvalidated_loop.body POOL_V1_TREE_STATE_HEADER_BYTES
   simp only [ite_true,hlt,lift,bind_ok,mul,frontier_block_read a bytes i hi,
     shared_array_slice2,core.result.Result.unwrap,decode_encoded2 _ canonical,update]
+  rfl
 
  theorem tree_frontier_suffix3 (a : Frontier12) (bytes : Array U8 688#usize)
     (canonical : CanonicalNodes12 a) (state : Frontier12) (i : Usize) (hi : i.val ≤ 20)
