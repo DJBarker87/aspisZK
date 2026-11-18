@@ -24,7 +24,8 @@ theorem drawn_answer_logged (x : Public) (h : History) (call : JointCall SRun)
   have logged := query_logged x h call.privateRun.erase.events pre post f v p c o split
   rw [← value] at logged
   refine ⟨frameAddress x f,?_⟩
-  conv_rhs => rw [replayed]
+  have logs := congrArg (fun c : JointCall SRun => c.log) replayed
+  rw [logs]
   exact logged
 
 /-- EVERY accepted reused drawn root, not just the selected witness, has an
@@ -81,10 +82,11 @@ theorem accepted_drawn_core (H : Bytes → State) (iv : State) (n c Q : Nat)
     change _ ∈ v.history.log ++ (Round47.replay v.publicInput v.history v.call.privateRun).log
     rw [← replayed]
     exact List.mem_append_right _ logged
-  have wfVisits := wellformed_seq H G _
-    (wellformed_game H sample code (retained code honest).1.1.1.1 nc pc adv
-      0 [] [] 0 ⟨emptyTable,[],[]⟩ initialAgree)
-    (by apply wellformed_lift; trivial)
+  have wfVisits : WellFormedVisits H T := by
+    apply wellformed_seq H _ _ (wellformed_game H sample code
+      (retained code honest).1.1.1.1 nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩ initialAgree)
+    apply wellformed_lift
+    trivial
   have good := (wellformed_member H T wfVisits v invoked).2
   obtain ⟨path,root,recorded⟩ := paths kind bound 0 (by omega)
   rw [← projection] at recorded
