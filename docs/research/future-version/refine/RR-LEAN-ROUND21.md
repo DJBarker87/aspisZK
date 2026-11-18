@@ -7746,3 +7746,15 @@ HW-SPEC already sets hard caps:
 - the wallet's payment session allows at most 2 prover calls (wallet lane, devnet_a2 USAGE).
 So A ≤ 16 honest attempts per honest payment session, aborted attempts included. Across a campaign, A = 16·S_h, with S_h the number of honest payment sessions as a NAMED budget. It is NOT folded into k. Round 122 states Pr[SeedGuess] ≤ (Q_H + Q_S)·16·S_h / 2^256. If round 122 used a generic R, the next round instantiates it with these caps, citing HW-SPEC R1 and the wallet session cap.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 122 (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. SeedGuess is defined. The diagnostic is right: an EARLIER HONEST cache entry at the same salt input breaks the independent-salt hop even though SeedGuess has probability zero. Repeated honest salt inputs give repeated salts.
+So the hop needs DISTINCT honest salt inputs, and the source supplies them:
+- Across attempts: each attempt's input contains its reserved nonce, and the shared durable ledger gives each nonce at most one reservation. In the model that is InstancePerCall (round 95), with the nonce as instance id.
+- Within an attempt: the input contains (tree tag, index), and the privacy lead's CarrierFacts proves the salt address injective in the seed and in the index (< 2^32): salt_seed_injective :43, codex/pv-sim-prov-20261117 at 4c8cb2045cb. Mirror the statement rather than importing it.
+- Against other honest reads: the salt frame is the `tagged` kind 6, separated from every other kind by round 84's frame separation.
+Round 123 ONE deliverable:
+(1) SaltInputsDistinct: all honest salt-derivation inputs in a run are pairwise distinct and distinct from every other honest read, derived from the three facts above. State any remaining source attachment as a named Prop.
+(2) With it, the identical-until-bad hop and Pr[SeedGuess] ≤ (Q_H + Q_S)·16·S_h/2^256. The attempt budget is HW-SPEC R1 × the wallet session cap, recorded above.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
