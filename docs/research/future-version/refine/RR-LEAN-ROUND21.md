@@ -7859,3 +7859,18 @@ Accepted as a correct STOP. 1/1 clean in X20. A fresh owning leaf and a complete
 So off {Coll, DuplicateHonestLeaf, MissingLabelSHA2-preimage}, every parent read of a hidden label is fresh, and FreshCoverage holds.
 Round 130 ONE deliverable: that routing, as a theorem: cached parent ⇒ Coll ∨ DuplicateHonestLeaf ∨ the MissingLabelSHA2 preimage arm. Then FreshCoverage off those events, then items (b) history attachment and (c) epsilon12. Stop after the routing plus FreshCoverage if (b) and (c) do not fit. NOTE: the events used for routing are themselves charged in epsilon12, so this must not be circular. epsilon12 bounds them directly (rounds 124-126 kernels), and the transport is used only for the label-guess arm OFF them.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 130, and a stopped bad-event coupling (zk-11, 18 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved: an earlier-parent prediction implies Coll. Not available:
+(i) a non-honest parent query is NOT an instance of the existing terminal salted-preimage arm;
+(ii) freshness in the actual run does not give round 128's universal two-run coverage.
+Both point to the standard fix: a STOPPED bad-event coupling, with ONE explicit charged event.
+Ruling, recorded as a conservative event change under AGENTS.md section 2:
+- HiddenLabelQuery := some non-honest read (adversary or sampler origin) has an input containing a hidden honest label, one the adversary has not been shown, at the time of that read.
+- This GENERALISES the MissingLabelSHA2 preimage arm. Before: the terminal salted-preimage arm. After: HiddenLabelQuery, which contains it.
+- It is charged directly: Pr[HiddenLabelQuery] ≤ (Q_H + Q_S)·B/2^256, proved in the STOPPED game.
+Run the game until the first HiddenLabelQuery or cached-parent event. Up to that stopping time, every parent read of a hidden label is fresh BY CONSTRUCTION, so round 128's coverage holds in the stopped game (two-run coverage under the coupling). Per non-honest read, the conditional probability that its input contains a given hidden label is ≤ 1/2^256 by transport; union over B labels and the Q_H + Q_S reads.
+The honest-build descent (a cached parent from another honest build leads to DuplicateHonestLeaf or Coll) remains a separate case of the routing.
+Round 131 ONE deliverable: the stopped game, HiddenLabelQuery with its direct bound, and the honest-build descent. Then epsilon12 = DuplicateHonestLeaf + label-window arm (i) + HiddenLabelQuery + Pr[SeedGuess] + Coll terms, if it fits.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
