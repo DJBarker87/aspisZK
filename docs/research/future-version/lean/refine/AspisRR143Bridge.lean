@@ -55,7 +55,7 @@ theorem sample_cached (m : Nat → Mode) (S : I → Prop) (H : I → A)
         · exact shared x b hs (by simpa [put,hi] using hb)
       have h := ih a (put own i a) (j+1) inv
       rw [overlay_put] at h
-      simp only [sample,cached,run,hm,Nat.add_zero,shift,← answer]
+      simp only [sample,cached,run,hm,Nat.add_zero,shift,ite_true,← answer]
       simpa only [replay,List.foldl_cons] using
         congrArg (fun r : View I A (Option O) × Table I A =>
           (((i,a)::r.1.1,r.1.2),r.2)) h
@@ -106,11 +106,12 @@ theorem hop01 [Fintype I] [Fintype A] [Nonempty A]
     intro i a _ ha
     have e := congrFun ec i
     rw [ed] at e
-    simpa [overlay,complete,ha] using e
+    change Round139.cache (eval H pre).1 i = some a at ha
+    simpa [complete,ha] using e
   have sc := sample_cached m S H (Round139.cache (eval H pre).1) (fun _ => none)
     (Round141.extend default u) p 0 shared
   simpa only [pipeline,sampledView,ee,ed,complete_empty,overlay,Option.none_or,Nat.zero_add,
-    sc,cachedGame] using congrArg
+    cachedGame] using congrArg
       (fun r : View I A (Option O) × Table I A =>
         test (eval H pre,r.1,eval (complete r.2 H) (post r.1.2 (eval H pre).2))) sc
 
