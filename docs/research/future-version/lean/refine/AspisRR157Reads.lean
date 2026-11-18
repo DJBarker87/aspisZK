@@ -9,7 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace Round50 Round84
-open Round89 (cellCount)
+open Round89 (cellCount SourceHeights ReadOfKind)
 attribute [local instance] Classical.propDecidable
 
 theorem indexed_first (base : Leaf) (K : Bytes → State) (root : State) (n : Nat) :
@@ -29,7 +29,7 @@ theorem indexed_second (base : Leaf) (K : Bytes → State) (root : State) (n : N
 theorem indexed_log_receipts (base : Leaf) (K : Bytes → State) (root : State)
     (n i off : Nat) (x : Public) (a : Bytes) (v : State) (mem : (a,v) ∈ indexedLog base K n i) :
     (∃ j l, (j,l) ∈ (indexedBuild base K root n i off).leaves ∧
-      SourceLeaf .C1 l ∧ a = l.address ∧ v = K a) ∨
+      SourceLeaf .C1 l ∧ a = l.address ∧ v = l.label) ∨
       ∃ q : NodeReceipt, q ∈ (indexedBuild base K root n i off).nodes 0 base.instanceId .C1 i ∧
         a = q.address x ∧ v = K a := by
   induction n generalizing i off with
@@ -65,7 +65,7 @@ theorem indexed_no_challenge (base : Leaf) (K : Bytes → State) (n : Nat) (x : 
     have len := congrArg List.length eq
     have leaflen : l.address.length = 514 := by
       change ([16,l.tag] ++ l.payload ++ bytes l.salt).length = 514
-      simp only [List.length_append,List.length_cons,List.length_nil,src.2,bytes_length]
+      simp only [List.length_append,List.length_cons,List.length_nil,src.2,bytes_length,valueWidth]
     simp only [Fixed.challengeInput,List.length_append,List.length_singleton,bytes_length,leaflen] at len
     omega
   · have len := congrArg List.length eq
