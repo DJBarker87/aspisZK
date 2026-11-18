@@ -17,12 +17,12 @@ theorem raw_received (K : Bytes → State) (x : Public) (h : History) (r : SRun)
     (j : Nat) (a : Bytes) : receivedAt x h r j a (K a) = K a := by
   have sub : (allReads x ((r.events.take j).flatMap SEvent.erase)).Sublist
       (allReads x r.erase.events) := by
-    exact (List.take_sublist j r.events).flatMap.flatMap
+    exact ((List.take_sublist j r.events).flatMap SEvent.erase).flatMap (eventReads x)
   have ag := (Round87.events_exact K x ⟨h.table,[],[],[],false⟩
     ((r.events.take j).flatMap SEvent.erase) agree
     (fun av mem => consistent av (sub.subset mem))).1
-  change (((r.events.take j).flatMap SEvent.erase).foldl (PVSim.Round23.step x)
-    ⟨h.table,[],[],[],false⟩).table a |>.getD (K a) = K a
+  change ((((r.events.take j).flatMap SEvent.erase).foldl (PVSim.Round23.step x)
+    ⟨h.table,[],[],[],false⟩).table a).getD (K a) = K a
   cases hit : (((r.events.take j).flatMap SEvent.erase).foldl (PVSim.Round23.step x)
     ⟨h.table,[],[],[],false⟩).table a with
   | none => rfl
@@ -43,7 +43,7 @@ theorem uniform_valid (base : Leaf) (K : Bytes → State) (root : State)
   | zero =>
     refine ⟨rfl,rfl,rfl,uniformValue base K 0,false,false,(uniformValue base K 0,[]),?_,?_⟩
     · rw [← offset]
-      exact slice_event r before after _ (by simpa only [uniformEvents,List.singleton_append] using eq)
+      exact slice_event r before after _ (by simpa only [uniformEvents,List.append_assoc,List.singleton_append] using eq)
     · exact raw_received K x h r agree consistent off (uniformAddress base)
   | succ n ih =>
     have leftLen := uniform_events_length base K root n (2*i) off
@@ -51,16 +51,26 @@ theorem uniform_valid (base : Leaf) (K : Bytes → State) (root : State)
     have countPos : 0 < cellCount n := by cases n <;> simp only [cellCount] <;> omega
     have leftEvent := uniform_build_event base K root n (2*i) off
     have rightEvent := uniform_build_event base K root n (2*i+1) (off+cellCount n)
-    refine ⟨by simp only [uniformBuild,TreeBuild.event]; omega,
-      by simp only [uniformBuild,TreeBuild.event]; omega,?_,?_,?_⟩
+    refine ⟨?_,?_,?_,?_,?_⟩
+    · change (uniformBuild base K root n (2*i) off).event < off+cellCount n+cellCount n
+      omega
+    · change (uniformBuild base K root n (2*i+1) (off+cellCount n)).event < off+cellCount n+cellCount n
+      omega
     · refine ⟨uniformValue base K (n+1),false,false,(uniformValue base K (n+1),[]),?_,?_⟩
-      · simp only [uniformBuild,TreeBuild.root,uniform_build_root]
+      · change r.eventAt (off+cellCount n+cellCount n) = some
+          (.buildNode base.instanceId .C1 n i
+            (uniformBuild base K root n (2*i) off).event
+            (uniformBuild base K root n (2*i+1) (off+cellCount n)).event
+            (uniformBuild base K root n (2*i) off).root
+            (uniformBuild base K root n (2*i+1) (off+cellCount n)).root
+            (uniformValue base K (n+1)) false false (uniformValue base K (n+1),[]))
+        rw [uniform_build_root,uniform_build_root]
         have hit := slice_event r
           (before ++ uniformEvents base K root n (2*i) off ++
             uniformEvents base K root n (2*i+1) (off+cellCount n)) after _
           (by simpa only [uniformEvents,List.append_assoc,List.singleton_append] using eq)
         simpa only [List.length_append,leftLen,rightLen,offset] using hit
-      · simpa only [uniformBuild,uniform_build_root] using
+      · simpa only [uniformBuild,uniform_build_root,uniformValue] using
           raw_received K x h r agree consistent (off+cellCount n+cellCount n)
             (Fixed.nodeAddress (uniformValue base K n) (uniformValue base K n))
     · exact ih (2*i) off before
