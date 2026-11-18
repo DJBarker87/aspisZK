@@ -31,8 +31,8 @@ def exhaustiveInput : Bytes := (Finset.univ.toList : List State).flatMap bytes
 theorem exhaustive_contains (label : State) :
     Round56.SuppliedLabel exhaustiveInput label := by
   have mem : label ∈ (Finset.univ.toList : List State) := by simp
-  have infix := (List.singleton_infix_iff label _).mpr mem
-  have expanded := infix.flatMap bytes
+  have memberWindow := (List.singleton_infix_iff label _).mpr mem
+  have expanded := memberWindow.flatMap bytes
   have window : bytes label <:+: exhaustiveInput := by
     simpa only [List.flatMap_singleton,exhaustiveInput] using expanded
   obtain ⟨left,right,eq⟩ := window
@@ -70,6 +70,50 @@ theorem requested_bound_false :
   rw [first_read_mass]
   norm_num
 
+/-- Already a 64-byte input suffices: its two aligned windows are guesses. -/
+theorem two_window_contains (a b : State) :
+    Round56.SuppliedLabel (bytes a ++ bytes b) a ∧
+    Round56.SuppliedLabel (bytes a ++ bytes b) b := by
+  constructor
+  · refine ⟨0,by simp [bytes_length],?_⟩
+    simp [bytes_length]
+  · refine ⟨32,by simp [bytes_length],?_⟩
+    simp [List.drop_append,bytes_length]
+
+/-- Two distinct guesses give at least 2/2^256 per single read. No large
+input, dependent query, publication or cached parent is needed. -/
+theorem two_window_lower (a b : State) (different : a ≠ b) :
+    2/(2:ℚ)^256 ≤ mean (fun label : State =>
+      if HiddenLabelQuery [(.adversary,bytes a ++ bytes b)]
+        (fun _ => [label]) (fun _ => []) then (1:ℚ) else 0) := by
+  have hits (label : State) (guess : label = a ∨ label = b) :
+      HiddenLabelQuery [(.adversary,bytes a ++ bytes b)]
+        (fun _ => [label]) (fun _ => []) := by
+    refine ⟨0,.adversary,bytes a ++ bytes b,label,by simp,
+      by simp [Round80.NonHonest],by simp,by simp,?_⟩
+    rcases guess with rfl | rfl
+    · exact (two_window_contains a b).1
+    · exact (two_window_contains a b).2
+  have lower := FS.mean_mono (fun label : State =>
+    show (if label = a then (1:ℚ) else 0) + (if label = b then 1 else 0) ≤
+      (if HiddenLabelQuery [(.adversary,bytes a ++ bytes b)]
+        (fun _ => [label]) (fun _ => []) then 1 else 0) from by
+      by_cases ha : label = a
+      · subst label; simp [different,hits a (Or.inl rfl)]
+      · by_cases hb : label = b
+        · subst label; simp [ha,hits b (Or.inr rfl)]
+        · simp only [if_neg ha,if_neg hb,zero_add]
+          split <;> norm_num)
+  have card : Fintype.card State = 2^256 := by
+    simp [State,AspisV8R19.DuplexFrames.Byte]
+  have mass : mean (fun label : State =>
+      (if label = a then (1:ℚ) else 0) + (if label = b then 1 else 0)) =
+      2/(2:ℚ)^256 := by
+    simp [mean,Finset.sum_add_distrib,card]
+    <;> ring
+  rw [mass] at lower
+  exact lower
+
 /-- Even the full Round128 transport identity holds for this fixed public
 input. Thus independence/transport cannot repair the missing window count.
 The prefix stops immediately before the first non-honest read and reports
@@ -91,5 +135,7 @@ theorem stopped_prefix_transport (f : Bytes → State → ℚ) :
 #print axioms first_read_hits
 #print axioms first_read_mass
 #print axioms requested_bound_false
+#print axioms two_window_contains
+#print axioms two_window_lower
 #print axioms stopped_prefix_transport
 end AspisRR.Round131
