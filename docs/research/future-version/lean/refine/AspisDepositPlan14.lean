@@ -119,7 +119,7 @@ theorem plan_relative14
   simp [vault.SPL_TOKEN_TRANSFER_CHECKED_DISCRIMINANT,AmountArray10,
     transferOne2,alloc.vec.Vec.with_capacity,alloc.vec.Vec.new,alloc.vec.Vec.push,alloc.vec.Vec.extend_from_slice,
     alloc.vec.Vec.from,alloc.vec.Vec.from_val,alloc.vec.Vec.val,alloc.slice.Slice.into_vec,
-    List.mapM_with_length,liftFun1,core.clone.impls.CloneU8.clone,
+    List.clone,List.mapM_with_length,liftFun1,core.clone.impls.CloneU8.clone,
     Array.to_slice,Array.make_val,b1,b9,b10,U32.max,U32.numBits,lift,bind_tc_eq]
 
 
