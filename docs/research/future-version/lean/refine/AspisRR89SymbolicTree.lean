@@ -19,8 +19,7 @@ def cellCount : Nat → Nat
   | n+1 => cellCount n + cellCount n + 1
 
 def uniformLeaf (base : Leaf) (position : Nat) (label root : State) : Leaf :=
-  {base with position := position, tag := treeTag .C1,
-    payload := List.replicate 480 0, label := label, root := root}
+  {base with position := position, tag := treeTag .C1, payload := List.replicate 480 0, label := label, root := root}
 
 def uniformAddress (base : Leaf) : Bytes := (uniformLeaf base 0 base.label base.root).address
 
@@ -101,8 +100,7 @@ theorem uniform_raw_reads (base : Leaf) (K : Bytes → State) (root : State)
 
 theorem uniform_log_consistent (base : Leaf) (K : Bytes → State) (n : Nat) :
     ∀ av ∈ uniformLog base K n, av.2 = K av.1 := by
-  rw [← uniform_eval base K n]
-  exact FS.eval_consistent K (uniformProgram base n)
+  simpa only [uniform_eval] using FS.eval_consistent K (uniformProgram base n)
 
 #print axioms uniform_leaf_source
 #print axioms uniform_leaf_address
