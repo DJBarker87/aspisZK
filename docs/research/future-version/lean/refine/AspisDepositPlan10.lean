@@ -71,6 +71,12 @@ theorem mapped_source_ok10 {T E E' F : Type}
     have bad := Result.ok_injective mapped
     cases bad
 
+theorem map_ok10 {T E E' F : Type} (inst : core.ops.function.FnOnce F E E') (f : F) (value : T) :
+    core.result.Result.map_err inst (.Ok value : core.result.Result T E) f = .ok (.Ok value) := by rfl
+
+theorem try_ok10 {T E : Type} (value : T) :
+    core.result.Result.Insts.CoreOpsTry.branch (.Ok value : core.result.Result T E) = .ok (.Continue value) := by rfl
+
 theorem request_scalar10 : core.num.U32.from_le_bytes RequestAmount10 = 1#u32 := by rfl
 
 theorem decoded_request_amount10 (request : deposit.DepositRequestV1)
@@ -81,13 +87,12 @@ theorem decoded_request_amount10 (request : deposit.DepositRequestV1)
   rw [request_amount_slice10] at success
   simp only [bind_ok,uncurry_apply_pair] at success
   rw [copy_array_slice10] at success
-  simp only [bind_ok,uncurry_apply_pair,core.result.Result.map_err,
-    core.result.Result.Insts.CoreOpsTry.branch,request_scalar10] at success
+  simp only [bind_ok,uncurry_apply_pair,map_ok10,try_ok10,request_scalar10] at success
   accepted_steps success
   all_goals
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
-    rfl
+    exact (Result.ok_injective (show lift (1#u32) = .ok _ by assumption)).symm
 
 theorem loaded_amount10 (pool : solana_pubkey.Pubkey)
     (a : Fin 8 → solana_account_info.AccountInfo) (inputs : pair_forest.DepositInputsV1)
@@ -113,6 +118,8 @@ theorem loaded_amount10 (pool : solana_pubkey.Pubkey)
 #print axioms copy_array_slice10
 #print axioms request_amount_slice10
 #print axioms mapped_source_ok10
+#print axioms map_ok10
+#print axioms try_ok10
 #print axioms request_scalar10
 #print axioms decoded_request_amount10
 #print axioms loaded_amount10
