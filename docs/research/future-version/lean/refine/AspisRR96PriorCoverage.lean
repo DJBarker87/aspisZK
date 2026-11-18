@@ -13,6 +13,7 @@ open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft
+open OraclePortAllSelectedRecoveryC6
 attribute [local instance] Classical.propDecidable
 
 theorem ownerAt_calls (before : List (Invocation SRun)) (root : State) (s : Selection)
@@ -91,7 +92,7 @@ theorem selected_prior (H : Bytes → State) (iv : State) (n c Q : Nat)
     budget accepted noMissing noCollision noDuplicate p q kind s.1 w chosenCandidate s.2.1 s.2.2 inst
   have structuredVisits : Round69.StructuredVisits H T := by
     apply Round69.structured_seq H _ _ (Round69.structured_game H sample code honest.1.1.1.2
-      nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩)
+      nc pc adv 0 [] [] 0 ⟨emptyTable,[],[]⟩ (by intro a w h; cases h))
     apply Round69.structured_lift; trivial
   have structured : ∀ a ∈ z.2.2.2, Round68.RunSavesStructured a.call.privateRun :=
     fun a mem => Round69.structured_member H T structuredVisits a mem
