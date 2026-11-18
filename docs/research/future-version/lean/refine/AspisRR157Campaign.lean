@@ -71,7 +71,7 @@ theorem ledger_lengths (H : Bytes → State) :
 
 theorem honest (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     Round95.HonestRunsClassified callCode (run H (campaign D)).2.2.2 := by
-  refine ⟨classified,?_⟩
+  refine ⟨call_classified,?_⟩
   rw [(actual D H).2.2]
   intro i j v w id other hv hw ca cb ne
   have ilt := (List.getElem?_eq_some_iff.mp hv).1
@@ -83,14 +83,14 @@ theorem honest (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
   rcases casesI with rfl | rfl <;> rcases casesJ with rfl | rfl
   · exact False.elim (ne rfl)
   · cases Option.some.inj hv; cases Option.some.inj hw
-    have a := code_ids H (firstHistory H) id (by simpa only [firstTrack,track_eval] using ca)
-    have b := code_ids H (nextHistory H) other (by simpa only [secondTrack,track_eval] using cb)
+    have a := call_ids H (firstHistory H) id (by simpa only [firstTrack,track_eval] using ca)
+    have b := call_ids H (nextHistory H) other (by simpa only [secondTrack,track_eval] using cb)
     rw [(ledger_lengths H).1] at a
     rw [(ledger_lengths H).2] at b
     rw [a,b]; omega
   · cases Option.some.inj hv; cases Option.some.inj hw
-    have a := code_ids H (nextHistory H) id (by simpa only [secondTrack,track_eval] using ca)
-    have b := code_ids H (firstHistory H) other (by simpa only [firstTrack,track_eval] using cb)
+    have a := call_ids H (nextHistory H) id (by simpa only [secondTrack,track_eval] using ca)
+    have b := call_ids H (firstHistory H) other (by simpa only [firstTrack,track_eval] using cb)
     rw [(ledger_lengths H).2] at a
     rw [(ledger_lengths H).1] at b
     rw [a,b]; omega
