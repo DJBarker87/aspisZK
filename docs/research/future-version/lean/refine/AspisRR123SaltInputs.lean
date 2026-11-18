@@ -82,6 +82,7 @@ theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32))
     rw [String.toUTF8_eq_toByteArray,← String.utf8Encode_toList]
     norm_num [Round84.privateTag,List.utf8Encode,String.utf8EncodeChar,
       List.toByteArray,ByteArray.toList]
+    rfl
   simp only [Round121.saltFrame,domain,List.append_assoc]
   change Round84.Frame x .tagged (Round84.privateTag 6 ++
     (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s))
@@ -97,6 +98,7 @@ theorem salt_other_tag (a n s : State) (tag : Fin 256) (i : Fin (2^32))
     rw [String.toUTF8_eq_toByteArray,← String.utf8Encode_toList]
     norm_num [Round84.privateTag,List.utf8Encode,String.utf8EncodeChar,
       List.toByteArray,ByteArray.toList]
+    rfl
   simpa only [Round121.saltFrame,domain,List.append_assoc] using
     Round84.private_tags_separate 6 k (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s) tail (Ne.symm different)
 
