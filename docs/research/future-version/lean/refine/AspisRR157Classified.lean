@@ -33,7 +33,7 @@ theorem joint_structured (base : Leaf) (n : Nat) (K : Bytes → State) (x : Publ
 /-- One code, ALL histories and oracles, including planted cache hits.
 The only height premise is the fixed source classification, n=18. -/
 theorem joint_satisfier (base : Leaf) (n : Nat) (height : n = 18) :
-    HonestRunsClassified (jointCode base n) := by
+    Round89.HonestRunsClassified (jointCode base n) := by
   have wf : Round50.HonestCodeWellFormed (jointCode base n) := by
     intro seed x h H
     by_cases pub : SourcePublic x
