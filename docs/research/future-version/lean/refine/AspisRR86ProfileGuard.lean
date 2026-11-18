@@ -100,6 +100,29 @@ def profileBuild (base : Leaf) (root : State) : (n : Nat) → Nat → Nat → Tr
       (profileBuild base root n (2*i) off)
       (profileBuild base root n (2*i+1) (off+buildSize n)) root
 
+theorem profile_leaf_count (base : Leaf) (root : State) (n i off : Nat) :
+    (profileBuild base root n i off).leaves.length = 2^n := by
+  induction n generalizing i off with
+  | zero => rfl
+  | succ n ih =>
+    simp only [profileBuild,TreeBuild.leaves,List.length_append,ih,pow_succ]
+    omega
+
+theorem profile_build_source (base : Leaf) (root : State) (n i off : Nat) :
+    ∀ j l, (j,l) ∈ (profileBuild base root n i off).leaves → SourceLeaf .C1 l := by
+  induction n generalizing i off with
+  | zero =>
+    intro j l mem
+    have eq : (j,l) = (off,sourceProfileLeaf base root i) := by
+      simpa only [profileBuild,TreeBuild.leaves,List.mem_singleton] using mem
+    cases eq
+    exact profile_leaf_source base root i
+  | succ n ih =>
+    intro j l mem
+    rcases List.mem_append.mp mem with mem | mem
+    · exact ih _ _ j l mem
+    · exact ih _ _ j l mem
+
 theorem profile_length (base : Leaf) (root : State) (n i off : Nat) :
     (profileEvents base root n i off).length = buildSize n := by
   induction n generalizing i off with
@@ -180,6 +203,8 @@ theorem height18_completed (x : Public) (base : Leaf) (root : State) :
 #print axioms uniform_fold
 #print axioms uniform_received
 #print axioms profile_leaf_source
+#print axioms profile_leaf_count
+#print axioms profile_build_source
 #print axioms profile_length
 #print axioms profile_uniform
 #print axioms profile_marker
