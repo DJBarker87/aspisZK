@@ -132,7 +132,7 @@ theorem install_outside {n : Nat} (address : Fin n → I) (values : Fin n → A)
   | zero => rfl
   | succ n ih =>
     rw [install,ih (fun b => address b.succ) (fun b => values b.succ)
-      (put t (address 0) (values 0)) i (fun b => outside b.succ)]
+      (put t (address 0) (values 0)) (fun b => outside b.succ)]
     simp [put,Ne.symm (outside 0)]
 
 /-- Every supported complete-oracle evaluation bounds the actual lazy mean.
