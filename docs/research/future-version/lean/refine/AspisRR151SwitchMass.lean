@@ -43,7 +43,7 @@ theorem tape_mass (H : I → A) (c : Unit → A) :
         cases hq : q t <;> simp [j,hq]
       simp_rw [eq]
       simp only [ht,ne_eq,not_false_eq_true,true_and,ite_false]
-      rw [coordinate_mean j (fun a : A => if a = 0 then (1:ℚ) else 0)]
+      rw [coordinate_mean (A := fun _ : Fin 4 => A) j (fun a : A => if a = 0 then (1:ℚ) else 0)]
       norm_num [mean]
   simp_rw [inner]
   norm_num [mean,Fin.sum_univ_succ]
