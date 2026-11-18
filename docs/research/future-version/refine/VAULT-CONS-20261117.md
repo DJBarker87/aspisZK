@@ -2046,3 +2046,19 @@ Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input co
 Handoff: established conditional finite-sequence conservation with physical endpoints and positional attribution, Nat-safe solvency, and a separate pending-RuntimeAtomic6 failed amount theorem. No assumptions added to round 16's committed interface. Validation run: one focused X21 compile/four axiom audits and landing review; reused 1,424 verified inherited paths, no unchanged gates. Remaining: pending/runtime/compiler/decoder/deployment base and history instantiation plus named out-of-scope obligations. Next deliverable: lead acceptance of the conditionally complete lane; deployment instantiation stays a deployment item. No key/wallet/deployment operation occurred.
 
 Status: target not yet established.
+
+## Lead review of round 17: VAULT-CONS complete, conditionally (zk-11, 18 November 2026)
+
+Accepted. 1/1 clean in X21. Proved, conditionally (AspisVaultSequenceSolvency17.lean):
+- finite-sequence conservation from round 1's base, keeping transaction/root attribution:
+  A_end + ΣW = A_base + ΣD + ΣU;
+- Nat-safe SOLVENCY: A_base + ΣD ≤ A_end + ΣW. The vault always holds at least the base plus deposits minus withdrawals, i.e. what the Pool owes;
+- failed transactions accounted separately, under the named pending RuntimeAtomic6 only.
+Retained, all named:
+- adopted rows by projection: SPL-LEGACY-EXEC21, RUNTIME-CUSTODY21, RuntimeCpi/S2TrustedSdkBorrow, RuntimeStackHeight, SdkConstant, RuntimeFaithful31, RuntimeFaithfulPool6;
+- RuntimePoolNestedOutcome15, an instance of the adopted compiler/translation class (measured by F2);
+- PENDING owner decision: RuntimeOwnerChange8, EntryOwner, RuntimeAtomic6;
+- the ordinary-authority domain;
+- deployment items: the round-1 physical link and the deployed-vault observation (each pool mint's freeze authority included).
+This is a conditional source/runtime theorem about the pinned Pool, not a deployment instance. The lane took rounds 1-17 and is COMPLETE and PAUSED. The consumer is the other lead's STATE composition (NULLIFIER / double-spend).
+Status: target not yet established.
