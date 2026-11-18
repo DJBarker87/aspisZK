@@ -69,7 +69,7 @@ theorem cached_fresh_safe (m : Nat → Mode)
         by_cases hs : shared i
         · simp [hs]
         · simp [hs,ho hs,hd hs]
-      simpa only [cached,fresh,run,hm,ite_true,ite_false,ans] using
+      simpa only [cached,fresh,run,hm,Bool.false_eq_true,ite_true,ite_false,ans] using
         congrArg (fun r : View I A (Option O) =>
           ((i,if shared i then H i else u j)::r.1,r.2))
           (ih _ _ (j+1) ha hp)
