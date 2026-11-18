@@ -121,8 +121,9 @@ theorem plan_relative14
     alloc.vec.Vec.from,alloc.vec.Vec.from_val,alloc.vec.Vec.val,alloc.slice.Slice.into_vec,
     List.clone,List.mapM_with_length,liftFun1,core.clone.impls.CloneU8.clone,
     Array.to_slice,Array.make_val,b1,b9,b10,U32.max,U32.numBits,lift,bind_tc_eq]
+  simp only [Slice.from_val,Array.make_val,List.mapM_with_length,liftFun1,
+    core.clone.impls.CloneU8.clone,pure,bind_tc_eq]
   rfl
-
 
 #print axioms plan_relative14
 end AspisRefine.BorrowFix14
