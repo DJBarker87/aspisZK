@@ -33,14 +33,18 @@ theorem pair_mass {n : Nat} (i j : Fin n) (ne : i ≠ j) :
     · intro ne; exact False.elim (ne rfl)
     · intro _
       simp only [Fin.cons_zero,Fin.cons_succ]
-      trace_state
-      simp_rw [Round123.mean_coordinate j]
-      simp [mean,card]
+      calc
+        _ = mean (fun a : State => mean (fun b : State => if a = b then (1:ℚ) else 0)) := by
+          apply mean_congr; intro a
+          exact Round123.mean_coordinate j (fun b => if a = b then (1:ℚ) else 0)
+        _ = _ := by simp [mean,card]
     · intro _
       simp only [Fin.cons_zero,Fin.cons_succ]
-      trace_state
-      simp_rw [Round123.mean_coordinate i]
-      simp [mean,card]
+      calc
+        _ = mean (fun a : State => mean (fun b : State => if b = a then (1:ℚ) else 0)) := by
+          apply mean_congr; intro a
+          exact Round123.mean_coordinate i (fun b => if b = a then (1:ℚ) else 0)
+        _ = _ := by simp [mean,card]
     · intro ne
       have different : i ≠ j := fun h => ne (congrArg Fin.succ h)
       simp only [Fin.cons_succ,ih i j different,mean_const]
@@ -73,9 +77,13 @@ theorem birthday (n : Nat) :
   have each : ∀ p : Pair n,
       mean (fun salt : Fin n → State => if salt p.val.1 = salt p.val.2 then (1:ℚ) else 0) =
         1/(2:ℚ)^256 := fun p => pair_mass _ _ (ne_of_lt p.property)
-  trace_state
-  simp_rw [each]
-  simp [pair_count,div_eq_mul_inv]
+  apply le_of_eq
+  calc
+    _ = ∑ _p : Pair n, 1/(2:ℚ)^256 := by
+      apply Finset.sum_congr rfl
+      intro p _
+      exact each p
+    _ = _ := by simp [pair_count,div_eq_mul_inv]
 
 /-- Exact address equality implies equal last-32-byte salts, even with
 arbitrary variable-length payloads. Equality of salts alone is not sufficient. -/
