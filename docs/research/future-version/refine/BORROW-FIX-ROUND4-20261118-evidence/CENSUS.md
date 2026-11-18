@@ -60,8 +60,8 @@ an emitted function to perform the sequence arithmetic.
 | TransactionEvidence16 | P wrapper | Forall₂ (fun root rs => AmountEvidence16 ... root rs) exact roots rss; no additional hidden fields |
 | AmountEvidence16.pool u,s,v,w | P parameters | supplied pre-dependent effects, NOT proof of physical provenance; removed at this layer |
 | AmountEvidence16.pool arithmetic : PoolArithmetic16 | L | forall infos amountEffect3(unsignedExec16 u infos); forall infos,seeds amountEffect3(signedExec16 s infos seeds); Exec16 tests pure emitted invoke success independently of before. Replace by TokenEffects4's actual occurrence RawEffect3; this is amountEffectAt's physical consequent |
-| AmountEvidence16.pool init : ExistingInit16 | P | universal InitAccount3 frame under Initial11/live/custody guards. Specialize actual call; its amount frame is covered by unchanged physical Token effect; source tag classification L |
-| AmountEvidence16.pool spl : poolAmount12 | P | universally transferBytes4 for u/s under token/tag/live/custody guards, including error. Needed for Layer 1 custody/domain propagation; no custody-preservation goal in Layer 2 |
+| AmountEvidence16.pool init : ExistingInit16 | L | universal InitAccount3 frame under Initial11/live/custody guards. Specialize actual call; its amount frame is covered by unchanged physical Token effect; source tag classification L |
+| AmountEvidence16.pool spl : poolAmount12 | L | universally transferBytes4 for u/s under token/tag/live/custody guards, including error. Needed for Layer 1 custody/domain propagation; no custody-preservation goal in Layer 2 |
 | AmountEvidence16.pool foreign : poolForeign12 | P | foreign u/s preserve owner/data under Token ownership; selected actual occurrence becomes Frames4 |
 | AmountEvidence16.pool writeFrame : poolFrame12 | P | writePost changes no other key; actual writes excluding vault become Frames4 |
 | AmountEvidence16.pool readonly : Readonly16 | P | not-writable key implies v(...,before,key)=before(key); actual verifier occurrence becomes frame |
@@ -92,12 +92,13 @@ an emitted function to perform the sequence arithmetic.
 | terminal createBoundary | L | emitted invoke_signed_copy_v1 equals supplied createExecute; remove |
 | terminal createVisible | L | old universal copyOneState at every before; replace one-execution copyOneStateAt ONLY where source proof uses returned image; no copy used at Layer 2 |
 | terminal createMeta,allocateMeta,assignMeta,transferMeta | L | writable meta projections of actual SDK seeded/System builders; remove |
-| terminal unsignedFrame,signedFrame,createFrame | P | unrelated/unwritable-key frames, specialize at actual occurrence; createFrame guards may mention emitted copy success and then belong to L at source, selected physical frame retained |
+| terminal unsignedFrame,signedFrame | L | opaque invoke/invoke_signed success guards a non-writable-key frame; remove source guard and retain only actual physical frame |
+| terminal createFrame | P | supplied createExecute success guards a non-writable-key frame (no emitted function in this definition); specialize actual occurrence, retain physical frame |
 | terminal verifierBoundary | L | emitted invoke_for_return_data equals supplied invoke, return-data history contract; remove |
 | terminal verifierFrame | P | post-state frame on accounts not writable; specialize physical frame |
 | terminal boundary | L | emitted signed two-copy wrapper equals execute; remove |
 | terminal frame | P | unrelated/unwritable pool signed invocation frame, specialize actual physical frame |
-| terminal systemRow,tokenRow | P | supplied u/s effects' raw System field and Token transfer-byte projections, not source success. Used once to derive selected physical frames/domain |
+| terminal systemRow,tokenRow | L | poolSystem contains SDK System-id, emitted System-builder equations and invoke success guards; poolTokenTransferChecked contains Token-id/parser/clean-domain and invoke-success guards. Physical systemFields5/transferBytes4 consequences are specialized once and retained only as frames/domain |
 | terminal copySuccess | L | emitted signed two-copy success -> emitted invoke_signed success; remove |
 | terminal writeBoundary | L | emitted successful write at bounds gives raw byte splice + unrelated frame. Layer 2 retains physical selected frame, needs no opaque write call |
 | terminal borrow | L | old global key-indexed poolTryBorrowDataBytes(root.pre). Replace in ONE execution by PoolBorrowCarried + EntryData + actual successful reads/provenance, never repeated across sequence |
@@ -107,15 +108,16 @@ an emitted function to perform the sequence arithmetic.
 | terminal poolDistinct,systemDistinct | N | Layer 1 source discriminator facts |
 | terminal runtimeFaithful31,h | L | root success + run success imply final fold endpoint; source equation h is exact successful run. Derive physical reached nodes/endpoint/threading for ONE execution |
 | handler u,s,v,w | P parameters | remove supplied interpretations from Layer 2 |
-| handler spl,foreign,writeFrame | P | poolAmount12, poolForeign12, poolFrame12 physical projections, as above |
+| handler spl | L | poolAmount12 guards contain Initial11 source identity/parser facts; only actual byte/domain consequence retained |
+| handler foreign,writeFrame | P | poolForeign12 and poolFrame12 physical projections, as above |
 | handler builders,eqRow,systemId | L | eight builder conjuncts, equality and System-id source rows, as above |
 | handler system,accounts,data,kind,out | P parameters | one-execution carriers/classifier; no success follows from names |
 | handler poolDistinct,systemDistinct,otherHandlers | N | one-execution routing (kind!=terminal) |
 | handler entryOwner | P | selected entry owner, source-only at this layer |
 | handler runtimeFaithfulPool6,computed,source | L | processTrace5 source success plus endpoint runtime row; SourceLog alternatives initialize/checkpoint/deposit carry their exact computed run equations (terminal alternative excluded by otherHandlers). Physical output must be derived once |
 | nonPool program,different | P | physical current-program input and program!=Pool domain; root may contain nested Pool attempts |
-| nonPool spl : custodySplit11 | P | Initial11 guarded per-event Token packing/live/freeze-or-owner-signer alternative; use locally to derive physical scope/domain |
-| nonPool runtime : custodySplit11 | P | canonical guarded foreign owner/data frame and pda signer -> Pool ancestor; local provenance duty |
+| nonPool spl : custodySplit11 | L | Initial11 guarded per-event Token packing/live/freeze-or-owner-signer alternative; use locally to derive physical scope/domain |
+| nonPool runtime : custodySplit11 | L | canonical guarded foreign owner/data frame and pda signer -> Pool ancestor; local provenance duty |
 | nonPool origins : nonPoolOrigins11 | L | canonical + nonPool root + actual PDA signer -> exists origin with global nested height equations, processTrace5 answer/log equation and nonempty log; remove global heights; direct Nested4 physical rejection instead |
 | nonPool ordinary | P | forall event ordinaryVaultAuthority=true (non-multisig branch), local custody scope |
 | nonPool thread : Thread11 | P | [] before=after; cons physical before=event.before and rest threads event.after to final; physical events/root endpoint linkage retained by actual tree |
@@ -128,8 +130,8 @@ an emitted function to perform the sequence arithmetic.
 | atom owner-change clause | P | changed owner -> exists writable, RuntimeOwnerChange8 current oldOwner writable oldData; requires owning program/writable/empty-data condition, used for Layer 1 custody only |
 | seq | P | both children's rules; explicit Endpoints4 additionally retains Raw6 threading |
 | call ordinary | P | successful Token call -> OrdinaryAuthority16 token pda b, i.e. PDA account not Token-owned or length!=355 |
-| call TokenCustody16 / rawCustody16 | P | canonical + Initial11 + success + live/custody/ordinary -> PackedEffect11 and live OR PDA signer. PackedEffect11 keeps owner and symbolic 64-byte head, 8-byte old/new amounts, 36-byte delegate, state byte, 56-byte tail. Local custody/width projection |
-| call TokenAuthority16 / rawAuthority16 | P | canonical + Initial11 + successful Token + custody/ordinary/NonNative + decoded positive raw debit -> PDA signer. Combined with origin/nested rejection, creates Scope4's zero foreign raw debit |
+| call TokenCustody16 / rawCustody16 | L | canonical + Initial11 + success + live/custody/ordinary -> PackedEffect11 and live OR PDA signer. PackedEffect11 keeps owner and symbolic 64-byte head, 8-byte old/new amounts, 36-byte delegate, state byte, 56-byte tail. Local custody/width projection |
+| call TokenAuthority16 / rawAuthority16 | L | canonical + Initial11 + successful Token + custody/ordinary/NonNative + decoded positive raw debit -> PDA signer. Combined with origin/nested rejection, creates Scope4's zero foreign raw debit |
 | call rawOrigin16 | P | PDA signer -> Pool in ALL ancestors, including forwarded privilege; no global external function |
 | call nested witness | L | ix.program_id=pool -> exists height,top, runtime_stack_height_v1=ok height AND TRANSACTION_LEVEL_STACK_HEIGHT=ok top AND height!=top AND RuntimePoolNestedOutcome15. Last contract says matching non-top source log cannot be successful, uses processTrace5 and process_instruction equality. Replace whole link by direct physical nested call flag=false (Nested4), no global height at all |
 | call bodyRules | P | surviving non-Token/non-Pool scopes recurse with actual ancestry appended; retained physical recursion |
