@@ -122,7 +122,7 @@ theorem cell_window_bound [∀ j, DecidableEq (A j)] {L I O : Type}
       _ ≤ ∑ j : {j // j ∈ s u}, mean (fun z : (j : {j // j ∈ s u}) → A j.val =>
           if z j ∈ qs j.val then (1:ℚ) else 0) := by
         convert bound using 1
-        · apply mean_congr; intro z; split_ifs <;> rfl
+        · apply mean_congr; intro z; dsimp only [test]; split_ifs <;> rfl
         · apply Finset.sum_congr rfl; intro j _
           apply mean_congr; intro z; split_ifs <;> rfl
       _ ≤ d := total
@@ -165,7 +165,7 @@ theorem selected_windows [∀ j, DecidableEq (A j)] {L I O : Type}
           (fun v hv => by rw [← hv]; exact agree v) safe obs
           (fun v w hv hw hcell hs ht => blind v w (hv.trans hw.symm)
             (by rwa [hv]) hs ht) log windows W budget range d nonneg inventory (representative (ext l) c) using 1
-        apply mean_congr; intro z; split_ifs <;> rfl
+        apply mean_congr; intro z; dsimp only; split_ifs <;> rfl
       _ = d := by rw [← Finset.sum_mul,weights_sum (ext l) (stable l),one_mul]
 
 #print axioms cell_key

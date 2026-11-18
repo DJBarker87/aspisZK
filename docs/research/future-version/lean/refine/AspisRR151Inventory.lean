@@ -44,8 +44,8 @@ theorem inventory_two {A K J₁ J₂ : Type} [Fintype A] [Fintype K]
       (W₁:ℚ)*B₁/(Fintype.card A-(W₁:ℚ)) + (W₂:ℚ)*B₂/(Fintype.card K-(W₂:ℚ)) := by
   let a : ℚ := W₁/(Fintype.card A-(W₁:ℚ))
   let k : ℚ := W₂/(Fintype.card K-(W₂:ℚ))
-  have nn₁ : 0 ≤ a := div_nonneg (Nat.cast_nonneg _) (by exact_mod_cast Nat.sub_nonneg_of_le range₁.le)
-  have nn₂ : 0 ≤ k := div_nonneg (Nat.cast_nonneg _) (by exact_mod_cast Nat.sub_nonneg_of_le range₂.le)
+  have nn₁ : 0 ≤ a := div_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr (by exact_mod_cast range₁.le))
+  have nn₂ : 0 ≤ k := div_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr (by exact_mod_cast range₂.le))
   have eq (j : J₁ ⊕ J₂) : (widths W₁ W₂ j:ℚ) /
       (Fintype.card (Alphabet A K J₁ J₂ j)-(widths W₁ W₂ j:ℚ)) =
       if j.isLeft then a else k := by cases j <;> rfl
