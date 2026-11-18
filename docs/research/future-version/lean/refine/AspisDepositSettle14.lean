@@ -47,6 +47,18 @@ def ObsSettle14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_inf
   account_write.invoke_copy_two_v1 (Plan14 token a).instruction (SettlementSlice10 a) 0#usize 2#usize =
     .ok (.Ok (SourceCopy10 token a cells lamports base sourceHead,VaultCopy10 token a cells lamports base vaultHead))
 
+theorem source_copy_bytes14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : AspisRefine.BorrowFix1.PoolCellLamports)
+    (base : account_write.AccountCopyV1) (head : Array U8 64#usize) :
+    (SourceCopy10 token a cells lamports base head).copied_data.deref =
+      (TokenImage10 base token head (0#u8)).copied_data.deref := by rfl
+
+theorem vault_copy_bytes14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (cells : PoolCellBytes) (lamports : AspisRefine.BorrowFix1.PoolCellLamports)
+    (base : account_write.AccountCopyV1) (head : Array U8 64#usize) :
+    (VaultCopy10 token a cells lamports base head).copied_data.deref =
+      (TokenImage10 base token head (1#u8)).copied_data.deref := by rfl
+
 theorem settle_relative14
     (token vaultAuthority : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
     (unique : Function.Injective (fun i => (a i).key))
@@ -70,15 +82,7 @@ theorem settle_relative14
   have deltaCopy : vault.validate_exact_deposit_delta_v1 (TokenSlice10 a) (Plan14 token a)
       (SourceCopy10 token a cells lamports base (Head14 mint sourceAuthorityBytes)).copied_data.deref
       (VaultCopy10 token a cells lamports base (Head14 mint vaultAuthorityBytes)).copied_data.deref = .ok (.Ok ()) := by
-    have se : (SourceCopy10 token a cells lamports base (Head14 mint sourceAuthorityBytes)).copied_data.deref =
-        (TokenImage10 base token (Head14 mint sourceAuthorityBytes) (0#u8)).copied_data.deref := by
-      apply Slice.ext
-      rfl
-    have ve : (VaultCopy10 token a cells lamports base (Head14 mint vaultAuthorityBytes)).copied_data.deref =
-        (TokenImage10 base token (Head14 mint vaultAuthorityBytes) (1#u8)).copied_data.deref := by
-      apply Slice.ext
-      rfl
-    rw [se,ve]
+    rw [source_copy_bytes14,vault_copy_bytes14]
     exact delta
   unfold pair_forest.settle_deposit_transfer_v1
   rw [token_end10]
@@ -89,6 +93,8 @@ theorem settle_relative14
     core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms delta_relative14
+#print axioms source_copy_bytes14
+#print axioms vault_copy_bytes14
 #print axioms settle_relative14
 end AspisRefine.BorrowFix14
 end
