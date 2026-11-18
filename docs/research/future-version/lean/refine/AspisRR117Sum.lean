@@ -11,6 +11,9 @@ open AspisRR.VisitTrace PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 local instance : DecidableEq State := Classical.decEq State
 
+private theorem le_univ_sup {A : Type} [Fintype A] (f : A → Nat) (a : A) :
+    f a ≤ Finset.univ.sup f := Finset.le_sup (Finset.mem_univ a)
+
 /-- Deterministic finite horizon, from the finite branching of the existing
 trace. It is not a bound on adversary work or on first reads. -/
 def horizon {O : Type} : Trace SRun O → Nat
@@ -31,8 +34,7 @@ theorem length_le_horizon {O : Type} (H : Bytes → State) (T : Trace SRun O) :
     | ask origin a next ih =>
       intro log calls
       have mx : horizon (next (H a)) ≤ Finset.univ.sup (fun v => horizon (next v)) :=
-        Finset.le_sup (s := (Finset.univ : Finset State))
-          (f := fun v : State => horizon (next v)) (Finset.mem_univ (α := State) (H a))
+        le_univ_sup (fun v => horizon (next v)) (H a)
       simp only [Round72.cuts,List.length_cons,horizon]
       exact Nat.add_le_add_right ((ih (H a) _ _).trans mx) 1
   exact bound [] []
