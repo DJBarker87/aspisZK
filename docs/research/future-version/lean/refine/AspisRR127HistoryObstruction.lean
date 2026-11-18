@@ -8,6 +8,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AspisV8R19.HiddenHistoryObstruction
 open MemoizedProgramLaw OracleResampling AspisV8PairedCommitment
+attribute [local instance] Classical.propDecidable
 
 abbrev Address := Bool ⊕ (Bool × Bool)
 def leaf : Address := .inl false
@@ -42,12 +43,17 @@ table. Hence they are fresh against earlier honest AND adversarial reads. -/
 theorem all_reads_fresh (H : Address → Bool) :
     ((eval H program).1.map Prod.fst).Nodup := by
   rw [exact_coverage]
-  cases hv : H leaf <;> simp [dependent,hv,baseline,leaf,parent]
+  cases hv : H leaf <;> simp only [dependent,hv,Bool.false_eq_true,
+    if_false,if_true] <;> simp [baseline,leaf,parent]
 
 theorem no_adversarial_parent (H : Address → Bool) (a : Address)
     (ha : a ∈ dependent H) : a ≠ baseline := by
-  cases hv : H leaf <;> simp [dependent,hv] at ha <;>
-    simp_all [parent,baseline]
+  cases hv : H leaf
+  · simp [dependent,hv] at ha
+    rcases ha with rfl | rfl <;> simp [parent,baseline]
+  · simp [dependent,hv] at ha
+    subst a
+    simp [parent,baseline]
 
 /-- No adversarial answer is resampled by changing any honest coordinate. -/
 theorem baseline_retained (H : Address → Bool) (v x : Bool) :
