@@ -67,8 +67,8 @@ theorem rows_bound (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Ex
 
 theorem leaf_length (p : Parsed) (kind pos : Nat) :
     (leaf p kind pos).length ≤ verifierMaxBytes := by
-  unfold leaf BinMerkle32Leaf.leafInput
-  split <;> try split <;>
+  simp only [leaf,BinMerkle32Leaf.leafInput]
+  split <;> (try split) <;>
     simp only [List.length_cons,List.length_append,List.length_take,slice,List.length_drop] <;>
     unfold verifierMaxBytes <;> omega
 
@@ -97,16 +97,25 @@ theorem level_bound (H : Bytes → State) (fuel : Nat) (live : Live) (nodes : By
     cases live with
     | nil => exact bound_done H _
     | cons iv rest =>
-      unfold runLevel
-      split
-      · apply bound_ask
-        · rw [BinMerkle32Path.nodeInput_length]; unfold verifierMaxBytes; omega
-        · intro d; exact bound_bind H _ _ (ih _ _) (fun _ => bound_done H _)
-      · split
+      cases rest with
+      | nil =>
+        simp only [runLevel]
+        split
         · exact bound_done H _
         · apply bound_ask
           · rw [BinMerkle32Path.nodeInput_length]; unfold verifierMaxBytes; omega
           · intro d; exact bound_bind H _ _ (ih _ _) (fun _ => bound_done H _)
+      | cons j tail =>
+        simp only [runLevel]
+        split
+        · apply bound_ask
+          · rw [BinMerkle32Path.nodeInput_length]; unfold verifierMaxBytes; omega
+          · intro d; exact bound_bind H _ _ (ih _ _) (fun _ => bound_done H _)
+        · split
+          · exact bound_done H _
+          · apply bound_ask
+            · rw [BinMerkle32Path.nodeInput_length]; unfold verifierMaxBytes; omega
+            · intro d; exact bound_bind H _ _ (ih _ _) (fun _ => bound_done H _)
 
 theorem levels_bound (H : Bytes → State) (n : Nat) (live : Live) (nodes : Bytes) :
     ReadBound H (runLevels n live nodes) := by
@@ -128,7 +137,7 @@ theorem inPlace_bound (H : Bytes → State) (n : Nat) (root : State) (live : Liv
 
 theorem tail_bound (H : Bytes → State) (n cap start : Nat) (p : Parsed) (kind : Nat) (live : Live) :
     ReadBound H (tailB n cap start p kind live) := by
-  unfold tailB
+  simp only [tailB]
   split
   · split
     · exact inPlace_bound H _ _ _ _
@@ -189,7 +198,7 @@ theorem compression_sum_bound (reads : List (Bytes × State))
   | cons av rest ih =>
     have head := lengths av (by simp)
     have blocks : Round132.compressionCalls av.1.length ≤ verifierMaxBlocks := by
-      unfold Round132.compressionCalls verifierMaxBlocks verifierMaxBytes at *
+      simp only [verifierMaxBlocks,verifierMaxBytes,Round132.compressionCalls] at *
       omega
     have tail := ih (fun a ha => lengths a (by simp [ha]))
     simp only [List.map_cons,List.sum_cons,List.length_cons]
