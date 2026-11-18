@@ -166,10 +166,11 @@ theorem joint_premises7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Inje
   have state := stage_vault7 ks h
   have failed : PhysicalTransaction (ks 0) (ks 1) (ks 2) (failure7 ks infos) [] := by
     have data : (states7 ks 4 (ks 2)).copied_data = (states7 ks 3 (ks 2)).copied_data := by
-      dsimp only [states7]; simp only [state]
+      dsimp [states7] at *
     exact ⟨⟨data,rfl⟩,fun _ => data,by simp [failure7]⟩
   refine ⟨?_,?_,?_,?_,rfl,?_,?_⟩
-  · dsimp only [states7]; simp only [state]; exact (token_byte_amount3 _ _ _).1.2.1
+  · change (stage7 ks 1#u8 3#u8 0#u8 2#u64 (ks 2)).copied_data.deref.val.length = 165
+    rw [state]; exact (token_byte_amount3 _ _ _).1.2.1
   · exact ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
   · exact .cons (roots_physical7 ks h infos 0) (.cons (roots_physical7 ks h infos 1)
       (.cons (roots_physical7 ks h infos 2) (.cons failed (.cons
