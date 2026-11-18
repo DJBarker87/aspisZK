@@ -15,7 +15,7 @@ def Functional13 {A B : Type} (sites : List (A × B)) : Prop :=
 
 theorem functional_pair13 {A B : Type} (x y : A) (u v : B) :
     Functional13 [(x,u),(y,v)] ↔ (x = y → u = v) := by
-  simp only [Functional13,List.mem_cons,List.mem_nil,or_false]
+  simp only [Functional13,List.mem_cons,List.not_mem_nil,or_false]
   constructor
   · intro h e
     exact h (x,u) (y,v) (Or.inl rfl) (Or.inr rfl) e
@@ -85,11 +85,11 @@ theorem load_assignments_iff13
   · intro different
     refine ⟨?_,?_,?_,?_⟩
     · intro x y hx hy eq
-      simp only [List.mem_cons,List.mem_nil,or_false] at hx hy
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at hx hy
       rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
         first | rfl | exact False.elim (infoDifferent eq) | exact False.elim (infoDifferent eq.symm)
     · intro x y hx hy eq
-      simp only [List.mem_cons,List.mem_nil,or_false] at hx hy
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at hx hy
       rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
         first | rfl | exact False.elim (different eq) | exact False.elim (different eq.symm)
     · intro x y hx hy _
