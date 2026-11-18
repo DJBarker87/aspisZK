@@ -143,3 +143,6 @@ Out of scope: proving the closed computation goals (POOL-HASH); proving any Laye
 Next deliverable: instantiate the exact master boundary on the same carried-cell tuple, finish the lane/page codec-to-SDK composition, and compile load, selection, plan, settlement, writes, handler and the whole antecedent in that order. The independent write helper can then be applied to the actual emitted inputs/header.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](BORROW-FIX-ROUND12-20261118-evidence/LANDING.json).
