@@ -6,6 +6,7 @@ namespace AspisRR.Round158
 open FS FS2 AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
 open AspisRR.Repaired AspisRR.Operational AspisRR.VisitTrace
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRefine OraclePortStoredExperimentC4 Round154
@@ -33,6 +34,16 @@ theorem other_charged_intervals (D : LiteralByteProtocol.Decoder) :
     (0 ≤ mass (T D) (Round56.Reuse D) ∧ mass (T D) (Round56.Reuse D) ≤ 1) :=
   ⟨⟨mass_nonnegative _ _,Toy.mass_le_one _ _⟩,
     ⟨mass_nonnegative _ _,Toy.mass_le_one _ _⟩,⟨mass_nonnegative _ _,Toy.mass_le_one _ _⟩⟩
+
+theorem acceptance_mass_eq (D : LiteralByteProtocol.Decoder) (coins : HonestIdeal.Coins) :
+    mass (T D) (fun z => z.2.1.2 = true) = mass (T D) (reused (T D) coins) := by
+  unfold mass
+  apply OracleProgramLawExt.lazyMean_eq_of_eval
+  intro H
+  rw [Round104.materialize_eval]
+  have eq := reused_iff_accepts D H coins
+  rw [← run_projection] at eq
+  simp only [eq]
 
 theorem fresh_mass (D : LiteralByteProtocol.Decoder) :
     lazyMean (erase (T D)) emptyTable
@@ -105,6 +116,7 @@ theorem real_shaped_satisfier (D : LiteralByteProtocol.Decoder) (coins : HonestI
 #print axioms same_statement_replay
 #print axioms mass_nonnegative
 #print axioms other_charged_intervals
+#print axioms acceptance_mass_eq
 #print axioms fresh_mass
 #print axioms campaign_satisfier
 #print axioms END_instantiated
