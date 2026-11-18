@@ -50,8 +50,14 @@ theorem off_bad_view (S : I → Prop) (H : I → A) (u : Nat → A)
   have fd := fresh_D S H u (Round146.emptyCode p) (fun _ => none)
     (Round139.cache (eval H pre).1) (fun _ => none) 0
   have oracle := prefix_oracle S H u pre p (fun h => safe (Or.inr h))
-  simpa only [Round146.freshGame,Round146.Core.freshGame,fd,oracle,freshView] using
-    (rfl : freshView S H u pre p post = freshView S H u pre p post)
+  simp only [Round146.freshGame,Round146.Core.freshGame,fd]
+  change (eval H pre,run S H u p,eval
+    (fun i => if Round139.cache (eval H pre).1 i = none then
+      complete (Round139.freshCache S (run S H u p).1) H i
+      else (Round139.cache (eval H pre).1 i).getD (H i))
+    (post (run S H u p).2 (eval H pre).2)) = _
+  rw [oracle]
+  rfl
 
 /-- Corrected event-generic bound. The original first-touch cover is retained;
 the extra event cover is evaluated on the full fresh-cache view. No mass
@@ -103,7 +109,7 @@ theorem actual_event_bound
       have base : H (e.symm q).1 = q.2.1 := by
         have b := baseline (e.symm q).1 (e.symm q).2
         simpa only [Prod.mk.eta,Equiv.apply_symm_apply] using b.symm
-      rcases first with same | hit | alias
+      rcases first with same | hit | ha
       · obtain ⟨i,a,hi,j,hj,hm⟩ := eventCover (e.symm q).1 (e.symm q).2 (by
           simpa only [Prod.mk.eta,Equiv.apply_symm_apply,base] using he)
         refine ⟨na,i,a,?_,j,hj,hm⟩
@@ -112,7 +118,7 @@ theorem actual_event_bound
         obtain ⟨j,hj,hm⟩ := mapCarrier (e.symm q).1 (e.symm q).2 i (by
           simpa only [Prod.mk.eta,Equiv.apply_symm_apply,base] using hh)
         exact ⟨na,i,a,hi,j,hj,hm⟩
-      · exact False.elim (na alias)
+      · exact False.elim (na ha)
     unfold Round146.score Round146.Core.score
     simp only [bad,ite_false,add_zero]
     by_cases he : E (Round146.cachedGame S q.2.1 (Round141.extend default q.2.2) pre (p q.1) post)
