@@ -6,7 +6,7 @@ namespace AspisRR.Round98
 open FS FS2 FS2.Duplex AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
-open AspisRR.Repaired AspisRR.VisitTrace Round77
+open AspisRR.Repaired AspisRR.VisitTrace Round77 Round51
 open PVSim.Round23 PVSim.Round23.Provenance
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
 attribute [local instance] Classical.propDecidable
