@@ -51,7 +51,7 @@ theorem earliest_attachment (H : Bytes → State) (x0 : Public) (iv : State)
         i ∈ Round75.family H T ∧ (Round75.family H T).card ≤ Q_H + Q_S + 1 ∧
         ((Round75.paid H T)[i]? = some f ∨
           (i = (Round75.paid H T).length ∧ f.origin = .verifier ∧ f.beforeCalls = z.2.2.2)) ∧
-        selectOwner (f.beforeCalls.map Round57.invocationData) (committedRoot p kind) = some s ∧
+        Round96.selectOwner (f.beforeCalls.map Round57.invocationData) (committedRoot p kind) = some s ∧
         (∃ w, f.beforeCalls[s.1]? = some w ∧
           Round56.Instance w s.2.1 s.2.2 (committedRoot p kind)) ∧
         Round69.openedPositions f.beforeCalls f.beforeCalls.length s.2.1 =
