@@ -37,7 +37,7 @@ theorem unique_eight14 (a : Fin 8 → solana_account_info.AccountInfo)
     processor.account_key_or_zero,EntrySlice10,Slice.len,Slice.index_usize,ctor]
   unfold processor.keys_repeat processor.keys_repeat_loop
   repeat (rw [loop]; simp [processor.keys_repeat_loop.body,eqRow,
-    unique.eq_iff,Array.index_usize,Array.make_val,w0,w1,w2,w3,w4,w5,w6,w7,w8,w9])
+    unique.eq_iff,lift,bind_tc_eq,Array.index_usize,Array.make_val,w0,w1,w2,w3,w4,w5,w6,w7,w8,w9])
 
 #print axioms unique_eight14
 end AspisRefine.BorrowFix14
