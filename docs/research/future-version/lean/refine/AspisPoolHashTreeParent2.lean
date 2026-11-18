@@ -17,6 +17,14 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1
   · exact hy x (List.mem_of_mem_take hm)
   · exact hx x (List.mem_of_mem_drop hm)
 
+theorem small_sub (x y : Usize) (h : y.val ≤ x.val) :
+    (Usize.wrapping_sub x y).val = x.val - y.val := by
+  rw [Usize.wrapping_sub_val_eq]
+  have hy : y.val < UScalar.size .Usize := by simpa only [UScalar.size] using y.hBounds
+  have hx : x.val < UScalar.size .Usize := by simpa only [UScalar.size] using x.hBounds
+  have he : x.val + (UScalar.size .Usize - y.val) = (x.val - y.val) + UScalar.size .Usize := by omega
+  rw [he,Nat.add_mod_right,Nat.mod_eq_of_lt (by omega)]
+
 @[step] theorem permutation_step (s : State) (hc : CanonicalWords11 s) :
     aspis_statement.poseidon2.permute_optimized_untraced s ⦃ CanonicalWords11 ⦄ :=
   permutation_spec s hc
@@ -32,6 +40,9 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1
   have tweak : Canon aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK := by
     unfold aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK
     decide
+  have sub : (Usize.wrapping_sub 16#usize 1#usize).val = 15 := by
+    rw [small_sub _ _ (by scalar_tac)]
+    scalar_tac
   unfold aspis_statement.poseidon2.merkle_node_compress_v3
   unfold aspis_statement.poseidon2.DIGEST_ELEMS aspis_statement.poseidon2.POSEIDON2_WIDTH
   step*
@@ -39,10 +50,11 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.PoolHash1
     | (change ∀ x ∈ _, Canon x
        rw [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post]
        exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr)
-    | (simp_all only [Usize.wrapping_sub_val_eq, UScalar.ofNatCore_val_eq]; scalar_tac)
+    | (scalar_tac)
     | (intro x hx
-       simp only [Array.make,List.mem_cons,List.mem_singleton] at hx
-       rcases hx with h | h | h | h | h | h | h | h <;> subst x <;> assumption)
+       change x ∈ [m2,m3,m4,m5,m6,m7,m8,m9] at hx
+       simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
+       rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption)
 
  theorem tree_parent_success : TreeParentGoal12 := by
   intro left right hl hr
