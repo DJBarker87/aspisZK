@@ -13,7 +13,7 @@ open aspis_statement.pool_v1.incremental_merkle
     append_one_core_v1_loop.body (0#u64) empty frontier leaf (0#usize) =
       .ok (.done (frontier,leaf,0#usize)) := by
   have bit : (U64.wrapping_shr (0#u64) (UScalar.cast .U32 (0#usize)) &&& (1#u64)) = 0#u64 := by
-    bvify
+    bvify 64
     simp
   unfold append_one_core_v1_loop.body aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
   simp only [show (0#usize) < 20#usize from by decide,ite_true,lift,bind_ok,bit,
@@ -48,7 +48,7 @@ open aspis_statement.pool_v1.incremental_merkle
   subst capacity
   obtain ⟨r,hr,root,rfl,canon⟩ := spec_result (reconstruct3
     ⟨1#u64,Array.repeat 8#usize (0#u32),Aeneas.Std.Array.set frontier (0#usize) leaf⟩ empty (0#usize)
-    (by decide) (by scalar_tac) hc he)
+    (by scalar_tac) (by scalar_tac) hc he)
   obtain ⟨location,loc,props⟩ := root_location_success (1#u64)
   refine ⟨root,_,?_,canon,hc,hr⟩
   unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
