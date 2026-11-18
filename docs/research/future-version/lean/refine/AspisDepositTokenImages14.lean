@@ -62,7 +62,33 @@ theorem zero_slice14 (n : Nat) (h : n ≤ Usize.max) :
   have scan := zero_scan14 (ZeroSlice14 n h) (by simp [ZeroSlice14]) (0#usize) (by simp)
   simp [vault.require_zero,scan]
 
+theorem coption_pubkey_zero14 :
+    vault.parse_coption_pubkey (ZeroSlice14 36 (by scalar_tac)) = .ok (.Ok none) := by
+  have zero := zero_slice14 32 (by scalar_tac)
+  simp [vault.parse_coption_pubkey,ZeroSlice14,Slice.len,Slice.index_usize,
+    core.slice.index.Slice.index,core.slice.index.SliceIndexRangeToUsizeSlice,
+    core.slice.index.SliceIndexRangeToUsizeSlice.index,
+    core.slice.index.SliceIndexRangeFromUsizeSlice,
+    core.slice.index.SliceIndexRangeFromUsizeSlice.index,
+    vault.token_array,core.array.TryFromArrayCopySlice.try_from,core.result.Result.map_err,
+    core.result.Result.Insts.CoreOpsTry.branch,core.num.U32.from_le_bytes,
+    List.slice,zero,bind_tc_eq,lift] at *
+
+theorem coption_u64_zero14 :
+    vault.parse_coption_u64 (ZeroSlice14 12 (by scalar_tac)) = .ok (.Ok none) := by
+  have zero := zero_slice14 8 (by scalar_tac)
+  simp [vault.parse_coption_u64,ZeroSlice14,Slice.len,Slice.index_usize,
+    core.slice.index.Slice.index,core.slice.index.SliceIndexRangeToUsizeSlice,
+    core.slice.index.SliceIndexRangeToUsizeSlice.index,
+    core.slice.index.SliceIndexRangeFromUsizeSlice,
+    core.slice.index.SliceIndexRangeFromUsizeSlice.index,
+    vault.token_array,core.array.TryFromArrayCopySlice.try_from,core.result.Result.map_err,
+    core.result.Result.Insts.CoreOpsTry.branch,core.num.U32.from_le_bytes,
+    List.slice,zero,bind_tc_eq,lift] at *
+
 #print axioms zero_scan14
 #print axioms zero_slice14
+#print axioms coption_pubkey_zero14
+#print axioms coption_u64_zero14
 end AspisRefine.BorrowFix14
 end
