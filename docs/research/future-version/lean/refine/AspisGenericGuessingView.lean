@@ -1,4 +1,5 @@
 import AspisGenericAdaptiveGuessing
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! Independent-view and transported-view corollaries. All carriers generic. -/
 set_option autoImplicit false
@@ -108,10 +109,13 @@ theorem transported_adaptive_guessing {I A O V : Type}
     mean (fun v => lazyMean (p v) (t v) (fun r =>
       if hits (choose r.2) v W = true then (1:ℚ) else 0)) ≤
       (W:ℚ)*B/(Fintype.card V-(W:ℚ)) := by
-  rw [VectorHiddenHistoryTransport B D p t baseline base control coverage]
+  rw [VectorHiddenHistoryTransport B D p t baseline base control coverage
+    (fun o v => if hits (choose o) v W = true then (1:ℚ) else 0)]
   apply mean_bound
   intro v
-  rw [← vector_uniform_product,mean_public_comm]
+  rw [← vector_uniform_product]
+  rw [mean_public_comm (p v) (t v)
+    (fun w o => if hits (choose o) w W = true then (1:ℚ) else 0)]
   exact lazy_public_bound (p v) (t v) _ _ (fun o => adaptive_guessing B W (choose o) budget)
 
 /-- 256-bit alphabet instance, still generic and unrelated to a protocol type. -/
