@@ -1445,3 +1445,14 @@ and unrelated RR145 files. The corrected Lean dependency closure did not
 change, so no unchanged compile was repeated.
 
 Status: target not yet established.
+
+Round-6 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+at `a9ce8c82ee0` against `bebf747e077` exited **0** (tool wall 0.62 s).
+[LANDING.json](BORROW-FIX-ROUND6-20261118-evidence/LANDING.json) records exact
+revisions, tool hash and observed output summary. Four of four added Lean
+sources have exact-source clean X21 receipts, including the two retained
+historical sources; that count does not validate their superseded statement.
+No unsound construct, raised limit, oversized blob, attribution or successful
+incomplete-proof entry was found. The only modified pre-round file is this
+requested append. Subsequent changes are evidence/record only; no compile or
+landing review was repeated. No suspension is lifted.
