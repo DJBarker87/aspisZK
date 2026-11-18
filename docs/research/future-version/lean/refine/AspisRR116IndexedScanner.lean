@@ -6,6 +6,7 @@ namespace AspisRR.Round116
 open FS FS2 FS2.Duplex AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
 open AspisRR.VisitTrace PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 
@@ -16,7 +17,7 @@ private theorem map_mass {O R : Type} (p : Program Bytes State O)
   induction p generalizing t with
   | done o => rfl
   | ask a next ih =>
-    simp only [bind,lazyMean]
+    simp only [AspisV8R19.OracleProgramOps.bind,lazyMean]
     cases hit : t a with
     | none => simp only [hit]; exact mean_congr (fun v => ih v _)
     | some v => simp only [hit]; exact ih v _
@@ -61,7 +62,7 @@ theorem indexed_scanner_bound {O : Type} (iv : State) (Q : Nat)
       lazyMean (weightAt j T log past) t (fun r => r.2) := by
   induction T generalizing j log past t with
   | done o =>
-    simp only [scanAt,weightAt,Round105.prefixProgram,bind,lazyMean,Bool.false_eq_true,ite_false,le_refl]
+    simp only [scanAt,weightAt,Round105.prefixProgram,AspisV8R19.OracleProgramOps.bind,lazyMean,Bool.false_eq_true,ite_false,le_refl]
   | visit x h call next ih =>
     exact ih j log (past ++ [(x,h,call)]) t table cached
   | ask origin a next ih =>
@@ -71,7 +72,7 @@ theorem indexed_scanner_bound {O : Type} (iv : State) (Q : Nat)
       cases chosen : Round110.selector f with
       | none =>
         simp only [scanAt,show Round110.selector ⟨origin,a,log,past⟩ = none from chosen,
-          weightAt,Round105.prefixProgram,bind,lazyMean,weight,chosen,
+          weightAt,Round105.prefixProgram,AspisV8R19.OracleProgramOps.bind,lazyMean,weight,chosen,
           Bool.false_eq_true,ite_false,le_refl]
       | some s =>
         have eligible := Round110.selector_spec f s chosen
@@ -90,10 +91,12 @@ theorem indexed_scanner_bound {O : Type} (iv : State) (Q : Nat)
           rw [Round104.materialize_eval]
           rfl
         simp only [scanAt,show Round110.selector ⟨origin,a,log,past⟩ = some s from chosen,
-          map_mass,decide_eq_true_eq]
+          ]
+        rw [map_mass]
+        simp only [decide_eq_true_eq]
         rw [← table,scoreEq]
         apply le_trans bound
-        simp only [weightAt,Round105.prefixProgram,bind,lazyMean,weight,chosen]
+        simp only [weightAt,Round105.prefixProgram,AspisV8R19.OracleProgramOps.bind,lazyMean,weight,chosen]
         by_cases gate : EarliestEligible f s ∧ Round115.OriginGate origin <;>
           simp only [gate,ite_true,ite_false,one_mul,zero_mul,zero_div,le_refl]
     | succ j =>
