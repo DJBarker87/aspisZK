@@ -149,7 +149,7 @@ theorem suffix_oracle (m : Nat → Mode) (S : I → Prop) (H : I → A)
       else (D i).getD (H i) := by
   rw [hop12_point m S H D u p na np]
   by_cases hd : D i = none
-  · simp only [hd,ite_true,replay_overlay,Option.or_none]
+  · simp only [hd,ite_true,complete,replay_overlay,Option.or_none]
     exact congrFun (full_log_completion m S H D u p) i
   · have untouched := prefix_untouched m S H D u p (fun _ => none) 0 (by simp) np
     have absent : ∀ a, (i,a) ∉ (fresh m S H D u p (fun _ => none) 0).1 :=
