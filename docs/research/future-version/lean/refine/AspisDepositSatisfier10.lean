@@ -1,0 +1,125 @@
+import AspisDepositWire10
+
+/-! Relative one-execution hypothesis witness. The emitted handler-success
+equation is deliberately not a theorem. Supplied infos carry the handles;
+no Rc/RefCell inhabitant or SDK success is fabricated. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRefine.BorrowFix10
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
+open AspisRefine.BorrowFix1 AspisRefine.BorrowFix2 AspisRefine.BorrowFix3
+open AspisRefine.Pool.VaultCons AspisRefine.BorrowFix6Corrected
+attribute [local instance] Classical.propDecidable
+
+abbrev Snapshot10 := pair_forest.DepositInputsV1 × history.RootPageHeaderV1 ×
+  vault.LegacyDepositTransferPlanV1 × history.RootPageAppendOneV1
+
+def SnapshotExists10 (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo) : Prop :=
+  ∃ s : Snapshot10, SourceSites10 pool a OneData10 s.1 s.2.1 s.2.2.1 s.2.2.2
+
+/-- Total witness data. When successful source snapshots exist they are used;
+otherwise this is the same real-width one-unit trace shape. The remaining
+handler-success equation, if discharged, selects the actual source branch. -/
+def Chosen10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) :
+    solana_instruction.Instruction × Array U8 768#usize × history.RootPageAppendOneV1 :=
+  if h : SnapshotExists10 pool a then
+    let s := Classical.choose h
+    (s.2.2.1.instruction,s.1.next_lane_image,s.2.2.2)
+  else
+    (transferOne2 token (a 4).key (a 3).key (a 6).key (a 5).key,lane,
+      ⟨128#usize,160#usize,pageRoot,56#usize,58#usize,Array.make 2#usize [3#u8,0#u8]⟩)
+
+theorem chosen_sites10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize)
+    (inputs : pair_forest.DepositInputsV1) (header : history.RootPageHeaderV1)
+    (plan : vault.LegacyDepositTransferPlanV1) (append : history.RootPageAppendOneV1)
+    (source : SourceSites10 pool a OneData10 inputs header plan append) :
+    Chosen10 pool token a lane pageRoot = (plan.instruction,inputs.next_lane_image,append) := by
+  have hExists : SnapshotExists10 pool a := ⟨(inputs,header,plan,append),source⟩
+  unfold Chosen10
+  rw [dif_pos hExists]
+  have selected := Classical.choose_spec hExists
+  obtain ⟨si,sh,sp,sa⟩ := source_sites_unique10 pool a OneData10 _ inputs _ header _ plan _ append selected source
+  simp only [si,sp,sa]
+
+theorem chosen_wire10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key))
+    (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize)
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (metaRow : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token) :
+    (Chosen10 pool token a lane pageRoot).1.program_id = token ∧
+    instructionOp3 ((Chosen10 pool token a lane pageRoot).1,[]) = some (.transfer (a 4).key (a 6).key 1) := by
+  unfold Chosen10
+  split
+  next hExists =>
+    have selected := Classical.choose_spec hExists
+    exact plan_wire_one10 pool token a unique _ _ eqRow metaRow tokenId
+      (loaded_amount10 pool a _ selected.1) selected.2.2.1
+  next absent => exact ⟨rfl,transfer_one_decodes2 token (a 4).key (a 3).key (a 6).key (a 5).key⟩
+
+/-- Entry instruction values are explicit terms in the supplied metadata. -/
+def EntryInstruction10 (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo) :
+    solana_instruction.Instruction :=
+  { program_id := pool
+    accounts := ⟨Array.to_slice (Array.make 8#usize
+      [⟨(a 0).key,(a 0).is_signer,(a 0).is_writable⟩,
+       ⟨(a 1).key,(a 1).is_signer,(a 1).is_writable⟩,
+       ⟨(a 2).key,(a 2).is_signer,(a 2).is_writable⟩,
+       ⟨(a 3).key,(a 3).is_signer,(a 3).is_writable⟩,
+       ⟨(a 4).key,(a 4).is_signer,(a 4).is_writable⟩,
+       ⟨(a 5).key,(a 5).is_signer,(a 5).is_writable⟩,
+       ⟨(a 6).key,(a 6).is_signer,(a 6).is_writable⟩,
+       ⟨(a 7).key,(a 7).is_signer,(a 7).is_writable⟩])⟩
+    data := ⟨OneData10⟩ }
+
+def PutData10 (base : account_write.AccountCopyV1) (bytes : Slice U8) : account_write.AccountCopyV1 :=
+  {base with copied_data := ⟨bytes⟩}
+
+theorem amount_from_data10 (base tokenBase : account_write.AccountCopyV1)
+    (token : solana_pubkey.Pubkey) (headBytes : Array U8 64#usize) (n : U8)
+    (same : base.copied_data.deref = (TokenImage10 tokenBase token headBytes n).copied_data.deref) :
+    vaultAmount1 base = some n.val := by
+  have observed := (token_image_amount10 tokenBase token headBytes n).2
+  simpa only [vaultAmount1,same] using observed
+
+theorem entry_read10 (a : Fin 8 → solana_account_info.AccountInfo)
+    (unique : Function.Injective (fun i => (a i).key))
+    (cells : PoolCellBytes) (lamports : PoolCellLamports) (base : account_write.AccountCopyV1)
+    (carried : AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cells)
+    (j : Fin 8) (guard release bytes)
+    (borrow : solana_account_info.AccountInfo.try_borrow_data (a j) = .ok (.Ok guard,release))
+    (read : core.cell.Ref.Insts.CoreOpsDerefDeref.deref guard = .ok bytes) :
+    (EntryState10 a cells lamports base (a j).key).copied_data.deref = bytes := by
+  rw [entry_state_at10 a unique cells lamports base j]
+  have same := carried (a j) guard release bytes borrow read
+  simpa [InfoCopy10,alloc.vec.Vec.deref,alloc.vec.Vec.val] using same.symm
+
+theorem transfer_one_observations10 (token src dst : solana_pubkey.Pubkey) (different : src ≠ dst)
+    (b c : PhysicalAccountState)
+    (beforeSource : vaultAmount1 (b src) = some 1) (beforeVault : vaultAmount1 (b dst) = some 0)
+    (afterSource : vaultAmount1 (c src) = some 0) (afterVault : vaultAmount1 (c dst) = some 1)
+    (frame : ∀ key, key ≠ src → key ≠ dst → c key = b key) :
+    ∀ key, NonNative3 token (b key) → RawEffect3 (.transfer src dst 1) key (b key) (c key) := by
+  intro key domain
+  by_cases hs : key = src
+  · subst key
+    refine ⟨1,beforeSource,by norm_num,0,afterSource,by norm_num,?_,?_⟩
+    · simp [movement3,different,Ne.symm different]
+    · simp [movement3,different,Ne.symm different]
+  · by_cases hd : key = dst
+    · subst key
+      refine ⟨0,beforeVault,by norm_num,1,afterVault,by norm_num,?_,?_⟩
+      · simp [movement3,different,Ne.symm different]
+      · simp [movement3,different,Ne.symm different]
+    · rw [frame key hs hd]
+      exact unchanged_transfer10 token src dst key 1 different hs hd (b key) domain
+
+#print axioms chosen_sites10
+#print axioms chosen_wire10
+#print axioms amount_from_data10
+#print axioms entry_read10
+#print axioms transfer_one_observations10
+end AspisRefine.BorrowFix10
+end
