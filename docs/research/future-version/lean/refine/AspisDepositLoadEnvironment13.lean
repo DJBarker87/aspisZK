@@ -93,6 +93,7 @@ theorem request_wire13 : RequestBytes12 ZeroDigest11 ZeroDigest11 (1#u32) = .ok 
     simp only [AspisRefine.Pool.digestEncoderBytes,AspisRefine.Pool.digestPut,Array.from_val]
     simp [AspisRefine.Pool.digestAt,ZeroDigest11,Array.repeat,
       core.num.U32.to_le_bytes,BitVec.toLEBytes,List.setSlice!]
+    decide
   have amount : core.num.U32.to_le_bytes (1#u32) = RequestAmount10 := by
     apply Aeneas.Std.Array.ext
     simp [core.num.U32.to_le_bytes,RequestAmount10,BitVec.toLEBytes]
