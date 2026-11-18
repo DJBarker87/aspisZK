@@ -1,0 +1,346 @@
+[
+  {
+    "theorem": "AspisRR.Round86.wellformed_completed",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86CompletedRoots.lean",
+    "line": 46,
+    "full_statement": "theorem wellformed_completed (x : Public) (h : History) (r : SRun)\n    (good : WellFormedTree x h r) : CompletedRootsBody x h r",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.h2_corrected_iff",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86CompletedRoots.lean",
+    "line": 50,
+    "full_statement": "theorem h2_corrected_iff {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun)) :\n    HonestCodeWellFormed2' code \u2194 Round50.HonestCodeWellFormed code",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.old_h2_to_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86CompletedRoots.lean",
+    "line": 58,
+    "full_statement": "theorem old_h2_to_corrected {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (old : Round54.HonestCodeWellFormed2 code) : HonestCodeWellFormed2' code",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.completed_violator",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86CompletedRoots.lean",
+    "line": 68,
+    "full_statement": "theorem completed_violator (x : Public) (h : History) (id : CommitmentId) (root : State) :\n    \u00ac CompletedRootsBody x h (badCompletion id root)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.first_leaf_own_tree_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86CompletedRoots.lean",
+    "line": 85,
+    "full_statement": "theorem first_leaf_own_tree_corrected {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (good : HonestRunsClassified' code) (seed : Seed) (x : Public) (h : History)\n    (H : Bytes \u2192 State) (i : Nat) (t : Tree) (target : Leaf) (v : State)\n    (width : SourceLeaf t target)\n    (read : (eval (complete h.table H) (code seed x h)).1[i]? = some (target.address,v)) :\n    let r := (eval (complete h.table H) (code seed x h)).2.privateRun\n    \u2203 (ownTree : Tree) (ownLeaf : Leaf) (n : Nat) (b : TreeBuild n) (done : Nat),\n      SourceLeaf ownTree ownLeaf \u2227 target.address = ownLeaf.address \u2227 v = ownLeaf.label \u2227\n      Round49.Saved r ownTree ownLeaf \u2227 b.root = ownLeaf.root \u2227\n      b.valid x h r ownLeaf.instanceId ownTree ownLeaf.root 0 \u2227 b.event < done \u2227\n      r.eventAt done = some (.treeBuilt ownLeaf.instanceId ownTree n b.event ownLeaf.root) \u2227\n      \u2203 j, (j,ownLeaf) \u2208 b.leaves",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.old_h3_to_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 21,
+    "full_statement": "theorem old_h3_to_corrected {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (old : Round68.HonestCodeWellFormed3 code) : HonestCodeWellFormed3' code",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.old_h4_to_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 26,
+    "full_statement": "theorem old_h4_to_corrected {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (old : Round77.HonestCodeWellFormed4 code) : HonestCodeWellFormed4' code",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.old_classified_to_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 31,
+    "full_statement": "theorem old_classified_to_corrected {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (old : Round84.HonestRunsClassified code) : HonestRunsClassified' code",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.observer_code_wellformed_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 36,
+    "full_statement": "theorem observer_code_wellformed_corrected (l : Leaf) :\n    HonestCodeWellFormed2' (Round67.observerCode l)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.empty_h3_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 40,
+    "full_statement": "theorem empty_h3_corrected : HonestCodeWellFormed3' Round49.emptyCode",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.old_honest_allows_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 43,
+    "full_statement": "theorem old_honest_allows_corrected (s : State) :\n    HonestCodeWellFormed3' (Round76.unprefixedCode s)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.chained_satisfier_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 47,
+    "full_statement": "theorem chained_satisfier_corrected (c1 : State) (payload : Nat \u2192 Bytes) :\n    HonestCodeWellFormed4' (Round77.chainedCode c1 payload)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.unprefixed_violator_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 51,
+    "full_statement": "theorem unprefixed_violator_corrected (x : Public) (s : State) :\n    \u00ac HonestCodeWellFormed4' (Round76.unprefixedCode s)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.independence_diagnostic_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 58,
+    "full_statement": "theorem independence_diagnostic_corrected :\n    HonestCodeWellFormed4' Round49.emptyCode \u2227\n      \u00ac Round80.SamplerProverIndependent (id : Bool \u2192 Bool) id",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.opening_honest_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 64,
+    "full_statement": "theorem opening_honest_corrected (l : Leaf) :\n    HonestCodeWellFormed4' (Round81.openingCode l)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.ghost_not_h4_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 68,
+    "full_statement": "theorem ghost_not_h4_corrected (x : Public) (l : Leaf) :\n    \u00ac HonestCodeWellFormed4' (Round82.ghostCode l)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.classification_alone_insufficient_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 80,
+    "full_statement": "theorem classification_alone_insufficient_corrected {K : Type} (x : Public) (l : Leaf)\n    (R : Public \u2192 History \u2192 JointCall SRun \u2192 List (Bytes \u00d7 State) \u2192\n      Nat \u2192 Bytes \u2192 State \u2192 K \u2192 Prop) :\n    \u00ac (\u2200 code : Unit \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun),\n      Round82.EveryReadExactlyOne code R \u2192 HonestCodeWellFormed4' code)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.prefix_h4_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 89,
+    "full_statement": "theorem prefix_h4_corrected (root : State) :\n    HonestCodeWellFormed4' (Round83.prefixCode root)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.retained_h4_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 93,
+    "full_statement": "theorem retained_h4_corrected {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (good : HonestRunsClassified' code) : HonestCodeWellFormed4' code",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.nonempty_satisfier_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 97,
+    "full_statement": "theorem nonempty_satisfier_corrected : HonestRunsClassified' Round84.satisfierCode",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.opening_violator_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 100,
+    "full_statement": "theorem opening_violator_corrected (x : Public) (t : Tree) (l : Leaf)\n    (width : SourceLeaf t l) :\n    HonestCodeWellFormed4' (Round81.openingCode l) \u2227\n      \u00ac HonestRunsClassified' (Round81.openingCode l)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.queried_or_collision_corrected",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 110,
+    "full_statement": "theorem queried_or_collision_corrected (H : Bytes \u2192 State) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (provider : ChronologicalProviderFixed n c code)\n    (honest : HonestCodeWellFormed4' code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8(fun _ => none),[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let r := eval H (VisitTrace.erase T)\n    (\u2200 K, FS.firstReads (fun _ => none) (eval K (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    r.2.2 = true \u2192\n    \u2200 (v : Invocation SRun), v \u2208 (VisitTrace.run H T).2.2.2 \u2192\n    \u2200 (d : Nat), d < 8 \u2192 \u2200 (i : Nat) (answer : State),\n      v.call.log[i]? = some (actualQueryInput D H r.2.1.forgery d,answer) \u2192\n      r.2.1.forgery.statement \u2208 r.2.1.queried \u2228 BinCombinedMerkleCollision.Coll iv Q r",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.source_width_correction_separates",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+    "line": 193,
+    "full_statement": "theorem source_width_correction_separates (x : Public) (base : Leaf) :\n    \u2203 l m root, SourceLeaf .C1 l \u2227 SourceLeaf .C1 m \u2227\n      WellFormedTree x Provenance.empty.history (pairRun .C1 l m root) \u2227\n      CompletedRootsBody x Provenance.empty.history (pairRun .C1 l m root) \u2227\n      \u00ac RootsBody x Provenance.empty.history (pairRun .C1 l m root)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.uniform_answer",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 19,
+    "full_statement": "theorem uniform_answer (root : State) (tab : Bytes \u2192 Option State)\n    (good : uniformTable root tab) (a : Bytes) : (tab a).getD root = root",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.uniform_install",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 23,
+    "full_statement": "theorem uniform_install (root : State) (tab : Bytes \u2192 Option State)\n    (good : uniformTable root tab) (a : Bytes) :\n    uniformTable root (Repaired.completeEntry tab a root)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.uniform_step",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 39,
+    "full_statement": "theorem uniform_step (x : Public) (root : State) (s : Acc) (e : SEvent)\n    (tab : uniformTable root s.table) (event : uniformEvent root e) :\n    uniformTable root (sstep x s e).table",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.uniform_fold",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 58,
+    "full_statement": "theorem uniform_fold (x : Public) (root : State) (es : List SEvent) (s : Acc)\n    (tab : uniformTable root s.table) (events : \u2200 e \u2208 es, uniformEvent root e) :\n    uniformTable root (es.foldl (sstep x) s).table",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.uniform_received",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 67,
+    "full_statement": "theorem uniform_received (x : Public) (root : State) (r : SRun)\n    (events : \u2200 e \u2208 r.events, uniformEvent root e) (j : Nat) (a : Bytes) :\n    receivedAt x Provenance.empty.history r j a root = root",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.profile_leaf_source",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 83,
+    "full_statement": "theorem profile_leaf_source (base : Leaf) (root : State) (i : Nat) :\n    SourceLeaf .C1 (sourceProfileLeaf base root i)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.profile_leaf_count",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 103,
+    "full_statement": "theorem profile_leaf_count (base : Leaf) (root : State) (n i off : Nat) :\n    (profileBuild base root n i off).leaves.length = 2^n",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.profile_build_source",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 111,
+    "full_statement": "theorem profile_build_source (base : Leaf) (root : State) (n i off : Nat) :\n    \u2200 j l, (j,l) \u2208 (profileBuild base root n i off).leaves \u2192 SourceLeaf .C1 l",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.profile_length",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 126,
+    "full_statement": "theorem profile_length (base : Leaf) (root : State) (n i off : Nat) :\n    (profileEvents base root n i off).length = buildSize n",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.profile_uniform",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 132,
+    "full_statement": "theorem profile_uniform (base : Leaf) (root : State) (n i off : Nat) :\n    \u2200 e \u2208 profileEvents base root n i off, uniformEvent root e",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.profile_marker",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 152,
+    "full_statement": "theorem profile_marker (base : Leaf) (root : State) (n : Nat) :\n    (profileRun base root n).eventAt (buildSize n) =\n      some (.treeBuilt base.instanceId .C1 n (buildSize n-1) root)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.profile_completed",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 163,
+    "full_statement": "theorem profile_completed (x : Public) (base : Leaf) (root : State) (n : Nat) :\n    CompletedRootsBody x Provenance.empty.history (profileRun base root (n+1))",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.height18_completed",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ProfileGuard.lean",
+    "line": 196,
+    "full_statement": "theorem height18_completed (x : Public) (base : Leaf) (root : State) :\n    CompletedRootsBody x Provenance.empty.history (profileRun base root 18)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.equal_pair_roots",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86RootsAudit.lean",
+    "line": 23,
+    "full_statement": "theorem equal_pair_roots (x : Public) (t : Tree) (l m : Leaf) (root : State)\n    (left : l.label = root) (right : m.label = root) :\n    RootsBody x Provenance.empty.history (pairRun t l m root)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.pair_roots_forces_left",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86RootsAudit.lean",
+    "line": 39,
+    "full_statement": "theorem pair_roots_forces_left (x : Public) (t : Tree) (l m : Leaf) (root : State)\n    (good : RootsBody x Provenance.empty.history (pairRun t l m root)) :\n    l.label = root",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.leaf_parent_inputs_differ",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86RootsAudit.lean",
+    "line": 47,
+    "full_statement": "theorem leaf_parent_inputs_differ (l : Leaf) (a b : State) :\n    l.address \u2260 Fixed.nodeAddress a b",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.pair_tree_wellformed",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86RootsAudit.lean",
+    "line": 56,
+    "full_statement": "theorem pair_tree_wellformed (x : Public) (t : Tree) (l m : Leaf) (root : State)\n    (lr : l.root = root) (mr : m.root = root)\n    (ids : m.instanceId = l.instanceId) (lp : l.position = 0) (mp : m.position = 1)\n    (different : m.address \u2260 l.address) :\n    WellFormedTree x Provenance.empty.history (pairRun t l m root)",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.tree_implies_commit",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86RootsAudit.lean",
+    "line": 136,
+    "full_statement": "theorem tree_implies_commit (x : Public) (h : History) (r : SRun)\n    (good : WellFormedTree x h r) : Round49.WellFormedCommit x h r",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.program_constant",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86RootsAudit.lean",
+    "line": 162,
+    "full_statement": "theorem program_constant (x : Public) (t : Tree) (l m : Leaf) (root : State)\n    (left : l.label = root) (right : m.label = root)\n    (lr : l.root = root) (mr : m.root = root) :\n    eval (fun _ => root) (buildProgram x t l m) =\n      ([(l.address,root),(m.address,root),(Fixed.nodeAddress root root,root)],\n        Round47.replay x Provenance.empty.history (pairRun t l m root))",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  },
+  {
+    "theorem": "AspisRR.Round86.source_build_satisfier",
+    "file": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86RootsAudit.lean",
+    "line": 174,
+    "full_statement": "theorem source_build_satisfier (x : Public) (base : Leaf) :\n    \u2203 l m root,\n      SourceLeaf .C1 l \u2227 SourceLeaf .C1 m \u2227 m.address \u2260 l.address \u2227\n      (pairBuild l m root).valid x Provenance.empty.history (pairRun .C1 l m root)\n        l.instanceId .C1 root 0 \u2227\n      RootsBody x Provenance.empty.history (pairRun .C1 l m root) \u2227\n      WellFormedTree x Provenance.empty.history (pairRun .C1 l m root) \u2227\n      Round49.WellFormedCommit x Provenance.empty.history (pairRun .C1 l m root) \u2227\n      eval (fun _ => root) (buildProgram x .C1 l m) =\n        ([(l.address,root),(m.address,root),(Fixed.nodeAddress root root,root)],\n          Round47.replay x Provenance.empty.history (pairRun .C1 l m root))",
+    "classification": "authored-model theorem; not emitted/source refinement",
+    "limit": "No joint source-call satisfiability, pin conformance, accepted-root closure or security endpoint established."
+  }
+]

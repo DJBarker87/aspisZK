@@ -1,0 +1,250 @@
+{
+  "census_attempt": "rr-r86-census-2",
+  "census_source_sha256": "027d61084ef69384696a1234dc9dc8967e32d746a5fd8f997ebc9f6e71d17fb3",
+  "scanned_theorem_constants": 589,
+  "consumers": [
+    {
+      "theorem": "AspisRR.Round62.accepted_recovery_residual",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR62RecoveryResidual.lean",
+      "line": 41,
+      "statement": "theorem accepted_recovery_residual (H : Bytes \u2192 State) (x0 : Public) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (runs : Public \u2192 History \u2192 Law SRun)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (honest : Round54.HonestCodeWellFormed2 code)\n    (provider : ChronologicalProviderFixed n c code)\n    (law : ConditionalTableLawFixed (Round47.simulator runs) n code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)\n    (coins : HonestIdeal.Coins) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8emptyTable,[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let z := VisitTrace.run H T\n    (\u2200 H', firstReads emptyTable (eval H' (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    RootSplit.ReusedAccept (Round47.own T) (eval H (VisitTrace.erase T)) coins \u2192\n    \u2203 (p : Parsed) (q : Fin 22 \u2192 Fin 262144) (kind k : Nat) (v : Invocation SRun),\n      Round56.Candidate D z p q kind k v \u2227\n      (Round56.Collision iv Q z \u2228\n        \u2203 (id : CommitmentId) (t : Tree) (done rootEvent : Nat) (b : TreeBuild 18),\n          v.call.privateRun.eventAt done = some (.treeBuilt id t 18 rootEvent (committedRoot p kind)) \u2227\n          b.event = rootEvent \u2227 b.root = committedRoot p kind \u2227\n          b.valid v.publicInput v.history v.call.privateRun id t (committedRoot p kind) 0 \u2227\n          (\u2200 pos, pos < 22 \u2192 \u2203 j l, l.instanceId = id \u2227 l.root = committedRoot p kind \u2227\n            l.address = leaf p kind pos \u2227 (j,l) \u2208 b.leaves \u2227\n            Round56.LeafRead z v j t l \u2227\n            ClassifiedLeaf x0 (scan H T) z v id t (leaf p kind pos) \u2227\n            ((\u2203 root, l.label \u2208 labels (scan H T) (scan H T).length id root) \u2228\n              Round56.MissingAt z v id t (committedRoot p kind) \u2228\n              ((\u2200 root, l.label \u2209 labels (scan H T) (scan H T).length id root) \u2227\n                \u00ac Round56.SuppliedLabel z.2.1.1.forgery.stored l.label))) \u2227\n          (\u2200 pos, pos < 22 \u2192 Round56.ReuseAt z id (leaf p kind pos) \u2192 Round56.Reuse D z) \u2227\n          (\u2200 pos, pos < 22 \u2192 Round56.OutsideAt z v id t (leaf p kind pos) \u2192 Round56.Outside D z))",
+      "dependency_path": "AspisRR.Round62.accepted_recovery_residual -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "needs rework"
+    },
+    {
+      "theorem": "AspisRR.Round64.accepted_first_definer_cases",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR64MissingLabelSHA2.lean",
+      "line": 163,
+      "statement": "theorem accepted_first_definer_cases (H : Bytes \u2192 State) (x0 : Public) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (runs : Public \u2192 History \u2192 Law SRun)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (honest : Round54.HonestCodeWellFormed2 code)\n    (provider : ChronologicalProviderFixed n c code)\n    (law : ConditionalTableLawFixed (Round47.simulator runs) n code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)\n    (coins : HonestIdeal.Coins) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8emptyTable,[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let z := VisitTrace.run H T\n    (\u2200 H', firstReads emptyTable (eval H' (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    RootSplit.ReusedAccept (Round47.own T) (eval H (VisitTrace.erase T)) coins \u2192\n    \u2203 (p : Parsed) (q : Fin 22 \u2192 Fin 262144) (kind k : Nat) (v : Invocation SRun),\n      Round56.Candidate D z p q kind k v \u2227\n      (Round56.Collision iv Q z \u2228\n        \u2203 (id : CommitmentId) (t : Tree) (done rootEvent : Nat) (b : TreeBuild 18),\n          v.call.privateRun.eventAt done = some (.treeBuilt id t 18 rootEvent (committedRoot p kind)) \u2227\n          b.event = rootEvent \u2227 b.root = committedRoot p kind \u2227\n          b.valid v.publicInput v.history v.call.privateRun id t (committedRoot p kind) 0 \u2227\n          (\u2200 pos, pos < 22 \u2192 \u2203 j l, l.instanceId = id \u2227 l.root = committedRoot p kind \u2227\n            l.address = leaf p kind pos \u2227 (j,l) \u2208 b.leaves \u2227\n            Round56.LeafRead z v j t l \u2227\n            ClassifiedLeaf x0 (scan H T) z v id t (leaf p kind pos) \u2227\n            (Round56.ReuseAt z id (leaf p kind pos) \u2228\n              Round56.OutsideAt z v id t (leaf p kind pos) \u2228\n              (\u2203 root, l.label \u2208 labels (scan H T) (scan H T).length id root) \u2228\n              MissingLabelSHA2 D z)) \u2227\n          (\u2200 pos, pos < 22 \u2192 Round56.ReuseAt z id (leaf p kind pos) \u2192 Round56.Reuse D z) \u2227\n          (\u2200 pos, pos < 22 \u2192 Round56.OutsideAt z v id t (leaf p kind pos) \u2192 Round56.Outside D z))",
+      "dependency_path": "AspisRR.Round64.accepted_first_definer_cases -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "needs rework"
+    },
+    {
+      "theorem": "AspisRR.Round65.accepted_all_labels",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR65AllOpeningCoverage.lean",
+      "line": 58,
+      "statement": "theorem accepted_all_labels (H : Bytes \u2192 State) (x0 : Public) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (runs : Public \u2192 History \u2192 Law SRun)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (honest : Round54.HonestCodeWellFormed2 code)\n    (provider : ChronologicalProviderFixed n c code)\n    (law : ConditionalTableLawFixed (Round47.simulator runs) n code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)\n    (coins : HonestIdeal.Coins) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8emptyTable,[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let z := VisitTrace.run H T\n    (\u2200 H', firstReads emptyTable (eval H' (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    RootSplit.ReusedAccept (Round47.own T) (eval H (VisitTrace.erase T)) coins \u2192\n    \u00ac Round56.Reuse D z \u2192 \u00ac Round56.Outside D z \u2192\n    \u00ac Round64.MissingLabelSHA2 D z \u2192 \u00ac Round56.Collision iv Q z \u2192\n    \u2203 (p : Parsed) (q : Fin 22 \u2192 Fin 262144) (kind k : Nat) (v : Invocation SRun)\n      (id : CommitmentId) (t : Tree),\n      Round56.Candidate D z p q kind k v \u2227\n      Round56.Instance v id t (committedRoot p kind) \u2227\n      \u2200 pos : Fin 22, \u2203 j l, Round56.LeafRead z v j t l \u2227\n        l.instanceId = id \u2227 l.root = committedRoot p kind \u2227\n        l.address = leaf p kind pos.val \u2227\n        \u2203 root, l.label \u2208 labels (scan H T) (scan H T).length id root",
+      "dependency_path": "AspisRR.Round65.accepted_all_labels -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "needs rework"
+    },
+    {
+      "theorem": "AspisRR.Round67.observer_code_wellformed",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR67DuplicateHonestLeaf.lean",
+      "line": 106,
+      "statement": "theorem observer_code_wellformed (l : Leaf) :\n    Round54.HonestCodeWellFormed2 (observerCode l)",
+      "dependency_path": "AspisRR.Round67.observer_code_wellformed -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.observer_code_wellformed_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 36
+      }
+    },
+    {
+      "theorem": "AspisRR.Round68.honest_satisfier",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR68SavesStructured.lean",
+      "line": 48,
+      "statement": "theorem honest_satisfier : HonestCodeWellFormed3 Round49.emptyCode",
+      "dependency_path": "AspisRR.Round68.honest_satisfier -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.empty_h3_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 40
+      }
+    },
+    {
+      "theorem": "AspisRR.Round69.accepted_positions",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR69AcceptedPositions.lean",
+      "line": 31,
+      "statement": "theorem accepted_positions (H : Bytes \u2192 State) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (runs : Public \u2192 History \u2192 Law SRun)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (honest : Round68.HonestCodeWellFormed3 code)\n    (provider : ChronologicalProviderFixed n c code)\n    (law : ConditionalTableLawFixed (Round47.simulator runs) n code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)\n    (coins : HonestIdeal.Coins) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8emptyTable,[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let z := VisitTrace.run H T\n    (\u2200 H', firstReads emptyTable (eval H' (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    RootSplit.ReusedAccept (Round47.own T) (eval H (VisitTrace.erase T)) coins \u2192\n    \u00ac Round64.MissingLabelSHA2 D z \u2192 \u00ac Round56.Collision iv Q z \u2192\n    \u00ac Round67.DuplicateHonestLeaf z \u2192\n    \u2203 (p : Parsed) (q : Fin 22 \u2192 Fin 262144) (kind k : Nat) (v : Invocation SRun),\n      Round56.Candidate D z p q kind k v \u2227\n      \u2203 (id : CommitmentId) (t : Tree),\n        Round56.Instance v id t (committedRoot p kind) \u2227 Covered' z q kind id",
+      "dependency_path": "AspisRR.Round69.accepted_positions -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "needs rework"
+    },
+    {
+      "theorem": "AspisRR.Round70.accepted_carrier",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR70AcceptedCarrier.lean",
+      "line": 20,
+      "statement": "theorem accepted_carrier (H : Bytes \u2192 State) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (runs : Public \u2192 History \u2192 Law SRun)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (honest : Round68.HonestCodeWellFormed3 code)\n    (provider : ChronologicalProviderFixed n c code)\n    (law : ConditionalTableLawFixed (Round47.simulator runs) n code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)\n    (coins : HonestIdeal.Coins) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8emptyTable,[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let z := VisitTrace.run H T\n    (\u2200 H', firstReads emptyTable (eval H' (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    RootSplit.ReusedAccept (Round47.own T) (eval H (VisitTrace.erase T)) coins \u2192\n    \u00ac Round64.MissingLabelSHA2 D z \u2192 \u00ac Round56.Collision iv Q z \u2192\n    \u00ac Round67.DuplicateHonestLeaf z \u2192\n    \u2203 (p : Parsed) (q : Fin 22 \u2192 Fin 262144) (kind k : Nat) (v : Invocation SRun),\n      Round56.Candidate D z p q kind k v \u2227\n      \u2203 (id : CommitmentId) (t : Tree),\n        Round56.Instance v id t (committedRoot p kind) \u2227\n          choice q \u2208 covered 22 (pullback kind\n            (Round69.openedPositions z.2.2.2 z.2.2.2.length id))",
+      "dependency_path": "AspisRR.Round70.accepted_carrier -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "needs rework"
+    },
+    {
+      "theorem": "AspisRR.Round71.accepted_cap",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR71AcceptedCap.lean",
+      "line": 20,
+      "statement": "theorem accepted_cap (H : Bytes \u2192 State) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (runs : Public \u2192 History \u2192 Law SRun)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (honest : Round68.HonestCodeWellFormed3 code)\n    (sourceBudget : SourceOpeningBudget code)\n    (provider : ChronologicalProviderFixed n c code)\n    (law : ConditionalTableLawFixed (Round47.simulator runs) n code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)\n    (coins : HonestIdeal.Coins) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8emptyTable,[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let z := VisitTrace.run H T\n    (\u2200 H', firstReads emptyTable (eval H' (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    RootSplit.ReusedAccept (Round47.own T) (eval H (VisitTrace.erase T)) coins \u2192\n    \u00ac Round64.MissingLabelSHA2 D z \u2192 \u00ac Round56.Collision iv Q z \u2192\n    \u00ac Round67.DuplicateHonestLeaf z \u2192\n    \u2203 (p : Parsed) (q : Fin 22 \u2192 Fin 262144) (kind k : Nat) (v : Invocation SRun),\n      Round56.Candidate D z p q kind k v \u2227\n      \u2203 (id : CommitmentId) (t : Tree),\n        Round56.Instance v id t (committedRoot p kind) \u2227\n          Round70.choice q \u2208 covered 22 (Round70.pullback kind\n            (Round69.openedPositions z.2.2.2 z.2.2.2.length id)) \u2227\n      (Round70.pullback kind (Round69.openedPositions z.2.2.2 z.2.2.2.length id)).card \u2264\n        264 * Round71.k z.2.2.2 z.2.2.2.length id \u2227\n      ((covered 22 (Round70.pullback kind\n        (Round69.openedPositions z.2.2.2 z.2.2.2.length id))).card : \u211a) /\n        (choices (Pos := Round70.Raw) 22).card \u2264\n          Round44.coverage (Round71.k z.2.2.2 z.2.2.2.length id)",
+      "dependency_path": "AspisRR.Round71.accepted_cap -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "needs rework"
+    },
+    {
+      "theorem": "AspisRR.Round76.old_honest_allows",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR76PrefixSourceStop.lean",
+      "line": 77,
+      "statement": "theorem old_honest_allows (s : State) :\n    Round68.HonestCodeWellFormed3 (unprefixedCode s)",
+      "dependency_path": "AspisRR.Round76.old_honest_allows -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.old_honest_allows_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 43
+      }
+    },
+    {
+      "theorem": "AspisRR.Round77.chained_satisfier",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR77ChainedGuard.lean",
+      "line": 117,
+      "statement": "theorem chained_satisfier (c1 : State) (payload : Nat \u2192 Bytes) :\n    HonestCodeWellFormed4 (chainedCode c1 payload)",
+      "dependency_path": "AspisRR.Round77.chained_satisfier -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.chained_satisfier_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 47
+      }
+    },
+    {
+      "theorem": "AspisRR.Round77.queried_or_collision",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR77QueriedOrCollision.lean",
+      "line": 23,
+      "statement": "theorem queried_or_collision (H : Bytes \u2192 State) (iv : State) (n c Q : Nat)\n    (sample : Nat \u2192 Fin n \u2192 Program Bytes State Public)\n    (code : Fin n \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (provider : ChronologicalProviderFixed n c code)\n    (honest : HonestCodeWellFormed4 code)\n    (nc pc : Nat \u2192 Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder) :\n    let G := VisitTrace.game sample code nc pc adv 0 [] [] 0 \u27e8(fun _ => none),[],[]\u27e9\n    let T := VisitTrace.experiment D AspisR33.dV_aspisR33 G\n    let r := eval H (VisitTrace.erase T)\n    (\u2200 K, FS.firstReads (fun _ => none) (eval K (VisitTrace.erase T)).1 \u2264 Q) \u2192\n    r.2.2 = true \u2192\n    \u2200 (v : Invocation SRun), v \u2208 (VisitTrace.run H T).2.2.2 \u2192\n    \u2200 (d : Nat), d < 8 \u2192 \u2200 (i : Nat) (answer : State),\n      v.call.log[i]? = some (actualQueryInput D H r.2.1.forgery d,answer) \u2192\n      r.2.1.forgery.statement \u2208 r.2.1.queried \u2228 BinCombinedMerkleCollision.Coll iv Q r",
+      "dependency_path": "AspisRR.Round77.queried_or_collision -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.queried_or_collision_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 110
+      }
+    },
+    {
+      "theorem": "AspisRR.Round77.unprefixed_violator",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR77TranscriptChained.lean",
+      "line": 92,
+      "statement": "theorem unprefixed_violator (x : Public) (s : State) :\n    \u00ac HonestCodeWellFormed4 (Round76.unprefixedCode s)",
+      "dependency_path": "AspisRR.Round77.unprefixed_violator -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.unprefixed_violator_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 51
+      }
+    },
+    {
+      "theorem": "AspisRR.Round80.honest_predicate_does_not_supply_independence",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR80DescentAudit.lean",
+      "line": 122,
+      "statement": "theorem honest_predicate_does_not_supply_independence :\n    Round77.HonestCodeWellFormed4 Round49.emptyCode \u2227\n      \u00ac SamplerProverIndependent (id : Bool \u2192 Bool) id",
+      "dependency_path": "AspisRR.Round80.honest_predicate_does_not_supply_independence -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.independence_diagnostic_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 58
+      }
+    },
+    {
+      "theorem": "AspisRR.Round81.opening_honest",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR81HonestChildAudit.lean",
+      "line": 27,
+      "statement": "theorem opening_honest (l : Leaf) : Round77.HonestCodeWellFormed4 (openingCode l)",
+      "dependency_path": "AspisRR.Round81.opening_honest -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.opening_honest_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 64
+      }
+    },
+    {
+      "theorem": "AspisRR.Round82.classification_alone_insufficient",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR82ReadClassificationAudit.lean",
+      "line": 99,
+      "statement": "theorem classification_alone_insufficient {Kind : Type} (x : Public) (l : Leaf)\n    (R : Public \u2192 History \u2192 JointCall SRun \u2192 List (Bytes \u00d7 State) \u2192\n      Nat \u2192 Bytes \u2192 State \u2192 Kind \u2192 Prop) :\n    \u00ac (\u2200 code : Unit \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun),\n      EveryReadExactlyOne code R \u2192 Round77.HonestCodeWellFormed4 code)",
+      "dependency_path": "AspisRR.Round82.classification_alone_insufficient -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.classification_alone_insufficient_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 80
+      }
+    },
+    {
+      "theorem": "AspisRR.Round82.ghost_not_h4",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR82ReadClassificationAudit.lean",
+      "line": 48,
+      "statement": "theorem ghost_not_h4 (x : Public) (l : Leaf) :\n    \u00ac Round77.HonestCodeWellFormed4 (ghostCode l)",
+      "dependency_path": "AspisRR.Round82.ghost_not_h4 -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.ghost_not_h4_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 68
+      }
+    },
+    {
+      "theorem": "AspisRR.Round83.prefix_h4",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR83FrameOverlap.lean",
+      "line": 36,
+      "statement": "theorem prefix_h4 (root : State) :\n    Round77.HonestCodeWellFormed4 (prefixCode root)",
+      "dependency_path": "AspisRR.Round83.prefix_h4 -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.prefix_h4_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 89
+      }
+    },
+    {
+      "theorem": "AspisRR.Round84.first_leaf_own_tree",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR84HonestRunsClassified.lean",
+      "line": 98,
+      "statement": "theorem first_leaf_own_tree {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (good : HonestRunsClassified code) (seed : Seed) (x : Public) (h : History)\n    (H : Bytes \u2192 State) (i : Nat) (t : Tree) (target : Leaf) (v : State)\n    (width : SourceLeaf t target)\n    (read : (eval (complete h.table H) (code seed x h)).1[i]? =\n      some (target.address,v))\n    (_first : \u2200 q \u2208 (eval (complete h.table H) (code seed x h)).1.take i,\n      q.1 \u2260 target.address) :\n    let r := (eval (complete h.table H) (code seed x h)).2.privateRun\n    \u2203 (ownTree : Tree) (ownLeaf : Leaf) (n : Nat) (b : TreeBuild n) (done : Nat),\n      SourceLeaf ownTree ownLeaf \u2227 target.address = ownLeaf.address \u2227 v = ownLeaf.label \u2227\n      Round49.Saved r ownTree ownLeaf \u2227 b.root = ownLeaf.root \u2227\n      b.valid x h r ownLeaf.instanceId ownTree ownLeaf.root 0 \u2227 b.event < done \u2227\n      r.eventAt done = some (.treeBuilt ownLeaf.instanceId ownTree n b.event ownLeaf.root) \u2227\n      \u2203 j, (j,ownLeaf) \u2208 b.leaves",
+      "dependency_path": "AspisRR.Round84.first_leaf_own_tree -> AspisRR.Round84.HonestRunsClassified -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.first_leaf_own_tree_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86CompletedRoots.lean",
+        "line": 85
+      }
+    },
+    {
+      "theorem": "AspisRR.Round84.nonempty_satisfier",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR84HonestRunsClassified.lean",
+      "line": 137,
+      "statement": "theorem nonempty_satisfier : HonestRunsClassified satisfierCode",
+      "dependency_path": "AspisRR.Round84.nonempty_satisfier -> AspisRR.Round84.HonestRunsClassified -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.nonempty_satisfier_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 97
+      }
+    },
+    {
+      "theorem": "AspisRR.Round84.opening_violator",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR84HonestRunsClassified.lean",
+      "line": 121,
+      "statement": "theorem opening_violator (x : Public) (t : Tree) (l : Leaf) (width : SourceLeaf t l) :\n    Round77.HonestCodeWellFormed4 (Round81.openingCode l) \u2227\n      \u00ac HonestRunsClassified (Round81.openingCode l)",
+      "dependency_path": "AspisRR.Round84.opening_violator -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.opening_violator_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 100
+      }
+    },
+    {
+      "theorem": "AspisRR.Round84.retained_h4",
+      "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR84HonestRunsClassified.lean",
+      "line": 64,
+      "statement": "theorem retained_h4 {Seed : Type}\n    (code : Seed \u2192 Public \u2192 History \u2192 Program Bytes State (JointCall SRun))\n    (good : HonestRunsClassified code) : Round77.HonestCodeWellFormed4 code",
+      "dependency_path": "AspisRR.Round84.retained_h4 -> AspisRR.Round84.HonestRunsClassified -> AspisRR.Round77.HonestCodeWellFormed4 -> AspisRR.Round68.HonestCodeWellFormed3 -> AspisRR.Round54.HonestCodeWellFormed2 -> AspisRR.Round54.RootsBuilt",
+      "status": "re-proved",
+      "replacement": {
+        "theorem": "AspisRR.Round86.retained_h4_corrected",
+        "source": "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR86ConsumerRecheck.lean",
+        "line": 93
+      }
+    }
+  ]
+}
