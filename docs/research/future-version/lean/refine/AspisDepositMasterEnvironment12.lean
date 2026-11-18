@@ -40,9 +40,12 @@ theorem terminal_master_from_image12
   have combinator := fixed.2.2.2.2.2.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
+  simp only [MasterInfo12] at borrow
+  simp only [MasterSeeds12] at pda
   simp [pair_forest.decode_terminal_master_box_v1,pair_forest.decode_master_account,
     history.require_program_account,MasterInfo12,core.cmp.impls.PartialEqShared.ne,
-    core.cmp.PartialEq.ne.trait_default,eqRow,borrow,read,decode,
+    core.cmp.PartialEq.ne.default,eqRow,borrow,read,decode,
+    core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
     pair_forest.master_address_matches,registry.stored_bump_address_matches,
     MasterSeeds12,pda,combinator,
     registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
@@ -88,12 +91,20 @@ theorem load_requires_master_read12
       core.cell.Ref.Insts.CoreOpsDerefDeref.deref guard = .ok bytes := by
   have master : ∃ value, pair_forest.decode_terminal_master_box_v1 pool (a 0) = .ok (.Ok value) := by
     unfold pair_forest.load_deposit_inputs_v1 at success
-    simp only [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,
-      pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX] at success
     accepted_steps success
-    all_goals exact ⟨_,by assumption⟩
+    all_goals
+      simp_all only [EntrySlice10,Slice.index_usize,Slice.len,
+        pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,
+        pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX,
+        pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
+      first | exact ⟨_,by assumption⟩
   obtain ⟨value,observed⟩ := master
-  unfold pair_forest.decode_terminal_master_box_v1 pair_forest.decode_master_account at observed
+  have inner : ∃ m, pair_forest.decode_master_account pool (a 0) false = .ok (.Ok m) := by
+    unfold pair_forest.decode_terminal_master_box_v1 at observed
+    accepted_steps observed
+    all_goals exact ⟨_,by assumption⟩
+  obtain ⟨m,observed⟩ := inner
+  unfold pair_forest.decode_master_account at observed
   accepted_steps observed
   all_goals exact ⟨_,_,_,by assumption,by assumption⟩
 
