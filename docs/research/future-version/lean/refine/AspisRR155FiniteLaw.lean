@@ -55,8 +55,10 @@ theorem outputs_score (P : Program I A O) (tab : Table I A) (f : O → ℚ) :
           lazyMean (next v) (put tab a v) (fun r => f r.2) / (Fintype.card A : ℚ)).sum =
           ((Finset.univ.toList.map fun v =>
           lazyMean (next v) (put tab a v) (fun r => f r.2)).sum) / (Fintype.card A : ℚ) by
-        rw [← List.map_map]; exact sum_div _ _]
-      rw [Finset.sum_toList]
+        simpa only [List.map_map,Function.comp_def] using
+          sum_div (Finset.univ.toList.map fun v =>
+            lazyMean (next v) (put tab a v) (fun r => f r.2)) (Fintype.card A : ℚ)]
+      rw [Finset.sum_map_toList]
       rfl
 
 theorem outputs_nonnegative (P : Program I A O) (tab : Table I A) :
