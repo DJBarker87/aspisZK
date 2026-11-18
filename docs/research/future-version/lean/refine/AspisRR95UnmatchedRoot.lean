@@ -12,7 +12,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace Round50 Round57 Round61 Round84
-open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft
+open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
 open OraclePortAllSelectedRecoveryC6
 attribute [local instance] Classical.propDecidable
 
@@ -84,9 +84,12 @@ theorem unmatched_root (H : Bytes → State) (x0 : Public) (iv : State) (n c Q :
   have rootRead := Round80.build_recorded H v.publicInput v.history v.call.privateRun z.1 consistent
     included' id t (committedRoot p kind) b 0 valid
   obtain ⟨target,parsedTarget⟩ := target
+  have offView : ¬ BinCombinedMerkleCollision.Coll iv Q (z.1,z.2.1) := by
+    change ¬ BinCombinedMerkleCollision.Coll iv Q ((run H T).1,(run H T).2.1)
+    rw [run_projection H T]; exact collision
   have rootBefore := AllAddressCollisionTrace.parsed_target_after iv BinRawByteCollisionTargets.pred H z.1 Q
     consistent (by rw [congrArg Prod.fst (run_projection H T)]; exact budget H)
-    (by simpa only [z,← Round56.collision_actual iv Q T H] using collision)
+    offView
     target (Round80.buildAddress b) f.address
     (List.mem_map.mpr ⟨_,rootRead.1,rfl⟩)
     (List.mem_map.mpr ⟨_,List.mem_of_getElem? frameAt,rfl⟩)
@@ -100,7 +103,7 @@ theorem unmatched_root (H : Bytes → State) (x0 : Public) (iv : State) (n c Q :
     · rw [eq]; exact lt_of_lt_of_le rootBefore.2 frameBound
     · have before' : Before z.1 l.address (Round80.buildAddress b) := by
         rw [congrArg Prod.fst (run_projection H T)]; exact before
-      omega
+      exact lt_of_lt_of_le (lt_trans before'.2 rootBefore.2) frameBound
   obtain ⟨_,_,fallback,pole,commit,origin,atEvent,_⟩ :=
     covered_leaf_receipt v.publicInput v.history v.call.privateRun id t (committedRoot p kind) b 0 j l valid mem
   have saved : Round49.Saved v.call.privateRun t l :=
