@@ -10,6 +10,7 @@ open FS FS2 AspisV8PairedCommitment
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling AspisRR.VisitTrace
+open PVSim.Round23 PVSim.Round23.Provenance
 
 abbrev Observation (O : Type) := List (Bytes × State) × O ×
   List Origin × List (Invocation SRun)
