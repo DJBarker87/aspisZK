@@ -3,6 +3,8 @@ import AspisPoolHashReconstruct3
 /-! The first append starts reconstruction at zero. Its root witness is
 obtained from the symbolic reconstruction theorem, without evaluating it. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.PoolHash3
 open Aeneas Aeneas.Std AspisX2 Aeneas.Std.WP
