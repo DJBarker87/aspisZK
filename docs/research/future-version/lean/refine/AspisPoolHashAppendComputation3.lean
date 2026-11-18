@@ -28,10 +28,16 @@ attribute [local step] carry_loop
     rw [U64.wrapping_add_val_eq,Nat.mod_eq_of_lt]
     · scalar_tac
     · have := n.hBounds; scalar_tac
-  apply spec_result
-  unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
-  step*
-  all_goals try (simp_all only [CarryInv]; scalar_tac)
+  have hs : IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots ⟨n,oldRoot,frontier⟩ leaf empty
+      ⦃ fun r => ∃ (next : Tree12) (append : AppendOneV1), r = .Ok (next,append) ∧
+        next.next_leaf_index.val = n.val+1 ∧ append.leaf_index = n ∧
+        append.root_sequence = next.next_leaf_index ∧ append.root = next.root ∧
+        CanonicalWords11 next.root ∧ CanonicalNodes12 next.frontier ⦄ := by
+    unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
+    step*
+    all_goals try (simp_all [CarryInv]; scalar_tac)
+  obtain ⟨_,success,next,append,rfl,props⟩ := spec_result hs
+  exact ⟨next,append,success,props⟩
 
 #print axioms append_location3
 #print axioms append_computation3

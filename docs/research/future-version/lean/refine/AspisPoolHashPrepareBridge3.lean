@@ -20,7 +20,17 @@ open AspisRefine.BorrowFix12 AspisRefine.PoolHash2
   · unfold pair_forest.prepare_deposit_append_v1
     simp only [emptySuccess,success,encode,bind_ok,core.result.Result.map_err,
       core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq]
-    dsimp only
+    change (do
+      let r2 ← aspis_statement.pool_v1.pair_forest_accounts.encode_pool_v1_pair_forest_lane_state_v1
+        ⟨bump,master,laneId,next⟩ empty
+      let r3 ← core.result.Result.map_err
+        pair_forest.prepare_deposit_append_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError r2 ()
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r3
+      match cf1 with
+      | .Continue value => .ok (core.result.Result.Ok (append,value))
+      | .Break residual => core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (aspis_statement.pool_v1.incremental_merkle.AppendOneV1 × Array U8 768#usize)
+          solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError residual) = _
     simp only [encode,bind_ok,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq]
   · simpa only [sequence] using index
   · simpa only [root] using rootCanonical
