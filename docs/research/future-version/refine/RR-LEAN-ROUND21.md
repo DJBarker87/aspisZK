@@ -7391,3 +7391,17 @@ Accepted. 6/6 clean in X20; 19 axiom audits.
 Last piece of obligation 8: the selector and prior-cut coverage. InstancePerCall SIMPLIFIES this. A matched root (published before f) belongs to exactly ONE honest call, and that call completed before f. All of that instance's revealed positions therefore lie in beforeCalls at f, so the prior-cut and terminal inventories of the SELECTED instance coincide. That resolves round 72's later_inventory diagnostic for honest-conformant runs.
 Round 96 ONE deliverable: the pre-answer selector (from the query input's root, matched to the single honest call that published it before f), Available' at f for all 22 accepted openings (via the inventory equality above), and the obligation-8 theorem in the kernel-facing form of round 78's record: rawChoice q ⊆ Round73.opened f (id, kind), with paid count Q_H + Q_S + 1. That CLOSES obligation 8.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 96 (zk-11, 18 November 2026)
+
+Accepted as partial. 5/5 clean in X20; 14 axiom audits. Proved, for a SUCCESSFULLY selected instance:
+- under InstancePerCall, its prior-cut and terminal inventories are EQUAL (the substantive premise removal);
+- Available' for all 22 accepted openings at the prior cut;
+- raw-choice legality and the subset form;
+- the paid-family bound.
+Open: the global attachment. Every accepted reused candidate must actually be SELECTED by some paid producing chain, with the matched and unmatched domains and the final slot, so that the "successful selection" antecedent can be removed. A cut-transport detail: round 95 uses cuts of the pre-verifier game G, while the coverage consumer uses cuts of the whole experiment T, and Invocation.after differs once the verifier is appended.
+Next, round 97, ONE deliverable: that attachment.
+- The G/T cut transport for call records up to f.
+- From the accepted candidate, round 77's producing chain gives the paid first-definition query of the Q22 challenge (in the Q_H + Q_S + 1 family). Its decoded root is either matched (selected, so round 96 applies) or unmatched (round 95: OutsideAt2 / ReuseAt / DuplicateHonestLeaf / Coll).
+- Then remove the selection antecedent, giving the obligation-8 theorem for every accepted reused candidate off the charged events. That CLOSES obligation 8.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
