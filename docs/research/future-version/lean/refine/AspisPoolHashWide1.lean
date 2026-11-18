@@ -58,8 +58,17 @@ def Safe : Expr → Prop
   | .mul a b => Safe a ∧ Safe b ∧ hi a * hi b < 2^62
   | .shl a s => Safe a ∧ s.val < 64 ∧ hi a * 2^s.val < 2^62
 
-instance (e : Expr) : Decidable (Safe e) := by
-  induction e <;> simp only [Safe] <;> infer_instance
+instance safeDec (e : Expr) : Decidable (Safe e) :=
+  match e with
+  | .word _ => inferInstance
+  | .lit _ => inferInstance
+  | .add a b | .sub a b | .mul a b =>
+    have : Decidable (Safe a) := safeDec a
+    have : Decidable (Safe b) := safeDec b
+    inferInstance
+  | .shl a _ =>
+    have : Decidable (Safe a) := safeDec a
+    inferInstance
 
 theorem interval (e : Expr) (xs : Nat → U32) (hc : ∀ i, Canon (xs i)) :
     lo e ≤ evalN xs e ∧ evalN xs e ≤ hi e := by
@@ -67,7 +76,7 @@ theorem interval (e : Expr) (xs : Nat → U32) (hc : ∀ i, Canon (xs i)) :
   | word i => have h := hc i; dsimp [Canon] at h; simp only [lo,hi,evalN]; omega
   | lit x => exact ⟨Nat.le_refl _,Nat.le_refl _⟩
   | add a b ha hb => dsimp only [lo,hi,evalN]; omega
-  | sub a b ha hb => exact ⟨Nat.sub_le_sub ha.1 hb.2,Nat.sub_le_sub ha.2 hb.1⟩
+  | sub a b ha hb => dsimp only [lo,hi,evalN]; omega
   | mul a b ha hb => exact ⟨Nat.mul_le_mul ha.1 hb.1,Nat.mul_le_mul ha.2 hb.2⟩
   | shl a s ha => exact ⟨Nat.mul_le_mul_right _ ha.1,Nat.mul_le_mul_right _ ha.2⟩
 
@@ -89,6 +98,7 @@ theorem shl_value (x : U64) (s : U32) (hs : s.val < 64)
   change (x.bv.shiftLeft (s.val % 64)).toNat = _
   rw [BitVec.shiftLeft_eq,BitVec.toNat_shiftLeft,Nat.shiftLeft_eq,Nat.mod_eq_of_lt hs]
   apply Nat.mod_eq_of_lt
+  change x.val * 2^s.val < 2^64
   omega
 
 /-- Checked intervals prove exact natural arithmetic at every wrapping node. -/
