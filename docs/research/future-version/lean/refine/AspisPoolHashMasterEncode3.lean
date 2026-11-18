@@ -37,7 +37,6 @@ open aspis_statement.pool_v1.pair_forest_accounts
       core.iter.traits.iterator.Iterator.enumerate.default]
     step*
     all_goals try (simp_all only [Slice.length,Array.length_to_slice]; scalar_tac)
-    trace_state
     have header : index_mut_back4 s14 = masterBytes3 bindingBytes3 (identityBytes3 id)
         (policyBytes3 registry authority binding) bump := by
       apply Aeneas.Std.Array.ext

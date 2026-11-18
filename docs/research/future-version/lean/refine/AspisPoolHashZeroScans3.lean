@@ -32,7 +32,6 @@ open aspis_statement.pool_v1.pair_forest_accounts
     step*
     have next : index1.val = j.val+1 := by
       rw [index1_post,index_next3 _ n (by scalar_tac)]
-    trace_state
     exact ⟨by scalar_tac,by scalar_tac⟩
   · exact hi
 
@@ -66,7 +65,6 @@ open aspis_statement.pool_v1.pair_forest_accounts
     step*
     have next : lane1.val = j.val+1 := by
       rw [lane1_post,index_next3 _ (8#usize) (by scalar_tac)]
-    trace_state
     exact ⟨by scalar_tac,by scalar_tac⟩
   · exact hi
 
