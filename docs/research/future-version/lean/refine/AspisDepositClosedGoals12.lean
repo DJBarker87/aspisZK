@@ -229,6 +229,7 @@ def TokenParserRowGoal12 : Prop :=
 /-- SDK-bearing root-page codec target, excluded from closed arithmetic.
 The prefix bytes and both digest encodings remain emitted result terms. -/
 def PageCodecRowGoal12 : Prop :=
+  AspisContracts.CoreOptionResultCombinators.poolDeposit10 →
   AspisContracts.SdkTypeModels.poolPubkeyBytes →
   AspisContracts.SdkTypeModels.poolPubkeyEq →
   AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
