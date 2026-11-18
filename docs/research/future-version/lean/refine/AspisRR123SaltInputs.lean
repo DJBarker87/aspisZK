@@ -77,7 +77,8 @@ theorem salt_index_injective (a n s : State) (tag : Fin 256) :
 /-- Salt domain 6 has the exact production total width 138. -/
 theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32)) :
     Round84.Frame x .tagged (Round121.saltFrame a n tag i s) := by
-  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by decide
+  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by
+    norm_num [Round121.ascii,Round84.privateTag]
   simp only [Round121.saltFrame,domain,List.append_assoc]
   change Round84.Frame x .tagged (Round84.privateTag 6 ++
     (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s))
@@ -88,7 +89,8 @@ theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32))
 theorem salt_other_tag (a n s : State) (tag : Fin 256) (i : Fin (2^32))
     (k : Fin 8) (tail : Bytes) (different : k ≠ 6) :
     Round121.saltFrame a n tag i s ≠ Round84.privateTag k ++ tail := by
-  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by decide
+  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by
+    norm_num [Round121.ascii,Round84.privateTag]
   simpa only [Round121.saltFrame,domain,List.append_assoc] using
     Round84.private_tags_separate 6 k (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s) tail (Ne.symm different)
 
@@ -170,6 +172,40 @@ theorem nonce_distinct {a : Nat} (calls : List (Invocation SRun))
     (attach.2 i).2.1 (attach.2 j).2.1 (fun h => ne (attach.1 h))
     (by rw [(attach.2 i).2.2,(attach.2 j).2.2,eq])
 
+/-- A production-width salt cannot be misclassified as an OTHER read. -/
+theorem other_frames_violator (x : Public) (a n s : State)
+    (tag : Fin 256) (i : Fin (2^32)) :
+    ¬ OtherHonestFrames x [Round121.saltFrame a n tag i s] := by
+  intro h
+  rcases h _ (by simp) with ⟨k,ne,frame⟩ | ⟨k,tail,ne,eq⟩
+  · exact Round84.frames_separate (salt_frame x a n s tag i) frame (Ne.symm ne) rfl
+  · exact salt_other_tag a n s tag i k tail ne eq
+
+/-- Nonempty witness on round95's actual singleton occurrence ledger. The
+encoding is a model parameter; no byte-to-Nat implementation is asserted. -/
+theorem nonce_attachment_satisfier (x : Public) (l : Leaf) (s : State) :
+    NonceAttachment [Round56.hidden x l] (fun _ : Fin 1 => s)
+      (fun _ => l.instanceId.attempt) (fun _ => 0)
+      (fun _ => Round56.hidden x l) (fun _ => l.instanceId) := by
+  refine ⟨fun _ _ _ => Subsingleton.elim _ _,?_⟩
+  intro i
+  refine ⟨rfl,?_,rfl⟩
+  exact Round95.saved_carries _ .C1 l
+    ⟨l.label,false,false,(l.label,[]),by simp [Round56.hidden,Round47.replay]⟩
+
+/-- Mismatched nonce identity violates the source attachment even for one
+otherwise valid honest call. -/
+theorem nonce_attachment_violator (x : Public) (l : Leaf) (s : State) :
+    ¬ NonceAttachment [Round56.hidden x l] (fun _ : Fin 1 => s)
+      (fun _ => l.instanceId.attempt+1) (fun _ => 0)
+      (fun _ => Round56.hidden x l) (fun _ => l.instanceId) := by
+  intro h
+  have bad := (h.2 0).2.2
+  omega
+
+#print axioms other_frames_violator
+#print axioms nonce_attachment_satisfier
+#print axioms nonce_attachment_violator
 #print axioms le32_injective
 #print axioms salt_fields
 #print axioms salt_seed_injective
