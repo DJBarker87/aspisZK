@@ -7957,3 +7957,19 @@ The fix is the standard exclusive stopping:
 The triggering read is then never inside the coupled runs.
 Round 136 ONE item: exclusive stopping plus prefix coverage, and the per-read conditional bound via transport on the prefix.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 136: second stall, so I am stepping back (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. Two diagnostics:
+(i) after surviving one fixed guess, a distinct single-window guess has conditional probability 1/(2^256 − 1) > 2^-256, so a flat 2^-256 per read is false given survival;
+(ii) applying the transport label by label breaks coverage across labels (a done/ask mismatch).
+This is the second consecutive stall on obligation 12 (rounds 135 and 136), so per my own rule I am stepping back. Both diagnostics point to the same TEXTBOOK object, which we should prove ONCE and generically:
+  ADAPTIVE GUESSING LEMMA, for a uniform hidden VECTOR. Let (v_1 … v_B) be hidden values, jointly uniform and independent of the adversary's view until hit; this is round 128's transport lifted to a finite VECTOR, resampling ALL hidden coordinates at once, as the privacy lead's game does, which removes the cross-label mismatch. If an adaptive guesser makes at most W window-guesses in total, then
+    Pr[some guess equals some v_i] ≤ W·B / (2^256 − W).
+  Prove it by survival-weighted induction over guesses: at each step the conditional hit probability given survival is ≤ B/(2^256 − (guesses so far)), weighted by the survival mass.
+Then obligation 12's HiddenLabelQuery and label-window terms become W_total·B/(2^256 − W_total), with W_total ≤ 64·(C_H + k·C_V) + k·L. That is still negligible.
+Round 137 ONE deliverable:
+(1) vector transport, lifting round 128 to finitely many hidden values resampled jointly, under the same control-obliviousness, freshness and coverage, stated for the vector;
+(2) the adaptive guessing lemma with the denominator (2^256 − W), survival-weighted.
+Generic, with no RR-specific types; the privacy lead can cite it. Instantiation is the next round.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
