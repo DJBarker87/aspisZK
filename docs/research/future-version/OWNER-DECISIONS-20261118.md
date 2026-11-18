@@ -117,3 +117,19 @@ through the VERIFIER's own SHA-256 reads of submitted bytes, since a submitted p
 the verifier will hash it. The window budget becomes 64·(C_H + k·C_V), where C_V is the SHA-256 compression count of
 one verification: a fixed constant of the verifier, to be bounded from its code, not assumed. This is a larger charged
 event, so it can only enlarge the bound. The work unit t is unchanged, since verifier work is charged per submission.
+
+## 7. EntryData and EntryLamports ADOPTED (owner, 18 November)
+
+Verbatim: "eadopt" (read as "adopt"), answering the lead's request: "adopt 'EntryData' as a trust item? ... the
+account data the program sees at the start of an instruction is the account's actual current data on chain. Same for
+SOL balances ('EntryLamports'). My recommendation: adopt both."
+
+Adopted runtime rows, runtime class (the same class as RuntimeAtomic6 and EntryOwner):
+- EntryData: for each account handed to a program at the start of an instruction, the data the program sees is that
+  account's actual data at that moment.
+- EntryLamports: the same, for the account's lamport balance.
+They are the data-field and lamport-field twins of the adopted EntryOwner. They repair the 18 November borrow
+vacuity (FINDING-20261118-BORROW-VACUITY.md; refine/BORROW-STATE-AUDIT-20261118.md), together with the corrected
+per-occurrence SDK encoding PoolBorrowCarried, which needs no new trust. The suspended sequence-level STATE,
+VAULT-CONFIG and VAULT-CONS theorems remain suspended until they are re-established on the corrected contracts, and a
+joint real satisfier with changing data is exhibited.
