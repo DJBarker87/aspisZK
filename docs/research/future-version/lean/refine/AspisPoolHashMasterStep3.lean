@@ -21,18 +21,19 @@ open aspis_statement.pool_v1.pair_forest_accounts
       328+8*i.val ∧
     (Usize.wrapping_add i (1#usize)).val = i.val+1 := by
   have size : 384 < Usize.size := by simpa using (384#usize).hSize
+  have sizeEq : UScalar.size .Usize = Usize.size := by simp [UScalar.size,Usize.size]
   have mul : (Usize.wrapping_mul (8#usize) i).val = 8*i.val := by
-    rw [Usize.wrapping_mul_val_eq]
+    rw [Usize.wrapping_mul_val_eq,sizeEq]
     simp only [UScalar.ofNatCore_val_eq]
     change (8*i.val)%Usize.size = 8*i.val
     exact Nat.mod_eq_of_lt (by omega)
   have start : (Usize.wrapping_add (320#usize) (Usize.wrapping_mul (8#usize) i)).val = 320+8*i.val := by
-    rw [Usize.wrapping_add_val_eq,mul]
+    rw [Usize.wrapping_add_val_eq,mul,sizeEq]
     simp only [UScalar.ofNatCore_val_eq]
     change (320+8*i.val)%Usize.size = 320+8*i.val
     exact Nat.mod_eq_of_lt (by omega)
   refine ⟨mul,start,?_,index_next3 i (8#usize) (by scalar_tac)⟩
-  rw [Usize.wrapping_add_val_eq,start]
+  rw [Usize.wrapping_add_val_eq,start,sizeEq]
   simp only [UScalar.ofNatCore_val_eq]
   change (320+8*i.val+8)%Usize.size = 328+8*i.val
   rw [Nat.mod_eq_of_lt (by omega)]
