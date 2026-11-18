@@ -12,27 +12,31 @@ open aspis_statement.pool_v1.incremental_merkle
  theorem zero_carry_body3 (empty : EmptyRoots12) (frontier : Frontier12) (leaf : Digest12) :
     append_one_core_v1_loop.body (0#u64) empty frontier leaf (0#usize) =
       .ok (.done (frontier,leaf,0#usize)) := by
-  simp [append_one_core_v1_loop.body,aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,
-    U64.wrapping_shr,UScalar.wrapping_shr,UScalar.cast,UScalar.ofNatCore]
+  have bit : (U64.wrapping_shr (0#u64) (UScalar.cast .U32 (0#usize)) &&& (1#u64)) = 0#u64 := by
+    with_unfolding_all rfl
+  unfold append_one_core_v1_loop.body aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
+  simp only [show (0#usize) < 20#usize from by decide,ite_true,lift,bind_ok,bit,
+    show ¬(0#u64) = 1#u64 from by decide,ite_false]
+
 
  theorem zero_carry3 (empty : EmptyRoots12) (frontier : Frontier12) (leaf : Digest12) :
     append_one_core_v1_loop (0#u64) empty frontier leaf (0#usize) =
       .ok (frontier,leaf,0#usize) := by
   unfold append_one_core_v1_loop
-  rw [loop.eq_1,zero_carry_body3]
-  rfl
+  rw [loop.eq_1]
+  simp only [zero_carry_body3,bind_ok]
 
  theorem first_append3 (oldRoot leaf : Digest12) (frontier : Frontier12) (empty : EmptyRoots12)
     (hf : CanonicalNodes12 frontier) (he : CanonicalNodes12 empty) (hl : CanonicalWords11 leaf) :
     ∃ root append,
       IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots
-        ⟨0#u64,oldRoot,frontier⟩ leaf empty = .ok (.Ok (⟨1#u64,root,Array.set frontier (0#usize) leaf⟩,append)) ∧
-      CanonicalWords11 root ∧ CanonicalNodes12 (Array.set frontier (0#usize) leaf) ∧
+        ⟨0#u64,oldRoot,frontier⟩ leaf empty = .ok (.Ok (⟨1#u64,root,Aeneas.Std.Array.set frontier (0#usize) leaf⟩,append)) ∧
+      CanonicalWords11 root ∧ CanonicalNodes12 (Aeneas.Std.Array.set frontier (0#usize) leaf) ∧
       IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level
-        ⟨1#u64,Array.repeat 8#usize (0#u32),Array.set frontier (0#usize) leaf⟩ empty (0#usize) = .ok (.Ok root) := by
+        ⟨1#u64,Array.repeat 8#usize (0#u32),Aeneas.Std.Array.set frontier (0#usize) leaf⟩ empty (0#usize) = .ok (.Ok root) := by
   have update := Array.update_spec frontier (0#usize) leaf (by scalar_tac)
   obtain ⟨out,hu,rfl⟩ := spec_result update
-  have hc : CanonicalNodes12 (Array.set frontier (0#usize) leaf) := by
+  have hc : CanonicalNodes12 (Aeneas.Std.Array.set frontier (0#usize) leaf) := by
     intro x hx
     simp only [Array.set_val_eq] at hx
     rcases List.mem_or_eq_of_mem_set hx with hm | rfl
@@ -42,7 +46,7 @@ open aspis_statement.pool_v1.incremental_merkle
   have ce : capacity = 1048576#u64 := by apply UScalar.eq_of_val_eq; simpa using hcv
   subst capacity
   obtain ⟨r,hr,root,rfl,canon⟩ := spec_result (reconstruct3
-    ⟨1#u64,Array.repeat 8#usize (0#u32),Array.set frontier (0#usize) leaf⟩ empty (0#usize)
+    ⟨1#u64,Array.repeat 8#usize (0#u32),Aeneas.Std.Array.set frontier (0#usize) leaf⟩ empty (0#usize)
     (by decide) (by scalar_tac) hc he)
   obtain ⟨location,loc,props⟩ := root_location_success (1#u64)
   refine ⟨root,_,?_,canon,hc,hr⟩
