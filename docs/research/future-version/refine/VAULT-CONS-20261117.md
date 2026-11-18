@@ -2083,3 +2083,10 @@ Scope limits:
 (i) these are CURRENT states, not the post-AS8I initialisation image, so round 1's physical link at initialisation is still owed;
 (ii) the devnet pools run the frozen-tree Pool, not pin 25693841f3e, so this observes the deployed configuration and does not instantiate the pinned theorems.
 Status: target not yet established.
+
+## Evidence scope of the compiler/translation-class instances (zk-11, 18 November 2026, with the other lead)
+
+RuntimePoolOutcome3, at every frame height, and RuntimePoolNestedOutcome15, its nested case, are instances of the owner-adopted compiler/translation class (10 November). The other lead confirmed this and recorded it in the round-3 merge message.
+Their MEASURED evidence is the Pool-ELF fidelity measurement of lane F2: 327/327 agreement. F2 ran on the d634ff96a62 Pool, NOT on the R3A Pool at pin 25693841f3e (ELF 9bfa408a…). The Pool-ELF fidelity measurement for 9bfa408a… is therefore OWED. It is queued by the other lead as a deployment item: a small re-run on the changed bytes.
+Until it lands, every theorem using these Props states that its compiler-class evidence is the d634ff96a62 measurement, with the R3A re-measurement owed.
+Status: target not yet established.
