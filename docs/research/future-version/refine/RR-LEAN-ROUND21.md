@@ -7283,3 +7283,16 @@ Order of work:
 - then rework of the six consumers, reconstructing owning-build coverage for an arbitrary drawn root from completed builds;
 - then obligation 8's remaining pieces.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 87: the joint real-build satisfier exists (zk-11, 18 November 2026)
+
+Accepted. 6/6 clean in X20; 52 axiom audits. joint_real_build (AspisRR87JointWitness.lean:70) shows the WHOLE corrected HonestRunsClassified', universally over histories and oracles (cache hits included), together with a concrete positive witness:
+- a height-1 source-width C1 build (two leaves, a treeBuilt marker) with label ≠ root;
+- both leaves saved structured;
+- the transcript chain and two openings;
+- 78 reads, and OFF Coll.
+Positive initialisation requires SourcePublic x.
+So the corrected premises are NOT vacuous for a real-shaped honest call, which meets the fec78811891 standard. The premise may now be cited as satisfiable, with the scope stated: height 1, not the full height-18 profile, which is symbolic only.
+Next: the SIX consumer reworks. Their common core is to reconstruct, from the unchanged all-answer observer, the owning COMPLETED build of an arbitrary accepted drawn root, or route the case to Coll.
+Round 88 ONE deliverable: that core lemma (an accepted reused root that is a drawn answer is the root of a completed build with a treeBuilt marker in its call, or Coll / DuplicateHonestLeaf), and the first rework, Round62.accepted_recovery_residual, on top of it.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
