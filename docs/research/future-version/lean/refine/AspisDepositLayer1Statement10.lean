@@ -2,6 +2,7 @@ import AspisVaultPoolScope9
 import AspisStateHandlerLogs5
 import EntryOwnerX21
 import contracts.EntryLamports
+import contracts.EntryData
 import contracts.S2TrustedSdkBorrow_poolAccountInfoClone
 import contracts.RuntimeCpi_S2TrustedSdkBorrow_copyTwoDataAt
 import contracts.SPL_LEGACY_EXEC21_amountEffectAt
@@ -19,6 +20,7 @@ execution only. All occurrence indices below are local to this execution.
 The source-observation premises are deliberately visible, not a new axiom.
 The record distinguishes their outstanding satisfiability from the proved
 contract-interface satisfier. -/
+set_option autoImplicit false
 noncomputable section
 namespace AspisRefine.BorrowFix10
 open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment
