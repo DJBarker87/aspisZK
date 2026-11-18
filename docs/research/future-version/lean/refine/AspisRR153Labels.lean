@@ -57,7 +57,8 @@ theorem byteCandidates_iff (input : Bytes) (label : State) :
     split at hd
     next h =>
       have eq : Classical.choose h = label := Option.some.inj hd
-      simpa only [eq] using (Classical.choose_spec h).symm ▸ hq
+      have bytesEq : bytes label = q := by simpa only [eq] using Classical.choose_spec h
+      rwa [bytesEq]
     next h => simp at hd
   · intro h
     exact List.mem_filterMap.mpr ⟨bytes label,h,decode_bytes label⟩
@@ -109,7 +110,7 @@ theorem suffixW_offsets {A : Type} (log : List (Bytes × A)) :
     suffixW log = (log.flatMap (fun r => Round125.windows r.1)).length := by
   induction log with
   | nil => simp [suffixW]
-  | cons r rs ih => simp [suffixW,List.flatMap_cons,Round125.windows_length] at ih ⊢; omega
+  | cons r rs ih => simp [suffixW,List.flatMap_cons,Round125.windows_length] at ih ⊢
 
 /-- For an all-eligible suffix this is exactly round133's W. In particular
 verifier reads cannot be omitted from this identity. -/
