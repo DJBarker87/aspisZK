@@ -1966,3 +1966,28 @@ functions on canonical inputs, with no account, borrow or runtime content); (rou
 propositions symbolically. A satisfier relative to them is not a satisfier until round 13 is done, and will not be
 called one.
 No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
+
+## Round 12
+
+Consumer: Layer 2 through `deposit_layer2_plug11`. Vacuity answer: **not decided**.
+The round remains partial. The exact closed and row-relative computation targets,
+including the unchanged permutation goal, compile with individual dependency
+outputs. SDK-bearing mint/token/page targets are explicitly excluded from the
+closed arithmetic inventory. No goal is proved or evaluated.
+
+The master SDK-to-decoder boundary, a necessary master-read theorem, repeated-read
+determinism and an independent ExistingSamePage write-stage helper compile in
+X21. Source inspection finds that settlement parses the copy-return bytes and
+that lane/page length reads precede writes. This is neither a joint successful
+execution nor an equal-argument/different-result contradiction.
+
+The open joint site is `load_deposit_inputs_v1`'s master borrow/read, self-binding
+bytes and stored-bump PDA observations for the same tuple and carried cells.
+The compiled master boundary is conditional on those observations. The five
+sub-results are not joined for one execution; `HandlerSuccess10` and the whole
+antecedent remain unproved. Exact statements, hypotheses, call-site table,
+receipts and the remaining work are in
+[BORROW-FIX-ROUND12-20261118.md](BORROW-FIX-ROUND12-20261118.md).
+
+No Layer 1 clause is proved. No suspension is lifted.
+Status: target not yet established.
