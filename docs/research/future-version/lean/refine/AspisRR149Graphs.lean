@@ -16,8 +16,9 @@ theorem graph_mass {J A : Type} [Fintype J] [DecidableEq J]
     [Fintype A] [Nonempty A] [DecidableEq A]
     (j : J) (target : (J → A) → A) (erased : Erased j target) :
     mean (fun u => if u j = target u then (1:ℚ) else 0) = 1 / Fintype.card A := by
+  have erase : ∀ u a, target (Function.update u j a) = target u := erased
   rw [resample_cell j]
-  simp only [Function.update_self,erased]
+  simp only [Function.update_self,erase]
   rw [mean_comm]
   have atom (u : J → A) :
       mean (fun a : A => if a = target u then (1:ℚ) else 0) = 1 / Fintype.card A := by
