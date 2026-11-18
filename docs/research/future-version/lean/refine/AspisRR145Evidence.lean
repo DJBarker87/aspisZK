@@ -86,7 +86,10 @@ theorem fresh_mass :
   simp_rw [fresh_score]
   have inner : mean (fun u : Fin 7 → A => if u 1 = 0 then (1:ℚ) else 0) = 1/8 := by
     rw [AspisGeneric.mean_vector_succ]
-    simp_rw [AspisGeneric.mean_vector_succ]
+    change mean (fun _ : A => mean (fun v : Fin 6 → A =>
+      if v 0 = 0 then (1:ℚ) else 0)) = 1/8
+    rw [mean_const,AspisGeneric.mean_vector_succ]
+    simp only [Fin.cons_zero,mean_const]
     exact uniform_atom 0
   simp only [inner,mean_const]
 
@@ -98,7 +101,18 @@ theorem bad_mass :
       if u 1 = u 2 ∨ u 1 = h (source 0 7) ∨ u 2 = h (source 0 7)
       then (1:ℚ) else 0) = 11/32 := by
     rw [AspisGeneric.mean_vector_succ]
-    simp_rw [AspisGeneric.mean_vector_succ]
+    change mean (fun _ : A => mean (fun v : Fin 6 → A =>
+      if v 0 = v 1 ∨ v 0 = h (source 0 7) ∨ v 1 = h (source 0 7)
+      then (1:ℚ) else 0)) = 11/32
+    rw [mean_const,AspisGeneric.mean_vector_succ]
+    change mean (fun a : A => mean (fun v : Fin 5 → A =>
+      if a = v 0 ∨ a = h (source 0 7) ∨ v 0 = h (source 0 7)
+      then (1:ℚ) else 0)) = 11/32
+    conv_lhs => arg 1; ext a; rw [AspisGeneric.mean_vector_succ]
+    change mean (fun a : A => mean (fun b : A => mean (fun _ : Fin 4 → A =>
+      if a = b ∨ a = h (source 0 7) ∨ b = h (source 0 7)
+      then (1:ℚ) else 0))) = 11/32
+    simp only [mean_const]
     exact bad_two _
   simp only [inner,mean_const]
 
