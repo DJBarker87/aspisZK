@@ -30,8 +30,23 @@ theorem tape_mass (H : I → A) (c : Unit → A) :
     mean (fun u : Fin 5 → A => Round146.score (HiddenEvent S det)
       (Round146.cachedGame S H (Round141.extend 0 u) pre (honest c) post)) = 3/16 := by
   simp only [cached_score,Round141.extend]
-  simp only [mean_vector_succ,Fin.cons_zero,Fin.cons_succ,mean_const]
-  norm_num [mean,Fin.sum_univ_succ,q]
+  rw [mean_vector_succ]
+  change mean (fun t : A => mean (fun v : Fin 4 → A =>
+    if t ≠ 0 ∧ (if q t then v 0 else v 1) = 0 then (1:ℚ) else 0)) = 3/16
+  have inner (t : A) : mean (fun v : Fin 4 → A =>
+      if t ≠ 0 ∧ (if q t then v 0 else v 1) = 0 then (1:ℚ) else 0) =
+      if t = 0 then 0 else 1/4 := by
+    by_cases ht : t = 0
+    · simp [ht,mean_const]
+    · let j : Fin 4 := if q t then 0 else 1
+      have eq (v : Fin 4 → A) : (if q t then v 0 else v 1) = v j := by
+        cases hq : q t <;> simp [j,hq]
+      simp_rw [eq]
+      simp only [ht,ne_eq,not_false_eq_true,true_and,ite_false]
+      rw [coordinate_mean j (fun a : A => if a = 0 then (1:ℚ) else 0)]
+      norm_num [mean]
+  simp_rw [inner]
+  norm_num [mean,Fin.sum_univ_succ]
 
 theorem actual_mass : mean (fun c : Unit → A => mean (fun H : I → A =>
     Round146.score (HiddenEvent S det) (Round146.actual H pre (honest c) post))) = 3/16 := by
