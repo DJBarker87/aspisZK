@@ -19,6 +19,11 @@ open aspis_statement.pool_v1.format
     aspis_core.field.M31.to_le_bytes x ⦃ fun bytes => bytes = core.num.U32.to_le_bytes x ⦄ := by
   simp [aspis_core.field.M31.to_le_bytes,lift,bind_tc_eq]
 
+ theorem replicate_set_head3 {α : Type} (n : Nat) (x y : α) :
+    (List.replicate (n+1) x).set 0 y = y :: List.replicate n x := by
+  rw [List.replicate_succ]
+  rfl
+
  theorem identity_encode3 (id : PoolIdentityV1) :
     encode_pool_identity_v1 id = .ok (identityBytes3 id) := by
   have hs : encode_pool_identity_v1 id ⦃ fun out => out = identityBytes3 id ⦄ := by
@@ -30,10 +35,12 @@ open aspis_statement.pool_v1.format
     all_goals simp [-List.reduceReplicate,Array.make,Array.repeat,Array.to_slice,List.setSlice!,
       List.take_append,List.drop_append,List.take_take,List.append_assoc,Array.length_eq,
       POOL_V1_IDENTITY_MAGIC,POOL_V1_IDENTITY_VERSION]
+    all_goals simp [-List.reduceReplicate,replicate_set_head3,array_take_length,List.append_assoc]
   obtain ⟨out,he,rfl⟩ := spec_result hs
   exact he
 
 #print axioms field_bytes3
+#print axioms replicate_set_head3
 #print axioms identity_encode3
 end AspisRefine.PoolHash3
 end
