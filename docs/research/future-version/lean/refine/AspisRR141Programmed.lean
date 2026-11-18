@@ -61,7 +61,7 @@ private theorem fold_value [DecidableEq I] (log : List (I × A))
   | cons r log ih =>
       rw [List.foldl_cons, ih (put t r.1 r.2) (fun b h => same b (by simp [h]))]
       by_cases h : r.1 = i
-      · have hr : r.2 = a := same r.2 (by simpa only [← h, Prod.mk.eta] using (List.mem_cons_self r log))
+      · have hr : r.2 = a := same r.2 (by simpa only [← h, Prod.mk.eta] using (show r ∈ r :: log from List.mem_cons_self))
         have eq : r = (i,a) := Prod.ext h hr
         subst r
         simp [put]
@@ -79,7 +79,7 @@ theorem cache_of_read [DecidableEq I] (shared : I → Prop)
     intro b hb
     have ha' : (i,a) ∈ log.filter (fun r => ¬shared r.1) := by simp [read,ns]
     have hb' : (i,b) ∈ log.filter (fun r => ¬shared r.1) := by simp [hb,ns]
-    have inj := (List.inj_on_of_nodup_map nd) (i,b) hb' (i,a) ha' rfl
+    have inj := (List.inj_on_of_nodup_map nd) hb' ha' rfl
     exact congrArg Prod.snd inj
   simp [freshCache,ns,cache,fold_value log (fun _ => none) i a same,read]
 
