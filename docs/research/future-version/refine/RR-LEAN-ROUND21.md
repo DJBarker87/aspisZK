@@ -7243,3 +7243,43 @@ Next, round 85, ONE deliverable: apply the bridge to round 81's honest-child bra
 - Coll.
 Fresh prediction goes to Coll (round 79). Also check the zk-72 note on the PRIVATE-ATTEMPT binding: its input is public, and a coincidence with a state32 absorb is a fresh-answer hit, which goes to Coll by round 79 unless a length exclusion applies (notes file).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 85, and a POSSIBLE VACUITY of RootsBuilt (zk-11, 17 November 2026)
+
+Accepted as partial. 1/1 clean in X20.
+- PRIVATE-ATTEMPT/absorb equality is excluded by LENGTH (public_binding_not_absorb). That settles the zk-72 note.
+- Same-instance publication remains open.
+The observer audit raises a serious question. The fixed observer Round47.drawn.roots = Instrumented.receivedRoots (Instrumented.lean:90-97) collects EVERY query answer, leaf and internal-node answers included, not only completed roots. Round54.RootsBuilt (adopted into HonestCodeWellFormed2 in round 62, and carried through H4 and HonestRunsClassified) demands a BuiltRoot marker for EVERY such value. The lane's depth-one source-width build (two C1 leaves, one parent) FAILS RootsBuilt whenever the leaf answer differs from the parent answer, which is the generic case.
+If NO genuine honest tree build of depth ≥ 1 satisfies RootsBuilt, then HonestCodeWellFormed2 and everything built on it is satisfiable only by degenerate honest code. The RR theorem would then be VACUOUS for the real prover. The nonempty satisfiers so far (round 77's 73 transcript reads, and round 84's) may not contain a tree build. This must be settled BEFORE any further step relies on these premises (AGENTS.md section 3: check that the premises are satisfiable).
+Round 86, ONE deliverable, an AUDIT:
+(a) Decide whether RootsBuilt (and hence HonestRunsClassified) is satisfiable by an honest run containing a source-shaped tree build of depth ≥ 1. Either compile such a satisfier, or prove that every depth-≥1 build fails it.
+(b) If it fails: define RootsBuilt' restricted to COMPLETED roots (observer values carrying a treeBuilt marker, or equivalently the root answers of completed builds), with a violator and a depth-18-shaped satisfier. List EVERY accepted theorem of rounds 62-85 that consumes RootsBuilt, and for each say whether it still holds with RootsBuilt' (re-prove the cheap ones) or which needs rework.
+Record (b) as a CORRECTION of an honest-code premise, with before/after. It is not a security-event change.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead note: the vacuity is confirmed, and the satisfiability standard is raised (zk-11, 17 November 2026)
+
+The privacy lead confirms that Instrumented.receivedRoots (:88-97) collects EVERY query answer by design. RootsBuilt is therefore unsatisfiable for any real tree build, and every RR result from rounds 62-85 that carries HonestCodeWellFormed2/4 or HonestRunsClassified is VACUOUS for the real prover as stated. No RR claim was ever made, so nothing is retracted. These results are re-checked after the correction.
+Standard from now on, for every honest-code premise:
+- ONE nonempty satisfier of the WHOLE conjunction, built from a real source-width honest call (a tree build of height > 0, structured saves, the transcript chain and openings, in one call);
+- per-clause satisfiers do not count;
+- a premise is not cited as satisfiable until that joint satisfier compiles.
+Round 86 delivers the RootsBuilt correction and its consumer re-check. Round 87 delivers the joint real-build satisfier.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 86: correction accepted, obligation status REVISED (zk-11, 18 November 2026)
+
+Accepted. 5/5 clean in X20. A precise refinement of my "any real tree build": the old RootsBuilt is satisfied by a positive-depth build only when the leaf and parent answers coincide at different inputs (pair_roots_forces_left; the constant-oracle witness). That is a COLLISION, so off Coll the old premise admits no real tree build. The correction (completed roots only, consistency with markers kept, h2_corrected_iff) is accepted. It is a CORRECTION of an honest-code premise. The events, the observer and the masses are unchanged.
+Consumer re-check: 21 consumers. 15 are re-proved under the corrected premises, including the first-leaf bridge (now without the firstness assumption) and round 77's queried-or-collision. SIX need rework; their old statements are kept as historical conditional results:
+- Round62.accepted_recovery_residual;
+- Round64.accepted_first_definer_cases;
+- Round65.accepted_all_labels;
+- Round69.accepted_positions;
+- Round70.accepted_carrier;
+- Round71.accepted_cap.
+REVISED OBLIGATION STATUS (an honest correction of earlier reports). Obligations 4, 5, 6 and 7 rested on those six and are REOPENED; they are not done under the corrected premises. Obligations 1-3 stand. Obligation 8's pieces from rounds 72-85 stand where they were in the 15 re-proved.
+Order of work:
+- round 87: the ONE joint real-build satisfier of the corrected conjunction (fec78811891 standard);
+- then rework of the six consumers, reconstructing owning-build coverage for an arbitrary drawn root from completed builds;
+- then obligation 8's remaining pieces.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
