@@ -48,7 +48,7 @@ open AspisContracts.CoreSliceIteratorModel
         exact hwords x (List.mem_of_mem_drop hx)
       have decreases : (view next).1.length < (view it).1.length := by
         rw [hdrop,hsize,List.length_drop]
-        have pos : 0 < (view it).1.length := List.length_pos.mpr hne
+        have pos : 0 < (view it).1.length := List.length_pos_iff.mpr hne
         omega
       simp only [core.slice.Slice.iter,core.iter.traits.iterator.Iterator.enumerate.trait_default,
         core.iter.traits.iterator.Iterator.enumerate.default,bind_ok]
