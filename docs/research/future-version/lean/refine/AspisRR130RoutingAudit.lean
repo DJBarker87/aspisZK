@@ -7,7 +7,7 @@ are unchanged. These local results do not assert an accepted-game inclusion. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round130
-open FS FS2 AspisV8PairedCommitment AspisR1
+open FS FS2 FS2.Duplex AspisV8PairedCommitment AspisR1
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisRR.Repaired PVSim.Round23 PVSim.Round23.Provenance
@@ -74,12 +74,12 @@ theorem actual_first_parent_fresh_but_universal_coverage_false
   have sep := (Round129.source_leaf_ne_parent kind own source
     (Round129.labels (fun _ => 1) 0) (Round129.labels (fun _ => 1) 1)).symm
   have different := Round129.changed_parent.symm
-  simpa only [Round129.labels,Round128.replaceLeaf,Function.update_same,
-    Function.update_of_ne (by decide : (1 : Nat) ≠ 0)] using
-    (show put t own.address (fun _ => 1)
-      (Fixed.nodeAddress (fun _ => 1) (fun _ => 0)) = none by
-      simp [put,t,Round129.baseline,Round129.labels,Round128.replaceLeaf] at sep different ⊢
-      exact ⟨sep,different⟩)
+  have sep' : Fixed.nodeAddress (fun _ => 1) (fun _ => 0) ≠ own.address := by
+    simpa [Round129.labels,Round128.replaceLeaf] using sep
+  have different' : Fixed.nodeAddress (fun _ => 1) (fun _ => 0) ≠
+      Fixed.nodeAddress (fun _ => 0) (fun _ => 0) := by
+    simpa [Round129.labels,Round128.replaceLeaf] using different
+  simpa [put,t,Round129.baseline,Round129.labels,Round128.replaceLeaf,sep',different']
 
 #print axioms earlier_parent_collision
 #print axioms parent_not_leaf_preimage
