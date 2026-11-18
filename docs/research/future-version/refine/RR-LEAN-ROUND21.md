@@ -7712,3 +7712,8 @@ Plan for (a). The source derives each leaf salt as H(LEAF_SALT tag ‖ attempt b
 Plan for (b). B ≤ (number of honest calls) × 3 trees × 2^18 leaves. The number of honest calls is bounded by the prove-query count, which is an existing parameter.
 Round 121 ONE deliverable: (a). Derive AdaptiveSaltMinEntropy, i.e. honest salts conditionally uniform given the pre-draw history up to the seed-guess term, from (i) a NAMED coin-law premise (per-attempt salt seed uniform over 256 bits: HW-SPEC K2/E1''; cite it, with a satisfier and a violator) and (ii) round 102's lazy-sampling lemma applied to the salt-derivation reads. Cite the privacy lead's HonestPrelude for the derivation shape if it is importable; otherwise mirror the exact source shape. Obligation 12 will reuse it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Correction to the round-120 plan (zk-11, 18 November 2026)
+
+The coin-law premise belongs to HW-SPEC E3' (section 13: the per-attempt salt seed drawn through the entropy provider is uniform over its full width and independent of every earlier draw, attempt, call and secret). It does NOT belong to K2, which concerns NOTE salts (8 M31 limbs, about 248 bits). The width must be QUOTED from the client source, not assumed to be 256. The first round-121 run was stopped before writing anything and relaunched with the premise renamed CoinLawE3.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
