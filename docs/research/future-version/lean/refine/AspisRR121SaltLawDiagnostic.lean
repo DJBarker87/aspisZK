@@ -82,7 +82,8 @@ private theorem branch_mean {N : Nat} [NeZero N] (a b : ℚ) :
     funext s; split <;> simp_all
   rw [eq]
   simp [mean, Finset.sum_add_distrib]
-  field_simp
+  have hn : (N:ℚ) ≠ 0 := by exact_mod_cast NeZero.ne N
+  field_simp [hn]
   <;> ring
 
 theorem history_mass {N : Nat} [NeZero N] :
@@ -97,7 +98,7 @@ theorem history_mass {N : Nat} [NeZero N] :
       if s = 0 then 1 else 1/(N:ℚ) := by
     intro s; by_cases h : s = 0
     · simp [h,mean_const]
-    · simp only [h, false_or, mean_const, if_false]
+    · simp only [h, false_or, mean_const, ite_false]
       simp [mean]
   simp_rw [eq2]
   exact branch_mean _ _
@@ -116,7 +117,7 @@ theorem joint_mass {N : Nat} [NeZero N] :
       if s = 0 then 1 else 1/(N:ℚ)^2 := by
     intro s; by_cases h : s = 0
     · simp [h,mean_const]
-    · simp only [h, false_or, if_false]
+    · simp only [h, false_or, ite_false]
       have inner : ∀ x : Fin N,
           mean (fun y : Fin N => if x = 0 ∧ y = 0 then (1:ℚ) else 0) =
           if x = 0 then 1/(N:ℚ) else 0 := by
