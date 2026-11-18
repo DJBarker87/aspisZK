@@ -31,7 +31,7 @@ theorem consumer_honest_included {R O Z : Type}
 /-- Consumer visibility is exactly KnownLabel, not coordinate selection,
 address determination, slot consumption, or an independence assertion. -/
 theorem consumer_visibility (calls : List (VisitTrace.Invocation PVSim.Round23.Provenance.SRun))
-    (id : VisitTrace.CommitmentId) (label : State) :
+    (id : Repaired.CommitmentId) (label : State) :
     label ∉ Round132.shownFor calls id ↔ ¬ Round59.KnownLabel calls id label :=
   not_congr (Round132.mem_shownFor calls id label)
 
