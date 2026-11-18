@@ -110,7 +110,7 @@ theorem sample_congr (m : Nat → Mode) (S : I → Prop) (p : Program I A O)
     | cache =>
       cases hc : own i with
       | none => simpa [sampledView,sample,hm,hc] using
-          congrArg (fun f => (([],none),f)) eq
+          congrArg (fun f : I → A => ((([],none) : View I A (Option O)),f)) eq
       | some a =>
         simpa [sampledView,sample,hm,hc] using
           congrArg (fun r : View I A (Option O) × (I → A) =>
@@ -189,7 +189,7 @@ theorem cached_expectation [Fintype I] [Fintype A] [Nonempty A]
           have step (a : A) := ih (k a) (bound a) (D' a) (put own i a) (j+1)
             (fun r => test (((i,a)::r.1.1,r.1.2),r.2))
           simp_rw [step]
-          simp only [sampledView,sample,hm,hd,Option.getD_none,tail,Round141.extend,Fin.cons_zero]
+          simp only [sampledView,sample,hm,hd,Option.getD_none,tail,Round141.extend,Fin.cons_zero,Fin.cons_succ]
           by_cases hs : S i
           · simp only [hs,ite_true,mean_const]
             rw [mean_comm (fun a (u : Fin n → A) => _)]
