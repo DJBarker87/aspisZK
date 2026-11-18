@@ -12,6 +12,7 @@ open AspisV8R19.UniformStateFirstHit
 open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace Round50 Round51 Round55 Round84 Round77
+open OraclePortAllSelectedRecoveryC6
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortBatchDraft OraclePortSelectedDraft
 attribute [local instance] Classical.propDecidable
 
