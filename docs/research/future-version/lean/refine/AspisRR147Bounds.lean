@@ -26,9 +26,8 @@ theorem placement_law {T : Type} [Fintype V] [Fintype T]
       mean (fun c => mean (fun H => mean (fun u => f (c,(H,u))))) := by
   rw [← mean_prod]
   rw [mean_equiv e f]
-  rw [mean_prod]
-  apply mean_congr; intro c
-  exact mean_prod (fun H u => f (c,(H,u)))
+  exact (mean_prod (fun c q => f (c,q))).trans
+    (mean_congr (fun c => mean_prod (fun H u => f (c,(H,u)))))
 
 /-- MODEL theorem for the actual memoised game. Independent uniform coins,
 baseline and finite honest tape are reindexed by an explicit equivalence.
@@ -85,8 +84,9 @@ theorem actual_hidden_bound
       (fun _ v w => split x v w) S (fun _ => H x) p (fun _ => ao x) det
       (fun _ pi => post pi (eval (H x) pre).2) windows
       (fun _ v => mapCarrier x v) (fun _ v => budget x v) range
-    simpa only [Finset.univ_unique,Finset.sum_singleton,one_mul,f,baseline] using h
+    simpa only [Finset.univ_unique,Finset.sum_singleton,one_mul,f,Hit,baseline] using h
   rw [law] at hitBound
+  dsimp only [f] at hitBound
   exact transfer.trans (add_le_add_right hitBound _)
 
 /-- MODEL theorem for the actual memoised game. Independent uniform coins,
@@ -151,8 +151,9 @@ theorem actual_hidden_two_kind_bound
       (fun v w => mapCarrier x (v,w))
       (fun v w => budget₁ x (v,w)) (fun v w => budget₂ x (v,w)) range₁ range₂
     rw [← mean_prod] at h
-    simpa only [f,baseline] using h
+    simpa only [f,Hit,baseline] using h
   rw [law] at hitBound
+  dsimp only [f] at hitBound
   exact transfer.trans (add_le_add_right hitBound _)
 
 #print axioms placement_law
