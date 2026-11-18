@@ -11,7 +11,7 @@ CoreSliceIteratorModel row. Their success goals remain open.
 
 ## Exact result
 
-[`permutation_success`](../lean/refine/AspisPoolHashPermutation1.lean:19)
+[`permutation_success`](../lean/refine/AspisPoolHashPermutation1.lean:18)
 is a theorem of the unchanged round-11 proposition:
 
 ```lean
@@ -29,7 +29,7 @@ canonicality premise already present in the requested proposition. It
 establishes success and output range for the installed emitted Pool function;
 it does not identify its output with a separate mathematical Poseidon model.
 
-[`zero_state_success`](../lean/refine/AspisPoolHashPermutation1.lean:32)
+[`zero_state_success`](../lean/refine/AspisPoolHashPermutation1.lean:31)
 is the requested instance:
 
 ```lean
@@ -85,8 +85,8 @@ The opaque list is identical for hash and note, using the `AspisX2.` prefix:
 | Exact declaration after the prefix | Where reached | Adopted row quoted |
 |---|---|---|
 | `core.slice.iter.Chunks` | Hash-loop iterator carrier and constructor/next result types. Installed `TypesExternal.lean:50`. | CoreSliceIteratorModel: “behave as the pinned Rust core library”; P14:17: “CoreSliceIteratorModel (HM-B) new member: slice Chunks”. |
-| `core.slice.Slice.chunks` | `hash_fields`, nonempty-input branch, installed `Funs.lean:1797`; declaration `FunsExternal.lean:182`. | Same quoted row. Positive chunk size is the constructor domain. |
-| `core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next` | `hash_fields_loop0.body`, installed `Funs.lean:1739`; declaration `FunsExternal.lean:172`. | Same quoted row. The iterator carries the remaining slice/chunk sequence. |
+| `core.slice.Slice.chunks` | `hash_fields`, nonempty-input branch, installed `Funs.lean:1798`; declaration `FunsExternal.lean:182`. | Same quoted row. Positive chunk size is the constructor domain. |
+| `core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next` | `hash_fields_loop0.body`, installed `Funs.lean:1740`; declaration `FunsExternal.lean:172`. | Same quoted row. The iterator carries the remaining slice/chunk sequence. |
 
 Row provenance is the adopted D:579 text and P14:17 quoted in
 [BORROW-FIX round-11 AXIOMS.md](BORROW-FIX-ROUND11-20261118-evidence/AXIOMS.md).
@@ -262,3 +262,6 @@ worktree was not accessed. Mac free space was checked before every commit,
 remaining above 161 GiB.
 
 Status: target not yet established.
+
+landing check exits 0.
+[LANDING.json](POOL-HASH-ROUND1-20261118-evidence/LANDING.json).
