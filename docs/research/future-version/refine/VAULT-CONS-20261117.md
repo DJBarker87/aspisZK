@@ -2090,3 +2090,13 @@ RuntimePoolOutcome3, at every frame height, and RuntimePoolNestedOutcome15, its 
 Their MEASURED evidence is the Pool-ELF fidelity measurement of lane F2: 327/327 agreement. F2 ran on the d634ff96a62 Pool, NOT on the R3A Pool at pin 25693841f3e (ELF 9bfa408a…). The Pool-ELF fidelity measurement for 9bfa408a… is therefore OWED. It is queued by the other lead as a deployment item: a small re-run on the changed bytes.
 Until it lands, every theorem using these Props states that its compiler-class evidence is the d634ff96a62 measurement, with the R3A re-measurement owed.
 Status: target not yet established.
+
+## Compiler-class evidence: R3A measurement LANDED (zk-11, 18 November 2026)
+
+This replaces "owed" above. The Pool-ELF fidelity measurement on the R3A Pool (pin 25693841f3e, ELF 9bfa408a…) is lane F2-R3A, landed on future-version after 9299129f036: 354/354 agreement between emission and ELF, with no disagreement. The inputs were:
+- the 327 head80 inputs;
+- 9 checkpoints at 0-8 lanes;
+- 18 withdrawals with canonical, wrong or zero caller hints.
+That is the measured evidence for RuntimePoolOutcome3 and RuntimePoolNestedOutcome15, as instances of the adopted compiler/translation class.
+Note from the measurement: the Pool REJECTS a wrong caller hint (InvalidVaultAuthority) and signs only with the canonical bump. Our theorems are about the emitted R3A source, which takes exactly that reject path, so no statement here assumes a wrong hint is ignored.
+Status: target not yet established.
