@@ -56,8 +56,11 @@ theorem actual_score (h : I → A) (s : A) :
 
 theorem actual_mass : mean (fun c : Unit → A => mean (fun h : I → A =>
     Round146.score (HiddenEvent shared det) (Round146.actual h pre (honest c) post))) = 1/8 := by
-  have ce (c : Unit → A) : c = fun _ => c () := funext (fun j => by cases j; rfl)
-  simp_rw [ce,actual_score,mean_const]
+  have point (c : Unit → A) (h : I → A) :
+      Round146.score (HiddenEvent shared det) (Round146.actual h pre (honest c) post) =
+        if c () = 0 then 1 else 0 := by
+    exact actual_score h (c ())
+  simp_rw [point,mean_const]
   rw [resample_cell ()]
   simp only [Function.update_self,mean_const]
   norm_num [mean]
@@ -79,9 +82,10 @@ private theorem bad_two (c : A) :
 
 theorem bad_mass : mean (fun c : Unit → A => mean (fun h : I → A => mean (fun u : Fin 9 → A =>
     Round146.score (fun _ : Unit => Round146.Bad shared h (Round141.extend 0 u) pre (honest c)) ()))) = 11/32 := by
-  have ce (c : Unit → A) : c = fun _ => c () := funext (fun j => by cases j; rfl)
-  simp_rw [ce]
-  simp only [Round146.score,Round146.Core.score,bad_formula]
+  have point (c : Unit → A) (h : I → A) (u : Fin 9 → A) :
+      Round146.Bad shared h (Round141.extend 0 u) pre (honest c) ↔
+        u 1 = u 2 ∨ u 1 = h (.inl 1) ∨ u 2 = h (.inl 1) := bad_formula h (c ()) u
+  simp only [Round146.score,Round146.Core.score,point]
   have inner (h : I → A) : mean (fun u : Fin 9 → A =>
       if u 1 = u 2 ∨ u 1 = h (.inl 1) ∨ u 2 = h (.inl 1) then (1:ℚ) else 0) = 11/32 := by
     rw [AspisGeneric.mean_vector_succ]

@@ -129,7 +129,11 @@ theorem mode_mass : mean (fun s : A =>
 theorem collision : Round146.Alias Round140.shared Round140.H (Round140.tape 0)
     (Round146.fixed (fun _ => .renew) Round140.honest 0) := Round146.Diagnostics.round140_collision
 
-theorem shared_bad_zero := Round146.Diagnostics.shared_witness
+theorem shared_bad_zero :
+    mean (fun base : Unit → Bool => mean (fun u : Fin 1 → Bool =>
+      Round146.score (fun v => Round146.Bad Round144.Shared.shared base (Round141.extend false v)
+        Round144.Shared.ask (Round146.fixed Round144.Shared.modes Round144.Shared.ask 0)) u)) = 0 :=
+  Round146.Diagnostics.shared_witness.2
 
 #print axioms renew_run
 #print axioms unread_coverage
