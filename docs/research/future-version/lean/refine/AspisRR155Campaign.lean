@@ -76,8 +76,9 @@ theorem sampler_count (H : Bytes → State) (origin : VisitTrace.Origin)
   | done o => simp only [lift,seq,eval,List.append_nil,List.length_nil,ite_self,zero_add]
   | ask a next ih =>
     simp only [lift,seq,Round72.cuts,eval,List.filter_cons,List.length_cons]
-    by_cases eq : origin = .sampler <;>
-      simp [eq,ih,List.append_assoc] <;> omega
+    have rest := ih (H a) (log ++ [(a,H a)])
+    simp only [List.append_assoc,List.singleton_append,List.nil_append] at rest
+    by_cases eq : origin = .sampler <;> simp [eq] at rest ⊢ <;> omega
 
 theorem finish_sampler (H : Bytes → State) (o : Outcome) (P : Program Bytes State Bool)
     (log : List (Bytes × State)) (calls : List (Invocation SRun)) :
