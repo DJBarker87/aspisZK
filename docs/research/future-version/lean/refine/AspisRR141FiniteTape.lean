@@ -46,12 +46,7 @@ theorem finite_tape_law [Fintype A] [Nonempty A]
     | done o => simp [fresh,freshMean,mean_const]
     | ask i k =>
       rw [mean_vector_succ]
-      have ext : ∀ (a : A) (v : Fin n → A),
-          (fun j => extend default (Fin.cons a v) (j+1)) = extend default v := by
-        intro a v
-        funext j
-        simp only [extend,Fin.cons_succ]
-      simp only [fresh,extend,Fin.cons_zero,fresh_shift,ext]
+      simp only [fresh,extend,Fin.cons_zero,fresh_shift,Fin.cons_succ]
       by_cases hs : shared i
       · simp only [hs,ite_true,freshMean]
         rw [ih (k (H i)) (bounded (H i)) (fun r => test ((i,H i)::r.1,r.2))]
