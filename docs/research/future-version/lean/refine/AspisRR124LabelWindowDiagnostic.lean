@@ -49,7 +49,7 @@ theorem blind_label_body_positive (o : Outcome) (x : Public) (base : Leaf)
     intro label
     by_cases eq : label = guess
     · subst label
-      simp only [if_pos rfl,if_pos (guessed_label_body o x base guess salt),le_refl]
+      simp [guessed_label_body o x base guess salt]
     · simp only [if_neg eq]
       split <;> norm_num
   have mass : mean (fun label : State => if label = guess then (1:ℚ) else 0) =
