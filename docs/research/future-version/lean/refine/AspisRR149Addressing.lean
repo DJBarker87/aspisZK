@@ -62,7 +62,9 @@ theorem answer_mass {n : Nat} (g : AnswerGraph I A C K n) (h : AnswerErased g) :
     mass (answerEq g) = 1 / Fintype.card A := by
   unfold mass answerEq
   have cell (c : C → K) (H : I → A) := graph_mass g.1 (fun u => g.2 (c,H,u)) (h c H)
-  exact (mean_congr (fun c => (mean_congr (fun H => cell c H)).trans (mean_const _))).trans (mean_const _)
+  convert (mean_congr (fun c => (mean_congr (fun H => cell c H)).trans (mean_const _))).trans (mean_const _) using 1
+  congr 1; funext c; congr 1; funext H; congr 1; funext u
+  split_ifs <;> rfl
 
 theorem coin_mass {n : Nat} (g : CoinGraph I A C K n) (h : CoinErased g) :
     mass (coinEq g) = 1 / Fintype.card K := by
@@ -73,7 +75,9 @@ theorem coin_mass {n : Nat} (g : CoinGraph I A C K n) (h : CoinErased g) :
     rw [mean_comm]
     have cell (u : Fin n → A) := graph_mass g.1 (fun c => g.2 (c,H,u)) (h H u)
     simp only [cell,mean_const]
-  exact (mean_congr inner).trans (mean_const _)
+  convert (mean_congr inner).trans (mean_const _) using 1
+  congr 1; funext H; congr 1; funext c; congr 1; funext u
+  split_ifs <;> rfl
 
 /-- Alias and PreAny share ONE union bound, with four exact counts. The
 original tape and coins are sampled once. No posterior law is asserted. -/
@@ -108,6 +112,7 @@ theorem bad_bound {n : Nat} {PA QA PK QK : Type}
   have hka (t : PK) := coin_mass (ka t) (h.2.2.1 t)
   have hkp (t : QK) := coin_mass (kp t) (h.2.2.2.1 t)
   simp_rw [← mass_flat] at b
+  trace_state
   simp only [ha,hp,hka,hkp] at b
   simpa [div_eq_mul_inv,add_assoc] using b
 
