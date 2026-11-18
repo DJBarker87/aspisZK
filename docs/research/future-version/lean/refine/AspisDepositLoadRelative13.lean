@@ -84,13 +84,18 @@ theorem load_relative13
     gL rL borrowL readL emptyOk laneDecode keyBytes pdaL
   dsimp only [a] at masterOk laneDecoded
   have mask := initialized13 laneId laneRange
+  have shiftNonzero : U8.wrapping_shl (1#u8) (core.convert.num.FromU32U8.from laneId) ≠ 0#u8 := by simpa using mask
+  have capacity : aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_CAPACITY = .ok (1048576#u64) := by
+    simp [aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_CAPACITY,
+      aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_DEPTH,
+      HShiftLeft.hShiftLeft,UScalar.shiftLeft_UScalar,UScalar.shiftLeft]
+    rfl
   have andThen := fixed.2.2.2.2.2.2.2.1.2.2
   unfold pair_forest.load_deposit_inputs_v1
   simp [EntrySlice10,Slice.len,Slice.index_usize,requestDecode,
     pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX,
     pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX,masterOk,ownerEq,saltEq,amountEq,
-    master,MasterValue12,commitmentOk,laneOk,mask,laneDecoded,indexOne,
-    aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_CAPACITY,
+    master,MasterValue12,commitmentOk,laneOk,shiftNonzero,laneDecoded,indexOne,capacity,
     aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,singleOk,andThen,digestOk,
     pair_forest.load_deposit_inputs_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafWitnessV1ResultArrayM318PoolV1PairLeafErrorV1,
     pair_forest.load_deposit_inputs_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafWitnessV1ResultArrayM318PoolV1PairLeafErrorV1.call_once,
