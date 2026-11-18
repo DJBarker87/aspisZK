@@ -163,7 +163,7 @@ theorem deposit_settlement_shape16
     cases he
     casesm* core.result.Result _ _
     all_goals
-      simp_all only [Result.ok.injEq,reduceCtorEq,core.ops.control_flow.ControlFlow.Continue.injEq]
+      simp_all only [bind_ok,Result.ok.injEq,reduceCtorEq,core.ops.control_flow.ControlFlow.Continue.injEq]
       all_goals
         exact unsigned_copy_shape16 unsignedCopy r a plan.instruction _ _ calls (by assumption) safe
 
