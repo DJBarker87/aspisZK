@@ -33,7 +33,7 @@ theorem keys_of_arrays6 {n : Nat} (bytes : Fin n → Array U8 32#usize)
   exact Result.ok_injective same
 
 def keyArrays6 (i : Fin 7) : Array U8 32#usize :=
-  Array.make 32#usize (List.replicate 32 (U8.ofNatCore i.val (by have := i.isLt; norm_num [UScalarTy.U8.numBits]; omega)))
+  Array.make 32#usize (List.replicate 32 (U8.ofNatCore i.val (by have := i.isLt; change i.val < 256; omega)))
 
 theorem key_arrays_distinct6 : Function.Injective keyArrays6 := by
   intro i j h
@@ -168,6 +168,49 @@ theorem empty_cells_stop6
   obtain ⟨⟨cell⟩,_⟩ := five_infos_require_cells6 shape
   exact empty cell
 
+/-- Carrier result only: no account cells, source successes, or effects assumed. -/
+theorem seven_keys6 (sdk : AspisContracts.SdkTypeModels.poolPubkeyBytes) :
+    ∃ keys : Fin 7 → solana_pubkey.Pubkey, Function.Injective keys := by
+  obtain ⟨keys,distinct,_⟩ := keys_of_arrays6 keyArrays6 key_arrays_distinct6 sdk
+  exact ⟨keys,distinct⟩
+
+/-- Fee payer is System-owned; only its lamports differ between these states. -/
+def feeState6 (token system payer : solana_pubkey.Pubkey) (feeBalance : U64) :
+    PhysicalAccountState := fun k =>
+  if k = payer then ⟨system,feeBalance,⟨Slice.from [] (by simp)⟩⟩ else account5 token 1#u8
+
+def feeFailure6 (pool token system foreign payer : solana_pubkey.Pubkey) : ObservedTransaction13 :=
+  let b := feeState6 token system payer 2#u64
+  let a := feeState6 token system payer 1#u64
+  let nested := call6 pool a a (.atom a a) false
+  let outer := call6 foreign a a nested false
+  (⟨[outer],b,a,a,a,false⟩,[(outer,[])])
+
+/-- Corrected rollback accepts fee charging; whole-state equality rejects it.
+This is the rollback subcase, not the complete B satisfier. -/
+theorem fee_failure_satisfies6 (pool token system foreign key payer : solana_pubkey.Pubkey)
+    (different : key ≠ payer) :
+    let t := feeFailure6 pool token system foreign payer
+    PhysicalTransaction pool token key t [] ∧
+    (t.1.before payer).copied_owner = system ∧
+    (t.1.rolledBack payer).copied_lamports.val + 1 = (t.1.before payer).copied_lamports.val ∧
+    (∀ k, k ≠ payer → t.1.rolledBack k = t.1.before k) ∧
+    t.1.rolledBack ≠ t.1.before := by
+  dsimp only
+  have data (k : solana_pubkey.Pubkey) :
+      (feeState6 token system payer 1#u64 k).copied_data =
+      (feeState6 token system payer 2#u64 k).copied_data := by
+    by_cases h : k = payer <;> simp [feeState6,h]
+  refine ⟨⟨⟨data key,rfl⟩,fun _ => data key,by simp [feeFailure6]⟩,?_,?_,?_,?_⟩
+  · simp [feeFailure6,feeState6]
+  · simp [feeFailure6,feeState6]
+  · intro k h; simp [feeFailure6,feeState6,h]
+  · intro equal
+    have impossible := congrArg (fun state => (state payer).copied_lamports.val) equal
+    simp [feeFailure6,feeState6] at impossible
+
+#print axioms seven_keys6
+#print axioms fee_failure_satisfies6
 #print axioms FiveInfos6
 #print axioms five_infos_require_cells6
 #print axioms empty_cells_stop6
