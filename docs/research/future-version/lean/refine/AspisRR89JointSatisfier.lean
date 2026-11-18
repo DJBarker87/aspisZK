@@ -21,16 +21,13 @@ theorem joint_wellformed (base : Leaf) (n : Nat) (x : Public) (h : History) (H :
 theorem joint_structured (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public) :
     Round68.RunSavesStructured (jointRun base n K x) := by
   intro l mem
-  simp only [jointRun,Round87.extend,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with mem | ⟨e,⟨av,_,eq⟩,oe⟩ | ⟨e,(eq | eq | eq),oe⟩
+  simp only [jointRun,Round87.extend,List.mem_append] at mem
+  rcases mem with mem | tail
   · obtain ⟨j,hit⟩ := List.mem_iff_getElem?.mp mem
     rcases uniform_run_lookup base K n j _ hit with own | ⟨_,eq⟩
     · exact own
     · cases eq
-  · subst e; cases oe
-  · subst e; cases oe
-  · subst e; cases oe
-  · subst e; cases oe
+  · simp [Round87.queryEvent] at tail
 
 /-- One code, ALL histories and oracles, including planted cache hits.
 The only height premise is the fixed source classification, n=18. -/
@@ -91,10 +88,10 @@ theorem joint_raw_log (base : Leaf) (n : Nat) (K : Bytes → State) (x : Public)
   have challenge := Round87.frameFor_address x
     (Fixed.challengeInput (Round77.buildState K x (uniformValue base K n) Round87.payload 71))
     ⟨.challenge _,rfl⟩
-  have prefix := uniform_run_reads base K n x
-  simp only [allReads] at chain prefix
+  have preReads := uniform_run_reads base K n x
+  simp only [allReads] at chain preReads
   simp only [jointRun,Round87.extend,SRun.erase,List.flatMap_append,Round87.ordinary_erasure,
-    allReads,List.flatMap_append,chain,prefix,List.flatMap_cons,List.flatMap_nil,eventReads,
+    allReads,List.flatMap_append,chain,preReads,List.flatMap_cons,List.flatMap_nil,eventReads,
     Round87.queryEvent,challenge,uniform_leaf_address,jointLog]
   rfl
 
