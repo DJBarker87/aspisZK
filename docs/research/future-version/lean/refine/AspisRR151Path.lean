@@ -94,7 +94,7 @@ theorem fresh_hit_bound {X C K L J : Type} [Fintype X] [Nonempty X] [Fintype J] 
     have he : safe u ∧ ∃ j ∈ actual x u, u j ∈ (log (obs u)).flatMap (windows j) := by
       refine ⟨hit.1,j,hj,List.mem_flatMap.mpr ⟨i,?_,hm⟩⟩
       exact List.mem_map.mpr ⟨(i,a),hi,rfl⟩
-    simpa [r,safe,hit,he] using (le_refl (1:ℚ))
+    rw [if_pos hit,if_pos he]
   · have hz : (if ¬Round146.Alias S (H x) (ti x u) (p (ci x u)) ∧
         Hit S det (H x) (run S (H x) (ti x u) (p (ci x u)))
           (post x (run S (H x) (ti x u) (p (ci x u))).2) then (1:ℚ) else 0) = 0 := if_neg hit
