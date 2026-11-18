@@ -25,7 +25,7 @@ theorem W_le_compressions (reads : List (VisitTrace.Origin × Bytes)) :
     have h := Round132.windows_le_compressions r.2.length
     cases r with | mk origin input =>
       cases origin <;>
-        simp [W,Round132.C_H,verifierCompressions,QueryOrigin,Round80.NonHonest] at ih ⊢ <;>
+        simp [W,Round132.C_H,verifierCompressions,QueryOrigin,Round80.NonHonest] at h ih ⊢ <;>
         omega
 
 /-- Named work bounds, with C_H still counting adversary/sampler compressions. -/
@@ -49,7 +49,8 @@ theorem campaign_verifier_compressions (D : LiteralByteProtocol.Decoder)
     | cons log logs ih =>
       obtain ⟨s,H,pub,pf,rfl⟩ := issued log (by simp)
       have head := verifier_compressions D s H pub pf
-      have tail := ih (fun log hl => issued log (by simp [hl]))
+      have tail := ih (by simp only [List.length_cons] at count; omega)
+        (fun log hl => issued log (by simp [hl]))
       simp only [List.map_cons,List.sum_cons,List.length_cons]
       nlinarith
   have eq : verifierCompressions (logs.flatten.map (fun av => (.verifier,av.1))) =
