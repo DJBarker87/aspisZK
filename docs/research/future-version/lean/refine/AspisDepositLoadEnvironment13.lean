@@ -89,9 +89,14 @@ theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
 theorem request_wire13 : RequestBytes12 ZeroDigest11 ZeroDigest11 (1#u32) = .ok OneData10 := by
   rw [RequestBytes12,AspisRefine.Pool.digest_encoder_returns]
   have bytes : AspisRefine.Pool.digestEncoderBytes ZeroDigest11 = Array.repeat 32#usize (0#u8) := by
+    apply Aeneas.Std.Array.ext
+    simp only [AspisRefine.Pool.digestEncoderBytes,AspisRefine.Pool.digestPut,Array.from_val]
     decide
-  simp only [bytes,bind_ok]
-  rfl
+  have amount : core.num.U32.to_le_bytes (1#u32) = RequestAmount10 := by
+    apply Aeneas.Std.Array.ext
+    decide
+  have bound : 80 ≤ Usize.max := by scalar_tac
+  simp [bytes,amount,Array.repeat,Array.to_slice,OneData10,RequestAmount10,Array.make,bound]
 
 /-- Finite eight-lane mask check, independent of the commitment value. -/
 theorem initialized13 (lane : U8) (range : lane.val < 8) :
