@@ -141,7 +141,7 @@ theorem two_eligible_prefixes (x : Public) (base : Leaf) :
     rcases h with h | ⟨h,_⟩ | ⟨h,_⟩
     · have h' : ∀ v, (Fixed.challengeInput (val 4),v) ∉ log0 := by
         intro v h
-            simp only [log0,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h
+        simp only [log0,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h
         rcases h with ⟨h,_⟩ | ⟨h,_⟩ | ⟨h,_⟩
         · have := congrArg List.length h
           simp [rootFrame,Fixed.challengeInput,RawTranscriptFrameBytes.absorb,
