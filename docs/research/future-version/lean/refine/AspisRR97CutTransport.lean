@@ -53,7 +53,7 @@ theorem cuts_seq (H : Bytes → State) (P : Trace SRun O) (k : O → Trace SRun 
       dsimp only at step
       simp only [List.map_append,List.map_cons,List.map_nil,extendCall,List.append_assoc,
         List.singleton_append] at step
-      exact step
+      simpa only [List.map_append,List.map_cons,extendCall] using step
 
 theorem prefix_cut (H : Bytes → State) (P : Trace SRun O) (k : O → Trace SRun R)
     (i : Nat) (f : Round72.QueryCut)
