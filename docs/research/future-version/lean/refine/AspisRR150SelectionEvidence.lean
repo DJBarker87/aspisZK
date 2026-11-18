@@ -93,7 +93,7 @@ theorem stopping_cell_masses :
     simp only [Fin.cons_zero,Fin.cons_succ]
     conv_lhs => arg 1; ext a; rw [AspisGeneric.mean_vector_succ]
     conv_lhs => arg 1; ext a; arg 1; ext b; rw [AspisGeneric.mean_vector_succ]
-    norm_num [mean,Fin.sum_univ_succ]
+    norm_num [mean,Fin.sum_univ_succ,Fin.cons]
   · have off (v : Sample) : ¬(Cell actualSelect (fun _ => 0) v ∧ v 0 = 1) := by
       rintro ⟨h,eq⟩
       have hz := congrFun ((stopping_cell v).mp h) 0
