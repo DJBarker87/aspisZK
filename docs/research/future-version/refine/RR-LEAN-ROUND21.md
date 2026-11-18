@@ -8344,3 +8344,35 @@ the block only through a path class with at most P values, with factor P; (b) th
 only within a path class; (c) the consumption clause per class and the hidden set selected by the rest. The two
 smallest fragments the privacy lead gave are required acceptance fixtures beside the original one.
 Obligation 12 stays OPEN. Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 150 (partial): path classes proved; one-step stability is false for a hidden-to-revealed switch (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. 9/9 clean in X20; the landing check passes, identifiers none.
+Read in full by the lead: adaptive_guessing_class, AddressOnlyWithin, the record's account of Stable, the
+stability counterexample and its correction.
+Proved:
+- adaptive_guessing_class (AspisRR150Guessing.lean, sha256 dcf9f3d1245747e39b8e736ff058ddf69cf12076e5cf410bac3f1643899128de):
+  if the guesser's choices depend on the block only through a class g x v, and for every rest x the classes
+  reachable by changing the block number at most P, the hit mass is at most P * W*B/(|A|-W). Two-alphabet form
+  too. No information-theoretic hypothesis; P is a count.
+- AddressOnlyWithin (AspisRR150Path.lean, sha256 ad9c6dc125a5c2ff369e9408052738d612f1ae4ea1dbb0effc37338820032019): the
+  invariances are required only between equal-rest, non-aliasing tapes of the same class, with carrier coins and
+  slots depending on the rest and the class; the path shape is among the conclusions within a class, and the
+  consumption clause is per class. fresh_hit_bound and its two-alphabet form on that premise, factor P on the Hit
+  term. Round 148's premise is the special case (offAlias_within).
+- Fixture (i), the first fragment from the attachment pass (an answer that steers continuation and is the only
+  hidden coordinate of the next address): whole premise conjunction, exact mass 1/8 against 4/7.
+- Stable selection (AspisRR150Stable.lean, sha256 7928ef717fdab0a44713a7c7ced8dec8460d83841b870ee1bd4b87e3a3a6215d):
+  for a selection that changing a selected value never changes, the sample space splits into cells that are full
+  products over the selected coordinates (cell_sampling, cell_weighted_sampling). Proved from the product law.
+A correction the round found, which the lead and the privacy lead both had wrong: the one-step stable form does NOT
+cover the fifth fragment. There the answer t is selected in the stopping class; changing t's value moves the run to
+the continuing class, where t is published and a salt is selected instead (switch_not_stable). A class-local
+stability with full product uniformity claimed would be false (stopping_cell_masses: conditional mass 0 where a
+uniform coordinate has 1/4). The corrected form is proved: one globally stable selector EXTENSION per class,
+agreeing with the actual selection on its class, with the class indicator kept inside the product
+(class_restricted_sampling, class_restricted_le).
+NOT done, owed to round 151: the integration of the per-class stable extensions with the class count and with
+B = the largest actual hidden inventory; the actual-game and composed bounds in this form; fixtures (ii), (iii)
+and (v) as whole-conjunction satisfiers.
+Obligation 12 stays OPEN. Status: target not yet established. Redirect resistance of observed proofs: not established.
