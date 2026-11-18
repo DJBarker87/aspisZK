@@ -39,6 +39,8 @@ theorem misses_iff {B : Nat} (choose : List A → Option A) (v : Fin B → A) (j
   | succ j ih =>
       cases h : hits choose v j <;> cases eq : choose (past choose j) <;>
         simp_all [hits,available,past,not_exists]
+      obtain ⟨i,hi⟩ := ih
+      exact ⟨i,fun _ => hi⟩
 
 theorem mean_membership (S : Finset A) (B : Nat) :
     mean (fun v : Fin B → A => if ∀ i, v i ∈ S then (1:ℚ) else 0) =
@@ -84,14 +86,12 @@ theorem available_budget (choose : List A → Option A) (j : Nat) :
       | none => simpa using (show Fintype.card A ≤ (available choose j).card + (j+1) by omega)
       | some q =>
           have := Finset.card_erase_eq_ite (s := available choose j) (a := q)
-          simp only [Option.some.injEq] at *
           dsimp only
-          dsimp only
-        split_ifs at this <;> omega
+          split_ifs at this <;> omega
 
 /-- Elementary power loss, proved symbolically by induction in B. -/
 theorem power_loss (x y d : ℚ) (B : Nat) (hy : 0 ≤ y) (hxy : y ≤ x)
-    (hx : x ≤ 1) (hd : x-y ≤ x*d) (dd : 0 ≤ d) :
+    (hd : x-y ≤ x*d) :
     x^B-y^B ≤ x^B * (B:ℚ)*d := by
   induction B with
   | zero => simp
@@ -148,9 +148,10 @@ theorem weighted_step (B : Nat) (choose : List A → Option A) (j : Nat)
   have h := power_loss
     ((available choose j).card / (Fintype.card A:ℚ))
     ((available choose (j+1)).card / (Fintype.card A:ℚ))
-    (1 / (Fintype.card A - (j:ℚ))) B (by positivity)
+    (1 / (Fintype.card A - (j:ℚ))) B
+    (div_nonneg (Nat.cast_nonneg _) N.le)
     ((div_le_div_iff_of_pos_right N).mpr smq)
-    ((div_le_one₀ N).mpr capq) key (by positivity)
+    key
   simpa [survival,div_eq_mul_inv,mul_assoc] using h
 
 /-- The conditional hit probability is the new first-hit mass divided by
@@ -178,7 +179,7 @@ theorem survival_weighted_induction (B W : Nat) (choose : List A → Option A)
       have jq : (j:ℚ) ≤ W := by exact_mod_cast jW
       have sj : survival B choose j ≤ 1 := by
         unfold survival
-        apply pow_le_one₀ (by positivity)
+        apply pow_le_one₀ (div_nonneg (Nat.cast_nonneg _) N.le)
         apply (div_le_one₀ N).mpr
         exact_mod_cast Finset.card_le_univ (available choose j)
       have step := weighted_step B choose j jN
@@ -189,12 +190,16 @@ theorem survival_weighted_induction (B W : Nat) (choose : List A → Option A)
           (B:ℚ)/(Fintype.card A-(W:ℚ)) := by
         calc
           _ ≤ (B:ℚ)/(Fintype.card A-(j:ℚ)) :=
-            mul_le_of_le_one_left (by positivity) sj
+            mul_le_of_le_one_left (div_nonneg (Nat.cast_nonneg B) (by linarith)) sj
           _ ≤ _ := denom
       have prev := ih jW
-      simp only [Nat.cast_add,Nat.cast_one]
       rw [mul_div_assoc] at step
-      nlinarith
+      calc
+        _ = (1-survival B choose j) +
+            (survival B choose j-survival B choose (j+1)) := by ring
+        _ ≤ (j:ℚ)*B/(Fintype.card A-(W:ℚ)) +
+            (B:ℚ)/(Fintype.card A-(W:ℚ)) := add_le_add prev (step.trans weight)
+        _ = _ := by push_cast; ring
 
 /-- Generic adaptive guessing lemma, for ONE original jointly uniform vector. -/
 theorem adaptive_guessing (B W : Nat) (choose : List A → Option A)
