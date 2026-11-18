@@ -24,7 +24,8 @@ open aspis_statement.pool_v1.incremental_merkle
   let frontier : Frontier12 := Array.make 20#usize (empty.val.take 20) (by simp)
   have fc : CanonicalNodes12 frontier := by
     intro x hx
-    exact emptyCanonical x (List.mem_of_mem_take hx)
+    have member : x ∈ empty.val.take 20 := by simpa only [frontier,Array.make_val] using hx
+    exact emptyCanonical x (List.mem_of_mem_take member)
   have fs : FrontierShape12 (0#u64) frontier empty := by
     intro i _
     simp [frontier,show i.val < 20 from i.isLt]
