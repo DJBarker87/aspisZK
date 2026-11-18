@@ -24,8 +24,8 @@ Round110.selector and Round96.selectOwner; the repository security and
 formal-proof rules were also read.
 
 The initial lead merge was already current. The final merge includes
-origin/future-version at 3b258e59e91d553c5065f925c376c0ad4cd3530e.
-It changes none of the reused round155/156 source dependencies.
+origin/future-version at 8b50fba6b6ad928016393774f16ad1cc85ef5682.
+Its additional deposit modules change none of the reused round155/156 source dependencies.
 
 The extension retains round156's two-call schedule, Fin1 tapes, sampler,
 completed-reply allocator, fixed public input, publication, one adversary
