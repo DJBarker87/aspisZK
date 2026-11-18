@@ -27,81 +27,93 @@ theorem source_payloads : SourcePayloads payload := by
       split at shape <;> simp_all <;> omega
     have semantic : semanticShape row = none := by
       unfold semanticShape
-      split_ifs <;> omega
+      split_ifs <;> simp_all <;> omega
     exact ⟨List.replicate n 0,List.length_replicate,by simp [payload,semantic,shape]⟩
 
 def TranscriptKind (k : Kind) : Prop :=
   k = .initial ∨ k = .reseed ∨ k = .semantic ∨ k = .opening ∨ k = .advance ∨ k = .squeeze
+
+theorem semantic_framed (x : Public) (s : State) (row n : Nat) (tag : Fin 256)
+    (raw : Bytes) (shape : semanticShape row = some (tag,n)) (width : raw.length = n) :
+    Frame x .semantic (RawTranscriptFrameBytes.absorb s row
+      ([tag] ++ RawTranscriptFrameBytes.lengthBytes n ++ raw)) := by
+  simpa only [Fixed.semanticAbsorbAddress,width] using Frame.semantic s row n tag raw shape width
+
+theorem opening_framed (x : Public) (s : State) (row n : Nat)
+    (raw : Bytes) (shape : openingWidth row = some n) (width : raw.length = n) :
+    Frame x .opening (RawTranscriptFrameBytes.absorb s row
+      (RawTranscriptFrameBytes.lengthBytes n ++ raw)) := by
+  simpa only [Fixed.openingAbsorbAddress,width] using Frame.opening s row n raw shape width
 
 theorem producing_source (x : Public) (pub : SourcePublic x) (root s : State)
     (n : Nat) (bound : n ≤ 71) :
     ∃ k, TranscriptKind k ∧ Frame x k (Round77.producingInput x root payload n s) := by
   interval_cases n
   · exact ⟨.initial,Or.inl rfl,Frame.initial root pub⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 0 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 0 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 1 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 1 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 2 32 1 (List.replicate 32 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 2 32 1 (List.replicate 32 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 3 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 3 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 4 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 4 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 5 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 5 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 6 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 6 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 7 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 7 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 8 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 8 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 9 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 9 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 10 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 10 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 11 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 11 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 12 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 12 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 13 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 13 0 0 (List.replicate 0 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 14 32 3 (List.replicate 32 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 14 32 3 (List.replicate 32 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 15 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 15 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 16 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 16 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 17 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 17 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 18 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 18 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 19 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 19 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 20 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 20 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 21 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 21 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 22 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 22 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 23 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 23 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 24 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 24 896 2 (List.replicate 896 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 25 3712 4 (List.replicate 3712 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 25 3712 4 (List.replicate 3712 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),Frame.semantic s 26 928 5 (List.replicate 928 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.semantic,Or.inr (Or.inr (Or.inl rfl)),semantic_framed x s 26 928 5 (List.replicate 928 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
   · exact ⟨.reseed,Or.inr (Or.inl rfl),Frame.reseed s⟩
-  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),Frame.opening s 27 928 (List.replicate 928 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),opening_framed x s 27 928 (List.replicate 928 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),Frame.opening s 28 32 (List.replicate 32 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),opening_framed x s 28 32 (List.replicate 32 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),Frame.opening s 29 224 (List.replicate 224 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),opening_framed x s 29 224 (List.replicate 224 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),Frame.opening s 30 256 (List.replicate 256 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),opening_framed x s 30 256 (List.replicate 256 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
-  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),Frame.opening s 31 2048 (List.replicate 2048 0) (by rfl) List.length_replicate⟩
+  · exact ⟨.opening,Or.inr (Or.inr (Or.inr (Or.inl rfl))),opening_framed x s 31 2048 (List.replicate 2048 0) (by rfl) List.length_replicate⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
   · exact ⟨.advance,Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))),Frame.advance s⟩
@@ -164,6 +176,8 @@ theorem build_read (K : Bytes → State) (x : Public) (root : State)
         simpa [List.getElem?_append,len] using hit
       exact ⟨by omega,(congrArg Prod.snd eq).symm,Or.inr ⟨N,rfl,(congrArg Prod.fst eq).symm⟩⟩
 
+#print axioms semantic_framed
+#print axioms opening_framed
 #print axioms source_payloads
 #print axioms producing_source
 #print axioms chain_prepend
