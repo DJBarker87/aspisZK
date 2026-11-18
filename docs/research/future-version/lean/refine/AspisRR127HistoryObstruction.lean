@@ -44,7 +44,7 @@ theorem all_reads_fresh (H : Address → Bool) :
     ((eval H program).1.map Prod.fst).Nodup := by
   rw [exact_coverage]
   cases hv : H leaf <;> simp only [dependent,hv,Bool.false_eq_true,
-    if_false,if_true] <;> simp [baseline,leaf,parent]
+    ite_false,ite_true] <;> simp [baseline,leaf,parent]
 
 theorem no_adversarial_parent (H : Address → Bool) (a : Address)
     (ha : a ∈ dependent H) : a ≠ baseline := by
@@ -100,7 +100,10 @@ theorem complete_oracle_obstruction :
     mean (fun H : Address → Bool =>
       if short (eval (complete (fun _ => none) H) program) then (1:ℚ) else 0) *
       mean (fun v : Bool => if v = true then (1:ℚ) else 0) := by
-  rw [exact_oracle_law,exact_oracle_law]
+  rw [exact_oracle_law program (fun _ => none)
+    (fun r => if short r ∧ hidden r = true then 1 else 0),
+    exact_oracle_law program (fun _ => none)
+    (fun r => if short r then 1 else 0)]
   exact fresh_parent_transport_false
 
 /-- Satisfier: a fixed honest read schedule, still at a label-dependent
@@ -116,19 +119,19 @@ theorem fixed_transport (f : (Bool × List Bool) → Bool → ℚ) :
     mean,Fintype.sum_bool]
   ring
 
-/-- Without freshness, even a fixed schedule fails: publishing a cached
-honest reread publishes the hidden answer itself. -/
+/-- Without freshness, even a fixed schedule fails: the baseline adversary
+queried one possible parent input. Its answer is retained, never resampled. -/
 def cached : Program Address Bool Outcome :=
-  .ask baseline fun b => .ask leaf fun v =>
-    .ask leaf fun a => .done (b,[a],v)
+  .ask (parent false false) fun b => .ask leaf fun v =>
+    .ask (parent v false) fun a => .done (b,[a],v)
 
 theorem no_freshness_counterexample :
     lazyMean cached (fun _ => none)
-      (fun r => if (publicView r).2 = [true] ∧ hidden r = true then 1 else 0) = 1/2 ∧
+      (fun r => if (publicView r).2 = [(publicView r).1] ∧ hidden r = false then 1 else 0) = 1/2 ∧
     lazyMean cached (fun _ => none)
-      (fun r => if (publicView r).2 = [true] then 1 else 0) *
-      mean (fun v : Bool => if v = true then (1:ℚ) else 0) = 1/4 := by
-  norm_num [cached,lazyMean,put,publicView,hidden,baseline,leaf,
+      (fun r => if (publicView r).2 = [(publicView r).1] then 1 else 0) *
+      mean (fun v : Bool => if v = false then (1:ℚ) else 0) = 3/8 := by
+  norm_num [cached,lazyMean,put,publicView,hidden,parent,leaf,
     mean,Fintype.sum_bool]
 
 #print axioms exact_coverage
