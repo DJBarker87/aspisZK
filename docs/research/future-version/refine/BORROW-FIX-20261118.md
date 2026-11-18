@@ -1936,3 +1936,33 @@ No Layer 1 clause is proved. No suspension is lifted.
 Status: target not yet established.
 
 landing check exits 0.
+
+## Lead review of round 11: the plug to Layer 2 compiles; the satisfier is still incomplete (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Two new Lean files, clean in X21; landing check exits 0. Read by the lead: the
+signature of deposit_layer2_plug11 and the record's sections (1) and (2).
+Consumer: Layer 2 (layer2_proved7). This round supplies the compiled plug:
+deposit_layer2_plug11 (AspisDepositLayer2Plug11.lean:27, sha256
+cb22ba1fcef0c17b6704cb65385b8fd1ded36c966a882091fd2de186dd2d13ab) takes DepositLayer1Statement10 AS A HYPOTHESIS, its
+unchanged antecedent and nine individually named transaction-level facts (preprocessing, committed, root
+enumeration, sole root, threading, receipt assembly, exactly one Pool invocation in the full tree, system and token
+programs distinct), and concludes PhysicalTransaction for that transaction and, through layer2_proved7, the Layer 2
+inequality for the one-transaction sequence. No clause mismatch was found; DepositLayer1Statement10's conclusion did
+not need changing. Scope: a committed transaction with exactly ONE root instruction, the deposit. It says nothing
+about transactions with other root instructions.
+This is a conditional composition theorem. DepositLayer1Statement10 itself is still an unproved proposition.
+Not done: the whole-antecedent satisfier. 0 of the 5 emitted sub-results are proved; work stopped at the first
+(load_deposit_inputs_v1) because no success lemma exists for the emitted Pool hash: the permutation
+(permute_optimized_untraced: 4 + 14 + 4 rounds on a 16-word state), hash_fields, the note commitment and the
+20-level append. The exact missing pure fact is stated and typechecked as PermutationSuccessGoal11
+(AspisDepositLoadFrontier11.lean, sha256 c0521fb0666136d2abef35cf50debb16d701f321fa221ddecb9f2454cebf3a53): for every
+canonical 16-word state the emitted permutation returns a canonical state. It is an open proposition, not a theorem.
+So the antecedent of the Layer 1 statement is STILL not known to be jointly satisfiable, and the question the
+landing lead raised (whether the pure handler can succeed for any account-info tuple at all) is not yet tested:
+the four sub-results where it would show (page selection, plan, settlement, writes) were not reached.
+Lead's decision for the next two rounds: (round 12) test the environment part first, completing the satisfier
+relative to the pure hash and tree success goals taken as NAMED CLOSED propositions (statements about pure emitted
+functions on canonical inputs, with no account, borrow or runtime content); (round 13) prove those closed
+propositions symbolically. A satisfier relative to them is not a satisfier until round 13 is done, and will not be
+called one.
+No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
