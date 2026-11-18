@@ -13,7 +13,8 @@ open AspisRefine.BorrowFix11
   unfold aspis_statement.poseidon2.mat4_lazy_values
   step*
   intro x hx
-  simp only [Array.make, List.mem_cons, List.not_mem_nil, or_false] at hx
+  change x ∈ [m, m1, m2, m3] at hx
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl | rfl | rfl | rfl <;> assumption
 
 #print axioms mat4_spec
