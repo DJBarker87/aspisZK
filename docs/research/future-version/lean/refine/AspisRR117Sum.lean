@@ -9,6 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 open AspisRR.VisitTrace PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
+local instance : DecidableEq State := Classical.decEq State
 
 /-- Deterministic finite horizon, from the finite branching of the existing
 trace. It is not a bound on adversary work or on first reads. -/
@@ -50,7 +51,7 @@ private theorem mean_sum {O I : Type} (p : Program Bytes State O)
       simp only [ih]
       unfold mean
       rw [Finset.sum_comm]
-      simp only [Finset.mul_sum]
+      rw [Finset.sum_div]
 
 /-- Replay preserves the entire chronological cut ledger, including origins,
 strict prefixes and invocation data. -/
