@@ -7738,3 +7738,11 @@ Corrected route: an UNCONDITIONED, identical-until-bad game hop, which is the st
 A = (number of honest calls) × (max attempts per call), with the retry bound taken from the source retry loop (cite it) or kept as a parameter R. Aborted attempts count in A: their seeds are drawn too.
 Round 122 ONE deliverable: (1)-(3). Obligations 10 and 12 consume it next.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Attempt budget for SeedGuess (zk-11, 18 November 2026, from the other lead and HW-SPEC)
+
+HW-SPEC already sets hard caps:
+- R1: one proof request is one prover-entry call, with at most 8 attempts;
+- the wallet's payment session allows at most 2 prover calls (wallet lane, devnet_a2 USAGE).
+So A ≤ 16 honest attempts per honest payment session, aborted attempts included. Across a campaign, A = 16·S_h, with S_h the number of honest payment sessions as a NAMED budget. It is NOT folded into k. Round 122 states Pr[SeedGuess] ≤ (Q_H + Q_S)·16·S_h / 2^256. If round 122 used a generic R, the next round instantiates it with these caps, citing HW-SPEC R1 and the wallet session cap.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
