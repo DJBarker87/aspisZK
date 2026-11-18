@@ -1,4 +1,5 @@
 import AspisRR98RootParser
+import AspisRR77QueryReceipts
 
 /-! Backward traversal of recorded producers. The decoder has no oracle,
 current answer, accepted proof, or future history argument. -/
@@ -109,11 +110,11 @@ theorem decodeRoot_build (H : Bytes → State) (log : List (Bytes × State))
     (recorded : BuildRecorded H log x c p 64) (phase : rootPhase kind ≤ 64)
     (parsed : inputRoot (buildAddress H x c p (rootPhase kind)) = some (root,kind)) :
     decodeRoot log (Fixed.challengeInput (buildState H x c p 64)) kind = some root := by
-  have prefix : BinRawByteCollisionTargets.fixed 0
+  have leading : BinRawByteCollisionTargets.fixed 0
       (Fixed.challengeInput (buildState H x c p 64)) = some (buildState H x c p 64) := by
     apply BinRawByteCollisionTargets.prefix_of_take
     simp [Fixed.challengeInput,List.take_append,bytes_length]
-  rw [decodeRoot,prefix]
+  rw [decodeRoot,leading]
   simp only [Option.bind_some]
   rw [traceBack_build H log x c p consistent injective (64-rootPhase kind) 64 (by omega) recorded,
     Nat.sub_sub_self phase,parsed]
