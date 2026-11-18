@@ -7405,3 +7405,19 @@ Next, round 97, ONE deliverable: that attachment.
 - From the accepted candidate, round 77's producing chain gives the paid first-definition query of the Q22 challenge (in the Q_H + Q_S + 1 family). Its decoded root is either matched (selected, so round 96 applies) or unmatched (round 95: OutsideAt2 / ReuseAt / DuplicateHonestLeaf / Coll).
 - Then remove the selection antecedent, giving the obligation-8 theorem for every accepted reused candidate off the charged events. That CLOSES obligation 8.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 97 (zk-11, 18 November 2026)
+
+Accepted as partial. 5/5 clean in X20; 19 axiom audits. Proved:
+- the G/T cut and inventory transport;
+- preservation of the paid index;
+- matched/unmatched coverage at actual root-bearing cuts.
+Two precise findings remain.
+(1) The Q22 squeeze input is state32-prefixed and contains NO root bytes, so the selector cannot read a root from the challenge query itself. The root has to be recovered by WALKING BACK round 77's producing chain to the root-bearing absorb.
+(2) Round 96's own literal parser recognises row 28 for kind 2 (folded), but the folded root is the row-30 absorb (offset 7751, 256 bytes). Row 28 is a separate 32-byte payload. The parser agreement was an explicit antecedent of round 96, so no accepted theorem is weakened. The existing collision target3 already decodes the root at offset 38 of the row-30 frame, so no new event is needed.
+Round 98 ONE deliverable:
+- a CORRECTED root parser: kind 0/1 from their source rows, kind 2 from row 30; cite the source rows; a new definition, with the old one kept;
+- the PRODUCING-CHAIN DECODER: from an accepted candidate's Q22 first-definition query, walk round 77's producing chain back to the root-bearing absorb and decode the committed root, as a function of the query input and the pre-answer history;
+- compose it with round 96 (matched) and round 95 (unmatched) on the SAME accepted candidate, including the fresh verifier / final-submission branch, removing the selection antecedent;
+- CLOSE obligation 8, in the kernel-facing form.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
