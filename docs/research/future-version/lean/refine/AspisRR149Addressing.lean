@@ -133,6 +133,7 @@ theorem bad_bound {n : Nat} {PA QA PK QK : Type}
       ((Fintype.card PK:ℚ)/Fintype.card K + (Fintype.card QK:ℚ)/Fintype.card K) := by
     rw [← sa,← sp,← ska,← skp]
     convert b using 1
+    congr 2 <;> (apply Finset.sum_congr rfl; intro t _; congr 1; funext x; split_ifs <;> rfl)
   simpa only [add_assoc] using b' 
 
 #print axioms mass_flat
