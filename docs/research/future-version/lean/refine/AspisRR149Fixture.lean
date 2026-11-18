@@ -9,6 +9,7 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
+local instance unitEquality : DecidableEq Unit := fun a b => Classical.propDecidable (a = b)
 
 /-- Zero-based renewing pair (3,4), designated answer coordinate 2. -/
 def aa (_ : Unit) : AnswerGraph I A Unit A 9 := (2,fun x => x.2.2 1)
@@ -65,7 +66,7 @@ theorem composed : mean (fun c : Unit → A => mean (fun h : I → A =>
       Round146.score (HiddenEvent shared det) (Round146.actual h pre (honest c) post))) ≤
       3/7 + mass (fun x : Space I A Unit A 9 =>
         Round146.Bad shared x.2.1 (Round141.extend 0 x.2.2) pre (honest x.1)) := b
-  exact (b'.trans (add_le_add_left ub _)).trans (by norm_num)
+  exact (b'.trans (add_le_add (le_refl _) ub)).trans (by norm_num)
 
 #print axioms pre_formula
 #print axioms addressing
