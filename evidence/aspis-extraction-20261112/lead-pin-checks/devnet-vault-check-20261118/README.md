@@ -31,3 +31,6 @@ Full addresses are in accounts.jsonl.
   amount at AS8I) needs the initialisation transaction, or an observation at that slot; that is not covered here.
 - These pools run the frozen-tree Pool, not the pin. The theorems concern the pin's emission. This observation checks
   the deployed accounts' configuration, which the Pool change does not alter, but not the deployed code.
+- Deployment constant check for STATE-RAW (decidable): the devnet Pool program id 4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1
+  differs from the System program id 11111111111111111111111111111111. This discharges STATE-RAW's explicit hypothesis
+  pool != System for this deployment.
