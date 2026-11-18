@@ -1583,3 +1583,21 @@ end AspisX2
 ```
 
 Status: target not yet established.
+
+## Landing result
+
+`review_landing.py HEAD origin/future-version` at reviewed head
+64d37391322, against base 4dc1b386c1ca498b1d1662b8e4054739cd9563d2,
+exited **0**. [LANDING.json](BORROW-FIX-ROUND10-20261118-evidence/LANDING.json)
+records the tool hash and short results. The check reports 14 added files,
+10 of 10 exact-source clean X21 compiles, no unverified Lean file, no
+unsound construct or raised limit, no prohibited identifier, and no
+exit-0 proof containing sorryAx. The subsequent record-only commit adds
+this result; no source or dependency changes and no unchanged compile
+or landing review is repeated.
+
+Delivered: the compiled unproved statement and the joint relative satisfier
+of every hypothesis except HandlerSuccess10. That equation remains the
+only satisfier-only assumption; the sufficient emitted sub-results are
+listed above. Layer 1 proofs follow later, clause by clause. No suspension
+is lifted. Status: target not yet established.
