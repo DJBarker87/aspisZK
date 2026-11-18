@@ -240,3 +240,19 @@ owner is equal; together with the fact in the owner's parenthesis, that the fee 
 System-owned at the start of the transaction. Consumers use (i); for a Pool-owned or Token-owned account they obtain
 equality because such an account can be neither. A real-shaped satisfier of any premise set that uses the corrected
 row contains a failed transaction whose fee payer's lamports decrease.
+
+## 11. Slice chunks iterator at the field-word type, with totality, ADOPTED (owner, 18 November, about 22:00 UTC)
+
+Question put to the owner (by the soundness lead in its session and the landing lead in his): adopt, as a Rust core
+library row, "Splitting a list into fixed-size chunks (with a chunk size above zero) and stepping through the chunks
+one at a time never fails." Recommendation: adopt. Owner's answer, in both sessions: "agree with rec".
+
+Lean form: AspisContracts.CoreSliceIteratorModel.poolChunksM31_12
+(lean/refine/contracts/CoreSliceIteratorModel_poolChunksM31_12.lean, on this branch since 073b1d958f3): the
+adopted projection CoreSliceIteratorModel.poolChunks10 at the field-word element type, PLUS totality of
+core.slice.Slice.chunks for a positive chunk size and of the Chunks iterator's next on a positive-size iterator.
+Class: Rust core library, member of CoreSliceIteratorModel (slice Chunks).
+
+Scope: this one row only. It does not adopt totality for any other standard-library row (slice and array
+comparison, indexing, the codecs); that is a separate question, to be put once for the class with each row's
+precondition listed. Consequence: HashFieldsGoal12 and NoteCommitmentGoal12 are statements under an adopted row.
