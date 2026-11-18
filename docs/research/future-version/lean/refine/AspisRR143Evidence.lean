@@ -56,7 +56,7 @@ private theorem fresh_score (h : I → A) (u : Fin 6 → A) :
   by_cases hu : u 0 = u 1 <;>
     simp [hu,score,E,freshGame,pre,post,eval,fresh,run,modes,honest,shared,
     Round139.cache,put,source,leaf,parent,Round141.extend] <;>
-    split_ifs <;> norm_num
+    split_ifs <;> simp_all
 
 theorem bad_point (h : I → A) (u : Nat → A) :
     Bad modes shared h u pre (honest 0) := by
