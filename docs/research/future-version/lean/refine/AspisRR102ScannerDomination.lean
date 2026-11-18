@@ -40,6 +40,7 @@ private theorem receipt_states {O : Type} (H : Bytes → State)
       intro h
       have e := consistent _ (receipt.2.1 ⟨n,by omega⟩)
       change states ⟨n+1,h⟩ = H (Fixed.advanceInput (chainState H absorb n))
+      change states ⟨n+1,h⟩ = H (Fixed.advanceInput (states ⟨n,by omega⟩)) at e
       rw [e,ih (by omega)]
   intro i
   exact step i.val i.isLt
@@ -123,13 +124,7 @@ private theorem cached_background_domination {O : Type}
       intro i; exact (unchanged _).trans (fresh i)
     apply domination_from_linkage address distinct p u freshU P
     intro values J event
-    have outsideBase : ∀ i, address i ≠ absorb := by
-      intro i
-      exact (Round84.frames_separate frame (Round84.Frame.squeeze (states i)) notSqueeze).symm
-    have outsideAdvance : ∀ s i, address i ≠ Fixed.advanceInput s := by
-      intro s i
-      exact cross_disjoint _ _
-    have extends : ∀ a value, u a = some value → install address values u a = some value := by
+    have retained : ∀ a value, u a = some value → install address values u a = some value := by
       intro a value hit
       rw [install_outside address values u a]
       · exact hit
@@ -138,7 +133,7 @@ private theorem cached_background_domination {O : Type}
         rw [eq,hit] at impossible
         cases impossible
     have newCached : ∀ av ∈ before, install address values u av.1 = some av.2 := by
-      intro av mem; exact extends _ _ (cached av mem)
+      intro av mem; exact retained _ _ (cached av mem)
     obtain ⟨ss,bs,rcpt,_,_,_,ok⟩ := event
     have newCons := full_consistent before (install address values u) J p newCached
     have seq : ss = states := by
@@ -148,7 +143,7 @@ private theorem cached_background_domination {O : Type}
           complete (install address values u) J a = complete u K a := by
         intro a present
         obtain ⟨value,hit⟩ := present
-        rw [complete_cached _ J a value (extends a value hit),complete_cached u K a value hit]
+        rw [complete_cached _ J a value (retained a value hit),complete_cached u K a value hit]
       have same : ∀ n, chainState (complete (install address values u) J) absorb n =
           chainState (complete u K) absorb n := by
         intro n
@@ -209,7 +204,8 @@ theorem EarliestQ22ScannerDomination {O : Type}
     constructor
     · exact (Round84.frames_separate frame (Round84.Frame.squeeze s) notSqueeze).symm
     · intro y
-      exact Ne.symm (cross_disjoint s y)
+      exact (Round84.frames_separate (Round84.Frame.advance y) (Round84.Frame.squeeze s)
+        (by intro eq; cases eq)).symm
 
 #print axioms EarliestQ22ScannerDomination
 end AspisRR.Round102
