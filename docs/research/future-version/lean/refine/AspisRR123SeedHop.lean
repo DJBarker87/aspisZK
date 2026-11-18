@@ -103,6 +103,55 @@ theorem alias_lowering_law (f : I → J) (seen : List I) (p : Program I A O)
         intro a
         exact ih a (i::seen) _ _ (update a) _
 
+/-- The real interpreter keeps the logical origin ledger while memoizing
+by physical BYTES. This is the same byte-oracle execution as `lower`. -/
+def mappedMean (f : I → J) : Program I A O → Table J A → (View I A O → ℚ) → ℚ
+  | .done o, _, score => score ([],o)
+  | .ask i next, t, score => match t (f i) with
+    | some a => mappedMean f (next a) t (fun r => score ((i,a)::r.1,r.2))
+    | none => mean (fun a => mappedMean f (next a) (put t (f i) a)
+        (fun r => score ((i,a)::r.1,r.2)))
+
+theorem mapped_lower_law (f : I → J) (p : Program I A O) (t : Table J A)
+    (score : View J A O → ℚ) :
+    lazyMean (lower f p) t score = mappedMean f p t (fun r => score (lowerView f r)) := by
+  induction p generalizing t score with
+  | done o => rfl
+  | ask i next ih =>
+    simp only [lower,lazyMean,mappedMean]
+    cases hit : t (f i) with
+    | some a => simp only [hit]; exact ih a t _
+    | none => simp only [hit]; exact mean_congr (fun a => ih a (put t (f i) a) _)
+
+theorem mappedMean_const (f : I → J) (p : Program I A O) (t : Table J A) (c : ℚ) :
+    mappedMean f p t (fun _ => c) = c := by
+  induction p generalizing t with
+  | done o => rfl
+  | ask i next ih => cases hit : t (f i) <;> simp [mappedMean,hit,ih,mean_const]
+
+theorem mapped_stopping_law (f : I → J) (seen : List I) (p : Program I A O)
+    (t : Table J A) (score : View I A (Option O) → ℚ) :
+    mappedMean f (aliasStopped f seen p) t score =
+      mappedMean f p t (fun r => score (aliasView f seen r)) := by
+  induction p generalizing seen t score with
+  | done o => rfl
+  | ask i next ih =>
+    by_cases h : Alias f seen i
+    · simp only [aliasStopped,if_pos h,mappedMean]
+      cases hit : t (f i) with
+      | some a => simp [hit,aliasView,h,mappedMean_const]
+      | none => simp [hit,aliasView,h,mappedMean_const,mean_const]
+    · simp only [aliasStopped,if_neg h,mappedMean]
+      cases hit : t (f i) with
+      | some a => simpa only [hit,aliasView,if_neg h] using ih a (i::seen) t
+          (fun r => score ((i,a)::r.1,r.2))
+      | none =>
+        simp only [hit]
+        apply mean_congr
+        intro a
+        simpa only [aliasView,if_neg h] using ih a (i::seen) (put t (f i) a)
+          (fun r => score ((i,a)::r.1,r.2))
+
 theorem hasAlias_congr (f : I → J) (s t : List I)
     (same : ∀ i, i ∈ s ↔ i ∈ t) : HasAlias f s ↔ HasAlias f t := by
   simp only [HasAlias,Alias]
@@ -194,6 +243,39 @@ theorem identical_until_seedGuess {c : Nat} (address : Fin c → Bytes)
       (fun r => score (lowerView (physical address) r)) :=
   alias_lowering_law _ [] p _ _ (fun _ _ => rfl) score
 
+/-- Equality of the EXACT bad-event masses in the FULL original runs. The
+stopped games are an intermediate proof device, not the event definition. -/
+theorem actual_bad_eq_ideal_bad {c : Nat} (address : Fin c → Bytes)
+    (distinct : Function.Injective address) (p : Program (Sum (Fin c) Bytes) State O) :
+    mappedMean (physical address) p (fun _ => none)
+      (fun r => if SeedGuessTrace address r.1 then 1 else 0) =
+    lazyMean p (fun _ => none) (fun r => if SeedGuessTrace address r.1 then 1 else 0) := by
+  have test : ∀ r : View (Sum (Fin c) Bytes) State O,
+      (aliasView (physical address) [] r).2 = none ↔ SeedGuessTrace address r.1 := by
+    intro r
+    rw [aliasView_bad_iff _ [] (by simp [HasAlias]),List.append_nil,alias_iff_seedGuess address distinct]
+  calc
+    _ = mappedMean (physical address) (aliasStopped (physical address) [] p)
+        (fun _ => none) (fun r => if r.2 = none then 1 else 0) := by
+      rw [mapped_stopping_law]
+      congr 1
+      funext r
+      rw [test]
+    _ = lazyMean (lower (physical address) (aliasStopped (physical address) [] p))
+        (fun _ => none) (fun r => if r.2 = none then 1 else 0) := by
+      exact (mapped_lower_law _ _ _ _).symm
+    _ = lazyMean (aliasStopped (physical address) [] p) (fun _ => none)
+        (fun r => if r.2 = none then 1 else 0) := identical_until_seedGuess _ p _
+    _ = _ := by
+      rw [alias_stopping_law]
+      congr 1
+      funext r
+      rw [test]
+
+#print axioms mapped_lower_law
+#print axioms mappedMean_const
+#print axioms mapped_stopping_law
+#print axioms actual_bad_eq_ideal_bad
 /-- Exact product-uniform ideal salt vector, sampled independently of the
 shared-byte oracle; unused coordinates integrate out and cached repeats agree. -/
 theorem ideal_independent_salts {c : Nat} (p : Program (Sum (Fin c) Bytes) State O)

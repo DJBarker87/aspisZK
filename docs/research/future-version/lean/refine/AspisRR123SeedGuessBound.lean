@@ -200,18 +200,17 @@ theorem seedGuess_bound {a c : Nat} {O : Type} (binding nonce : Fin a → State)
     _ ≤ (Q_H+Q_S : ℚ) * (16*S_h) := mul_le_mul hb ha (by positivity) (by positivity)
     _ = _ := by push_cast; ring
 
-/-- Real stopping-game bad mass; the byte oracle is shared by all actors. -/
+/-- EXACT real-game bad mass on the complete executed origin ledger. -/
 def SeedGuessReal {a c : Nat} {O : Type} (binding nonce : Fin a → State)
     (owner : Fin c → Fin a) (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
     (p : Program (Sum (Fin c) Bytes) State O) : ℚ :=
   mean (fun seed : Fin a → State =>
     let address := fun i => Round121.saltFrame (binding (owner i)) (nonce (owner i))
       (tag i) (index i) (seed (owner i))
-    lazyMean (lower (physical address) (aliasStopped (physical address) [] p))
-      (fun _ => none) (fun r => if r.2 = none then 1 else 0))
+    mappedMean (physical address) p (fun _ => none)
+      (fun r => if SeedGuessTrace address r.1 then 1 else 0))
 
-/-- Transfer of the bad mass uses the proved stopping law, not an assumption
-that a good transcript leaves a posterior-uniform seed. -/
+/-- Transfer of full bad mass through the proved stopping-game coupling. -/
 theorem seedGuess_real_eq_ideal {a c : Nat} {O : Type} (x : Public)
     (binding nonce : Fin a → State) (owner : Fin c → Fin a)
     (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
@@ -222,15 +221,8 @@ theorem seedGuess_real_eq_ideal {a c : Nat} {O : Type} (x : Public)
   unfold SeedGuessReal SeedGuessIdeal
   apply mean_congr
   intro seed
-  dsimp only
-  rw [identical_until_seedGuess]
-  simp only [lowerView]
-  rw [alias_stopping_law]
-  apply Round102.lazyMean_eval_congr
-  intro H
-  rw [aliasView_bad_iff _ [] (by simp [HasAlias]),List.append_nil,
-    alias_iff_seedGuess _ (salt_inputs_distinct x binding nonce seed owner tag index
-      inventory reserved otherReads frames).1]
+  exact actual_bad_eq_ideal_bad _ (salt_inputs_distinct x binding nonce seed owner tag index
+    inventory reserved otherReads frames).1 p
 
 theorem real_seedGuess_bound {a c : Nat} {O : Type} (x : Public)
     (binding nonce : Fin a → State) (owner : Fin c → Fin a)
