@@ -11,11 +11,12 @@ namespace AspisRR.Round99
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8PairedCommitment AspisRR.VisitTrace AspisRR.Repaired
+open PVSim.Round23 PVSim.Round23.Provenance
 open AspisV8R19.Q22WordScan
 attribute [local instance] Classical.propDecidable
 
 /-- The unchanged paid family retains the second query of the same address. -/
-def twice (a : Bytes) : Trace PVSim.Round23.SRun Unit :=
+def twice (a : Bytes) : Trace SRun Unit :=
   .ask .adversary a (fun _ => .ask .adversary a (fun _ => .done ()))
 
 theorem paid_cached (H : Bytes → State) (a : Bytes) :
@@ -74,14 +75,14 @@ theorem scan_short (s : ScanState) (xs : List Nat)
         simp only [List.length_cons] at short draws
         omega
       have hk := keep_length s.accepted x
-      have rec := ih ⟨keep s.accepted x,s.draws+1⟩ (by simp_all; omega) (by simp_all; omega)
+      have nextScan := ih ⟨keep s.accepted x,s.draws+1⟩ (by simp_all; omega) (by simp_all; omega)
       simp only [scan,if_neg nostop]
-      refine ⟨rec.1,?_,?_⟩
-      · have := rec.2.1
+      refine ⟨nextScan.1,?_,?_⟩
+      · have := nextScan.2.1
         simp only [List.length_cons] at *
         dsimp at this
         omega
-      · simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using rec.2.2
+      · simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using nextScan.2.2
 
 private theorem finish_preserves (s : ScanState) (ys : List Nat) (y : Nat)
     (mem : y ∈ s.accepted) (ok : finish s = .ok ys) : y ∈ ys := by
@@ -128,10 +129,13 @@ theorem prefetched_second_forces (b0 b1 x0 x1 s : State) (bs xs : List State)
   have mem : y ∈ (scan q (AspisV8R19.SamplerWords.words 18 b1)).1.accepted := by
     rw [head,scan,if_neg notstop]
     exact scan_preserves _ _ _ (keep_new _ _)
-  change (if (0 : Nat) < 64 then
-    (if (scan R0C.V3.Q22.q0 (AspisV8R19.SamplerWords.words 18 b0)).2 then _ else _)
-    else _).1 = .ok ys at ok
-  simp only [show (0 : Nat) < 64 by omega,if_true,short.1,Bool.false_eq_true,if_false] at ok
+  have first : R0C.V3.Q22.scanOut 8 R0C.V3.Q22.q0
+      (b0 :: b1 :: bs) (x0 :: x1 :: xs) s =
+      R0C.V3.Q22.scanOut 7 q (b1 :: bs) (x1 :: xs) x0 := by
+    simp only [R0C.V3.Q22.scanOut,R0C.V3.Q22.q0,show (0 : Nat) < 64 by omega,if_true]
+    rw [short.1]
+    rfl
+  rw [first] at ok
   change (R0C.V3.Q22.scanOut 7 q (b1 :: bs) (x1 :: xs) x0).1 = .ok ys at ok
   simp only [R0C.V3.Q22.scanOut,show q.draws < 64 by omega,if_true] at ok
   split at ok
