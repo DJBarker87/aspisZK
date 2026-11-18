@@ -29,7 +29,8 @@ theorem squeeze_not_root_frame (s : State) :
     have marker := congrArg (fun a : Bytes => a[32]?) eq
     simp [Fixed.challengeInput,RawTranscriptFrameBytes.semanticDomain,
       bytes_length,List.getElem?_append,List.getElem?_take] at marker
-  simp [Round96.inputRoot,domain,Fixed.challengeInput,bytes_length,List.drop_append]
+  rw [Round96.inputRoot,if_neg domain]
+  simp [Fixed.challengeInput,bytes_length]
 
 /-- The retained parser does not recognize the actual row-30 folded-root
 frame, independently of its state, root or remaining payload bytes. -/
@@ -48,7 +49,8 @@ theorem row30_existing_target (s root : State) (rest : Bytes) :
   rw [BinRawByteCollisionTargets.pred_middle]
   have width : (bytes s ++ [0,RawTranscriptFrameBytes.label 30] ++
       RawTranscriptFrameBytes.lengthBytes 256).length = 38 := by
-    simp [bytes_length,RawTranscriptFrameBytes.lengthBytes]
+    have lb : (RawTranscriptFrameBytes.lengthBytes 256).length = 4 := List.length_ofFn _
+    simp only [List.length_append,List.length_cons,List.length_nil,bytes_length,lb]
   simpa only [RawTranscriptFrameBytes.absorb,List.append_assoc] using
     BinRawByteCollisionTargets.fixed_frame 38
       (bytes s ++ [0,RawTranscriptFrameBytes.label 30] ++ RawTranscriptFrameBytes.lengthBytes 256)
