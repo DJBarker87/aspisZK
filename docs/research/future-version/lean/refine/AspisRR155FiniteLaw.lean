@@ -20,6 +20,25 @@ def outputs : Program I A O → Table I A → Law O
         (outputs (next v) (put tab a v)).map fun ow =>
           (ow.1,ow.2 / (Fintype.card A : ℚ))
 
+theorem score_flatMap {X Y : Type} (xs : List X) (g : X → List Y) (f : Y → ℚ) :
+    ((xs.flatMap g).map f).sum = (xs.map fun x => ((g x).map f).sum).sum := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => simp only [List.flatMap_cons,List.map_append,List.sum_append,List.map_cons,List.sum_cons,ih]
+
+theorem score_div (xs : Law O) (f : O → ℚ) (d : ℚ) :
+    ((xs.map fun ow => (ow.1,ow.2/d)).map (fun ow => ow.2*f ow.1)).sum =
+      ((xs.map (fun ow => ow.2*f ow.1)).sum)/d := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp only [List.map_cons,List.sum_cons,ih]; ring
+
+theorem sum_div (xs : List ℚ) (d : ℚ) :
+    (xs.map fun q => q/d).sum = xs.sum/d := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp only [List.map_cons,List.sum_cons,ih]; ring
+
 theorem outputs_score (P : Program I A O) (tab : Table I A) (f : O → ℚ) :
     ((outputs P tab).map (fun ow => ow.2 * f ow.1)).sum =
       lazyMean P tab (fun r => f r.2) := by
@@ -29,15 +48,16 @@ theorem outputs_score (P : Program I A O) (tab : Table I A) (f : O → ℚ) :
     cases ht : tab a with
     | some v => simpa only [outputs,lazyMean,ht] using ih v tab
     | none =>
-      simp only [outputs,lazyMean,ht,List.map_flatMap,List.sum_flatMap,List.map_map,
-        Function.comp_def]
-      simp_rw [div_mul_eq_mul_div,← List.sum_div]
-      rw [← List.sum_div]
-      change _ = (∑ v : A, lazyMean (next v) (put tab a v) (fun r => f r.2)) /
-        (Fintype.card A : ℚ)
-      congr 1
+      simp only [outputs,lazyMean,ht]
+      rw [score_flatMap]
+      simp_rw [score_div,ih]
+      rw [show (Finset.univ.toList.map fun v =>
+          lazyMean (next v) (put tab a v) (fun r => f r.2) / (Fintype.card A : ℚ)).sum =
+          ((Finset.univ.toList.map fun v =>
+          lazyMean (next v) (put tab a v) (fun r => f r.2)).sum) / (Fintype.card A : ℚ) by
+        rw [← List.map_map]; exact sum_div _ _]
       rw [Finset.sum_toList]
-      exact Finset.sum_congr rfl (fun v _ => ih v (put tab a v))
+      rfl
 
 theorem outputs_nonnegative (P : Program I A O) (tab : Table I A) :
     ∀ ow ∈ outputs P tab, 0 ≤ ow.2 := by
