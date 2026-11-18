@@ -124,9 +124,14 @@ theorem actual_event_bound
     by_cases he : E (Round146.cachedGame S q.2.1 (Round141.extend default q.2.2) pre (p q.1) post)
     · rw [if_pos he,if_pos (incl he)]
     · rw [if_neg he]; split_ifs <;> norm_num
-  have transfer := Round149.mean_mono _ _ (fun c => by
+  have one (c : C → K) :
+      mean (fun h : I → A => Round146.score E (Round146.actual h pre (p c) post)) ≤
+      mean (fun h : I → A => mean (fun u : Fin n → A =>
+        (if test (c,h,u) then (1:ℚ) else 0) +
+          Round146.score (fun _ : Unit => Round146.Bad S h (Round141.extend default u) pre (p c)) ())) := by
     rw [Round146.retained_sampling S default n pre (p c) post (bounded c) (valid c)]
-    exact Round149.mean_mono _ _ (fun h => Round149.mean_mono _ _ (fun u => point (c,h,u))))
+    exact Round149.mean_mono _ _ (fun h => Round149.mean_mono _ _ (fun u => point (c,h,u)))
+  have transfer := Round149.mean_mono _ _ one
   simp only [Round150.mean_add] at transfer
   have bound : mean (fun x => mean (fun u => if test (e (x,u)) then (1:ℚ) else 0)) ≤ (P:ℚ)*d := by
     refine (Round149.mean_mono _ (fun _ : X => (P:ℚ)*d) ?_).trans (le_of_eq (mean_const _))
