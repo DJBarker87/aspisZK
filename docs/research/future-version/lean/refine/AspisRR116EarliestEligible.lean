@@ -43,7 +43,10 @@ theorem prefix_checkable {O : Type} (H : Bytes → State) (T : Trace SRun O)
       | some p => match Round110.selector p with
         | none => false
         | some s => decide (EarliestEligible p s) := by
-  simp only [checkProgram,eval_bind,eval,Round105.prefixProgram_eval]
+  simp only [checkProgram,eval_bind,eval]
+  rw [show (eval H (Round105.prefixProgram j T [] [])).2 =
+    ((Round72.cuts H T [] [])[j]?).map Round105.prefixOfCut from
+      Round105.prefixProgram_eval H T j [] []]
 
 /-- Prefix replay identifies any determined state; no all-eight freshness
 or collision exclusion is assumed by this elementary lemma. -/
