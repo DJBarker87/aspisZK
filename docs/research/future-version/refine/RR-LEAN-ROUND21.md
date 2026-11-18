@@ -8006,3 +8006,28 @@ Round 139 ONE deliverable, a DESIGN round:
 - prove whatever follows directly, the exact hops first;
 - STOP with a list for anything missing.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 139: design accepted; round 140 is the Hit term (soundness lead, session zk-a9 holding the former zk-11 role, 18 November 2026)
+
+Accepted as a DESIGN round. 5/5 clean in X20; AspisRR139FreshTape.lean sha256 b6cac8229c0d5fb94ab828a1777324c8f53613321f9d5126ee5bf083baaa7198.
+The worker was killed by a machine reboot in its last step; the landing note above this review was written by the lead.
+Statements read in full by the lead, with what each one is:
+- fresh_read, tape_execution, off_run, hop23_point: genuine model theorems. hop23_point's only Prop premise is the
+  no-Hit branch of that hop; it holds for an arbitrary publication and log and retains the full suffix log.
+- hop01: the existing whole-program lazy-sampling law, restated. It is NOT the prefix-retaining form the chain needs
+  (the privacy lead's cached_expectation / prefix_expectation). Open.
+- hop34_empty: true by definition (empty determination only). No credit as a hop. The general exact hop is open.
+- fresh_block_guessing: round 137's lemma applied to an independent block and an INDEPENDENT blind view. It does not
+  yet say anything about a publication computed by the honest program.
+Checked against the privacy lead's notes (hop34 side conditions, saved by the lead for rounds 140+):
+- no refill of hidden coordinates: respected (removed restores the same H);
+- two-way coverage with actual reads, and the per-shared-context kernel: stated as open items 6, not yet defined;
+- intentional rereads versus renewals: NOT yet distinguished. Every non-shared ask renews, so Alias as defined contains
+  every honest reread. No Alias charge may be claimed until the two modes are separated.
+Nothing in this round bounds a probability in the actual game. Obligation 12 stays OPEN.
+Round 140 ONE deliverable: the Hit term in the fresh experiment, i.e. item 7 of the round-139 STOP list. Show that a
+publication computed by the honest fresh run leaves the hidden label block independent of the suffix's view until the
+first Hit, under a STRUCTURAL condition on the honest program (labels are used only as address material), and conclude
+the adaptive guessing bound for Hit. The condition needs a real-shaped satisfier and a violator, and must not carry
+the conclusion.
+Status: target not yet established. Redirect resistance of observed proofs: not established.

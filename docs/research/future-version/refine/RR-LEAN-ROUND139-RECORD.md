@@ -213,3 +213,15 @@ staged by write-new/rename. Existing objs-x20 dependencies reused by reference;
 no retired overlay, package replay, dependency build, Rust/Aeneas/SBF or
 emission use. Only source inspection and focused jobs; no keys touched.
 Landing review is recorded separately. Status: target not yet established.
+
+
+Round 139 landing review (written by the lead after a machine reboot at about 12:49 UTC on 18 November 2026 killed the
+worker during this final step; the worker's proofs, receipts and records above were already committed).
+review_landing.py HEAD origin/future-version: exit 0, wall 3.907 s; reviewed f369d60e432 against 437e1577170.
+Receipt: RR-LEAN-ROUND139-LANDING.json. It reports 5 of 5 committed Lean files with a clean exact-source X20 compile
+(four prior unchanged modules reused, plus AspisRR139FreshTape.lean), no unsound constructs, no raised limits, no
+missing source hashes, and no exit-0 entry on a committed source showing sorryAx. Non-additive paths: the authorised
+master append in RR-LEAN-20261116.md and the lead-review appends in RR-LEAN-ROUND21.md. The origin/future-version merge
+brought owner-decision and borrow-audit records only; no imported source changed and no proof was replayed. No X21,
+Pool or endpoint credit. Obligation 4 remains DONE in its accepted scope; obligation 12 is OPEN.
+Status: target not yet established.
