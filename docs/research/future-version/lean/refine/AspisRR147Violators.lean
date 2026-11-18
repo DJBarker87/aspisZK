@@ -125,6 +125,21 @@ theorem mode_mass : mean (fun s : A =>
   simp only [point,mean_const]
   norm_num
 
+/-- The mode/publication violator has real own hits and a one-window map;
+the failure is not an invalid CACHE or an omitted address carrier. -/
+theorem mode_other_premises (s : A) :
+    Round146.Valid (modeProgram (fun _ => s)) (fun _ => False) ∧
+    Round146.Bounded 2 (modeProgram (fun _ => s)) ∧
+    (∀ u i, Round139.Hidden modeShared (fun (_ : Option A) (_ : A) => none)
+      (run modeShared modeH u (modeProgram (fun _ => s))).2
+      (Round139.freshCache modeShared (run modeShared modeH u (modeProgram (fun _ => s))).1) i → s ∈ [i]) ∧
+    (∀ u, ((eval modeH (modePost (run modeShared modeH u (modeProgram (fun _ => s))).2)).1.flatMap
+      (fun r => [r.1])).length ≤ 1) := by
+  by_cases hs : s = 0 <;>
+    simp [Round146.Valid,Round146.Core.Valid,Round146.Bounded,Round146.Core.Bounded,
+      Round146.lower,run,Round146.direct_fresh,Round146.run,modeProgram,modeShared,modeH,
+      hs,put,Round139.Hidden,Round139.freshCache,Round139.cache,modePost,eval,eq_comm]
+
 /-- Re-check final definitions by application to already compiled witnesses. -/
 theorem collision : Round146.Alias Round140.shared Round140.H (Round140.tape 0)
     (Round146.fixed (fun _ => .renew) Round140.honest 0) := Round146.Diagnostics.round140_collision
@@ -146,6 +161,7 @@ theorem shared_bad_zero :
 #print axioms mode_ao
 #print axioms mode_sequence
 #print axioms mode_mass
+#print axioms mode_other_premises
 #print axioms collision
 #print axioms shared_bad_zero
 end AspisRR.Round147.Violators
