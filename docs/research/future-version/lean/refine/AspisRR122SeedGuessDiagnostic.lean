@@ -50,10 +50,7 @@ theorem pair_mass {N : Nat} [NeZero N] (s t : Fin N) :
   by_cases eq : s = t
   · subst t
     simp [honestPair,lazyMean,put,mean_const]
-  · simp only [honestPair,lazyMean]
-    simp only [put,Ne.symm eq,ite_false]
-    simpa [Fintype.card_fin,eq] using
-      (Round101.independent_mass (A := Fin N))
+  · simp [honestPair,lazyMean,put,eq,Ne.symm eq,mean]
 
 theorem real_mass {N : Nat} [NeZero N] :
     realMass (N := N) = 1/(N : ℚ) + (1-1/(N : ℚ))/(N : ℚ) := by
@@ -73,8 +70,7 @@ theorem real_mass {N : Nat} [NeZero N] :
 
 theorem ideal_mass {N : Nat} [NeZero N] :
     idealMass (N := N) = 1/(N : ℚ) := by
-  simpa [idealMass,Fintype.card_fin] using
-    (Round101.independent_mass (A := Fin N))
+  simp [idealMass,mean]
 
 /-- Strict UNCONDITIONED law separation. No posterior is used. -/
 theorem hop_fails {N : Nat} [NeZero N] (large : 2 ≤ N) :
@@ -103,6 +99,14 @@ theorem honest_cache_not_fresh {N : Nat} (s x : Fin N) :
     put (fun _ : Fin N => none) s x s ≠ none := by
   simp [put]
 
+/-- The bad event has ZERO mass in the counterexample. In particular its
+requested bound holds at Q_H=Q_S=0 and A=2, yet the hop still fails. -/
+theorem seedGuess_mass_zero {N : Nat} [NeZero N] :
+    mean (fun s : Fin N => mean (fun t : Fin N =>
+      if SeedGuess ([s,t].map (fun i => (ReadOrigin.honest,i))) [s,t]
+        then (1 : ℚ) else 0)) = 0 := by
+  simp only [if_neg (no_nonhonest_no_guess _ _),mean_const]
+
 #print axioms no_nonhonest_no_guess
 #print axioms pair_mass
 #print axioms real_mass
@@ -111,5 +115,6 @@ theorem honest_cache_not_fresh {N : Nat} (s x : Fin N) :
 #print axioms actual_width_hop_fails
 #print axioms e3_at_both_cuts
 #print axioms honest_cache_not_fresh
+#print axioms seedGuess_mass_zero
 end AspisRR.Round122
 end
