@@ -36,7 +36,8 @@ theorem single_window (guess label : State) :
     have len := bytes_length guess
     have zero : i = 0 := by omega
     subst i
-    have same : bytes guess = bytes label := by simpa [bytes_length] using eq
+    have same : bytes guess = bytes label := by
+      simpa only [List.drop_zero, ← bytes_length guess, List.take_length] using eq
     exact (ReadScope.bytes_injective same).symm
   · rintro rfl
     exact ⟨0,by simp [bytes_length],by simp [bytes_length]⟩
@@ -61,7 +62,7 @@ theorem exclusive_coverage_false
       (exclusive (fun _ => [b]) (fun _ => []) u 0 (twoReads a b)) t u := by
   have noCache : ¬ Round134.cachedParent u .adversary (bytes a) := by
     simp [Round134.cachedParent]
-  simp only [twoReads,exclusive,first_test,if_pos rfl,if_neg different,if_neg noCache]
+  simp only [twoReads,exclusive,first_test,if_neg different,if_neg noCache]
   intro coverage
   cases coverage
 
@@ -76,16 +77,21 @@ theorem singleton_mass (a : State) :
     mean (fun label : State => indicator (label = a)) = 1/(2:ℚ)^256 := by
   have card : Fintype.card State = 2^256 := by
     simp [State,AspisV8R19.DuplexFrames.Byte]
-  simp [indicator,mean,card]
+  have generic {A : Type} [Fintype A] [DecidableEq A] (x : A) :
+      mean (fun y : A => indicator (y = x)) = 1/(Fintype.card A : ℚ) := by
+    simp [indicator,mean]
+  rw [generic,card]
+  norm_cast
 
 theorem reach_mass (a : State) :
     mean (fun label : State => indicator (reached a label)) = 1 - 1/(2:ℚ)^256 := by
   have point (label : State) : indicator (reached a label) = 1 - indicator (label = a) := by
     by_cases h : label = a <;> simp [reached,indicator,h]
   simp_rw [point]
-  simp [mean,Finset.sum_sub_distrib]
-  have h := singleton_mass a
-  simpa [mean] using congrArg (fun x : ℚ => 1-x) h
+  have sub {A : Type} [Fintype A] (f g : A → ℚ) :
+      mean (fun x => f x - g x) = mean f - mean g := by
+    simp only [mean,Finset.sum_sub_distrib,sub_div]
+  rw [sub,mean_const,singleton_mass]
 
 theorem joint_mass (a b : State) (different : b ≠ a) :
     mean (fun label : State => indicator
@@ -122,7 +128,7 @@ theorem chronological_identity (a b : State) (t : Table Bytes State)
         (fun r => match r.2 with
           | .inl o => score (r.1,o)
           | .inr (u,q) => lazyMean q u (fun s => score (r.1 ++ s.1,s.2))) :=
-  Round104.indexedPrefixDisintegration _ 1 _ t score
+  Round104.indexedPrefixDisintegration _ 1 (Round134.collect (twoReads a b)) t score
 
 #print axioms single_window
 #print axioms first_test
