@@ -75,7 +75,7 @@ theorem read_answer_completed {O : Type} (iv : State) (Q : Nat)
   obtain ⟨j,id,t,level,index,le,re,l,r,f,p,c,o,hit,addr,recv⟩ := classified.1.2
   have sameRecv : foldPath H path (H (BinMerkle32Leaf.leafInput tag packed salt)) =
       receivedAt x h call.privateRun j (Fixed.nodeAddress l r) f := by
-    rw [← addr] at recv
+    rw [addr] at recv
     exact same.trans recv.symm
   have result := node_answer_completed iv Q H view consistent budget x h call.privateRun
     included good classified.2 j id t level index le re l r f p c o hit
