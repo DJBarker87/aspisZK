@@ -88,3 +88,53 @@ Its first table is the list of affected results not yet suspended. The arithmeti
 re-encoding of the adopted SPL-LEGACY-EXEC21 row, follows the audit. No result of this family is to be called
 re-established without a joint real-shaped satisfier of its whole premise conjunction, with changing data and a
 positive transfer.
+
+## Second extension, 18 November 2026 (evening): the class audit widens the suspensions to the payment path
+
+Status: target not yet established. Source: refine/PURE-STATE-CLASS-AUDIT-20261118.md (soundness lead; a read-only
+inspection of source and records at ca43a62e71c and the lane tips, nothing compiled) and the section "Class audit and
+its consequences" of refine/BORROW-FIX-20261118.md.
+
+The common shape: the emitted Lean is pure, so a hypothesis that relates the result of an opaque external function
+to a physical state, occurrence or time that is universally quantified and not tied to the function's arguments
+cannot describe two real situations that share arguments and differ in state.
+
+### Newly suspended
+
+1. P1-ACC whole-handler and payment results: terminal_handler_final_step, terminal_process_final_step,
+   payment_process_final_step, physical_payout_without_extraction_bound19. Their premise is
+   "for every state, copyTwoData execute (physicalPostData post state)" (AspisPaymentProcess.lean 49,
+   AspisPaymentPhysicalBound19.lean 97, AspisPoolWholeHandlerStep.lean 55, AspisPoolWholeProcessStep.lean 44; the
+   landing lead read these four binders). The copied bytes are fixed by the pure result, and the premise equates them
+   with the post-state reached from every before-state. That this cannot hold on a real settlement, given the retained
+   frame, is the audit's argument and has not been compiled. Records that give these results refinement credit for the
+   real payment path are SUPERSEDED. The physical payout bound is among them.
+2. P1-ACC marker and local copy results of rounds 33, 35 and 36: seed_log_copy, created_marker_log_fields,
+   marker_log_fields, full_fold_marker, root_marker_size, seed_creation_physical, marker_creation_physical,
+   marker_stage_thread. Suspended by contract shape (a copy asserted at every predecessor inside the contract); the
+   individual theorems have not each been read. "MARKER done" is SUPERSEDED.
+3. Suspended PENDING A COMPILED CHECK: STATE-RAW F7 (foreign_fold10, f7_same_trace10, preprocessing_scope10) and
+   VAULT-CONS non-Pool arithmetic (nonPool_accounting16, nonPool_physical_amount16). The shape is new: one
+   argument-free stack-height result is required to be non-top at every nested Pool node, which would exclude any
+   successful top-level call in the same interpretation. This is the audit's reading only; BORROW-FIX round 3 compiles
+   it first.
+
+### Not suspended, with their limit
+
+Local results that use the global borrow contract once (P1-ACC identity and terminal settlement steps, VAULT-CONFIG
+terminal configuration, STATE-RAW local endpoints) are classed restrictive but consistent for one snapshot. They earn
+no credit for a changing execution and must not be composed across entries until re-encoded. A statement with a
+single displayed state binder is not thereby unaffected, because the old borrow contract quantifies over every handle.
+
+### Not affected, per the audit
+
+The verifier-side Rust-level bound and the P1-PARSE pinned gate, NULLIFIER's returned-nullifier equality, CAMPAIGN's
+model bound, COMPLETE's statement, and the redirect-resistance lane (model only). The audit says not to suspend by
+import association.
+
+### Repair
+
+One form for the class: one reached occurrence, its own pre and post state, provenance explicit. The audit finds each
+repair is a re-encoding of an already adopted row and proposes no new row. Order: occurrence contracts for arithmetic
+and stack height, then the consumers with the joint satisfier first: VAULT-CONS, the P1-ACC payment path, STATE-RAW,
+VAULT-CONFIG. The release target is unchanged.
