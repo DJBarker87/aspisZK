@@ -26,7 +26,10 @@ open aspis_statement.pool_v1.format
     step*
     all_goals try (simp_all only [Slice.length,Array.length_to_slice]; scalar_tac)
     all_goals apply Aeneas.Std.Array.ext
-    all_goals simp_all only [identityBytes3,Array.setSlice_val_eq,Array.set_val_eq]
+    all_goals simp_all only [identityBytes3,Array.set_val_eq]
+    all_goals simp [-List.reduceReplicate,Array.make,Array.repeat,Array.to_slice,List.setSlice!,
+      List.take_append,List.drop_append,List.take_take,List.append_assoc,Array.length_eq,
+      POOL_V1_IDENTITY_MAGIC,POOL_V1_IDENTITY_VERSION]
   obtain ⟨out,he,rfl⟩ := spec_result hs
   exact he
 
