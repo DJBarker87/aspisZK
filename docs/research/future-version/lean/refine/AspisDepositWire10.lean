@@ -29,7 +29,7 @@ theorem extend_bytes10 (v out : alloc.vec.Vec U8) (bytes : Slice U8)
   · obtain ⟨xs,cloned,success⟩ := bind_ok_inv _ _ _ success
     have spec := @List.clone_spec U8 core.clone.CloneU8.clone bytes.val (by intros; rfl)
     rw [cloned] at spec
-    have same := (spec_ok _).mp spec
+    have same := (WP.spec_ok _).mp spec
     have he := Result.ok_injective success
     cases he
     simp [alloc.vec.Vec.from_val,same.1]
@@ -63,7 +63,8 @@ theorem exact_five10 (a : Fin 8 → solana_account_info.AccountInfo)
 theorem promote_one10 : core.convert.num.FromU64U32.from (1#u32) = 1#u64 := by rfl
 theorem encoded_one10 : core.num.U64.to_le_bytes (1#u64) = AmountArray10 (1#u8) := by
   apply Aeneas.Std.Array.ext
-  decide
+  simp [core.num.U64.to_le_bytes,AmountArray10]
+  <;> rfl
 
 open Lean Meta Elab Tactic in
 elab "source_option10" h:ident : tactic => withMainContext do
@@ -106,7 +107,7 @@ theorem identity_wire_one10 (pool token : solana_pubkey.Pubkey)
     have he := core.result.Result.Ok.inj (Result.ok_injective success)
     cases he
     refine ⟨rfl,?_⟩
-    apply decode_built_one10
+    apply decode_built_one10 token (a 4).key (a 3).key (a 6).key (a 5).key
     · simp [alloc.slice.Slice.into_vec,Array.to_slice,Array.make,alloc.vec.Vec.val]
     · assumption
     · assumption
