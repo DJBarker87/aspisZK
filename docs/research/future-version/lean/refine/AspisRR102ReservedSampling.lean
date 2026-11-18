@@ -1,0 +1,191 @@
+import AspisRR101RepeatedCoordinates
+
+/-! Symbolic pre-sampling of distinct reserved addresses. -/
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Round102
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
+open AspisV8PairedCommitment
+attribute [local instance] Classical.propDecidable
+variable {I A O : Type} [DecidableEq I] [Fintype A] [Nonempty A]
+
+private theorem put_comm (t : Table I A) (i j : I) (a b : A) (ne : i ≠ j) :
+    put (put t i a) j b = put (put t j b) i a := by
+  funext k
+  by_cases hi : k = i <;> by_cases hj : k = j <;> simp_all [put]
+
+/-- Pre-sampling a fresh cell preserves every complete-view test, including
+abort paths, cached reads and arbitrary adaptive query order. -/
+theorem presample_cell (p : Program I A O) (t : Table I A) (i : I)
+    (fresh : t i = none) (score : View I A O → ℚ) :
+    lazyMean p t score = mean (fun a => lazyMean p (put t i a) score) := by
+  induction p generalizing t score with
+  | done o => exact (mean_const _).symm
+  | ask j next ih =>
+      by_cases ji : j = i
+      · subst j
+        simp only [lazyMean,fresh]
+        apply mean_congr
+        intro a
+        simp [lazyMean,put]
+      · cases cached : t j with
+        | some b =>
+          simp only [lazyMean,cached]
+          have other : ∀ a : A, put t i a j = some b := by
+            intro a; simp [put,ji,cached]
+          simp only [other]
+          exact ih b t fresh _
+        | none =>
+          simp only [lazyMean,cached]
+          have other : ∀ a : A, put t i a j = none := by
+            intro a; simp [put,ji,cached]
+          simp only [other]
+          calc
+            _ = mean (fun b => mean (fun a =>
+                lazyMean (next b) (put (put t j b) i a)
+                  (fun r => score ((j,b)::r.1,r.2)))) := by
+              apply mean_congr; intro b
+              exact ih b _ (by simp [put,Ne.symm ji,fresh]) _
+            _ = _ := by
+              rw [mean_comm]
+              apply mean_congr; intro a
+              apply mean_congr; intro b
+              rw [put_comm t j i b a ji]
+
+def install : {n : Nat} → (Fin n → I) → (Fin n → A) → Table I A → Table I A
+  | 0, _, _, t => t
+  | _+1, address, values, t =>
+      install (fun j => address j.succ) (fun j => values j.succ)
+        (put t (address 0) (values 0))
+
+private theorem mean_fin_succ {n : Nat} (f : (Fin (n+1) → A) → ℚ) :
+    mean f = mean (fun a : A => mean (fun v : Fin n → A => f (Fin.cons a v))) := by
+  have h := mean_equiv (Equiv.piFinSucc (fun _ : Fin (n+1) => A)).symm f
+  rw [mean_prod] at h
+  exact h.symm
+
+/-- Product pre-sampling needs pairwise distinct addresses. This is a
+structural hypothesis, independent of any protocol premise. -/
+theorem presample_distinct {n : Nat} (address : Fin n → I)
+    (distinct : Function.Injective address) (p : Program I A O)
+    (t : Table I A) (fresh : ∀ b, t (address b) = none)
+    (score : View I A O → ℚ) :
+    lazyMean p t score = mean (fun values => lazyMean p (install address values t) score) := by
+  induction n generalizing t with
+  | zero =>
+    simp only [install]
+    exact (mean_const _).symm
+  | succ n ih =>
+    rw [presample_cell p t (address 0) (fresh 0) score,mean_fin_succ]
+    apply mean_congr; intro a
+    have tailDistinct : Function.Injective (fun j : Fin n => address j.succ) :=
+      fun _ _ eq => Fin.succ_injective _ (distinct eq)
+    have tailFresh : ∀ b : Fin n, put t (address 0) a (address b.succ) = none := by
+      intro b
+      have ne : address b.succ ≠ address 0 := by
+        intro eq
+        have := congrArg Fin.val (distinct eq)
+        simp only [Fin.val_succ,Fin.val_zero] at this
+        omega
+      simp [put,ne,fresh]
+    exact ih _ tailDistinct _ tailFresh
+
+private theorem install_at {n : Nat} (address : Fin n → I)
+    (distinct : Function.Injective address) (values : Fin n → A)
+    (t : Table I A) (b : Fin n) : install address values t (address b) = some (values b) := by
+  induction n generalizing t with
+  | zero => exact Fin.elim0 b
+  | succ n ih =>
+    refine Fin.cases ?_ (fun k => ?_) b
+    · simp only [install]
+      have absent : ∀ (v : Fin n → A) (u : Table I A),
+          install (fun j => address j.succ) v u (address 0) = u (address 0) := by
+        intro v u
+        have general : ∀ {m : Nat} (f : Fin m → I) (v : Fin m → A)
+            (u : Table I A), (∀ j, f j ≠ address 0) →
+            install f v u (address 0) = u (address 0) := by
+          intro m
+          induction m with
+          | zero => intros; rfl
+          | succ m hm =>
+            intro f v u ne
+            rw [install,hm _ _ _ (fun j => ne j.succ)]
+            simp [put,Ne.symm (ne 0)]
+        apply general
+        intro j eq
+        have := congrArg Fin.val (distinct eq)
+        simp only [Fin.val_succ,Fin.val_zero] at this
+        omega
+      rw [absent]
+      simp [put]
+    · exact ih _ (fun _ _ eq => Fin.succ_injective _ (distinct eq)) _ k
+
+/-- Every supported complete-oracle evaluation bounds the actual lazy mean.
+The background oracle is arbitrary; this is not an independence assumption. -/
+theorem lazyMean_bound (p : Program I A O) (t : Table I A)
+    (score : View I A O → ℚ) (c : ℚ)
+    (bound : ∀ H, score (eval (complete t H) p) ≤ c) : lazyMean p t score ≤ c := by
+  induction p generalizing t score with
+  | done o => exact bound (fun _ => Classical.choice inferInstance)
+  | ask i next ih =>
+    cases hit : t i with
+    | some a =>
+      simp only [lazyMean,hit]
+      apply ih a
+      intro H
+      simpa only [eval,complete_cached t H i a hit] using bound H
+    | none =>
+      simp only [lazyMean,hit]
+      apply le_trans (FS.mean_mono (fun a => ?_)) (le_of_eq (mean_const c))
+      apply ih a
+      intro H
+      have h := bound (Function.update H i a)
+      rw [complete_resample t H i a hit] at h
+      simpa only [eval,complete_put_at] using h
+
+private theorem eval_entry (H : I → A) (p : Program I A O)
+    (av : I × A) (mem : av ∈ (eval H p).1) : av.2 = H av.1 := by
+  induction p with
+  | done o => cases mem
+  | ask i next ih =>
+    simp only [eval,List.mem_cons] at mem
+    rcases mem with eq | mem
+    · cases eq; rfl
+    · exact ih _ mem
+
+/-- A scanner succeeds only if every reserved coordinate was actually read
+and the predicate holds on its received answers. Failed/aborted branches
+have zero mass; no success or no-collision event is normalized away. -/
+def ScannerEvent {n : Nat} (address : Fin n → I) (P : (Fin n → A) → Prop)
+    (r : View I A O) : Prop :=
+  ∃ values, (∀ b, (address b,values b) ∈ r.1) ∧ P values
+
+theorem lazy_sampling_domination (address : Fin 8 → I)
+    (distinct : Round101.DistinctReservedCoordinates address)
+    (p : Program I A O) (t : Table I A)
+    (fresh : ∀ b, t (address b) = none) (P : (Fin 8 → A) → Prop) :
+    lazyMean p t (fun r => if ScannerEvent address P r then 1 else 0) ≤
+      mean (fun values => if P values then (1 : ℚ) else 0) := by
+  rw [presample_distinct address distinct p t fresh]
+  apply FS.mean_mono
+  intro values
+  apply lazyMean_bound
+  intro H
+  by_cases h : ScannerEvent address P (eval (complete (install address values t) H) p)
+  · obtain ⟨v,reads,ok⟩ := h
+    have veq : v = values := by
+      funext b
+      have entry := eval_entry _ p (address b,v b) (reads b)
+      simpa only [complete_cached _ H _ _ (install_at address distinct values t b)] using entry
+    subst v
+    simp only [if_pos ok]
+    split <;> norm_num
+  · simp only [if_neg h]
+    split <;> norm_num
+
+#print axioms presample_cell
+#print axioms presample_distinct
+#print axioms lazyMean_bound
+#print axioms lazy_sampling_domination
+end AspisRR.Round102
+end
