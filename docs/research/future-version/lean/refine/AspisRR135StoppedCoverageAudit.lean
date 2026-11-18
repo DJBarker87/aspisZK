@@ -59,19 +59,19 @@ theorem height18_stopped_coverage_obstruction
     Round129.baseline own.address own.address = none ∧
     ¬ FreshCoverage
       (Round128.LeafSubstitution
-        (Round129.labels (fun _ => 0)) (Round129.labels (fun _ => 1)))
+        (Round128.replaceLeaf (fun _ _ => 0) own.position (fun _ => 0)) (Round128.replaceLeaf (fun _ _ => 0) own.position (fun _ => 1)))
       (Round134.stopped honest shown
         (put (Round129.baseline own.address) own.address (fun _ => 0)) 0
         (VisitTrace.lift (Tape := SRun) .simulator
-          (Round128.nodes (Round89.treeHeight kind) (Round129.labels (fun _ => 0)) 0)))
+          (Round128.nodes (Round89.treeHeight kind) (Round128.replaceLeaf (fun _ _ => 0) own.position (fun _ => 0)) 0)))
       (Round134.stopped honest' shown'
         (put (Round129.baseline own.address) own.address (fun _ => 1)) 0
         (VisitTrace.lift (Tape := SRun) .simulator
-          (Round128.nodes (Round89.treeHeight kind) (Round129.labels (fun _ => 1)) 0)))
+          (Round128.nodes (Round89.treeHeight kind) (Round128.replaceLeaf (fun _ _ => 0) own.position (fun _ => 1)) 0)))
       (put (Round129.baseline own.address) own.address (fun _ => 0))
       (put (Round129.baseline own.address) own.address (fun _ => 1)) := by
   refine ⟨by simp [Round129.baseline],?_⟩
-  rw [Round89.height_eq]
+  rw [Round89.height_eq,position]
   obtain ⟨p,hp⟩ := Round129.first_parent 17 (Round129.labels (fun _ => 0))
   obtain ⟨q,hq⟩ := Round129.first_parent 17 (Round129.labels (fun _ => 1))
   rw [hp,hq]
