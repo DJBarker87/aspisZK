@@ -15,7 +15,7 @@ attribute [local instance] Classical.propDecidable
 on the same materialized observation. No budget or gate is added to it. -/
 def acceptedResidual (D : LiteralByteProtocol.Decoder) (iv : State) (Q : Nat)
     (T : Trace SRun (Outcome × Bool)) (coins : HonestIdeal.Coins)
-    (z : List (Bytes × State) × ((Outcome × Bool) × List Origin × List (Invocation SRun))) : Prop :=
+    (z : List (Bytes × State) × ((Outcome × Bool) × List VisitTrace.Origin × List (Invocation SRun))) : Prop :=
   RootSplit.ReusedAccept (Round47.own T) (z.1,z.2.1) coins ∧
   ¬ Round64.MissingLabelSHA2 D z ∧ ¬ Round56.Collision iv Q z ∧
   ¬ Round67.DuplicateHonestLeaf z ∧ ¬ Round80.Outside2 D z ∧ ¬ Round56.Reuse D z
