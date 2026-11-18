@@ -27,8 +27,9 @@ private theorem fold_none (log : List (I × A)) (own : Table I A) (i : I) :
     rw [show Round142.replay own (x::xs) = Round142.replay (put own x.1 x.2) xs from rfl,ih]
     by_cases h : i = x.1
     · subst i
-      have no : ¬(∀ a : A, (x.1,a) ∉ x::xs) := fun h => h x.2 (by simp)
-      simp [put,no]
+      constructor
+      · rintro ⟨h,_⟩; simp [put] at h
+      · rintro ⟨_,h⟩; exact False.elim (h x.2 (by simp))
     · have ne : ∀ a : A, (i,a) ≠ x := fun a e => h (congrArg Prod.fst e)
       simp [put,h,ne]
 
