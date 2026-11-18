@@ -7551,3 +7551,19 @@ Accepted as partial. 2/2 clean in X20. Proved:
 Only the residual "chosen.block ≠ d" remains. Round 103's chain_overlap (AspisRR103ChainInjection.lean:21) should rule it out. Off Coll, equal squeeze inputs of two framed non-advance chains force equality of BOTH their absorbs and their offsets. The selector's chosen block and the candidate's block d have the SAME input address (the cut's address), so chain_overlap forces the same absorb and the same offset, i.e. chosen.block = d.
 Round 108 ONE deliverable: discharge "chosen.block ≠ d" with chain_overlap off Coll, giving UNCONDITIONAL chosen-chain coverage. If chain_overlap's hypotheses (both frames non-advance, actual absorbs) are not available for the selector's chain, name exactly which one is missing.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 108 (zk-11, 18 November 2026)
+
+Accepted as a correct STOP; records only. Round 105's selector predicate Eligible does not carry the chain facts that chain_overlap needs:
+- the selector-side frame fb;
+- the non-advance flag nb;
+- the absorb read rb;
+- the squeeze state sb;
+- the link from the chain state to the cut address.
+The selector is OUR definition, and those facts are all PREFIX facts: the absorb and advance reads lie in the log before the cut. So the fix is to strengthen the definition, not to add an assumption.
+Round 109 ONE deliverable:
+(1) Eligible' = Eligible plus the decoded chain's frame, non-advance, absorb-read, squeeze-state and cut-address linkage, all read from the strict prefix. Prove it is still a prefix-only selector, re-using round 104's disintegration interface.
+(2) Re-establish rounds 105-107's selector results for Eligible'. These should be cheap, since Eligible' implies Eligible.
+(3) Show that an accepted candidate's earliest cut satisfies Eligible'. The candidate's chain supplies the fields: round 103's decoder, round 77's producing chain.
+(4) Discharge chosen.block ≠ d with chain_overlap, giving UNCONDITIONAL chosen-chain coverage.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
