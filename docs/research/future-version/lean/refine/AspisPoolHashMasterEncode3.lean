@@ -32,6 +32,9 @@ open aspis_statement.pool_v1.pair_forest_accounts
     simp only [core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,bind_ok]
     unfold MASTER_NEXT_CHECKPOINT_OFFSET MASTER_INITIALIZED_MASK_OFFSET
       MASTER_HAS_CHECKPOINT_OFFSET MASTER_IDENTITY_OFFSET
+    simp only [lift,bind_ok,core.convert.num.FromU8Bool.from,
+      core.slice.Slice.iter,core.iter.traits.iterator.Iterator.enumerate.trait_default,
+      core.iter.traits.iterator.Iterator.enumerate.default]
     step*
     all_goals try (simp_all only [Slice.length,Array.length_to_slice]; scalar_tac)
     trace_state
@@ -48,11 +51,10 @@ open aspis_statement.pool_v1.pair_forest_accounts
         List.take_of_length_le (by simp : (identityBytes3 id).val.length ≤ 144),
         List.take_of_length_le (by simp : (policyBytes3 registry authority binding).val.length ≤ 104)]
       rfl
-    have iterator : iter = masterIter3 (0#usize) := by
-      simp_all [masterIter3,core.slice.Slice.iter,
-        core.iter.traits.iterator.Iterator.enumerate.trait_default,
-        core.iter.traits.iterator.Iterator.enumerate.default]
-    rw [header,iterator,master_write_suffix3]
+    have loopOk := master_write_suffix3 bindingBytes3 (identityBytes3 id)
+      (policyBytes3 registry authority binding) bump
+    simp only [masterIter3,UScalar.ofNatCore_val_eq] at loopOk
+    rw [header,loopOk]
     simp only [bind_ok,spec_ok]
   obtain ⟨_,he,rfl⟩ := spec_result hs
   exact he
