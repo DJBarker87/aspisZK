@@ -45,7 +45,7 @@ abbrev zeroBytes3 (n : Usize) : Array U8 n := Array.repeat n (0#u8)
     page3,PageImage13,List.slice,Array.to_slice,Array.repeat,Slice.eq_iff,
     List.take_append,List.drop_append,ll,fl,sl,
     aspis_statement.pool_v1.root_history.POOL_V1_ROOT_HISTORY_PAGE_MAGIC,Slice.index_usize]
-  rfl
+  simp [core.num.U16.to_le_bytes,BitVec.toLEBytes]
 
 #print axioms page_parts3
 end AspisRefine.PoolHash3
