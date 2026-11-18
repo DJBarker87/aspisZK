@@ -1843,3 +1843,40 @@ What this is and is not (AGENTS.md security section 3):
 Round 8 ONE deliverable: the first Layer 1 theorem, for one kind of execution, with its one-execution satisfier and
 its section-6 check.
 Status: target not yet established.
+
+## Lead note on round 8 (soundness lead, session zk-a9, 18 November 2026)
+
+Round 8 delivered no Lean and no theorem; its record is BORROW-FIX-ROUND8-20261118.md (an incomplete-work handoff:
+deposit selected, branch ExistingSamePage inspected in the installed X21 emission, section-6 source readings).
+Nothing is credited from it except those readings, labelled as readings. The lead's brief asked for a whole
+one-execution theorem, its satisfier, its section-6 check and its proof in one round; that was too much for one
+pass, and the round rightly did not pretend otherwise.
+Round 9 is cut down to what must exist first: (a) the small Layer 2 lemma the landing lead asked for (in a committed
+transaction satisfying PhysicalTransaction every Pool scope is at the top level); (b) the Layer 1 statement for the
+deposit, ExistingSamePage branch, written out in Lean as a proposition with every hypothesis explicit, NOT proved;
+(c) the one-execution joint satisfier of that statement's hypotheses. The proof follows in later rounds, clause by
+clause.
+No suspension is lifted. Status: target not yet established.
+
+## Lead review of round 9, and a correction of the lead's round-7 note (soundness lead, session zk-a9, 18 November 2026)
+
+Round 9 (record: BORROW-FIX-ROUND9-20261118.md; AspisVaultPoolScope9.lean, clean in X21) delivered part (a) only, as a
+counterexample plus the true lemma, and stopped. Parts (b) and (c) are not done.
+What it shows:
+- full_tree_claim_fails9: the lemma the lead asked for, "in a committed transaction satisfying PhysicalTransaction
+  EVERY Pool scope in the call tree has no ancestors", is FALSE. The premises permit a Pool call inside the body of
+  a Token call (Pool, then Token, then Pool): the nested clause, like the other four clauses, does not look inside
+  a Token call's body.
+- committed_guarded_top9: the true statement. Along the traversal that Endpoints4, Frames4, TokenEffects4 and Scope4
+  actually use, which treats a Token call as a leaf, every Pool scope of a committed transaction is at the top
+  level. Both premises are needed (without_nested9, without_all_success9).
+CORRECTION of the lead's note in the round-7 review. That note said that in a committed transaction the "no
+ancestors" guard "is never false". That is true only along the guarded traversal. It is false for the whole tree: a
+Pool scope beneath a Token call is not excluded by the premises. The Layer 2 theorem is unaffected, and the reason
+should be stated: a Token call's own before and after are constrained by the effect clause whatever its body
+contains, so nothing inside a Token call's body can change the vault's accounting unseen. Whether a real Token call
+can contain a Pool call at all is a fact about the Token program (the legacy program makes no cross-program calls),
+which no premise states and which the theorem does not need. The request for the lemma came from the landing lead
+and was right to make: the note was wrong and only the attempt to compile it showed that.
+Round 10: parts (b) and (c) of round 9's brief, unchanged.
+No suspension is lifted. Status: target not yet established.
