@@ -11,7 +11,7 @@ open PVSim.Round23 PVSim.Round23.Provenance Round154
 attribute [local instance] Classical.propDecidable
 
 /-- The complete endpoint conjunction, retaining its duplicate charge. -/
-theorem joint_satisfier (D : LiteralByteProtocol.Decoder) (iv : State) :
+theorem campaign_satisfier (D : LiteralByteProtocol.Decoder) (iv : State) :
     ChronologicalProviderFixed 1 (Round89.cellCount 18+75) callCode ∧
     ConditionalTableLawFixed (Round47.simulator callRuns) 1 callCode ∧
     Round71.SourceOpeningBudget callCode ∧
@@ -54,7 +54,7 @@ theorem END_instantiated (D : LiteralByteProtocol.Decoder) (iv : State) (coins :
       1 + 1 + 0 + 1 + 1 at result
   linarith
 
-#print axioms joint_satisfier
+#print axioms campaign_satisfier
 #print axioms residual_positive
 #print axioms END_instantiated
 end AspisRR.Round157
