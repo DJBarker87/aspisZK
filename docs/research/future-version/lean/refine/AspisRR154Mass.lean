@@ -59,7 +59,7 @@ theorem reused_mass_composition (T : Trace SRun (Outcome × Bool))
     by_cases d : Round67.DuplicateHonestLeaf (run H T) <;>
     by_cases o : Round80.Outside2 D (run H T) <;>
     by_cases r : Round56.Reuse D (run H T) <;>
-    simp_all [Round117.acceptedResidual,reused]
+    simp_all [Round117.acceptedResidual,reused] <;> norm_num
 
 /-- Instrumentation erasure preserves every full-log score, not just acceptance. -/
 theorem materialized_score (T : Trace SRun (Outcome × Bool)) (score : Run → ℚ) :
@@ -75,7 +75,7 @@ theorem reused_coinScore (produced : Run → List State) (r : Run)
     HonestIdeal.coinScore (RootSplit.ReusedAccept produced) r =
       if RootSplit.ReusedAccept produced r coins then (1:ℚ) else 0 := by
   unfold HonestIdeal.coinScore HonestIdeal.indicator RootSplit.ReusedAccept
-  exact HonestIdeal.mean_const _
+  exact AspisV8R19.OracleResampling.mean_const _
 
 /-- Exact bridge to the corrected KSDomain endpoint on the consumer experiment. -/
 theorem endpoint_reused_mass (T : Trace SRun (Outcome × Bool)) (coins : HonestIdeal.Coins) :
