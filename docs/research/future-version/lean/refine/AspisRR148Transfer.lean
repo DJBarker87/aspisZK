@@ -34,7 +34,7 @@ theorem cached_hidden_le (S : I → Prop) (H : I → A) (u : Nat → A)
     simp only [hb,ite_true]
     split_ifs <;> norm_num
   · have na : ¬Round146.Alias S H u p := fun h => hb (Or.inl h)
-    simpa only [na,true_and] using Round147.cached_hidden_le S H u pre p post det cov
+    simpa only [na,not_false_eq_true,true_and] using Round147.cached_hidden_le S H u pre p post det cov
 
 theorem actual_hidden_transfer [Fintype I] [Fintype A] [Nonempty A]
     (S : I → Prop) (default : A) (n : Nat)

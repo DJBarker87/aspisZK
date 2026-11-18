@@ -32,7 +32,7 @@ theorem placement_law {T : Type} [Fintype V] [Fintype T]
 
 /-- MODEL theorem for the actual memoised game. Independent uniform coins,
 baseline and finite honest tape are reindexed by an explicit equivalence.
-Only one Alias-or-PreAny mass occurs. All alphabets remain parameters. -/
+Safe Hit is bounded before adding the single Alias-or-PreAny mass. All alphabets remain parameters. -/
 theorem actual_hidden_bound
     [Fintype I] [Fintype A] [Nonempty A] [DecidableEq A]
     [Fintype C] [Fintype K] [Nonempty K] [DecidableEq K]
@@ -94,7 +94,7 @@ theorem actual_hidden_bound
 
 /-- MODEL theorem for the actual memoised game. Independent uniform coins,
 baseline and finite honest tape are reindexed by an explicit equivalence.
-Only one Alias-or-PreAny mass occurs. All alphabets remain parameters. -/
+Safe Hit is bounded before adding the single Alias-or-PreAny mass. All alphabets remain parameters. -/
 theorem actual_hidden_two_kind_bound
     [Fintype I] [Fintype A] [Nonempty A] [DecidableEq A]
     [Fintype C] [Fintype K] [Nonempty K] [DecidableEq K]
