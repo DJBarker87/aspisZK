@@ -37,6 +37,26 @@ theorem saltFreshness_violator :
   have bad := h () (fun a => if a = 0 then (1 : ℚ) else 0)
   norm_num [mean, Fin.sum_univ_two] at bad
 
+/-- The weaker pending K2/E1pp target: conditional point-mass bound.
+No law satisfying it is assumed by any theorem in this file. -/
+def AdaptiveSaltMinEntropy {P A : Type} [DecidableEq A]
+    (law : P → (A → ℚ) → ℚ) (rho : ℚ) : Prop :=
+  ∀ context a, law context (fun b => if a = b then 1 else 0) ≤ rho
+
+theorem minEntropy_satisfier {P A : Type} [DecidableEq A]
+    [Fintype A] [Nonempty A] :
+    AdaptiveSaltMinEntropy (fun (_ : P) (score : A → ℚ) => mean score)
+      (1 / (Fintype.card A : ℚ)) := by
+  intro context a
+  simp [mean]
+
+theorem minEntropy_violator :
+    ¬ AdaptiveSaltMinEntropy (fun (_ : Unit) (score : Fin 2 → ℚ) => score 0)
+      (1 / 2) := by
+  intro h
+  have bad := h () 0
+  norm_num at bad
+
 /-- Symbolic ideal two-draw kernel; no assertion that real prover salts are
 such draws, nor that the SHA output has 256 uniform bits. -/
 theorem ideal_pair_mass {A : Type} [Fintype A] [Nonempty A] :
@@ -71,6 +91,8 @@ theorem reuseAt_owner_duplicate (z : Round56.Observation) (id : CommitmentId)
 
 #print axioms saltFreshness_satisfier
 #print axioms saltFreshness_violator
+#print axioms minEntropy_satisfier
+#print axioms minEntropy_violator
 #print axioms ideal_pair_mass
 #print axioms leafRead_save
 #print axioms reuseAt_owner_duplicate
