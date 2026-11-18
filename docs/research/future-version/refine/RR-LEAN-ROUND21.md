@@ -8408,3 +8408,38 @@ selector extensions, the within-class invariances (which need "no guard reads a 
 the instance), the window map and its budget, and the cover of collidable pairs. No figure is formed.
 Obligation 12 stays OPEN until attachment. Status: target not yet established. Redirect resistance of observed
 proofs: not established.
+
+## Lead review of round 152: the round-151 result does NOT plug into its consumers; correction of "OPEN until attachment" (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a finding. One module, clean in X20 (AspisRR152Interfaces.lean, sha256 32e30e11f8ec18fcbc4cb811cb65968837f7b95dda5447f8296ed892d15a2f22); the landing
+check passes. Read by the lead: the record's sections 1, 2, 4 and 5 and the witnesses leaf_not_label and
+label_window_not_address.
+CORRECTION of the lead's own wording in the reviews of rounds 149 to 151 and in the obligation list: obligation 12
+was described as "OPEN until attachment". That understated what is missing. Round 151's theorem is a correct model
+result about an abstract program over a FINITE oracle, and no theorem of the existing chain takes its conclusion as
+a premise. Before attachment can close anything, four MODEL transports are owed, none of which exists:
+ A. Mass composition (obligation 13): the consumers (Round116.accepted_E_inclusion, Round117.acceptedResidual,
+    Round119.accepted_residual_bound) take pointwise exclusions of the charged events, and the endpoints retain the
+    reused-accept mass; nothing integrates a residual bound with the masses of the charged events on one experiment.
+ B. The event: the consumer's charged event is Round64.MissingLabelSHA2 (a stored LABEL-WINDOW arm: a hidden label
+    occurring at any offset of a query input, verifier queries included; and a terminal preimage arm). Round 151
+    bounds "the suffix asks a Hidden ADDRESS". These are different events: a suffix that queries the bare label
+    satisfies the window event and asks no hidden address (label_window_not_address).
+ C. The experiment: round 151 averages a full table over a finite address type; the consumers use the lazy
+    byte-string oracle of the chronological campaign. There is no Fintype on byte strings; a finite-support
+    execution transport covering every adaptive branch is owed.
+ D. Sessions: round 151 has one honest block; the consumers' inventories range over all calls of a campaign on one
+    oracle. Either one joint program with joint P, B and W, or a union with the sum of the per-call terms.
+Also: round 149's Addressing certificate and round 151's union term are NOT obligation 10's same-experiment
+census/hop/alias composition (addressing_not_old_alias); they are an ingredient.
+Not mismatches (checked): the adversary's prefix, the verifier's queries inside the suffix (W must count them),
+memoised asks.
+What stays true: every theorem of rounds 139 to 151 as stated; nothing in the consumer chain is refuted or changed.
+What the lead should have done: this composition check before round 140, not after round 151. Twelve rounds
+refined a producer whose event and experiment had not been matched to its consumer.
+Note on round 151's receipts, for a reader of RECEIPTS.json: the name "budget" printed among the axioms belongs only
+to the failed attempt rr-r151-switchpath-1 (exit 1, an earlier source hash); the committed source's clean compile
+and the frozen audit print only propext, Classical.choice and Quot.sound, and budget is a theorem
+(AspisRR151SwitchPath.lean:178).
+Obligations 10, 11, 12, 13 OPEN. Status: target not yet established. Redirect resistance of observed proofs: not
+established.
