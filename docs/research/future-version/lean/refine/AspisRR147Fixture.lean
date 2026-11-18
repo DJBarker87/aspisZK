@@ -79,7 +79,7 @@ theorem address_only (h : I → A) : AddressOnly coins slots shared h honest := 
     have de : d = fun _ => d () := funext (fun j => by cases j; rfl)
     rw [ce,de]
     simp only [run_formula,trace_formula]
-    refine ⟨rfl,rfl,?_,?_,rfl⟩
+    refine ⟨by trivial,by trivial,?_,?_,by trivial⟩
     · simp [shared,source,leaf,parent]
     · intro j _
       match j with
@@ -131,7 +131,7 @@ theorem window_map (h : I → A) (rest : Fin 9 → A) (v : Fin 1 → A) (i : I)
   have no0 : i ≠ leaf ((tape rest v) 1) := by intro e; simp [run_formula,det,e] at hd
   have no1 : i ≠ leaf ((tape rest v) 2) := by
     intro e
-    by_cases eq : (tape rest v) 2 = (tape rest v) 1 <;> simp [run_formula,det,e,eq] at hd
+    by_cases eq : (tape rest v) 2 = (tape rest v) 1 <;> simp [run_formula,det,e,eq,leaf] at hd
   have nop : i ≠ parent ((tape rest v) 3) ((tape rest v) 4) := by
     intro e; simp [run_formula,det,e,parent,leaf] at hd
   simp only [run_formula,List.mem_cons,Prod.mk.injEq,List.not_mem_nil,or_false] at read
