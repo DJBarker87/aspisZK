@@ -61,6 +61,7 @@ theorem salt_vector_domination (T : Trace SRun (Outcome × Bool)) (N : Nat)
   let K := complete (Round102.install address salt emptyTable) H
   have atSalt (i : Fin N) : K (address i) = salt i :=
     complete_cached _ H _ _ (Round102.install_at address source.1 salt emptyTable i)
+  change (if Round67.DuplicateHonestLeaf (run K T) then (1:ℚ) else 0) ≤ _
   by_cases hit : Round67.DuplicateHonestLeaf (run K T)
   · obtain ⟨t,u,l,m,sl,sm,diff,eq⟩ := hit
     obtain ⟨i,ci,si,_⟩ := source.2 K t l sl
@@ -85,8 +86,10 @@ theorem salt_vector_domination (T : Trace SRun (Outcome × Bool)) (N : Nat)
 theorem duplicate_target (T : Trace SRun (Outcome × Bool)) (N : Nat)
     (address : Fin N → Bytes) (coord : Fin N → CommitmentId × Tree × Nat)
     (source : FreshSaltInventory T N address coord) :
-    DuplicateTarget T (duplicateEps N) :=
-  (salt_vector_domination T N address coord source).trans (Round124.birthday_generic N)
+    DuplicateTarget T (duplicateEps N) := by
+  change mass T Round67.DuplicateHonestLeaf ≤ duplicateEps N
+  exact (salt_vector_domination T N address coord source).trans
+    (Round124.birthday_generic (A := State) N)
 
 theorem average_duplicate_target {Tape : Type} [Fintype Tape] [Nonempty Tape]
     (T : Tape → Trace SRun (Outcome × Bool)) (N : Nat)
