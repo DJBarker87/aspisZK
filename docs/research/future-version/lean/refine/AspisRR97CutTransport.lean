@@ -44,11 +44,12 @@ theorem cuts_seq (H : Bytes → State) (P : Trace SRun O) (k : O → Trace SRun 
   | done o => simp [VisitTrace.seq,run,Round72.cuts]
   | ask source a next ih =>
       simpa only [VisitTrace.seq,run,Round72.cuts,List.map_cons,List.cons_append,
-        extendCut,List.append_assoc,List.singleton_append] using
+        extendCut,List.append_assoc,List.singleton_append,List.nil_append] using
         congrArg (List.cons (extendCut (run H (k (run H (next (H a))).2.1)).1
           ⟨source,a,H a,log,calls⟩)) (ih (H a) (log ++ [(a,H a)]) calls)
   | visit x h call next ih =>
       simp only [VisitTrace.seq,run,Round72.cuts,run_seq]
+      dsimp only at *
       simpa only [List.map_append,List.map_cons,List.map_nil,extendCall,List.append_assoc,
         List.singleton_append] using
         ih log (calls ++ [⟨x,h,call,(run H next).1⟩])
@@ -64,6 +65,7 @@ theorem prefix_cut (H : Bytes → State) (P : Trace SRun O) (k : O → Trace SRu
   simp only [List.map_nil,List.nil_append] at eq
   rw [eq,List.getElem?_append]
   simp only [List.length_map,bound,ite_true,List.getElem?_map,hit,Option.map_some]
+  rfl
 
 /-- Both selector inputs and literal indexed call data are unchanged. -/
 theorem prefix_data (tail : List (Bytes × State)) (f : Round72.QueryCut) :
