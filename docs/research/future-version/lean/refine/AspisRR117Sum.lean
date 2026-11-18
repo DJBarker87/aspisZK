@@ -6,6 +6,7 @@ namespace AspisRR.Round117
 open FS FS2 FS2.Duplex AspisV8PairedCommitment AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisV8R19.OracleResampling
 open AspisRR.VisitTrace PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 
@@ -16,17 +17,22 @@ def horizon {O : Type} : Trace SRun O → Nat
   | .visit _ _ _ next => horizon next
   | .ask _ _ next => (Finset.univ.sup (fun v => horizon (next v))) + 1
 
+attribute [local irreducible] horizon
+
 theorem length_le_horizon {O : Type} (H : Bytes → State) (T : Trace SRun O) :
     (Round72.cuts H T [] []).length ≤ horizon T := by
   have bound : ∀ log calls, (Round72.cuts H T log calls).length ≤ horizon T := by
     induction T with
-    | done o => intro log calls; exact Nat.le_refl 0
-    | visit x h c next ih => intro log calls; exact ih log _
+    | done o => intro log calls; simp only [Round72.cuts,List.length_nil,horizon,le_refl]
+    | visit x h c next ih =>
+      intro log calls
+      simpa only [Round72.cuts,horizon] using ih log (calls ++ [⟨x,h,c,(run H next).1⟩])
     | ask origin a next ih =>
       intro log calls
       have mx : horizon (next (H a)) ≤ Finset.univ.sup (fun v => horizon (next v)) :=
-        Finset.le_sup (f := fun v => horizon (next v)) (Finset.mem_univ (H a))
-      change (Round72.cuts H (next (H a)) (log ++ [(a,H a)]) calls).length + 1 ≤ _
+        Finset.le_sup (s := (Finset.univ : Finset State))
+          (f := fun v : State => horizon (next v)) (Finset.mem_univ (H a))
+      simp only [Round72.cuts,List.length_cons,horizon]
       exact Nat.add_le_add_right ((ih (H a) _ _).trans mx) 1
   exact bound [] []
 
@@ -132,7 +138,8 @@ theorem chronological_sum (iv : State) (Q K : Nat)
       intro H
       by_cases event : ∃ j, Round116.E_j iv Q
           (Round56.oracle (eval H (Round104.materialize T)).2) T j
-      · obtain ⟨j,hit⟩ := event
+      · have someEvent := event
+        obtain ⟨j,hit⟩ := event
         have atCut := hit
         obtain ⟨f,s,atCut,rest⟩ := atCut
         have ji := (List.getElem?_eq_some_iff.mp atCut).1
@@ -142,7 +149,7 @@ theorem chronological_sum (iv : State) (Q K : Nat)
           (fun i (_ : i ∈ indices) => show (0 : ℚ) ≤
             (if Round116.E_j iv Q (Round56.oracle (eval H (Round104.materialize T)).2) T i
             then 1 else 0) by split <;> norm_num) mem
-        simpa only [if_pos ⟨j,hit⟩,if_pos hit] using one
+        simpa only [ite_eq_left someEvent,ite_eq_left hit] using one
       · simp only [if_neg event]
         exact Finset.sum_nonneg (fun _ _ => by split <;> norm_num)
     _ = ∑ j ∈ indices, lazyMean (Round104.materialize T) emptyTable
@@ -162,6 +169,7 @@ theorem chronological_sum (iv : State) (Q K : Nat)
       intro H
       exact indexed_count _ (horizon T) (length_le_horizon _ T)
 
+set_option pp.proofs false in
 #print chronological_sum
 #print axioms length_le_horizon
 #print axioms cuts_agree
