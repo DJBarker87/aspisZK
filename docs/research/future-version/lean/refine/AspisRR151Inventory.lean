@@ -6,7 +6,7 @@ namespace AspisRR.Round151
 attribute [local instance] Classical.propDecidable
 
 /-- Named raw coordinates, answer alphabet on the left, coin alphabet on the right. -/
-def Alphabet (A K J₁ J₂ : Type) : J₁ ⊕ J₂ → Type
+abbrev Alphabet (A K J₁ J₂ : Type) : J₁ ⊕ J₂ → Type
   | .inl _ => A
   | .inr _ => K
 instance alphabetFinite {A K J₁ J₂ : Type} [Fintype A] [Fintype K] (j : J₁ ⊕ J₂) :

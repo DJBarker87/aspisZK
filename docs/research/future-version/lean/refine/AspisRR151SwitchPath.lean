@@ -7,7 +7,6 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment Round147 Round150.StableSelection
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] mean
-attribute [local reducible] Alphabet
 abbrev J := Fin 5 ⊕ Unit
 abbrev Sample := (j : J) → Alphabet A A (Fin 5) Unit j
 abbrev X := I → A
