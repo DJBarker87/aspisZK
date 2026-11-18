@@ -54,7 +54,7 @@ theorem fixed_gate_prefix_scanner {O : Type}
 /-- What chronological disintegration actually gives for a joint event/gate:
 the complete-observation gate remains INSIDE the suffix expectation. -/
 theorem joint_trace_disintegration {O : Type} (j : Nat)
-    (T : AspisRR.VisitTrace.Trace AspisRR.Repaired.SRun O) (t : Table Bytes State)
+    (T : AspisRR.VisitTrace.Trace PVSim.Round23.Provenance.SRun O) (t : Table Bytes State)
     (event gate : Round104.Observation O → Prop) :
     lazyMean (Round104.materialize T) t
       (fun r => if event r.2 ∧ gate r.2 then (1 : ℚ) else 0) =
