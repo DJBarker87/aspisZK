@@ -28,6 +28,7 @@ theorem conditionalTable_earliestQ22 {Tape : Type}
       (if ChainScannerEvent iv Q h.log h.table absorb (RawScannerInside M) (ow.1.log,ow.1)
        then (1 : ℚ) else 0))).sum ≤
       (M.card.choose 22 : ℚ) / (Nat.choose 262144 22 : ℚ) := by
+  letI : Nonempty (Fin n) := ⟨⟨0,law.1⟩⟩
   rw [law.2.2 x h (fun r =>
     if ChainScannerEvent iv Q h.log h.table absorb (RawScannerInside M) (r.log,r)
     then (1 : ℚ) else 0)]
