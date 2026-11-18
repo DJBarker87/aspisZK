@@ -70,7 +70,15 @@ theorem settle_relative14
   have deltaCopy : vault.validate_exact_deposit_delta_v1 (TokenSlice10 a) (Plan14 token a)
       (SourceCopy10 token a cells lamports base (Head14 mint sourceAuthorityBytes)).copied_data.deref
       (VaultCopy10 token a cells lamports base (Head14 mint vaultAuthorityBytes)).copied_data.deref = .ok (.Ok ()) := by
-    dsimp only [SourceCopy10,VaultCopy10,PutData10]
+    have se : (SourceCopy10 token a cells lamports base (Head14 mint sourceAuthorityBytes)).copied_data.deref =
+        (TokenImage10 base token (Head14 mint sourceAuthorityBytes) (0#u8)).copied_data.deref := by
+      apply Slice.ext
+      rfl
+    have ve : (VaultCopy10 token a cells lamports base (Head14 mint vaultAuthorityBytes)).copied_data.deref =
+        (TokenImage10 base token (Head14 mint vaultAuthorityBytes) (1#u8)).copied_data.deref := by
+      apply Slice.ext
+      rfl
+    rw [se,ve]
     exact delta
   unfold pair_forest.settle_deposit_transfer_v1
   rw [token_end10]
