@@ -20,6 +20,28 @@ def fresh (shared : I → Prop) (H : I → A) (u : Nat → A) :
       let r := fresh shared H u (next a) (j+1)
       ((i,a)::r.1,r.2)
 
+/-- Finite causal sampling law of fresh: each non-shared ask averages its own
+uniform answer, even on repeats. H is fixed here; the outer experiment averages
+H and independent prover/observer coins. No infinite-table probability law
+is required for the Nat-indexed execution representation. -/
+def freshMean [Fintype A] (shared : I → Prop) (H : I → A) :
+    Program I A O → (View I A O → ℚ) → ℚ
+  | .done o, test => test ([],o)
+  | .ask i next, test =>
+      if shared i then freshMean shared H (next (H i))
+        (fun r => test ((i,H i)::r.1,r.2))
+      else mean (fun a => freshMean shared H (next a)
+        (fun r => test ((i,a)::r.1,r.2)))
+
+/-- No cache-hit case occurs in the fresh sampling law. -/
+theorem fresh_read [Fintype A] (shared : I → Prop) (H : I → A)
+    (i : I) (next : A → Program I A O) (test : View I A O → ℚ)
+    (nonshared : ¬shared i) :
+    freshMean shared H (.ask i next) test =
+      mean (fun a => freshMean shared H (next a)
+        (fun r => test ((i,a)::r.1,r.2))) := by
+  simp only [freshMean,nonshared,ite_false]
+
 /-- Port to the existing memoised-program law: fresh coordinates have distinct
 addresses even when the underlying honest input repeats. -/
 def tapeProgram (shared : I → Prop) : Program I A O → Nat →
@@ -150,6 +172,7 @@ theorem fresh_block_guessing {V : Type} [Fintype A] [Nonempty A] [DecidableEq A]
       (W:ℚ)*B/(Fintype.card A-(W:ℚ)) :=
   AspisGeneric.adaptive_guessing_view weight nonnegative normalized B W choose range
 
+#print axioms fresh_read
 #print axioms tape_execution
 #print axioms hop01
 #print axioms hop23_point
