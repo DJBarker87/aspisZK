@@ -53,11 +53,13 @@ theorem joint_sampling_law (test : View I A Pi → ℚ) :
   change mean (fun x : (Fin 3 → A) × (Fin 3 → A) =>
     test (run (x.2 0) (extend (0:A) (fullTape x.1 x.2)))) =
     mean (fun x : A × (Fin 5 → A) => test (run x.1 (extend (0:A) x.2))) at law
-  rw [mean_prod,mean_prod] at law
-  change mean (fun rest : Fin 3 → A => mean (fun v : Fin 3 → A =>
-      test (run (v 0) (extend (0:A) (fullTape rest v))))) = _ at law
-  simp only [extension] at law
-  rw [law]
+  have left := mean_prod (fun (rest : Fin 3 → A) (v : Fin 3 → A) =>
+    test (run (v 0) (extend (0:A) (fullTape rest v))))
+  have right := mean_prod (fun (s : A) (v : Fin 5 → A) =>
+    test (run s (extend (0:A) v)))
+  have joint := left.symm.trans (law.trans right)
+  simp only [extension] at joint
+  apply joint.trans
   apply mean_congr
   intro s
   exact finite_tape_law shared H 0 5 (honest (fun _ => s)) (honest_bounded s) test
