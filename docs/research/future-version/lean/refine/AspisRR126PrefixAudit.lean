@@ -74,6 +74,83 @@ theorem fresh_window_bound {O : Type} (p : Program Bytes State O)
   rw [same] at bound
   simpa using bound
 
+private theorem lazy_sum {O I : Type} [Fintype I] (p : Program Bytes State O)
+    (t : Table Bytes State) (f : I → View Bytes State O → ℚ) :
+    lazyMean p t (fun r => ∑ i, f i r) = ∑ i, lazyMean p t (f i) := by
+  induction p generalizing t f with
+  | done o => rfl
+  | ask a next ih =>
+    simp only [lazyMean]
+    cases hit : t a with
+    | some value => exact ih value t (fun i r => f i ((a,value)::r.1,r.2))
+    | none =>
+      simp only [ih]
+      unfold mean
+      rw [Finset.sum_comm,Finset.sum_div]
+
+/-- Union at ONE fixed prefix. Addresses need not be distinct, and the
+continuation remains arbitrary. The crucial precondition is full-cache
+freshness, rather than absence of non-honest reads. -/
+theorem fresh_family {O : Type} (B : Nat) (p : Program Bytes State O)
+    (t : Table Bytes State) (address : Fin B → Bytes)
+    (fresh : ∀ i, t (address i) = none) (P : State → Prop) :
+    lazyMean p t (fun r => if ∃ i, AnswerTest (address i) P r then 1 else 0) ≤
+      (B:ℚ)*mean (fun label => if P label then (1:ℚ) else 0) := by
+  calc
+    _ ≤ lazyMean p t (fun r => ∑ i : Fin B,
+        if AnswerTest (address i) P r then (1:ℚ) else 0) := by
+      apply OracleProgramLawExt.lazyMean_le_of_eval
+      intro H
+      by_cases hit : ∃ i, AnswerTest (address i) P (eval H p)
+      · obtain ⟨i,hi⟩ := hit
+        have one := Finset.single_le_sum
+          (f := fun j : Fin B => if AnswerTest (address j) P (eval H p) then (1:ℚ) else 0)
+          (fun _ _ => by split <;> norm_num) (Finset.mem_univ i)
+        simpa only [if_pos hi,if_pos (show ∃ i, AnswerTest (address i) P (eval H p)
+          from ⟨i,hi⟩)] using one
+      · simp only [if_neg hit]
+        exact Finset.sum_nonneg (fun _ _ => by split <;> norm_num)
+    _ = ∑ i : Fin B, lazyMean p t
+        (fun r => if AnswerTest (address i) P r then 1 else 0) := lazy_sum p t _
+    _ ≤ ∑ _i : Fin B, mean (fun label => if P label then (1:ℚ) else 0) :=
+      Finset.sum_le_sum (fun i _ => fresh_answer_domination p t (address i) (fresh i) P)
+    _ = _ := by simp
+
+/-- The per-read numerical kernel, valid when these targets are full-cache
+fresh. q is fixed at this read's prefix. No independence among targets. -/
+theorem fresh_read_bound {O : Type} (B : Nat) (p : Program Bytes State O)
+    (t : Table Bytes State) (address : Fin B → Bytes)
+    (fresh : ∀ i, t (address i) = none) (q : Bytes) :
+    lazyMean p t (fun r => if ∃ i,
+      AnswerTest (address i) (fun label => bytes label = Round123.seedSuffix q) r
+      then 1 else 0) ≤ (B:ℚ)/(2:ℚ)^256 := by
+  apply le_trans (fresh_family B p t address fresh _)
+  calc
+    _ ≤ (B:ℚ)*(1/(2:ℚ)^256) :=
+      mul_le_mul_of_nonneg_left (Round123.uniform_seed_guess _) (by positivity)
+    _ = _ := by ring
+
+/-- The per-submission numerical kernel at one actual-fresh prefix. The
+parse-success condition is the existing Round125 parser precondition. -/
+theorem fresh_submission_bound {O : Type} (B : Nat) (p : Program Bytes State O)
+    (t : Table Bytes State) (address : Fin B → Bytes)
+    (fresh : ∀ i, t (address i) = none) (stored : Bytes)
+    (parsed : ∃ decoded, AspisOneTx.parseSummed stored = some decoded) :
+    lazyMean p t (fun r => if ∃ i,
+      AnswerTest (address i) (Round56.SuppliedLabel stored) r then 1 else 0) ≤
+        55815*(B:ℚ)/(2:ℚ)^256 := by
+  apply le_trans (fresh_family B p t address fresh _)
+  have kernel := fresh_window_bound
+    (.ask ([] : Bytes) (fun value => .done value)) emptyTable [] rfl stored parsed
+  have identify : lazyMean (.ask ([] : Bytes) (fun value => .done value)) emptyTable
+      (fun r => if AnswerTest [] (Round56.SuppliedLabel stored) r then (1:ℚ) else 0) =
+      mean (fun label => if Round56.SuppliedLabel stored label then (1:ℚ) else 0) := by
+    simp [lazyMean,emptyTable,AnswerTest]
+  rw [identify] at kernel
+  calc
+    _ ≤ (B:ℚ)*(55815/(2:ℚ)^256) := mul_le_mul_of_nonneg_left kernel (by positivity)
+    _ = _ := by ring
+
 /-- Cached answers have point mass one, for arbitrary adaptive continuations
 that actually read the cell. In particular they are not fresh uniform cells. -/
 theorem cached_answer (t : Table Bytes State) (address : Bytes) (label : State)
@@ -123,6 +200,9 @@ theorem proposed_uniform_bound_fails (t : Table Bytes State) (address : Bytes)
 
 #print axioms fresh_answer_domination
 #print axioms fresh_window_bound
+#print axioms fresh_family
+#print axioms fresh_read_bound
+#print axioms fresh_submission_bound
 #print axioms cached_answer
 #print axioms honest_only_before_cut
 #print axioms stopped_honest_cached
