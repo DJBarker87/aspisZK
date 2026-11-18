@@ -57,7 +57,7 @@ theorem accepts_witness (D : LiteralByteProtocol.Decoder) :
     (eval HonestCausalSchedule.H (erase (T D))).2.2 = true := by
   rw [T,decision]
   have gate : HonestCausalSchedule.H probe = 0 := indexed_leaf_zero (Round157.base 0) 0
-  simpa only [terminal,outcome,if_pos gate] using acceptedInput_accepts D
+  simpa only [Transport.ModelAccepts,terminal,outcome,if_pos gate] using acceptedInput_accepts D
 
 /-- A received structured leaf answer belongs to the unchanged drawn observer. -/
 theorem commit_drawn (x : Public) (h : History) (r : SRun) (j : Nat)
@@ -87,7 +87,8 @@ theorem probe_drawn (H : Bytes → State) :
   have wf := Round157.call_classified.1.1.1.1 0 Round155.fixedPublic (firstHistory H) H
   have wc : Round49.WellFormedCommit Round155.fixedPublic (firstHistory H) r := by
     simpa only [callCode,Round157.callCode,(ledger_lengths H).1,Round157.publishedCode,
-      Round157.source_eval _ _ _ _ _ Round155.fixed_public_source] using wf.1
+      Round157.source_eval _ _ _ _ _ Round155.fixed_public_source,
+      complete_agrees H _ (histories_agree H).1,Round47.replay] using wf.1
   obtain ⟨before,after,split,len⟩ := Round50.eventAt_split r j _ hit
   have value := wc before after .C1 l v p c o split
   have take : r.events.take j = before := by rw [split,← len]; simp
@@ -101,11 +102,12 @@ theorem accepts_reused (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (coins : HonestIdeal.Coins) (ok : (eval H (erase (T D))).2.2 = true) :
     Round154.reused (T D) coins (run H (T D)) := by
   have gate := accepts_gate (acceptedInput D) D H ok
-  have forgery := gate_forgery (acceptedInput D) D H gate
+  have forgery : (eval H (erase (T D))).2.1.forgery = acceptedInput D :=
+    gate_forgery (acceptedInput D) D H gate
   obtain ⟨p,parsed,root⟩ := acceptedInput_parse D
   rw [Round154.reused,run_projection]
   refine ⟨ok,?_,p,?_,1,by omega,?_⟩
-  · rw [NewStatement,forgery,← run_projection,(actual (acceptedInput D) D H).2.1]
+  · rw [NewStatement,forgery,T,← run_projection,(actual (acceptedInput D) D H).2.1]
     simp only [outcome,List.mem_cons,List.mem_singleton,not_or]
     exact ⟨acceptedInput_new D,acceptedInput_new D⟩
   · rw [forgery]; exact parsed
