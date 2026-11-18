@@ -83,12 +83,12 @@ theorem select_from_page13
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   have findOk : history.pool_v1_root_page_address pool (raw 1).key (0#u64) = .ok ((raw 2).key,bump) := by
     simpa [history.pool_v1_root_page_address,asRef,PageSeeds13,lift,bind_tc_eq] using find
-  simp only [Accounts13] at borrow
+  simp [Accounts13] at borrow
   have add : U16.wrapping_add (1#u16) (1#u16) = 2#u16 := by rfl
   simp [pair_forest.select_deposit_page_mode_v1,indexOne,loc1Ok,loc2Ok,page1Eq,page2Eq,
     pair_forest.FOREST_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT,pair_forest.validate_lane_current_page,
     history.require_program_account,history.require_root_page_address,findOk,borrow,read,decode,retained,
-    Accounts13,eqRow,slot1Eq,add,U16.size,core.cmp.impls.PartialEqShared.ne,
+    Accounts13,eqRow,slot1Eq,add,U16.size,U16.numBits,core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.default,core.result.Result.Insts.CoreOpsTry.branch,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
     core.slice.cmp.PartialEqSlice.eq,aspis_core.field.M31.Insts.CoreCmpPartialEqM31,
