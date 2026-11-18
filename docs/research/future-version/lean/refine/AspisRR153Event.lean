@@ -151,6 +151,7 @@ theorem actual_event_bound
     apply mean_congr; intro u
     simp only [test,Equiv.symm_apply_apply,baseline]
     congr 1
+    apply propext
     constructor
     · rintro ⟨safe,i,a,hi,j,hj,hm⟩
       exact ⟨safe,j,hj,List.mem_flatMap.mpr ⟨i,List.mem_map.mpr ⟨(i,a),hi,rfl⟩,hm⟩⟩
