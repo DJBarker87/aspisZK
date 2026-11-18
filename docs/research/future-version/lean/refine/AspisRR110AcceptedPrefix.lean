@@ -84,9 +84,10 @@ theorem accepted_prefix_chain (D : LiteralByteProtocol.Decoder) (P : Prover)
       RawTranscriptFrameBytes.absorb (buildState H x c pay 63) 31 (b 31).val := by
     rw [buildAddress]
     rfl
+  have encoding : le32 2048 = RawTranscriptFrameBytes.lengthBytes 2048 := by rfl
   have frame : Round84.Frame x .opening (buildAddress H x c pay 64) := by
     rw [absorb,payEq]
-    simpa only [framed,rawLen] using
+    simpa only [framed,rawLen,encoding] using
       Round87.opening_framed x (buildState H x c pay 63) 31 2048 _ rfl rawLen
   refine ⟨x,buildAddress H x c pay 64,.opening,
     (fun n => buildState H x c pay (64+n)),frame,(by intro h; cases h),phase 0 (by omega),?_,operand⟩
