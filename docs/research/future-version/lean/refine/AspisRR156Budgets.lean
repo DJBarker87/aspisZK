@@ -41,7 +41,8 @@ theorem samplerTotal (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
   rw [Round155.sampler_count]
   simp only [show VisitTrace.Origin.simulator ≠ .sampler from by decide,ite_false,zero_add,
     Round72.cuts,List.filter_cons,show VisitTrace.Origin.adversary ≠ .sampler from by decide,
-    decide_false,Round155.finish_sampler]
+    decide_false,Bool.false_eq_true,ite_false,Round155.finish_sampler,List.length_nil,
+    Nat.zero_add,Nat.reduceAdd]
 
 theorem ownerBound (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (j : Nat)
     (f : Round72.QueryCut) (s : Round105.Selection)
