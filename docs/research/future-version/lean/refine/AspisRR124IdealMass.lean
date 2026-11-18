@@ -106,15 +106,11 @@ theorem birthday (n : Nat) :
         (Nat.choose n 2 : ℚ)/(2:ℚ)^256 := by
   have card : Fintype.card State = 2^256 := by
     simp [State,AspisV8R19.DuplexFrames.Byte]
-  have den : (Fintype.card State : ℚ) = (2:ℚ)^256 := by
-    rw [card]
-    norm_cast
-  have h := birthday_generic (A := State) n
-  trace_state
-  calc
-    _ = mean (fun salt : Fin n → State => if ∃ i j, i < j ∧ salt i = salt j then (1:ℚ) else 0) := rfl
-    _ ≤ (Nat.choose n 2 : ℚ)/(Fintype.card State : ℚ) := h
-    _ = _ := by rw [den]
+  convert birthday_generic (A := State) n using 1
+  · apply mean_congr
+    intro salt
+    by_cases h : ∃ i j, i < j ∧ salt i = salt j <;> simp only [if_pos h,if_neg h]
+  · norm_num [card]
 
 /-- Exact address equality implies equal last-32-byte salts, even with
 arbitrary variable-length payloads. Equality of salts alone is not sufficient. -/
