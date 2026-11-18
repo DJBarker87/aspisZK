@@ -10,6 +10,10 @@ open AspisRR.Round143 (eager eager_complete eager_eval eager_replay)
 attribute [local instance] Classical.propDecidable
 variable {I A O R : Type} [DecidableEq I]
 
+private theorem put_complete (D : Table I A) (H : I → A) (i : I) :
+    complete (put D i (complete D H i)) H = complete D H := by
+  funext x; by_cases h : x = i <;> simp [complete,put,h]
+
 private theorem eager_congr (H K : I → A) (pre : Program I A R) (D : Table I A)
     (eq : complete D H = complete D K) : eager H pre D = eager K pre D := by
   induction pre generalizing D with
