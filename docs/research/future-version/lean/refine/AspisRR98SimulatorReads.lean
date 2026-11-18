@@ -32,8 +32,10 @@ theorem simInputs_seq (H : Bytes → State) (T : Trace SRun O) (k : O → Trace 
 theorem dataCalls_seq (H : Bytes → State) (T : Trace SRun O) (k : O → Trace SRun R) :
     dataCalls H (seq T k) = dataCalls H T ++ dataCalls H (k (run H T).2.1) := by
   unfold dataCalls
-  rw [← Round57.calls_scan,Round57.scan_seq,Round57.calls_append,
-    Round57.calls_scan,Round57.calls_scan]
+  rw [← Round57.calls_scan,Round57.scan_seq]
+  simp only [Round57.calls,List.filterMap_append]
+  rw [← Round57.calls_scan H T,← Round57.calls_scan H (k (run H T).2.1)]
+  rw [show (eval H (erase T)).2 = (run H T).2.1 from (congrArg Prod.snd (run_projection H T)).symm]
 
 theorem simCovered_seq (H : Bytes → State) (T : Trace SRun O) (k : O → Trace SRun R)
     (first : SimCovered H T) (last : SimCovered H (k (run H T).2.1)) : SimCovered H (seq T k) := by
@@ -99,7 +101,7 @@ theorem simCovered_game (H : Bytes → State) (n c : Nat)
   induction adv generalizing j xs hs q h with
   | output f => intro a mem; cases mem
   | hash a k ih =>
-    simpa only [VisitTrace.game,SimCovered,simInputs,run,reduceCtorEq,ite_false] using
+    simpa only [VisitTrace.game,SimCovered,simInputs,dataCalls,run,reduceCtorEq,ite_false] using
       ih (H a) j xs hs (q+1) _ (agrees_put H h.table agree a)
   | prove x w k ih =>
     by_cases rel : LiteralProtocol.relation x w
