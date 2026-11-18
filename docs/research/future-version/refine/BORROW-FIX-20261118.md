@@ -1141,3 +1141,15 @@ opaque FUNCTION, new axiom, sorryAx or reduction shortcut appears. These are
 counterexample/refutation audits, not the requested positive theorem audit.
 
 Status: target not yet established.
+
+Round-5 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`
+at `b56f4f4b2774f827d6c732a6b698f3c7cd12532b` against
+`a03e93b95807ffa89e44152cd851bd587ef76d8a` exited **0** in 0.64 s.
+[LANDING.json](BORROW-FIX-ROUND5-20261118-evidence/LANDING.json) retains exact
+revisions, script SHA256 and stdout/stderr. One of one new committed Lean
+sources has an exact-source clean X21 receipt. No unsound construct, raised
+limit, oversized blob, attribution or successful incomplete-proof entry was
+found. The only changed pre-round file is this requested append. Subsequent
+changes add only this review receipt/record; no Lean or dependency changed,
+so no compile or landing review is repeated. This successful landing check
+does not turn the false Layer2Statement4 into a proved solvency theorem.
