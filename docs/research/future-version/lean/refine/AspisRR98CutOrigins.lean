@@ -69,10 +69,12 @@ theorem cut_simInput (H : Bytes → State) (T : Trace SRun O)
   | done o => cases cut
   | ask origin a next ih =>
     rcases List.mem_cons.mp cut with eq | rest
-    · subst f; simp [simInputs,sim]
-    · have tail := ih (H a) _ _ rest sim
+    · subst f
+      change origin = .simulator at sim
+      simp [simInputs,sim]
+    · have tail := ih (H a) _ _ rest
       by_cases hs : origin = .simulator <;> simp [simInputs,hs,tail]
-  | visit x h c next ih => exact ih _ _ cut sim
+  | visit x h c next ih => exact ih _ _ cut
 
 theorem verifier_cut_calls (H : Bytes → State) (P : Program Bytes State O) (k : O → R)
     (log : List (Bytes × State)) (calls : List (Invocation SRun)) (f : Round72.QueryCut)
