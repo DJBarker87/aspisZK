@@ -1,0 +1,108 @@
+{
+  "client_pin": "aee17fea8c4c1a015fe04de70cef1a283be2519e",
+  "sources": [
+    {
+      "path": "crates/aspis-core/src/r0/mod.rs",
+      "sha256": "709f1d0d9be9d3ee74e2b63e13065f5a91c878ba77ed2d2e97a414fbbc646aca",
+      "verification": "Fresh git show at client pin",
+      "excerpts": [
+        {
+          "start": 29,
+          "end": 36,
+          "numbered": "29: \n30: pub const MESSAGE_LEN: usize = 1024;\n31: pub const HALF_LEN: usize = 512;\n32: pub const FINAL_LEN: usize = 256;\n33: pub const WORD_LEN: usize = 1 << 20;\n34: pub const FIBRE_COUNT: usize = 1 << 18;\n35: pub type Message<E> = [E; MESSAGE_LEN];\n36: pub type FinalMessage<E> = [E; FINAL_LEN];"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-core/src/state_only_private_merkle.rs",
+      "sha256": "6f9f030ea3add192358330f8012c81884a1f599e7dcd6b95ca837a5584ecd451",
+      "verification": "Fresh git show at client pin",
+      "excerpts": []
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/host_commitment.rs",
+      "sha256": "947dadd10cc5adbfc87f660ae55dbdae9f4029211ae58706b4ad3abfe4a01e39",
+      "verification": "Fresh git show at client pin",
+      "excerpts": [
+        {
+          "start": 119,
+          "end": 162,
+          "numbered": "119:         domain: &EncodingDomain,\n120:         time: CommitmentTime,\n121:         messages: &[Message<E>],\n122:         variant: crate::transport::Variant,\n123:         private_salts: Option<PrivateSalts>,\n124:     ) -> Result<Self, Error> {\n125:         if messages.len() != LANES {\n126:             return Err(Error::WrongLength);\n127:         }\n128:         let salts_ok = match &private_salts {\n129:             Some(salts) => salts.len() == FIBRE_COUNT,\n130:             None => true,\n131:         };\n132:         if !salts_ok {\n133:             return Err(Error::WrongLength);\n134:         }\n135:         let lanes = commitment_lanes(time)?;\n136:         let mut words = Vec::new();\n137:         words\n138:             .try_reserve_exact(lanes.len())\n139:             .map_err(|_| Error::Allocation)?;\n140:         let mut saved = Vec::new();\n141:         saved\n142:             .try_reserve_exact(lanes.len())\n143:             .map_err(|_| Error::Allocation)?;\n144:         encode_lanes(domain, messages, variant, &lanes, &mut words, &mut saved)?;\n145:         let mut leaves = filled(FIBRE_COUNT, [0; 32])?;\n146:         let tag = match time {\n147:             CommitmentTime::C1 => merkle::C1_TAG,\n148:             CommitmentTime::C2 => merkle::C2_TAG,\n149:         };\n150:         match &private_salts {\n151:             Some(salts) => salted_leaves(hash, tag, &lanes, &words, salts, &mut leaves),\n152:             None => plain_leaves(hash, tag, &lanes, &words, &mut leaves),\n153:         }\n154:         Ok(Self {\n155:             time,\n156:             lanes,\n157:             messages: saved,\n158:             words,\n159:             // pv-r3a: `some_or` is `Option::ok_or` as an explicit match.\n160:             tree: crate::prover::some_or(crate::multiproof::BinaryTree::new(hash, leaves), Error::WrongLength)?,\n161:             private_salts,\n162:         })"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/multiproof.rs",
+      "sha256": "40155632ef6bc5f9aa3be8b40b070ac8d0bb5cbbf133b72d813911ca0210af72",
+      "verification": "Fresh git show at client pin",
+      "excerpts": [
+        {
+          "start": 15,
+          "end": 45,
+          "numbered": "15: use aspis_core::{r0::merkle, Digest32};\n16: \n17: /// Leaves in every committed tree (C1, C2 and the padded folded tree).\n18: pub const LEAF_BITS: u32 = 18;\n19: /// New domain separator for binary parent nodes (leaves use 0x10, eight-way\n20: /// parents 0x18). UNPROVED: its disjointness is one of the obligations.\n21: pub const BINARY_NODE_TAG: u8 = 0x12;\n22: /// Largest index set one multiproof call accepts (one transaction batch).\n23: pub const MAX_BATCH: usize = 16;\n24: \n25: #[derive(Clone, Copy, Debug, PartialEq, Eq)]\n26: pub enum Arity {\n27:     Two,\n28:     Eight,\n29: }\n30: impl Arity {\n31:     #[inline(always)]\n32:     pub const fn bits(self) -> u32 {\n33:         match self {\n34:             Self::Two => 1,\n35:             Self::Eight => 3,\n36:         }\n37:     }\n38:     #[inline(always)]\n39:     pub const fn width(self) -> usize {\n40:         1 << self.bits()\n41:     }\n42:     #[inline(always)]\n43:     pub const fn levels(self) -> u32 {\n44:         LEAF_BITS / self.bits()\n45:     }"
+        },
+        {
+          "start": 460,
+          "end": 479,
+          "numbered": "460: pub struct BinaryTree {\n461:     levels: Vec<Vec<[u8; 32]>>,\n462: }\n463: #[cfg(feature = \"prover\")]\n464: impl BinaryTree {\n465:     pub fn new<H: Digest32>(hash: H, leaves: Vec<[u8; 32]>) -> Option<Self> {\n466:         if leaves.len() != 1 << LEAF_BITS {\n467:             return None;\n468:         }\n469:         let mut levels = Vec::with_capacity(LEAF_BITS as usize + 1);\n470:         levels.push(leaves);\n471:         for depth in 0..LEAF_BITS as usize {\n472:             let next = binary_parent_level(hash, &levels[depth]); // pv-aspis-r2s: the former `chunks_exact(2).map(..).collect()`, a counted loop at the end of this file\n473:             levels.push(next);\n474:         }\n475:         Some(Self { levels })\n476:     }\n477:     pub fn root(&self) -> [u8; 32] {\n478:         self.levels[LEAF_BITS as usize][0]\n479:     }"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/prover.rs",
+      "sha256": "9df571787373a87b691cb0e3400119d35abac9e8ed442a8fa47ba1c22cfffe95",
+      "verification": "Fresh git show at client pin",
+      "excerpts": [
+        {
+          "start": 451,
+          "end": 460,
+          "numbered": "451:     let weights=w.materialize(kappa)?;\n452:     let c0=round(&q,&weights);let c0bytes=encoded_slice(&c0);\n453:     let alpha0=t.scalar(29,&c0bytes,false);let q1=fold(&q,alpha0,false);let w1=fold(&weights,alpha0,true);\n454:     let folded_word=backend.domain.evaluate(&q1,0).map_err(|_|Error::Allocation)?;\n455:     let (reserved,context)=salts;\n456:     let folded_salts=derive_private_salts(reserved,context,hash,0x72)?;\n457:     let leaves=folded_leaves(hash,&folded_word,&folded_salts);\n458:     let tree=some_or(multiproof::BinaryTree::new(hash,leaves),Error::Allocation)?;\n459:     let root=tree.root();\n460:     let c1=round(&q1,&w1);let c1bytes=encoded_slice(&c1);"
+        },
+        {
+          "start": 567,
+          "end": 585,
+          "numbered": "567: /// pv-rw-e: the 2^18 folded leaves. Leaf u hashes the 128-byte value\n568: /// `encoded(word[4u..4u+4])` for u < 2^16 and 128 zero bytes otherwise, with\n569: /// salt u, in increasing u (the same hash calls in the same order). The value\n570: /// is a stack buffer instead of one heap `Vec` per leaf; the bytes are equal.\n571: fn folded_leaves<H:Digest32>(hash:H,word:&[E],salts:&PrivateSalts)->Vec<[u8;32]> {\n572:     // pv-r3a: the three shift amounts are written as `u32` (were untyped literals, emitted as `i32`).\n573:     let mut leaves=Vec::with_capacity(1usize<<18u32);\n574:     let mut u=0usize;\n575:     while u<1usize<<18u32 {\n576:         let mut values=[0u8;128];\n577:         if u<1usize<<16u32 {\n578:             let mut s=0;\n579:             while s<4 {values[32*s..32*(s+1)].copy_from_slice(&word[4*u+s].to_le_bytes());s+=1;}\n580:         }\n581:         leaves.push(aspis_core::state_only_private_merkle::private_leaf_hash_with_digest(hash,0x72,&values,salts.get(u)));\n582:         u+=1;\n583:     }\n584:     leaves\n585: }"
+        }
+      ]
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/r1_wire.rs",
+      "sha256": "99747675eff64e3a037da426f50af18ce0c50da3737eeb1f4f7d4bd9c0461947",
+      "verification": "Fresh git show at client pin",
+      "excerpts": []
+    },
+    {
+      "path": "crates/aspis-r1-cost-probe/src/transcript.rs",
+      "sha256": "0266db44df92c05a2772690ad8997ceadb11943f46b2a5a86af56b5477c7edef",
+      "verification": "Fresh git show at client pin",
+      "excerpts": []
+    }
+  ],
+  "new_model": {
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89CompletedTree.lean": "23c8cfd455ae4d0e2a3e98326841b204867a47d230e3abd4966eb713926e0af0",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89JointChain.lean": "7af3d356dec14859b5d56323dad4db63e654abd712d674a21351536eaf9be504",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89JointConstruction.lean": "b464aa113451027b0b4578023f4327e362edf54f983edda9cde0a380ac069743",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89JointSatisfier.lean": "f73466af02170f107ac85f2325aa38cf0ef5d8604f6caa93ae9fdfe298e576cb",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89JointTreeReads.lean": "0c5c3b9a058bc2921d4139bbab2fb1bf19cb64efbf2d3d9528540ab493d508bf",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89JointWitness.lean": "8a09f49095ed12090d9aa03bddcc1bcfd28351a2a7a6a7c9cb0777e416c917bb",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89NodeCore.lean": "a4f9e02cb3a0896c9c110b4a9ab3786451cfc223a4ce4982bb058786ff567bea",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89OperationalCore.lean": "f1f762944143d880fee418ab393910215b5b030632539464f5d61038393b8bf0",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89ReadCore.lean": "5d1403c9f2a8a3082a5e025a57538cc54091808e3fcd0805005c5d05c3625c21",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89SourceHeights.lean": "d8a0d414b00d3495ae3aa9652f4a4cd59cf4018715222559ea1e37c6fff3d295",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89SymbolicTree.lean": "4afa3a391f91f0c8237f4b218a47e9ac5e06198ed9dd24721ee9cb1c2ab673bf",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89TreeCoverage.lean": "03e54aed5b46705597ce6424252e6b6a584a4c346ab355031a65167931c1c054",
+    "/Users/dominic/ZK/.worktrees/rr-lean/docs/research/future-version/lean/refine/AspisRR89TreeValidity.lean": "d85714fd713b9021fb9619e8e8b1e85bd025f4fc54f06be2f4dea1fdc44279d3"
+  },
+  "initial_merge": {
+    "before": "aa38595511c",
+    "after": "21d4a351d7d",
+    "exit": 0,
+    "kind": "fast-forward"
+  },
+  "final_refresh": {
+    "target": "21d4a351d7d",
+    "exit": 0,
+    "result": "Already up to date"
+  },
+  "source_scope": "No emitted code imported directly. Emission hashes not claimed as freshly checked; no emission refinement credit."
+}
