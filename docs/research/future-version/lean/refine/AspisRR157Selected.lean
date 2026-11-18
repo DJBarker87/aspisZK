@@ -65,7 +65,7 @@ theorem actual_carries_saves (D : LiteralByteProtocol.Decoder) (H : Bytes → St
     rw [same]
     exact trace
   rw [(actual D H).2.2] at mem
-  simp only [List.mem_cons,List.mem_singleton] at mem
+  simp only [List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at mem
   rcases mem with rfl | rfl
   · rw [(tracked_source H).2.2.1] at carried ⊢
     exact localSave (base 0) (firstHistory H) (histories_agree H).1 _ carried
@@ -86,11 +86,11 @@ theorem selected_k_one (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   | none => simp [hv] at lookup
   | some v =>
     have eq : Round57.invocationData v = (x,h,c) := Option.some.inj (by simpa [hv] using lookup)
-    have instance : Round56.Instance v s.owner.2.1 s.owner.2.2 s.root := by
+    have instV : Round56.Instance v s.owner.2.1 s.owner.2.2 s.root := by
       have dataEq : v.publicInput = x ∧ v.history = h ∧ v.call = c := by
         cases v; simpa only [Round57.invocationData,Prod.mk.injEq] using eq
       simpa only [Round56.Instance,dataEq.1,dataEq.2.1,dataEq.2.2] using inst
-    have carried := Round96.instance_carries v _ _ _ instance
+    have carried := Round96.instance_carries v _ _ _ instV
     have invoked : v ∈ (run H (campaign D)).2.2.2 := by rw [← past]; exact List.mem_of_getElem? hv
     obtain ⟨root,pos,label,saved⟩ := actual_carries_saves D H v invoked _ carried
     have indexBound := (List.getElem?_eq_some_iff.mp hv).1
