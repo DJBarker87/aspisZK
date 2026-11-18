@@ -110,9 +110,9 @@ theorem certificate (payload : A) : PathCertificate S (0:A) 2 2 pre (honest payl
     · intro j hj
       cases j
       · simp [slots] at hj
-      · cases ‹Nat› <;> simp [ti,Round141.extend]
+      · cases ‹Nat› <;> simp [e,ti,Round141.extend]
   · intro x u j
-    by_cases h : u 1 = 0 <;> simp [run_formula,ti,Round141.extend,h,post,eval,windows,frame]
+    by_cases h : u 1 = 0 <;> simp [e,run_formula,ti,Round141.extend,h,post,eval,windows,frame]
   · intro j; norm_num
 
 def emptyAnswers : Fin 0 → Round149.AnswerGraph I A Unit A 2 := Fin.elim0
@@ -152,9 +152,13 @@ theorem actual_mass (payload : A) : mean (fun c : Unit → A => mean (fun H : I 
     Round146.score (HiddenEvent S det) (Round146.actual H pre (honest payload c) (post payload)))) = 1/8 := by
   have tm (H : I → A) (c : Unit → A) : mean (fun u : Fin 2 → A =>
       Round146.score (HiddenEvent S det) (Round146.cachedGame S H (Round141.extend 0 u) pre (honest payload c) (post payload))) = 1/8 := by
-    simp only [cached_score,Round141.extend]
-    rw [coordinate_mean (A := fun _ : Fin 2 => A) 0 (fun a : A => if a = 1 then (1:ℚ) else 0)]
-    norm_num [mean]
+    calc
+      _ = mean (fun u : Fin 2 → A => if u 0 = 1 then (1:ℚ) else 0) := by
+        apply mean_congr; intro u; simp [cached_score,Round141.extend]
+      _ = mean (fun a : A => if a = 1 then (1:ℚ) else 0) :=
+        coordinate_mean (A := fun _ : Fin 2 => A) 0 _
+      _ = 1/8 := by norm_num [mean]
+
   have one (c : Unit → A) := Round146.retained_sampling S (0:A) 2 pre (honest payload c) (post payload)
     (Round150.FragmentOne.bounded _) (Round150.FragmentOne.valid _) (Round146.score (HiddenEvent S det))
   simp only [tm,mean_const] at one
