@@ -26,8 +26,16 @@ theorem joint_totals7 (ks : Fin 7 → solana_pubkey.Pubkey) (h : Function.Inject
     sequenceSum17 (deposits16 (ks 0) (ks 1) (ks 2)) (observations7 ks infos) = 1 ∧
     sequenceSum17 (debits16 (ks 0) (ks 1) (ks 2)) (observations7 ks infos) = 2 := by
   have ne := named_distinct7 ks h
+  have prog (src dst : solana_pubkey.Pubkey) :
+      (transferOne2 (ks 1) src (ks 5) dst (ks 5)).program_id = ks 1 := rfl
+  have contribution (src dst : solana_pubkey.Pubkey) :
+      contribution4 (ks 0) (ks 1) (ks 2) (transferOne2 (ks 1) src (ks 5) dst (ks 5),[ks 0]) =
+      (if src = dst then (0,0,0) else (if dst = ks 2 then 1 else 0,if src = ks 2 then 1 else 0,0)) := by
+    unfold contribution4 decodedFlow4
+    rw [transfer_one_decodes2]
+    simp [prog]
   simp [sequenceSum17,observations7,roots7,wrap7,call7,transfer7,plainIx6,scopedReceipts16,
-    deposits16,debits16,contribution4,decodedFlow4,transfer_one_decodes2,transferOne2,
+    deposits16,debits16,contribution,prog,
     ne 0 1 (by decide),ne 3 2 (by decide),ne 2 3 (by decide),ne 2 4 (by decide),ne 4 2 (by decide)]
 
 #print axioms joint_conclusion7

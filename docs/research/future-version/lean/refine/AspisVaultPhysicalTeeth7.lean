@@ -83,21 +83,23 @@ theorem tooth_width7 (pool token key : solana_pubkey.Pubkey) : Tooth7 .width poo
   refine ⟨blank,[],[],(fun _ => blank),(fun _ => blank),?_,?_⟩
   · simp [premisesExcept7,retain7,Transactions13]
   · rintro ⟨x,y,hx,hy,ineq⟩
-    simp [vaultAmount1,blank] at hx
+    simp [vaultAmount1,blank,alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val] at hx
 
 theorem tooth_initial7 (pool token key : solana_pubkey.Pubkey) : Tooth7 .initial pool token key := by
   let blank : account_write.AccountCopyV1 := ⟨token,0#u64,⟨Slice.from [] (by simp)⟩⟩
   refine ⟨account5 token 1#u8,[],[],(fun _ => blank),(fun _ => blank),?_,?_⟩
-  · have width := (token_byte_amount3 _ token (1#u8)).1.2.1
+  · have width : (account5 token 1#u8).copied_data.deref.val.length = 165 :=
+      (token_byte_amount3 _ token (1#u8)).1.2.1
     simp [premisesExcept7,retain7,Transactions13,account5] at *
     exact width
   · rintro ⟨x,y,hx,hy,ineq⟩
-    simp [vaultAmount1,blank] at hx
+    simp [vaultAmount1,blank,alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val] at hx
 
 theorem tooth_thread7 (pool token key : solana_pubkey.Pubkey) : Tooth7 .thread pool token key := by
   refine ⟨account5 token 1#u8,[],[],state5 token 1#u8,state5 token 0#u8,?_,
     nil_bad7 pool token key _ _ (amount5 token 1#u8) (amount5 token 0#u8)⟩
-  have width := (token_byte_amount3 _ token (1#u8)).1.2.1
+  have width : (account5 token 1#u8).copied_data.deref.val.length = 165 :=
+      (token_byte_amount3 _ token (1#u8)).1.2.1
   simpa [premisesExcept7,retain7,state5,account5] using width
 
 theorem tooth_entry7 (pool token key : solana_pubkey.Pubkey) : Tooth7 .entry pool token key := by
@@ -105,7 +107,8 @@ theorem tooth_entry7 (pool token key : solana_pubkey.Pubkey) : Tooth7 .entry poo
   let a := state5 token 0#u8
   refine ⟨account5 token 1#u8,[emptyTx7 b a a],[[]],b,a,?_,
     zero_flow_bad7 pool token key b a (amount5 token 1#u8) (amount5 token 0#u8)⟩
-  have width := (token_byte_amount3 _ token (1#u8)).1.2.1
+  have width : (account5 token 1#u8).copied_data.deref.val.length = 165 :=
+      (token_byte_amount3 _ token (1#u8)).1.2.1
   refine ⟨Or.inr width,Or.inr rfl,Or.inr ⟨rfl,rfl⟩,Or.inr (.cons ?_ .nil)⟩
   simp [transactionExcept7,retain7,emptyTx7]
   exact Thread21.nil a
@@ -115,14 +118,16 @@ theorem tooth_rootThread7 (pool token key : solana_pubkey.Pubkey) : Tooth7 .root
   let a := state5 token 0#u8
   refine ⟨account5 token 1#u8,[emptyTx7 b b a],[[]],b,a,?_,
     zero_flow_bad7 pool token key b a (amount5 token 1#u8) (amount5 token 0#u8)⟩
-  have width := (token_byte_amount3 _ token (1#u8)).1.2.1
+  have width : (account5 token 1#u8).copied_data.deref.val.length = 165 :=
+      (token_byte_amount3 _ token (1#u8)).1.2.1
   refine ⟨Or.inr width,Or.inr rfl,Or.inr ⟨rfl,rfl⟩,Or.inr (.cons ?_ .nil)⟩
   simp [transactionExcept7,retain7,emptyTx7]
 
 /-- The old failed-data counterexample isolates only the corrected rollback. -/
 theorem tooth_rollback7 (pool token key : solana_pubkey.Pubkey) : Tooth7 .rollback pool token key := by
   refine ⟨account5 token 1#u8,[failed5 token],[[]],state5 token 1#u8,state5 token 0#u8,?_,?_⟩
-  · have width := (token_byte_amount3 _ token (1#u8)).1.2.1
+  · have width : (account5 token 1#u8).copied_data.deref.val.length = 165 :=
+      (token_byte_amount3 _ token (1#u8)).1.2.1
     refine ⟨Or.inr width,Or.inr rfl,Or.inr ⟨rfl,rfl⟩,Or.inr (.cons ?_ .nil)⟩
     simp [transactionExcept7,retain7,failed5]
   · exact (failed_rollback_counterexample5 pool token key).2.2.2.2
@@ -172,7 +177,7 @@ theorem tooth_frames7 (pool token foreign key : solana_pubkey.Pubkey)
   let root := down7 infos foreign token (.atom b a)
   apply root_tooth7 .frames pool token key root rfl rfl
   · simp [root,down7,call7,plainIx6,rootExcept7,retain7,Endpoints4,Frames4,Nested4,
-      TokenEffects4,Scope4,Execution21.RootSuccess,Execution21.pre,Execution21.post,np,nt]
+      TokenEffects4,Scope4,Execution21.RootSuccess,Execution21.pre,Execution21.post,np,nt,b,a]
   · exact ⟨rfl,True.intro⟩
   · simp [root,down7,call7,plainIx6,scopedReceipts16,nt]
 
@@ -186,7 +191,7 @@ theorem tooth_nested7 (pool token foreign key : solana_pubkey.Pubkey)
   let root := down7 outer foreign token child
   apply root_tooth7 .nested pool token key root rfl rfl
   · simp [root,child,down7,call7,plainIx6,rootExcept7,retain7,Endpoints4,Frames4,Nested4,
-      TokenEffects4,Scope4,Execution21.RootSuccess,Execution21.pre,Execution21.post,pt,np,nt]
+      TokenEffects4,Scope4,Execution21.RootSuccess,Execution21.pre,Execution21.post,pt,np,nt,b,a]
   · exact ⟨rfl,rfl,True.intro⟩
   · simp [root,child,down7,call7,plainIx6,scopedReceipts16,pt,nt]
 
