@@ -19,16 +19,22 @@ def signedExec16 (s : SignedInvocationPostState) (infos : Slice solana_account_i
     (seeds : Slice (Slice (Slice U8))) : Exec6 :=
   fun ix b => if solana_program.program.invoke_signed ix infos seeds = .ok (.Ok ()) then some (s ix infos seeds b) else none
 
+end AspisRefine.Pool.VaultCons.Hybrid16
+namespace AspisX2
+open Aeneas Aeneas.Std AspisRefine.Payment AspisRefine.Pool.Faithful31
+open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
+open AspisRefine.Pool.VaultConfig.Split11
+
 /-- Full adopted SPL amount row at the actual successful invoke boundary.
 Its content is exactly amountEffect3, with no source shape or fold equation. -/
-def PoolArithmetic16 (token : solana_pubkey.Pubkey)
+def _root_.AspisContracts.SPL_LEGACY_EXEC21.poolArithmetic16 (token : solana_pubkey.Pubkey)
     (u : InvocationPostState) (s : SignedInvocationPostState) : Prop :=
   (∀ infos, AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 (unsignedExec16 u infos) token) ∧
   (∀ infos seeds, AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 (signedExec16 s infos seeds) token)
 
 /-- Existing initialized accounts cannot be reinitialized by opcode 18.
 Rejected CPI has no effective owner/data mutation. No amount equation occurs. -/
-def ExistingInit16 (u : InvocationPostState) (s : SignedInvocationPostState) : Prop :=
+def _root_.AspisContracts.SPL_LEGACY_EXEC21.existingInit16 (u : InvocationPostState) (s : SignedInvocationPostState) : Prop :=
   ∀ token mint pda initial, Initial11 token mint pda initial →
   ∀ ix b key, ix.program_id = token → ix.data.slice.val.head? = some (18#u8) →
     Live11 (b key) → custodyConfigurationBytes (b key) = custodyConfigurationBytes initial →
@@ -36,8 +42,19 @@ def ExistingInit16 (u : InvocationPostState) (s : SignedInvocationPostState) : P
     (∀ infos seeds, systemConfig5 (s ix infos seeds b key) = systemConfig5 (b key))
 
 /-- Validator writable privilege frame, including rejected calls. -/
-def Readonly16 (v : InvocationPostState) : Prop :=
+def _root_.AspisContracts.RuntimeCpi.readonly16 (v : InvocationPostState) : Prop :=
   ∀ ix infos b key, ¬ instructionWritable ix key → v ix infos b key = b key
+
+end AspisX2
+namespace AspisRefine.Pool.VaultCons.Hybrid16
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment AspisRefine.Pool
+open Logged28 Combined30 Faithful31 Trace6 AspisRefine.Pool.VaultConfig
+open AspisRefine.Pool.VaultConfig.Split11 AspisRefine.Pool.VaultConfig.Handlers12
+attribute [local instance] Classical.propDecidable
+
+abbrev PoolArithmetic16 := AspisContracts.SPL_LEGACY_EXEC21.poolArithmetic16
+abbrev ExistingInit16 := AspisContracts.SPL_LEGACY_EXEC21.existingInit16
+abbrev Readonly16 := AspisContracts.RuntimeCpi.readonly16
 
 /-- The primitive instruction is literally the source log record's instruction. -/
 theorem call_rawEffect16 {R : Type} (u : InvocationPostState) (s : SignedInvocationPostState)

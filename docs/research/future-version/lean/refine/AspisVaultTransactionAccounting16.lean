@@ -118,7 +118,7 @@ theorem root_accounting16
     simp only at *
     omega
   | nonPool writes exec validator complete spl domain current foreign rules =>
-    have result := nonPool_accounting16 writes exec pool token pda key initial initialization.1 ⟨mint,initialization⟩
+    have result := nonPool_accounting16 writes exec pool token pda key initial initialization.1 ⟨mint,initialization⟩ canonical
       spl r.1 (complete.1.symm ▸ complete.2) domain current [] rules foreign (by simp) entry live
     have zero := zero_dw16 pool token key _ (fun r mem => ⟨(result.2.2.2 r mem).1,(result.2.2.2 r mem).2.1⟩)
     simp only at *

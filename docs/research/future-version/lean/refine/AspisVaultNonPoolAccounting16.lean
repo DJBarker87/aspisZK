@@ -27,56 +27,95 @@ def scopedReceipts16 (token : solana_pubkey.Pubkey)
 def credits16 (pool token key : solana_pubkey.Pubkey) (rs : List Receipt1) : Nat :=
   (rs.map (fun r => (contribution4 pool token key r).2.2)).sum
 
+/-- Raw decoder domain of the adopted ordinary-authority branch. The legacy
+Token processor recognizes multisig authority accounts by Token ownership and
+355-byte length. This is a raw observation, not signer/debit exclusion. -/
+def OrdinaryAuthority16 (token pda : solana_pubkey.Pubkey) (b : PhysicalAccountState) : Prop :=
+  (b pda).copied_owner ≠ token ∨ (b pda).copied_data.deref.val.length ≠ 355
+
+end AspisRefine.Pool.VaultCons.Hybrid16
+namespace AspisX2
+open Aeneas Aeneas.Std AspisRefine.Payment
+open AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
+open AspisRefine.Pool.VaultConfig.Split11
+
 /-- Per-call SPL custody projection, on the existing clean live domain.
 It is the raw form of custodySplit11: packing retains custody and a live state;
 a mutation outside that packing alternative requires owner privilege.
 It mentions neither amounts nor conservation. -/
-def TokenCustody16 (token pda : solana_pubkey.Pubkey)
+def _root_.AspisContracts.SPL_LEGACY_EXEC21.rawCustody16 (pool token pda : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1) (ix : solana_instruction.Instruction)
     (signers : List solana_pubkey.Pubkey) (b a : PhysicalAccountState)
     (success : Bool) : Prop :=
+  Canonical11 pool pda →
   (∃ mint, Initial11 token mint pda initial) →
   ∀ key, ix.program_id = token → success = true → Live11 (b key) →
     custodyConfigurationBytes (b key) = custodyConfigurationBytes initial →
+    OrdinaryAuthority16 token pda b →
     (PackedEffect11 (b key) (a key) ∧ Live11 (a key)) ∨ pda ∈ signers
 
 /-- Round-13 (i), raw authority validation. An encoded positive debit of the
 selected clean account needs its owner signer; no delegate is configured.
 RawEffect3 supplies arithmetic separately. This is not debit exclusion. -/
-def TokenAuthority16 (token pda : solana_pubkey.Pubkey)
+def _root_.AspisContracts.SPL_LEGACY_EXEC21.rawAuthority16 (pool token pda : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1) (ix : solana_instruction.Instruction)
     (signers : List solana_pubkey.Pubkey) (b : PhysicalAccountState)
     (success : Bool) : Prop :=
+  Canonical11 pool pda →
   (∃ mint, Initial11 token mint pda initial) →
   ∀ key ancestors op, ix.program_id = token → success = true →
     custodyConfigurationBytes (b key) = custodyConfigurationBytes initial →
+    OrdinaryAuthority16 token pda b → NonNative3 token (b key) →
     instructionOp3 (ix,ancestors) = some op →
     0 < (movement3 key op).2 → pda ∈ signers
+
+/-- Raw atom ownership frame at the current executing program. -/
+def _root_.AspisContracts.RUNTIME_CUSTODY21.rawForeignWrite16
+    (current token : solana_pubkey.Pubkey) (b a : PhysicalAccountState) : Prop :=
+  ∀ key, (b key).copied_owner = token → current ≠ token →
+    (a key).copied_owner = (b key).copied_owner ∧ (a key).copied_data = (b key).copied_data
+
+/-- Canonical PDA privilege originates under a Pool ancestor; forwarding is
+retained. Canonical11 is supplied by the principal theorem's target domain. -/
+def _root_.AspisContracts.RUNTIME_CUSTODY21.rawOrigin16
+    (pool pda : solana_pubkey.Pubkey) (ancestors signers : List solana_pubkey.Pubkey) : Prop :=
+  pda ∈ signers → pool ∈ ancestors
+
+end AspisX2
+namespace AspisRefine.Pool.VaultCons.Hybrid16
+open Aeneas Aeneas.Std AspisX2 AspisRefine.Payment
+open AspisRefine.Pool.VaultConfig.Split11 Trace6 Hybrid15
+
+attribute [local instance] Classical.propDecidable
+
+abbrev TokenCustody16 := AspisContracts.SPL_LEGACY_EXEC21.rawCustody16
+abbrev TokenAuthority16 := AspisContracts.SPL_LEGACY_EXEC21.rawAuthority16
 
 /-- Recursive raw projections at the SAME nodes as Raw6. Atoms use the
 current executing program, not the top-level program. The origin clause is
 round-13 (iii), including forwarding through arbitrary descendants. The
 nested clause uses observed deployed heights and the named pending row.
-All raw bodies are retained, including tentative failed bodies. -/
+Raw6 retains all raw bodies, including tentative failed bodies; these
+projections recurse only through surviving foreign scopes used by the fold. -/
 def RawRules16 (pool token pda : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1)
     (current : solana_pubkey.Pubkey) (ancestors : List solana_pubkey.Pubkey) :
     Execution21 → Prop
-  | .atom b a => ∀ key, (b key).copied_owner = token → current ≠ token →
-      (a key).copied_owner = (b key).copied_owner ∧
-      (a key).copied_data = (b key).copied_data
+  | .atom b a => AspisContracts.RUNTIME_CUSTODY21.rawForeignWrite16 current token b a
   | .seq a b => RawRules16 pool token pda initial current ancestors a ∧
       RawRules16 pool token pda initial current ancestors b
   | .call ix infos signers b a success body =>
-      TokenCustody16 token pda initial ix signers b a success ∧
-      TokenAuthority16 token pda initial ix signers b success ∧
-      (pda ∈ signers → pool ∈ ancestors) ∧
+      (ix.program_id = token → success = true → OrdinaryAuthority16 token pda b) ∧
+      TokenCustody16 pool token pda initial ix signers b a success ∧
+      TokenAuthority16 pool token pda initial ix signers b success ∧
+      AspisContracts.RUNTIME_CUSTODY21.rawOrigin16 pool pda ancestors signers ∧
       (ix.program_id = pool → ∃ height top,
         processor.runtime_stack_height_v1 = .ok height ∧
         solana_instruction.TRANSACTION_LEVEL_STACK_HEIGHT = .ok top ∧ height ≠ top ∧
         AspisContracts.RuntimePoolNestedOutcome15 pool height top
           (.call ix infos signers b a success body)) ∧
-      RawRules16 pool token pda initial ix.program_id (ancestors ++ [ix.program_id]) body
+      (success = true → ix.program_id ≠ token → ix.program_id ≠ pool →
+        RawRules16 pool token pda initial ix.program_id (ancestors ++ [ix.program_id]) body)
 
 /-- Pure decoder accounting on the prefix-corrected domain. A surviving
 unsigned Token scope has no numeric debit, D or W, and its credit is U.
@@ -105,6 +144,7 @@ theorem nonPool_accounting16 (writes : Writes6) (exec : Exec6)
     (pool token pda key : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1) (initialOwner : initial.copied_owner = token)
     (initialization : ∃ mint, Initial11 token mint pda initial)
+    (canonical : Canonical11 pool pda)
     (spl : AspisContracts.SPL_LEGACY_EXEC21.amountEffect3 exec token)
     (e : Execution21) (valid : Raw6 writes exec e)
     (domain : AmountDomain6 token key e)
@@ -148,7 +188,7 @@ theorem nonPool_accounting16 (writes : Writes6) (exec : Exec6)
       · exact first.2.2.2 r ha
       · exact second.2.2.2 r hb
   | call ix infos signers b a success body ih =>
-    obtain ⟨custody,authority,origin,nested,bodyRules⟩ := rules
+    obtain ⟨ordinary,custody,authority,origin,nested,bodyRules⟩ := rules
     by_cases isPool : ix.program_id = pool
     · obtain ⟨height,top,stack,constant,nonTop,outcome⟩ := nested isPool
       have failed := (nested_effective_identity15 pool height top stack constant nonTop ix isPool
@@ -161,12 +201,12 @@ theorem nonPool_accounting16 (writes : Writes6) (exec : Exec6)
       | true =>
         have absent : pda ∉ signers := fun signed => noPool (origin signed)
         by_cases isToken : ix.program_id = token
-        · have packed := custody initialization key isToken rfl live entry
+        · have packed := custody canonical initialization key isToken rfl live entry (ordinary isToken rfl)
           rcases packed with packed | signed
           · obtain ⟨op,decoded,effect⟩ := spl (ix,ancestors) b a key isToken (domain.1 isToken) valid.1
             have zero : (movement3 key op).2 = 0 := by
               by_contra h
-              exact absent (authority initialization key ancestors op isToken rfl entry decoded (by omega))
+              exact absent (authority canonical initialization key ancestors op isToken rfl entry (ordinary isToken rfl) (domain.1 isToken) decoded (by omega))
             obtain ⟨equation,d,w,x⟩ := unsigned_ledger16 pool token key (ix,ancestors) op
               (b key) (a key) isToken noPool decoded effect zero
             refine ⟨(packed_effect_custody11 _ _ packed.1).trans entry,packed.2,?_,?_⟩
@@ -181,7 +221,7 @@ theorem nonPool_accounting16 (writes : Writes6) (exec : Exec6)
             rw [valid.2.2.1]; exact entry
           have childLive : Live11 (body.pre key) := by rw [valid.2.2.1]; exact live
           have child := ih valid.2.1 domain.2 ix.program_id (ancestors ++ [ix.program_id])
-            bodyRules isToken nextNoPool childEntry childLive
+            (bodyRules rfl isToken isPool) isToken nextNoPool childEntry childLive
           rw [valid.2.2.1,valid.2.2.2] at child
           simpa only [Execution21.pre,Execution21.post,ite_true,scopedReceipts16,if_neg isToken] using child
 
