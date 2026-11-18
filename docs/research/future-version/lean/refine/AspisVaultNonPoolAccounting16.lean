@@ -1,5 +1,6 @@
 import AspisVaultAmountClassification4
 import RuntimePoolNestedOutcome15
+import RuntimeOwnerChange8
 
 /-! Raw projections of the adopted SPL-LEGACY-EXEC21 and RUNTIME-CUSTODY21
 rows (round-13 items (i)/(iii)), with the NAMED PENDING nested outcome row.
@@ -69,11 +70,12 @@ def _root_.AspisContracts.SPL_LEGACY_EXEC21.rawAuthority16 (pool token pda : sol
     instructionOp3 (ix,ancestors) = some op →
     0 < (movement3 key op).2 → pda ∈ signers
 
-/-- Raw atom ownership frame at the current executing program. -/
+/-- Adopted owner-only DATA frame at the current executing program.
+Owner reassignment is governed separately by NAMED PENDING RuntimeOwnerChange8. -/
 def _root_.AspisContracts.RUNTIME_CUSTODY21.rawForeignWrite16
     (current token : solana_pubkey.Pubkey) (b a : PhysicalAccountState) : Prop :=
   ∀ key, (b key).copied_owner = token → current ≠ token →
-    (a key).copied_owner = (b key).copied_owner ∧ (a key).copied_data = (b key).copied_data
+    (a key).copied_data = (b key).copied_data
 
 /-- Canonical PDA privilege originates under a Pool ancestor; forwarding is
 retained. Canonical11 is supplied by the principal theorem's target domain. -/
@@ -101,7 +103,10 @@ def RawRules16 (pool token pda : solana_pubkey.Pubkey)
     (initial : account_write.AccountCopyV1)
     (current : solana_pubkey.Pubkey) (ancestors : List solana_pubkey.Pubkey) :
     Execution21 → Prop
-  | .atom b a => AspisContracts.RUNTIME_CUSTODY21.rawForeignWrite16 current token b a
+  | .atom b a => AspisContracts.RUNTIME_CUSTODY21.rawForeignWrite16 current token b a ∧
+      (∀ key, (a key).copied_owner ≠ (b key).copied_owner →
+        ∃ writable : Bool, AspisContracts.RuntimeOwnerChange8 current (b key).copied_owner
+          writable (b key).copied_data.deref.val)
   | .seq a b => RawRules16 pool token pda initial current ancestors a ∧
       RawRules16 pool token pda initial current ancestors b
   | .call ix infos signers b a success body =>
@@ -164,7 +169,11 @@ theorem nonPool_accounting16 (writes : Writes6) (exec : Exec6)
   induction e generalizing current ancestors with
   | atom b a =>
     have own : (b key).copied_owner = token := (congrArg Prod.fst entry).trans initialOwner
-    obtain ⟨owner,bytes⟩ := rules key own foreign
+    have bytes := rules.1 key own foreign
+    have owner : (a key).copied_owner = (b key).copied_owner := by
+      by_contra changed
+      obtain ⟨writable,row⟩ := rules.2 key changed
+      exact foreign (row.1.trans own)
     have custody : custodyConfigurationBytes (a key) = custodyConfigurationBytes (b key) := by
       simp only [custodyConfigurationBytes,owner,bytes]
     have state : stateByte11 (a key) = stateByte11 (b key) := by simp only [stateByte11,bytes]
