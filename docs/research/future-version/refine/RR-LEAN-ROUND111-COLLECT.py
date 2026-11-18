@@ -54,5 +54,5 @@ print('\n'.join(f"{e['attempt']}: exit{e['exit']}, wall{e['wall']}, RSS{e['peak_
 # Full statements, definitions and proofs; no abbreviated theorem interfaces.
 lines = ['# Round 111 complete line-numbered sources\n\nAll results are conditional authored operational-model mathematics.\n']
 for p in sorted((DEST.parent/'lean/refine').glob('AspisRR111*.lean')):
-    lines += ['\n## '+p.name+'\n\n```lean\n', ''.join(f'{i:4}: {line}\n' for i,line in enumerate(p.read_text().splitlines(),1)), '```\n']
+    lines += ['\n## '+p.name+'\n\n```lean\n', ''.join(f'{i:4}: {line}'.rstrip()+'\n' for i,line in enumerate(p.read_text().splitlines(),1)), '```\n']
 (DEST/'RR-LEAN-ROUND111-STATEMENTS.md').write_text(''.join(lines))

@@ -6,7 +6,7 @@ All results are conditional authored operational-model mathematics.
 
 ```lean
    1: import AspisRR111PrefixScanner
-   2: 
+   2:
    3: /-! All root kinds at the same actual query cut. This reuses the accepted
    4: Round103 decoder; it does not identify the selector's guessed block. -/
    5: set_option autoImplicit false
@@ -19,7 +19,7 @@ All results are conditional authored operational-model mathematics.
   12: open PVSim.Round23 PVSim.Round23.Provenance
   13: open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
   14: attribute [local instance] Classical.propDecidable
-  15: 
+  15:
   16: /-- At an actual candidate coordinate, decode ALL root kinds in that cut's
   17: strict prefix. The address and cut are local deterministic interfaces, not
   18: assumptions exported by the earliest-cut residual theorem. -/
@@ -77,7 +77,7 @@ All results are conditional authored operational-model mathematics.
   70:     d.val d.isLt f.beforeLog tail f.answer
   71:     (by rw [full,inputEq]; simpa only [address] using whole) S covered
   72:   simpa only [inputEq,address] using decoded
-  73: 
+  73:
   74: #print axioms candidate_cut_scanner
   75: end AspisRR.Round111
   76: end
@@ -88,7 +88,7 @@ All results are conditional authored operational-model mathematics.
 ```lean
    1: import AspisRR111CandidateScanner
    2: import AspisRR111SelectedScanner
-   3: 
+   3:
    4: /-! Prefix-only selection with unconditional chosen-chain coverage under the
    5: existing accepted operational-model premises. No probability bound is claimed. -/
    6: set_option autoImplicit false
@@ -101,7 +101,7 @@ All results are conditional authored operational-model mathematics.
   13: open PVSim.Round23 PVSim.Round23.Provenance
   14: open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
   15: attribute [local instance] Classical.propDecidable
-  16: 
+  16:
   17: /-- Every accepted reused candidate off the five charged events belongs
   18: to E_i at its earliest cut, in the paid family or the ONE final slot.
   19: All operational-model premises are unchanged from round 110. -/
@@ -171,7 +171,7 @@ All results are conditional authored operational-model mathematics.
   83:     noCollision eligible inside
   84:   exact ⟨d,i,j,f,chosen,atCut,address,len,allFresh,family,count,slot,slotEq,selected,sameBlock,
   85:     ⟨f,chosen,slotEq,selected,eligible,scanned⟩,cap⟩
-  86: 
+  86:
   87: #print axioms earliest_E_i_inclusion
   88: end AspisRR.Round111
   89: end
@@ -181,7 +181,7 @@ All results are conditional authored operational-model mathematics.
 
 ```lean
    1: import AspisRR111Scanner
-   2: 
+   2:
    3: set_option autoImplicit false
    4: noncomputable section
    5: namespace AspisRR.Round111
@@ -191,13 +191,13 @@ All results are conditional authored operational-model mathematics.
    9: open AspisRR.Repaired AspisRR.VisitTrace
   10: open PVSim.Round23 PVSim.Round23.Provenance
   11: attribute [local instance] Classical.propDecidable
-  12: 
+  12:
   13: /-- Earliest occurrence among the final proof's eight actual Q22 addresses.
   14: This is deterministic data selection; it asserts no stopping-time law. -/
   15: def finalIndex (D : LiteralByteProtocol.Decoder) (z : Round56.Observation) : Nat :=
   16:   z.1.findIdx (fun av => decide (∃ d : Fin 8,
   17:     av.1 = Round77.actualQueryInput D (Round56.oracle z) z.2.1.1.forgery d.val))
-  18: 
+  18:
   19: /-- One cut per paid index, and ONE final slot. Out-of-family indices fail.
   20: The final slot uses the same earliest Q22 index, never a union over cuts. -/
   21: def slotCut (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
@@ -207,7 +207,7 @@ All results are conditional authored operational-model mathematics.
   25:   | none => if i = (Round75.paid H T).length then
   26:       ((Round72.cuts H T [] [])[finalIndex D (run H T)]?).filter
   27:         (fun f => decide (f.origin = .verifier ∧ f.beforeCalls = (run H T).2.2.2)) else none
-  28: 
+  28:
   29: /-- The final selector recovers the already-proved earliest cut. -/
   30: theorem slotCut_eq (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   31:     (T : Trace SRun (Outcome × Bool)) (i j : Nat) (f : Round72.QueryCut)
@@ -243,7 +243,7 @@ All results are conditional authored operational-model mathematics.
   61:           congr 1
   62:           exact Prod.ext eq rfl)
   63:     simp [slotCut,List.getElem?_eq_none (le_refl _),indexEq,atCut,origin,inventory]
-  64: 
+  64:
   65: #print axioms slotCut_eq
   66: end AspisRR.Round111
   67: end
@@ -254,7 +254,7 @@ All results are conditional authored operational-model mathematics.
 ```lean
    1: import AspisRR111Scanner
    2: import AspisRR87SourceChain
-   3: 
+   3:
    4: set_option autoImplicit false
    5: noncomputable section
    6: namespace AspisRR.Round111
@@ -265,7 +265,7 @@ All results are conditional authored operational-model mathematics.
   11: open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
   12: attribute [local irreducible] buildState
   13: open Round110 (recorded_le)
-  14: 
+  14:
   15: /-- A selected chain is certified entirely by strict-prefix producers;
   16: only its scanner output depends on the continuation oracle. -/
   17: def ChainInside (H : Bytes → State) (log : List (Bytes × State))
@@ -274,7 +274,7 @@ All results are conditional authored operational-model mathematics.
   20:     Round84.Frame x k a ∧ k ≠ .advance ∧ (a,s 0) ∈ log ∧
   21:     (∀ n, n < d → (Fixed.advanceInput (s n),s (n+1)) ∈ log) ∧
   22:     address = Fixed.challengeInput (s d) ∧ ScannerInside H (s 0) S
-  23: 
+  23:
   24: theorem accepted_prefix_scanner (D : LiteralByteProtocol.Decoder) (P : Prover)
   25:     (H : Bytes → State) (iv : State) (Q : Nat)
   26:     (accepted : (AspisR33.Run.run40 D P H).2.2 = true)
@@ -349,13 +349,13 @@ All results are conditional authored operational-model mathematics.
   95:       exact query_advance x c _ pay _ (by omega) (by omega)
   96:     rw [addr] at edge
   97:     exact edge
-  98: 
+  98:
   99:   · have scanned := accepted_scanner D P H q query (b 31) (payload 31 (by omega) (by omega))
  100:     have start := query_state_build D H (AspisR33.Run.input P H).statement
  101:       (AspisR33.Run.input P H).proof c word b initial payload 0 (by omega)
  102:     rw [start] at scanned
  103:     exact scanner_inside H _ q S scanned covered
- 104: 
+ 104:
  105: #print axioms accepted_prefix_scanner
  106: end AspisRR.Round111
  107: end
@@ -366,7 +366,7 @@ All results are conditional authored operational-model mathematics.
 ```lean
    1: import AspisRR110ChosenCoverage
    2: import AspisRR103PriorKernel
-   3: 
+   3:
    4: set_option autoImplicit false
    5: noncomputable section
    6: namespace AspisRR.Round111
@@ -376,18 +376,18 @@ All results are conditional authored operational-model mathematics.
   10: open AspisRR.Repaired Round77
   11: open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft OraclePortBatchDraft
   12: attribute [local instance] Classical.propDecidable
-  13: 
+  13:
   14: /-- The actual bounded eight-block scanner, starting from the selected
   15: chain's absorb answer. No accepted proof or candidate is an input. -/
   16: def scanner (H : Bytes → State) (start : State) : Except Nat (List Nat) :=
   17:   (QueryFirstRead.result SelectedTranscriptParams.params (fun a => H a.toBytes)
   18:     (QuerySampler.state SelectedTranscriptParams.params (fun a => H a.toBytes) start)).1
-  19: 
+  19:
   20: def ScannerInside (H : Bytes → State) (start : State)
   21:     (S : Finset (Fin 262144)) : Prop :=
   22:   ∃ xs, scanner H start = .ok xs ∧
   23:     ∀ x ∈ xs, (⟨x % 262144,Nat.mod_lt _ (by omega)⟩ : Fin 262144) ∈ S
-  24: 
+  24:
   25: /-- Exact row-31 output, retaining failure and success of the bounded scanner. -/
   26: theorem row31_output (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   27:     (x : Public) (pf : LiteralProtocol.Proof) (b : SelectedTranscriptParams.Message)
@@ -400,7 +400,7 @@ All results are conditional authored operational-model mathematics.
   34:     QuerySamplerBridge.output,mapView]
   35:   rw [OraclePortFrameShapesC6.absorb_bytes]
   36:   rfl
-  37: 
+  37:
   38: /-- The accepted transcript decoder reads precisely this scanner's output. -/
   39: theorem accepted_scanner (D : LiteralByteProtocol.Decoder) (P : Prover)
   40:     (H : Bytes → State) (q : Fin 22 → Fin 262144)
@@ -431,7 +431,7 @@ All results are conditional authored operational-model mathematics.
   65:       rw [scan] at query
   66:       have decoded : LiteralQueryRead.decode xs = some q := query
   67:       rw [← (LiteralQueryRead.decode_success xs q decoded).1]
-  68: 
+  68:
   69: /-- Carrier transport retains the scanner's list and all its coordinates. -/
   70: theorem scanner_inside (H : Bytes → State) (start : State)
   71:     (q : Fin 22 → Fin 262144) (S : Finset (Fin 262144))
@@ -446,7 +446,7 @@ All results are conditional authored operational-model mathematics.
   80:     Fin.ext (Nat.mod_eq_of_lt bounded)
   81:   rw [same]
   82:   exact covered (Finset.mem_image.mpr ⟨pos,Finset.mem_univ _,rfl⟩)
-  83: 
+  83:
   84: #print axioms row31_output
   85: #print axioms accepted_scanner
   86: #print axioms scanner_inside
@@ -459,7 +459,7 @@ All results are conditional authored operational-model mathematics.
 ```lean
    1: import AspisRR111PrefixScanner
    2: import AspisRR111IndexedEvent
-   3: 
+   3:
    4: set_option autoImplicit false
    5: noncomputable section
    6: namespace AspisRR.Round111
@@ -469,7 +469,7 @@ All results are conditional authored operational-model mathematics.
   10: open AspisRR.Repaired AspisRR.VisitTrace Round102 Round110
   11: open PVSim.Round23 PVSim.Round23.Provenance
   12: attribute [local instance] Classical.propDecidable
-  13: 
+  13:
   14: /-- A start is certified solely by the chain producers in the strict prefix. -/
   15: def ChainStart (log : List (Bytes × State)) (address : Bytes) (d : Nat)
   16:     (start : State) : Prop :=
@@ -477,12 +477,12 @@ All results are conditional authored operational-model mathematics.
   18:     Round84.Frame x k a ∧ k ≠ .advance ∧ (a,s 0) ∈ log ∧
   19:     (∀ n, n < d → (Fixed.advanceInput (s n),s (n+1)) ∈ log) ∧
   20:     address = Fixed.challengeInput (s d) ∧ s 0 = start
-  21: 
+  21:
   22: /-- Prefix-only choice, with no scanner result, oracle, or coverage input. -/
   23: def selectedStart (f : Round105.Prefix) (s : Round105.Selection) : State :=
   24:   if h : ∃ start, ChainStart f.log f.address s.block.val start then Classical.choose h
   25:   else default
-  26: 
+  26:
   27: theorem selectedStart_spec (f : Round105.Prefix) (s : Round105.Selection)
   28:     (eligible : Eligible' f s) : ChainStart f.log f.address s.block.val (selectedStart f s) := by
   29:   obtain ⟨x,a,k,states,frame,nonAdvance,start,steps,address⟩ := eligible.2
@@ -490,7 +490,7 @@ All results are conditional authored operational-model mathematics.
   31:     ⟨states 0,x,a,k,states,frame,nonAdvance,start,steps,address,rfl⟩
   32:   simp only [selectedStart,dif_pos existsStart]
   33:   exact Classical.choose_spec existsStart
-  34: 
+  34:
   35: /-- Off the existing collision event, prefix certificates at the selected
   36: address and block have the same absorb and hence the same starting answer. -/
   37: theorem chainStart_unique {O : Type} (H : Bytes → State) (iv : State) (Q : Nat)
@@ -514,7 +514,7 @@ All results are conditional authored operational-model mathematics.
   55:     (fun n hn => by rw [← et n (by omega)]; exact read _ _ (sb n hn))
   56:     (by rw [← es _ (le_refl _),← et _ (le_refl _),← aa,← ab])
   57:   exact leftEq.symm.trans ((cp _ ra).trans ((congrArg H eq.1).trans ((cp _ rb).symm.trans rightEq)))
-  58: 
+  58:
   59: theorem selected_scanner_inside {O : Type} (H : Bytes → State) (iv : State) (Q : Nat)
   60:     (v : View Bytes State O) (f : Round72.QueryCut) (s : Round105.Selection)
   61:     (sub : ∀ av ∈ f.beforeLog, av ∈ v.1) (consistent : ∀ av ∈ v.1, av.2 = H av.1)
@@ -531,7 +531,7 @@ All results are conditional authored operational-model mathematics.
   72:     ⟨x,a,k,states,frame,nonAdvance,start,steps,address,rfl⟩
   73:     (selectedStart_spec (Round105.prefixOfCut f) s eligible)
   74:   rwa [← eq]
-  75: 
+  75:
   76: /-- E_i on the same execution: deterministic slot and prefix selector, its
   77: Eligible', and its selected chain's actual bounded scanner output inside S.
   78: No candidate proof, accepted vector, or post-selected branch is an input. -/
@@ -542,7 +542,7 @@ All results are conditional authored operational-model mathematics.
   83:     Eligible' (Round105.prefixOfCut f) s ∧
   84:     ScannerInside (Round56.oracle (run H T)) (selectedStart (Round105.prefixOfCut f) s)
   85:       (Round73.opened f (s.owner.2.1,s.kind.val))
-  86: 
+  86:
   87: #print axioms selectedStart_spec
   88: #print axioms chainStart_unique
   89: #print axioms selected_scanner_inside
