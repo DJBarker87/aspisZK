@@ -59,10 +59,10 @@ theorem unmatched_root (H : Bytes → State) (x0 : Public) (iv : State) (n c Q :
     have prior' : f.beforeCalls.map invocationData = Round57.calls before := by simpa using prior
     rw [← prior'] at published
     obtain ⟨w,wm,eq⟩ := List.mem_map.mp published
-    have wx := congrArg Prod.fst eq
-    have wh := congrArg (fun d => d.2.1) eq
-    have wc := congrArg (fun d => d.2.2) eq
-    exact unmatched w wm (by simpa only [invocationData,wx,wh,wc] using drawn)
+    apply unmatched w wm
+    change committedRoot p kind ∈ (Round47.drawn (invocationData w).1
+      (invocationData w).2.1 (invocationData w).2.2).roots
+    rw [eq]; exact drawn
   have actual := operational_linear H n c sample runs code provider law nc pc adv D AspisR33.dV_aspisR33
   have rawEq : raw (scan H T) = z.1 := actual.2
   have tail : ∃ tail, scan H T = before ++ .outside f.origin f.address f.answer :: tail := by
