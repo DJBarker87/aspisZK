@@ -57,8 +57,8 @@ theorem address_only : Round151.AddressOnly coins slots ci ti (fun _ _ => ()) S 
   constructor
   · intro x u v _ _ _ _
     refine ⟨by simp [run_formula],?_,?_,?_⟩
-    · simp [Round150.pathShape,run_formula,trace,honest,S]
-    · simp [run_formula,S]
+    · simp only [Round150.pathShape,run_formula]; simp [trace,honest,S] <;> rfl
+    · simp [run_formula,S] <;> rfl
     · intro j hj
       cases j
       · simp [slots] at hj
@@ -76,7 +76,8 @@ theorem map_carrier (x : X) (u : U) (i : I)
     apply (cache_domain _ i).mp
     simpa [Round139.freshCache,S] using hidden.2.1
   obtain ⟨a,read⟩ := read
-  have eq : i = source (u (.inr ())) := by simpa [run_formula,ci] using read.1
+  simp only [run_formula,List.mem_singleton,Prod.mk.injEq] at read
+  have eq : i = source (u (.inr ())) := by simpa [ci] using read.1
   subst i
   exact ⟨.inr (),Finset.mem_univ _,by simp [windows,kindWindows,candidates,source]⟩
 
@@ -117,16 +118,25 @@ theorem bound_instance : mean (fun c : Unit → A => mean (fun H : I → A =>
     Round146.score E (Round146.actual H pre (honest c) post))) ≤ 2/7 := by
   have b := composed_event_two_kind_bound S (0:A) 1 1 1 1 1 1 pre honest post det e id
     (fun _ _ => ()) (fun _ _ => Finset.univ) (fun _ _ _ => Finset.univ) coins slots windows E
-    certificate event_cover (by intros; norm_num [leftCount]) (by intros; norm_num [rightCount])
+    certificate event_cover (by intro x u; exact (by decide : leftCount (Finset.univ : Finset (Unit ⊕ Unit)) ≤ 1))
+    (by intro x u; exact (by decide : rightCount (Finset.univ : Finset (Unit ⊕ Unit)) ≤ 1))
     (by norm_num) (by norm_num) emptyAnswers emptyAnswers emptyCoins emptyCoins addressing
   norm_num at b
   exact b
+
+theorem event_iff (v : Round146.CompleteView I A Unit Unit Unit) :
+    E v ↔ ∃ i a label, (i,a) ∈ v.2.2.1 ∧ label ∈ v.2.1.1.map Prod.snd ∧ label ∈ candidates i := by
+  constructor
+  · rintro ⟨k,i,a,l,h,ho,_,hw⟩; exact ⟨i,a,l,List.mem_of_getElem? h,ho,hw⟩
+  · rintro ⟨i,a,l,h,ho,hw⟩
+    obtain ⟨k,hk⟩ := List.mem_iff_getElem?.mp h
+    exact ⟨k,i,a,l,hk,ho,by simp,hw⟩
 
 theorem cached_score (H : I → A) (c : Unit → A) (u : Nat → A) :
     Round146.score E (Round146.cachedGame S H u pre (honest c) post) =
       if u 0 = 0 then (1:ℚ) else 0 := by
   rw [off_bad_view S H u pre (honest c) post (safe H c u)]
-  simp [Round146.score,Round146.Core.score,E,LabelWindow,freshView,run_formula,pre,post,eval,candidates,bare]
+  simp [Round146.score,Round146.Core.score,event_iff,freshView,run_formula,pre,post,eval,candidates,bare,eq_comm]
 
 theorem actual_mass : mean (fun c : Unit → A => mean (fun H : I → A =>
     Round146.score E (Round146.actual H pre (honest c) post))) = 1/8 := by
@@ -137,8 +147,11 @@ theorem actual_mass : mean (fun c : Unit → A => mean (fun H : I → A =>
     simp only [cached_score]
     have coord := coordinate_mean (A := fun _ : Fin 1 => A) (0 : Fin 1)
       (fun a : A => if a = 0 then (1:ℚ) else 0)
-    convert coord.trans (by norm_num [mean]) using 1
-    apply mean_congr; intro u; simp [Round141.extend]
+    calc
+      _ = mean (fun u : Fin 1 → A => if u 0 = 0 then (1:ℚ) else 0) := by
+        apply mean_congr; intro u; simp [Round141.extend] <;> rfl
+      _ = mean (fun a : A => if a = 0 then (1:ℚ) else 0) := coord
+      _ = 1/8 := by norm_num [mean]
   simp only [tape,mean_const] at one
   exact (mean_congr one).trans (mean_const _)
 
