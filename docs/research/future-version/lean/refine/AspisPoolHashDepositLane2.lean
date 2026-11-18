@@ -19,7 +19,7 @@ open aspis_statement.pool_v1.pair_forest_accounts
   refine ⟨byte &&& 7#u8,?_,?_⟩
   · unfold pool_v1_pair_forest_deposit_lane_v1
     simp only [canonical_check commitment hc,bind_ok,ite_true,first,lift]
-  · have hb := Nat.and_le_right byte.val 7
+  · have hb : byte.val &&& 7 ≤ 7 := Nat.and_le_right
     scalar_tac
 
 #print axioms deposit_lane_success
