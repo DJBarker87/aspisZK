@@ -87,7 +87,7 @@ theorem operational_count {Seed : Type} (H : Bytes → State)
   intro T hb sb
   have paid := Round117.operational_paid_accounting H sample code nc pc adv D Q_H Q_S hb sb
   have bound := operational_verifier_bound H sample code nc pc adv D
-  dsimp only at paid bound
+  dsimp only [T] at *
   omega
 
 #print axioms verifier_subset
