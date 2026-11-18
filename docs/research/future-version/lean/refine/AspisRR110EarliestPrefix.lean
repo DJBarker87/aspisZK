@@ -80,7 +80,7 @@ theorem earliest_prefix_attachment (H : Bytes → State) (x0 : Public) (iv : Sta
       exact hit
     exact allFresh d b (by omega) value (by simpa only [address] using atWhole)
   let branch : Selection := ⟨d,⟨kind,candidate.2.2.1⟩,committedRoot p kind,s⟩
-  have eligible : Eligible (prefixOfCut f) branch := ⟨fresh,decoded,selected⟩
+  have eligible : Round105.Eligible (prefixOfCut f) branch := ⟨fresh,decoded,selected⟩
   have chain := candidate_cut_chain H G D iv Q p q kind k v accepted.1 candidate
     (by rw [congrArg Prod.fst (run_projection H T)]; exact budget H)
     noCollision j f atCut d address
