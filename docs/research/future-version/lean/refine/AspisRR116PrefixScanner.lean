@@ -19,7 +19,7 @@ def prefixOpened (f : Round105.Prefix) (s : Round105.Selection) : Finset (Fin 26
 theorem prefixOpened_cut (f : Round72.QueryCut) (s : Round105.Selection) :
     prefixOpened (Round105.prefixOfCut f) s = Round73.opened f (s.owner.2.1,s.kind.val) := by
   simp only [prefixOpened,Round105.prefixOfCut,Round73.opened,Round69.openedPositions,
-    List.take_length,List.flatMap_map,Function.comp_def,Round57.invocationData]
+    List.take_length,List.flatMap_map,Round57.invocationData]
 
 /-- Every selected eligible prefix has a framed non-advance absorb already
 cached. No not-squeeze premise, source refinement, or independence is assumed. -/
@@ -34,7 +34,7 @@ theorem selected_prefix_kernel {O : Type} (iv : State) (Q : Nat)
       (if EarliestEligible f s ∧ Round115.OriginGate f.origin then (1 : ℚ) else 0) *
         ((prefixOpened f s).card.choose 22 : ℚ) / (Nat.choose 262144 22 : ℚ) := by
   by_cases gate : EarliestEligible f s ∧ Round115.OriginGate f.origin
-  · have same : ∀ r, (EarliestEligible f s ∧ Round115.OriginGate f.origin ∧
+  · have same : ∀ r : View Bytes State O, (EarliestEligible f s ∧ Round115.OriginGate f.origin ∧
         Round102.ChainScannerEvent iv Q f.log t (Round113.selectedAbsorb f s)
           (Round102.RawScannerInside (prefixOpened f s)) r) ↔
         Round102.ChainScannerEvent iv Q f.log t (Round113.selectedAbsorb f s)
@@ -44,7 +44,7 @@ theorem selected_prefix_kernel {O : Type} (iv : State) (Q : Nat)
     obtain ⟨x,k,states,frame,na,start,steps,address⟩ := Round113.selectedAbsorb_spec f s eligible
     exact CachedScanner.cached_absorb_coverage iv Q x _ k frame na f.log t cached
       ⟨states 0,cached _ start⟩ p (prefixOpened f s)
-  · have never : ∀ r, ¬ (EarliestEligible f s ∧ Round115.OriginGate f.origin ∧
+  · have never : ∀ r : View Bytes State O, ¬ (EarliestEligible f s ∧ Round115.OriginGate f.origin ∧
         Round102.ChainScannerEvent iv Q f.log t (Round113.selectedAbsorb f s)
           (Round102.RawScannerInside (prefixOpened f s)) r) := fun r h => gate ⟨h.1,h.2.1⟩
     simp only [if_neg gate,zero_mul,zero_div,if_neg (never _)]
