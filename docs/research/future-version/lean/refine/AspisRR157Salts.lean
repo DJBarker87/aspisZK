@@ -17,7 +17,7 @@ theorem salt_position (b c : Leaf) (i j : Nat) (hi : i < 16777216) (hj : j < 167
   have h0 := congrArg Fin.val (congrFun eq (0 : Fin 32))
   have h1 := congrArg Fin.val (congrFun eq (1 : Fin 32))
   have h2 := congrArg Fin.val (congrFun eq (2 : Fin 32))
-  simp only [salt,Fin.val_zero,Fin.val_one,Fin.reduceFinMk,ite_true,ite_false] at h0 h1 h2
+  norm_num [salt] at h0 h1 h2
   omega
 
 theorem salt_call (a b i j : Nat) (ha : a ≤ 1) (hb : b ≤ 1)
@@ -35,9 +35,7 @@ theorem address_salt (l m : Leaf) (eq : l.address = m.address) : l.salt = m.salt
   rw [last,last] at suffix
   have byteEq := congrArg List.reverse suffix
   simp only [List.reverse_reverse] at byteEq
-  funext k
-  have point := congrArg (fun xs : Bytes => xs[k.val]?) byteEq
-  simpa [bytes,List.getElem?_ofFn,k.isLt] using point
+  exact ReadScope.bytes_injective byteEq
 
 #print axioms salt_position
 #print axioms salt_call
