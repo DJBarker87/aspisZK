@@ -7533,3 +7533,12 @@ Remaining:
 - the sum over the paid family plus ONE final slot, item (e).
 Round 106 ONE deliverable: those three, closing obligation 9. If the chosen-branch coverage needs the selector to agree with round 98's decoded root and round 96's selected instance, use the existing decoder and inventory theorems. Do not re-derive them.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 106 (zk-11, 18 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved: exact inventory / raw-S equality and the 264·k cap for the selector's ACTUAL chosen owner.
+Rounds 104-106 each closed ONE well-defined piece of the three I asked for, so the briefs are now sized to match. One item per round:
+- round 107: chosen-CHAIN agreement and coverage. The selector's chosen chain is the accepted candidate's Q22 chain, with its scanner output and kind, so the candidate's 22 openings lie in the chosen S;
+- round 108: E_i inclusion;
+- round 109: the campaign sum. That closes obligation 9.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
