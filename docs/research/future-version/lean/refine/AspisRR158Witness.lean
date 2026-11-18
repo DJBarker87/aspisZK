@@ -11,9 +11,7 @@ open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRefine
 attribute [local instance] Classical.propDecidable
 attribute [local irreducible] HonestCommittedWords.baseWord HonestFrozenRoots.roots
-  HonestSpend.explicitData HonestSemanticTerminal.payloads HonestRestoredFoldChecks.openingData
-  HonestStoredRoots.result HonestStoredOpening.result HonestFinalPairs.pairs
-  HonestCommittedWords.c1 HonestCommittedWords.c2 HonestOpeningFolds.V
+  HonestSpend.explicitData
 
 theorem payload_zero (payload : Bytes) (s : State) (len : payload.length = 128)
     (tail : payload.getD 30 0 = 0 ∧ payload.getD 31 0 = 0) :
