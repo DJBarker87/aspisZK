@@ -7456,3 +7456,16 @@ Corrected argument:
 (4) Restate obligation 8's output at the cut e: Available' is unchanged because S is fixed. Then union over e.
 Round 100 ONE deliverable: (1)-(4), giving epsilonCoverage = (Q_H + Q_S + 1)·(264k/262144)^22 or the precise kernel constant. Expose Q_S, and record the value at k = 1.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 100, and the plan for EarliestQ22ScannerDomination (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. The earliest-definition indexing and the local fresh-read equation are proved. The missing piece is a DERIVED probability law, EarliestQ22ScannerDomination: under the actual memoized continuation with arbitrary interleaving (later blocks queried before earlier ones), the chain's scanner output lies in S with mass at most the kernel bound. It is correctly not assumed.
+This is a standard fact about lazily sampled oracles: adaptive ORDER-INDEPENDENCE. It should be PROVED, generically, once, and then instantiated:
+  Generic lemma (lazy-sampling domination). Fix a finite set S, and a family of addresses a_0..a_7 determined by values that are independent of the answers at those addresses (here, the advance chain, whose inputs are disjoint from the squeeze inputs by frame separation). Then for ANY adaptive continuation, the probability that the answers at a_0..a_7, each fresh at its own first read, make a scanner predicate P true is at most the mass of P under i.i.d. uniform answers.
+  Proof shape: induction on the continuation. At each read, either the address is already in the table (no new randomness) or it is fresh and ConditionalTableLawFixed makes it uniform. Couple with a pre-sampled table.
+Round 101 ONE deliverable:
+- the generic lemma above, stated over ConditionalTableLawFixed and the existing Program / lazyMean interpreter, proved by induction;
+- its instantiation to the Q22 chain: advance/squeeze frame disjointness from round 84's frame separation, S fixed by round 96 under InstancePerCall, and the scanner predicate from round 44's kernel;
+- this yields EarliestQ22ScannerDomination as a theorem.
+The union, and obligation 8 at e, come after.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
