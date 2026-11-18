@@ -7758,3 +7758,10 @@ Round 123 ONE deliverable:
 (1) SaltInputsDistinct: all honest salt-derivation inputs in a run are pairwise distinct and distinct from every other honest read, derived from the three facts above. State any remaining source attachment as a named Prop.
 (2) With it, the identical-until-bad hop and Pr[SeedGuess] ≤ (Q_H + Q_S)·16·S_h/2^256. The attempt budget is HW-SPEC R1 × the wallet session cap, recorded above.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## External evidence: the privacy lead's causal attachment, first pass (zk-11, 18 November 2026)
+
+codex/pv-sim-prov-20261117 at fc094b2a4fe, evidence/pv-pmodel-20261118/causal/, X20 only. honestCode : Seed → Public → History → Program Bytes State (JointCall SRun) is defined for slices 2 and 1 (CausalCode.lean:110), with every oracle value obtained by ask. Encoder480 makes C1Widths a fact. The joined eval equation is proved only on the entropy-error path so far; the accepted path is being finished.
+CausalTarget.lean:33 shows Round95.HonestRunsClassified FAILS for that UNGUARDED code on malformed Public (pubBytes = [255] is hashed and fits no kind).
+Lead decision: the privacy lead uses a GUARDED code. No oracle read occurs when SourcePublic x fails, and the reply is rejected with an empty SRun. Our premise stays ∀ x, and no landed consumer changes. This is faithful to the source, since the real prover only ever serialises a typed statement.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
