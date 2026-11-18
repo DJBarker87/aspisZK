@@ -8096,3 +8096,36 @@ own statement before any work on it.
 Round 142 ONE deliverable: the pointwise coupling of the cached interpreter and the fresh interpreter off Alias or
 PreAny, with intentional rereads in cache mode.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 142: the cached-to-fresh coupling is proved (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 5/5 clean in X20; all five source hashes are in the receipts (checked by the lead).
+Definitions and statements read in full by the lead: Mode, run (fresh and cached are the same function with a
+memo flag), event, Alias, PreAny, hop12_point, suffix_oracle, joint_satisfier. All MODEL theorems.
+- The mode schedule m : Nat -> Mode is fixed before execution, so a program cannot choose its mode from an answer.
+  A CACHE ask reads only the honest run's own table, in both interpreters, and aborts on a miss.
+- hop12_point (AspisRR142Modes.lean, sha256 af8894a31d7bb0e76396b27ab3dc428bf345690234ba6c2a4c3accc4fac654a1):
+  for every H, retained prefix table D, tape and program, the cached run from D equals the fresh run (full log and
+  output) when the fresh run has no Alias and no PreAny. Those two are its only premises. Pointwise.
+- suffix_oracle (AspisRR142Suffix.lean, sha256 45ed18496ab83ab4f05ce96b86296c2713ec58a0a7820bb14f6d7d1d25575be0):
+  under the same two premises the oracle after the cached run is D on D's domain and
+  complete (freshCache ...) H elsewhere. This closes round 139's STOP item 5.
+- The round answered the lead's question from obligation 12's own text (round 55, item 12): it bounds an event of the
+  actual game and has no ideal-publication conjunct, so the general exact hop to an ideal kernel is NOT needed for
+  it. The lead agrees. That hop is the privacy lane's concern.
+- Evidence: a seeded program with one CACHE reread and a non-empty D satisfies everything together; a prefix that
+  asked an honest source address gives different runs with no Alias (PreAny is needed); a reread marked RENEW is
+  Alias on every tape; an answer-dependent mode is rejected by the type; round 140's colliding tape is still Alias.
+Limits the lead records:
+- Alias and PreAny here include SHARED renew asks. That is conservative for the coupling but it means a shared
+  address the prefix already asked counts as PreAny. No bound on either event exists yet;
+- round 141's Hit bound and first-touch theorem are stated for renew-only programs (Round139.fresh). round141_preserved
+  re-derives them for the old fixture only. They are NOT yet lifted to programs with CACHE asks. Owed;
+- the actual memoised game has no modes. That a well-formed moded program (no CACHE miss on any path) run by cached
+  equals the plain memoised evaluation is not yet stated. Owed, with hop01.
+Obligation 12 stays OPEN. Remaining for it: (i) the distributional transfer from the actual game with a retained prefix
+to the cached interpreter (hop01); (ii) the lift of the Hit bound to moded programs; (iii) bounds on Alias and PreAny
+on the fresh space and their routing to the existing collision and prediction terms, each charged once;
+(iv) attachment of the program, windows, B and W to the real client program and the round-133/138 constants.
+Round 143 ONE deliverable: (i).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
