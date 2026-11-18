@@ -13,9 +13,9 @@ theorem publishing_safe (u : Nat → Round140.A) :
     ¬Round146.Alias Round140.shared Round140.H u publishing := by
   simp [Round146.Alias,Round146.Core.Alias,Round146.Core.event,Round146.lower,
     publishing,Round146.fixed,Round140.publishesLabel,Round140.shared,put]
-  intro a b
-  have hb := b.isLt
-  omega
+  have h10 : (u 1).val ≠ 10 := by omega
+  have h11 : (u 1).val ≠ 11 := by omega
+  simp [h10,h11]
 
 theorem publishing_offAlias : ¬AddressOnlyOffAlias (Set.univ : Set Unit) ({1} : Set Nat)
     Round140.shared Round140.H (fun _ : Unit → Round140.A => publishing) := by
