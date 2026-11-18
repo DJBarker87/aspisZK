@@ -20,7 +20,7 @@ theorem patch_stable (select : ((j : J) → A j) → Finset J) (stable : Stable 
     (u v : (j : J) → A j) (s : Finset J) (sub : s ⊆ select u) :
     select (patch u s v) = select u := by
   induction s using Finset.induction_on with
-  | empty => simpa [patch]
+  | empty => simp [patch]
   | @insert j s hj ih =>
     have small : s ⊆ select u := (Finset.subset_insert _ _).trans sub
     have prev := ih small
@@ -37,7 +37,9 @@ theorem cylinder_stable (select : ((j : J) → A j) → Finset J) (stable : Stab
     (u v : (j : J) → A j) (rest : ∀ j, j ∉ select u → v j = u j) :
     select v = select u := by
   have eq : patch u (select u) v = v := by
-    funext j; by_cases h : j ∈ select u <;> simp [patch,h,rest j h]
+    funext j; by_cases h : j ∈ select u
+    · simp [patch,h]
+    · simp [patch,h,rest j h]
   rw [← eq]
   exact patch_stable select stable u v (select u) (Finset.Subset.refl _)
 
@@ -109,9 +111,39 @@ theorem cell_weighted_sampling (select : ((j : J) → A j) → Finset J) (stable
     exact_mod_cast (Fintype.card_ne_zero : Fintype.card {v // Cell select u v} ≠ 0)
   have sum : (∑ v, if Cell select u v then f v else 0) =
       ∑ v : {v // Cell select u v}, f v.val := by
-    exact (Fintype.sum_subtype (fun v => Cell select u v) f).symm
+    simpa only [Finset.sum_filter] using
+      (Finset.sum_subtype (Finset.univ.filter (Cell select u)) (by simp) f)
   simp only [mean,sum]
   field_simp
+
+/-- Exact two-tier law: first use a stable selector extension for a class,
+then restrict by that class. The indicator stays INSIDE the original product;
+the restricted fibre is not asserted independent or uniform. -/
+theorem class_restricted_sampling
+    (select : ((j : J) → A j) → Finset J) (stable : Stable select)
+    (u : (j : J) → A j) (E : ((j : J) → A j) → Prop)
+    (f : ((j : J) → A j) → ℚ) :
+    mean (fun v => if Cell select u v ∧ E v then f v else 0) =
+      ((Fintype.card {v // Cell select u v}:ℚ) / Fintype.card ((j : J) → A j)) *
+      mean (fun z : (j : {j // j ∈ select u}) → A j.val =>
+        if E ((cellEquiv select stable u) z).val then
+          f ((cellEquiv select stable u) z).val else 0) := by
+  convert cell_weighted_sampling select stable u (fun v => if E v then f v else 0) using 1
+  apply mean_congr; intro v; split_ifs <;> simp_all
+
+/-- Dropping the class restriction bounds its unnormalised contribution.
+This is the valid correction to treating a rare class as uniform. -/
+theorem class_restricted_le
+    (select : ((j : J) → A j) → Finset J) (stable : Stable select)
+    (u : (j : J) → A j) (E : ((j : J) → A j) → Prop)
+    (f : ((j : J) → A j) → ℚ) (nonneg : ∀ v, 0 ≤ f v) :
+    mean (fun v => if Cell select u v ∧ E v then f v else 0) ≤
+      ((Fintype.card {v // Cell select u v}:ℚ) / Fintype.card ((j : J) → A j)) *
+      mean (fun z : (j : {j // j ∈ select u}) → A j.val =>
+        f ((cellEquiv select stable u) z).val) := by
+  rw [← cell_weighted_sampling select stable u f]
+  apply Round149.mean_mono; intro v
+  split_ifs <;> simp_all [nonneg v]
 
 #print axioms patch_stable
 #print axioms cylinder_stable
@@ -121,4 +153,6 @@ theorem cell_weighted_sampling (select : ((j : J) → A j) → Finset J) (stable
 #print axioms cell_sampling
 #print axioms cell_card
 #print axioms cell_weighted_sampling
+#print axioms class_restricted_sampling
+#print axioms class_restricted_le
 end AspisRR.Round150.StableSelection
