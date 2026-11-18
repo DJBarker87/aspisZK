@@ -1,0 +1,122 @@
+import AspisRR89JointSatisfier
+import AspisRR87JointWitness
+
+set_option autoImplicit false
+noncomputable section
+namespace AspisRR.Round89
+open FS FS2 AspisV8PairedCommitment AspisR1
+open AspisV8R19.OracleResampling AspisV8R19.CausalFirstHitUnionBound
+open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
+open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open AspisRR.Repaired AspisRR.Operational
+open PVSim.Round23 PVSim.Round23.Provenance
+open AspisRR.VisitTrace Round50 Round84
+attribute [local instance] Classical.propDecidable
+
+theorem cell_count_closed (n : Nat) : cellCount n + 1 = 2^(n+1) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [cellCount,pow_succ]; omega
+
+theorem production_length (base : Leaf) (K : Bytes → State) (x : Public) (h : History) :
+    (eval K (jointProgram base 18 x h)).1.length = 524362 := by
+  rw [joint_eval]
+  simp only [jointLog,List.length_append,uniform_log_length,Round77.build_length,
+    List.length_cons,List.length_nil]
+  have count := cell_count_closed 18
+  norm_num only [Nat.reduceAdd,Nat.reducePow] at count
+  omega
+
+theorem production_budget (base : Leaf) (x : Public) (h : History) (K : Bytes → State) :
+    firstReads emptyTable (eval K (jointProgram base 18 x h)).1 ≤ 524362 :=
+  (VerifierCallBudget.firstReads_le_length _ _).trans (le_of_eq (production_length base K x h))
+
+theorem production_off_coll (base : Leaf) (x : Public) (h : History) (iv : State) :
+    ∃ H : Bytes → State, ¬ BinCombinedMerkleCollision.Coll iv 524362 (eval H (jointProgram base 18 x h)) := by
+  by_contra! all
+  let P := jointProgram base 18 x h
+  have mass := BinCombinedMerkleCollision.mass iv 524362 P (production_budget base x h)
+  have one : lazyMean P emptyTable (fun v => indicator (BinCombinedMerkleCollision.Coll iv 524362 v)) = 1 := by
+    calc
+      _ = lazyMean P emptyTable (fun _ => (1 : ℚ)) :=
+        OracleProgramLawExt.lazyMean_eq_of_eval P P _ _ (fun H => by simp only [P,indicator,if_pos (all H)])
+      _ = 1 := FS.lazyMean_const P emptyTable 1
+  rw [one] at mass
+  have small : BinCombinedMerkleCollision.kappa 524362 < 1 := by norm_num [BinCombinedMerkleCollision.kappa]
+  exact (not_le_of_gt small) mass
+
+theorem joint_saved (base : Leaf) (K : Bytes → State) (n : Nat) (x : Public) (h : History)
+    (agree : TableAgrees K h.table) (j : Nat) (l : Leaf)
+    (member : (j,l) ∈ (uniformBuild base K (uniformValue base K n) n 0 0).leaves) :
+    Round49.Saved (jointRun base n K x) .C1 l := by
+  have valid := uniform_valid base K (uniformValue base K n) x h (uniformRun base K n) agree
+    (by rw [uniform_run_reads]; exact uniform_log_consistent base K n) n 0 0 [] _ rfl rfl
+  obtain ⟨_,_,v,p,c,o,hit,_⟩ := covered_leaf_receipt x h _ base.instanceId .C1 _ _ 0 j l valid member
+  apply (Round87.extended_saved _ _ _ _).mpr
+  exact ⟨v,p,c,o,List.mem_of_getElem? hit⟩
+
+theorem production_unequal (base : Leaf) (x : Public) (h : History) (iv : State) (H : Bytes → State)
+    (off : ¬ BinCombinedMerkleCollision.Coll iv 524362 (eval H (jointProgram base 18 x h))) :
+    H (uniformAddress base) ≠ uniformValue base H 18 := by
+  intro same
+  let view := eval H (jointProgram base 18 x h)
+  have leafRead : (uniformAddress base,H (uniformAddress base)) ∈ view.1 := by
+    rw [show view.1 = jointLog base 18 H x from congrArg Prod.fst (joint_eval base 18 H x h)]
+    exact List.mem_append_left _ (List.mem_append_left _ (uniform_leaf_mem base H 18))
+  have rootRead : (Fixed.nodeAddress (uniformValue base H 17) (uniformValue base H 17),uniformValue base H 18) ∈ view.1 := by
+    rw [show view.1 = jointLog base 18 H x from congrArg Prod.fst (joint_eval base 18 H x h)]
+    apply List.mem_append_left
+    apply List.mem_append_left
+    change _ ∈ uniformLog base H 17 ++ uniformLog base H 17 ++ [_]
+    exact List.mem_append_right _ List.mem_cons_self
+  rcases recorded_equal_or_collision iv 524362 H view (FS.eval_consistent H _)
+      (production_budget base x h H) _ _ leafRead rootRead same with eq | coll
+  · exact Round86.leaf_parent_inputs_differ (uniformLeaf base 0 base.label base.root) _ _ eq
+  · exact off coll
+
+/-- ONE source-height positive call, and the WHOLE universal strengthened
+classification, with exact replay, two saves/openings, transcript and off-Coll.
+The uniform leaves deliberately reuse their byte input: this does NOT assert
+off-DuplicateHonestLeaf, salt freshness, or actual-client conformance. -/
+theorem source_height_joint (base : Leaf) (x : Public) (pub : SourcePublic x) (iv : State) :
+    HonestRunsClassified (jointCode base 18) ∧
+    ∃ H : Bytes → State,
+      let out := eval H (jointCode base 18 () x Provenance.empty.history)
+      let l := uniformLeaf base 0 (H (uniformAddress base)) (uniformValue base H 18)
+      let m := uniformLeaf base 1 (H (uniformAddress base)) (uniformValue base H 18)
+      out.2.log = out.1 ∧ out.1.length = 524362 ∧
+      SourceLeaf .C1 l ∧ SourceLeaf .C1 m ∧ l.label ≠ l.root ∧
+      Round49.Saved out.2.privateRun .C1 l ∧ Round49.Saved out.2.privateRun .C1 m ∧
+      out.2.privateRun.eventAt (cellCount 18) = some (.treeBuilt base.instanceId .C1 18
+        (uniformBuild base H (uniformValue base H 18) 18 0 0).event l.root) ∧
+      .ordinary (.opening l) ∈ out.2.privateRun.events ∧
+      .ordinary (.opening m) ∈ out.2.privateRun.events ∧
+      ¬ BinCombinedMerkleCollision.Coll iv 524362 out := by
+  refine ⟨joint_satisfier base 18 rfl,?_⟩
+  obtain ⟨H,off⟩ := production_off_coll base x Provenance.empty.history iv
+  refine ⟨H,?_⟩
+  simp only [jointCode,if_pos pub,joint_eval,Round47.replay]
+  refine ⟨?_,production_length base H x Provenance.empty.history,uniform_leaf_source ..,
+    uniform_leaf_source ..,production_unequal base x Provenance.empty.history iv H off,
+    joint_saved base H 18 x Provenance.empty.history (by intro a v hit; cases hit) 0 _ (uniform_first ..),
+    joint_saved base H 18 x Provenance.empty.history (by intro a v hit; cases hit) 1 _ (uniform_second base H _ 17),
+    joint_marker base 18 H x,?_,?_,?_⟩
+  · have replay := joint_replay_log base 18 x pub Provenance.empty.history H
+    have empty : complete Provenance.empty.history.table H = H := by funext a; rfl
+    rw [empty] at replay
+    simpa only [jointCode,if_pos pub,joint_eval,Round47.replay] using replay
+  · simp only [jointRun,Round87.extend,List.map_append,List.map_cons,List.map_nil]
+    exact List.mem_append_right _ (List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self))
+  · simp only [jointRun,Round87.extend,List.map_append,List.map_cons,List.map_nil]
+    exact List.mem_append_right _ (List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
+  · simpa only [joint_eval,Round47.replay] using off
+
+#print axioms cell_count_closed
+#print axioms production_length
+#print axioms production_budget
+#print axioms production_off_coll
+#print axioms joint_saved
+#print axioms production_unequal
+#print axioms source_height_joint
+end AspisRR.Round89
+end
