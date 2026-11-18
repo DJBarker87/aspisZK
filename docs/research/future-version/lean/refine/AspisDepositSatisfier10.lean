@@ -199,6 +199,13 @@ def WitnessRoot10 (pool token : solana_pubkey.Pubkey) (a : Fin 8 → solana_acco
     (Body10 (Chosen10 pool token a lane pageRoot).1 (SettlementSlice10 a) [(a 5).key]
       b c w1 w2 w3 (.atom b c))
 
+/-- The ONE remaining satisfier-only equation. Neither it nor any Layer 1
+conclusion is proved by this round. Rent and runtime values are explicit. -/
+def HandlerSuccess10 (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
+    (rent : solana_rent.Rent) (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1) : Prop :=
+  pair_forest.process_pair_forest_deposit_with_runtime_v1 solana pool (EntrySlice10 a) OneData10 rent runtime =
+    .ok (.Ok (),runtimeOut)
+
 /-- Every antecedent of DepositLayer1Statement10 for this supplied execution,
 except the handler equation. This is expanded in the round record. -/
 def HypothesesExceptHandler10 (pool token : solana_pubkey.Pubkey)
@@ -410,6 +417,22 @@ theorem one_execution_satisfier_except_handler10
   exact amount_from_data10 _ base token vaultHead 1#u8 (by
     simp [VaultCopy10,PutData10,alloc.vec.Vec.deref,alloc.vec.Vec.val])
 
+/-- Nonvacuity of the selected Token occurrence does not depend on a
+successful source guard or on HandlerSuccess10. -/
+theorem witness_child_reached10 (pool token : solana_pubkey.Pubkey)
+    (a : Fin 8 → solana_account_info.AccountInfo) (cells : PoolCellBytes) (lamports : PoolCellLamports)
+    (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
+    (sourceHead vaultHead : Array U8 64#usize) (lane : Array U8 768#usize) (pageRoot : Array U8 32#usize) :
+    let b := EntryWorld10 a cells lamports rest
+    let c := CpiAfter10 token a cells lamports base rest sourceHead vaultHead
+    let ix := (Chosen10 pool token a lane pageRoot).1
+    let child := Execution21.call ix (SettlementSlice10 a) [(a 5).key] b c true (.atom b c)
+    ReachedCall [child] 0 ix (SettlementSlice10 a) child ∧
+    Slice.index_usize (SettlementSlice10 a) 0#usize = .ok (a 4) ∧
+    Slice.index_usize (SettlementSlice10 a) 2#usize = .ok (a 6) := by
+  exact ⟨⟨rfl,[(a 5).key],_,_,_,rfl⟩,(slice_widths10 a).2.2.2.1,(slice_widths10 a).2.2.2.2⟩
+
+#print axioms witness_child_reached10
 #print axioms one_execution_satisfier_except_handler10
 
 #print axioms chosen_sites10
