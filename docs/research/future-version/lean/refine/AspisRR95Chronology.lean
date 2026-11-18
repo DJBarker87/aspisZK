@@ -35,14 +35,15 @@ theorem firstIdx_le_at (log : List (Bytes × State)) (a : Bytes) (v : State)
         have bound := ih i (by simpa using hit)
         omega
 
-theorem firstIdx_read (log : List (Bytes × State)) (a : Bytes) (read : Read log a) :
+theorem firstIdx_read (log : List (Bytes × State)) (a : Bytes) (read : Duplex.Read log a) :
     ∃ v, log[firstIdx a log]? = some (a,v) := by
   induction log with
-  | nil => simp [Read] at read
+  | nil => simp [Duplex.Read] at read
   | cons av rest ih =>
     by_cases same : av.1 = a
-    · exact ⟨av.2,by simp [firstIdx,same,← same]⟩
-    · have tail : Read rest a := by simpa [Read,same,Ne.symm same] using read
+    · have pair : av = (a,av.2) := Prod.ext same rfl
+      exact ⟨av.2,by rw [firstIdx,if_pos same]; simpa only [List.getElem?_cons_zero] using congrArg some pair⟩
+    · have tail : Read rest a := by simpa [Duplex.Read,same,Ne.symm same] using read
       obtain ⟨v,hv⟩ := ih tail
       exact ⟨v,by simpa [firstIdx,same] using hv⟩
 
@@ -56,7 +57,7 @@ theorem firstIdx_fresh (log : List (Bytes × State)) (a : Bytes) :
 theorem raw_location (es : List Cell) (i : Nat) (a : Bytes) (v : State)
     (hit : (raw es)[i]? = some (a,v)) :
     (∃ pre post source, es = pre ++ .outside source a v :: post ∧ i = (raw pre).length) ∨
-    (∃ pre post x h c j, es = pre ++ .call x h c :: post ∧
+    (∃ (pre post : List Cell) (x : Public) (h : History) (c : JointCall SRun) (j : Nat), es = pre ++ .call x h c :: post ∧
       c.log[j]? = some (a,v)) := by
   induction es generalizing i with
   | nil => simp [raw] at hit
@@ -95,7 +96,7 @@ theorem game_sources {Seed : Type} (H : Bytes → State)
   | output f => simp [VisitTrace.game,scan]
   | hash a k ih =>
     intro source b v mem
-    simp only [VisitTrace.game,scan,Origin.noConfusion,ite_false,List.mem_cons] at mem
+    simp only [VisitTrace.game,scan,VisitTrace.Origin.noConfusion,ite_false,List.mem_cons] at mem
     rcases mem with eq | mem
     · cases eq; exact Or.inl rfl
     · exact ih (H a) j xs hs (q+1) _ source b v mem
@@ -104,8 +105,10 @@ theorem game_sources {Seed : Type} (H : Bytes → State)
     · simp only [VisitTrace.game,if_pos rel,VisitTrace.invoke,scan_seq,scan_lift_simulator,
         List.nil_append,VisitTrace.erase_lift,track_eval,scan]
       intro source a v mem
-      simp only [List.mem_cons,Cell.noConfusion,false_or] at mem
-      exact ih _ (j+1) (x::xs) hs q _ source a v mem
+      simp only [List.mem_cons] at mem
+      rcases mem with bad | mem
+      · cases bad
+      · exact ih _ (j+1) (x::xs) hs q _ source a v mem
     · simpa only [VisitTrace.game,if_neg rel] using ih none (j+1) (x::xs) hs q _
   | prove_h index k ih =>
     simp only [VisitTrace.game,scan_seq,VisitTrace.erase_lift,track_eval,
@@ -115,8 +118,10 @@ theorem game_sources {Seed : Type} (H : Bytes → State)
     rcases List.mem_append.mp mem with sampleRead | rest
     · obtain ⟨av,_,eq⟩ := List.mem_map.mp sampleRead
       cases eq; exact Or.inr rfl
-    · simp only [List.mem_cons,Cell.noConfusion,false_or] at rest
-      exact ih _ (j+1) _ _ q _ source a v rest
+    · simp only [List.mem_cons] at rest
+      rcases rest with bad | rest
+      · cases bad
+      · exact ih _ (j+1) _ _ q _ source a v rest
 
 /-- Equal source-width leaf inputs in two distinct call occurrences either
 have different save coordinates or violate the new wallet clause. -/
@@ -143,10 +148,10 @@ theorem outside_ledger_at (x0 : Public) (pre post : List Cell)
       some ⟨a,v,.outside pre.length⟩ := by
   intro s
   obtain ⟨more,eq⟩ := drive_extends x0 (pre.length+1)
-    (advance x0 pre.length s (.outside a v)) post
+    (Provenance.advance x0 pre.length s (.outside a v)) post
   have ledger : (drive x0 0 Provenance.empty (pre ++ .outside source a v :: post)).ledger =
       s.ledger ++ [⟨a,v,.outside pre.length⟩] ++ more := by
-    simpa only [drive_append,Nat.zero_add,drive,Cell.publicInput,Cell.occurrence,advance,
+    simpa only [drive_append,Nat.zero_add,drive,Cell.publicInput,Cell.occurrence,Provenance.advance,
       occurrenceLedger,s] using eq
   simp [ledger]
 
