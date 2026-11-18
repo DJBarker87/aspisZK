@@ -1,10 +1,9 @@
 import AspisRR123SaltInputs
 
-/-! An identical-until-bad theorem for an authored adaptive oracle program.
-Logical salt cells are independent of the shared byte oracle. Lowering maps
-those cells to the actual byte addresses. Both games STOP BEFORE a byte read
-at any reserved salt address; this is the SeedGuess stopping game, not a
-claim of independence after conditioning on the good event. -/
+/-! Exact identical-until-bad construction. Stop when two ACTUALLY executed
+logical queries first map to the same physical input. No unused planned
+coordinate is included in the bad event. Repeated reads of one logical cell
+retain cache semantics in both games. -/
 set_option autoImplicit false
 noncomputable section
 namespace AspisRR.Round123
@@ -20,144 +19,188 @@ def lower (f : I → J) : Program I A O → Program J A O
 def lowerView (f : I → J) (r : View I A O) : View J A O :=
   (r.1.map (fun av => (f av.1,av.2)),r.2)
 
-def Legal (allowed : I → Prop) : Program I A O → Prop
-  | .done _ => True
-  | .ask i next => allowed i ∧ ∀ a, Legal allowed (next a)
+def Alias (f : I → J) (seen : List I) (i : I) : Prop :=
+  ∃ j ∈ seen, j ≠ i ∧ f j = f i
 
-/-- Injectivity is needed only on queries the stopped game can make. -/
-theorem lowering_law (f : I → J) (allowed : I → Prop)
-    (injective : ∀ i j, allowed i → allowed j → f i = f j → i = j)
-    (p : Program I A O) (legal : Legal allowed p)
-    (t : Table I A) (u : Table J A)
-    (related : ∀ i, allowed i → u (f i) = t i)
-    (score : View J A O → ℚ) :
-    lazyMean (lower f p) u score = lazyMean p t (fun r => score (lowerView f r)) := by
-  induction p generalizing t u score with
-  | done o => rfl
-  | ask i next ih =>
-    have here := related i legal.1
-    have update : ∀ a j, allowed j → put u (f i) a (f j) = put t i a j := by
-      intro a j hj
-      by_cases eq : j = i
-      · subst j; simp [put]
-      · have neq : f j ≠ f i := fun h => eq (injective j i hj legal.1 h)
-        simp [put,eq,neq,related j hj]
-    cases hit : t i with
-    | some a =>
-      simp only [lower,lazyMean,here,hit]
-      exact ih a (legal.2 a) t u related _
-    | none =>
-      simp only [lower,lazyMean,here,hit]
-      apply mean_congr
-      intro a
-      exact ih a (legal.2 a) _ _ (update a) _
+def HasAlias (f : I → J) (seen : List I) : Prop :=
+  ∃ i ∈ seen, Alias f seen i
 
-def stopped (bad : I → Prop) : Program I A O → Program I A (Option O)
+def aliasStopped (f : I → J) (seen : List I) : Program I A O → Program I A (Option O)
   | .done o => .done (some o)
-  | .ask i next => if bad i then .done none else .ask i (fun a => stopped bad (next a))
+  | .ask i next => if Alias f seen i then .done none else
+      .ask i (fun a => aliasStopped f (i::seen) (next a))
 
-def stoppedView (bad : I → Prop) : View I A O → View I A (Option O)
+def aliasView (f : I → J) (seen : List I) : View I A O → View I A (Option O)
   | ([],o) => ([],some o)
-  | ((i,a)::tail,o) => if bad i then ([],none) else
-      let r := stoppedView bad (tail,o)
+  | ((i,a)::tail,o) => if Alias f seen i then ([],none) else
+      let r := aliasView f (i::seen) (tail,o)
       ((i,a)::r.1,r.2)
-
-theorem stopped_legal (bad : I → Prop) (p : Program I A O) :
-    Legal (fun i => ¬ bad i) (stopped bad p) := by
-  induction p with
-  | done o => trivial
-  | ask i next ih =>
-    by_cases h : bad i
-    · simp [stopped,h,Legal]
-    · simp only [stopped,if_neg h,Legal]
-      exact ⟨h,ih⟩
 
 theorem lazyMean_const (p : Program I A O) (t : Table I A) (c : ℚ) :
     lazyMean p t (fun _ => c) = c := by
   induction p generalizing t with
   | done o => rfl
-  | ask i next ih =>
-    cases hit : t i <;> simp [lazyMean,hit,ih,mean_const]
+  | ask i next ih => cases hit : t i <;> simp [lazyMean,hit,ih,mean_const]
 
-/-- Exact prefix and bad flag, under every complete-view test. No good-event
-normalization, accepted-run restriction or discarded abort mass. -/
-theorem stopping_law (bad : I → Prop) (p : Program I A O) (t : Table I A)
-    (score : View I A (Option O) → ℚ) :
-    lazyMean (stopped bad p) t score =
-      lazyMean p t (fun r => score (stoppedView bad r)) := by
-  induction p generalizing t score with
+/-- Exact prefix and bad flag under every test, including aborted outputs. -/
+theorem alias_stopping_law (f : I → J) (seen : List I) (p : Program I A O)
+    (t : Table I A) (score : View I A (Option O) → ℚ) :
+    lazyMean (aliasStopped f seen p) t score =
+      lazyMean p t (fun r => score (aliasView f seen r)) := by
+  induction p generalizing seen t score with
   | done o => rfl
   | ask i next ih =>
-    by_cases h : bad i
-    · simp only [stopped,if_pos h,lazyMean]
+    by_cases h : Alias f seen i
+    · simp only [aliasStopped,if_pos h,lazyMean]
       cases hit : t i with
-      | some a => simp [hit,stoppedView,h,lazyMean_const]
-      | none => simp [hit,stoppedView,h,lazyMean_const,mean_const]
-    · simp only [stopped,if_neg h,lazyMean]
+      | some a => simp [hit,aliasView,h,lazyMean_const]
+      | none => simp [hit,aliasView,h,lazyMean_const,mean_const]
+    · simp only [aliasStopped,if_neg h,lazyMean]
       cases hit : t i with
-      | some a => simpa only [hit,stoppedView,if_neg h] using ih a t
+      | some a => simpa only [hit,aliasView,if_neg h] using ih a (i::seen) t
           (fun r => score ((i,a)::r.1,r.2))
       | none =>
         simp only [hit]
         apply mean_congr
         intro a
-        simpa only [stoppedView,if_neg h] using ih a (put t i a)
+        simpa only [aliasView,if_neg h] using ih a (i::seen) (put t i a)
           (fun r => score ((i,a)::r.1,r.2))
 
-/-- Logical salt coordinate vs ordinary shared byte query. An honest other
-read is also ordinary; frame separation proves it cannot trigger bad. -/
+/-- Relation only away from aliases of the executed prefix. On encountering
+an alias both games stop BEFORE returning a possibly divergent answer. -/
+theorem alias_lowering_law (f : I → J) (seen : List I) (p : Program I A O)
+    (t : Table I A) (u : Table J A)
+    (related : ∀ i, ¬ Alias f seen i → u (f i) = t i)
+    (score : View J A (Option O) → ℚ) :
+    lazyMean (lower f (aliasStopped f seen p)) u score =
+      lazyMean (aliasStopped f seen p) t (fun r => score (lowerView f r)) := by
+  induction p generalizing seen t u score with
+  | done o => rfl
+  | ask i next ih =>
+    by_cases h : Alias f seen i
+    · simp [aliasStopped,h,lower,lazyMean,lowerView]
+    · have here := related i h
+      have old : ∀ j, ¬ Alias f (i::seen) j → ¬ Alias f seen j := by
+        intro j good bad
+        obtain ⟨k,mem,ne,eq⟩ := bad
+        exact good ⟨k,List.mem_cons_of_mem i mem,ne,eq⟩
+      have update : ∀ a j, ¬ Alias f (i::seen) j →
+          put u (f i) a (f j) = put t i a j := by
+        intro a j good
+        by_cases eq : j = i
+        · subst j; simp [put]
+        · have neq : f j ≠ f i := fun same =>
+            good ⟨i,by simp,Ne.symm eq,same.symm⟩
+          simp [put,eq,neq,related j (old j good)]
+      simp only [aliasStopped,if_neg h,lower,lazyMean]
+      cases hit : t i with
+      | some a =>
+        simp only [here,hit]
+        exact ih a (i::seen) t u (fun j good => related j (old j good)) _
+      | none =>
+        simp only [here,hit]
+        apply mean_congr
+        intro a
+        exact ih a (i::seen) _ _ (update a) _
+
+theorem hasAlias_congr (f : I → J) (s t : List I)
+    (same : ∀ i, i ∈ s ↔ i ∈ t) : HasAlias f s ↔ HasAlias f t := by
+  simp only [HasAlias,Alias]
+  constructor <;> rintro ⟨i,hi,j,hj,ne,eq⟩
+  · exact ⟨i,(same i).1 hi,j,(same j).1 hj,ne,eq⟩
+  · exact ⟨i,(same i).2 hi,j,(same j).2 hj,ne,eq⟩
+
+theorem hasAlias_cons (f : I → J) (seen : List I) (i : I) :
+    HasAlias f (i::seen) ↔ HasAlias f seen ∨ Alias f seen i := by
+  constructor
+  · rintro ⟨j,hj,k,hk,ne,eq⟩
+    rcases List.mem_cons.mp hj with rfl | hj
+    · right
+      refine ⟨k,?_,ne,eq⟩
+      rcases List.mem_cons.mp hk with rfl | hk
+      · exact False.elim (ne rfl)
+      · exact hk
+    · rcases List.mem_cons.mp hk with rfl | hk
+      · exact Or.inr ⟨j,hj,Ne.symm ne,eq.symm⟩
+      · exact Or.inl ⟨j,hj,k,hk,ne,eq⟩
+  · rintro (⟨j,hj,k,hk,ne,eq⟩ | ⟨j,hj,ne,eq⟩)
+    · exact ⟨j,by simp [hj],k,by simp [hk],ne,eq⟩
+    · exact ⟨i,by simp,j,by simp [hj],ne,eq⟩
+
+theorem aliasView_bad_iff (f : I → J) (seen : List I)
+    (clean : ¬ HasAlias f seen) (r : View I A O) :
+    (aliasView f seen r).2 = none ↔ HasAlias f (r.1.map Prod.fst ++ seen) := by
+  rcases r with ⟨log,o⟩
+  induction log generalizing seen with
+  | nil => simp [aliasView,clean]
+  | cons av tail ih =>
+    have perm : HasAlias f ((av::tail).map Prod.fst ++ seen) ↔
+        HasAlias f (tail.map Prod.fst ++ av.1::seen) := by
+      apply hasAlias_congr
+      intro i
+      simp only [List.map_cons,List.cons_append,List.mem_cons,List.mem_append]
+      tauto
+    rw [perm]
+    by_cases h : Alias f seen av.1
+    · simp only [aliasView,if_pos h]
+      constructor
+      · intro _
+        obtain ⟨j,hj,ne,eq⟩ := h
+        exact ⟨av.1,by simp,j,by simp [hj],ne,eq⟩
+      · intro _; rfl
+    · have nextClean : ¬ HasAlias f (av.1::seen) := by
+        rw [hasAlias_cons]; exact not_or.mpr ⟨clean,h⟩
+      simpa only [aliasView,if_neg h] using ih (av.1::seen) nextClean
+
+/-- Logical coordinate vs ordinary shared byte query. Honest other reads
+cannot alias a salt coordinate by the separately proved frame census. -/
 def physical {c : Nat} (address : Fin c → Bytes) : Sum (Fin c) Bytes → Bytes
   | .inl i => address i
   | .inr q => q
 
-def GuessQuery {c : Nat} (address : Fin c → Bytes) : Sum (Fin c) Bytes → Prop
-  | .inl _ => False
-  | .inr q => ∃ i, address i = q
+def SeedGuessTrace {c : Nat} (address : Fin c → Bytes)
+    (log : List (Sum (Fin c) Bytes × State)) : Prop :=
+  ∃ i salt q answer, (.inl i,salt) ∈ log ∧ (.inr q,answer) ∈ log ∧ address i = q
 
-theorem physical_injective_off_guess {c : Nat} (address : Fin c → Bytes)
-    (distinct : Function.Injective address) :
-    ∀ i j, ¬ GuessQuery address i → ¬ GuessQuery address j →
-      physical address i = physical address j → i = j := by
-  intro i j hi hj eq
-  cases i with
-  | inl i => cases j with
-    | inl j => exact congrArg Sum.inl (distinct eq)
-    | inr q => exact False.elim (hj ⟨i,eq⟩)
-  | inr q => cases j with
-    | inl j => exact False.elim (hi ⟨j,eq.symm⟩)
-    | inr r => exact congrArg Sum.inr eq
+/-- Aliases in the logical oracle are EXACTLY the requested two-origin
+input coincidences. Unexecuted coordinates are not included. -/
+theorem alias_iff_seedGuess {c : Nat} (address : Fin c → Bytes)
+    (distinct : Function.Injective address) (log : List (Sum (Fin c) Bytes × State)) :
+    HasAlias (physical address) (log.map Prod.fst) ↔ SeedGuessTrace address log := by
+  constructor
+  · rintro ⟨u,hu,v,hv,ne,eq⟩
+    obtain ⟨⟨u,a⟩,mu,rfl⟩ := List.mem_map.mp hu
+    obtain ⟨⟨v,b⟩,mv,rfl⟩ := List.mem_map.mp hv
+    cases u with
+    | inl i => cases v with
+      | inl j => exact False.elim (ne (congrArg Sum.inl (distinct eq)))
+      | inr q => exact ⟨i,a,q,b,mu,mv,eq.symm⟩
+    | inr q => cases v with
+      | inl i => exact ⟨i,b,q,a,mv,mu,eq⟩
+      | inr r => exact False.elim (ne (congrArg Sum.inr eq))
+  · rintro ⟨i,a,q,b,mi,mq,eq⟩
+    exact ⟨.inl i,List.mem_map.mpr ⟨_,mi,rfl⟩,
+      .inr q,List.mem_map.mpr ⟨_,mq,rfl⟩,(by intro h; cases h),eq.symm⟩
 
-/-- Identical UNTIL SeedGuess. The ideal interpreter has independent uniform
-salt cells (inl), with ordinary reads sharing one memoized byte table (inr).
-The theorem allows adaptive choices, cache hits, retries and abort outputs.
-Address inputs and code must be source-attached separately. -/
+/-- Identical until the SECOND matching read, in either chronological order.
+All complete prefix tests agree. Salt cells in the ideal oracle (inl) have
+independent uniform answers; shared byte reads (inr) retain their cache. -/
 theorem identical_until_seedGuess {c : Nat} (address : Fin c → Bytes)
-    (otherReads : List Bytes) (distinct : SaltInputsDistinct address otherReads)
     (p : Program (Sum (Fin c) Bytes) State O)
     (score : View Bytes State (Option O) → ℚ) :
-    lazyMean (lower (physical address) (stopped (GuessQuery address) p))
+    lazyMean (lower (physical address) (aliasStopped (physical address) [] p))
       (fun _ => none) score =
-    lazyMean (stopped (GuessQuery address) p) (fun _ => none)
-      (fun r => score (lowerView (physical address) r)) := by
-  exact lowering_law (physical address) (fun i => ¬ GuessQuery address i)
-    (physical_injective_off_guess address distinct.1) _
-    (stopped_legal _ p) _ _ (fun _ _ => rfl) score
+    lazyMean (aliasStopped (physical address) [] p) (fun _ => none)
+      (fun r => score (lowerView (physical address) r)) :=
+  alias_lowering_law _ [] p _ _ (fun _ _ => rfl) score
 
-/-- Stopping retains exactly the prefix before the first guessed address. -/
-theorem stoppedView_bad_iff (bad : I → Prop) (r : View I A O) :
-    (stoppedView bad r).2 = none ↔ ∃ av ∈ r.1, bad av.1 := by
-  rcases r with ⟨log,o⟩
-  induction log with
-  | nil => simp [stoppedView]
-  | cons av tail ih =>
-    by_cases h : bad av.1 <;> simp [stoppedView,h,ih]
-
-#print axioms lowering_law
-#print axioms stopped_legal
 #print axioms lazyMean_const
-#print axioms stopping_law
-#print axioms physical_injective_off_guess
+#print axioms alias_stopping_law
+#print axioms alias_lowering_law
+#print axioms hasAlias_congr
+#print axioms hasAlias_cons
+#print axioms aliasView_bad_iff
+#print axioms alias_iff_seedGuess
 #print axioms identical_until_seedGuess
-#print axioms stoppedView_bad_iff
 end AspisRR.Round123
 end

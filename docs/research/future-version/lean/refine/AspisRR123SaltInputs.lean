@@ -74,15 +74,18 @@ theorem salt_index_injective (a n s : State) (tag : Fin 256) :
   intro i j h
   exact (salt_fields a n a n s s tag tag i j h).2.2.2.1
 
+theorem salt_domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" =
+    Round84.privateTag 6 := by
+  unfold Round121.ascii
+  rw [String.toUTF8_eq_toByteArray,← String.utf8Encode_toList]
+  norm_num [Round84.privateTag,List.utf8Encode,String.utf8EncodeChar,
+    List.toByteArray,ByteArray.toList, List.toByteArray.loop,ByteArray.toList.loop,
+    ByteArray.empty,ByteArray.push,ByteArray.size,ByteArray.get! ,ByteArray.getElem!]
+
 /-- Salt domain 6 has the exact production total width 138. -/
 theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32)) :
     Round84.Frame x .tagged (Round121.saltFrame a n tag i s) := by
-  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by
-    unfold Round121.ascii
-    rw [String.toUTF8_eq_toByteArray,← String.utf8Encode_toList]
-    norm_num [Round84.privateTag,List.utf8Encode,String.utf8EncodeChar,
-      List.toByteArray,ByteArray.toList]
-    rfl
+  have domain := salt_domain
   simp only [Round121.saltFrame,domain,List.append_assoc]
   change Round84.Frame x .tagged (Round84.privateTag 6 ++
     (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s))
@@ -93,12 +96,7 @@ theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32))
 theorem salt_other_tag (a n s : State) (tag : Fin 256) (i : Fin (2^32))
     (k : Fin 8) (tail : Bytes) (different : k ≠ 6) :
     Round121.saltFrame a n tag i s ≠ Round84.privateTag k ++ tail := by
-  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by
-    unfold Round121.ascii
-    rw [String.toUTF8_eq_toByteArray,← String.utf8Encode_toList]
-    norm_num [Round84.privateTag,List.utf8Encode,String.utf8EncodeChar,
-      List.toByteArray,ByteArray.toList]
-    rfl
+  have domain := salt_domain
   simpa only [Round121.saltFrame,domain,List.append_assoc] using
     Round84.private_tags_separate 6 k (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s) tail (Ne.symm different)
 
@@ -215,6 +213,7 @@ theorem nonce_attachment_violator (x : Public) (l : Leaf) (s : State) :
 #print axioms other_frames_violator
 #print axioms nonce_attachment_satisfier
 #print axioms nonce_attachment_violator
+#print axioms salt_domain
 #print axioms le32_injective
 #print axioms salt_fields
 #print axioms salt_seed_injective

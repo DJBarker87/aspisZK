@@ -17,7 +17,7 @@ def seedSuffix (q : Bytes) : Bytes := q.drop (q.length-32)
 
 theorem salt_suffix (a n s : State) (tag : Fin 256) (i : Fin (2^32)) :
     seedSuffix (Round121.saltFrame a n tag i s) = bytes s := by
-  simp [seedSuffix,Round121.saltFrame,Round121.ascii,Round121.le32,
+  simp [seedSuffix,Round121.saltFrame,salt_domain,Round84.privateTag,Round121.le32,
     List.append_assoc,bytes_length,List.drop_append]
 
 def SaltShaped (q : Bytes) : Prop :=
@@ -35,8 +35,8 @@ def SeedGuessIdeal {a c : Nat} {O : Type} (binding nonce : Fin a → State)
     (owner : Fin c → Fin a) (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
     (p : Program (Sum (Fin c) Bytes) State O) : ℚ :=
   mean (fun seed : Fin a → State => lazyMean p (fun _ => none) (fun r =>
-    if ∃ av ∈ r.1, GuessQuery (fun i => Round121.saltFrame (binding (owner i))
-        (nonce (owner i)) (tag i) (index i) (seed (owner i))) av.1
+    if SeedGuessTrace (fun i => Round121.saltFrame (binding (owner i))
+        (nonce (owner i)) (tag i) (index i) (seed (owner i))) r.1
       then 1 else 0))
 
 theorem mean_coordinate {a : Nat} (i : Fin a) (f : State → ℚ) :
@@ -158,19 +158,15 @@ def CandidateBudget {c : Nat} {O : Type}
 theorem guess_implies_seed {a c : Nat} (binding nonce seed : Fin a → State)
     (owner : Fin c → Fin a) (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
     (log : List (Sum (Fin c) Bytes × State))
-    (guess : ∃ av ∈ log, GuessQuery (fun i => Round121.saltFrame (binding (owner i))
-      (nonce (owner i)) (tag i) (index i) (seed (owner i))) av.1) :
+    (guess : SeedGuessTrace (fun i => Round121.saltFrame (binding (owner i))
+      (nonce (owner i)) (tag i) (index i) (seed (owner i))) log) :
     ∃ attempt q, q ∈ candidates log ∧ bytes (seed attempt) = seedSuffix q := by
-  obtain ⟨⟨query,value⟩,mem,guess⟩ := guess
-  cases query with
-  | inl i => exact False.elim guess
-  | inr q =>
-    obtain ⟨i,eq⟩ := guess
-    refine ⟨owner i,q,?_,?_⟩
-    · apply List.mem_filterMap.mpr
-      refine ⟨(.inr q,value),mem,?_⟩
-      simp only [if_pos (show SaltShaped q from ⟨_,_,_,_,_,eq.symm⟩)]
-    · rw [← eq,salt_suffix]
+  obtain ⟨i,salt,q,answer,_,mem,eq⟩ := guess
+  refine ⟨owner i,q,?_,?_⟩
+  · apply List.mem_filterMap.mpr
+    refine ⟨(.inr q,answer),mem,?_⟩
+    simp only [if_pos (show SaltShaped q from ⟨_,_,_,_,_,eq.symm⟩)]
+  · rw [← eq,salt_suffix]
 
 /-- The advertised adaptive unconditioned mass bound in the authored ideal
 experiment. It does not assert a law for the returned rejection-sampled seed. -/
@@ -185,9 +181,8 @@ theorem seedGuess_bound {a c : Nat} {O : Type} (binding nonce : Fin a → State)
   apply Round102.lazyMean_bound
   intro H
   have point : ∀ seed : Fin a → State,
-      (if ∃ av ∈ (eval (complete (fun _ => none) H) p).1,
-        GuessQuery (fun i => Round121.saltFrame (binding (owner i)) (nonce (owner i))
-          (tag i) (index i) (seed (owner i))) av.1 then (1:ℚ) else 0) ≤
+      (if SeedGuessTrace (fun i => Round121.saltFrame (binding (owner i)) (nonce (owner i))
+          (tag i) (index i) (seed (owner i))) (eval (complete (fun _ => none) H) p).1 then (1:ℚ) else 0) ≤
       (if ∃ attempt q, q ∈ candidates (eval (complete (fun _ => none) H) p).1 ∧
         bytes (seed attempt) = seedSuffix q then (1:ℚ) else 0) := by
     intro seed
@@ -212,7 +207,7 @@ def SeedGuessReal {a c : Nat} {O : Type} (binding nonce : Fin a → State)
   mean (fun seed : Fin a → State =>
     let address := fun i => Round121.saltFrame (binding (owner i)) (nonce (owner i))
       (tag i) (index i) (seed (owner i))
-    lazyMean (lower (physical address) (stopped (GuessQuery address) p))
+    lazyMean (lower (physical address) (aliasStopped (physical address) [] p))
       (fun _ => none) (fun r => if r.2 = none then 1 else 0))
 
 /-- Transfer of the bad mass uses the proved stopping law, not an assumption
@@ -228,13 +223,14 @@ theorem seedGuess_real_eq_ideal {a c : Nat} {O : Type} (x : Public)
   apply mean_congr
   intro seed
   dsimp only
-  rw [identical_until_seedGuess _ otherReads
-    (salt_inputs_distinct x binding nonce seed owner tag index inventory reserved otherReads frames)]
+  rw [identical_until_seedGuess]
   simp only [lowerView]
-  rw [stopping_law]
+  rw [alias_stopping_law]
   apply Round102.lazyMean_eval_congr
   intro H
-  simp only [stoppedView_bad_iff]
+  rw [aliasView_bad_iff _ [] (by simp [HasAlias]),List.append_nil,
+    alias_iff_seedGuess _ (salt_inputs_distinct x binding nonce seed owner tag index
+      inventory reserved otherReads frames).1]
 
 theorem real_seedGuess_bound {a c : Nat} {O : Type} (x : Public)
     (binding nonce : Fin a → State) (owner : Fin c → Fin a)
