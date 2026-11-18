@@ -46,7 +46,15 @@ open AspisContracts.CoreSliceIteratorModel
   case hd =>
     unfold aspis_statement.spend.DOMAIN_NOTE
     decide
-  all_goals simp_all [alloc.vec.Vec.with_capacity,Vec.new,alloc.vec.Vec.deref,CanonicalWords11,Canon]
+  all_goals simp_all [alloc.vec.Vec.with_capacity,alloc.vec.Vec.deref,CanonicalWords11,Canon]
+  all_goals first
+    | scalar_tac
+    | (intro x hx
+       rcases hx with hm | rfl | rfl | hm
+       · exact ho x hm
+       · exact ha
+       · exact ht
+       · exact hs x hm)
 
 /-- Conditional on an unadopted proposition; exact unchanged round-12 target. -/
  theorem note_commitment_success : NoteCommitmentGoal12 := by
