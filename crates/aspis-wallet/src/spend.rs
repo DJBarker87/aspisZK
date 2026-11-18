@@ -22,6 +22,7 @@ impl PreparedSpend {
         live: PoolV1PairLiveSnapshotV1,
         max_calls: u32,
     ) -> Result<Self, Error> {
+        crate::validate_call_budget(max_calls)?;
         let public = match request.public {
             PoolV1PairForestTerminalPaymentV1::PrivateTransfer(p) => p,
             _ => return Err(Error::InvalidBinding),
@@ -47,6 +48,7 @@ impl PreparedSpend {
         live: PoolV1PairLiveSnapshotV1,
         max_calls: u32,
     ) -> Result<Self, Error> {
+        crate::validate_call_budget(max_calls)?;
         let public = match request.public {
             PoolV1PairForestTerminalPaymentV1::Withdrawal(p) => p,
             _ => return Err(Error::InvalidBinding),
@@ -67,9 +69,7 @@ impl PreparedSpend {
         compiled: PoolV1PairForestMergedC1CompilationV1,
         max_calls: u32,
     ) -> Result<Self, Error> {
-        if max_calls == 0 {
-            return Err(Error::ReproofLimit);
-        }
+        crate::validate_call_budget(max_calls)?;
         Ok(Self {
             request,
             compiled,
@@ -273,7 +273,7 @@ pub(crate) fn test_artifact(
 }
 
 #[cfg(test)]
-mod entry_failure_tests {
+pub(crate) mod entry_failure_tests {
     use super::*;
     use aspis_core::field::M31;
     use aspis_pool::POOL_V1_PAIR_EMPTY_ROOTS;
@@ -285,6 +285,9 @@ mod entry_failure_tests {
         os::unix::fs::{DirBuilderExt, OpenOptionsExt},
     };
     fn redemption(value: u32, amount: u32, change_value: u32) -> Result<PreparedSpend, Error> {
+        redemption_budget(value, amount, change_value, 1)
+    }
+    pub(crate) fn redemption_budget(value: u32, amount: u32, change_value: u32, calls: u32) -> Result<PreparedSpend, Error> {
         let input_note = crate::notes::generate_note(value, 77).unwrap();
         let change_note = crate::notes::generate_change(change_value, 77).unwrap();
         let salt = aspis_statement::decode_digest_canonical(input_note.opening().salt()).unwrap();
@@ -368,7 +371,26 @@ mod entry_failure_tests {
             pool_program: [3; 32],
             public: PoolV1PairForestTerminalPaymentV1::Withdrawal(public),
         };
-        PreparedSpend::withdrawal(request, &witness, context, live, 1)
+        PreparedSpend::withdrawal(request, &witness, context, live, calls)
+    }
+    #[test]
+    fn wallet6_call_cap() {
+        assert!(matches!(redemption_budget(1, 1, 0, 3), Err(Error::ProverCallBudgetExceeded)));
+        for calls in [1, 2] { assert!(redemption_budget(1, 1, 0, calls).is_ok()); }
+    }
+    #[test]
+    fn wallet6_third_prove_refused() {
+        struct Fail;
+        impl crate::upload::RetainBase for Fail {
+            fn retain(&mut self, _: Pubkey, _: &[u8;32]) -> Result<(), Error> { Err(Error::Failed) }
+        }
+        let root = std::env::temp_dir().canonicalize().unwrap().join(format!("wallet6-budget-{}", std::process::id()));
+        fs::DirBuilder::new().mode(0o700).create(&root).unwrap();
+        let ledger = DeviceLedger::open(&root).unwrap();
+        let mut prepared = redemption_budget(1, 1, 0, 2).unwrap();
+        for _ in 0..2 { assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::Failed))); }
+        assert!(matches!(prepared.prove(&ledger, Pubkey::new_from_array([88;32]), &mut Fail), Err(Error::ReproofLimit)));
+        assert_eq!(prepared.calls(), 2);
     }
     #[test]
     fn wallet5_full_value_one() { assert!(redemption(1, 1, 0).is_ok()); }
@@ -492,7 +514,6 @@ mod entry_failure_tests {
                 &mut self,
                 base: Pubkey,
                 secret: &[u8; 32],
-                _: &[[u8; 32]; 8],
                 keys: &[[u8; 32]; 8],
             ) -> Result<(), Error> {
                 self.retain(base, secret)?;
@@ -527,3 +548,18 @@ mod entry_failure_tests {
         // Keep keys, ledger reservations and crash interpretation intact.
     }
 }
+
+// The compiled witness is private session state; public outputs need no wiping.
+impl zeroize::Zeroize for PreparedSpend {
+    fn zeroize(&mut self) {
+        use zeroize::Zeroize;
+        let trace = &mut self.compiled.trace;
+        for columns in [&mut trace.stable.c1, &mut trace.late, &mut self.compiled.semantic_c1.c1] {
+            for column in columns { for limb in column { limb.0.zeroize(); } }
+        }
+        for limb in &mut trace.private_directions { limb.0.zeroize(); }
+        for bits in &mut trace.value_bits { for limb in bits { limb.0.zeroize(); } }
+    }
+}
+impl Drop for PreparedSpend { fn drop(&mut self) { zeroize::Zeroize::zeroize(self); } }
+impl zeroize::ZeroizeOnDrop for PreparedSpend {}

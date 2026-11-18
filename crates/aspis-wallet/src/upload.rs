@@ -1,6 +1,7 @@
 //! Status: target not yet established. E1'' seed/address boundary and pinned ABI.
 use crate::{Error, OsRandom, Random};
 use ed25519_dalek::SigningKey;
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 use solana_program::{
     instruction::{AccountMeta, Instruction},
     pubkey::Pubkey,
@@ -17,47 +18,45 @@ fn seed_symbol(draw: u8) -> u8 {
 /// This boundary must not log secrets or publish unused seeds.
 pub trait RetainBase {
     fn retain(&mut self, public: Pubkey, secret: &[u8; 32]) -> Result<(), Error>;
-    /// Optional ON-DEVICE conformance/recovery record. Never export unused
-    /// candidates, their order, or this record. The default retains only base.
-    fn retain_call(
-        &mut self,
-        public: Pubkey,
-        secret: &[u8; 32],
-        _seeds: &[[u8; 32]; 8],
-        _keys: &[[u8; 32]; 8],
-    ) -> Result<(), Error> {
+    /// On-device reservation diagnostics may inspect addresses, never seeds.
+    /// Do not export unused keys or order. Retain only base by default.
+    fn retain_call(&mut self, public: Pubkey, secret: &[u8; 32], _keys: &[[u8; 32]; 8]) -> Result<(), Error> {
         self.retain(public, secret)
     }
+
 }
 
+#[derive(Zeroize, ZeroizeOnDrop)]
 pub(crate) struct CallKeys {
     base_secret: [u8; 32],
+    #[zeroize(skip)]
     base: Pubkey,
     seeds: [[u8; 32]; 8],
     pub(crate) keys: [[u8; 32]; 8],
+    #[zeroize(skip)]
     program: Pubkey,
 }
 impl CallKeys {
     pub(crate) fn fresh(program: Pubkey, retain: &mut impl RetainBase) -> Result<Self, Error> {
         let value = Self::draw(&mut OsRandom, program)?;
-        retain.retain_call(value.base, &value.base_secret, &value.seeds, &value.keys)?;
+        retain.retain_call(value.base, &value.base_secret, &value.keys)?;
         Ok(value)
     }
     fn draw(rng: &mut impl Random, program: Pubkey) -> Result<Self, Error> {
-        let mut base_secret = [0; 32];
-        rng.fill(&mut base_secret)?;
+        let mut base_secret = Zeroizing::new([0; 32]);
+        rng.fill(&mut *base_secret)?;
         let base = Pubkey::new_from_array(
             SigningKey::from_bytes(&base_secret)
                 .verifying_key()
                 .to_bytes(),
         );
-        let mut seeds = [[0; 32]; 8];
+        let mut seeds = Zeroizing::new([[0; 32]; 8]);
         let mut keys = [[0; 32]; 8];
         for i in 0..8 {
-            let mut draw = [0; 32];
-            rng.fill(&mut draw)?;
+            let mut draw = Zeroizing::new([0; 32]);
+            rng.fill(&mut *draw)?;
             // Uniform 8-bit draws modulo 64: every symbol has four preimages.
-            seeds[i] = draw.map(seed_symbol);
+            seeds[i] = (*draw).map(seed_symbol);
             let seed = core::str::from_utf8(&seeds[i]).map_err(|_| Error::Failed)?;
             keys[i] = Pubkey::create_with_seed(&base, seed, &program)
                 .map_err(|_| Error::Failed)?
@@ -67,9 +66,9 @@ impl CallKeys {
             }
         }
         Ok(Self {
-            base_secret,
+            base_secret: *base_secret,
             base,
-            seeds,
+            seeds: *seeds,
             keys,
             program,
         })
@@ -91,11 +90,15 @@ impl CallKeys {
 /// Contains only the used seed/address, never its ordinal or unused candidates.
 /// The base was retained before the prover call; dropping this value is not key
 /// cleanup and must not remove its durable retained copy.
+#[derive(Zeroize, ZeroizeOnDrop)]
 pub struct SelectedUpload {
     base_secret: [u8; 32],
+    #[zeroize(skip)]
     base: Pubkey,
     seed: [u8; 32],
+    #[zeroize(skip)]
     address: Pubkey,
+    #[zeroize(skip)]
     program: Pubkey,
 }
 impl SelectedUpload {
@@ -378,5 +381,29 @@ mod overhead_measurement {
                 println!("status=target not yet established reservations={reservations} round={round} key_generation_and_retention_seconds={keys_seconds:.9} ledger_seconds={:.9} total_seconds={:.9}",sync_at.elapsed().as_secs_f64(),start.elapsed().as_secs_f64());
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod wiping_tests {
+    use super::*;
+    #[test]
+    fn wallet6_wiping_types() {
+        fn wipes<T: ZeroizeOnDrop>() {}
+        wipes::<CallKeys>();
+        wipes::<SelectedUpload>();
+        wipes::<crate::notes::Note>();
+        wipes::<crate::NoteOpeningV1>();
+        wipes::<crate::ViewingSecretKeyV1>();
+        wipes::<crate::spend::PreparedSpend>();
+        crate::notes::assert_hpke_wipes();
+    }
+    #[test]
+    fn wallet6_public_seed_buffer_wipe() {
+        let mut selected = test_call().select(0).unwrap();
+        assert!(selected.seed().bytes().all(|b| ALPHABET.contains(&b)));
+        // Exercise the same public Zeroize implementation used by derived Drop.
+        selected.zeroize();
+        assert_eq!(selected.seed().as_bytes(), &[0; 32]);
     }
 }

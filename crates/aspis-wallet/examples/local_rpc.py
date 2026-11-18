@@ -148,9 +148,6 @@ def dispatch(v):
         assert str(k.pubkey())==v['public']
         durable(private/('base-'+v['public']+'.key'),data,True)
         return True
-    if op=='retain_candidates':
-        durable(private/('candidates-'+v['public']+'.json'),json.dumps(dict(seeds=v['seeds'],keys=v['keys'])).encode(),True)
-        return True
     if op=='retain_plan':
         wire=json.dumps(v['instructions']).encode()
         durable(records/('recovery-'+hashlib.sha256(wire).hexdigest()+'.json'),wire)

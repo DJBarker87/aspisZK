@@ -158,6 +158,7 @@ impl keeper::RetainKeeper for RetainedKeeper<'_> {
     }
 }
 fn main() {
+    aspis_wallet::install_silent_panic_hook();
     let args: Vec<_> = std::env::args().collect();
     assert!(args.len() == 4, "usage: devnet_a2 --plan|--run PAYER_KEYPAIR NEW_KEY_DIRECTORY");
     assert!(matches!(args[1].as_str(), "--plan" | "--run"));

@@ -65,45 +65,34 @@ fn durable(path: &Path, v: &Value) {
     f.sync_all().unwrap();
 }
 fn nonce_keys(program: Pubkey, b: &mut Bridge) -> [[u8; 32]; 8] {
-    let mut secret = [0; 32];
-    getrandom::fill(&mut secret).unwrap();
+    let mut secret = zeroize::Zeroizing::new([0; 32]);
+    getrandom::fill(&mut *secret).unwrap();
     let base = Pubkey::new_from_array(
         ed25519_dalek::SigningKey::from_bytes(&secret)
             .verifying_key()
             .to_bytes(),
     );
     let alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    let mut seeds = [[0; 32]; 8];
+    let mut seeds = zeroize::Zeroizing::new([[0; 32]; 8]);
     let mut keys = [[0; 32]; 8];
     for i in 0..8 {
-        let mut draw = [0; 32];
-        getrandom::fill(&mut draw).unwrap();
-        seeds[i] = draw.map(|v| alphabet[(v & 63) as usize]);
+        let mut draw = zeroize::Zeroizing::new([0; 32]);
+        getrandom::fill(&mut *draw).unwrap();
+        seeds[i] = (*draw).map(|v| alphabet[(v & 63) as usize]);
         keys[i] =
             Pubkey::create_with_seed(&base, core::str::from_utf8(&seeds[i]).unwrap(), &program)
                 .unwrap()
                 .to_bytes();
         assert!(!keys[..i].contains(&keys[i]));
     }
-    b.retain_call(base, &secret, &seeds, &keys).unwrap();
+    b.retain(base, &secret).unwrap();
     keys
 }
-fn wallet_attempts(private: &Path, base: Pubkey) -> usize {
-    let c: Value =
-        serde_json::from_slice(&fs::read(private.join(format!("candidates-{base}.json"))).unwrap())
-            .unwrap();
-    c["keys"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|k| {
-            let mut bytes = b"aspis:state-only:attempt-reservation:v1".to_vec();
-            bytes.extend(unhex(k.as_str().unwrap()));
-            private
-                .join("device-ledger")
-                .join(format!("{}.burn", hex(&Sha256::digest(bytes))))
-                .exists()
-        })
+// Count new durable reservations, without retaining candidate seeds or ordering.
+fn reservation_count(private: &Path) -> usize {
+    fs::read_dir(private.join("device-ledger")).unwrap()
+        .filter_map(Result::ok)
+        .filter(|e| e.path().extension().is_some_and(|s| s == "burn"))
         .count()
 }
 // Hold the three other fv_slot locks across each complete pair. This prevents
@@ -200,6 +189,7 @@ fn keeper_leaves(private: &Path, spend: usize, leaves: &mut [Vec<Digest>]) {
     }
 }
 fn main() {
+    aspis_wallet::install_silent_panic_hook();
     let args: Vec<_> = std::env::args().collect();
     let root = Path::new(&args[1]);
     let private = root.join("private");
@@ -439,12 +429,13 @@ fn main() {
                 [true, false]
             } {
                 if is_wallet {
+                    let reservations_before = reservation_count(&private);
                     let c = cpu_ticks();
                     let start = Instant::now();
                     let artifact = prepared.prove(&ledger, upload, &mut b).unwrap();
                     let wall = start.elapsed().as_secs_f64();
                     let ticks = cpu_ticks() - c;
-                    let attempts = wallet_attempts(&private, artifact.upload().base());
+                    let attempts = reservation_count(&private) - reservations_before;
                     assert!((1..=8).contains(&attempts));
                     wallet = Some(
                         json!({"wall_seconds":wall,"process_cpu_ticks":ticks,"attempts":attempts}),

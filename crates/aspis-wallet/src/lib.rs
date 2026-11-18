@@ -5,6 +5,8 @@
 //! at-rest storage, compromised devices and device side channels are out of scope.
 #![forbid(unsafe_code)]
 
+pub mod quiet;
+pub use quiet::install_silent_panic_hook;
 pub mod envelope;
 pub use envelope::*;
 // This module explicitly implements the one-transaction carrier; no legacy
@@ -31,6 +33,7 @@ pub enum Error {
     InvalidBinding,
     InvalidPublication,
     ReproofLimit,
+    ProverCallBudgetExceeded,
     SessionAllowance,
     OutputLaneUnprovisioned,
     UnsupportedPinnedBroadcast,
@@ -55,3 +58,13 @@ pub fn broadcast_supported() -> Result<(), Error> {
 
 #[cfg(test)]
 mod pinned_conflicts;
+
+/// Maximum library prover entry calls authorized for one payment session.
+pub const MAX_PROVER_CALLS_PER_PAYMENT_SESSION: u32 = 2;
+pub(crate) fn validate_call_budget(calls: u32) -> Result<(), Error> {
+    if calls > MAX_PROVER_CALLS_PER_PAYMENT_SESSION {
+        return Err(Error::ProverCallBudgetExceeded);
+    }
+    if calls == 0 { return Err(Error::ReproofLimit); }
+    Ok(())
+}

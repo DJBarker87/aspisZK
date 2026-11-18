@@ -30,6 +30,7 @@ impl PaymentSession {
         allowance: u64,
         calls: u32,
     ) -> Result<Self, Error> {
+        crate::validate_call_budget(calls)?;
         if allowance == 0 || calls == 0 || prepared.calls() != 0 {
             return Err(Error::InvalidBinding);
         }
@@ -72,6 +73,7 @@ impl SessionBudget {
         allowance: u64,
         calls: u32,
     ) -> Result<Self, Error> {
+        crate::validate_call_budget(calls)?;
         if allowance == 0 || calls == 0 {
             return Err(Error::InvalidBinding);
         }

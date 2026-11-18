@@ -105,17 +105,6 @@ fn status(v: &Value) -> Result<Finalized, Error> {
     }
 }
 impl RetainBase for Bridge {
-    fn retain_call(
-        &mut self,
-        public: Pubkey,
-        secret: &[u8; 32],
-        seeds: &[[u8; 32]; 8],
-        keys: &[[u8; 32]; 8],
-    ) -> Result<(), Error> {
-        self.retain(public, secret)?;
-        self.call(json!({"op":"retain_candidates","public":public.to_string(),"seeds":seeds.iter().map(|s|hex(s)).collect::<Vec<_>>(),"keys":keys.iter().map(|s|hex(s)).collect::<Vec<_>>()}))?;
-        Ok(())
-    }
     fn retain(&mut self, public: Pubkey, secret: &[u8; 32]) -> Result<(), Error> {
         self.call(json!({"op":"retain","public":public.to_string(),"secret":hex(secret)}))?;
         Ok(())

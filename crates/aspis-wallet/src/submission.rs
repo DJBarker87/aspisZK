@@ -616,6 +616,19 @@ mod tests {
             mock,
         )
     }
+    #[test]
+    fn wallet6_session_call_cap() {
+        let (artifact, _, _, _, mut rpc) = fixture();
+        let payer = Pubkey::new_from_array([14;32]);
+        assert!(matches!(crate::session::SessionBudget::approve(&mut rpc, *artifact.request(), payer, 100, 3), Err(Error::ProverCallBudgetExceeded)));
+        for calls in [1, 2, 3] {
+            let prepared = crate::spend::entry_failure_tests::redemption_budget(1, 1, 0, 2).unwrap();
+            let result = crate::session::PaymentSession::approve(&mut rpc, prepared, payer, 100, calls);
+            if calls == 3 { assert!(matches!(result, Err(Error::ProverCallBudgetExceeded))); }
+            else { assert!(result.is_ok()); }
+        }
+        assert_eq!(rpc.approvals, 2);
+    }
     use crate::NoteOpeningV1;
     fn run(
         mock: &mut Mock,

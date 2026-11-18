@@ -157,6 +157,7 @@ fn salt_with(
 /// these *direct OS bytes* before calling its infallible RNG API. No PRNG,
 /// entropy expansion or failure fallback. A dependency consumption change
 /// fails closed (assertion) and must be reviewed before upgrading HPKE.
+#[derive(zeroize::Zeroize, zeroize::ZeroizeOnDrop)]
 struct HpkeOsBytes {
     bytes: [u8; 32],
     used: bool,
@@ -192,9 +193,8 @@ pub fn seal_note(
     if !accepted_commitment(&commitment) {
         return Err(Error::InvalidCommitment);
     }
-    let mut bytes = [0; 32];
-    OsRandom.fill(&mut bytes)?;
-    let mut rng = HpkeOsBytes { bytes, used: false };
+    let mut rng = HpkeOsBytes { bytes: [0; 32], used: false };
+    OsRandom.fill(&mut rng.bytes)?;
     encrypt_note_v1(&mut rng, recipient, context, opening)
         .map(|bytes| bytes.to_vec())
         .map_err(|_| Error::Failed)
@@ -348,4 +348,20 @@ mod tests {
             Ok(ScanResultV1::NotForViewingKey)
         ));
     }
+}
+
+impl zeroize::Zeroize for Note {
+    fn zeroize(&mut self) {
+        use zeroize::Zeroize;
+        for limb in &mut self.nullifier_key { limb.0.zeroize(); }
+        self.opening.zeroize();
+    }
+}
+impl Drop for Note { fn drop(&mut self) { zeroize::Zeroize::zeroize(self); } }
+impl zeroize::ZeroizeOnDrop for Note {}
+
+#[cfg(test)]
+pub(crate) fn assert_hpke_wipes() {
+    fn wipes<T: zeroize::ZeroizeOnDrop>() {}
+    wipes::<HpkeOsBytes>();
 }

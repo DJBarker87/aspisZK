@@ -158,6 +158,7 @@ impl keeper::RetainKeeper for RetainedKeeper<'_> {
     }
 }
 fn main() {
+    aspis_wallet::install_silent_panic_hook();
     let args: Vec<_> = std::env::args().collect();
     let phase = &args[1];
     let root = PathBuf::from(&args[2]);
