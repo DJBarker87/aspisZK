@@ -42,9 +42,9 @@ def PageImageDecodesGoal13 : Prop :=
       ⟨laneKey,0#u64,0#u64,2#u16⟩ (1#u64) = .ok (.Ok second)
 
 theorem word_zip_self13 (xs : List U32) :
-    List.allM (fun x : U32 × U32 => Result.ok (decide (x.1.val = x.2.val))) (xs.zip xs) = .ok true := by
+    List.allM (fun x : U32 × U32 => Result.ok (decide (x.1 = x.2))) (xs.zip xs) = .ok true := by
   have diagonal : ∀ ys : List U32,
-      List.allM (fun x : U32 × U32 => Result.ok (decide (x.1.val = x.2.val)))
+      List.allM (fun x : U32 × U32 => Result.ok (decide (x.1 = x.2)))
         (ys.map (fun x => (x,x))) = .ok true := by
     intro ys
     induction ys with
@@ -83,11 +83,12 @@ theorem select_from_page13
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   have findOk : history.pool_v1_root_page_address pool (raw 1).key (0#u64) = .ok ((raw 2).key,bump) := by
     simpa [history.pool_v1_root_page_address,asRef,PageSeeds13,lift,bind_tc_eq] using find
+  simp only [Accounts13] at borrow
   have add : U16.wrapping_add (1#u16) (1#u16) = 2#u16 := by rfl
   simp [pair_forest.select_deposit_page_mode_v1,indexOne,loc1Ok,loc2Ok,page1Eq,page2Eq,
     pair_forest.FOREST_DEPOSIT_SAME_PAGE_ACCOUNT_COUNT,pair_forest.validate_lane_current_page,
     history.require_program_account,history.require_root_page_address,findOk,borrow,read,decode,retained,
-    Accounts13,eqRow,slot1Eq,add,core.cmp.impls.PartialEqShared.ne,
+    Accounts13,eqRow,slot1Eq,add,U16.size,core.cmp.impls.PartialEqShared.ne,
     core.cmp.PartialEq.ne.default,core.result.Result.Insts.CoreOpsTry.branch,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
     core.slice.cmp.PartialEqSlice.eq,aspis_core.field.M31.Insts.CoreCmpPartialEqM31,
