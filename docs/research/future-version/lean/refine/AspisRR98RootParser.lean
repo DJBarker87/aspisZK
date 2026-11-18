@@ -51,12 +51,7 @@ theorem initial_root (x : Public) (root : State) :
     List.append_assoc]
   rw [inputRoot,if_pos (by rw [List.take_append_of_le_length (by omega),
     List.take_of_length_le (by omega)])]
-  rw [show RawTranscriptFrameBytes.semanticDomain ++ ([0] ++
-    RawTranscriptFrameBytes.lengthBytes x.pubBytes.length ++ x.pubBytes ++ bytes root) =
-    (RawTranscriptFrameBytes.semanticDomain ++ [0] ++
-    RawTranscriptFrameBytes.lengthBytes x.pubBytes.length ++ x.pubBytes) ++ bytes root by
-      simp only [List.append_assoc],BinRawByteCollisionTargets.trailing_frame]
-  rfl
+  simp only [← List.append_assoc,BinRawByteCollisionTargets.trailing_frame,Option.map_some]
 
 theorem row2_root (s root : State) (pre : Bytes) :
     inputRoot (RawTranscriptFrameBytes.absorb s 2 (pre ++ bytes root)) = some (root,1) := by
@@ -76,10 +71,11 @@ theorem row30_root (s root : State) (rest : Bytes) :
       (RawTranscriptFrameBytes.lengthBytes 256 ++ bytes root ++ rest)).drop 32).take 2 =
       [0,RawTranscriptFrameBytes.label 30] := by
     simp [RawTranscriptFrameBytes.absorb,List.drop_append,bytes_length]
-  rw [show ((RawTranscriptFrameBytes.absorb s 30
+  have different : ((RawTranscriptFrameBytes.absorb s 30
       (RawTranscriptFrameBytes.lengthBytes 256 ++ bytes root ++ rest)).drop 32).take 2 ≠
       [0,RawTranscriptFrameBytes.label 2] by
-        rw [marker]; simp [RawTranscriptFrameBytes.label],if_false,if_pos marker]
+        rw [marker]; simp [RawTranscriptFrameBytes.label]
+  rw [if_neg different,if_pos marker]
   rw [← BinRawByteCollisionTargets.pred_middle,Round97.row30_existing_target]
   rfl
 
