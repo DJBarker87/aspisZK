@@ -62,7 +62,7 @@ theorem exclusive_coverage_false
       (exclusive (fun _ => [b]) (fun _ => []) u 0 (twoReads a b)) t u := by
   have noCache : ¬ Round134.cachedParent u .adversary (bytes a) := by
     simp [Round134.cachedParent]
-  simp only [twoReads,exclusive,first_test,if_neg different,if_neg noCache]
+  simp only [twoReads,exclusive,first_test,ite_eq_right different,ite_eq_right noCache]
   intro coverage
   cases coverage
 
@@ -80,8 +80,7 @@ theorem singleton_mass (a : State) :
   have generic {A : Type} [Fintype A] [DecidableEq A] (x : A) :
       mean (fun y : A => indicator (y = x)) = 1/(Fintype.card A : ℚ) := by
     simp [indicator,mean]
-  rw [generic,card]
-  norm_cast
+  simpa only [card,Nat.cast_pow,Nat.cast_ofNat] using generic a
 
 theorem reach_mass (a : State) :
     mean (fun label : State => indicator (reached a label)) = 1 - 1/(2:ℚ)^256 := by
@@ -119,16 +118,10 @@ theorem per_read_conditional_false (a b : State) (different : b ≠ a) :
     have h := (div_le_iff₀ (by linarith : (0:ℚ) < 1 - 1/(2:ℚ)^256)).mp bound
     nlinarith [sq_pos_of_pos small.1]
 
-/-- Chronological disintegration still holds for this same two-read program.
-It retains survivor weights; it supplies no conditional independence. -/
-theorem chronological_identity (a b : State) (t : Table Bytes State)
-    (score : View Bytes State (List Round134.Read × Unit) → ℚ) :
-    lazyMean (Round134.collect (twoReads a b)) t score =
-      lazyMean (Round104.stopAt 1 (Round134.collect (twoReads a b)) t) t
-        (fun r => match r.2 with
-          | .inl o => score (r.1,o)
-          | .inr (u,q) => lazyMean q u (fun s => score (r.1 ++ s.1,s.2))) :=
-  Round104.indexedPrefixDisintegration _ 1 (Round134.collect (twoReads a b)) t score
+/-- Round104's chronological law is retained verbatim. It is an exact
+weighted identity and supplies no conditional independence. -/
+theorem chronological_identity : Round104.IndexedPrefixDisintegration :=
+  Round104.indexedPrefixDisintegration
 
 #print axioms single_window
 #print axioms first_test
