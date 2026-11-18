@@ -24,7 +24,10 @@ theorem first_parent (n : Nat) (l : Nat → State) :
   | zero => exact ⟨fun a => .done a,rfl⟩
   | succ n ih =>
       obtain ⟨k,h⟩ := ih
-      simp only [nodes, Nat.mul_zero, h, bind]
+      change ∃ k, AspisV8R19.OracleProgramOps.bind (nodes (n+1) l 0)
+        (fun a => AspisV8R19.OracleProgramOps.bind (nodes (n+1) l 1)
+          (fun b => .ask (Fixed.nodeAddress a b) (fun root => .done root))) = _
+      rw [h]
       exact ⟨_,rfl⟩
 
 /-- A moved address cannot use a cached left cell, for ANY substitution D.
@@ -50,7 +53,9 @@ def labels (v : State) : Nat → State := replaceLeaf (fun _ _ => 0) 0 v
 theorem source_leaf_ne_parent (kind : Tree) (own : Leaf)
     (source : Round84.SourceLeaf kind own) (a b : State) :
     own.address ≠ Fixed.nodeAddress a b := by
-  exact Round84.frames_separate (.leaf kind own source) (.node a b) (by intro h; cases h)
+  intro h
+  have byte : (0x10 : Fin 256) = 0x12 := Option.some.inj (congrArg List.head? h)
+  exact (by decide : (0x10 : Fin 256) ≠ 0x12) byte
 
 theorem changed_parent :
     Fixed.nodeAddress (labels (fun _ => 0) 0) (labels (fun _ => 0) 1) ≠
