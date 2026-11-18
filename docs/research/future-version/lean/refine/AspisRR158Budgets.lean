@@ -25,6 +25,7 @@ theorem budget (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → 
   apply (VerifierCallBudget.firstReads_le_length _ _).trans
   rw [← run_projection,(actual input D H).1]
   simp only [firstTrack,secondTrack,Round157.firstTrack,Round157.secondTrack,track_eval,List.length_append,List.length_cons]
+  simp only [firstHistory,nextHistory] at cap0 cap1
   omega
 
 theorem samplerTotal (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
@@ -42,7 +43,7 @@ theorem samplerTotal (input : Input) (D : LiteralByteProtocol.Decoder) (H : Byte
     Nat.zero_add,Nat.reduceAdd]
 
 theorem ownerBound (input : Input) (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (j : Nat)
-    (cut : Round72.QueryCut) (s : Round105.Selection)
+    (f : Round72.QueryCut) (s : Round105.Selection)
     (hit : (Round72.cuts H (campaign input D) [] [])[j]? = some f)
     (_selected : Round110.selector (Round105.prefixOfCut f) = some s) :
     Round71.k f.beforeCalls f.beforeCalls.length s.owner.2.1 ≤ 1 := by
