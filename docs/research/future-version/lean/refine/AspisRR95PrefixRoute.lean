@@ -93,6 +93,7 @@ theorem prefix_leaf_route :
     have distinct : firstIdx l.address z.1 ≠ Round56.readOffset v j := by
       intro same
       have firstLedger := outside_ledger_at x0 pre (post ++ .outside source frame answer :: tail) s l.address value
+      dsimp only at firstLedger
       rw [← whole'] at firstLedger
       obtain ⟨m,_,coords⟩ := operational_leaf_coordinate H x0 n c sample runs code provider law nc pc adv D AspisR33.dV_aspisR33 k v atCall
       have own := (coords j t l fallback pole commit origin event).1
