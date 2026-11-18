@@ -60,15 +60,17 @@ def Safe : Expr → Prop
 
 instance safeDec (e : Expr) : Decidable (Safe e) :=
   match e with
-  | .word _ => inferInstance
-  | .lit _ => inferInstance
-  | .add a b | .sub a b | .mul a b =>
-    have : Decidable (Safe a) := safeDec a
-    have : Decidable (Safe b) := safeDec b
-    inferInstance
-  | .shl a _ =>
-    have : Decidable (Safe a) := safeDec a
-    inferInstance
+  | .word _ => isTrue True.intro
+  | .lit _ => isTrue True.intro
+  | .add a b | .sub a b | .mul a b => by
+    haveI : Decidable (Safe a) := safeDec a
+    haveI : Decidable (Safe b) := safeDec b
+    unfold Safe
+    infer_instance
+  | .shl a _ => by
+    haveI : Decidable (Safe a) := safeDec a
+    unfold Safe
+    infer_instance
 
 theorem interval (e : Expr) (xs : Nat → U32) (hc : ∀ i, Canon (xs i)) :
     lo e ≤ evalN xs e ∧ evalN xs e ≤ hi e := by
