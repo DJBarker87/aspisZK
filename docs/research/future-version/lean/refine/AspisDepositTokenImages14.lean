@@ -28,16 +28,20 @@ theorem zero_scan14 (bytes : Slice U8) (zero : ∀ b ∈ bytes.val, b = 0#u8)
   · rw [if_pos hi]
     have idx : i.val < bytes.val.length := by simpa only [UScalar.lt_equiv,Slice.len_val] using hi
     have read : Slice.index_usize bytes i = .ok (0#u8) := by
-      simp only [Slice.index_usize,idx,↓reduceDIte]
-      congr 1
-      exact zero _ (List.getElem_mem idx)
+      simp only [Slice.index_usize,Slice.getElem?_Usize_eq,List.getElem?_eq_getElem idx,
+        zero _ (List.getElem_mem idx)]
     rw [read]
-    simp only [bind_ok,lift,ne_eq,decide_eq_false_iff_not,not_true_eq_false,decide_false]
+    simp only [bind_ok,lift]
+    have bb : (0#u8 != 0#u8) = false := by decide
+    rw [bb]
     have next : (Usize.wrapping_add i (1#usize)).val = i.val + 1 := by
       rw [Usize.wrapping_add_val_eq]
       apply Nat.mod_eq_of_lt
       have width := bytes.property
-      scalar_tac
+      have maxb : Usize.max < UScalar.size .Usize := by
+        cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.max,Usize.numBits,*]
+      simp only [UScalar.ofNatCore_val_eq]
+      omega
     change vault.require_zero_loop bytes false (Usize.wrapping_add i (1#usize)) = .ok false
     exact zero_scan14 bytes zero _ (by rw [next]; omega)
   · simp [hi]
@@ -45,8 +49,12 @@ termination_by bytes.val.length - i.val
 decreasing_by
   have width := bytes.property
   simp_wf
-  rw [Usize.wrapping_add_val_eq,Nat.mod_eq_of_lt (by scalar_tac)]
+  have idx : i.val < bytes.val.length := by simpa only [UScalar.lt_equiv,Slice.len_val] using hi
+  have maxb : Usize.max < UScalar.size .Usize := by
+    cases System.Platform.numBits_eq <;> simp [UScalar.size,Usize.max,Usize.numBits,*]
+  rw [Usize.wrapping_add_val_eq]
   simp only [UScalar.ofNatCore_val_eq]
+  rw [Nat.mod_eq_of_lt (by omega)]
   omega
 
 theorem zero_slice14 (n : Nat) (h : n ≤ Usize.max) :
