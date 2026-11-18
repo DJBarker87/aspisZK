@@ -7598,3 +7598,18 @@ Round 112 ONE deliverable: the CAMPAIGN SUM, closing obligation 9.
 - Result: Pr[accepted reused ∧ off the charged events] ≤ (Q_H + Q_S + 1)·C(264k,22)/C(262144,22).
 - Record the value at k = 1 symbolically, with no numeral reduction.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 112, and the campaign sum in three steps (zk-11, 18 November 2026)
+
+Accepted as an honest incomplete attempt; records only. The audit locates the mismatch exactly. Round 111's E_i lacks the premises of round 102's ChainScannerEvent:
+- all-eight initial squeeze absence;
+- full chain receipts;
+- the total-read budget;
+- no Coll.
+Round 104 also disintegrates at CHRONOLOGICAL indices, while the family coordinate is a PAID index. A bound on mass therefore cannot simply be read off E_i.
+Plan, one step per round:
+- Round 113: E'_j := Eligible'(prefix at chronological j) ∧ paid-or-final(j) ∧ ChainScannerEvent(chain at j). The accepted event off the charged events is ⊆ ∪_j E'_j. Round 111's conclusion already carries all-eight freshness, the budget and no-Coll for accepted witnesses, so this is an inclusion with no new premise.
+- Round 114: the per-index conditional bound E[1{E'_j}] ≤ E[1{Eligible'(j) ∧ paid-or-final(j)}]·kernel, by round 104's chronological disintegration plus round 102's earliestQ22_coverage at the prefix.
+- Round 115: the sum. Σ_j E[1{Eligible'(j) ∧ paid-or-final(j)}] ≤ Q_H + Q_S + 1, since pointwise at most that many indices are paid or final (round 75). Hence Pr[A] ≤ (Q_H + Q_S + 1)·kernel. The uniform k must bound Round71.k for every selected owner; under InstancePerCall that is k = 1. State it as a hypothesis "∀ owner, Round71.k ≤ k", or derive it.
+Round 113 ONE deliverable: E'_j and the inclusion.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
