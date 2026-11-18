@@ -53,8 +53,7 @@ theorem salt_fields (a n b m s t : State) (tag other : Fin 256)
     a = b ∧ n = m ∧ tag = other ∧ i = j ∧ s = t := by
   have body : bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s =
       bytes b ++ bytes m ++ [other] ++ Round121.le32 j ++ bytes t := by
-    apply List.append_cancel_left (as := Round121.ascii "aspis:state-only:private-leaf-salt:v1")
-    simpa only [Round121.saltFrame,List.append_assoc] using h
+    apply List.append_cancel_left (by simpa only [Round121.saltFrame,List.append_assoc] using h)
   have ab := congrArg (fun l : Bytes => l.take 32) body
   have nm := congrArg (fun l : Bytes => (l.drop 32).take 32) body
   have tags := congrArg (fun l : Bytes => (l.drop 64).head?) body
@@ -78,7 +77,7 @@ theorem salt_index_injective (a n s : State) (tag : Fin 256) :
 /-- Salt domain 6 has the exact production total width 138. -/
 theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32)) :
     Round84.Frame x .tagged (Round121.saltFrame a n tag i s) := by
-  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by rfl
+  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by decide
   simp only [Round121.saltFrame,domain,List.append_assoc]
   change Round84.Frame x .tagged (Round84.privateTag 6 ++
     (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s))
@@ -89,7 +88,7 @@ theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32))
 theorem salt_other_tag (a n s : State) (tag : Fin 256) (i : Fin (2^32))
     (k : Fin 8) (tail : Bytes) (different : k ≠ 6) :
     Round121.saltFrame a n tag i s ≠ Round84.privateTag k ++ tail := by
-  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by rfl
+  have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by decide
   simpa only [Round121.saltFrame,domain,List.append_assoc] using
     Round84.private_tags_separate 6 k (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s) tail (Ne.symm different)
 
