@@ -17,10 +17,13 @@ attribute [local irreducible] frontierImage frontierAt digestEncoderBytes
     (bytes : Array U8 688#usize) :
     IncrementalMerkleTreeV1.encode_with_empty_roots_loop.body iter bytes =
       aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1_loop.body iter bytes := by
+  have mul (j : Usize) : Usize.wrapping_mul j (32#usize) = Usize.wrapping_mul (32#usize) j := by
+    apply UScalar.eq_of_val_eq
+    simp only [Usize.wrapping_mul_val_eq,Nat.mul_comm]
   unfold IncrementalMerkleTreeV1.encode_with_empty_roots_loop.body
     aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1_loop.body
     POOL_V1_TREE_STATE_HEADER_BYTES
-  rfl
+  simp only [mul]
 
  theorem tree_frontier_loop3
     (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter Digest12))
@@ -42,7 +45,7 @@ attribute [local irreducible] frontierImage frontierAt digestEncoderBytes
     (state : Frontier12) (i : Usize) (hi : i.val < 20)
     (canonical : CanonicalWords11 (frontierAt a ⟨i.val,hi⟩)) :
     decode_tree_image_unvalidated_loop.body (Array.to_slice (frontierImage a bytes)) state true i =
-      .ok (.cont (Array.set state i (frontierAt a ⟨i.val,hi⟩),true,Usize.wrapping_add i (1#usize))) := by
+      .ok (.cont (Aeneas.Std.Array.set state i (frontierAt a ⟨i.val,hi⟩),true,Usize.wrapping_add i (1#usize))) := by
   have hlt : i < aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH := by
     unfold aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
     scalar_tac
@@ -50,7 +53,7 @@ attribute [local irreducible] frontierImage frontierAt digestEncoderBytes
     apply UScalar.eq_of_val_eq
     simp only [Usize.wrapping_mul_val_eq,Nat.mul_comm]
   have update : Array.update state i (frontierAt a ⟨i.val,hi⟩) =
-      .ok (Array.set state i (frontierAt a ⟨i.val,hi⟩)) := by
+      .ok (Aeneas.Std.Array.set state i (frontierAt a ⟨i.val,hi⟩)) := by
     simp [Array.update,hi]
     rfl
   unfold decode_tree_image_unvalidated_loop.body POOL_V1_TREE_STATE_HEADER_BYTES
@@ -76,7 +79,7 @@ attribute [local irreducible] frontierImage frontierAt digestEncoderBytes
     rw [tree_frontier_step3 a bytes state i small node,bind_ok]
     dsimp only
     change decode_tree_image_unvalidated_loop (Array.to_slice (frontierImage a bytes))
-      (Array.set state i (frontierAt a ⟨i.val,small⟩)) true (Usize.wrapping_add i (1#usize)) = _
+      (Aeneas.Std.Array.set state i (frontierAt a ⟨i.val,small⟩)) true (Usize.wrapping_add i (1#usize)) = _
     apply tree_frontier_suffix3 a bytes canonical _ _ (by omega)
     intro j hj
     by_cases same : i.val = j.val
