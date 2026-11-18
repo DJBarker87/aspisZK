@@ -57,7 +57,7 @@ open aspis_statement.pool_v1.incremental_merkle
   simp only [hcap,show ¬(0#u64) = 1048576#u64 from by decide,ite_false,zero_carry3,
     bind_ok,lift,show U64.wrapping_add (0#u64) (1#u64) = 1#u64 from rfl]
   simp only [UScalar.ofNatCore]
-  dsimp only
+  simp only [Prod.casesOn]
   unfold aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
   simp only [show ¬(0#usize) = 20#usize from by decide,ite_false,hu,bind_ok,
     aspis_core.field.M31.ZERO,hr,loc]
