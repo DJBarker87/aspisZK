@@ -205,6 +205,100 @@ theorem seedGuess_bound {a c : Nat} {O : Type} (binding nonce : Fin a → State)
     _ ≤ (Q_H+Q_S : ℚ) * (16*S_h) := mul_le_mul hb ha (by positivity) (by positivity)
     _ = _ := by push_cast; ring
 
+/-- Real stopping-game bad mass; the byte oracle is shared by all actors. -/
+def SeedGuessReal {a c : Nat} {O : Type} (binding nonce : Fin a → State)
+    (owner : Fin c → Fin a) (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
+    (p : Program (Sum (Fin c) Bytes) State O) : ℚ :=
+  mean (fun seed : Fin a → State =>
+    let address := fun i => Round121.saltFrame (binding (owner i)) (nonce (owner i))
+      (tag i) (index i) (seed (owner i))
+    lazyMean (lower (physical address) (stopped (GuessQuery address) p))
+      (fun _ => none) (fun r => if r.2 = none then 1 else 0))
+
+/-- Transfer of the bad mass uses the proved stopping law, not an assumption
+that a good transcript leaves a posterior-uniform seed. -/
+theorem seedGuess_real_eq_ideal {a c : Nat} {O : Type} (x : Public)
+    (binding nonce : Fin a → State) (owner : Fin c → Fin a)
+    (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
+    (inventory : CoordinateInventory owner tag index) (reserved : Function.Injective nonce)
+    (otherReads : List Bytes) (frames : OtherHonestFrames x otherReads)
+    (p : Program (Sum (Fin c) Bytes) State O) :
+    SeedGuessReal binding nonce owner tag index p = SeedGuessIdeal binding nonce owner tag index p := by
+  unfold SeedGuessReal SeedGuessIdeal
+  apply mean_congr
+  intro seed
+  dsimp only
+  rw [identical_until_seedGuess _ otherReads
+    (salt_inputs_distinct x binding nonce seed owner tag index inventory reserved otherReads frames)]
+  simp only [lowerView]
+  rw [stopping_law]
+  apply Round102.lazyMean_eval_congr
+  intro H
+  simp only [stoppedView_bad_iff]
+
+theorem real_seedGuess_bound {a c : Nat} {O : Type} (x : Public)
+    (binding nonce : Fin a → State) (owner : Fin c → Fin a)
+    (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
+    (inventory : CoordinateInventory owner tag index) (reserved : Function.Injective nonce)
+    (otherReads : List Bytes) (frames : OtherHonestFrames x otherReads)
+    (p : Program (Sum (Fin c) Bytes) State O) (Q_H Q_S S_h : Nat)
+    (budget : CandidateBudget p (Q_H+Q_S)) (attempts : a ≤ 16*S_h) :
+    SeedGuessReal binding nonce owner tag index p ≤
+      ((Q_H+Q_S : Nat) : ℚ)*16*S_h/(2:ℚ)^256 := by
+  rw [seedGuess_real_eq_ideal x binding nonce owner tag index inventory reserved otherReads frames]
+  exact seedGuess_bound binding nonce owner tag index p Q_H Q_S S_h budget attempts
+
+/-- Named remaining source attachment: the source program must be the
+seed-blind logical program lowered at the audited byte frames. This is a
+program equality, not an independence or probability-law conclusion. -/
+def SeedBlindCode {a c : Nat} {O : Type}
+    (code : (Fin a → State) → Program Bytes State O)
+    (binding nonce : Fin a → State) (owner : Fin c → Fin a)
+    (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
+    (p : Program (Sum (Fin c) Bytes) State O) : Prop :=
+  ∀ seed, code seed = lower (physical (fun i => Round121.saltFrame (binding (owner i))
+    (nonce (owner i)) (tag i) (index i) (seed (owner i)))) p
+
+theorem seed_blind_satisfier {a c : Nat} {O : Type}
+    (binding nonce : Fin a → State) (owner : Fin c → Fin a)
+    (tag : Fin c → Fin 256) (index : Fin c → Fin (2^32))
+    (p : Program (Sum (Fin c) Bytes) State O) :
+    SeedBlindCode (fun seed => lower (physical (fun i => Round121.saltFrame
+      (binding (owner i)) (nonce (owner i)) (tag i) (index i) (seed (owner i)))) p)
+      binding nonce owner tag index p := by
+  intro seed; rfl
+
+/-- Returning a secret seed directly is outside the permitted source shape. -/
+theorem seed_blind_violator :
+    ¬ SeedBlindCode (fun seed : Fin 1 → State => .done (seed 0))
+      (fun _ => fun _ => 0) (fun _ => fun _ => 0)
+      (fun i : Fin 0 => Fin.elim0 i) (fun _ => 0) (fun _ => 0)
+      (.done (fun _ => 0)) := by
+  intro h
+  have bad := h (fun _ _ => 1)
+  have eq : (fun _ : Fin 32 => (1 : Fin 256)) = (fun _ => 0) := Program.done.inj bad
+  have point := congrArg (fun s => (s 0).val) eq
+  norm_num at point
+
+theorem candidate_budget_satisfier {c : Nat} {O : Type} (o : O) (Q : Nat) :
+    CandidateBudget (.done o : Program (Sum (Fin c) Bytes) State O) Q := by
+  intro H
+  simp [eval,candidates]
+
+theorem candidate_budget_violator (a n s : State) (tag : Fin 256) (i : Fin (2^32)) :
+    ¬ CandidateBudget (.ask (.inr (Round121.saltFrame a n tag i s))
+      (fun _ => .done ()) : Program (Sum (Fin 0) Bytes) State Unit) 0 := by
+  intro h
+  have bad := h (fun _ _ => 0)
+  have shape : SaltShaped (Round121.saltFrame a n tag i s) := ⟨a,n,s,tag,i,rfl⟩
+  simpa [eval,candidates,shape] using bad
+
+#print axioms seedGuess_real_eq_ideal
+#print axioms real_seedGuess_bound
+#print axioms seed_blind_satisfier
+#print axioms seed_blind_violator
+#print axioms candidate_budget_satisfier
+#print axioms candidate_budget_violator
 #print axioms salt_suffix
 #print axioms mean_coordinate
 #print axioms uniform_seed_guess

@@ -78,7 +78,10 @@ theorem salt_index_injective (a n s : State) (tag : Fin 256) :
 theorem salt_frame (x : Public) (a n s : State) (tag : Fin 256) (i : Fin (2^32)) :
     Round84.Frame x .tagged (Round121.saltFrame a n tag i s) := by
   have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by
-    norm_num [Round121.ascii,Round84.privateTag]
+    unfold Round121.ascii
+    rw [String.toUTF8_eq_toByteArray,← String.utf8Encode_toList]
+    norm_num [Round84.privateTag,List.utf8Encode,String.utf8EncodeChar,
+      List.toByteArray,ByteArray.toList]
   simp only [Round121.saltFrame,domain,List.append_assoc]
   change Round84.Frame x .tagged (Round84.privateTag 6 ++
     (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s))
@@ -90,7 +93,10 @@ theorem salt_other_tag (a n s : State) (tag : Fin 256) (i : Fin (2^32))
     (k : Fin 8) (tail : Bytes) (different : k ≠ 6) :
     Round121.saltFrame a n tag i s ≠ Round84.privateTag k ++ tail := by
   have domain : Round121.ascii "aspis:state-only:private-leaf-salt:v1" = Round84.privateTag 6 := by
-    norm_num [Round121.ascii,Round84.privateTag]
+    unfold Round121.ascii
+    rw [String.toUTF8_eq_toByteArray,← String.utf8Encode_toList]
+    norm_num [Round84.privateTag,List.utf8Encode,String.utf8EncodeChar,
+      List.toByteArray,ByteArray.toList]
   simpa only [Round121.saltFrame,domain,List.append_assoc] using
     Round84.private_tags_separate 6 k (bytes a ++ bytes n ++ [tag] ++ Round121.le32 i ++ bytes s) tail (Ne.symm different)
 
@@ -177,7 +183,7 @@ theorem other_frames_violator (x : Public) (a n s : State)
     (tag : Fin 256) (i : Fin (2^32)) :
     ¬ OtherHonestFrames x [Round121.saltFrame a n tag i s] := by
   intro h
-  rcases h _ (by simp) with ⟨k,ne,frame⟩ | ⟨k,tail,ne,eq⟩
+  rcases h (Round121.saltFrame a n tag i s) (by simp) with ⟨k,ne,frame⟩ | ⟨k,tail,ne,eq⟩
   · exact Round84.frames_separate (salt_frame x a n s tag i) frame (Ne.symm ne) rfl
   · exact salt_other_tag a n s tag i k tail ne eq
 
@@ -201,6 +207,7 @@ theorem nonce_attachment_violator (x : Public) (l : Leaf) (s : State) :
       (fun _ => Round56.hidden x l) (fun _ => l.instanceId) := by
   intro h
   have bad := (h.2 0).2.2
+  change l.instanceId.attempt = l.instanceId.attempt+1 at bad
   omega
 
 #print axioms other_frames_violator
