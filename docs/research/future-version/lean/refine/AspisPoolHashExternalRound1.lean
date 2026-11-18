@@ -27,7 +27,7 @@ def RoundInv (n : Usize) (s : Range × State) : Prop :=
     step
     rename_i next
     have hend' : next.end = 16#usize := r_post1.trans hend
-    simp only [hend] at r_post
+    try simp only [hend] at r_post
     by_cases hlt : range.start.val < 16
     · simp only [show range.start.val < (16#usize).val by simpa using hlt,
         ↓reduceIte] at r_post
@@ -49,7 +49,6 @@ theorem external_round (constants state : State)
         { start := 0#usize, «end» := 16#usize } state constants
       aspis_statement.poseidon2.external_linear_lazy s) ⦃ CanonicalWords11 ⦄ := by
   step*
-  assumption
 
 #print axioms external_sboxes
 #print axioms external_round
