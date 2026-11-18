@@ -448,3 +448,44 @@ Arithmetic failures 01–02 were broad-list simplification/implicit reduction an
 Status: target not yet established.
 
 Round-3 landing review: `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `66c570d4782` against `80bfb5ebc9dd94374ea96a27100d1c7fc2ff57c6` exited **0**. [LANDING.json](BORROW-FIX-ROUND3-20261118-evidence/LANDING.json) retains exact revisions, script hash, wall time and output: five of five exact committed Lean sources have clean X21 receipts; no unsound constructs, raised limits, oversized blobs or attribution. The only modified existing path is this requested append-only record. Subsequent changes only add this landing result and remove numbered-appendix trailing whitespace; no Lean or dependency source changed, so no compile was repeated. `git diff --check` is clean after the appendix formatting correction.
+
+## Lead review of round 3: arithmetic repaired, stack height is a compiled STOP, and what follows for the architecture (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 5/5 clean in X21. Statements read by the lead: amountEffectAt, stackHeightAt, ReachedInvocation,
+equal_arguments_outcomes3, rules_top_success_stop3, height_pure_link_stop3.
+Established:
+- amountEffectAt is installed as an occurrence-scoped re-encoding of SPL-LEGACY-EXEC21 (success and effect at one reached
+  call, between its own pre and post). Two successful one-unit transfers with the SAME instruction and account infos
+  and balances 3, 2, 1 satisfy it; the old poolArithmetic16 is refuted on the same situation.
+- The audit's shape H is now COMPILED, not only read: rules_top_success_stop3 shows Rules10 at one nested Pool node
+  together with one successful top-level processor call is contradictory. The precautionary suspension of STATE-RAW F7
+  and of the VAULT-CONS non-Pool arithmetic is CONFIRMED (RawRules16 was read, not separately compiled).
+- stackHeightAt is installed, and one tree with a successful outer call and a rejected nested child satisfies it.
+The STOP, and the lead's reading of it. height_pure_link_stop3: if the observed height at two occurrences is tied to the
+emitted runtime_stack_height_v1, the two heights are equal. The emitted function has no argument, so in one Lean
+theorem it has one value. equal_arguments_outcomes3 is the same fact for invoke: one argument tuple has one outcome.
+This is not special to stack height. It is the common root of all five audit shapes: the emission is a pure model of
+ONE execution in ONE environment. Clock, stack height, borrows, CPI results and copies are all environment readings,
+and one Lean theorem can hold only one interpretation of them. Every defect found since 17 November came from
+instantiating that single interpretation at two executions.
+Consequence for how the fund-safety results must be built (the lead's proposal; the owner is being told, see below):
+- Layer 1, per execution. Theorems about the emitted handler for ONE execution of the Pool program (one top-level
+  instruction, or one nested attempt), with the external contracts taken once, in that execution's environment.
+  Their conclusion is a PHYSICAL statement about that execution's own pre and post (for example: this occurrence's
+  amount effect; this nested attempt is rejected and changes nothing).
+- Layer 2, sequences. Theorems over a list of occurrences whose premises are ONLY physical occurrence statements
+  (the ...At contracts of rounds 1 and 3, threading, entry clauses) and which mention no emitted external function.
+  Solvency, no-double-spend and configuration are Layer 2 statements.
+- The join. That each real execution, in its own environment, is an instance of the emitted code is used once per
+  execution to turn a Layer 1 conclusion into a Layer 2 premise. It cannot be one Lean term, because Lean has one
+  interpretation of the externals. It is the adopted compiler / translation / runtime class applied per execution,
+  and it must be WRITTEN as a named statement of the trust boundary, not left implicit. The Emitted...At links of
+  rounds 2 and 3 are that join; they may be instantiated at ONE occurrence per theorem and never at two.
+What this changes in the claim, plainly: a sequence result would no longer be a single Lean theorem from contract
+hypotheses about the emitted code. It would be a Layer 2 theorem, a Layer 1 theorem, and the per-execution statement
+joining them. The earlier single-theorem form was not stronger: its hypotheses were contradictory for real
+sequences. The alternative is a translation in which the externals take an explicit environment argument, which
+means a translator change, a re-extraction and a re-keying of every proof.
+The lead proceeds with what both routes need: the Layer 2 form of VAULT-CONS, with its joint real-shaped satisfier
+first. No suspension is lifted by this round.
+Status: target not yet established.
