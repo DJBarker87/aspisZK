@@ -7826,3 +7826,27 @@ Proof idea, by re-randomisation. Resampling v while carrying the parent-query in
 This is the same fact the privacy lead's hidden-operand hit term needs, so I am raising it with them so that it is proved ONCE.
 Round 127 ONE deliverable: state HiddenHistoryTransport precisely, generic in the hidden value and the set of reads depending on it, with a satisfier and a counterexample showing why parent freshness is needed. Prove it by the re-randomisation coupling, then instantiate it for hidden honest labels (parents are honest node reads at fresh inputs, by SaltInputsDistinct-style distinctness for node inputs; check whether the existing results suffice). If the privacy lead already has an equivalent lemma, cite it instead of duplicating it.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 127 (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. As I stated it, the generic claim with freshness alone is FALSE for an arbitrary Program: the hidden value can steer CONTROL, for example whether one or two fresh parent answers are published. The joint mass is 1/2 against a product mass of 1/4, with exact read coverage and the adversary's own answers kept on the baseline. That is the missing hypothesis, not a problem with the client.
+Corrected generic statement. Add CONTROL-OBLIVIOUSNESS: the program's control flow, meaning which reads it makes and what it publishes, apart from substituting v into D's inputs and D's answers, is the SAME for every value of v. Formally: there is a v-indexed family of programs related by a substitution that (a) replaces v only inside the input bytes of D-reads and (b) maps D's answers bijectively. Equivalently, the program is a fixed schedule whose branch decisions never depend on v or on D's answers.
+The fixed-tree builder satisfies this. The tree shape and leaf positions are fixed by source heights (round 89), so the honest prover never branches on a label value. Labels only enter parent inputs, and the root is published whatever its value.
+Round 128 ONE deliverable:
+- the generic HiddenHistoryTransport WITH control-obliviousness as a stated hypothesis, with round 127's counterexample as the violator and a nonempty satisfier;
+- proof by the re-randomisation coupling;
+- control-obliviousness proved for the fixed-height honest tree build (round 89 heights, round 84 frames);
+- the leaf-label instance.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 128 (zk-11, 18 November 2026)
+
+Accepted as substantial partial. 6/6 clean in X20; 20 axiom audits. Proved:
+- the GENERIC re-randomisation coupling, i.e. HiddenHistoryTransport with control-obliviousness. Round 127's control violator and a nonempty satisfier are compiled;
+- fixed-height tree control: the honest build is control-oblivious;
+- a CONDITIONAL sampled leaf/root instance.
+Remaining:
+(a) the two-run full-cache COVERAGE, kept as a hypothesis: every address the statement treats as determined is read, in both coupled runs;
+(b) the ATTACHMENT to the concrete honest history in the actual game (the calls and their cached reads).
+Round 129 ONE deliverable: discharge (a) for the honest tree build, where every leaf and parent address of a completed build is read in that call (round 86 / 89 completed-build validity), and do (b) using the existing operational attachments (invoke/track, round 57 occurrence stream, rounds 95 and 123). Then compose epsilon12 = DuplicateHonestLeaf + both MissingLabelSHA2 arms (rounds 125-126 kernels, now under transport) + Pr[SeedGuess]. That closes obligation 12 if it compiles; otherwise, stop after (a) and (b).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
