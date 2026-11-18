@@ -193,6 +193,57 @@ def RequestCodecGoal12 : Prop :=
       pair_forest.decode_pair_forest_deposit_instruction_v1 bytes = .ok (.Ok request) ∧
       request.owner_key = owner ∧ request.salt = salt ∧ request.amount = amount
 
+/-- Remaining pure location arithmetic used by selection and append. -/
+def RootLocationGoal12 : Prop :=
+  ∀ sequence : U64, ∃ location,
+    aspis_statement.pool_v1.root_history.root_history_location sequence = .ok location ∧
+    location.page_number.val = sequence.val / 256 ∧ location.slot.val = sequence.val % 256
+
+/-- SDK-bearing parser target, excluded from the closed arithmetic inventory.
+It has plain byte/value parameters and is explicitly relative to the Pubkey
+row, even though the absent-authority instance never constructs a Pubkey. -/
+def MintParserRowGoal12 : Prop :=
+  AspisContracts.SdkTypeModels.poolPubkeyBytes →
+  ∀ decimals : U8,
+    let bytes := Array.make 82#usize
+      (List.replicate 44 (0#u8) ++ [decimals,1#u8] ++ List.replicate 36 (0#u8))
+    vault.parse_legacy_mint_v1 (Array.to_slice bytes) = .ok (.Ok ⟨0#u64,decimals⟩)
+
+/-- Exact 165-byte non-native, no-delegate, no-close-authority image.
+Pubkey construction is an opaque SDK operation, so this is a row-relative
+parser target and is NOT a closed arithmetic fact. -/
+def TokenParserRowGoal12 : Prop :=
+  AspisContracts.SdkTypeModels.poolPubkeyBytes →
+  ∀ (mint authority : Array U8 32#usize) (amount : U64),
+    let bytes := Array.make 165#usize
+      (mint.val ++ authority.val ++ (core.num.U64.to_le_bytes amount).val ++
+        List.replicate 36 (0#u8) ++ [1#u8] ++ List.replicate 56 (0#u8)) (by
+          simp only [mint.length_eq,authority.length_eq,Array.length_eq,List.length_append,
+            List.length_replicate,List.length_cons,List.length_nil,UScalar.ofNatCore_val_eq])
+    ∃ m a,
+      solana_pubkey.Pubkey.new_from_array mint = .ok m ∧
+      solana_pubkey.Pubkey.new_from_array authority = .ok a ∧
+      vault.parse_legacy_token_account_v1 (Array.to_slice bytes) =
+        .ok (.Ok ⟨m,a,amount,false,false,0#u64,false⟩)
+
+/-- SDK-bearing root-page codec target, excluded from closed arithmetic.
+The prefix bytes and both digest encodings remain emitted result terms. -/
+def PageCodecRowGoal12 : Prop :=
+  AspisContracts.SdkTypeModels.poolPubkeyBytes →
+  AspisContracts.SdkTypeModels.poolPubkeyEq →
+  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
+  ∀ (laneBytes : Array U8 32#usize) (first second : Digest12),
+    CanonicalWords11 first → CanonicalWords11 second →
+    ∃ key prefix,
+      solana_pubkey.Pubkey.new_from_array laneBytes = .ok key ∧
+      history.new_root_page_prefix_two_v1 key (0#u64) (0#u64) first second = .ok prefix ∧
+      ∃ bytes : Array U8 8256#usize,
+        bytes.val = prefix.val ++ List.replicate 8128 (0#u8) ∧
+        history.validate_root_page_bytes (Array.to_slice bytes) key (0#u64) =
+          .ok (.Ok ⟨key,0#u64,0#u64,2#u16⟩) ∧
+        history.read_retained_root (Array.to_slice bytes) ⟨key,0#u64,0#u64,2#u16⟩ (1#u64) =
+          .ok (.Ok second)
+
 /-- Trivial statement audit only; no success proposition is discharged. -/
 theorem goal_statement_audit12 :
     PermutationGoal12 = PermutationSuccessGoal11 ∧
@@ -209,8 +260,12 @@ theorem goal_statement_audit12 :
     (RootAppendBytesGoal12 → RootAppendBytesGoal12) ∧
     (MasterCodecGoal12 → MasterCodecGoal12) ∧
     (EntryLaneCodecGoal12 → EntryLaneCodecGoal12) ∧
-    (RequestCodecGoal12 → RequestCodecGoal12) :=
-  ⟨rfl,id,id,id,id,id,id,id,id,id,id,id,id,id,id⟩
+    (RequestCodecGoal12 → RequestCodecGoal12) ∧
+    (RootLocationGoal12 → RootLocationGoal12) ∧
+    (MintParserRowGoal12 → MintParserRowGoal12) ∧
+    (TokenParserRowGoal12 → TokenParserRowGoal12) ∧
+    (PageCodecRowGoal12 → PageCodecRowGoal12) :=
+  ⟨rfl,id,id,id,id,id,id,id,id,id,id,id,id,id,id,id,id,id,id⟩
 
 #print axioms PermutationGoal12
 #print axioms HashFieldsGoal12
@@ -227,6 +282,10 @@ theorem goal_statement_audit12 :
 #print axioms MasterCodecGoal12
 #print axioms EntryLaneCodecGoal12
 #print axioms RequestCodecGoal12
+#print axioms RootLocationGoal12
+#print axioms MintParserRowGoal12
+#print axioms TokenParserRowGoal12
+#print axioms PageCodecRowGoal12
 #print axioms goal_statement_audit12
 end AspisRefine.BorrowFix12
 end
