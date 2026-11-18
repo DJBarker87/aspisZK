@@ -46,21 +46,24 @@ def E (r : CompleteView I A (A × A × A) Pi A) : Prop :=
     r.2.2.1.head? = some (source 0 7,r.2.2.2)
 
 theorem valid : Valid honest (fun _ => False) := by
-  simp [Valid,Core.Valid,lower,honest,tail,lastMode]
-  split <;> simp [lower,Core.Valid]
+  simp [Valid,Core.Valid,lower,honest,tail,lastMode,source,leaf,parent]
+  intro l0 l1 a b root
+  by_cases h : l0 = 0 <;> simp [h,lower,Core.Valid]
 
 theorem bounded : Bounded 9 honest := by
-  simp [Bounded,Core.Bounded,lower,honest,tail,lastMode]
+  simp [Bounded,Core.Bounded,lower,honest,tail,lastMode,source,leaf,parent]
+  intro l0 l1 a b root
+  by_cases h : l0 = 0 <;> simp [h,lower,Core.Bounded]
 
 theorem actual_score (h : I → A) :
     score E (actual h pre honest post) = if h (source 0 0) = 0 then 1 else 0 := by
-  simp [score,E,actual,Core.actual,erase_lower,erase,pre,post,honest,tail,lastMode,eval]
+  simp [score,Core.score,E,actual,Core.actual,erase_lower,erase,pre,post,honest,tail,lastMode,eval]
 
 theorem fresh_score (h : I → A) (u : Fin 9 → A) :
     score E (freshGame shared h (Round141.extend 0 u) pre honest post) =
       if u 1 = 0 then 1 else 0 := by
   by_cases hu : u 1 = u 2 <;> by_cases hz : u 1 = 0 <;>
-    simp [hu,hz,score,E,freshGame,Core.freshGame,pre,post,eval,Core.fresh,Core.run,lower,honest,tail,lastMode,shared,
+    simp_all [score,Core.score,E,freshGame,Core.freshGame,pre,post,eval,Core.fresh,Core.run,lower,honest,tail,lastMode,shared,
       Round139.cache,put,source,leaf,parent,Round141.extend]
 
 theorem bad_formula (h : I → A) (u : Fin 9 → A) :
@@ -105,7 +108,7 @@ theorem fresh_mass :
 theorem bad_mass :
     mean (fun h => mean (fun u : Fin 9 → A =>
       score (fun v => Bad shared h (Round141.extend 0 v) pre honest) u)) = 11/32 := by
-  simp only [score,bad_formula]
+  simp only [score,Core.score,bad_formula]
   have inner (h : I → A) : mean (fun u : Fin 9 → A =>
       if u 1 = u 2 ∨ u 1 = h (source 0 7) ∨ u 2 = h (source 0 7)
       then (1:ℚ) else 0) = 11/32 := by
