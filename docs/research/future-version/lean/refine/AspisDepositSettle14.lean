@@ -1,6 +1,8 @@
 import AspisDepositPlan14
 
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace AspisRefine.BorrowFix14
 open Aeneas Aeneas.Std AspisX2 AspisRefine.BorrowFix10
@@ -26,11 +28,12 @@ theorem delta_relative14
   have vaultParse := token_parses14 base token (a 3).key vaultAuthority mint vaultAuthorityBytes (1#u8) mintCtor vaultCtor
   have eqRow := fixed.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
+  have d0 : core.num.U64.from_le_bytes (AmountArray10 (0#u8)) = 0#u64 := by rfl
+  have d1 : core.num.U64.from_le_bytes (AmountArray10 (1#u8)) = 1#u64 := by rfl
   simp [vault.validate_exact_deposit_delta_v1,exact_five10 a unique fixed.1,
     Slice.index_usize,Array.index_usize,Array.make_val,Plan14,tokenKey,tokenId,eqRow,
-    core.cmp.PartialEq.ne.trait_default,sourceParse,vaultParse,
-    core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
-  constructor <;> rfl
+    core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,sourceParse,vaultParse,
+    core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq,d0,d1]
 
 def ObsSettle14 (token : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
     (cells : PoolCellBytes) (lamports : AspisRefine.BorrowFix1.PoolCellLamports)
@@ -67,7 +70,8 @@ theorem settle_relative14
   have deltaCopy : vault.validate_exact_deposit_delta_v1 (TokenSlice10 a) (Plan14 token a)
       (SourceCopy10 token a cells lamports base (Head14 mint sourceAuthorityBytes)).copied_data.deref
       (VaultCopy10 token a cells lamports base (Head14 mint vaultAuthorityBytes)).copied_data.deref = .ok (.Ok ()) := by
-    simpa only [SourceCopy10,VaultCopy10,PutData10] using delta
+    dsimp only [SourceCopy10,VaultCopy10,PutData10]
+    exact delta
   unfold pair_forest.settle_deposit_transfer_v1
   rw [token_end10]
   simp only [lift,bind_ok,uncurry_apply_pair,token_suffix10,reorder]
