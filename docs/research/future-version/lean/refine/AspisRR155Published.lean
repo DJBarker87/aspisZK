@@ -105,12 +105,26 @@ theorem published_sourceBudget (base : Leaf) : Round71.SourceOpeningBudget (publ
   rw [published_eval]
   exact sourceBudget base seed x h H
 
+theorem valid_result (x : Public) (h : History) (r : SRun) (result : Reply)
+    (id : CommitmentId) (t : Tree) (root : State) {n : Nat} (b : Round50.TreeBuild n) (i : Nat) :
+    b.valid x h {r with result := result} id t root i ↔ b.valid x h r id t root i := by
+  induction b generalizing i with
+  | leaf j l => rfl
+  | node j a b value ia ib => simp only [Round50.TreeBuild.valid,ia,ib]
+
+theorem wellformed_result (x : Public) (h : History) (r : SRun) (result : Reply) :
+    Round50.WellFormedTree x h {r with result := result} ↔ Round50.WellFormedTree x h r := by
+  unfold Round50.WellFormedTree
+  simp only [valid_result]
+  rfl
+
 theorem published_classified (base : Leaf) : Round89.HonestRunsClassified (publishedCode base) := by
   have old := classified base
   refine ⟨⟨⟨⟨?_,?_⟩,?_⟩,?_⟩,?_⟩
   · intro seed x h H
     simp only [publishedCode,published_eval]
-    exact old.1.1.1.1 seed x h H
+    have wf := old.1.1.1.1 seed x h H
+    exact ⟨wf.1,(wellformed_result x h _ _).mpr wf.2⟩
   · intro seed x h H
     simp only [publishedCode,published_eval]
     exact old.1.1.1.2 seed x h H
@@ -130,6 +144,8 @@ theorem published_classified (base : Leaf) : Round89.HonestRunsClassified (publi
 #print axioms published_law
 #print axioms published_provider
 #print axioms published_sourceBudget
+#print axioms valid_result
+#print axioms wellformed_result
 #print axioms published_classified
 end AspisRR.Round155
 end
