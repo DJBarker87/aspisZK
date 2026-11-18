@@ -387,8 +387,10 @@ theorem one_execution_satisfier_except_handler10
     · simpa only [vaultData] using imageDomain.2.1
     · simpa only [vaultData] using imageDomain.2.2.1
     · simpa only [vaultData] using imageDomain.2.2.2
-  have entryRows := entry_world_rows10 a unique cells lamports rest (EntryInstruction10 pool a)
-    (FinalAfter10 pool token a cells lamports base rest sourceHead vaultHead lane pageRoot) _
+  have entryRows : AspisContracts.EntryData cells (EntrySlice10 a) root ∧
+      AspisContracts.EntryLamports lamports (EntrySlice10 a) root ∧
+      AspisContracts.EntryOwner (EntrySlice10 a) root := by
+    exact entry_world_rows10 a unique cells lamports rest (EntryInstruction10 pool a) _ _
   have sites := sites_joint10 pool token a unique cells lamports base rest sourceHead vaultHead lane pageRoot
     fixed.1 fixed.2.2.1 tokenId sourceAmount vaultAmount copySdk
   have rootReached : ReachedInvocation [root] 0 (EntryInstruction10 pool a) (EntrySlice10 a) root :=
