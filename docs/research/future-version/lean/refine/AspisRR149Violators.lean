@@ -83,8 +83,21 @@ theorem dependence_masses :
       (fun _ => (0:A)) (dependentProgram (diagonal z)) then (1:ℚ) else 0) = 1 ∧
     ¬((1:ℚ) ≤ 1/8) := by
   refine ⟨?_,?_,by norm_num⟩
-  · intro j a; simp [diagonal,mean]
+  · intro j a; fin_cases a <;> norm_num [diagonal,mean,Fin.sum_univ_succ]
   · simp only [diagonal_alias,ite_true,mean_const]
+
+theorem feedback_mass :
+    mean (fun u : Fin 1 → A => if u 0 = u 0 then (1:ℚ) else 0) = 1 ∧
+    ¬((1:ℚ) ≤ 1/8) := by
+  simp only [ite_true,mean_const]
+  norm_num
+
+theorem other_coordinate_erased : Erased (0 : Fin 2) (fun c : Fin 2 → A => c 1) := by
+  intro u a
+  simp [Function.update_of_ne]
+
+#print axioms feedback_mass
+#print axioms other_coordinate_erased
 
 #print axioms alias_certain
 #print axioms pre_certain
