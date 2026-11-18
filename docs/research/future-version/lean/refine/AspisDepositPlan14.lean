@@ -49,9 +49,9 @@ def ObsPlan14 (pool token loader vaultAuthority : solana_pubkey.Pubkey)
   vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token
 
 theorem clone_bytes14 (bytes : List U8) :
-    List.clone core.clone.CloneU8.clone bytes = .ok ⟨bytes,rfl⟩ := by
+    List.clone (liftFun1 core.clone.impls.CloneU8.clone) bytes = .ok ⟨bytes,rfl⟩ := by
   have hc := List.clone_spec (clone := core.clone.CloneU8.clone) (l := bytes) (by intro x hx; rfl)
-  cases h : List.clone core.clone.CloneU8.clone bytes with
+  cases h : List.clone (liftFun1 core.clone.impls.CloneU8.clone) bytes with
   | ret out =>
     simp only [h,WP.spec_ok] at hc
     congr 1
