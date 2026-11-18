@@ -48,7 +48,7 @@ theorem small_sub (x y : Usize) (h : y.val ≤ x.val) :
   step*
   all_goals first
     | (change ∀ x ∈ _, Canon x
-       rw [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post]
+       simp only [s3_post2,s_post2,s5_post,s4_post,s2_post,s1_post,Array.to_slice]
        exact canon_setSlice _ _ _ (canon_setSlice _ _ _ zero hl) hr)
     | ((first | rw [i_post] | rw [i1_post]); rw [sub]; scalar_tac)
     | (intro x hx
