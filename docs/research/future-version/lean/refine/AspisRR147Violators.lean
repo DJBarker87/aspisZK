@@ -56,7 +56,7 @@ theorem public_map : ¬∀ v : Fin 1 → A,
       (run S H (fun _ => v 0) publicSource).2
       (Round139.freshCache S (run S H (fun _ => v 0) publicSource).1) 10 →
     ∃ k, v k ∈ Round141.Violators.publicWindows 10 := by
-  simpa only [publicSource,renew_run] using Round141.Violators.public_source_breaks_map
+  simpa only [publicSource,renew_run,Round139.Hidden,S,H,Round141.Violators.shared,Round141.Violators.H] using Round141.Violators.public_source_breaks_map
 
 theorem public_mass : mean (fun v : Fin 1 → A =>
     if Round139.touched (Round139.Hidden S (fun (_ : Option Unit) (_ : Nat) => none)
@@ -139,6 +139,10 @@ theorem mode_other_premises (s : A) :
     simp [Round146.Valid,Round146.Core.Valid,Round146.Bounded,Round146.Core.Bounded,
       Round146.lower,run,Round146.direct_fresh,Round146.run,modeProgram,modeShared,modeH,
       hs,put,Round139.Hidden,Round139.freshCache,Round139.cache,modePost,eval,eq_comm]
+  all_goals
+    intro u i hi
+    by_contra hn
+    simp [hn,Ne.symm hn] at hi
 
 /-- Re-check final definitions by application to already compiled witnesses. -/
 theorem collision : Round146.Alias Round140.shared Round140.H (Round140.tape 0)
