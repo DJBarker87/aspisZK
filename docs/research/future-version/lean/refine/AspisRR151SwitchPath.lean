@@ -53,6 +53,7 @@ theorem extension_agrees (x : X) (u : Sample) : ext x (g x u) u = actual x u := 
 theorem actual_sizes (x : X) (u : Sample) : leftCount (actual x u) = 1 ∧ rightCount (actual x u) = 1 := by
   by_cases h : u (.inl 0) = (0:A) <;> cases hq : q (u (.inl 0)) <;>
     norm_num [actual,h,hq,leftCount,rightCount]
+  all_goals decide
 
 theorem count (x : X) : (Round150.classes (g x)).card ≤ 2 :=
   (Finset.card_le_univ _).trans (by decide)
@@ -105,24 +106,24 @@ theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := 
     · have hv := guard.mp h
       refine ⟨by simp [run_formula,ti,Round141.extend,h,hv],?_,?_,?_⟩
       · simp [shape_formula,ti,Round141.extend,h,hv]
-      · simp [run_formula,ti,Round141.extend,S,h,hv]
+      · simp [run_formula,ti,Round141.extend,S,h,hv] <;> repeat' constructor
       · intro j hj
         cases j
         · simp [slots,h] at hj
         · simp [run_formula,ti,Round141.extend,h,hv]
     · have hv : v (.inl 0) ≠ (0:A) := fun hh => h (guard.mpr hh)
       have h0 : u (.inl 0) = v (.inl 0) := by
-        simpa [ti,Round141.extend] using rest.2 0 (by simp [slots,h])
+        simpa [ti,Round141.extend] using rest.2 0 (by cases hq₀ : q (u (.inl 0)) <;> simp [slots,h,hq₀])
       have h3 : u (.inl 3) = v (.inl 3) := by
-        simpa [ti,Round141.extend] using rest.2 3 (by cases q (u (.inl 0)) <;> simp [slots,h])
+        simpa [ti,Round141.extend] using rest.2 3 (by cases hq₀ : q (u (.inl 0)) <;> simp [slots,h,hq₀])
       have h4 : u (.inl 4) = v (.inl 4) := by
-        simpa [ti,Round141.extend] using rest.2 4 (by cases q (u (.inl 0)) <;> simp [slots,h])
+        simpa [ti,Round141.extend] using rest.2 4 (by cases hq₀ : q (u (.inl 0)) <;> simp [slots,h,hq₀])
       cases hq : q (u (.inl 0))
       · have h1 : u (.inl 1) = v (.inl 1) := by
           simpa [ti,Round141.extend] using rest.2 1 (by simp [slots,h,hq])
         refine ⟨by simp [run_formula,ti,Round141.extend,h,hv,← h0,hq,← h1,← h3],?_,?_,?_⟩
         · simp [shape_formula,ti,Round141.extend,h,hv]
-        · simp [run_formula,ti,Round141.extend,S,h,hv]
+        · simp [run_formula,ti,Round141.extend,S,h,hv] <;> repeat' constructor
         · intro j hj
           match j with
           | 0 => simpa [run_formula,ti,Round141.extend,h,hv] using h0
@@ -135,7 +136,7 @@ theorem address_only : AddressOnly coins slots ci ti g S (fun x => x) honest := 
           simpa [ti,Round141.extend] using rest.2 2 (by simp [slots,h,hq])
         refine ⟨by simp [run_formula,ti,Round141.extend,h,hv,← h0,hq,← h2,← h4],?_,?_,?_⟩
         · simp [shape_formula,ti,Round141.extend,h,hv]
-        · simp [run_formula,ti,Round141.extend,S,h,hv]
+        · simp [run_formula,ti,Round141.extend,S,h,hv] <;> repeat' constructor
         · intro j hj
           match j with
           | 0 => simpa [run_formula,ti,Round141.extend,h,hv] using h0
