@@ -59,7 +59,7 @@ theorem joint_log_classified (base : Leaf) (n : Nat) (height : n = 18)
     ∃ k, Round89.ReadOfKind x h (Round47.replay x h (jointRun base n (complete h.table H) x))
       (jointLog base n (complete h.table H) x) i a v k := by
   let K := complete h.table H
-  have prelen := indexed_log_length base K n
+  have prelen := indexed_log_length base K n 0
   have midlen := Round77.build_length K x (indexedValue base K n 0) Round87.payload 71
   change (jointLog base n K x)[i]? = some (a,v) at hit
   simp only [jointLog,List.append_assoc] at hit
