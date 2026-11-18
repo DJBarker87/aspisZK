@@ -26,7 +26,7 @@ private theorem fresh_shift (shared : I → Prop) (H : I → A) (u : Nat → A)
     fresh shared H u p (j+1) = fresh shared H (fun n => u (n+1)) p j := by
   induction p generalizing j with
   | done _ => rfl
-  | ask i k ih => simp only [fresh,ih]; rfl
+  | ask i k ih => simp only [fresh,ih]
 
 /-- Finite tape law, including shared reads, adaptive branches and early
 termination. Each coordinate and the external coins are sampled just once.
@@ -36,7 +36,7 @@ theorem finite_tape_law [Fintype A] [Nonempty A]
     (p : Program I A O) (bounded : Bounded n p) (test : View I A O → ℚ) :
     mean (fun v : Fin n → A => test (fresh shared H (extend default v) p 0)) =
       freshMean shared H p test := by
-  induction n generalizing p with
+  induction n generalizing p test with
   | zero =>
     cases p with
     | done o => simp [fresh,freshMean,mean_const]
