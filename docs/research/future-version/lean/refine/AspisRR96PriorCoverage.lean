@@ -13,7 +13,7 @@ open AspisRR.Repaired AspisRR.Operational
 open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.VisitTrace
 open OraclePortStoredExperimentC4 OraclePortCompactDraft OraclePortSelectedDraft
-open OraclePortAllSelectedRecoveryC6
+open OraclePortAllSelectedRecoveryC6 OraclePortBatchDraft
 attribute [local instance] Classical.propDecidable
 
 theorem ownerAt_calls (before : List (Invocation SRun)) (root : State) (s : Selection)
