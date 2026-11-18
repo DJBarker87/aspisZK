@@ -107,12 +107,10 @@ theorem bad_bound {n : Nat} {PA QA PK QK : Type}
   rw [mass_flat]
   have b := cover_mass _ cells cover
   simp only [Fintype.sum_sum_type,Sum.elim_inl,Sum.elim_inr,cells] at b
-  have ha (t : PA) := answer_mass (aa t) (h.1 t)
-  have hp (t : QA) := answer_mass (ap t) (h.2.1 t)
-  have hka (t : PK) := coin_mass (ka t) (h.2.2.1 t)
-  have hkp (t : QK) := coin_mass (kp t) (h.2.2.2.1 t)
-  simp_rw [← mass_flat] at b
-  trace_state
+  have ha (t : PA) := (mass_flat (answerEq (aa t))).symm.trans (answer_mass (aa t) (h.1 t))
+  have hp (t : QA) := (mass_flat (answerEq (ap t))).symm.trans (answer_mass (ap t) (h.2.1 t))
+  have hka (t : PK) := (mass_flat (coinEq (ka t))).symm.trans (coin_mass (ka t) (h.2.2.1 t))
+  have hkp (t : QK) := (mass_flat (coinEq (kp t))).symm.trans (coin_mass (kp t) (h.2.2.2.1 t))
   simp only [ha,hp,hka,hkp] at b
   simpa [div_eq_mul_inv,add_assoc] using b
 
