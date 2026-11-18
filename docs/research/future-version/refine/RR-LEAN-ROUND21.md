@@ -7890,3 +7890,29 @@ Round 132 ONE deliverable:
 - the honest-build descent.
 Then epsilon12 if it fits.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Work-unit clarification recorded (zk-11, 18 November 2026; OWNER-DECISIONS-20261118 item 6, recorded by the other lead)
+
+Before: D4's work t = hash (random-oracle) invocations + k.
+After: t = SHA-256 compression calls + Poseidon2 permutation calls + k.
+Existing bounds stated in Q are unchanged, because each query costs at least one compression. The target is unchanged, with no grinding credit.
+Lean discipline from now on:
+- the campaign work is stated as C_H (compressions);
+- where an older lemma is stated in queries, DERIVE Q ≤ C_H explicitly; Q is never silently reinterpreted;
+- the window count W_H = Σ max(0, len − 31) covers EVERY byte offset of each query input; W_H ≤ len ≤ 64·⌈(len + 9)/64⌉ per query, so W_H ≤ 64·C_H.
+Obligation 13 (the endpoint) applies this.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 132 (zk-11, 18 November 2026)
+
+Accepted as partial. 4/4 clean in X20. Proved:
+- W_H ≤ 64·C_H;
+- the abort-aware window kernel;
+- the honest-build descent for attached, coordinate-distinct subbuilds.
+Open: the old preimage arm's derived parent window is a VERIFIER-origin read (the verifier hashes adversary-SUBMITTED bytes), and NonHonest excludes the verifier.
+Ruling, a conservative widening recorded like OutsideAt2: HiddenLabelQuery's origin set becomes {adversary, sampler, verifier}. Verifier reads on submitted data are adversary-chosen inputs.
+- The window budget becomes W ≤ 64·(C_H + k·C_V), where C_V = SHA-256 compression calls per verification. C_V is a constant of the verifier, cited from its read and length structure or measured, and NAMED.
+- The bound is Pr[HiddenLabelQuery] ≤ 64·(C_H + k·C_V)·B/2^256.
+- The old preimage arm then implies the widened event.
+Round 133 ONE deliverable: the widened event and its inclusion of the old arm; C_V (cite how it is bounded); the stopped-history certificate; then epsilon12 if it fits.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
