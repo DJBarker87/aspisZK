@@ -82,6 +82,7 @@ theorem load_relative13
   have laneDecoded := lane_boundary13 pool (a 0).key (a 1) poolBytes laneId laneBump tree empty laneImage fixed laneRange
     (by simp [a,Accounts13]) (by simp [a,Accounts13]) (by simp [a,Accounts13]) (by simp [a,Accounts13])
     gL rL borrowL readL emptyOk laneDecode keyBytes pdaL
+  dsimp only [a] at masterOk laneDecoded
   have mask := initialized13 laneId laneRange
   have andThen := fixed.2.2.2.2.2.2.2.1.2.2
   unfold pair_forest.load_deposit_inputs_v1
