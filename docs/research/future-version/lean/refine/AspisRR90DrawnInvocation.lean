@@ -1,4 +1,4 @@
-import AspisRR89ReadCore
+import AspisRR89OperationalCore
 import AspisRR77ActualCalls
 
 set_option autoImplicit false
@@ -22,7 +22,7 @@ theorem accepted_drawn_invocation (H : Bytes → State) (iv : State) (n c Q : Na
     (sample : Nat → Fin n → Program Bytes State Public)
     (runs : Public → History → Law SRun)
     (code : Fin n → Public → History → Program Bytes State (JointCall SRun))
-    (honest : HonestRunsClassified code)
+    (honest : Round89.HonestRunsClassified code)
     (provider : ChronologicalProviderFixed n c code)
     (law : ConditionalTableLawFixed (Round47.simulator runs) n code)
     (nc pc : Nat → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)
