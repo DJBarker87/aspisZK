@@ -1,4 +1,5 @@
 import AspisRR139FreshTape
+import Mathlib.Algebra.BigOperators.Fin
 
 /-! Round 140 STOP: address-only use does not erase last-write cache effects.
 All non-shared asks renew. No actual-game probability is asserted. -/
@@ -49,7 +50,7 @@ theorem honest_address_only : AddressOnly honest := by
   have h2 := h 2 (by omega)
   have h3 := h 3 (by omega)
   change (run u).2 = (run v).2 ∧ _
-  simp [run_formula,shared,h1,h2,h3]
+  simp [run,honest,fresh,shared,h1,h2,h3]
 
 /-- A public determined coordinate: the published opening claims address 0.
 This is NOT assumed to equal the final cache value. -/
@@ -63,7 +64,9 @@ def suffix : Program Nat A A := .ask 0 (fun a => .done a)
 
 theorem cache_zero (u : Nat → A) :
     overlay u 0 = some (if (u 0).val = 0 then u 2 else u 1) := by
-  simp [overlay,freshCache,shared,run_formula,cache,put]
+  by_cases h : (u 0).val = 0
+  · simp [overlay,freshCache,shared,run_formula,cache,put,h]
+  · simp [overlay,freshCache,shared,run_formula,cache,put,h,Ne.symm h]
 
 theorem removed_zero (u : Nat → A) :
     erasedOracle u 0 = if (u 0).val = 0 then u 2 else u 1 := by
@@ -138,9 +141,9 @@ theorem published_label_masses :
       AspisGeneric.hits (fun _ => some (v 0)) v 1 = true := by
     intro v
     simp [AspisGeneric.hits,AspisGeneric.past]
-  simp only [all,ite_true,mean_const]
-  constructor
-  · rw [mean_vector_succ]
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [all,ite_true,mean_const]
+  · rw [AspisGeneric.mean_vector_succ]
     simp [mean_const,mean,Fin.sum_univ_succ]
   · norm_num
 
