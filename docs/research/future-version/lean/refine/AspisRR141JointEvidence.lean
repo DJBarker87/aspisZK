@@ -50,6 +50,9 @@ theorem joint_sampling_law (test : View I A Pi → ℚ) :
       test (run (v 0) (tape rest v)))) =
     mean (fun s : A => freshMean shared H (honest (fun _ => s)) test) := by
   have law := mean_equiv packing (fun x => test (run x.1 (extend (0:A) x.2)))
+  change mean (fun x : (Fin 3 → A) × (Fin 3 → A) =>
+    test (run (x.2 0) (extend (0:A) (fullTape x.1 x.2)))) =
+    mean (fun x : A × (Fin 5 → A) => test (run x.1 (extend (0:A) x.2))) at law
   rw [mean_prod,mean_prod] at law
   change mean (fun rest : Fin 3 → A => mean (fun v : Fin 3 → A =>
       test (run (v 0) (extend (0:A) (fullTape rest v))))) = _ at law
@@ -74,8 +77,11 @@ theorem positive_hit_mass :
     intro rest v
     simp only [hitScore,source_guess_hit]
   simp_rw [point]
-  rw [mean_vector_succ]
-  simp [Fin.cons_zero,mean_const,mean]
+  constructor
+  · rw [mean_const,mean_vector_succ]
+    simp only [Fin.cons_zero,mean_const]
+    norm_num [mean]
+  · norm_num
 
 /-- The bound is computed from the FINAL theorem with ALL its premises
 instantiated: B=3 (one seed and two private answers), W=1, |A|=8. -/
@@ -83,7 +89,7 @@ theorem seeded_bound :
     mean (fun s : A => freshMean shared H (honest (fun _ => s)) hitScore) ≤ 3/7 := by
   rw [← joint_sampling_law]
   let weight : (Fin 3 → A) → ℚ := fun _ => 1/(Fintype.card (Fin 3 → A):ℚ)
-  have nonneg : ∀ x, 0 ≤ weight x := by intro x; dsimp [weight]; positivity
+  have nonneg : ∀ x, 0 ≤ weight x := by intro x; norm_num [weight]
   have normalized : ∑ x, weight x = 1 := by norm_num [weight]
   have bound := fresh_hit_bound weight nonneg normalized 3 1 coins slots
     (fun (_ : Fin 3 → A) (v : Fin 3 → A) (_ : Unit) => v 0) tape rest_product
@@ -95,10 +101,36 @@ theorem seeded_bound :
       hitScore (run (v 0) (tape rest v)))) =
       mean (fun rest : Fin 3 → A => mean (fun v : Fin 3 → A =>
         hitScore (run (v 0) (tape rest v)))) := by
-    simp only [weight,mean,div_eq_mul_inv,one_mul,Finset.sum_mul,mul_comm]
+    change (∑ rest, (1/(Fintype.card (Fin 3 → A):ℚ)) *
+      mean (fun v : Fin 3 → A => hitScore (run (v 0) (tape rest v)))) =
+      (∑ rest, mean (fun v : Fin 3 → A => hitScore (run (v 0) (tape rest v)))) /
+        (Fintype.card (Fin 3 → A):ℚ)
+    rw [Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro rest _
+    ring
   rw [same] at bound
   norm_num at bound ⊢
   exact bound
+
+/-- Explicit causal-law replacement of Round140.causal_joint_masses.
+The old inequality concerned removed, whose cache lookup is absent here. -/
+def programmedLeakScore (l : A) (r : View I A Pi) : ℚ :=
+  if r.2.1 = 0 ∧ r.1[1]?.map Prod.snd = some l ∧
+    programmed det r.2 H (leaf r.2.1) ≠ r.2.2.1 then 1 else 0
+
+theorem causal_programmed_joint_masses :
+    mean (fun s : A => freshMean shared H (honest (fun _ => s)) (programmedLeakScore 0)) = 0 ∧
+    mean (fun s : A => freshMean shared H (honest (fun _ => s)) (programmedLeakScore 1)) = 0 := by
+  have point : ∀ l s u, programmedLeakScore l (run s u) = 0 := by
+    intro l s u
+    simp [programmedLeakScore,run_formula,programmed,det]
+  constructor <;> rw [← joint_sampling_law] <;> simp only [point,mean_const]
+
+theorem suffix_window_budget (rest v : Fin 3 → A) :
+    ((eval (programmed det (run (v 0) (tape rest v)).2 H)
+      (suffix (run (v 0) (tape rest v)).2)).1.flatMap (fun r => windows r.1)).length ≤ 1 := by
+  simp [suffix,eval,windows,source]
 
 /-- One joint satisfier of the complete premise conjunction and its result,
 including Alias tapes; no no-Alias restriction appears. -/
@@ -108,14 +140,21 @@ theorem joint_satisfier :
     (∀ rest v i, hidden rest v i → ∃ k, v k ∈ windows i) ∧
     (∀ rest v w, SameRest coins slots (fun _ : Unit => v 0) (fun _ : Unit => w 0)
       (tape rest v) (tape rest w)) ∧
+    (∀ rest v, ((eval (programmed det (run (v 0) (tape rest v)).2 H)
+      (suffix (run (v 0) (tape rest v)).2)).1.flatMap (fun r => windows r.1)).length ≤ 1) ∧
+    (1 < Fintype.card A) ∧
+    (∀ s, Bounded 5 (honest (fun _ => s))) ∧
     (mean (fun s : A => freshMean shared H (honest (fun _ => s)) hitScore) ≤ 3/7) ∧
     (mean (fun s : A => freshMean shared H (honest (fun _ => s)) hitScore) = 1/8) :=
-  ⟨address_only,coverage,window_map,rest_product,seeded_bound,positive_hit_mass.1⟩
+  ⟨address_only,coverage,window_map,rest_product,suffix_window_budget,by norm_num,
+    honest_bounded,seeded_bound,positive_hit_mass.1⟩
 
 #print axioms honest_bounded
 #print axioms joint_sampling_law
 #print axioms source_guess_hit
 #print axioms positive_hit_mass
 #print axioms seeded_bound
+#print axioms causal_programmed_joint_masses
+#print axioms suffix_window_budget
 #print axioms joint_satisfier
 end AspisRR.Round141.Seeded
