@@ -325,7 +325,7 @@ constructs, raised limits, successful-source sorryAx, co-author lines,
 personal identifiers or outside paths. The only non-additive path is the
 authorized master-record append. Trial merge is conflict-free. No Pool/X21
 credit is claimed. Failed-attempt axioms remain visible and uncredited.
-The imported RR14x dependencies and X20 record have no source changes
+The imported round139–146 dependencies and X20 record have no source changes
 between the initial resume merge and the reviewed target. The tracking ref
 advanced during the run; both target revisions are recorded. Final review
 receipt commit changes no Lean bytes and triggers no unchanged compile.
