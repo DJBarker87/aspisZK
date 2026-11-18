@@ -35,13 +35,22 @@ open aspis_statement.pool_v1.incremental_merkle
     (carry : Digest12) (level : Usize) (he : CanonicalNodes12 empty)
     (hf : CanonicalNodes12 frontier) (hc : CanonicalWords11 carry) (hl : level.val ≤ 20) :
     append_one_core_v1_loop n empty frontier carry level ⦃ CarryInv ⦄ := by
+  have nextval : ∀ j : Usize, j.val < 20 → (Usize.wrapping_add j 1#usize).val = j.val + 1 := by
+    intro j hj
+    rw [Usize.wrapping_add_val_eq,Nat.mod_eq_of_lt]
+    · scalar_tac
+    · have hs := (20#usize).hSize
+      scalar_tac
   unfold append_one_core_v1_loop
   apply loop.spec_decr_nat (fun s => 20 - s.2.2.val) CarryInv CarryInv
   · rintro ⟨f,c,l⟩ ⟨hfc,hcc,hlc⟩
     dsimp only at hfc hcc hlc
     unfold append_one_core_v1_loop.body aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
     step*
-    all_goals (dsimp only [CarryInv]; scalar_tac)
+    all_goals try (dsimp only [CarryInv]; scalar_tac)
+    have hnext : carry_level1.val = l.val + 1 := by
+      rw [carry_level1_post,nextval _ (by scalar_tac)]
+    exact ⟨⟨a2_post,carry1_post,by scalar_tac⟩,by scalar_tac⟩
   · exact ⟨hf,hc,hl⟩
 
  def ReconstructInv (s : core.ops.range.Range Usize × Digest12) : Prop :=
