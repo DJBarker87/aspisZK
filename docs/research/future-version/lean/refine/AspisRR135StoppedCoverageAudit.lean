@@ -75,11 +75,13 @@ theorem height18_stopped_coverage_obstruction
   obtain ⟨p,hp⟩ := Round129.first_parent 17 (Round129.labels (fun _ => 0))
   obtain ⟨q,hq⟩ := Round129.first_parent 17 (Round129.labels (fun _ => 1))
   rw [hp,hq]
-  apply retained_trigger_obstruction
+  apply retained_trigger_obstruction (a := fun _ => 0)
   · exact Round129.changed_parent
   · have sep := (Round129.source_leaf_ne_parent kind own source
         (Round129.labels (fun _ => 0) 0) (Round129.labels (fun _ => 0) 1)).symm
-    simp [put,Round129.baseline,sep,Round129.labels,Round128.replaceLeaf]
+    have sep' : Fixed.nodeAddress (fun _ => 0) (fun _ => 0) ≠ own.address := by
+      simpa [Round129.labels,Round128.replaceLeaf] using sep
+    simp [put,Round129.baseline,sep',Round129.labels,Round128.replaceLeaf]
 
 #print axioms retained_trigger_obstruction
 #print axioms option_trigger_obstruction
