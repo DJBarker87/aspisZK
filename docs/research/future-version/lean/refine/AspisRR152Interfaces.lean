@@ -53,9 +53,30 @@ def ResidualExclusion (D : AspisR1.LiteralByteProtocol.Decoder)
     (z : Round56.Observation) : Prop := ¬ Round64.MissingLabelSHA2 D z
 
 -- GUARD_RESIDUAL
-#guard_msgs in
+#guard_msgs (drop info) in
 #check fun (D : AspisR1.LiteralByteProtocol.Decoder) (z : Round56.Observation)
-    (bound : (0:ℚ) ≤ 1) => (show ResidualExclusion D z from bound)
+    {PA QA PK QK : Type} [Fintype PA] [Fintype QA] [Fintype PK] [Fintype QK]
+    {J₁ J₂ : Type} [Fintype J₁] [Fintype J₂] [DecidableEq J₁] [DecidableEq J₂]
+    (S : I → Prop) (default : A) (n P B₁ B₂ W₁ W₂ : Nat)
+    (pre : Program I A R) (p : (C → K) → Round146.Code I A O)
+    (post : Option O → R → Program I A Z) (det : Option O → I → Option A)
+    (e : (X × ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j)) ≃ Round149.Space I A C K n)
+    (H : X → I → A) (g : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → L)
+    (actual : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Finset (J₁ ⊕ J₂))
+    (ext : X → L → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Finset (J₁ ⊕ J₂))
+    (coins : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Set C)
+    (slots : X → ((j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) → Set Nat)
+    (windows : (j : J₁ ⊕ J₂) → I → List (Alphabet A K J₁ J₂ j))
+    (cert : PathCertificate S default n P pre p post det e H g actual ext coins slots windows (widths W₁ W₂))
+    (cap₁ : ∀ x u, leftCount (actual x u) ≤ B₁)
+    (cap₂ : ∀ x u, rightCount (actual x u) ≤ B₂)
+    (range₁ : W₁ < Fintype.card A) (range₂ : W₂ < Fintype.card K)
+    (aa : PA → Round149.AnswerGraph I A C K n) (ap : QA → Round149.AnswerGraph I A C K n)
+    (ka : PK → Round149.CoinGraph I A C K n) (kp : QK → Round149.CoinGraph I A C K n)
+    (addressing : Round149.Addressing S default pre p aa ap ka kp) =>
+  (show ResidualExclusion D z from
+    producer_under_own_premises S default n P B₁ B₂ W₁ W₂ pre p post det e H g actual ext
+      coins slots windows cert cap₁ cap₂ range₁ range₂ aa ap ka kp addressing)
 
 -- GUARD_FINITE
 #guard_msgs in
@@ -67,7 +88,6 @@ theorem leaf_not_label (l : Leaf) : l.address ≠ bytes l.label := by
   have h := congrArg List.length eq
   simp [Leaf.address,AspisRR.Fixed.saltedLeafAddress,
     AspisR1.BinMerkle32Leaf.leafInput,bytes_length] at h
-  omega
 
 /-- Same leaf read and suffix bytes: a verifier-origin hidden LABEL window
 can occur without querying the honest leaf ADDRESS. This is an interface
@@ -97,7 +117,7 @@ theorem verifier_only (label : State) :
       by simp,by simp,Round56.supplied_satisfier _⟩
   · rintro ⟨k,o,a,l,atRead,origin,_⟩
     cases k with
-    | zero => cases atRead; cases origin
+    | zero => cases atRead; simp [Round80.NonHonest] at origin
     | succ k => simp at atRead
 
 /-- Views of two calls sharing the same oracle and the same suffix. Each
@@ -117,8 +137,8 @@ theorem two_target_masses :
     mean (fun v : Fin 2 → Fin 4 => if v 1 = 0 then (1:ℚ) else 0) = 1/4 ∧
     mean (fun v : Fin 2 → Fin 4 => if v 0 = 0 ∨ v 1 = 0 then (1:ℚ) else 0) = 7/16 ∧
     (7/16:ℚ) > 1/4 := by
-  simp only [AspisGeneric.mean_vector_succ,Fin.cons_zero,Fin.cons_succ,mean_const]
-  norm_num [mean,Fin.sum_univ_succ]
+  simp only [AspisGeneric.mean_vector_succ,Fin.cons_zero,mean_const]
+  norm_num [mean,Fin.sum_univ_succ,Finset.filter_eq]
 
 /-- Prefix-only queries are absent from the suffix event even if the honest
 call renews that address: PreAny is the separate charge. -/
@@ -135,7 +155,7 @@ def sharedRepeat (_ : Unit → Bool) : Round146.Code Unit Bool Unit :=
   .ask .renew () (fun _ => .ask .renew () (fun _ => .done ()))
 
 def noAnswer : Empty → Round149.AnswerGraph Unit Bool Unit Bool 2 := Empty.elim
- def noCoin : Empty → Round149.CoinGraph Unit Bool Unit Bool 2 := Empty.elim
+def noCoin : Empty → Round149.CoinGraph Unit Bool Unit Bool 2 := Empty.elim
 
 theorem addressing_not_old_alias :
     Round149.Addressing (fun _ => True) false (.done ()) sharedRepeat
@@ -145,9 +165,9 @@ theorem addressing_not_old_alias :
   · refine ⟨(fun t => nomatch t),(fun t => nomatch t),
       (fun t => nomatch t),(fun t => nomatch t),?_,?_⟩ <;>
       intro x hit <;>
-      simpa [Round146.Alias,Round146.PreAny,Round146.Core.Alias,
+      simp [Round146.Alias,Round146.PreAny,Round146.Core.Alias,
         Round146.Core.PreAny,Round146.Core.event,Round146.emptyCode,Round146.lower,
-        sharedRepeat] using hit
+        sharedRepeat] at hit
   · exact ⟨false,by simp,true,by simp,by decide,rfl⟩
 
 #print axioms producer_under_own_premises
