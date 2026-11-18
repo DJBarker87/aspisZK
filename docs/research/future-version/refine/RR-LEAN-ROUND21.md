@@ -8547,3 +8547,26 @@ is exercised, distinct salts, and the lemma "under InstancePerCall, k <= 1" prov
 question about K).
 Obligations 10, 11, 12, 13 OPEN. Status: target not yet established. Redirect resistance of observed proofs: not
 established.
+
+## Lead review of round 156 (partial): K = 1 derived; two-call campaign with an adversary query; distinct salts and the selected cut still open (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted as a partial round. Seven modules, clean in X20; landing check exits 0.
+Consumer, named first: RR_end, and through it KSDomain.rr_failure_root_mass. Answer: NOT DECIDED.
+K settled at model level. The lead's reading ("InstancePerCall alone gives k <= 1") was FALSE: compiled
+counterexample (instance_alone_counterexample) with two calls whose ordinary saves carry no structured identity
+and k = 2. With the existing RunSavesStructured clause, which RR_end already takes through HonestRunsClassified,
+k <= 1 for every cut and id (k_le_one), and RR_end_one (AspisRR156End.lean, sha256 00f596fb7734f987202c820dfdcc69d8ebe90bdf9b9d55fd2bf8739eb0cfca35) is RR_end with the
+selected-owner premise removed and the term fixed at (Q_H + Q_S + 1111) * C(264, 22) / C(262144, 22). No premise
+changed. Attachment target, as the record states it: in the model the attempt component is a plain number;
+InstancePerCall requires that the carried identities of distinct honest calls have unequal attempt components. The
+wallet must give every honest call distinct commitment identifiers with distinct attempt components; nothing proves
+that of the wallet yet.
+Satisfier: round 155's campaign now runs TWICE with distinct attempt components (InstancePerCall exercised), with
+different salts between the calls and ONE adversary hash call at the first call's honest leaf address (Q_H = 1, the
+landing lead's fourth gap), and the whole premise conjunction of RR_end holds on it.
+Still open: within each tree all leaves share one input, so the duplicate-leaf mass is EXACTLY 1 for this
+construction (compiled); a construction with distinct salts inside a tree is needed. And no verifier cut is shown
+whose selector chooses the saving owner (no longer needed for K, but needed for the reused-accept and residual
+terms to be exercised).
+Obligations 10, 11, 12, 13 OPEN. Status: target not yet established. Redirect resistance of observed proofs: not
+established.
