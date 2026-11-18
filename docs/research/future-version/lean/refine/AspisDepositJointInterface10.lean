@@ -233,15 +233,15 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
   simp only [lane,page,bind_ok,select]
-  try dsimp only
+  simp only [Prod.casesOn,bind_tc_eq,bind_ok]
   rw [planOk]
   simp only [bind_ok]
   rw [prepare_existing10]
   simp only [bind_ok]
-  try dsimp only
+  simp only [Prod.casesOn,bind_tc_eq,bind_ok]
   rw [settle]
   simp only [bind_ok]
-  try dsimp only
+  simp only [Prod.casesOn,bind_tc_eq,bind_ok]
   rw [writes]
   simp only [bind_ok]
 
@@ -259,6 +259,7 @@ theorem settlement_infos10 (a : Fin 8 → solana_account_info.AccountInfo)
     (clone7 : solana_account_info.AccountInfo.Insts.CoreCloneClone.clone (a 7) = .ok (a 7,back7)) :
     ∃ back, vault.exact_transfer_account_infos_v1 (TokenSlice10 a) =
       .ok (.Ok (Array.make 5#usize [a 4,a 3,a 6,a 5,a 7]),back) := by
+  unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   refine ⟨fun _ => (),?_⟩
   simp [vault.exact_transfer_account_infos_v1,vault.exact_five_accounts,TokenSlice10,
     Slice.index_usize,Slice.len,eqRow,unique.eq_iff,clone4,clone3,clone6,clone5,clone7]

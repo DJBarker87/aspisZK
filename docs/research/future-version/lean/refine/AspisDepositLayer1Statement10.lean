@@ -45,6 +45,20 @@ def TokenSlice10 (a : Fin 8 → solana_account_info.AccountInfo) : Slice solana_
 
 def EmptySeeds10 : Slice (Slice (Slice U8)) := Slice.from [] (by scalar_tac)
 
+/-- Explicit TransferChecked bytes/metas shared through the argument-only
+SDK rows. The amount and decimals are operands, not an assumed amount effect. -/
+def TransferChecked10 (token source mint vault authority : solana_pubkey.Pubkey)
+    (amount : U64) (decimals : U8) : Result solana_instruction.Instruction := do
+  let bytes ← lift (core.num.U64.to_le_bytes amount)
+  let data := Slice.from (12#u8 :: (bytes.val ++ [decimals])) (by
+    have width := bytes.length_eq
+    simp only [List.length_cons,List.length_append,List.length_nil] at *
+    scalar_tac)
+  .ok { program_id := token
+        accounts := ⟨Array.to_slice (Array.make 4#usize
+          [⟨source,false,true⟩,⟨mint,false,false⟩,⟨vault,false,true⟩,⟨authority,true,false⟩])⟩
+        data := ⟨data⟩ }
+
 /-- A single write occurrence, the successful branch of AccountWriteBoundary.
 No universal alternate-before state. Bounds are checked by the caller. -/
 def WriteAt10 (a : solana_account_info.AccountInfo) (start stop : Usize) (bytes : Slice U8)
@@ -160,6 +174,7 @@ def DepositLayer1Statement10 : Prop :=
     (cells : PoolCellBytes) (lamports : PoolCellLamports)
     (root : Execution21) (entryIx : solana_instruction.Instruction) (depth top : Usize) (n : Nat),
   Fixed10 →
+  entryIx.data.slice = data →
   pool ≠ token → Function.Injective (fun i => (a i).key) →
   (a 1).owner = pool → (a 2).owner = pool →
   SamePageEntry10 root.pre (a 1).key n →
@@ -188,6 +203,8 @@ def DepositLayer1Statement10 : Prop :=
     plan.source = (a 4).key ∧ plan.mint = (a 3).key ∧
     plan.vault = (a 6).key ∧ plan.authority = (a 5).key ∧
     plan.amount.val = inputs.amount.val ∧
+    TransferChecked10 token (a 4).key (a 3).key (a 6).key (a 5).key
+      plan.amount plan.decimals = .ok plan.instruction ∧
     scopedReceipts16 token [] root = [(plan.instruction,[pool])] ∧
     ∃ bump, vault.pool_v1_vault_token_account_address pool (a 0).key = .ok ((a 6).key,bump)
 
