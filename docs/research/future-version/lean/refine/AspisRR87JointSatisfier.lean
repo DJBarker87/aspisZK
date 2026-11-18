@@ -23,8 +23,10 @@ theorem start_classification_requires_public (x : Public) (root v : State)
       RawTranscriptFrameBytes.semanticDomain,RawTranscriptFrameBytes.lengthBytes,bytes_length]
   have eq := signatures_separate k .initial _ (frame_signature frame) sig
   subst k
-  cases frame with
-  | initial r pub => exact pub
+  have extract : ∀ a, Frame x .initial a → SourcePublic x := by
+    intro a f
+    cases f with | initial r pub => exact pub
+  exact extract _ frame
 
 theorem own_transcript_read (x : Public) (h : History) (call : JointCall SRun)
     (log : List (Bytes × State)) (i : Nat) (a : Bytes) (v : State) (k : Kind)
@@ -35,12 +37,12 @@ theorem own_transcript_read (x : Public) (h : History) (call : JointCall SRun)
 theorem run_saved_left (base : Leaf) (K : Bytes → State) (x : Public) :
     Round49.Saved (callRun base K x) .C1 (left base (K (leafA base)) (rootValue base K)) := by
   apply (extended_saved _ _ _ _).mpr
-  exact ⟨_,false,false,_,by simp [pairRun]⟩
+  exact ⟨K (leafA base),false,false,(K (leafA base),[]),by simp [pairRun]⟩
 
 theorem run_saved_right (base : Leaf) (K : Bytes → State) (x : Public) :
     Round49.Saved (callRun base K x) .C1 (right base (K (leafB base)) (rootValue base K)) := by
   apply (extended_saved _ _ _ _).mpr
-  exact ⟨_,false,false,_,by simp [pairRun]⟩
+  exact ⟨K (leafB base),false,false,(K (leafB base),[]),by simp [pairRun]⟩
 
 theorem run_node_received (base : Leaf) (x : Public) (h : History) (H : Bytes → State) :
     let K := complete h.table H
@@ -54,7 +56,14 @@ theorem run_node_received (base : Leaf) (x : Public) (h : History) (H : Bytes �
     (right base (complete h.table H (leafB base)) (rootValue base (complete h.table H)))
     (rootValue base (complete h.table H)) rfl rfl rfl rfl rfl (leaf_different base _ _ _)
     (complete_cached h H (leafA base)) (complete_cached h H (leafB base)) (complete_cached h H _)
-  exact pv.2.2.1.choose_spec.choose_spec.choose_spec.choose_spec.2
+  obtain ⟨v,p,c,o,hit,recv⟩ := pv.2.2.1
+  have eq : rootValue base (complete h.table H) = v := by
+    have mapped := congrArg (fun z : Option SEvent => z.map fun e => match e with
+      | .buildNode _ _ _ _ _ _ _ _ answer _ _ _ => answer
+      | _ => rootValue base (complete h.table H)) hit
+    simpa [pairRun,SRun.eventAt] using mapped
+  rw [← eq] at recv
+  exact recv
 
 theorem tree_read_classified (base : Leaf) (x : Public) (h : History) (H : Bytes → State)
     (i : Nat) (a : Bytes) (v : State)
@@ -129,10 +138,10 @@ theorem log_classified (base : Leaf) (x : Public) (pub : SourcePublic x)
             (Round77.build_chain K x _ payload 71 (by omega)))
       · have eq : (leafA base,K (leafA base)) = (a,v) := Option.some.inj hit
         cases eq
-        exact tree_read_classified base x h H 76 _ _ (by simp [prefixLog])
+        exact tree_read_classified base x h H 76 _ _ (by simp [prefixLog,K])
       · have eq : (leafB base,K (leafB base)) = (a,v) := Option.some.inj hit
         cases eq
-        exact tree_read_classified base x h H 77 _ _ (by simp [prefixLog])
+        exact tree_read_classified base x h H 77 _ _ (by simp [prefixLog,K])
 
 #print axioms start_classification_requires_public
 #print axioms own_transcript_read
