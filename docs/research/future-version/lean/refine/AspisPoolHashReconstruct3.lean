@@ -13,6 +13,8 @@ open aspis_statement.pool_v1.incremental_merkle
   unfold POOL_V1_LEAF_CAPACITY aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
   step*
 
+attribute [local step] reconstruct_loop
+
 @[step] theorem reconstruct3 (tree : Tree12) (empty : EmptyRoots12) (level : Usize)
     (hn : tree.next_leaf_index.val < 2^20) (hl : level.val ≤ 20)
     (hf : CanonicalNodes12 tree.frontier) (he : CanonicalNodes12 empty) :
@@ -20,7 +22,7 @@ open aspis_statement.pool_v1.incremental_merkle
       ⦃ fun r => ∃ root, r = .Ok root ∧ CanonicalWords11 root ⦄ := by
   unfold IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level
   unfold aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
-  step* [reconstruct_loop]
+  step*
   exact ⟨_,rfl,by assumption⟩
 
 #print axioms capacity3
