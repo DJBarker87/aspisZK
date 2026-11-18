@@ -26,14 +26,14 @@ def packing : (Rest × (Fin 1 → A)) ≃ ((Unit → A) × ((I → A) × (Fin 9 
 theorem sampling_law (f : ((Unit → A) × ((I → A) × (Fin 9 → A))) → ℚ) :
     mean (fun x : Rest => mean (fun v : Fin 1 → A => f (packing (x,v)))) =
       mean (fun c : Unit → A => mean (fun h : I → A => mean (fun u : Fin 9 → A => f (c,h,u)))) :=
-  placement_law 9 packing f
+  placement_law (I := I) (A := A) (C := Unit) (K := A) (V := Rest) (T := Fin 1 → A) 9 packing f
 
 theorem bound_instance :
     mean (fun c : Unit → A => mean (fun h : I → A =>
       Round146.score (HiddenEvent shared det) (Round146.actual h pre (honest c) post))) ≤
       1/7 + mean (fun c : Unit → A => mean (fun h : I → A => mean (fun u : Fin 9 → A =>
         Round146.score (fun _ : Unit => Round146.Bad shared h (Round141.extend 0 u) pre (honest c)) ()))) := by
-  have b := actual_hidden_bound shared (0:A) 9 1 1 pre honest post det
+  have b := actual_hidden_bound (I := I) (A := A) (C := Unit) (K := A) (V := Rest) shared (0:A) 9 1 1 pre honest post det
     (fun c => bounded (c ())) (fun c => valid (c ())) (fun c h => coverage h (c ()))
     packing (fun x : Rest => x.1) (by intros; rfl) coins slots
     (fun x v w => rest_product x.2 v w) (fun x => address_only x.1) windows
@@ -87,7 +87,7 @@ theorem bad_mass : mean (fun c : Unit → A => mean (fun h : I → A => mean (fu
     change mean (fun _ : A => mean (fun v : Fin 8 → A =>
       if v 0 = v 1 ∨ v 0 = h (.inl 1) ∨ v 1 = h (.inl 1) then (1:ℚ) else 0)) = 11/32
     rw [mean_const,AspisGeneric.mean_vector_succ]
-    change mean (fun a : A => mean (fun v : Fin 9 → A =>
+    change mean (fun a : A => mean (fun v : Fin 7 → A =>
       if a = v 0 ∨ a = h (.inl 1) ∨ v 0 = h (.inl 1) then (1:ℚ) else 0)) = 11/32
     conv_lhs => arg 1; ext a; rw [AspisGeneric.mean_vector_succ]
     change mean (fun a : A => mean (fun b : A => mean (fun _ : Fin 6 → A =>
