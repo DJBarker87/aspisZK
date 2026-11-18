@@ -131,8 +131,10 @@ theorem two_transfers_satisfier3 (base : account_write.AccountCopyV1)
   · intro _ _ key _
     exact ⟨_,transfer_one_decodes2 token src mint dst authority,
       small_transfer_effect3 base token src dst different 2#u8 1#u8 1#u8 2#u8 (by decide) (by decide) key⟩
-  · exact (token_byte_amount3 base token (3#u8)).2
-  · exact (token_byte_amount3 base token (2#u8)).2
+  · simpa only [transferCall3,Execution21.pre,balanceState3,if_pos rfl] using
+      (token_byte_amount3 base token (3#u8)).2
+  · simpa only [transferCall3,Execution21.pre,balanceState3,if_pos rfl] using
+      (token_byte_amount3 base token (2#u8)).2
 
 /-- Both executions can return Unit success at equal arguments; the pure
 invoke contains no account post-state. Linking outcome does NOT freeze it. -/
@@ -162,6 +164,14 @@ theorem emitted_success_reached3 (calls : List Execution21) (n : Nat)
   subst flag
   exact ⟨member,signers,b,a,body,equal⟩
 
+theorem reached_emitted_link3 (calls : List Execution21) (n : Nat)
+    (ix : solana_instruction.Instruction) (infos : Slice solana_account_info.AccountInfo)
+    (root : Execution21) (reach : ReachedCall calls n ix infos root)
+    (success : solana_program.program.invoke ix infos = .ok (.Ok ())) :
+    EmittedInvokeAt3 calls n ix infos root := by
+  obtain ⟨member,signers,b,a,body,equal⟩ := reach
+  exact ⟨member,signers,b,a,true,body,equal,⟨fun _ => success,fun _ => rfl⟩⟩
+
 theorem old_refuted_new_holds3 (base : account_write.AccountCopyV1)
     (token src mint dst authority : solana_pubkey.Pubkey) (different : src ≠ dst)
     (infos : Slice solana_account_info.AccountInfo)
@@ -175,12 +185,18 @@ theorem old_refuted_new_holds3 (base : account_write.AccountCopyV1)
     let second := transferCall3 ix infos m a
     amountEffectAt token [first,second] 0 ix infos first ∧
       amountEffectAt token [first,second] 1 ix infos second ∧
-      InvokeSuccessAt3 ix infos true ∧ ¬ PoolArithmetic16 token u s := by
+      InvokeSuccessAt3 ix infos true ∧
+      EmittedInvokeAt3 [first,second] 0 ix infos first ∧
+      EmittedInvokeAt3 [first,second] 1 ix infos second ∧ ¬ PoolArithmetic16 token u s := by
   dsimp only
   refine ⟨(two_transfers_satisfier3 base token src mint dst authority different infos).2.2.2.1,
     (two_transfers_satisfier3 base token src mint dst authority different infos).2.2.2.2.1,
-    ?_,?_⟩
+    ?_,?_,?_,?_⟩
   · exact ⟨fun _ => success,fun _ => rfl⟩
+  · exact reached_emitted_link3 _ _ _ _ _
+      (two_transfers_satisfier3 base token src mint dst authority different infos).2.1 success
+  · exact reached_emitted_link3 _ _ _ _ _
+      (two_transfers_satisfier3 base token src mint dst authority different infos).2.2.1 success
   · intro old
     exact unsigned_arithmetic_positive_stop2 token src dst 1 u s old base _ infos rfl
       (transfer_one_decodes2 token src mint dst authority) different (by omega) success
@@ -196,12 +212,13 @@ theorem no_debit_violator3 (base : account_write.AccountCopyV1)
   dsimp only
   intro row
   obtain ⟨op,decoded,effect⟩ := row (reached_transfer3 _ _ _ _ _ _ rfl) rfl src
-    (token_byte_amount3 base token (3#u8)).1
+    (by simpa only [transferCall3,Execution21.pre,balanceState3,if_pos rfl] using
+      (token_byte_amount3 base token (3#u8)).1)
   have same := Option.some.inj (decoded.symm.trans (transfer_one_decodes2 token src mint dst authority))
   subst op
   obtain ⟨a,ha,_,b,hb,_,eq,_⟩ := effect
-  have h3 : vaultAmount1 (balanceState3 base token src dst 3#u8 0#u8 src) = some 3 :=
-    (token_byte_amount3 base token (3#u8)).2
+  have h3 : vaultAmount1 (balanceState3 base token src dst 3#u8 0#u8 src) = some 3 := by
+    simpa only [balanceState3,if_pos rfl] using (token_byte_amount3 base token (3#u8)).2
   have aa := Option.some.inj (ha.symm.trans h3)
   have bb := Option.some.inj (hb.symm.trans h3)
   simp [movement3,different,Ne.symm different,aa,bb] at eq
@@ -224,6 +241,7 @@ theorem insufficient_violator3 (base : account_write.AccountCopyV1)
 #print axioms reached_transfer3
 #print axioms successive_pair3
 #print axioms emitted_success_reached3
+#print axioms reached_emitted_link3
 #print axioms token_byte_amount3
 #print axioms small_transfer_effect3
 #print axioms two_transfers_satisfier3
