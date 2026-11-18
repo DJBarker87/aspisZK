@@ -52,7 +52,7 @@ open aspis_statement.pool_v1.incremental_merkle
           · scalar_tac
           · have := (20#usize).hSize; scalar_tac
         simp only [next]
-        exact ⟨⟨rfl,by omega⟩,by omega⟩
+        exact ⟨⟨trivial,by omega⟩,by omega⟩
       · unfold IncrementalMerkleTreeV1.validate_with_empty_roots_loop.body
           aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
         simp only [ite_true,show ¬level < 20#usize from by scalar_tac,ite_false,spec_ok]
