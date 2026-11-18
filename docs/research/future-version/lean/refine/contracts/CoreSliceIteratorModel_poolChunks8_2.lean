@@ -42,11 +42,11 @@ theorem _root_.AspisContracts.CoreSliceIteratorModel.full_implies_eight2 (h : po
   refine ⟨view,⟨?_,?_⟩,⟨?_,?_⟩⟩
   · intro bytes size iter hp he
     obtain ⟨other,ho,hv⟩ := hchunks bytes size hp
-    have hi : other = iter := by rw [he] at ho; exact Result.ok.inj ho.symm
+    have hi : other = iter := by rw [he] at ho; simpa using ho.symm
     simpa only [hi] using hv
   · intro iter answer next hp he
     obtain ⟨a,n,hn,hv⟩ := hnext iter hp
-    have heq : (a,n) = (answer,next) := by rw [he] at hn; exact Result.ok.inj hn.symm
+    have heq : (a,n) = (answer,next) := by rw [he] at hn; simpa using hn.symm
     cases heq
     exact hv
   · intro bytes _ _ _
