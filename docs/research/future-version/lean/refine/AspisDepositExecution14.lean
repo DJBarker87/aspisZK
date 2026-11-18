@@ -48,7 +48,7 @@ theorem whole_relative14
     (pool token loader vaultAuthority : solana_pubkey.Pubkey) (raw : Fin 8 → solana_account_info.AccountInfo)
     (poolBytes laneBytes mint tokenBytes deployment registry authority binding sourceAuthorityBytes vaultAuthorityBytes : Array U8 32#usize)
     (masterBump laneBump pageBump vaultBump authorityBump : U8)
-    (base : account_write.AccountCopyV1) (rest : AspisRefine.Payment.PhysicalAccountState)
+    (base : account_write.AccountCopyV1) (rest : PhysicalAccountState)
     (rent : solana_rent.Rent) (runtime : processor.SolanaPoolCpiRuntimeV1)
     (fixed : Fixed10) (programsDifferent : pool ≠ token)
     (unique : Function.Injective (fun i => (raw i).key)) (tokenKey : (raw 7).key = token)
@@ -108,7 +108,7 @@ theorem whole_relative14
     borrowP readP writeLane writeRoot writeFilled
   have handler : HandlerSuccess10 pool a rent runtime runtime :=
     handler_of_subresults10 solana pool a OneData10 rent runtime runtime inputs _ 3#usize 8#usize (Plan14 token a)
-      loadOk selectOk planOk settleOk writeOk
+      loadOk selectOk planOk settleOk (by simpa only [pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX] using writeOk)
   have source : SourceSites10 pool a OneData10 inputs ⟨(raw 1).key,0#u64,0#u64,2#u16⟩ (Plan14 token a) (PageAppend12 rootBytes) :=
     ⟨loadOk,selectOk,planOk,page_append_two12 _ _ _ rfl rootEncode⟩
   have chosen := chosen_sites10 pool token a inputs.next_lane_image rootBytes inputs _ _ _ source
