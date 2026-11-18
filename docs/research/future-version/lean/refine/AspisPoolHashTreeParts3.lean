@@ -48,7 +48,8 @@ attribute [local irreducible] frontierImage digestEncoderBytes
   have h2 : (frontierImage a bytes).val.length = 688 := by simp
   have small : i.val < 688 := by omega
   have before := frontier_image_prefix a bytes i.val bound
-  simp only [Slice.index_usize,Array.to_slice,Slice.length,Slice.from_val,h1,h2,small,ite_true]
+  simp only [Slice.index_usize,Slice.getElem?_Usize_eq,Array.to_slice,Slice.from_val,
+    List.getElem?_eq_getElem,h1,h2,small]
   simpa only [Array.getElem!_Nat_eq,getElem!_pos,small,h1,h2] using congrArg Result.ok before
 
  theorem tree_header_parts3 (tree : Tree12) :
