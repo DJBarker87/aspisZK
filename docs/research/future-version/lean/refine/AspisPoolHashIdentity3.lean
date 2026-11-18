@@ -35,7 +35,13 @@ open aspis_statement.pool_v1.format
     all_goals simp [-List.reduceReplicate,Array.make,Array.repeat,Array.to_slice,List.setSlice!,
       List.take_append,List.drop_append,List.take_take,List.append_assoc,Array.length_eq,
       POOL_V1_IDENTITY_MAGIC,POOL_V1_IDENTITY_VERSION]
-    all_goals simp [-List.reduceReplicate,replicate_set_head3,array_take_length,List.append_assoc]
+    all_goals simp [-List.reduceReplicate,replicate_set_head3,List.append_assoc]
+    all_goals simp only [List.take_of_length_le (by simp : id.pool.val.length ≤ 32),
+      List.take_of_length_le (by simp : id.asset_mint.val.length ≤ 32),
+      List.take_of_length_le (by simp : id.token_program.val.length ≤ 32),
+      List.take_of_length_le (by simp : (core.num.U32.to_le_bytes id.asset_id).val.length ≤ 4),
+      List.take_of_length_le (by simp : id.deployment_domain.val.length ≤ 32)]
+    all_goals rfl
   obtain ⟨out,he,rfl⟩ := spec_result hs
   exact he
 
