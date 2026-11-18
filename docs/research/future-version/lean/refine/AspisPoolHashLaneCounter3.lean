@@ -34,7 +34,8 @@ attribute [local irreducible] treeImage3
       and_self,ite_true,List.slice,Result.ok.injEq,Slice.eq_iff] using word
   apply counter_split3
   have one : (core.num.U64.to_le_bytes (1#u64)).val = 1#u8 :: List.replicate 7 (0#u8) := by
-    simp [core.num.U64.to_le_bytes,U64.to_le_bytes,UScalar.to_le_bytes]
+    simp [core.num.U64.to_le_bytes,BitVec.toLEBytes]
+    decide
   simp [-List.reduceReplicate,laneBytes3,List.drop_append,List.take_append,raw,index,one]
 
 #print axioms counter_split3

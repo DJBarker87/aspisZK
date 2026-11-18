@@ -21,6 +21,7 @@ def matResult3 (a b c d : U32) : Array U32 4#usize :=
 @[step] theorem mat_exact3 (a b c d : U32) (ha : Canon a) (hb : Canon b) (hc : Canon c) (hd : Canon d) :
     aspis_statement.poseidon2.mat4_lazy_values a b c d ⦃ fun out => out = matResult3 a b c d ⦄ := by
   unfold aspis_statement.poseidon2.mat4_lazy_values
+  simp only [lift,bind_ok]
   step*
   apply Aeneas.Std.Array.ext
   simp only [matResult3,Array.make_val,List.cons.injEq,and_true]
@@ -28,9 +29,7 @@ def matResult3 (a b c d : U32) : Array U32 4#usize :=
   all_goals apply UScalar.eq_of_val_eq
   all_goals norm_num [Canon,modWord3,UScalar.ofNatCore_val_eq,U64.wrapping_add_val_eq,U64.wrapping_mul_val_eq,
     UScalar.cast_val_eq,U64.size,U64.numBits,UScalar.size,UScalarTy.numBits] at *
-  all_goals try simp (disch := omega) only [Nat.mod_eq_of_lt] at *
-  all_goals simp_all only [UScalar.cast_val_eq,U64.wrapping_add_val_eq,U64.wrapping_mul_val_eq,
-    U64.size,U64.numBits,UScalar.size,UScalarTy.numBits]
+  all_goals simp (disch := omega) only [Nat.mod_eq_of_lt] at *
   all_goals omega
 
 #print axioms mat_exact3
