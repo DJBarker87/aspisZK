@@ -56,7 +56,7 @@ theorem observed_event_mass (iv : State) (Q : Nat)
     simp only [hit,ite_true,ite_false]
 
 /-- Round104's exact chronological disintegration for this same E_j score. -/
-theorem event_disintegration (iv : State) (Q : Nat)
+def event_disintegration (iv : State) (Q : Nat)
     (T : Trace SRun (Outcome × Bool)) (j : Nat) :=
   Round104.trace_indexed_law j T emptyTable
     (fun z => if E_j iv Q (Round56.oracle z) T j then (1 : ℚ) else 0)
