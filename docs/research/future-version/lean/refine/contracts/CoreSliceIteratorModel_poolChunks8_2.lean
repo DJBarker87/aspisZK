@@ -5,11 +5,12 @@ forms are unadopted. Projection and totality are separate conjuncts. -/
 set_option autoImplicit false
 namespace AspisX2
 open Aeneas Aeneas.Std
-namespace _root_.AspisContracts.CoreSliceIteratorModel
 
-abbrev FieldView2 := core.slice.iter.Chunks aspis_core.field.M31 → List aspis_core.field.M31 × Nat
+abbrev _root_.AspisContracts.CoreSliceIteratorModel.FieldView2 := core.slice.iter.Chunks aspis_core.field.M31 → List aspis_core.field.M31 × Nat
 
-def FieldProjection2 (view : FieldView2) : Prop :=
+open AspisContracts.CoreSliceIteratorModel
+
+def _root_.AspisContracts.CoreSliceIteratorModel.FieldProjection2 (view : FieldView2) : Prop :=
   (∀ bytes size iter, 0 < size.val →
     core.slice.Slice.chunks bytes size = .ok iter → view iter = (bytes.val,size.val)) ∧
   (∀ iter answer next, 0 < (view iter).2 →
@@ -23,7 +24,7 @@ def FieldProjection2 (view : FieldView2) : Prop :=
 /-- Only RATE=8 and canonical field slices below the hash's length bound.
 Next totality is restricted by the same view conditions; it is not asserted
 on arbitrary positive-size iterators. -/
-def FieldTotal8_2 (view : FieldView2) : Prop :=
+def _root_.AspisContracts.CoreSliceIteratorModel.FieldTotal8_2 (view : FieldView2) : Prop :=
   (∀ bytes : Slice aspis_core.field.M31,
     bytes.val ≠ [] → bytes.val.length < 2147483647 →
     (∀ x ∈ bytes.val, x.val < 2147483647) →
@@ -34,9 +35,9 @@ def FieldTotal8_2 (view : FieldView2) : Prop :=
       core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next iter = .ok (answer,next))
 
 /-- A weaker unadopted proposition sufficient for hash success. -/
-def poolChunks8_2 : Prop := ∃ view, FieldProjection2 view ∧ FieldTotal8_2 view
+def _root_.AspisContracts.CoreSliceIteratorModel.poolChunks8_2 : Prop := ∃ view, FieldProjection2 view ∧ FieldTotal8_2 view
 
-theorem full_implies_eight2 (h : poolChunksM31_12) : poolChunks8_2 := by
+theorem _root_.AspisContracts.CoreSliceIteratorModel.full_implies_eight2 (h : poolChunksM31_12) : poolChunks8_2 := by
   obtain ⟨view,hchunks,hnext⟩ := h
   refine ⟨view,⟨?_,?_⟩,⟨?_,?_⟩⟩
   · intro bytes size iter hp he
@@ -59,5 +60,4 @@ theorem full_implies_eight2 (h : poolChunksM31_12) : poolChunks8_2 := by
 #print axioms FieldTotal8_2
 #print axioms poolChunks8_2
 #print axioms full_implies_eight2
-end AspisContracts.CoreSliceIteratorModel
 end AspisX2
