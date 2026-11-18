@@ -137,6 +137,7 @@ theorem decodeRoot_pre_answer (log log' : List (Bytes × State)) (a a' : Bytes)
 #print axioms recorded_previous
 #print axioms predecessor_producing
 #print axioms producer_exact
+#print axioms producer_build
 #print axioms traceBack_build
 #print axioms decodeRoot_build
 #print axioms decodeRoot_pre_answer

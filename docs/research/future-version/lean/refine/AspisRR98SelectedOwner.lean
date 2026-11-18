@@ -66,6 +66,17 @@ theorem verifier_tail_calls {O R : Type} (H : Bytes → State) (origin : VisitTr
   | done o => rfl
   | ask a next ih => exact ih (H a)
 
+/-- The root and owner selectors depend on the query and strict prior DATA.
+The current answer, accepted q and Invocation.after are not inspected. -/
+theorem chainSelector_pre_answer (f g : Round72.QueryCut) (kind : Nat)
+    (input : f.address = g.address) (log : f.beforeLog = g.beforeLog)
+    (past : f.beforeCalls.map Round57.invocationData = g.beforeCalls.map Round57.invocationData) :
+    chainSelector (f.beforeCalls.map Round57.invocationData) f.beforeLog f.address kind =
+      chainSelector (g.beforeCalls.map Round57.invocationData) g.beforeLog g.address kind := by
+  rw [input,log,past]
+
+#print axioms chainSelector_pre_answer
+
 #print axioms published_owner
 #print axioms verifier_tail_calls
 end AspisRR.Round98
