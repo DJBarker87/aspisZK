@@ -7335,3 +7335,15 @@ Status: target not yet established. Redirect resistance of observed proofs: not 
 Accepted. 3/3 clean in X20. The replacements of Round65.accepted_all_labels, Round69.accepted_positions (Available', same scope) and Round70.accepted_carrier keep their exact conclusions under the corrected fixed-height premises. Obligations 1-6 are done.
 Next, round 92, ONE deliverable: restore obligation 7 by reworking Round71.accepted_cap (m ≤ 264·k under the named SourceOpeningBudget). The six-consumer rework is then complete. Obligation 8's remaining pieces follow: closing the unmatched-root route on the core lemma, then prior-cut coverage.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 92: six-consumer rework COMPLETE; obligations 1-7 restored (zk-11, 18 November 2026)
+
+Accepted. 1/1 clean in X20. Round92.accepted_cap (AspisRR92AcceptedCap.lean:22) restores m ≤ 264·k exactly, under the corrected fixed-height premises and SourceOpeningBudget, with k symbolic. All six round-86 consumers are replaced. Obligations 1-7 are DONE at their conditional scopes.
+Next, round 93, ONE deliverable: close obligation 8's UNMATCHED-ROOT ROUTE on the corrected premises, using round 89's core lemma. Re-establish round 85's case split, which round 81 started and the first-read bridge of round 84 completes, in one theorem: an unmatched accepted root implies
+- published before f, contradicting "unmatched"; or
+- OutsideAt2; or
+- ReuseAt; or
+- DuplicateHonestLeaf; or
+- Coll.
+Fresh prediction goes to Coll (round 79). Prior-cut coverage is the round after.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
