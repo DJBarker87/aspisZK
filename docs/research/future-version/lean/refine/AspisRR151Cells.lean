@@ -37,6 +37,7 @@ theorem disintegration (s : ((j : J) → A j) → Finset J) (stable : Stable s)
       mean (fun z => f ((cellEquiv s stable (representative s c)) z).val) := by
   have term (c : Cells s) := cell_weighted_sampling s stable (representative s c) f
   change mean f = ∑ c : Cells s, _
+  simp only [cellWeight]
   simp_rw [← term]
   rw [← mean_sum]
   apply mean_congr; intro v
@@ -53,14 +54,14 @@ theorem coordinate_mean (j : J) (f : A j → ℚ) :
     mean (fun v : (j : J) → A j => f (v j)) = mean f := by
   have h := mean_equiv (Equiv.piSplitAt j A) (fun q => f q.1)
   change mean (fun v : (j : J) → A j => f (v j)) = _ at h
-  rw [h,mean_prod]
-  simp only [mean_const]
+  rw [h]
+  simpa only [mean_const] using (mean_prod (fun (a : A j) (_ : (k : {k // k ≠ j}) → A k.val) => f a))
 
 theorem coordinate_window [∀ j, DecidableEq (A j)] (j : J) (qs : List (A j))
     (W : Nat) (budget : qs.length ≤ W) (range : W < Fintype.card (A j)) :
     mean (fun v : (j : J) → A j => if v j ∈ qs then (1:ℚ) else 0) ≤
       (W:ℚ)/(Fintype.card (A j)-(W:ℚ)) := by
-  rw [coordinate_mean]
+  rw [coordinate_mean j (fun a => if a ∈ qs then (1:ℚ) else 0)]
   have h := Round141.window_list_bound 1 W qs budget range
   rw [AspisGeneric.mean_vector_succ] at h
   simpa [Fin.exists_fin_succ,mean_const] using h
@@ -82,63 +83,65 @@ theorem selected_windows [∀ j, DecidableEq (A j)] {L I O : Type}
     (inventory : ∀ u, (∑ j ∈ actual u, (W j:ℚ)/(Fintype.card (A j)-(W j:ℚ))) ≤ d) :
     mean (fun u => if safe u ∧ ∃ j ∈ actual u,
       u j ∈ (log (obs u)).flatMap (windows j) then (1:ℚ) else 0) ≤ (P:ℚ)*d := by
-  apply class_sum_bound g _ P d nonneg count
-  intro l _
-  rw [disintegration (ext l) (stable l)]
-  calc
-    _ ≤ ∑ c : Cells (ext l), cellWeight (ext l) c * d := by
-      apply Finset.sum_le_sum; intro c _
-      apply mul_le_mul_of_nonneg_left _ (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-      let u := representative (ext l) c
-      by_cases existsSafe : ∃ v, Cell (ext l) u v ∧ g v = l ∧ safe v
-      · obtain ⟨v,hv,hg,hs⟩ := existsSafe
-        have sel : ext l u = actual v := by rw [← hv.1,← hg,agree]
-        let qs := fun j => (log (obs v)).flatMap (windows j)
-        have bound := Round149.cover_mass
-          (fun z : (j : {j // j ∈ ext l u}) → A j.val =>
-            g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
-            safe ((cellEquiv (ext l) (stable l) u) z).val ∧
-            ∃ j ∈ actual ((cellEquiv (ext l) (stable l) u) z).val,
-              ((cellEquiv (ext l) (stable l) u) z).val j ∈
-                (log (obs ((cellEquiv (ext l) (stable l) u) z).val)).flatMap (windows j))
-          (fun (j : {j // j ∈ ext l u}) z => z j ∈ qs j.val) (by
-            intro z hz
-            let w := ((cellEquiv (ext l) (stable l) u) z).val
-            have hw : Cell (ext l) u w := ((cellEquiv (ext l) (stable l) u) z).property
-            have same : obs w = obs v := blind w v (hz.1.trans hg.symm)
-              (by rw [hz.1]; exact (cell_equivalence (ext l)).trans ((cell_equivalence (ext l)).symm hw) hv) hz.2.1 hs
-            obtain ⟨j,hj,hit⟩ := hz.2.2
-            have mem : j ∈ ext l u := by rw [← hw.1,← hz.1,agree]; exact hj
-            refine ⟨⟨j,mem⟩,?_⟩
-            change w j ∈ qs j
-            simpa only [qs,← same] using hit)
-        have each (j : {j // j ∈ ext l u}) := coordinate_window
-          (A := fun k : {j // j ∈ ext l u} => A k.val) j (qs j.val) (W j.val)
-          (budget v j.val) (range j.val)
-        refine bound.trans ((Finset.sum_le_sum (fun j _ => each j)).trans ?_)
-        have sum : (∑ j : {j // j ∈ ext l u}, (W j.val:ℚ)/(Fintype.card (A j.val)-(W j.val:ℚ))) =
-            ∑ j ∈ actual v, (W j:ℚ)/(Fintype.card (A j)-(W j:ℚ)) := by
-          rw [← sel]
-          exact Finset.sum_subtype _ (by simp) _
-        rw [sum]
-        exact inventory v
-      · have zero (z : (j : {j // j ∈ ext l u}) → A j.val) :
-            ¬(g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
-              safe ((cellEquiv (ext l) (stable l) u) z).val) := by
-          rintro ⟨hg,hs⟩
-          exact existsSafe ⟨_,((cellEquiv (ext l) (stable l) u) z).property,hg,hs⟩
-        have off (z : (j : {j // j ∈ ext l u}) → A j.val) :
-            (if g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
+  refine (le_of_eq ?_).trans (class_sum_bound g
+    (fun u => safe u ∧ ∃ j ∈ actual u, u j ∈ (log (obs u)).flatMap (windows j)) P d nonneg count ?_)
+  · apply mean_congr; intro u; split_ifs <;> rfl
+  · intro l _
+    rw [disintegration (ext l) (stable l)]
+    calc
+      _ ≤ ∑ c : Cells (ext l), cellWeight (ext l) c * d := by
+        apply Finset.sum_le_sum; intro c _
+        apply mul_le_mul_of_nonneg_left _ (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+        let u := representative (ext l) c
+        by_cases existsSafe : ∃ v, Cell (ext l) u v ∧ g v = l ∧ safe v
+        · obtain ⟨v,hv,hg,hs⟩ := existsSafe
+          have sel : ext l u = actual v := by rw [← hv.1,← hg,agree]
+          let qs := fun j => (log (obs v)).flatMap (windows j)
+          have bound := Round149.cover_mass
+            (fun z : (j : {j // j ∈ ext l u}) → A j.val =>
+              g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
               safe ((cellEquiv (ext l) (stable l) u) z).val ∧
               ∃ j ∈ actual ((cellEquiv (ext l) (stable l) u) z).val,
                 ((cellEquiv (ext l) (stable l) u) z).val j ∈
-                  (log (obs ((cellEquiv (ext l) (stable l) u) z).val)).flatMap (windows j)
-              then (1:ℚ) else 0) = 0 := by
-          split_ifs with h
-          · exact False.elim (zero z ⟨h.1,h.2.1⟩)
-          · rfl
-        simpa only [off,mean_const] using nonneg
-    _ = d := by rw [← Finset.sum_mul,weights_sum (ext l) (stable l),one_mul]
+                  (log (obs ((cellEquiv (ext l) (stable l) u) z).val)).flatMap (windows j))
+            (fun (j : {j // j ∈ ext l u}) z => z j ∈ qs j.val) (by
+              intro z hz
+              let w := ((cellEquiv (ext l) (stable l) u) z).val
+              have hw : Cell (ext l) u w := ((cellEquiv (ext l) (stable l) u) z).property
+              have same : obs w = obs v := blind w v (hz.1.trans hg.symm)
+                (by rw [hz.1]; exact (cell_equivalence (ext l)).trans ((cell_equivalence (ext l)).symm hw) hv) hz.2.1 hs
+              obtain ⟨j,hj,hit⟩ := hz.2.2
+              have mem : j ∈ ext l u := by rw [← hw.1,← hz.1,agree]; exact hj
+              refine ⟨⟨j,mem⟩,?_⟩
+              change w j ∈ qs j
+              simpa only [qs,← same] using hit)
+          have each (j : {j // j ∈ ext l u}) := coordinate_window
+            (A := fun k : {j // j ∈ ext l u} => A k.val) j (qs j.val) (W j.val)
+            (budget v j.val) (range j.val)
+          refine bound.trans ((Finset.sum_le_sum (fun j _ => each j)).trans ?_)
+          have sum : (∑ j : {j // j ∈ ext l u}, (W j.val:ℚ)/(Fintype.card (A j.val)-(W j.val:ℚ))) =
+              ∑ j ∈ actual v, (W j:ℚ)/(Fintype.card (A j)-(W j:ℚ)) := by
+            rw [← sel]
+            exact Finset.sum_subtype _ (by simp) _
+          rw [sum]
+          exact inventory v
+        · have zero (z : (j : {j // j ∈ ext l u}) → A j.val) :
+              ¬(g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
+                safe ((cellEquiv (ext l) (stable l) u) z).val) := by
+            rintro ⟨hg,hs⟩
+            exact existsSafe ⟨_,((cellEquiv (ext l) (stable l) u) z).property,hg,hs⟩
+          have off (z : (j : {j // j ∈ ext l u}) → A j.val) :
+              (if g ((cellEquiv (ext l) (stable l) u) z).val = l ∧
+                safe ((cellEquiv (ext l) (stable l) u) z).val ∧
+                ∃ j ∈ actual ((cellEquiv (ext l) (stable l) u) z).val,
+                  ((cellEquiv (ext l) (stable l) u) z).val j ∈
+                    (log (obs ((cellEquiv (ext l) (stable l) u) z).val)).flatMap (windows j)
+                then (1:ℚ) else 0) = 0 := by
+            split_ifs with h
+            · exact False.elim (zero z ⟨h.1,h.2.1⟩)
+            · rfl
+          simpa only [off,mean_const] using nonneg
+      _ = d := by rw [← Finset.sum_mul,weights_sum (ext l) (stable l),one_mul]
 
 #print axioms cell_key
 #print axioms disintegration
