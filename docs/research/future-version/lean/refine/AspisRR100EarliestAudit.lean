@@ -10,6 +10,8 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
 open AspisV8R19.OracleResampling
 open AspisV8PairedCommitment AspisRR.VisitTrace
+open PVSim.Round23 PVSim.Round23.Provenance
+attribute [local instance] Classical.propDecidable
 
 /-- Well-order the actual first-definition indices, rather than choosing
 block zero. This is symbolic even when the indices themselves are large. -/
