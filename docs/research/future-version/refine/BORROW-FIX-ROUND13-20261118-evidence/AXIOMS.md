@@ -50,7 +50,7 @@ The literal per-declaration outputs are in COMPILES.json. Every nonlogical decla
 
 ## CoreSliceIteratorModel
 
-“behave as the pinned Rust core library” (D:579); P14:17: “CoreSliceIteratorModel (HM-B) new member: slice Chunks”. The U8 adopted predicate is a successful projection. The M31 proposition adds totality; `chunksTotality13` remains separately named and UNADOPTED, as ruled in the round-12 review. The multiline next declaration is in pinned FunsExternal.lean:171–176, SHA256 633b0c94ba4a5b7439c2187086a835767dc90170d241ac9fb8119fe58df627ed. It is an emitted declaration, not a lane-added axiom.
+“behave as the pinned Rust core library” (D:579); P14:17: “CoreSliceIteratorModel (HM-B) new member: slice Chunks”. The U8 adopted predicate is a successful projection. The M31 proposition adds totality; it is now adopted by owner decision item 11 and remains separately named `chunksTotality13`. This adoption does not extend to the other standard-library rows. Their return content is exposed as separate premises in the theorem statements and table. The multiline next declaration is in pinned FunsExternal.lean:171–176, SHA256 633b0c94ba4a5b7439c2187086a835767dc90170d241ac9fb8119fe58df627ed. It is an emitted declaration, not a lane-added axiom.
 
 - `core.slice.Slice.chunks`
 - `core.slice.iter.Chunks`

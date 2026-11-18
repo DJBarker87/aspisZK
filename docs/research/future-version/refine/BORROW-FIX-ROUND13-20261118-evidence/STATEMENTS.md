@@ -20,7 +20,12 @@ theorem decoded_lane_bump13 (bytes : Array U8 768#usize) (empty : EmptyRoots12)
 theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
     (info : solana_account_info.AccountInfo) (masterBytes : Array U8 32#usize)
     (laneId bump : U8) (tree : Tree12) (empty : EmptyRoots12)
-    (bytes : Array U8 768#usize) (fixed : Fixed10) (laneRange : laneId.val < 8)
+    (bytes : Array U8 768#usize) (fixed : Fixed10)
+    (sliceComparisonTotality13 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+    (pubkeyEqTotality13 : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (isOkAndTotality13 : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+    (optionResultTotality13 : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
+    (asRefTotality13 : AspisContracts.SdkTypeModels.poolAsRef10) (laneRange : laneId.val < 8)
     (owner : info.owner = pool) (writable : info.is_writable = true)
     (signer : info.is_signer = false) (executable : info.executable = false)
     (guard : core.cell.Ref (Slice U8))
@@ -36,13 +41,13 @@ theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
       .ok (.Ok ⟨bump,masterBytes,laneId,tree⟩)
 ```
 
-`request_wire13`, source line 89.
+`request_wire13`, source line 94.
 
 ```lean
 theorem request_wire13 : RequestBytes12 ZeroDigest11 ZeroDigest11 (1#u32) = .ok OneData10
 ```
 
-`initialized13`, source line 105.
+`initialized13`, source line 110.
 
 ```lean
 theorem initialized13 (lane : U8) (range : lane.val < 8) :
@@ -58,6 +63,11 @@ theorem load_relative13
     (pool token loader : solana_pubkey.Pubkey) (raw : Fin 8 → solana_account_info.AccountInfo)
     (poolBytes mint tokenBytes deployment registry authority binding : Array U8 32#usize)
     (masterBump laneBump : U8) (fixed : Fixed10)
+    (sliceComparisonTotality13 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+    (pubkeyEqTotality13 : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (isOkAndTotality13 : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+    (optionResultTotality13 : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
+    (asRefTotality13 : AspisContracts.SdkTypeModels.poolAsRef10)
     (nonzero : ∀ bytes ∈ [poolBytes,mint,tokenBytes,deployment,registry,authority,binding],
       bytes.val ≠ List.replicate 32 (0#u8))
     (requestTarget : RequestCodecGoal12) (masterTarget : MasterCodecGoal12)
@@ -201,7 +211,9 @@ theorem word_zip_self13 (xs : List U32) :
 theorem select_from_page13
     (pool token loader : solana_pubkey.Pubkey) (raw : Fin 8 → solana_account_info.AccountInfo)
     (lane : Lane12) (laneBytes : Array U8 32#usize) (pageBytes : Array U8 8256#usize)
-    (bump : U8) (fixed : Fixed10) (locationTarget : RootLocationGoal12)
+    (bump : U8) (fixed : Fixed10)
+    (pubkeyEqTotality13 : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (asRefTotality13 : AspisContracts.SdkTypeModels.poolAsRef10) (locationTarget : RootLocationGoal12)
     (indexOne : lane.tree.next_leaf_index = 1#u64)
     (guard : core.cell.Ref (Slice U8))
     (release : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit)
@@ -258,6 +270,11 @@ theorem load_and_writes_relative13
     (pool token loader : solana_pubkey.Pubkey) (raw : Fin 8 → solana_account_info.AccountInfo)
     (poolBytes mint tokenBytes deployment registry authority binding : Array U8 32#usize)
     (masterBump laneBump : U8) (fixed : Fixed10)
+    (sliceComparisonTotality13 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+    (pubkeyEqTotality13 : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (isOkAndTotality13 : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+    (optionResultTotality13 : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
+    (asRefTotality13 : AspisContracts.SdkTypeModels.poolAsRef10)
     (nonzero : ∀ bytes ∈ [poolBytes,mint,tokenBytes,deployment,registry,authority,binding],
       bytes.val ≠ List.replicate 32 (0#u8))
     (requestTarget : RequestCodecGoal12) (masterTarget : MasterCodecGoal12)
