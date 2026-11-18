@@ -1911,3 +1911,26 @@ emitted sub-results (load_deposit_inputs_v1, select_deposit_page_mode_v1, plan_d
 settle_deposit_transfer_v1, write_deposit_accounts_v1); none of the five is proved for the witness.
 No Layer 1 theorem is proved. No sequence result is reinstated. No suspension is lifted.
 Status: target not yet established.
+
+
+## Round 11
+
+Layer 2 consumer plug compiled: `deposit_layer2_plug11` takes the unchanged
+`DepositLayer1Statement10` as a hypothesis, its antecedent, and named
+transaction assembly/preprocessing facts for a committed transaction whose
+sole root is this deposit and whose full tree has one Pool invocation. It
+concludes `PhysicalTransaction` and then the unchanged Layer 2 conclusion for
+`[t]` through `layer2_proved7`. No statement-conclusion change is required in
+this domain.
+
+The whole-antecedent satisfier remains incomplete. No one of the five emitted
+sub-results is proved. Work stops in `load_deposit_inputs_v1` at the symbolic
+note-hash success/canonicality frontier; `PermutationSuccessGoal11` records
+the exact missing emitted permutation lemma. Its statement, the defined
+commitment/lane computations and two small shape facts compile; they do not
+prove load or `HandlerSuccess10`. The remaining master/lane composition is
+listed in the [round record](BORROW-FIX-ROUND11-20261118.md), alongside the
+full plug statement and hypothesis/row inventory.
+
+No Layer 1 clause is proved. No suspension is lifted.
+Status: target not yet established.
