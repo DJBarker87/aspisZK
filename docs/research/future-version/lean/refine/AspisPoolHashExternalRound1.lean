@@ -24,20 +24,20 @@ def RoundInv (n : Usize) (s : Range × State) : Prop :=
     CanonicalWords11
   · rintro ⟨range, current⟩ ⟨hend,hbound,hcanon⟩
     unfold aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body
-    step
-    rename_i next
-    have hend' : next.end = 16#usize := r_post1.trans hend
-    try simp only [hend] at r_post
-    by_cases hlt : range.start.val < 16
-    · simp only [show range.start.val < (16#usize).val by simpa using hlt,
-        ↓reduceIte] at r_post
-      rcases r_post with ⟨rfl, hstart⟩
+    apply spec_bind (core.iter.range.IteratorRange.next_UScalar_spec
+      (fun _ => rfl) (fun _ _ => rfl) range)
+    rintro ⟨opt,next⟩ ⟨hnext,hendnext⟩
+    have hend' : next.end = 16#usize := hendnext.trans hend
+    change range.start.val ≤ 16 at hbound
+    by_cases hlt : range.start.val < range.end.val
+    · rw [if_pos hlt] at hnext
+      rcases hnext with ⟨rfl,hstart⟩
+      have hi : range.start.val < 16 := by simpa only [hend] using hlt
       dsimp only
       step*
       exact ⟨⟨hend',by omega,by assumption⟩,by omega⟩
-    · simp only [show ¬range.start.val < (16#usize).val by simpa using hlt,
-        ↓reduceIte] at r_post
-      rcases r_post with ⟨rfl, _⟩
+    · rw [if_neg hlt] at hnext
+      rcases hnext with ⟨rfl,_⟩
       simpa only [spec_ok] using hcanon
   · exact ⟨he,hs,hc⟩
 
