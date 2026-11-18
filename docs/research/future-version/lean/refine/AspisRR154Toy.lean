@@ -89,7 +89,9 @@ theorem classified : Round89.HonestRunsClassified code := by
     exact Round68.honest_satisfier.2 () x h H
   · intro seed x h H i s v hit
     simp [code,eval] at hit
-  · intro seed x h H i a v hit
+  · intro seed x h H i a v
+    dsimp only
+    intro hit
     simp [code,eval] at hit
 
 theorem actual_properties (D : LiteralByteProtocol.Decoder) (f : Input) (H : Bytes → State) :
@@ -99,7 +101,10 @@ theorem actual_properties (D : LiteralByteProtocol.Decoder) (f : Input) (H : Byt
         cut.beforeCalls = [v] ∧ cut.origin = .verifier := by
   rw [shape]
   have props := finish_properties H (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f))
-  refine ⟨props.2.1,_,?_,?_⟩
+  let v : Invocation SRun := ⟨f.statement,⟨emptyTable,[],[]⟩,
+    Round47.replay f.statement ⟨emptyTable,[],[]⟩ emptyRun,
+    (run H (finish (outcome f) (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (bad f)))).1⟩
+  refine ⟨props.2.1,v,?_,?_⟩
   · simp only [run,props.2.2]
   · intro cut mem
     simpa only [Round72.cuts,List.nil_append] using
@@ -128,7 +133,7 @@ theorem samplerTotal (D : LiteralByteProtocol.Decoder) (f : Input) (H : Bytes �
     Round75.samplerReads H (campaign D f) = 0 := by
   obtain ⟨_,v,_,cuts⟩ := actual_properties D f H
   unfold Round75.samplerReads
-  apply List.length_eq_zero.mpr
+  apply List.length_eq_zero_iff.mpr
   apply List.filter_eq_nil_iff.mpr
   intro cut mem
   simp [(cuts cut mem).2]
@@ -154,7 +159,7 @@ theorem ownerBound (D : LiteralByteProtocol.Decoder) (f : Input)
 theorem mass_le_one (T : Trace SRun (Outcome × Bool)) (E : Round56.Observation → Prop) :
     mass T E ≤ 1 := by
   exact (LazyContext.bounds (Round104.materialize T) emptyTable
-    (fun r => if E r.2 then (1:ℚ) else 0) (fun r => by split <;> norm_num)).2
+    (fun r => if E r.2 then (1:ℚ) else 0) (fun r => by dsimp only; split <;> norm_num)).2
 
 theorem rejected (D : LiteralByteProtocol.Decoder) (f : Input) (H : Bytes → State) :
     (eval H (erase (campaign D f))).2.2 ≠ true := by
@@ -163,7 +168,8 @@ theorem rejected (D : LiteralByteProtocol.Decoder) (f : Input) (H : Bytes → St
   obtain ⟨p,q,parsed,_⟩ := Round51.accepted_paths D _ H ok
   change AspisOneTx.parseSummed [] = some p at parsed
   have header := AspisOneTx.parseSummed_header [] p parsed
-  simp at header
+  have len := ((AspisOneTx.acceptsSummed_iff []).mp header.1).1
+  simp at len
 
 theorem evaluated (D : LiteralByteProtocol.Decoder) (f : Input) (coins : HonestIdeal.Coins) :
     weakMass (erase (campaign D f)) = 0 ∧
@@ -175,27 +181,33 @@ theorem evaluated (D : LiteralByteProtocol.Decoder) (f : Input) (coins : HonestI
     change ¬ (run H (campaign D f)).2.1.1.forgery.statement ∉
       (run H (campaign D f)).2.1.1.queried
     rw [(actual_properties D f H).1]
-    simp [outcome]
+    simp [outcome,bad]
   have weak : weakMass (erase (campaign D f)) = 0 := by
     unfold weakMass
-    rw [← FS.lazyMean_const (erase (campaign D f)) emptyTable (0:ℚ)]
-    apply OracleProgramLawExt.lazyMean_eq_of_eval
-    intro H
-    simp [WinRR,notNew H,AspisV8R19.OracleResampling.mean_const]
+    calc
+      _ = lazyMean (erase (campaign D f)) emptyTable (fun _ => (0:ℚ)) := by
+        apply OracleProgramLawExt.lazyMean_eq_of_eval
+        intro H
+        simp [WinRR,notNew H,AspisV8R19.OracleResampling.mean_const]
+      _ = 0 := FS.lazyMean_const _ _ _
   have fresh : lazyMean (erase (campaign D f)) emptyTable
       (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own (campaign D f)))) = 0 := by
-    rw [← FS.lazyMean_const (erase (campaign D f)) emptyTable (0:ℚ)]
-    apply OracleProgramLawExt.lazyMean_eq_of_eval
-    intro H
-    simp [HonestIdeal.coinScore,HonestIdeal.indicator,RootSplit.FreshKS,
-      HonestIdeal.KSFailure,rejected D f H,AspisV8R19.OracleResampling.mean_const]
+    calc
+      _ = lazyMean (erase (campaign D f)) emptyTable (fun _ => (0:ℚ)) := by
+        apply OracleProgramLawExt.lazyMean_eq_of_eval
+        intro H
+        simp [HonestIdeal.coinScore,HonestIdeal.indicator,RootSplit.FreshKS,
+          HonestIdeal.KSFailure,rejected D f H,AspisV8R19.OracleResampling.mean_const]
+      _ = 0 := FS.lazyMean_const _ _ _
   refine ⟨weak,fresh,?_⟩
   rw [← endpoint_reused_mass _ coins]
-  rw [← FS.lazyMean_const (erase (campaign D f)) emptyTable (0:ℚ)]
-  apply OracleProgramLawExt.lazyMean_eq_of_eval
-  intro H
-  rw [reused_coinScore _ _ coins,if_neg]
-  exact fun h => notNew H h.2.1
+  calc
+    _ = lazyMean (erase (campaign D f)) emptyTable (fun _ => (0:ℚ)) := by
+      apply OracleProgramLawExt.lazyMean_eq_of_eval
+      intro H
+      rw [reused_coinScore _ _ coins,if_neg]
+      exact fun h => notNew H h.2.1
+    _ = 0 := FS.lazyMean_const _ _ _
 
 /-- One actual honest call, a nonempty tape carrier, the terminal verifier,
 and every retained premise of RR_end on the same campaign. All epsilons are 1. -/
@@ -207,7 +219,7 @@ theorem joint_satisfier (D : LiteralByteProtocol.Decoder) (f : Input) (iv : Stat
     (∀ H, firstReads emptyTable (eval H (erase (campaign D f))).1 ≤ 1111) ∧
     (∀ H, (eval H (erase (campaign D f))).2.1.hashCalls ≤ 0) ∧
     (∀ H, Round75.samplerReads H (campaign D f) = 0) ∧
-    (∀ H j cut s, (Round72.cuts H (campaign D f) [] [])[j]? = some cut →
+    (∀ (H : Bytes → State) (j : Nat) (cut : Round72.QueryCut) (s : Round105.Selection), (Round72.cuts H (campaign D f) [] [])[j]? = some cut →
       Round110.selector (Round105.prefixOfCut cut) = some s →
       Round71.k cut.beforeCalls cut.beforeCalls.length s.owner.2.1 ≤ 0) ∧
     MissingTarget (campaign D f) D 1 ∧ CollisionTarget (campaign D f) iv 1111 1 ∧
@@ -223,9 +235,13 @@ theorem END_numeric (D : LiteralByteProtocol.Decoder) (f : Input) (iv : State)
     provider law sourceBudget tape tape (adv f) D coins 1 1 1 1 1
     (honest D f) (budget D f) (hashBudget D f) (samplerTotal D f) (ownerBound D f)
     (mass_le_one _ _) (mass_le_one _ _) (mass_le_one _ _) (mass_le_one _ _) (mass_le_one _ _)
+  change weakMass (erase (campaign D f)) ≤
+    lazyMean (erase (campaign D f)) emptyTable
+      (HonestIdeal.coinScore (RootSplit.FreshKS (Round47.own (campaign D f)))) +
+    ((0+0+1111:Nat):ℚ)*((Nat.choose (264*0) 22:ℚ)/Nat.choose 262144 22)+1+1+1+1+1 at result
   rw [(evaluated D f coins).2.1] at result
-  norm_num at result ⊢
-  exact result
+  have num : Nat.choose (264*0) 22 = 0 := Nat.choose_eq_zero_of_lt (by omega)
+  simpa only [num,Nat.cast_zero,zero_div,mul_zero,add_zero,zero_add] using result
 
 #print axioms joint_satisfier
 #print axioms evaluated
