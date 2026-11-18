@@ -34,7 +34,7 @@ Lead should seek owner approval for one fresh v1 devnet wallet flow: deposit/pro
 No G-SIZE, prover suite, SBF build, formal replay or unchanged conformance plants. Release remains blocked on the re-proof signature qualification, v1 runtime confirmation and previously recorded production integration/RR obligations. No push.
 
 Run record: all jobs admitted through the slot script on BUILD_USER at BUILD_HOST; MemoryHigh=MemoryMax=4,294,967,296 bytes, MemorySwapMax=0, TasksMax=256; swaps **0 for every row**. Expected work was optimized compilation/tests, or validator parsing for 04; no heavy proof-generation step. Times/RSS are GNU time scope observations.
-Implementation revision **fe57be945a77a2bf54263ad3bb9c0e31d146f8ec**; tracked wallet source-manifest SHA256 **c84b7476be9f7a597f7834b12cde2f268bdefe305825b4af2a9b63c90f29cfbf** (sorted `SHA256  ./relative-file` lines). Host tracked files match that revision byte-for-byte. Raw logs/launchers/commands remain off-repository.
+Implementation revision **5a735641e25e35d05bddc0a34e1eca82489fb47c**; tracked wallet source-manifest SHA256 **c84b7476be9f7a597f7834b12cde2f268bdefe305825b4af2a9b63c90f29cfbf** (sorted `SHA256  ./relative-file` lines). Host tracked files match that revision byte-for-byte. Raw logs/launchers/commands remain off-repository.
 Development parent: `2c32498ebcc04eff5258109b7cda6fb7a2ba59aa`. 01–03 use that parent plus staged-development source; their hashes below identify `src/submission.rs`, reconstructed from the preserved edit sequence. They are focused pre-commit checks, not final-byte receipts. 04 hashes its exact base64 simulation input; 05 hashes its target Cargo.toml. 06–09 hashes cover the full lane-owned source snapshot, including inherited untracked example copies; the tracked subset is the implementation revision above.
 
 | Run / exact target | Source SHA256 | Source revision | Exit | Wall | Peak RSS KiB |
@@ -44,9 +44,9 @@ Development parent: `2c32498ebcc04eff5258109b7cda6fb7a2ba59aa`. 01–03 use that
 | WALLET7-focused-03 / wallet7 tests + examples | fb387e4ad02bcd43966ac36ef2a9313041b1af8082a8f038b83f85ae7992204a | 2c32498ebcc+development | 0 | 72.71s | 544772 |
 | WALLET7-local-probe-04 / local-probe/wire.b64 simulation | a0b87e7f719507e54eb53d54171fe45093c7f8bf46b908e531a1b41d61f2be4b | 2c32498ebcc+development | 0 | 1.13s | 1451584 |
 | WALLET7-lock-05 / wallet dependency lock resolution | 820ed77b56c032dc00f30fe22f76fe98152786aaf995c1bf7cda4f18c7949c93 | 2c32498ebcc+development | 0 | 2.41s | 93596 |
-| WALLET7-final-06 / release library suite + examples | aa383dc9892f3f43788aa5c56a753a098f640dd6a48d0cf70bf3ca23354e7700 | fe57be945a7 | 0 | 11.03s | 301960 |
-| WALLET7-plant-chunk-07 / wallet7_transaction_count_and_plan | 4a3a666042e01d8d02e954a9a9f9086b4ebec72f0efb005f3eaa18d46399f958 | fe57be945a7+800 plant | 0 (test 101) | 56.77s | 545888 |
-| WALLET7-plant-wire-08 / wallet7_wire_limit_and_explicit_refusal | 4d297df9916a463b0d8bd4ad4738eca58614be2b24cd0b99cd3c293c241c20ad | fe57be945a7+1232 plant | 0 (test 101) | 2.40s | 302164 |
-| WALLET7-plant-approval-09 / wallet7_one_user_signature_whole_payment | ab6a107e50dc7c31f94b6e09ce963f0d74f3cdccc96634bf68d77cb504d3a440 | fe57be945a7+second OPEN | 0 (test 101) | 2.34s | 300876 |
+| WALLET7-final-06 / release library suite + examples | aa383dc9892f3f43788aa5c56a753a098f640dd6a48d0cf70bf3ca23354e7700 | 5a735641e25 | 0 | 11.03s | 301960 |
+| WALLET7-plant-chunk-07 / wallet7_transaction_count_and_plan | 4a3a666042e01d8d02e954a9a9f9086b4ebec72f0efb005f3eaa18d46399f958 | 5a735641e25+800 plant | 0 (test 101) | 56.77s | 545888 |
+| WALLET7-plant-wire-08 / wallet7_wire_limit_and_explicit_refusal | 4d297df9916a463b0d8bd4ad4738eca58614be2b24cd0b99cd3c293c241c20ad | 5a735641e25+1232 plant | 0 (test 101) | 2.40s | 302164 |
+| WALLET7-plant-approval-09 / wallet7_one_user_signature_whole_payment | ab6a107e50dc7c31f94b6e09ce963f0d74f3cdccc96634bf68d77cb504d3a440 | 5a735641e25+second OPEN | 0 (test 101) | 2.34s | 300876 |
 
 01 failed with `ShortU16: SeqLen` E0277: unconstrained short-vec selected a different wincode ABI. 02 passed after matching the existing exact companion pins. 03 output: 3 passed, full-write=4029, withdrawal-settle=1580/19. 05 aligned syscall 5.2.0 with the existing reuse lock; no unchanged failed gate was repeated. 06 output adds transfer-rollover=1448/15 and the complete unit result above. Probe scope exit 0 records the detected refusal, not an end-to-end pass.

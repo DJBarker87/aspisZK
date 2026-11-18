@@ -18,8 +18,5 @@ Timed `CallKeys::{fresh,draw,select}` changed: paired timing **owed**, not run. 
 
 `broadcast_supported()` stays false: production UI/keychain/RPC, E2 operations, C1/spec reconciliation, salt-law correction and RR ownership/opening/source attachment remain. Prove-time hook refusal omitted to avoid changing that timed entry; binary hook ownership remains mandatory.
 
-Record form (18 November 2026, lead): this directory keeps the report, the attempt table, exit status, wall time,
-peak memory, limits, test output and the last 25 lines of each plant log. Full build logs, launcher and admission
-logs and recorded command lines are not committed; they are kept off the repository by the lead. The plant `.sha256`
-files are the hashes of the full plant logs. Host paths are written relative to the lane's host directory (`W6/`),
-with `BUILD_USER` and `BUILD_HOST` as placeholders.
+Record layout: this directory keeps the report, the attempt table, exit status, wall time, peak memory, limits,
+test output and the last 25 lines of each plant log. The plant `.sha256` files are the hashes of the full plant logs.
