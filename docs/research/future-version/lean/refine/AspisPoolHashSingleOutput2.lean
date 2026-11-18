@@ -66,7 +66,7 @@ set_option maxRecDepth 2048 in
   simp [core.cmp.PartialEq.ne.default,Array.index_usize,Array.repeat,lift,
     U32.wrapping_add,U32.wrapping_sub,U64.wrapping_add,U64.wrapping_mul,U64.wrapping_shr,
     aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq,U32.size,U64.size,
-    UScalar.wrapping_add,UScalar.wrapping_sub,UScalar.wrapping_mul,UScalar.wrapping_shr,UScalar.cast]
+    UScalar.wrapping_add,UScalar.wrapping_sub,UScalar.wrapping_mul,UScalar.wrapping_shr,UScalar.cast,UScalar.val]
 
  theorem single_output_success : SingleOutputGoal12 := by
   intro commitment hc
