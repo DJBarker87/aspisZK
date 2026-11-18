@@ -27,7 +27,7 @@ theorem source_payloads : SourcePayloads payload := by
       split at shape <;> simp_all <;> omega
     have semantic : semanticShape row = none := by
       unfold semanticShape
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> first | rfl | omega
     exact ⟨List.replicate n 0,List.length_replicate,by simp [payload,semantic,shape]⟩
 
 def TranscriptKind (k : Kind) : Prop :=
