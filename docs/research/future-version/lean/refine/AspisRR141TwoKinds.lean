@@ -62,7 +62,6 @@ theorem two_kind_window_bound {I T O A K : Type}
       avg_le _ _ (fun v => avg_le _ _ (fun w => point v w))
     _ = mean f + mean g := by
       simp_rw [avg_add,mean_const]
-      rw [avg_add,mean_const]
     _ ≤ _ := add_le_add (window_list_bound B₁ W₁ qs₁ budget₁ range₁)
       (window_list_bound B₂ W₂ qs₂ budget₂ range₂)
 
