@@ -67,8 +67,7 @@ private theorem mean_fin_succ {n : Nat} (f : (Fin (n+1) → A) → ℚ) :
       right_inv := fun v => by funext j; exact Fin.cases rfl (fun _ => rfl) j }
   have h := mean_equiv e f
   change mean (fun v : A × (Fin n → A) => f (Fin.cons v.1 v.2)) = mean f at h
-  rw [mean_prod] at h
-  exact h.symm
+  exact h.symm.trans (mean_prod (fun a v => f (Fin.cons a v)))
 
 /-- Product pre-sampling needs pairwise distinct addresses. This is a
 structural hypothesis, independent of any protocol premise. -/
