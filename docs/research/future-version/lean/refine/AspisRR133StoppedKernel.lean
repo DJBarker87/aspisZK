@@ -37,17 +37,17 @@ theorem first_hit_preserved (reads : List (VisitTrace.Origin × Bytes))
 label blind. The hypothesis is the syntactic stopped-cache certificate above,
 not an assumed probability bound or conditional-entropy assertion. Its
 construction for the complete honest game remains a separate obligation. -/
-theorem stopped_window_kernel (B W : Nat)
+theorem stopped_window_kernel (B windowCap : Nat)
     (D : Bytes → Bytes → (State ≃ State) → Prop)
     (p : (Fin B → State) → Program Bytes State (Option (List (VisitTrace.Origin × Bytes))))
     (q : Program Bytes State (Option (List (VisitTrace.Origin × Bytes))))
     (t : (Fin B → State) → Table Bytes State) (u : Table Bytes State)
     (coverage : ∀ labels, Round132.StoppedCoverage D (p labels) q (t labels) u)
-    (budget : ∀ H, ∀ reads, (eval (complete u H) q).2 = some reads → W reads ≤ W) :
+    (budget : ∀ H, ∀ reads, (eval (complete u H) q).2 = some reads → W reads ≤ windowCap) :
     mean (fun labels => lazyMean (p labels) (t labels) (fun r =>
       r.2.elim 0 (fun reads => if ∃ i input origin, (origin,input) ∈ reads ∧
         QueryOrigin origin ∧ Round56.SuppliedLabel input (labels i)
-        then (1:ℚ) else 0))) ≤ (W:ℚ)*B/(2:ℚ)^256 := by
+        then (1:ℚ) else 0))) ≤ (windowCap:ℚ)*B/(2:ℚ)^256 := by
   let test := fun (labels : Fin B → State) (reads : List (VisitTrace.Origin × Bytes)) =>
     if ∃ i input origin, (origin,input) ∈ reads ∧ QueryOrigin origin ∧
       Round56.SuppliedLabel input (labels i) then (1:ℚ) else 0
