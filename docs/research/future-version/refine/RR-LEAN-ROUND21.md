@@ -7973,3 +7973,12 @@ Round 137 ONE deliverable:
 (2) the adaptive guessing lemma with the denominator (2^256 − W), survival-weighted.
 Generic, with no RR-specific types; the privacy lead can cite it. Instantiation is the next round.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 137: the step-back worked (zk-11, 18 November 2026)
+
+Accepted. 3/3 clean in X20; 18 axiom audits. Proved GENERICALLY, with no RR-specific types:
+- joint-VECTOR transport;
+- the survival-weighted ADAPTIVE GUESSING lemma Pr[hit] ≤ W·B/(|A| − W) for W < |A|, with independent-view and transport composition. The range condition is explicit, and a compiled boundary counterexample shows the unrestricted formula fails.
+This is reusable; the privacy lead can cite it.
+Round 138 ONE item: INSTANTIATE for obligation 12. The hidden honest labels form the vector; transport comes from the honest fixed-height build (round 128 control-obliviousness, now jointly). W_total ≤ 64·(C_H + k·2276439) + k·55815 counts HiddenLabelQuery windows plus submitted-proof windows, with |A| = 2^256 and B = 16·S_h·3·2^18. This gives the label-guess terms. Then epsilon12 = DuplicateHonestLeaf + W_total·B/(2^256 − W_total) + Pr[SeedGuess] (+ existing Coll terms). That closes obligation 12 if it compiles.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
