@@ -79,6 +79,36 @@ theorem row30_root (s root : State) (rest : Bytes) :
   rw [← BinRawByteCollisionTargets.pred_middle,Round97.row30_existing_target]
   rfl
 
+/-- Target adequacy for arbitrary payload bytes; the accepted-run caller
+supplies the existing target receipt, rather than a new root-shape premise. -/
+theorem row_target (s : State) (payload : Bytes) (root : State) (kind : Fin 2)
+    (target : BinRawByteCollisionTargets.pred (if kind.val = 0 then 2 else 3)
+      (RawTranscriptFrameBytes.absorb s (if kind.val = 0 then 2 else 30) payload) = some root) :
+    inputRoot (RawTranscriptFrameBytes.absorb s (if kind.val = 0 then 2 else 30) payload) =
+      some (root,kind.val+1) := by
+  fin_cases kind
+  · change BinRawByteCollisionTargets.pred 2 (RawTranscriptFrameBytes.absorb s 2 payload) = _ at target
+    change inputRoot (RawTranscriptFrameBytes.absorb s 2 payload) = some (root,1)
+    rw [inputRoot,if_neg (Round97.absorb_not_initial s 2 _)]
+    have marker : ((RawTranscriptFrameBytes.absorb s 2 payload).drop 32).take 2 =
+        [0,RawTranscriptFrameBytes.label 2] := by
+      simp [RawTranscriptFrameBytes.absorb,bytes_length]
+    rw [if_pos marker,← BinRawByteCollisionTargets.pred_tail,target]
+    rfl
+  · change BinRawByteCollisionTargets.pred 3 (RawTranscriptFrameBytes.absorb s 30 payload) = _ at target
+    change inputRoot (RawTranscriptFrameBytes.absorb s 30 payload) = some (root,2)
+    rw [inputRoot,if_neg (Round97.absorb_not_initial s 30 _)]
+    have marker : ((RawTranscriptFrameBytes.absorb s 30 payload).drop 32).take 2 =
+        [0,RawTranscriptFrameBytes.label 30] := by
+      simp [RawTranscriptFrameBytes.absorb,bytes_length]
+    have different : ((RawTranscriptFrameBytes.absorb s 30 payload).drop 32).take 2 ≠
+        [0,RawTranscriptFrameBytes.label 2] := by
+      rw [marker]; simp [RawTranscriptFrameBytes.label]
+    rw [if_neg different,if_pos marker,← BinRawByteCollisionTargets.pred_middle,target]
+    rfl
+
+#print axioms row_target
+
 #print axioms inputRoot_target
 #print axioms initial_root
 #print axioms row2_root
