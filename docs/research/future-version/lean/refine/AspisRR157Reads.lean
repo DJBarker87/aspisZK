@@ -126,7 +126,7 @@ theorem joint_tree_read (base : Leaf) (n : Nat) (height : n = 18)
         have rawmem : (q.address x,f) ∈ allReads x r.erase.events := by
           obtain ⟨pre,post,split,len⟩ := eventAt_split r q.event _ old
           simp only [SRun.erase,split,List.flatMap_append,SEvent.erase,List.flatMap_cons,
-            allReads,List.flatMap_append,List.flatMap_cons,eventReads] 
+            allReads,List.flatMap_append,List.flatMap_cons,eventReads]
           exact List.mem_append_right _ (List.mem_cons_self)
         exact (by rw [indexed_run_reads] at rawmem; exact indexed_log_consistent base K n 0 _ rawmem)
       rw [fallback,rr]
