@@ -69,7 +69,7 @@ theorem entry_joint10 (a : Fin 8 → solana_account_info.AccountInfo)
   refine ⟨?_,?_,?_⟩
   all_goals intro i x member; obtain ⟨j,rfl⟩ := entry_selected10 a i x member
   · change cells (a j).data = (EntryState10 a cells lamports base (a j).key).copied_data.deref
-    rw [atEntry j]; rfl
+    rw [atEntry j]; simp [InfoCopy10,alloc.vec.Vec.deref,alloc.vec.Vec.val]
   · change lamports (a j).lamports = (EntryState10 a cells lamports base (a j).key).copied_lamports
     rw [atEntry j]; rfl
   · change (EntryState10 a cells lamports base (a j).key).copied_owner = _
@@ -115,10 +115,17 @@ theorem write_joint10 (a : solana_account_info.AccountInfo) (start stop : Usize)
       (before a.key).copied_data.deref.val.drop stop.val).length ≤ Usize.max := by
     simp only [List.length_append,List.length_take,List.length_drop]
     omega
+  have postAt : Splice10 a start stop bytes before a.key =
+      {before a.key with copied_data := ⟨Slice.from
+        ((before a.key).copied_data.deref.val.take start.val ++ bytes.val ++
+          (before a.key).copied_data.deref.val.drop stop.val) bounded⟩} := by
+    unfold Splice10
+    rw [if_pos rfl,dif_pos bounded]
   refine ⟨?_,?_,?_,?_⟩
-  · simp only [Splice10,if_pos rfl,dif_pos bounded]
-  · simp only [Splice10,if_pos rfl,dif_pos bounded]
-  · simp only [Splice10,if_pos rfl,dif_pos bounded,alloc.vec.Vec.deref,alloc.vec.Vec.val,Slice.from_val]
+  · rw [postAt]
+  · rw [postAt]
+  · rw [postAt]
+    simp [alloc.vec.Vec.deref,alloc.vec.Vec.val]
   · intro key different
     simp [Splice10,different]
 
@@ -198,23 +205,24 @@ theorem prepare_existing10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
     (header : history.RootPageHeaderV1) (rent : solana_rent.Rent) (runtime : R) :
     pair_forest.prepare_deposit_writable_page_v1 inst pool (EntrySlice10 a) (a 1) (a 2)
-      (.ExistingSamePage header) rent runtime = .ok (.Ok (2#usize,none),runtime) := by
-  simp [pair_forest.prepare_deposit_writable_page_v1,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
+      (.ExistingSamePage header) rent runtime =
+        .ok (.Ok (pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX,none),runtime) := by
+  rfl
 
 /-- Exact emitted sub-results sufficient to discharge the still-unproved
 handler equation. This is source sequencing, not a Layer 1 theorem. -/
 theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
     (pool : solana_pubkey.Pubkey) (a : Fin 8 → solana_account_info.AccountInfo)
     (data : Slice U8) (rent : solana_rent.Rent) (runtime runtimeOut : R)
-    (inputs : pair_forest.DepositInputsV1) (header : history.RootPageHeaderV1)
+    (inputs : pair_forest.DepositInputsV1) (header : history.RootPageHeaderV1) (start count : Usize)
     (plan : vault.LegacyDepositTransferPlanV1)
     (load : pair_forest.load_deposit_inputs_v1 pool (EntrySlice10 a) data = .ok (.Ok inputs))
     (select : pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 a) (a 1) (a 2)
-      inputs.lane inputs.append.root_sequence = .ok (.Ok (.ExistingSamePage header,3#usize,8#usize)))
-    (planOk : pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs 3#usize 8#usize = .ok (.Ok plan))
-    (settle : pair_forest.settle_deposit_transfer_v1 inst runtime (EntrySlice10 a) 3#usize plan =
+      inputs.lane inputs.append.root_sequence = .ok (.Ok (.ExistingSamePage header,start,count)))
+    (planOk : pair_forest.plan_deposit_transfer_v1 pool (EntrySlice10 a) inputs start count = .ok (.Ok plan))
+    (settle : pair_forest.settle_deposit_transfer_v1 inst runtime (EntrySlice10 a) start plan =
       .ok (.Ok (),runtimeOut))
-    (writes : pair_forest.write_deposit_accounts_v1 (EntrySlice10 a) 2#usize none
+    (writes : pair_forest.write_deposit_accounts_v1 (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX none
       (.ExistingSamePage header) inputs = .ok (.Ok ())) :
     pair_forest.process_pair_forest_deposit_with_runtime_v1 inst pool (EntrySlice10 a) data rent runtime =
       .ok (.Ok (),runtimeOut) := by
@@ -225,12 +233,15 @@ theorem handler_of_subresults10 {R : Type} (inst : processor.PoolCpiRuntimeV1 R)
   have page : Slice.index_usize (EntrySlice10 a) pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX = .ok (a 2) := by
     simp [EntrySlice10,Slice.index_usize,pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX]
   simp only [lane,page,bind_ok,select]
+  dsimp only
   rw [planOk]
   simp only [bind_ok]
   rw [prepare_existing10]
   simp only [bind_ok]
+  dsimp only
   rw [settle]
   simp only [bind_ok]
+  dsimp only
   rw [writes]
   simp only [bind_ok]
 
