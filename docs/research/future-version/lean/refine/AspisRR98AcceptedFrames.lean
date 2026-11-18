@@ -37,7 +37,7 @@ theorem canonical_root_frame (D : LiteralByteProtocol.Decoder) (P : Prover)
     rw [AspisR33.Run.frame_eq40 D P H 2 (by omega),
       OraclePortFrameShapesC6.ordinary D H _ _ 2 (by omega) (by omega) (by omega)
         (b 2) (payload 2 (by omega) (by omega)),OraclePortFrameShapesC6.absorb_bytes]
-    have state := actual_before D H _ _ c word b initial payload 2 (by omega) (by omega)
+    have state := actual_before D H (AspisR33.Run.input P H).statement (AspisR33.Run.input P H).proof c word b initial payload 2 (by omega) (by omega)
     change RawTranscriptFrameBytes.absorb _ 2 (b 2).val = RawTranscriptFrameBytes.absorb _ 2 (b 2).val
     rw [state]
     rfl
@@ -49,7 +49,7 @@ theorem canonical_root_frame (D : LiteralByteProtocol.Decoder) (P : Prover)
     rw [AspisR33.Run.frame_eq40 D P H 30 (by omega),
       OraclePortFrameShapesC6.ordinary D H _ _ 30 (by omega) (by omega) (by omega)
         (b 30) (payload 30 (by omega) (by omega)),OraclePortFrameShapesC6.absorb_bytes]
-    have state := actual_before D H _ _ c word b initial payload 30 (by omega) (by omega)
+    have state := actual_before D H (AspisR33.Run.input P H).statement (AspisR33.Run.input P H).proof c word b initial payload 30 (by omega) (by omega)
     change RawTranscriptFrameBytes.absorb _ 30 (b 30).val = RawTranscriptFrameBytes.absorb _ 30 (b 30).val
     rw [state]
     rfl
