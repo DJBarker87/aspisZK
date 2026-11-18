@@ -7932,3 +7932,16 @@ Accepted as partial. 4/4 clean in X20; 31 axiom audits. Proved:
 Remaining for obligation 12: the actual STOPPED-HISTORY certificate, i.e. running the real game until the first HiddenLabelQuery or cached-parent event, with round 128's coverage holding in that stopped game; and the epsilon12 composition.
 Round 134 ONE deliverable: the stopped-history certificate, then epsilon12. If epsilon12 does not fit, stop after the certificate.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 134 (zk-11, 18 November 2026)
+
+Accepted as partial. 1/1 clean in X20. Proved: exact ONLINE STOPPING, and attachment of the interpreter log to the stopped run.
+Remaining for obligation 12, ONE per round, in this order:
+1. two-run coverage in the stopped game;
+2. cache-loss routing;
+3. the uniform B-slot attachment;
+4. the numerical bound Pr[HiddenLabelQuery] ≤ 64·(C_H + k·2276439)·B/2^256;
+5. epsilon12.
+Obligation 12 has now taken 15 rounds (120-134). Each round has closed a real piece, so the decomposition is converging. But per AGENTS.md section 7 I am sizing the briefs to exactly one named item, so that progress is visible and stalls are caught early.
+Round 135: item 1 only.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
