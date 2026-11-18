@@ -35,3 +35,14 @@ Established: the exact source-height conditional node-builder premise admits a f
 Out of scope: obligations11–13 beyond the expressly requested epsilon12 work, joins, endpoint, and Rust conformance. Next deliverable: a cache-aware transport that handles moved cached parent reads, or a proved SAME-game bad-event inclusion and explicit mass charge for all coverage failures, followed by actual invoke/track/occurrence attachment. Merely assuming FreshCoverage again would not discharge this blocker.
 
 Status: target not yet established.
+
+Round129 landing review: review_landing.py HEAD origin/future-version exit0,
+wall0.534s; reviewed b171aa2bd66 against67cac4bfe07.
+Receipt: RR-LEAN-ROUND129-LANDING.json (both review runs preserved).
+It reports1/1 exact-source clean X20 compile, no unsound constructs, raised
+limits, missing source hashes, successful-source sorryAx, co-author lines or
+out-of-lane paths. Only non-additive path is this authorized master append.
+Final fetch and merge succeeded; the merge changed no file tree. No Lean
+source changed after its final compile; subsequent changes are records only.
+No X21/Pool credit. Obligation4 DONE; obligation12 and actual history transport
+remain OPEN. Status: target not yet established.
