@@ -168,6 +168,31 @@ theorem eval_entry (H : I → A) (p : Program I A O)
     · cases eq; rfl
     · exact ih _ mem
 
+/-- Extensionality on evaluations supported by the current memoized table. -/
+theorem lazyMean_eval_congr (p : Program I A O) (t : Table I A)
+    (f g : View I A O → ℚ)
+    (same : ∀ H, f (eval (complete t H) p) = g (eval (complete t H) p)) :
+    lazyMean p t f = lazyMean p t g := by
+  induction p generalizing t f g with
+  | done o => exact same (fun _ => Classical.choice inferInstance)
+  | ask i next ih =>
+    cases hit : t i with
+    | some a =>
+      simp only [lazyMean,hit]
+      apply ih a
+      intro H
+      simpa only [eval,complete_cached t H i a hit] using same H
+    | none =>
+      simp only [lazyMean,hit]
+      apply mean_congr
+      intro a
+      apply ih a
+      intro H
+      have h := same (Function.update H i a)
+      rw [complete_resample t H i a hit] at h
+      simpa only [eval,complete_put_at] using h
+
+#print axioms lazyMean_eval_congr
 /-- A scanner succeeds only if every reserved coordinate was actually read
 and the predicate holds on its received answers. Failed/aborted branches
 have zero mass; no success or no-collision event is normalized away. -/
