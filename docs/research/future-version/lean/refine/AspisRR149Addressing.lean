@@ -119,7 +119,7 @@ theorem bad_bound {n : Nat} {PA QA PK QK : Type}
   have hkp (t : QK) : mean (fun x : Space I A C K n =>
       if coinEq (kp t) x then (1:ℚ) else 0) = 1 / Fintype.card K := by
     convert (mass_flat (coinEq (kp t))).symm.trans (coin_mass (kp t) (h.2.2.2.1 t)) using 1
-  simp only [ha,hp,hka,hkp] at b
+  simp_rw [ha,hp,hka,hkp] at b
   simpa [div_eq_mul_inv,add_assoc] using b
 
 #print axioms mass_flat
