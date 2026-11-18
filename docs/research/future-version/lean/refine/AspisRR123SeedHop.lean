@@ -249,6 +249,7 @@ theorem identical_until_seedGuess {c : Nat} (address : Fin c → Bytes)
 
 /-- Equality of the EXACT bad-event masses in the FULL original runs. The
 stopped games are an intermediate proof device, not the event definition. -/
+set_option pp.explicit true in
 theorem actual_bad_eq_ideal_bad {c : Nat} (address : Fin c → Bytes)
     (distinct : Function.Injective address) (p : Program (Sum (Fin c) Bytes) State O) :
     mappedMean (physical address) p (fun _ => none)
