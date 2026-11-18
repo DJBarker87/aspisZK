@@ -8584,3 +8584,29 @@ unchanged from round 156 and is rejected, so the reused-accept and accepted-resi
 verifier can accept. Round 158 does that.
 Obligations 10, 11, 12, 13 OPEN. Status: target not yet established. Redirect resistance of observed proofs: not
 established.
+
+## Lead review of round 158: a real-shaped joint satisfier of the END premises exists (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. Nine modules, clean in X20; landing check exits 0. Final results carry no Prop hypotheses.
+Consumer, named first: RR_end_one, through RR_end to KSDomain.rr_failure_root_mass.
+Answer: "real-shaped satisfier exists". On ONE campaign, with every END premise proved: an indexed height-18 tree
+with position-distinct salts, two honest calls with distinct attempt components, one adversary hash call at an
+honest leaf address, a verifier cut selecting the saving owner (k = 1), and a NEW-statement submission the real
+model verifier (dV_aspisR33) accepts on a set of oracles of strictly positive mass. The submission is fixed
+before the oracle is sampled (built from the existing HonestAcceptedRun.accepted theorem for one explicit oracle);
+it is accepted exactly on the oracles that agree with that one at the points it depends on, mass at least
+(256^32)^(-1049838). Terminal acceptance and the reused-accept event have that same positive mass; the collision
+charge is positive; accepted-residual and duplicate-leaf masses are exactly 0.
+A same-statement replay CANNOT be a reused acceptance: same_statement_replay proves that ReusedAccept requires a
+new statement, which is why the round used a guessing submission.
+What this settles: the premises of RR_end (and of Round119.accepted_residual_bound inside it) are jointly
+satisfiable by a campaign of the real shape with the acceptance side exercised. The rule "one real-shaped satisfier
+of the whole conjunction" is MET for this chain at model level, for the first time since rounds 116 to 119.
+What it does not cover: the residual branch of the inclusion has mass 0 here (the acceptance is charged to the
+collision event), so a campaign with positive residual mass is still not exhibited; and nothing about the real
+program.
+Remaining for redirect resistance: the five targets (12 through transports C and D plus the stored-arm routing; 10;
+11; collision), the attachments of Round119's structural premises to the real prover and wallet (K's attachment
+target: distinct attempt components from the per-call draw), the FreshKS term, and the simulator-to-real step.
+Obligations 10, 11, 12, 13 OPEN (13: composed and now shown non-vacuous at model level). Status: target not yet
+established. Redirect resistance of observed proofs: not established.
