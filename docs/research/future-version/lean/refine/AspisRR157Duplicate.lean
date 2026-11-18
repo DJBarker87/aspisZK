@@ -11,7 +11,7 @@ open PVSim.Round23 PVSim.Round23.Provenance
 attribute [local instance] Classical.propDecidable
 
 theorem indexed_saved_meta (b : Leaf) (K : Bytes → State) (root : State)
-    (n i off : Nat) (t : Tree) (l : Leaf) (v : State) (p c : Bool) (o : State × Bytes)
+    (n i off : Nat) (t : Tree) (l : Leaf) (v : State) (p c : Bool) (o : State × List Bytes)
     (mem : .commit t l v p c o ∈ indexedEvents b K root n i off) :
     t = .C1 ∧ l.instanceId = b.instanceId ∧ l.salt = salt b l.position ∧
       l.position < (i+1)*2^n := by
@@ -66,12 +66,12 @@ theorem actual_saved_meta (D : LiteralByteProtocol.Decoder) (H : Bytes → State
   rw [(actual D H).2.2] at mem
   simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
   rcases mem with rfl | rfl
-  · have meta := call_saved_meta H (firstHistory H) t l (by simpa only [firstTrack,track_eval] using sv)
-    rw [(ledger_lengths H).1] at meta
-    exact ⟨0,by omega,meta⟩
-  · have meta := call_saved_meta H (nextHistory H) t l (by simpa only [secondTrack,track_eval] using sv)
-    rw [(ledger_lengths H).2] at meta
-    exact ⟨1,by omega,meta⟩
+  · have facts := call_saved_meta H (firstHistory H) t l (by simpa only [firstTrack,track_eval] using sv)
+    rw [(ledger_lengths H).1] at facts
+    exact ⟨0,by omega,facts⟩
+  · have facts := call_saved_meta H (nextHistory H) t l (by simpa only [secondTrack,track_eval] using sv)
+    rw [(ledger_lengths H).2] at facts
+    exact ⟨1,by omega,facts⟩
 
 theorem no_duplicate (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     ¬ Round67.DuplicateHonestLeaf (run H (campaign D)) := by
