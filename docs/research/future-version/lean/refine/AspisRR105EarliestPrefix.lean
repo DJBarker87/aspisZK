@@ -46,7 +46,7 @@ theorem earliest_prefix_attachment (H : Bytes → State) (x0 : Public) (iv : Sta
         (∀ block : Fin 8, ∀ b, b < j → ∀ value,
           z.1[b]? ≠ some (Round77.actualQueryInput D (Round56.oracle z) z.2.1.1.forgery block.val,value)) ∧
         (eval H (prefixProgram j T [] [])).2 = some (prefixOfCut f) ∧
-        selectorFor (prefixOfCut f) d ⟨kind,by omega⟩ = some (committedRoot p kind,s) ∧
+        selectorFor (prefixOfCut f) d kind = some (committedRoot p kind,s) ∧
         selector (prefixOfCut f) = some chosen ∧ Eligible (prefixOfCut f) chosen ∧
         (eval H (selectProgram j T)).2 = some chosen ∧
         i ∈ Round75.family H T ∧ (Round75.family H T).card ≤ Q_H + Q_S + 1 ∧

@@ -86,17 +86,22 @@ theorem selector_exists (f : Prefix) (eligible : ∃ s, Eligible f s) :
 
 /-- Keep the block/kind branch explicit instead of choosing among branches.
 This is useful for auditing exactly what the earliest-cut witness supplies. -/
-def selectorFor (f : Prefix) (block : Fin 8) (kind : Fin 3) :
+def selectorFor (f : Prefix) (block : Fin 8) (kind : Nat) :
     Option (State × Round96.Selection) :=
   if ∀ value, (f.address,value) ∉ f.log then do
-    let root ← Round103.decodeRootAt f.log f.address block.val kind.val
+    let root ← Round103.decodeRootAt f.log f.address block.val kind
     let owner ← Round96.selectOwner f.past root
     pure (root,owner)
   else none
 
 theorem selectorFor_of_eligible (f : Prefix) (s : Selection) (h : Eligible f s) :
-    selectorFor f s.block s.kind = some (s.root,s.owner) := by
-  simp only [selectorFor,if_pos h.1,h.2.1,h.2.2,Option.bind_some,Option.pure_def]
+    selectorFor f s.block s.kind.val = some (s.root,s.owner) := by
+  rw [selectorFor,if_pos h.1]
+  change (Round103.decodeRootAt f.log f.address s.block.val s.kind.val).bind _ = _
+  rw [h.2.1]
+  change (Round96.selectOwner f.past s.root).bind _ = _
+  rw [h.2.2]
+  rfl
 
 /-- A deterministic-index selection program. No completed run is supplied
 as a value to the selector; the only reads executed are before i. -/
