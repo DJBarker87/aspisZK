@@ -2009,3 +2009,23 @@ Validation: [ROUND16-COMPILES](VAULT-CONS-ROUND16-COMPILES.json), 15 final sourc
 Out of scope: **custody exclusion of unmatched debits (round 6); Frozen-input coverage; composition; the composed conservation proof; the deployment observation; NULLIFIER and double-spend**. The explicitly requested per-transaction arithmetic composition is proved; the broader composed security/release target and physical instance remain open.
 
 Handoff: established conditional hybrid per-root and per-committed-transaction physical amount accounting. Assumptions are exactly expanded in ROUND16-RECORD, including the ordinary/G1 domain and USED pending owner/outcome rows. Validated 15 X21 modules/62 audits; reused fingerprint-matching accepted dependencies. Remaining: pending/runtime/deployed-image/decoder observations and named out-of-scope coverage/composition. Next: lead review and physical interpretation of those rows. Status: target not yet established.
+
+## Lead review of round 16: per-transaction conservation PROVED, conditionally (zk-11, 18 November 2026)
+
+Accepted. 15/15 clean in X21; 62 axiom audits.
+per_committed_transaction16 (namespace Hybrid16) proves, for each committed transaction in the accepted finite CONFIG sequence domain:
+  A_post + W = A_pre + D + U
+- (A) Pool roots: the amount change is the computed planned-transfer D/W terms (pool_root_accounting16).
+- (B) Non-Pool roots: only nonnegative U credits, with zero unmatched numeric debit (nonPool_accounting16, AspisVaultNonPoolAccounting16.lean:148).
+RuntimeCpiExact13 is UNUSED.
+I read two of the eight new contract facades.
+- SPL_LEGACY_EXEC21.rawCustody16: a successful Token instruction on a clean live account either only packs amount/state, or has the PDA as signer.
+- SPL_LEGACY_EXEC21.rawAuthority16: a positive encoded debit needs the PDA signer.
+Both are projections of the adopted SPL row's authority semantics, and neither carries the conclusion: debit exclusion is derived from them together with the raw origin projection. The others (rawForeignWrite16, rawOrigin16, unsignedCopySuccess16, readonly16, existingInit16, poolArithmetic16) project rows already in force.
+Named and pending: RuntimePoolNestedOutcome15 (an instance of the adopted compiler/translation class), RuntimeOwnerChange8 (owner batch), EntryOwner and RuntimeAtomic6 (owner batch). The ordinary-authority domain is retained.
+Next, round 17, ONE deliverable:
+- compose per_committed_transaction16 over ANY finite committed sequence from the round-1 base, giving A_end + ΣW = A_base + ΣD + ΣU;
+- the SOLVENCY corollary A_end ≥ A_base + ΣD − ΣW, in Nat-safe form;
+- failed transactions through the pending RuntimeAtomic6 only.
+The lane is then conditionally complete. Deployment instantiation stays a deployment item.
+Status: target not yet established.
