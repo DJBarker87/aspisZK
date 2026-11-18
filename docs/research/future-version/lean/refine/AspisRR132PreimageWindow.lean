@@ -18,10 +18,10 @@ attribute [local instance] Classical.propDecidable
 /-- Symbolic enumeration only. No State-sized list is evaluated. Visibility
 is the OLD event's exact same-instance KnownLabel, including every root. -/
 def shownFor (calls : List (Invocation SRun)) (id : CommitmentId) : List State :=
-  (Finset.univ.toList : List State).filter (Round58.KnownLabel calls id)
+  (Finset.univ.toList : List State).filter (Round59.KnownLabel calls id)
 
 theorem mem_shownFor (calls : List (Invocation SRun)) (id : CommitmentId) (l : State) :
-    l ∈ shownFor calls id ↔ Round58.KnownLabel calls id l := by
+    l ∈ shownFor calls id ↔ Round59.KnownLabel calls id l := by
   simp [shownFor]
 
 /-- Both child-major slots are literal, in-bounds byte windows. -/
@@ -52,7 +52,7 @@ theorem path_parent_window (H : Bytes → State) (log : List (Bytes × State))
     refine ⟨input,H input,recorded input (by
       simp [BinMerkle32Leaf.fullTrace,inputTrace,input]),?_⟩
     have hit := parent_contains (fillChild slot siblings (H a)) slot
-    simpa [fillChild,answer] using hit
+    simpa [input,fillChild,answer] using hit
 
 /-- Exact deterministic old-arm routing to a verifier parent window. This
 retains the same parsed proof, owning LeafRead, instance, and visibility test.
@@ -83,8 +83,8 @@ theorem preimage_terminal_hidden_query (D : LiteralByteProtocol.Decoder)
   have mapped : (Origin.verifier,input) ∈
       (Round64.terminal D z).1.map (fun av => (Origin.verifier,av.1)) :=
     List.mem_map.mpr ⟨(input,value),logged,rfl⟩
-  obtain ⟨at,hat⟩ := List.mem_iff_getElem?.mp mapped
-  refine ⟨event,l,read,hi,at,.verifier,input,l.label,hat,?_,by simp,?_,window⟩
+  obtain ⟨offset,hat⟩ := List.mem_iff_getElem?.mp mapped
+  refine ⟨event,l,read,hi,offset,.verifier,input,l.label,hat,?_,by simp,?_,window⟩
   · simp [Round80.NonHonest]
   · exact fun shown => unseen ((mem_shownFor _ _ _).mp shown)
 
