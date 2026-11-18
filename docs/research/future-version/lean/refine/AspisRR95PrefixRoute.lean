@@ -39,7 +39,7 @@ variable (H : Bytes → State) (x0 : Public) (n c : Nat)
     (provider : ChronologicalProviderFixed n c code)
     (law : ConditionalTableLawFixed (Round47.simulator runs) n code)
     (nc pc : Nat → Fin n) (adv : Adversary) (D : LiteralByteProtocol.Decoder)
-include honest provider law
+include x0 honest provider law
 
 /-- A leaf first read before an unmatched cut is either outside work or a
 save in a distinct honest call. The latter is DuplicateHonestLeaf under the
@@ -66,15 +66,18 @@ theorem prefix_leaf_route :
     simp only [T,VisitTrace.experiment,scan_seq]
     exact ⟨after ++ scan H (VisitTrace.seq (VisitTrace.lift .verifier
       (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (eval H (VisitTrace.erase G)).2.forgery))
-      (fun a => .done ((eval H (VisitTrace.erase G)).2,a))),by rw [split]; simp [List.append_assoc]⟩
+      (fun a => .done ((eval H (VisitTrace.erase G)).2,a))),by rw [split]; simp [scan_seq,List.append_assoc]⟩
   obtain ⟨tail,whole⟩ := suffix
   obtain ⟨fallback,pole,commit,origin,event,received,logged⟩ := leafRead
   have read : Duplex.Read z.1 l.address :=
     List.mem_map.mpr ⟨_,List.mem_of_getElem? logged,rfl⟩
   obtain ⟨value,firstRead⟩ := firstIdx_read z.1 l.address read
   have prefixRead : (raw before)[firstIdx l.address z.1]? = some (l.address,value) := by
-    rw [← rawEq,whole,raw_append] at firstRead
-    simpa only [List.getElem?_append,lt,ite_true] using firstRead
+    have eqLog : z.1 = raw before ++ raw (.outside source frame answer :: tail) := by
+      rw [← rawEq,whole,raw_append]
+    have looked := congrArg (fun log : List (Bytes × State) => log[firstIdx l.address z.1]?) eqLog
+    rw [List.getElem?_append,if_pos lt] at looked
+    exact looked.symm.trans firstRead
   rcases raw_location before _ _ _ prefixRead with outside | inside
   · obtain ⟨pre,post,s,eq,idx⟩ := outside
     have whole' : scan H T = pre ++ .outside s l.address value :: (post ++ .outside source frame answer :: tail) := by
@@ -121,7 +124,7 @@ theorem prefix_leaf_route :
       intro same
       apply unmatched
       refine ⟨x,h,call,?_,?_⟩
-      · rw [eq]; simp [calls,List.filterMap_append]
+      · rw [eq]; simp [Round57.calls,List.filterMap_append]
       · simpa only [same,wx,wh,wc] using drawn
     exact Or.inr (prior_save_duplicate z fresh k ki v w t ut l m atCall hw saved save different addr)
 end Actual
