@@ -44,3 +44,14 @@ compiler/translation class (10 November).
 
 - VAULT-CONFIG and VAULT-CONS hold with these rows adopted, subject to the deployment observations in item 2.
 - P1-ACC's entry-owner dependency and STATE's double-spend composition can resume.
+
+## Correction to item 2 (lead, 18 November, before any transaction)
+
+The upgrade-in-place plan rested on a wrong premise and was not carried out. A read-only devnet check showed:
+- the devnet verifier 8EEVxFAX... is the frozen-tree verifier (ELF 6f53dc5a...) with upgrade authority none;
+- the devnet Pool is the frozen-tree Pool (ELF 0553a8bd...);
+- the pin's Pool needs the pin's verifier (the round-2i return-data link), so a Pool-only upgrade would break every
+  devnet payment, and the verifier cannot be upgraded in place.
+The devnet question is back with the owner, with options: a fresh deployment of the pin's verifier and Pool at new
+addresses (recommended); an in-place Pool upgrade plus a newly registered verifier; or no devnet change for now. The
+read-only vault and freeze checks of the existing pools go ahead regardless. No devnet transaction has been sent.
