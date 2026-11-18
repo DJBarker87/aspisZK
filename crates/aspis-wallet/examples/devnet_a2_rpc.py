@@ -86,7 +86,7 @@ def send_many(wires, label, negative=False):
         else:raise RuntimeError('unknown transaction outcome; retain keys')
         metadata=rpc('getTransaction',[signature,dict(encoding='json',commitment='finalized',maxSupportedTransactionVersion=0)])
         row.update(slot=metadata['slot'],compute_units=metadata['meta'].get('computeUnitsConsumed'),
-            fee=metadata['meta']['fee'],loaded_accounts=metadata['meta'].get('loadedAddresses',{}),outcome='finalized' if status['err'] is None else 'rejected')
+            fee=metadata['meta']['fee'],loaded_accounts=(metadata['meta'].get('loadedAddresses') or {}),outcome='finalized' if status['err'] is None else 'rejected')
         record()
         if status['err'] is not None:raise RuntimeError('finalized transaction rejected; retain keys')
         results.append('Success')
