@@ -23,18 +23,21 @@ theorem oracle_zero (a : Bytes) (len : a.length ≠ 33)
     HonestOracle.absorbed,show (0:Fin 256) ≠ 191 from by decide,ite_false,code_zero]
 
 /-- Fixed zero-payload indexed leaves receive zero under the accepted witness oracle. -/
-theorem indexed_leaf_zero (b : Leaf) (i : Nat) :
-    HonestCausalSchedule.H (Round157.indexedAddress b i) = 0 := by
+theorem zero_leaf (tag : Fin 256) (s : State) (n : Nat) (hn : 34 ≤ n) :
+    HonestCausalSchedule.H ([16,tag] ++ List.replicate n 0 ++ bytes s) = 0 := by
   apply oracle_zero
-  · change ([16,treeTag .C1] ++ List.replicate 480 0 ++ bytes (Round157.salt b i)).length ≠ 33
-    simp only [List.length_append,List.length_cons,List.length_nil,List.length_replicate,bytes_length]
+  · simp only [List.length_append,List.length_cons,List.length_nil,List.length_replicate,bytes_length]
     omega
-  · change (List.replicate 480 (0:Fin 256) ++ bytes (Round157.salt b i)).getD 30 1 = 0
-    simp only [List.getD_eq_getElem?_getD,List.getElem?_append_left (by simp : 30 < (List.replicate 480 (0:Fin 256)).length),List.getElem?_replicate]
-    rfl
-  · change (List.replicate 480 (0:Fin 256) ++ bytes (Round157.salt b i)).getD 31 0 = 0
-    simp only [List.getD_eq_getElem?_getD,List.getElem?_append_left (by simp : 31 < (List.replicate 480 (0:Fin 256)).length),List.getElem?_replicate]
-    rfl
+  · change (List.replicate n (0:Fin 256) ++ bytes s).getD 30 1 = 0
+    rw [List.getD_eq_getElem?_getD,List.getElem?_append_left (by simp only [List.length_replicate]; omega)]
+    simp [List.getElem?_replicate,show 30 < n by omega]
+  · change (List.replicate n (0:Fin 256) ++ bytes s).getD 31 0 = 0
+    rw [List.getD_eq_getElem?_getD,List.getElem?_append_left (by simp only [List.length_replicate]; omega)]
+    simp [List.getElem?_replicate,show 31 < n by omega]
+
+theorem indexed_leaf_zero (b : Leaf) (i : Nat) :
+    HonestCausalSchedule.H (Round157.indexedAddress b i) = 0 :=
+  zero_leaf (Round84.treeTag .C1) (Round157.salt b i) 480 (by omega)
 
 theorem node_zero : HonestCausalSchedule.H (Fixed.nodeAddress 0 0) = 0 := by
   apply oracle_zero
@@ -65,11 +68,40 @@ theorem qm_tail (x : AspisV8R15.ExactTowerBase.M31Exact) :
   rw [component,map_zero]
   exact ⟨rfl,rfl⟩
 
+theorem c2_slot_tail (x : Fin 2 → AspisV8R15.ExactTowerBase.M31Exact) :
+    (MixedLeafEncoding.encodeC2Slot (fun j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x j))).getD 30 0 = 0 ∧
+    (MixedLeafEncoding.encodeC2Slot (fun j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x j))).getD 31 0 = 0 := by
+  simp only [MixedLeafEncoding.encodeC2Slot,List.ofFn_succ,List.ofFn_zero,List.flatMap_cons,
+    List.flatMap_nil,List.append_nil]
+  simp only [List.getD_eq_getElem?_getD,List.getElem?_append_right
+    (by rw [ExactLeafFieldCodec.encodeQM31_length]; omega :
+      (ExactLeafFieldCodec.encodeQM31 (algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x 0))).length ≤ 30),
+    List.getElem?_append_right
+    (by rw [ExactLeafFieldCodec.encodeQM31_length]; omega :
+      (ExactLeafFieldCodec.encodeQM31 (algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x 0))).length ≤ 31),
+    ExactLeafFieldCodec.encodeQM31_length]
+  exact qm_tail (x 1)
+
+theorem c2_tail (x : Fin 4 → Fin 2 → AspisV8R15.ExactTowerBase.M31Exact) :
+    (MixedLeafEncoding.encodeC2 (fun k j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x k j))).getD 30 0 = 0 ∧
+    (MixedLeafEncoding.encodeC2 (fun k j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x k j))).getD 31 0 = 0 := by
+  rw [MixedLeafEncoding.encodeC2,List.ofFn_succ,List.flatMap_cons]
+  simp only [List.getD_eq_getElem?_getD,List.getElem?_append_left
+    (by rw [MixedLeafEncoding.encodeC2Slot_length]; omega :
+      30 < (MixedLeafEncoding.encodeC2Slot (fun j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x 0 j))).length),
+    List.getElem?_append_left
+    (by rw [MixedLeafEncoding.encodeC2Slot_length]; omega :
+      31 < (MixedLeafEncoding.encodeC2Slot (fun j => algebraMap _ AspisV8R15.ExactTowerBase.QM31Exact (x 0 j))).length)]
+  exact c2_slot_tail (x 0)
+
 #print axioms code_zero
 #print axioms oracle_zero
+#print axioms zero_leaf
 #print axioms indexed_leaf_zero
 #print axioms node_zero
 #print axioms indexed_zero
 #print axioms qm_tail
+#print axioms c2_slot_tail
+#print axioms c2_tail
 end AspisRR.Round158
 end
