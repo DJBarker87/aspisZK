@@ -136,12 +136,17 @@ theorem fresh_read_bound {O : Type} (B : Nat) (p : Program Bytes State O)
     lazyMean p t (fun r => if ∃ i,
       AnswerTest (address i) (fun label => bytes label = Round123.seedSuffix q) r
       then 1 else 0) ≤ (B:ℚ)/(2:ℚ)^256 := by
-  apply le_trans (fresh_family B p t address fresh
-    (fun label => bytes label = Round123.seedSuffix q))
-  calc
-    _ ≤ (B:ℚ)*(1/(2:ℚ)^256) :=
-      mul_le_mul_of_nonneg_left (Round123.uniform_seed_guess (Round123.seedSuffix q)) (by positivity)
-    _ = _ := by ring
+  have family := fresh_family B p t address fresh
+    (fun label => bytes label = Round123.seedSuffix q)
+  have kernel : mean (fun label : State =>
+      if bytes label = Round123.seedSuffix q then (1:ℚ) else 0) ≤ 1/(2:ℚ)^256 :=
+    Round123.uniform_seed_guess (Round123.seedSuffix q)
+  have scaled : (B:ℚ)*mean (fun label : State =>
+      if bytes label = Round123.seedSuffix q then (1:ℚ) else 0) ≤
+        (B:ℚ)*(1/(2:ℚ)^256) :=
+    mul_le_mul_of_nonneg_left kernel (by positivity)
+  have total := family.trans scaled
+  simpa only [mul_one_div] using total
 
 /-- The per-submission numerical kernel at one actual-fresh prefix. The
 parse-success condition is the existing Round125 parser precondition. -/
