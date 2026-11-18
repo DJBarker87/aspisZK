@@ -8,37 +8,32 @@ open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment
 attribute [local instance] Classical.propDecidable
 
-abbrev Rest := (I → A) × (Fin 7 → A)
+abbrev Rest := (I → A) × (Fin 9 → A)
 /-- All nine slots, including shared/hit discarded slots, are retained in
-Rest or the block. This is a permutation, not a conditioned distribution. -/
-def packing : (Rest × (Fin 3 → A)) ≃ ((Unit → A) × ((I → A) × (Fin 9 → A))) where
-  toFun x := (fun _ => x.2 0,x.1.1,fullTape x.1.2 x.2)
-  invFun x := ((x.2.1,![x.2.2 0,x.2.2 1,x.2.2 3,x.2.2 5,x.2.2 6,x.2.2 7,x.2.2 8]),
-    ![x.1 (),x.2.2 2,x.2.2 4])
+Rest. Only the seed coin is in the block. This is a permutation, not a conditioned distribution. -/
+def packing : (Rest × (Fin 1 → A)) ≃ ((Unit → A) × ((I → A) × (Fin 9 → A))) where
+  toFun x := (fun _ => x.2 0,x.1.1,x.1.2)
+  invFun x := ((x.2.1,x.2.2),fun _ => x.1 ())
   left_inv x := by
     apply Prod.ext
-    · apply Prod.ext
-      · rfl
-      · funext j; fin_cases j <;> rfl
-    · funext j; fin_cases j <;> rfl
+    · rfl
+    · funext j; fin_cases j; rfl
   right_inv x := by
     apply Prod.ext
     · funext j; cases j; rfl
-    · apply Prod.ext
-      · rfl
-      · funext j; fin_cases j <;> rfl
+    · rfl
 
 theorem sampling_law (f : ((Unit → A) × ((I → A) × (Fin 9 → A))) → ℚ) :
-    mean (fun x : Rest => mean (fun v : Fin 3 → A => f (packing (x,v)))) =
+    mean (fun x : Rest => mean (fun v : Fin 1 → A => f (packing (x,v)))) =
       mean (fun c : Unit → A => mean (fun h : I → A => mean (fun u : Fin 9 → A => f (c,h,u)))) :=
   placement_law 9 packing f
 
 theorem bound_instance :
     mean (fun c : Unit → A => mean (fun h : I → A =>
       Round146.score (HiddenEvent shared det) (Round146.actual h pre (honest c) post))) ≤
-      3/7 + mean (fun c : Unit → A => mean (fun h : I → A => mean (fun u : Fin 9 → A =>
+      1/7 + mean (fun c : Unit → A => mean (fun h : I → A => mean (fun u : Fin 9 → A =>
         Round146.score (fun _ : Unit => Round146.Bad shared h (Round141.extend 0 u) pre (honest c)) ()))) := by
-  have b := actual_hidden_bound shared (0:A) 9 3 1 pre honest post det
+  have b := actual_hidden_bound shared (0:A) 9 1 1 pre honest post det
     (fun c => bounded (c ())) (fun c => valid (c ())) (fun c h => coverage h (c ()))
     packing (fun x : Rest => x.1) (by intros; rfl) coins slots
     (fun x v w => rest_product x.2 v w) (fun x => address_only x.1) windows
@@ -92,7 +87,7 @@ theorem bad_mass : mean (fun c : Unit → A => mean (fun h : I → A => mean (fu
     change mean (fun _ : A => mean (fun v : Fin 8 → A =>
       if v 0 = v 1 ∨ v 0 = h (.inl 1) ∨ v 1 = h (.inl 1) then (1:ℚ) else 0)) = 11/32
     rw [mean_const,AspisGeneric.mean_vector_succ]
-    change mean (fun a : A => mean (fun v : Fin 7 → A =>
+    change mean (fun a : A => mean (fun v : Fin 9 → A =>
       if a = v 0 ∨ a = h (.inl 1) ∨ v 0 = h (.inl 1) then (1:ℚ) else 0)) = 11/32
     conv_lhs => arg 1; ext a; rw [AspisGeneric.mean_vector_succ]
     change mean (fun a : A => mean (fun b : A => mean (fun _ : Fin 6 → A =>
@@ -123,12 +118,23 @@ theorem joint_satisfier :
     mean (fun c : Unit → A => mean (fun h : I → A => mean (fun u : Fin 9 → A =>
       Round146.score (fun _ : Unit => Round146.Bad shared h (Round141.extend 0 u) pre (honest c)) ()))) = 11/32 ∧
     mean (fun c : Unit → A => mean (fun h : I → A => Round146.score (HiddenEvent shared det)
-      (Round146.actual h pre (honest c) post))) ≤ 3/7+11/32 ∧
-    (0:ℚ) < 1/8 ∧ (1/8:ℚ) ≤ 173/224 := by
+      (Round146.actual h pre (honest c) post))) ≤ 1/7+11/32 ∧
+    (0:ℚ) < 1/8 ∧ (1/8:ℚ) ≤ 109/224 := by
   refine ⟨valid,bounded,coverage,address_only,rest_product,window_map,budget,by norm_num,
     actual_mass,bad_mass,?_,by norm_num,by norm_num⟩
   simpa only [bad_mass] using bound_instance
 
+/-- The operations of the accepted round146 fixture are retained. Source
+addresses now carry the seed. The publication is explicitly richer so that
+no CACHE-hit answer is treated as an independent discarded-slot carrier. -/
+theorem fixture_shape (h : I → A) (s : A) (u : Nat → A) :
+    (eval h pre).1.head? = some (.inl 0,h (.inl 0)) ∧
+    (run shared h u (honest (fun _ => s))).1.head? = some (.inl 0,h (.inl 0)) ∧
+    (run shared h u (honest (fun _ => s))).1.drop 7 = [(source 2 s,u 7),(source 2 s,u 7)] ∧
+    lastMode 0 = .cache ∧ lastMode 1 = .memo := by
+  simp [pre,eval,run_formula,lastMode]
+
+#print axioms fixture_shape
 #print axioms sampling_law
 #print axioms bound_instance
 #print axioms actual_score
