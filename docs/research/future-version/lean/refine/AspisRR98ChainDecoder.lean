@@ -74,6 +74,19 @@ theorem producer_exact (log : List (Bytes × State)) (s : State) (a : Bytes)
   have existsRead : ∃ b, (b,s) ∈ log := ⟨a,read⟩
   rw [producer,dif_pos existsRead,unique _ (Classical.choose_spec existsRead)]
 
+theorem producer_build (H : Bytes → State) (log : List (Bytes × State))
+    (x : Public) (c : State) (p : Nat → Bytes) (n : Nat)
+    (consistent : ∀ av ∈ log, av.2 = H av.1)
+    (injective : ∀ a b, (a,H a) ∈ log → (b,H b) ∈ log → H a = H b → a = b)
+    (recorded : BuildRecorded H log x c p n) : producer log (buildState H x c p n) = some (buildAddress H x c p n) := by
+    apply producer_exact _ _ _ (recorded _ (buildAddress_mem H x c p n))
+    intro b mem
+    have val := consistent _ mem
+    have right := recorded _ (buildAddress_mem H x c p n)
+    rw [← buildAddress_state H x c p n] at right
+    apply injective b _ (by simpa only [show buildState H x c p n = H b from val] using mem) right
+    exact val.symm.trans (buildAddress_state H x c p n).symm
+
 theorem traceBack_build (H : Bytes → State) (log : List (Bytes × State))
     (x : Public) (c : State) (p : Nat → Bytes)
     (consistent : ∀ av ∈ log, av.2 = H av.1)
@@ -81,23 +94,16 @@ theorem traceBack_build (H : Bytes → State) (log : List (Bytes × State))
     (fuel n : Nat) (bound : fuel ≤ n) (recorded : BuildRecorded H log x c p n) :
     traceBack log fuel n (buildState H x c p n) =
       some (buildAddress H x c p (n-fuel)) := by
-  have prod : producer log (buildState H x c p n) = some (buildAddress H x c p n) := by
-    apply producer_exact _ _ _ (recorded _ (buildAddress_mem H x c p n))
-    intro b mem
-    have val := consistent _ mem
-    have right := recorded _ (buildAddress_mem H x c p n)
-    rw [← buildAddress_state H x c p n] at right
-    apply injective b _ (by simpa only [val] using mem) right
-    exact val.symm.trans (buildAddress_state H x c p n).symm
   induction fuel generalizing n with
-  | zero => simpa only [traceBack,Nat.sub_zero] using prod
+  | zero => simpa only [traceBack,Nat.sub_zero] using producer_build H log x c p n consistent injective recorded
   | succ fuel ih =>
     cases n with
     | zero => omega
     | succ n =>
-      rw [traceBack,prod]
-      simp only [Option.bind_some,buildAddress,predecessor_producing x c _ p (n+1) (by omega)]
-      simp only [Option.bind_some,Nat.add_sub_cancel]
+      rw [traceBack,producer_build H log x c p (n+1) consistent injective recorded]
+      change (predecessor (n+1) (producingInput x c p (n+1) (buildState H x c p n))).bind _ = _
+      rw [predecessor_producing x c _ p (n+1) (by omega)]
+      change traceBack log fuel n (buildState H x c p n) = _
       simpa only [Nat.succ_sub_succ_eq_sub] using
         ih n (by omega) (recorded_previous H log x c p n recorded)
 
@@ -115,9 +121,11 @@ theorem decodeRoot_build (H : Bytes → State) (log : List (Bytes × State))
     apply BinRawByteCollisionTargets.prefix_of_take
     simp [Fixed.challengeInput,List.take_append,bytes_length]
   rw [decodeRoot,leading]
-  simp only [Option.bind_some]
+  change (traceBack log (64-rootPhase kind) 64 (buildState H x c p 64)).bind _ = _
   rw [traceBack_build H log x c p consistent injective (64-rootPhase kind) 64 (by omega) recorded,
-    Nat.sub_sub_self phase,parsed]
+    Nat.sub_sub_self phase]
+  change (inputRoot (buildAddress H x c p (rootPhase kind))).bind _ = _
+  rw [parsed]
   simp
 
 theorem decodeRoot_pre_answer (log log' : List (Bytes × State)) (a a' : Bytes)
