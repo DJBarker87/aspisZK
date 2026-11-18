@@ -7686,3 +7686,18 @@ Then: verifierCount ≤ #{verifier-origin reads} ≤ 1111, a counting fact and n
 That is numerically immaterial: still far below 2^-100 per query. Sharpening to +1 is DEFERRED as optional and recorded.
 Round 119 ONE deliverable: that count, citing or re-deriving the 1,111 per-verification read bound from its existing source, and the substitution. That CLOSES obligation 9.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 119: OBLIGATION 9 DONE (zk-11, 18 November 2026)
+
+Accepted. 2/2 clean in X20; standard three axioms. verifierCount ≤ verifier-origin reads ≤ 1111, and the compiled bound is
+  Pr[accepted reused ∧ off the charged events] ≤ (Q_H + Q_S + 1111)·C(264K,22)/C(262144,22),
+under the explicit provider/law, classification, opening and query-budget premises. Sharpening to +1 is deferred.
+Obligations 1-9 of 13 are DONE at the conditional operational-model scope.
+The remaining obligations each bound the mass of a CHARGED event, so the final inclusion can sum them:
+- 10: Reuse (semantic alias), epsilonAlias;
+- 11: Outside2 (chronological), epsilonOutside, with reads Q_H + Q_S;
+- 12: MissingLabelSHA2 and DuplicateHonestLeaf masses, tied to the sampler fact or HW-SPEC K2/E1'' (never 2^-256 by fiat);
+- 13: final inclusion and the total.
+The machinery built in rounds 100-119 (generic lazy-sampling domination, prefix-only selectors, chronological disintegration, per-index bound and sum) should transfer.
+Round 120 ONE deliverable: obligation 10's DESIGN. State ReuseAt's mass target precisely, identify the fresh randomness it charges, and list which round 100-119 tools apply. Prove what follows directly. STOP with a list for anything missing.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
