@@ -8308,3 +8308,39 @@ honest call (the privacy lead's composed program and classification, the finite-
 the non-zero seed alphabet, the attempt budget).
 Round 149 ONE deliverable: (iii).
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 149: the union term is bounded; and two mismatches found by the attachment pass (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted. 7/7 clean in X20; the landing check passes, identifiers none.
+Read in full by the lead: Space, AnswerGraph, CoinGraph, answerEq, coinEq, AnswerErased, CoinErased, Addressing,
+bad_bound, the conclusion of actual_hidden_two_kind_bound in its round-149 form, and the fixture's statement list.
+- Addressing (AspisRR149Addressing.lean, sha256 a367f913c73d7e79d9ba0e6572371782d9e03e73e1bef6d384d796bd59723b0d) is a
+  finite cover certificate: whenever Alias holds, one of finitely many listed equations holds, each saying that one
+  tape coordinate (or one coin) equals a function of the OTHER coordinates; likewise for PreAny. "A function of the
+  other coordinates" is checked structurally (Erased), not assumed as independence. The prefix is evaluated against
+  the baseline alone, so its whole log survives a change of tape or coins.
+- bad_bound: on the same sample space and with the same averaging as the union term of round 148, the mass of
+  Alias or PreAny is at most (PA + QA)/|A| + (PK + QK)/|K|, where PA and PK count the listed collision equations
+  and QA and QK the listed prefix incidences, per alphabet.
+- The composed bound (AspisRR149Bounds.lean, sha256 3f178d75bf6d4a7a9b4399bce0a78d73ef1b0a20ae8349014e555b196cc42a05):
+  actual-game mass of "the suffix asks a Hidden address" <= W1*B1/(|A|-W1) + W2*B2/(|K|-W2)
+  + (PA + QA)/|A| + (PK + QK)/|K|. Every term is explicit; no bare probability remains.
+- The original fixture satisfies the condition with ONE collidable pair and TWO prefix incidences, listed
+  (pair_list, incidence_list): exact Bad mass 11/32 against 3/8, and the composed bound 45/56, below 1 on an
+  8-element alphabet. Mass-one violators compiled.
+This completes the ABSTRACT argument for obligation 12: a model theorem for moded programs with every term explicit.
+It is NOT yet a statement about the Aspis prover, and the privacy lead's attachment pass (its branch
+codex/pv-compose-20261118, AttachStatement16.lean, typed against rounds 146 to 148 by reference) has found two places
+where round 148's premises do not fit the pinned client. Both are faults of the premises; the program follows the
+Rust.
+1. A chained transcript answer both steers continuation (a refusal guard reads a challenge derived from it) and is
+   the only hidden coordinate of the next transcript address. As a carrier it breaks the ask-count invariance; as
+   rest it breaks the window map. No Alias is involved.
+2. The consumption clause quantifies over all runs, but the client exits early by value, so a slot after the first
+   possible exit is unconsumed on some run; and which salts are hidden depends on the query positions, which are
+   transcript answers, while the carrier slots are fixed globally.
+Round 150 ONE deliverable: restate the Hit side for these: (a) a proved guessing lemma for a view that depends on
+the block only through a path class with at most P values, with factor P; (b) the address-only invariance required
+only within a path class; (c) the consumption clause per class and the hidden set selected by the rest. The two
+smallest fragments the privacy lead gave are required acceptance fixtures beside the original one.
+Obligation 12 stays OPEN. Status: target not yet established. Redirect resistance of observed proofs: not established.
