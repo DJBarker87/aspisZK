@@ -72,7 +72,7 @@ The first three overlays stayed read-only; ours precedes x21env/joint/out. No ob
 
 [ROUND17-AXIOMS](VAULT-CONS-ROUND17-AXIOMS.json) records all **four** theorem audits. Only propext/Classical.choice/Quot.sound and **72 pinned external declarations** occur; each external is mapped to its inherited trust row/declaration location. No forbidden/unmapped axiom occurs. Exact printed output is also retained in COMPILES and STATEMENTS. Pending/adopted contracts remain Prop hypotheses, not axioms.
 
-[ROUND17-LANDING](VAULT-CONS-ROUND17-LANDING.txt) records `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`. Pool-dependent credit uses the new exact-source X21 receipt and inherited exact-source X21 records. The review is a landing/evidence consistency check, not physical deployment or security-target acceptance.
+[ROUND17-LANDING](VAULT-CONS-ROUND17-LANDING.txt) records `python3 -I /Users/dominic/aspis-lead-infra/review_landing.py HEAD origin/future-version`. Pool-dependent credit uses the new exact-source X21 receipt and inherited exact-source X21 records. Reviewed source/evidence commit `2b0d855e0af`: **1/1 clean exact-source X21 compile**, no missing X21 evidence/hash, no unsound constructs, no raised limits, and only the requested master-record append as a non-addition. Older bind/X20 counters are retired diagnostics. The subsequent receipt commit changes documentation only. The review is a landing/evidence consistency check, not physical deployment or security-target acceptance.
 
 ## Scope and handoff
 
