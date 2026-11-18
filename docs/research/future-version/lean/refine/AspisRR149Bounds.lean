@@ -56,7 +56,7 @@ theorem actual_hidden_bound
         Round146.score (fun _ : Unit => Round146.Bad S base (Round141.extend default u) pre (p c)) ()))) ≤ ((Fintype.card PA:ℚ)/Fintype.card A + (Fintype.card QA:ℚ)/Fintype.card A +
         (Fintype.card PK:ℚ)/Fintype.card K + (Fintype.card QK:ℚ)/Fintype.card K) := by
     simpa only [mass,Round146.score,Round146.Core.score] using b
-  exact old.trans (add_le_add_left b' _)
+  exact old.trans (add_le_add (le_refl _) b')
 
 /-- Composed actual-game MODEL bound with the fresh union discharged. -/
 theorem actual_hidden_two_kind_bound
@@ -110,7 +110,7 @@ theorem actual_hidden_two_kind_bound
         Round146.score (fun _ : Unit => Round146.Bad S base (Round141.extend default u) pre (p c)) ()))) ≤ ((Fintype.card PA:ℚ)/Fintype.card A + (Fintype.card QA:ℚ)/Fintype.card A +
         (Fintype.card PK:ℚ)/Fintype.card K + (Fintype.card QK:ℚ)/Fintype.card K) := by
     simpa only [mass,Round146.score,Round146.Core.score] using b
-  exact old.trans (add_le_add_left b' _)
+  exact old.trans (add_le_add (le_refl _) b')
 
 #print axioms actual_hidden_bound
 #print axioms actual_hidden_two_kind_bound
