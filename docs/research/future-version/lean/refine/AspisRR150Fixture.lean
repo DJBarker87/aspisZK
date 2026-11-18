@@ -39,9 +39,9 @@ theorem run_formula (x : X) (v : Fin 2 → A) :
 
 theorem safe (x : X) (v : Fin 2 → A) :
     ¬Round146.Alias S (H x) (ti x v) (honest (ci x v)) := by
-  simp [Round146.Alias,Round146.Core.Alias,Round146.Core.event,
-    Round146.lower,honest,ci,ti,S,source,frame,put]
-  split_ifs <;> simp [put,source,frame]
+  by_cases h : v 1 = 0 <;>
+    simp [Round146.Alias,Round146.Core.Alias,Round146.Core.event,
+      Round146.lower,honest,ci,ti,S,source,frame,put,h]
 
 theorem count (x : X) : (classes (g x)).card ≤ 2 := by
   exact (Finset.card_le_univ _).trans (by decide)
@@ -64,16 +64,18 @@ theorem address_only : AddressOnlyWithin coins slots ci ti g S H honest := by
     by_cases hv : v 1 = 0
     · have hw := guard.mp hv
       refine ⟨by simp [run_formula,hv,hw],?_,?_,?_⟩
-      · simp [pathShape,run_formula,hv,hw,trace,honest,ci,ti,S]
-      · simp [run_formula,hv,hw,S]
+      · simp only [pathShape,run_formula]
+        simp [hv,hw,trace,honest,ci,ti,S]
+      · simp [run_formula,hv,hw,S] <;> first | rfl | exact ⟨rfl,rfl⟩
       · intro j hj
         cases j with
         | zero => simp [slots] at hj
         | succ j => simp [run_formula,hv,hw]
     · have hw : w 1 ≠ 0 := fun h => hv (guard.mpr h)
       refine ⟨by simp [run_formula,hv,hw],?_,?_,?_⟩
-      · simp [pathShape,run_formula,hv,hw,trace,honest,ci,ti,S,source,frame,put]
-      · simp [run_formula,hv,hw,S]
+      · simp only [pathShape,run_formula]
+        simp [hv,hw,trace,honest,ci,ti,S,source,frame,put]
+      · simp [run_formula,hv,hw,S] <;> first | rfl | exact ⟨rfl,rfl⟩
       · intro j hj
         match j with
         | 0 => simp [slots] at hj
@@ -86,10 +88,10 @@ theorem address_only : AddressOnlyWithin coins slots ci ti g S H honest := by
 
 theorem valid (c : Fin 2 → A) : Round146.Valid (honest c) (fun _ => False) := by
   simp [Round146.Valid,Round146.Core.Valid,Round146.lower,honest]
-  intro a; split_ifs <;> trivial
+  intro a; split_ifs <;> simp [Round146.lower,Round146.Core.Valid]
 theorem bounded (c : Fin 2 → A) : Round146.Bounded 2 (honest c) := by
   simp [Round146.Bounded,Round146.Core.Bounded,Round146.lower,honest]
-  intro a; split_ifs <;> simp [Round146.Core.Bounded]
+  intro a; split_ifs <;> simp [Round146.lower,Round146.Core.Bounded]
 theorem coverage (x : X) (c : Fin 2 → A) : Coverage S det (honest c) (H x) := by
   intro u
   simp [det]
@@ -128,7 +130,7 @@ theorem score_formula (x : X) (v : Fin 2 → A) :
       Round139.freshCache,Round139.cache,put,S,det,source,frame,eq_comm]
 
 theorem exact_mass (x : X) : mean (score x) = 1/8 := by
-  simp only [score_formula]
+  rw [show score x = (fun v => if v 1 = 1 then (1:ℚ) else 0) from funext (score_formula x)]
   rw [mean_vector_succ]
   change mean (fun _ : A => mean (fun w : Fin 1 → A => if w 0 = 1 then (1:ℚ) else 0)) = _
   rw [mean_const,mean_vector_succ]
@@ -137,11 +139,13 @@ theorem exact_mass (x : X) : mean (score x) = 1/8 := by
 
 theorem bound_instance : mean (fun x : X => mean (score x)) ≤ 4/7 := by
   let weight := fun _ : X => (1:ℚ)/(Fintype.card X:ℚ)
-  have b := fresh_hit_bound weight (by intro x; positivity)
+  have b := fresh_hit_bound weight (by intro x; norm_num [weight])
     (by simp [weight]) 2 1 2 coins slots ci ti g count
     (fun x v w _ => rest x v w) S H honest address_only det post windows window_map budget (by norm_num)
   have law : (∑ x, weight x * mean (score x)) = mean (fun x => mean (score x)) := by
-    simp only [weight,mean,Finset.sum_div]
+    change (∑ x, (1/(Fintype.card X:ℚ)) * mean (score x)) =
+      (∑ x, mean (score x))/(Fintype.card X:ℚ)
+    rw [Finset.sum_div]
     apply Finset.sum_congr rfl; intro x _; ring
   change (∑ x, weight x * mean (score x)) ≤ _ at b
   rw [law] at b
