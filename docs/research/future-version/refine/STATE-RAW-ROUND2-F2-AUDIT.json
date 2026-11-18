@@ -1,0 +1,115 @@
+{
+  "status": "F2 NOT ESTABLISHED; requested declared Pool constant does not exist at the pin",
+  "source_revision": "387461eac6ec22259cfa194bd8f1711298fe4d73",
+  "pin": "25693841f3e5e57814811a6a05ccb14d4147b957",
+  "Pool_emission": "4d5140e0925",
+  "git_sources": [
+    {
+      "revision": "25693841f3e5e57814811a6a05ccb14d4147b957",
+      "path": "programs/aspis-pool/src/lib.rs",
+      "sha256": "2e5b732adddf11d7ba9ef5a2ea06e305d4c988f1815c2822508260a6a2cf3e75",
+      "excerpts": [
+        {
+          "first": 1,
+          "last": 7,
+          "text": "//! Pool V1 authenticated state-transition kernel.\n//!\n//! The native entrypoint exposes the pair-forest initialization, checkpoint,\n//! deposit and verifier-gated terminal ABIs. It\n//! deliberately declares no static program id: every PDA binds the runtime\n//! `program_id`, while release tooling must separately pin the deployment id.\n//! No raw append instruction exists."
+        }
+      ]
+    },
+    {
+      "revision": "25693841f3e5e57814811a6a05ccb14d4147b957",
+      "path": "programs/aspis-pool/src/processor.rs",
+      "sha256": "bb17d40a6f251a8726bb877b07381105f96315022aef9f181f67ea8802ef4de7",
+      "excerpts": [
+        {
+          "first": 1,
+          "last": 5,
+          "text": "//! Native Solana entrypoint and exact Pool V1 account composition.\n//!\n//! The entrypoint deliberately has no `declare_id!`: the runtime-supplied\n//! `program_id` is the sole PDA domain.  A release must pin that id outside\n//! this crate before any client or deployment is considered compatible."
+        },
+        {
+          "first": 1087,
+          "last": 1116,
+          "text": "pub fn process_instruction(\n    program_id: &Pubkey,\n    accounts: &[AccountInfo<'_>],\n    instruction_data: &[u8],\n) -> ProgramResult {\n    program::set_return_data(&[]);\n    // The finalized wallet/indexer authenticates transaction-level Pool\n    // instructions.  Rejecting CPI here prevents an inner invocation from\n    // advancing the append-only tree without a corresponding top-level scan\n    // record.  Host unit tests exercise the pure predicate below; LiteSVM and\n    // validator release gates exercise the production syscall.\n    require_transaction_level_invocation_v1(runtime_stack_height_v1())?;\n    // A length check and a range index instead of `get(..4).ok_or(..)?` (`ok_or` does not\n    // elaborate on the native library); `get(..4)` is None exactly when the length is below 4.\n    if instruction_data.len() < 4 {\n        return Err(ProgramError::InvalidInstructionData);\n    }\n    // Translatable form (inference row): the dispatch chain is a helper. Its outer error is an early `?` exit of the frozen\n    // chain (a sysvar read), returned as before without the second `set_return_data`; its inner value is the\n    // handler's result. With the chain inlined, the translator propagated the final `Err` literal into `is_err` and\n    // its type argument could not be inferred.\n    let result = match dispatch_pool_instruction_v1(program_id, accounts, instruction_data) {\n        Ok(result) => result,\n        Err(err) => return Err(err),\n    };\n    if result.is_err() {\n        program::set_return_data(&[]);\n    }\n    result\n}"
+        }
+      ]
+    },
+    {
+      "revision": "f30a26b3e751d428cba81a4d567e679a51aef0cf",
+      "path": "docs/research/100bit-spend-path-20261013/evidence/pin2-replay-20261111/ASPIS-POOL-EXTERNALS-TRUST-MAP-d634ff96a62.tsv",
+      "sha256": "449a328fb9a21fd6b33339b6ac70550a67e617deded48b35c9b91901a0993e3a",
+      "selected_rows": [
+        {
+          "line": 30,
+          "text": "solana_instruction::TRANSACTION_LEVEL_STACK_HEIGHT\tfunction\tSDK\tSdkConstant\tby value, checked by hash\tno Aspis caller in the LLBC (called from std/SDK code or a trait instance)"
+        },
+        {
+          "line": 36,
+          "text": "solana_pubkey::{solana_pubkey::Pubkey}::from_str_const\tfunction\tSDK\tSdkConstant\tby value, checked by hash\taspis_pool::vault::LEGACY_SPL_TOKEN_PROGRAM_ID (programs/aspis-pool/src/vault.rs:24)"
+        },
+        {
+          "line": 44,
+          "text": "solana_sdk_ids::bpf_loader::id\tfunction\tSDK\tSdkConstant\tby value, checked by hash\taspis_pool::pair_forest_dispatch::supported_loader (programs/aspis-pool/src/pair_forest_dispatch.rs:70); aspis_pool::processor::supported_program_loader (programs/aspis-pool/src/processor.rs:355)"
+        },
+        {
+          "line": 45,
+          "text": "solana_sdk_ids::bpf_loader_upgradeable::id\tfunction\tSDK\tSdkConstant\tby value, checked by hash\taspis_pool::pair_forest_dispatch::supported_loader (programs/aspis-pool/src/pair_forest_dispatch.rs:71); aspis_pool::processor::supported_program_loader (programs/aspis-pool/src/processor.rs:356); aspis_pool::registry::authenticate_verifier_selection_v2 (programs/aspis-pool/src/registry.rs:302)"
+        },
+        {
+          "line": 46,
+          "text": "solana_sdk_ids::loader_v4::id\tfunction\tSDK\tSdkConstant\tby value, checked by hash\taspis_pool::pair_forest_dispatch::supported_loader (programs/aspis-pool/src/pair_forest_dispatch.rs:72); aspis_pool::processor::supported_program_loader (programs/aspis-pool/src/processor.rs:357)"
+        },
+        {
+          "line": 47,
+          "text": "solana_sdk_ids::native_loader::id\tfunction\tSDK\tSdkConstant\tby value, checked by hash\taspis_pool::processor::require_payer_and_system_program (programs/aspis-pool/src/processor.rs:508); aspis_pool::processor::require_payer_owner_and_system_program_v1 (programs/aspis-pool/src/processor.rs:537)"
+        },
+        {
+          "line": 48,
+          "text": "solana_sdk_ids::system_program::id\tfunction\tSDK\tSdkConstant\tby value, checked by hash\taspis_pool::nullifier::classify_nullifier_marker_account_v1 (programs/aspis-pool/src/nullifier.rs:253); aspis_pool::nullifier::recheck_pair_forest_nullifier_marker_copy_v1 (programs/aspis-pool/src/nullifier.rs:348); aspis_pool::pair_forest::select_deposit_page_mode_v1 (programs/aspis-pool/src/pair_f"
+        }
+      ]
+    }
+  ],
+  "host_emission": [
+    {
+      "path": "/home/dombarker/project-offloads/future-version-20261111/x21env/joint/src/AspisX2/Funs.lean",
+      "sha256": "610cf434bcf73f9d50be77690278ec20ee18a76414d22e755f243d6e97b471cc",
+      "excerpts": [
+        {
+          "first": 29767,
+          "last": 29813,
+          "text": "/-- [aspis_pool::processor::process_instruction]:\n    Source: 'programs/aspis-pool/src/processor.rs', lines 1087:0-1116:1\n    Visibility: public -/\ndef processor.process_instruction\n  (program_id : solana_pubkey.Pubkey)\n  (accounts : Slice solana_account_info.AccountInfo)\n  (instruction_data : Slice Std.U8) :\n  Result (core.result.Result Unit solana_program_error.ProgramError)\n  := do\n  let s \u2190 lift (Array.to_slice (Std.Array.empty Std.U8))\n  solana_program.program.set_return_data s\n  let i \u2190 processor.runtime_stack_height_v1\n  let r \u2190 processor.require_transaction_level_invocation_v1 i\n  let cf \u2190 core.result.Result.Insts.CoreOpsTry.branch r\n  match cf with\n  | core.ops.control_flow.ControlFlow.Continue _ =>\n    let i1 := Slice.len instruction_data\n    if i1 < 4#usize\n    then\n      ok (core.result.Result.Err\n        solana_program_error.ProgramError.InvalidInstructionData)\n    else\n      let r1 \u2190\n        processor.dispatch_pool_instruction_v1 program_id accounts\n          instruction_data\n      match r1 with\n      | core.result.Result.Ok result =>\n        let b \u2190 core.result.Result.is_err result\n        if b\n        then\n          let s1 \u2190 lift (Array.to_slice (Std.Array.empty Std.U8))\n          solana_program.program.set_return_data s1\n          ok result\n        else ok result\n      | core.result.Result.Err err => ok (core.result.Result.Err err)\n  | core.ops.control_flow.ControlFlow.Break residual =>\n    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual\n      Unit (core.convert.FromSame solana_program_error.ProgramError) residual\n\nend AspisX2"
+        }
+      ]
+    },
+    {
+      "path": "/home/dombarker/project-offloads/future-version-20261111/x21env/joint/src/AspisX2/Types.lean",
+      "sha256": "1733ebb3014bf2fbf883548db78903fb600d62d829e7c59c1db1a884475868e8",
+      "excerpts": []
+    },
+    {
+      "path": "/home/dombarker/project-offloads/future-version-20261111/x21env/joint/src/AspisX2/FunsExternal.lean",
+      "sha256": "633b0c94ba4a5b7439c2187086a835767dc90170d241ac9fb8119fe58df627ed",
+      "excerpts": [
+        {
+          "first": 416,
+          "last": 422,
+          "text": "\n/-- [solana_sdk_ids::system_program::id]:\n    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-pubkey-2.4.0/src/lib.rs', lines 1247:8-1247:43; this code is generated from a macro invocation at: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-sdk-ids-2.2.1/src/lib.rs', lines 67:4-67:66\n    Name pattern: [solana_sdk_ids::system_program::id]\n    Visibility: public -/\n@[rust_fun \"solana_sdk_ids::system_program::id\"]\naxiom solana_sdk_ids.system_program.id : Result solana_pubkey.Pubkey"
+        }
+      ]
+    },
+    {
+      "path": "/home/dombarker/project-offloads/future-version-20261111/x21env/joint/src/AspisX1/Funs.lean",
+      "sha256": "7f1be3f7d253e6aadbc02e4716d33259daa288e91bab61327dff507911f662b3",
+      "excerpts": [
+        {
+          "first": 35221,
+          "last": 35234,
+          "text": "\n/-- [aspis_r1_cost_probe_program::r1_pool_adapter::AUDIT_POOL_PROGRAM]\n    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 80:0-82:2 -/\n@[global_simps, irreducible]\ndef r1_pool_adapter.AUDIT_POOL_PROGRAM : Result (Array Std.U8 32#usize) :=\n  let a := Array.repeat 32#usize 65#u8\n  r1_pool_adapter.deployment_ids.deployment_id (some (toStr\n    \"4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1\")) a\n\n/-- [aspis_r1_cost_probe_program::r1_pool_adapter::pool_program_id]:\n    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 89:0-91:1 -/\ndef r1_pool_adapter.pool_program_id : Result (Array Std.U8 32#usize) := do\n  let a \u2190 r1_pool_adapter.AUDIT_POOL_PROGRAM\n  core.hint.black_box a"
+        }
+      ]
+    }
+  ],
+  "validation": "Read-only source/hash audit only. No Lean changed or compiled. No new X21 theorem credit.",
+  "counterinstantiation": "The emitted program_id binder and RawDesign1.Domain1 do not constrain pool to a declared Pool constant. For the requested constant-only universal inference, substitute pool := system: pool != system becomes system != system. This is a counterinstantiation of that inference, not a successful Pool execution or a counterexample to marker safety.",
+  "same_occurrence_status": "Not instantiated: traceComplete6 has no emitted source or read correspondence; RuntimeFaithfulPool6 is conditional on a successful computed source log; EntryOwner is owner-only and accounts-indexed; poolSystemFundingOwner10 must be applied to the actual source call and physical predecessor. No missing correspondence is added as a hypothesis."
+}
