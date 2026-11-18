@@ -106,6 +106,13 @@ theorem evaluated (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public)
 def residualExpression : ℚ :=
   (1112:ℚ) * ((Nat.choose 264 22 : ℚ) / Nat.choose 262144 22)
 
+/-- The displayed K=1 expression is positive without evaluating either binomial. -/
+theorem residual_positive : 0 < residualExpression := by
+  have num : 0 < Nat.choose 264 22 := Nat.choose_pos (by omega)
+  have den : 0 < Nat.choose 262144 22 := Nat.choose_pos (by omega)
+  exact mul_pos (by norm_num : (0:ℚ) < 1112)
+    (div_pos (by exact_mod_cast num) (by exact_mod_cast den))
+
 theorem END_instantiated (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Public)
     (iv : State) (coins : HonestIdeal.Coins) :
     weakMass (erase (campaign base D x)) ≤ residualExpression + 5 := by
@@ -127,6 +134,7 @@ theorem END_instantiated (base : Leaf) (D : LiteralByteProtocol.Decoder) (x : Pu
 #print axioms rejected
 #print axioms not_new
 #print axioms evaluated
+#print axioms residual_positive
 #print axioms END_instantiated
 end AspisRR.Round155
 end
