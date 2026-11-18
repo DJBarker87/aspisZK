@@ -44,7 +44,12 @@ from that same image's decoder. -/
 theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
     (info : solana_account_info.AccountInfo) (masterBytes : Array U8 32#usize)
     (laneId bump : U8) (tree : Tree12) (empty : EmptyRoots12)
-    (bytes : Array U8 768#usize) (fixed : Fixed10) (laneRange : laneId.val < 8)
+    (bytes : Array U8 768#usize) (fixed : Fixed10)
+    (sliceComparisonTotality13 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+    (pubkeyEqTotality13 : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (isOkAndTotality13 : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+    (optionResultTotality13 : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
+    (asRefTotality13 : AspisContracts.SdkTypeModels.poolAsRef10) (laneRange : laneId.val < 8)
     (owner : info.owner = pool) (writable : info.is_writable = true)
     (signer : info.is_signer = false) (executable : info.executable = false)
     (guard : core.cell.Ref (Slice U8))
@@ -58,10 +63,10 @@ theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
     (pda : solana_pubkey.Pubkey.create_program_address (LaneSeeds13 masterBytes laneId bump) pool = .ok (.Ok info.key)) :
     pair_forest.decode_deposit_lane_box_v1 pool master laneId info =
       .ok (.Ok ⟨bump,masterBytes,laneId,tree⟩) := by
-  have eqRow := fixed.1
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 master masterBytes keyBytes
-  have combinator := fixed.2.2.2.2.2.1
-  have optionRow := fixed.2.2.2.2.2.2.2.1.1
+  have eqRow := pubkeyEqTotality13
+  have asRef := asRefTotality13 master masterBytes keyBytes
+  have combinator := isOkAndTotality13
+  have optionRow := optionResultTotality13.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   have stored := decoded_lane_bump13 bytes empty _ decoded

@@ -57,7 +57,9 @@ precursors whose joint derivation from PageImageDecodesGoal13 remains open. -/
 theorem select_from_page13
     (pool token loader : solana_pubkey.Pubkey) (raw : Fin 8 → solana_account_info.AccountInfo)
     (lane : Lane12) (laneBytes : Array U8 32#usize) (pageBytes : Array U8 8256#usize)
-    (bump : U8) (fixed : Fixed10) (locationTarget : RootLocationGoal12)
+    (bump : U8) (fixed : Fixed10)
+    (pubkeyEqTotality13 : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (asRefTotality13 : AspisContracts.SdkTypeModels.poolAsRef10) (locationTarget : RootLocationGoal12)
     (indexOne : lane.tree.next_leaf_index = 1#u64)
     (guard : core.cell.Ref (Slice U8))
     (release : core.result.Result (core.cell.Ref (Slice U8)) solana_program_error.ProgramError → Unit)
@@ -78,8 +80,8 @@ theorem select_from_page13
   have page1Eq : loc1.page_number = 0#u64 := by apply UScalar.eq_of_val_eq; simpa using page1
   have page2Eq : loc2.page_number = 0#u64 := by apply UScalar.eq_of_val_eq; simpa using page2
   have slot1Eq : loc1.slot = 1#u16 := by apply UScalar.eq_of_val_eq; simpa using slot1
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 1).key laneBytes keyBytes
-  have eqRow := fixed.1
+  have asRef := asRefTotality13 (raw 1).key laneBytes keyBytes
+  have eqRow := pubkeyEqTotality13
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
   have findOk : history.pool_v1_root_page_address pool (raw 1).key (0#u64) = .ok ((raw 2).key,bump) := by
     simpa [history.pool_v1_root_page_address,asRef,PageSeeds13,lift,bind_tc_eq] using find

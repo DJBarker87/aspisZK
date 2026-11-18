@@ -26,6 +26,11 @@ theorem load_and_writes_relative13
     (pool token loader : solana_pubkey.Pubkey) (raw : Fin 8 → solana_account_info.AccountInfo)
     (poolBytes mint tokenBytes deployment registry authority binding : Array U8 32#usize)
     (masterBump laneBump : U8) (fixed : Fixed10)
+    (sliceComparisonTotality13 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+    (pubkeyEqTotality13 : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (isOkAndTotality13 : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
+    (optionResultTotality13 : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
+    (asRefTotality13 : AspisContracts.SdkTypeModels.poolAsRef10)
     (nonzero : ∀ bytes ∈ [poolBytes,mint,tokenBytes,deployment,registry,authority,binding],
       bytes.val ≠ List.replicate 32 (0#u8))
     (requestTarget : RequestCodecGoal12) (masterTarget : MasterCodecGoal12)
@@ -47,7 +52,7 @@ theorem load_and_writes_relative13
   dsimp only
   obtain ⟨masterImage,laneImage,inputs,laneHeader,laneTail,amount,indexOne,sequence,canonical,
       counter,poolEq,load⟩ := load_relative13 pool token loader raw poolBytes mint tokenBytes deployment registry authority binding
-    masterBump laneBump fixed nonzero requestTarget masterTarget noteTarget laneTarget singleTarget entryTarget appendTarget chunksTotality13
+    masterBump laneBump fixed sliceComparisonTotality13 pubkeyEqTotality13 isOkAndTotality13 optionResultTotality13 asRefTotality13 nonzero requestTarget masterTarget noteTarget laneTarget singleTarget entryTarget appendTarget chunksTotality13
   obtain ⟨rootBytes,encoded⟩ := digestTarget inputs.append.root canonical
   refine ⟨masterImage,laneImage,inputs,rootBytes,encoded,?_⟩
   intro pageImage gM gL gP rM rL rP obsLoad obsWrite
