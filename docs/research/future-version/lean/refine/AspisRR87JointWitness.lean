@@ -1,4 +1,4 @@
-import AspisRR87JointSatisfier
+import AspisRR87ReplayGuard
 import OracleProgramLawExt
 import R1VerifierCallBudget
 
@@ -38,7 +38,7 @@ theorem exists_off_coll (base : Leaf) (x : Public) (h : History) (iv : State) :
     calc
       _ = lazyMean P FS.emptyTable (fun _ => (1 : ℚ)) :=
         OracleProgramLawExt.lazyMean_eq_of_eval P P _ _ (fun H => by
-          simp only [indicator,if_pos (all H)])
+          simp only [P,indicator,if_pos (all H)])
       _ = 1 := FS.lazyMean_const P FS.emptyTable 1
   rw [one] at mass
   have small : BinCombinedMerkleCollision.kappa 78 < 1 := by
