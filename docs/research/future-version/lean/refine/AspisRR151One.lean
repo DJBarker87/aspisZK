@@ -158,7 +158,6 @@ theorem actual_mass (payload : A) : mean (fun c : Unit → A => mean (fun H : I 
       _ = mean (fun a : A => if a = 1 then (1:ℚ) else 0) := by
         convert coordinate_mean (A := fun _ : Fin 2 => A) (0 : Fin 2)
           (fun a : A => if a = 1 then (1:ℚ) else 0) using 1
-        apply mean_congr; intro u; split_ifs <;> rfl
       _ = 1/8 := by norm_num [mean]
 
   have one (c : Unit → A) := Round146.retained_sampling S (0:A) 2 pre (honest payload c) (post payload)
