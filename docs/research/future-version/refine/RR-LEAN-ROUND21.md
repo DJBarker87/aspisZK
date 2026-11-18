@@ -7874,3 +7874,19 @@ Run the game until the first HiddenLabelQuery or cached-parent event. Up to that
 The honest-build descent (a cached parent from another honest build leads to DuplicateHonestLeaf or Coll) remains a separate case of the routing.
 Round 131 ONE deliverable: the stopped game, HiddenLabelQuery with its direct bound, and the honest-build descent. Then epsilon12 = DuplicateHonestLeaf + label-window arm (i) + HiddenLabelQuery + Pr[SeedGuess] + Coll terms, if it fits.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 131, and counting hidden-label guesses by WINDOWS (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. One 64-byte query holding two distinct 32-byte guesses succeeds with probability ≥ 2/2^256, so the bound PER READ is false. Hidden-label guesses have to be counted by 32-byte WINDOWS of query inputs, not by queries.
+Corrected interface:
+- W_H := Σ over non-honest reads of max(0, len(input) − 31), the number of 32-byte windows.
+- Pr[HiddenLabelQuery] ≤ W_H·B/2^256.
+- To tie it to work: a SHA-256 query of length n costs ⌈(n + 9)/64⌉ compression calls, so W_H ≤ 64·C_H, where C_H is the number of SHA-256 compression calls in non-honest reads. Hence Pr[HiddenLabelQuery] ≤ 64·C_H·B/2^256.
+METRIC NOTE, to be reported to the owner through the other lead. This term scales with BYTES HASHED, not with the number of queries: one huge query could hold many guesses. The work measure t in "t/ε ≥ 2^100" must therefore count SHA-256 COMPRESSION CALLS for this term. Every existing term still holds when t is measured in compressions, because each query costs at least one compression, so Q_tot ≤ compressions. This is a clarification of the work unit within the adopted D4 standard ("common standard t/ε ≥ 2^100"), not a weakening. The term is negligible: 64·C_H·B/2^256.
+Round 132 ONE deliverable:
+- the window-counted HiddenLabelQuery bound in the STOPPED game, using round 128 transport per window;
+- the relation W_H ≤ 64·C_H, with C_H as a NAMED budget;
+- the old-arm inclusion;
+- the honest-build descent.
+Then epsilon12 if it fits.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
