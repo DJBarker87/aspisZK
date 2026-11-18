@@ -117,11 +117,15 @@ theorem cell_window_bound [∀ j, DecidableEq (A j)] {L I O : Type}
         _ ≤ ∑ j : {j // j ∈ s u}, (W j.val:ℚ)/(Fintype.card (A j.val)-(W j.val:ℚ)) := by
           apply Finset.sum_le_sum; intro j _
           convert each j using 1
-          apply mean_congr; intro z; split_ifs <;> rfl
         _ ≤ d := sum.le.trans (inventory v)
-    have result := bound.trans total
-    convert result using 1
-    apply mean_congr; intro z; split_ifs <;> rfl
+    calc
+      _ ≤ ∑ j : {j // j ∈ s u}, mean (fun z : (j : {j // j ∈ s u}) → A j.val =>
+          if z j ∈ qs j.val then (1:ℚ) else 0) := by
+        convert bound using 1
+        · apply mean_congr; intro z; split_ifs <;> rfl
+        · apply Finset.sum_congr rfl; intro j _
+          apply mean_congr; intro z; split_ifs <;> rfl
+      _ ≤ d := total
   · have off (z : (j : {j // j ∈ s u}) → A j.val) :
         ¬(g ((cellEquiv s stable u) z).val = l ∧ safe ((cellEquiv s stable u) z).val ∧
           ∃ j ∈ actual ((cellEquiv s stable u) z).val,
@@ -157,10 +161,11 @@ theorem selected_windows [∀ j, DecidableEq (A j)] {L I O : Type}
       _ ≤ ∑ c : Cells (ext l), cellWeight (ext l) c * d := by
         apply Finset.sum_le_sum; intro c _
         apply mul_le_mul_of_nonneg_left _ (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-        exact cell_window_bound g l actual (ext l) (stable l)
+        convert cell_window_bound g l actual (ext l) (stable l)
           (fun v hv => by rw [← hv]; exact agree v) safe obs
           (fun v w hv hw hcell hs ht => blind v w (hv.trans hw.symm)
-            (by rwa [hv]) hs ht) log windows W budget range d nonneg inventory (representative (ext l) c)
+            (by rwa [hv]) hs ht) log windows W budget range d nonneg inventory (representative (ext l) c) using 1
+        apply mean_congr; intro z; split_ifs <;> rfl
       _ = d := by rw [← Finset.sum_mul,weights_sum (ext l) (stable l),one_mul]
 
 #print axioms cell_key
