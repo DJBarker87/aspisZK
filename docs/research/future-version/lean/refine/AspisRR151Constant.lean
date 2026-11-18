@@ -15,10 +15,14 @@ def blockEquiv {A K J₁ J₂ : Type} :
   left_inv v := by funext j; cases j <;> rfl
   right_inv v := rfl
 
+def kindWindows {A K J₁ J₂ I : Type} (wa : I → List A) (wk : I → List K)
+    (j : J₁ ⊕ J₂) : I → List (Alphabet A K J₁ J₂ j) :=
+  match j with | .inl _ => wa | .inr _ => wk
+
 theorem block_window_map {A K J₁ J₂ I : Type}
     (v : (j : J₁ ⊕ J₂) → Alphabet A K J₁ J₂ j) (wa : I → List A) (wk : I → List K) (i : I)
     (h : (∃ j, (blockEquiv v).1 j ∈ wa i) ∨ (∃ j, (blockEquiv v).2 j ∈ wk i)) :
-    ∃ j, v j ∈ (match j with | .inl _ => wa i | .inr _ => wk i) := by
+    ∃ j, v j ∈ kindWindows wa wk j i := by
   rcases h with ⟨j,hj⟩ | ⟨j,hj⟩
   · exact ⟨.inl j,hj⟩
   · exact ⟨.inr j,hj⟩
