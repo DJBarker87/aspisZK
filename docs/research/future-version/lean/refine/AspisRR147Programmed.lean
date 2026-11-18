@@ -7,6 +7,7 @@ noncomputable section
 namespace AspisRR.Round147
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
 open AspisV8PairedCommitment
+open AspisRR.Round139 (touched)
 attribute [local instance] Classical.propDecidable
 variable {I A O R : Type} [DecidableEq I]
 
@@ -96,7 +97,7 @@ theorem mismatch_alias (S : I → Prop) (H : I → A)
   obtain ⟨a,hd,hc⟩ := bad
   obtain ⟨ns,hr⟩ := (coverage u).1 i a hd
   have h := Core.read_cache S H u (Round146.emptyCode p) (fun _ => none) 0 i a ns hr na
-  exact hc (by simpa [Round139.freshCache,ns,Round139.cache,Round142.replay] using h)
+  exact hc (by simpa [Round139.freshCache,ns,Round139.cache,Round142.replay,Round146.fresh] using h)
 
 /-- Application of the round-141 arbitrary-view first-touch theorem. -/
 theorem first_touch_hit_alias (S : I → Prop) (H : I → A)
