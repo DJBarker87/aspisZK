@@ -88,8 +88,7 @@ theorem actual_hidden_bound
   rw [law] at hitBound
   dsimp only [f] at hitBound
   apply le_trans transfer
-  apply add_le_add_right
-  exact hitBound
+  exact add_le_add hitBound (le_refl _)
 
 /-- MODEL theorem for the actual memoised game. Independent uniform coins,
 baseline and finite honest tape are reindexed by an explicit equivalence.
@@ -157,8 +156,7 @@ theorem actual_hidden_two_kind_bound
   rw [law] at hitBound
   dsimp only [f] at hitBound
   apply le_trans transfer
-  apply add_le_add_right
-  exact hitBound
+  exact add_le_add hitBound (le_refl _)
 
 #print axioms placement_law
 #print axioms actual_hidden_bound
