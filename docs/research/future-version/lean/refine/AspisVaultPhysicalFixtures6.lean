@@ -42,7 +42,7 @@ theorem key_arrays_distinct6 : Function.Injective keyArrays6 := by
   intro i j h
   have lists := congrArg (fun a : Array U8 32#usize => a.val) h
   have heads := congrArg List.head? lists
-  simp only [keyArrays6,Array.make,List.head?_replicate, Nat.reduceEqDiff,ite_false,
+  simp only [keyArrays6,Array.make,Array.from_val,List.head?_replicate, Nat.reduceEqDiff,ite_false,
     Option.some.injEq] at heads
   have vals := congrArg (fun x : U8 => x.val) heads
   exact Fin.ext vals
@@ -145,6 +145,35 @@ theorem failed_physical6 (pool token foreign key : solana_pubkey.Pubkey)
     (s : PhysicalAccountState) : PhysicalTransaction6 pool token key (failed6 pool foreign s) [] :=
   ⟨⟨rfl,rfl⟩,fun _ => rfl,by simp [failed6]⟩
 
+/-- Necessary carrier subcase of a five-AccountInfo TransferChecked call.
+No SDK outcome or arithmetic fact is included in this shape predicate. -/
+def FiveInfos6 : Prop :=
+  ∃ infos : Slice solana_account_info.AccountInfo, infos.val.length = 5
+
+theorem five_infos_require_cells6 (shape : FiveInfos6) :
+    Nonempty (alloc.rc.Rc (core.cell.RefCell U64)) ∧
+      Nonempty (alloc.rc.Rc (core.cell.RefCell (Slice U8))) := by
+  obtain ⟨infos,width⟩ := shape
+  have nonempty : infos.val ≠ [] := by
+    intro empty
+    rw [empty] at width
+    contradiction
+  cases h : infos.val with
+  | nil => exact False.elim (nonempty h)
+  | cons a rest => exact ⟨⟨a.lamports⟩,⟨a.data⟩⟩
+
+/-- Diagnostic empty-type interpretation, NOT a claim about real SDK cells.
+The Pubkey bytes contract contains no cell-type or inhabitation clause. -/
+theorem empty_cells_stop6
+    (empty : ∀ x : alloc.rc.Rc (core.cell.RefCell U64), False) :
+    ¬ FiveInfos6 := by
+  intro shape
+  obtain ⟨⟨cell⟩,_⟩ := five_infos_require_cells6 shape
+  exact empty cell
+
+#print axioms FiveInfos6
+#print axioms five_infos_require_cells6
+#print axioms empty_cells_stop6
 #print axioms rollback_excludes_round5
 #print axioms keys_of_arrays6
 #print axioms key_arrays_distinct6
