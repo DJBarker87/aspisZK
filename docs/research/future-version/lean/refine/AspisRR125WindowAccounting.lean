@@ -8,7 +8,7 @@ noncomputable section
 namespace AspisRR.Round125
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleResampling
-open AspisV8PairedCommitment
+open AspisV8PairedCommitment FS FS2
 attribute [local instance] Classical.propDecidable
 
 def windows (stored : Bytes) : List Bytes :=
@@ -49,7 +49,7 @@ theorem parsed_windows (stored : Bytes) (p : AspisR1.OraclePortCompactDraft.Pars
 
 theorem candidate_windows (D : LiteralByteProtocol.Decoder) (z : Round56.Observation)
     (p : AspisR1.OraclePortCompactDraft.Parsed) (q : Fin 22 → Fin 262144)
-    (kind k : Nat) (v : AspisRR.Operational.Invocation PVSim.Round23.Provenance.SRun)
+    (kind k : Nat) (v : AspisRR.VisitTrace.Invocation PVSim.Round23.Provenance.SRun)
     (candidate : Round56.Candidate D z p q kind k v) :
     (windows z.2.1.1.forgery.stored).length ≤ 55815 :=
   (parsed_windows _ p candidate.1).2.2
@@ -101,7 +101,9 @@ theorem fixed_submissions (B k : Nat) (proofs : List Bytes)
       if ∃ i q, q ∈ qs ∧ bytes (labels i) = Round123.seedSuffix q then (1:ℚ) else 0) := by
     apply mean_congr
     intro labels
-    rw [equivalence]
+    by_cases h : ∃ i stored, stored ∈ proofs ∧ Round56.SuppliedLabel stored (labels i)
+    · simp only [if_pos h,if_pos ((equivalence labels).mp h)]
+    · simp only [if_neg h,if_neg (fun hit => h ((equivalence labels).mpr hit))]
   rw [same]
   apply le_trans bound
   apply div_le_div_of_nonneg_right _ (by positivity)
