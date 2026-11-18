@@ -7469,3 +7469,13 @@ Round 101 ONE deliverable:
 - this yields EarliestQ22ScannerDomination as a theorem.
 The union, and obligation 8 at e, come after.
 Status: target not yet established. Redirect resistance of observed proofs: not established.
+
+## Lead review of round 101 (zk-11, 18 November 2026)
+
+Accepted as a correct STOP. 1/1 clean in X20. My generic lemma omitted DISTINCT addresses. With eight coordinates naming one address, the mass is 1 instead of 1/|A| (AspisRR101RepeatedCoordinates, a closed counterexample). The missing condition, DistinctReservedCoordinates, is right.
+Corrected plan:
+(1) The generic lemma WITH DistinctReservedCoordinates as a hypothesis of the GENERIC lemma. That is legitimate: it is a structural side condition of a generic probability lemma, not a protocol premise.
+(2) DERIVE distinctness for the Q22 chain off Coll. Squeeze inputs are squeeze(s_i), so they are distinct iff the states s_i are. Suppose s_i = s_j with i < j. Then s_j = H(advance(s_{j-1})), and s_i is either H(advance(s_{i-1})) or, for i = 0, the absorb answer. Equal answers at different inputs is Coll. Equal inputs give s_{i-1} = s_{j-1}; descend. At i = 0, the absorb frame and the advance frame differ (round 84 separation), so this is Coll.
+(3) Instantiate (1) with (2), and obtain EarliestQ22ScannerDomination as a theorem.
+Round 102 ONE deliverable: (1)-(3).
+Status: target not yet established. Redirect resistance of observed proofs: not established.
