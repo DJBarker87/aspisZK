@@ -51,3 +51,16 @@ The five final modules print twenty axiom audits, all subsets of [propext, Class
 Full commands, source hashes, stdout with #print axioms, time/RSS/swap, cgroup events, limits and admission/reservations are in the receipt JSON. review_landing.py is recorded separately after committing these records.
 
 Status: target not yet established.
+
+Round128 landing review: review_landing.py HEAD origin/future-version exit0,
+wall1.254s; reviewed954e066e4b9 against41c8f2015b8. Receipt:
+RR-LEAN-ROUND128-LANDING.json. It reports6/6 exact-source clean X20 compiles
+(the five new Round128 modules plus inherited Round127). No unsound constructs,
+raised limits, missing source hashes, successful-source sorryAx, co-author
+lines or out-of-lane paths. Its two non-additive paths are the authorized
+master append and the INHERITED Round127 lead-review change in
+RR-LEAN-ROUND21.md; Round128 did not edit the latter. Final fetch/merge exit0,
+already up to date. Subsequent changes records only; no unchanged compile
+replay. No X21/Pool credit. Obligation4 DONE; concrete honest-history coverage
+and the complete requested honest-call leaf instance remain open.
+Status: target not yet established.
