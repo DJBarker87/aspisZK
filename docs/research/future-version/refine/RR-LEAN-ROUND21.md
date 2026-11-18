@@ -8175,3 +8175,30 @@ Repair for round 145: state the suffix oracle for prefix tables that agree with 
 that the cache of any prefix log evaluated against H is such a table, and continue with the rest of round 144's
 deliverable in the order (1), (4), (2), (3).
 Obligation 12 stays OPEN. Status: target not yet established.
+
+## Lead review of round 145: the chain is restated on events without shared asks (soundness lead, session zk-a9, 18 November 2026)
+
+Accepted for what it delivers. 4/4 clean in X20; all four source hashes are in the receipts (checked by the lead).
+Read in full by the lead: event, Alias, PreAny, SharedAgree, prefix_agrees, suffix_oracle, freshGame, Bad,
+event_transfer, joint_satisfier, shared_witness. All MODEL theorems, RENEW and CACHE modes only.
+- Events (AspisRR145Coupling.lean, sha256 313d05b24f48b5d933eea447aa9a45093b95fc610f626404a330095b8744a63e): only a
+  NON-SHARED renew ask can raise Alias or PreAny. hop12_point is re-proved on them.
+- SharedAgree (AspisRR145Suffix.lean, sha256 b1b8f56ea3374a55b63282daaa1e45fad9c919b31077e8af70e696e78af93726): a
+  prefix table agrees with H on its shared entries. prefix_agrees proves that the cache of ANY prefix program
+  evaluated against H satisfies it (it agrees on all entries). suffix_oracle now takes SharedAgree as a premise,
+  which round 144 showed is needed.
+- event_transfer (AspisRR145Transfer.lean, sha256 67b37045d00c00827144629da0ce27c8d34ecb4bcbb99be111b701b4c6433441):
+  for every event E of the complete view, the actual-game mass of E is at most the fresh-game mass of E plus the
+  mass of Alias or PreAny, ONE union term, on the revised events. Premises: finite address and answer types, the
+  ask bound, Valid. THIS corollary is creditable; round 143's is superseded by it.
+- Evidence: one fixture in which the prefix and the honest program both ask the same shared address: actual,
+  cached and fresh masses all 1/8, Bad mass 11/32. shared_witness: on round 144's one-address fixture the old
+  PreAny has mass 1 and the revised Bad has mass 0.
+Limits: the alphabet has 8 elements, so 11/32 shows the term is not forced to 1 by the observer, not that it is
+small. Alias and PreAny are still unbounded. MEMO and transcript-dependent modes were not reached.
+The lead notes that transcript-dependent modes are needed on this side too, not only for the privacy lead's port:
+in the real honest call a refused attempt ends early, so which later ask is a re-read depends on earlier answers.
+Order from here: round 146 fixes the mode definitions for good (MEMO, transcript-dependent modes, the chain on them);
+round 147 lifts round 141's Hit bound and first-touch theorem to those final definitions; then the bounds on Alias
+and PreAny and the attachment. Obligation 12 stays OPEN.
+Status: target not yet established. Redirect resistance of observed proofs: not established.
