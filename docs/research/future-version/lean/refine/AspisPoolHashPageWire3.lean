@@ -37,7 +37,7 @@ abbrev zeroBytes3 (n : Usize) : Array U8 n := Array.repeat n (0#u8)
   have ll := lane.length_eq
   have fl := first.length_eq
   have sl := second.length_eq
-  repeat' constructor
+  repeat' apply And.intro
   all_goals simp [rangeSlice2,core.slice.index.Slice.index,
     core.slice.index.SliceIndexRangeUsizeSlice,core.slice.index.SliceIndexRangeUsizeSlice.index,
     core.slice.index.SliceIndexRangeToUsizeSlice,core.slice.index.SliceIndexRangeToUsizeSlice.index,
