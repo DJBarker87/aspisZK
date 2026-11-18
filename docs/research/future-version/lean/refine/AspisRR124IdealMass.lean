@@ -17,12 +17,23 @@ def epsilon12 (S_h Q_H Q_S : Nat) (seedGuess : ℚ) : ℚ :=
   (Nat.choose (honestLeaves S_h) 2 : ℚ)/(2:ℚ)^256 +
   ((Q_H+Q_S : Nat) : ℚ)*honestLeaves S_h/(2:ℚ)^256 + seedGuess
 
+variable {A : Type} [Fintype A] [Nonempty A]
+
+theorem coordinate {n : Nat} (i : Fin n) (f : A → ℚ) :
+    mean (fun v : Fin n → A => f (v i)) = mean f := by
+  induction n with
+  | zero => exact Fin.elim0 i
+  | succ n ih =>
+    rw [Round102.mean_fin_succ]
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [Fin.cons,mean_const]
+    · simp only [Fin.cons_succ]
+      rw [ih j,mean_const]
+
 /-- Pair law for distinct coordinates of the product-uniform vector. -/
 theorem pair_mass {n : Nat} (i j : Fin n) (ne : i ≠ j) :
-    mean (fun salt : Fin n → State => if salt i = salt j then (1:ℚ) else 0) =
-      1/(2:ℚ)^256 := by
-  have card : Fintype.card State = 2^256 := by
-    simp [State,AspisV8R19.DuplexFrames.Byte]
+    mean (fun salt : Fin n → A => if salt i = salt j then (1:ℚ) else 0) =
+      1/(Fintype.card A : ℚ) := by
   induction n with
   | zero => exact Fin.elim0 i
   | succ n ih =>
@@ -34,17 +45,17 @@ theorem pair_mass {n : Nat} (i j : Fin n) (ne : i ≠ j) :
     · intro _
       simp only [Fin.cons_zero,Fin.cons_succ]
       calc
-        _ = mean (fun a : State => mean (fun b : State => if a = b then (1:ℚ) else 0)) := by
+        _ = mean (fun a : A => mean (fun b : A => if a = b then (1:ℚ) else 0)) := by
           apply mean_congr; intro a
-          exact Round123.mean_coordinate j (fun b => if a = b then (1:ℚ) else 0)
-        _ = _ := by simp [mean,card]
+          exact coordinate j (fun b => if a = b then (1:ℚ) else 0)
+        _ = _ := by simp [mean]
     · intro _
       simp only [Fin.cons_zero,Fin.cons_succ]
       calc
-        _ = mean (fun a : State => mean (fun b : State => if b = a then (1:ℚ) else 0)) := by
+        _ = mean (fun a : A => mean (fun b : A => if b = a then (1:ℚ) else 0)) := by
           apply mean_congr; intro a
-          exact Round123.mean_coordinate i (fun b => if b = a then (1:ℚ) else 0)
-        _ = _ := by simp [mean,card]
+          exact coordinate i (fun b => if b = a then (1:ℚ) else 0)
+        _ = _ := by simp [mean]
     · intro ne
       have different : i ≠ j := fun h => ne (congrArg Fin.succ h)
       simp only [Fin.cons_succ,ih i j different,mean_const]
@@ -59,13 +70,17 @@ theorem pair_count (n : Nat) : Fintype.card (Pair n) = Nat.choose n 2 := by
 
 /-- No independence premise is hidden in this event: its law is explicitly
 mean over the entire finite vector. Count each unordered pair exactly once. -/
-theorem birthday (n : Nat) :
-    mean (fun salt : Fin n → State =>
+theorem birthday_generic (n : Nat) :
+    mean (fun salt : Fin n → A =>
       if ∃ i j, i < j ∧ salt i = salt j then (1:ℚ) else 0) ≤
-        (Nat.choose n 2 : ℚ)/(2:ℚ)^256 := by
-  have union := Round123.finite_union (fun (salt : Fin n → State) (p : Pair n) =>
-    salt p.val.1 = salt p.val.2)
-  have eq : ∀ salt : Fin n → State,
+        (Nat.choose n 2 : ℚ)/(Fintype.card A : ℚ) := by
+  have union : mean (fun salt : Fin n → A =>
+      if ∃ p : Pair n, salt p.val.1 = salt p.val.2 then (1:ℚ) else 0) ≤
+      ∑ p : Pair n, mean (fun salt : Fin n → A =>
+        if salt p.val.1 = salt p.val.2 then (1:ℚ) else 0) :=
+    Round123.finite_union (T := Fin n → A) (U := Pair n)
+      (fun salt p => salt p.val.1 = salt p.val.2)
+  have eq : ∀ salt : Fin n → A,
       (∃ i j, i < j ∧ salt i = salt j) ↔
         ∃ p : Pair n, salt p.val.1 = salt p.val.2 := by
     intro salt
@@ -75,15 +90,23 @@ theorem birthday (n : Nat) :
   simp_rw [← eq] at union
   apply le_trans union
   have each : ∀ p : Pair n,
-      mean (fun salt : Fin n → State => if salt p.val.1 = salt p.val.2 then (1:ℚ) else 0) =
-        1/(2:ℚ)^256 := fun p => pair_mass _ _ (ne_of_lt p.property)
+      mean (fun salt : Fin n → A => if salt p.val.1 = salt p.val.2 then (1:ℚ) else 0) =
+        1/(Fintype.card A : ℚ) := fun p => pair_mass _ _ (ne_of_lt p.property)
   apply le_of_eq
   calc
-    _ = ∑ _p : Pair n, 1/(2:ℚ)^256 := by
+    _ = ∑ _p : Pair n, 1/(Fintype.card A : ℚ) := by
       apply Finset.sum_congr rfl
       intro p _
       exact each p
     _ = _ := by simp [pair_count,div_eq_mul_inv]
+
+theorem birthday (n : Nat) :
+    mean (fun salt : Fin n → State =>
+      if ∃ i j, i < j ∧ salt i = salt j then (1:ℚ) else 0) ≤
+        (Nat.choose n 2 : ℚ)/(2:ℚ)^256 := by
+  have card : Fintype.card State = 2^256 := by
+    simp [State,AspisV8R19.DuplexFrames.Byte]
+  convert birthday_generic (A := State) n using 1 <;> norm_num [card]
 
 /-- Exact address equality implies equal last-32-byte salts, even with
 arbitrary variable-length payloads. Equality of salts alone is not sufficient. -/
@@ -115,6 +138,8 @@ theorem exact_address_birthday {n : Nat}
   · simp only [if_neg hit]
     split <;> norm_num
 
+#print axioms coordinate
+#print axioms birthday_generic
 #print axioms pair_mass
 #print axioms pair_count
 #print axioms birthday
