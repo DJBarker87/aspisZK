@@ -34,9 +34,9 @@ theorem actual_le_maximum {T J₁ J₂ : Type} [Fintype T]
     rightCount (actual u) ≤ maximumInventory actual false := by
   constructor
   · change leftCount (actual u) ≤ Finset.univ.sup (fun v => leftCount (actual v))
-    exact Finset.le_sup (Finset.mem_univ u)
+    exact Finset.le_sup (f := fun v : T => leftCount (actual v)) (Finset.mem_univ u)
   · change rightCount (actual u) ≤ Finset.univ.sup (fun v => rightCount (actual v))
-    exact Finset.le_sup (Finset.mem_univ u)
+    exact Finset.le_sup (f := fun v : T => rightCount (actual v)) (Finset.mem_univ u)
 
 theorem inventory_two {A K J₁ J₂ : Type} [Fintype A] [Fintype K]
     [Fintype J₁] [Fintype J₂] [DecidableEq J₁] [DecidableEq J₂]
