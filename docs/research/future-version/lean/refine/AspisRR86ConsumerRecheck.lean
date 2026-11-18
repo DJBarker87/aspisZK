@@ -187,6 +187,32 @@ theorem queried_or_collision_corrected (H : Bytes → State) (iv : State) (n c Q
   · exact Or.inr collision
 
 
+/-- Strict correction: a complete source-width tree can satisfy the new
+completed-root clause while failing the old all-answer clause. -/
+theorem source_width_correction_separates (x : Public) (base : Leaf) :
+    ∃ l m root, SourceLeaf .C1 l ∧ SourceLeaf .C1 m ∧
+      WellFormedTree x Provenance.empty.history (pairRun .C1 l m root) ∧
+      CompletedRootsBody x Provenance.empty.history (pairRun .C1 l m root) ∧
+      ¬ RootsBody x Provenance.empty.history (pairRun .C1 l m root) := by
+  let root : State := fun _ => 3
+  let l : Leaf := {base with root := root,position := 0,tag := treeTag .C1, payload := 0 :: List.replicate 479 0,label := fun _ => 1}
+  let m : Leaf := {base with root := root,position := 1,tag := treeTag .C1, payload := 1 :: List.replicate 479 1,label := fun _ => 2}
+  have different : m.address ≠ l.address := by
+    intro eq
+    have octet := congrArg (fun a : Bytes => a[2]?) eq
+    change some (1 : Fin 256) = some 0 at octet
+    exact (by decide : some (1 : Fin 256) ≠ some 0) octet
+  have outputs : l.label ≠ root := by
+    intro eq
+    have byte := congrFun eq 0
+    change (1 : Fin 256) = 3 at byte
+    exact (by decide : (1 : Fin 256) ≠ 3) byte
+  have tree := pair_tree_wellformed x .C1 l m root rfl rfl rfl rfl rfl different
+  refine ⟨l,m,root,?_,?_,tree,wellformed_completed x _ _ tree,?_⟩
+  · exact ⟨rfl,by change (0 :: List.replicate 479 (0 : Fin 256)).length = 480; rw [List.length_cons,List.length_replicate]⟩
+  · exact ⟨rfl,by change (1 :: List.replicate 479 (1 : Fin 256)).length = 480; rw [List.length_cons,List.length_replicate]⟩
+  · exact pair_fails_roots_body x .C1 l m root outputs
+
 #print axioms old_h3_to_corrected
 #print axioms old_h4_to_corrected
 #print axioms old_classified_to_corrected
@@ -204,5 +230,6 @@ theorem queried_or_collision_corrected (H : Bytes → State) (iv : State) (n c Q
 #print axioms nonempty_satisfier_corrected
 #print axioms opening_violator_corrected
 #print axioms queried_or_collision_corrected
+#print axioms source_width_correction_separates
 end AspisRR.Round86
 end
