@@ -71,6 +71,21 @@ The sole earlier input is bytes a and inventories are [label] / []. Answers
 are ignored, and adversary origins never trigger cachedParent. -/
 def reached (a label : State) : Prop := label ≠ a
 
+/-- The first read is in the actual exclusive interpreter log exactly
+when the two-read execution reaches its second attempted read. This connects
+the conditioning event to the unchanged hiddenAt test, not an entropy premise. -/
+theorem reaches_second (a b label : State) (H : Bytes → State)
+    (t : Table Bytes State) :
+    (eval H (exclusive (fun _ => [label]) (fun _ => []) t 0 (twoReads a b))).1 ≠ []
+      ↔ reached a label := by
+  by_cases first : label = a
+  · simp [twoReads,exclusive,first_test,first,eval,reached]
+  · by_cases second : label = b
+    · simp [twoReads,exclusive,first_test,first,second,Round134.cachedParent,
+        eval,Round134.eval_map,Round134.mapOutput,reached]
+    · simp [twoReads,exclusive,first_test,first,second,Round134.cachedParent,
+        eval,Round134.eval_map,Round134.mapOutput,reached]
+
 def indicator (p : Prop) [Decidable p] : ℚ := if p then 1 else 0
 
 theorem singleton_mass (a : State) :
@@ -126,6 +141,7 @@ theorem chronological_identity : Round104.IndexedPrefixDisintegration :=
 #print axioms single_window
 #print axioms first_test
 #print axioms exclusive_coverage_false
+#print axioms reaches_second
 #print axioms singleton_mass
 #print axioms reach_mass
 #print axioms joint_mass
