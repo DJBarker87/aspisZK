@@ -62,12 +62,12 @@ theorem actual (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
   change _ = _ ∧ _ = _ ∧ _ = _
   simp only [firstHistory,firstTrack,nextHistory,secondTrack,terminal] at props ⊢
   simp only [run,props.1,props.2.1,props.2.2,List.map_nil,List.nil_append]
-  exact ⟨rfl,rfl,rfl⟩
+  simp only [List.append_assoc,List.cons_append,and_self]
 
 theorem ledger_lengths (H : Bytes → State) :
     (firstHistory H).replies.length = 0 ∧ (nextHistory H).replies.length = 1 := by
   simp only [firstHistory,Round155.sampledHistory,List.length_nil,nextHistory,secondHistory,
-    firstTrack,track_eval,List.length_append,List.length_singleton]
+    firstTrack,track_eval,List.length_append,List.length_singleton,and_self]
 
 theorem honest (D : LiteralByteProtocol.Decoder) (H : Bytes → State) :
     Round95.HonestRunsClassified code (run H (campaign D)).2.2.2 := by
