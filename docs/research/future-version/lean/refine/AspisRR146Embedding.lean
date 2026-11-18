@@ -28,7 +28,7 @@ theorem fixed_run (memo : Bool) (m : Nat → Round142.Mode) (S : I → Prop)
   induction p generalizing own seen j with
   | done o => rfl
   | ask i k ih => cases hm : m j <;>
-      simp [fixed,hm,lower,Core.run,Round142.run,ih]
+      simp [fixed,hm,lower,Core.run,Round142.run,ih] <;> cases own i <;> rfl
 
 theorem fixed_event (test : Table I A → I → Prop) (m : Nat → Round142.Mode)
     (S : I → Prop) (H : I → A) (u : Nat → A) (p : Program I A O)
@@ -38,7 +38,7 @@ theorem fixed_event (test : Table I A → I → Prop) (m : Nat → Round142.Mode
   induction p generalizing own seen j with
   | done o => rfl
   | ask i k ih => cases hm : m j <;>
-      simp [fixed,hm,lower,Core.event,Round145.event,ih]
+      simp [fixed,hm,lower,Core.event,Round145.event,ih] <;> cases own i <;> rfl
 
 theorem fixed_valid (m : Nat → Round142.Mode) (p : Program I A O)
     (seen : I → Prop) (j : Nat) :
