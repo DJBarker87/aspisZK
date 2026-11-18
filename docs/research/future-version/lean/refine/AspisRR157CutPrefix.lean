@@ -22,6 +22,7 @@ theorem source_sub (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
   intro av mem
   have casesB : b = 0 ∨ b = 1 := by omega
   rw [(actual D H).1]
+  simp only [List.append_assoc]
   rcases casesB with rfl | rfl
   · rw [← (tracked_source H).1] at mem
     exact List.mem_cons_of_mem _ (List.mem_append_left _ mem)
@@ -33,16 +34,19 @@ theorem chain_sub (D : LiteralByteProtocol.Decoder) (H : Bytes → State)
     (b : Nat) (hb : b ≤ 1) : BuildRecorded H (run H (campaign D)).1 Round155.fixedPublic
       (indexedValue (base b) H 18 0) Round87.payload 71 := by
   intro av mem
-  exact source_sub D H b hb av (List.mem_append_left _ (List.mem_append_right _ mem))
+  apply source_sub D H b hb av
+  rw [jointLog]
+  exact List.mem_append_left _ (List.mem_append_right _ mem)
 
 theorem prefix_fresh (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv : State)
     (clean : ¬ BinCombinedMerkleCollision.Coll iv (2*Round89.cellCount 18+1264)
       (eval H (erase (campaign D)))) : ∀ v, (queryAddress H,v) ∉ prefixLog H := by
+  have logEq : (run H (campaign D)).1 = (eval H (erase (campaign D))).1 := congrArg Prod.fst (run_projection H (campaign D))
   have consistent : ∀ av ∈ (run H (campaign D)).1, av.2 = H av.1 := by
-    rw [run_projection]
+    rw [logEq]
     exact FS.eval_consistent H _
   have cap : firstReads emptyTable (run H (campaign D)).1 ≤ 2*Round89.cellCount 18+1264 := by
-    rw [run_projection]; exact budget D H
+    rw [logEq]; exact budget D H
   have distinct (b : Nat) (hb : b ≤ 1) : queryAddress H ≠ Fixed.challengeInput
       (buildState H Round155.fixedPublic (indexedValue (base b) H 18 0) Round87.payload 71) := by
     intro eq
@@ -53,7 +57,7 @@ theorem prefix_fresh (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv
     change Round110.PrefixChain (run H (campaign D)).1 (queryAddress H) 0 at left
     rw [← eq] at right
     have same := Round110.prefixChain_unique H iv _ (eval H (erase (campaign D)))
-      (run H (campaign D)).1 (by intro av hav; rwa [← run_projection])
+      (run H (campaign D)).1 (by intro av hav; rwa [← logEq])
       (FS.eval_consistent H _) (budget D H) clean (queryAddress H) (0:Fin 8) (7:Fin 8) left right
     have bad := congrArg Fin.val same
     norm_num at bad
@@ -75,7 +79,7 @@ theorem prefix_fresh (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv
     · exact lengths b 0 (congrArg Prod.fst leaf)
     · exact lengths b 1 (congrArg Prod.fst leaf)
   intro v mem
-  simp only [prefixLog,List.mem_cons,List.mem_append,List.mem_singleton] at mem
+  simp only [prefixLog,List.append_assoc,List.mem_cons,List.mem_append,List.not_mem_nil,or_false] at mem
   rcases mem with empty | first | empty | second | probeEq
   · have len := congrArg (fun q : Bytes × State => q.1.length) empty
     simp [queryAddress,Fixed.challengeInput,bytes_length] at len
@@ -98,18 +102,19 @@ theorem eligible_cut (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv
     intro av hav
     rw [show (run H (campaign D)).1 = f.beforeLog ++ (f.address,f.answer)::tail by simpa using split]
     exact List.mem_append_left _ hav
+  have logEq : (run H (campaign D)).1 = (eval H (erase (campaign D))).1 := congrArg Prod.fst (run_projection H (campaign D))
   have consistent : ∀ av ∈ (run H (campaign D)).1, av.2 = H av.1 := by
-    rw [run_projection]; exact FS.eval_consistent H _
+    rw [logEq]; exact FS.eval_consistent H _
   have cap : firstReads emptyTable (run H (campaign D)).1 ≤ 2*Round89.cellCount 18+1264 := by
-    rw [run_projection]; exact budget D H
+    rw [logEq]; exact budget D H
   have cp := fun av hav => consistent av (sub av hav)
   have inj := prefix_injective H iv _ (run H (campaign D)).1 f.beforeLog sub consistent cap
-    (by simpa only [run_projection,BinCombinedMerkleCollision.Coll] using clean)
+    (by simpa only [logEq,BinCombinedMerkleCollision.Coll,BinRawByteCollisionTargets.event] using clean)
   have rec71 : BuildRecorded H f.beforeLog Round155.fixedPublic
       (indexedValue (base 1) H 18 0) Round87.payload 71 := by
     intro av hav
     apply tf.2.2.2 av
-    rw [(tracked_source H).2.1]
+    rw [(tracked_source H).2.1,jointLog]
     exact List.mem_append_left _ (List.mem_append_right _ hav)
   have rec64 : BuildRecorded H f.beforeLog Round155.fixedPublic
       (indexedValue (base 1) H 18 0) Round87.payload 64 := by
@@ -132,7 +137,10 @@ theorem eligible_cut (D : LiteralByteProtocol.Decoder) (H : Bytes → State) (iv
       exact ⟨Round89.cellCount 18,18,_,joint_marker (base 1) 18 H Round155.fixedPublic⟩
   obtain ⟨owner,chosen,_⟩ := Round96.selectOwner_exists _ _ own
   have eligible : Round110.Eligible' (Round105.prefixOfCut f) ⟨0,0,_,owner⟩ :=
-    ⟨⟨fresh,decoded,chosen⟩,by rw [addr]; exact block_chain H _ _ _ rec71 0 (by omega)⟩
+    ⟨⟨fresh,decoded,chosen⟩,by
+      change Round110.PrefixChain f.beforeLog f.address 0
+      rw [addr]
+      exact block_chain H _ _ _ rec71 0 (by omega)⟩
   obtain ⟨s,chosen,_⟩ := Round110.selector_exists _ ⟨_,eligible⟩
   exact ⟨s,chosen⟩
 
