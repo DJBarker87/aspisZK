@@ -156,9 +156,17 @@ theorem accepted_E_prime_inclusion (H : Bytes → State) (x0 : Public) (iv : Sta
   rw [eqs.1]
   refine ⟨(fun block => chainState J a block.val),
     (fun block => J (Fixed.challengeInput (chainState J a block.val))),?_,fresh,?_,?_,raw⟩
-  · simpa only [recombine] using receipt
-  · simpa only [recombine] using total
-  · simpa only [recombine] using noCollision
+  · change ChainReceipt a (fun block => chainState J a block.val)
+      (fun block => J (Fixed.challengeInput (chainState J a block.val)))
+      (f.beforeLog ++ z.1.drop j,())
+    rw [recombine]
+    exact receipt
+  · change firstReads emptyTable (f.beforeLog ++ z.1.drop j) ≤ Q
+    rw [recombine]
+    exact total
+  · change ¬ BinCombinedMerkleCollision.Coll iv Q (f.beforeLog ++ z.1.drop j,())
+    rw [recombine]
+    exact noCollision
 
 #print axioms observed_logged_chain
 #print axioms earliest_finalIndex
