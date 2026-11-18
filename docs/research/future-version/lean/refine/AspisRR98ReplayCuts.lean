@@ -7,6 +7,7 @@ namespace AspisRR.Round98
 open FS FS2 AspisR1
 open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisV8R19.MemoizedProgramLaw AspisV8R19.OracleProgramOps
+open PVSim.Round23 PVSim.Round23.Provenance
 open AspisRR.Repaired AspisRR.VisitTrace
 variable {O : Type}
 
