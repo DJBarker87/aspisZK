@@ -151,7 +151,7 @@ theorem two_kind_window_bound {C K : Type}
   apply mean_congr; intro w
   rw [Round141.touched_log]
   change (if ∃ i a, (i,a) ∈ (sim v w).1 ∧ _ then (1:ℚ) else 0) = _
-  rw [blind]
+  simp only [blind v w]
 
 #print axioms programmed_blind
 #print axioms fresh_hit_bound
