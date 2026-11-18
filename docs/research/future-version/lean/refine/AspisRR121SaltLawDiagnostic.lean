@@ -82,19 +82,23 @@ private theorem branch_mean {N : Nat} [NeZero N] (a b : ℚ) :
     funext s; split <;> simp_all
   rw [eq]
   simp [mean, Finset.sum_add_distrib]
-  ring
+  field_simp
+  <;> ring
 
 theorem history_mass {N : Nat} [NeZero N] :
     historyMass (N := N) = 1/(N:ℚ) + (1-1/(N:ℚ))/(N:ℚ) := by
   unfold historyMass
   have eq : ∀ s x y : Fin N, (outputs s x y).1 = 0 ↔ s = 0 ∨ x = 0 := by
-    intros; by_cases h : s = 0 <;> simp [outputs,h]
+    intro s x y; by_cases h : s = 0 <;> simp [outputs,h]
   simp_rw [eq]
   have eq2 : ∀ s : Fin N,
       mean (fun x : Fin N => mean (fun _y : Fin N =>
         if s = 0 ∨ x = 0 then (1:ℚ) else 0)) =
       if s = 0 then 1 else 1/(N:ℚ) := by
-    intro s; by_cases h : s = 0 <;> simp [h,mean_const,mean]
+    intro s; by_cases h : s = 0
+    · simp [h,mean_const]
+    · simp only [h, false_or, mean_const, if_false]
+      simp [mean]
   simp_rw [eq2]
   exact branch_mean _ _
 
@@ -104,7 +108,7 @@ theorem joint_mass {N : Nat} [NeZero N] :
   have eq : ∀ s x y : Fin N,
       ((outputs s x y).1 = 0 ∧ (outputs s x y).2 = 0) ↔
       s = 0 ∨ (x = 0 ∧ y = 0) := by
-    intros; by_cases h : s = 0 <;> simp [outputs,h]
+    intro s x y; by_cases h : s = 0 <;> simp [outputs,h]
   simp_rw [eq]
   have eq2 : ∀ s : Fin N,
       mean (fun x : Fin N => mean (fun y : Fin N =>
@@ -112,7 +116,16 @@ theorem joint_mass {N : Nat} [NeZero N] :
       if s = 0 then 1 else 1/(N:ℚ)^2 := by
     intro s; by_cases h : s = 0
     · simp [h,mean_const]
-    · simp [h,mean, Finset.sum_mul]; ring
+    · simp only [h, false_or, if_false]
+      have inner : ∀ x : Fin N,
+          mean (fun y : Fin N => if x = 0 ∧ y = 0 then (1:ℚ) else 0) =
+          if x = 0 then 1/(N:ℚ) else 0 := by
+        intro x; by_cases hx : x = 0
+        · simp [hx,mean]
+        · simp [hx,mean_const]
+      simp_rw [inner]
+      simp [mean]
+      ring
   simp_rw [eq2]
   exact branch_mean _ _
 
