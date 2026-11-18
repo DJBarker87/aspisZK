@@ -72,7 +72,7 @@ theorem raw_location (es : List Cell) (i : Nat) (a : Bytes) (v : State)
       | succ i =>
         have tail : (raw es)[i]? = some (a,v) := by simpa [raw] using hit
         rcases ih i tail with ⟨pre,post,s,eq,idx⟩ | ⟨pre,post,x,h,c,j,eq,read⟩
-        · exact Or.inl ⟨.outside source b w :: pre,post,s,by simp [eq],by change i+1 = ([(b,w)] ++ raw pre).length; rw [List.length_append]; simpa using congrArg (1+·) idx⟩
+        · exact Or.inl ⟨.outside source b w :: pre,post,s,by simp [eq],by change i+1 = ([(b,w)] ++ raw pre).length; rw [List.length_append]; simpa only [List.length_singleton,Nat.add_comm] using congrArg (1+·) idx⟩
         · exact Or.inr ⟨.outside source b w :: pre,post,x,h,c,j,by simp [eq],read⟩
     | call x h c =>
       by_cases lt : i < c.log.length
