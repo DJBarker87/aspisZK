@@ -56,6 +56,7 @@ open aspis_statement.pool_v1.incremental_merkle
   unfold IncrementalMerkleTreeV1.append_one_to_validated_with_empty_roots append_one_core_v1
   simp only [hcap,show ¬(0#u64) = 1048576#u64 from by decide,ite_false,zero_carry3,
     bind_ok,lift,show U64.wrapping_add (0#u64) (1#u64) = 1#u64 from rfl]
+  unfold aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH aspis_core.field.M31.ZERO
   change (do
     let f ← Array.update frontier (0#usize) leaf
     let r ← IncrementalMerkleTreeV1.reconstruct_nonfull_root_from_level
