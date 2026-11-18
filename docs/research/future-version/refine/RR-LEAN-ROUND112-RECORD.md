@@ -123,3 +123,10 @@ obligation9 remains OPEN. Out of scope: obligations10-13; joins(2)/(3);
 the endpoint; Rust conformance. Next deliverable remains the SAME campaign
 sum, including the clean-event specialization and single-final-slot law.
 Status: target not yet established.
+
+Final integration: fetch/merge origin/future-version exit0, already up to date
+at 7e9b32ec76aa23d8cb78bf73caacc182ede54440. Landing review exit0,
+wall0.228s, reviewed315ba19d1b1, trial merged tree3794c351d4eb; zero new
+Lean files, no out-of-lane change, unsound construct, raised limit or co-author
+line. Authorized master append is the only non-additive change. Subsequent
+changes are records only. No campaign theorem or new compile evidence.
