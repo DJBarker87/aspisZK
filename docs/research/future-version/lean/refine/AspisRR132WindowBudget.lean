@@ -40,8 +40,7 @@ theorem W_H_le_64_C_H (reads : List (VisitTrace.Origin × Bytes)) :
   | cons r reads ih =>
     by_cases nonhonest : Round80.NonHonest r.1
     · have head := windows_le_compressions r.2.length
-      simp only [W_H,C_H,List.filter_cons_of_pos nonhonest,List.map_cons,
-        List.sum_cons] at ih ⊢
+      simp [W_H,C_H,nonhonest] at ih ⊢
       omega
     · simpa [W_H,C_H,nonhonest] using ih
 
@@ -57,7 +56,6 @@ theorem queryWindows_length (reads : List (VisitTrace.Origin × Bytes)) :
   | cons r reads ih =>
     by_cases nonhonest : Round80.NonHonest r.1
     · simp [queryWindows,W_H,nonhonest,Round125.windows_length] at ih ⊢
-      exact ih
     · simpa [queryWindows,W_H,nonhonest] using ih
 
 /-- Pure fixed-history counting kernel. This does not assume that an
