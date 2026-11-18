@@ -71,7 +71,12 @@ private theorem decoded :
       (hp : Round98.producer log s = some a)
       (ht : Round98.predecessor n a = some t) :
       Round98.traceBack log (fuel+1) n s = Round98.traceBack log fuel (n-1) t := by
-    simp only [Round98.traceBack,hp,ht,Option.bind_some]
+    change (Round98.producer log s).bind (fun a =>
+      (Round98.predecessor n a).bind (fun t => Round98.traceBack log fuel (n-1) t)) = _
+    rw [hp]
+    change (Round98.predecessor n a).bind (fun t => Round98.traceBack log fuel (n-1) t) = _
+    rw [ht]
+    rfl
   have t0 : Round98.traceBack log0 2 64 (val 3) = some rootFrame := by
     rw [step log0 1 64 _ _ _ p03 (op 64 (by omega)),
       step log0 0 63 _ _ _ p02 (ad 63 (by omega) _)]
@@ -89,15 +94,15 @@ private theorem decoded :
     change (Round98.traceBack log0 2 64 (val 3)).bind _ = _
     rw [t0]
     change (Round98.inputRoot rootFrame).bind _ = _
-    rw [root]
-    rfl
+    exact congrArg (fun v : Option (State × Nat) => v.bind
+      (fun rk => if rk.2 = 2 then some rk.1 else none)) root
   · rw [Round103.decodeRootAt,show BinRawByteCollisionTargets.fixed 0
         (Fixed.challengeInput (val 4)) = some (val 4) from fixed_prefix _ _]
     change (Round98.traceBack log1 3 65 (val 4)).bind _ = _
     rw [t1]
     change (Round98.inputRoot rootFrame).bind _ = _
-    rw [root]
-    rfl
+    exact congrArg (fun v : Option (State × Nat) => v.bind
+      (fun rk => if rk.2 = 2 then some rk.1 else none)) root
 
 /-- Both exact Eligible' prefixes lie on one chain. The second prefix already
 contains the first squeeze, yet still passes Eligible'. No premises. x and
@@ -127,13 +132,17 @@ theorem two_eligible_prefixes (x : Public) (base : Leaf) :
     simp only [log0,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h
     rcases h with ⟨h,_⟩ | ⟨h,_⟩ | ⟨h,_⟩
     · have := congrArg List.length h
-      simp [rootFrame,Fixed.challengeInput,RawTranscriptFrameBytes.absorb,bytes_length,
-        RawTranscriptFrameBytes.lengthBytes] at this
+      simp only [rootFrame,Fixed.challengeInput,RawTranscriptFrameBytes.absorb,
+        List.length_append,bytes_length,List.length_cons,List.length_nil,List.length_replicate,
+        show (RawTranscriptFrameBytes.lengthBytes 256).length = 4 from rfl] at this
+      omega
     · have := congrArg (fun a : Bytes => a.drop 32) h
       simp [Fixed.challengeInput,Fixed.advanceInput,bytes_length,List.drop_append] at this
     · have := congrArg List.length h
-      simp [opening,Fixed.challengeInput,Fixed.openingAbsorbAddress,
-        RawTranscriptFrameBytes.absorb,bytes_length] at this
+      simp only [opening,Fixed.challengeInput,Fixed.openingAbsorbAddress,
+        RawTranscriptFrameBytes.absorb,List.length_append,bytes_length,List.length_cons,
+        List.length_nil,List.length_replicate] at this
+      omega
   have fresh1 : ∀ v, (Fixed.challengeInput (val 4),v) ∉ log1 := by
     intro v h
     simp only [log1,List.mem_append,List.mem_cons,List.not_mem_nil,or_false,
@@ -144,13 +153,17 @@ theorem two_eligible_prefixes (x : Public) (base : Leaf) :
         simp only [log0,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at h
         rcases h with ⟨h,_⟩ | ⟨h,_⟩ | ⟨h,_⟩
         · have := congrArg List.length h
-          simp [rootFrame,Fixed.challengeInput,RawTranscriptFrameBytes.absorb,
-            bytes_length,RawTranscriptFrameBytes.lengthBytes] at this
+          simp only [rootFrame,Fixed.challengeInput,RawTranscriptFrameBytes.absorb,
+            List.length_append,bytes_length,List.length_cons,List.length_nil,List.length_replicate,
+            show (RawTranscriptFrameBytes.lengthBytes 256).length = 4 from rfl] at this
+          omega
         · have := congrArg (fun a : Bytes => a.drop 32) h
           simp [Fixed.challengeInput,Fixed.advanceInput,bytes_length,List.drop_append] at this
         · have := congrArg List.length h
-          simp [opening,Fixed.challengeInput,Fixed.openingAbsorbAddress,
-            RawTranscriptFrameBytes.absorb,bytes_length] at this
+          simp only [opening,Fixed.challengeInput,Fixed.openingAbsorbAddress,
+            RawTranscriptFrameBytes.absorb,List.length_append,bytes_length,List.length_cons,
+            List.length_nil,List.length_replicate] at this
+          omega
       exact h' v h
     · have := congrArg (fun a : Bytes => a.head?) h
       norm_num [Fixed.challengeInput,bytes,val] at this
